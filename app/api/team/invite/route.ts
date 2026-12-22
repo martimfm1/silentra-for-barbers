@@ -82,7 +82,10 @@ async function POST__unobserved(request: Request) {
       candidate.method !== undefined &&
       !INVITE_METHODS.includes(candidate.method as InviteMethod)
     ) {
-      return NextResponse.json({ error: 'Método de convite inválido.' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Método de convite inválido.' },
+        { status: 400 },
+      );
     }
     if (
       candidate.expiresInHours !== undefined &&
@@ -91,22 +94,22 @@ async function POST__unobserved(request: Request) {
           candidate.expiresInHours as (typeof INVITE_EXPIRY_HOURS)[number],
         ))
     ) {
-      return NextResponse.json({ error: 'Validade do convite inválida.' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Validade do convite inválida.' },
+        { status: 400 },
+      );
     }
 
     const method = (candidate.method as InviteMethod | undefined) ?? 'code';
     const expiresInHours =
-      (candidate.expiresInHours as (typeof INVITE_EXPIRY_HOURS)[number] | undefined) ??
-      168;
+      (candidate.expiresInHours as
+        (typeof INVITE_EXPIRY_HOURS)[number] | undefined) ?? 168;
 
-    const { data, error } = await supabase.rpc(
-      'create_barbershop_invite_v2',
-      {
-        p_method: method,
-        p_expires_in_hours: expiresInHours,
-        p_role: 'barber',
-      },
-    );
+    const { data, error } = await supabase.rpc('create_barbershop_invite_v2', {
+      p_method: method,
+      p_expires_in_hours: expiresInHours,
+      p_role: 'barber',
+    });
 
     if (error) {
       console.error('[TEAM_INVITE_CREATE_FAIL]', error.code ?? 'UNKNOWN');

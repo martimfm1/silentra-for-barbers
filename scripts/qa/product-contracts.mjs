@@ -12,14 +12,16 @@ const checks = [
     name: 'Legacy booking availability and staff rescheduling use linked service capacity',
     file: 'app/api/shops/[id]/booking-data/route.ts',
     test: (source) =>
-      source.includes("services(duration,buffer_minutes)") &&
+      source.includes('services(duration,buffer_minutes)') &&
       source.includes('getReservedAppointmentMinutes(appointment)'),
   },
   {
     name: 'Customer portal availability uses linked service capacity for legacy appointments',
     file: 'app/api/customer-portal/appointments/[appointmentId]/route.ts',
     test: (source) =>
-      source.includes('Math.max(Number(appointment.duration_minutes ?? 0), Number(service.duration ?? 30))') &&
+      source.includes(
+        'Math.max(Number(appointment.duration_minutes ?? 0), Number(service.duration ?? 30))',
+      ) &&
       source.includes('professionalSchedule?.buffer_minutes == null') &&
       source.includes('getReservedAppointmentMinutes(item)'),
   },
@@ -40,24 +42,34 @@ const checks = [
       source.includes("from('professionals')") &&
       source.includes(".select('id,buffer_minutes')") &&
       source.includes('professional?.buffer_minutes == null') &&
-      source.includes('getCapacitySelectionKey(selection.service_id, selection.professional_id)') &&
+      source.includes(
+        'getCapacitySelectionKey(selection.service_id, selection.professional_id)',
+      ) &&
       source.includes('buffer_minutes: capacity.buffer_minutes'),
   },
   {
     name: 'Customer portal and staff reschedules use the selected professional buffer',
     file: 'app/api/appointments/[appointmentId]/reschedule/route.ts',
     test: (source) =>
-      source.includes("professionals(id,name,active,weekly_schedule,buffer_minutes)") &&
+      source.includes(
+        'professionals(id,name,active,weekly_schedule,buffer_minutes)',
+      ) &&
       source.includes('selectedProfessional?.buffer_minutes == null') &&
-      source.includes('const reservedMinutes = durationMinutes + bufferMinutes'),
+      source.includes(
+        'const reservedMinutes = durationMinutes + bufferMinutes',
+      ),
   },
   {
     name: 'Customer portal reschedule availability returns the professional capacity snapshot',
     file: 'app/api/customer-portal/appointments/[appointmentId]/route.ts',
     test: (source) =>
-      source.includes('.select(\'weekly_schedule,active,buffer_minutes\')') &&
-      source.includes('const bufferMinutes = professionalSchedule?.buffer_minutes == null') &&
-      source.includes('slotStart + availability.durationMinutes + availability.bufferMinutes'),
+      source.includes(".select('weekly_schedule,active,buffer_minutes')") &&
+      source.includes(
+        'const bufferMinutes = professionalSchedule?.buffer_minutes == null',
+      ) &&
+      source.includes(
+        'slotStart + availability.durationMinutes + availability.bufferMinutes',
+      ),
   },
   {
     name: 'Public profile resolution fails closed when the canonical plan lookup is unavailable',
@@ -185,15 +197,15 @@ const checks = [
       /\.rpc\(\s*['"]create_barbershop_invite_v2['"]/.test(source) &&
       source.includes("from('barbershop_invite_codes')") &&
       /\.rpc\(\s*['"]revoke_barbershop_invite['"]/.test(source) &&
-      source.includes("export const GET") &&
-      source.includes("export const DELETE"),
+      source.includes('export const GET') &&
+      source.includes('export const DELETE'),
   },
   {
     name: 'Team invitation UI supports code, link sharing and QR downloads',
     file: 'app/dashboard/_components/team/InviteCodeCard.tsx',
     test: (source) =>
       source.includes("useState<InviteMethod>('link')") &&
-      source.includes("QRCode.toDataURL") &&
+      source.includes('QRCode.toDataURL') &&
       source.includes('navigator.share') &&
       source.includes('download="silentra-convite-equipa.png"') &&
       source.includes("method: 'DELETE'"),
@@ -210,7 +222,9 @@ const checks = [
     name: 'Current invite generator samples only from the accepted 32-character alphabet',
     file: 'supabase/migrations/20261116232318_fix_invite_code_charset.sql',
     test: (source) =>
-      source.includes("v_alphabet constant text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'") &&
+      source.includes(
+        "v_alphabet constant text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'",
+      ) &&
       source.includes('get_byte(gen_random_bytes(1), 0)') &&
       source.includes('The alphabet has 32 symbols') &&
       source.includes('v_random_byte % length(v_alphabet)') &&
@@ -221,8 +235,9 @@ const checks = [
     name: 'Onboarding API accepts new and already-issued hexadecimal BARB codes',
     file: 'app/api/onboarding/join-v2/route.ts',
     test: (source) =>
-      source.includes('const INVITE_BODY = /^(?:[0-9A-HJ-NP-Z]{8}|[0-9A-HJ-NP-Z]{12})$/;') &&
-      source.includes('INVITE_BODY.test(body)'),
+      source.includes(
+        'const INVITE_BODY = /^(?:[0-9A-HJ-NP-Z]{8}|[0-9A-HJ-NP-Z]{12})$/;',
+      ) && source.includes('INVITE_BODY.test(body)'),
   },
   {
     name: 'Invite-code UI validates long BARB codes and secure SIL link tokens',
@@ -245,8 +260,8 @@ const checks = [
     name: 'Invite links survive the unauthenticated onboarding redirect',
     file: 'lib/supabase/proxy.ts',
     test: (source) =>
-      source.includes("loginUrl.searchParams.set(") &&
-      source.includes("`${pathname}${request.nextUrl.search}`"),
+      source.includes('loginUrl.searchParams.set(') &&
+      source.includes('`${pathname}${request.nextUrl.search}`'),
   },
   {
     name: 'Invite destination survives registration and email confirmation safely',
@@ -255,7 +270,7 @@ const checks = [
       source.includes('sanitizeInviteRedirect') &&
       source.includes("target.pathname !== '/onboarding'") &&
       source.includes('INVITE_LINK_TOKEN') &&
-      source.includes('callback.searchParams.set(\'next\', safeNext)'),
+      source.includes("callback.searchParams.set('next', safeNext)"),
   },
   {
     name: 'Signup and resend-confirmation flows carry the validated invitation destination',
@@ -275,10 +290,16 @@ const checks = [
     name: 'Onboarding join RPC preserves compatibility with issued hexadecimal BARB invites',
     file: 'supabase/migrations/20261116232318_fix_invite_code_charset.sql',
     test: (source) =>
-      source.includes("v_input ~ '^BARB-[0-9A-HJ-NP-Z]{4}-[0-9A-HJ-NP-Z]{4}$'") &&
+      source.includes(
+        "v_input ~ '^BARB-[0-9A-HJ-NP-Z]{4}-[0-9A-HJ-NP-Z]{4}$'",
+      ) &&
       source.includes("v_input ~ '^[0-9A-F]{10}$'") &&
-      source.includes('revoke all on function public.join_barbershop_with_invite(text)') &&
-      source.includes('grant execute on function public.join_barbershop_with_invite(text)'),
+      source.includes(
+        'revoke all on function public.join_barbershop_with_invite(text)',
+      ) &&
+      source.includes(
+        'grant execute on function public.join_barbershop_with_invite(text)',
+      ),
   },
   {
     name: 'Marketplace order RPC includes delivery fields used by the API',
@@ -394,7 +415,7 @@ const checks = [
     name: 'Periodic reports are tenant-authorized, generated once after close and stored for history',
     file: 'app/api/periodic-reports/route.ts',
     test: (source) =>
-      source.includes("requireModuleContext(") &&
+      source.includes('requireModuleContext(') &&
       source.includes("'basic_dashboard'") &&
       source.includes('barbershop_period_reports') &&
       source.includes('getClosedReportPeriods') &&
@@ -495,8 +516,12 @@ const checks = [
       source.includes('barbershop_id uuid not null') &&
       source.includes('unique (barbershop_id, period_type, period_start)') &&
       source.includes('enable row level security') &&
-      source.includes('revoke all on public.barbershop_period_reports from anon, authenticated') &&
-      source.includes('grant all on public.barbershop_period_reports to service_role'),
+      source.includes(
+        'revoke all on public.barbershop_period_reports from anon, authenticated',
+      ) &&
+      source.includes(
+        'grant all on public.barbershop_period_reports to service_role',
+      ),
   },
   {
     name: 'Reports page separates service revenue from product sales and supports client rebooking analysis',
@@ -594,7 +619,9 @@ const checks = [
       source.includes(': null,') &&
       source.includes('product.name.length >= 1') &&
       source.includes('product.unit_price >= 0') &&
-      source.includes('Math.abs(product.stock_quantity * 1000 - Math.round(product.stock_quantity * 1000)) < 0.000001'),
+      source.includes(
+        'Math.abs(product.stock_quantity * 1000 - Math.round(product.stock_quantity * 1000)) < 0.000001',
+      ),
   },
   {
     name: 'Marketplace product update enforces the original three-day publication window',
@@ -735,7 +762,9 @@ const checks = [
         source.includes('window.history.replaceState') &&
         bootstrap >= 0 &&
         whopPixel > bootstrap &&
-        source.includes('enableGoogleTagManager={allowAnalytics && allowMarketing}') &&
+        source.includes(
+          'enableGoogleTagManager={allowAnalytics && allowMarketing}',
+        ) &&
         source.includes('<ConsentedAnalytics')
       );
     },
@@ -851,7 +880,9 @@ const checks = [
     file: 'app/barbershops/components/booking-drawer-canonical.tsx',
     test: (source) =>
       source.includes('selectedServiceIds') &&
-      source.includes('selectedServices.map((item) => item.name).join(\' + \')') &&
+      source.includes(
+        "selectedServices.map((item) => item.name).join(' + ')",
+      ) &&
       source.includes('serviceTotalDuration') &&
       source.includes('serviceTotalPrice') &&
       source.includes('serviceIds: selectedServiceIds'),
@@ -861,7 +892,9 @@ const checks = [
     file: 'app/api/shops/[id]/booking-data/route.ts',
     test: (source) =>
       source.includes('requestedServiceIds') &&
-      source.includes('requestedServiceIds.every((id) => canProfessionalPerformService') &&
+      source.includes(
+        'requestedServiceIds.every((id) => canProfessionalPerformService',
+      ) &&
       source.includes('selectedServiceItems.reduce') &&
       source.includes('serviceDuration + effectiveBuffer'),
   },
@@ -898,15 +931,21 @@ const checks = [
     name: 'Agenda API returns all services and the aggregated appointment price',
     file: 'app/api/appointments/route.ts',
     test: (source) =>
-      source.includes('appointment_service_items(service_id,service_name,service_price,position)') &&
-      source.includes("serviceItems.map((item: any) => item.service_name).join(' + ')") &&
+      source.includes(
+        'appointment_service_items(service_id,service_name,service_price,position)',
+      ) &&
+      source.includes(
+        "serviceItems.map((item: any) => item.service_name).join(' + ')",
+      ) &&
       source.includes('appointment.service_price'),
   },
   {
     name: 'Customer booking history preserves multi-service details and rebooking URLs',
     file: 'app/api/customer-portal/appointments/route.ts',
     test: (source) =>
-      source.includes('appointment_service_items ( service_id, service_name, service_price, duration_minutes, position )') &&
+      source.includes(
+        'appointment_service_items ( service_id, service_name, service_price, duration_minutes, position )',
+      ) &&
       source.includes("query.set('services', item.serviceIds.join(','))") &&
       source.includes('serviceNames:'),
   },
@@ -1090,7 +1129,9 @@ const checks = [
     name: 'Public booking creation respects automatic confirmation instead of confirming every booking',
     file: 'app/api/bookings/route.ts',
     test: (source) =>
-      source.includes("const bookingStatus = isPrepayment ? 'prepayment_pending' : 'pending'") &&
+      source.includes(
+        "const bookingStatus = isPrepayment ? 'prepayment_pending' : 'pending'",
+      ) &&
       source.includes('p_status: bookingStatus') &&
       source.includes("if (appointment.status === 'scheduled')") &&
       source.includes('else if (!isPrepayment)') &&
@@ -1216,7 +1257,9 @@ const checks = [
     name: 'Agenda do Victor mobile uses a centered banner and overlapping light service card with theme support',
     file: 'app/barbershops/[slug]/pro-booking-page.tsx',
     test: (source) =>
-      source.includes('data-pro-booking-theme={agendaHeroLayout ? pageTheme : undefined}') &&
+      source.includes(
+        'data-pro-booking-theme={agendaHeroLayout ? pageTheme : undefined}',
+      ) &&
       source.includes('data-pro-booking-theme="light"') &&
       source.includes('data-pro-booking-theme="dark"') &&
       source.includes('lg:hidden') &&
@@ -1250,10 +1293,16 @@ const checks = [
     name: 'Agenda do Victor passes barbershop closed weekdays to the booking drawer',
     file: 'app/agendadovictor/page.tsx',
     test: (source) =>
-      source.includes(".select('opening_time,closing_time,closed_days,time_limit_cancellation_hours,minimum_booking_notice_minutes')") &&
+      source.includes(
+        ".select('opening_time,closing_time,closed_days,time_limit_cancellation_hours,minimum_booking_notice_minutes')",
+      ) &&
       source.includes('closed_days: hours.closed_days') &&
-      source.includes('time_limit_cancellation_hours: hours.time_limit_cancellation_hours') &&
-      source.includes('minimum_booking_notice_minutes: hours.minimum_booking_notice_minutes'),
+      source.includes(
+        'time_limit_cancellation_hours: hours.time_limit_cancellation_hours',
+      ) &&
+      source.includes(
+        'minimum_booking_notice_minutes: hours.minimum_booking_notice_minutes',
+      ),
   },
   {
     name: 'Shared Pro booking drawer uses the light theme and preserves closed days',
@@ -1270,21 +1319,31 @@ const checks = [
       const normalized = source.replace(/\s+/g, ' ').trim();
       return (
         normalized.includes('const availableDays = days;') &&
-        normalized.includes('currentDayClosed = currentDay ? isDayOffForBookingDay(currentDay) || dayAvailability[currentDay.dateStr]?.closedDay === true : false') &&
-        normalized.includes('const [verifiedDayAvailabilityKey, setVerifiedDayAvailabilityKey] = useState<string | null>(null)') &&
-        normalized.includes('dayAvailabilityReady = verifiedDayAvailabilityKey === dayAvailabilityRequestKey') &&
+        normalized.includes(
+          'currentDayClosed = currentDay ? isDayOffForBookingDay(currentDay) || dayAvailability[currentDay.dateStr]?.closedDay === true : false',
+        ) &&
+        normalized.includes(
+          'const [verifiedDayAvailabilityKey, setVerifiedDayAvailabilityKey] = useState<string | null>(null)',
+        ) &&
+        normalized.includes(
+          'dayAvailabilityReady = verifiedDayAvailabilityKey === dayAvailabilityRequestKey',
+        ) &&
         normalized.includes('dayAvailabilityRequestKey = [') &&
         normalized.includes("days[days.length - 1]?.dateStr ?? ''") &&
-        normalized.includes('setVerifiedDayAvailabilityKey(dayAvailabilityRequestKey)') &&
+        normalized.includes(
+          'setVerifiedDayAvailabilityKey(dayAvailabilityRequestKey)',
+        ) &&
         normalized.includes('setVerifiedDayAvailabilityKey(null)') &&
         normalized.includes('days.every((day) => {') &&
-        normalized.includes('typeof status.available === \'boolean\'') &&
-        normalized.includes('typeof status.closedDay === \'boolean\'') &&
+        normalized.includes("typeof status.available === 'boolean'") &&
+        normalized.includes("typeof status.closedDay === 'boolean'") &&
         normalized.includes('!dayAvailabilityReady &&') &&
         normalized.includes('disabled={dayStatus.disabled}') &&
         normalized.includes('dayStatus.needsService') &&
         normalized.includes('Choose a service first to check availability.') &&
-        normalized.includes('Availability has not been fully verified yet. Please retry.') &&
+        normalized.includes(
+          'Availability has not been fully verified yet. Please retry.',
+        ) &&
         normalized.includes('Could not verify availability for every day.') &&
         normalized.includes('!dayAvailabilityError') &&
         normalized.includes('!dayAvailabilityReady ||') &&
@@ -1292,23 +1351,33 @@ const checks = [
         normalized.includes("t('bookingDrawer.retry')") &&
         normalized.includes('const nextOpenIndex = days.findIndex(') &&
         normalized.includes("availabilityOverview: '1'") &&
-        normalized.includes('dayAvailability[day.dateStr]?.available === true') &&
+        normalized.includes(
+          'dayAvailability[day.dateStr]?.available === true',
+        ) &&
         normalized.includes("'Sem vagas'") &&
         normalized.includes('Dias a vermelho: folga ou sem vagas') &&
         (normalized.includes('booking-data?date=') ||
-          normalized.includes("new URLSearchParams({ date: days[0].dateStr })") ||
-          normalized.includes('bookingQuery.set(\'locationId\', selectedLocationId)') ) &&
+          normalized.includes(
+            'new URLSearchParams({ date: days[0].dateStr })',
+          ) ||
+          normalized.includes(
+            "bookingQuery.set('locationId', selectedLocationId)",
+          )) &&
         normalized.includes('professional.id') &&
-        normalized.includes('setSelectedDayClosed(responseData.closedDay === true)') &&
-        normalized.includes('setSelectedDayClosed(cached.data.closedDay === true)') &&
+        normalized.includes(
+          'setSelectedDayClosed(responseData.closedDay === true)',
+        ) &&
+        normalized.includes(
+          'setSelectedDayClosed(cached.data.closedDay === true)',
+        ) &&
         normalized.includes('selectedDayClosed') &&
         normalized.includes('O barbeiro está de folga neste dia.') &&
-        normalized.includes('Escolhe outro dia para veres as próximas disponibilidades.') &&
+        normalized.includes(
+          'Escolhe outro dia para veres as próximas disponibilidades.',
+        ) &&
         normalized.includes('data-booking-theme={appearance}') &&
         source.includes('bookingDrawer.stepThreeService') &&
-        source.includes(
-          'Choose a service first to check availability.',
-        ) &&
+        source.includes('Choose a service first to check availability.') &&
         source.includes('selectedServiceIds') &&
         source.includes('selectedServices') &&
         source.includes('item.durationMinutes')
@@ -1542,8 +1611,9 @@ const checks = [
     name: 'Global route loading renders the route-specific responsive page skeleton',
     file: 'app/loading.tsx',
     test: (source) =>
-      source.includes("import { RouteSkeleton } from '@/components/ui/route-skeleton'") &&
-      source.includes('<RouteSkeleton />'),
+      source.includes(
+        "import { RouteSkeleton } from '@/components/ui/route-skeleton'",
+      ) && source.includes('<RouteSkeleton />'),
   },
   {
     name: 'Dashboard loading skeletons reuse the compact Silentra scissors animation',
@@ -1559,8 +1629,9 @@ const checks = [
     name: 'Dashboard route loading renders the dashboard home skeleton',
     file: 'app/dashboard/loading.tsx',
     test: (source) =>
-      source.includes("import { DashboardHomeSkeleton } from '@/app/dashboard/_components/dashboard-skeleton'") &&
-      source.includes('<DashboardHomeSkeleton />'),
+      source.includes(
+        "import { DashboardHomeSkeleton } from '@/app/dashboard/_components/dashboard-skeleton'",
+      ) && source.includes('<DashboardHomeSkeleton />'),
   },
   {
     name: 'Onboarding route loading uses the shared Silentra scissors loader',
@@ -1589,7 +1660,9 @@ const checks = [
       const normalized = source.replace(/\s+/g, ' ');
       return (
         normalized.includes('const isInitialLoad = !hasLoadedTransactions') &&
-        normalized.includes('!response.ok || !Array.isArray(body.transactions)') &&
+        normalized.includes(
+          '!response.ok || !Array.isArray(body.transactions)',
+        ) &&
         normalized.includes('setHasLoadedTransactions(true)') &&
         normalized.includes('if (accessLoading)') &&
         normalized.includes('if (!allowed)') &&
@@ -1606,7 +1679,9 @@ const checks = [
     file: 'app/api/dashboard/barbershop-deletion/request-code/route.ts',
     test: (source) =>
       source.includes('getCurrentUser(request)') &&
-      source.includes('verifyAccountPassword(user.email, password, captchaToken)') &&
+      source.includes(
+        'verifyAccountPassword(user.email, password, captchaToken)',
+      ) &&
       source.includes('consumePublicRateLimit') &&
       source.includes('sendBarbershopDeletionCodeEmail') &&
       source.includes('expiresInSeconds: 600'),
@@ -1652,13 +1727,17 @@ const checks = [
       source.includes("and u.role = 'owner'") &&
       source.includes('and u.barbershop_id is not null') &&
       source.includes('owner_already_has_barbershop') &&
-      source.includes('grant execute on function public.join_barbershop_with_invite(text)'),
+      source.includes(
+        'grant execute on function public.join_barbershop_with_invite(text)',
+      ),
   },
   {
     name: 'Invite join blocks linked team members from switching tenants through direct RPC calls',
     file: 'supabase/migrations/20261117120000_rework_team_invites_with_links_and_qr.sql',
     test: (source) =>
-      source.includes("raise exception 'already_team_member' using errcode = '22023'") &&
+      source.includes(
+        "raise exception 'already_team_member' using errcode = '22023'",
+      ) &&
       source.includes('u.barbershop_id is not null') &&
       source.includes('The frontend redirect is not an authorization rule'),
   },
@@ -1667,7 +1746,10 @@ const checks = [
     file: 'supabase/migrations/20261117001500_qualify_invite_professional_barbershop_columns.sql',
     test: (source) =>
       source.includes('from public.professionals as professional') &&
-      (source.split('professional.barbershop_id = v_invite.barbershop_id').length - 1) === 2 &&
+      source.split('professional.barbershop_id = v_invite.barbershop_id')
+        .length -
+        1 ===
+        2 &&
       !source.includes('where barbershop_id = v_invite.barbershop_id'),
   },
   {
@@ -1691,7 +1773,7 @@ const checks = [
         normalized.includes(') : slotsForSelection.length ? (') &&
         normalized.includes('selectedDayClosed') &&
         normalized.includes("t('bookingDrawer.noSlots')") &&
-        normalized.includes(".catch((reason) => {") &&
+        normalized.includes('.catch((reason) => {') &&
         normalized.includes("if (reason?.name !== 'AbortError')") &&
         normalized.includes('setError(') &&
         normalized.includes('setLoadingAvailability(false)') &&
@@ -1707,31 +1789,50 @@ const checks = [
     test: async (source) => {
       const normalized = source.replace(/\s+/g, ' ');
       const portugueseCatalog = await read('app/locales/pt.ts');
-      const customerBookings = portugueseCatalog.match(
-        /customerBookings:\\s*\\{([\\s\\S]*?)\\n  \\},\\n\\} as const;/,
-      )?.[1] ?? '';
+      const customerBookings =
+        portugueseCatalog.match(
+          /customerBookings:\\s*\\{([\\s\\S]*?)\\n  \\},\\n\\} as const;/,
+        )?.[1] ?? '';
       return (
         normalized.includes('!sessionEmail && loadError ? (') &&
         normalized.includes('role="alert"') &&
-        normalized.includes("copy('sessionErrorDescription', { message: loadError })") &&
-        normalized.includes("onClick={() => void load({ showLoading: false })}") &&
+        normalized.includes(
+          "copy('sessionErrorDescription', { message: loadError })",
+        ) &&
+        normalized.includes(
+          'onClick={() => void load({ showLoading: false })}',
+        ) &&
         normalized.includes('upcoming.length === 0') &&
-        customerBookings.includes('"noUpcomingTitle": "Ainda não tens marcações futuras"') &&
+        customerBookings.includes(
+          '"noUpcomingTitle": "Ainda não tens marcações futuras"',
+        ) &&
         normalized.includes('availabilityLoading ? (') &&
         normalized.includes('availabilityError ? (') &&
         normalized.includes('role="alert"') &&
-        normalized.includes("onClick={() => void getAvailability(reschedule, date)}") &&
+        normalized.includes(
+          'onClick={() => void getAvailability(reschedule, date)}',
+        ) &&
         normalized.includes('availability?.closedDay') &&
-        normalized.includes('availability && availability.availableSlots.length ? (') &&
-        customerBookings.includes('"noSlotsAvailable": "Não existem horários disponíveis neste dia. Volta atrás e escolhe outra data."') &&
+        normalized.includes(
+          'availability && availability.availableSlots.length ? (',
+        ) &&
+        customerBookings.includes(
+          '"noSlotsAvailable": "Não existem horários disponíveis neste dia. Volta atrás e escolhe outra data."',
+        ) &&
         normalized.includes('aria-pressed={selectedSlot === slot}') &&
-        customerBookings.includes('"confirmNewBooking": "Confirmar nova marcação"') &&
+        customerBookings.includes(
+          '"confirmNewBooking": "Confirmar nova marcação"',
+        ) &&
         normalized.includes('sm:rounded-t-3xl') &&
         normalized.includes('aria-labelledby="customer-appointment-details"') &&
         normalized.includes('id="customer-reschedule-title"') &&
         normalized.includes('id="customer-reschedule-description"') &&
-        customerBookings.includes('"rescheduleSuccess": "Marcação atualizada. O serviço, profissional e horário já estão atualizados."') &&
-        customerBookings.includes('"cancelSuccess": "Marcação cancelada. O estado já foi atualizado."')
+        customerBookings.includes(
+          '"rescheduleSuccess": "Marcação atualizada. O serviço, profissional e horário já estão atualizados."',
+        ) &&
+        customerBookings.includes(
+          '"cancelSuccess": "Marcação cancelada. O estado já foi atualizado."',
+        )
       );
     },
   },
@@ -1744,7 +1845,7 @@ const checks = [
         normalized.includes('appInstalled === false ? (') &&
         normalized.includes('onInstalledChange={setAppInstalled}') &&
         normalized.includes('aria-expanded={expanded}') &&
-        normalized.includes('setExpanded(method === \'DELETE\')') &&
+        normalized.includes("setExpanded(method === 'DELETE')") &&
         normalized.includes('setExpanded(body.enabled !== true)')
       );
     },
@@ -1755,8 +1856,9 @@ const checks = [
     test: (source) => {
       const normalized = source.replace(/\s+/g, ' ');
       return (
-        normalized.includes('onInstalledChange?: (installed: boolean) => void') &&
-        normalized.includes('onInstalledChange?.(isInstalled)')
+        normalized.includes(
+          'onInstalledChange?: (installed: boolean) => void',
+        ) && normalized.includes('onInstalledChange?.(isInstalled)')
       );
     },
   },
@@ -1768,8 +1870,8 @@ const checks = [
       return (
         normalized.includes('const loadConfig = useCallback(async () =>') &&
         normalized.includes('setLoadError(null)') &&
-        normalized.includes('typeof payload.slug !== \'string\'') &&
-        normalized.includes('typeof payload.canCustomize !== \'boolean\'') &&
+        normalized.includes("typeof payload.slug !== 'string'") &&
+        normalized.includes("typeof payload.canCustomize !== 'boolean'") &&
         normalized.includes('setLoadError(') &&
         normalized.includes(') : loadError ? (') &&
         normalized.includes('role=\"alert\"') &&
@@ -1796,10 +1898,10 @@ const checks = [
     name: 'Companion booking validates both customers and creates both appointments through an idempotent atomic API',
     file: 'app/api/bookings/group/route.ts',
     test: (source) =>
-      source.includes("get_effective_billing_plan_for_barbershop") &&
-      source.includes("create_group_booking_atomic") &&
-      source.includes("idempotency-key") &&
-      source.includes("isBeforeMinimumBookingNotice") &&
+      source.includes('get_effective_billing_plan_for_barbershop') &&
+      source.includes('create_group_booking_atomic') &&
+      source.includes('idempotency-key') &&
+      source.includes('isBeforeMinimumBookingNotice') &&
       source.includes('notifyBarbersOfNewBooking') &&
       source.includes('recordAppointmentActivity'),
   },
@@ -1808,8 +1910,12 @@ const checks = [
     file: 'supabase/migrations/20261222103000_atomic_group_public_bookings.sql',
     test: (source) =>
       source.includes('create table if not exists public.appointment_groups') &&
-      source.includes('create table if not exists public.appointment_group_members') &&
-      source.includes('create or replace function public.create_group_booking_atomic') &&
+      source.includes(
+        'create table if not exists public.appointment_group_members',
+      ) &&
+      source.includes(
+        'create or replace function public.create_group_booking_atomic',
+      ) &&
       source.includes('pg_advisory_xact_lock') &&
       source.includes('GROUP_BOOKING_IDEMPOTENCY_CONFLICT') &&
       source.includes('private.has_barbershop_permission'),

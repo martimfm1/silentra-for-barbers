@@ -12,16 +12,21 @@ export default function NotFound() {
 
   return (
     <main className="relative isolate flex min-h-svh w-full flex-col overflow-hidden bg-[#080b09] px-5 pb-6 pt-6 text-white sm:px-8 sm:pt-8 lg:px-12">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+      >
         <div className="absolute left-[62%] top-[43%] h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-500/[0.09] blur-[120px] sm:h-[48rem] sm:w-[48rem]" />
         <div className="absolute -left-48 bottom-[-18rem] h-[34rem] w-[34rem] rounded-full bg-emerald-950/60 blur-[110px]" />
         <div className="absolute -right-48 -top-56 h-[32rem] w-[32rem] rounded-full bg-teal-300/[0.05] blur-[110px]" />
         <div
           className="absolute inset-0 opacity-[0.14]"
           style={{
-            backgroundImage: 'radial-gradient(rgba(167,243,208,.42) 0.7px, transparent 0.7px)',
+            backgroundImage:
+              'radial-gradient(rgba(167,243,208,.42) 0.7px, transparent 0.7px)',
             backgroundSize: '28px 28px',
-            maskImage: 'radial-gradient(ellipse at 58% 48%, black 0%, transparent 76%)',
+            maskImage:
+              'radial-gradient(ellipse at 58% 48%, black 0%, transparent 76%)',
           }}
         />
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-200/30 to-transparent" />
@@ -71,7 +76,9 @@ export default function NotFound() {
 
           <h1 className="text-balance text-[clamp(3.2rem,7vw,6.6rem)] font-semibold leading-[0.94] tracking-[-0.075em]">
             <span className="block text-white">{t('notFound.titleLead')}</span>
-            <span className="mt-2 block text-emerald-300">{t('notFound.titleAccent')}</span>
+            <span className="mt-2 block text-emerald-300">
+              {t('notFound.titleAccent')}
+            </span>
           </h1>
 
           <p className="mx-auto mt-7 max-w-[440px] text-pretty text-sm leading-7 text-zinc-400 sm:text-base sm:leading-8 md:mx-0">
@@ -113,12 +120,24 @@ export default function NotFound() {
           <motion.div
             className="absolute inset-[15%] rounded-full border border-dashed border-white/[0.12]"
             animate={reducedMotion ? undefined : { rotate: 360 }}
-            transition={reducedMotion ? undefined : { duration: 46, repeat: Infinity, ease: 'linear' }}
+            transition={
+              reducedMotion
+                ? undefined
+                : { duration: 46, repeat: Infinity, ease: 'linear' }
+            }
           />
           <motion.div
             className="absolute right-[13%] top-[18%] size-2 rounded-full bg-emerald-200 shadow-[0_0_22px_7px_rgba(110,231,183,.45)]"
-            animate={reducedMotion ? undefined : { y: [0, -8, 0], opacity: [0.55, 1, 0.55] }}
-            transition={reducedMotion ? undefined : { duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+            animate={
+              reducedMotion
+                ? undefined
+                : { y: [0, -8, 0], opacity: [0.55, 1, 0.55] }
+            }
+            transition={
+              reducedMotion
+                ? undefined
+                : { duration: 4.5, repeat: Infinity, ease: 'easeInOut' }
+            }
           />
           <div className="absolute inset-[22%] rounded-full bg-emerald-400/[0.09] blur-[55px]" />
 
@@ -130,8 +149,16 @@ export default function NotFound() {
 
           <motion.div
             className="relative z-10 w-[54%] max-w-[290px]"
-            animate={reducedMotion ? undefined : { y: [0, -9, 0], rotateZ: [-1, 1, -1] }}
-            transition={reducedMotion ? undefined : { duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+            animate={
+              reducedMotion
+                ? undefined
+                : { y: [0, -9, 0], rotateZ: [-1, 1, -1] }
+            }
+            transition={
+              reducedMotion
+                ? undefined
+                : { duration: 7, repeat: Infinity, ease: 'easeInOut' }
+            }
           >
             <div className="absolute inset-0 translate-x-3 translate-y-3 rounded-[2rem] border border-emerald-400/15 bg-emerald-950/70 shadow-2xl" />
             <div className="absolute inset-0 translate-x-1.5 translate-y-1.5 rounded-[2rem] border border-white/10 bg-[#0b1711]" />
@@ -152,8 +179,12 @@ export default function NotFound() {
           </motion.div>
 
           <div className="absolute bottom-[13%] left-[5%] hidden rounded-xl border border-white/10 bg-[#0c1511]/85 px-4 py-3 shadow-[0_18px_45px_rgba(0,0,0,.3)] backdrop-blur-xl sm:block">
-            <p className="font-mono text-[8px] uppercase tracking-[0.2em] text-zinc-500">SILENTRA / 404</p>
-            <p className="mt-1 text-[11px] font-medium tracking-wide text-emerald-100/90">{t('notFound.sceneNote')}</p>
+            <p className="font-mono text-[8px] uppercase tracking-[0.2em] text-zinc-500">
+              SILENTRA / 404
+            </p>
+            <p className="mt-1 text-[11px] font-medium tracking-wide text-emerald-100/90">
+              {t('notFound.sceneNote')}
+            </p>
           </div>
           <div className="absolute right-[4%] top-[15%] hidden rounded-full border border-emerald-200/15 bg-emerald-300/[0.07] px-3 py-2 text-[8px] font-semibold uppercase tracking-[0.2em] text-emerald-100/75 backdrop-blur-xl sm:block">
             {t('notFound.sceneTag')}

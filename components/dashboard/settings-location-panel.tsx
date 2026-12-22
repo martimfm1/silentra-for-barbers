@@ -1,7 +1,14 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, CheckCircle2, MapPin, RefreshCw, Save, Search } from 'lucide-react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  MapPin,
+  RefreshCw,
+  Save,
+  Search,
+} from 'lucide-react';
 import {
   AddressAutocomplete,
   type AddressSuggestion,
@@ -131,10 +138,18 @@ export function SettingsLocationPanel({
     }
   };
 
-  if (loading || (!isCurrentBarbershopLoaded && !hasCurrentBarbershopLoadError)) {
+  if (
+    loading ||
+    (!isCurrentBarbershopLoaded && !hasCurrentBarbershopLoadError)
+  ) {
     return (
       <Card className="border-white/10 bg-black/40" aria-busy="true">
-        <CardContent className="space-y-3 p-5" aria-busy="true"><Skeleton className="h-5 w-40" /><Skeleton className="h-4 w-full max-w-sm" /><Skeleton className="h-10 w-full rounded-xl" /><Skeleton className="h-10 w-2/3 rounded-xl" /></CardContent>
+        <CardContent className="space-y-3 p-5" aria-busy="true">
+          <Skeleton className="h-5 w-40" />
+          <Skeleton className="h-4 w-full max-w-sm" />
+          <Skeleton className="h-10 w-full rounded-xl" />
+          <Skeleton className="h-10 w-2/3 rounded-xl" />
+        </CardContent>
       </Card>
     );
   }
@@ -144,10 +159,16 @@ export function SettingsLocationPanel({
       <Card className="border-amber-300/20 bg-amber-300/[0.04]">
         <CardContent className="flex min-h-32 flex-col items-center justify-center gap-3 p-5 text-center">
           <div role="alert" className="flex flex-col items-center gap-2">
-            <AlertTriangle className="size-6 text-amber-200" aria-hidden="true" />
+            <AlertTriangle
+              className="size-6 text-amber-200"
+              aria-hidden="true"
+            />
             <p className="text-sm text-muted-foreground">{loadError}</p>
           </div>
-          <Button variant="outline" onClick={() => setRetryKey((key) => key + 1)}>
+          <Button
+            variant="outline"
+            onClick={() => setRetryKey((key) => key + 1)}
+          >
             <RefreshCw className="mr-2 size-4" aria-hidden="true" />
             {t('common.retry')}
           </Button>
@@ -173,7 +194,9 @@ export function SettingsLocationPanel({
             role="alert"
             className="flex flex-col gap-3 rounded-xl border border-amber-300/20 bg-amber-300/[0.04] p-3 sm:flex-row sm:items-center sm:justify-between"
           >
-            <p className="text-xs leading-5 text-muted-foreground">{loadError}</p>
+            <p className="text-xs leading-5 text-muted-foreground">
+              {loadError}
+            </p>
             <Button
               variant="outline"
               size="sm"

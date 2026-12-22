@@ -22,19 +22,33 @@ async function GET__unobserved(req: Request, { params }: Params) {
     }
 
     const requestedLocationId = new URL(req.url).searchParams.get('locationId');
-    const locationFilter = requestedLocationId && t.locationIds.includes(requestedLocationId)
-      ? requestedLocationId
-      : null;
-    const scopedLocationIds = t.scopeType === 'locations'
-      ? (locationFilter ? [locationFilter] : t.locationIds)
-      : locationFilter ? [locationFilter] : null;
-    if ((requestedLocationId && !locationFilter) || (t.scopeType === 'locations' && !scopedLocationIds?.length)) {
-      return NextResponse.json({ error: 'Localização não autorizada.' }, { status: 403 });
+    const locationFilter =
+      requestedLocationId && t.locationIds.includes(requestedLocationId)
+        ? requestedLocationId
+        : null;
+    const scopedLocationIds =
+      t.scopeType === 'locations'
+        ? locationFilter
+          ? [locationFilter]
+          : t.locationIds
+        : locationFilter
+          ? [locationFilter]
+          : null;
+    if (
+      (requestedLocationId && !locationFilter) ||
+      (t.scopeType === 'locations' && !scopedLocationIds?.length)
+    ) {
+      return NextResponse.json(
+        { error: 'Localização não autorizada.' },
+        { status: 403 },
+      );
     }
 
     let appointmentsQuery = t.admin
       .from('appointments')
-      .select('id, date_hour, status, service_price, value_products, payment_method, service_id, professional_id, description_products, created_at, services(name,price), professionals(name)')
+      .select(
+        'id, date_hour, status, service_price, value_products, payment_method, service_id, professional_id, description_products, created_at, services(name,price), professionals(name)',
+      )
       .eq('barbershop_id', t.barbershopId)
       .eq('client_id', clientId)
       .lte('date_hour', new Date().toISOString())
@@ -42,7 +56,9 @@ async function GET__unobserved(req: Request, { params }: Params) {
       .limit(100);
     let upcomingAppointmentsQuery = t.admin
       .from('appointments')
-      .select('id, date_hour, status, service_price, value_products, payment_method, service_id, professional_id, description_products, created_at, services(name,price), professionals(name)')
+      .select(
+        'id, date_hour, status, service_price, value_products, payment_method, service_id, professional_id, description_products, created_at, services(name,price), professionals(name)',
+      )
       .eq('barbershop_id', t.barbershopId)
       .eq('client_id', clientId)
       .in('status', ['pending', 'scheduled'])
@@ -51,8 +67,14 @@ async function GET__unobserved(req: Request, { params }: Params) {
       .limit(20);
 
     if (scopedLocationIds) {
-      appointmentsQuery = appointmentsQuery.in('location_id', scopedLocationIds);
-      upcomingAppointmentsQuery = upcomingAppointmentsQuery.in('location_id', scopedLocationIds);
+      appointmentsQuery = appointmentsQuery.in(
+        'location_id',
+        scopedLocationIds,
+      );
+      upcomingAppointmentsQuery = upcomingAppointmentsQuery.in(
+        'location_id',
+        scopedLocationIds,
+      );
     }
 
     const totalSpentPromise = scopedLocationIds
@@ -83,7 +105,9 @@ async function GET__unobserved(req: Request, { params }: Params) {
     ] = await Promise.all([
       t.admin
         .from('users')
-        .select('id, name_complete, name, email, num_phone, birth_date, style_notes, created_at')
+        .select(
+          'id, name_complete, name, email, num_phone, birth_date, style_notes, created_at',
+        )
         .eq('id', clientId)
         .eq('barbershop_id', t.barbershopId)
         .eq('role', 'client')
@@ -100,23 +124,44 @@ async function GET__unobserved(req: Request, { params }: Params) {
     ]);
 
     if (clientError)
-      return NextResponse.json({ error: 'Failed to load client' }, { status: 500 });
+      return NextResponse.json(
+        { error: 'Failed to load client' },
+        { status: 500 },
+      );
     if (!client)
       return NextResponse.json({ error: 'Client not found' }, { status: 404 });
     if (appointmentError || upcomingAppointmentError)
-      return NextResponse.json({ error: 'Failed to load client bookings' }, { status: 500 });
+      return NextResponse.json(
+        { error: 'Failed to load client bookings' },
+        { status: 500 },
+      );
     if (completedAppointmentsTotalResult.error) {
-      console.error('[CRM_CLIENT_TOTAL_SPENT_ERROR]', completedAppointmentsTotalResult.error.code ?? 'UNKNOWN');
-      return NextResponse.json({ error: 'Failed to calculate client spending' }, { status: 503 });
+      console.error(
+        '[CRM_CLIENT_TOTAL_SPENT_ERROR]',
+        completedAppointmentsTotalResult.error.code ?? 'UNKNOWN',
+      );
+      return NextResponse.json(
+        { error: 'Failed to calculate client spending' },
+        { status: 503 },
+      );
     }
 
-    const insightsAvailable = !clientInsightsResult.error && clientInsightsResult.data !== null;
+    const insightsAvailable =
+      !clientInsightsResult.error && clientInsightsResult.data !== null;
     if (!insightsAvailable && !scopedLocationIds) {
-      console.error('[CRM_CLIENT_INSIGHTS_ERROR]', clientInsightsResult.error?.code ?? 'EMPTY_RESULT');
+      console.error(
+        '[CRM_CLIENT_INSIGHTS_ERROR]',
+        clientInsightsResult.error?.code ?? 'EMPTY_RESULT',
+      );
     }
-    const completedAppointmentsTotal = Number(completedAppointmentsTotalResult.data ?? 0);
+    const completedAppointmentsTotal = Number(
+      completedAppointmentsTotalResult.data ?? 0,
+    );
     if (!Number.isFinite(completedAppointmentsTotal))
-      return NextResponse.json({ error: 'Failed to calculate client spending' }, { status: 503 });
+      return NextResponse.json(
+        { error: 'Failed to calculate client spending' },
+        { status: 503 },
+      );
 
     return NextResponse.json(
       {
@@ -126,14 +171,19 @@ async function GET__unobserved(req: Request, { params }: Params) {
         totalSpent: Math.round(completedAppointmentsTotal * 100) / 100,
         insights: clientInsightsResult.data ?? null,
         insightsAvailable,
-        tags: (tags ?? []).map((assignment) => assignment.customer_tags).filter(Boolean),
+        tags: (tags ?? [])
+          .map((assignment) => assignment.customer_tags)
+          .filter(Boolean),
       },
       { headers: { 'Cache-Control': 'no-store' } },
     );
   } catch (error) {
     const authorization = moduleErrorResponse(error);
     if (authorization) return authorization;
-    console.error('[CRM_CLIENT_DETAIL_ERROR]', error instanceof Error ? error.name : 'UNKNOWN');
+    console.error(
+      '[CRM_CLIENT_DETAIL_ERROR]',
+      error instanceof Error ? error.name : 'UNKNOWN',
+    );
     return NextResponse.json(
       { error: 'Não foi possível carregar os dados deste cliente.' },
       { status: 500, headers: { 'Cache-Control': 'no-store' } },
@@ -141,4 +191,7 @@ async function GET__unobserved(req: Request, { params }: Params) {
   }
 }
 
-export const GET = withApiObservability('/api/crm/clients/[clientId]', GET__unobserved);
+export const GET = withApiObservability(
+  '/api/crm/clients/[clientId]',
+  GET__unobserved,
+);

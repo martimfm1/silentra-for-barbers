@@ -2,7 +2,10 @@ import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 import { sendBookingConfirmationEmail } from '@/lib/brevo/brevo';
-import { classifyEmailDelivery, recordAppointmentNotificationDelivery } from '@/lib/appointments/activity';
+import {
+  classifyEmailDelivery,
+  recordAppointmentNotificationDelivery,
+} from '@/lib/appointments/activity';
 
 export const runtime = 'nodejs';
 
@@ -135,7 +138,8 @@ async function POST__unobserved(
         {
           success: false,
           emailSent: false,
-          error: 'A marcação não tem um endereço de email válido para o cliente.',
+          error:
+            'A marcação não tem um endereço de email válido para o cliente.',
         },
         { status: 422 },
       );
@@ -205,13 +209,19 @@ async function POST__unobserved(
       barbershopId,
       appointmentId: appointment.id,
       channel: 'email',
-      type: appointment.status === 'scheduled' ? 'booking_confirmation' : 'booking_request',
+      type:
+        appointment.status === 'scheduled'
+          ? 'booking_confirmation'
+          : 'booking_request',
       provider: 'brevo',
       status: classifyEmailDelivery(result),
       attemptedCount: 1,
       sentCount: result.success ? 1 : 0,
-      failedCount: !result.success && classifyEmailDelivery(result) === 'failed' ? 1 : 0,
-      errorCode: result.success ? null : result.errorCode ?? 'EMAIL_SEND_FAILED',
+      failedCount:
+        !result.success && classifyEmailDelivery(result) === 'failed' ? 1 : 0,
+      errorCode: result.success
+        ? null
+        : (result.errorCode ?? 'EMAIL_SEND_FAILED'),
     });
 
     if (!result.success) {
@@ -239,7 +249,11 @@ async function POST__unobserved(
       error instanceof Error ? error.message : 'unknown',
     );
     return NextResponse.json(
-      { success: false, emailSent: false, error: 'Erro interno ao enviar o email.' },
+      {
+        success: false,
+        emailSent: false,
+        error: 'Erro interno ao enviar o email.',
+      },
       { status: 500 },
     );
   }

@@ -589,8 +589,6 @@ export default function MarketplaceOrdersPage() {
           </div>
         )}
       </div>
-
-
     </div>
   );
 }

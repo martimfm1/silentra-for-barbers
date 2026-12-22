@@ -237,7 +237,10 @@ export async function dispatchSubscriptionExpiryReminder(
     expiresAt: event.period_end,
     daysRemaining: event.days_before,
     locale,
-    dashboardUrl: new URL('/dashboard/billing', getBillingEmailBaseUrl()).toString(),
+    dashboardUrl: new URL(
+      '/dashboard/billing',
+      getBillingEmailBaseUrl(),
+    ).toString(),
   });
   const result = await sendEmail(
     { email: recipient, userId: owner.id },

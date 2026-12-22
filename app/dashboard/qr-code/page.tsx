@@ -2,7 +2,16 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
-import { AlertTriangle, Check, Copy, Download, Printer, QrCode, RefreshCw, Share2 } from 'lucide-react';
+import {
+  AlertTriangle,
+  Check,
+  Copy,
+  Download,
+  Printer,
+  QrCode,
+  RefreshCw,
+  Share2,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { ManagementPageHeader } from '@/app/dashboard/_components/shared/ManagementPageHeader';
 import { Button } from '@/components/ui/button';
@@ -48,16 +57,32 @@ function WalkInCheckInQrCard() {
       });
       const payload = await response.json().catch(() => null);
       if (!response.ok || !payload || typeof payload.url !== 'string') {
-        throw new Error(payload?.error || 'Não foi possível carregar o QR de check-in.');
+        throw new Error(
+          payload?.error || 'Não foi possível carregar o QR de check-in.',
+        );
       }
       setConfig({
         enabled: payload.enabled === true,
         url: payload.url,
-        waitTimeAdjustmentMinutes: Number.isInteger(payload.waitTimeAdjustmentMinutes) ? payload.waitTimeAdjustmentMinutes : 0,
+        waitTimeAdjustmentMinutes: Number.isInteger(
+          payload.waitTimeAdjustmentMinutes,
+        )
+          ? payload.waitTimeAdjustmentMinutes
+          : 0,
       });
-      setAdjustmentInput(String(Number.isInteger(payload.waitTimeAdjustmentMinutes) ? payload.waitTimeAdjustmentMinutes : 0));
+      setAdjustmentInput(
+        String(
+          Number.isInteger(payload.waitTimeAdjustmentMinutes)
+            ? payload.waitTimeAdjustmentMinutes
+            : 0,
+        ),
+      );
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Não foi possível carregar o QR de check-in.');
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : 'Não foi possível carregar o QR de check-in.',
+      );
     } finally {
       setLoading(false);
     }
@@ -77,17 +102,24 @@ function WalkInCheckInQrCard() {
       width: 720,
       margin: 2,
       errorCorrectionLevel: 'M',
-    }).then((value) => {
-      if (active) setPng(value);
-    }).catch(() => {
-      if (active) setError('Não foi possível gerar a imagem do QR de check-in.');
-    });
+    })
+      .then((value) => {
+        if (active) setPng(value);
+      })
+      .catch(() => {
+        if (active)
+          setError('Não foi possível gerar a imagem do QR de check-in.');
+      });
     return () => {
       active = false;
     };
   }, [config?.url]);
 
-  const update = async (changes: { enabled?: boolean; rotate?: boolean; waitTimeAdjustmentMinutes?: number }) => {
+  const update = async (changes: {
+    enabled?: boolean;
+    rotate?: boolean;
+    waitTimeAdjustmentMinutes?: number;
+  }) => {
     setSaving(true);
     setError(null);
     try {
@@ -98,16 +130,32 @@ function WalkInCheckInQrCard() {
       });
       const payload = await response.json().catch(() => null);
       if (!response.ok || !payload || typeof payload.url !== 'string') {
-        throw new Error(payload?.error || 'Não foi possível guardar o QR de check-in.');
+        throw new Error(
+          payload?.error || 'Não foi possível guardar o QR de check-in.',
+        );
       }
       setConfig({
         enabled: payload.enabled === true,
         url: payload.url,
-        waitTimeAdjustmentMinutes: Number.isInteger(payload.waitTimeAdjustmentMinutes) ? payload.waitTimeAdjustmentMinutes : 0,
+        waitTimeAdjustmentMinutes: Number.isInteger(
+          payload.waitTimeAdjustmentMinutes,
+        )
+          ? payload.waitTimeAdjustmentMinutes
+          : 0,
       });
-      setAdjustmentInput(String(Number.isInteger(payload.waitTimeAdjustmentMinutes) ? payload.waitTimeAdjustmentMinutes : 0));
+      setAdjustmentInput(
+        String(
+          Number.isInteger(payload.waitTimeAdjustmentMinutes)
+            ? payload.waitTimeAdjustmentMinutes
+            : 0,
+        ),
+      );
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Não foi possível guardar o QR de check-in.');
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : 'Não foi possível guardar o QR de check-in.',
+      );
     } finally {
       setSaving(false);
     }
@@ -118,7 +166,8 @@ function WalkInCheckInQrCard() {
       <CardHeader>
         <CardTitle>Check-in presencial por QR Code</CardTitle>
         <CardDescription>
-          Os clientes podem entrar na fila ao chegar à barbearia, sem criar conta nem fazer uma marcação online.
+          Os clientes podem entrar na fila ao chegar à barbearia, sem criar
+          conta nem fazer uma marcação online.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-6 md:grid-cols-[220px_1fr]">
@@ -126,17 +175,29 @@ function WalkInCheckInQrCard() {
           {loading ? (
             <Skeleton className="size-44" />
           ) : png ? (
-            <img src={png} alt="QR Code para check-in presencial" className="aspect-square w-full max-w-48" />
+            <img
+              src={png}
+              alt="QR Code para check-in presencial"
+              className="aspect-square w-full max-w-48"
+            />
           ) : (
-            <div className="text-center text-xs text-zinc-500">QR indisponível</div>
+            <div className="text-center text-xs text-zinc-500">
+              QR indisponível
+            </div>
           )}
         </div>
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm font-medium text-zinc-200">Estado do check-in</span>
-            <span className={config?.enabled
-              ? 'rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-xs text-emerald-300'
-              : 'rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-zinc-400'}>
+            <span className="text-sm font-medium text-zinc-200">
+              Estado do check-in
+            </span>
+            <span
+              className={
+                config?.enabled
+                  ? 'rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-xs text-emerald-300'
+                  : 'rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-zinc-400'
+              }
+            >
               {config?.enabled ? 'Ativo' : 'Pausado'}
             </span>
           </div>
@@ -146,8 +207,13 @@ function WalkInCheckInQrCard() {
               : 'Imprime este código e coloca-o na receção. A fila fica disponível na agenda da equipa.'}
           </p>
           <div className="max-w-sm space-y-2 rounded-xl border border-white/10 bg-white/[0.025] p-3">
-            <label htmlFor="walk-in-wait-adjustment" className="text-sm font-medium text-zinc-200">
-              {isEnglish ? 'Manual wait adjustment (minutes)' : 'Ajuste manual da espera (minutos)'}
+            <label
+              htmlFor="walk-in-wait-adjustment"
+              className="text-sm font-medium text-zinc-200"
+            >
+              {isEnglish
+                ? 'Manual wait adjustment (minutes)'
+                : 'Ajuste manual da espera (minutos)'}
             </label>
             <div className="flex gap-2">
               <Input
@@ -164,13 +230,28 @@ function WalkInCheckInQrCard() {
               <Button
                 type="button"
                 variant="outline"
-                disabled={loading || saving || !config || !/^-?\d+$/.test(adjustmentInput) || Number(adjustmentInput) < -180 || Number(adjustmentInput) > 180 || Number(adjustmentInput) === config.waitTimeAdjustmentMinutes}
-                onClick={() => void update({ waitTimeAdjustmentMinutes: Number(adjustmentInput) })}
+                disabled={
+                  loading ||
+                  saving ||
+                  !config ||
+                  !/^-?\d+$/.test(adjustmentInput) ||
+                  Number(adjustmentInput) < -180 ||
+                  Number(adjustmentInput) > 180 ||
+                  Number(adjustmentInput) === config.waitTimeAdjustmentMinutes
+                }
+                onClick={() =>
+                  void update({
+                    waitTimeAdjustmentMinutes: Number(adjustmentInput),
+                  })
+                }
               >
                 {isEnglish ? 'Save' : 'Guardar'}
               </Button>
             </div>
-            <p id="walk-in-wait-adjustment-hint" className="text-xs text-zinc-500">
+            <p
+              id="walk-in-wait-adjustment-hint"
+              className="text-xs text-zinc-500"
+            >
               {isEnglish
                 ? 'Adds or subtracts up to 180 minutes from reliable estimates. Estimates stay hidden when queue data is incomplete.'
                 : 'Adiciona ou retira até 180 minutos às estimativas fiáveis. A estimativa fica oculta quando faltam dados.'}
@@ -178,33 +259,54 @@ function WalkInCheckInQrCard() {
           </div>
           {config?.url && (
             <div className="flex min-w-0 gap-2">
-              <Input value={config.url} readOnly aria-label="Link público de check-in" />
+              <Input
+                value={config.url}
+                readOnly
+                aria-label="Link público de check-in"
+              />
               <Button
                 type="button"
                 variant="outline"
                 size="icon"
-                onClick={() => void navigator.clipboard.writeText(config.url).then(() => toast.success('Link copiado.')).catch(() => toast.error('Não foi possível copiar o link.'))}
+                onClick={() =>
+                  void navigator.clipboard
+                    .writeText(config.url)
+                    .then(() => toast.success('Link copiado.'))
+                    .catch(() => toast.error('Não foi possível copiar o link.'))
+                }
                 aria-label="Copiar link de check-in"
               >
                 <Copy className="size-4" />
               </Button>
             </div>
           )}
-          {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
+          {error && (
+            <p role="alert" className="text-sm text-red-300">
+              {error}
+            </p>
+          )}
           <div className="flex flex-wrap gap-2">
             <Button
               type="button"
               disabled={loading || saving || !config}
               onClick={() => void update({ enabled: !config?.enabled })}
             >
-              {saving ? 'A guardar…' : config?.enabled ? 'Pausar check-in' : 'Ativar check-in'}
+              {saving
+                ? 'A guardar…'
+                : config?.enabled
+                  ? 'Pausar check-in'
+                  : 'Ativar check-in'}
             </Button>
             <Button
               type="button"
               variant="outline"
               disabled={loading || saving || !config}
               onClick={() => {
-                if (window.confirm('Ao gerar um novo QR, o código antigo deixa de funcionar. Queres continuar?')) {
+                if (
+                  window.confirm(
+                    'Ao gerar um novo QR, o código antigo deixa de funcionar. Queres continuar?',
+                  )
+                ) {
                   void update({ rotate: true });
                 }
               }}
@@ -259,16 +361,14 @@ export default function QrCodePage() {
       const response = await fetch('/api/barbershops/qr-code', {
         cache: 'no-store',
       });
-      const payload = (await response.json().catch(() => null)) as
-        | {
-            slug?: unknown;
-            name?: unknown;
-            text?: unknown;
-            canCustomize?: unknown;
-            publicUrl?: unknown;
-            error?: string;
-          }
-        | null;
+      const payload = (await response.json().catch(() => null)) as {
+        slug?: unknown;
+        name?: unknown;
+        text?: unknown;
+        canCustomize?: unknown;
+        publicUrl?: unknown;
+        error?: string;
+      } | null;
       if (
         !response.ok ||
         !payload ||
@@ -442,9 +542,14 @@ export default function QrCodePage() {
           <Card className="border-amber-300/20 bg-amber-300/[0.04]">
             <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
               <div role="alert" className="flex flex-col items-center gap-2">
-                <AlertTriangle className="size-7 text-amber-200" aria-hidden="true" />
+                <AlertTriangle
+                  className="size-7 text-amber-200"
+                  aria-hidden="true"
+                />
                 <h2 className="font-medium">{t('qrCodePage.loadError')}</h2>
-                <p className="max-w-lg text-sm text-muted-foreground">{loadError}</p>
+                <p className="max-w-lg text-sm text-muted-foreground">
+                  {loadError}
+                </p>
               </div>
               <Button onClick={() => void loadConfig()} disabled={loading}>
                 <RefreshCw className="mr-2 size-4" aria-hidden="true" />

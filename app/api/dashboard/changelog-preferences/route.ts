@@ -8,14 +8,18 @@ export const dynamic = 'force-dynamic';
 
 async function resolveUser() {
   const supabase = await createClient();
-  const { data: { user }, error } = await supabase.auth.getUser();
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
   if (error || !user) return { supabase, user: null };
   return { supabase, user };
 }
 
 async function GET__unobserved() {
   const { supabase, user } = await resolveUser();
-  if (!user) return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 });
+  if (!user)
+    return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 });
 
   const { data, error } = await supabase
     .from('user_changelog_preferences')
@@ -25,24 +29,33 @@ async function GET__unobserved() {
 
   if (error) {
     console.error('[CHANGELOG_PREFERENCES_GET]', error.message);
-    return NextResponse.json({ error: 'Não foi possível carregar as preferências.' }, { status: 503 });
+    return NextResponse.json(
+      { error: 'Não foi possível carregar as preferências.' },
+      { status: 503 },
+    );
   }
 
-  return NextResponse.json({
-    dashboardEnabled: data?.dashboard_enabled === true,
-    dismissedCampaignId: data?.dismissed_campaign_id ?? null,
-  }, {
-    headers: { 'Cache-Control': 'private, no-store' },
-  });
+  return NextResponse.json(
+    {
+      dashboardEnabled: data?.dashboard_enabled === true,
+      dismissedCampaignId: data?.dismissed_campaign_id ?? null,
+    },
+    {
+      headers: { 'Cache-Control': 'private, no-store' },
+    },
+  );
 }
 
 async function POST__unobserved(request: Request) {
-  try { assertSameOrigin(request); } catch {
+  try {
+    assertSameOrigin(request);
+  } catch {
     return NextResponse.json({ error: 'Pedido inválido.' }, { status: 403 });
   }
 
   const { supabase, user } = await resolveUser();
-  if (!user) return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 });
+  if (!user)
+    return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 });
 
   const bodyResult = await readJsonObject(request, {
     maxBytes: 1024,
@@ -50,10 +63,16 @@ async function POST__unobserved(request: Request) {
   });
   if (!bodyResult.ok) return bodyResult.response;
 
-  const campaignId = typeof bodyResult.value.campaignId === 'string' ? bodyResult.value.campaignId : null;
+  const campaignId =
+    typeof bodyResult.value.campaignId === 'string'
+      ? bodyResult.value.campaignId
+      : null;
   const dashboardEnabled = bodyResult.value.dashboardEnabled;
   if (campaignId === null && typeof dashboardEnabled !== 'boolean') {
-    return NextResponse.json({ error: 'Preferência inválida.' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'Preferência inválida.' },
+      { status: 400 },
+    );
   }
   if (campaignId !== null && !/^[a-z0-9][a-z0-9-]{2,79}$/.test(campaignId)) {
     return NextResponse.json({ error: 'Campanha inválida.' }, { status: 400 });
@@ -65,7 +84,8 @@ async function POST__unobserved(request: Request) {
     update.dismissed_campaign_id = campaignId;
     update.dismissed_at = now;
   }
-  if (typeof dashboardEnabled === 'boolean') update.dashboard_enabled = dashboardEnabled;
+  if (typeof dashboardEnabled === 'boolean')
+    update.dashboard_enabled = dashboardEnabled;
 
   // Update only the submitted columns so dismissing the banner never resets opt-in.
   const { data: updated, error: updateError } = await supabase
@@ -83,7 +103,8 @@ async function POST__unobserved(request: Request) {
         user_id: user.id,
         dismissed_campaign_id: campaignId,
         dismissed_at: campaignId !== null ? now : null,
-        dashboard_enabled: typeof dashboardEnabled === 'boolean' ? dashboardEnabled : false,
+        dashboard_enabled:
+          typeof dashboardEnabled === 'boolean' ? dashboardEnabled : false,
         updated_at: now,
       });
     error = insertError;
@@ -99,16 +120,28 @@ async function POST__unobserved(request: Request) {
 
   if (error) {
     console.error('[CHANGELOG_PREFERENCES_POST]', error.message);
-    return NextResponse.json({ error: 'Não foi possível guardar a preferência.' }, { status: 503 });
+    return NextResponse.json(
+      { error: 'Não foi possível guardar a preferência.' },
+      { status: 503 },
+    );
   }
 
-  return NextResponse.json({
-    ...(campaignId !== null ? { dismissedCampaignId: campaignId } : {}),
-    ...(typeof dashboardEnabled === 'boolean' ? { dashboardEnabled } : {}),
-  }, {
-    headers: { 'Cache-Control': 'private, no-store' },
-  });
+  return NextResponse.json(
+    {
+      ...(campaignId !== null ? { dismissedCampaignId: campaignId } : {}),
+      ...(typeof dashboardEnabled === 'boolean' ? { dashboardEnabled } : {}),
+    },
+    {
+      headers: { 'Cache-Control': 'private, no-store' },
+    },
+  );
 }
 
-export const GET = withApiObservability('/api/dashboard/changelog-preferences', GET__unobserved);
-export const POST = withApiObservability('/api/dashboard/changelog-preferences', POST__unobserved);
+export const GET = withApiObservability(
+  '/api/dashboard/changelog-preferences',
+  GET__unobserved,
+);
+export const POST = withApiObservability(
+  '/api/dashboard/changelog-preferences',
+  POST__unobserved,
+);

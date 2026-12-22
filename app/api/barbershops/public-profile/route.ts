@@ -49,7 +49,9 @@ async function GET__unobserved(request: Request) {
     const user = await getCurrentUser(request);
     if (!user) return jsonError('Não autenticado.', 401);
     const tenant = await BarbershopStripeService.getTenantContext(user.id);
-    const plan = await BarbershopStripeService.getEffectivePlanSnapshot(tenant.barbershopId);
+    const plan = await BarbershopStripeService.getEffectivePlanSnapshot(
+      tenant.barbershopId,
+    );
     const database = createAdminClient();
     const { data: shop, error: shopError } = await database
       .from('shops')
@@ -67,7 +69,9 @@ async function GET__unobserved(request: Request) {
       {
         data: {
           ...shop,
-          theme_config: normalizeEnterpriseLandingPageConfig(shop?.theme_config),
+          theme_config: normalizeEnterpriseLandingPageConfig(
+            shop?.theme_config,
+          ),
           amenities: normalizeBarbershopAmenities(shop?.amenities),
           plan,
           canCustomizeSlug: planSupportsCustomSlug(plan),
@@ -87,7 +91,9 @@ async function PATCH__unobserved(request: Request) {
     const user = await getCurrentUser(request);
     if (!user) return jsonError('Não autenticado.', 401);
     const tenant = await BarbershopStripeService.getTenantContext(user.id);
-    const plan = await BarbershopStripeService.getEffectivePlanSnapshot(tenant.barbershopId);
+    const plan = await BarbershopStripeService.getEffectivePlanSnapshot(
+      tenant.barbershopId,
+    );
     const canCustomizeSlug = planSupportsCustomSlug(plan);
     const canCustomizeEnterprise = plan === 'enterprise';
 
@@ -110,12 +116,9 @@ async function PATCH__unobserved(request: Request) {
     const body = bodyResult.value;
     if (
       !canCustomizeEnterprise &&
-      [
-        'seoTitle',
-        'seoDescription',
-        'ogImageUrl',
-        'themeConfig',
-      ].some((key) => body[key] !== undefined)
+      ['seoTitle', 'seoDescription', 'ogImageUrl', 'themeConfig'].some(
+        (key) => body[key] !== undefined,
+      )
     ) {
       return jsonError(
         'A personalização avançada do site está disponível no plano Enterprise.',

@@ -66,10 +66,14 @@ async function GET__unobserved(request: Request) {
     const member =
       identity.member?.status === 'active' ? identity.member : null;
     const customerEmail =
-      identity.status === 'authenticated' ? identity.auth.email : identity.email;
+      identity.status === 'authenticated'
+        ? identity.auth.email
+        : identity.email;
 
     if (member) {
-      const { error: expiryError } = await admin.rpc('expire_loyalty_redemptions');
+      const { error: expiryError } = await admin.rpc(
+        'expire_loyalty_redemptions',
+      );
       if (expiryError) {
         console.error('[LOYALTY_ME_EXPIRY_ERROR]', {
           code: expiryError.code ?? 'UNKNOWN',
@@ -89,14 +93,18 @@ async function GET__unobserved(request: Request) {
     ] = await Promise.all([
       admin
         .from('loyalty_rewards')
-        .select('id, name, description, points_cost, reward_type, reward_value, active')
+        .select(
+          'id, name, description, points_cost, reward_type, reward_value, active',
+        )
         .eq('barbershop_id', tenant.barbershopId)
         .eq('active', true)
         .order('points_cost', { ascending: true }),
       member
         ? admin
             .from('loyalty_redemptions')
-            .select('id, reward_id, points_spent, status, expires_at, created_at, validated_at')
+            .select(
+              'id, reward_id, points_spent, status, expires_at, created_at, validated_at',
+            )
             .eq('barbershop_id', tenant.barbershopId)
             .eq('member_id', member.id)
             .order('created_at', { ascending: false })
@@ -118,7 +126,12 @@ async function GET__unobserved(request: Request) {
         .maybeSingle(),
     ]);
 
-    if (rewardsError || redemptionsError || transactionsError || barbershopError) {
+    if (
+      rewardsError ||
+      redemptionsError ||
+      transactionsError ||
+      barbershopError
+    ) {
       return NextResponse.json(
         { error: 'Não foi possível carregar a fidelização.' },
         { status: 503, headers: { 'Cache-Control': 'no-store' } },
@@ -129,7 +142,8 @@ async function GET__unobserved(request: Request) {
     const redemptions = (redemptionsData ?? []) as LoyaltyRedemption[];
     const transactions = transactionsData ?? [];
     const points = member?.points_balance ?? 0;
-    const nextReward = rewards.find((reward) => reward.points_cost > points) ?? null;
+    const nextReward =
+      rewards.find((reward) => reward.points_cost > points) ?? null;
 
     return NextResponse.json(
       {

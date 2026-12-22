@@ -28,18 +28,17 @@ const [
   onboardingPage,
   dashboardContent,
   dashboardTransition,
-] =
-  await Promise.all([
-    read('app/layout.tsx'),
-    read('app/silentra-responsive.css'),
-    read('app/globals.css'),
-    read('package.json').then((contents) => JSON.parse(contents)),
-    read('.github/workflows/ci.yml'),
-    read('app/reset-password/page.tsx'),
-    read('app/onboarding/page.tsx'),
-    read('app/dashboard/dashboard-content.tsx'),
-    read('components/dashboard/dashboard-page-transition.tsx'),
-  ]);
+] = await Promise.all([
+  read('app/layout.tsx'),
+  read('app/silentra-responsive.css'),
+  read('app/globals.css'),
+  read('package.json').then((contents) => JSON.parse(contents)),
+  read('.github/workflows/ci.yml'),
+  read('app/reset-password/page.tsx'),
+  read('app/onboarding/page.tsx'),
+  read('app/dashboard/dashboard-content.tsx'),
+  read('components/dashboard/dashboard-page-transition.tsx'),
+]);
 
 // The responsive guard must be imported by the root App Router layout so it
 // applies to every public, authenticated and administrative route.
@@ -98,7 +97,9 @@ assert.match(globalsCss, /\.dashboard-page/);
 assert.ok(resetPasswordPage.includes('min-h-dvh'));
 assert.ok(!resetPasswordPage.includes('min-h-screen'));
 assert.ok(resetPasswordPage.includes('flex min-h-dvh w-full flex-col'));
-assert.ok(resetPasswordPage.includes('max-w-lg flex-1 items-center justify-center'));
+assert.ok(
+  resetPasswordPage.includes('max-w-lg flex-1 items-center justify-center'),
+);
 assert.ok(onboardingPage.includes('min-h-dvh'));
 assert.ok(!onboardingPage.includes('min-h-screen'));
 
@@ -122,7 +123,6 @@ console.log(
   `Horizontal-overflow contract passed: global guard covers all ${pages.length} App Router pages.`,
 );
 
-
 // Dashboard must preserve native browser zoom and have an explicit full-width
 // layout contract through the animated route wrapper.
 assert.doesNotMatch(
@@ -131,6 +131,12 @@ assert.doesNotMatch(
   'Dashboard must not disable browser zoom or pinch gestures.',
 );
 assert.match(dashboardTransition, /grid w-full min-w-0/);
-assert.match(dashboardTransition, /dashboard-transition-panel[^"]*w-full min-w-0/);
-assert.match(responsiveCss, /dashboard-content > div[\s\S]*?inline-size:\s*100%/);
+assert.match(
+  dashboardTransition,
+  /dashboard-transition-panel[^"]*w-full min-w-0/,
+);
+assert.match(
+  responsiveCss,
+  /dashboard-content > div[\s\S]*?inline-size:\s*100%/,
+);
 assert.match(responsiveCss, /min-height:\s*2\.75rem/);

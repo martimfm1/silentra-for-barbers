@@ -41,7 +41,10 @@ async function GET__unobserved(request: Request) {
       .maybeSingle();
 
     if (error || !data) {
-      console.error('[BARBERSHOP_MBWAY_SETTINGS_READ]', error?.code ?? 'NOT_FOUND');
+      console.error(
+        '[BARBERSHOP_MBWAY_SETTINGS_READ]',
+        error?.code ?? 'NOT_FOUND',
+      );
       return NextResponse.json(
         { error: 'Não foi possível carregar as configurações MB WAY.' },
         { status: 503, headers: { 'Cache-Control': 'no-store' } },

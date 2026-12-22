@@ -1,10 +1,7 @@
 'use client';
 
 import { useEffect, type ReactNode } from 'react';
-import {
-  triggerHapticFeedback,
-  type HapticFeedback,
-} from '@/lib/haptics';
+import { triggerHapticFeedback, type HapticFeedback } from '@/lib/haptics';
 
 function isHapticFeedback(value: string | undefined): value is HapticFeedback {
   return (

@@ -6,11 +6,22 @@ import Image from 'next/image';
 import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
 import { PasskeySettings } from '@/components/account/passkey-settings';
-import { isStrongPassword, PASSWORD_POLICY_MESSAGE } from '@/lib/security/password-policy';
+import {
+  isStrongPassword,
+  PASSWORD_POLICY_MESSAGE,
+} from '@/lib/security/password-policy';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
-import { Check, ChevronDown, Copy, KeyRound, Mail, ShieldCheck, Smartphone } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  Copy,
+  KeyRound,
+  Mail,
+  ShieldCheck,
+  Smartphone,
+} from 'lucide-react';
 
 type Locale = 'pt' | 'en';
 type TotpFactor = {
@@ -22,26 +33,33 @@ type TotpFactor = {
 const copy = {
   pt: {
     title: 'Segurança da conta',
-    description: 'Gere o email, a palavra-passe e a autenticação de dois fatores da tua conta.',
+    description:
+      'Gere o email, a palavra-passe e a autenticação de dois fatores da tua conta.',
     email: 'Endereço de email',
     currentEmail: 'Email atual',
     newEmail: 'Novo endereço de email',
     changeEmail: 'Enviar confirmação',
-    emailPending: 'Pedido enviado. Confirma a alteração através dos emails recebidos. O endereço só muda depois da confirmação.',
+    emailPending:
+      'Pedido enviado. Confirma a alteração através dos emails recebidos. O endereço só muda depois da confirmação.',
     password: 'Palavra-passe',
     currentPassword: 'Palavra-passe atual',
     newPassword: 'Nova palavra-passe',
     confirmPassword: 'Confirmar nova palavra-passe',
     updatePassword: 'Atualizar palavra-passe',
     resetPassword: 'Enviar link de recuperação',
-    resetSent: 'Se a conta estiver ativa, receberás um email com os próximos passos.',
-    passwordPolicy: 'A palavra-passe deve ter pelo menos 12 caracteres, incluindo maiúsculas, minúsculas, números e símbolos.',
+    resetSent:
+      'Se a conta estiver ativa, receberás um email com os próximos passos.',
+    passwordPolicy:
+      'A palavra-passe deve ter pelo menos 12 caracteres, incluindo maiúsculas, minúsculas, números e símbolos.',
     mfa: 'Autenticação multifator',
-    mfaDescription: 'Adiciona uma segunda camada de segurança com uma aplicação autenticadora, como 1Password, Google Authenticator ou Apple Passwords.',
+    mfaDescription:
+      'Adiciona uma segunda camada de segurança com uma aplicação autenticadora, como 1Password, Google Authenticator ou Apple Passwords.',
     mfaEnabled: 'Autenticação multifator ativa',
     mfaDisabled: 'Autenticação multifator desativada',
-    mfaEnabledDescription: 'A tua conta exige um código da aplicação autenticadora ao iniciar sessão.',
-    mfaDisabledDescription: 'Apenas a palavra-passe é necessária para iniciar sessão.',
+    mfaEnabledDescription:
+      'A tua conta exige um código da aplicação autenticadora ao iniciar sessão.',
+    mfaDisabledDescription:
+      'Apenas a palavra-passe é necessária para iniciar sessão.',
     enableMfa: 'Configurar aplicação autenticadora',
     addAuthenticator: 'Adicionar outro autenticador',
     scanQr: 'Lê este QR code com a tua aplicação autenticadora.',
@@ -51,12 +69,14 @@ const copy = {
     confirmMfa: 'Confirmar e ativar',
     cancel: 'Cancelar',
     disableMfa: 'Desativar MFA',
-    disableDescription: 'Introduz o código atual da tua aplicação para confirmar a remoção.',
+    disableDescription:
+      'Introduz o código atual da tua aplicação para confirmar a remoção.',
     confirmDisable: 'Confirmar desativação',
     noEmail: 'Não foi possível obter o email desta sessão.',
     emailRequired: 'Introduz um endereço de email válido.',
     sameEmail: 'O novo endereço é igual ao atual.',
-    emailSuccess: 'Enviámos os pedidos de confirmação para concluir a alteração do email.',
+    emailSuccess:
+      'Enviámos os pedidos de confirmação para concluir a alteração do email.',
     passwordMismatch: 'As palavras-passe não coincidem.',
     passwordSuccess: 'Palavra-passe atualizada com sucesso.',
     resetError: 'Não foi possível solicitar a recuperação da palavra-passe.',
@@ -65,36 +85,46 @@ const copy = {
     codeInvalid: 'Introduz um código válido de 6 dígitos.',
     loadError: 'Não foi possível carregar as definições de segurança.',
     actionError: 'Não foi possível concluir esta operação.',
-    pendingFactor: 'Existe uma configuração de MFA por concluir. Remove-a para começar novamente.',
+    pendingFactor:
+      'Existe uma configuração de MFA por concluir. Remove-a para começar novamente.',
     mfaPending: 'Configuração pendente',
-    emailAccordionDescription: 'Endereço atual e confirmação de uma nova morada.',
-    passwordAccordionDescription: 'Atualiza a palavra-passe ou pede um link de recuperação.',
-    mfaAccordionDescription: 'Aplicações autenticadoras e verificação em dois passos.',
+    emailAccordionDescription:
+      'Endereço atual e confirmação de uma nova morada.',
+    passwordAccordionDescription:
+      'Atualiza a palavra-passe ou pede um link de recuperação.',
+    mfaAccordionDescription:
+      'Aplicações autenticadoras e verificação em dois passos.',
     removePending: 'Remover configuração pendente',
     loading: 'A carregar…',
     unavailable: 'Indisponível',
   },
   en: {
     title: 'Account security',
-    description: 'Manage your account email, password and multi-factor authentication.',
+    description:
+      'Manage your account email, password and multi-factor authentication.',
     email: 'Email address',
     currentEmail: 'Current email',
     newEmail: 'New email address',
     changeEmail: 'Send confirmation',
-    emailPending: 'Request sent. Confirm the change using the emails received. The address changes only after confirmation.',
+    emailPending:
+      'Request sent. Confirm the change using the emails received. The address changes only after confirmation.',
     password: 'Password',
     currentPassword: 'Current password',
     newPassword: 'New password',
     confirmPassword: 'Confirm new password',
     updatePassword: 'Update password',
     resetPassword: 'Send recovery link',
-    resetSent: 'If the account is active, you will receive an email with the next steps.',
-    passwordPolicy: 'Use at least 12 characters, including uppercase, lowercase, numbers and symbols.',
+    resetSent:
+      'If the account is active, you will receive an email with the next steps.',
+    passwordPolicy:
+      'Use at least 12 characters, including uppercase, lowercase, numbers and symbols.',
     mfa: 'Multi-factor authentication',
-    mfaDescription: 'Add another security layer with an authenticator app such as 1Password, Google Authenticator or Apple Passwords.',
+    mfaDescription:
+      'Add another security layer with an authenticator app such as 1Password, Google Authenticator or Apple Passwords.',
     mfaEnabled: 'Multi-factor authentication enabled',
     mfaDisabled: 'Multi-factor authentication disabled',
-    mfaEnabledDescription: 'Your account requires a code from your authenticator app when signing in.',
+    mfaEnabledDescription:
+      'Your account requires a code from your authenticator app when signing in.',
     mfaDisabledDescription: 'Only your password is required to sign in.',
     enableMfa: 'Set up authenticator app',
     addAuthenticator: 'Add another authenticator',
@@ -105,12 +135,14 @@ const copy = {
     confirmMfa: 'Verify and enable',
     cancel: 'Cancel',
     disableMfa: 'Disable MFA',
-    disableDescription: 'Enter the current code from your authenticator app to confirm removal.',
+    disableDescription:
+      'Enter the current code from your authenticator app to confirm removal.',
     confirmDisable: 'Confirm disable',
     noEmail: 'Could not read the email for this session.',
     emailRequired: 'Enter a valid email address.',
     sameEmail: 'The new address is the same as the current one.',
-    emailSuccess: 'Confirmation requests were sent to complete the email change.',
+    emailSuccess:
+      'Confirmation requests were sent to complete the email change.',
     passwordMismatch: 'Passwords do not match.',
     passwordSuccess: 'Password updated successfully.',
     resetError: 'Could not request password recovery.',
@@ -119,10 +151,13 @@ const copy = {
     codeInvalid: 'Enter a valid 6-digit code.',
     loadError: 'Could not load security settings.',
     actionError: 'Could not complete this action.',
-    pendingFactor: 'There is an unfinished MFA setup. Remove it to start again.',
+    pendingFactor:
+      'There is an unfinished MFA setup. Remove it to start again.',
     mfaPending: 'Setup pending',
-    emailAccordionDescription: 'Current address and confirmation of a new email.',
-    passwordAccordionDescription: 'Update your password or request a recovery link.',
+    emailAccordionDescription:
+      'Current address and confirmation of a new email.',
+    passwordAccordionDescription:
+      'Update your password or request a recovery link.',
     mfaAccordionDescription: 'Authenticator apps and two-step verification.',
     removePending: 'Remove pending setup',
     loading: 'Loading…',
@@ -167,10 +202,14 @@ export function AccountSecuritySettings({
     if (factorsResult.error) throw factorsResult.error;
     setCurrentEmail(userResult.data.user?.email ?? '');
     setVerifiedFactors(
-      (factorsResult.data.totp ?? []).filter((factor) => factor.status === 'verified'),
+      (factorsResult.data.totp ?? []).filter(
+        (factor) => factor.status === 'verified',
+      ),
     );
     setPendingFactors(
-      (factorsResult.data.totp ?? []).filter((factor) => factor.status !== 'verified'),
+      (factorsResult.data.totp ?? []).filter(
+        (factor) => factor.status !== 'verified',
+      ),
     );
   }, []);
 
@@ -304,7 +343,9 @@ export function AccountSecuritySettings({
     setBusy('verify-enroll');
     try {
       const supabase = createClient();
-      const challenge = await supabase.auth.mfa.challenge({ factorId: enrollmentId });
+      const challenge = await supabase.auth.mfa.challenge({
+        factorId: enrollmentId,
+      });
       if (challenge.error) throw challenge.error;
       const verification = await supabase.auth.mfa.verify({
         factorId: enrollmentId,
@@ -327,7 +368,10 @@ export function AccountSecuritySettings({
     }
   }
 
-  async function disableMfa(event: FormEvent<HTMLFormElement>, factorId: string) {
+  async function disableMfa(
+    event: FormEvent<HTMLFormElement>,
+    factorId: string,
+  ) {
     event.preventDefault();
     if (!/^\d{6}$/.test(removalCode.trim())) {
       toast.error(t.codeInvalid);
@@ -375,59 +419,131 @@ export function AccountSecuritySettings({
     ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(qrCode)
     : null;
 
-  const enrollmentForm = enrollmentId && qrSource ? (
-    <form onSubmit={confirmEnrollment} className="space-y-5">
-      <div className="rounded-2xl border border-emerald-300/15 bg-gradient-to-br from-emerald-300/[0.09] via-white/[0.025] to-transparent p-4 sm:p-5">
-        <div className="mb-4 flex items-center gap-3">
-          <span className="flex size-9 items-center justify-center rounded-xl bg-emerald-300/10 text-emerald-200"><ShieldCheck className="size-4" /></span>
-          <div>
-            <p className="text-sm font-semibold text-zinc-100">{locale === 'en' ? 'Step 1 · Connect your app' : 'Passo 1 · Liga a aplicação'}</p>
-            <p className="mt-0.5 text-xs text-zinc-400">{t.scanQr}</p>
-          </div>
-        </div>
-        <div className="mx-auto flex w-full max-w-[260px] items-center justify-center rounded-2xl bg-white p-3 shadow-xl shadow-black/20">
-          <Image src={qrSource} alt="QR code de configuração MFA" width={220} height={220} unoptimized className="h-auto w-full" />
-        </div>
-        {secret ? (
-          <div className="mt-4 space-y-2">
-            <p className="text-xs font-medium text-zinc-300">{t.manualSecret}</p>
-            <div className="flex min-w-0 items-center gap-2 rounded-xl border border-white/10 bg-black/20 p-3">
-              <code className="min-w-0 flex-1 break-all text-xs leading-5 text-zinc-200">{secret}</code>
-              <Button type="button" size="icon" variant="ghost" aria-label={t.copySecret} onClick={() => void navigator.clipboard.writeText(secret).then(() => toast.success(t.copySecret)).catch(() => toast.error(t.actionError))}>
-                <Copy className="size-4" />
-              </Button>
+  const enrollmentForm =
+    enrollmentId && qrSource ? (
+      <form onSubmit={confirmEnrollment} className="space-y-5">
+        <div className="rounded-2xl border border-emerald-300/15 bg-gradient-to-br from-emerald-300/[0.09] via-white/[0.025] to-transparent p-4 sm:p-5">
+          <div className="mb-4 flex items-center gap-3">
+            <span className="flex size-9 items-center justify-center rounded-xl bg-emerald-300/10 text-emerald-200">
+              <ShieldCheck className="size-4" />
+            </span>
+            <div>
+              <p className="text-sm font-semibold text-zinc-100">
+                {locale === 'en'
+                  ? 'Step 1 · Connect your app'
+                  : 'Passo 1 · Liga a aplicação'}
+              </p>
+              <p className="mt-0.5 text-xs text-zinc-400">{t.scanQr}</p>
             </div>
           </div>
-        ) : null}
-      </div>
-      <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
-        <div className="mb-3 flex items-center gap-3">
-          <span className="flex size-9 items-center justify-center rounded-xl bg-sky-300/10 text-sky-200"><Check className="size-4" /></span>
-          <div>
-            <p className="text-sm font-semibold text-zinc-100">{locale === 'en' ? 'Step 2 · Verify it is you' : 'Passo 2 · Confirma que és tu'}</p>
-            <p className="mt-0.5 text-xs text-zinc-400">{locale === 'en' ? 'Enter the 6-digit code shown in your app.' : 'Introduz o código de 6 dígitos apresentado na aplicação.'}</p>
+          <div className="mx-auto flex w-full max-w-[260px] items-center justify-center rounded-2xl bg-white p-3 shadow-xl shadow-black/20">
+            <Image
+              src={qrSource}
+              alt="QR code de configuração MFA"
+              width={220}
+              height={220}
+              unoptimized
+              className="h-auto w-full"
+            />
+          </div>
+          {secret ? (
+            <div className="mt-4 space-y-2">
+              <p className="text-xs font-medium text-zinc-300">
+                {t.manualSecret}
+              </p>
+              <div className="flex min-w-0 items-center gap-2 rounded-xl border border-white/10 bg-black/20 p-3">
+                <code className="min-w-0 flex-1 break-all text-xs leading-5 text-zinc-200">
+                  {secret}
+                </code>
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  aria-label={t.copySecret}
+                  onClick={() =>
+                    void navigator.clipboard
+                      .writeText(secret)
+                      .then(() => toast.success(t.copySecret))
+                      .catch(() => toast.error(t.actionError))
+                  }
+                >
+                  <Copy className="size-4" />
+                </Button>
+              </div>
+            </div>
+          ) : null}
+        </div>
+        <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+          <div className="mb-3 flex items-center gap-3">
+            <span className="flex size-9 items-center justify-center rounded-xl bg-sky-300/10 text-sky-200">
+              <Check className="size-4" />
+            </span>
+            <div>
+              <p className="text-sm font-semibold text-zinc-100">
+                {locale === 'en'
+                  ? 'Step 2 · Verify it is you'
+                  : 'Passo 2 · Confirma que és tu'}
+              </p>
+              <p className="mt-0.5 text-xs text-zinc-400">
+                {locale === 'en'
+                  ? 'Enter the 6-digit code shown in your app.'
+                  : 'Introduz o código de 6 dígitos apresentado na aplicação.'}
+              </p>
+            </div>
+          </div>
+          <label className="block max-w-sm space-y-2">
+            <span className="text-xs font-medium text-zinc-300">
+              {t.verifyCode}
+            </span>
+            <Input
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              required
+              maxLength={6}
+              value={enrollmentCode}
+              onChange={(event) =>
+                setEnrollmentCode(
+                  event.target.value.replace(/\D/g, '').slice(0, 6),
+                )
+              }
+              placeholder="000000"
+              className="h-14 rounded-xl border-white/10 bg-black/20 text-center text-xl tracking-[0.55em] tabular-nums"
+            />
+          </label>
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+            <Button
+              type="submit"
+              disabled={busy !== null || enrollmentCode.length !== 6}
+              className="min-h-11 w-full rounded-xl sm:w-auto"
+            >
+              {busy === 'verify-enroll' ? (
+                <Spinner className="mr-2 size-4" />
+              ) : (
+                <Check className="mr-2 size-4" />
+              )}
+              {t.confirmMfa}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={busy !== null}
+              onClick={() => void removePendingFactor(enrollmentId)}
+              className="min-h-11 w-full rounded-xl text-zinc-400 sm:w-auto"
+            >
+              {t.cancel}
+            </Button>
           </div>
         </div>
-        <label className="block max-w-sm space-y-2">
-          <span className="text-xs font-medium text-zinc-300">{t.verifyCode}</span>
-          <Input type="text" inputMode="numeric" autoComplete="one-time-code" required maxLength={6} value={enrollmentCode} onChange={(event) => setEnrollmentCode(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="000000" className="h-14 rounded-xl border-white/10 bg-black/20 text-center text-xl tracking-[0.55em] tabular-nums" />
-        </label>
-        <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-          <Button type="submit" disabled={busy !== null || enrollmentCode.length !== 6} className="min-h-11 w-full rounded-xl sm:w-auto">
-            {busy === 'verify-enroll' ? <Spinner className="mr-2 size-4" /> : <Check className="mr-2 size-4" />}
-            {t.confirmMfa}
-          </Button>
-          <Button type="button" variant="ghost" disabled={busy !== null} onClick={() => void removePendingFactor(enrollmentId)} className="min-h-11 w-full rounded-xl text-zinc-400 sm:w-auto">
-            {t.cancel}
-          </Button>
-        </div>
-      </div>
-    </form>
-  ) : null;
+      </form>
+    ) : null;
 
   if (loading) {
     return (
-      <section id="settings-auth-security" className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
+      <section
+        id="settings-auth-security"
+        className="rounded-2xl border border-white/10 bg-white/[0.025] p-5"
+      >
         <div className="flex items-center gap-3 text-sm text-zinc-400">
           <Spinner className="size-4" /> {t.loading}
         </div>
@@ -436,7 +552,10 @@ export function AccountSecuritySettings({
   }
 
   return (
-    <section id="settings-auth-security" className="space-y-5 rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+    <section
+      id="settings-auth-security"
+      className="space-y-5 rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5"
+    >
       <div>
         <div className="flex items-center gap-2 text-sm font-semibold text-zinc-100">
           <ShieldCheck className="size-4 text-emerald-300" />
@@ -448,20 +567,38 @@ export function AccountSecuritySettings({
       <PasskeySettings locale={locale} />
 
       <div className="space-y-2">
-        <details id="settings-auth-email" open className="group min-w-0 overflow-hidden rounded-xl border border-white/[0.08] bg-black/10">
+        <details
+          id="settings-auth-email"
+          open
+          className="group min-w-0 overflow-hidden rounded-xl border border-white/[0.08] bg-black/10"
+        >
           <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
             <span className="flex min-w-0 items-center gap-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.035] text-zinc-400"><Mail className="size-4" /></span>
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.035] text-zinc-400">
+                <Mail className="size-4" />
+              </span>
               <span className="min-w-0">
-                <span className="block text-sm font-semibold text-zinc-100">{t.email}</span>
-                <span className="mt-0.5 block truncate text-xs text-zinc-400">{currentEmail || t.unavailable}</span>
+                <span className="block text-sm font-semibold text-zinc-100">
+                  {t.email}
+                </span>
+                <span className="mt-0.5 block truncate text-xs text-zinc-400">
+                  {currentEmail || t.unavailable}
+                </span>
               </span>
             </span>
-            <ChevronDown className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+            <ChevronDown
+              className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180"
+              aria-hidden="true"
+            />
           </summary>
           <div className="space-y-3 border-t border-white/[0.07] px-4 py-4">
-            <p className="text-xs leading-5 text-zinc-400">{t.emailAccordionDescription}</p>
-            <form onSubmit={changeEmail} className="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+            <p className="text-xs leading-5 text-zinc-400">
+              {t.emailAccordionDescription}
+            </p>
+            <form
+              onSubmit={changeEmail}
+              className="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
+            >
               <label className="block min-w-0 space-y-1.5">
                 <span className="text-xs text-zinc-400">{t.newEmail}</span>
                 <Input
@@ -473,29 +610,55 @@ export function AccountSecuritySettings({
                   className="min-h-11 rounded-xl border-white/10 bg-white/[0.04]"
                 />
               </label>
-              <Button type="submit" variant="outline" disabled={busy !== null || !newEmail.trim()} className="min-h-11 w-full rounded-xl border-white/10 sm:w-auto">
-                {busy === 'email' ? <Spinner className="mr-2 size-4" /> : <Mail className="mr-2 size-4" />}
+              <Button
+                type="submit"
+                variant="outline"
+                disabled={busy !== null || !newEmail.trim()}
+                className="min-h-11 w-full rounded-xl border-white/10 sm:w-auto"
+              >
+                {busy === 'email' ? (
+                  <Spinner className="mr-2 size-4" />
+                ) : (
+                  <Mail className="mr-2 size-4" />
+                )}
                 {t.changeEmail}
               </Button>
             </form>
           </div>
         </details>
 
-        <details id="settings-auth-password" className="group min-w-0 overflow-hidden rounded-xl border border-white/[0.08] bg-black/10">
+        <details
+          id="settings-auth-password"
+          className="group min-w-0 overflow-hidden rounded-xl border border-white/[0.08] bg-black/10"
+        >
           <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
             <span className="flex min-w-0 items-center gap-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.035] text-zinc-400"><KeyRound className="size-4" /></span>
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.035] text-zinc-400">
+                <KeyRound className="size-4" />
+              </span>
               <span className="min-w-0">
-                <span className="block text-sm font-semibold text-zinc-100">{t.password}</span>
-                <span className="mt-0.5 block text-xs text-zinc-400">{t.passwordAccordionDescription}</span>
+                <span className="block text-sm font-semibold text-zinc-100">
+                  {t.password}
+                </span>
+                <span className="mt-0.5 block text-xs text-zinc-400">
+                  {t.passwordAccordionDescription}
+                </span>
               </span>
             </span>
-            <ChevronDown className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+            <ChevronDown
+              className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180"
+              aria-hidden="true"
+            />
           </summary>
           <div className="space-y-3 border-t border-white/[0.07] px-4 py-4">
-            <form onSubmit={changePassword} className="grid min-w-0 gap-3 sm:grid-cols-2">
+            <form
+              onSubmit={changePassword}
+              className="grid min-w-0 gap-3 sm:grid-cols-2"
+            >
               <label className="block min-w-0 space-y-1.5">
-                <span className="text-xs text-zinc-400">{t.currentPassword}</span>
+                <span className="text-xs text-zinc-400">
+                  {t.currentPassword}
+                </span>
                 <Input
                   type="password"
                   autoComplete="current-password"
@@ -519,7 +682,9 @@ export function AccountSecuritySettings({
                 />
               </label>
               <label className="block min-w-0 space-y-1.5">
-                <span className="text-xs text-zinc-400">{t.confirmPassword}</span>
+                <span className="text-xs text-zinc-400">
+                  {t.confirmPassword}
+                </span>
                 <Input
                   type="password"
                   autoComplete="new-password"
@@ -530,14 +695,32 @@ export function AccountSecuritySettings({
                   className="min-h-11 rounded-xl border-white/10 bg-white/[0.04]"
                 />
               </label>
-              <p className="text-[11px] leading-5 text-zinc-400 sm:col-span-2">{t.passwordPolicy}</p>
+              <p className="text-[11px] leading-5 text-zinc-400 sm:col-span-2">
+                {t.passwordPolicy}
+              </p>
               <div className="flex flex-col gap-2 sm:col-span-2 sm:flex-row">
-                <Button type="submit" disabled={busy !== null} className="min-h-11 w-full rounded-xl sm:w-auto">
-                  {busy === 'password' ? <Spinner className="mr-2 size-4" /> : <KeyRound className="mr-2 size-4" />}
+                <Button
+                  type="submit"
+                  disabled={busy !== null}
+                  className="min-h-11 w-full rounded-xl sm:w-auto"
+                >
+                  {busy === 'password' ? (
+                    <Spinner className="mr-2 size-4" />
+                  ) : (
+                    <KeyRound className="mr-2 size-4" />
+                  )}
                   {t.updatePassword}
                 </Button>
-                <Button type="button" variant="ghost" onClick={() => void requestPasswordReset()} disabled={busy !== null} className="min-h-11 w-full rounded-xl text-xs text-zinc-400 hover:text-zinc-100 sm:w-auto">
-                  {busy === 'recovery' ? <Spinner className="mr-2 size-4" /> : null}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => void requestPasswordReset()}
+                  disabled={busy !== null}
+                  className="min-h-11 w-full rounded-xl text-xs text-zinc-400 hover:text-zinc-100 sm:w-auto"
+                >
+                  {busy === 'recovery' ? (
+                    <Spinner className="mr-2 size-4" />
+                  ) : null}
                   {t.resetPassword}
                 </Button>
               </div>
@@ -545,36 +728,98 @@ export function AccountSecuritySettings({
           </div>
         </details>
 
-        <details id="settings-auth-mfa" className="group min-w-0 overflow-hidden rounded-2xl border border-emerald-300/15 bg-gradient-to-br from-emerald-300/[0.035] to-transparent">
+        <details
+          id="settings-auth-mfa"
+          className="group min-w-0 overflow-hidden rounded-2xl border border-emerald-300/15 bg-gradient-to-br from-emerald-300/[0.035] to-transparent"
+        >
           <summary className="flex min-h-[76px] cursor-pointer list-none flex-col items-stretch gap-3 px-4 py-4 text-left marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden sm:px-5">
             <span className="flex min-w-0 items-center gap-3">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-emerald-300/15 bg-emerald-300/[0.07] text-emerald-200"><Smartphone className="size-5" /></span>
-              <span className="min-w-0 flex-1">
-                <span className="block break-words text-sm font-semibold leading-5 text-zinc-100">{t.mfa}</span>
-                <span className="mt-1 block whitespace-normal break-words text-xs leading-5 text-zinc-400">{t.mfaAccordionDescription}</span>
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-emerald-300/15 bg-emerald-300/[0.07] text-emerald-200">
+                <Smartphone className="size-5" />
               </span>
-              <ChevronDown className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+              <span className="min-w-0 flex-1">
+                <span className="block break-words text-sm font-semibold leading-5 text-zinc-100">
+                  {t.mfa}
+                </span>
+                <span className="mt-1 block whitespace-normal break-words text-xs leading-5 text-zinc-400">
+                  {t.mfaAccordionDescription}
+                </span>
+              </span>
+              <ChevronDown
+                className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180"
+                aria-hidden="true"
+              />
             </span>
             <span className="flex min-w-0 items-center pl-14">
-              <span className={'inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[10px] font-semibold leading-4 ' + (verifiedFactors.length > 0 ? 'border-emerald-300/20 bg-emerald-300/10 text-emerald-200' : pendingFactors.length > 0 ? 'border-amber-300/20 bg-amber-300/10 text-amber-200' : 'border-white/10 bg-white/[0.04] text-zinc-400')}>
-                <span className={'size-1.5 shrink-0 rounded-full ' + (verifiedFactors.length > 0 ? 'bg-emerald-300' : pendingFactors.length > 0 ? 'bg-amber-300' : 'bg-zinc-500')} />
-                <span className="whitespace-normal break-words">{verifiedFactors.length > 0 ? t.mfaEnabled : pendingFactors.length > 0 ? t.mfaPending : t.mfaDisabled}</span>
+              <span
+                className={
+                  'inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[10px] font-semibold leading-4 ' +
+                  (verifiedFactors.length > 0
+                    ? 'border-emerald-300/20 bg-emerald-300/10 text-emerald-200'
+                    : pendingFactors.length > 0
+                      ? 'border-amber-300/20 bg-amber-300/10 text-amber-200'
+                      : 'border-white/10 bg-white/[0.04] text-zinc-400')
+                }
+              >
+                <span
+                  className={
+                    'size-1.5 shrink-0 rounded-full ' +
+                    (verifiedFactors.length > 0
+                      ? 'bg-emerald-300'
+                      : pendingFactors.length > 0
+                        ? 'bg-amber-300'
+                        : 'bg-zinc-500')
+                  }
+                />
+                <span className="whitespace-normal break-words">
+                  {verifiedFactors.length > 0
+                    ? t.mfaEnabled
+                    : pendingFactors.length > 0
+                      ? t.mfaPending
+                      : t.mfaDisabled}
+                </span>
               </span>
             </span>
           </summary>
           <div className="space-y-4 border-t border-white/[0.07] px-4 py-5 sm:px-5">
             {!enrollmentForm ? (
               <div className="flex flex-col gap-3 rounded-2xl border border-white/[0.07] bg-black/10 p-4 sm:flex-row sm:items-center">
-                <span className={'flex size-10 shrink-0 items-center justify-center rounded-xl ' + (verifiedFactors.length ? 'bg-emerald-300/10 text-emerald-200' : 'bg-white/[0.05] text-zinc-400')}>
-                  {verifiedFactors.length ? <ShieldCheck className="size-5" /> : <Smartphone className="size-5" />}
+                <span
+                  className={
+                    'flex size-10 shrink-0 items-center justify-center rounded-xl ' +
+                    (verifiedFactors.length
+                      ? 'bg-emerald-300/10 text-emerald-200'
+                      : 'bg-white/[0.05] text-zinc-400')
+                  }
+                >
+                  {verifiedFactors.length ? (
+                    <ShieldCheck className="size-5" />
+                  ) : (
+                    <Smartphone className="size-5" />
+                  )}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-zinc-100">{verifiedFactors.length ? t.mfaEnabled : t.mfaDisabled}</p>
-                  <p className="mt-1 text-xs leading-5 text-zinc-400">{verifiedFactors.length ? t.mfaEnabledDescription : t.mfaDisabledDescription}</p>
+                  <p className="text-sm font-semibold text-zinc-100">
+                    {verifiedFactors.length ? t.mfaEnabled : t.mfaDisabled}
+                  </p>
+                  <p className="mt-1 text-xs leading-5 text-zinc-400">
+                    {verifiedFactors.length
+                      ? t.mfaEnabledDescription
+                      : t.mfaDisabledDescription}
+                  </p>
                 </div>
                 {verifiedFactors.length === 0 && pendingFactors.length === 0 ? (
-                  <Button type="button" disabled={busy !== null} onClick={() => void beginEnrollment()} className="min-h-11 w-full rounded-xl sm:w-auto">
-                    {busy === 'enroll' ? <Spinner className="mr-2 size-4" /> : <ShieldCheck className="mr-2 size-4" />}
+                  <Button
+                    type="button"
+                    disabled={busy !== null}
+                    onClick={() => void beginEnrollment()}
+                    className="min-h-11 w-full rounded-xl sm:w-auto"
+                  >
+                    {busy === 'enroll' ? (
+                      <Spinner className="mr-2 size-4" />
+                    ) : (
+                      <ShieldCheck className="mr-2 size-4" />
+                    )}
                     {t.enableMfa}
                   </Button>
                 ) : null}
@@ -582,13 +827,28 @@ export function AccountSecuritySettings({
             ) : null}
             {enrollmentForm}
             {pendingFactors.map((factor) => (
-              <div key={factor.id} className="flex flex-col gap-3 rounded-xl border border-amber-300/15 bg-amber-300/[0.045] p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div
+                key={factor.id}
+                className="flex flex-col gap-3 rounded-xl border border-amber-300/15 bg-amber-300/[0.045] p-4 sm:flex-row sm:items-center sm:justify-between"
+              >
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-amber-100">{t.mfaPending}</p>
-                  <p className="mt-1 text-xs leading-5 text-amber-100/70">{t.pendingFactor}</p>
+                  <p className="text-sm font-medium text-amber-100">
+                    {t.mfaPending}
+                  </p>
+                  <p className="mt-1 text-xs leading-5 text-amber-100/70">
+                    {t.pendingFactor}
+                  </p>
                 </div>
-                <Button type="button" variant="outline" disabled={busy !== null} onClick={() => void removePendingFactor(factor.id)} className="min-h-11 rounded-xl border-white/10">
-                  {busy === 'remove-pending' ? <Spinner className="mr-2 size-4" /> : null}
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={busy !== null}
+                  onClick={() => void removePendingFactor(factor.id)}
+                  className="min-h-11 rounded-xl border-white/10"
+                >
+                  {busy === 'remove-pending' ? (
+                    <Spinner className="mr-2 size-4" />
+                  ) : null}
                   {t.removePending}
                 </Button>
               </div>
@@ -596,26 +856,75 @@ export function AccountSecuritySettings({
             {verifiedFactors.length > 0 ? (
               <div className="space-y-3">
                 <div>
-                  <p className="text-sm font-semibold text-zinc-100">{locale === 'en' ? 'Connected authenticators' : 'Autenticadores ligados'}</p>
-                  <p className="mt-1 text-xs leading-5 text-zinc-400">{locale === 'en' ? 'Keep at least one authenticator connected to avoid losing access.' : 'Mantém pelo menos um autenticador ligado para não perderes o acesso.'}</p>
+                  <p className="text-sm font-semibold text-zinc-100">
+                    {locale === 'en'
+                      ? 'Connected authenticators'
+                      : 'Autenticadores ligados'}
+                  </p>
+                  <p className="mt-1 text-xs leading-5 text-zinc-400">
+                    {locale === 'en'
+                      ? 'Keep at least one authenticator connected to avoid losing access.'
+                      : 'Mantém pelo menos um autenticador ligado para não perderes o acesso.'}
+                  </p>
                 </div>
                 {verifiedFactors.map((factor) => (
-                  <form key={factor.id} onSubmit={(event) => void disableMfa(event, factor.id)} className="grid min-w-0 gap-3 rounded-xl border border-white/[0.08] bg-black/10 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+                  <form
+                    key={factor.id}
+                    onSubmit={(event) => void disableMfa(event, factor.id)}
+                    className="grid min-w-0 gap-3 rounded-xl border border-white/[0.08] bg-black/10 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
+                  >
                     <div className="space-y-2">
-                      <p className="text-sm font-medium text-zinc-200">{factor.friendly_name || (locale === 'en' ? 'Authenticator app' : 'Aplicação autenticadora')}</p>
+                      <p className="text-sm font-medium text-zinc-200">
+                        {factor.friendly_name ||
+                          (locale === 'en'
+                            ? 'Authenticator app'
+                            : 'Aplicação autenticadora')}
+                      </p>
                       <label className="block space-y-1.5">
-                        <span className="text-xs text-zinc-400">{t.disableDescription}</span>
-                        <Input type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={removalCode} onChange={(event) => setRemovalCode(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="000000" className="min-h-11 rounded-xl border-white/10 bg-white/[0.04] tracking-[0.35em]" />
+                        <span className="text-xs text-zinc-400">
+                          {t.disableDescription}
+                        </span>
+                        <Input
+                          type="text"
+                          inputMode="numeric"
+                          autoComplete="one-time-code"
+                          maxLength={6}
+                          value={removalCode}
+                          onChange={(event) =>
+                            setRemovalCode(
+                              event.target.value.replace(/\D/g, '').slice(0, 6),
+                            )
+                          }
+                          placeholder="000000"
+                          className="min-h-11 rounded-xl border-white/10 bg-white/[0.04] tracking-[0.35em]"
+                        />
                       </label>
                     </div>
-                    <Button type="submit" variant="outline" disabled={busy !== null || removalCode.length !== 6} className="min-h-11 w-full rounded-xl border-rose-400/20 text-rose-200 hover:bg-rose-400/10 sm:w-auto">
-                      {busy === 'disable-mfa' ? <Spinner className="mr-2 size-4" /> : null}
+                    <Button
+                      type="submit"
+                      variant="outline"
+                      disabled={busy !== null || removalCode.length !== 6}
+                      className="min-h-11 w-full rounded-xl border-rose-400/20 text-rose-200 hover:bg-rose-400/10 sm:w-auto"
+                    >
+                      {busy === 'disable-mfa' ? (
+                        <Spinner className="mr-2 size-4" />
+                      ) : null}
                       {t.disableMfa}
                     </Button>
                   </form>
                 ))}
-                <Button type="button" variant="outline" disabled={busy !== null} onClick={() => void beginEnrollment()} className="min-h-11 w-full rounded-xl border-white/10 sm:w-auto">
-                  {busy === 'enroll' ? <Spinner className="mr-2 size-4" /> : <Smartphone className="mr-2 size-4" />}
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={busy !== null}
+                  onClick={() => void beginEnrollment()}
+                  className="min-h-11 w-full rounded-xl border-white/10 sm:w-auto"
+                >
+                  {busy === 'enroll' ? (
+                    <Spinner className="mr-2 size-4" />
+                  ) : (
+                    <Smartphone className="mr-2 size-4" />
+                  )}
                   {t.addAuthenticator}
                 </Button>
               </div>

@@ -5,6 +5,7 @@
 ## Route inventory
 
 ### Settings hub and nested routes
+
 - [x] `/dashboard/settings` — primary settings hub (`app/dashboard/settings/page.tsx`, `settings-page.tsx`)
 - [x] `/dashboard/settings/booking` — legacy route redirecting to the booking-hours section
 - [ ] `/dashboard/settings/booking-integrations` — Enterprise website booking integrations
@@ -15,6 +16,7 @@
 - [ ] `/dashboard/settings/team-access` — Enterprise team roles, access scopes and audit
 
 ### Sections and embedded settings in the primary hub
+
 - [ ] Business information and contact details
 - [ ] Address and location
 - [ ] Barbershop identity and appearance (avatar, banner)
@@ -35,6 +37,7 @@
 - [ ] Sign-out and destructive account actions
 
 ### Settings-related components
+
 - `app/dashboard/settings/agenda-view-settings.tsx`
 - `app/dashboard/settings/changelog-dashboard-preference.tsx`
 - `app/dashboard/settings/mobile-navigation-settings.tsx`
@@ -75,6 +78,7 @@ Additional feature APIs are called by the nested Enterprise integration/location
 - Customer portal preferences are separate user-level preferences and must not be conflated with barbershop-level settings.
 
 Relevant existing migrations identified during the repository scan:
+
 - `20260813140000_fix_barbershop_settings_permissions.sql`
 - `20260813211000_cast_barbershop_setting_times.sql`
 - `20260827133000_automatic_booking_settings.sql`
@@ -117,7 +121,6 @@ No schema changes are planned for the visual/navigation work. Table-level and RL
 - Do not remove settings that are currently available to any plan.
 - Do not mark the redesign complete while any nested route or embedded settings surface remains on the legacy experience.
 
-
 ## Progress update — second implementation pass
 
 - Added `app/dashboard/settings/_components/settings-primitives.tsx` with reusable `SettingsPageHeader`, `SettingsSection` and `SettingsEmptyState` primitives.
@@ -128,8 +131,8 @@ No schema changes are planned for the visual/navigation work. Table-level and RL
 - Search now ignores Portuguese diacritics, respects current plan access for Enterprise and multi-location destinations, and expands collapsed categories before jumping to a result.
 - No migrations, API changes, RLS changes or permission changes.
 
-
 ### Second-pass files changed
+
 - `app/dashboard/settings/_components/settings-primitives.tsx`
 - `app/dashboard/settings/_components/settings-route-skeleton.tsx`
 - `app/dashboard/settings/booking-integrations/loading.tsx`
@@ -143,7 +146,6 @@ No schema changes are planned for the visual/navigation work. Table-level and RL
 - Reused the same settings route skeleton for the existing hub and redirect loading boundaries as well as the new nested routes.
 - Refactored the location-specific service and professional restriction controls to use the shared touch-friendly toggle row.
 
-
 ## Progress update — third implementation pass
 
 - Replaced the settings hub's bespoke loading markup with the shared settings route skeleton, so the primary page and nested settings routes now use the same loading language.
@@ -151,10 +153,8 @@ No schema changes are planned for the visual/navigation work. Table-level and RL
 - The mobile navigation editor keeps the existing option registry, selection limits, minimum-one-item rule and save/persistence flow. No navigation destinations or plan permissions were changed.
 - CI was green before this pass; the new commits require a fresh CI run before the branch can be considered validated.
 
-
 - Standardized the two data-export actions on the shared settings section primitive while retaining the existing explicit data-safety confirmation, endpoint and export formats.
 - Standardized daily, weekly and monthly automatic-summary preferences on the shared touch-friendly settings toggle row without changing their values or save behaviour.
-
 
 ## Progress update — complete redesign follow-up (2026-12-22)
 

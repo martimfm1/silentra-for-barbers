@@ -37,7 +37,6 @@
 - A pré-visualização e o banner de novidades na dashboard passaram a ser opcionais e ficam desligados por defeito.
 - A preferência pode ser alterada em Definições → Personalização da dashboard; a página pública de Novidades continua disponível.
 
-
 ### Organizações Enterprise e equipas
 
 - Adicionada gestão de equipas com convites por email, funções configuráveis e permissões individuais limitadas às localizações atribuídas.
@@ -82,7 +81,6 @@
 - Datas e horas são interpretadas no fuso IANA da unidade, com rejeição de horas locais inexistentes na mudança da hora.
 - A criação de marcações e séries recorrentes por unidade usa a via atómica server-side e preserva os metadados de localização e fuso horário.
 
-
 ### Retenção e comunicação pós-marcação
 
 - Reforçado o consentimento promocional nas automações legadas de marcação e nos follow-ups de clientes inativos: sem consentimento ativo por email e barbearia, o envio é bloqueado.
@@ -103,6 +101,7 @@
 ## Enterprise multi-location security audit — 2026-12-12
 
 - A API de alteração de marcações por staff valida agora a associação ativa à localização da marcação, em vez de depender apenas da permissão de agenda da organização.
+
 ### Legacy location administration authorization — 2026-12-12
 
 - Aplicado o mesmo controlo de acesso por unidade ao endpoint legado `/api/barbershops/[barbershopId]/locations`, incluindo leitura, edição, criação e arquivo.

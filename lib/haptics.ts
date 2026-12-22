@@ -31,8 +31,7 @@ export function triggerHapticFeedback(
 /** React hook for calling haptics from event handlers and async UI flows. */
 export function useHaptics() {
   return useCallback(
-    (feedback: HapticFeedback = 'selection') =>
-      triggerHapticFeedback(feedback),
+    (feedback: HapticFeedback = 'selection') => triggerHapticFeedback(feedback),
     [],
   );
 }

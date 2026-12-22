@@ -19,7 +19,10 @@ assert.match(migration, /pg_advisory_xact_lock/i);
 assert.match(migration, /IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_REQUEST/);
 assert.match(migration, /'replayed', true/i);
 assert.match(migration, /'replayed', false/i);
-assert.match(migration, /to_jsonb\(v_transaction\) - 'idempotency_key' - 'request_hash'/i);
+assert.match(
+  migration,
+  /to_jsonb\(v_transaction\) - 'idempotency_key' - 'request_hash'/i,
+);
 assert.match(
   migration,
   /revoke all on function public\.create_pos_transaction_idempotent_atomic[\s\S]*?from public, anon, authenticated/i,
@@ -28,7 +31,10 @@ assert.match(
   migration,
   /grant execute on function public\.create_pos_transaction_idempotent_atomic[\s\S]*?to service_role/i,
 );
-assert.match(migration, /p_items is null[\s\S]*?jsonb_typeof\(p_items\) is distinct from 'array'/i);
+assert.match(
+  migration,
+  /p_items is null[\s\S]*?jsonb_typeof\(p_items\) is distinct from 'array'/i,
+);
 assert.match(migration, /for update/i);
 assert.match(migration, /inventory_movements/i);
 
@@ -46,4 +52,6 @@ assert.match(page, /key: crypto\.randomUUID\(\)/);
 assert.match(page, /'Idempotency-Key': checkoutIntent\.key/);
 assert.match(page, /checkoutIntentRef\.current = null/);
 
-console.log('[POS_IDEMPOTENCY_QA] SQL, API and checkout retry contracts passed.');
+console.log(
+  '[POS_IDEMPOTENCY_QA] SQL, API and checkout retry contracts passed.',
+);

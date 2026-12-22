@@ -1,6 +1,9 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendMarketingEmail, sendBrevoSms } from '@/lib/marketing/brevo';
-import { getConsentedMarketingEmails, getMarketingUnsubscribeUrl } from '@/lib/marketing/consent';
+import {
+  getConsentedMarketingEmails,
+  getMarketingUnsubscribeUrl,
+} from '@/lib/marketing/consent';
 import { renderMarketingEmail } from '@/lib/marketing/email-template';
 
 const TIME_ZONE = 'Europe/Lisbon';
@@ -230,188 +233,193 @@ export async function processBirthdayCampaignDelivery(limit = MAX_CAMPAIGNS) {
 
     campaignsProcessed++;
     try {
-    const birthdayDate = lisbonDate(-(campaign.birthday_offset_days ?? 0));
-    const monthDay = birthdayDate.slice(5);
-    const destinationField =
-      campaign.channel === 'email' ? 'email' : 'num_phone';
-    let campaignSent = 0;
-    let campaignFailed = 0;
+      const birthdayDate = lisbonDate(-(campaign.birthday_offset_days ?? 0));
+      const monthDay = birthdayDate.slice(5);
+      const destinationField =
+        campaign.channel === 'email' ? 'email' : 'num_phone';
+      let campaignSent = 0;
+      let campaignFailed = 0;
 
-    const clients: Array<{
-      id: string;
-      name_complete: string | null;
-      birth_date: string | null;
-      email: string | null;
-      num_phone: string | null;
-    }> = [];
-    for (let offset = 0; ; offset += CLIENT_PAGE_SIZE) {
-      const { data: page, error: clientsError } = await admin
-        .from('users')
-        .select('id,name_complete,birth_date,email,num_phone')
-        .eq('barbershop_id', campaign.barbershop_id)
-        .eq('role', 'client')
-        .not('birth_date', 'is', null)
-        .not(destinationField, 'is', null)
-        .order('id', { ascending: true })
-        .range(offset, offset + CLIENT_PAGE_SIZE - 1);
-      if (clientsError) throw clientsError;
-      clients.push(...(page ?? []));
-      if (!page || page.length < CLIENT_PAGE_SIZE) break;
-    }
-
-    const birthdayMatches = clients.filter(
-      (client) => String(client.birth_date ?? '').slice(5) === monthDay,
-    );
-    const consentedEmails = await getConsentedMarketingEmails(
-      admin,
-      campaign.barbershop_id,
-      birthdayMatches
-        .map((client) => client.email)
-        .filter((email): email is string => Boolean(email)),
-    );
-    const matching = birthdayMatches.filter((client) =>
-      consentedEmails.has(String(client.email ?? '').trim().toLowerCase()),
-    );
-
-    const { data: shop, error: shopError } = await admin
-      .from('barbershops')
-      .select('name,slug')
-      .eq('id', campaign.barbershop_id)
-      .maybeSingle();
-    if (shopError || !shop)
-      throw shopError ?? new Error('Barbershop not found.');
-
-    for (const client of matching) {
-      const destination =
-        campaign.channel === 'email' ? client.email : client.num_phone;
-      if (typeof destination !== 'string' || !destination.trim()) continue;
-
-      // Check the preference again immediately before delivery so an
-      // unsubscribe made after audience collection is still respected.
-      const { data: currentPreference, error: currentPreferenceError } =
-        await admin
-          .from('marketing_contact_preferences')
-          .select('id')
+      const clients: Array<{
+        id: string;
+        name_complete: string | null;
+        birth_date: string | null;
+        email: string | null;
+        num_phone: string | null;
+      }> = [];
+      for (let offset = 0; ; offset += CLIENT_PAGE_SIZE) {
+        const { data: page, error: clientsError } = await admin
+          .from('users')
+          .select('id,name_complete,birth_date,email,num_phone')
           .eq('barbershop_id', campaign.barbershop_id)
-          .eq('email', destination.trim().toLowerCase())
-          .not('email_consent_at', 'is', null)
-          .is('email_unsubscribed_at', null)
-          .maybeSingle();
-      if (currentPreferenceError) throw currentPreferenceError;
-      if (!currentPreference) continue;
+          .eq('role', 'client')
+          .not('birth_date', 'is', null)
+          .not(destinationField, 'is', null)
+          .order('id', { ascending: true })
+          .range(offset, offset + CLIENT_PAGE_SIZE - 1);
+        if (clientsError) throw clientsError;
+        clients.push(...(page ?? []));
+        if (!page || page.length < CLIENT_PAGE_SIZE) break;
+      }
 
-      const voucher = await issueVoucher({
-        campaign,
-        clientId: client.id,
-        birthdayDate,
-      });
-      if (voucher) vouchersIssued++;
+      const birthdayMatches = clients.filter(
+        (client) => String(client.birth_date ?? '').slice(5) === monthDay,
+      );
+      const consentedEmails = await getConsentedMarketingEmails(
+        admin,
+        campaign.barbershop_id,
+        birthdayMatches
+          .map((client) => client.email)
+          .filter((email): email is string => Boolean(email)),
+      );
+      const matching = birthdayMatches.filter((client) =>
+        consentedEmails.has(
+          String(client.email ?? '')
+            .trim()
+            .toLowerCase(),
+        ),
+      );
 
-      const runKey = `birthday:${birthdayDate}`;
-      const { data: existingRecipient } = await admin
-        .from('marketing_campaign_recipients')
-        .select('id,status,provider_message_id,voucher_id')
-        .eq('campaign_id', campaign.id)
-        .eq('client_id', client.id)
-        .eq('run_key', runKey)
+      const { data: shop, error: shopError } = await admin
+        .from('barbershops')
+        .select('name,slug')
+        .eq('id', campaign.barbershop_id)
         .maybeSingle();
+      if (shopError || !shop)
+        throw shopError ?? new Error('Barbershop not found.');
 
-      if (
-        existingRecipient?.status === 'sent' ||
-        existingRecipient?.status === 'delivered'
-      ) {
-        continue;
-      }
+      for (const client of matching) {
+        const destination =
+          campaign.channel === 'email' ? client.email : client.num_phone;
+        if (typeof destination !== 'string' || !destination.trim()) continue;
 
-      let recipientId = existingRecipient?.id ?? null;
-      if (!recipientId) {
-        const { data: createdRecipient, error: recipientError } = await admin
+        // Check the preference again immediately before delivery so an
+        // unsubscribe made after audience collection is still respected.
+        const { data: currentPreference, error: currentPreferenceError } =
+          await admin
+            .from('marketing_contact_preferences')
+            .select('id')
+            .eq('barbershop_id', campaign.barbershop_id)
+            .eq('email', destination.trim().toLowerCase())
+            .not('email_consent_at', 'is', null)
+            .is('email_unsubscribed_at', null)
+            .maybeSingle();
+        if (currentPreferenceError) throw currentPreferenceError;
+        if (!currentPreference) continue;
+
+        const voucher = await issueVoucher({
+          campaign,
+          clientId: client.id,
+          birthdayDate,
+        });
+        if (voucher) vouchersIssued++;
+
+        const runKey = `birthday:${birthdayDate}`;
+        const { data: existingRecipient } = await admin
           .from('marketing_campaign_recipients')
-          .insert({
-            campaign_id: campaign.id,
-            client_id: client.id,
-            destination,
-            run_key: runKey,
-            voucher_id: voucher?.id ?? null,
-            status: 'sending',
-            attempts: 1,
-            next_attempt_at: null,
-          })
-          .select('id')
+          .select('id,status,provider_message_id,voucher_id')
+          .eq('campaign_id', campaign.id)
+          .eq('client_id', client.id)
+          .eq('run_key', runKey)
           .maybeSingle();
-        if (recipientError) throw recipientError;
-        recipientId = createdRecipient?.id ?? null;
-      } else {
-        const currentRecipient = existingRecipient;
-        if (!currentRecipient)
-          throw new Error('Unable to resolve existing birthday recipient.');
-        await admin
-          .from('marketing_campaign_recipients')
-          .update({
-            destination,
-            voucher_id: voucher?.id ?? currentRecipient.voucher_id ?? null,
-            status: 'sending',
-            attempts: 1,
-            next_attempt_at: null,
-            error_message: null,
-          })
-          .eq('id', recipientId);
+
+        if (
+          existingRecipient?.status === 'sent' ||
+          existingRecipient?.status === 'delivered'
+        ) {
+          continue;
+        }
+
+        let recipientId = existingRecipient?.id ?? null;
+        if (!recipientId) {
+          const { data: createdRecipient, error: recipientError } = await admin
+            .from('marketing_campaign_recipients')
+            .insert({
+              campaign_id: campaign.id,
+              client_id: client.id,
+              destination,
+              run_key: runKey,
+              voucher_id: voucher?.id ?? null,
+              status: 'sending',
+              attempts: 1,
+              next_attempt_at: null,
+            })
+            .select('id')
+            .maybeSingle();
+          if (recipientError) throw recipientError;
+          recipientId = createdRecipient?.id ?? null;
+        } else {
+          const currentRecipient = existingRecipient;
+          if (!currentRecipient)
+            throw new Error('Unable to resolve existing birthday recipient.');
+          await admin
+            .from('marketing_campaign_recipients')
+            .update({
+              destination,
+              voucher_id: voucher?.id ?? currentRecipient.voucher_id ?? null,
+              status: 'sending',
+              attempts: 1,
+              next_attempt_at: null,
+              error_message: null,
+            })
+            .eq('id', recipientId);
+        }
+
+        if (!recipientId)
+          throw new Error('Unable to create birthday recipient.');
+        recipientsProcessed++;
+
+        const result = await sendBirthdayMessage({
+          campaign,
+          destination,
+          clientName: String(client.name_complete ?? '').trim() || 'Cliente',
+          shopName: String(shop.name ?? '').trim() || 'A tua barbearia',
+          shopSlug: shop.slug,
+          voucher,
+        });
+
+        if (result.success) {
+          sent++;
+          campaignSent++;
+          await admin
+            .from('marketing_campaign_recipients')
+            .update({
+              status: 'sent',
+              sent_at: new Date().toISOString(),
+              provider_message_id: result.messageId ?? null,
+              error_message: null,
+            })
+            .eq('id', recipientId);
+        } else {
+          failed++;
+          campaignFailed++;
+          await admin
+            .from('marketing_campaign_recipients')
+            .update({
+              status: 'failed',
+              failed_at: new Date().toISOString(),
+              error_message: result.error,
+            })
+            .eq('id', recipientId);
+        }
       }
 
-      if (!recipientId) throw new Error('Unable to create birthday recipient.');
-      recipientsProcessed++;
-
-      const result = await sendBirthdayMessage({
-        campaign,
-        destination,
-        clientName: String(client.name_complete ?? '').trim() || 'Cliente',
-        shopName: String(shop.name ?? '').trim() || 'A tua barbearia',
-        shopSlug: shop.slug,
-        voucher,
-      });
-
-      if (result.success) {
-        sent++;
-        campaignSent++;
-        await admin
-          .from('marketing_campaign_recipients')
-          .update({
-            status: 'sent',
-            sent_at: new Date().toISOString(),
-            provider_message_id: result.messageId ?? null,
-            error_message: null,
-          })
-          .eq('id', recipientId);
-      } else {
-        failed++;
-        campaignFailed++;
-        await admin
-          .from('marketing_campaign_recipients')
-          .update({
-            status: 'failed',
-            failed_at: new Date().toISOString(),
-            error_message: result.error,
-          })
-          .eq('id', recipientId);
-      }
-    }
-
-    const finishedAt = new Date().toISOString();
-    const { error: finishError } = await admin
-      .from('marketing_campaigns')
-      .update({
-        status: campaignFailed > 0 ? 'scheduled' : 'completed',
-        birthday_last_run_date: campaignFailed > 0 ? null : today,
-        birthday_processing_started_at: null,
-        total_recipients: matching.length,
-        sent_count: campaignSent,
-        failed_count: campaignFailed,
-        completed_at: campaignFailed > 0 ? null : finishedAt,
-        updated_at: finishedAt,
-      })
-      .eq('id', campaign.id)
-      .eq('birthday_processing_started_at', campaignProcessingStartedAt);
-    if (finishError) throw finishError;
+      const finishedAt = new Date().toISOString();
+      const { error: finishError } = await admin
+        .from('marketing_campaigns')
+        .update({
+          status: campaignFailed > 0 ? 'scheduled' : 'completed',
+          birthday_last_run_date: campaignFailed > 0 ? null : today,
+          birthday_processing_started_at: null,
+          total_recipients: matching.length,
+          sent_count: campaignSent,
+          failed_count: campaignFailed,
+          completed_at: campaignFailed > 0 ? null : finishedAt,
+          updated_at: finishedAt,
+        })
+        .eq('id', campaign.id)
+        .eq('birthday_processing_started_at', campaignProcessingStartedAt);
+      if (finishError) throw finishError;
     } catch (error) {
       const { error: releaseError } = await admin
         .from('marketing_campaigns')
@@ -422,7 +430,10 @@ export async function processBirthdayCampaignDelivery(limit = MAX_CAMPAIGNS) {
         .eq('id', campaign.id)
         .eq('birthday_processing_started_at', campaignProcessingStartedAt);
       if (releaseError) {
-        console.error('[BIRTHDAY_CAMPAIGN_LEASE_RELEASE_ERROR]', releaseError.code);
+        console.error(
+          '[BIRTHDAY_CAMPAIGN_LEASE_RELEASE_ERROR]',
+          releaseError.code,
+        );
       }
       console.error(
         '[BIRTHDAY_CAMPAIGN_PROCESSING_ERROR]',

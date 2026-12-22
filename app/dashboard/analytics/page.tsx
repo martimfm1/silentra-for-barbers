@@ -103,7 +103,10 @@ function AnimatedRevenueBar({
 }) {
   const heightPercent =
     item.value > 0 ? Math.max((item.value / maxRevenue) * 100, 3) : 0;
-  const heightRef = useAnimeHeight<HTMLDivElement>(heightPercent, item.value > 0);
+  const heightRef = useAnimeHeight<HTMLDivElement>(
+    heightPercent,
+    item.value > 0,
+  );
 
   return (
     <div className="group flex h-full min-w-0 flex-1 flex-col justify-end">
@@ -113,14 +116,15 @@ function AnimatedRevenueBar({
         aria-label={item.fullLabel + ': ' + money(item.value, locale)}
         className={cn(
           'w-full rounded-t-sm transition-colors duration-200',
-          item.value > 0 ? 'bg-primary/85 group-hover:bg-primary' : 'bg-muted/70',
+          item.value > 0
+            ? 'bg-primary/85 group-hover:bg-primary'
+            : 'bg-muted/70',
         )}
         style={item.value > 0 ? undefined : { height: '2px' }}
       />
     </div>
   );
 }
-
 
 const GLASS_PANEL = 'border-border/60';
 
@@ -441,7 +445,8 @@ export default function AnalyticsPage() {
     if (!data)
       return [] as { title: string; description: string; positive?: boolean }[];
 
-    const items: { title: string; description: string; positive?: boolean }[] = [];
+    const items: { title: string; description: string; positive?: boolean }[] =
+      [];
     const revenueChange = data.overview.revenueChangePercent;
     const clientsWithoutFutureBooking = Math.max(
       0,
@@ -453,9 +458,15 @@ export default function AnalyticsPage() {
         title:
           revenueChange >= 0
             ? copy(locale, 'Faturação em crescimento', 'Revenue is growing')
-            : copy(locale, 'Faturação abaixo do período anterior', 'Revenue is below the previous period'),
+            : copy(
+                locale,
+                'Faturação abaixo do período anterior',
+                'Revenue is below the previous period',
+              ),
         description: t(
-          revenueChange >= 0 ? 'analyticsPage.revenueUp' : 'analyticsPage.revenueDown',
+          revenueChange >= 0
+            ? 'analyticsPage.revenueUp'
+            : 'analyticsPage.revenueDown',
           { percent: Math.abs(revenueChange).toFixed(1) },
         ),
         positive: revenueChange >= 0,
@@ -464,22 +475,38 @@ export default function AnalyticsPage() {
 
     if (clientsWithoutFutureBooking > 0) {
       items.push({
-        title: copy(locale, 'Clientes sem próxima marcação', 'Customers without a next booking'),
+        title: copy(
+          locale,
+          'Clientes sem próxima marcação',
+          'Customers without a next booking',
+        ),
         description: copy(
           locale,
-          clientsWithoutFutureBooking + ' clientes com visita concluída ainda não têm uma nova marcação futura. É uma oportunidade para incentivar o regresso.',
-          clientsWithoutFutureBooking + ' customers with a completed visit do not have a future booking yet. This is an opportunity to encourage a return visit.',
+          clientsWithoutFutureBooking +
+            ' clientes com visita concluída ainda não têm uma nova marcação futura. É uma oportunidade para incentivar o regresso.',
+          clientsWithoutFutureBooking +
+            ' customers with a completed visit do not have a future booking yet. This is an opportunity to encourage a return visit.',
         ),
       });
     }
 
     if (data.overview.cancelledAppointments > 0) {
       items.push({
-        title: copy(locale, 'Cancelamentos a acompanhar', 'Cancellations to monitor'),
+        title: copy(
+          locale,
+          'Cancelamentos a acompanhar',
+          'Cancellations to monitor',
+        ),
         description: copy(
           locale,
-          data.overview.cancelledAppointments + ' marcações canceladas (' + data.overview.cancellationRate.toFixed(1) + '% do total). Acompanha a evolução para perceber se existe um padrão.',
-          data.overview.cancelledAppointments + ' cancelled bookings (' + data.overview.cancellationRate.toFixed(1) + '% of the total). Monitor the trend to identify a possible pattern.',
+          data.overview.cancelledAppointments +
+            ' marcações canceladas (' +
+            data.overview.cancellationRate.toFixed(1) +
+            '% do total). Acompanha a evolução para perceber se existe um padrão.',
+          data.overview.cancelledAppointments +
+            ' cancelled bookings (' +
+            data.overview.cancellationRate.toFixed(1) +
+            '% of the total). Monitor the trend to identify a possible pattern.',
         ),
         positive: false,
       });
@@ -487,7 +514,11 @@ export default function AnalyticsPage() {
 
     if (data.topServices[0]) {
       items.push({
-        title: copy(locale, 'Serviço com maior faturação', 'Top revenue service'),
+        title: copy(
+          locale,
+          'Serviço com maior faturação',
+          'Top revenue service',
+        ),
         description:
           data.topServices[0].name +
           ' · ' +
@@ -499,13 +530,19 @@ export default function AnalyticsPage() {
 
     if (data.professionals[0]) {
       items.push({
-        title: copy(locale, 'Maior faturação por barbeiro', 'Top barber by revenue'),
+        title: copy(
+          locale,
+          'Maior faturação por barbeiro',
+          'Top barber by revenue',
+        ),
         description:
           data.professionals[0].name +
           ' · ' +
           money(data.professionals[0].revenue, locale) +
           ' · ' +
-          t('analyticsPage.completedBookings', { count: data.professionals[0].appointments }),
+          t('analyticsPage.completedBookings', {
+            count: data.professionals[0].appointments,
+          }),
       });
     }
 
@@ -558,7 +595,9 @@ export default function AnalyticsPage() {
                 {t('analyticsPage.upgradeDescription')}
               </p>
               <Button asChild className="min-h-11 w-full sm:w-auto">
-                <Link href="/dashboard/billing">{t('analyticsPage.upgrade')}</Link>
+                <Link href="/dashboard/billing">
+                  {t('analyticsPage.upgrade')}
+                </Link>
               </Button>
             </CardContent>
           </Card>
@@ -571,7 +610,10 @@ export default function AnalyticsPage() {
     data && data.overview.appointments === 0 && data.overview.revenue === 0,
   );
   const clientsWithoutFutureBooking = data
-    ? Math.max(0, data.overview.activeClientsInPeriod - data.overview.rebookedClients)
+    ? Math.max(
+        0,
+        data.overview.activeClientsInPeriod - data.overview.rebookedClients,
+      )
     : 0;
 
   return (
@@ -596,28 +638,50 @@ export default function AnalyticsPage() {
             disabled={loading}
             className="min-h-10 w-full shrink-0 gap-2 sm:w-auto"
           >
-            <RefreshCw className={cn('size-4', loading && 'animate-spin')} aria-hidden="true" />
+            <RefreshCw
+              className={cn('size-4', loading && 'animate-spin')}
+              aria-hidden="true"
+            />
             {t('analyticsPage.update')}
           </Button>
         </header>
 
         <nav
-          aria-label={copy(locale, 'Navegação dos relatórios', 'Report navigation')}
+          aria-label={copy(
+            locale,
+            'Navegação dos relatórios',
+            'Report navigation',
+          )}
           className="flex min-w-0 flex-wrap gap-x-4 gap-y-2 border-b border-border/60 pb-3 text-xs font-medium text-muted-foreground"
         >
-          <a className="transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" href="#overview">
+          <a
+            className="transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            href="#overview"
+          >
             {copy(locale, 'Resumo', 'Overview')}
           </a>
-          <a className="transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" href="#revenue">
+          <a
+            className="transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            href="#revenue"
+          >
             {copy(locale, 'Faturação', 'Revenue')}
           </a>
-          <a className="transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" href="#customers">
+          <a
+            className="transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            href="#customers"
+          >
             {copy(locale, 'Clientes', 'Customers')}
           </a>
-          <a className="transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" href="#team">
+          <a
+            className="transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            href="#team"
+          >
             {copy(locale, 'Equipa e serviços', 'Team & services')}
           </a>
-          <a className="transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" href="#exports">
+          <a
+            className="transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            href="#exports"
+          >
             {copy(locale, 'Exportar', 'Export')}
           </a>
         </nav>
@@ -630,13 +694,20 @@ export default function AnalyticsPage() {
           <div className="flex flex-col gap-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-sm font-semibold">
-                <CalendarDays className="size-4 text-primary" aria-hidden="true" />
+                <CalendarDays
+                  className="size-4 text-primary"
+                  aria-hidden="true"
+                />
                 {copy(locale, 'Período de análise', 'Reporting period')}
               </div>
               <span className="text-xs text-muted-foreground">
                 {data
-                  ? humanDate(data.period.from, locale, 'long') + ' — ' + humanDate(data.period.to, locale, 'long')
-                  : humanDate(from, locale, 'long') + ' — ' + humanDate(to, locale, 'long')}
+                  ? humanDate(data.period.from, locale, 'long') +
+                    ' — ' +
+                    humanDate(data.period.to, locale, 'long')
+                  : humanDate(from, locale, 'long') +
+                    ' — ' +
+                    humanDate(to, locale, 'long')}
               </span>
             </div>
 
@@ -677,7 +748,10 @@ export default function AnalyticsPage() {
 
             <div className="grid min-w-0 gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
               <div className="min-w-0">
-                <label htmlFor="analytics-from" className="text-xs font-medium text-muted-foreground">
+                <label
+                  htmlFor="analytics-from"
+                  className="text-xs font-medium text-muted-foreground"
+                >
                   {t('analyticsPage.from')}
                 </label>
                 <Input
@@ -693,7 +767,10 @@ export default function AnalyticsPage() {
                 />
               </div>
               <div className="min-w-0">
-                <label htmlFor="analytics-to" className="text-xs font-medium text-muted-foreground">
+                <label
+                  htmlFor="analytics-to"
+                  className="text-xs font-medium text-muted-foreground"
+                >
                   {t('analyticsPage.to')}
                 </label>
                 <Input
@@ -721,7 +798,11 @@ export default function AnalyticsPage() {
             </div>
             {!rangeIsValid ? (
               <p role="alert" className="text-xs text-destructive">
-                {copy(locale, 'Escolhe um intervalo válido, com um máximo de 366 dias.', 'Choose a valid date range of up to 366 days.')}
+                {copy(
+                  locale,
+                  'Escolhe um intervalo válido, com um máximo de 366 dias.',
+                  'Choose a valid date range of up to 366 days.',
+                )}
               </p>
             ) : null}
           </div>
@@ -742,8 +823,14 @@ export default function AnalyticsPage() {
             <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
               <XCircle className="size-8 text-destructive" aria-hidden="true" />
               <p className="font-semibold">{t('analyticsPage.loadError')}</p>
-              <p className="text-sm text-muted-foreground">{t('analyticsPage.loadGenericError')}</p>
-              <Button type="button" onClick={() => void load()} className="min-h-10">
+              <p className="text-sm text-muted-foreground">
+                {t('analyticsPage.loadGenericError')}
+              </p>
+              <Button
+                type="button"
+                onClick={() => void load()}
+                className="min-h-10"
+              >
                 <RefreshCw className="mr-2 size-4" aria-hidden="true" />
                 {copy(locale, 'Tentar novamente', 'Try again')}
               </Button>
@@ -751,18 +838,30 @@ export default function AnalyticsPage() {
           </Card>
         ) : data ? (
           <>
-            <section id="overview" aria-labelledby="analytics-overview-title" className={cn('space-y-3', loading && 'opacity-60')}>
+            <section
+              id="overview"
+              aria-labelledby="analytics-overview-title"
+              className={cn('space-y-3', loading && 'opacity-60')}
+            >
               <div className="flex flex-wrap items-end justify-between gap-2">
                 <div>
-                  <h2 id="analytics-overview-title" className="text-base font-semibold">
+                  <h2
+                    id="analytics-overview-title"
+                    className="text-base font-semibold"
+                  >
                     {copy(locale, 'Resumo do período', 'Period overview')}
                   </h2>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    {copy(locale, 'Os indicadores essenciais da tua barbearia.', 'The essential indicators for your barbershop.')}
+                    {copy(
+                      locale,
+                      'Os indicadores essenciais da tua barbearia.',
+                      'The essential indicators for your barbershop.',
+                    )}
                   </p>
                 </div>
                 <span className="text-xs text-muted-foreground">
-                  {humanDate(from, locale, 'long')} — {humanDate(to, locale, 'long')}
+                  {humanDate(from, locale, 'long')} —{' '}
+                  {humanDate(to, locale, 'long')}
                 </span>
               </div>
 
@@ -774,7 +873,11 @@ export default function AnalyticsPage() {
                     data.overview.revenueChangePercent === null
                       ? t('analyticsPage.noComparison')
                       : t('analyticsPage.vsPrevious', {
-                          value: (data.overview.revenueChangePercent >= 0 ? '+' : '') + data.overview.revenueChangePercent.toFixed(1),
+                          value:
+                            (data.overview.revenueChangePercent >= 0
+                              ? '+'
+                              : '') +
+                            data.overview.revenueChangePercent.toFixed(1),
                         })
                   }
                   icon={<Wallet className="size-4" aria-hidden="true" />}
@@ -797,68 +900,148 @@ export default function AnalyticsPage() {
                   value={String(data.overview.completedAppointments)}
                   detail={
                     data.overview.appointments > 0
-                      ? data.overview.completedAppointments + ' / ' + data.overview.appointments + ' ' + copy(locale, 'marcações no período', 'bookings in period')
-                      : copy(locale, 'Sem marcações no período', 'No bookings in this period')
+                      ? data.overview.completedAppointments +
+                        ' / ' +
+                        data.overview.appointments +
+                        ' ' +
+                        copy(
+                          locale,
+                          'marcações no período',
+                          'bookings in period',
+                        )
+                      : copy(
+                          locale,
+                          'Sem marcações no período',
+                          'No bookings in this period',
+                        )
                   }
                   icon={<CheckCircle2 className="size-4" aria-hidden="true" />}
                 />
                 <Metric
-                  title={copy(locale, 'Nova marcação futura', 'Future rebooking')}
-                  value={data.overview.rebookingRate === null ? '—' : data.overview.rebookingRate.toFixed(1) + '%'}
+                  title={copy(
+                    locale,
+                    'Nova marcação futura',
+                    'Future rebooking',
+                  )}
+                  value={
+                    data.overview.rebookingRate === null
+                      ? '—'
+                      : data.overview.rebookingRate.toFixed(1) + '%'
+                  }
                   detail={
                     data.overview.rebookingRate === null
-                      ? copy(locale, 'Sem clientes identificados suficientes', 'Not enough identified customers')
-                      : data.overview.rebookedClients + ' / ' + data.overview.activeClientsInPeriod + ' ' + copy(locale, 'clientes', 'customers')
+                      ? copy(
+                          locale,
+                          'Sem clientes identificados suficientes',
+                          'Not enough identified customers',
+                        )
+                      : data.overview.rebookedClients +
+                        ' / ' +
+                        data.overview.activeClientsInPeriod +
+                        ' ' +
+                        copy(locale, 'clientes', 'customers')
                   }
                   icon={<CalendarDays className="size-4" aria-hidden="true" />}
                 />
                 <Metric
                   title={t('analyticsPage.cancellationRate')}
-                  value={data.overview.appointments > 0 ? data.overview.cancellationRate.toFixed(1) + '%' : '—'}
-                  detail={t('analyticsPage.cancellations', { count: data.overview.cancelledAppointments })}
+                  value={
+                    data.overview.appointments > 0
+                      ? data.overview.cancellationRate.toFixed(1) + '%'
+                      : '—'
+                  }
+                  detail={t('analyticsPage.cancellations', {
+                    count: data.overview.cancelledAppointments,
+                  })}
                   icon={<XCircle className="size-4" aria-hidden="true" />}
                 />
                 <Metric
-                  title={copy(locale, 'Sem próxima marcação', 'No next booking')}
-                  value={data.overview.activeClientsInPeriod > 0 ? String(clientsWithoutFutureBooking) : '—'}
-                  detail={copy(locale, 'Clientes com visita concluída sem regresso marcado', 'Customers with a completed visit and no return booked')}
+                  title={copy(
+                    locale,
+                    'Sem próxima marcação',
+                    'No next booking',
+                  )}
+                  value={
+                    data.overview.activeClientsInPeriod > 0
+                      ? String(clientsWithoutFutureBooking)
+                      : '—'
+                  }
+                  detail={copy(
+                    locale,
+                    'Clientes com visita concluída sem regresso marcado',
+                    'Customers with a completed visit and no return booked',
+                  )}
                   icon={<Users className="size-4" aria-hidden="true" />}
                 />
                 <Metric
                   title={copy(locale, 'Avaliações', 'Reviews')}
-                  value={data.reviewStats.total > 0 ? data.reviewStats.average.toFixed(1) + '/5' : '—'}
-                  detail={data.reviewStats.total + ' ' + copy(locale, 'no período selecionado', 'in selected period')}
+                  value={
+                    data.reviewStats.total > 0
+                      ? data.reviewStats.average.toFixed(1) + '/5'
+                      : '—'
+                  }
+                  detail={
+                    data.reviewStats.total +
+                    ' ' +
+                    copy(locale, 'no período selecionado', 'in selected period')
+                  }
                   icon={<Star className="size-4" aria-hidden="true" />}
                 />
               </div>
             </section>
 
             {insights.length ? (
-              <section id="insights" aria-labelledby="analytics-insights-title" className="space-y-3">
+              <section
+                id="insights"
+                aria-labelledby="analytics-insights-title"
+                className="space-y-3"
+              >
                 <div>
-                  <h2 id="analytics-insights-title" className="text-base font-semibold">
-                    {copy(locale, 'O que merece atenção', 'What deserves attention')}
+                  <h2
+                    id="analytics-insights-title"
+                    className="text-base font-semibold"
+                  >
+                    {copy(
+                      locale,
+                      'O que merece atenção',
+                      'What deserves attention',
+                    )}
                   </h2>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    {copy(locale, 'Leituras rápidas para perceber o que está a acontecer e onde agir.', 'Quick takeaways to understand what is happening and where to act.')}
+                    {copy(
+                      locale,
+                      'Leituras rápidas para perceber o que está a acontecer e onde agir.',
+                      'Quick takeaways to understand what is happening and where to act.',
+                    )}
                   </p>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                   {insights.map((item, index) => (
-                    <Card key={item.title + String(index)} className={cn(GLASS_PANEL, 'min-w-0')}>
+                    <Card
+                      key={item.title + String(index)}
+                      className={cn(GLASS_PANEL, 'min-w-0')}
+                    >
                       <CardContent className="flex h-full items-start gap-3 p-4">
                         <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted/70 text-muted-foreground">
                           {item.positive === undefined ? (
                             <Activity className="size-4" aria-hidden="true" />
                           ) : item.positive ? (
-                            <ArrowUpRight className="size-4 text-emerald-500" aria-hidden="true" />
+                            <ArrowUpRight
+                              className="size-4 text-emerald-500"
+                              aria-hidden="true"
+                            />
                           ) : (
-                            <ArrowDownRight className="size-4 text-amber-500" aria-hidden="true" />
+                            <ArrowDownRight
+                              className="size-4 text-amber-500"
+                              aria-hidden="true"
+                            />
                           )}
                         </span>
                         <div className="min-w-0">
                           <p className="text-sm font-semibold">{item.title}</p>
-                          <p className="mt-1 text-xs leading-5 text-muted-foreground">{item.description}</p>
+                          <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                            {item.description}
+                          </p>
                         </div>
                       </CardContent>
                     </Card>
@@ -867,23 +1050,40 @@ export default function AnalyticsPage() {
               </section>
             ) : null}
 
-            <section id="revenue" aria-labelledby="analytics-revenue-title" className="grid min-w-0 gap-4 xl:grid-cols-[1.55fr_1fr]">
+            <section
+              id="revenue"
+              aria-labelledby="analytics-revenue-title"
+              className="grid min-w-0 gap-4 xl:grid-cols-[1.55fr_1fr]"
+            >
               <Card className={cn(GLASS_PANEL, 'min-w-0 overflow-hidden')}>
                 <CardHeader className="pb-3">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <CardTitle id="analytics-revenue-title" className="flex items-center gap-2 text-base">
-                        <TrendingUp className="size-4 text-primary" aria-hidden="true" />
+                      <CardTitle
+                        id="analytics-revenue-title"
+                        className="flex items-center gap-2 text-base"
+                      >
+                        <TrendingUp
+                          className="size-4 text-primary"
+                          aria-hidden="true"
+                        />
                         {t('analyticsPage.revenueOverTime')}
                       </CardTitle>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        {copy(locale, 'Evolução da faturação de marcações concluídas.', 'Completed booking revenue over time.')}
+                        {copy(
+                          locale,
+                          'Evolução da faturação de marcações concluídas.',
+                          'Completed booking revenue over time.',
+                        )}
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="text-sm font-semibold tabular-nums">{money(data.overview.revenue, locale)}</p>
+                      <p className="text-sm font-semibold tabular-nums">
+                        {money(data.overview.revenue, locale)}
+                      </p>
                       <p className="mt-0.5 text-[11px] text-muted-foreground">
-                        {copy(locale, 'Período anterior', 'Previous period')}: {money(data.overview.previousRevenue, locale)}
+                        {copy(locale, 'Período anterior', 'Previous period')}:{' '}
+                        {money(data.overview.previousRevenue, locale)}
                       </p>
                     </div>
                   </div>
@@ -894,13 +1094,19 @@ export default function AnalyticsPage() {
                   ) : (
                     <div
                       role="group"
-                      aria-label={copy(locale, 'Gráfico da faturação ao longo do período selecionado. Os valores detalhados seguem o gráfico.', 'Revenue chart across the selected period. Detailed values follow the chart.')}
+                      aria-label={copy(
+                        locale,
+                        'Gráfico da faturação ao longo do período selecionado. Os valores detalhados seguem o gráfico.',
+                        'Revenue chart across the selected period. Detailed values follow the chart.',
+                      )}
                     >
                       <div className="mt-1 flex min-w-0 gap-3">
                         <div className="flex w-14 shrink-0 flex-col">
                           <div className="flex h-40 flex-col justify-between text-right text-[10px] tabular-nums text-muted-foreground sm:h-52">
                             {revenueAxisTicks.map((tick, index) => (
-                              <span key={index}>{formatAxisMoney(tick, locale)}</span>
+                              <span key={index}>
+                                {formatAxisMoney(tick, locale)}
+                              </span>
                             ))}
                           </div>
                         </div>
@@ -911,7 +1117,10 @@ export default function AnalyticsPage() {
                               className="pointer-events-none absolute inset-0 flex flex-col justify-between"
                             >
                               {[0, 1, 2, 3].map((line) => (
-                                <div key={line} className="border-t border-dashed border-border/60" />
+                                <div
+                                  key={line}
+                                  className="border-t border-dashed border-border/60"
+                                />
                               ))}
                             </div>
                             <div className="relative flex h-full min-w-0 items-end gap-1 sm:gap-2">
@@ -927,12 +1136,24 @@ export default function AnalyticsPage() {
                           </div>
                           <div className="mt-3 flex items-center justify-between gap-2 text-[10px] text-muted-foreground sm:text-xs">
                             <span>{revenueSeries[0]?.label}</span>
-                            {revenueSeries.length > 2 ? <span>{revenueSeries[Math.floor(revenueSeries.length / 2)]?.label}</span> : null}
-                            <span>{revenueSeries[revenueSeries.length - 1]?.label}</span>
+                            {revenueSeries.length > 2 ? (
+                              <span>
+                                {
+                                  revenueSeries[
+                                    Math.floor(revenueSeries.length / 2)
+                                  ]?.label
+                                }
+                              </span>
+                            ) : null}
+                            <span>
+                              {revenueSeries[revenueSeries.length - 1]?.label}
+                            </span>
                           </div>
                           <ul className="sr-only">
                             {revenueSeries.map((item) => (
-                              <li key={item.key}>{item.fullLabel}: {money(item.value, locale)}</li>
+                              <li key={item.key}>
+                                {item.fullLabel}: {money(item.value, locale)}
+                              </li>
                             ))}
                           </ul>
                         </div>
@@ -944,47 +1165,113 @@ export default function AnalyticsPage() {
 
               <Card className={cn(GLASS_PANEL, 'min-w-0')}>
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-base">{copy(locale, 'Composição da faturação', 'Revenue breakdown')}</CardTitle>
+                  <CardTitle className="text-base">
+                    {copy(
+                      locale,
+                      'Composição da faturação',
+                      'Revenue breakdown',
+                    )}
+                  </CardTitle>
                   <p className="text-xs text-muted-foreground">
-                    {copy(locale, 'Serviços concluídos e produtos registados.', 'Completed services and recorded products.')}
+                    {copy(
+                      locale,
+                      'Serviços concluídos e produtos registados.',
+                      'Completed services and recorded products.',
+                    )}
                   </p>
                 </CardHeader>
                 <CardContent className="space-y-5">
                   <HorizontalAxisScale
                     yLabel={copy(locale, 'Origem', 'Source')}
-                    xLabel={copy(locale, 'Percentagem do total', 'Share of total')}
+                    xLabel={copy(
+                      locale,
+                      'Percentagem do total',
+                      'Share of total',
+                    )}
                     max={100}
                     formatValue={(value) => Math.round(value) + '%'}
                   />
-                  <RevenueMix label={copy(locale, 'Serviços', 'Services')} value={data.overview.serviceRevenue} total={data.overview.revenue} locale={locale} accent="bg-primary" />
-                  <RevenueMix label={copy(locale, 'Produtos', 'Products')} value={data.overview.productRevenue} total={data.overview.revenue} locale={locale} accent="bg-muted-foreground/60" />
+                  <RevenueMix
+                    label={copy(locale, 'Serviços', 'Services')}
+                    value={data.overview.serviceRevenue}
+                    total={data.overview.revenue}
+                    locale={locale}
+                    accent="bg-primary"
+                  />
+                  <RevenueMix
+                    label={copy(locale, 'Produtos', 'Products')}
+                    value={data.overview.productRevenue}
+                    total={data.overview.revenue}
+                    locale={locale}
+                    accent="bg-muted-foreground/60"
+                  />
                   <div className="border-t border-border/60 pt-3">
-                    <p className="text-xs text-muted-foreground">{copy(locale, 'Total registado', 'Recorded total')}</p>
-                    <p className="mt-1 text-xl font-semibold tabular-nums">{money(data.overview.revenue, locale)}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {copy(locale, 'Total registado', 'Recorded total')}
+                    </p>
+                    <p className="mt-1 text-xl font-semibold tabular-nums">
+                      {money(data.overview.revenue, locale)}
+                    </p>
                   </div>
                 </CardContent>
               </Card>
             </section>
 
-            <section id="customers" aria-label={copy(locale, 'Operação e clientes', 'Operations and customers')} className="grid min-w-0 gap-4 xl:grid-cols-2">
+            <section
+              id="customers"
+              aria-label={copy(
+                locale,
+                'Operação e clientes',
+                'Operations and customers',
+              )}
+              className="grid min-w-0 gap-4 xl:grid-cols-2"
+            >
               <Card className={cn(GLASS_PANEL, 'min-w-0')}>
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center gap-2 text-base">
-                    <Activity className="size-4 text-primary" aria-hidden="true" />
+                    <Activity
+                      className="size-4 text-primary"
+                      aria-hidden="true"
+                    />
                     {t('analyticsPage.operationalSummary')}
                   </CardTitle>
-                  <p className="text-xs text-muted-foreground">{t('analyticsPage.operationQuality')}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {t('analyticsPage.operationQuality')}
+                  </p>
                 </CardHeader>
                 <CardContent className="space-y-1">
-                  <Stat label={t('analyticsPage.bookings')} value={data.overview.appointments} />
-                  <Stat label={t('analyticsPage.completed')} value={data.overview.completedAppointments} />
-                  <Stat label={t('analyticsPage.scheduled')} value={data.overview.scheduledAppointments} />
-                  <Stat label={t('analyticsPage.cancelled')} value={data.overview.cancelledAppointments} />
-                  <Stat label={copy(locale, 'Média de marcações por dia', 'Average bookings per day')} value={dailyAverage.toFixed(1)} />
+                  <Stat
+                    label={t('analyticsPage.bookings')}
+                    value={data.overview.appointments}
+                  />
+                  <Stat
+                    label={t('analyticsPage.completed')}
+                    value={data.overview.completedAppointments}
+                  />
+                  <Stat
+                    label={t('analyticsPage.scheduled')}
+                    value={data.overview.scheduledAppointments}
+                  />
+                  <Stat
+                    label={t('analyticsPage.cancelled')}
+                    value={data.overview.cancelledAppointments}
+                  />
+                  <Stat
+                    label={copy(
+                      locale,
+                      'Média de marcações por dia',
+                      'Average bookings per day',
+                    )}
+                    value={dailyAverage.toFixed(1)}
+                  />
                   <div className="border-t border-border/60 pt-3">
                     <div className="mb-1.5 flex items-center justify-between gap-3 text-xs">
-                      <span className="text-muted-foreground">{t('analyticsPage.completionRate')}</span>
-                      <span className="font-semibold tabular-nums">{completionRate.toFixed(1)}%</span>
+                      <span className="text-muted-foreground">
+                        {t('analyticsPage.completionRate')}
+                      </span>
+                      <span className="font-semibold tabular-nums">
+                        {completionRate.toFixed(1)}%
+                      </span>
                     </div>
                     <div
                       role="progressbar"
@@ -995,7 +1282,14 @@ export default function AnalyticsPage() {
                       aria-valuetext={completionRate.toFixed(1) + '%'}
                       className="h-2 overflow-hidden rounded-full bg-muted/70"
                     >
-                      <div aria-hidden="true" className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: Math.min(100, Math.max(0, completionRate)) + '%' }} />
+                      <div
+                        aria-hidden="true"
+                        className="h-full rounded-full bg-primary transition-[width] duration-300"
+                        style={{
+                          width:
+                            Math.min(100, Math.max(0, completionRate)) + '%',
+                        }}
+                      />
                     </div>
                   </div>
                 </CardContent>
@@ -1008,42 +1302,152 @@ export default function AnalyticsPage() {
                     {t('analyticsPage.customerHealth')}
                   </CardTitle>
                   <p className="text-xs text-muted-foreground">
-                    {copy(locale, 'Clientes com visitas concluídas e respetivo regresso.', 'Customers with completed visits and their return activity.')}
+                    {copy(
+                      locale,
+                      'Clientes com visitas concluídas e respetivo regresso.',
+                      'Customers with completed visits and their return activity.',
+                    )}
                   </p>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <MetricMini label={t('analyticsPage.activeClients')} value={String(data.overview.activeClientsInPeriod)} detail={copy(locale, 'Clientes únicos com marcação concluída', 'Unique customers with completed visits')} />
-                    <MetricMini label={copy(locale, 'Novos clientes registados', 'New customer records')} value={String(data.overview.newClients)} detail={copy(locale, 'Registos criados no período', 'Records created in this period')} />
-                    <MetricMini label={copy(locale, 'Já têm nova marcação', 'Already rebooked')} value={String(data.overview.rebookedClients)} detail={copy(locale, 'Marcações futuras pendentes ou confirmadas', 'Future pending or confirmed bookings')} />
-                    <MetricMini label={t('analyticsPage.totalClients')} value={String(data.overview.totalClients)} detail={copy(locale, 'Base total registada', 'Total registered customer base')} />
-                    <MetricMini label={t('analyticsPage.revenuePerActiveClient')} value={data.overview.activeClientsInPeriod > 0 ? money(revenuePerClient, locale) : '—'} detail={copy(locale, 'Faturação por cliente identificado', 'Revenue per identified customer')} />
-                    <MetricMini label={copy(locale, 'Sem próxima marcação', 'No next booking')} value={data.overview.activeClientsInPeriod > 0 ? String(clientsWithoutFutureBooking) : '—'} detail={copy(locale, 'Clientes que podem precisar de um lembrete', 'Customers who may need a reminder')} />
+                    <MetricMini
+                      label={t('analyticsPage.activeClients')}
+                      value={String(data.overview.activeClientsInPeriod)}
+                      detail={copy(
+                        locale,
+                        'Clientes únicos com marcação concluída',
+                        'Unique customers with completed visits',
+                      )}
+                    />
+                    <MetricMini
+                      label={copy(
+                        locale,
+                        'Novos clientes registados',
+                        'New customer records',
+                      )}
+                      value={String(data.overview.newClients)}
+                      detail={copy(
+                        locale,
+                        'Registos criados no período',
+                        'Records created in this period',
+                      )}
+                    />
+                    <MetricMini
+                      label={copy(
+                        locale,
+                        'Já têm nova marcação',
+                        'Already rebooked',
+                      )}
+                      value={String(data.overview.rebookedClients)}
+                      detail={copy(
+                        locale,
+                        'Marcações futuras pendentes ou confirmadas',
+                        'Future pending or confirmed bookings',
+                      )}
+                    />
+                    <MetricMini
+                      label={t('analyticsPage.totalClients')}
+                      value={String(data.overview.totalClients)}
+                      detail={copy(
+                        locale,
+                        'Base total registada',
+                        'Total registered customer base',
+                      )}
+                    />
+                    <MetricMini
+                      label={t('analyticsPage.revenuePerActiveClient')}
+                      value={
+                        data.overview.activeClientsInPeriod > 0
+                          ? money(revenuePerClient, locale)
+                          : '—'
+                      }
+                      detail={copy(
+                        locale,
+                        'Faturação por cliente identificado',
+                        'Revenue per identified customer',
+                      )}
+                    />
+                    <MetricMini
+                      label={copy(
+                        locale,
+                        'Sem próxima marcação',
+                        'No next booking',
+                      )}
+                      value={
+                        data.overview.activeClientsInPeriod > 0
+                          ? String(clientsWithoutFutureBooking)
+                          : '—'
+                      }
+                      detail={copy(
+                        locale,
+                        'Clientes que podem precisar de um lembrete',
+                        'Customers who may need a reminder',
+                      )}
+                    />
                   </div>
                   {data.overview.activeClientsInPeriod > 0 ? (
                     <div className="border-t border-border/60 pt-3">
                       <div className="mb-1.5 flex items-center justify-between gap-3 text-xs">
-                        <span className="text-muted-foreground">{copy(locale, 'Clientes com nova marcação futura', 'Customers with a future booking')}</span>
-                        <span className="font-semibold tabular-nums">{(data.overview.rebookingRate ?? 0).toFixed(1)}%</span>
+                        <span className="text-muted-foreground">
+                          {copy(
+                            locale,
+                            'Clientes com nova marcação futura',
+                            'Customers with a future booking',
+                          )}
+                        </span>
+                        <span className="font-semibold tabular-nums">
+                          {(data.overview.rebookingRate ?? 0).toFixed(1)}%
+                        </span>
                       </div>
                       <div
                         role="progressbar"
-                        aria-label={copy(locale, 'Clientes com nova marcação futura', 'Customers with a future booking')}
+                        aria-label={copy(
+                          locale,
+                          'Clientes com nova marcação futura',
+                          'Customers with a future booking',
+                        )}
                         aria-valuemin={0}
                         aria-valuemax={100}
-                        aria-valuenow={Math.min(100, Math.max(0, data.overview.rebookingRate ?? 0))}
-                        aria-valuetext={(data.overview.rebookingRate ?? 0).toFixed(1) + '%'}
+                        aria-valuenow={Math.min(
+                          100,
+                          Math.max(0, data.overview.rebookingRate ?? 0),
+                        )}
+                        aria-valuetext={
+                          (data.overview.rebookingRate ?? 0).toFixed(1) + '%'
+                        }
                         className="h-2 overflow-hidden rounded-full bg-muted/70"
                       >
-                        <div aria-hidden="true" className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: Math.min(100, Math.max(0, data.overview.rebookingRate ?? 0)) + '%' }} />
+                        <div
+                          aria-hidden="true"
+                          className="h-full rounded-full bg-primary transition-[width] duration-300"
+                          style={{
+                            width:
+                              Math.min(
+                                100,
+                                Math.max(0, data.overview.rebookingRate ?? 0),
+                              ) + '%',
+                          }}
+                        />
                       </div>
                       {clientsWithoutFutureBooking > 0 ? (
                         <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                           <p className="text-xs leading-5 text-muted-foreground">
-                            {copy(locale, 'Há clientes sem uma próxima visita marcada. Consulta a lista para fazer o acompanhamento.', 'Some customers do not have their next visit booked. Open the list to follow up.')}
+                            {copy(
+                              locale,
+                              'Há clientes sem uma próxima visita marcada. Consulta a lista para fazer o acompanhamento.',
+                              'Some customers do not have their next visit booked. Open the list to follow up.',
+                            )}
                           </p>
-                          <Button asChild variant="outline" size="sm" className="min-h-9 shrink-0">
-                            <Link href="/dashboard/clientes">{copy(locale, 'Ver clientes', 'View customers')}</Link>
+                          <Button
+                            asChild
+                            variant="outline"
+                            size="sm"
+                            className="min-h-9 shrink-0"
+                          >
+                            <Link href="/dashboard/clientes">
+                              {copy(locale, 'Ver clientes', 'View customers')}
+                            </Link>
                           </Button>
                         </div>
                       ) : null}
@@ -1053,15 +1457,30 @@ export default function AnalyticsPage() {
               </Card>
             </section>
 
-            <section id="team" aria-label={copy(locale, 'Desempenho da equipa e serviços', 'Team and service performance')} className="grid min-w-0 gap-4 xl:grid-cols-2">
+            <section
+              id="team"
+              aria-label={copy(
+                locale,
+                'Desempenho da equipa e serviços',
+                'Team and service performance',
+              )}
+              className="grid min-w-0 gap-4 xl:grid-cols-2"
+            >
               <Card className={cn(GLASS_PANEL, 'min-w-0')}>
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center gap-2 text-base">
-                    <Scissors className="size-4 text-primary" aria-hidden="true" />
+                    <Scissors
+                      className="size-4 text-primary"
+                      aria-hidden="true"
+                    />
                     {t('analyticsPage.bestSellingServices')}
                   </CardTitle>
                   <p className="text-xs text-muted-foreground">
-                    {copy(locale, 'Ordenados pela faturação dos serviços, sem misturar vendas de produtos.', 'Ranked by service revenue, excluding product sales.')}
+                    {copy(
+                      locale,
+                      'Ordenados pela faturação dos serviços, sem misturar vendas de produtos.',
+                      'Ranked by service revenue, excluding product sales.',
+                    )}
                   </p>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -1073,33 +1492,74 @@ export default function AnalyticsPage() {
                       formatValue={(value) => formatAxisMoney(value, locale)}
                     />
                   ) : null}
-                  {data.topServices.length ? data.topServices.map((item, index) => (
-                    <div key={item.name} className="min-w-0">
-                      <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
-                        <span className="flex min-w-0 items-center gap-2">
-                          <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-muted/70 text-[10px] font-semibold text-muted-foreground">{index + 1}</span>
-                          <span className="truncate font-medium">{item.name}</span>
-                        </span>
-                        <span className="shrink-0 font-semibold tabular-nums">{money(item.revenue, locale)}</span>
+                  {data.topServices.length ? (
+                    data.topServices.map((item, index) => (
+                      <div key={item.name} className="min-w-0">
+                        <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
+                          <span className="flex min-w-0 items-center gap-2">
+                            <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-muted/70 text-[10px] font-semibold text-muted-foreground">
+                              {index + 1}
+                            </span>
+                            <span className="truncate font-medium">
+                              {item.name}
+                            </span>
+                          </span>
+                          <span className="shrink-0 font-semibold tabular-nums">
+                            {money(item.revenue, locale)}
+                          </span>
+                        </div>
+                        <div
+                          role="progressbar"
+                          aria-label={
+                            copy(
+                              locale,
+                              'Faturação do serviço',
+                              'Service revenue',
+                            ) +
+                            ': ' +
+                            item.name
+                          }
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-valuenow={Math.min(
+                            100,
+                            Math.max(
+                              0,
+                              (item.revenue / maxServiceRevenue) * 100,
+                            ),
+                          )}
+                          aria-valuetext={money(item.revenue, locale)}
+                          className="h-2 overflow-hidden rounded-full bg-muted/70"
+                        >
+                          <div
+                            aria-hidden="true"
+                            className="h-full rounded-full bg-primary/85 transition-[width] duration-300"
+                            style={{
+                              width:
+                                Math.max(
+                                  (item.revenue / maxServiceRevenue) * 100,
+                                  2,
+                                ) + '%',
+                            }}
+                          />
+                        </div>
+                        <p className="mt-1.5 text-xs text-muted-foreground">
+                          {t('analyticsPage.bookingCount', {
+                            count: item.count,
+                          })}
+                          <span className="px-1.5 text-border">·</span>
+                          {copy(locale, 'Média', 'Average') +
+                            ' ' +
+                            money(
+                              item.count > 0 ? item.revenue / item.count : 0,
+                              locale,
+                            )}
+                        </p>
                       </div>
-                      <div
-                        role="progressbar"
-                        aria-label={copy(locale, 'Faturação do serviço', 'Service revenue') + ': ' + item.name}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                        aria-valuenow={Math.min(100, Math.max(0, (item.revenue / maxServiceRevenue) * 100))}
-                        aria-valuetext={money(item.revenue, locale)}
-                        className="h-2 overflow-hidden rounded-full bg-muted/70"
-                      >
-                        <div aria-hidden="true" className="h-full rounded-full bg-primary/85 transition-[width] duration-300" style={{ width: Math.max((item.revenue / maxServiceRevenue) * 100, 2) + '%' }} />
-                      </div>
-                      <p className="mt-1.5 text-xs text-muted-foreground">
-                        {t('analyticsPage.bookingCount', { count: item.count })}
-                        <span className="px-1.5 text-border">·</span>
-                        {copy(locale, 'Média', 'Average') + ' ' + money(item.count > 0 ? item.revenue / item.count : 0, locale)}
-                      </p>
-                    </div>
-                  )) : <Empty />}
+                    ))
+                  ) : (
+                    <Empty />
+                  )}
                 </CardContent>
               </Card>
 
@@ -1109,7 +1569,9 @@ export default function AnalyticsPage() {
                     <Users className="size-4 text-primary" aria-hidden="true" />
                     {t('analyticsPage.professionalPerformance')}
                   </CardTitle>
-                  <p className="text-xs text-muted-foreground">{t('analyticsPage.revenueAndBookings')}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {t('analyticsPage.revenueAndBookings')}
+                  </p>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {data.professionals.length ? (
@@ -1120,42 +1582,98 @@ export default function AnalyticsPage() {
                       formatValue={(value) => formatAxisMoney(value, locale)}
                     />
                   ) : null}
-                  {data.professionals.length ? data.professionals.map((item, index) => (
-                    <div key={item.name} className="min-w-0">
-                      <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
-                        <span className="flex min-w-0 items-center gap-2">
-                          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted/70 text-[10px] font-semibold text-muted-foreground">{item.name.trim().slice(0, 1).toUpperCase()}</span>
-                          <span className="truncate font-medium">{item.name}</span>
-                        </span>
-                        <span className="shrink-0 font-semibold tabular-nums">{money(item.revenue, locale)}</span>
+                  {data.professionals.length ? (
+                    data.professionals.map((item, index) => (
+                      <div key={item.name} className="min-w-0">
+                        <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
+                          <span className="flex min-w-0 items-center gap-2">
+                            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted/70 text-[10px] font-semibold text-muted-foreground">
+                              {item.name.trim().slice(0, 1).toUpperCase()}
+                            </span>
+                            <span className="truncate font-medium">
+                              {item.name}
+                            </span>
+                          </span>
+                          <span className="shrink-0 font-semibold tabular-nums">
+                            {money(item.revenue, locale)}
+                          </span>
+                        </div>
+                        <div
+                          role="progressbar"
+                          aria-label={
+                            copy(
+                              locale,
+                              'Faturação do profissional',
+                              'Professional revenue',
+                            ) +
+                            ': ' +
+                            item.name
+                          }
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-valuenow={Math.min(
+                            100,
+                            Math.max(
+                              0,
+                              (item.revenue / maxProfessionalRevenue) * 100,
+                            ),
+                          )}
+                          aria-valuetext={money(item.revenue, locale)}
+                          className="h-2 overflow-hidden rounded-full bg-muted/70"
+                        >
+                          <div
+                            aria-hidden="true"
+                            className="h-full rounded-full bg-primary/85 transition-[width] duration-300"
+                            style={{
+                              width:
+                                Math.max(
+                                  (item.revenue / maxProfessionalRevenue) * 100,
+                                  2,
+                                ) + '%',
+                            }}
+                          />
+                        </div>
+                        <p className="mt-1.5 text-xs text-muted-foreground">
+                          {t('analyticsPage.completedBookings', {
+                            count: item.appointments,
+                          })}
+                          <span className="px-1.5 text-border">·</span>
+                          {copy(
+                            locale,
+                            'Média por marcação',
+                            'Average per booking',
+                          ) +
+                            ' ' +
+                            money(
+                              item.appointments > 0
+                                ? item.revenue / item.appointments
+                                : 0,
+                              locale,
+                            )}
+                        </p>
                       </div>
-                      <div
-                        role="progressbar"
-                        aria-label={copy(locale, 'Faturação do profissional', 'Professional revenue') + ': ' + item.name}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                        aria-valuenow={Math.min(100, Math.max(0, (item.revenue / maxProfessionalRevenue) * 100))}
-                        aria-valuetext={money(item.revenue, locale)}
-                        className="h-2 overflow-hidden rounded-full bg-muted/70"
-                      >
-                        <div aria-hidden="true" className="h-full rounded-full bg-primary/85 transition-[width] duration-300" style={{ width: Math.max((item.revenue / maxProfessionalRevenue) * 100, 2) + '%' }} />
-                      </div>
-                      <p className="mt-1.5 text-xs text-muted-foreground">
-                        {t('analyticsPage.completedBookings', { count: item.appointments })}
-                        <span className="px-1.5 text-border">·</span>
-                        {copy(locale, 'Média por marcação', 'Average per booking') + ' ' + money(item.appointments > 0 ? item.revenue / item.appointments : 0, locale)}
-                      </p>
-                    </div>
-                  )) : <Empty />}
+                    ))
+                  ) : (
+                    <Empty />
+                  )}
                 </CardContent>
               </Card>
             </section>
 
-            <details id="details" className="group rounded-2xl border border-border/60 bg-card/20">
+            <details
+              id="details"
+              className="group rounded-2xl border border-border/60 bg-card/20"
+            >
               <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [&::-webkit-details-marker]:hidden">
-                <span>{copy(locale, 'Detalhes adicionais', 'Additional details')}</span>
+                <span>
+                  {copy(locale, 'Detalhes adicionais', 'Additional details')}
+                </span>
                 <span className="text-xs font-normal text-muted-foreground group-open:hidden">
-                  {copy(locale, 'Métodos de pagamento e perfil de clientes', 'Payment methods and customer profile')}
+                  {copy(
+                    locale,
+                    'Métodos de pagamento e perfil de clientes',
+                    'Payment methods and customer profile',
+                  )}
                 </span>
                 <span className="hidden text-xs font-normal text-muted-foreground group-open:inline">
                   {copy(locale, 'Recolher', 'Collapse')}
@@ -1165,11 +1683,18 @@ export default function AnalyticsPage() {
                 <Card className={cn(GLASS_PANEL, 'min-w-0')}>
                   <CardHeader className="pb-3">
                     <CardTitle className="flex items-center gap-2 text-base">
-                      <CreditCard className="size-4 text-primary" aria-hidden="true" />
+                      <CreditCard
+                        className="size-4 text-primary"
+                        aria-hidden="true"
+                      />
                       {copy(locale, 'Métodos de pagamento', 'Payment methods')}
                     </CardTitle>
                     <p className="text-xs text-muted-foreground">
-                      {copy(locale, 'Valor das marcações concluídas por método registado.', 'Completed booking value by recorded payment method.')}
+                      {copy(
+                        locale,
+                        'Valor das marcações concluídas por método registado.',
+                        'Completed booking value by recorded payment method.',
+                      )}
                     </p>
                   </CardHeader>
                   <CardContent className="space-y-4">
@@ -1181,34 +1706,74 @@ export default function AnalyticsPage() {
                         formatValue={(value) => formatAxisMoney(value, locale)}
                       />
                     ) : null}
-                    {data.paymentMethods.length ? data.paymentMethods.map((item) => (
-                      <div key={item.name} className="min-w-0">
-                        <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
-                          <span className="truncate font-medium">{paymentLabel(item.name, locale)}</span>
-                          <span className="shrink-0 font-semibold tabular-nums">{money(item.revenue, locale)}</span>
+                    {data.paymentMethods.length ? (
+                      data.paymentMethods.map((item) => (
+                        <div key={item.name} className="min-w-0">
+                          <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
+                            <span className="truncate font-medium">
+                              {paymentLabel(item.name, locale)}
+                            </span>
+                            <span className="shrink-0 font-semibold tabular-nums">
+                              {money(item.revenue, locale)}
+                            </span>
+                          </div>
+                          <div
+                            role="progressbar"
+                            aria-label={
+                              copy(
+                                locale,
+                                'Faturação por método de pagamento',
+                                'Revenue by payment method',
+                              ) +
+                              ': ' +
+                              paymentLabel(item.name, locale)
+                            }
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={Math.min(
+                              100,
+                              Math.max(
+                                0,
+                                (item.revenue / maxPaymentRevenue) * 100,
+                              ),
+                            )}
+                            aria-valuetext={money(item.revenue, locale)}
+                            className="h-2 overflow-hidden rounded-full bg-muted/70"
+                          >
+                            <div
+                              aria-hidden="true"
+                              className="h-full rounded-full bg-primary/85"
+                              style={{
+                                width:
+                                  Math.max(
+                                    (item.revenue / maxPaymentRevenue) * 100,
+                                    2,
+                                  ) + '%',
+                              }}
+                            />
+                          </div>
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {item.transactions +
+                              ' ' +
+                              copy(locale, 'marcações', 'bookings')}
+                          </p>
                         </div>
-                        <div
-                          role="progressbar"
-                          aria-label={copy(locale, 'Faturação por método de pagamento', 'Revenue by payment method') + ': ' + paymentLabel(item.name, locale)}
-                          aria-valuemin={0}
-                          aria-valuemax={100}
-                          aria-valuenow={Math.min(100, Math.max(0, (item.revenue / maxPaymentRevenue) * 100))}
-                          aria-valuetext={money(item.revenue, locale)}
-                          className="h-2 overflow-hidden rounded-full bg-muted/70"
-                        >
-                          <div aria-hidden="true" className="h-full rounded-full bg-primary/85" style={{ width: Math.max((item.revenue / maxPaymentRevenue) * 100, 2) + '%' }} />
-                        </div>
-                        <p className="mt-1 text-xs text-muted-foreground">{item.transactions + ' ' + copy(locale, 'marcações', 'bookings')}</p>
-                      </div>
-                    )) : <Empty />}
+                      ))
+                    ) : (
+                      <Empty />
+                    )}
                   </CardContent>
                 </Card>
 
                 {data.clientAgeGroups.length ? (
                   <Card className={cn(GLASS_PANEL, 'min-w-0')}>
                     <CardHeader className="pb-3">
-                      <CardTitle className="text-base">{t('analyticsPage.ageProfile')}</CardTitle>
-                      <p className="text-xs text-muted-foreground">{t('analyticsPage.knownAges')}</p>
+                      <CardTitle className="text-base">
+                        {t('analyticsPage.ageProfile')}
+                      </CardTitle>
+                      <p className="text-xs text-muted-foreground">
+                        {t('analyticsPage.knownAges')}
+                      </p>
                     </CardHeader>
                     <CardContent className="space-y-3.5">
                       <HorizontalAxisScale
@@ -1218,20 +1783,45 @@ export default function AnalyticsPage() {
                         formatValue={(value) => formatAxisCount(value, locale)}
                       />
                       {data.clientAgeGroups.map((item) => (
-                        <div key={item.label} className="grid grid-cols-[5rem_1fr_2rem] items-center gap-2 text-xs">
-                          <span className="text-muted-foreground">{ageLabel(item.label, locale)}</span>
+                        <div
+                          key={item.label}
+                          className="grid grid-cols-[5rem_1fr_2rem] items-center gap-2 text-xs"
+                        >
+                          <span className="text-muted-foreground">
+                            {ageLabel(item.label, locale)}
+                          </span>
                           <div
                             role="progressbar"
-                            aria-label={copy(locale, 'Clientes por faixa etária', 'Customers by age group') + ': ' + ageLabel(item.label, locale)}
+                            aria-label={
+                              copy(
+                                locale,
+                                'Clientes por faixa etária',
+                                'Customers by age group',
+                              ) +
+                              ': ' +
+                              ageLabel(item.label, locale)
+                            }
                             aria-valuemin={0}
                             aria-valuemax={maxAgeGroup}
                             aria-valuenow={item.count}
                             aria-valuetext={formatAxisCount(item.count, locale)}
                             className="h-2 overflow-hidden rounded-full bg-muted/70"
                           >
-                            <div aria-hidden="true" className="h-full rounded-full bg-primary/75" style={{ width: Math.max((item.count / maxAgeGroup) * 100, 2) + '%' }} />
+                            <div
+                              aria-hidden="true"
+                              className="h-full rounded-full bg-primary/75"
+                              style={{
+                                width:
+                                  Math.max(
+                                    (item.count / maxAgeGroup) * 100,
+                                    2,
+                                  ) + '%',
+                              }}
+                            />
                           </div>
-                          <span className="text-right font-semibold tabular-nums">{item.count}</span>
+                          <span className="text-right font-semibold tabular-nums">
+                            {item.count}
+                          </span>
                         </div>
                       ))}
                     </CardContent>
@@ -1241,13 +1831,26 @@ export default function AnalyticsPage() {
                 {data.enterprise ? (
                   <Card className={cn(GLASS_PANEL, 'min-w-0 xl:col-span-2')}>
                     <CardHeader className="pb-3">
-                      <CardTitle className="text-base">{t('analyticsPage.enterpriseFinance')}</CardTitle>
-                      <p className="text-xs text-muted-foreground">{t('analyticsPage.posCombined')}</p>
+                      <CardTitle className="text-base">
+                        {t('analyticsPage.enterpriseFinance')}
+                      </CardTitle>
+                      <p className="text-xs text-muted-foreground">
+                        {t('analyticsPage.posCombined')}
+                      </p>
                     </CardHeader>
                     <CardContent className="grid gap-3 sm:grid-cols-3">
-                      <MetricMini label={t('analyticsPage.posRevenue')} value={money(data.enterprise.posRevenue, locale)} />
-                      <MetricMini label={t('analyticsPage.posTransactions')} value={String(data.enterprise.posTransactions)} />
-                      <MetricMini label={t('analyticsPage.combinedRevenue')} value={money(data.enterprise.combinedRevenue, locale)} />
+                      <MetricMini
+                        label={t('analyticsPage.posRevenue')}
+                        value={money(data.enterprise.posRevenue, locale)}
+                      />
+                      <MetricMini
+                        label={t('analyticsPage.posTransactions')}
+                        value={String(data.enterprise.posTransactions)}
+                      />
+                      <MetricMini
+                        label={t('analyticsPage.combinedRevenue')}
+                        value={money(data.enterprise.combinedRevenue, locale)}
+                      />
                     </CardContent>
                   </Card>
                 ) : null}
@@ -1257,13 +1860,28 @@ export default function AnalyticsPage() {
             {noBookings ? (
               <Card className={cn(GLASS_PANEL, 'border-dashed')}>
                 <CardContent className="flex flex-col items-center gap-3 py-8 text-center">
-                  <CalendarDays className="size-8 text-muted-foreground" aria-hidden="true" />
-                  <h2 className="font-semibold">{copy(locale, 'Ainda não existem dados neste período', 'No data for this period yet')}</h2>
+                  <CalendarDays
+                    className="size-8 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  <h2 className="font-semibold">
+                    {copy(
+                      locale,
+                      'Ainda não existem dados neste período',
+                      'No data for this period yet',
+                    )}
+                  </h2>
                   <p className="max-w-md text-sm text-muted-foreground">
-                    {copy(locale, 'Experimenta outro intervalo ou abre a agenda para registar as primeiras marcações.', 'Try another date range or open the calendar to record your first bookings.')}
+                    {copy(
+                      locale,
+                      'Experimenta outro intervalo ou abre a agenda para registar as primeiras marcações.',
+                      'Try another date range or open the calendar to record your first bookings.',
+                    )}
                   </p>
                   <Button asChild variant="outline" className="min-h-10">
-                    <Link href="/dashboard/agenda">{copy(locale, 'Abrir agenda', 'Open calendar')}</Link>
+                    <Link href="/dashboard/agenda">
+                      {copy(locale, 'Abrir agenda', 'Open calendar')}
+                    </Link>
                   </Button>
                 </CardContent>
               </Card>
@@ -1274,34 +1892,73 @@ export default function AnalyticsPage() {
                 <CardHeader className="pb-3">
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                     <div className="min-w-0">
-                      <CardTitle id="analytics-exports-title" className="flex flex-wrap items-center gap-2 text-base">
-                        <Download className="size-4 text-primary" aria-hidden="true" />
+                      <CardTitle
+                        id="analytics-exports-title"
+                        className="flex flex-wrap items-center gap-2 text-base"
+                      >
+                        <Download
+                          className="size-4 text-primary"
+                          aria-hidden="true"
+                        />
                         {t('analyticsPage.exportData')}
                         <FeaturePlanBadge feature="advanced_reports" />
                       </CardTitle>
-                      <p className="mt-1 text-sm text-muted-foreground">{t('analyticsPage.exportDescription')}</p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {t('analyticsPage.exportDescription')}
+                      </p>
                     </div>
                     <span className="text-xs text-muted-foreground">
-                      {humanDate(from, locale, 'long')} — {humanDate(to, locale, 'long')}
+                      {humanDate(from, locale, 'long')} —{' '}
+                      {humanDate(to, locale, 'long')}
                     </span>
                   </div>
                 </CardHeader>
                 <CardContent className="grid gap-3 p-3 sm:grid-cols-2 sm:p-4 lg:grid-cols-3">
-                  <ExportCard title={t('analyticsPage.bookingsReport')} description={t('analyticsPage.bookingsReportDescription')} type="appointments" from={from} to={to} />
-                  <ExportCard title={t('analyticsPage.clientsReport')} description={t('analyticsPage.clientsReportDescription')} type="clients" from={from} to={to} />
+                  <ExportCard
+                    title={t('analyticsPage.bookingsReport')}
+                    description={t('analyticsPage.bookingsReportDescription')}
+                    type="appointments"
+                    from={from}
+                    to={to}
+                  />
+                  <ExportCard
+                    title={t('analyticsPage.clientsReport')}
+                    description={t('analyticsPage.clientsReportDescription')}
+                    type="clients"
+                    from={from}
+                    to={to}
+                  />
                   {plan === 'enterprise' ? (
-                    <ExportCard title={t('analyticsPage.financialReport')} description={t('analyticsPage.financialReportDescription')} type="pos" from={from} to={to} />
+                    <ExportCard
+                      title={t('analyticsPage.financialReport')}
+                      description={t(
+                        'analyticsPage.financialReportDescription',
+                      )}
+                      type="pos"
+                      from={from}
+                      to={to}
+                    />
                   ) : (
                     <div className="flex flex-col justify-between rounded-xl border border-dashed border-border bg-muted/10 p-4">
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="text-sm font-semibold">{t('analyticsPage.financialReport')}</p>
+                          <p className="text-sm font-semibold">
+                            {t('analyticsPage.financialReport')}
+                          </p>
                           <FeaturePlanBadge minimumPlan="enterprise" />
                         </div>
-                        <p className="mt-1 text-xs leading-5 text-muted-foreground">{t('analyticsPage.availableEnterprise')}</p>
+                        <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                          {t('analyticsPage.availableEnterprise')}
+                        </p>
                       </div>
-                      <Button asChild variant="outline" className="mt-4 min-h-10 w-full">
-                        <Link href="/plans">{t('analyticsPage.viewEnterprise')}</Link>
+                      <Button
+                        asChild
+                        variant="outline"
+                        className="mt-4 min-h-10 w-full"
+                      >
+                        <Link href="/plans">
+                          {t('analyticsPage.viewEnterprise')}
+                        </Link>
                       </Button>
                     </div>
                   )}
@@ -1309,19 +1966,36 @@ export default function AnalyticsPage() {
               </Card>
             </section>
 
-            <section aria-label={copy(locale, 'Relatórios periódicos', 'Periodic reports')}>
+            <section
+              aria-label={copy(
+                locale,
+                'Relatórios periódicos',
+                'Periodic reports',
+              )}
+            >
               <PeriodReportsHistory />
             </section>
           </>
         ) : null}
 
         {loadError && data ? (
-          <p role="status" className="rounded-xl border border-amber-500/20 bg-amber-500/[0.06] px-3 py-2.5 text-xs text-amber-700 dark:text-amber-300">
-            {copy(locale, 'Não foi possível atualizar os dados. Estás a ver a última versão carregada.', 'Could not refresh the data. You are viewing the last successfully loaded version.')}
+          <p
+            role="status"
+            className="rounded-xl border border-amber-500/20 bg-amber-500/[0.06] px-3 py-2.5 text-xs text-amber-700 dark:text-amber-300"
+          >
+            {copy(
+              locale,
+              'Não foi possível atualizar os dados. Estás a ver a última versão carregada.',
+              'Could not refresh the data. You are viewing the last successfully loaded version.',
+            )}
           </p>
         ) : null}
         {loading && data ? (
-          <p role="status" aria-live="polite" className="text-center text-xs text-muted-foreground">
+          <p
+            role="status"
+            aria-live="polite"
+            className="text-center text-xs text-muted-foreground"
+          >
             {t('analyticsPage.updating')}
           </p>
         ) : null}
@@ -1344,7 +2018,12 @@ function Metric({
   tone?: 'positive' | 'negative' | 'neutral';
 }) {
   return (
-    <Card className={cn(GLASS_PANEL, 'min-w-0 overflow-hidden transition-colors hover:border-primary/25')}>
+    <Card
+      className={cn(
+        GLASS_PANEL,
+        'min-w-0 overflow-hidden transition-colors hover:border-primary/25',
+      )}
+    >
       <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
         <CardTitle className="min-w-0 text-xs font-medium leading-4 text-muted-foreground">
           {title}
@@ -1418,7 +2097,11 @@ function HorizontalAxisScale({
   formatValue: (value: number) => string;
 }) {
   return (
-    <div role="group" aria-label={yLabel + ' by ' + xLabel} className="mb-3 space-y-1.5">
+    <div
+      role="group"
+      aria-label={yLabel + ' by ' + xLabel}
+      className="mb-3 space-y-1.5"
+    >
       <div className="flex items-center justify-between gap-3 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
         <span className="min-w-0">{yLabel}</span>
         <span className="shrink-0 text-right">{xLabel}</span>
@@ -1428,7 +2111,11 @@ function HorizontalAxisScale({
           <span
             key={ratio}
             className={cn(
-              index === 0 ? 'text-left' : index === 4 ? 'text-right' : 'text-center',
+              index === 0
+                ? 'text-left'
+                : index === 4
+                  ? 'text-right'
+                  : 'text-center',
             )}
           >
             {formatValue(max * ratio)}

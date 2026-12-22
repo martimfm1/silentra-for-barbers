@@ -164,7 +164,9 @@ async function GET__unobserved(request: Request) {
     const clientAgeGroups = new Map<string, Set<string>>();
 
     for (const row of completed) {
-      const rawServiceRevenue = Number(row.service_price ?? row.service?.price ?? 0);
+      const rawServiceRevenue = Number(
+        row.service_price ?? row.service?.price ?? 0,
+      );
       const rawProductRevenue = Number(row.value_products ?? 0);
       const safeServiceRevenue = Number.isFinite(rawServiceRevenue)
         ? rawServiceRevenue
@@ -298,10 +300,17 @@ async function GET__unobserved(request: Request) {
         .gte('created_at', from.toISOString())
         .lte('created_at', to.toISOString());
       if (periodReviewsError) throw periodReviewsError;
-      periodReviewRatings = (periodReviews ?? []).map((review) => Number(review.rating));
+      periodReviewRatings = (periodReviews ?? []).map((review) =>
+        Number(review.rating),
+      );
     }
     const reviewAverage = periodReviewRatings.length
-      ? Number((periodReviewRatings.reduce((sum, value) => sum + value, 0) / periodReviewRatings.length).toFixed(1))
+      ? Number(
+          (
+            periodReviewRatings.reduce((sum, value) => sum + value, 0) /
+            periodReviewRatings.length
+          ).toFixed(1),
+        )
       : 0;
 
     const response: Record<string, unknown> = {

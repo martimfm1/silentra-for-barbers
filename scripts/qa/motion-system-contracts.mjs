@@ -11,7 +11,8 @@ async function collectSourceFiles(directory) {
     entries.map(async (entry) => {
       const filePath = path.join(directory, entry.name);
       if (entry.isDirectory()) return collectSourceFiles(filePath);
-      return entry.isFile() && sourceExtensions.some((suffix) => entry.name.endsWith(suffix))
+      return entry.isFile() &&
+        sourceExtensions.some((suffix) => entry.name.endsWith(suffix))
         ? [filePath]
         : [];
     }),
@@ -28,7 +29,10 @@ const [packageJson, layout, globalCss, motionTokens, starfield] =
     read('components/ui/starfield.tsx'),
   ]);
 
-assert.ok(packageJson.dependencies.motion, 'The Motion package must remain installed.');
+assert.ok(
+  packageJson.dependencies.motion,
+  'The Motion package must remain installed.',
+);
 assert.equal(
   packageJson.dependencies['framer-motion'],
   undefined,
@@ -95,13 +99,24 @@ assert.ok(starfield.includes('aria-hidden="true"'));
 assert.ok(starfield.includes("motionQuery.addEventListener('change'"));
 assert.ok(starfield.includes('motionQuery.removeEventListener'));
 assert.ok(starfield.includes("document.addEventListener('visibilitychange'"));
-assert.ok(starfield.includes("document.removeEventListener('visibilitychange'"));
-assert.ok(starfield.includes('if (shouldAnimate) animationId = requestAnimationFrame(animate);'));
-assert.ok(starfield.includes('renderFrame(false)'), 'The starfield must render a static frame when motion is reduced.');
+assert.ok(
+  starfield.includes("document.removeEventListener('visibilitychange'"),
+);
+assert.ok(
+  starfield.includes(
+    'if (shouldAnimate) animationId = requestAnimationFrame(animate);',
+  ),
+);
+assert.ok(
+  starfield.includes('renderFrame(false)'),
+  'The starfield must render a static frame when motion is reduced.',
+);
 const reducedMotionHook = await read('hooks/use-reduced-motion.ts');
 assert.ok(reducedMotionHook.includes('useSyncExternalStore'));
 assert.ok(reducedMotionHook.includes("mediaQuery.addEventListener('change'"));
-assert.ok(reducedMotionHook.includes("mediaQuery.removeEventListener('change'"));
+assert.ok(
+  reducedMotionHook.includes("mediaQuery.removeEventListener('change'"),
+);
 
 const animeHookPaths = [
   'hooks/use-anime-scope.ts',

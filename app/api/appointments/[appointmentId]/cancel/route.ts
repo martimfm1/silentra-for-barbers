@@ -1,5 +1,9 @@
 import { withApiObservability } from '@/lib/observability/api';
-import { recordAppointmentActivity, noRecipientCustomerWebPushDelivery, unknownCustomerWebPushDelivery } from '@/lib/appointments/activity';
+import {
+  recordAppointmentActivity,
+  noRecipientCustomerWebPushDelivery,
+  unknownCustomerWebPushDelivery,
+} from '@/lib/appointments/activity';
 import { NextResponse } from 'next/server';
 import { hasPlanFeature } from '@/lib/billing/plan-features';
 import { resolveAccessPlanForUser } from '@/services/billing/plan-access.guard';
@@ -7,7 +11,11 @@ import { requireTenantAuthorization } from '@/services/modules/tenant-authorizat
 import { dispatchAppointmentAutomations } from '@/lib/automations/dispatch-appointment';
 import { sendAppointmentCancellationEmail } from '@/lib/brevo/appointment-cancellation';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
-import { classifyEmailDelivery, recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery } from '@/lib/appointments/activity';
+import {
+  classifyEmailDelivery,
+  recordAppointmentNotificationDelivery,
+  summarizeCustomerWebPushDelivery,
+} from '@/lib/appointments/activity';
 
 const ROLES = [
   'owner',
@@ -225,19 +233,28 @@ async function DELETE__unobserved(
     if (customerEmail) {
       try {
         const pushResult = await sendWebPushToCustomerEmail(customerEmail, {
-          title: language === 'en' ? 'Your appointment was cancelled' : 'A tua marcação foi cancelada',
-          body: (serviceResult.data?.name?.trim() || 'Serviço') + ' · ' + new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : 'pt-PT', {
-            timeZone: 'Europe/Lisbon',
-            dateStyle: 'medium',
-            timeStyle: 'short',
-          }).format(new Date(appointment.date_hour)),
+          title:
+            language === 'en'
+              ? 'Your appointment was cancelled'
+              : 'A tua marcação foi cancelada',
+          body:
+            (serviceResult.data?.name?.trim() || 'Serviço') +
+            ' · ' +
+            new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : 'pt-PT', {
+              timeZone: 'Europe/Lisbon',
+              dateStyle: 'medium',
+              timeStyle: 'short',
+            }).format(new Date(appointment.date_hour)),
           url: '/my-bookings',
           tag: 'customer-booking-' + appointment.id,
         });
         pushDelivery = summarizeCustomerWebPushDelivery(pushResult);
       } catch (pushError) {
         pushDelivery = unknownCustomerWebPushDelivery();
-        console.error('[APPOINTMENT_CANCELLATION_CUSTOMER_PUSH_ERROR]', pushError instanceof Error ? pushError.name : 'UNKNOWN');
+        console.error(
+          '[APPOINTMENT_CANCELLATION_CUSTOMER_PUSH_ERROR]',
+          pushError instanceof Error ? pushError.name : 'UNKNOWN',
+        );
       }
     }
 
@@ -262,7 +279,10 @@ async function DELETE__unobserved(
         .from('audit_logs')
         .update({
           metadata: {
-            ...((cancellationActivity.metadata ?? {}) as Record<string, unknown>),
+            ...((cancellationActivity.metadata ?? {}) as Record<
+              string,
+              unknown
+            >),
             notificationSent: emailResult?.success ?? false,
             notificationSkipped: !customerEmail,
             notificationRetryCount: 0,
@@ -283,11 +303,23 @@ async function DELETE__unobserved(
       channel: 'email',
       type: 'booking_cancellation',
       provider: 'brevo',
-      status: customerEmail && emailResult ? classifyEmailDelivery(emailResult) : 'no_recipient',
+      status:
+        customerEmail && emailResult
+          ? classifyEmailDelivery(emailResult)
+          : 'no_recipient',
       attemptedCount: customerEmail ? 1 : 0,
       sentCount: emailResult?.success ? 1 : 0,
-      failedCount: customerEmail && emailResult && !emailResult.success && classifyEmailDelivery(emailResult) === 'failed' ? 1 : 0,
-      errorCode: customerEmail && emailResult && !emailResult.success ? emailResult.errorCode ?? 'EMAIL_SEND_FAILED' : null,
+      failedCount:
+        customerEmail &&
+        emailResult &&
+        !emailResult.success &&
+        classifyEmailDelivery(emailResult) === 'failed'
+          ? 1
+          : 0,
+      errorCode:
+        customerEmail && emailResult && !emailResult.success
+          ? (emailResult.errorCode ?? 'EMAIL_SEND_FAILED')
+          : null,
     });
     await recordAppointmentNotificationDelivery(tenant.admin, {
       barbershopId: tenant.barbershopId,
@@ -330,7 +362,8 @@ async function DELETE__unobserved(
       success: true,
       emailSent: emailResult?.success ?? false,
       emailSkipped: !customerEmail,
-      emailError: emailResult && !emailResult.success ? emailResult.error : null,
+      emailError:
+        emailResult && !emailResult.success ? emailResult.error : null,
       appointment: {
         id: appointment.id,
         status: 'cancelled',

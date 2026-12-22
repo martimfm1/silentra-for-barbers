@@ -65,17 +65,25 @@ function parseContent(content: string): ContentBlock[] {
       .trim()
       .toLocaleLowerCase('pt-PT');
 
-    if (markdownHeading || KNOWN_HEADINGS.has(normalized) || (line.endsWith(':') && line.length <= 78)) {
+    if (
+      markdownHeading ||
+      KNOWN_HEADINGS.has(normalized) ||
+      (line.endsWith(':') && line.length <= 78)
+    ) {
       flushParagraph();
       flushList();
       blocks.push({
         type: 'heading',
-        text: markdownHeading ? markdownHeading[1].trim() : line.replace(/:$/, ''),
+        text: markdownHeading
+          ? markdownHeading[1].trim()
+          : line.replace(/:$/, ''),
       });
       continue;
     }
 
-    const callout = line.match(/^(Nota|Importante|Dica|Disponibilidade|Benefício|Atenção|Note|Important|Tip|Availability|Benefit):\s*(.*)$/i);
+    const callout = line.match(
+      /^(Nota|Importante|Dica|Disponibilidade|Benefício|Atenção|Note|Important|Tip|Availability|Benefit):\s*(.*)$/i,
+    );
     if (callout) {
       flushParagraph();
       flushList();
@@ -155,7 +163,11 @@ export function ChangelogArticleContent({
           }
 
           if (block.type === 'paragraph') {
-            return <p key={index} className="whitespace-pre-line">{block.text}</p>;
+            return (
+              <p key={index} className="whitespace-pre-line">
+                {block.text}
+              </p>
+            );
           }
 
           if (block.type === 'list') {
@@ -163,7 +175,10 @@ export function ChangelogArticleContent({
               <ul key={index} className="space-y-3 pl-1">
                 {block.items.map((item, itemIndex) => (
                   <li key={itemIndex} className="flex gap-3">
-                    <span aria-hidden="true" className="mt-[0.82em] size-1.5 shrink-0 rounded-full bg-emerald-300/75" />
+                    <span
+                      aria-hidden="true"
+                      className="mt-[0.82em] size-1.5 shrink-0 rounded-full bg-emerald-300/75"
+                    />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -191,7 +206,11 @@ export function ChangelogArticleContent({
               <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-200">
                 {block.label}
               </p>
-              {block.text ? <p className="mt-2 text-sm leading-7 text-zinc-200">{block.text}</p> : null}
+              {block.text ? (
+                <p className="mt-2 text-sm leading-7 text-zinc-200">
+                  {block.text}
+                </p>
+              ) : null}
             </aside>
           );
         })}

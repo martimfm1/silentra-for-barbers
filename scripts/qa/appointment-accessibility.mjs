@@ -12,15 +12,27 @@ const [bookingForm, dialog, sheet] = await Promise.all([
 assert.match(bookingForm, /htmlFor="booking-client-search"/);
 assert.match(bookingForm, /id="booking-client-search"[\s\S]*?role="combobox"/);
 assert.match(bookingForm, /aria-autocomplete="list"/);
-assert.match(bookingForm, /aria-expanded=\{[\s\S]*?matchingClients\.length > 0/);
+assert.match(
+  bookingForm,
+  /aria-expanded=\{[\s\S]*?matchingClients\.length > 0/,
+);
 assert.match(bookingForm, /aria-controls=\{[\s\S]*?'booking-client-results'/);
-assert.match(bookingForm, /aria-activedescendant=\{[\s\S]*?booking-client-option-/);
-assert.match(bookingForm, /aria-describedby=\{[\s\S]*?booking-client-results-status/);
+assert.match(
+  bookingForm,
+  /aria-activedescendant=\{[\s\S]*?booking-client-option-/,
+);
+assert.match(
+  bookingForm,
+  /aria-describedby=\{[\s\S]*?booking-client-results-status/,
+);
 assert.match(bookingForm, /role="listbox"/);
 assert.match(bookingForm, /role="option"/);
 assert.match(bookingForm, /aria-selected=\{activeClientIndex === index\}/);
 assert.match(bookingForm, /tabIndex=\{-1\}/);
-assert.match(bookingForm, /onMouseDown=\{\(event\) => event\.preventDefault\(\)\}/);
+assert.match(
+  bookingForm,
+  /onMouseDown=\{\(event\) => event\.preventDefault\(\)\}/,
+);
 assert.match(bookingForm, /onClick=\{\(\) => chooseClient\(client\.id\)\}/);
 assert.match(bookingForm, /event\.key === 'ArrowDown'/);
 assert.match(bookingForm, /event\.key === 'ArrowUp'/);
@@ -28,7 +40,10 @@ assert.match(bookingForm, /event\.key === 'Home'/);
 assert.match(bookingForm, /event\.key === 'End'/);
 assert.match(bookingForm, /event\.key === 'Enter'/);
 assert.match(bookingForm, /event\.key === 'Escape'/);
-assert.match(bookingForm, /role="status"[\s\S]*?aria-live="polite"[\s\S]*?aria-atomic="true"/);
+assert.match(
+  bookingForm,
+  /role="status"[\s\S]*?aria-live="polite"[\s\S]*?aria-atomic="true"/,
+);
 assert.match(bookingForm, /setActiveClientIndex\(\(current\)/);
 assert.ok(
   bookingForm.includes('tabIndex={-1}'),

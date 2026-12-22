@@ -55,7 +55,7 @@ export default async function AgendaDoVictorRoute({
 }: {
   searchParams?: Promise<AgendaSearchParams>;
 }) {
-  const query = await searchParams ?? {};
+  const query = (await searchParams) ?? {};
   const bookingDefaults =
     query.booking === '1' &&
     query.rebook === '1' &&
@@ -63,9 +63,17 @@ export default async function AgendaDoVictorRoute({
     UUID_PATTERN.test(query.service)
       ? {
           serviceId: query.service,
-          serviceIds: typeof query.services === 'string'
-            ? [...new Set(query.services.split(',').map((id) => id.trim()).filter((id) => UUID_PATTERN.test(id)))].slice(0, 10)
-            : [query.service],
+          serviceIds:
+            typeof query.services === 'string'
+              ? [
+                  ...new Set(
+                    query.services
+                      .split(',')
+                      .map((id) => id.trim())
+                      .filter((id) => UUID_PATTERN.test(id)),
+                  ),
+                ].slice(0, 10)
+              : [query.service],
           professionalId:
             query.professional && UUID_PATTERN.test(query.professional)
               ? query.professional
@@ -103,7 +111,9 @@ export default async function AgendaDoVictorRoute({
       .maybeSingle(),
     database
       .from('barbershops')
-      .select('opening_time,closing_time,closed_days,time_limit_cancellation_hours,minimum_booking_notice_minutes')
+      .select(
+        'opening_time,closing_time,closed_days,time_limit_cancellation_hours,minimum_booking_notice_minutes',
+      )
       .eq('id', profile.barbershop_id)
       .maybeSingle(),
   ]);

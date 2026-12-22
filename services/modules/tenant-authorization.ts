@@ -2,12 +2,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 export type TenantRole =
-  | 'owner'
-  | 'admin'
-  | 'manager'
-  | 'barber'
-  | 'receptionist'
-  | 'staff';
+  'owner' | 'admin' | 'manager' | 'barber' | 'receptionist' | 'staff';
 
 export async function hasRequestLocationAccess(
   request: Request,
@@ -25,19 +20,43 @@ export async function hasRequestLocationAccess(
   const isMetadataPath = pathname === '/api/modules/access';
   if (isTeamManagementPath || isMetadataPath) return true;
 
-  const body = await request.clone().json().catch(() => null) as Record<string, unknown> | null;
-  const bodyRecord = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
-  const locationId = url.searchParams.get('locationId') ?? url.searchParams.get('location_id')
-    ?? (typeof bodyRecord.locationId === 'string' ? bodyRecord.locationId : null)
-    ?? (typeof bodyRecord.location_id === 'string' ? bodyRecord.location_id : null);
+  const body = (await request
+    .clone()
+    .json()
+    .catch(() => null)) as Record<string, unknown> | null;
+  const bodyRecord = (body && typeof body === 'object' ? body : {}) as Record<
+    string,
+    unknown
+  >;
+  const locationId =
+    url.searchParams.get('locationId') ??
+    url.searchParams.get('location_id') ??
+    (typeof bodyRecord.locationId === 'string'
+      ? bodyRecord.locationId
+      : null) ??
+    (typeof bodyRecord.location_id === 'string'
+      ? bodyRecord.location_id
+      : null);
   const rawLocationIds = bodyRecord.locationIds ?? bodyRecord.location_ids;
   const locationIds = Array.isArray(rawLocationIds)
-    ? rawLocationIds.filter((value): value is string => typeof value === 'string')
-    : (url.searchParams.get('locationIds') ?? url.searchParams.get('location_ids') ?? '')
-        .split(',').map((value) => value.trim()).filter(Boolean);
+    ? rawLocationIds.filter(
+        (value): value is string => typeof value === 'string',
+      )
+    : (
+        url.searchParams.get('locationIds') ??
+        url.searchParams.get('location_ids') ??
+        ''
+      )
+        .split(',')
+        .map((value) => value.trim())
+        .filter(Boolean);
 
   if (locationId && !allowedLocationIds.includes(locationId)) return false;
-  if (locationIds.length > 0 && !locationIds.every((id) => allowedLocationIds.includes(id))) return false;
+  if (
+    locationIds.length > 0 &&
+    !locationIds.every((id) => allowedLocationIds.includes(id))
+  )
+    return false;
   const requestedLocationIds = new Set<string>();
   if (locationId) requestedLocationIds.add(locationId);
   for (const id of locationIds) requestedLocationIds.add(id);
@@ -48,13 +67,16 @@ export async function hasRequestLocationAccess(
     for (const id of allowedLocationIds) requestedLocationIds.add(id);
   }
 
-  const appointmentId = (
+  const appointmentId =
     pathname.match(/\/api\/appointments\/([0-9a-f-]{36})(?:\/|$)/i)?.[1] ??
     url.searchParams.get('appointmentId') ??
     url.searchParams.get('appointment_id') ??
-    (typeof bodyRecord.appointmentId === 'string' ? bodyRecord.appointmentId : null) ??
-    (typeof bodyRecord.appointment_id === 'string' ? bodyRecord.appointment_id : null)
-  );
+    (typeof bodyRecord.appointmentId === 'string'
+      ? bodyRecord.appointmentId
+      : null) ??
+    (typeof bodyRecord.appointment_id === 'string'
+      ? bodyRecord.appointment_id
+      : null);
   if (appointmentId) {
     const { data: appointment, error } = await admin
       .from('appointments')
@@ -62,15 +84,30 @@ export async function hasRequestLocationAccess(
       .eq('id', appointmentId)
       .eq('barbershop_id', barbershopId)
       .maybeSingle();
-    if (error || !appointment?.location_id || !allowedLocationIds.includes(appointment.location_id)) return false;
+    if (
+      error ||
+      !appointment?.location_id ||
+      !allowedLocationIds.includes(appointment.location_id)
+    )
+      return false;
     if (locationId && appointment.location_id !== locationId) return false;
-    if (locationIds.length > 0 && !locationIds.includes(appointment.location_id)) return false;
+    if (
+      locationIds.length > 0 &&
+      !locationIds.includes(appointment.location_id)
+    )
+      return false;
     requestedLocationIds.add(appointment.location_id);
   }
 
-  const clientId = pathname.match(/\/api\/crm\/clients\/([0-9a-f-]{36})(?:\/|$)/i)?.[1];
+  const clientId = pathname.match(
+    /\/api\/crm\/clients\/([0-9a-f-]{36})(?:\/|$)/i,
+  )?.[1];
   if (clientId) {
-    const clientLocationScope = locationId ? [locationId] : locationIds.length > 0 ? locationIds : allowedLocationIds;
+    const clientLocationScope = locationId
+      ? [locationId]
+      : locationIds.length > 0
+        ? locationIds
+        : allowedLocationIds;
     if (clientLocationScope.length === 0) return false;
     const { data: clientAppointments, error } = await admin
       .from('appointments')
@@ -79,16 +116,20 @@ export async function hasRequestLocationAccess(
       .eq('client_id', clientId)
       .in('location_id', clientLocationScope);
     if (error || !clientAppointments?.length) return false;
-    for (const appointment of clientAppointments) requestedLocationIds.add(appointment.location_id);
+    for (const appointment of clientAppointments)
+      requestedLocationIds.add(appointment.location_id);
   }
 
-  const professionalId = (
+  const professionalId =
     pathname.match(/\/api\/professionals\/([0-9a-f-]{36})(?:\/|$)/i)?.[1] ??
     url.searchParams.get('professionalId') ??
     url.searchParams.get('professional_id') ??
-    (typeof bodyRecord.professionalId === 'string' ? bodyRecord.professionalId : null) ??
-    (typeof bodyRecord.professional_id === 'string' ? bodyRecord.professional_id : null)
-  );
+    (typeof bodyRecord.professionalId === 'string'
+      ? bodyRecord.professionalId
+      : null) ??
+    (typeof bodyRecord.professional_id === 'string'
+      ? bodyRecord.professional_id
+      : null);
   if (professionalId) {
     const requestedLocations = locationId ? [locationId] : locationIds;
     if (requestedLocations.length === 0) return false;
@@ -96,20 +137,38 @@ export async function hasRequestLocationAccess(
       .from('professional_locations')
       .select('location_id')
       .eq('professional_id', professionalId);
-    if (error || !requestedLocations.every((requestedId) => (assignments ?? []).some((assignment) => assignment.location_id === requestedId))) return false;
+    if (
+      error ||
+      !requestedLocations.every((requestedId) =>
+        (assignments ?? []).some(
+          (assignment) => assignment.location_id === requestedId,
+        ),
+      )
+    )
+      return false;
     for (const id of requestedLocations) requestedLocationIds.add(id);
   }
 
   if (requestedLocationIds.size === 0) return false;
   if (permissionKeys.length > 0) {
     const aliases: Record<string, string> = {
-      agenda: 'appointments.read', appointments: 'appointments.read',
-      clients: 'clients.read', services: 'services.manage',
-      manage_professionals: 'staff.manage', team: 'team.manage',
-      analytics: 'reports.read', inventory: 'inventory.manage',
-      pos: 'pos.manage', commissions: 'commissions.manage',
+      agenda: 'appointments.read',
+      appointments: 'appointments.read',
+      clients: 'clients.read',
+      services: 'services.manage',
+      manage_professionals: 'staff.manage',
+      team: 'team.manage',
+      analytics: 'reports.read',
+      inventory: 'inventory.manage',
+      pos: 'pos.manage',
+      commissions: 'commissions.manage',
     };
-    const permissionNames = [...new Set([...permissionKeys, ...permissionKeys.map((key) => aliases[key] ?? key)])];
+    const permissionNames = [
+      ...new Set([
+        ...permissionKeys,
+        ...permissionKeys.map((key) => aliases[key] ?? key),
+      ]),
+    ];
     const { data: overrides, error: overrideError } = await admin
       .from('enterprise_permission_overrides')
       .select('location_id,permission,allowed')
@@ -117,7 +176,11 @@ export async function hasRequestLocationAccess(
       .eq('user_id', userId)
       .in('location_id', [...requestedLocationIds])
       .in('permission', permissionNames);
-    if (overrideError || (overrides ?? []).some((override) => override.allowed === false)) return false;
+    if (
+      overrideError ||
+      (overrides ?? []).some((override) => override.allowed === false)
+    )
+      return false;
   }
   return true;
 }
@@ -158,7 +221,8 @@ export async function requireTenantAuthorization(
   }
 
   let role = String(profile.role ?? '').toLowerCase() as TenantRole;
-  let scopeType: 'global' | 'locations' | null = role === 'owner' ? 'global' : null;
+  let scopeType: 'global' | 'locations' | null =
+    role === 'owner' ? 'global' : null;
   let locationIds: string[] = [];
 
   if (role !== 'owner') {
@@ -218,30 +282,37 @@ export async function requireTenantAuthorization(
         if (locationsError) return { ok: false, status: 403 };
         locationIds = (locations ?? []).map((location) => location.id);
       } else {
-        const { data: assignedLocations, error: locationsError } = await locationQuery;
+        const { data: assignedLocations, error: locationsError } =
+          await locationQuery;
         if (locationsError) return { ok: false, status: 403 };
-        locationIds = (assignedLocations ?? []).map((location) => location.location_id);
+        locationIds = (assignedLocations ?? []).map(
+          (location) => location.location_id,
+        );
       }
 
       // Older invitations can have a canonical scope row before their
       // Enterprise-specific location assignments were backfilled. Preserve
       // access only through explicit active legacy location memberships.
       if (scopeType === 'locations' && locationIds.length === 0) {
-        const { data: legacyMemberships, error: legacyMembershipError } = await admin
-          .from('location_members')
-          .select('location_id')
-          .eq('barbershop_id', profile.barbershop_id)
-          .eq('user_id', user.id)
-          .eq('active', true);
+        const { data: legacyMemberships, error: legacyMembershipError } =
+          await admin
+            .from('location_members')
+            .select('location_id')
+            .eq('barbershop_id', profile.barbershop_id)
+            .eq('user_id', user.id)
+            .eq('active', true);
         if (legacyMembershipError) return { ok: false, status: 403 };
-        const legacyLocationIds = [...new Set((legacyMemberships ?? []).map((item) => item.location_id))];
+        const legacyLocationIds = [
+          ...new Set((legacyMemberships ?? []).map((item) => item.location_id)),
+        ];
         if (legacyLocationIds.length > 0) {
-          const { data: activeLocations, error: activeLocationsError } = await admin
-            .from('locations')
-            .select('id')
-            .eq('parent_barbershop_id', profile.barbershop_id)
-            .eq('active', true)
-            .in('id', legacyLocationIds);
+          const { data: activeLocations, error: activeLocationsError } =
+            await admin
+              .from('locations')
+              .select('id')
+              .eq('parent_barbershop_id', profile.barbershop_id)
+              .eq('active', true)
+              .in('id', legacyLocationIds);
           if (activeLocationsError) return { ok: false, status: 403 };
           locationIds = (activeLocations ?? []).map((location) => location.id);
         }
@@ -250,14 +321,17 @@ export async function requireTenantAuthorization(
       // Legacy staff without an Enterprise scope remain restricted to
       // explicit active location_members assignments; never widen to all
       // locations in the organization.
-      const { data: legacyMemberships, error: legacyMembershipError } = await admin
-        .from('location_members')
-        .select('location_id')
-        .eq('barbershop_id', profile.barbershop_id)
-        .eq('user_id', user.id)
-        .eq('active', true);
+      const { data: legacyMemberships, error: legacyMembershipError } =
+        await admin
+          .from('location_members')
+          .select('location_id')
+          .eq('barbershop_id', profile.barbershop_id)
+          .eq('user_id', user.id)
+          .eq('active', true);
       if (legacyMembershipError) return { ok: false, status: 403 };
-      const legacyLocationIds = [...new Set((legacyMemberships ?? []).map((item) => item.location_id))];
+      const legacyLocationIds = [
+        ...new Set((legacyMemberships ?? []).map((item) => item.location_id)),
+      ];
       if (legacyLocationIds.length === 0) return { ok: false, status: 403 };
       const { data: activeLocations, error: activeLocationsError } = await admin
         .from('locations')
@@ -280,7 +354,17 @@ export async function requireTenantAuthorization(
     locationIds = (locations ?? []).map((location) => location.id);
   }
 
-  if (scopeType === 'locations' && (!request || !(await hasRequestLocationAccess(request, admin, profile.barbershop_id, locationIds, user.id)))) {
+  if (
+    scopeType === 'locations' &&
+    (!request ||
+      !(await hasRequestLocationAccess(
+        request,
+        admin,
+        profile.barbershop_id,
+        locationIds,
+        user.id,
+      )))
+  ) {
     return { ok: false, status: 403 };
   }
 

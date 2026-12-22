@@ -8,11 +8,11 @@
 .drawer :global(footer) {
   border-color: var(--border-subtle);
 }
-.drawer :global(button[class*="bg-emerald-300"]) {
+.drawer :global(button[class*='bg-emerald-300']) {
   background: var(--primary);
   color: var(--primary-foreground);
 }
-.drawer :global(button:not([class*="bg-emerald-300"])) {
+.drawer :global(button:not([class*='bg-emerald-300'])) {
   border-color: var(--border-subtle);
 }
 .drawer :global(input),
@@ -87,7 +87,7 @@
 }
 .root :global(main button:focus-visible),
 .root :global(main a:focus-visible),
-.root :global([data-slot="drawer-content"] button:focus-visible) {
+.root :global([data-slot='drawer-content'] button:focus-visible) {
   outline: 2px solid color-mix(in oklab, var(--primary) 82%, white 8%) !important;
   outline-offset: 3px;
   box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 13%, transparent) !important;
@@ -111,55 +111,130 @@
 .root :global(main input::placeholder) {
   color: var(--muted-foreground);
 }
-.root :global(main section > div[class*="rounded-2xl"][class*="border"]),
-.root :global(main section > article[class*="rounded-2xl"][class*="border"]),
-.root :global(main aside[class*="rounded-3xl"]),
-.root :global(main section > div[class*="rounded-3xl"][class*="border"]) {
+.root :global(main section > div[class*='rounded-2xl'][class*='border']),
+.root :global(main section > article[class*='rounded-2xl'][class*='border']),
+.root :global(main aside[class*='rounded-3xl']),
+.root :global(main section > div[class*='rounded-3xl'][class*='border']) {
   border-color: var(--bookings-border);
   background-color: var(--bookings-surface);
   box-shadow: none;
   backdrop-filter: blur(18px);
 }
-.root :global(main section[aria-labelledby="customer-bookings-title"] > div[aria-label="bookingSummary"] > article) {
+.root
+  :global(
+    main
+      section[aria-labelledby='customer-bookings-title']
+      > div[aria-label='bookingSummary']
+      > article
+  ) {
   min-width: 0;
   border: 1px solid var(--bookings-border);
   border-radius: 1.125rem;
   background: var(--bookings-surface);
   box-shadow: none;
 }
-.root :global(main section[aria-labelledby="customer-bookings-title"] > div[aria-label="bookingSummary"] > article > div:first-child) {
+.root
+  :global(
+    main
+      section[aria-labelledby='customer-bookings-title']
+      > div[aria-label='bookingSummary']
+      > article
+      > div:first-child
+  ) {
   color: var(--muted-foreground);
 }
-.root :global(main section[aria-labelledby="customer-bookings-title"] > div[aria-label="bookingSummary"] > article svg) {
+.root
+  :global(
+    main
+      section[aria-labelledby='customer-bookings-title']
+      > div[aria-label='bookingSummary']
+      > article
+      svg
+  ) {
   color: var(--primary);
 }
-.root :global(main section[aria-labelledby="customer-bookings-title"] > article) {
-  border: 1px solid color-mix(in oklab, var(--primary) 20%, var(--bookings-border));
+.root
+  :global(main section[aria-labelledby='customer-bookings-title'] > article) {
+  border: 1px solid
+    color-mix(in oklab, var(--primary) 20%, var(--bookings-border));
   border-radius: 1.25rem;
-  background: linear-gradient(135deg, color-mix(in oklab, var(--primary) 7%, var(--card)), var(--card));
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--primary) 7%, var(--card)),
+    var(--card)
+  );
   box-shadow: none;
 }
-.root :global(main section[aria-labelledby="customer-bookings-title"] > article > div > div:first-child > div:first-child) {
+.root
+  :global(
+    main
+      section[aria-labelledby='customer-bookings-title']
+      > article
+      > div
+      > div:first-child
+      > div:first-child
+  ) {
   border-color: var(--bookings-border);
   background: color-mix(in oklab, var(--primary) 8%, var(--card));
   box-shadow: none;
 }
-.root :global(main section[aria-labelledby="customer-bookings-title"] > article .text-emerald-200),
-.root :global(main section[aria-labelledby="customer-bookings-title"] > article .text-emerald-300) {
+.root
+  :global(
+    main
+      section[aria-labelledby='customer-bookings-title']
+      > article
+      .text-emerald-200
+  ),
+.root
+  :global(
+    main
+      section[aria-labelledby='customer-bookings-title']
+      > article
+      .text-emerald-300
+  ) {
   color: var(--primary);
 }
-.root :global(main section[aria-labelledby="customer-bookings-title"] > article > div > div:last-child button:first-child),
-.root :global(main section[aria-labelledby="customer-bookings-title"] > article > div > div:last-child button:first-child:hover) {
+.root
+  :global(
+    main
+      section[aria-labelledby='customer-bookings-title']
+      > article
+      > div
+      > div:last-child
+      button:first-child
+  ),
+.root
+  :global(
+    main
+      section[aria-labelledby='customer-bookings-title']
+      > article
+      > div
+      > div:last-child
+      button:first-child:hover
+  ) {
   border-color: var(--bookings-border);
   background: var(--bookings-surface-raised);
   color: var(--foreground);
 }
-.root :global(main section[aria-labelledby="customer-bookings-title"] > article > div > div:last-child button:last-child) {
+.root
+  :global(
+    main
+      section[aria-labelledby='customer-bookings-title']
+      > article
+      > div
+      > div:last-child
+      button:last-child
+  ) {
   background: var(--primary);
   color: var(--primary-foreground);
   box-shadow: none;
 }
-.root :global(main section[aria-labelledby="customer-bookings-title"] > div.overflow-hidden) {
+.root
+  :global(
+    main
+      section[aria-labelledby='customer-bookings-title']
+      > div.overflow-hidden
+  ) {
   overflow: hidden;
   border: 1px solid var(--bookings-border);
   border-radius: 1.25rem;
@@ -167,16 +242,31 @@
   box-shadow: none;
   backdrop-filter: blur(18px);
 }
-.root :global(main section[aria-labelledby="customer-bookings-title"] > div.overflow-hidden > div:first-child) {
+.root
+  :global(
+    main
+      section[aria-labelledby='customer-bookings-title']
+      > div.overflow-hidden
+      > div:first-child
+  ) {
   border-color: var(--bookings-border);
   background: transparent;
 }
-.root :global(main section[aria-labelledby="customer-bookings-title"] [role="group"]) {
+.root
+  :global(
+    main section[aria-labelledby='customer-bookings-title'] [role='group']
+  ) {
   border-color: var(--bookings-border);
   border-radius: 0.875rem;
   background: color-mix(in oklab, var(--background) 72%, transparent);
 }
-.root :global(main section[aria-labelledby="customer-bookings-title"] [role="group"] button) {
+.root
+  :global(
+    main
+      section[aria-labelledby='customer-bookings-title']
+      [role='group']
+      button
+  ) {
   min-height: 2.75rem;
   border: 1px solid transparent;
   border-radius: 0.7rem;
@@ -186,41 +276,118 @@
   font-size: 0.8125rem;
   font-weight: 550;
 }
-.root :global(main section[aria-labelledby="customer-bookings-title"] [role="group"] button[aria-pressed="true"]) {
+.root
+  :global(
+    main
+      section[aria-labelledby='customer-bookings-title']
+      [role='group']
+      button[aria-pressed='true']
+  ) {
   border-color: color-mix(in oklab, var(--primary) 24%, transparent);
   background: color-mix(in oklab, var(--primary) 11%, var(--card));
   color: var(--foreground);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 5%, transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in oklab, var(--primary) 5%, transparent);
 }
-.root :global(main section[aria-labelledby="customer-bookings-title"] [role="group"] button > span:last-child) {
+.root
+  :global(
+    main
+      section[aria-labelledby='customer-bookings-title']
+      [role='group']
+      button
+      > span:last-child
+  ) {
   border: 1px solid var(--bookings-border);
   background: color-mix(in oklab, var(--foreground) 5%, transparent);
   color: inherit;
   font-size: 0.6875rem;
   font-variant-numeric: tabular-nums;
 }
-.root :global(main section[aria-labelledby="customer-bookings-title"] .grid.gap-3 > article) {
+.root
+  :global(
+    main
+      section[aria-labelledby='customer-bookings-title']
+      .grid.gap-3
+      > article
+  ) {
   border-color: var(--bookings-border);
 }
-.root :global(main section[aria-labelledby="customer-bookings-title"] .grid.gap-3 > article:hover) {
+.root
+  :global(
+    main
+      section[aria-labelledby='customer-bookings-title']
+      .grid.gap-3
+      > article:hover
+  ) {
   background: color-mix(in oklab, var(--foreground) 2.5%, transparent);
 }
-.root :global(main section[aria-labelledby="customer-bookings-title"] .grid.gap-3 > article > div > div:first-child) {
+.root
+  :global(
+    main
+      section[aria-labelledby='customer-bookings-title']
+      .grid.gap-3
+      > article
+      > div
+      > div:first-child
+  ) {
   border-color: var(--bookings-border);
   border-radius: 0.875rem;
   background: color-mix(in oklab, var(--foreground) 3%, transparent);
 }
-.root :global(main section[aria-labelledby="customer-bookings-title"] .grid.gap-3 > article > div > div:first-child span:first-child) {
+.root
+  :global(
+    main
+      section[aria-labelledby='customer-bookings-title']
+      .grid.gap-3
+      > article
+      > div
+      > div:first-child
+      span:first-child
+  ) {
   color: var(--muted-foreground);
 }
-.root :global(main section[aria-labelledby="customer-bookings-title"] .grid.gap-3 > article > div > div:first-child span:last-child) {
+.root
+  :global(
+    main
+      section[aria-labelledby='customer-bookings-title']
+      .grid.gap-3
+      > article
+      > div
+      > div:first-child
+      span:last-child
+  ) {
   color: var(--foreground);
 }
-.root :global(main section[aria-labelledby="customer-bookings-title"] .grid.gap-3 > article h3) {
+.root
+  :global(
+    main
+      section[aria-labelledby='customer-bookings-title']
+      .grid.gap-3
+      > article
+      h3
+  ) {
   font-weight: 600;
 }
-.root :global(main section[aria-labelledby="customer-bookings-title"] .grid.gap-3 > article > div > div:last-child button),
-.root :global(main section[aria-labelledby="customer-bookings-title"] .grid.gap-3 > article > div > div:last-child a) {
+.root
+  :global(
+    main
+      section[aria-labelledby='customer-bookings-title']
+      .grid.gap-3
+      > article
+      > div
+      > div:last-child
+      button
+  ),
+.root
+  :global(
+    main
+      section[aria-labelledby='customer-bookings-title']
+      .grid.gap-3
+      > article
+      > div
+      > div:last-child
+      a
+  ) {
   min-height: 2.5rem;
   border: 1px solid var(--bookings-border);
   border-radius: 0.75rem;
@@ -228,50 +395,113 @@
   color: var(--foreground);
   box-shadow: none;
 }
-.root :global(main section[aria-labelledby="customer-bookings-title"] .grid.gap-3 > article > div > div:last-child button:hover),
-.root :global(main section[aria-labelledby="customer-bookings-title"] .grid.gap-3 > article > div > div:last-child a:hover) {
+.root
+  :global(
+    main
+      section[aria-labelledby='customer-bookings-title']
+      .grid.gap-3
+      > article
+      > div
+      > div:last-child
+      button:hover
+  ),
+.root
+  :global(
+    main
+      section[aria-labelledby='customer-bookings-title']
+      .grid.gap-3
+      > article
+      > div
+      > div:last-child
+      a:hover
+  ) {
   border-color: color-mix(in oklab, var(--primary) 32%, var(--bookings-border));
   background: color-mix(in oklab, var(--primary) 7%, var(--card));
 }
-.root :global(main section[aria-labelledby="customer-bookings-title"] .grid.gap-3 > article > div > div:last-child button:first-child) {
+.root
+  :global(
+    main
+      section[aria-labelledby='customer-bookings-title']
+      .grid.gap-3
+      > article
+      > div
+      > div:last-child
+      button:first-child
+  ) {
   background: var(--primary);
   border-color: transparent;
   color: var(--primary-foreground);
 }
-.root :global(main section[aria-labelledby="customer-bookings-title"] .grid.gap-3 > article > div > div:last-child button:first-child:hover) {
+.root
+  :global(
+    main
+      section[aria-labelledby='customer-bookings-title']
+      .grid.gap-3
+      > article
+      > div
+      > div:last-child
+      button:first-child:hover
+  ) {
   background: color-mix(in oklab, var(--primary) 88%, white);
 }
-.root :global(main section[aria-labelledby="customer-bookings-title"] [class*="border-emerald-"][class*="bg-emerald-"][class*="rounded-full"]),
-.root :global(main section[aria-labelledby="customer-bookings-title"] [class*="border-amber-"][class*="bg-amber-"][class*="rounded-full"]),
-.root :global(main section[aria-labelledby="customer-bookings-title"] [class*="border-rose-"][class*="bg-rose-"][class*="rounded-full"]),
-.root :global(main section[aria-labelledby="customer-bookings-title"] [class*="border-sky-"][class*="bg-sky-"][class*="rounded-full"]) {
+.root
+  :global(
+    main
+      section[aria-labelledby='customer-bookings-title']
+      [class*='border-emerald-'][class*='bg-emerald-'][class*='rounded-full']
+  ),
+.root
+  :global(
+    main
+      section[aria-labelledby='customer-bookings-title']
+      [class*='border-amber-'][class*='bg-amber-'][class*='rounded-full']
+  ),
+.root
+  :global(
+    main
+      section[aria-labelledby='customer-bookings-title']
+      [class*='border-rose-'][class*='bg-rose-'][class*='rounded-full']
+  ),
+.root
+  :global(
+    main
+      section[aria-labelledby='customer-bookings-title']
+      [class*='border-sky-'][class*='bg-sky-'][class*='rounded-full']
+  ) {
   border-color: color-mix(in oklab, var(--primary) 25%, var(--bookings-border));
   background: color-mix(in oklab, var(--primary) 9%, var(--card));
   color: var(--primary);
 }
-.root :global(main section[aria-labelledby="customer-bookings-title"] [role="status"]),
-.root :global(main section[aria-labelledby="customer-bookings-title"] [role="alert"]) {
+.root
+  :global(
+    main section[aria-labelledby='customer-bookings-title'] [role='status']
+  ),
+.root
+  :global(
+    main section[aria-labelledby='customer-bookings-title'] [role='alert']
+  ) {
   border-radius: 0.875rem;
 }
-.root :global([data-slot="drawer-content"]) {
+.root :global([data-slot='drawer-content']) {
   border-color: var(--bookings-border);
   background: var(--card);
   color: var(--foreground);
   box-shadow: 0 -24px 80px rgb(0 0 0 / 0.38);
 }
-.root :global([data-slot="drawer-content"] header),
-.root :global([data-slot="drawer-content"] footer) {
+.root :global([data-slot='drawer-content'] header),
+.root :global([data-slot='drawer-content'] footer) {
   border-color: var(--bookings-border);
 }
-.root :global([data-slot="drawer-content"] button:not([class*="bg-emerald-300"])) {
+.root
+  :global([data-slot='drawer-content'] button:not([class*='bg-emerald-300'])) {
   border-color: var(--bookings-border);
 }
-.root :global([data-slot="drawer-content"] button[class*="bg-emerald-300"]) {
+.root :global([data-slot='drawer-content'] button[class*='bg-emerald-300']) {
   background: var(--primary);
   color: var(--primary-foreground);
 }
-.root :global([data-slot="drawer-content"] input),
-.root :global([data-slot="drawer-content"] select) {
+.root :global([data-slot='drawer-content'] input),
+.root :global([data-slot='drawer-content'] select) {
   max-width: 100%;
   min-width: 0;
 }
@@ -289,27 +519,57 @@
   .root :global(main > header h1) {
     font-size: clamp(1.9rem, 9vw, 2.35rem);
   }
-  .root :global(main section[aria-labelledby="customer-bookings-title"] > div[aria-label="bookingSummary"] > article) {
+  .root
+    :global(
+      main
+        section[aria-labelledby='customer-bookings-title']
+        > div[aria-label='bookingSummary']
+        > article
+    ) {
     padding: 0.875rem 0.7rem;
   }
-  .root :global(main section[aria-labelledby="customer-bookings-title"] > div[aria-label="bookingSummary"] > article > div:first-child) {
+  .root
+    :global(
+      main
+        section[aria-labelledby='customer-bookings-title']
+        > div[aria-label='bookingSummary']
+        > article
+        > div:first-child
+    ) {
     align-items: flex-start;
     gap: 0.35rem;
   }
-  .root :global(main section[aria-labelledby="customer-bookings-title"] > div[aria-label="bookingSummary"] > article > div:first-child p) {
+  .root
+    :global(
+      main
+        section[aria-labelledby='customer-bookings-title']
+        > div[aria-label='bookingSummary']
+        > article
+        > div:first-child
+        p
+    ) {
     font-size: 0.68rem;
     line-height: 1.2;
   }
-  .root :global(main section[aria-labelledby="customer-bookings-title"] > div.overflow-hidden > div:first-child) {
+  .root
+    :global(
+      main
+        section[aria-labelledby='customer-bookings-title']
+        > div.overflow-hidden
+        > div:first-child
+    ) {
     padding: 1rem;
   }
-  .root :global(main section[aria-labelledby="customer-bookings-title"] [role="group"]) {
+  .root
+    :global(
+      main section[aria-labelledby='customer-bookings-title'] [role='group']
+    ) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .root :global(main *),
-  .root :global([data-slot="drawer-content"] *) {
+  .root :global([data-slot='drawer-content'] *) {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;

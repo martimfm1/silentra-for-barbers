@@ -90,12 +90,20 @@ function aggregateItemSales(
   transactions: Transaction[],
   kind: 'product' | 'service',
 ) {
-  const map = new Map<string, { name: string; quantity: number; revenue: number }>();
+  const map = new Map<
+    string,
+    { name: string; quantity: number; revenue: number }
+  >();
   for (const transaction of transactions) {
-    const refundedByItem = new Map<string, { quantity: number; amount: number }>();
+    const refundedByItem = new Map<
+      string,
+      { quantity: number; amount: number }
+    >();
     for (const refund of transaction.pos_transaction_refunds ?? []) {
       for (const refundedItem of refund.pos_transaction_refund_items ?? []) {
-        const current = refundedByItem.get(refundedItem.transaction_item_id) ?? {
+        const current = refundedByItem.get(
+          refundedItem.transaction_item_id,
+        ) ?? {
           quantity: 0,
           amount: 0,
         };
@@ -106,7 +114,8 @@ function aggregateItemSales(
       }
     }
     for (const item of transaction.pos_transaction_items ?? []) {
-      const referenceId = kind === 'product' ? item.product_id : item.service_id;
+      const referenceId =
+        kind === 'product' ? item.product_id : item.service_id;
       if (!referenceId) continue;
       const refunded = refundedByItem.get(item.id);
       const netQuantity = Math.max(
@@ -129,9 +138,7 @@ function aggregateItemSales(
       });
     }
   }
-  return [...map.values()]
-    .sort((a, b) => b.revenue - a.revenue)
-    .slice(0, 8);
+  return [...map.values()].sort((a, b) => b.revenue - a.revenue).slice(0, 8);
 }
 
 function paymentLabel(value: string, locale: 'pt' | 'en') {
@@ -161,8 +168,6 @@ async function authHeaders(locale: 'pt' | 'en') {
     );
   return { Authorization: `Bearer ${session.access_token}` };
 }
-
-
 
 function POSOverviewTopItemRow({
   name,
@@ -201,13 +206,12 @@ function POSOverviewTopItemRow({
             </p>
           </div>
         </div>
-        <p className="font-semibold tabular-nums tracking-tight">{revenueLabel}</p>
+        <p className="font-semibold tabular-nums tracking-tight">
+          {revenueLabel}
+        </p>
       </div>
       <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
-        <div
-          ref={barRef}
-          className="h-full w-0 rounded-full bg-primary"
-        />
+        <div ref={barRef} className="h-full w-0 rounded-full bg-primary" />
       </div>
     </div>
   );
@@ -233,7 +237,9 @@ function POSOverviewPaymentRow({
         <p className="font-medium">{methodLabel}</p>
         <p className="text-xs text-muted-foreground">{salesLabel}</p>
       </div>
-      <p className="font-semibold tabular-nums tracking-tight">{revenueLabel}</p>
+      <p className="font-semibold tabular-nums tracking-tight">
+        {revenueLabel}
+      </p>
     </div>
   );
 }
@@ -334,8 +340,14 @@ export default function SalesOverviewPage() {
 
   const filtered = useMemo(() => {
     const today = new Date();
-    const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-    start.setDate(start.getDate() - (period === 'today' ? 0 : period === '7d' ? 6 : 29));
+    const start = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate(),
+    );
+    start.setDate(
+      start.getDate() - (period === 'today' ? 0 : period === '7d' ? 6 : 29),
+    );
     return transactions.filter(
       (item) => new Date(item.created_at).getTime() >= start.getTime(),
     );
@@ -373,14 +385,27 @@ export default function SalesOverviewPage() {
   );
   const average = completed.length ? revenue / completed.length : 0;
   const locationBreakdown = useMemo(() => {
-    const names = new Map(locations.map((location) => [location.id, location.name]));
-    const values = new Map<string, { name: string; count: number; revenue: number; discounts: number }>();
+    const names = new Map(
+      locations.map((location) => [location.id, location.name]),
+    );
+    const values = new Map<
+      string,
+      { name: string; count: number; revenue: number; discounts: number }
+    >();
     for (const transaction of completed) {
       const key = transaction.location_id || 'unassigned';
       const name = transaction.location_id
-        ? names.get(transaction.location_id) || (locale === 'pt' ? 'Localização desconhecida' : 'Unknown location')
-        : (locale === 'pt' ? 'Sem localização' : 'Unassigned location');
-      const current = values.get(key) ?? { name, count: 0, revenue: 0, discounts: 0 };
+        ? names.get(transaction.location_id) ||
+          (locale === 'pt' ? 'Localização desconhecida' : 'Unknown location')
+        : locale === 'pt'
+          ? 'Sem localização'
+          : 'Unassigned location';
+      const current = values.get(key) ?? {
+        name,
+        count: 0,
+        revenue: 0,
+        discounts: 0,
+      };
       values.set(key, {
         ...current,
         count: current.count + 1,
@@ -411,7 +436,12 @@ export default function SalesOverviewPage() {
     for (const transaction of completed) {
       const allocations = transaction.pos_transaction_payments?.length
         ? transaction.pos_transaction_payments
-        : [{ payment_method: transaction.payment_method, amount: transaction.total }];
+        : [
+            {
+              payment_method: transaction.payment_method,
+              amount: transaction.total,
+            },
+          ];
       const netMethods = new Map<string, number>();
       for (const allocation of allocations) {
         netMethods.set(
@@ -449,8 +479,10 @@ export default function SalesOverviewPage() {
   const professionalBreakdown = useMemo(() => {
     const map = new Map<string, { count: number; revenue: number }>();
     for (const transaction of completed) {
-      const professionalName = transaction.appointments?.professionals?.name?.trim();
-      const key = professionalName || (locale === 'pt' ? 'Sem atribuição' : 'Unassigned');
+      const professionalName =
+        transaction.appointments?.professionals?.name?.trim();
+      const key =
+        professionalName || (locale === 'pt' ? 'Sem atribuição' : 'Unassigned');
       const current = map.get(key) ?? { count: 0, revenue: 0 };
       map.set(key, {
         count: current.count + 1,
@@ -467,10 +499,17 @@ export default function SalesOverviewPage() {
     for (const transaction of completed) {
       const date = new Date(transaction.created_at);
       const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-      totals.set(key, (totals.get(key) ?? 0) + netTransactionTotal(transaction));
+      totals.set(
+        key,
+        (totals.get(key) ?? 0) + netTransactionTotal(transaction),
+      );
     }
     return Array.from({ length: dayCount }, (_, index) => {
-      const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (dayCount - index - 1));
+      const date = new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        today.getDate() - (dayCount - index - 1),
+      );
       const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
       return {
         key,
@@ -483,7 +522,10 @@ export default function SalesOverviewPage() {
     });
   }, [completed, period, locale]);
 
-  const maxDailyRevenue = Math.max(...dailyRevenue.map((day) => day.revenue), 0);
+  const maxDailyRevenue = Math.max(
+    ...dailyRevenue.map((day) => day.revenue),
+    0,
+  );
 
   if (accessLoading) {
     return <SilentraLoading variant="dashboard" />;
@@ -526,11 +568,22 @@ export default function SalesOverviewPage() {
           <Card className="border-amber-300/20 bg-amber-300/[0.04]">
             <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
               <div role="alert" className="flex flex-col items-center gap-2">
-                <AlertTriangle className="size-7 text-amber-200" aria-hidden="true" />
-                <h1 className="text-lg font-semibold">{t('posOverviewPage.title')}</h1>
-                <p className="max-w-lg text-sm text-muted-foreground">{loadError}</p>
+                <AlertTriangle
+                  className="size-7 text-amber-200"
+                  aria-hidden="true"
+                />
+                <h1 className="text-lg font-semibold">
+                  {t('posOverviewPage.title')}
+                </h1>
+                <p className="max-w-lg text-sm text-muted-foreground">
+                  {loadError}
+                </p>
               </div>
-              <Button variant="outline" onClick={() => void load()} disabled={refreshing}>
+              <Button
+                variant="outline"
+                onClick={() => void load()}
+                disabled={refreshing}
+              >
                 <RefreshCcw className="mr-2 size-4" aria-hidden="true" />
                 {t('common.retry')}
               </Button>
@@ -563,7 +616,10 @@ export default function SalesOverviewPage() {
               disabled={refreshing}
               className="shrink-0"
             >
-              <RefreshCcw className={`mr-2 size-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden="true" />
+              <RefreshCcw
+                className={`mr-2 size-4 ${refreshing ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              />
               {t('common.retry')}
             </Button>
           </div>
@@ -591,7 +647,10 @@ export default function SalesOverviewPage() {
           <div className="flex flex-wrap items-end gap-2">
             {locations.length > 0 ? (
               <div className="min-w-[220px]">
-                <label htmlFor="pos-report-location" className="mb-1 block text-xs text-muted-foreground">
+                <label
+                  htmlFor="pos-report-location"
+                  className="mb-1 block text-xs text-muted-foreground"
+                >
                   {locale === 'pt' ? 'Localização' : 'Location'}
                 </label>
                 <select
@@ -601,9 +660,15 @@ export default function SalesOverviewPage() {
                   className="h-10 w-full rounded-md border border-white/10 bg-background px-3 text-sm"
                   disabled={refreshing}
                 >
-                  <option value="">{locale === 'pt' ? 'Todas as localizações' : 'All locations'}</option>
+                  <option value="">
+                    {locale === 'pt'
+                      ? 'Todas as localizações'
+                      : 'All locations'}
+                  </option>
                   {locations.map((location) => (
-                    <option key={location.id} value={location.id}>{location.name}</option>
+                    <option key={location.id} value={location.id}>
+                      {location.name}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -676,28 +741,43 @@ export default function SalesOverviewPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <TrendingUp className="size-5" />
-                {locale === 'pt' ? 'Receita por localização' : 'Revenue by location'}
+                {locale === 'pt'
+                  ? 'Receita por localização'
+                  : 'Revenue by location'}
               </CardTitle>
               <p className="text-xs text-muted-foreground">
-                {locale === 'pt' ? 'Comparação das vendas concluídas no período selecionado.' : 'Comparison of completed sales in the selected period.'}
+                {locale === 'pt'
+                  ? 'Comparação das vendas concluídas no período selecionado.'
+                  : 'Comparison of completed sales in the selected period.'}
               </p>
             </CardHeader>
             <CardContent>
               {locationBreakdown.length === 0 ? (
                 <p className="py-5 text-sm text-muted-foreground">
-                  {locale === 'pt' ? 'Ainda não existem vendas por localização neste período.' : 'There are no location sales in this period yet.'}
+                  {locale === 'pt'
+                    ? 'Ainda não existem vendas por localização neste período.'
+                    : 'There are no location sales in this period yet.'}
                 </p>
               ) : (
                 <div className="space-y-2">
                   {locationBreakdown.map((location) => (
-                    <div key={location.id} className="grid gap-2 rounded-xl border border-white/10 p-3 sm:grid-cols-[minmax(0,1.3fr)_auto_auto] sm:items-center">
+                    <div
+                      key={location.id}
+                      className="grid gap-2 rounded-xl border border-white/10 p-3 sm:grid-cols-[minmax(0,1.3fr)_auto_auto] sm:items-center"
+                    >
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium">{location.name}</p>
+                        <p className="truncate text-sm font-medium">
+                          {location.name}
+                        </p>
                         <p className="text-xs text-muted-foreground">
-                          {location.count} {t('posOverviewPage.salesCount')} · {locale === 'pt' ? 'Descontos' : 'Discounts'} {money(location.discounts, locale)}
+                          {location.count} {t('posOverviewPage.salesCount')} ·{' '}
+                          {locale === 'pt' ? 'Descontos' : 'Discounts'}{' '}
+                          {money(location.discounts, locale)}
                         </p>
                       </div>
-                      <p className="text-sm font-semibold tabular-nums sm:text-right">{money(location.revenue, locale)}</p>
+                      <p className="text-sm font-semibold tabular-nums sm:text-right">
+                        {money(location.revenue, locale)}
+                      </p>
                       <p className="text-[10px] uppercase tracking-wide text-muted-foreground sm:text-right">
                         {locale === 'pt' ? 'Receita líquida' : 'Net revenue'}
                       </p>
@@ -718,10 +798,29 @@ export default function SalesOverviewPage() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div role="group" aria-label={locale === 'en' ? 'Products and services by share of sales' : 'Produtos e serviços por percentagem da faturação'} className="space-y-1.5">
+              <div
+                role="group"
+                aria-label={
+                  locale === 'en'
+                    ? 'Products and services by share of sales'
+                    : 'Produtos e serviços por percentagem da faturação'
+                }
+                className="space-y-1.5"
+              >
                 <div className="grid grid-cols-5 border-t border-border/60 pt-1 text-[10px] tabular-nums text-muted-foreground">
                   {['0%', '25%', '50%', '75%', '100%'].map((tick, index) => (
-                    <span key={tick} className={index === 0 ? 'text-left' : index === 4 ? 'text-right' : 'text-center'}>{tick}</span>
+                    <span
+                      key={tick}
+                      className={
+                        index === 0
+                          ? 'text-left'
+                          : index === 4
+                            ? 'text-right'
+                            : 'text-center'
+                      }
+                    >
+                      {tick}
+                    </span>
                   ))}
                 </div>
               </div>
@@ -730,7 +829,11 @@ export default function SalesOverviewPage() {
                   {locale === 'pt' ? 'Produtos mais vendidos' : 'Top products'}
                 </h3>
                 {topProducts.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">{locale === 'pt' ? 'Ainda sem vendas de produtos neste período.' : 'No product sales in this period yet.'}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {locale === 'pt'
+                      ? 'Ainda sem vendas de produtos neste período.'
+                      : 'No product sales in this period yet.'}
+                  </p>
                 ) : (
                   <div className="space-y-3">
                     {topProducts.map((item, index) => (
@@ -739,7 +842,11 @@ export default function SalesOverviewPage() {
                         name={item.name}
                         index={index}
                         quantity={item.quantity}
-                        share={revenue > 0 ? Math.round((item.revenue / revenue) * 100) : 0}
+                        share={
+                          revenue > 0
+                            ? Math.round((item.revenue / revenue) * 100)
+                            : 0
+                        }
                         revenueLabel={money(item.revenue, locale)}
                         unitsLabel={t('posOverviewPage.units')}
                         shareLabel={t('posOverviewPage.ofRevenue')}
@@ -753,7 +860,11 @@ export default function SalesOverviewPage() {
                   {locale === 'pt' ? 'Serviços mais vendidos' : 'Top services'}
                 </h3>
                 {topServices.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">{locale === 'pt' ? 'Ainda sem vendas de serviços neste período.' : 'No service sales in this period yet.'}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {locale === 'pt'
+                      ? 'Ainda sem vendas de serviços neste período.'
+                      : 'No service sales in this period yet.'}
+                  </p>
                 ) : (
                   <div className="space-y-3">
                     {topServices.map((item, index) => (
@@ -762,7 +873,11 @@ export default function SalesOverviewPage() {
                         name={item.name}
                         index={index}
                         quantity={item.quantity}
-                        share={revenue > 0 ? Math.round((item.revenue / revenue) * 100) : 0}
+                        share={
+                          revenue > 0
+                            ? Math.round((item.revenue / revenue) * 100)
+                            : 0
+                        }
                         revenueLabel={money(item.revenue, locale)}
                         unitsLabel={t('posOverviewPage.units')}
                         shareLabel={t('posOverviewPage.ofRevenue')}
@@ -784,10 +899,18 @@ export default function SalesOverviewPage() {
             <CardContent className="space-y-3">
               {paymentBreakdown.length === 0 ? (
                 <div className="flex flex-col items-center gap-2 py-8 text-center">
-                  <p className="text-sm font-medium text-foreground">{t('posOverviewPage.noSalesInPeriod')}</p>
-                  <p className="max-w-sm text-xs leading-5 text-muted-foreground">{locale === 'pt' ? 'A distribuição por método de pagamento será apresentada assim que existirem vendas no período.' : 'Payment method breakdown will appear here once there are sales in this period.'}</p>
+                  <p className="text-sm font-medium text-foreground">
+                    {t('posOverviewPage.noSalesInPeriod')}
+                  </p>
+                  <p className="max-w-sm text-xs leading-5 text-muted-foreground">
+                    {locale === 'pt'
+                      ? 'A distribuição por método de pagamento será apresentada assim que existirem vendas no período.'
+                      : 'Payment method breakdown will appear here once there are sales in this period.'}
+                  </p>
                   <Button asChild size="sm" variant="outline" className="mt-1">
-                    <Link href="/dashboard/pos">{locale === 'pt' ? 'Registar uma venda' : 'Record a sale'}</Link>
+                    <Link href="/dashboard/pos">
+                      {locale === 'pt' ? 'Registar uma venda' : 'Record a sale'}
+                    </Link>
                   </Button>
                 </div>
               ) : (
@@ -809,7 +932,9 @@ export default function SalesOverviewPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <TrendingUp className="size-5" />
-                {locale === 'pt' ? 'Vendas por profissional' : 'Sales by professional'}
+                {locale === 'pt'
+                  ? 'Vendas por profissional'
+                  : 'Sales by professional'}
               </CardTitle>
               <p className="text-xs leading-5 text-muted-foreground">
                 {locale === 'pt'
@@ -819,7 +944,11 @@ export default function SalesOverviewPage() {
             </CardHeader>
             <CardContent className="space-y-3">
               {professionalBreakdown.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{locale === 'pt' ? 'Ainda sem vendas neste período.' : 'No sales in this period yet.'}</p>
+                <p className="text-sm text-muted-foreground">
+                  {locale === 'pt'
+                    ? 'Ainda sem vendas neste período.'
+                    : 'No sales in this period yet.'}
+                </p>
               ) : (
                 professionalBreakdown.map(([name, stats]) => (
                   <POSOverviewPaymentRow
@@ -843,35 +972,56 @@ export default function SalesOverviewPage() {
             <CardContent>
               <div
                 role="group"
-                aria-label={locale === 'pt' ? 'Receita diária no período selecionado. Os valores detalhados seguem o gráfico.' : 'Daily revenue for the selected period. Detailed values follow the chart.'}
+                aria-label={
+                  locale === 'pt'
+                    ? 'Receita diária no período selecionado. Os valores detalhados seguem o gráfico.'
+                    : 'Daily revenue for the selected period. Detailed values follow the chart.'
+                }
               >
                 <div
                   aria-hidden="true"
                   className="grid items-end gap-1"
-                  style={{ gridTemplateColumns: `repeat(${dailyRevenue.length}, minmax(0, 1fr))` }}
+                  style={{
+                    gridTemplateColumns: `repeat(${dailyRevenue.length}, minmax(0, 1fr))`,
+                  }}
                 >
                   {dailyRevenue.map((day, index) => (
-                    <div key={day.key} className="min-w-0 text-center" title={`${day.label}: ${money(day.revenue, locale)}`}>
+                    <div
+                      key={day.key}
+                      className="min-w-0 text-center"
+                      title={`${day.label}: ${money(day.revenue, locale)}`}
+                    >
                       <div className="flex h-28 items-end justify-center rounded-md bg-white/[0.025] px-0.5">
                         <div
                           className="w-full max-w-5 rounded-t-sm bg-primary/80"
-                          style={{ height: `${maxDailyRevenue > 0 ? Math.max((day.revenue / maxDailyRevenue) * 100, day.revenue > 0 ? 2 : 0) : 0}%` }}
+                          style={{
+                            height: `${maxDailyRevenue > 0 ? Math.max((day.revenue / maxDailyRevenue) * 100, day.revenue > 0 ? 2 : 0) : 0}%`,
+                          }}
                         />
                       </div>
                       <span className="mt-2 block truncate text-[9px] tabular-nums text-muted-foreground">
-                        {period === 'today' || index === 0 || index === dailyRevenue.length - 1 || index % 5 === 0 ? day.label : '·'}
+                        {period === 'today' ||
+                        index === 0 ||
+                        index === dailyRevenue.length - 1 ||
+                        index % 5 === 0
+                          ? day.label
+                          : '·'}
                       </span>
                     </div>
                   ))}
                 </div>
                 <ul className="sr-only">
                   {dailyRevenue.map((day) => (
-                    <li key={day.key}>{day.label}: {money(day.revenue, locale)}</li>
+                    <li key={day.key}>
+                      {day.label}: {money(day.revenue, locale)}
+                    </li>
                   ))}
                 </ul>
               </div>
               <p className="mt-3 text-xs text-muted-foreground">
-                {locale === 'pt' ? 'Valores agrupados por dia no fuso horário do navegador.' : 'Values grouped by day in the browser time zone.'}
+                {locale === 'pt'
+                  ? 'Valores agrupados por dia no fuso horário do navegador.'
+                  : 'Values grouped by day in the browser time zone.'}
               </p>
             </CardContent>
           </Card>
@@ -887,10 +1037,18 @@ export default function SalesOverviewPage() {
           <CardContent>
             {completed.length === 0 ? (
               <div className="flex flex-col items-center gap-2 py-8 text-center">
-                <p className="text-sm font-medium text-foreground">{t('posOverviewPage.noCompletedSales')}</p>
-                <p className="max-w-sm text-xs leading-5 text-muted-foreground">{locale === 'pt' ? 'As vendas concluídas ficam disponíveis aqui para consulta e acompanhamento.' : 'Completed sales will be listed here so you can review and track them.'}</p>
+                <p className="text-sm font-medium text-foreground">
+                  {t('posOverviewPage.noCompletedSales')}
+                </p>
+                <p className="max-w-sm text-xs leading-5 text-muted-foreground">
+                  {locale === 'pt'
+                    ? 'As vendas concluídas ficam disponíveis aqui para consulta e acompanhamento.'
+                    : 'Completed sales will be listed here so you can review and track them.'}
+                </p>
                 <Button asChild size="sm" variant="outline" className="mt-1">
-                  <Link href="/dashboard/pos">{locale === 'pt' ? 'Começar a vender' : 'Start selling'}</Link>
+                  <Link href="/dashboard/pos">
+                    {locale === 'pt' ? 'Começar a vender' : 'Start selling'}
+                  </Link>
                 </Button>
               </div>
             ) : (

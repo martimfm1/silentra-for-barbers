@@ -41,7 +41,9 @@ async function GET__unobserved(request: Request) {
       role,
     );
     const url = new URL(request.url);
-    const sourceLocationId = optionalUuid(url.searchParams.get('sourceLocationId'));
+    const sourceLocationId = optionalUuid(
+      url.searchParams.get('sourceLocationId'),
+    );
     const destinationLocationId = optionalUuid(
       url.searchParams.get('destinationLocationId'),
     );
@@ -49,7 +51,7 @@ async function GET__unobserved(request: Request) {
     if (
       sourceLocationId === undefined ||
       destinationLocationId === undefined ||
-      (Boolean(sourceLocationId) !== Boolean(destinationLocationId))
+      Boolean(sourceLocationId) !== Boolean(destinationLocationId)
     ) {
       return json({ error: 'Invalid source or destination location' }, 400);
     }
@@ -94,7 +96,9 @@ async function GET__unobserved(request: Request) {
         sourceLocationId
           ? admin
               .from('inventory_products')
-              .select('id,name,sku,unit_price,stock_quantity,reserved_stock_quantity,track_stock,low_stock_threshold')
+              .select(
+                'id,name,sku,unit_price,stock_quantity,reserved_stock_quantity,track_stock,low_stock_threshold',
+              )
               .eq('barbershop_id', barbershopId)
               .eq('location_id', sourceLocationId)
               .eq('active', true)
@@ -106,7 +110,9 @@ async function GET__unobserved(request: Request) {
         destinationLocationId
           ? admin
               .from('inventory_products')
-              .select('id,name,sku,unit_price,stock_quantity,reserved_stock_quantity,track_stock,low_stock_threshold')
+              .select(
+                'id,name,sku,unit_price,stock_quantity,reserved_stock_quantity,track_stock,low_stock_threshold',
+              )
               .eq('barbershop_id', barbershopId)
               .eq('location_id', destinationLocationId)
               .eq('active', true)
@@ -264,42 +270,73 @@ async function POST__unobserved(request: Request) {
   }
 }
 
-
 async function PATCH__unobserved(request: Request) {
   try {
-    const { admin, barbershopId, userId, role } = await requireModuleContext('inventory', 'inventory', request);
-    const scope = await resolveLocationAccessScope(admin, barbershopId, userId, role);
+    const { admin, barbershopId, userId, role } = await requireModuleContext(
+      'inventory',
+      'inventory',
+      request,
+    );
+    const scope = await resolveLocationAccessScope(
+      admin,
+      barbershopId,
+      userId,
+      role,
+    );
     const parsed = await readJsonObject(request, {
       maxBytes: 4 * 1024,
       allowedKeys: ['transferId', 'action'],
     });
     if (!parsed.ok) return parsed.response;
-    const transferId = typeof parsed.value.transferId === 'string' ? parsed.value.transferId : '';
-    const action = typeof parsed.value.action === 'string' ? parsed.value.action : '';
-    if (!UUID_PATTERN.test(transferId) || !['ship', 'receive', 'cancel'].includes(action)) {
+    const transferId =
+      typeof parsed.value.transferId === 'string'
+        ? parsed.value.transferId
+        : '';
+    const action =
+      typeof parsed.value.action === 'string' ? parsed.value.action : '';
+    if (
+      !UUID_PATTERN.test(transferId) ||
+      !['ship', 'receive', 'cancel'].includes(action)
+    ) {
       return json({ error: 'Invalid inventory transfer action' }, 400);
     }
-    const { data: transfer, error: transferError } = await admin.from('inventory_stock_transfers')
+    const { data: transfer, error: transferError } = await admin
+      .from('inventory_stock_transfers')
       .select('id,source_location_id,destination_location_id,status')
-      .eq('id', transferId).eq('barbershop_id', barbershopId).maybeSingle();
+      .eq('id', transferId)
+      .eq('barbershop_id', barbershopId)
+      .maybeSingle();
     if (transferError) throw transferError;
     if (!transfer) return json({ error: 'Inventory transfer not found' }, 404);
-    if (!canAccessLocation(scope, transfer.source_location_id)
-      || !canAccessLocation(scope, transfer.destination_location_id)) {
-      return json({ error: 'You do not have access to both transfer locations' }, 403);
+    if (
+      !canAccessLocation(scope, transfer.source_location_id) ||
+      !canAccessLocation(scope, transfer.destination_location_id)
+    ) {
+      return json(
+        { error: 'You do not have access to both transfer locations' },
+        403,
+      );
     }
-    const { data, error } = await admin.rpc('update_inventory_stock_transfer_atomic', {
-      p_barbershop_id: barbershopId,
-      p_user_id: userId,
-      p_transfer_id: transferId,
-      p_action: action,
-    });
+    const { data, error } = await admin.rpc(
+      'update_inventory_stock_transfer_atomic',
+      {
+        p_barbershop_id: barbershopId,
+        p_user_id: userId,
+        p_transfer_id: transferId,
+        p_action: action,
+      },
+    );
     if (error || !data) {
       const message = error?.message ?? 'Unable to update inventory transfer';
-      if (/only .* transfers|already|cannot be changed|invalid inventory transfer status/i.test(message)) {
+      if (
+        /only .* transfers|already|cannot be changed|invalid inventory transfer status/i.test(
+          message,
+        )
+      ) {
         return json({ error: message, code: 'TRANSFER_CONFLICT' }, 409);
       }
-      if (/does not belong|access/i.test(message)) return json({ error: message }, 403);
+      if (/does not belong|access/i.test(message))
+        return json({ error: message }, 403);
       if (/invalid/i.test(message)) return json({ error: message }, 400);
       throw error ?? new Error(message);
     }

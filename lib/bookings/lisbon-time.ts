@@ -21,7 +21,9 @@ function getParts(value: Date): {
     minute: '2-digit',
     hourCycle: 'h23',
   }).formatToParts(value);
-  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  const values = Object.fromEntries(
+    parts.map((part) => [part.type, part.value]),
+  );
   return {
     year: Number(values.year),
     month: Number(values.month),
@@ -31,13 +33,20 @@ function getParts(value: Date): {
   };
 }
 
-function formatDate(parts: { year: number; month: number; day: number }): string {
+function formatDate(parts: {
+  year: number;
+  month: number;
+  day: number;
+}): string {
   return `${parts.year}-${String(parts.month).padStart(2, '0')}-${String(parts.day).padStart(2, '0')}`;
 }
 
 /** Converts a Lisbon wall-clock date/time into an absolute UTC instant. */
 export function toLisbonDateTimeUtc(date: string, time: string): Date | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+    !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)
+  ) {
     return null;
   }
   const [year, month, day] = date.split('-').map(Number);
@@ -83,7 +92,10 @@ export function toLisbonDateTimeUtc(date: string, time: string): Date | null {
 }
 
 /** Returns the UTC half-open interval covering one Lisbon calendar day. */
-export function getLisbonDayRange(date: string): { start: string; end: string } {
+export function getLisbonDayRange(date: string): {
+  start: string;
+  end: string;
+} {
   const [year, month, day] = date.split('-').map(Number);
   const nextDay = new Date(Date.UTC(year, month - 1, day + 1));
   const nextDate = formatDate({
@@ -98,7 +110,9 @@ export function getLisbonDayRange(date: string): { start: string; end: string } 
 }
 
 /** Reads an absolute database timestamp as Lisbon calendar date and wall-clock minutes. */
-export function getLisbonDateTimeParts(value: string | null): ZonedDateTimeParts | null {
+export function getLisbonDateTimeParts(
+  value: string | null,
+): ZonedDateTimeParts | null {
   if (!value) return null;
   const instant = new Date(value);
   if (Number.isNaN(instant.getTime())) return null;

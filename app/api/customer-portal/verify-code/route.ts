@@ -41,12 +41,20 @@ async function POST__unobserved(request: Request) {
 
     const [emailAllowed, ipAllowed] = await Promise.all([
       consumePublicRateLimit(
-        request, 'customer-portal-verify-email', email,
-        VERIFY_EMAIL_LIMIT, VERIFY_WINDOW_SECONDS, false,
+        request,
+        'customer-portal-verify-email',
+        email,
+        VERIFY_EMAIL_LIMIT,
+        VERIFY_WINDOW_SECONDS,
+        false,
       ),
       consumePublicRateLimit(
-        request, 'customer-portal-verify-ip', 'all',
-        VERIFY_IP_LIMIT, VERIFY_WINDOW_SECONDS, true,
+        request,
+        'customer-portal-verify-ip',
+        'all',
+        VERIFY_IP_LIMIT,
+        VERIFY_WINDOW_SECONDS,
+        true,
       ),
     ]);
 
@@ -68,7 +76,10 @@ async function POST__unobserved(request: Request) {
       const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
       if (!url || !anonKey) {
         return NextResponse.json(
-          { success: false, error: 'Autenticação temporariamente indisponível.' },
+          {
+            success: false,
+            error: 'Autenticação temporariamente indisponível.',
+          },
           { status: 503, headers: { 'Cache-Control': 'no-store' } },
         );
       }
@@ -96,9 +107,15 @@ async function POST__unobserved(request: Request) {
       const { data: assurance, error: assuranceError } =
         await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
       if (assuranceError) {
-        console.error('[CUSTOMER_PORTAL_MFA_ASSURANCE_ERROR]', assuranceError.code ?? 'UNKNOWN');
+        console.error(
+          '[CUSTOMER_PORTAL_MFA_ASSURANCE_ERROR]',
+          assuranceError.code ?? 'UNKNOWN',
+        );
         return NextResponse.json(
-          { success: false, error: 'Não foi possível validar a segurança da sessão.' },
+          {
+            success: false,
+            error: 'Não foi possível validar a segurança da sessão.',
+          },
           { status: 503, headers: { 'Cache-Control': 'no-store' } },
         );
       }
@@ -129,9 +146,15 @@ async function POST__unobserved(request: Request) {
     const { data: assurance, error: assuranceError } =
       await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
     if (assuranceError) {
-      console.error('[CUSTOMER_PORTAL_MFA_ASSURANCE_ERROR]', assuranceError.code ?? 'UNKNOWN');
+      console.error(
+        '[CUSTOMER_PORTAL_MFA_ASSURANCE_ERROR]',
+        assuranceError.code ?? 'UNKNOWN',
+      );
       return NextResponse.json(
-        { success: false, error: 'Não foi possível validar a segurança da sessão.' },
+        {
+          success: false,
+          error: 'Não foi possível validar a segurança da sessão.',
+        },
         { status: 503, headers: { 'Cache-Control': 'no-store' } },
       );
     }

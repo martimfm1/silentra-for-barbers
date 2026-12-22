@@ -18,7 +18,10 @@ function getSigningSecret() {
   return secret;
 }
 
-export function createMarketingUnsubscribeToken(barbershopId: string, email: string) {
+export function createMarketingUnsubscribeToken(
+  barbershopId: string,
+  email: string,
+) {
   const payload: UnsubscribePayload = {
     version: 1,
     barbershopId,
@@ -31,7 +34,9 @@ export function createMarketingUnsubscribeToken(barbershopId: string, email: str
   return encoded + '.' + signature;
 }
 
-export function verifyMarketingUnsubscribeToken(token: string): UnsubscribePayload | null {
+export function verifyMarketingUnsubscribeToken(
+  token: string,
+): UnsubscribePayload | null {
   const [encoded, suppliedSignature, extra] = token.split('.');
   if (!encoded || !suppliedSignature || extra) return null;
 
@@ -70,12 +75,17 @@ export function verifyMarketingUnsubscribeToken(token: string): UnsubscribePaylo
   }
 }
 
-export function getMarketingUnsubscribeUrl(barbershopId: string, email: string) {
+export function getMarketingUnsubscribeUrl(
+  barbershopId: string,
+  email: string,
+) {
   const baseUrl = (
     process.env.NEXT_PUBLIC_SITE_URL ?? 'https://barbers.silentra.me'
   ).replace(/\/$/, '');
   const token = createMarketingUnsubscribeToken(barbershopId, email);
-  return baseUrl + '/api/marketing/unsubscribe?token=' + encodeURIComponent(token);
+  return (
+    baseUrl + '/api/marketing/unsubscribe?token=' + encodeURIComponent(token)
+  );
 }
 
 export function normalizeMarketingPhone(value: string): string {
@@ -90,7 +100,9 @@ export async function getConsentedMarketingEmails(
   emails: string[],
 ) {
   const normalized = [
-    ...new Set(emails.map((email) => email.trim().toLowerCase()).filter(Boolean)),
+    ...new Set(
+      emails.map((email) => email.trim().toLowerCase()).filter(Boolean),
+    ),
   ];
   const eligible = new Set<string>();
   if (!normalized.length) return eligible;

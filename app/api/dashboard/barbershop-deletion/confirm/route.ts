@@ -24,10 +24,18 @@ async function POST__unobserved(request: Request) {
     const password =
       typeof parsed.value.password === 'string' ? parsed.value.password : '';
     const captchaToken =
-      typeof parsed.value.captchaToken === 'string' ? parsed.value.captchaToken : '';
+      typeof parsed.value.captchaToken === 'string'
+        ? parsed.value.captchaToken
+        : '';
     const code =
       typeof parsed.value.code === 'string' ? parsed.value.code.trim() : '';
-    if (!password || password.length > 128 || !captchaToken || captchaToken.length > 8192 || !/^\d{6}$/.test(code)) {
+    if (
+      !password ||
+      password.length > 128 ||
+      !captchaToken ||
+      captchaToken.length > 8192 ||
+      !/^\d{6}$/.test(code)
+    ) {
       return NextResponse.json(
         { error: 'Confirma a palavra-passe e introduz o código de 6 dígitos.' },
         { status: 400 },
@@ -57,7 +65,11 @@ async function POST__unobserved(request: Request) {
       );
     }
 
-    const passwordValid = await verifyAccountPassword(user.email, password, captchaToken);
+    const passwordValid = await verifyAccountPassword(
+      user.email,
+      password,
+      captchaToken,
+    );
     if (!passwordValid) {
       return NextResponse.json(
         { error: 'A palavra-passe está incorreta.' },
@@ -139,7 +151,10 @@ async function POST__unobserved(request: Request) {
     const code = error instanceof Error ? error.message : '';
     if (code.startsWith('PASSWORD_VERIFICATION_UNAVAILABLE:')) {
       return NextResponse.json(
-        { error: 'Não foi possível validar a autenticação de segurança. Atualiza o CAPTCHA e tenta novamente.' },
+        {
+          error:
+            'Não foi possível validar a autenticação de segurança. Atualiza o CAPTCHA e tenta novamente.',
+        },
         { status: 503 },
       );
     }
@@ -151,9 +166,13 @@ async function POST__unobserved(request: Request) {
     }
     console.error('[BARBERSHOP_DELETION_FAILED]', {
       reason: error instanceof Error ? error.name : 'UNKNOWN',
-      code: typeof error === 'object' && error !== null && 'code' in error && typeof error.code === 'string'
-        ? error.code
-        : null,
+      code:
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        typeof error.code === 'string'
+          ? error.code
+          : null,
     });
     return NextResponse.json(
       {

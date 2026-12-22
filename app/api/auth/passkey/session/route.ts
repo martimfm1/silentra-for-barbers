@@ -25,7 +25,10 @@ async function GET__unobserved(_request: Request) {
     ]);
 
     if (profileResult.error) {
-      console.error('[PASSKEY_SESSION_PROFILE_ERROR]', profileResult.error.message);
+      console.error(
+        '[PASSKEY_SESSION_PROFILE_ERROR]',
+        profileResult.error.message,
+      );
       return NextResponse.json(
         { error: 'Não foi possível carregar o perfil da conta.' },
         { status: 500, headers: { 'Cache-Control': 'no-store' } },
@@ -33,7 +36,10 @@ async function GET__unobserved(_request: Request) {
     }
 
     if (assuranceResult.error) {
-      console.error('[PASSKEY_SESSION_ASSURANCE_ERROR]', assuranceResult.error.code ?? 'UNKNOWN');
+      console.error(
+        '[PASSKEY_SESSION_ASSURANCE_ERROR]',
+        assuranceResult.error.code ?? 'UNKNOWN',
+      );
       return NextResponse.json(
         { error: 'Não foi possível validar a segurança desta sessão.' },
         { status: 503, headers: { 'Cache-Control': 'no-store' } },

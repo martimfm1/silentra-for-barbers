@@ -135,7 +135,8 @@ export async function handleLogin({
       }
     }
 
-    const destination = safeNext ?? (!result.user?.barbershopId ? '/onboarding' : '/dashboard');
+    const destination =
+      safeNext ?? (!result.user?.barbershopId ? '/onboarding' : '/dashboard');
     if (result.mfaRequired) {
       router.push('/auth/mfa?next=' + encodeURIComponent(destination));
       return;
@@ -154,7 +155,6 @@ export async function handleLogin({
     onCaptchaReset?.();
   }
 }
-
 
 interface PasskeyLoginParams {
   setIsSubmitting: (loading: boolean) => void;

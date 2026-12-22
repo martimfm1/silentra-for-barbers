@@ -39,7 +39,9 @@ const [
   shopMapper,
 ] = await Promise.all([
   read('app/dashboard/settings/agenda-view-settings.tsx'),
-  read('app/dashboard/settings/public-profile/public-profile-settings-card.tsx'),
+  read(
+    'app/dashboard/settings/public-profile/public-profile-settings-card.tsx',
+  ),
   read('app/dashboard/settings/public-profile/page.tsx'),
   read('app/api/barbershops/public-profile/route.ts'),
   read('app/dashboard/_components/DashboardCustomization.tsx'),
@@ -72,7 +74,9 @@ const [
   read('components/dashboard/agenda-cancellation-policy-panel.tsx'),
   read('app/dashboard/_components/DashboardCreateBookingDialog.tsx'),
 ]);
-const settingsPushNotifications = await read('components/dashboard/settings-push-notifications-panel.tsx');
+const settingsPushNotifications = await read(
+  'components/dashboard/settings-push-notifications-panel.tsx',
+);
 const [managementPageHeader, billingPage] = await Promise.all([
   read('app/dashboard/_components/shared/ManagementPageHeader.tsx'),
   read('app/dashboard/billing/page.tsx'),
@@ -84,8 +88,12 @@ const dashboardUiSources = await Promise.all(
     .filter((file) => file !== 'app/dashboard/dashboard-content.tsx')
     .map((file) => read(file)),
 );
-const weeklyScheduleSettings = await read('components/dashboard/weekly-schedule-settings.tsx');
-const accountSecurityComponent = await read('components/account/account-security-settings.tsx');
+const weeklyScheduleSettings = await read(
+  'components/dashboard/weekly-schedule-settings.tsx',
+);
+const accountSecurityComponent = await read(
+  'components/account/account-security-settings.tsx',
+);
 
 const confirmationTargets = await Promise.all(
   [
@@ -157,33 +165,66 @@ assert.match(
 );
 assert.match(sidebar, /mobileNavigationSlots\.map\(/);
 assert.doesNotMatch(sidebar, /href="\/dashboard\/agenda\?create=1"/);
-assert.match(sidebar, /window\.dispatchEvent\(new Event\('silentra:open-create-booking'\)\)/);
+assert.match(
+  sidebar,
+  /window\.dispatchEvent\(new Event\('silentra:open-create-booking'\)\)/,
+);
 assert.match(dashboardShell, /DashboardCreateBookingDialog/);
-assert.match(globalBookingDialog, /window\.addEventListener\(OPEN_CREATE_EVENT/);
-assert.match(globalBookingDialog, /useAppointments\(barbershopId, refreshBookingData\)/);
-assert.match(globalBookingDialog, /<Dialog open=\{open\} onOpenChange=\{handleOpenChange\}>/);
-assert.doesNotMatch(globalBookingDialog, /pathname\.startsWith\('\/dashboard\/agenda'\)/);
+assert.match(
+  globalBookingDialog,
+  /window\.addEventListener\(OPEN_CREATE_EVENT/,
+);
+assert.match(
+  globalBookingDialog,
+  /useAppointments\(barbershopId, refreshBookingData\)/,
+);
+assert.match(
+  globalBookingDialog,
+  /<Dialog open=\{open\} onOpenChange=\{handleOpenChange\}>/,
+);
+assert.doesNotMatch(
+  globalBookingDialog,
+  /pathname\.startsWith\('\/dashboard\/agenda'\)/,
+);
 assert.match(globalBookingDialog, /silentra:appointments-updated/);
 assert.match(sidebar, /mobileNavigationRightItem \?\s*\(/);
 assert.match(sidebar, /silentra:open-create-booking/);
 assert.match(sidebar, /const navigationGroups = \[/);
 assert.match(sidebar, /titlePt: 'Gestão',\s*titleEn: 'Management'/);
-assert.match(sidebar, /titlePt: 'Relacionamento',\s*titleEn: 'Customer relationships'/);
+assert.match(
+  sidebar,
+  /titlePt: 'Relacionamento',\s*titleEn: 'Customer relationships'/,
+);
 assert.match(sidebar, /titlePt: 'Crescimento',\s*titleEn: 'Business growth'/);
 assert.match(sidebar, /navigationGroups\.flatMap\(\(group\) => group\.items\)/);
 assert.match(sidebar, /navigationGroups\.map\(\(group\) =>/);
 assert.match(sidebar, /group\.items\.map\(renderItem\)/);
 assert.match(agendaPage, /silentra:appointments-updated/);
-assert.match(agendaPage, /window\.dispatchEvent\(new Event\('silentra:open-create-booking'\)\)/);
-assert.doesNotMatch(agendaPage, /window\.addEventListener\('silentra:open-create-booking'/);
+assert.match(
+  agendaPage,
+  /window\.dispatchEvent\(new Event\('silentra:open-create-booking'\)\)/,
+);
+assert.doesNotMatch(
+  agendaPage,
+  /window\.addEventListener\('silentra:open-create-booking'/,
+);
 assert.match(agendaPage, /searchParams\.get\('create'\) === '1'/);
-assert.doesNotMatch(agendaPage, /<AgendaViewSettings|<AgendaCancellationPolicyPanel/);
+assert.doesNotMatch(
+  agendaPage,
+  /<AgendaViewSettings|<AgendaCancellationPolicyPanel/,
+);
 assert.match(sidebar, /const teamItems: SidebarItem\[\]/);
 assert.match(sidebar, /const automationItems: SidebarItem\[\]/);
-assert.doesNotMatch(sidebar, /communicationItems|dashboard\/mensagens|dashboard\/marketing/);
+assert.doesNotMatch(
+  sidebar,
+  /communicationItems|dashboard\/mensagens|dashboard\/marketing/,
+);
 assert.match(sidebar, /const customerExperienceItems: SidebarItem\[\]/);
 assert.match(sidebar, /const businessGrowthItems: SidebarItem\[\]/);
-assert.doesNotMatch(sidebar, /const toolsItems: SidebarItem\[\]|Ferramentas e crescimento|Tools & growth/);
+assert.doesNotMatch(
+  sidebar,
+  /const toolsItems: SidebarItem\[\]|Ferramentas e crescimento|Tools & growth/,
+);
 assert.match(sidebar, /const secondaryItems: SidebarItem\[\]/);
 assert.match(
   sidebar,
@@ -228,7 +269,10 @@ assert.match(sidebar, /event\.key === 'Escape'/);
 assert.match(sidebar, /scrollThreshold = 44/);
 assert.match(sidebar, /directionTolerance = 7/);
 assert.match(sidebar, /window\.requestAnimationFrame/);
-assert.match(sidebar, /document\.addEventListener\('scroll', handleScroll, \{ passive: true, capture: true \}\)/);
+assert.match(
+  sidebar,
+  /document\.addEventListener\('scroll', handleScroll, \{ passive: true, capture: true \}\)/,
+);
 assert.match(sidebar, /setIsCompact\(false\)/);
 assert.match(sidebar, /moreTriggerRef\.current\?\.focus\(\)/);
 assert.match(sidebar, /moreItems\.some\(isActive\)/);
@@ -240,12 +284,18 @@ assert.match(sidebar, /Criar marcação/);
 assert.match(sidebar, /primaryItems\.slice\(0, 2\)\.map\(renderItem\)/);
 assert.match(sidebar, /navigationGroups\.map\(\(group\) =>/);
 assert.match(sidebar, /moreNavigationGroups\.map\(\(group\) =>/);
-assert.equal((sidebar.match(/navigationGroups\.map\(\(group\) =>/g) ?? []).length, 1);
+assert.equal(
+  (sidebar.match(/navigationGroups\.map\(\(group\) =>/g) ?? []).length,
+  1,
+);
 assert.match(sidebar, /'Visão geral': 'Overview'/);
 assert.match(sidebar, /secondaryItems\.map\(renderItem\)/);
 assert.match(sidebar, /lg:hidden/);
 assert.match(dashboardShell, /lg:pl-64/);
-assert.match(dashboardShell, /const isAgendaPage = pathname === '\/dashboard\/agenda'/);
+assert.match(
+  dashboardShell,
+  /const isAgendaPage = pathname === '\/dashboard\/agenda'/,
+);
 assert.match(dashboardShell, /dashboard-agenda-content/);
 assert.match(
   dashboardShell,
@@ -261,7 +311,10 @@ assert.match(agendaPage, /dashboard-agenda-page/);
 const agendaContentWrapper = agendaPage.match(
   /<div className="relative z-10 mx-auto w-full max-w-\[100rem\]([^"]*)">/,
 );
-assert.ok(agendaContentWrapper, 'The agenda content wrapper must remain full width.');
+assert.ok(
+  agendaContentWrapper,
+  'The agenda content wrapper must remain full width.',
+);
 assert.doesNotMatch(
   agendaContentWrapper[1],
   /\b(?:p|px|py|pt|pb|pl|pr)-/,
@@ -283,20 +336,36 @@ for (const segment of [
   'pedidos',
   'produtos',
 ]) {
-  assert.ok(topBar.includes(`${segment}: { pt:`), `Missing dashboard route label: ${segment}`);
+  assert.ok(
+    topBar.includes(`${segment}: { pt:`),
+    `Missing dashboard route label: ${segment}`,
+  );
 }
 
 // Shared management headers must not duplicate the overview navigation already in the top bar.
-assert.doesNotMatch(managementPageHeader, /Voltar ao painel|ArrowLeft|next\/link/);
+assert.doesNotMatch(
+  managementPageHeader,
+  /Voltar ao painel|ArrowLeft|next\/link/,
+);
 assert.match(managementPageHeader, /actions \? \(/);
 assert.match(billingPage, /ManagementPageHeader/);
 assert.match(billingPage, /billingPage\.settings/);
 
 // DashboardContent owns the only main landmark. Route pages and their UI modules must not nest another one.
-assert.ok(dashboardRoutePaths.length >= 30, 'Expected all dashboard routes to be covered.');
-assert.ok(dashboardUiPaths.length >= 80, 'Expected a full dashboard UI source audit.');
+assert.ok(
+  dashboardRoutePaths.length >= 30,
+  'Expected all dashboard routes to be covered.',
+);
+assert.ok(
+  dashboardUiPaths.length >= 80,
+  'Expected a full dashboard UI source audit.',
+);
 for (const source of dashboardUiSources) {
-  assert.doesNotMatch(source, /<main\b/, 'Dashboard UI modules must use the shared main landmark.');
+  assert.doesNotMatch(
+    source,
+    /<main\b/,
+    'Dashboard UI modules must use the shared main landmark.',
+  );
 }
 // Shared-header pages must not add another fixed top offset inside the dashboard content.
 for (const file of [
@@ -337,11 +406,17 @@ for (const category of ['business', 'location', 'hours', 'rules']) {
     `Settings ${category} form must be visible inline`,
   );
 }
-assert.match(settingsPage, /<WeeklyScheduleSettings barbershopId=\{barbershopId!\} locale=\{locale\} \/>/);
+assert.match(
+  settingsPage,
+  /<WeeklyScheduleSettings barbershopId=\{barbershopId!\} locale=\{locale\} \/>/,
+);
 assert.match(settingsPage, /settingsPage\.rulesDialogDescription/);
 assert.match(settingsPage, /data-settings-category/);
 const accountSecurityMarker = "t('settingsPage.accountSecurity')";
-const accountSecurityDetailsStart = settingsPage.lastIndexOf('<details', settingsPage.indexOf(accountSecurityMarker));
+const accountSecurityDetailsStart = settingsPage.lastIndexOf(
+  '<details',
+  settingsPage.indexOf(accountSecurityMarker),
+);
 function matchingDetailsEnd(source, start) {
   const tokens = /<\/?details\b[^>]*>/gi;
   tokens.lastIndex = start;
@@ -354,44 +429,149 @@ function matchingDetailsEnd(source, start) {
   }
   return -1;
 }
-const accountSecurityDetailsEnd = matchingDetailsEnd(settingsPage, accountSecurityDetailsStart);
-assert.ok(accountSecurityDetailsStart >= 0 && accountSecurityDetailsEnd > accountSecurityDetailsStart);
-const accountSecurityAccordion = settingsPage.slice(accountSecurityDetailsStart, accountSecurityDetailsEnd);
-assert.ok(accountSecurityAccordion.includes('id="settings-account"'), 'Current session must stay inside Account and security.');
-assert.ok(accountSecurityAccordion.includes('id="settings-billing"'), 'Billing must stay inside Account and security.');
-assert.ok(accountSecurityAccordion.includes('id="settings-danger"'), 'Permanent barbershop deletion must stay inside Account and security.');
-for (const sectionId of ['settings-account', 'settings-billing', 'settings-danger']) {
+const accountSecurityDetailsEnd = matchingDetailsEnd(
+  settingsPage,
+  accountSecurityDetailsStart,
+);
+assert.ok(
+  accountSecurityDetailsStart >= 0 &&
+    accountSecurityDetailsEnd > accountSecurityDetailsStart,
+);
+const accountSecurityAccordion = settingsPage.slice(
+  accountSecurityDetailsStart,
+  accountSecurityDetailsEnd,
+);
+assert.ok(
+  accountSecurityAccordion.includes('id="settings-account"'),
+  'Current session must stay inside Account and security.',
+);
+assert.ok(
+  accountSecurityAccordion.includes('id="settings-billing"'),
+  'Billing must stay inside Account and security.',
+);
+assert.ok(
+  accountSecurityAccordion.includes('id="settings-danger"'),
+  'Permanent barbershop deletion must stay inside Account and security.',
+);
+for (const sectionId of [
+  'settings-account',
+  'settings-billing',
+  'settings-danger',
+]) {
   const sectionIndex = settingsPage.indexOf(`id="${sectionId}"`);
   const nestedDetailsStart = settingsPage.lastIndexOf('<details', sectionIndex);
-  assert.ok(nestedDetailsStart > accountSecurityDetailsStart, sectionId + ' must be inside its own account accordion.');
-  assert.ok(nestedDetailsStart < accountSecurityDetailsEnd, sectionId + ' accordion must remain inside Account and security.');
+  assert.ok(
+    nestedDetailsStart > accountSecurityDetailsStart,
+    sectionId + ' must be inside its own account accordion.',
+  );
+  assert.ok(
+    nestedDetailsStart < accountSecurityDetailsEnd,
+    sectionId + ' accordion must remain inside Account and security.',
+  );
 }
-for (const sectionId of ['settings-auth-email', 'settings-auth-password', 'settings-auth-mfa']) {
-  assert.ok(accountSecurityComponent.includes(`<details id="${sectionId}"`), sectionId + ' must be an account accordion.');
+for (const sectionId of [
+  'settings-auth-email',
+  'settings-auth-password',
+  'settings-auth-mfa',
+]) {
+  assert.ok(
+    accountSecurityComponent.includes(`<details id="${sectionId}"`),
+    sectionId + ' must be an account accordion.',
+  );
 }
-assert.match(accountSecurityComponent, /ChevronDown className=.*group-open:rotate-180/);
+assert.match(
+  accountSecurityComponent,
+  /ChevronDown className=.*group-open:rotate-180/,
+);
 assert.match(settingsPage, /locale === 'en' \? '6 areas' : '6 áreas'/);
-assert.ok(settingsPage.includes('window.location.hash.slice(1)'), 'Settings hash links must open the containing category.');
-assert.ok(settingsPage.includes('let ancestor: HTMLElement | null = target;') && settingsPage.includes('ancestor instanceof HTMLDetailsElement') && settingsPage.includes('ancestor = ancestor.parentElement'), 'Settings deep links must open nested account accordions.');
-assert.ok(settingsPage.includes('target?.closest(') && settingsPage.includes('details[data-settings-category]'));
-const informationAccordionStart = settingsPage.indexOf('<details id="settings-business-category"');
-const informationAccordionEnd = settingsPage.indexOf('</details>', informationAccordionStart);
-const appearanceAccordionStart = settingsPage.indexOf('<details id="settings-appearance-category"');
-const appearanceAccordionEnd = settingsPage.indexOf('</details>', appearanceAccordionStart);
-assert.ok(informationAccordionStart >= 0 && informationAccordionEnd > informationAccordionStart, 'Information category must be a valid top-level accordion.');
-assert.ok(appearanceAccordionStart > informationAccordionEnd, 'Appearance must be a separate top-level category after Information.');
-assert.ok(appearanceAccordionEnd > appearanceAccordionStart, 'Appearance accordion must have a closing details element.');
-const appearanceAccordion = settingsPage.slice(appearanceAccordionStart, appearanceAccordionEnd);
-assert.match(appearanceAccordion, /<details id="settings-appearance-category" data-settings-category className="settings-v2-panel/);
+assert.ok(
+  settingsPage.includes('window.location.hash.slice(1)'),
+  'Settings hash links must open the containing category.',
+);
+assert.ok(
+  settingsPage.includes('let ancestor: HTMLElement | null = target;') &&
+    settingsPage.includes('ancestor instanceof HTMLDetailsElement') &&
+    settingsPage.includes('ancestor = ancestor.parentElement'),
+  'Settings deep links must open nested account accordions.',
+);
+assert.ok(
+  settingsPage.includes('target?.closest(') &&
+    settingsPage.includes('details[data-settings-category]'),
+);
+const informationAccordionStart = settingsPage.indexOf(
+  '<details id="settings-business-category"',
+);
+const informationAccordionEnd = settingsPage.indexOf(
+  '</details>',
+  informationAccordionStart,
+);
+const appearanceAccordionStart = settingsPage.indexOf(
+  '<details id="settings-appearance-category"',
+);
+const appearanceAccordionEnd = settingsPage.indexOf(
+  '</details>',
+  appearanceAccordionStart,
+);
+assert.ok(
+  informationAccordionStart >= 0 &&
+    informationAccordionEnd > informationAccordionStart,
+  'Information category must be a valid top-level accordion.',
+);
+assert.ok(
+  appearanceAccordionStart > informationAccordionEnd,
+  'Appearance must be a separate top-level category after Information.',
+);
+assert.ok(
+  appearanceAccordionEnd > appearanceAccordionStart,
+  'Appearance accordion must have a closing details element.',
+);
+const appearanceAccordion = settingsPage.slice(
+  appearanceAccordionStart,
+  appearanceAccordionEnd,
+);
+assert.match(
+  appearanceAccordion,
+  /<details id="settings-appearance-category" data-settings-category className="settings-v2-panel/,
+);
 assert.match(appearanceAccordion, /id="settings-appearance"/);
-assert.doesNotMatch(settingsPage, /data-settings-subcategory|settings-subaccordion/);
-assert.ok(appearanceAccordion.includes('Barbershop identity') && appearanceAccordion.includes('Identidade da barbearia'));
-assert.ok(appearanceAccordion.includes('Dashboard customization') && appearanceAccordion.includes('Personalização da dashboard'));
-assert.ok(appearanceAccordion.includes('Agenda layout') && appearanceAccordion.includes('Layout da agenda'));
-assert.ok(appearanceAccordion.includes('rounded-2xl border border-white/[.08] bg-white/[.018]'), 'Appearance sections must share the refreshed surface treatment.');
-assert.ok(appearanceAccordion.includes('lg:grid-cols-[minmax(0,1.4fr)_minmax(15rem,.75fr)]'), 'Brand preview and image controls must align on wider screens.');
-assert.ok(appearanceAccordion.includes('Perfil público') && appearanceAccordion.includes('Public profile'), 'Brand preview must remain localised.');
-assert.ok(settingsPage.includes('<AgendaViewSettings view={agendaView} onChange={setAgendaView} detailMode={calendarDetailMode} onDetailModeChange={setCalendarDetailMode} />'));
+assert.doesNotMatch(
+  settingsPage,
+  /data-settings-subcategory|settings-subaccordion/,
+);
+assert.ok(
+  appearanceAccordion.includes('Barbershop identity') &&
+    appearanceAccordion.includes('Identidade da barbearia'),
+);
+assert.ok(
+  appearanceAccordion.includes('Dashboard customization') &&
+    appearanceAccordion.includes('Personalização da dashboard'),
+);
+assert.ok(
+  appearanceAccordion.includes('Agenda layout') &&
+    appearanceAccordion.includes('Layout da agenda'),
+);
+assert.ok(
+  appearanceAccordion.includes(
+    'rounded-2xl border border-white/[.08] bg-white/[.018]',
+  ),
+  'Appearance sections must share the refreshed surface treatment.',
+);
+assert.ok(
+  appearanceAccordion.includes(
+    'lg:grid-cols-[minmax(0,1.4fr)_minmax(15rem,.75fr)]',
+  ),
+  'Brand preview and image controls must align on wider screens.',
+);
+assert.ok(
+  appearanceAccordion.includes('Perfil público') &&
+    appearanceAccordion.includes('Public profile'),
+  'Brand preview must remain localised.',
+);
+assert.ok(
+  settingsPage.includes(
+    '<AgendaViewSettings view={agendaView} onChange={setAgendaView} detailMode={calendarDetailMode} onDetailModeChange={setCalendarDetailMode} />',
+  ),
+);
 assert.ok(settingsPage.includes('calendarDetailModeDirty'));
 assert.match(settingsPage, /settings-accordion-content/);
 assert.match(
@@ -410,9 +590,18 @@ assert.match(
   /settings-accordion-content \[data-slot="card"\][\s\S]*?padding: 0 !important/,
   'Cards inside settings accordions must be visually flattened.',
 );
-assert.ok(settingsPage.includes('settings-account-security'), 'Account and security must use its dedicated visual treatment.');
-assert.ok(settingsPage.includes('account-security-panel--danger'), 'The destructive action must be visually separated.');
-assert.ok(settingsPage.includes('account-security-count'), 'Account and security must show its compact section count.');
+assert.ok(
+  settingsPage.includes('settings-account-security'),
+  'Account and security must use its dedicated visual treatment.',
+);
+assert.ok(
+  settingsPage.includes('account-security-panel--danger'),
+  'The destructive action must be visually separated.',
+);
+assert.ok(
+  settingsPage.includes('account-security-count'),
+  'Account and security must show its compact section count.',
+);
 assert.match(
   dashboardShell,
   /\.settings-accordion > summary::before[\s\S]*?var\(--dashboard-accent/,
@@ -429,30 +618,61 @@ assert.doesNotMatch(
   'Public profile sections must sit directly in the accordion content.',
 );
 assert.match(publicProfileSettingsCard, /border-t border-white\/\[.08\] pt-4/);
-assert.doesNotMatch(settingsPushNotifications, /<Card\b|<CardContent\b|ui\/card/);
+assert.doesNotMatch(
+  settingsPushNotifications,
+  /<Card\b|<CardContent\b|ui\/card/,
+);
 assert.match(settingsPushNotifications, /className="w-full min-w-0"/);
 assert.match(settingsPage, /<DashboardCustomizationDialog/);
 assert.match(settingsPage, /<PublicProfileSettingsCard/);
-assert.ok(settingsPage.includes('directoryVisible={config.is_public_in_directory}'));
-assert.doesNotMatch(settingsPage, /handleDirectoryVisibilityChange|directorySaving/);
+assert.ok(
+  settingsPage.includes('directoryVisible={config.is_public_in_directory}'),
+);
+assert.doesNotMatch(
+  settingsPage,
+  /handleDirectoryVisibilityChange|directorySaving/,
+);
 assert.ok(settingsPage.includes('onDirectoryVisibilityChange={(visible) =>'));
 assert.ok(settingsPage.includes('set({ is_public_in_directory: visible })'));
-assert.ok(settingsPage.includes('barbershopService.updateConfig(barbershopId, payload)'));
+assert.ok(
+  settingsPage.includes(
+    'barbershopService.updateConfig(barbershopId, payload)',
+  ),
+);
 assert.ok(settingsPage.includes("fetch('/api/barbershops/public-profile'"));
 assert.ok(settingsPage.includes('customization.save('));
 assert.ok(settingsPage.includes('saveAgendaViewPreference(agendaView)'));
 assert.ok(barbershopConfigService.includes("field: 'is_public_in_directory'"));
-assert.ok(publicProfileSettingsCard.includes('Esta opção é guardada pelo botão no topo das definições.'));
-assert.ok(dashboardCustomization.includes('Changes stay pending until you press Save at the top of Settings.'));
+assert.ok(
+  publicProfileSettingsCard.includes(
+    'Esta opção é guardada pelo botão no topo das definições.',
+  ),
+);
+assert.ok(
+  dashboardCustomization.includes(
+    'Changes stay pending until you press Save at the top of Settings.',
+  ),
+);
 assert.match(shopCard, /publicPageEnabled && \(/);
 assert.match(shopCard, /disabled=\{!publicPageEnabled\}/);
 assert.match(shopMapper, /public_profile_enabled: shop\.publicProfileEnabled/);
 assert.match(shopsDirectoryRoute, /public_profile_enabled, barbershops!inner/);
-assert.match(shopMapper, /publicProfileEnabled: record\.public_profile_enabled/);
+assert.match(
+  shopMapper,
+  /publicProfileEnabled: record\.public_profile_enabled/,
+);
 assert.ok(shopsDirectoryRoute.includes('barbershops!inner'));
-assert.ok(shopsDirectoryRoute.includes(".eq('barbershops.is_public_in_directory', true)"));
-assert.ok(shopsDirectoryRoute.includes('relation?.is_public_in_directory !== true'));
-assert.ok(shopsDirectoryRoute.includes("'Cache-Control': 'no-store, max-age=0'"));
+assert.ok(
+  shopsDirectoryRoute.includes(
+    ".eq('barbershops.is_public_in_directory', true)",
+  ),
+);
+assert.ok(
+  shopsDirectoryRoute.includes('relation?.is_public_in_directory !== true'),
+);
+assert.ok(
+  shopsDirectoryRoute.includes("'Cache-Control': 'no-store, max-age=0'"),
+);
 assert.ok(!settingsPage.includes('href="/dashboard/settings/public-profile"'));
 assert.ok(
   settingsPage.indexOf('id="settings-location"') >
@@ -466,18 +686,33 @@ assert.ok(
 assert.match(agendaLayoutSettings, /aria-pressed=\{view === 'lines'\}/);
 assert.match(agendaLayoutSettings, /aria-pressed=\{view === 'calendar'\}/);
 assert.match(agendaLayoutSettings, /onClick=\{\(\) => onChange\('lines'\)\}/);
-assert.match(agendaLayoutSettings, /onClick=\{\(\) => onChange\('calendar'\)\}/);
+assert.match(
+  agendaLayoutSettings,
+  /onClick=\{\(\) => onChange\('calendar'\)\}/,
+);
 assert.match(publicProfileSettingsCard, /Visibilidade no diretório/);
 assert.match(publicProfileSettingsCard, /directoryVisible/);
 assert.match(publicProfileSettingsCard, /public_profile_enabled/);
 assert.match(publicProfileSettingsCard, /publicProfileEnabled/);
 assert.match(publicProfileSettingsCard, /publicPageVisibility/);
 assert.match(publicProfileApi, /'publicProfileEnabled'/);
-assert.match(publicProfileApi, /updates\.public_profile_enabled = body\.publicProfileEnabled/);
-assert.ok(publicProfileSettingsCard.includes('Esta opção é guardada pelo botão no topo das definições.'));
-assert.ok(publicProfileRoute.includes("redirect('/dashboard/settings#public-profile')"));
+assert.match(
+  publicProfileApi,
+  /updates\.public_profile_enabled = body\.publicProfileEnabled/,
+);
+assert.ok(
+  publicProfileSettingsCard.includes(
+    'Esta opção é guardada pelo botão no topo das definições.',
+  ),
+);
+assert.ok(
+  publicProfileRoute.includes("redirect('/dashboard/settings#public-profile')"),
+);
 assert.match(settingsPage, /time_limit_cancellation_hours/);
-assert.match(settingsPage, /value=\{String\(config\.time_limit_cancellation_hours\)\}/);
+assert.match(
+  settingsPage,
+  /value=\{String\(config\.time_limit_cancellation_hours\)\}/,
+);
 assert.match(agendaCancellationPolicy, /time_limit_cancellation_hours/);
 assert.match(agendaCancellationPolicy, /Cancellation policy/);
 assert.ok(
@@ -544,7 +779,10 @@ for (const category of ['business', 'location', 'hours', 'rules']) {
     `Settings ${category} form must remain visible inline`,
   );
 }
-assert.match(settingsPage, /<WeeklyScheduleSettings barbershopId=\{barbershopId!\} locale=\{locale\} \/>/);
+assert.match(
+  settingsPage,
+  /<WeeklyScheduleSettings barbershopId=\{barbershopId!\} locale=\{locale\} \/>/,
+);
 assert.match(settingsPage, /settingsPage\.rulesDialogDescription/);
 assert.match(agendaCancellationPolicy, /time_limit_cancellation_hours/);
 assert.match(agendaCancellationPolicy, /Cancellation policy/);

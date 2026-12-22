@@ -22,7 +22,11 @@ function createToken() {
   return randomBytes(32).toString('base64url');
 }
 
-function response(token: string, enabled: boolean, waitTimeAdjustmentMinutes: number) {
+function response(
+  token: string,
+  enabled: boolean,
+  waitTimeAdjustmentMinutes: number,
+) {
   return NextResponse.json(
     {
       enabled,
@@ -81,7 +85,11 @@ async function GET__unobserved(request: Request) {
 
   try {
     const current = await ensureQrRecord(tenant);
-    return response(current.token, current.enabled === true, current.wait_time_adjustment_minutes ?? 0);
+    return response(
+      current.token,
+      current.enabled === true,
+      current.wait_time_adjustment_minutes ?? 0,
+    );
   } catch {
     return errorResponse('Não foi possível carregar o QR de check-in.', 503);
   }
@@ -102,14 +110,17 @@ async function PATCH__unobserved(request: Request) {
   });
   if (!payload.ok) return payload.response;
   if (
-    (payload.value.enabled !== undefined && typeof payload.value.enabled !== 'boolean') ||
-    (payload.value.rotate !== undefined && typeof payload.value.rotate !== 'boolean') ||
+    (payload.value.enabled !== undefined &&
+      typeof payload.value.enabled !== 'boolean') ||
+    (payload.value.rotate !== undefined &&
+      typeof payload.value.rotate !== 'boolean') ||
     (payload.value.waitTimeAdjustmentMinutes !== undefined &&
       (typeof payload.value.waitTimeAdjustmentMinutes !== 'number' ||
         !Number.isInteger(payload.value.waitTimeAdjustmentMinutes) ||
         payload.value.waitTimeAdjustmentMinutes < -180 ||
         payload.value.waitTimeAdjustmentMinutes > 180)) ||
-    (payload.value.enabled === undefined && payload.value.rotate !== true &&
+    (payload.value.enabled === undefined &&
+      payload.value.rotate !== true &&
       payload.value.waitTimeAdjustmentMinutes === undefined)
   ) {
     return errorResponse('Configuração de check-in inválida.', 400);
@@ -129,7 +140,8 @@ async function PATCH__unobserved(request: Request) {
       updates.enabled = payload.value.enabled;
     }
     if (typeof payload.value.waitTimeAdjustmentMinutes === 'number') {
-      updates.wait_time_adjustment_minutes = payload.value.waitTimeAdjustmentMinutes;
+      updates.wait_time_adjustment_minutes =
+        payload.value.waitTimeAdjustmentMinutes;
     }
     if (payload.value.rotate === true) {
       updates.token = createToken();
@@ -142,12 +154,27 @@ async function PATCH__unobserved(request: Request) {
       .eq('token', current.token)
       .select('token, enabled, wait_time_adjustment_minutes')
       .maybeSingle();
-    if (error) return errorResponse('Não foi possível guardar a configuração do check-in.', 503);
-    if (!data) return errorResponse('O QR foi alterado por outro membro da equipa. Atualiza a página.', 409);
+    if (error)
+      return errorResponse(
+        'Não foi possível guardar a configuração do check-in.',
+        503,
+      );
+    if (!data)
+      return errorResponse(
+        'O QR foi alterado por outro membro da equipa. Atualiza a página.',
+        409,
+      );
 
-    return response(data.token, data.enabled === true, data.wait_time_adjustment_minutes ?? 0);
+    return response(
+      data.token,
+      data.enabled === true,
+      data.wait_time_adjustment_minutes ?? 0,
+    );
   } catch {
-    return errorResponse('Não foi possível guardar a configuração do check-in.', 503);
+    return errorResponse(
+      'Não foi possível guardar a configuração do check-in.',
+      503,
+    );
   }
 }
 

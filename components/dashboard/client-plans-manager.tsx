@@ -299,7 +299,11 @@ export function ClientPlansManager({ clientId }: { clientId: string }) {
               role="status"
               aria-label={t('clientsPage.planLoading')}
             >
-              <div className="w-full space-y-3" aria-busy="true"><Skeleton className="h-5 w-40" /><Skeleton className="h-4 w-full" /><Skeleton className="h-10 w-2/3 rounded-xl" /></div>
+              <div className="w-full space-y-3" aria-busy="true">
+                <Skeleton className="h-5 w-40" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-10 w-2/3 rounded-xl" />
+              </div>
             </div>
           ) : activePlan ? (
             <>

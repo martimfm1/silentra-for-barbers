@@ -1,4 +1,7 @@
-import { createClient as createSupabaseClient, type SupabaseClient } from '@supabase/supabase-js';
+import {
+  createClient as createSupabaseClient,
+  type SupabaseClient,
+} from '@supabase/supabase-js';
 import { createClient as createServerSupabaseClient } from '@/lib/supabase/server';
 
 /**
@@ -7,7 +10,9 @@ import { createClient as createServerSupabaseClient } from '@/lib/supabase/serve
  * continue to use the SSR cookie client. Invalid Authorization headers fail
  * closed instead of silently switching to a cookie identity.
  */
-export async function createRequestClient(request: Request): Promise<SupabaseClient> {
+export async function createRequestClient(
+  request: Request,
+): Promise<SupabaseClient> {
   const authorization = request.headers.get('authorization');
 
   if (authorization !== null) {

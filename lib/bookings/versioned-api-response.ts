@@ -12,10 +12,19 @@ const STATUS_CODES: Record<number, string> = {
   503: 'SERVICE_UNAVAILABLE',
 };
 
-export async function normalizeVersionedBookingResponse(response: Response): Promise<Response> {
-  const payload = await response.json().catch(() => ({})) as Record<string, unknown>;
+export async function normalizeVersionedBookingResponse(
+  response: Response,
+): Promise<Response> {
+  const payload = (await response.json().catch(() => ({}))) as Record<
+    string,
+    unknown
+  >;
   const headers = new Headers();
-  for (const name of ['cache-control', 'retry-after', 'x-content-type-options']) {
+  for (const name of [
+    'cache-control',
+    'retry-after',
+    'x-content-type-options',
+  ]) {
     const value = response.headers.get(name);
     if (value) headers.set(name, value);
   }
@@ -23,11 +32,23 @@ export async function normalizeVersionedBookingResponse(response: Response): Pro
   headers.set('X-Content-Type-Options', 'nosniff');
 
   if (!response.ok) {
-    return NextResponse.json({
-      success: false,
-      code: typeof payload.code === 'string' ? payload.code : STATUS_CODES[response.status] ?? 'REQUEST_FAILED',
-      error: typeof payload.error === 'string' ? payload.error : 'The booking request could not be completed.',
-    }, { status: response.status, headers });
+    return NextResponse.json(
+      {
+        success: false,
+        code:
+          typeof payload.code === 'string'
+            ? payload.code
+            : (STATUS_CODES[response.status] ?? 'REQUEST_FAILED'),
+        error:
+          typeof payload.error === 'string'
+            ? payload.error
+            : 'The booking request could not be completed.',
+      },
+      { status: response.status, headers },
+    );
   }
-  return NextResponse.json({ success: true, ...payload }, { status: response.status, headers });
+  return NextResponse.json(
+    { success: true, ...payload },
+    { status: response.status, headers },
+  );
 }

@@ -40,7 +40,10 @@ export function formatLisbonAppointmentTime(value: string): string {
   return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
 }
 
-function appointmentDateTimeParts(value: string, fallbackTimeZone = 'Europe/Lisbon') {
+function appointmentDateTimeParts(
+  value: string,
+  fallbackTimeZone = 'Europe/Lisbon',
+) {
   try {
     const timeZone = fallbackTimeZone;
     const parts = new Intl.DateTimeFormat('en-CA', {
@@ -52,7 +55,9 @@ function appointmentDateTimeParts(value: string, fallbackTimeZone = 'Europe/Lisb
       minute: '2-digit',
       hourCycle: 'h23',
     }).formatToParts(new Date(value));
-    const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+    const values = Object.fromEntries(
+      parts.map((part) => [part.type, part.value]),
+    );
     return {
       date: `${values.year}-${values.month}-${values.day}`,
       minutes: Number(values.hour) * 60 + Number(values.minute),
@@ -61,7 +66,6 @@ function appointmentDateTimeParts(value: string, fallbackTimeZone = 'Europe/Lisb
     return getLisbonDateTimeParts(value);
   }
 }
-
 
 function getScheduleForProfessional(
   professional: Professional,
@@ -138,7 +142,11 @@ function getOverlapMinutes(
 ): number {
   return intervals.reduce(
     (total, interval) =>
-      total + Math.max(0, Math.min(end, interval.end) - Math.max(start, interval.start)),
+      total +
+      Math.max(
+        0,
+        Math.min(end, interval.end) - Math.max(start, interval.start),
+      ),
     0,
   );
 }
@@ -167,15 +175,17 @@ export function getDayOccupancy({
   const activeProfessionals = professionals.filter(
     (professional) => professional.active !== false,
   );
-  const capacityProfessionals = activeProfessionals.length > 0
-    ? activeProfessionals
-    : [{ id: '__shop__', name: 'Barbearia', active: true } as Professional];
+  const capacityProfessionals =
+    activeProfessionals.length > 0
+      ? activeProfessionals
+      : [{ id: '__shop__', name: 'Barbearia', active: true } as Professional];
   const weekday = getLisbonWeekday(date);
   const capacityByProfessional = new Map(
     capacityProfessionals.map((professional) => {
-      const schedule = activeProfessionals.length > 0
-        ? getScheduleForProfessional(professional, shopSchedule)
-        : shopSchedule;
+      const schedule =
+        activeProfessionals.length > 0
+          ? getScheduleForProfessional(professional, shopSchedule)
+          : shopSchedule;
       const intervals = getProfessionalAvailableIntervals(
         schedule,
         weekday,
@@ -187,7 +197,10 @@ export function getDayOccupancy({
         professional.id,
         {
           intervals,
-          minutes: intervals.reduce((total, interval) => total + interval.end - interval.start, 0),
+          minutes: intervals.reduce(
+            (total, interval) => total + interval.end - interval.start,
+            0,
+          ),
         },
       ] as const;
     }),
@@ -223,18 +236,20 @@ export function getDayOccupancy({
     }
   }
 
-  const percentage = capacityMinutes > 0
-    ? Math.min(100, Math.round((bookedMinutes / capacityMinutes) * 100))
-    : bookedMinutes > 0
-      ? 100
-      : 0;
-  const level: DayOccupancy['level'] = bookedMinutes === 0
-    ? 'empty'
-    : percentage < 30
-      ? 'light'
-      : percentage < 70
-        ? 'busy'
-        : 'heavy';
+  const percentage =
+    capacityMinutes > 0
+      ? Math.min(100, Math.round((bookedMinutes / capacityMinutes) * 100))
+      : bookedMinutes > 0
+        ? 100
+        : 0;
+  const level: DayOccupancy['level'] =
+    bookedMinutes === 0
+      ? 'empty'
+      : percentage < 30
+        ? 'light'
+        : percentage < 70
+          ? 'busy'
+          : 'heavy';
 
   return {
     percentage,

@@ -253,7 +253,10 @@ async function GET__unobserved(request: Request) {
         appointment_service_items: serviceItems,
         serviceIds: serviceItems.map((item: any) => item.service_id),
         serviceNames: serviceItems.map((item: any) => item.service_name),
-        serviceName: serviceItems.map((item: any) => item.service_name).join(' + ') || service?.name || 'Serviço',
+        serviceName:
+          serviceItems.map((item: any) => item.service_name).join(' + ') ||
+          service?.name ||
+          'Serviço',
         servicePrice: Number(appointment.service_price ?? service?.price ?? 0),
       };
     });
@@ -379,10 +382,12 @@ async function POST__unobserved(request: Request) {
       typeof body.professionalId === 'string' && body.professionalId
         ? body.professionalId
         : null;
-    const locationId = typeof body.locationId === 'string' ? body.locationId : '';
-    const recurrenceSeriesId = typeof body.recurrenceSeriesId === 'string'
-      ? body.recurrenceSeriesId
-      : null;
+    const locationId =
+      typeof body.locationId === 'string' ? body.locationId : '';
+    const recurrenceSeriesId =
+      typeof body.recurrenceSeriesId === 'string'
+        ? body.recurrenceSeriesId
+        : null;
     const requestedDateHours = Array.isArray(body.date_hours)
       ? body.date_hours
       : [];
@@ -401,9 +406,11 @@ async function POST__unobserved(request: Request) {
       (requestedDateHours.length > 0 &&
         (dateHours.length !== requestedDateHours.length ||
           dateHours.length > 52 ||
-          dateHours.some((value) =>
-            !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(value) ||
-            !Number.isFinite(new Date(value).getTime())
+          dateHours.some(
+            (value) =>
+              !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(
+                value,
+              ) || !Number.isFinite(new Date(value).getTime()),
           )))
     ) {
       return NextResponse.json(
@@ -434,7 +441,10 @@ async function POST__unobserved(request: Request) {
       }
       if ((activeLocations ?? []).length > 0) {
         return NextResponse.json(
-          { code: 'BOOKING_LOCATION_REQUIRED', error: 'Seleciona a localização da marcação.' },
+          {
+            code: 'BOOKING_LOCATION_REQUIRED',
+            error: 'Seleciona a localização da marcação.',
+          },
           { status: 409 },
         );
       }
@@ -465,7 +475,10 @@ async function POST__unobserved(request: Request) {
       );
       if (!canAccessLocation(locationScope, locationId)) {
         return NextResponse.json(
-          { error: 'Não tens permissões para criar marcações nesta localização.' },
+          {
+            error:
+              'Não tens permissões para criar marcações nesta localização.',
+          },
           { status: 403 },
         );
       }
@@ -479,7 +492,10 @@ async function POST__unobserved(request: Request) {
       if (locationError) throw locationError;
       if (!location || location.booking_enabled === false) {
         return NextResponse.json(
-          { error: 'A localização não existe, está arquivada ou não aceita marcações.' },
+          {
+            error:
+              'A localização não existe, está arquivada ou não aceita marcações.',
+          },
           { status: 409 },
         );
       }
@@ -494,26 +510,44 @@ async function POST__unobserved(request: Request) {
       locationName = location.name;
       locationAddress = location.address;
 
-      const expectedFirst = toZonedDateTimeUtc(date, dateHour.slice(0, 5), validatedLocationTimeZone);
+      const expectedFirst = toZonedDateTimeUtc(
+        date,
+        dateHour.slice(0, 5),
+        validatedLocationTimeZone,
+      );
       if (!expectedFirst) {
         return NextResponse.json(
           { error: 'A hora escolhida não existe devido à mudança da hora.' },
           { status: 400 },
         );
       }
-      resolvedDateHours = dateHours.length > 0 ? dateHours : [expectedFirst.toISOString()];
-      if (new Date(resolvedDateHours[0]).getTime() !== expectedFirst.getTime()) {
+      resolvedDateHours =
+        dateHours.length > 0 ? dateHours : [expectedFirst.toISOString()];
+      if (
+        new Date(resolvedDateHours[0]).getTime() !== expectedFirst.getTime()
+      ) {
         return NextResponse.json(
-          { error: 'A data e a hora não correspondem à localização selecionada.' },
+          {
+            error:
+              'A data e a hora não correspondem à localização selecionada.',
+          },
           { status: 400 },
         );
       }
       const requestedTimes = resolvedDateHours.map((value) => {
         const parts = getZonedDateTimeParts(value, validatedLocationTimeZone);
-        if (!parts || parts.minutes !== Number(dateHour.slice(0, 2)) * 60 + Number(dateHour.slice(3, 5))) {
+        if (
+          !parts ||
+          parts.minutes !==
+            Number(dateHour.slice(0, 2)) * 60 + Number(dateHour.slice(3, 5))
+        ) {
           return null;
         }
-        const roundTrip = toZonedDateTimeUtc(parts.date, dateHour.slice(0, 5), validatedLocationTimeZone);
+        const roundTrip = toZonedDateTimeUtc(
+          parts.date,
+          dateHour.slice(0, 5),
+          validatedLocationTimeZone,
+        );
         return roundTrip && roundTrip.getTime() === new Date(value).getTime()
           ? value
           : null;
@@ -521,12 +555,18 @@ async function POST__unobserved(request: Request) {
       if (
         requestedTimes.some((value) => value === null) ||
         new Set(resolvedDateHours).size !== resolvedDateHours.length ||
-        resolvedDateHours.some((value, index) =>
-          index > 0 && new Date(value).getTime() <= new Date(resolvedDateHours[index - 1]).getTime()
+        resolvedDateHours.some(
+          (value, index) =>
+            index > 0 &&
+            new Date(value).getTime() <=
+              new Date(resolvedDateHours[index - 1]).getTime(),
         )
       ) {
         return NextResponse.json(
-          { error: 'A série contém horários duplicados, inválidos ou fora do fuso da localização.' },
+          {
+            error:
+              'A série contém horários duplicados, inválidos ou fora do fuso da localização.',
+          },
           { status: 400 },
         );
       }
@@ -605,11 +645,21 @@ async function POST__unobserved(request: Request) {
           p_status: 'manual',
         });
     const createdAppointments = locationId
-      ? (Array.isArray(createdRows) ? createdRows : createdRows ? [createdRows] : [])
-      : (createdRows ? [createdRows] : []);
+      ? Array.isArray(createdRows)
+        ? createdRows
+        : createdRows
+          ? [createdRows]
+          : []
+      : createdRows
+        ? [createdRows]
+        : [];
     const appointment = createdAppointments[0] ?? null;
 
-    if (error || !appointment || createdAppointments.length !== (locationId ? resolvedDateHours.length : 1)) {
+    if (
+      error ||
+      !appointment ||
+      createdAppointments.length !== (locationId ? resolvedDateHours.length : 1)
+    ) {
       if (
         [
           'PROFESSIONAL_DAY_OFF',
@@ -643,21 +693,23 @@ async function POST__unobserved(request: Request) {
       );
     }
 
-    await Promise.all(createdAppointments.map((created) =>
-      recordAppointmentActivity(admin, {
-        barbershopId,
-        appointmentId: created.id,
-        event: 'created',
-        actorType: 'staff',
-        actorId: tenant.userId,
-        metadata: {
-          newStatus: created.status ?? 'pending',
-          locationId: locationId || null,
-          locationName,
-          timeZone: locationTimeZone,
-        },
-      }),
-    ));
+    await Promise.all(
+      createdAppointments.map((created) =>
+        recordAppointmentActivity(admin, {
+          barbershopId,
+          appointmentId: created.id,
+          event: 'created',
+          actorType: 'staff',
+          actorId: tenant.userId,
+          metadata: {
+            newStatus: created.status ?? 'pending',
+            locationId: locationId || null,
+            locationName,
+            timeZone: locationTimeZone,
+          },
+        }),
+      ),
+    );
 
     const notificationDateTime = locationTimeZone
       ? getZonedDateTimeParts(appointment.date_hour, locationTimeZone)

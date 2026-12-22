@@ -17,6 +17,7 @@ This keeps older invitation links functional without giving newly invited member
 ## Verification
 
 The isolated E2E suite covers:
+
 - legacy link and QR invitation acceptance;
 - assignment to the default location only;
 - ordinary POS/inventory access through legacy permission grants;

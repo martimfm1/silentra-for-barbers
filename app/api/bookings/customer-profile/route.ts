@@ -138,14 +138,27 @@ async function POST__unobserved(request: Request) {
   try {
     const payloadResult = await readJsonObject(request, {
       maxBytes: 4 * 1024,
-      allowedKeys: ['action', 'shopId', 'lookupBy', 'value', 'lookupToken', 'serviceId', 'serviceIds', 'email', 'phone'],
+      allowedKeys: [
+        'action',
+        'shopId',
+        'lookupBy',
+        'value',
+        'lookupToken',
+        'serviceId',
+        'serviceIds',
+        'email',
+        'phone',
+      ],
     });
     if (!payloadResult.ok) return payloadResult.response;
     const payload = payloadResult.value;
 
     const action = payload.action === 'confirm' ? 'confirm' : payload.action;
     const shopId = typeof payload.shopId === 'string' ? payload.shopId : '';
-    if (!UUID_PATTERN.test(shopId) || !['lookup', 'confirm', 'prepayment-preview'].includes(String(action))) {
+    if (
+      !UUID_PATTERN.test(shopId) ||
+      !['lookup', 'confirm', 'prepayment-preview'].includes(String(action))
+    ) {
       return NextResponse.json(
         { success: false, error: 'Pedido de pesquisa inválido.' },
         { status: 400 },
@@ -157,7 +170,8 @@ async function POST__unobserved(request: Request) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Demasiadas tentativas. Tenta novamente dentro de alguns minutos.',
+          error:
+            'Demasiadas tentativas. Tenta novamente dentro de alguns minutos.',
         },
         {
           status: 429,
@@ -181,8 +195,14 @@ async function POST__unobserved(request: Request) {
     }
 
     if (action === 'prepayment-preview') {
-      const serviceIds = Array.isArray(payload.serviceIds) ? payload.serviceIds : [payload.serviceId];
-      const normalizedServiceIds = [...new Set(serviceIds.filter((id): id is string => typeof id === 'string'))];
+      const serviceIds = Array.isArray(payload.serviceIds)
+        ? payload.serviceIds
+        : [payload.serviceId];
+      const normalizedServiceIds = [
+        ...new Set(
+          serviceIds.filter((id): id is string => typeof id === 'string'),
+        ),
+      ];
       const email = normalizeText(payload.email, 254)?.toLowerCase() ?? '';
       const phone = normalizeText(payload.phone, 30) ?? '';
       if (
@@ -194,18 +214,26 @@ async function POST__unobserved(request: Request) {
         phone.replace(/\D/g, '').length < 7
       ) {
         return NextResponse.json(
-          { success: false, error: 'Indica um email, telemóvel e serviço válidos.' },
+          {
+            success: false,
+            error: 'Indica um email, telemóvel e serviço válidos.',
+          },
           { status: 400 },
         );
       }
 
       const { data: services, error: serviceError } = await admin
         .from('services')
-        .select('id,price,prepayment_enabled,prepayment_scope,prepayment_amount_type,prepayment_amount')
+        .select(
+          'id,price,prepayment_enabled,prepayment_scope,prepayment_amount_type,prepayment_amount',
+        )
         .in('id', normalizedServiceIds)
         .eq('barbershop_id', shop.barbershop_id)
         .eq('is_active', true);
-      if (serviceError || (services ?? []).length !== normalizedServiceIds.length) {
+      if (
+        serviceError ||
+        (services ?? []).length !== normalizedServiceIds.length
+      ) {
         return NextResponse.json(
           { success: false, error: 'Serviço indisponível.' },
           { status: 404 },
@@ -233,17 +261,20 @@ async function POST__unobserved(request: Request) {
 
       const requiredServices = (services ?? []).filter((service: any) => {
         const scope = service.prepayment_scope ?? 'all';
-        return service.prepayment_enabled === true && (
-          scope === 'all' ||
-          (scope === 'new_clients' && !hasCompletedVisit) ||
-          (scope === 'returning_clients' && hasCompletedVisit)
+        return (
+          service.prepayment_enabled === true &&
+          (scope === 'all' ||
+            (scope === 'new_clients' && !hasCompletedVisit) ||
+            (scope === 'returning_clients' && hasCompletedVisit))
         );
       });
       const required = requiredServices.length > 0;
       let amountCents = 0;
       for (const service of services ?? []) {
         const priceCents = Math.round(Number(service.price ?? 0) * 100);
-        const isRequired = requiredServices.some((item: any) => item.id === service.id);
+        const isRequired = requiredServices.some(
+          (item: any) => item.id === service.id,
+        );
         let serviceAmountCents = priceCents;
         if (isRequired) {
           const configuredAmount = Number(service.prepayment_amount ?? 0);
@@ -252,18 +283,46 @@ async function POST__unobserved(request: Request) {
               serviceAmountCents = priceCents;
               break;
             case 'percentage':
-              if (!Number.isFinite(configuredAmount) || configuredAmount <= 0 || configuredAmount > 100)
-                return NextResponse.json({ success: false, error: 'Percentagem de pré-pagamento inválida.' }, { status: 409 });
-              serviceAmountCents = Math.round(priceCents * configuredAmount / 100);
+              if (
+                !Number.isFinite(configuredAmount) ||
+                configuredAmount <= 0 ||
+                configuredAmount > 100
+              )
+                return NextResponse.json(
+                  {
+                    success: false,
+                    error: 'Percentagem de pré-pagamento inválida.',
+                  },
+                  { status: 409 },
+                );
+              serviceAmountCents = Math.round(
+                (priceCents * configuredAmount) / 100,
+              );
               break;
             case 'fixed':
               serviceAmountCents = Math.round(configuredAmount * 100);
               break;
             default:
-              return NextResponse.json({ success: false, error: 'Configuração de pré-pagamento inválida.' }, { status: 409 });
+              return NextResponse.json(
+                {
+                  success: false,
+                  error: 'Configuração de pré-pagamento inválida.',
+                },
+                { status: 409 },
+              );
           }
-          if (priceCents <= 0 || serviceAmountCents <= 0 || serviceAmountCents > priceCents)
-            return NextResponse.json({ success: false, error: 'O pré-pagamento de um serviço não tem um valor válido.' }, { status: 409 });
+          if (
+            priceCents <= 0 ||
+            serviceAmountCents <= 0 ||
+            serviceAmountCents > priceCents
+          )
+            return NextResponse.json(
+              {
+                success: false,
+                error: 'O pré-pagamento de um serviço não tem um valor válido.',
+              },
+              { status: 409 },
+            );
         }
         amountCents += serviceAmountCents;
       }
@@ -279,8 +338,10 @@ async function POST__unobserved(request: Request) {
     }
 
     if (action === 'lookup') {
-      const lookupBy = payload.lookupBy === 'email' ? 'email' : payload.lookupBy;
-      const value = normalizeText(payload.value, lookupBy === 'email' ? 254 : 30) ?? '';
+      const lookupBy =
+        payload.lookupBy === 'email' ? 'email' : payload.lookupBy;
+      const value =
+        normalizeText(payload.value, lookupBy === 'email' ? 254 : 30) ?? '';
       const normalizedEmail = lookupBy === 'email' ? value.toLowerCase() : '';
       const normalizedPhone = lookupBy === 'phone' ? value : '';
 
@@ -289,8 +350,7 @@ async function POST__unobserved(request: Request) {
         (lookupBy === 'email' &&
           (!EMAIL_PATTERN.test(normalizedEmail) ||
             normalizedEmail.length > 254)) ||
-        (lookupBy === 'phone' &&
-          normalizedPhone.replace(/\D/g, '').length < 7)
+        (lookupBy === 'phone' && normalizedPhone.replace(/\D/g, '').length < 7)
       ) {
         return NextResponse.json(
           { success: false, error: 'Indica um email ou telemóvel válido.' },
@@ -335,8 +395,7 @@ async function POST__unobserved(request: Request) {
         shopId,
         barbershopId: shop.barbershop_id,
         customerId: customer.customer_id,
-        expiresAt:
-          Math.floor(Date.now() / 1000) + LOOKUP_TOKEN_TTL_SECONDS,
+        expiresAt: Math.floor(Date.now() / 1000) + LOOKUP_TOKEN_TTL_SECONDS,
       });
 
       return NextResponse.json(
@@ -354,9 +413,7 @@ async function POST__unobserved(request: Request) {
 
     const lookupToken =
       typeof payload.lookupToken === 'string' ? payload.lookupToken : '';
-    const tokenPayload = lookupToken
-      ? verifyLookupToken(lookupToken)
-      : null;
+    const tokenPayload = lookupToken ? verifyLookupToken(lookupToken) : null;
     if (
       !tokenPayload ||
       tokenPayload.shopId !== shopId ||
@@ -384,7 +441,8 @@ async function POST__unobserved(request: Request) {
       return NextResponse.json(
         {
           success: false,
-          error: 'O perfil já não está disponível. Confirma os teus dados manualmente.',
+          error:
+            'O perfil já não está disponível. Confirma os teus dados manualmente.',
         },
         { status: 404 },
       );

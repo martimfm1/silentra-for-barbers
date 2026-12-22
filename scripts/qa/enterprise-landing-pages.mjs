@@ -9,12 +9,16 @@ const migration = read(
 const features = read('lib/billing/plan-features.ts');
 const landingPage = read('app/site/[slug]/page.tsx');
 const landingConfig = read('lib/barbershops/enterprise-landing-page-config.ts');
-const landingSettings = read('app/dashboard/settings/enterprise-landing-page-settings-card.tsx');
+const landingSettings = read(
+  'app/dashboard/settings/enterprise-landing-page-settings-card.tsx',
+);
 const settingsPage = read('app/dashboard/settings/settings-page.tsx');
 const publicProfileResolver = read('lib/barbershops/public-profile.ts');
 const publicApi = read('app/api/v1/public/barbershops/[slug]/route.ts');
 const publicProfileApi = read('app/api/public/barbershops/[slug]/route.ts');
-const publicProfileSettingsApi = read('app/api/barbershops/public-profile/route.ts');
+const publicProfileSettingsApi = read(
+  'app/api/barbershops/public-profile/route.ts',
+);
 const pricing = read('components/hero/pricing-section.tsx');
 const comparison = read('components/billing/plan-comparison.tsx');
 const apiAudit = read('scripts/qa/api-audit.mjs');
@@ -87,8 +91,10 @@ assert.doesNotMatch(navbar, /\/documentation/);
 assert.doesNotMatch(dashboardSidebar, /\/documentation/);
 assert.doesNotMatch(sitemap, /\/documentation/);
 
-
-assert.match(landingConfig, /'midnight'[\s\S]*?'forest'[\s\S]*?'sand'[\s\S]*?'espresso'/);
+assert.match(
+  landingConfig,
+  /'midnight'[\s\S]*?'forest'[\s\S]*?'sand'[\s\S]*?'espresso'/,
+);
 assert.match(landingConfig, /validateEnterpriseLandingPageConfig/);
 assert.match(landingConfig, /instagram\.com/);
 assert.match(landingConfig, /facebook\.com/);
@@ -96,9 +102,18 @@ assert.match(landingConfig, /tiktok\.com/);
 assert.match(landingConfig, /parsed\.protocol !== 'https:'/);
 assert.match(landingConfig, /#\[0-9a-f\]\{6\}/);
 assert.match(publicProfileSettingsApi, /validateEnterpriseLandingPageConfig/);
-assert.match(publicProfileSettingsApi, /A personalização avançada do site está disponível no plano Enterprise/);
-assert.match(publicProfileSettingsApi, /updates\.theme_config = validation\.config/);
-assert.match(publicProfileResolver, /normalizeEnterpriseLandingPageConfig\(shop\?\.theme_config\)/);
+assert.match(
+  publicProfileSettingsApi,
+  /A personalização avançada do site está disponível no plano Enterprise/,
+);
+assert.match(
+  publicProfileSettingsApi,
+  /updates\.theme_config = validation\.config/,
+);
+assert.match(
+  publicProfileResolver,
+  /normalizeEnterpriseLandingPageConfig\(shop\?\.theme_config\)/,
+);
 
 for (const source of [landingPage]) {
   assert.match(source, /\.from\('services'\)/);
@@ -110,7 +125,10 @@ for (const source of [landingPage]) {
   assert.match(source, /normalizeBarbershopAmenities/);
   assert.match(source, /avatar_url, updated_at/);
   assert.match(source, /\.storage\s*\.from\('banner'\)/);
-  assert.match(source, /\.list\(barbershopId, \{ limit: 100, search: 'banner\.webp' \}\)/);
+  assert.match(
+    source,
+    /\.list\(barbershopId, \{ limit: 100, search: 'banner\.webp' \}\)/,
+  );
   assert.match(source, /settingsBannerUrl/);
   assert.match(source, /settingsBannerFile\?\.updated_at/);
   assert.match(source, /withCacheVersion\(hours\?\.avatar_url/);

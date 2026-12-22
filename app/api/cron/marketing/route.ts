@@ -13,9 +13,7 @@ export const dynamic = 'force-dynamic';
 
 function authorized(request: Request) {
   const cronSecret = process.env.CRON_SECRET?.trim();
-  const secret = (
-    process.env.BOOKING_OUTBOX_CRON_SECRET ?? cronSecret
-  )?.trim();
+  const secret = (process.env.BOOKING_OUTBOX_CRON_SECRET ?? cronSecret)?.trim();
   if (!secret) return false;
 
   // Keep the original CRON_SECRET path for manual and GitHub Actions calls.
@@ -95,4 +93,7 @@ async function GET__unobserved(request: Request) {
 }
 
 export const GET = withApiObservability('/api/cron/marketing', GET__unobserved);
-export const POST = withApiObservability('/api/cron/marketing', GET__unobserved);
+export const POST = withApiObservability(
+  '/api/cron/marketing',
+  GET__unobserved,
+);

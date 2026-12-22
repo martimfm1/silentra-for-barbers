@@ -55,7 +55,11 @@ function decodeBase32(secret) {
 
   for (const character of secret.toUpperCase().replace(/=+$/g, '')) {
     const value = alphabet.indexOf(character);
-    assert.notEqual(value, -1, 'Supabase returned an invalid Base32 TOTP secret.');
+    assert.notEqual(
+      value,
+      -1,
+      'Supabase returned an invalid Base32 TOTP secret.',
+    );
     buffer = (buffer << 5) | value;
     bits += 5;
     if (bits >= 8) {
@@ -123,15 +127,18 @@ async function createPortalSessionRequest(expectedStatus, expectedCode) {
 
 async function revokePortalSessionsRequest() {
   const session = await currentSession();
-  const response = await fetch(baseUrl + '/api/customer-portal/security/revoke-sessions', {
-    method: 'POST',
-    headers: {
-      Authorization: 'Bearer ' + session.access_token,
-      'x-supabase-refresh-token': session.refresh_token,
-      Origin: baseUrl,
-      Referer: baseUrl + '/',
+  const response = await fetch(
+    baseUrl + '/api/customer-portal/security/revoke-sessions',
+    {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + session.access_token,
+        'x-supabase-refresh-token': session.refresh_token,
+        Origin: baseUrl,
+        Referer: baseUrl + '/',
+      },
     },
-  });
+  );
   const body = await response.json().catch(() => ({}));
   assert.equal(response.status, 200);
   assert.equal(body.success, true);
@@ -168,7 +175,8 @@ async function main() {
   });
   assert.ifError(signInError);
 
-  const initialAssurance = await customer.auth.mfa.getAuthenticatorAssuranceLevel();
+  const initialAssurance =
+    await customer.auth.mfa.getAuthenticatorAssuranceLevel();
   assert.ifError(initialAssurance.error);
   assert.equal(initialAssurance.data.currentLevel, 'aal1');
   assert.equal(initialAssurance.data.nextLevel, 'aal1');
@@ -220,10 +228,7 @@ async function main() {
   assert.equal(aal1.data.currentLevel, 'aal1');
   assert.equal(aal1.data.nextLevel, 'aal2');
 
-  const aal1Rows = await customer
-    .from('users')
-    .select('id')
-    .eq('id', userId);
+  const aal1Rows = await customer.from('users').select('id').eq('id', userId);
   assert.ifError(aal1Rows.error);
   assert.equal(
     (aal1Rows.data ?? []).length,
@@ -232,12 +237,15 @@ async function main() {
   );
 
   await createPortalSessionRequest(403, 'MFA_REQUIRED');
-  console.log('MFA_E2E_AAL1_BLOCKED ' + JSON.stringify({
-    currentLevel: aal1.data.currentLevel,
-    nextLevel: aal1.data.nextLevel,
-    postgrestRows: (aal1Rows.data ?? []).length,
-    portalStatus: 403,
-  }));
+  console.log(
+    'MFA_E2E_AAL1_BLOCKED ' +
+      JSON.stringify({
+        currentLevel: aal1.data.currentLevel,
+        nextLevel: aal1.data.nextLevel,
+        postgrestRows: (aal1Rows.data ?? []).length,
+        portalStatus: 403,
+      }),
+  );
 
   const challenge = await customer.auth.mfa.challenge({
     factorId: enrollment.id,
@@ -275,7 +283,11 @@ async function main() {
     .select('id,auth_assurance_level')
     .eq('auth_user_id', userId);
   assert.ifError(sessionLookupError);
-  assert.equal((sessions ?? []).length, 1, 'AAL2 portal session must exist before revocation.');
+  assert.equal(
+    (sessions ?? []).length,
+    1,
+    'AAL2 portal session must exist before revocation.',
+  );
   assert.equal(sessions?.[0]?.auth_assurance_level, 'aal2');
 
   const revokeResult = await revokePortalSessionsRequest();
@@ -284,19 +296,30 @@ async function main() {
     .select('id')
     .eq('auth_user_id', userId);
   assert.ifError(remainingSessionsError);
-  assert.equal((remainingSessions ?? []).length, 0, 'Customer revocation must remove the identity portal sessions.');
+  assert.equal(
+    (remainingSessions ?? []).length,
+    0,
+    'Customer revocation must remove the identity portal sessions.',
+  );
 
-  console.log('MFA_E2E_AAL2_ALLOWED ' + JSON.stringify({
-    currentLevel: aal2.data.currentLevel,
-    nextLevel: aal2.data.nextLevel,
-    portalSessionCreated: Boolean(portal.sessionToken),
-    portalSessionRows: (sessions ?? []).length,
-    portalSessionsRevoked: revokeResult.success && (remainingSessions ?? []).length === 0,
-  }));
-  console.log('MFA_ASSURANCE_E2E_RESULT ' + JSON.stringify({
-    aal1: 'blocked',
-    aal2: 'allowed',
-  }));
+  console.log(
+    'MFA_E2E_AAL2_ALLOWED ' +
+      JSON.stringify({
+        currentLevel: aal2.data.currentLevel,
+        nextLevel: aal2.data.nextLevel,
+        portalSessionCreated: Boolean(portal.sessionToken),
+        portalSessionRows: (sessions ?? []).length,
+        portalSessionsRevoked:
+          revokeResult.success && (remainingSessions ?? []).length === 0,
+      }),
+  );
+  console.log(
+    'MFA_ASSURANCE_E2E_RESULT ' +
+      JSON.stringify({
+        aal1: 'blocked',
+        aal2: 'allowed',
+      }),
+  );
 }
 
 async function cleanup() {

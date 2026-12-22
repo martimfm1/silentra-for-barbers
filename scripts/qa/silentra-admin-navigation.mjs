@@ -113,8 +113,16 @@ assert.doesNotMatch(pageSource, /className="fixed bottom-/);
 
 // New command-centre areas must remain discoverable while the previous SaaS
 // management tools stay linked from the redesigned navigation.
-for (const label of ['Visão geral', 'Organizações', 'Moderação', 'Incidentes']) {
-  assert.ok(commandCenterSource.includes(label), `Missing command-centre area: ${label}`);
+for (const label of [
+  'Visão geral',
+  'Organizações',
+  'Moderação',
+  'Incidentes',
+]) {
+  assert.ok(
+    commandCenterSource.includes(label),
+    `Missing command-centre area: ${label}`,
+  );
 }
 for (const destination of [
   '/silentra-admin/reports',
@@ -122,7 +130,10 @@ for (const destination of [
   '/silentra-admin/growth',
   '/silentra-admin/loyalty',
 ]) {
-  assert.ok(commandCenterSource.includes(destination), `Missing command-centre destination: ${destination}`);
+  assert.ok(
+    commandCenterSource.includes(destination),
+    `Missing command-centre destination: ${destination}`,
+  );
 }
 
 // High-risk actions must require explicit, written confirmation and a reason.

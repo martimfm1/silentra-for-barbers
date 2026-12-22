@@ -1,6 +1,9 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { proxySupabase } from '@/lib/supabase/proxy';
-import { getPlatformMaintenanceState, isPlatformAdminRequest } from '@/lib/internal/platform-maintenance';
+import {
+  getPlatformMaintenanceState,
+  isPlatformAdminRequest,
+} from '@/lib/internal/platform-maintenance';
 
 const PROTECTED_API_EXACT = new Set([
   '/api/stripe/subscription',
@@ -104,8 +107,7 @@ function requiresNoFraming(pathname: string) {
   return (
     protectedPrefixes.some(
       (prefix) => pathname === prefix || pathname.startsWith(prefix + '/'),
-    ) ||
-    /^\/barbershops\/[^/]+\/review\/claim(?:\/|$)/.test(pathname)
+    ) || /^\/barbershops\/[^/]+\/review\/claim(?:\/|$)/.test(pathname)
   );
 }
 
@@ -193,11 +195,18 @@ export async function proxy(request: NextRequest) {
     '/email-confirmed',
     '/email-confirmation-error',
   ]);
-  if (maintenanceActive && !platformAdmin && pathname !== '/' && !maintenanceExemptPaths.has(pathname)) {
+  if (
+    maintenanceActive &&
+    !platformAdmin &&
+    pathname !== '/' &&
+    !maintenanceExemptPaths.has(pathname)
+  ) {
     const maintenanceUrl = request.nextUrl.clone();
     maintenanceUrl.pathname = '/';
     maintenanceUrl.search = '';
-    const maintenanceNonce = Buffer.from(crypto.randomUUID()).toString('base64');
+    const maintenanceNonce = Buffer.from(crypto.randomUUID()).toString(
+      'base64',
+    );
     const maintenanceCsp = buildContentSecurityPolicy(maintenanceNonce, '/');
     const maintenanceRequestHeaders = new Headers(request.headers);
     maintenanceRequestHeaders.set('x-nonce', maintenanceNonce);
@@ -218,7 +227,10 @@ export async function proxy(request: NextRequest) {
   securityRequestHeaders.set('x-nonce', nonce);
   // Overwrite any client-supplied value. The root page uses this only to let
   // an authenticated platform administrator preview the normal homepage.
-  securityRequestHeaders.set('x-silentra-maintenance-bypass', platformAdmin ? 'true' : 'false');
+  securityRequestHeaders.set(
+    'x-silentra-maintenance-bypass',
+    platformAdmin ? 'true' : 'false',
+  );
   securityRequestHeaders.set('Content-Security-Policy', contentSecurityPolicy);
 
   let response: NextResponse;

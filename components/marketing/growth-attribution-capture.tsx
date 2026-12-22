@@ -20,14 +20,23 @@ type Touch = {
 
 type StoredAttribution = { firstTouch: Touch; lastTouch: Touch };
 const STORAGE_KEY = 'silentra_growth_attribution_v1';
-const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'] as const;
+const UTM_KEYS = [
+  'utm_source',
+  'utm_medium',
+  'utm_campaign',
+  'utm_content',
+  'utm_term',
+] as const;
 
 function currentConsentAllowsMarketing() {
   const item = document.cookie
     .split(';')
     .map((part) => part.trim())
     .find((part) => part.startsWith(`${COOKIE_CONSENT_COOKIE}=`));
-  return parseCookieConsent(item?.slice(COOKIE_CONSENT_COOKIE.length + 1))?.marketing === true;
+  return (
+    parseCookieConsent(item?.slice(COOKIE_CONSENT_COOKIE.length + 1))
+      ?.marketing === true
+  );
 }
 
 function safeValue(value: string | null) {
@@ -50,7 +59,8 @@ function getTouch(): Touch | null {
   if (!hasUtm && !referrer) return null;
 
   return {
-    source: safeValue(params.get('utm_source')) ?? (referrer ? 'referral' : null),
+    source:
+      safeValue(params.get('utm_source')) ?? (referrer ? 'referral' : null),
     medium: safeValue(params.get('utm_medium')),
     campaign: safeValue(params.get('utm_campaign')),
     content: safeValue(params.get('utm_content')),

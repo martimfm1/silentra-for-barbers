@@ -888,7 +888,16 @@ export default function LoyaltyPage() {
           </Dialog>
 
           {loading && rewards.length === 0 ? (
-            <div className="grid gap-3 sm:grid-cols-2" role="status" aria-label={t('loyaltyPage.loadingRewards')}><Skeleton className="h-36 w-full rounded-2xl" /><Skeleton className="h-36 w-full rounded-2xl" /><Skeleton className="h-36 w-full rounded-2xl" /><Skeleton className="h-36 w-full rounded-2xl" /></div>
+            <div
+              className="grid gap-3 sm:grid-cols-2"
+              role="status"
+              aria-label={t('loyaltyPage.loadingRewards')}
+            >
+              <Skeleton className="h-36 w-full rounded-2xl" />
+              <Skeleton className="h-36 w-full rounded-2xl" />
+              <Skeleton className="h-36 w-full rounded-2xl" />
+              <Skeleton className="h-36 w-full rounded-2xl" />
+            </div>
           ) : rewards.length === 0 ? (
             <Card className="border-dashed border-white/15">
               <CardContent className="flex flex-col items-center gap-3 py-14 text-center">

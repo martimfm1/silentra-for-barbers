@@ -69,7 +69,9 @@ export function useServices(
           name: newServiceData.name.trim(),
           description: newServiceData.description.trim() || null,
           category: newServiceData.category.trim() || null,
-          color: /^#[0-9A-Fa-f]{6}$/.test(newServiceData.color) ? newServiceData.color : '#10b981',
+          color: /^#[0-9A-Fa-f]{6}$/.test(newServiceData.color)
+            ? newServiceData.color
+            : '#10b981',
           price,
           duration,
           buffer_minutes: bufferMinutes,
@@ -83,7 +85,15 @@ export function useServices(
             ? 'Serviço criado com sucesso!'
             : 'Service created successfully.',
         );
-        setNewServiceData({ name: '', description: '', category: '', color: '#10b981', price: '', duration: '30', bufferMinutes: 0 });
+        setNewServiceData({
+          name: '',
+          description: '',
+          category: '',
+          color: '#10b981',
+          price: '',
+          duration: '30',
+          bufferMinutes: 0,
+        });
         await onRefreshData();
         return true;
       } catch (error) {
@@ -112,8 +122,12 @@ export function useServices(
       const validPrepaymentAmount =
         !prepaymentEnabled ||
         (prepaymentType === 'full' && prepaymentAmount === 0) ||
-        (prepaymentType === 'percentage' && prepaymentAmount > 0 && prepaymentAmount <= 100) ||
-        (prepaymentType === 'fixed' && prepaymentAmount > 0 && prepaymentAmount <= price);
+        (prepaymentType === 'percentage' &&
+          prepaymentAmount > 0 &&
+          prepaymentAmount <= 100) ||
+        (prepaymentType === 'fixed' &&
+          prepaymentAmount > 0 &&
+          prepaymentAmount <= price);
       if (
         !editingService.name.trim() ||
         editingService.price === '' ||
@@ -141,7 +155,9 @@ export function useServices(
           name: editingService.name.trim(),
           description: editingService.description?.trim() || null,
           category: editingService.category?.trim() || null,
-          color: /^#[0-9A-Fa-f]{6}$/.test(editingService.color ?? '') ? editingService.color! : '#10b981',
+          color: /^#[0-9A-Fa-f]{6}$/.test(editingService.color ?? '')
+            ? editingService.color!
+            : '#10b981',
           price,
           duration,
           buffer_minutes: bufferMinutes,

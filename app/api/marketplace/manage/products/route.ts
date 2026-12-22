@@ -60,10 +60,15 @@ function validate(product: ReturnType<typeof parsePayload>) {
     product.unit_price >= 0 &&
     Number.isFinite(product.stock_quantity) &&
     product.stock_quantity >= 0 &&
-    Math.abs(product.stock_quantity * 1000 - Math.round(product.stock_quantity * 1000)) < 0.000001 &&
+    Math.abs(
+      product.stock_quantity * 1000 - Math.round(product.stock_quantity * 1000),
+    ) < 0.000001 &&
     Number.isFinite(product.low_stock_threshold) &&
     product.low_stock_threshold >= 0 &&
-    Math.abs(product.low_stock_threshold * 1000 - Math.round(product.low_stock_threshold * 1000)) < 0.000001 &&
+    Math.abs(
+      product.low_stock_threshold * 1000 -
+        Math.round(product.low_stock_threshold * 1000),
+    ) < 0.000001 &&
     (product.compare_at_price == null ||
       (Number.isFinite(product.compare_at_price) &&
         product.compare_at_price >= product.unit_price))
@@ -85,17 +90,41 @@ function currentlyFeatured<
 
 async function GET__unobserved(request: Request) {
   try {
-    const { admin, barbershopId, userId, role } = await requireModuleContext('pos', 'pos', request);
-    const scope = await resolveLocationAccessScope(admin, barbershopId, userId, role);
-    const requestedLocationId = new URL(request.url).searchParams.get('locationId');
+    const { admin, barbershopId, userId, role } = await requireModuleContext(
+      'pos',
+      'pos',
+      request,
+    );
+    const scope = await resolveLocationAccessScope(
+      admin,
+      barbershopId,
+      userId,
+      role,
+    );
+    const requestedLocationId = new URL(request.url).searchParams.get(
+      'locationId',
+    );
     if (requestedLocationId && !UUID_PATTERN.test(requestedLocationId)) {
-      return NextResponse.json({ error: 'Localização inválida.' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Localização inválida.' },
+        { status: 400 },
+      );
     }
     if (requestedLocationId && !canAccessLocation(scope, requestedLocationId)) {
-      return NextResponse.json({ error: 'Sem acesso a esta localização.' }, { status: 403 });
+      return NextResponse.json(
+        { error: 'Sem acesso a esta localização.' },
+        { status: 403 },
+      );
     }
-    if (scope.hasLocations && !scope.isOwner && scope.locationIds.length === 0) {
-      return NextResponse.json({ products: [], locations: [], plan: 'free' }, { headers: { 'Cache-Control': 'private, no-store' } });
+    if (
+      scope.hasLocations &&
+      !scope.isOwner &&
+      scope.locationIds.length === 0
+    ) {
+      return NextResponse.json(
+        { products: [], locations: [], plan: 'free' },
+        { headers: { 'Cache-Control': 'private, no-store' } },
+      );
     }
     let locationsQuery = admin
       .from('locations')
@@ -104,22 +133,27 @@ async function GET__unobserved(request: Request) {
       .eq('active', true)
       .order('name')
       .limit(100);
-    if (!scope.isOwner) locationsQuery = locationsQuery.in('id', scope.locationIds);
-    const [{ data: locations, error: locationsError }, { data: planData, error: planError }] =
-      await Promise.all([
-        locationsQuery,
-        admin.rpc('get_effective_billing_plan_for_barbershop', {
-          p_barbershop_id: barbershopId,
-        }),
-      ]);
+    if (!scope.isOwner)
+      locationsQuery = locationsQuery.in('id', scope.locationIds);
+    const [
+      { data: locations, error: locationsError },
+      { data: planData, error: planError },
+    ] = await Promise.all([
+      locationsQuery,
+      admin.rpc('get_effective_billing_plan_for_barbershop', {
+        p_barbershop_id: barbershopId,
+      }),
+    ]);
     if (locationsError) throw locationsError;
     let productsQuery = admin
       .from('inventory_products')
       .select('*')
       .eq('barbershop_id', barbershopId)
       .order('updated_at', { ascending: false });
-    if (requestedLocationId) productsQuery = productsQuery.eq('location_id', requestedLocationId);
-    else if (scope.hasLocations && !scope.isOwner) productsQuery = productsQuery.in('location_id', scope.locationIds);
+    if (requestedLocationId)
+      productsQuery = productsQuery.eq('location_id', requestedLocationId);
+    else if (scope.hasLocations && !scope.isOwner)
+      productsQuery = productsQuery.in('location_id', scope.locationIds);
     const { data, error } = await productsQuery;
     if (error) throw error;
     if (planError) {
@@ -162,29 +196,61 @@ async function GET__unobserved(request: Request) {
 
 async function POST__unobserved(request: Request) {
   try {
-    const { admin, barbershopId, userId, role } = await requireModuleContext('pos', 'pos', request);
-    const scope = await resolveLocationAccessScope(admin, barbershopId, userId, role);
+    const { admin, barbershopId, userId, role } = await requireModuleContext(
+      'pos',
+      'pos',
+      request,
+    );
+    const scope = await resolveLocationAccessScope(
+      admin,
+      barbershopId,
+      userId,
+      role,
+    );
     const body = (await request.json().catch(() => null)) as Record<
       string,
       unknown
     > | null;
     const product = parsePayload(body);
-    const requestedLocationId = typeof body?.locationId === 'string' && body.locationId.trim() ? body.locationId.trim() : null;
-    const locationId = requestedLocationId ?? (scope.locationIds.length === 1 ? scope.locationIds[0] : null);
-    if (scope.hasLocations && (!locationId || !canAccessLocation(scope, locationId))) {
-      return NextResponse.json({ error: 'Seleciona uma localização à qual tenhas acesso.' }, { status: 403 });
+    const requestedLocationId =
+      typeof body?.locationId === 'string' && body.locationId.trim()
+        ? body.locationId.trim()
+        : null;
+    const locationId =
+      requestedLocationId ??
+      (scope.locationIds.length === 1 ? scope.locationIds[0] : null);
+    if (
+      scope.hasLocations &&
+      (!locationId || !canAccessLocation(scope, locationId))
+    ) {
+      return NextResponse.json(
+        { error: 'Seleciona uma localização à qual tenhas acesso.' },
+        { status: 403 },
+      );
     }
     if (!scope.hasLocations && requestedLocationId) {
-      return NextResponse.json({ error: 'Esta organização não tem localizações ativas.' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Esta organização não tem localizações ativas.' },
+        { status: 400 },
+      );
     }
     if (scope.hasLocations && locationId && product.marketplace_visible) {
       return NextResponse.json(
-        { error: 'O Marketplace online ainda não permite escolher a localização de expedição. Publica apenas produtos sem localização atribuída.' },
+        {
+          error:
+            'O Marketplace online ainda não permite escolher a localização de expedição. Publica apenas produtos sem localização atribuída.',
+        },
         { status: 409 },
       );
     }
     if (scope.hasLocations && product.stock_quantity !== 0) {
-      return NextResponse.json({ error: 'Cria o produto com stock zero e regista o stock inicial através de um ajuste auditável.' }, { status: 400 });
+      return NextResponse.json(
+        {
+          error:
+            'Cria o produto com stock zero e regista o stock inicial através de um ajuste auditável.',
+        },
+        { status: 400 },
+      );
     }
     const productData = { ...product, location_id: locationId };
 

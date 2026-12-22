@@ -46,13 +46,17 @@ export async function FooterSection({ locale }: { locale?: 'pt' | 'en' } = {}) {
                   href="/agenda-online-barbearia"
                   className="transition-colors hover:text-zinc-50"
                 >
-                  {pt ? 'Agenda online para barbearias' : 'Online booking calendar'}
+                  {pt
+                    ? 'Agenda online para barbearias'
+                    : 'Online booking calendar'}
                 </Link>
                 <Link
                   href="/marcacoes-online-barbearia"
                   className="transition-colors hover:text-zinc-50"
                 >
-                  {pt ? 'Marcações online para barbearias' : 'Online booking system'}
+                  {pt
+                    ? 'Marcações online para barbearias'
+                    : 'Online booking system'}
                 </Link>
                 <Link
                   href="/barbershops"
@@ -138,10 +142,16 @@ export async function FooterSection({ locale }: { locale?: 'pt' | 'en' } = {}) {
               : '. Built for modern barbershops.'}
           </p>
           <div className="flex flex-wrap gap-4">
-            <Link href="/legal" className="transition-colors hover:text-zinc-300">
+            <Link
+              href="/legal"
+              className="transition-colors hover:text-zinc-300"
+            >
               {pt ? 'Centro legal' : 'Legal centre'}
             </Link>
-            <Link href="/terms" className="transition-colors hover:text-zinc-300">
+            <Link
+              href="/terms"
+              className="transition-colors hover:text-zinc-300"
+            >
               {pt ? 'Termos' : 'Terms'}
             </Link>
             <Link

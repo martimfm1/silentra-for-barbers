@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { ArrowRight, Check, Crown, Sparkles } from 'lucide-react';
 import { PricingCta } from '@/components/hero/pricing-cta';
 
-
 type PlanKey = 'free' | 'pro' | 'enterprise';
 
 type Plan = {
@@ -186,47 +185,44 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
 
         <div className="mt-10 grid gap-3 lg:grid-cols-3 lg:items-stretch">
           {plans.map((plan) => (
-            
-              <article
-                key={plan.name}
-                className={`silentra-section-block relative flex h-full min-w-0 flex-col rounded-[1.5rem] p-6 sm:p-7 transition-all duration-300 ease-out ${plan.featured ? 'silentra-section-block--accent bg-emerald-400/[0.055]' : 'bg-white/[0.02] hover:-translate-y-0.5 hover:border-white/15 hover:bg-white/[0.035] motion-reduce:transform-none motion-reduce:transition-none'}`}
-              >
-                {plan.featured && (
-                  <div className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-200">
-                    <Crown className="size-3" />
-                    {pt ? 'Mais escolhido' : 'Most popular'}
-                  </div>
-                )}
-                <div>
-                  <p className="text-sm font-semibold text-white">
-                    {plan.name}
-                  </p>
-                  <p className="mt-4 text-4xl font-semibold tracking-[-0.05em] text-white tabular-nums">
-                    {plan.price}
-                  </p>
-                  <p className="mt-2 min-h-12 text-sm leading-6 text-zinc-400">
-                    {plan.description}
-                  </p>
+            <article
+              key={plan.name}
+              className={`silentra-section-block relative flex h-full min-w-0 flex-col rounded-[1.5rem] p-6 sm:p-7 transition-all duration-300 ease-out ${plan.featured ? 'silentra-section-block--accent bg-emerald-400/[0.055]' : 'bg-white/[0.02] hover:-translate-y-0.5 hover:border-white/15 hover:bg-white/[0.035] motion-reduce:transform-none motion-reduce:transition-none'}`}
+            >
+              {plan.featured && (
+                <div className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-200">
+                  <Crown className="size-3" />
+                  {pt ? 'Mais escolhido' : 'Most popular'}
                 </div>
-                <ul className="mt-6 flex-1 space-y-3 border-t border-white/8 pt-6">
-                  {plan.features.map((feature, index) => (
-                    <li
-                      key={feature}
-                      className="flex items-start gap-2.5 text-sm text-zinc-300"
-                    >
-                      <Check
-                        className={`mt-0.5 size-4 shrink-0 ${index === 0 && plan.featured ? 'text-emerald-300' : 'text-zinc-500'}`}
-                      />
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-                <PricingCta
-                  locale={locale}
-                  plan={plan.key}
-                  featured={plan.featured === true}
-                />
-              </article>
+              )}
+              <div>
+                <p className="text-sm font-semibold text-white">{plan.name}</p>
+                <p className="mt-4 text-4xl font-semibold tracking-[-0.05em] text-white tabular-nums">
+                  {plan.price}
+                </p>
+                <p className="mt-2 min-h-12 text-sm leading-6 text-zinc-400">
+                  {plan.description}
+                </p>
+              </div>
+              <ul className="mt-6 flex-1 space-y-3 border-t border-white/8 pt-6">
+                {plan.features.map((feature, index) => (
+                  <li
+                    key={feature}
+                    className="flex items-start gap-2.5 text-sm text-zinc-300"
+                  >
+                    <Check
+                      className={`mt-0.5 size-4 shrink-0 ${index === 0 && plan.featured ? 'text-emerald-300' : 'text-zinc-500'}`}
+                    />
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
+              <PricingCta
+                locale={locale}
+                plan={plan.key}
+                featured={plan.featured === true}
+              />
+            </article>
           ))}
         </div>
 
@@ -256,7 +252,6 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
             </p>
           </Link>
         </div>
-
       </div>
     </section>
   );

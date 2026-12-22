@@ -216,9 +216,14 @@ export default function ClientesPage() {
         ) : loadError && !hasLoadedClients ? (
           <div className="flex flex-col items-center gap-3 rounded-2xl border border-amber-300/20 bg-amber-300/[0.04] px-5 py-12 text-center">
             <div role="alert" className="flex flex-col items-center gap-2">
-              <AlertTriangle className="size-7 text-amber-200" aria-hidden="true" />
+              <AlertTriangle
+                className="size-7 text-amber-200"
+                aria-hidden="true"
+              />
               <h2 className="font-medium">{t('clientsPage.title')}</h2>
-              <p className="max-w-lg text-sm text-muted-foreground">{loadError}</p>
+              <p className="max-w-lg text-sm text-muted-foreground">
+                {loadError}
+              </p>
             </div>
             <Button variant="outline" onClick={() => void fetchClients()}>
               <RefreshCw className="mr-2 size-4" aria-hidden="true" />
@@ -233,12 +238,18 @@ export default function ClientesPage() {
                 className="mb-4 flex flex-col gap-3 rounded-xl border border-amber-300/20 bg-amber-300/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-zinc-100">{loadError}</p>
+                  <p className="text-sm font-medium text-zinc-100">
+                    {loadError}
+                  </p>
                   <p className="mt-1 text-xs leading-5 text-muted-foreground">
                     {t('clientsPage.previousResultsHint')}
                   </p>
                 </div>
-                <Button variant="outline" onClick={() => void fetchClients()} className="shrink-0">
+                <Button
+                  variant="outline"
+                  onClick={() => void fetchClients()}
+                  className="shrink-0"
+                >
                   <RefreshCw className="mr-2 size-4" aria-hidden="true" />
                   {t('common.retry')}
                 </Button>

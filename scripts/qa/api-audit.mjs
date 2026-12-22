@@ -42,7 +42,13 @@ const requiredGuards = [
 const specializedGuards = [
   {
     pattern: /\/bookings\/customer-profile\/route\.ts$/,
-    markers: ['lookup_public_booking_customer', 'verifyLookupToken', 'consume_public_rate_limit', 'UUID_PATTERN', 'EMAIL_PATTERN'],
+    markers: [
+      'lookup_public_booking_customer',
+      'verifyLookupToken',
+      'consume_public_rate_limit',
+      'UUID_PATTERN',
+      'EMAIL_PATTERN',
+    ],
   },
   {
     pattern: /\/calendar\/appointments\/\[appointmentId\]\/route\.ts$/,
@@ -163,7 +169,8 @@ const routeSecurityChecks = [
     ],
   },
   {
-    pattern: /\/api\/v1\/booking-integrations\/\[publicKey\]\/availability\/route\.ts$/,
+    pattern:
+      /\/api\/v1\/booking-integrations\/\[publicKey\]\/availability\/route\.ts$/,
     markers: [
       'createAdminClient',
       "from('booking_integrations')",
@@ -174,7 +181,8 @@ const routeSecurityChecks = [
     ],
   },
   {
-    pattern: /\/api\/v1\/booking-integrations\/\[publicKey\]\/waitlist\/route\.ts$/,
+    pattern:
+      /\/api\/v1\/booking-integrations\/\[publicKey\]\/waitlist\/route\.ts$/,
     markers: [
       'createAdminClient',
       "from('booking_integrations')",

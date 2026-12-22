@@ -177,7 +177,9 @@ export function CookieConsentManager() {
               <Cookie className="size-4 sm:size-5" aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
-              <h2 className="text-sm font-semibold sm:text-base">{t.bannerTitle}</h2>
+              <h2 className="text-sm font-semibold sm:text-base">
+                {t.bannerTitle}
+              </h2>
               <p className="mt-1 text-xs leading-5 text-zinc-300 sm:text-sm sm:leading-6">
                 {t.bannerBody}
               </p>

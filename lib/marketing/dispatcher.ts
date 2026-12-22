@@ -1,7 +1,10 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendMarketingEmail, sendBrevoSms } from '@/lib/marketing/brevo';
 import { isReviewRequestContent } from '@/lib/reviews/is-review-request';
-import { getMarketingUnsubscribeUrl, normalizeMarketingPhone } from '@/lib/marketing/consent';
+import {
+  getMarketingUnsubscribeUrl,
+  normalizeMarketingPhone,
+} from '@/lib/marketing/consent';
 import { renderMarketingEmail } from '@/lib/marketing/email-template';
 import { DEFAULT_MARKETING_QUOTAS } from '@/lib/marketing/campaigns';
 
@@ -97,9 +100,17 @@ async function queueRecipients(
   let eligibleClients = candidates;
 
   if (campaign.channel === 'email') {
-    const emails = [...new Set(candidates
-      .map((client) => String(client.email ?? '').trim().toLowerCase())
-      .filter(Boolean))];
+    const emails = [
+      ...new Set(
+        candidates
+          .map((client) =>
+            String(client.email ?? '')
+              .trim()
+              .toLowerCase(),
+          )
+          .filter(Boolean),
+      ),
+    ];
     const eligibleEmails = new Set<string>();
     for (let index = 0; index < emails.length; index += 200) {
       const { data, error: preferenceError } = await admin
@@ -111,11 +122,19 @@ async function queueRecipients(
         .in('email', emails.slice(index, index + 200));
       if (preferenceError) throw preferenceError;
       for (const preference of data ?? []) {
-        eligibleEmails.add(String(preference.email ?? '').trim().toLowerCase());
+        eligibleEmails.add(
+          String(preference.email ?? '')
+            .trim()
+            .toLowerCase(),
+        );
       }
     }
     eligibleClients = candidates.filter((client) =>
-      eligibleEmails.has(String(client.email ?? '').trim().toLowerCase()),
+      eligibleEmails.has(
+        String(client.email ?? '')
+          .trim()
+          .toLowerCase(),
+      ),
     );
   } else {
     const clientIds = candidates.map((client) => client.id);
@@ -130,7 +149,9 @@ async function queueRecipients(
         .in('client_id', clientIds.slice(index, index + 200));
       if (preferenceError) throw preferenceError;
       for (const preference of data ?? []) {
-        const phone = normalizeMarketingPhone(String(preference.sms_phone ?? ''));
+        const phone = normalizeMarketingPhone(
+          String(preference.sms_phone ?? ''),
+        );
         if (preference.client_id && phone) {
           eligiblePhones.add(String(preference.client_id) + ':' + phone);
         }
@@ -138,7 +159,9 @@ async function queueRecipients(
     }
     eligibleClients = candidates.filter((client) => {
       const phone = normalizeMarketingPhone(String(client.num_phone ?? ''));
-      return Boolean(phone && eligiblePhones.has(String(client.id) + ':' + phone));
+      return Boolean(
+        phone && eligiblePhones.has(String(client.id) + ':' + phone),
+      );
     });
   }
 
@@ -219,11 +242,17 @@ export async function queueManualCampaignRecipients(
     .eq('barbershop_id', barbershopId)
     .maybeSingle();
   if (campaignError) throw campaignError;
-  if (!campaign || campaign.trigger_type !== 'manual' || campaign.channel !== 'email') {
+  if (
+    !campaign ||
+    campaign.trigger_type !== 'manual' ||
+    campaign.channel !== 'email'
+  ) {
     throw new Error('Campanha manual não encontrada ou canal indisponível.');
   }
   if (!campaign.active || !['draft', 'scheduled'].includes(campaign.status)) {
-    throw new Error('Esta campanha já foi enviada, está em envio ou foi cancelada.');
+    throw new Error(
+      'Esta campanha já foi enviada, está em envio ou foi cancelada.',
+    );
   }
 
   const preferences: Array<{ email: string; client_id: string | null }> = [];
@@ -247,14 +276,24 @@ export async function queueManualCampaignRecipients(
       preferences.map((item) => [item.email.trim().toLowerCase(), item]),
     ).values(),
   ];
-  if (uniquePreferences.length > DEFAULT_MARKETING_QUOTAS.maxRecipientsPerCampaign) {
-    throw new Error('O limite é de ' + DEFAULT_MARKETING_QUOTAS.maxRecipientsPerCampaign.toLocaleString('pt-PT') + ' destinatários autorizados por campanha.');
+  if (
+    uniquePreferences.length > DEFAULT_MARKETING_QUOTAS.maxRecipientsPerCampaign
+  ) {
+    throw new Error(
+      'O limite é de ' +
+        DEFAULT_MARKETING_QUOTAS.maxRecipientsPerCampaign.toLocaleString(
+          'pt-PT',
+        ) +
+        ' destinatários autorizados por campanha.',
+    );
   }
   if (!uniquePreferences.length) {
     return { queued: 0, total: 0, runKey: null as string | null };
   }
 
-  const emails = uniquePreferences.map((item) => item.email.trim().toLowerCase());
+  const emails = uniquePreferences.map((item) =>
+    item.email.trim().toLowerCase(),
+  );
   const clientIds = uniquePreferences
     .map((item) => item.client_id)
     .filter((id): id is string => Boolean(id));
@@ -270,7 +309,8 @@ export async function queueManualCampaignRecipients(
         .in('id', clientIds.slice(index, index + 500));
       if (error) throw error;
       for (const client of data ?? []) {
-        if (client.email) clientsByEmail.set(client.email.trim().toLowerCase(), client.id);
+        if (client.email)
+          clientsByEmail.set(client.email.trim().toLowerCase(), client.id);
       }
     }
   }
@@ -287,7 +327,8 @@ export async function queueManualCampaignRecipients(
       .in('email', unresolved.slice(index, index + 200));
     if (error) throw error;
     for (const client of data ?? []) {
-      if (client.email) clientsByEmail.set(client.email.trim().toLowerCase(), client.id);
+      if (client.email)
+        clientsByEmail.set(client.email.trim().toLowerCase(), client.id);
     }
   }
 
@@ -295,20 +336,26 @@ export async function queueManualCampaignRecipients(
     const email = preference.email.trim().toLowerCase();
     const clientId = clientsByEmail.get(email);
     return clientId
-      ? [{
-          campaign_id: campaignId,
-          client_id: clientId,
-          destination: email,
-          run_key: 'manual:' + crypto.randomUUID(),
-          status: 'queued',
-          attempts: 0,
-          next_attempt_at: new Date().toISOString(),
-        }]
+      ? [
+          {
+            campaign_id: campaignId,
+            client_id: clientId,
+            destination: email,
+            run_key: 'manual:' + crypto.randomUUID(),
+            status: 'queued',
+            attempts: 0,
+            next_attempt_at: new Date().toISOString(),
+          },
+        ]
       : [];
   });
 
   if (!recipients.length) {
-    return { queued: 0, total: uniquePreferences.length, runKey: null as string | null };
+    return {
+      queued: 0,
+      total: uniquePreferences.length,
+      runKey: null as string | null,
+    };
   }
 
   const runKey = 'manual:' + crypto.randomUUID();
@@ -333,13 +380,19 @@ export async function queueManualCampaignRecipients(
     .select('id')
     .maybeSingle();
   if (campaignUpdateError || !startedCampaign) {
-    throw campaignUpdateError ?? new Error('A campanha já foi iniciada ou cancelada.');
+    throw (
+      campaignUpdateError ??
+      new Error('A campanha já foi iniciada ou cancelada.')
+    );
   }
 
   // Mark the campaign as sending before inserting queued recipients. The cron
   // worker can never observe a queued recipient while the campaign is still a
   // draft or scheduled, and competing send requests cannot start twice.
-  const payload = recipients.map((recipient) => ({ ...recipient, run_key: runKey }));
+  const payload = recipients.map((recipient) => ({
+    ...recipient,
+    run_key: runKey,
+  }));
   const { error: recipientError } = await admin
     .from('marketing_campaign_recipients')
     .upsert(payload, {
@@ -405,7 +458,9 @@ export async function processQueuedCampaignRecipients(limit = BATCH_SIZE) {
     try {
       const campaign = await getCampaign(recipient.campaign_id);
       if (
-        !['manual', 'interval', 'event', 'birthday'].includes(campaign.trigger_type)
+        !['manual', 'interval', 'event', 'birthday'].includes(
+          campaign.trigger_type,
+        )
       ) {
         const { error: skipError } = await admin
           .from('marketing_campaign_recipients')
@@ -466,7 +521,11 @@ export async function processQueuedCampaignRecipients(limit = BATCH_SIZE) {
       if (!client) {
         await admin
           .from('marketing_campaign_recipients')
-          .update({ status: 'skipped', next_attempt_at: null, error_message: 'Client not found.' })
+          .update({
+            status: 'skipped',
+            next_attempt_at: null,
+            error_message: 'Client not found.',
+          })
           .eq('id', recipient.id);
         continue;
       }
@@ -488,7 +547,8 @@ export async function processQueuedCampaignRecipients(limit = BATCH_SIZE) {
             .update({
               status: 'skipped',
               next_attempt_at: null,
-              error_message: 'O cliente não tem autorização de marketing por email ativa.',
+              error_message:
+                'O cliente não tem autorização de marketing por email ativa.',
             })
             .eq('id', recipient.id)
             .eq('status', 'sending');
@@ -497,7 +557,9 @@ export async function processQueuedCampaignRecipients(limit = BATCH_SIZE) {
         }
       } else {
         const destinationPhone = normalizeMarketingPhone(recipient.destination);
-        const currentPhone = normalizeMarketingPhone(String(client.num_phone ?? ''));
+        const currentPhone = normalizeMarketingPhone(
+          String(client.num_phone ?? ''),
+        );
         if (!destinationPhone || destinationPhone !== currentPhone) {
           const { error: skipError } = await admin
             .from('marketing_campaign_recipients')
@@ -529,7 +591,8 @@ export async function processQueuedCampaignRecipients(limit = BATCH_SIZE) {
             .update({
               status: 'skipped',
               next_attempt_at: null,
-              error_message: 'O cliente não tem autorização de marketing por SMS ativa.',
+              error_message:
+                'O cliente não tem autorização de marketing por SMS ativa.',
             })
             .eq('id', recipient.id)
             .eq('status', 'sending');
@@ -569,7 +632,10 @@ export async function processQueuedCampaignRecipients(limit = BATCH_SIZE) {
                   campaign.barbershop_id,
                   recipient.destination,
                 ),
-                kind: campaign.trigger_type === 'birthday' ? 'birthday' : 'campaign',
+                kind:
+                  campaign.trigger_type === 'birthday'
+                    ? 'birthday'
+                    : 'campaign',
               }),
               senderName: shopName,
             })

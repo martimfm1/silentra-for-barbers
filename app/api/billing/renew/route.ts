@@ -14,7 +14,10 @@ async function POST__unobserved(request: Request) {
     assertSameOrigin(request);
     const user = await getCurrentUser(request);
     if (!user?.email) {
-      return NextResponse.json({ error: 'Não tens sessão iniciada.' }, { status: 401 });
+      return NextResponse.json(
+        { error: 'Não tens sessão iniciada.' },
+        { status: 401 },
+      );
     }
 
     await BillingService.assertBillingOwner(user.id);
@@ -25,7 +28,10 @@ async function POST__unobserved(request: Request) {
       .eq('id', user.id)
       .maybeSingle();
     if (profileError || !profile?.barbershop_id) {
-      throw new BillingError('Não foi possível encontrar a tua barbearia.', 'SUBSCRIPTION_NOT_FOUND');
+      throw new BillingError(
+        'Não foi possível encontrar a tua barbearia.',
+        'SUBSCRIPTION_NOT_FOUND',
+      );
     }
 
     const { data: subscription, error: subscriptionError } = await admin
@@ -34,7 +40,10 @@ async function POST__unobserved(request: Request) {
       .eq('barbershop_id', profile.barbershop_id)
       .maybeSingle();
     if (subscriptionError) {
-      throw new BillingError('Não foi possível consultar a subscrição atual.', 'DB_READ_FAILED');
+      throw new BillingError(
+        'Não foi possível consultar a subscrição atual.',
+        'DB_READ_FAILED',
+      );
     }
     if (
       !subscription ||
@@ -78,7 +87,11 @@ async function POST__unobserved(request: Request) {
       billingInterval: previous.billing_interval,
       requestType: 'RENEWAL',
       details: {
-        billingName: previous.billing_name || profile.name_complete || profile.email || 'Cliente',
+        billingName:
+          previous.billing_name ||
+          profile.name_complete ||
+          profile.email ||
+          'Cliente',
         taxId: previous.tax_id,
         billingEmail: previous.billing_email || profile.email || '',
         phone: previous.phone || '',
@@ -102,7 +115,8 @@ async function POST__unobserved(request: Request) {
         type: 'billing.alert',
         metadata: {
           title: 'Pedido de renovação criado',
-          description: 'Recebemos o teu pedido de renovação antecipada. Vais receber um email assim que o link de pagamento estiver disponível.',
+          description:
+            'Recebemos o teu pedido de renovação antecipada. Vais receber um email assim que o link de pagamento estiver disponível.',
           href: '/dashboard/billing',
           category: 'renewal',
           requestId: renewal.id,
@@ -136,14 +150,23 @@ async function POST__unobserved(request: Request) {
       error instanceof BillingError &&
       ['SUBSCRIPTION_NOT_ACTIVE', 'SUBSCRIPTION_NOT_FOUND'].includes(error.code)
         ? 409
-        : error instanceof BillingError && error.code === 'CSRF_VALIDATION_FAILED'
+        : error instanceof BillingError &&
+            error.code === 'CSRF_VALIDATION_FAILED'
           ? 403
           : 500;
     return NextResponse.json(
-      { error: error instanceof BillingError ? error.message : 'Não foi possível criar o pedido de renovação.' },
+      {
+        error:
+          error instanceof BillingError
+            ? error.message
+            : 'Não foi possível criar o pedido de renovação.',
+      },
       { status, headers: { 'Cache-Control': 'no-store' } },
     );
   }
 }
 
-export const POST = withApiObservability('/api/billing/renew', POST__unobserved);
+export const POST = withApiObservability(
+  '/api/billing/renew',
+  POST__unobserved,
+);

@@ -12,17 +12,17 @@ A escolha de menor risco é **loader JavaScript + iframe cross-origin**. O formu
 
 ## Auditoria do estado encontrado
 
-| Área | Estado observado | Consequência |
-| --- | --- | --- |
-| Página pública | `/barbershops/{slug}` e fluxo Pro/Enterprise com drawer de marcação | Reutilizar o fluxo, sem duplicar UX/validação. |
-| Dados de marcação | `GET /api/shops/{shopId}/booking-data` | Já aceita `locationId` e filtra catálogo/profissionais segundo as regras da localização. |
-| Slots | `GET /api/shops/{shopId}/slots` | A rota antiga não inclui o mesmo contexto completo de localização/serviço; não deve ser promovida como API pública externa. |
-| Criação | `POST /api/bookings` | Já valida localização no tenant, serviço/profissional e usa RPC atómica específica para localização. |
-| Multi-localização | `locations`, `location_booking_settings`, `location_booking_services`, `location_booking_professionals` | Base para limitar localizações e catálogo por integração. |
-| Segurança de framing | `proxy.ts` permite páginas públicas de barbearia e bloqueia páginas privadas | É uma base, mas não aplica ainda allowlist por integração. |
-| CSP estática | `next.config.ts` deixa as páginas públicas sem `frame-ancestors` restritivo | Tem de ser substituída por política dinâmica na rota de embed, sem abrir o resto do site. |
-| Integrações | Não existia `booking_integrations` nem loader público | Nova fundação necessária. |
-| API externa | Não existe API versionada de booking para terceiros | Adiar até extrair o Booking Engine partilhado. |
+| Área                 | Estado observado                                                                                        | Consequência                                                                                                                |
+| -------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Página pública       | `/barbershops/{slug}` e fluxo Pro/Enterprise com drawer de marcação                                     | Reutilizar o fluxo, sem duplicar UX/validação.                                                                              |
+| Dados de marcação    | `GET /api/shops/{shopId}/booking-data`                                                                  | Já aceita `locationId` e filtra catálogo/profissionais segundo as regras da localização.                                    |
+| Slots                | `GET /api/shops/{shopId}/slots`                                                                         | A rota antiga não inclui o mesmo contexto completo de localização/serviço; não deve ser promovida como API pública externa. |
+| Criação              | `POST /api/bookings`                                                                                    | Já valida localização no tenant, serviço/profissional e usa RPC atómica específica para localização.                        |
+| Multi-localização    | `locations`, `location_booking_settings`, `location_booking_services`, `location_booking_professionals` | Base para limitar localizações e catálogo por integração.                                                                   |
+| Segurança de framing | `proxy.ts` permite páginas públicas de barbearia e bloqueia páginas privadas                            | É uma base, mas não aplica ainda allowlist por integração.                                                                  |
+| CSP estática         | `next.config.ts` deixa as páginas públicas sem `frame-ancestors` restritivo                             | Tem de ser substituída por política dinâmica na rota de embed, sem abrir o resto do site.                                   |
+| Integrações          | Não existia `booking_integrations` nem loader público                                                   | Nova fundação necessária.                                                                                                   |
+| API externa          | Não existe API versionada de booking para terceiros                                                     | Adiar até extrair o Booking Engine partilhado.                                                                              |
 
 ## Decisão
 

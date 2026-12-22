@@ -44,7 +44,11 @@ async function GET__unobserved(request: Request) {
     if (locationId && !canAccessLocation(scope, locationId)) {
       return json({ error: 'You do not have access to this location' }, 403);
     }
-    if (scope.hasLocations && !scope.isOwner && scope.locationIds.length === 0) {
+    if (
+      scope.hasLocations &&
+      !scope.isOwner &&
+      scope.locationIds.length === 0
+    ) {
       return json({ adjustments: [] });
     }
 
@@ -98,7 +102,8 @@ async function POST__unobserved(request: Request) {
     });
     if (!bodyResult.ok) return bodyResult.response;
     const body = bodyResult.value;
-    const locationId = typeof body.locationId === 'string' ? body.locationId : '';
+    const locationId =
+      typeof body.locationId === 'string' ? body.locationId : '';
     const productId = typeof body.productId === 'string' ? body.productId : '';
     const idempotencyKey =
       typeof body.idempotencyKey === 'string' ? body.idempotencyKey : '';
@@ -131,9 +136,19 @@ async function POST__unobserved(request: Request) {
       .maybeSingle();
     if (productError) throw productError;
     if (!product) return json({ error: 'Product not found' }, 404);
-    if (product.track_stock === false) return json({ error: 'Stock tracking is disabled for this product' }, 409);
+    if (product.track_stock === false)
+      return json(
+        { error: 'Stock tracking is disabled for this product' },
+        409,
+      );
     if (product.location_id === null && !scope.isOwner) {
-      return json({ error: 'Only an organization administrator can assign an unassigned product to a location' }, 403);
+      return json(
+        {
+          error:
+            'Only an organization administrator can assign an unassigned product to a location',
+        },
+        403,
+      );
     }
     if (product.location_id !== null && product.location_id !== locationId) {
       return json({ error: 'Product belongs to a different location' }, 409);

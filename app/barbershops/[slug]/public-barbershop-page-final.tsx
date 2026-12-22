@@ -133,10 +133,11 @@ export default function BarbershopPublicPageFinal({
   const shop = initialData as PublicData;
   const { locale } = useLanguage();
   const [activeBookingOffer, setActiveBookingOffer] = useState(bookingOffer);
-  const [activeBookingProfessionalId, setActiveBookingProfessionalId] = useState<string | null>(
-    bookingDefaults?.professionalId ?? null,
+  const [activeBookingProfessionalId, setActiveBookingProfessionalId] =
+    useState<string | null>(bookingDefaults?.professionalId ?? null);
+  const [bookingOpen, setBookingOpen] = useState(
+    Boolean(bookingOffer || bookingDefaults),
   );
-  const [bookingOpen, setBookingOpen] = useState(Boolean(bookingOffer || bookingDefaults));
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(
     bookingOffer?.serviceId ?? bookingDefaults?.serviceId ?? null,
   );
@@ -278,7 +279,11 @@ export default function BarbershopPublicPageFinal({
 
         <section
           className="silentra-section-block mt-6 rounded-3xl p-4 sm:p-5 glassmorphism"
-          aria-label={locale === 'en' ? 'Weekly opening hours' : 'Horário semanal da barbearia'}
+          aria-label={
+            locale === 'en'
+              ? 'Weekly opening hours'
+              : 'Horário semanal da barbearia'
+          }
         >
           <div className="mb-4">
             <h2 className="text-sm font-semibold text-zinc-100">
@@ -292,7 +297,10 @@ export default function BarbershopPublicPageFinal({
           </div>
           <div className="grid min-w-0 gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {WEEKDAY_KEYS.map((dayKey) => {
-              const weekly = normalizeWeeklySchedule(shop.weekly_schedule, shop);
+              const weekly = normalizeWeeklySchedule(
+                shop.weekly_schedule,
+                shop,
+              );
               const day = weekly[dayKey];
               const labels: Record<WeekdayKey, { pt: string; en: string }> = {
                 monday: { pt: 'Segunda-feira', en: 'Monday' },
@@ -311,15 +319,29 @@ export default function BarbershopPublicPageFinal({
                   <p className="text-xs font-semibold text-zinc-200">
                     {labels[dayKey][locale === 'en' ? 'en' : 'pt']}
                   </p>
-                  <p className={`mt-1 text-sm font-semibold ${day.day_off ? 'text-amber-200' : 'text-zinc-100'}`}>
+                  <p
+                    className={`mt-1 text-sm font-semibold ${day.day_off ? 'text-amber-200' : 'text-zinc-100'}`}
+                  >
                     {day.day_off
-                      ? (locale === 'en' ? 'Day off' : 'Folga')
-                      : day.work_intervals.map((item) => `${formatTime(item.start)}–${formatTime(item.end)}`).join(' · ')}
+                      ? locale === 'en'
+                        ? 'Day off'
+                        : 'Folga'
+                      : day.work_intervals
+                          .map(
+                            (item) =>
+                              `${formatTime(item.start)}–${formatTime(item.end)}`,
+                          )
+                          .join(' · ')}
                   </p>
                   {day.break_intervals.length > 0 && (
                     <p className="mt-1 text-[11px] leading-4 text-zinc-500">
                       {locale === 'en' ? 'Breaks: ' : 'Pausas: '}
-                      {day.break_intervals.map((item) => `${formatTime(item.start)}–${formatTime(item.end)}`).join(', ')}
+                      {day.break_intervals
+                        .map(
+                          (item) =>
+                            `${formatTime(item.start)}–${formatTime(item.end)}`,
+                        )
+                        .join(', ')}
                     </p>
                   )}
                 </div>
@@ -544,7 +566,9 @@ export default function BarbershopPublicPageFinal({
         selectedServiceId={selectedServiceId}
         selectedDate={activeBookingOffer?.date}
         selectedTime={activeBookingOffer?.time}
-        selectedProfessionalId={activeBookingOffer?.professionalId ?? activeBookingProfessionalId}
+        selectedProfessionalId={
+          activeBookingOffer?.professionalId ?? activeBookingProfessionalId
+        }
         requireBirthDate={shop.require_birth_date !== false}
         cancellationWindowHours={shop.time_limit_cancellation_hours ?? 24}
         minimumBookingNoticeMinutes={shop.minimum_booking_notice_minutes ?? 0}

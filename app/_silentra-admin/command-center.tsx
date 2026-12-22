@@ -1,7 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import EnterprisePricingConsole from '@/app/silentra-admin/enterprise-pricing/console';
 import GrowthConsole from '@/app/silentra-admin/growth/growth-console';
 import CustomWebsitesAdmin from '@/app/silentra-admin/websites/custom-websites-admin';
@@ -13,32 +19,96 @@ import CommunicationsConsole from './communications-console';
 import ChangelogConsole from './changelog-console';
 import HighRiskConsole from './high-risk-console';
 import {
-  Activity, AlertCircle, ArrowRight, ArrowUpRight, BarChart3, Bell,
-  Building2, CheckCircle2, ChevronRight, CircleDollarSign, Clock3,
-  ExternalLink, FileText, Gauge, Gift, Globe2, LifeBuoy, LockKeyhole,
-  MessageSquareText, RefreshCw, Search, Server, ShieldAlert, TrendingUp,
-  ShieldCheck, Sparkles, Users, Wrench, X, Zap,
+  Activity,
+  AlertCircle,
+  ArrowRight,
+  ArrowUpRight,
+  BarChart3,
+  Bell,
+  Building2,
+  CheckCircle2,
+  ChevronRight,
+  CircleDollarSign,
+  Clock3,
+  ExternalLink,
+  FileText,
+  Gauge,
+  Gift,
+  Globe2,
+  LifeBuoy,
+  LockKeyhole,
+  MessageSquareText,
+  RefreshCw,
+  Search,
+  Server,
+  ShieldAlert,
+  TrendingUp,
+  ShieldCheck,
+  Sparkles,
+  Users,
+  Wrench,
+  X,
+  Zap,
 } from 'lucide-react';
 
-type Section = 'overview' | 'organizations' | 'moderation' | 'incidents' | 'enterprise' | 'growth' | 'websites' | 'loyalty' | 'maintenance' | 'reports' | 'support' | 'communications' | 'changelog' | 'high_risk';
+type Section =
+  | 'overview'
+  | 'organizations'
+  | 'moderation'
+  | 'incidents'
+  | 'enterprise'
+  | 'growth'
+  | 'websites'
+  | 'loyalty'
+  | 'maintenance'
+  | 'reports'
+  | 'support'
+  | 'communications'
+  | 'changelog'
+  | 'high_risk';
 type Shop = {
-  id: string; name: string; slug: string | null; created_at: string | null;
-  plan: 'free' | 'pro' | 'enterprise'; assigned: boolean; expires_at: string | null;
+  id: string;
+  name: string;
+  slug: string | null;
+  created_at: string | null;
+  plan: 'free' | 'pro' | 'enterprise';
+  assigned: boolean;
+  expires_at: string | null;
 };
 type Overview = {
   generatedAt: string;
   stats: {
-    barbershops: number; users: number; owners: number; barbers: number;
-    clients: number; appointments: number; upcomingAppointments: number;
-    activeSubscriptions: number; planAssignments: number; activePaidSubscriptions: number;
+    barbershops: number;
+    users: number;
+    owners: number;
+    barbers: number;
+    clients: number;
+    appointments: number;
+    upcomingAppointments: number;
+    activeSubscriptions: number;
+    planAssignments: number;
+    activePaidSubscriptions: number;
   };
   operations: {
-    openPaymentRequests: number; paymentSentRequests: number; paidManualRequests30d: number;
-    manualRevenue30d: number; manualConversion30d: number; emailFailures: number;
-    manualExpiring7d: number; newShops7d: number; newUsers7d: number;
-    appointmentsNext7d: number; canceledSubscriptions30d: number;
+    openPaymentRequests: number;
+    paymentSentRequests: number;
+    paidManualRequests30d: number;
+    manualRevenue30d: number;
+    manualConversion30d: number;
+    emailFailures: number;
+    manualExpiring7d: number;
+    newShops7d: number;
+    newUsers7d: number;
+    appointmentsNext7d: number;
+    canceledSubscriptions30d: number;
   };
-  activity: Array<{ action: string; label: string; entityLabel: string; detail: string; createdAt: string }>;
+  activity: Array<{
+    action: string;
+    label: string;
+    entityLabel: string;
+    detail: string;
+    createdAt: string;
+  }>;
   plans: { free: number; pro: number; enterprise: number };
   recentShops: Shop[];
 };
@@ -47,75 +117,391 @@ type Report = {
   daily?: Array<{ date: string; appointments: number; revenue: number }>;
 };
 type Observability = {
-  generatedAt: string; overall: 'healthy' | 'degraded' | 'unhealthy';
-  metrics: { requests24h: number; errors5xx24h: number; clientErrors24h: number; errorRate: number; avgLatencyMs: number; p95LatencyMs: number; logSampleCount: number };
-  checks: Array<{ id: string; label: string; ok: boolean; status: string; durationMs: number; detail: string | null; critical: boolean }>;
-  logs: Array<{ id: string; requestId: string; route: string; method: string; statusCode: number; durationMs: number; level: string; errorCode: string | null; createdAt: string }>;
+  generatedAt: string;
+  overall: 'healthy' | 'degraded' | 'unhealthy';
+  metrics: {
+    requests24h: number;
+    errors5xx24h: number;
+    clientErrors24h: number;
+    errorRate: number;
+    avgLatencyMs: number;
+    p95LatencyMs: number;
+    logSampleCount: number;
+  };
+  checks: Array<{
+    id: string;
+    label: string;
+    ok: boolean;
+    status: string;
+    durationMs: number;
+    detail: string | null;
+    critical: boolean;
+  }>;
+  logs: Array<{
+    id: string;
+    requestId: string;
+    route: string;
+    method: string;
+    statusCode: number;
+    durationMs: number;
+    level: string;
+    errorCode: string | null;
+    createdAt: string;
+  }>;
 };
 type ShopDetails = {
   shop: {
-    id: string; name: string; slug: string | null; address: string | null; phone: string | null;
-    email: string | null; allow_online_bookings: boolean | null; is_public_in_directory: boolean;
+    id: string;
+    name: string;
+    slug: string | null;
+    address: string | null;
+    phone: string | null;
+    email: string | null;
+    allow_online_bookings: boolean | null;
+    is_public_in_directory: boolean;
   };
-  owner: { id: string; email: string | null; name_complete: string | null } | null;
-  plan: { effective: 'free' | 'pro' | 'enterprise'; source: string; subscription: { status: string; current_period_end: string | null; cancel_at_period_end: boolean } | null };
-  metrics: { members: number; todayAppointments: number; upcomingAppointments: number; completedAppointments: number; cancelledAppointments: number };
+  owner: {
+    id: string;
+    email: string | null;
+    name_complete: string | null;
+  } | null;
+  plan: {
+    effective: 'free' | 'pro' | 'enterprise';
+    source: string;
+    subscription: {
+      status: string;
+      current_period_end: string | null;
+      cancel_at_period_end: boolean;
+    } | null;
+  };
+  metrics: {
+    members: number;
+    todayAppointments: number;
+    upcomingAppointments: number;
+    completedAppointments: number;
+    cancelledAppointments: number;
+  };
   commercial: {
     available: boolean;
-    contract: { id: string; contract_number: number; status: string; current_version_id: string | null; billing_interval: string; recurring_amount_cents: number; monthly_equivalent_cents: number; discount_amount_cents: number; locations_contracted: number; professionals_contracted: number; starts_at: string; renews_at: string | null; ends_at: string | null; last_payment_status: string } | null;
-    currentVersion: { snapshot: Record<string, unknown>; pricing_result: { lines?: Array<{ name: string; category: string; quantity: number; totalCents: number }>; discounts?: Array<{ name: string; amountCents: number }> } } | null;
-    history: Array<{ id: string; type: string; label: string; detail: string; created_at: string }>; 
-    catalog: { id: string; name: string; status: string; updated_at: string } | null;
-    quotes: Array<{ id: string; quote_number: number; status: string; recipient_name: string; recipient_email: string; valid_until: string; created_at: string }>;
-    invoices: Array<{ id: string; invoice_number: string | null; external_reference: string; status: string; total_cents: number; amount_paid_cents: number; amount_remaining_cents: number; due_at: string | null; created_at: string }>;
-    payments: Array<{ id: string; status: string; amount_cents: number; amount_refunded_cents: number; reference: string | null; paid_at: string | null; created_at: string }>;
-    stripe: { status: string; plan: string | null; priceId: string | null } | null;
+    contract: {
+      id: string;
+      contract_number: number;
+      status: string;
+      current_version_id: string | null;
+      billing_interval: string;
+      recurring_amount_cents: number;
+      monthly_equivalent_cents: number;
+      discount_amount_cents: number;
+      locations_contracted: number;
+      professionals_contracted: number;
+      starts_at: string;
+      renews_at: string | null;
+      ends_at: string | null;
+      last_payment_status: string;
+    } | null;
+    currentVersion: {
+      snapshot: Record<string, unknown>;
+      pricing_result: {
+        lines?: Array<{
+          name: string;
+          category: string;
+          quantity: number;
+          totalCents: number;
+        }>;
+        discounts?: Array<{ name: string; amountCents: number }>;
+      };
+    } | null;
+    history: Array<{
+      id: string;
+      type: string;
+      label: string;
+      detail: string;
+      created_at: string;
+    }>;
+    catalog: {
+      id: string;
+      name: string;
+      status: string;
+      updated_at: string;
+    } | null;
+    quotes: Array<{
+      id: string;
+      quote_number: number;
+      status: string;
+      recipient_name: string;
+      recipient_email: string;
+      valid_until: string;
+      created_at: string;
+    }>;
+    invoices: Array<{
+      id: string;
+      invoice_number: string | null;
+      external_reference: string;
+      status: string;
+      total_cents: number;
+      amount_paid_cents: number;
+      amount_remaining_cents: number;
+      due_at: string | null;
+      created_at: string;
+    }>;
+    payments: Array<{
+      id: string;
+      status: string;
+      amount_cents: number;
+      amount_refunded_cents: number;
+      reference: string | null;
+      paid_at: string | null;
+      created_at: string;
+    }>;
+    stripe: {
+      status: string;
+      plan: string | null;
+      priceId: string | null;
+    } | null;
   };
 };
 
 const nav = [
-  { id: 'overview' as const, label: 'Visão geral', detail: 'Resumo executivo e prioridades.', icon: Gauge },
-  { id: 'organizations' as const, label: 'Organizações', detail: 'Barbearias e respetiva atividade.', icon: Building2 },
-  { id: 'moderation' as const, label: 'Moderação', detail: 'Restrições reversíveis por tenant.', icon: ShieldCheck },
-  { id: 'incidents' as const, label: 'Incidentes', detail: 'Erros, integrações e diagnóstico.', icon: Activity },
-  { id: 'enterprise' as const, label: 'Enterprise e catálogo', detail: 'Catálogo privado, propostas, contratos e faturação.', icon: CircleDollarSign },
-  { id: 'growth' as const, label: 'Growth Intelligence', detail: 'Leads, campanhas, custos e aquisição.', icon: TrendingUp },
-  { id: 'websites' as const, label: 'Sites personalizados', detail: 'Pedidos e projetos de websites.', icon: Globe2 },
-  { id: 'loyalty' as const, label: 'Programa de pontos', detail: 'Membros e ajustes de fidelização.', icon: Gift },
-  { id: 'maintenance' as const, label: 'Manutenção', detail: 'Modo de manutenção e avisos da plataforma.', icon: Wrench },
-  { id: 'reports' as const, label: 'Relatórios', detail: 'Indicadores operacionais e comerciais.', icon: BarChart3 },
-  { id: 'support' as const, label: 'Suporte', detail: 'Pedidos de ajuda e conversas com clientes.', icon: LifeBuoy },
-  { id: 'communications' as const, label: 'Comunicações', detail: 'Comunicados e testes de email.', icon: MessageSquareText },
-  { id: 'changelog' as const, label: 'Changelog', detail: 'Novidades e atualizações da Silentra.', icon: FileText },
-  { id: 'high_risk' as const, label: 'Zona de alto risco', detail: 'Operações sensíveis com validações adicionais.', icon: ShieldAlert },
+  {
+    id: 'overview' as const,
+    label: 'Visão geral',
+    detail: 'Resumo executivo e prioridades.',
+    icon: Gauge,
+  },
+  {
+    id: 'organizations' as const,
+    label: 'Organizações',
+    detail: 'Barbearias e respetiva atividade.',
+    icon: Building2,
+  },
+  {
+    id: 'moderation' as const,
+    label: 'Moderação',
+    detail: 'Restrições reversíveis por tenant.',
+    icon: ShieldCheck,
+  },
+  {
+    id: 'incidents' as const,
+    label: 'Incidentes',
+    detail: 'Erros, integrações e diagnóstico.',
+    icon: Activity,
+  },
+  {
+    id: 'enterprise' as const,
+    label: 'Enterprise e catálogo',
+    detail: 'Catálogo privado, propostas, contratos e faturação.',
+    icon: CircleDollarSign,
+  },
+  {
+    id: 'growth' as const,
+    label: 'Growth Intelligence',
+    detail: 'Leads, campanhas, custos e aquisição.',
+    icon: TrendingUp,
+  },
+  {
+    id: 'websites' as const,
+    label: 'Sites personalizados',
+    detail: 'Pedidos e projetos de websites.',
+    icon: Globe2,
+  },
+  {
+    id: 'loyalty' as const,
+    label: 'Programa de pontos',
+    detail: 'Membros e ajustes de fidelização.',
+    icon: Gift,
+  },
+  {
+    id: 'maintenance' as const,
+    label: 'Manutenção',
+    detail: 'Modo de manutenção e avisos da plataforma.',
+    icon: Wrench,
+  },
+  {
+    id: 'reports' as const,
+    label: 'Relatórios',
+    detail: 'Indicadores operacionais e comerciais.',
+    icon: BarChart3,
+  },
+  {
+    id: 'support' as const,
+    label: 'Suporte',
+    detail: 'Pedidos de ajuda e conversas com clientes.',
+    icon: LifeBuoy,
+  },
+  {
+    id: 'communications' as const,
+    label: 'Comunicações',
+    detail: 'Comunicados e testes de email.',
+    icon: MessageSquareText,
+  },
+  {
+    id: 'changelog' as const,
+    label: 'Changelog',
+    detail: 'Novidades e atualizações da Silentra.',
+    icon: FileText,
+  },
+  {
+    id: 'high_risk' as const,
+    label: 'Zona de alto risco',
+    detail: 'Operações sensíveis com validações adicionais.',
+    icon: ShieldAlert,
+  },
 ];
-const activeNav = 'border border-emerald-300/15 bg-emerald-300/[0.09] text-white shadow-[inset_2px_0_0_rgba(110,231,183,0.8)]';
-const idleNav = 'border border-transparent text-zinc-500 hover:bg-white/[0.04] hover:text-zinc-200';
+const activeNav =
+  'border border-emerald-300/15 bg-emerald-300/[0.09] text-white shadow-[inset_2px_0_0_rgba(110,231,183,0.8)]';
+const idleNav =
+  'border border-transparent text-zinc-500 hover:bg-white/[0.04] hover:text-zinc-200';
 const legacy = (_tab: string) => '/silentra-admin';
-const n = (value: number | undefined) => (Number.isFinite(value) ? Number(value) : 0).toLocaleString('pt-PT');
-const eur = (value: number | undefined) => new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(Number.isFinite(value) ? Number(value) : 0);
-const shortDate = (value: string | null | undefined) => value ? new Intl.DateTimeFormat('pt-PT', { dateStyle: 'medium' }).format(new Date(value)) : '—';
-const dateTime = (value: string | null | undefined) => value ? new Intl.DateTimeFormat('pt-PT', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)) : '—';
-const planName = (plan: string) => plan === 'enterprise' ? 'Enterprise' : plan === 'pro' ? 'Pro' : 'Free';
+const n = (value: number | undefined) =>
+  (Number.isFinite(value) ? Number(value) : 0).toLocaleString('pt-PT');
+const eur = (value: number | undefined) =>
+  new Intl.NumberFormat('pt-PT', {
+    style: 'currency',
+    currency: 'EUR',
+    maximumFractionDigits: 0,
+  }).format(Number.isFinite(value) ? Number(value) : 0);
+const shortDate = (value: string | null | undefined) =>
+  value
+    ? new Intl.DateTimeFormat('pt-PT', { dateStyle: 'medium' }).format(
+        new Date(value),
+      )
+    : '—';
+const dateTime = (value: string | null | undefined) =>
+  value
+    ? new Intl.DateTimeFormat('pt-PT', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      }).format(new Date(value))
+    : '—';
+const planName = (plan: string) =>
+  plan === 'enterprise' ? 'Enterprise' : plan === 'pro' ? 'Pro' : 'Free';
 
-function Panel({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <section className={'rounded-[24px] border border-white/[0.075] bg-[#111715]/90 shadow-[0_16px_60px_rgba(0,0,0,0.18)] ' + className}>{children}</section>;
+function Panel({
+  children,
+  className = '',
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section
+      className={
+        'rounded-[24px] border border-white/[0.075] bg-[#111715]/90 shadow-[0_16px_60px_rgba(0,0,0,0.18)] ' +
+        className
+      }
+    >
+      {children}
+    </section>
+  );
 }
-function Metric({ label, value, note, icon: Icon, tone = 'default' }: { label: string; value: string; note: string; icon: typeof Activity; tone?: 'default' | 'good' | 'warning' | 'danger' }) {
-  const iconClass = tone === 'good' ? 'bg-emerald-300/10 text-emerald-300' : tone === 'warning' ? 'bg-amber-300/10 text-amber-300' : tone === 'danger' ? 'bg-rose-300/10 text-rose-300' : 'bg-white/[0.06] text-zinc-300';
-  return <Panel className="p-4 sm:p-5"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-xs font-medium text-zinc-500">{label}</p><p className="mt-3 text-2xl font-semibold tracking-tight text-white tabular-nums sm:text-[30px]">{value}</p><p className="mt-1.5 text-[11px] leading-5 text-zinc-600">{note}</p></div><span className={'flex size-10 shrink-0 items-center justify-center rounded-2xl ' + iconClass}><Icon className="size-[18px]" /></span></div></Panel>;
+function Metric({
+  label,
+  value,
+  note,
+  icon: Icon,
+  tone = 'default',
+}: {
+  label: string;
+  value: string;
+  note: string;
+  icon: typeof Activity;
+  tone?: 'default' | 'good' | 'warning' | 'danger';
+}) {
+  const iconClass =
+    tone === 'good'
+      ? 'bg-emerald-300/10 text-emerald-300'
+      : tone === 'warning'
+        ? 'bg-amber-300/10 text-amber-300'
+        : tone === 'danger'
+          ? 'bg-rose-300/10 text-rose-300'
+          : 'bg-white/[0.06] text-zinc-300';
+  return (
+    <Panel className="p-4 sm:p-5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs font-medium text-zinc-500">{label}</p>
+          <p className="mt-3 text-2xl font-semibold tracking-tight text-white tabular-nums sm:text-[30px]">
+            {value}
+          </p>
+          <p className="mt-1.5 text-[11px] leading-5 text-zinc-600">{note}</p>
+        </div>
+        <span
+          className={
+            'flex size-10 shrink-0 items-center justify-center rounded-2xl ' +
+            iconClass
+          }
+        >
+          <Icon className="size-[18px]" />
+        </span>
+      </div>
+    </Panel>
+  );
 }
 function Status({ value }: { value: Observability['overall'] }) {
-  const text = value === 'healthy' ? 'Operacional' : value === 'unhealthy' ? 'Incidente' : 'Atenção';
-  const styles = value === 'healthy' ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200' : value === 'unhealthy' ? 'border-rose-400/20 bg-rose-400/10 text-rose-200' : 'border-amber-400/20 bg-amber-400/10 text-amber-200';
-  const dot = value === 'healthy' ? 'bg-emerald-300' : value === 'unhealthy' ? 'bg-rose-300' : 'bg-amber-300';
-  return <span className={'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-semibold ' + styles}><span className={'size-1.5 rounded-full ' + dot} />{text}</span>;
+  const text =
+    value === 'healthy'
+      ? 'Operacional'
+      : value === 'unhealthy'
+        ? 'Incidente'
+        : 'Atenção';
+  const styles =
+    value === 'healthy'
+      ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200'
+      : value === 'unhealthy'
+        ? 'border-rose-400/20 bg-rose-400/10 text-rose-200'
+        : 'border-amber-400/20 bg-amber-400/10 text-amber-200';
+  const dot =
+    value === 'healthy'
+      ? 'bg-emerald-300'
+      : value === 'unhealthy'
+        ? 'bg-rose-300'
+        : 'bg-amber-300';
+  return (
+    <span
+      className={
+        'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-semibold ' +
+        styles
+      }
+    >
+      <span className={'size-1.5 rounded-full ' + dot} />
+      {text}
+    </span>
+  );
 }
-function Heading({ eyebrow, title, description, action }: { eyebrow: string; title: string; description: string; action?: ReactNode }) {
-  return <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-300/70">{eyebrow}</p><h2 className="mt-1 text-xl font-semibold tracking-tight text-white sm:text-2xl">{title}</h2><p className="mt-1 max-w-2xl text-sm leading-6 text-zinc-500">{description}</p></div>{action}</div>;
+function Heading({
+  eyebrow,
+  title,
+  description,
+  action,
+}: {
+  eyebrow: string;
+  title: string;
+  description: string;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-300/70">
+          {eyebrow}
+        </p>
+        <h2 className="mt-1 text-xl font-semibold tracking-tight text-white sm:text-2xl">
+          {title}
+        </h2>
+        <p className="mt-1 max-w-2xl text-sm leading-6 text-zinc-500">
+          {description}
+        </p>
+      </div>
+      {action}
+    </div>
+  );
 }
 
-export default function SilentraAdminCommandCenter({ adminEmail }: { adminEmail: string | null }) {
+export default function SilentraAdminCommandCenter({
+  adminEmail,
+}: {
+  adminEmail: string | null;
+}) {
   const [section, setSection] = useState<Section>('overview');
   const [overview, setOverview] = useState<Overview | null>(null);
   const [report, setReport] = useState<Report | null>(null);
@@ -138,26 +524,43 @@ export default function SilentraAdminCommandCenter({ adminEmail }: { adminEmail:
     setError(null);
     try {
       const results = await Promise.all([
-        fetch('/api/silentra-admin/overview?q=' + encodeURIComponent(query), { cache: 'no-store' }),
+        fetch('/api/silentra-admin/overview?q=' + encodeURIComponent(query), {
+          cache: 'no-store',
+        }),
         fetch('/api/silentra-admin/reports?days=30', { cache: 'no-store' }),
         fetch('/api/silentra-admin/observability', { cache: 'no-store' }),
       ]);
-      const overviewData = await results[0].json() as Overview & { error?: string };
-      if (!results[0].ok || !overviewData.stats) throw new Error(overviewData.error || 'Não foi possível carregar a visão geral.');
+      const overviewData = (await results[0].json()) as Overview & {
+        error?: string;
+      };
+      if (!results[0].ok || !overviewData.stats)
+        throw new Error(
+          overviewData.error || 'Não foi possível carregar a visão geral.',
+        );
       setOverview(overviewData);
-      const reportsData = await results[1].json() as { report?: Report };
-      setReport(results[1].ok ? reportsData.report ?? null : null);
-      const healthData = await results[2].json() as Observability;
-      setHealth(results[2].ok && healthData.metrics && Array.isArray(healthData.checks) ? healthData : null);
+      const reportsData = (await results[1].json()) as { report?: Report };
+      setReport(results[1].ok ? (reportsData.report ?? null) : null);
+      const healthData = (await results[2].json()) as Observability;
+      setHealth(
+        results[2].ok && healthData.metrics && Array.isArray(healthData.checks)
+          ? healthData
+          : null,
+      );
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : 'Erro inesperado ao carregar a consola.');
+      setError(
+        loadError instanceof Error
+          ? loadError.message
+          : 'Erro inesperado ao carregar a consola.',
+      );
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
   }, []);
 
-  useEffect(() => { void load(''); }, [load]);
+  useEffect(() => {
+    void load('');
+  }, [load]);
 
   const openShop = useCallback(async (shop: Shop) => {
     setSelectedShop(shop);
@@ -167,132 +570,1045 @@ export default function SilentraAdminCommandCenter({ adminEmail }: { adminEmail:
     setReason('');
     setFeedback(null);
     try {
-      const response = await fetch('/api/silentra-admin/shop?barbershopId=' + encodeURIComponent(shop.id), { cache: 'no-store' });
-      const payload = await response.json() as { shop?: ShopDetails['shop']; owner?: ShopDetails['owner']; plan?: ShopDetails['plan']; metrics?: ShopDetails['metrics']; commercial: ShopDetails['commercial']; error?: string };
-      if (!response.ok || !payload.shop || !payload.plan || !payload.metrics) throw new Error(payload.error || 'Não foi possível abrir a organização.');
-      setDetails({ shop: payload.shop, owner: payload.owner ?? null, plan: payload.plan, metrics: payload.metrics, commercial: payload.commercial });
+      const response = await fetch(
+        '/api/silentra-admin/shop?barbershopId=' + encodeURIComponent(shop.id),
+        { cache: 'no-store' },
+      );
+      const payload = (await response.json()) as {
+        shop?: ShopDetails['shop'];
+        owner?: ShopDetails['owner'];
+        plan?: ShopDetails['plan'];
+        metrics?: ShopDetails['metrics'];
+        commercial: ShopDetails['commercial'];
+        error?: string;
+      };
+      if (!response.ok || !payload.shop || !payload.plan || !payload.metrics)
+        throw new Error(
+          payload.error || 'Não foi possível abrir a organização.',
+        );
+      setDetails({
+        shop: payload.shop,
+        owner: payload.owner ?? null,
+        plan: payload.plan,
+        metrics: payload.metrics,
+        commercial: payload.commercial,
+      });
     } catch (openError) {
-      setFeedback(openError instanceof Error ? openError.message : 'Erro ao carregar a organização.');
+      setFeedback(
+        openError instanceof Error
+          ? openError.message
+          : 'Erro ao carregar a organização.',
+      );
     } finally {
       setDetailLoading(false);
     }
   }, []);
 
-  const moderate = useCallback(async (action: 'directory_visibility' | 'online_bookings', enabled: boolean) => {
-    if (!selectedShop || !details) return;
-    if (reason.trim().length < 8) { setFeedback('Regista um motivo com pelo menos 8 caracteres.'); return; }
-    const key = action + ':' + enabled;
-    setSavingAction(key);
-    setFeedback(null);
-    try {
-      const response = await fetch('/api/silentra-admin/moderation', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ barbershopId: selectedShop.id, action, enabled, reason: reason.trim() }),
-      });
-      const payload = await response.json() as { ok?: boolean; state?: Pick<ShopDetails['shop'], 'allow_online_bookings' | 'is_public_in_directory'>; error?: string };
-      if (!response.ok || !payload.ok || !payload.state) throw new Error(payload.error || 'Não foi possível atualizar a moderação.');
-      setDetails((current) => current ? { ...current, shop: { ...current.shop, ...payload.state } } : current);
-      setFeedback('Alteração aplicada e registada na auditoria.');
-      await load(search);
-    } catch (saveError) {
-      setFeedback(saveError instanceof Error ? saveError.message : 'Erro ao atualizar a moderação.');
-    } finally {
-      setSavingAction(null);
-    }
-  }, [details, load, reason, search, selectedShop]);
+  const moderate = useCallback(
+    async (
+      action: 'directory_visibility' | 'online_bookings',
+      enabled: boolean,
+    ) => {
+      if (!selectedShop || !details) return;
+      if (reason.trim().length < 8) {
+        setFeedback('Regista um motivo com pelo menos 8 caracteres.');
+        return;
+      }
+      const key = action + ':' + enabled;
+      setSavingAction(key);
+      setFeedback(null);
+      try {
+        const response = await fetch('/api/silentra-admin/moderation', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            barbershopId: selectedShop.id,
+            action,
+            enabled,
+            reason: reason.trim(),
+          }),
+        });
+        const payload = (await response.json()) as {
+          ok?: boolean;
+          state?: Pick<
+            ShopDetails['shop'],
+            'allow_online_bookings' | 'is_public_in_directory'
+          >;
+          error?: string;
+        };
+        if (!response.ok || !payload.ok || !payload.state)
+          throw new Error(
+            payload.error || 'Não foi possível atualizar a moderação.',
+          );
+        setDetails((current) =>
+          current
+            ? { ...current, shop: { ...current.shop, ...payload.state } }
+            : current,
+        );
+        setFeedback('Alteração aplicada e registada na auditoria.');
+        await load(search);
+      } catch (saveError) {
+        setFeedback(
+          saveError instanceof Error
+            ? saveError.message
+            : 'Erro ao atualizar a moderação.',
+        );
+      } finally {
+        setSavingAction(null);
+      }
+    },
+    [details, load, reason, search, selectedShop],
+  );
 
   const priorities = useMemo(() => {
-    const items: Array<{ title: string; detail: string; tone: 'danger' | 'warning' | 'neutral'; href: string }> = [];
-    if (health?.overall === 'unhealthy') items.push({ title: 'API com estado crítico', detail: 'Uma dependência essencial ou a base de dados não respondeu.', tone: 'danger', href: legacy('api_health') });
-    else if (health?.overall === 'degraded') items.push({ title: 'Verificações com avisos', detail: 'Há componentes ou integrações que precisam de revisão.', tone: 'warning', href: legacy('api_health') });
-    if ((overview?.operations.emailFailures ?? 0) > 0) items.push({ title: 'Falhas de email por tratar', detail: n(overview?.operations.emailFailures) + ' envios apresentam erros.', tone: 'warning', href: legacy('diagnostics') });
-    if ((overview?.operations.openPaymentRequests ?? 0) > 0) items.push({ title: 'Pedidos de pagamento pendentes', detail: n(overview?.operations.openPaymentRequests) + ' pedidos precisam de decisão.', tone: 'neutral', href: legacy('payment_requests') });
-    if (!items.length) items.push({ title: 'Sem alertas prioritários', detail: 'Não foram detetados bloqueios nos sinais monitorizados.', tone: 'neutral', href: legacy('diagnostics') });
+    const items: Array<{
+      title: string;
+      detail: string;
+      tone: 'danger' | 'warning' | 'neutral';
+      href: string;
+    }> = [];
+    if (health?.overall === 'unhealthy')
+      items.push({
+        title: 'API com estado crítico',
+        detail: 'Uma dependência essencial ou a base de dados não respondeu.',
+        tone: 'danger',
+        href: legacy('api_health'),
+      });
+    else if (health?.overall === 'degraded')
+      items.push({
+        title: 'Verificações com avisos',
+        detail: 'Há componentes ou integrações que precisam de revisão.',
+        tone: 'warning',
+        href: legacy('api_health'),
+      });
+    if ((overview?.operations.emailFailures ?? 0) > 0)
+      items.push({
+        title: 'Falhas de email por tratar',
+        detail:
+          n(overview?.operations.emailFailures) + ' envios apresentam erros.',
+        tone: 'warning',
+        href: legacy('diagnostics'),
+      });
+    if ((overview?.operations.openPaymentRequests ?? 0) > 0)
+      items.push({
+        title: 'Pedidos de pagamento pendentes',
+        detail:
+          n(overview?.operations.openPaymentRequests) +
+          ' pedidos precisam de decisão.',
+        tone: 'neutral',
+        href: legacy('payment_requests'),
+      });
+    if (!items.length)
+      items.push({
+        title: 'Sem alertas prioritários',
+        detail: 'Não foram detetados bloqueios nos sinais monitorizados.',
+        tone: 'neutral',
+        href: legacy('diagnostics'),
+      });
     return items;
   }, [health, overview]);
 
   const chartDays = report?.daily?.slice(-14) ?? [];
-  const maxAppointments = Math.max(1, ...chartDays.map((item) => item.appointments));
+  const maxAppointments = Math.max(
+    1,
+    ...chartDays.map((item) => item.appointments),
+  );
 
   return (
     <main className="min-h-screen bg-[#080c0a] text-zinc-100 selection:bg-emerald-300/20">
-      <div className="pointer-events-none fixed inset-0 -z-0 overflow-hidden"><div className="absolute -left-40 -top-40 size-[520px] rounded-full bg-emerald-500/[0.07] blur-[120px]" /><div className="absolute right-0 top-[30%] size-[420px] rounded-full bg-teal-500/[0.035] blur-[120px]" /></div>
+      <div className="pointer-events-none fixed inset-0 -z-0 overflow-hidden">
+        <div className="absolute -left-40 -top-40 size-[520px] rounded-full bg-emerald-500/[0.07] blur-[120px]" />
+        <div className="absolute right-0 top-[30%] size-[420px] rounded-full bg-teal-500/[0.035] blur-[120px]" />
+      </div>
       <div className="relative mx-auto grid min-h-screen w-full max-w-[1740px] gap-4 px-3 py-3 sm:px-5 sm:py-5 lg:grid-cols-[252px_minmax(0,1fr)] lg:gap-6 lg:px-7">
         <aside className="h-fit rounded-[26px] border border-white/[0.075] bg-[#0f1512]/95 p-3 shadow-[0_24px_70px_rgba(0,0,0,0.28)] lg:sticky lg:top-5">
-          <div className="flex items-center gap-3 px-3 py-3"><div className="flex size-10 items-center justify-center rounded-2xl border border-emerald-300/20 bg-emerald-300/[0.09] text-emerald-200"><Sparkles className="size-[18px]" /></div><div className="min-w-0"><p className="text-sm font-semibold tracking-tight text-white">Silentra</p><p className="mt-0.5 text-[9px] font-semibold uppercase tracking-[0.2em] text-zinc-600">Control plane</p></div><span className="ml-auto rounded-full border border-emerald-300/15 bg-emerald-300/[0.06] px-2 py-1 text-[9px] font-semibold uppercase tracking-wider text-emerald-200/80">Admin</span></div>
+          <div className="flex items-center gap-3 px-3 py-3">
+            <div className="flex size-10 items-center justify-center rounded-2xl border border-emerald-300/20 bg-emerald-300/[0.09] text-emerald-200">
+              <Sparkles className="size-[18px]" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold tracking-tight text-white">
+                Silentra
+              </p>
+              <p className="mt-0.5 text-[9px] font-semibold uppercase tracking-[0.2em] text-zinc-600">
+                Control plane
+              </p>
+            </div>
+            <span className="ml-auto rounded-full border border-emerald-300/15 bg-emerald-300/[0.06] px-2 py-1 text-[9px] font-semibold uppercase tracking-wider text-emerald-200/80">
+              Admin
+            </span>
+          </div>
           <div className="my-3 h-px bg-white/[0.06]" />
-          <p className="px-3 pb-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-zinc-600">Operação</p>
-          <nav aria-label="Navegação da Silentra Admin" className="grid max-h-[min(68vh,720px)] grid-cols-2 gap-1.5 overflow-y-auto pr-1 lg:grid-cols-1">
-            {nav.map((item) => { const Icon = item.icon; const selected = section === item.id; return <button key={item.id} type="button" onClick={() => setSection(item.id)} aria-current={selected ? 'page' : undefined} className={'group flex min-h-10 items-center gap-3 rounded-xl px-3 text-left transition-colors duration-150 ' + (selected ? activeNav : idleNav)}><Icon className={'size-4 shrink-0 ' + (selected ? 'text-emerald-200' : 'text-zinc-600 group-hover:text-zinc-300')} /><span className="min-w-0 flex-1 text-xs font-medium">{item.label}</span>{selected ? <ChevronRight className="size-3 text-emerald-300/70" /> : null}</button>; })}
+          <p className="px-3 pb-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-zinc-600">
+            Operação
+          </p>
+          <nav
+            aria-label="Navegação da Silentra Admin"
+            className="grid max-h-[min(68vh,720px)] grid-cols-2 gap-1.5 overflow-y-auto pr-1 lg:grid-cols-1"
+          >
+            {nav.map((item) => {
+              const Icon = item.icon;
+              const selected = section === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setSection(item.id)}
+                  aria-current={selected ? 'page' : undefined}
+                  className={
+                    'group flex min-h-10 items-center gap-3 rounded-xl px-3 text-left transition-colors duration-150 ' +
+                    (selected ? activeNav : idleNav)
+                  }
+                >
+                  <Icon
+                    className={
+                      'size-4 shrink-0 ' +
+                      (selected
+                        ? 'text-emerald-200'
+                        : 'text-zinc-600 group-hover:text-zinc-300')
+                    }
+                  />
+                  <span className="min-w-0 flex-1 text-xs font-medium">
+                    {item.label}
+                  </span>
+                  {selected ? (
+                    <ChevronRight className="size-3 text-emerald-300/70" />
+                  ) : null}
+                </button>
+              );
+            })}
           </nav>
           <div className="my-4 h-px bg-white/[0.06]" />
-          <div className="mt-5 rounded-2xl border border-white/[0.06] bg-black/20 p-3"><div className="flex items-center gap-2 text-[10px] font-semibold text-zinc-400"><ShieldCheck className="size-3.5 text-emerald-300" />Sessão administrativa</div><p className="mt-2 truncate text-[11px] text-zinc-500" title={adminEmail ?? undefined}>{adminEmail ?? 'Identidade verificada'}</p><p className="mt-1 text-[9px] text-zinc-700">Acesso restrito à identidade autorizada.</p></div>
+          <div className="mt-5 rounded-2xl border border-white/[0.06] bg-black/20 p-3">
+            <div className="flex items-center gap-2 text-[10px] font-semibold text-zinc-400">
+              <ShieldCheck className="size-3.5 text-emerald-300" />
+              Sessão administrativa
+            </div>
+            <p
+              className="mt-2 truncate text-[11px] text-zinc-500"
+              title={adminEmail ?? undefined}
+            >
+              {adminEmail ?? 'Identidade verificada'}
+            </p>
+            <p className="mt-1 text-[9px] text-zinc-700">
+              Acesso restrito à identidade autorizada.
+            </p>
+          </div>
         </aside>
 
         <div className="min-w-0">
           <header className="mb-5 flex flex-col gap-4 rounded-[26px] border border-white/[0.075] bg-[#0f1512]/90 p-4 shadow-[0_16px_50px_rgba(0,0,0,0.16)] sm:flex-row sm:items-center sm:justify-between sm:p-5">
-            <div className="min-w-0"><p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-300/70">Silentra · Administração de plataforma</p><h1 className="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-[28px]">{nav.find((item) => item.id === section)?.label}</h1><p className="mt-1 text-xs leading-5 text-zinc-500">{nav.find((item) => item.id === section)?.detail}</p></div>
-            <div className="flex flex-wrap items-center gap-2">{health ? <Status value={health.overall} /> : <span className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[11px] text-zinc-500">A verificar estado</span>}<button type="button" onClick={() => void load(search)} disabled={refreshing} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.045] px-3 text-xs font-semibold text-zinc-200 transition-colors hover:bg-white/[0.08] disabled:opacity-50"><RefreshCw className={'size-3.5 ' + (refreshing ? 'animate-spin' : '')} />Atualizar</button></div>
+            <div className="min-w-0">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-300/70">
+                Silentra · Administração de plataforma
+              </p>
+              <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-[28px]">
+                {nav.find((item) => item.id === section)?.label}
+              </h1>
+              <p className="mt-1 text-xs leading-5 text-zinc-500">
+                {nav.find((item) => item.id === section)?.detail}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {health ? (
+                <Status value={health.overall} />
+              ) : (
+                <span className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[11px] text-zinc-500">
+                  A verificar estado
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => void load(search)}
+                disabled={refreshing}
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.045] px-3 text-xs font-semibold text-zinc-200 transition-colors hover:bg-white/[0.08] disabled:opacity-50"
+              >
+                <RefreshCw
+                  className={'size-3.5 ' + (refreshing ? 'animate-spin' : '')}
+                />
+                Atualizar
+              </button>
+            </div>
           </header>
 
-          {error ? <div role="alert" className="mb-4 flex items-center gap-3 rounded-2xl border border-rose-400/20 bg-rose-400/[0.06] p-4 text-sm text-rose-200"><AlertCircle className="size-4 shrink-0" />{error}</div> : null}
-          {loading && !overview ? <div className="space-y-4"><div className="h-36 animate-pulse rounded-[26px] border border-white/[0.06] bg-white/[0.025]" /><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[0,1,2,3].map((item) => <div key={item} className="h-32 animate-pulse rounded-[24px] border border-white/[0.06] bg-white/[0.025]" />)}</div><div className="h-72 animate-pulse rounded-[26px] border border-white/[0.06] bg-white/[0.025]" /></div> : null}
-
-          {overview && section === 'overview' ? <div className="space-y-5">
-            <section className="relative overflow-hidden rounded-[26px] border border-emerald-300/15 bg-[linear-gradient(115deg,rgba(16,54,39,0.6),rgba(17,23,21,0.94)_55%,rgba(17,23,21,0.85))] p-5 sm:p-7">
-              <div className="pointer-events-none absolute -right-10 -top-24 size-72 rounded-full border border-emerald-200/[0.06] bg-emerald-300/[0.025]" />
-              <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between"><div className="max-w-2xl"><div className="inline-flex items-center gap-2 rounded-full border border-emerald-200/15 bg-black/15 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-100/80"><Zap className="size-3.5" />Centro de operações</div><h2 className="mt-4 text-2xl font-semibold tracking-tight text-white sm:text-3xl">Tudo sob controlo.<br className="hidden sm:block" /> Uma plataforma, uma visão.</h2><p className="mt-2 max-w-xl text-sm leading-6 text-emerald-50/55">Acompanha o crescimento, identifica problemas e gere os tenants da Silentra sem saltar entre ferramentas.</p></div><div className="flex flex-wrap gap-2"><Link href="/silentra-admin" className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-emerald-300 px-4 text-xs font-bold text-[#07120d] hover:bg-emerald-200">Abrir relatórios<ArrowUpRight className="size-3.5" /></Link><Link href={legacy('diagnostics')} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-4 text-xs font-semibold text-zinc-200 hover:bg-white/[0.08]">Diagnóstico técnico<ArrowRight className="size-3.5" /></Link></div></div>
-            </section>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <Metric label="Organizações" value={n(overview.stats.barbershops)} note={'+' + n(overview.operations.newShops7d) + ' nos últimos 7 dias'} icon={Building2} />
-              <Metric label="Contas e perfis" value={n(overview.stats.users)} note={n(overview.stats.clients) + ' clientes · ' + n(overview.stats.owners + overview.stats.barbers) + ' equipa e proprietários'} icon={Users} />
-              <Metric label="Subscrições pagas ativas" value={n(overview.stats.activePaidSubscriptions)} note={n(overview.plans.enterprise) + ' Enterprise · ' + n(overview.plans.pro) + ' Pro'} icon={CircleDollarSign} tone="good" />
-              <Metric label="Marcações futuras" value={n(overview.stats.upcomingAppointments)} note={n(overview.operations.appointmentsNext7d) + ' previstas nos próximos 7 dias'} icon={Clock3} />
+          {error ? (
+            <div
+              role="alert"
+              className="mb-4 flex items-center gap-3 rounded-2xl border border-rose-400/20 bg-rose-400/[0.06] p-4 text-sm text-rose-200"
+            >
+              <AlertCircle className="size-4 shrink-0" />
+              {error}
             </div>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <Metric label="Pagamentos pendentes" value={n(overview.operations.openPaymentRequests)} note="Pedidos à espera de decisão." icon={CircleDollarSign} tone={overview.operations.openPaymentRequests > 0 ? 'warning' : 'good'} />
-              <Metric label="Falhas de email" value={n(overview.operations.emailFailures)} note="Envios que precisam de revisão." icon={AlertCircle} tone={overview.operations.emailFailures > 0 ? 'danger' : 'good'} />
-              <Metric label="Renovações a expirar" value={n(overview.operations.manualExpiring7d)} note="Subscrições nos próximos 7 dias." icon={Clock3} tone={overview.operations.manualExpiring7d > 0 ? 'warning' : 'default'} />
-              <Metric label="Cancelamentos" value={n(overview.operations.canceledSubscriptions30d)} note="Subscrições canceladas em 30 dias." icon={Activity} />
+          ) : null}
+          {loading && !overview ? (
+            <div className="space-y-4">
+              <div className="h-36 animate-pulse rounded-[26px] border border-white/[0.06] bg-white/[0.025]" />
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                {[0, 1, 2, 3].map((item) => (
+                  <div
+                    key={item}
+                    className="h-32 animate-pulse rounded-[24px] border border-white/[0.06] bg-white/[0.025]"
+                  />
+                ))}
+              </div>
+              <div className="h-72 animate-pulse rounded-[26px] border border-white/[0.06] bg-white/[0.025]" />
             </div>
-            <div className="grid gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.8fr)]">
-              <Panel className="p-4 sm:p-5"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">Atividade recente</p><h3 className="mt-1 text-base font-semibold text-white">Evolução da plataforma</h3></div><span className="rounded-full border border-white/[0.07] px-2.5 py-1 text-[10px] text-zinc-500">Últimos 14 dias</span></div>
-                {chartDays.length ? <><div className="mt-6 flex h-40 items-end gap-1.5 sm:gap-2">{chartDays.map((day) => <div key={day.date} className="group flex min-w-0 flex-1 flex-col items-center justify-end gap-2"><div className="w-full rounded-t-md bg-emerald-300/70 transition-colors group-hover:bg-emerald-200" style={{ height: Math.max(4, (day.appointments / maxAppointments) * 112) + 'px' }} title={n(day.appointments) + ' marcações'} /><span className="text-[9px] text-zinc-700">{day.date.slice(8,10)}</span></div>)}</div><div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3"><span className="flex items-center gap-2 text-[10px] text-zinc-500"><span className="size-2 rounded-sm bg-emerald-300/70" />Marcações por dia</span><span className="text-[10px] text-zinc-600">{n(chartDays.reduce((sum, day) => sum + day.appointments, 0))} no período apresentado</span></div></> : <div className="mt-5 rounded-2xl border border-dashed border-white/10 p-8 text-center text-xs text-zinc-600">Os dados de evolução ainda não estão disponíveis.</div>}</Panel>
-              <Panel className="p-4 sm:p-5"><div className="flex items-center justify-between gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">Fila de atenção</p><h3 className="mt-1 text-base font-semibold text-white">Prioridades operacionais</h3></div><Bell className="size-4 text-zinc-600" /></div><div className="mt-4 space-y-2.5">{priorities.map((item, index) => <Link key={item.title + index} href={item.href} className="flex items-start gap-3 rounded-2xl border border-white/[0.06] bg-black/15 p-3 transition-colors hover:border-white/10 hover:bg-white/[0.035]"><span className={'mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl ' + (item.tone === 'danger' ? 'bg-rose-300/10 text-rose-200' : item.tone === 'warning' ? 'bg-amber-300/10 text-amber-200' : 'bg-white/[0.05] text-zinc-400')}>{item.tone === 'danger' ? <AlertCircle className="size-4" /> : item.tone === 'warning' ? <ShieldAlert className="size-4" /> : <CheckCircle2 className="size-4" />}</span><span className="min-w-0 flex-1"><span className="block text-xs font-semibold text-zinc-200">{item.title}</span><span className="mt-1 block text-[11px] leading-5 text-zinc-600">{item.detail}</span></span><ChevronRight className="mt-2 size-3.5 shrink-0 text-zinc-700" /></Link>)}</div></Panel>
+          ) : null}
+
+          {overview && section === 'overview' ? (
+            <div className="space-y-5">
+              <section className="relative overflow-hidden rounded-[26px] border border-emerald-300/15 bg-[linear-gradient(115deg,rgba(16,54,39,0.6),rgba(17,23,21,0.94)_55%,rgba(17,23,21,0.85))] p-5 sm:p-7">
+                <div className="pointer-events-none absolute -right-10 -top-24 size-72 rounded-full border border-emerald-200/[0.06] bg-emerald-300/[0.025]" />
+                <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+                  <div className="max-w-2xl">
+                    <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200/15 bg-black/15 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-100/80">
+                      <Zap className="size-3.5" />
+                      Centro de operações
+                    </div>
+                    <h2 className="mt-4 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+                      Tudo sob controlo.
+                      <br className="hidden sm:block" /> Uma plataforma, uma
+                      visão.
+                    </h2>
+                    <p className="mt-2 max-w-xl text-sm leading-6 text-emerald-50/55">
+                      Acompanha o crescimento, identifica problemas e gere os
+                      tenants da Silentra sem saltar entre ferramentas.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Link
+                      href="/silentra-admin"
+                      className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-emerald-300 px-4 text-xs font-bold text-[#07120d] hover:bg-emerald-200"
+                    >
+                      Abrir relatórios
+                      <ArrowUpRight className="size-3.5" />
+                    </Link>
+                    <Link
+                      href={legacy('diagnostics')}
+                      className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-4 text-xs font-semibold text-zinc-200 hover:bg-white/[0.08]"
+                    >
+                      Diagnóstico técnico
+                      <ArrowRight className="size-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              </section>
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <Metric
+                  label="Organizações"
+                  value={n(overview.stats.barbershops)}
+                  note={
+                    '+' +
+                    n(overview.operations.newShops7d) +
+                    ' nos últimos 7 dias'
+                  }
+                  icon={Building2}
+                />
+                <Metric
+                  label="Contas e perfis"
+                  value={n(overview.stats.users)}
+                  note={
+                    n(overview.stats.clients) +
+                    ' clientes · ' +
+                    n(overview.stats.owners + overview.stats.barbers) +
+                    ' equipa e proprietários'
+                  }
+                  icon={Users}
+                />
+                <Metric
+                  label="Subscrições pagas ativas"
+                  value={n(overview.stats.activePaidSubscriptions)}
+                  note={
+                    n(overview.plans.enterprise) +
+                    ' Enterprise · ' +
+                    n(overview.plans.pro) +
+                    ' Pro'
+                  }
+                  icon={CircleDollarSign}
+                  tone="good"
+                />
+                <Metric
+                  label="Marcações futuras"
+                  value={n(overview.stats.upcomingAppointments)}
+                  note={
+                    n(overview.operations.appointmentsNext7d) +
+                    ' previstas nos próximos 7 dias'
+                  }
+                  icon={Clock3}
+                />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <Metric
+                  label="Pagamentos pendentes"
+                  value={n(overview.operations.openPaymentRequests)}
+                  note="Pedidos à espera de decisão."
+                  icon={CircleDollarSign}
+                  tone={
+                    overview.operations.openPaymentRequests > 0
+                      ? 'warning'
+                      : 'good'
+                  }
+                />
+                <Metric
+                  label="Falhas de email"
+                  value={n(overview.operations.emailFailures)}
+                  note="Envios que precisam de revisão."
+                  icon={AlertCircle}
+                  tone={
+                    overview.operations.emailFailures > 0 ? 'danger' : 'good'
+                  }
+                />
+                <Metric
+                  label="Renovações a expirar"
+                  value={n(overview.operations.manualExpiring7d)}
+                  note="Subscrições nos próximos 7 dias."
+                  icon={Clock3}
+                  tone={
+                    overview.operations.manualExpiring7d > 0
+                      ? 'warning'
+                      : 'default'
+                  }
+                />
+                <Metric
+                  label="Cancelamentos"
+                  value={n(overview.operations.canceledSubscriptions30d)}
+                  note="Subscrições canceladas em 30 dias."
+                  icon={Activity}
+                />
+              </div>
+              <div className="grid gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.8fr)]">
+                <Panel className="p-4 sm:p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">
+                        Atividade recente
+                      </p>
+                      <h3 className="mt-1 text-base font-semibold text-white">
+                        Evolução da plataforma
+                      </h3>
+                    </div>
+                    <span className="rounded-full border border-white/[0.07] px-2.5 py-1 text-[10px] text-zinc-500">
+                      Últimos 14 dias
+                    </span>
+                  </div>
+                  {chartDays.length ? (
+                    <>
+                      <div className="mt-6 flex h-40 items-end gap-1.5 sm:gap-2">
+                        {chartDays.map((day) => (
+                          <div
+                            key={day.date}
+                            className="group flex min-w-0 flex-1 flex-col items-center justify-end gap-2"
+                          >
+                            <div
+                              className="w-full rounded-t-md bg-emerald-300/70 transition-colors group-hover:bg-emerald-200"
+                              style={{
+                                height:
+                                  Math.max(
+                                    4,
+                                    (day.appointments / maxAppointments) * 112,
+                                  ) + 'px',
+                              }}
+                              title={n(day.appointments) + ' marcações'}
+                            />
+                            <span className="text-[9px] text-zinc-700">
+                              {day.date.slice(8, 10)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3">
+                        <span className="flex items-center gap-2 text-[10px] text-zinc-500">
+                          <span className="size-2 rounded-sm bg-emerald-300/70" />
+                          Marcações por dia
+                        </span>
+                        <span className="text-[10px] text-zinc-600">
+                          {n(
+                            chartDays.reduce(
+                              (sum, day) => sum + day.appointments,
+                              0,
+                            ),
+                          )}{' '}
+                          no período apresentado
+                        </span>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="mt-5 rounded-2xl border border-dashed border-white/10 p-8 text-center text-xs text-zinc-600">
+                      Os dados de evolução ainda não estão disponíveis.
+                    </div>
+                  )}
+                </Panel>
+                <Panel className="p-4 sm:p-5">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">
+                        Fila de atenção
+                      </p>
+                      <h3 className="mt-1 text-base font-semibold text-white">
+                        Prioridades operacionais
+                      </h3>
+                    </div>
+                    <Bell className="size-4 text-zinc-600" />
+                  </div>
+                  <div className="mt-4 space-y-2.5">
+                    {priorities.map((item, index) => (
+                      <Link
+                        key={item.title + index}
+                        href={item.href}
+                        className="flex items-start gap-3 rounded-2xl border border-white/[0.06] bg-black/15 p-3 transition-colors hover:border-white/10 hover:bg-white/[0.035]"
+                      >
+                        <span
+                          className={
+                            'mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl ' +
+                            (item.tone === 'danger'
+                              ? 'bg-rose-300/10 text-rose-200'
+                              : item.tone === 'warning'
+                                ? 'bg-amber-300/10 text-amber-200'
+                                : 'bg-white/[0.05] text-zinc-400')
+                          }
+                        >
+                          {item.tone === 'danger' ? (
+                            <AlertCircle className="size-4" />
+                          ) : item.tone === 'warning' ? (
+                            <ShieldAlert className="size-4" />
+                          ) : (
+                            <CheckCircle2 className="size-4" />
+                          )}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-xs font-semibold text-zinc-200">
+                            {item.title}
+                          </span>
+                          <span className="mt-1 block text-[11px] leading-5 text-zinc-600">
+                            {item.detail}
+                          </span>
+                        </span>
+                        <ChevronRight className="mt-2 size-3.5 shrink-0 text-zinc-700" />
+                      </Link>
+                    ))}
+                  </div>
+                </Panel>
+              </div>
+              <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(340px,0.8fr)]">
+                <Panel className="p-4 sm:p-5">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">
+                        Negócio
+                      </p>
+                      <h3 className="mt-1 text-base font-semibold text-white">
+                        Desempenho comercial · 30 dias
+                      </h3>
+                    </div>
+                    <Link
+                      href="/silentra-admin"
+                      className="text-[11px] font-semibold text-emerald-200"
+                    >
+                      Ver relatório
+                      <ArrowUpRight className="ml-1 inline size-3" />
+                    </Link>
+                  </div>
+                  <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                    <div className="rounded-2xl border border-white/[0.06] bg-black/15 p-4">
+                      <p className="text-[10px] text-zinc-600">
+                        Receita registada
+                      </p>
+                      <p className="mt-2 text-xl font-semibold text-white tabular-nums">
+                        {eur(report?.period?.subscriptionRevenue)}
+                      </p>
+                      <p className="mt-1 text-[10px] text-zinc-700">
+                        Subscrições confirmadas
+                      </p>
+                    </div>
+                    <div className="rounded-2xl border border-white/[0.06] bg-black/15 p-4">
+                      <p className="text-[10px] text-zinc-600">
+                        Novas organizações
+                      </p>
+                      <p className="mt-2 text-xl font-semibold text-white tabular-nums">
+                        {n(report?.period?.newBarbershops)}
+                      </p>
+                      <p className="mt-1 text-[10px] text-zinc-700">
+                        No período selecionado
+                      </p>
+                    </div>
+                    <div className="rounded-2xl border border-white/[0.06] bg-black/15 p-4">
+                      <p className="text-[10px] text-zinc-600">
+                        Conversas por resolver
+                      </p>
+                      <p className="mt-2 text-xl font-semibold text-white tabular-nums">
+                        {n(report?.period?.openSupportConversations)}
+                      </p>
+                      <Link
+                        href={legacy('support')}
+                        className="mt-1 inline-block text-[10px] font-semibold text-emerald-200"
+                      >
+                        Abrir suporte
+                        <ArrowUpRight className="ml-1 inline size-3" />
+                      </Link>
+                    </div>
+                  </div>
+                </Panel>
+                <Panel className="p-4 sm:p-5">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">
+                        Atividade
+                      </p>
+                      <h3 className="mt-1 text-base font-semibold text-white">
+                        Últimas ações
+                      </h3>
+                    </div>
+                    <FileText className="size-4 text-zinc-600" />
+                  </div>
+                  <div className="mt-4 space-y-3">
+                    {overview.activity.slice(0, 5).map((event, index) => (
+                      <div
+                        key={event.action + event.createdAt + index}
+                        className="flex gap-3"
+                      >
+                        <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-lg bg-white/[0.05]">
+                          <Activity className="size-3 text-zinc-500" />
+                        </span>
+                        <div className="min-w-0 flex-1 border-b border-white/[0.05] pb-3 last:border-0 last:pb-0">
+                          <p className="text-xs font-medium text-zinc-300">
+                            {event.label}
+                          </p>
+                          <p className="mt-0.5 truncate text-[10px] text-zinc-600">
+                            {event.entityLabel}
+                            {event.detail ? ' · ' + event.detail : ''}
+                          </p>
+                          <p className="mt-1 text-[9px] text-zinc-700">
+                            {dateTime(event.createdAt)}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                    {overview.activity.length === 0 ? (
+                      <p className="py-5 text-center text-xs text-zinc-600">
+                        Ainda não há atividade registada.
+                      </p>
+                    ) : null}
+                  </div>
+                </Panel>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                {[
+                  {
+                    title: 'Planos e subscrições',
+                    desc: 'Atribuições, renovações e estados.',
+                    href: legacy('plans'),
+                    icon: LockKeyhole,
+                  },
+                  {
+                    title: 'Pagamentos',
+                    desc: 'Pedidos, confirmações e faturação.',
+                    href: legacy('payment_requests'),
+                    icon: CircleDollarSign,
+                  },
+                  {
+                    title: 'Observabilidade',
+                    desc: 'Tráfego, erros e latência da API.',
+                    href: legacy('api_health'),
+                    icon: Activity,
+                  },
+                  {
+                    title: 'Suporte',
+                    desc: 'Tickets e conversas com clientes.',
+                    href: legacy('support'),
+                    icon: LifeBuoy,
+                  },
+                ].map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.title}
+                      href={item.href}
+                      className="group rounded-2xl border border-white/[0.07] bg-[#111715]/80 p-4 transition-colors hover:border-emerald-300/20 hover:bg-[#141d18]"
+                    >
+                      <div className="flex items-center justify-between">
+                        <Icon className="size-4 text-emerald-200/70" />
+                        <ArrowUpRight className="size-3.5 text-zinc-700 group-hover:text-emerald-200" />
+                      </div>
+                      <p className="mt-4 text-sm font-semibold text-zinc-200">
+                        {item.title}
+                      </p>
+                      <p className="mt-1 text-[11px] leading-5 text-zinc-600">
+                        {item.desc}
+                      </p>
+                    </Link>
+                  );
+                })}
+              </div>
+              <p className="text-right text-[10px] text-zinc-700">
+                Atualizado {dateTime(overview.generatedAt)} · Totais obtidos dos
+                serviços de produção disponíveis.
+              </p>
             </div>
-            <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(340px,0.8fr)]">
-              <Panel className="p-4 sm:p-5"><div className="flex items-center justify-between gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">Negócio</p><h3 className="mt-1 text-base font-semibold text-white">Desempenho comercial · 30 dias</h3></div><Link href="/silentra-admin" className="text-[11px] font-semibold text-emerald-200">Ver relatório<ArrowUpRight className="ml-1 inline size-3" /></Link></div><div className="mt-5 grid gap-3 sm:grid-cols-3"><div className="rounded-2xl border border-white/[0.06] bg-black/15 p-4"><p className="text-[10px] text-zinc-600">Receita registada</p><p className="mt-2 text-xl font-semibold text-white tabular-nums">{eur(report?.period?.subscriptionRevenue)}</p><p className="mt-1 text-[10px] text-zinc-700">Subscrições confirmadas</p></div><div className="rounded-2xl border border-white/[0.06] bg-black/15 p-4"><p className="text-[10px] text-zinc-600">Novas organizações</p><p className="mt-2 text-xl font-semibold text-white tabular-nums">{n(report?.period?.newBarbershops)}</p><p className="mt-1 text-[10px] text-zinc-700">No período selecionado</p></div><div className="rounded-2xl border border-white/[0.06] bg-black/15 p-4"><p className="text-[10px] text-zinc-600">Conversas por resolver</p><p className="mt-2 text-xl font-semibold text-white tabular-nums">{n(report?.period?.openSupportConversations)}</p><Link href={legacy('support')} className="mt-1 inline-block text-[10px] font-semibold text-emerald-200">Abrir suporte<ArrowUpRight className="ml-1 inline size-3" /></Link></div></div></Panel>
-              <Panel className="p-4 sm:p-5"><div className="flex items-center justify-between gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">Atividade</p><h3 className="mt-1 text-base font-semibold text-white">Últimas ações</h3></div><FileText className="size-4 text-zinc-600" /></div><div className="mt-4 space-y-3">{overview.activity.slice(0,5).map((event,index) => <div key={event.action + event.createdAt + index} className="flex gap-3"><span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-lg bg-white/[0.05]"><Activity className="size-3 text-zinc-500" /></span><div className="min-w-0 flex-1 border-b border-white/[0.05] pb-3 last:border-0 last:pb-0"><p className="text-xs font-medium text-zinc-300">{event.label}</p><p className="mt-0.5 truncate text-[10px] text-zinc-600">{event.entityLabel}{event.detail ? ' · ' + event.detail : ''}</p><p className="mt-1 text-[9px] text-zinc-700">{dateTime(event.createdAt)}</p></div></div>)}{overview.activity.length === 0 ? <p className="py-5 text-center text-xs text-zinc-600">Ainda não há atividade registada.</p> : null}</div></Panel>
+          ) : null}
+
+          {overview && section === 'organizations' ? (
+            <div className="space-y-5">
+              <Heading
+                eyebrow="Gestão de tenants"
+                title="Organizações"
+                description="Pesquisa e acompanha as barbearias, os planos atribuídos e os indicadores operacionais."
+                action={
+                  <Link
+                    href={legacy('shops')}
+                    className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-xs font-semibold text-zinc-300 hover:bg-white/[0.05]"
+                  >
+                    Gestão avançada
+                    <ExternalLink className="size-3.5" />
+                  </Link>
+                }
+              />
+              <Panel className="p-4 sm:p-5">
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void load(search);
+                  }}
+                  className="flex flex-col gap-2 sm:flex-row"
+                >
+                  <div className="relative min-w-0 flex-1">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600" />
+                    <input
+                      value={search}
+                      onChange={(event) => setSearch(event.target.value)}
+                      placeholder="Nome, slug ou ID…"
+                      className="h-11 w-full rounded-xl border border-white/10 bg-black/20 pl-10 pr-3 text-sm text-white outline-none focus:border-emerald-300/30"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="min-h-11 rounded-xl bg-emerald-300 px-5 text-xs font-bold text-[#07120d] hover:bg-emerald-200"
+                  >
+                    Pesquisar organizações
+                  </button>
+                </form>
+                <div className="mt-5 flex items-center justify-between gap-3">
+                  <p className="text-xs text-zinc-500">
+                    {overview.recentShops.length} resultados apresentados
+                  </p>
+                  <p className="text-[10px] text-zinc-700">
+                    Até 30 resultados por pesquisa
+                  </p>
+                </div>
+                <div className="mt-3 divide-y divide-white/[0.055]">
+                  {overview.recentShops.map((shop) => (
+                    <div
+                      key={shop.id}
+                      className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-white/[0.07] bg-white/[0.035] text-zinc-400">
+                          <Building2 className="size-4" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-zinc-200">
+                            {shop.name}
+                          </p>
+                          <p className="mt-1 truncate font-mono text-[10px] text-zinc-600">
+                            {shop.slug ? '/' + shop.slug : shop.id}
+                          </p>
+                          <p className="mt-1 text-[10px] text-zinc-700">
+                            Criada em {shortDate(shop.created_at)}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                        <span className="rounded-full border border-white/10 bg-white/[0.035] px-2.5 py-1 text-[10px] font-semibold text-zinc-300">
+                          {planName(shop.plan)}
+                        </span>
+                        {shop.assigned ? (
+                          <span className="text-[10px] text-zinc-600">
+                            Atribuído
+                          </span>
+                        ) : null}
+                        <button
+                          type="button"
+                          onClick={() => void openShop(shop)}
+                          className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-white/10 px-3 text-[11px] font-semibold text-zinc-300 hover:border-emerald-300/20 hover:bg-white/[0.04]"
+                        >
+                          Abrir ficha
+                          <ChevronRight className="size-3" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                  {overview.recentShops.length === 0 ? (
+                    <div className="py-12 text-center text-xs text-zinc-600">
+                      Não foram encontradas organizações.
+                    </div>
+                  ) : null}
+                </div>
+              </Panel>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[
-              { title: 'Planos e subscrições', desc: 'Atribuições, renovações e estados.', href: legacy('plans'), icon: LockKeyhole },
-              { title: 'Pagamentos', desc: 'Pedidos, confirmações e faturação.', href: legacy('payment_requests'), icon: CircleDollarSign },
-              { title: 'Observabilidade', desc: 'Tráfego, erros e latência da API.', href: legacy('api_health'), icon: Activity },
-              { title: 'Suporte', desc: 'Tickets e conversas com clientes.', href: legacy('support'), icon: LifeBuoy },
-            ].map((item) => { const Icon = item.icon; return <Link key={item.title} href={item.href} className="group rounded-2xl border border-white/[0.07] bg-[#111715]/80 p-4 transition-colors hover:border-emerald-300/20 hover:bg-[#141d18]"><div className="flex items-center justify-between"><Icon className="size-4 text-emerald-200/70" /><ArrowUpRight className="size-3.5 text-zinc-700 group-hover:text-emerald-200" /></div><p className="mt-4 text-sm font-semibold text-zinc-200">{item.title}</p><p className="mt-1 text-[11px] leading-5 text-zinc-600">{item.desc}</p></Link>; })}</div>
-            <p className="text-right text-[10px] text-zinc-700">Atualizado {dateTime(overview.generatedAt)} · Totais obtidos dos serviços de produção disponíveis.</p>
-          </div> : null}
+          ) : null}
 
-          {overview && section === 'organizations' ? <div className="space-y-5">
-            <Heading eyebrow="Gestão de tenants" title="Organizações" description="Pesquisa e acompanha as barbearias, os planos atribuídos e os indicadores operacionais." action={<Link href={legacy('shops')} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-xs font-semibold text-zinc-300 hover:bg-white/[0.05]">Gestão avançada<ExternalLink className="size-3.5" /></Link>} />
-            <Panel className="p-4 sm:p-5"><form onSubmit={(event) => { event.preventDefault(); void load(search); }} className="flex flex-col gap-2 sm:flex-row"><div className="relative min-w-0 flex-1"><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Nome, slug ou ID…" className="h-11 w-full rounded-xl border border-white/10 bg-black/20 pl-10 pr-3 text-sm text-white outline-none focus:border-emerald-300/30" /></div><button type="submit" className="min-h-11 rounded-xl bg-emerald-300 px-5 text-xs font-bold text-[#07120d] hover:bg-emerald-200">Pesquisar organizações</button></form><div className="mt-5 flex items-center justify-between gap-3"><p className="text-xs text-zinc-500">{overview.recentShops.length} resultados apresentados</p><p className="text-[10px] text-zinc-700">Até 30 resultados por pesquisa</p></div><div className="mt-3 divide-y divide-white/[0.055]">{overview.recentShops.map((shop) => <div key={shop.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"><div className="flex min-w-0 items-center gap-3"><span className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-white/[0.07] bg-white/[0.035] text-zinc-400"><Building2 className="size-4" /></span><div className="min-w-0"><p className="truncate text-sm font-semibold text-zinc-200">{shop.name}</p><p className="mt-1 truncate font-mono text-[10px] text-zinc-600">{shop.slug ? '/' + shop.slug : shop.id}</p><p className="mt-1 text-[10px] text-zinc-700">Criada em {shortDate(shop.created_at)}</p></div></div><div className="flex flex-wrap items-center gap-2 sm:justify-end"><span className="rounded-full border border-white/10 bg-white/[0.035] px-2.5 py-1 text-[10px] font-semibold text-zinc-300">{planName(shop.plan)}</span>{shop.assigned ? <span className="text-[10px] text-zinc-600">Atribuído</span> : null}<button type="button" onClick={() => void openShop(shop)} className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-white/10 px-3 text-[11px] font-semibold text-zinc-300 hover:border-emerald-300/20 hover:bg-white/[0.04]">Abrir ficha<ChevronRight className="size-3" /></button></div></div>)}{overview.recentShops.length === 0 ? <div className="py-12 text-center text-xs text-zinc-600">Não foram encontradas organizações.</div> : null}</div></Panel>
-          </div> : null}
+          {overview && section === 'moderation' ? (
+            <div className="space-y-5">
+              <Heading
+                eyebrow="Proteção da plataforma"
+                title="Moderação operacional"
+                description="Aplica restrições reversíveis a um tenant: ocultar do diretório público ou suspender temporariamente novas marcações online."
+              />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Metric
+                  label="Organizações"
+                  value={n(overview.stats.barbershops)}
+                  note="O estado individual é verificado antes de cada alteração."
+                  icon={Building2}
+                />
+                <Metric
+                  label="Auditoria"
+                  value="Ativa"
+                  note="Cada ação exige motivo e fica no registo administrativo."
+                  icon={ShieldCheck}
+                  tone="good"
+                />
+              </div>
+              <Panel className="p-4 sm:p-5">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <h3 className="text-sm font-semibold text-white">
+                      Seleciona uma organização
+                    </h3>
+                    <p className="mt-1 text-xs text-zinc-600">
+                      Abre a ficha para rever o estado atual antes de aplicar
+                      uma restrição.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSection('organizations')}
+                    className="inline-flex min-h-9 items-center gap-2 text-xs font-semibold text-emerald-200"
+                  >
+                    Pesquisar todas
+                    <ArrowRight className="size-3.5" />
+                  </button>
+                </div>
+                <div className="mt-4 grid gap-2 md:grid-cols-2">
+                  {overview.recentShops.slice(0, 8).map((shop) => (
+                    <button
+                      key={shop.id}
+                      type="button"
+                      onClick={() => void openShop(shop)}
+                      className="flex min-w-0 items-center gap-3 rounded-2xl border border-white/[0.06] bg-black/15 p-3 text-left transition-colors hover:border-emerald-300/20 hover:bg-white/[0.035]"
+                    >
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.05] text-zinc-500">
+                        <Building2 className="size-4" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-xs font-semibold text-zinc-200">
+                          {shop.name}
+                        </span>
+                        <span className="mt-1 block text-[10px] text-zinc-600">
+                          {planName(shop.plan)} ·{' '}
+                          {shop.slug ?? shop.id.slice(0, 8)}
+                        </span>
+                      </span>
+                      <ChevronRight className="size-3.5 text-zinc-700" />
+                    </button>
+                  ))}
+                  {overview.recentShops.length === 0 ? (
+                    <p className="col-span-full py-8 text-center text-xs text-zinc-600">
+                      Sem organizações para moderar.
+                    </p>
+                  ) : null}
+                </div>
+              </Panel>
+            </div>
+          ) : null}
 
-          {overview && section === 'moderation' ? <div className="space-y-5">
-            <Heading eyebrow="Proteção da plataforma" title="Moderação operacional" description="Aplica restrições reversíveis a um tenant: ocultar do diretório público ou suspender temporariamente novas marcações online." />
-            <div className="grid gap-3 sm:grid-cols-2"><Metric label="Organizações" value={n(overview.stats.barbershops)} note="O estado individual é verificado antes de cada alteração." icon={Building2} /><Metric label="Auditoria" value="Ativa" note="Cada ação exige motivo e fica no registo administrativo." icon={ShieldCheck} tone="good" /></div>
-            <Panel className="p-4 sm:p-5"><div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"><div><h3 className="text-sm font-semibold text-white">Seleciona uma organização</h3><p className="mt-1 text-xs text-zinc-600">Abre a ficha para rever o estado atual antes de aplicar uma restrição.</p></div><button type="button" onClick={() => setSection('organizations')} className="inline-flex min-h-9 items-center gap-2 text-xs font-semibold text-emerald-200">Pesquisar todas<ArrowRight className="size-3.5" /></button></div><div className="mt-4 grid gap-2 md:grid-cols-2">{overview.recentShops.slice(0,8).map((shop) => <button key={shop.id} type="button" onClick={() => void openShop(shop)} className="flex min-w-0 items-center gap-3 rounded-2xl border border-white/[0.06] bg-black/15 p-3 text-left transition-colors hover:border-emerald-300/20 hover:bg-white/[0.035]"><span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.05] text-zinc-500"><Building2 className="size-4" /></span><span className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold text-zinc-200">{shop.name}</span><span className="mt-1 block text-[10px] text-zinc-600">{planName(shop.plan)} · {shop.slug ?? shop.id.slice(0,8)}</span></span><ChevronRight className="size-3.5 text-zinc-700" /></button>)}{overview.recentShops.length === 0 ? <p className="col-span-full py-8 text-center text-xs text-zinc-600">Sem organizações para moderar.</p> : null}</div></Panel>
-          </div> : null}
-
-          {overview && section === 'incidents' ? <div className="space-y-5">
-            <Heading eyebrow="Fiabilidade" title="Incidentes e diagnóstico" description="Deteta problemas de disponibilidade, erros HTTP, latência elevada e integrações externas." action={<Link href={legacy('diagnostics')} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-xs font-semibold text-zinc-300 hover:bg-white/[0.05]">Diagnóstico completo<ExternalLink className="size-3.5" /></Link>} />
-            {health ? <>
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"><Metric label="Pedidos API · 24h" value={n(health.metrics.requests24h)} note="Registos de telemetria disponíveis." icon={Activity} /><Metric label="Erros de servidor" value={n(health.metrics.errors5xx24h)} note="Respostas HTTP 5xx." icon={AlertCircle} tone={health.metrics.errors5xx24h > 0 ? 'danger' : 'good'} /><Metric label="Taxa de erro" value={health.metrics.errorRate.toLocaleString('pt-PT', { maximumFractionDigits: 2 }) + '%'} note="Erros de servidor / pedidos." icon={Activity} tone={health.metrics.errorRate > 2 ? 'warning' : 'good'} /><Metric label="Latência p95" value={health.metrics.p95LatencyMs + ' ms'} note={'Média ' + health.metrics.avgLatencyMs + ' ms.'} icon={Gauge} tone={health.metrics.p95LatencyMs > 1500 ? 'warning' : 'default'} /></div>
-              <Panel className="p-4 sm:p-5"><div className="flex items-center justify-between gap-3"><div><h3 className="text-sm font-semibold text-white">Verificações de serviços</h3><p className="mt-1 text-xs text-zinc-600">Estado de dependências e tabelas essenciais.</p></div><Status value={health.overall} /></div><div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{health.checks.map((check) => <div key={check.id} className="rounded-2xl border border-white/[0.06] bg-black/15 p-3"><div className="flex items-start justify-between gap-2"><p className="text-xs font-medium text-zinc-300">{check.label}</p><span className={'text-[9px] font-semibold uppercase ' + (check.ok ? 'text-emerald-300' : check.critical ? 'text-rose-300' : 'text-amber-300')}>{check.ok ? 'OK' : check.status === 'not_configured' ? 'Não configurado' : 'Falha'}</span></div><p className="mt-2 text-[10px] leading-5 text-zinc-600">{check.detail ?? 'Ligação verificada.'}</p><p className="mt-1 font-mono text-[9px] text-zinc-700">{check.durationMs} ms</p></div>)}</div></Panel>
-              <Panel className="p-4 sm:p-5"><div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-sm font-semibold text-white">Erros HTTP recentes</h3><p className="mt-1 text-xs text-zinc-600">Registos sem corpos de pedido nem dados pessoais.</p></div><span className="text-[10px] text-zinc-600">{health.logs.filter((log) => log.statusCode >= 500).length} erros carregados</span></div><div className="mt-4 space-y-2">{health.logs.filter((log) => log.statusCode >= 500).slice(0,12).map((log) => <div key={log.id} className="flex flex-col gap-2 rounded-xl border border-white/[0.06] bg-black/15 p-3 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="rounded-md bg-rose-300/10 px-2 py-1 font-mono text-[10px] text-rose-200">{log.statusCode}</span><span className="font-mono text-[10px] text-zinc-500">{log.method}</span><code className="break-all text-[11px] text-zinc-300">{log.route}</code></div><p className="mt-1 break-all font-mono text-[9px] text-zinc-700">{log.requestId}{log.errorCode ? ' · ' + log.errorCode : ''}</p></div><div className="shrink-0 text-left sm:text-right"><p className="text-[10px] text-zinc-400">{log.durationMs} ms</p><p className="mt-1 text-[9px] text-zinc-700">{dateTime(log.createdAt)}</p></div></div>)}{!health.logs.some((log) => log.statusCode >= 500) ? <div className="rounded-2xl border border-dashed border-white/10 p-8 text-center text-xs text-zinc-600">Não foram encontrados erros 5xx nos registos carregados.</div> : null}</div></Panel>
-            </> : <Panel className="p-8 text-center"><Server className="mx-auto size-6 text-zinc-600" /><p className="mt-3 text-sm font-semibold text-zinc-300">Telemetria indisponível</p><p className="mt-1 text-xs text-zinc-600">A API de observabilidade não devolveu dados. Abre o diagnóstico para verificar o serviço e as migrações.</p><Link href={legacy('diagnostics')} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-xs font-semibold text-zinc-300">Abrir diagnóstico<ArrowUpRight className="size-3" /></Link></Panel>}
-          </div> : null}
+          {overview && section === 'incidents' ? (
+            <div className="space-y-5">
+              <Heading
+                eyebrow="Fiabilidade"
+                title="Incidentes e diagnóstico"
+                description="Deteta problemas de disponibilidade, erros HTTP, latência elevada e integrações externas."
+                action={
+                  <Link
+                    href={legacy('diagnostics')}
+                    className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-xs font-semibold text-zinc-300 hover:bg-white/[0.05]"
+                  >
+                    Diagnóstico completo
+                    <ExternalLink className="size-3.5" />
+                  </Link>
+                }
+              />
+              {health ? (
+                <>
+                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                    <Metric
+                      label="Pedidos API · 24h"
+                      value={n(health.metrics.requests24h)}
+                      note="Registos de telemetria disponíveis."
+                      icon={Activity}
+                    />
+                    <Metric
+                      label="Erros de servidor"
+                      value={n(health.metrics.errors5xx24h)}
+                      note="Respostas HTTP 5xx."
+                      icon={AlertCircle}
+                      tone={health.metrics.errors5xx24h > 0 ? 'danger' : 'good'}
+                    />
+                    <Metric
+                      label="Taxa de erro"
+                      value={
+                        health.metrics.errorRate.toLocaleString('pt-PT', {
+                          maximumFractionDigits: 2,
+                        }) + '%'
+                      }
+                      note="Erros de servidor / pedidos."
+                      icon={Activity}
+                      tone={health.metrics.errorRate > 2 ? 'warning' : 'good'}
+                    />
+                    <Metric
+                      label="Latência p95"
+                      value={health.metrics.p95LatencyMs + ' ms'}
+                      note={'Média ' + health.metrics.avgLatencyMs + ' ms.'}
+                      icon={Gauge}
+                      tone={
+                        health.metrics.p95LatencyMs > 1500
+                          ? 'warning'
+                          : 'default'
+                      }
+                    />
+                  </div>
+                  <Panel className="p-4 sm:p-5">
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <h3 className="text-sm font-semibold text-white">
+                          Verificações de serviços
+                        </h3>
+                        <p className="mt-1 text-xs text-zinc-600">
+                          Estado de dependências e tabelas essenciais.
+                        </p>
+                      </div>
+                      <Status value={health.overall} />
+                    </div>
+                    <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                      {health.checks.map((check) => (
+                        <div
+                          key={check.id}
+                          className="rounded-2xl border border-white/[0.06] bg-black/15 p-3"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="text-xs font-medium text-zinc-300">
+                              {check.label}
+                            </p>
+                            <span
+                              className={
+                                'text-[9px] font-semibold uppercase ' +
+                                (check.ok
+                                  ? 'text-emerald-300'
+                                  : check.critical
+                                    ? 'text-rose-300'
+                                    : 'text-amber-300')
+                              }
+                            >
+                              {check.ok
+                                ? 'OK'
+                                : check.status === 'not_configured'
+                                  ? 'Não configurado'
+                                  : 'Falha'}
+                            </span>
+                          </div>
+                          <p className="mt-2 text-[10px] leading-5 text-zinc-600">
+                            {check.detail ?? 'Ligação verificada.'}
+                          </p>
+                          <p className="mt-1 font-mono text-[9px] text-zinc-700">
+                            {check.durationMs} ms
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </Panel>
+                  <Panel className="p-4 sm:p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h3 className="text-sm font-semibold text-white">
+                          Erros HTTP recentes
+                        </h3>
+                        <p className="mt-1 text-xs text-zinc-600">
+                          Registos sem corpos de pedido nem dados pessoais.
+                        </p>
+                      </div>
+                      <span className="text-[10px] text-zinc-600">
+                        {
+                          health.logs.filter((log) => log.statusCode >= 500)
+                            .length
+                        }{' '}
+                        erros carregados
+                      </span>
+                    </div>
+                    <div className="mt-4 space-y-2">
+                      {health.logs
+                        .filter((log) => log.statusCode >= 500)
+                        .slice(0, 12)
+                        .map((log) => (
+                          <div
+                            key={log.id}
+                            className="flex flex-col gap-2 rounded-xl border border-white/[0.06] bg-black/15 p-3 sm:flex-row sm:items-center sm:justify-between"
+                          >
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="rounded-md bg-rose-300/10 px-2 py-1 font-mono text-[10px] text-rose-200">
+                                  {log.statusCode}
+                                </span>
+                                <span className="font-mono text-[10px] text-zinc-500">
+                                  {log.method}
+                                </span>
+                                <code className="break-all text-[11px] text-zinc-300">
+                                  {log.route}
+                                </code>
+                              </div>
+                              <p className="mt-1 break-all font-mono text-[9px] text-zinc-700">
+                                {log.requestId}
+                                {log.errorCode ? ' · ' + log.errorCode : ''}
+                              </p>
+                            </div>
+                            <div className="shrink-0 text-left sm:text-right">
+                              <p className="text-[10px] text-zinc-400">
+                                {log.durationMs} ms
+                              </p>
+                              <p className="mt-1 text-[9px] text-zinc-700">
+                                {dateTime(log.createdAt)}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      {!health.logs.some((log) => log.statusCode >= 500) ? (
+                        <div className="rounded-2xl border border-dashed border-white/10 p-8 text-center text-xs text-zinc-600">
+                          Não foram encontrados erros 5xx nos registos
+                          carregados.
+                        </div>
+                      ) : null}
+                    </div>
+                  </Panel>
+                </>
+              ) : (
+                <Panel className="p-8 text-center">
+                  <Server className="mx-auto size-6 text-zinc-600" />
+                  <p className="mt-3 text-sm font-semibold text-zinc-300">
+                    Telemetria indisponível
+                  </p>
+                  <p className="mt-1 text-xs text-zinc-600">
+                    A API de observabilidade não devolveu dados. Abre o
+                    diagnóstico para verificar o serviço e as migrações.
+                  </p>
+                  <Link
+                    href={legacy('diagnostics')}
+                    className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-xs font-semibold text-zinc-300"
+                  >
+                    Abrir diagnóstico
+                    <ArrowUpRight className="size-3" />
+                  </Link>
+                </Panel>
+              )}
+            </div>
+          ) : null}
 
           {section === 'enterprise' ? <EnterprisePricingConsole /> : null}
           {section === 'growth' ? <GrowthConsole /> : null}
@@ -305,47 +1621,577 @@ export default function SilentraAdminCommandCenter({ adminEmail }: { adminEmail:
           {section === 'changelog' ? <ChangelogConsole /> : null}
           {section === 'high_risk' ? <HighRiskConsole /> : null}
 
-          <footer className="mt-8 flex flex-col gap-2 border-t border-white/[0.05] py-4 text-[10px] text-zinc-700 sm:flex-row sm:items-center sm:justify-between"><span>Silentra Admin · Control plane</span><span>Dados operacionais privados · Acesso restrito</span></footer>
+          <footer className="mt-8 flex flex-col gap-2 border-t border-white/[0.05] py-4 text-[10px] text-zinc-700 sm:flex-row sm:items-center sm:justify-between">
+            <span>Silentra Admin · Control plane</span>
+            <span>Dados operacionais privados · Acesso restrito</span>
+          </footer>
         </div>
       </div>
 
-      {selectedShop ? <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-5" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedShop(null); }}>
-        <section role="dialog" aria-modal="true" aria-labelledby="shop-dialog-title" className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-[28px] border border-white/10 bg-[#101613] p-5 shadow-2xl sm:rounded-[28px] sm:p-6">
-          <div className="flex items-start justify-between gap-4"><div className="flex min-w-0 items-center gap-3"><span className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-emerald-300/15 bg-emerald-300/[0.07] text-emerald-200"><Building2 className="size-4" /></span><div className="min-w-0"><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">Ficha da organização</p><h2 id="shop-dialog-title" className="mt-1 truncate text-lg font-semibold text-white">{selectedShop.name}</h2></div></div><button type="button" onClick={() => setSelectedShop(null)} aria-label="Fechar ficha" className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/10 text-zinc-500 hover:bg-white/[0.05] hover:text-white"><X className="size-4" /></button></div>
-          {detailLoading ? <div className="mt-5 h-44 animate-pulse rounded-2xl bg-white/[0.04]" /> : null}
-          {details ? <>
-            <nav className="mt-5 grid grid-cols-2 gap-2" aria-label="Separadores da organização">
-              <button type="button" onClick={() => setShopTab('profile')} className={'min-h-10 rounded-xl border text-xs font-semibold ' + (shopTab === 'profile' ? 'border-emerald-300/25 bg-emerald-300/[0.08] text-emerald-100' : 'border-white/[0.07] text-zinc-500')}>Geral</button>
-              <button type="button" onClick={() => setShopTab('commercial')} className={'min-h-10 rounded-xl border text-xs font-semibold ' + (shopTab === 'commercial' ? 'border-emerald-300/25 bg-emerald-300/[0.08] text-emerald-100' : 'border-white/[0.07] text-zinc-500')}>Comercial</button>
-            </nav>
-            {shopTab === 'profile' ? <>
-            <div className="mt-5 grid gap-2 sm:grid-cols-3">{[['Plano', planName(details.plan.effective)],['Equipa',n(details.metrics.members)],['Marcações hoje',n(details.metrics.todayAppointments)]].map(([label,value]) => <div key={label} className="rounded-2xl border border-white/[0.06] bg-black/15 p-3"><p className="text-[10px] text-zinc-600">{label}</p><p className="mt-1 text-base font-semibold text-white">{value}</p></div>)}</div>
-            <div className="mt-4 grid gap-2 sm:grid-cols-2"><div className="rounded-2xl border border-white/[0.06] bg-black/15 p-3"><p className="text-[10px] text-zinc-600">Proprietário</p><p className="mt-1 text-xs font-medium text-zinc-200">{details.owner?.name_complete ?? 'Não identificado'}</p><p className="mt-1 break-all text-[10px] text-zinc-600">{details.owner?.email ?? 'Sem email disponível'}</p></div><div className="rounded-2xl border border-white/[0.06] bg-black/15 p-3"><p className="text-[10px] text-zinc-600">Subscrição</p><p className="mt-1 text-xs font-medium text-zinc-200">{details.plan.subscription?.status ?? 'Sem subscrição ativa'}</p><p className="mt-1 text-[10px] text-zinc-600">Expira: {shortDate(details.plan.subscription?.current_period_end)}</p></div></div>
-            <div className="mt-5 rounded-2xl border border-amber-300/15 bg-amber-300/[0.04] p-4"><div className="flex items-center gap-2"><ShieldAlert className="size-4 text-amber-200" /><h3 className="text-xs font-semibold text-amber-100">Moderação reversível</h3></div><p className="mt-1 text-[10px] leading-5 text-zinc-500">Estas ações não apagam dados nem cancelam subscrições. Podem ser revertidas na mesma ficha.</p><label htmlFor="shop-moderation-reason" className="mt-3 block text-[10px] font-semibold text-zinc-400">Motivo obrigatório</label><textarea id="shop-moderation-reason" value={reason} onChange={(event) => setReason(event.target.value)} rows={2} maxLength={300} placeholder="Descreve o motivo operacional desta alteração…" className="mt-1 w-full resize-y rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-xs text-white outline-none focus:border-amber-300/30" /><div className="mt-3 space-y-2">
-              <div className="flex flex-col gap-2 rounded-xl border border-white/[0.06] bg-black/20 p-3 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-xs font-medium text-zinc-200">Visibilidade no diretório</p><p className="mt-0.5 text-[10px] text-zinc-600">{details.shop.is_public_in_directory ? 'Visível publicamente' : 'Oculta do diretório'}</p></div><button type="button" onClick={() => void moderate('directory_visibility', !details.shop.is_public_in_directory)} disabled={Boolean(savingAction)} className="min-h-9 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-200 hover:bg-white/[0.05] disabled:opacity-40">{savingAction === 'directory_visibility:' + !details.shop.is_public_in_directory ? 'A guardar…' : details.shop.is_public_in_directory ? 'Ocultar do diretório' : 'Restaurar visibilidade'}</button></div>
-              <div className="flex flex-col gap-2 rounded-xl border border-white/[0.06] bg-black/20 p-3 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-xs font-medium text-zinc-200">Novas marcações online</p><p className="mt-0.5 text-[10px] text-zinc-600">{details.shop.allow_online_bookings ? 'Reservas online ativas' : 'Reservas online suspensas'}</p></div><button type="button" onClick={() => void moderate('online_bookings', !details.shop.allow_online_bookings)} disabled={Boolean(savingAction)} className="min-h-9 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-200 hover:bg-white/[0.05] disabled:opacity-40">{savingAction === 'online_bookings:' + !details.shop.allow_online_bookings ? 'A guardar…' : details.shop.allow_online_bookings ? 'Suspender novas marcações' : 'Reativar marcações'}</button></div>
-            </div></div>
-            </> : null}
-            {shopTab === 'commercial' ? <section className="mt-5 space-y-4">
-              {!details.commercial?.available ? <div className="rounded-2xl border border-amber-300/15 bg-amber-300/[0.04] p-4 text-xs leading-5 text-amber-100">Os módulos comerciais ainda não estão disponíveis nesta base de dados. Confirma a integração e as migrações das Fases 2–4.</div> : <>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <div className="rounded-2xl border border-white/[0.06] bg-black/15 p-3"><p className="text-[10px] text-zinc-600">Plano efetivo</p><p className="mt-1 text-sm font-semibold text-white">{planName(details.plan.effective)}</p><p className="mt-1 text-[10px] text-zinc-500">Origem: {details.plan.source}</p></div>
-                  <div className="rounded-2xl border border-white/[0.06] bg-black/15 p-3"><p className="text-[10px] text-zinc-600">Subscrição Stripe</p><p className="mt-1 text-sm font-semibold text-white">{details.commercial.stripe?.status ?? 'Sem registo Stripe'}</p><p className="mt-1 break-all text-[10px] text-zinc-500">{details.commercial.stripe?.priceId ?? '—'}</p></div>
+      {selectedShop ? (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-5"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setSelectedShop(null);
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="shop-dialog-title"
+            className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-[28px] border border-white/10 bg-[#101613] p-5 shadow-2xl sm:rounded-[28px] sm:p-6"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-emerald-300/15 bg-emerald-300/[0.07] text-emerald-200">
+                  <Building2 className="size-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">
+                    Ficha da organização
+                  </p>
+                  <h2
+                    id="shop-dialog-title"
+                    className="mt-1 truncate text-lg font-semibold text-white"
+                  >
+                    {selectedShop.name}
+                  </h2>
                 </div>
-                <div className="rounded-2xl border border-white/[0.06] bg-black/15 p-4"><div className="flex items-center justify-between gap-2"><h3 className="text-xs font-semibold text-zinc-200">Contrato atual</h3><Link href="/silentra-admin" className="text-[10px] font-semibold text-emerald-200">Abrir contratos</Link></div>
-                  {details.commercial.contract ? <><div className="mt-3 grid gap-2 sm:grid-cols-3"><div><p className="text-[10px] text-zinc-600">Contrato</p><p className="text-sm font-semibold">#{details.commercial.contract.contract_number}</p></div><div><p className="text-[10px] text-zinc-600">Estado</p><p className="text-sm font-semibold">{details.commercial.contract.status}</p></div><div><p className="text-[10px] text-zinc-600">Preço atual</p><p className="text-sm font-semibold">{eur(details.commercial.contract.recurring_amount_cents / 100)} / {details.commercial.contract.billing_interval === 'year' ? 'ano' : 'mês'}</p></div><div><p className="text-[10px] text-zinc-600">Profissionais faturáveis</p><p className="text-sm font-semibold">{details.commercial.contract.professionals_contracted}</p></div><div><p className="text-[10px] text-zinc-600">Localizações faturáveis</p><p className="text-sm font-semibold">{details.commercial.contract.locations_contracted}</p></div><div><p className="text-[10px] text-zinc-600">Descontos</p><p className="text-sm font-semibold">{eur(details.commercial.contract.discount_amount_cents / 100)}</p></div></div><div className="mt-3 grid gap-2 sm:grid-cols-2"><div><p className="text-[10px] text-zinc-600">Extras contratados</p>{(details.commercial.currentVersion?.pricing_result.lines ?? []).filter((line) => !['base','locations','professionals'].includes(line.category)).map((line) => <p key={line.name} className="mt-1 text-[10px] text-zinc-400">{line.name} × {line.quantity} · {eur(line.totalCents / 100)}</p>)}{!(details.commercial.currentVersion?.pricing_result.lines ?? []).some((line) => !['base','locations','professionals'].includes(line.category)) && <p className="mt-1 text-[10px] text-zinc-500">Sem extras.</p>}</div><div><p className="text-[10px] text-zinc-600">Descontos aplicados</p>{(details.commercial.currentVersion?.pricing_result.discounts ?? []).map((discount) => <p key={discount.name} className="mt-1 text-[10px] text-emerald-200">{discount.name} · −{eur(discount.amountCents / 100)}</p>)}{!(details.commercial.currentVersion?.pricing_result.discounts ?? []).length && <p className="mt-1 text-[10px] text-zinc-500">Sem descontos aplicados.</p>}</div></div>
-                  <p className="mt-3 text-[10px] text-zinc-500">Renovação: {shortDate(details.commercial.contract.renews_at)} · Pagamento: {details.commercial.contract.last_payment_status}</p></> : <p className="mt-3 text-xs text-zinc-500">Sem contrato Enterprise registado.</p>}
-                </div>
-                <div className="rounded-2xl border border-white/[0.06] bg-black/15 p-4"><h3 className="text-xs font-semibold text-zinc-200">Catálogo e propostas</h3><p className="mt-2 text-xs text-zinc-400">Catálogo: {details.commercial.catalog?.name ?? 'Sem catálogo'} · {details.commercial.catalog?.status ?? '—'}</p>{details.commercial.quotes.length ? details.commercial.quotes.slice(0,5).map((quote) => <p key={quote.id} className="mt-2 flex flex-wrap justify-between gap-2 border-t border-white/[0.05] pt-2 text-[10px] text-zinc-400"><span>Proposta #{quote.quote_number} · {quote.recipient_name}</span><span>{quote.status} · {shortDate(quote.valid_until)}</span></p>) : <p className="mt-2 text-xs text-zinc-500">Sem propostas registadas.</p>}<Link href="/silentra-admin" className="mt-3 inline-flex text-xs font-semibold text-emerald-200">Abrir Enterprise Pricing <ArrowUpRight className="ml-1 size-3" /></Link></div>
-                <div className="rounded-2xl border border-white/[0.06] bg-black/15 p-4"><h3 className="text-xs font-semibold text-zinc-200">Histórico comercial</h3>{details.commercial.history.length ? details.commercial.history.slice(0,8).map((event) => <p key={event.id} className="mt-2 border-t border-white/[0.05] pt-2 text-[10px] text-zinc-400"><span className="text-emerald-200">{event.label}</span> · {event.type} · {shortDate(event.created_at)}<span className="mt-1 block truncate text-zinc-600">{event.detail}</span></p>) : <p className="mt-2 text-xs text-zinc-500">Sem atividade comercial registada.</p>}</div>
-                <div className="rounded-2xl border border-white/[0.06] bg-black/15 p-4"><h3 className="text-xs font-semibold text-zinc-200">Faturação e recebimentos</h3>{details.commercial.invoices.length ? details.commercial.invoices.slice(0,5).map((invoice) => <p key={invoice.id} className="mt-2 flex flex-wrap justify-between gap-2 border-t border-white/[0.05] pt-2 text-[10px] text-zinc-400"><span>{invoice.invoice_number || invoice.external_reference} · {invoice.status}</span><span>{eur(invoice.total_cents / 100)} · dívida {eur(invoice.amount_remaining_cents / 100)}</span></p>) : <p className="mt-2 text-xs text-zinc-500">Sem faturas registadas.</p>}{details.commercial.payments.slice(0,5).map((payment) => <p key={payment.id} className="mt-2 flex flex-wrap justify-between gap-2 border-t border-white/[0.05] pt-2 text-[10px] text-zinc-400"><span>Pagamento · {payment.status} · {payment.reference || 'sem referência'}</span><span>{eur(payment.amount_cents / 100)}</span></p>)}</div>
-              </>}
-            </section> : null}
-          </> : null}
-          {feedback ? <p role="status" className="mt-3 rounded-xl border border-white/[0.07] bg-white/[0.03] p-3 text-xs text-zinc-300">{feedback}</p> : null}
-          <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-between"><Link href="/silentra-admin" className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-rose-400/15 px-3 text-xs font-semibold text-rose-200 hover:bg-rose-400/[0.06]">Abrir zona de alto risco<LockKeyhole className="size-3.5" /></Link><button type="button" onClick={() => setSelectedShop(null)} className="min-h-10 rounded-xl bg-white/[0.07] px-4 text-xs font-semibold text-zinc-200 hover:bg-white/[0.1]">Concluído</button></div>
-        </section>
-      </div> : null}
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedShop(null)}
+                aria-label="Fechar ficha"
+                className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/10 text-zinc-500 hover:bg-white/[0.05] hover:text-white"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+            {detailLoading ? (
+              <div className="mt-5 h-44 animate-pulse rounded-2xl bg-white/[0.04]" />
+            ) : null}
+            {details ? (
+              <>
+                <nav
+                  className="mt-5 grid grid-cols-2 gap-2"
+                  aria-label="Separadores da organização"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setShopTab('profile')}
+                    className={
+                      'min-h-10 rounded-xl border text-xs font-semibold ' +
+                      (shopTab === 'profile'
+                        ? 'border-emerald-300/25 bg-emerald-300/[0.08] text-emerald-100'
+                        : 'border-white/[0.07] text-zinc-500')
+                    }
+                  >
+                    Geral
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShopTab('commercial')}
+                    className={
+                      'min-h-10 rounded-xl border text-xs font-semibold ' +
+                      (shopTab === 'commercial'
+                        ? 'border-emerald-300/25 bg-emerald-300/[0.08] text-emerald-100'
+                        : 'border-white/[0.07] text-zinc-500')
+                    }
+                  >
+                    Comercial
+                  </button>
+                </nav>
+                {shopTab === 'profile' ? (
+                  <>
+                    <div className="mt-5 grid gap-2 sm:grid-cols-3">
+                      {[
+                        ['Plano', planName(details.plan.effective)],
+                        ['Equipa', n(details.metrics.members)],
+                        [
+                          'Marcações hoje',
+                          n(details.metrics.todayAppointments),
+                        ],
+                      ].map(([label, value]) => (
+                        <div
+                          key={label}
+                          className="rounded-2xl border border-white/[0.06] bg-black/15 p-3"
+                        >
+                          <p className="text-[10px] text-zinc-600">{label}</p>
+                          <p className="mt-1 text-base font-semibold text-white">
+                            {value}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                      <div className="rounded-2xl border border-white/[0.06] bg-black/15 p-3">
+                        <p className="text-[10px] text-zinc-600">
+                          Proprietário
+                        </p>
+                        <p className="mt-1 text-xs font-medium text-zinc-200">
+                          {details.owner?.name_complete ?? 'Não identificado'}
+                        </p>
+                        <p className="mt-1 break-all text-[10px] text-zinc-600">
+                          {details.owner?.email ?? 'Sem email disponível'}
+                        </p>
+                      </div>
+                      <div className="rounded-2xl border border-white/[0.06] bg-black/15 p-3">
+                        <p className="text-[10px] text-zinc-600">Subscrição</p>
+                        <p className="mt-1 text-xs font-medium text-zinc-200">
+                          {details.plan.subscription?.status ??
+                            'Sem subscrição ativa'}
+                        </p>
+                        <p className="mt-1 text-[10px] text-zinc-600">
+                          Expira:{' '}
+                          {shortDate(
+                            details.plan.subscription?.current_period_end,
+                          )}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="mt-5 rounded-2xl border border-amber-300/15 bg-amber-300/[0.04] p-4">
+                      <div className="flex items-center gap-2">
+                        <ShieldAlert className="size-4 text-amber-200" />
+                        <h3 className="text-xs font-semibold text-amber-100">
+                          Moderação reversível
+                        </h3>
+                      </div>
+                      <p className="mt-1 text-[10px] leading-5 text-zinc-500">
+                        Estas ações não apagam dados nem cancelam subscrições.
+                        Podem ser revertidas na mesma ficha.
+                      </p>
+                      <label
+                        htmlFor="shop-moderation-reason"
+                        className="mt-3 block text-[10px] font-semibold text-zinc-400"
+                      >
+                        Motivo obrigatório
+                      </label>
+                      <textarea
+                        id="shop-moderation-reason"
+                        value={reason}
+                        onChange={(event) => setReason(event.target.value)}
+                        rows={2}
+                        maxLength={300}
+                        placeholder="Descreve o motivo operacional desta alteração…"
+                        className="mt-1 w-full resize-y rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-xs text-white outline-none focus:border-amber-300/30"
+                      />
+                      <div className="mt-3 space-y-2">
+                        <div className="flex flex-col gap-2 rounded-xl border border-white/[0.06] bg-black/20 p-3 sm:flex-row sm:items-center sm:justify-between">
+                          <div>
+                            <p className="text-xs font-medium text-zinc-200">
+                              Visibilidade no diretório
+                            </p>
+                            <p className="mt-0.5 text-[10px] text-zinc-600">
+                              {details.shop.is_public_in_directory
+                                ? 'Visível publicamente'
+                                : 'Oculta do diretório'}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void moderate(
+                                'directory_visibility',
+                                !details.shop.is_public_in_directory,
+                              )
+                            }
+                            disabled={Boolean(savingAction)}
+                            className="min-h-9 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-200 hover:bg-white/[0.05] disabled:opacity-40"
+                          >
+                            {savingAction ===
+                            'directory_visibility:' +
+                              !details.shop.is_public_in_directory
+                              ? 'A guardar…'
+                              : details.shop.is_public_in_directory
+                                ? 'Ocultar do diretório'
+                                : 'Restaurar visibilidade'}
+                          </button>
+                        </div>
+                        <div className="flex flex-col gap-2 rounded-xl border border-white/[0.06] bg-black/20 p-3 sm:flex-row sm:items-center sm:justify-between">
+                          <div>
+                            <p className="text-xs font-medium text-zinc-200">
+                              Novas marcações online
+                            </p>
+                            <p className="mt-0.5 text-[10px] text-zinc-600">
+                              {details.shop.allow_online_bookings
+                                ? 'Reservas online ativas'
+                                : 'Reservas online suspensas'}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void moderate(
+                                'online_bookings',
+                                !details.shop.allow_online_bookings,
+                              )
+                            }
+                            disabled={Boolean(savingAction)}
+                            className="min-h-9 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-200 hover:bg-white/[0.05] disabled:opacity-40"
+                          >
+                            {savingAction ===
+                            'online_bookings:' +
+                              !details.shop.allow_online_bookings
+                              ? 'A guardar…'
+                              : details.shop.allow_online_bookings
+                                ? 'Suspender novas marcações'
+                                : 'Reativar marcações'}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                ) : null}
+                {shopTab === 'commercial' ? (
+                  <section className="mt-5 space-y-4">
+                    {!details.commercial?.available ? (
+                      <div className="rounded-2xl border border-amber-300/15 bg-amber-300/[0.04] p-4 text-xs leading-5 text-amber-100">
+                        Os módulos comerciais ainda não estão disponíveis nesta
+                        base de dados. Confirma a integração e as migrações das
+                        Fases 2–4.
+                      </div>
+                    ) : (
+                      <>
+                        <div className="grid gap-2 sm:grid-cols-2">
+                          <div className="rounded-2xl border border-white/[0.06] bg-black/15 p-3">
+                            <p className="text-[10px] text-zinc-600">
+                              Plano efetivo
+                            </p>
+                            <p className="mt-1 text-sm font-semibold text-white">
+                              {planName(details.plan.effective)}
+                            </p>
+                            <p className="mt-1 text-[10px] text-zinc-500">
+                              Origem: {details.plan.source}
+                            </p>
+                          </div>
+                          <div className="rounded-2xl border border-white/[0.06] bg-black/15 p-3">
+                            <p className="text-[10px] text-zinc-600">
+                              Subscrição Stripe
+                            </p>
+                            <p className="mt-1 text-sm font-semibold text-white">
+                              {details.commercial.stripe?.status ??
+                                'Sem registo Stripe'}
+                            </p>
+                            <p className="mt-1 break-all text-[10px] text-zinc-500">
+                              {details.commercial.stripe?.priceId ?? '—'}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="rounded-2xl border border-white/[0.06] bg-black/15 p-4">
+                          <div className="flex items-center justify-between gap-2">
+                            <h3 className="text-xs font-semibold text-zinc-200">
+                              Contrato atual
+                            </h3>
+                            <Link
+                              href="/silentra-admin"
+                              className="text-[10px] font-semibold text-emerald-200"
+                            >
+                              Abrir contratos
+                            </Link>
+                          </div>
+                          {details.commercial.contract ? (
+                            <>
+                              <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                                <div>
+                                  <p className="text-[10px] text-zinc-600">
+                                    Contrato
+                                  </p>
+                                  <p className="text-sm font-semibold">
+                                    #
+                                    {
+                                      details.commercial.contract
+                                        .contract_number
+                                    }
+                                  </p>
+                                </div>
+                                <div>
+                                  <p className="text-[10px] text-zinc-600">
+                                    Estado
+                                  </p>
+                                  <p className="text-sm font-semibold">
+                                    {details.commercial.contract.status}
+                                  </p>
+                                </div>
+                                <div>
+                                  <p className="text-[10px] text-zinc-600">
+                                    Preço atual
+                                  </p>
+                                  <p className="text-sm font-semibold">
+                                    {eur(
+                                      details.commercial.contract
+                                        .recurring_amount_cents / 100,
+                                    )}{' '}
+                                    /{' '}
+                                    {details.commercial.contract
+                                      .billing_interval === 'year'
+                                      ? 'ano'
+                                      : 'mês'}
+                                  </p>
+                                </div>
+                                <div>
+                                  <p className="text-[10px] text-zinc-600">
+                                    Profissionais faturáveis
+                                  </p>
+                                  <p className="text-sm font-semibold">
+                                    {
+                                      details.commercial.contract
+                                        .professionals_contracted
+                                    }
+                                  </p>
+                                </div>
+                                <div>
+                                  <p className="text-[10px] text-zinc-600">
+                                    Localizações faturáveis
+                                  </p>
+                                  <p className="text-sm font-semibold">
+                                    {
+                                      details.commercial.contract
+                                        .locations_contracted
+                                    }
+                                  </p>
+                                </div>
+                                <div>
+                                  <p className="text-[10px] text-zinc-600">
+                                    Descontos
+                                  </p>
+                                  <p className="text-sm font-semibold">
+                                    {eur(
+                                      details.commercial.contract
+                                        .discount_amount_cents / 100,
+                                    )}
+                                  </p>
+                                </div>
+                              </div>
+                              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                                <div>
+                                  <p className="text-[10px] text-zinc-600">
+                                    Extras contratados
+                                  </p>
+                                  {(
+                                    details.commercial.currentVersion
+                                      ?.pricing_result.lines ?? []
+                                  )
+                                    .filter(
+                                      (line) =>
+                                        ![
+                                          'base',
+                                          'locations',
+                                          'professionals',
+                                        ].includes(line.category),
+                                    )
+                                    .map((line) => (
+                                      <p
+                                        key={line.name}
+                                        className="mt-1 text-[10px] text-zinc-400"
+                                      >
+                                        {line.name} × {line.quantity} ·{' '}
+                                        {eur(line.totalCents / 100)}
+                                      </p>
+                                    ))}
+                                  {!(
+                                    details.commercial.currentVersion
+                                      ?.pricing_result.lines ?? []
+                                  ).some(
+                                    (line) =>
+                                      ![
+                                        'base',
+                                        'locations',
+                                        'professionals',
+                                      ].includes(line.category),
+                                  ) && (
+                                    <p className="mt-1 text-[10px] text-zinc-500">
+                                      Sem extras.
+                                    </p>
+                                  )}
+                                </div>
+                                <div>
+                                  <p className="text-[10px] text-zinc-600">
+                                    Descontos aplicados
+                                  </p>
+                                  {(
+                                    details.commercial.currentVersion
+                                      ?.pricing_result.discounts ?? []
+                                  ).map((discount) => (
+                                    <p
+                                      key={discount.name}
+                                      className="mt-1 text-[10px] text-emerald-200"
+                                    >
+                                      {discount.name} · −
+                                      {eur(discount.amountCents / 100)}
+                                    </p>
+                                  ))}
+                                  {!(
+                                    details.commercial.currentVersion
+                                      ?.pricing_result.discounts ?? []
+                                  ).length && (
+                                    <p className="mt-1 text-[10px] text-zinc-500">
+                                      Sem descontos aplicados.
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+                              <p className="mt-3 text-[10px] text-zinc-500">
+                                Renovação:{' '}
+                                {shortDate(
+                                  details.commercial.contract.renews_at,
+                                )}{' '}
+                                · Pagamento:{' '}
+                                {
+                                  details.commercial.contract
+                                    .last_payment_status
+                                }
+                              </p>
+                            </>
+                          ) : (
+                            <p className="mt-3 text-xs text-zinc-500">
+                              Sem contrato Enterprise registado.
+                            </p>
+                          )}
+                        </div>
+                        <div className="rounded-2xl border border-white/[0.06] bg-black/15 p-4">
+                          <h3 className="text-xs font-semibold text-zinc-200">
+                            Catálogo e propostas
+                          </h3>
+                          <p className="mt-2 text-xs text-zinc-400">
+                            Catálogo:{' '}
+                            {details.commercial.catalog?.name ?? 'Sem catálogo'}{' '}
+                            · {details.commercial.catalog?.status ?? '—'}
+                          </p>
+                          {details.commercial.quotes.length ? (
+                            details.commercial.quotes
+                              .slice(0, 5)
+                              .map((quote) => (
+                                <p
+                                  key={quote.id}
+                                  className="mt-2 flex flex-wrap justify-between gap-2 border-t border-white/[0.05] pt-2 text-[10px] text-zinc-400"
+                                >
+                                  <span>
+                                    Proposta #{quote.quote_number} ·{' '}
+                                    {quote.recipient_name}
+                                  </span>
+                                  <span>
+                                    {quote.status} ·{' '}
+                                    {shortDate(quote.valid_until)}
+                                  </span>
+                                </p>
+                              ))
+                          ) : (
+                            <p className="mt-2 text-xs text-zinc-500">
+                              Sem propostas registadas.
+                            </p>
+                          )}
+                          <Link
+                            href="/silentra-admin"
+                            className="mt-3 inline-flex text-xs font-semibold text-emerald-200"
+                          >
+                            Abrir Enterprise Pricing{' '}
+                            <ArrowUpRight className="ml-1 size-3" />
+                          </Link>
+                        </div>
+                        <div className="rounded-2xl border border-white/[0.06] bg-black/15 p-4">
+                          <h3 className="text-xs font-semibold text-zinc-200">
+                            Histórico comercial
+                          </h3>
+                          {details.commercial.history.length ? (
+                            details.commercial.history
+                              .slice(0, 8)
+                              .map((event) => (
+                                <p
+                                  key={event.id}
+                                  className="mt-2 border-t border-white/[0.05] pt-2 text-[10px] text-zinc-400"
+                                >
+                                  <span className="text-emerald-200">
+                                    {event.label}
+                                  </span>{' '}
+                                  · {event.type} · {shortDate(event.created_at)}
+                                  <span className="mt-1 block truncate text-zinc-600">
+                                    {event.detail}
+                                  </span>
+                                </p>
+                              ))
+                          ) : (
+                            <p className="mt-2 text-xs text-zinc-500">
+                              Sem atividade comercial registada.
+                            </p>
+                          )}
+                        </div>
+                        <div className="rounded-2xl border border-white/[0.06] bg-black/15 p-4">
+                          <h3 className="text-xs font-semibold text-zinc-200">
+                            Faturação e recebimentos
+                          </h3>
+                          {details.commercial.invoices.length ? (
+                            details.commercial.invoices
+                              .slice(0, 5)
+                              .map((invoice) => (
+                                <p
+                                  key={invoice.id}
+                                  className="mt-2 flex flex-wrap justify-between gap-2 border-t border-white/[0.05] pt-2 text-[10px] text-zinc-400"
+                                >
+                                  <span>
+                                    {invoice.invoice_number ||
+                                      invoice.external_reference}{' '}
+                                    · {invoice.status}
+                                  </span>
+                                  <span>
+                                    {eur(invoice.total_cents / 100)} · dívida{' '}
+                                    {eur(invoice.amount_remaining_cents / 100)}
+                                  </span>
+                                </p>
+                              ))
+                          ) : (
+                            <p className="mt-2 text-xs text-zinc-500">
+                              Sem faturas registadas.
+                            </p>
+                          )}
+                          {details.commercial.payments
+                            .slice(0, 5)
+                            .map((payment) => (
+                              <p
+                                key={payment.id}
+                                className="mt-2 flex flex-wrap justify-between gap-2 border-t border-white/[0.05] pt-2 text-[10px] text-zinc-400"
+                              >
+                                <span>
+                                  Pagamento · {payment.status} ·{' '}
+                                  {payment.reference || 'sem referência'}
+                                </span>
+                                <span>{eur(payment.amount_cents / 100)}</span>
+                              </p>
+                            ))}
+                        </div>
+                      </>
+                    )}
+                  </section>
+                ) : null}
+              </>
+            ) : null}
+            {feedback ? (
+              <p
+                role="status"
+                className="mt-3 rounded-xl border border-white/[0.07] bg-white/[0.03] p-3 text-xs text-zinc-300"
+              >
+                {feedback}
+              </p>
+            ) : null}
+            <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
+              <Link
+                href="/silentra-admin"
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-rose-400/15 px-3 text-xs font-semibold text-rose-200 hover:bg-rose-400/[0.06]"
+              >
+                Abrir zona de alto risco
+                <LockKeyhole className="size-3.5" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setSelectedShop(null)}
+                className="min-h-10 rounded-xl bg-white/[0.07] px-4 text-xs font-semibold text-zinc-200 hover:bg-white/[0.1]"
+              >
+                Concluído
+              </button>
+            </div>
+          </section>
+        </div>
+      ) : null}
     </main>
   );
 }

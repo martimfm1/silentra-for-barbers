@@ -139,20 +139,21 @@ async function GET__unobserved() {
     let birthdayReady = 0;
     let birthdaysToday = 0;
     for (let offset = 0; ; offset += audiencePageSize) {
-      const { data: birthdayClients, error: birthdayClientsError } =
-        await admin
-          .from('users')
-          .select('birth_date,email')
-          .eq('barbershop_id', barbershopId)
-          .eq('role', 'client')
-          .not('birth_date', 'is', null)
-          .not('email', 'is', null)
-          .neq('email', '')
-          .order('id', { ascending: true })
-          .range(offset, offset + audiencePageSize - 1);
+      const { data: birthdayClients, error: birthdayClientsError } = await admin
+        .from('users')
+        .select('birth_date,email')
+        .eq('barbershop_id', barbershopId)
+        .eq('role', 'client')
+        .not('birth_date', 'is', null)
+        .not('email', 'is', null)
+        .neq('email', '')
+        .order('id', { ascending: true })
+        .range(offset, offset + audiencePageSize - 1);
       if (birthdayClientsError) throw birthdayClientsError;
       for (const client of birthdayClients ?? []) {
-        const email = String(client.email ?? '').trim().toLowerCase();
+        const email = String(client.email ?? '')
+          .trim()
+          .toLowerCase();
         if (!email || !consentedEmails.has(email)) continue;
         birthdayReady++;
         if (String(client.birth_date ?? '').slice(5) === targetMonthDay) {
@@ -205,8 +206,7 @@ async function PATCH__unobserved(request: NextRequest) {
       unknown
     > | null;
     const id = typeof body?.id === 'string' ? body.id : '';
-    const mode =
-      typeof body?.triggerType === 'string' ? body.triggerType : '';
+    const mode = typeof body?.triggerType === 'string' ? body.triggerType : '';
 
     if (!id || !MODES.includes(mode as (typeof MODES)[number])) {
       return NextResponse.json(

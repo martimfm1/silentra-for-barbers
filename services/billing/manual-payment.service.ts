@@ -290,7 +290,9 @@ export class ManualPaymentService {
     return (data as ManualSubscriptionRequest | null) ?? null;
   }
 
-  static async getLatestActivatedRequestForSubscription(subscriptionId: string) {
+  static async getLatestActivatedRequestForSubscription(
+    subscriptionId: string,
+  ) {
     if (!uuid(subscriptionId)) return null;
     const { data, error } = await createAdminClient()
       .from('subscription_requests')
@@ -668,9 +670,10 @@ export class ManualPaymentService {
     const result = await sendEmail(
       { email: adminEmail },
       {
-        subject: requestRow.request_type === 'RENEWAL'
-          ? 'Pedido de renovação antecipada — Silentra'
-          : 'Novo pedido de subscrição — Silentra',
+        subject:
+          requestRow.request_type === 'RENEWAL'
+            ? 'Pedido de renovação antecipada — Silentra'
+            : 'Novo pedido de subscrição — Silentra',
         body: template.text,
         html: template.html,
         senderName: 'Silentra Billing',
@@ -766,7 +769,10 @@ export class ManualPaymentService {
       requestId: row.id,
       requestType: row.request_type,
       paymentLink: link,
-      dashboardUrl: new URL('/dashboard/billing', getBillingEmailBaseUrl()).toString(),
+      dashboardUrl: new URL(
+        '/dashboard/billing',
+        getBillingEmailBaseUrl(),
+      ).toString(),
     });
 
     const emailResult = await sendEmail(
@@ -775,7 +781,8 @@ export class ManualPaymentService {
         userId: customer.id,
       },
       {
-        subject: row.request_type === 'RENEWAL'
+        subject:
+          row.request_type === 'RENEWAL'
             ? 'Pagamento da renovação Silentra'
             : 'Pagamento da tua subscrição Silentra',
         body: template.text,
@@ -846,10 +853,14 @@ export class ManualPaymentService {
         recipient_user_id: customer.id,
         type: 'billing.alert',
         metadata: {
-          title: row.request_type === 'RENEWAL' ? 'Link da renovação disponível' : 'Link de pagamento disponível',
-          description: row.request_type === 'RENEWAL'
-            ? 'O link para pagar a renovação antecipada já está disponível. O período que já tens pago será preservado.'
-            : 'O link para concluir o pagamento da tua subscrição já está disponível.',
+          title:
+            row.request_type === 'RENEWAL'
+              ? 'Link da renovação disponível'
+              : 'Link de pagamento disponível',
+          description:
+            row.request_type === 'RENEWAL'
+              ? 'O link para pagar a renovação antecipada já está disponível. O período que já tens pago será preservado.'
+              : 'O link para concluir o pagamento da tua subscrição já está disponível.',
           href: '/dashboard/billing',
           category: 'payment',
           requestId: row.id,
@@ -1002,9 +1013,10 @@ export class ManualPaymentService {
         const result = await sendEmail(
           { email: user.data.email, userId: confirmation.user_id },
           {
-            subject: activatedRequest?.request_type === 'RENEWAL'
-              ? 'A tua renovação Silentra foi confirmada'
-              : 'A tua subscrição Silentra está ativa',
+            subject:
+              activatedRequest?.request_type === 'RENEWAL'
+                ? 'A tua renovação Silentra foi confirmada'
+                : 'A tua subscrição Silentra está ativa',
             body: 'O teu pagamento foi confirmado e a subscrição está ativa.',
             html: customerSubscriptionActivatedEmail({
               customerName: user.data.name_complete,
@@ -1113,10 +1125,13 @@ export class ManualPaymentService {
           },
         });
       if (dashboardNotificationError) {
-        console.error('[MANUAL_PAYMENT_REJECTION_DASHBOARD_NOTIFICATION_FAILED]', {
-          requestId: row.id,
-          code: dashboardNotificationError.code ?? null,
-        });
+        console.error(
+          '[MANUAL_PAYMENT_REJECTION_DASHBOARD_NOTIFICATION_FAILED]',
+          {
+            requestId: row.id,
+            code: dashboardNotificationError.code ?? null,
+          },
+        );
       }
     }
 

@@ -61,4 +61,6 @@ assert.doesNotMatch(
   'Pull-request CI must not pretend fake placeholders are production secrets.',
 );
 
-console.log('[ENV_CONTRACT_QA] production environment validation rules remain enforced.');
+console.log(
+  '[ENV_CONTRACT_QA] production environment validation rules remain enforced.',
+);

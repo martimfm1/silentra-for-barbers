@@ -65,9 +65,14 @@ async function POST__unobserved(request: Request) {
       );
     }
     const scheduleError = validateWeeklySchedule(weeklySchedule, 'pt');
-    if (scheduleError || !WEEKDAY_KEYS.some((dayKey) => !weeklySchedule[dayKey].day_off)) {
+    if (
+      scheduleError ||
+      !WEEKDAY_KEYS.some((dayKey) => !weeklySchedule[dayKey].day_off)
+    ) {
       return NextResponse.json(
-        { error: scheduleError ?? 'Define pelo menos um dia de funcionamento.' },
+        {
+          error: scheduleError ?? 'Define pelo menos um dia de funcionamento.',
+        },
         { status: 400 },
       );
     }
@@ -119,9 +124,8 @@ async function POST__unobserved(request: Request) {
           .slice(0, 12)
       : [];
 
-    const { data: onboardingResult, error: onboardingError } = await supabase.rpc(
-      'create_barbershop_onboarding_with_weekly_schedule',
-      {
+    const { data: onboardingResult, error: onboardingError } =
+      await supabase.rpc('create_barbershop_onboarding_with_weekly_schedule', {
         p_name: normalizedName,
         p_address: normalizedAddress,
         p_city: normalizedCity,
@@ -132,8 +136,7 @@ async function POST__unobserved(request: Request) {
         p_service_name: serviceName,
         p_service_duration: serviceDuration,
         p_weekly_schedule: weeklySchedule,
-      },
-    );
+      });
 
     if (onboardingError || !isRecord(onboardingResult)) {
       console.error('[ONBOARDING_CREATE_FAIL]', onboardingError);
@@ -155,7 +158,10 @@ async function POST__unobserved(request: Request) {
 
       if (code === '22023') {
         return NextResponse.json(
-          { error: 'Os horários semanais ou os dados do primeiro serviço são inválidos.' },
+          {
+            error:
+              'Os horários semanais ou os dados do primeiro serviço são inválidos.',
+          },
           { status: 400 },
         );
       }

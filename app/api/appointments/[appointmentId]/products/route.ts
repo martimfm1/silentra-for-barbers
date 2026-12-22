@@ -61,7 +61,10 @@ async function PATCH__unobserved(request: Request, context: RouteContext) {
 
       if (grantError) {
         return NextResponse.json(
-          { success: false, error: 'Não foi possível validar as permissões da agenda.' },
+          {
+            success: false,
+            error: 'Não foi possível validar as permissões da agenda.',
+          },
           { status: 503 },
         );
       }
@@ -80,7 +83,10 @@ async function PATCH__unobserved(request: Request, context: RouteContext) {
 
         if (legacyError) {
           return NextResponse.json(
-            { success: false, error: 'Não foi possível validar as permissões da agenda.' },
+            {
+              success: false,
+              error: 'Não foi possível validar as permissões da agenda.',
+            },
             { status: 503 },
           );
         }
@@ -89,7 +95,10 @@ async function PATCH__unobserved(request: Request, context: RouteContext) {
 
       if (!allowed) {
         return NextResponse.json(
-          { success: false, error: 'Sem permissão para editar produtos deste atendimento.' },
+          {
+            success: false,
+            error: 'Sem permissão para editar produtos deste atendimento.',
+          },
           { status: 403 },
         );
       }
@@ -98,7 +107,10 @@ async function PATCH__unobserved(request: Request, context: RouteContext) {
     const plan = await resolveAccessPlanForUser(tenant.userId);
     if (!hasPlanFeature(plan, 'appointments')) {
       return NextResponse.json(
-        { success: false, error: 'A agenda não está incluída no plano desta barbearia.' },
+        {
+          success: false,
+          error: 'A agenda não está incluída no plano desta barbearia.',
+        },
         { status: 403 },
       );
     }
@@ -132,8 +144,10 @@ async function PATCH__unobserved(request: Request, context: RouteContext) {
       }
       const item = rawItem as Record<string, unknown>;
       const name = typeof item.name === 'string' ? item.name.trim() : '';
-      const quantity = typeof item.quantity === 'number' ? item.quantity : Number.NaN;
-      const unitPrice = typeof item.unit_price === 'number' ? item.unit_price : Number.NaN;
+      const quantity =
+        typeof item.quantity === 'number' ? item.quantity : Number.NaN;
+      const unitPrice =
+        typeof item.unit_price === 'number' ? item.unit_price : Number.NaN;
 
       if (
         name.length < 1 ||
@@ -146,17 +160,24 @@ async function PATCH__unobserved(request: Request, context: RouteContext) {
         unitPrice > 1_000_000
       ) {
         return NextResponse.json(
-          { success: false, error: 'Verifica o nome, a quantidade e o preço de cada produto.' },
+          {
+            success: false,
+            error: 'Verifica o nome, a quantidade e o preço de cada produto.',
+          },
           { status: 400 },
         );
       }
 
       const normalizedQuantity = Math.round(quantity * 1000) / 1000;
       const normalizedUnitPrice = Math.round(unitPrice * 100) / 100;
-      const totalPrice = Math.round(normalizedQuantity * normalizedUnitPrice * 100) / 100;
+      const totalPrice =
+        Math.round(normalizedQuantity * normalizedUnitPrice * 100) / 100;
       if (!Number.isSafeInteger(Math.round(totalPrice * 100))) {
         return NextResponse.json(
-          { success: false, error: 'O total dos produtos é demasiado elevado.' },
+          {
+            success: false,
+            error: 'O total dos produtos é demasiado elevado.',
+          },
           { status: 400 },
         );
       }
@@ -169,12 +190,15 @@ async function PATCH__unobserved(request: Request, context: RouteContext) {
       });
     }
 
-    const valueProducts = Math.round(
-      items.reduce((sum, item) => sum + item.total_price, 0) * 100,
-    ) / 100;
+    const valueProducts =
+      Math.round(items.reduce((sum, item) => sum + item.total_price, 0) * 100) /
+      100;
     if (valueProducts > 99_999_999.99) {
       return NextResponse.json(
-        { success: false, error: 'O total dos produtos excede o limite permitido.' },
+        {
+          success: false,
+          error: 'O total dos produtos excede o limite permitido.',
+        },
         { status: 400 },
       );
     }
@@ -184,7 +208,14 @@ async function PATCH__unobserved(request: Request, context: RouteContext) {
         const quantity = Number.isInteger(item.quantity)
           ? String(item.quantity)
           : String(item.quantity).replace('.', ',');
-        return quantity + ' × ' + item.name + ' · ' + item.unit_price.toFixed(2) + ' €/un';
+        return (
+          quantity +
+          ' × ' +
+          item.name +
+          ' · ' +
+          item.unit_price.toFixed(2) +
+          ' €/un'
+        );
       })
       .join('\n');
 
@@ -209,7 +240,10 @@ async function PATCH__unobserved(request: Request, context: RouteContext) {
     }
     if (appointment.status !== 'completed') {
       return NextResponse.json(
-        { success: false, error: 'Só podes editar produtos de atendimentos concluídos.' },
+        {
+          success: false,
+          error: 'Só podes editar produtos de atendimentos concluídos.',
+        },
         { status: 409 },
       );
     }
@@ -228,15 +262,25 @@ async function PATCH__unobserved(request: Request, context: RouteContext) {
       .maybeSingle();
 
     if (updateError) {
-      console.error('[APPOINTMENT_PRODUCTS_UPDATE_ERROR]', updateError.code ?? 'UNKNOWN');
+      console.error(
+        '[APPOINTMENT_PRODUCTS_UPDATE_ERROR]',
+        updateError.code ?? 'UNKNOWN',
+      );
       return NextResponse.json(
-        { success: false, error: 'Não foi possível guardar os produtos vendidos.' },
+        {
+          success: false,
+          error: 'Não foi possível guardar os produtos vendidos.',
+        },
         { status: 500 },
       );
     }
     if (!updated) {
       return NextResponse.json(
-        { success: false, error: 'O atendimento foi alterado. Atualiza a agenda e tenta novamente.' },
+        {
+          success: false,
+          error:
+            'O atendimento foi alterado. Atualiza a agenda e tenta novamente.',
+        },
         { status: 409 },
       );
     }
@@ -264,7 +308,10 @@ async function PATCH__unobserved(request: Request, context: RouteContext) {
       error instanceof Error ? error.name : 'UNKNOWN',
     );
     return NextResponse.json(
-      { success: false, error: 'Erro interno ao guardar os produtos vendidos.' },
+      {
+        success: false,
+        error: 'Erro interno ao guardar os produtos vendidos.',
+      },
       { status: 500 },
     );
   }

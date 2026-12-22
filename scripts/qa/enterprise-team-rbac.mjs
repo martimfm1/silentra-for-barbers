@@ -38,7 +38,9 @@ const files = [
   'lib/auth/email-confirmation.ts',
   'app/api/team/members/route.ts',
 ];
-const contentByFile = await Promise.all(files.map((file) => readFile(file, 'utf8')));
+const contentByFile = await Promise.all(
+  files.map((file) => readFile(file, 'utf8')),
+);
 const verifiedPurgeAuditMigration = await readFile(
   'supabase/migrations/20261213231000_skip_team_audit_during_verified_tenant_purge.sql',
   'utf8',
@@ -51,17 +53,49 @@ const legacyEmptyScopeMigration = await readFile(
   'supabase/migrations/20261220130021_allow_legacy_location_members_with_empty_enterprise_scope.sql',
   'utf8',
 );
-const deletionE2E = await readFile('scripts/e2e/booking-tenant-isolation.mjs', 'utf8');
-const sql = [...contentByFile.slice(0, 17), legacyInviteLocationMigration, legacyEmptyScopeMigration].join('\n');
+const deletionE2E = await readFile(
+  'scripts/e2e/booking-tenant-isolation.mjs',
+  'utf8',
+);
+const sql = [
+  ...contentByFile.slice(0, 17),
+  legacyInviteLocationMigration,
+  legacyEmptyScopeMigration,
+].join('\n');
 const dbTests = contentByFile[17];
-const [accessApi, inviteApi, acceptApi, rolesApi, legacyApi, ui, dashboardAcceptUi, publicInviteUi, settingsSearch, crmClientsApi, crmClientDetailApi, crmClientInsightsApi, tenantAuthorization, moduleAuthorization, tenantGuard, emailRedirect, memberRemovalApi] = contentByFile.slice(18);
+const [
+  accessApi,
+  inviteApi,
+  acceptApi,
+  rolesApi,
+  legacyApi,
+  ui,
+  dashboardAcceptUi,
+  publicInviteUi,
+  settingsSearch,
+  crmClientsApi,
+  crmClientDetailApi,
+  crmClientInsightsApi,
+  tenantAuthorization,
+  moduleAuthorization,
+  tenantGuard,
+  emailRedirect,
+  memberRemovalApi,
+] = contentByFile.slice(18);
 
 for (const table of [
-  'enterprise_roles', 'enterprise_member_scopes', 'enterprise_member_scope_locations',
-  'enterprise_permission_overrides', 'enterprise_team_invites', 'enterprise_team_audit',
+  'enterprise_roles',
+  'enterprise_member_scopes',
+  'enterprise_member_scope_locations',
+  'enterprise_permission_overrides',
+  'enterprise_team_invites',
+  'enterprise_team_audit',
 ]) {
   assert.match(sql, new RegExp('create table if not exists public\\.' + table));
-  assert.match(sql, new RegExp('alter table public\\.' + table + ' enable row level security'));
+  assert.match(
+    sql,
+    new RegExp('alter table public\\.' + table + ' enable row level security'),
+  );
 }
 assert.match(sql, /private\.enterprise_has_permission/);
 assert.match(sql, /cannot_assign_unmanaged_location/);
@@ -69,14 +103,27 @@ assert.match(sql, /cannot_grant_unheld_permission/);
 assert.match(sql, /cannot_grant_global_or_admin_access/);
 assert.match(sql, /cannot_revoke_unmanaged_invite/);
 assert.match(sql, /cannot_manage_member_outside_scope/);
-assert.equal((sql.match(/v_actor_role is distinct from 'owner' and v_actor_scope_id is null then raise exception 'team_management_required'/gi) ?? []).length, 2);
+assert.equal(
+  (
+    sql.match(
+      /v_actor_role is distinct from 'owner' and v_actor_scope_id is null then raise exception 'team_management_required'/gi,
+    ) ?? []
+  ).length,
+  2,
+);
 assert.match(legacyInviteLocationMigration, /location\.is_default = true/);
-assert.match(legacyInviteLocationMigration, /on conflict \(location_id, user_id\) do update/);
+assert.match(
+  legacyInviteLocationMigration,
+  /on conflict \(location_id, user_id\) do update/,
+);
 assert.match(sql, /cannot_override_member_outside_scope/);
 assert.match(sql, /get_client_completed_total_spent_scoped/);
 assert.match(sql, /get_crm_clients_page_scoped/);
 assert.match(sql, /member.removed/);
-assert.match(verifiedPurgeAuditMigration, /current_setting\('app\.allow_tenant_purge', true\) = 'on'/);
+assert.match(
+  verifiedPurgeAuditMigration,
+  /current_setting\('app\.allow_tenant_purge', true\) = 'on'/,
+);
 assert.match(verifiedPurgeAuditMigration, /return new;/);
 assert.match(deletionE2E, /delete_barbershop_after_verification/);
 assert.match(deletionE2E, /createHmac\('sha256'/);
@@ -94,14 +141,35 @@ assert.match(sql, /sync_enterprise_location_memberships/);
 assert.match(sql, /cleanup_enterprise_member_access/);
 assert.match(dbTests, /select plan\(54\)/);
 assert.match(dbTests, /users_read_self_or_authorized_tenant/);
-assert.match(dbTests, /Authenticated public-booking visitors retain the original service visibility rules/);
+assert.match(
+  dbTests,
+  /Authenticated public-booking visitors retain the original service visibility rules/,
+);
 assert.match(dbTests, /cannot_assign_unmanaged_location/);
-assert.match(dbTests, /Location RLS checks the explicit Enterprise location assignments/);
-assert.match(dbTests, /Local managers cannot modify members assigned to other locations/);
-assert.match(dbTests, /Delegated permission overrides are limited to shared locations/);
-assert.match(dbTests, /Location-scoped administrators are downgraded in legacy module route guards/);
-assert.match(dbTests, /Every delegated team RPC fails closed without an Enterprise membership scope/);
-assert.match(dbTests, /CRM client list aggregation rejects unassigned locations/);
+assert.match(
+  dbTests,
+  /Location RLS checks the explicit Enterprise location assignments/,
+);
+assert.match(
+  dbTests,
+  /Local managers cannot modify members assigned to other locations/,
+);
+assert.match(
+  dbTests,
+  /Delegated permission overrides are limited to shared locations/,
+);
+assert.match(
+  dbTests,
+  /Location-scoped administrators are downgraded in legacy module route guards/,
+);
+assert.match(
+  dbTests,
+  /Every delegated team RPC fails closed without an Enterprise membership scope/,
+);
+assert.match(
+  dbTests,
+  /CRM client list aggregation rejects unassigned locations/,
+);
 assert.match(accessApi, /enterprise_set_member_access/);
 assert.match(accessApi, /enterprise_set_permission_override/);
 assert.match(inviteApi, /sendBrevoEmail/);
@@ -132,4 +200,6 @@ assert.match(tenantGuard, /requireScopedTenantAuthorization/);
 assert.match(emailRedirect, /team-invite\/accept/);
 assert.match(memberRemovalApi, /remove_barbershop_member/);
 
-console.log('[ENTERPRISE_TEAM_RBAC_QA] scoped RBAC, invitations, audit and UI contracts passed.');
+console.log(
+  '[ENTERPRISE_TEAM_RBAC_QA] scoped RBAC, invitations, audit and UI contracts passed.',
+);

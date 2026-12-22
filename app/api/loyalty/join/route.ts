@@ -119,11 +119,13 @@ async function POST__unobserved(request: Request) {
           status: 409,
         },
         LOYALTY_PROGRAM_UNAVAILABLE: {
-          message: 'O programa de fidelização está temporariamente indisponível.',
+          message:
+            'O programa de fidelização está temporariamente indisponível.',
           status: 409,
         },
         LOYALTY_IDENTITY_CONFLICT: {
-          message: 'Não foi possível associar este histórico à tua conta com segurança. Contacta a barbearia.',
+          message:
+            'Não foi possível associar este histórico à tua conta com segurança. Contacta a barbearia.',
           status: 409,
         },
         LOYALTY_EMAIL_NOT_VERIFIED: {
@@ -145,9 +147,15 @@ async function POST__unobserved(request: Request) {
     }
 
     const joinedMember = Array.isArray(joined) ? joined[0] : joined;
-    if (!joinedMember?.id || joinedMember.auth_user_id !== identity.auth.userId) {
+    if (
+      !joinedMember?.id ||
+      joinedMember.auth_user_id !== identity.auth.userId
+    ) {
       return NextResponse.json(
-        { success: false, error: 'Não foi possível confirmar a identidade da adesão.' },
+        {
+          success: false,
+          error: 'Não foi possível confirmar a identidade da adesão.',
+        },
         { status: 409, headers: { 'Cache-Control': 'no-store' } },
       );
     }
@@ -168,7 +176,4 @@ async function POST__unobserved(request: Request) {
   }
 }
 
-export const POST = withApiObservability(
-  '/api/loyalty/join',
-  POST__unobserved,
-);
+export const POST = withApiObservability('/api/loyalty/join', POST__unobserved);

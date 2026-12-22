@@ -1,10 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const route = readFileSync(
-  'app/api/enterprise/pos/catalog/route.ts',
-  'utf8',
-);
+const route = readFileSync('app/api/enterprise/pos/catalog/route.ts', 'utf8');
 const page = readFileSync('app/dashboard/pos/page.tsx', 'utf8');
 
 assert.match(route, /requireModuleContext\(\s*'pos',\s*'pos',\s*request/);
@@ -43,13 +40,21 @@ assert.match(page, /aria-pressed=\{catalogFilter/);
 assert.match(page, /filteredClients/);
 assert.match(page, /Search by name or phone/);
 assert.match(page, /id="pos-catalog-search"/);
-assert.match(page, /aria-label=\{locale === 'pt' \? 'Pesquisar produtos e serviços'/);
-assert.match(page, /focus-visible:ring-offset-2 focus-visible:ring-offset-background/);
+assert.match(
+  page,
+  /aria-label=\{locale === 'pt' \? 'Pesquisar produtos e serviços'/,
+);
+assert.match(
+  page,
+  /focus-visible:ring-offset-2 focus-visible:ring-offset-background/,
+);
 assert.match(page, /role="status" aria-live="polite"/);
 assert.match(page, /role="status" aria-live="polite"[\s\S]*?loadingCatalog/);
 assert.match(page, /role="status" aria-live="polite"[\s\S]*?emptyCart/);
 
-console.log('POS catalog API QA passed: authenticated tenant-scoped catalog and browser isolation.');
+console.log(
+  'POS catalog API QA passed: authenticated tenant-scoped catalog and browser isolation.',
+);
 
 assert.match(route, /from\('location_booking_settings'\)/);
 assert.match(route, /from\('location_booking_services'\)/);

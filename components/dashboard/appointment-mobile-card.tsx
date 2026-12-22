@@ -32,7 +32,13 @@ export function AppointmentMobileCard({
     appointment.manual_name ||
     (isEnglish ? 'Customer' : 'Cliente');
   const service =
-    (appointment.appointment_service_items?.length ? appointment.appointment_service_items.slice().sort((a, b) => a.position - b.position).map((item) => item.service_name).join(' + ') : appointment.services?.name) || (isEnglish ? 'Service' : 'Serviço');
+    (appointment.appointment_service_items?.length
+      ? appointment.appointment_service_items
+          .slice()
+          .sort((a, b) => a.position - b.position)
+          .map((item) => item.service_name)
+          .join(' + ')
+      : appointment.services?.name) || (isEnglish ? 'Service' : 'Serviço');
   const professional =
     appointment.professionals?.name ||
     (isEnglish ? 'No barber assigned' : 'Sem barbeiro');
@@ -135,7 +141,12 @@ export function AppointmentMobileCard({
       {appointment.locations?.name ? (
         <p className="mt-3 flex items-center gap-1.5 text-[11px] text-emerald-200/80">
           <span aria-hidden="true">⌖</span>
-          <span className="truncate">{appointment.locations.name}{appointment.locations.address ? ` · ${appointment.locations.address}` : ''}</span>
+          <span className="truncate">
+            {appointment.locations.name}
+            {appointment.locations.address
+              ? ` · ${appointment.locations.address}`
+              : ''}
+          </span>
         </p>
       ) : null}
 

@@ -6,7 +6,12 @@ import { sanitizeInviteRedirect } from '@/lib/auth/email-confirmation';
 import { syncCustomerEmailAfterAuthChange } from '@/lib/customer-booking-portal';
 
 function getSafeNext(value: string | null): string {
-  if (value === '/email-confirmed' || value === '/reset-password' || value === '/my-bookings') return value;
+  if (
+    value === '/email-confirmed' ||
+    value === '/reset-password' ||
+    value === '/my-bookings'
+  )
+    return value;
   return sanitizeInviteRedirect(value) ?? '/email-confirmed';
 }
 
@@ -49,7 +54,8 @@ async function GET__unobserved(request: Request) {
         });
 
     if (!error) {
-      const { data: userData, error: userError } = await supabase.auth.getUser();
+      const { data: userData, error: userError } =
+        await supabase.auth.getUser();
       if (!userError && userData.user?.email) {
         try {
           await syncCustomerEmailAfterAuthChange(

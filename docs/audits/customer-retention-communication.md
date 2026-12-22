@@ -7,16 +7,16 @@
 
 A plataforma já dispõe das peças principais e não precisa de um segundo portal nem de outro motor de notificações ou fidelização.
 
-| Capacidade | Implementação encontrada |
-| --- | --- |
-| Histórico de marcações | `/my-bookings`, com separação entre próximas e anteriores |
-| Repetição de marcação | URL de nova marcação pré-preenchida com serviço e barbeiro anteriores, quando ainda disponíveis |
-| Reagendamento e cancelamento | Ações no portal, com validação server-side de disponibilidade, antecedência e limites |
-| Lembretes | Outbox transacional de 24 horas e opção de 2 horas |
-| Push do cliente | Opt-in por dispositivo, associado ao email confirmado no portal |
-| Preferências promocionais | Consentimento separado por barbearia e canal (email/SMS), com revogação |
-| Fidelização | Programa existente de pontos, regras de acumulação, recompensas e resgates |
-| Entregas | Histórico de atividade por marcação, tentativas e estados de email/push |
+| Capacidade                   | Implementação encontrada                                                                        |
+| ---------------------------- | ----------------------------------------------------------------------------------------------- |
+| Histórico de marcações       | `/my-bookings`, com separação entre próximas e anteriores                                       |
+| Repetição de marcação        | URL de nova marcação pré-preenchida com serviço e barbeiro anteriores, quando ainda disponíveis |
+| Reagendamento e cancelamento | Ações no portal, com validação server-side de disponibilidade, antecedência e limites           |
+| Lembretes                    | Outbox transacional de 24 horas e opção de 2 horas                                              |
+| Push do cliente              | Opt-in por dispositivo, associado ao email confirmado no portal                                 |
+| Preferências promocionais    | Consentimento separado por barbearia e canal (email/SMS), com revogação                         |
+| Fidelização                  | Programa existente de pontos, regras de acumulação, recompensas e resgates                      |
+| Entregas                     | Histórico de atividade por marcação, tentativas e estados de email/push                         |
 
 ## Lacuna comprovada e correção
 

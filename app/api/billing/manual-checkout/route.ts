@@ -256,7 +256,10 @@ async function POST__unobserved(request: Request) {
           existing.data.id,
         );
 
-      if (!currentPaidRequest || currentPaidRequest.plan !== existing.data.plan) {
+      if (
+        !currentPaidRequest ||
+        currentPaidRequest.plan !== existing.data.plan
+      ) {
         throw new BillingError(
           'Não foi possível confirmar o período da subscrição atual. Contacta o suporte antes de alterar a faturação.',
           'DB_READ_FAILED',

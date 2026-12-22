@@ -38,7 +38,10 @@ type PwaInstallButtonProps = {
 type InstallGuide = 'apple' | 'android' | 'desktop';
 type DesktopBrowser = 'safari' | 'other';
 
-export function PwaInstallButton({ locale = 'pt', onInstalledChange }: PwaInstallButtonProps) {
+export function PwaInstallButton({
+  locale = 'pt',
+  onInstalledChange,
+}: PwaInstallButtonProps) {
   const [open, setOpen] = useState(false);
   const [guide, setGuide] = useState<InstallGuide>('desktop');
   const [desktopBrowser, setDesktopBrowser] = useState<DesktopBrowser>('other');
@@ -51,7 +54,9 @@ export function PwaInstallButton({ locale = 'pt', onInstalledChange }: PwaInstal
   const isEnglish = locale === 'en';
   const pathname = usePathname();
   const isDashboardPage =
-    pathname === '/dashboard' || pathname.startsWith('/dashboard/') || pathname === '/my-bookings';
+    pathname === '/dashboard' ||
+    pathname.startsWith('/dashboard/') ||
+    pathname === '/my-bookings';
 
   useEffect(() => {
     const userAgent = window.navigator.userAgent;

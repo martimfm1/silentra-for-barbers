@@ -37,7 +37,6 @@ function normalizeInlineStyle(style: string): string {
     .join(';');
 }
 
-
 function unwrapSingleRootDiv(fragment: string): string {
   const opening = /^<div\b[^>]*>/i.exec(fragment);
   if (!opening) return fragment;
@@ -91,50 +90,62 @@ function normalizeEmailMarkup(fragment: string): string {
     .replace(/\bwidth=(["'])(?:5[6-9]\d|[6-9]\d{2,})\1/gi, 'width="100%"')
     .replace(/<main\b[^>]*>/gi, '<div>')
     .replace(/<\/main\s*>/gi, '</div>')
-    .replace(/<([a-z][a-z0-9:-]*)\b[^>]*>/gi, (tagMarkup, tagName: string, offset: number, source: string) => {
-      const normalizedTag = tagName.toLowerCase();
-      const closingTag = '</' + normalizedTag + '>';
-      const closingIndex = ['td', 'div'].includes(normalizedTag)
-        ? source.toLowerCase().indexOf(closingTag, offset + tagMarkup.length)
-        : -1;
-      const innerContent = closingIndex >= 0
-        ? source.slice(offset + tagMarkup.length, closingIndex)
-        : '';
-      const isStandaloneActionCell =
-        normalizedTag === 'td' &&
-        /^\s*<a\b[\s\S]*?<\/a>\s*$/i.test(innerContent);
+    .replace(
+      /<([a-z][a-z0-9:-]*)\b[^>]*>/gi,
+      (tagMarkup, tagName: string, offset: number, source: string) => {
+        const normalizedTag = tagName.toLowerCase();
+        const closingTag = '</' + normalizedTag + '>';
+        const closingIndex = ['td', 'div'].includes(normalizedTag)
+          ? source.toLowerCase().indexOf(closingTag, offset + tagMarkup.length)
+          : -1;
+        const innerContent =
+          closingIndex >= 0
+            ? source.slice(offset + tagMarkup.length, closingIndex)
+            : '';
+        const isStandaloneActionCell =
+          normalizedTag === 'td' &&
+          /^\s*<a\b[\s\S]*?<\/a>\s*$/i.test(innerContent);
 
-      let normalizedMarkup = tagMarkup.replace(
-        /\b(bgcolor|background)=(["'])(#[0-9a-f]{3,8}|white)\2/gi,
-        (match: string, attribute: string, quote: string, value: string) => {
-          const isLight = /^(?:white|#fff|#ffffff|#f4f4f5|#f4f2ed|#fafafa|#f8fafc|#f5f5f5)$/i.test(value);
-          return isLight && !isStandaloneActionCell
-            ? attribute + '=' + quote + '#1c1c1c' + quote
-            : match;
-        },
-      );
+        let normalizedMarkup = tagMarkup.replace(
+          /\b(bgcolor|background)=(["'])(#[0-9a-f]{3,8}|white)\2/gi,
+          (match: string, attribute: string, quote: string, value: string) => {
+            const isLight =
+              /^(?:white|#fff|#ffffff|#f4f4f5|#f4f2ed|#fafafa|#f8fafc|#f5f5f5)$/i.test(
+                value,
+              );
+            return isLight && !isStandaloneActionCell
+              ? attribute + '=' + quote + '#1c1c1c' + quote
+              : match;
+          },
+        );
 
-      normalizedMarkup = normalizedMarkup.replace(
-        /style=(["'])([\s\S]*?)\1/i,
-        (_match: string, quote: string, style: string) => {
-          let normalizedStyle = normalizeInlineStyle(style);
-          const isButtonLink =
-            normalizedTag === 'a' &&
-            /padding\s*:/i.test(style) &&
-            /text-decoration\s*:\s*none/i.test(style) &&
-            /font-weight\s*:/i.test(style);
-          if (isButtonLink) {
-            normalizedStyle += ';background-color:#ffffff;color:#111111;border-radius:8px';
-          }
-          return 'style=' + quote + normalizedStyle + quote;
-        },
-      );
+        normalizedMarkup = normalizedMarkup.replace(
+          /style=(["'])([\s\S]*?)\1/i,
+          (_match: string, quote: string, style: string) => {
+            let normalizedStyle = normalizeInlineStyle(style);
+            const isButtonLink =
+              normalizedTag === 'a' &&
+              /padding\s*:/i.test(style) &&
+              /text-decoration\s*:\s*none/i.test(style) &&
+              /font-weight\s*:/i.test(style);
+            if (isButtonLink) {
+              normalizedStyle +=
+                ';background-color:#ffffff;color:#111111;border-radius:8px';
+            }
+            return 'style=' + quote + normalizedStyle + quote;
+          },
+        );
 
-      return normalizedMarkup;
-    });
+        return normalizedMarkup;
+      },
+    );
 }
 
-function extractEmailBody(html: string): { content: string; styles: string; preheader: string } {
+function extractEmailBody(html: string): {
+  content: string;
+  styles: string;
+  preheader: string;
+} {
   const bodyMatch = html.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i);
   const fragment = bodyMatch?.[1] ?? html;
   const styles = extractHeadStyles(html);
@@ -146,7 +157,9 @@ function extractEmailBody(html: string): { content: string; styles: string; preh
     .replace(/<\/?body\b[^>]*>/gi, '')
     .replace(/<meta\b[^>]*>/gi, '')
     .replace(/<title\b[^>]*>[\s\S]*?<\/title\s*>/gi, '');
-  const preheaderMatch = cleanedFragment.match(/<(div|span)\b[^>]*(?:display\s*:\s*none|mso-hide\s*:\s*all)[^>]*>[\s\S]*?<\/\1\s*>/i);
+  const preheaderMatch = cleanedFragment.match(
+    /<(div|span)\b[^>]*(?:display\s*:\s*none|mso-hide\s*:\s*all)[^>]*>[\s\S]*?<\/\1\s*>/i,
+  );
   const preheader = preheaderMatch ? preheaderMatch[0] : '';
   const contentFragment = preheaderMatch
     ? cleanedFragment.replace(preheaderMatch[0], '')
@@ -178,10 +191,17 @@ export function renderSilentraEmail(html: string, subject: string): string {
   const isEnglish = language === 'en';
   const safeSubject = escapeEmailHtml(subject.trim() || 'Silentra for Barbers');
   const extracted = extractEmailBody(html);
-  const preheader = extracted.preheader || '<div style="display:none;font-size:1px;color:#0b0b0b;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">' + safeSubject + '</div>';
+  const preheader =
+    extracted.preheader ||
+    '<div style="display:none;font-size:1px;color:#0b0b0b;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">' +
+      safeSubject +
+      '</div>';
   const content = /<h[1-6]\b/i.test(extracted.content)
     ? extracted.content
-    : '<h1 style="margin:0 0 18px;font-size:25px;line-height:1.3;font-weight:700;color:#ffffff;">' + safeSubject + '</h1>' + extracted.content;
+    : '<h1 style="margin:0 0 18px;font-size:25px;line-height:1.3;font-weight:700;color:#ffffff;">' +
+      safeSubject +
+      '</h1>' +
+      extracted.content;
   const styles = extracted.styles;
 
   return `<!DOCTYPE html>

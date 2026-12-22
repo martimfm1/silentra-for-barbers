@@ -74,9 +74,16 @@ export default function WaitlistPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('active');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
-  const [locations, setLocations] = useState<Array<{ id: string; name: string }>>([]);
+  const [locations, setLocations] = useState<
+    Array<{ id: string; name: string }>
+  >([]);
   const [selectedLocationId, setSelectedLocationId] = useState('');
-  const [metrics, setMetrics] = useState<{ total: number; booked: number; conversionRate: number; averageWaitMinutes: number | null } | null>(null);
+  const [metrics, setMetrics] = useState<{
+    total: number;
+    booked: number;
+    conversionRate: number;
+    averageWaitMinutes: number | null;
+  } | null>(null);
 
   const load = useCallback(
     async (silent = false) => {
@@ -90,17 +97,32 @@ export default function WaitlistPage() {
       else setLoading(true);
       setLoadError(null);
       try {
-        const waitlistUrl = new URL('/api/dashboard/waitlist', window.location.origin);
-        if (selectedLocationId) waitlistUrl.searchParams.set('locationId', selectedLocationId);
+        const waitlistUrl = new URL(
+          '/api/dashboard/waitlist',
+          window.location.origin,
+        );
+        if (selectedLocationId)
+          waitlistUrl.searchParams.set('locationId', selectedLocationId);
         const [response, locationsResponse] = await Promise.all([
           fetch(waitlistUrl.toString(), { cache: 'no-store' }),
-          fetch('/api/enterprise/locations', { cache: 'no-store' }).catch(() => null),
+          fetch('/api/enterprise/locations', { cache: 'no-store' }).catch(
+            () => null,
+          ),
         ]);
         if (locationsResponse?.ok) {
-          const locationPayload = await locationsResponse.json().catch(() => null);
-          setLocations(Array.isArray(locationPayload?.locations)
-            ? locationPayload.locations.filter((location: any) => location?.active === true).map((location: any) => ({ id: String(location.id), name: String(location.name) }))
-            : []);
+          const locationPayload = await locationsResponse
+            .json()
+            .catch(() => null);
+          setLocations(
+            Array.isArray(locationPayload?.locations)
+              ? locationPayload.locations
+                  .filter((location: any) => location?.active === true)
+                  .map((location: any) => ({
+                    id: String(location.id),
+                    name: String(location.name),
+                  }))
+              : [],
+          );
         }
         const payload = await response.json().catch(() => null);
         if (
@@ -303,11 +325,23 @@ export default function WaitlistPage() {
               [en ? 'Requests' : 'Pedidos', String(metrics.total)],
               [en ? 'Bookings' : 'Conversões', String(metrics.booked)],
               [en ? 'Conversion' : 'Conversão', `${metrics.conversionRate}%`],
-              [en ? 'Average wait' : 'Espera média', metrics.averageWaitMinutes === null ? '—' : `${Math.floor(metrics.averageWaitMinutes / 60)}h ${metrics.averageWaitMinutes % 60}m`],
+              [
+                en ? 'Average wait' : 'Espera média',
+                metrics.averageWaitMinutes === null
+                  ? '—'
+                  : `${Math.floor(metrics.averageWaitMinutes / 60)}h ${metrics.averageWaitMinutes % 60}m`,
+              ],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-xl border border-white/[0.07] bg-white/[0.025] px-4 py-3">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">{label}</p>
-                <p className="mt-1 text-lg font-semibold tabular-nums text-zinc-100">{value}</p>
+              <div
+                key={label}
+                className="rounded-xl border border-white/[0.07] bg-white/[0.025] px-4 py-3"
+              >
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
+                  {label}
+                </p>
+                <p className="mt-1 text-lg font-semibold tabular-nums text-zinc-100">
+                  {value}
+                </p>
               </div>
             ))}
           </div>
@@ -316,14 +350,24 @@ export default function WaitlistPage() {
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             {locations.length > 1 && (
               <label className="min-w-0 lg:w-56">
-                <span className="sr-only">{en ? 'Filter by location' : 'Filtrar por localização'}</span>
+                <span className="sr-only">
+                  {en ? 'Filter by location' : 'Filtrar por localização'}
+                </span>
                 <select
                   value={selectedLocationId}
-                  onChange={(event) => setSelectedLocationId(event.target.value)}
+                  onChange={(event) =>
+                    setSelectedLocationId(event.target.value)
+                  }
                   className="min-h-11 w-full rounded-xl border border-white/10 bg-zinc-950 px-3 text-sm text-zinc-100 outline-none focus:border-emerald-400/30"
                 >
-                  <option value="">{en ? 'All locations' : 'Todas as localizações'}</option>
-                  {locations.map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}
+                  <option value="">
+                    {en ? 'All locations' : 'Todas as localizações'}
+                  </option>
+                  {locations.map((location) => (
+                    <option key={location.id} value={location.id}>
+                      {location.name}
+                    </option>
+                  ))}
                 </select>
               </label>
             )}
@@ -393,7 +437,9 @@ export default function WaitlistPage() {
                 className="shrink-0"
               >
                 <RefreshCw
-                  className={refreshing ? 'mr-2 size-4 animate-spin' : 'mr-2 size-4'}
+                  className={
+                    refreshing ? 'mr-2 size-4 animate-spin' : 'mr-2 size-4'
+                  }
                   aria-hidden="true"
                 />
                 {en ? 'Try again' : 'Tentar novamente'}

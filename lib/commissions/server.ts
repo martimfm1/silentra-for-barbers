@@ -2,15 +2,17 @@ import {
   canAccessHistoricalLocation,
   resolveLocationAccessScope,
 } from '@/services/modules/location-authorization';
-import {
-  requireModuleContext,
-} from '@/services/modules/authorization';
+import { requireModuleContext } from '@/services/modules/authorization';
 
 export async function requireCommissionContext(
   request: Request,
   permission = 'commissions',
 ) {
-  const context = await requireModuleContext('commissions', permission, request);
+  const context = await requireModuleContext(
+    'commissions',
+    permission,
+    request,
+  );
   const scope = await resolveLocationAccessScope(
     context.admin,
     context.barbershopId,
@@ -33,7 +35,9 @@ export function scopedCommissionLocations(
   requested: string[],
 ): string[] | null {
   if (requested.length) {
-    return [...new Set(requested)].filter((id) => canAccessHistoricalLocation(scope, id));
+    return [...new Set(requested)].filter((id) =>
+      canAccessHistoricalLocation(scope, id),
+    );
   }
   if (scope.isOwner || !scope.hasLocations) return null;
   return scope.historicalLocationIds;

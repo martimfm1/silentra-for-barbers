@@ -41,17 +41,33 @@ const DATASETS: DatasetDefinition[] = [
   { key: 'public_profile', table: 'shops', filterColumn: 'barbershop_id' },
   { key: 'users', table: 'users', filterColumn: 'barbershop_id' },
   { key: 'services', table: 'services', filterColumn: 'barbershop_id' },
-  { key: 'professionals', table: 'professionals', filterColumn: 'barbershop_id' },
+  {
+    key: 'professionals',
+    table: 'professionals',
+    filterColumn: 'barbershop_id',
+  },
   { key: 'appointments', table: 'appointments', filterColumn: 'barbershop_id' },
   { key: 'client_notes', table: 'client_notes', filterColumn: 'barbershop_id' },
-  { key: 'inventory_products', table: 'inventory_products', filterColumn: 'barbershop_id' },
-  { key: 'pos_transactions', table: 'pos_transactions', filterColumn: 'barbershop_id' },
+  {
+    key: 'inventory_products',
+    table: 'inventory_products',
+    filterColumn: 'barbershop_id',
+  },
+  {
+    key: 'pos_transactions',
+    table: 'pos_transactions',
+    filterColumn: 'barbershop_id',
+  },
   {
     key: 'marketing_preferences',
     table: 'marketing_contact_preferences',
     filterColumn: 'barbershop_id',
   },
-  { key: 'marketing_campaigns', table: 'marketing_campaigns', filterColumn: 'barbershop_id' },
+  {
+    key: 'marketing_campaigns',
+    table: 'marketing_campaigns',
+    filterColumn: 'barbershop_id',
+  },
   { key: 'waitlist', table: 'booking_waitlist', filterColumn: 'barbershop_id' },
   {
     key: 'reference_photo_consents',
@@ -152,7 +168,9 @@ async function fetchTenantRows(
       );
     }
 
-    const page = (data ?? []).map((row) => sanitizeExportValue(row) as ExportRow);
+    const page = (data ?? []).map(
+      (row) => sanitizeExportValue(row) as ExportRow,
+    );
     rows.push(...page);
 
     if (page.length < PAGE_SIZE) return rows;
@@ -215,8 +233,14 @@ function toCsv(rows: ExportRow[]): string {
       ? Array.from(new Set(rows.flatMap((row) => Object.keys(row))))
       : ['id'];
 
-  const body = rows.map((row) => headers.map((header) => safeCsvCell(row[header])).join(','));
-  return '\uFEFF' + [headers.map(safeCsvCell).join(','), ...body].join('\r\n') + '\r\n';
+  const body = rows.map((row) =>
+    headers.map((header) => safeCsvCell(row[header])).join(','),
+  );
+  return (
+    '\uFEFF' +
+    [headers.map(safeCsvCell).join(','), ...body].join('\r\n') +
+    '\r\n'
+  );
 }
 
 function downloadHeaders(filename: string, contentType: string): HeadersInit {
@@ -244,7 +268,12 @@ async function buildAllDatasets(
     const batch = DATASETS.slice(index, index + 4);
     const rows = await Promise.all(
       batch.map((dataset) =>
-        fetchTenantRows(admin, dataset.table, dataset.filterColumn, barbershopId),
+        fetchTenantRows(
+          admin,
+          dataset.table,
+          dataset.filterColumn,
+          barbershopId,
+        ),
       ),
     );
     batch.forEach((dataset, batchIndex) => {
@@ -288,10 +317,16 @@ async function GET__unobserved(request: Request) {
     );
     if (!allowed) {
       return NextResponse.json(
-        { error: 'Atingiste o limite de exportações. Tenta novamente mais tarde.' },
+        {
+          error:
+            'Atingiste o limite de exportações. Tenta novamente mais tarde.',
+        },
         {
           status: 429,
-          headers: { 'Cache-Control': 'no-store', 'Retry-After': String(60 * 60) },
+          headers: {
+            'Cache-Control': 'no-store',
+            'Retry-After': String(60 * 60),
+          },
         },
       );
     }
@@ -336,12 +371,20 @@ async function GET__unobserved(request: Request) {
           tenant.barbershopId,
         );
         rows = allUsers.filter((user) =>
-          datasetKey === 'clients' ? user.role === 'client' : user.role !== 'client',
+          datasetKey === 'clients'
+            ? user.role === 'client'
+            : user.role !== 'client',
         );
       } else {
-        const datasetDefinition = DATASETS.find((item) => item.key === datasetKey);
+        const datasetDefinition = DATASETS.find(
+          (item) => item.key === datasetKey,
+        );
         if (!datasetDefinition) {
-          throw new ExportRequestError(500, 'Conjunto de dados indisponível.', 'EXPORT_RESOURCE_MISSING');
+          throw new ExportRequestError(
+            500,
+            'Conjunto de dados indisponível.',
+            'EXPORT_RESOURCE_MISSING',
+          );
         }
         rows = await fetchTenantRows(
           admin,
@@ -416,9 +459,15 @@ async function GET__unobserved(request: Request) {
       });
 
     if (auditError) {
-      console.error('[BARBERSHOP_DATA_EXPORT_AUDIT_FAILED]', auditError.code ?? 'UNKNOWN');
+      console.error(
+        '[BARBERSHOP_DATA_EXPORT_AUDIT_FAILED]',
+        auditError.code ?? 'UNKNOWN',
+      );
       return NextResponse.json(
-        { error: 'Não foi possível registar a exportação. Tenta novamente mais tarde.' },
+        {
+          error:
+            'Não foi possível registar a exportação. Tenta novamente mais tarde.',
+        },
         { status: 503, headers: { 'Cache-Control': 'no-store' } },
       );
     }
@@ -454,4 +503,7 @@ async function GET__unobserved(request: Request) {
   }
 }
 
-export const GET = withApiObservability('/api/barbershops/data-export', GET__unobserved);
+export const GET = withApiObservability(
+  '/api/barbershops/data-export',
+  GET__unobserved,
+);

@@ -5,7 +5,6 @@ import { useEffect, useRef } from 'react';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { SILENTRA_MOTION } from '@/lib/motion/tokens';
 
-
 export function useAnimeHeight<T extends HTMLElement>(
   heightPercent: number,
   enabled = true,

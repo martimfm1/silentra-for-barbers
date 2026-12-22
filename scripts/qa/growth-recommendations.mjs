@@ -22,9 +22,15 @@ const recommendationKeys = [
 ];
 
 for (const key of recommendationKeys) {
-  assert.ok(dashboard.includes(`'${key}'`), `Missing dashboard recommendation: ${key}`);
+  assert.ok(
+    dashboard.includes(`'${key}'`),
+    `Missing dashboard recommendation: ${key}`,
+  );
   assert.ok(api.includes(`'${key}'`), `Missing API recommendation: ${key}`);
-  assert.ok(migration.includes(`'${key}'`), `Missing persisted recommendation: ${key}`);
+  assert.ok(
+    migration.includes(`'${key}'`),
+    `Missing persisted recommendation: ${key}`,
+  );
 }
 
 for (const marker of [
@@ -37,7 +43,10 @@ for (const marker of [
   'growthRecommendations.map((recommendation)',
   'handleCompleteGrowthRecommendation',
 ]) {
-  assert.ok(dashboard.includes(marker), `Missing dynamic recommendation contract: ${marker}`);
+  assert.ok(
+    dashboard.includes(marker),
+    `Missing dynamic recommendation contract: ${marker}`,
+  );
 }
 
 assert.ok(api.includes('requireTenantAuthorization()'));
@@ -47,7 +56,11 @@ assert.ok(api.includes('onConflict:'));
 assert.ok(api.includes('ignoreDuplicates: true'));
 assert.ok(api.includes("Cache-Control': 'private, no-store'"));
 assert.ok(migration.includes('enable row level security'));
-assert.ok(migration.includes('revoke all on public.barbershop_growth_recommendation_completions'));
+assert.ok(
+  migration.includes(
+    'revoke all on public.barbershop_growth_recommendation_completions',
+  ),
+);
 assert.ok(migration.includes('to service_role'));
 assert.ok(!dashboard.includes('localStorage.setItem'));
 

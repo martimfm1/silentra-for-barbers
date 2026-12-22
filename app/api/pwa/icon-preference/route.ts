@@ -1,10 +1,7 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { assertSameOrigin } from '@/services/billing/http';
-import {
-  normalizePwaBrand,
-  resolvePwaBrandAccess,
-} from '@/lib/pwa/brand';
+import { normalizePwaBrand, resolvePwaBrandAccess } from '@/lib/pwa/brand';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -18,9 +15,7 @@ async function GET__unobserved(request: Request) {
       .map((part) => part.trim())
       .find((part) => part.startsWith('silentra-pwa-brand='))
       ?.slice('silentra-pwa-brand='.length);
-    const requested = normalizePwaBrand(
-      cookieBrand ?? 'barbers',
-    );
+    const requested = normalizePwaBrand(cookieBrand ?? 'barbers');
     const brand = access.canChoose ? requested : 'barbers';
 
     return NextResponse.json(
@@ -39,12 +34,17 @@ async function POST__unobserved(request: Request) {
   try {
     assertSameOrigin(request);
     const access = await resolvePwaBrandAccess(request);
-    const body = (await request.json().catch(() => null)) as { brand?: unknown } | null;
+    const body = (await request.json().catch(() => null)) as {
+      brand?: unknown;
+    } | null;
     const brand = normalizePwaBrand(body?.brand);
 
     if (brand === 'silentra' && !access.canChoose) {
       return NextResponse.json(
-        { error: 'A escolha do ícone Silentra está disponível nos planos Pro e Enterprise.' },
+        {
+          error:
+            'A escolha do ícone Silentra está disponível nos planos Pro e Enterprise.',
+        },
         { status: 403, headers: { 'Cache-Control': 'no-store' } },
       );
     }
@@ -69,5 +69,11 @@ async function POST__unobserved(request: Request) {
   }
 }
 
-export const GET = withApiObservability('/api/pwa/icon-preference', GET__unobserved);
-export const POST = withApiObservability('/api/pwa/icon-preference', POST__unobserved);
+export const GET = withApiObservability(
+  '/api/pwa/icon-preference',
+  GET__unobserved,
+);
+export const POST = withApiObservability(
+  '/api/pwa/icon-preference',
+  POST__unobserved,
+);

@@ -34,7 +34,9 @@ const featureIcons = [
   Store,
 ];
 
-export function LocalizedHomepage({ locale: localeProp }: { locale?: 'pt' | 'en' } = {}) {
+export function LocalizedHomepage({
+  locale: localeProp,
+}: { locale?: 'pt' | 'en' } = {}) {
   const { locale: contextLocale } = useLanguage();
   const locale = localeProp ?? contextLocale;
   const pt = locale === 'pt';
@@ -140,7 +142,8 @@ export function LocalizedHomepage({ locale: localeProp }: { locale?: 'pt' | 'en'
         finalBarber: 'Criar barbearia',
         finalCustomer: 'Ver planos',
         whatsappLabel: 'Falar connosco no WhatsApp',
-        whatsappText: 'Tens dúvidas ou precisas de ajuda a configurar a tua barbearia? Estamos disponíveis por WhatsApp.',
+        whatsappText:
+          'Tens dúvidas ou precisas de ajuda a configurar a tua barbearia? Estamos disponíveis por WhatsApp.',
       }
     : {
         eyebrow: 'Management software built for barbershops',
@@ -235,7 +238,8 @@ export function LocalizedHomepage({ locale: localeProp }: { locale?: 'pt' | 'en'
         finalBarber: 'Create barbershop',
         finalCustomer: 'View plans',
         whatsappLabel: 'Talk to us on WhatsApp',
-        whatsappText: 'Have questions or need help setting up your barbershop? Contact us on WhatsApp.',
+        whatsappText:
+          'Have questions or need help setting up your barbershop? Contact us on WhatsApp.',
       };
 
   const services = pt
@@ -267,11 +271,17 @@ export function LocalizedHomepage({ locale: localeProp }: { locale?: 'pt' | 'en'
               {copy.heroText}
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-              <span className="font-semibold tabular-nums text-white">{pt ? 'Pro · 9,90 €/mês' : 'Pro · €9.90/month'}</span>
+              <span className="font-semibold tabular-nums text-white">
+                {pt ? 'Pro · 9,90 €/mês' : 'Pro · €9.90/month'}
+              </span>
               <span className="text-zinc-600">·</span>
-              <span className="text-zinc-300">{pt ? 'Até 5 barbeiros' : 'Up to 5 barbers'}</span>
+              <span className="text-zinc-300">
+                {pt ? 'Até 5 barbeiros' : 'Up to 5 barbers'}
+              </span>
               <span className="text-zinc-600">·</span>
-              <span className="text-emerald-200">{pt ? 'Sem comissão por marcação' : 'No booking commission'}</span>
+              <span className="text-emerald-200">
+                {pt ? 'Sem comissão por marcação' : 'No booking commission'}
+              </span>
             </div>
             <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
               <TrackedMarketingLink
@@ -406,28 +416,45 @@ export function LocalizedHomepage({ locale: localeProp }: { locale?: 'pt' | 'en'
           {[
             {
               title: pt ? '0% de comissão' : '0% commission',
-              text: pt ? 'A Silentra não cobra comissão por marcação.' : 'Silentra does not charge a commission on bookings.',
+              text: pt
+                ? 'A Silentra não cobra comissão por marcação.'
+                : 'Silentra does not charge a commission on bookings.',
               icon: ShieldCheck,
             },
             {
               title: pt ? '9,90 € fixos' : '€9.90 fixed',
-              text: pt ? 'Um preço mensal para até 5 barbeiros no Pro.' : 'One monthly price for up to 5 barbers on Pro.',
+              text: pt
+                ? 'Um preço mensal para até 5 barbeiros no Pro.'
+                : 'One monthly price for up to 5 barbers on Pro.',
               icon: UsersRound,
             },
             {
               title: pt ? 'Fidelização incluída' : 'Loyalty included',
-              text: pt ? 'Pontos, recompensas e aniversários automáticos no Pro.' : 'Points, rewards and birthday automations on Pro.',
+              text: pt
+                ? 'Pontos, recompensas e aniversários automáticos no Pro.'
+                : 'Points, rewards and birthday automations on Pro.',
               icon: Gift,
             },
           ].map(({ title, text, icon: Icon }) => (
-            <article key={title} className="silentra-section-block flex h-full items-start gap-4 bg-white/[0.02] p-5 sm:p-6">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-300/15 bg-emerald-300/[0.07] text-emerald-200"><Icon className="size-5" /></span>
-              <div className="min-w-0"><p className="text-sm font-semibold text-white">{title}</p><p className="mt-1 text-xs leading-5 text-zinc-500">{text}</p></div>
+            <article
+              key={title}
+              className="silentra-section-block flex h-full items-start gap-4 bg-white/[0.02] p-5 sm:p-6"
+            >
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-300/15 bg-emerald-300/[0.07] text-emerald-200">
+                <Icon className="size-5" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-white">{title}</p>
+                <p className="mt-1 text-xs leading-5 text-zinc-500">{text}</p>
+              </div>
             </article>
           ))}
         </div>
       </section>
-      <section id="howitworks" className="scroll-mt-24 mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+      <section
+        id="howitworks"
+        className="scroll-mt-24 mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24"
+      >
         <div className="grid overflow-hidden rounded-[1.5rem] border border-white/[0.08] bg-white/[0.015] md:grid-cols-2">
           <div className="border-b border-white/[0.08] p-6 sm:p-8 lg:p-10 md:border-b-0 md:border-r">
             <div className="flex items-center gap-3">
@@ -584,19 +611,64 @@ export function LocalizedHomepage({ locale: localeProp }: { locale?: 'pt' | 'en'
 
       <section id="perguntas" className="scroll-mt-24">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-emerald-300/80">{pt ? 'Perguntas frequentes' : 'Frequently asked questions'}</p>
-          <h2 className="mt-3 max-w-3xl text-3xl font-semibold tracking-[-0.05em] text-white sm:text-4xl">{pt ? 'Sem letras pequenas naquilo que importa.' : 'No guesswork about the essentials.'}</h2>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-emerald-300/80">
+            {pt ? 'Perguntas frequentes' : 'Frequently asked questions'}
+          </p>
+          <h2 className="mt-3 max-w-3xl text-3xl font-semibold tracking-[-0.05em] text-white sm:text-4xl">
+            {pt
+              ? 'Sem letras pequenas naquilo que importa.'
+              : 'No guesswork about the essentials.'}
+          </h2>
           <div className="silentra-section-block mt-8 overflow-hidden bg-white/[0.015] px-5 sm:px-8">
             {[
-              [pt ? 'A Silentra cobra comissão por marcação?' : 'Does Silentra charge a booking commission?', pt ? 'Não. A Silentra não cobra comissão por cada marcação.' : 'No. Silentra does not charge a commission on each booking.'],
-              [pt ? 'O cliente precisa de criar conta para marcar?' : 'Do customers need an account to book?', pt ? 'Não. Pode escolher o serviço e o horário na página pública da barbearia e reservar sem criar conta.' : 'No. Customers can choose a service and time on your public page and book without creating an account.'],
-              [pt ? 'Os lembretes são enviados por WhatsApp ou SMS?' : 'Are reminders sent by WhatsApp or SMS?', pt ? 'Atualmente, as confirmações e os lembretes automáticos são enviados por email. Não anunciamos lembretes por WhatsApp ou SMS como funcionalidade disponível.' : 'Currently, automatic confirmations and reminders are sent by email. We do not advertise WhatsApp or SMS reminders as an available feature.'],
-              [pt ? 'O que está incluído no Pro?' : 'What is included in Pro?', pt ? 'O Pro inclui ferramentas de gestão de clientes, estatísticas, fidelização com pontos e recompensas e automações, incluindo aniversários. O preço apresentado é 9,90 €/mês para até 5 barbeiros.' : 'Pro includes customer management, analytics, points and rewards loyalty, and automations including birthdays. The listed price is €9.90/month for up to 5 barbers.'],
-              [pt ? 'Posso começar sem pagar?' : 'Can I start for free?', pt ? 'Sim. O plano Free inclui marcações ilimitadas e não exige cartão para começar.' : 'Yes. The Free plan includes unlimited bookings and does not require a card to get started.'],
+              [
+                pt
+                  ? 'A Silentra cobra comissão por marcação?'
+                  : 'Does Silentra charge a booking commission?',
+                pt
+                  ? 'Não. A Silentra não cobra comissão por cada marcação.'
+                  : 'No. Silentra does not charge a commission on each booking.',
+              ],
+              [
+                pt
+                  ? 'O cliente precisa de criar conta para marcar?'
+                  : 'Do customers need an account to book?',
+                pt
+                  ? 'Não. Pode escolher o serviço e o horário na página pública da barbearia e reservar sem criar conta.'
+                  : 'No. Customers can choose a service and time on your public page and book without creating an account.',
+              ],
+              [
+                pt
+                  ? 'Os lembretes são enviados por WhatsApp ou SMS?'
+                  : 'Are reminders sent by WhatsApp or SMS?',
+                pt
+                  ? 'Atualmente, as confirmações e os lembretes automáticos são enviados por email. Não anunciamos lembretes por WhatsApp ou SMS como funcionalidade disponível.'
+                  : 'Currently, automatic confirmations and reminders are sent by email. We do not advertise WhatsApp or SMS reminders as an available feature.',
+              ],
+              [
+                pt ? 'O que está incluído no Pro?' : 'What is included in Pro?',
+                pt
+                  ? 'O Pro inclui ferramentas de gestão de clientes, estatísticas, fidelização com pontos e recompensas e automações, incluindo aniversários. O preço apresentado é 9,90 €/mês para até 5 barbeiros.'
+                  : 'Pro includes customer management, analytics, points and rewards loyalty, and automations including birthdays. The listed price is €9.90/month for up to 5 barbers.',
+              ],
+              [
+                pt ? 'Posso começar sem pagar?' : 'Can I start for free?',
+                pt
+                  ? 'Sim. O plano Free inclui marcações ilimitadas e não exige cartão para começar.'
+                  : 'Yes. The Free plan includes unlimited bookings and does not require a card to get started.',
+              ],
             ].map(([question, answer]) => (
-              <details key={question} className="group border-b border-white/[0.08] py-5 last:border-b-0">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-zinc-100 marker:hidden">{question}<ChevronRight className="size-4 shrink-0 text-zinc-500 transition-transform group-open:rotate-90" /></summary>
-                <p className="mt-3 max-w-3xl pr-8 text-sm leading-6 text-zinc-400">{answer}</p>
+              <details
+                key={question}
+                className="group border-b border-white/[0.08] py-5 last:border-b-0"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-zinc-100 marker:hidden">
+                  {question}
+                  <ChevronRight className="size-4 shrink-0 text-zinc-500 transition-transform group-open:rotate-90" />
+                </summary>
+                <p className="mt-3 max-w-3xl pr-8 text-sm leading-6 text-zinc-400">
+                  {answer}
+                </p>
               </details>
             ))}
           </div>
@@ -640,7 +712,9 @@ export function LocalizedHomepage({ locale: localeProp }: { locale?: 'pt' | 'en'
               <MessageCircle className="size-4" />
               {copy.whatsappLabel}
             </a>
-            <p className="text-xs leading-5 text-zinc-500 sm:basis-full lg:text-right">{copy.whatsappText}</p>
+            <p className="text-xs leading-5 text-zinc-500 sm:basis-full lg:text-right">
+              {copy.whatsappText}
+            </p>
           </div>
         </div>
       </section>

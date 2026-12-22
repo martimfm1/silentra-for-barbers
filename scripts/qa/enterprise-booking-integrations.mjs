@@ -1,36 +1,105 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-const migration = readFileSync('supabase/migrations/20261212100000_enterprise_booking_integrations.sql', 'utf8');
-const idempotencyMigration = readFileSync('supabase/migrations/20261213181000_enterprise_booking_idempotency.sql', 'utf8');
-const waitlistIdempotencyMigration = readFileSync('supabase/migrations/20261213190000_enterprise_waitlist_idempotency.sql', 'utf8');
-const route = readFileSync('app/api/enterprise/booking-integrations/route.ts', 'utf8');
+const migration = readFileSync(
+  'supabase/migrations/20261212100000_enterprise_booking_integrations.sql',
+  'utf8',
+);
+const idempotencyMigration = readFileSync(
+  'supabase/migrations/20261213181000_enterprise_booking_idempotency.sql',
+  'utf8',
+);
+const waitlistIdempotencyMigration = readFileSync(
+  'supabase/migrations/20261213190000_enterprise_waitlist_idempotency.sql',
+  'utf8',
+);
+const route = readFileSync(
+  'app/api/enterprise/booking-integrations/route.ts',
+  'utf8',
+);
 const embed = readFileSync('app/embed/booking/[publicKey]/route.ts', 'utf8');
 const loader = readFileSync('public/embed/v1.js', 'utf8');
-const bookingData = readFileSync('app/api/shops/[id]/booking-data/route.ts', 'utf8');
+const bookingData = readFileSync(
+  'app/api/shops/[id]/booking-data/route.ts',
+  'utf8',
+);
 const bookingCreate = readFileSync('app/api/bookings/route.ts', 'utf8');
-const bookingDrawer = readFileSync('app/barbershops/components/booking-drawer-canonical.tsx', 'utf8');
-const sessionHelper = readFileSync('lib/bookings/enterprise-integration-session.ts', 'utf8');
-const bookingDataRoute = readFileSync('app/api/shops/[id]/booking-data/route.ts', 'utf8');
-const waitlistRoute = readFileSync('app/api/shops/[id]/waitlist/route.ts', 'utf8');
-const v1Availability = readFileSync('app/api/v1/booking-integrations/[publicKey]/availability/route.ts', 'utf8');
-const v1Bookings = readFileSync('app/api/v1/booking-integrations/[publicKey]/bookings/route.ts', 'utf8');
-const v1Waitlist = readFileSync('app/api/v1/booking-integrations/[publicKey]/waitlist/route.ts', 'utf8');
-const versionedResponse = readFileSync('lib/bookings/versioned-api-response.ts', 'utf8');
+const bookingDrawer = readFileSync(
+  'app/barbershops/components/booking-drawer-canonical.tsx',
+  'utf8',
+);
+const sessionHelper = readFileSync(
+  'lib/bookings/enterprise-integration-session.ts',
+  'utf8',
+);
+const bookingDataRoute = readFileSync(
+  'app/api/shops/[id]/booking-data/route.ts',
+  'utf8',
+);
+const waitlistRoute = readFileSync(
+  'app/api/shops/[id]/waitlist/route.ts',
+  'utf8',
+);
+const v1Availability = readFileSync(
+  'app/api/v1/booking-integrations/[publicKey]/availability/route.ts',
+  'utf8',
+);
+const v1Bookings = readFileSync(
+  'app/api/v1/booking-integrations/[publicKey]/bookings/route.ts',
+  'utf8',
+);
+const v1Waitlist = readFileSync(
+  'app/api/v1/booking-integrations/[publicKey]/waitlist/route.ts',
+  'utf8',
+);
+const versionedResponse = readFileSync(
+  'lib/bookings/versioned-api-response.ts',
+  'utf8',
+);
 const waitlist = readFileSync('app/api/shops/[id]/waitlist/route.ts', 'utf8');
 const proxy = readFileSync('proxy.ts', 'utf8');
 const nextConfig = readFileSync('next.config.ts', 'utf8');
-const settingsUi = readFileSync('app/dashboard/settings/booking-integrations/page.tsx', 'utf8');
-const integrationTestRoute = readFileSync('app/api/enterprise/booking-integrations/test/route.ts', 'utf8');
-const settingsPage = readFileSync('app/dashboard/settings/settings-page.tsx', 'utf8');
-const publicBookingPage = readFileSync('app/barbershops/[slug]/page.tsx', 'utf8');
-const proBookingPage = readFileSync('app/barbershops/[slug]/pro-booking-page.tsx', 'utf8');
-assert.match(migration, /create table if not exists public\.booking_integrations/i);
+const settingsUi = readFileSync(
+  'app/dashboard/settings/booking-integrations/page.tsx',
+  'utf8',
+);
+const integrationTestRoute = readFileSync(
+  'app/api/enterprise/booking-integrations/test/route.ts',
+  'utf8',
+);
+const settingsPage = readFileSync(
+  'app/dashboard/settings/settings-page.tsx',
+  'utf8',
+);
+const publicBookingPage = readFileSync(
+  'app/barbershops/[slug]/page.tsx',
+  'utf8',
+);
+const proBookingPage = readFileSync(
+  'app/barbershops/[slug]/pro-booking-page.tsx',
+  'utf8',
+);
+assert.match(
+  migration,
+  /create table if not exists public\.booking_integrations/i,
+);
 assert.match(migration, /enable row level security/i);
-assert.match(migration, /foreign key \(barbershop_id, shop_id\) references public\.shops\(barbershop_id, id\)/i);
-assert.match(migration, /revoke all on table public\.booking_integrations from public, anon, authenticated, service_role/i);
-assert.match(route, /requireModuleContext\('multi_location', 'team', request\)/);
+assert.match(
+  migration,
+  /foreign key \(barbershop_id, shop_id\) references public\.shops\(barbershop_id, id\)/i,
+);
+assert.match(
+  migration,
+  /revoke all on table public\.booking_integrations from public, anon, authenticated, service_role/i,
+);
+assert.match(
+  route,
+  /requireModuleContext\('multi_location', 'team', request\)/,
+);
 assert.match(route, /plan !== 'enterprise'/);
-assert.equal((route.match(/Organization owner or admin required/g) ?? []).length, 3);
+assert.equal(
+  (route.match(/Organization owner or admin required/g) ?? []).length,
+  3,
+);
 assert.match(route, /normalizeOrigin/);
 assert.match(route, /url\.protocol !== 'https:'/);
 assert.match(route, /allowedKeys:/);
@@ -70,10 +139,16 @@ assert.match(waitlist, /integrationLocationIds/);
 assert.match(waitlist, /integrationKey/);
 assert.ok(proxy.includes('/embed/booking/'));
 const genericHeaderStart = nextConfig.indexOf("source: '/:path*'");
-const genericHeaderEnd = nextConfig.indexOf("source: '/marketplace/track/:path*'", genericHeaderStart);
+const genericHeaderEnd = nextConfig.indexOf(
+  "source: '/marketplace/track/:path*'",
+  genericHeaderStart,
+);
 assert.ok(genericHeaderStart >= 0 && genericHeaderEnd > genericHeaderStart);
-assert.doesNotMatch(nextConfig.slice(genericHeaderStart, genericHeaderEnd), /Content-Security-Policy/,
-  'Generic static headers must not overwrite route-owned dynamic CSP policies.');
+assert.doesNotMatch(
+  nextConfig.slice(genericHeaderStart, genericHeaderEnd),
+  /Content-Security-Policy/,
+  'Generic static headers must not overwrite route-owned dynamic CSP policies.',
+);
 assert.ok(proxy.includes("frame-ancestors 'self'"));
 assert.ok(settingsUi.includes('/api/enterprise/booking-integrations'));
 assert.match(settingsUi, /saveAppearance/);
@@ -82,10 +157,19 @@ assert.match(settingsUi, /accentColor/);
 assert.match(publicBookingPage, /embedAppearance/);
 assert.match(publicBookingPage, /embedTheme/);
 assert.match(proBookingPage, /prefers-color-scheme/);
-assert.match(idempotencyMigration, /create table if not exists public\.booking_integration_idempotency/i);
-assert.match(idempotencyMigration, /create_booking_for_integration_idempotent_atomic/);
+assert.match(
+  idempotencyMigration,
+  /create table if not exists public\.booking_integration_idempotency/i,
+);
+assert.match(
+  idempotencyMigration,
+  /create_booking_for_integration_idempotent_atomic/,
+);
 assert.match(idempotencyMigration, /pg_advisory_xact_lock/i);
-assert.match(idempotencyMigration, /IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_REQUEST/);
+assert.match(
+  idempotencyMigration,
+  /IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_REQUEST/,
+);
 assert.match(idempotencyMigration, /'replayed', true/i);
 assert.match(idempotencyMigration, /'replayed', false/i);
 assert.match(idempotencyMigration, /create_booking_for_location_atomic/);
@@ -93,10 +177,19 @@ assert.match(idempotencyMigration, /create_booking_atomic\(/);
 assert.match(idempotencyMigration, /booking_integration_events/);
 assert.match(idempotencyMigration, /booking\.failed/);
 assert.match(bookingCreate, /booking\.failed/);
-assert.match(idempotencyMigration, /revoke all on function public\.create_booking_for_integration_idempotent_atomic[\s\S]*?from public, anon, authenticated/i);
-assert.match(idempotencyMigration, /grant execute on function public\.create_booking_for_integration_idempotent_atomic[\s\S]*?to service_role/i);
+assert.match(
+  idempotencyMigration,
+  /revoke all on function public\.create_booking_for_integration_idempotent_atomic[\s\S]*?from public, anon, authenticated/i,
+);
+assert.match(
+  idempotencyMigration,
+  /grant execute on function public\.create_booking_for_integration_idempotent_atomic[\s\S]*?to service_role/i,
+);
 assert.match(bookingCreate, /idempotency-key/i);
-assert.match(bookingCreate, /create_multi_service_booking_for_integration_atomic/);
+assert.match(
+  bookingCreate,
+  /create_multi_service_booking_for_integration_atomic/,
+);
 assert.match(bookingCreate, /Idempotency-Replayed/);
 assert.match(bookingCreate, /requestFingerprint/);
 assert.match(bookingDrawer, /bookingIdempotencyRef/);
@@ -138,7 +231,10 @@ assert.match(waitlistRoute, /verifyEnterpriseBookingSessionToken/);
 assert.match(waitlistRoute, /IDEMPOTENCY_KEY_REQUIRED/);
 assert.match(waitlistRoute, /integration_idempotency_key/);
 assert.match(waitlistRoute, /IDEMPOTENCY_KEY_CONFLICT/);
-assert.match(waitlistIdempotencyMigration, /booking_waitlist_integration_idempotency_uidx/);
+assert.match(
+  waitlistIdempotencyMigration,
+  /booking_waitlist_integration_idempotency_uidx/,
+);
 assert.match(waitlistIdempotencyMigration, /integration_request_hash/);
 assert.match(bookingDrawer, /X-Silentra-Embed-Session/);
 assert.match(proBookingPage, /silentra:child-ready/);
@@ -164,4 +260,6 @@ assert.match(proBookingPage, /--primary-foreground/);
 assert.match(proBookingPage, /prefers-color-scheme/);
 assert.match(settingsUi, /data-integration/);
 assert.ok(settingsPage.includes('/dashboard/settings/booking-integrations'));
-console.log('Enterprise booking integration registry security contracts passed.');
+console.log(
+  'Enterprise booking integration registry security contracts passed.',
+);

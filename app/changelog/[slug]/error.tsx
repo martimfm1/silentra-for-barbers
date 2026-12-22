@@ -12,15 +12,21 @@ export default function ChangelogArticleError({
   const [isEnglish, setIsEnglish] = useState(false);
 
   useEffect(() => {
-    setIsEnglish(document.cookie.split(';').some((item) => item.trim() === 'locale=en'));
+    setIsEnglish(
+      document.cookie.split(';').some((item) => item.trim() === 'locale=en'),
+    );
   }, []);
 
   return (
     <main className="grid min-h-screen place-items-center bg-[#09090b] px-5 py-16 text-zinc-100">
       <section className="w-full max-w-md text-center">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-300">SILENTRA JOURNAL</p>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-300">
+          SILENTRA JOURNAL
+        </p>
         <h1 className="mt-4 text-2xl font-semibold tracking-tight text-white">
-          {isEnglish ? 'This update could not be opened.' : 'Não foi possível abrir esta atualização.'}
+          {isEnglish
+            ? 'This update could not be opened.'
+            : 'Não foi possível abrir esta atualização.'}
         </h1>
         <p className="mt-3 text-sm leading-6 text-zinc-400">
           {isEnglish

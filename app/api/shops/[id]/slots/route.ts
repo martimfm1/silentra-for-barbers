@@ -114,11 +114,7 @@ async function GET__unobserved(
           if (!isSlotWithinDailySchedule(day, start, start + 30)) continue;
           const slot = `${String(Math.floor(start / 60)).padStart(2, '0')}:${String(start % 60).padStart(2, '0')}`;
           if (
-            !isBeforeMinimumBookingNotice(
-              dateParam,
-              slot,
-              minimumNoticeMinutes,
-            )
+            !isBeforeMinimumBookingNotice(dateParam, slot, minimumNoticeMinutes)
           )
             slotSet.add(slot);
         }

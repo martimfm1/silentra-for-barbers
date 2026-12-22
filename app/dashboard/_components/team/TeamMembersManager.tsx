@@ -63,7 +63,9 @@ export function TeamMembersManager({
       const data = await response.json();
       if (!response.ok)
         throw new Error(data.error || t('teamMembers.loadError'));
-      setBarbershopId(typeof data.barbershopId === 'string' ? data.barbershopId : null);
+      setBarbershopId(
+        typeof data.barbershopId === 'string' ? data.barbershopId : null,
+      );
       setMembers(data.members ?? []);
       setSeats(data.seats ?? { used: 0, limit: 1, unlimited: false });
     } catch (error) {
@@ -115,22 +117,31 @@ export function TeamMembersManager({
     if (!barbershopId || member.role !== 'owner' || member.professional) return;
     setSavingId(member.user_id);
     try {
-      const response = await fetch(`/api/barbershops/${barbershopId}/professionals`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: member.name_complete?.trim() || member.email || t('teamMembers.member'),
-          commission_percentage: 100,
-          active: true,
-        }),
-      });
+      const response = await fetch(
+        `/api/barbershops/${barbershopId}/professionals`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name:
+              member.name_complete?.trim() ||
+              member.email ||
+              t('teamMembers.member'),
+            commission_percentage: 100,
+            active: true,
+          }),
+        },
+      );
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || t('teamMembers.saveError'));
+      if (!response.ok)
+        throw new Error(data.error || t('teamMembers.saveError'));
       toast.success('O teu perfil foi adicionado à equipa de barbeiros.');
       await load();
       await onMembershipChanged?.();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t('teamMembers.saveError'));
+      toast.error(
+        error instanceof Error ? error.message : t('teamMembers.saveError'),
+      );
     } finally {
       setSavingId(null);
     }
@@ -196,7 +207,21 @@ export function TeamMembersManager({
       </CardHeader>
       <CardContent className="grid gap-4 p-5 sm:p-6">
         {loading ? (
-          <div className="space-y-3" role="status" aria-busy="true">{Array.from({ length: 3 }).map((_, index) => <div key={index} className="flex items-center gap-3 rounded-xl border border-white/10 p-3"><Skeleton className="size-10 rounded-full" /><div className="flex-1 space-y-2"><Skeleton className="h-4 w-36" /><Skeleton className="h-3 w-24" /></div><Skeleton className="h-9 w-20 rounded-lg" /></div>)}</div>
+          <div className="space-y-3" role="status" aria-busy="true">
+            {Array.from({ length: 3 }).map((_, index) => (
+              <div
+                key={index}
+                className="flex items-center gap-3 rounded-xl border border-white/10 p-3"
+              >
+                <Skeleton className="size-10 rounded-full" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton className="h-4 w-36" />
+                  <Skeleton className="h-3 w-24" />
+                </div>
+                <Skeleton className="h-9 w-20 rounded-lg" />
+              </div>
+            ))}
+          </div>
         ) : members.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-white/10 p-6 text-center text-sm text-zinc-500">
             {t('teamMembers.empty')}
@@ -230,8 +255,11 @@ export function TeamMembersManager({
                         </span>
                       )}
                       {isOwner && member.professional && (
-                        <span className={`rounded-full border px-2 py-0.5 text-[11px] ${member.professional.active ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-400' : 'border-amber-500/25 bg-amber-500/10 text-amber-300'}`}>
-                          Barbeiro · {member.professional.active ? 'Ativo' : 'Inativo'}
+                        <span
+                          className={`rounded-full border px-2 py-0.5 text-[11px] ${member.professional.active ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-400' : 'border-amber-500/25 bg-amber-500/10 text-amber-300'}`}
+                        >
+                          Barbeiro ·{' '}
+                          {member.professional.active ? 'Ativo' : 'Inativo'}
                         </span>
                       )}
                       {member.role === 'barber' && member.professional && (
@@ -253,14 +281,21 @@ export function TeamMembersManager({
 
                   {isOwner && !member.professional && (
                     <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-52">
-                      <p className="text-xs leading-5 text-zinc-500">Podes associar o teu próprio perfil à equipa sem alterar a tua função de proprietário.</p>
+                      <p className="text-xs leading-5 text-zinc-500">
+                        Podes associar o teu próprio perfil à equipa sem alterar
+                        a tua função de proprietário.
+                      </p>
                       <Button
                         type="button"
                         onClick={() => void addOwnerAsProfessional(member)}
                         disabled={savingId === member.user_id || !barbershopId}
                         className="min-h-11 bg-emerald-500 text-zinc-950 shadow-sm shadow-emerald-950/20 hover:bg-emerald-400"
                       >
-                        {savingId === member.user_id ? <Loader2 className="mr-2 size-4 animate-spin" /> : <UserRoundCheck className="mr-2 size-4" />}
+                        {savingId === member.user_id ? (
+                          <Loader2 className="mr-2 size-4 animate-spin" />
+                        ) : (
+                          <UserRoundCheck className="mr-2 size-4" />
+                        )}
                         Adicionar-me como barbeiro
                       </Button>
                     </div>

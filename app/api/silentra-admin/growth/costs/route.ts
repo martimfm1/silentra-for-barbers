@@ -43,7 +43,10 @@ async function GET__unobserved(request: Request) {
       return jsonError('Intervalo de datas inválido.', 400);
     }
     if (from && to && from > to) {
-      return jsonError('A data inicial não pode ser posterior à data final.', 400);
+      return jsonError(
+        'A data inicial não pode ser posterior à data final.',
+        400,
+      );
     }
 
     let query = admin
@@ -89,9 +92,10 @@ async function GET__unobserved(request: Request) {
 async function POST__unobserved(request: Request) {
   try {
     const { admin, user } = await requirePlatformAdmin();
-    const body = (await request.json().catch(() => null)) as
-      | Record<string, unknown>
-      | null;
+    const body = (await request.json().catch(() => null)) as Record<
+      string,
+      unknown
+    > | null;
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       return jsonError('Pedido inválido.', 400);
     }
@@ -127,7 +131,10 @@ async function POST__unobserved(request: Request) {
       amountMinor < 0 ||
       amountMinor > 100_000_000_000
     ) {
-      return jsonError('O valor deve ser indicado em cêntimos e ser válido.', 400);
+      return jsonError(
+        'O valor deve ser indicado em cêntimos e ser válido.',
+        400,
+      );
     }
     if (!/^[A-Z]{3}$/.test(currency)) {
       return jsonError('Código de moeda inválido.', 400);

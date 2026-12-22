@@ -32,7 +32,8 @@ function DashboardRealtimeBridge() {
       if (refreshTimer) clearTimeout(refreshTimer);
       refreshTimer = setTimeout(() => {
         refreshTimer = null;
-        if (!disposed) window.dispatchEvent(new Event('silentra:appointments-updated'));
+        if (!disposed)
+          window.dispatchEvent(new Event('silentra:appointments-updated'));
       }, 160);
     };
 
@@ -46,8 +47,16 @@ function DashboardRealtimeBridge() {
           scheduleAgendaRefresh();
           return;
         }
-        if (error || status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
-          console.warn('[DASHBOARD_REALTIME_STATUS]', { status, message: error?.message });
+        if (
+          error ||
+          status === 'CHANNEL_ERROR' ||
+          status === 'TIMED_OUT' ||
+          status === 'CLOSED'
+        ) {
+          console.warn('[DASHBOARD_REALTIME_STATUS]', {
+            status,
+            message: error?.message,
+          });
         }
       },
     });

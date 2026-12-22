@@ -141,7 +141,6 @@ export async function getPortalSession(request?: Request) {
 
 export { COOKIE_NAME };
 
-
 export type CustomerAuthContext = {
   userId: string;
   email: string;
@@ -165,7 +164,9 @@ export async function getCustomerAuthContext(
     const bearer = /^Bearer\s+(\S+)$/i.exec(authorization.trim())?.[1];
     if (!bearer || !isSupabaseJwt(bearer)) return null;
 
-    const refreshToken = request?.headers.get('x-supabase-refresh-token')?.trim();
+    const refreshToken = request?.headers
+      .get('x-supabase-refresh-token')
+      ?.trim();
     if (!refreshToken || refreshToken.length > 1024) return null;
 
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -189,13 +190,22 @@ export async function getCustomerAuthContext(
     supabase = await createServerSupabaseClient();
   }
 
-  const [{ data: userResult, error: userError }, { data: assurance, error: assuranceError }] =
-    await Promise.all([
-      supabase.auth.getUser(),
-      supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
-    ]);
+  const [
+    { data: userResult, error: userError },
+    { data: assurance, error: assuranceError },
+  ] = await Promise.all([
+    supabase.auth.getUser(),
+    supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
+  ]);
   const user = userResult.user;
-  if (userError || assuranceError || !user?.id || !user.email || !user.email_confirmed_at) return null;
+  if (
+    userError ||
+    assuranceError ||
+    !user?.id ||
+    !user.email ||
+    !user.email_confirmed_at
+  )
+    return null;
 
   return {
     userId: user.id,
@@ -239,7 +249,9 @@ export async function linkCustomerAuthIdentity(
   if (profileError) throw profileError;
 
   const eligibleProfileIds = (profiles ?? [])
-    .filter((profile) => !profile.auth_user_id || profile.auth_user_id === authUserId)
+    .filter(
+      (profile) => !profile.auth_user_id || profile.auth_user_id === authUserId,
+    )
     .map((profile) => profile.id);
 
   if (eligibleProfileIds.length > 0) {
@@ -299,7 +311,10 @@ export async function createCustomerPortalSession(
     .eq('auth_user_id', authUserId)
     .lt('expires_at', new Date().toISOString());
   if (cleanupError) {
-    console.warn('[CUSTOMER_PORTAL_SESSION_CLEANUP_ERROR]', cleanupError.code ?? 'UNKNOWN');
+    console.warn(
+      '[CUSTOMER_PORTAL_SESSION_CLEANUP_ERROR]',
+      cleanupError.code ?? 'UNKNOWN',
+    );
   }
 
   const { error } = await admin.from('booking_portal_sessions').insert({
@@ -314,31 +329,33 @@ export async function createCustomerPortalSession(
   return { token, expiresAt };
 }
 
-
 export async function syncCustomerEmailAfterAuthChange(
   authUserId: string,
   verifiedEmail: string,
 ): Promise<void> {
   const email = verifiedEmail.trim().toLowerCase();
   const admin = createAdminClient();
-  const [{ data: knownEmails, error: emailError }, { data: linkedProfiles, error: profileError }] =
-    await Promise.all([
-      admin
-        .from('customer_account_emails')
-        .select('email,is_current')
-        .eq('auth_user_id', authUserId),
-      admin
-        .from('users')
-        .select('id')
-        .eq('auth_user_id', authUserId)
-        .eq('role', 'client')
-        .limit(1),
-    ]);
+  const [
+    { data: knownEmails, error: emailError },
+    { data: linkedProfiles, error: profileError },
+  ] = await Promise.all([
+    admin
+      .from('customer_account_emails')
+      .select('email,is_current')
+      .eq('auth_user_id', authUserId),
+    admin
+      .from('users')
+      .select('id')
+      .eq('auth_user_id', authUserId)
+      .eq('role', 'client')
+      .limit(1),
+  ]);
   if (emailError) throw emailError;
   if (profileError) throw profileError;
   if (!(knownEmails?.length || linkedProfiles?.length)) return;
 
-  const previousCurrentEmail = knownEmails?.find((row) => row.is_current)?.email ?? null;
+  const previousCurrentEmail =
+    knownEmails?.find((row) => row.is_current)?.email ?? null;
   await linkCustomerAuthIdentity(authUserId, email);
 
   if (linkedProfiles?.length && previousCurrentEmail?.toLowerCase() !== email) {
@@ -361,25 +378,26 @@ export async function syncCustomerEmailAfterAuthChange(
   }
 }
 
-
 export async function revokeCustomerPortalSessionsForAuthUser(
   authUserId: string,
 ): Promise<void> {
   const admin = createAdminClient();
-  const [{ data: knownEmails, error: emailError }, { data: linkedProfiles, error: profileError }] =
-    await Promise.all([
-      admin
-        .from('customer_account_emails')
-        .select('id')
-        .eq('auth_user_id', authUserId)
-        .limit(1),
-      admin
-        .from('users')
-        .select('id')
-        .eq('auth_user_id', authUserId)
-        .eq('role', 'client')
-        .limit(1),
-    ]);
+  const [
+    { data: knownEmails, error: emailError },
+    { data: linkedProfiles, error: profileError },
+  ] = await Promise.all([
+    admin
+      .from('customer_account_emails')
+      .select('id')
+      .eq('auth_user_id', authUserId)
+      .limit(1),
+    admin
+      .from('users')
+      .select('id')
+      .eq('auth_user_id', authUserId)
+      .eq('role', 'client')
+      .limit(1),
+  ]);
   if (emailError) throw emailError;
   if (profileError) throw profileError;
   if (!(knownEmails?.length || linkedProfiles?.length)) return;

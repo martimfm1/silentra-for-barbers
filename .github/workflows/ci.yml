@@ -4,7 +4,13 @@ on:
   push:
     branches: [main, production-hardening]
   pull_request:
-    branches: [main, feat/silentra-admin-enterprise-pricing, feat/enterprise-pricing-customer-experience, feat/reviews-management-system]
+    branches:
+      [
+        main,
+        feat/silentra-admin-enterprise-pricing,
+        feat/enterprise-pricing-customer-experience,
+        feat/reviews-management-system,
+      ]
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}

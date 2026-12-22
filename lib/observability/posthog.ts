@@ -75,7 +75,9 @@ export function initializePostHog() {
     capture_exceptions: true,
     disable_capture_url_hashes: true,
     before_send(event) {
-      event.properties = sanitizeAnalyticsValue(event.properties) as typeof event.properties;
+      event.properties = sanitizeAnalyticsValue(
+        event.properties,
+      ) as typeof event.properties;
 
       for (const property of URL_PROPERTIES) {
         const safeUrl = sanitizeUrl(event.properties[property]);
@@ -96,7 +98,8 @@ export function initializePostHog() {
       maskTextClass: 'ph-mask',
       maskTextSelector: '.ph-mask, [data-ph-mask], [data-sensitive]',
       blockClass: 'ph-no-capture',
-      blockSelector: '.ph-no-capture, [data-ph-no-capture], [data-private-data]',
+      blockSelector:
+        '.ph-no-capture, [data-ph-no-capture], [data-private-data]',
     },
   });
 

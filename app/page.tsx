@@ -16,8 +16,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: 'website',
-    title:
-      'Software para Barbearias | Agenda e Fidelização — Silentra',
+    title: 'Software para Barbearias | Agenda e Fidelização — Silentra',
     description:
       'Agenda online, lembretes por email e fidelização para barbearias. A Silentra não cobra comissão por marcação. Pro por 9,90 €/mês até 5 barbeiros.',
     url: 'https://barbers.silentra.me/',
@@ -94,11 +93,14 @@ export default async function LandingPage() {
   const localeCookie = (await cookies()).get('locale')?.value;
   const locale: 'pt' | 'en' = localeCookie === 'en' ? 'en' : 'pt';
   const requestHeaders = await headers();
-  const maintenanceBypass = requestHeaders.get('x-silentra-maintenance-bypass') === 'true';
+  const maintenanceBypass =
+    requestHeaders.get('x-silentra-maintenance-bypass') === 'true';
   if (!maintenanceBypass) {
     const maintenance = await getPlatformMaintenanceState();
     if (maintenance.active) {
-      return <PlatformMaintenancePage notice={maintenance.notice} locale={locale} />;
+      return (
+        <PlatformMaintenancePage notice={maintenance.notice} locale={locale} />
+      );
     }
   }
 

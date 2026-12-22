@@ -35,7 +35,8 @@ const DEFAULT_SENDERS: Record<
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function getBrevoConfig(
   purpose: EmailSenderPurpose = 'transactional',
@@ -172,9 +173,7 @@ export async function sendBrevoEmail(input: {
         },
         replyTo: {
           email: replyTo.email.trim(),
-          ...(replyTo.name
-            ? { name: sanitizeSenderName(replyTo.name) }
-            : {}),
+          ...(replyTo.name ? { name: sanitizeSenderName(replyTo.name) } : {}),
         },
         to: [
           {
@@ -205,9 +204,11 @@ export async function sendBrevoEmail(input: {
       }),
     });
 
-    const data = (await response.json().catch(() => null)) as
-      | { messageId?: string; message?: string; code?: string }
-      | null;
+    const data = (await response.json().catch(() => null)) as {
+      messageId?: string;
+      message?: string;
+      code?: string;
+    } | null;
 
     if (!response.ok) {
       // Brevo rejects a repeated idempotency key without sending again.

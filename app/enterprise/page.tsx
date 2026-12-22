@@ -5,7 +5,8 @@ import { EnterpriseLanding } from './enterprise-landing';
 
 export const metadata: Metadata = {
   title: 'Enterprise | Silentra for Barbers',
-  description: 'Uma solução comercial adaptada à dimensão, equipa e operação da tua rede de barbearias.',
+  description:
+    'Uma solução comercial adaptada à dimensão, equipa e operação da tua rede de barbearias.',
   alternates: { canonical: 'https://barbers.silentra.me/enterprise' },
   openGraph: {
     title: 'Enterprise | Silentra for Barbers',

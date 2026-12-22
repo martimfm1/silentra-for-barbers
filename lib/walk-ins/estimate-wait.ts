@@ -11,7 +11,9 @@ function getServiceDuration(value: unknown): number | null {
   const service = Array.isArray(value) ? value[0] : value;
   if (!service || typeof service !== 'object') return null;
   const duration = (service as { duration?: unknown }).duration;
-  return typeof duration === 'number' && Number.isFinite(duration) && duration > 0
+  return typeof duration === 'number' &&
+    Number.isFinite(duration) &&
+    duration > 0
     ? duration
     : null;
 }
@@ -37,7 +39,10 @@ export function estimateWaitMinutes(
       if (!previous.started_at) return null;
       const startedAt = Date.parse(previous.started_at);
       if (!Number.isFinite(startedAt)) return null;
-      remaining = Math.max(0, duration - Math.ceil((Date.now() - startedAt) / 60_000));
+      remaining = Math.max(
+        0,
+        duration - Math.ceil((Date.now() - startedAt) / 60_000),
+      );
     }
     total += remaining;
   }

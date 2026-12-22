@@ -18,10 +18,7 @@ import {
 } from '@/lib/barbershops/enterprise-landing-page-config';
 
 type Props = {
-  onDraftChange: (
-    draft: EnterpriseLandingPageConfig,
-    dirty: boolean,
-  ) => void;
+  onDraftChange: (draft: EnterpriseLandingPageConfig, dirty: boolean) => void;
   saveVersion: number;
   saving: boolean;
 };
@@ -48,8 +45,9 @@ export function EnterpriseLandingPageSettingsCard({
   const isPt = locale === 'pt';
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
-  const [initial, setInitial] =
-    useState<EnterpriseLandingPageConfig | null>(null);
+  const [initial, setInitial] = useState<EnterpriseLandingPageConfig | null>(
+    null,
+  );
   const [appliedSaveVersion, setAppliedSaveVersion] = useState(saveVersion);
   const [draft, setDraft] = useState<EnterpriseLandingPageConfig>(
     DEFAULT_ENTERPRISE_LANDING_PAGE_CONFIG,
@@ -66,9 +64,7 @@ export function EnterpriseLandingPageSettingsCard({
       if (!response.ok || !body?.data) {
         throw new Error('LANDING_PAGE_SETTINGS_LOAD_FAILED');
       }
-      const next = normalizeEnterpriseLandingPageConfig(
-        body.data.theme_config,
-      );
+      const next = normalizeEnterpriseLandingPageConfig(body.data.theme_config);
       setDraft(next);
       setInitial(next);
     } catch {
@@ -139,13 +135,19 @@ export function EnterpriseLandingPageSettingsCard({
 
   return (
     <div className="space-y-6">
-      <section className="space-y-3" aria-labelledby="enterprise-landing-theme-title">
+      <section
+        className="space-y-3"
+        aria-labelledby="enterprise-landing-theme-title"
+      >
         <div className="flex items-start gap-3">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-violet-400/15 bg-violet-400/[.06] text-violet-300">
             <Palette className="size-4" aria-hidden="true" />
           </span>
           <div>
-            <h3 id="enterprise-landing-theme-title" className="text-sm font-semibold text-zinc-100">
+            <h3
+              id="enterprise-landing-theme-title"
+              className="text-sm font-semibold text-zinc-100"
+            >
               {isPt ? 'Tema de cores' : 'Colour theme'}
             </h3>
             <p className="mt-1 text-xs leading-5 text-zinc-400">
@@ -182,21 +184,29 @@ export function EnterpriseLandingPageSettingsCard({
                   }}
                   aria-hidden="true"
                 >
-                  <span className="h-2 rounded-full" style={{ backgroundColor: palette.surface }} />
-                  <span className="h-2 w-3/4 rounded-full" style={{ backgroundColor: palette.accent }} />
+                  <span
+                    className="h-2 rounded-full"
+                    style={{ backgroundColor: palette.surface }}
+                  />
+                  <span
+                    className="h-2 w-3/4 rounded-full"
+                    style={{ backgroundColor: palette.accent }}
+                  />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-semibold text-zinc-100">
                     {THEME_COPY[theme][locale]}
                   </span>
                   <span className="mt-1 flex items-center gap-1.5">
-                    {[palette.background, palette.surface, palette.accent].map((color) => (
-                      <span
-                        key={color}
-                        className="size-3 rounded-full border border-white/15"
-                        style={{ backgroundColor: color }}
-                      />
-                    ))}
+                    {[palette.background, palette.surface, palette.accent].map(
+                      (color) => (
+                        <span
+                          key={color}
+                          className="size-3 rounded-full border border-white/15"
+                          style={{ backgroundColor: color }}
+                        />
+                      ),
+                    )}
                   </span>
                 </span>
                 {active ? (
@@ -225,10 +235,14 @@ export function EnterpriseLandingPageSettingsCard({
           <div className="flex items-center gap-3">
             <input
               type="color"
-              aria-label={isPt ? 'Escolher cor de destaque' : 'Choose accent colour'}
+              aria-label={
+                isPt ? 'Escolher cor de destaque' : 'Choose accent colour'
+              }
               value={draft.accentColor || accentDefault}
               disabled={saving}
-              onChange={(event) => update({ accentColor: event.target.value.toLowerCase() })}
+              onChange={(event) =>
+                update({ accentColor: event.target.value.toLowerCase() })
+              }
               className="size-11 cursor-pointer rounded-xl border border-white/10 bg-transparent p-1 disabled:cursor-not-allowed disabled:opacity-50"
             />
             <Button
@@ -245,9 +259,15 @@ export function EnterpriseLandingPageSettingsCard({
         </div>
       </section>
 
-      <section className="space-y-3 border-t border-white/[.08] pt-5" aria-labelledby="enterprise-landing-content-title">
+      <section
+        className="space-y-3 border-t border-white/[.08] pt-5"
+        aria-labelledby="enterprise-landing-content-title"
+      >
         <div>
-          <h3 id="enterprise-landing-content-title" className="text-sm font-semibold text-zinc-100">
+          <h3
+            id="enterprise-landing-content-title"
+            className="text-sm font-semibold text-zinc-100"
+          >
             {isPt ? 'Conteúdo do site' : 'Website content'}
           </h3>
           <p className="mt-1 text-xs leading-5 text-zinc-400">
@@ -315,9 +335,15 @@ export function EnterpriseLandingPageSettingsCard({
         </div>
       </section>
 
-      <section className="space-y-4 border-t border-white/[.08] pt-5" aria-labelledby="enterprise-landing-sections-title">
+      <section
+        className="space-y-4 border-t border-white/[.08] pt-5"
+        aria-labelledby="enterprise-landing-sections-title"
+      >
         <div>
-          <h3 id="enterprise-landing-sections-title" className="text-sm font-semibold text-zinc-100">
+          <h3
+            id="enterprise-landing-sections-title"
+            className="text-sm font-semibold text-zinc-100"
+          >
             {isPt ? 'Secções visíveis' : 'Visible sections'}
           </h3>
           <p className="mt-1 text-xs leading-5 text-zinc-400">
@@ -349,10 +375,15 @@ export function EnterpriseLandingPageSettingsCard({
               : 'Display the amenities selected in your public profile.',
           },
         ].map((item) => (
-          <div key={item.key} className="flex items-center justify-between gap-4 border-b border-white/[.06] pb-3 last:border-0 last:pb-0">
+          <div
+            key={item.key}
+            className="flex items-center justify-between gap-4 border-b border-white/[.06] pb-3 last:border-0 last:pb-0"
+          >
             <div className="min-w-0">
               <p className="text-sm font-medium text-zinc-200">{item.label}</p>
-              <p className="mt-1 text-xs leading-5 text-zinc-400">{item.description}</p>
+              <p className="mt-1 text-xs leading-5 text-zinc-400">
+                {item.description}
+              </p>
             </div>
             <Switch
               checked={draft[item.key]}
@@ -364,9 +395,15 @@ export function EnterpriseLandingPageSettingsCard({
         ))}
       </section>
 
-      <section className="space-y-3 border-t border-white/[.08] pt-5" aria-labelledby="enterprise-landing-layout-title">
+      <section
+        className="space-y-3 border-t border-white/[.08] pt-5"
+        aria-labelledby="enterprise-landing-layout-title"
+      >
         <div>
-          <h3 id="enterprise-landing-layout-title" className="text-sm font-semibold text-zinc-100">
+          <h3
+            id="enterprise-landing-layout-title"
+            className="text-sm font-semibold text-zinc-100"
+          >
             {isPt ? 'Alinhamento do destaque' : 'Hero alignment'}
           </h3>
           <p className="mt-1 text-xs leading-5 text-zinc-400">
@@ -417,7 +454,9 @@ export function EnterpriseLandingPageSettingsCard({
           </span>
           <div>
             <p className="text-sm font-semibold text-zinc-100">
-              {isPt ? 'Queres um site totalmente personalizado?' : 'Need a fully bespoke website?'}
+              {isPt
+                ? 'Queres um site totalmente personalizado?'
+                : 'Need a fully bespoke website?'}
             </p>
             <p className="mt-1 text-xs leading-5 text-zinc-400">
               {isPt

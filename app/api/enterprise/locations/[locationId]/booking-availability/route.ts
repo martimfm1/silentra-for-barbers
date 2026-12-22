@@ -46,7 +46,8 @@ async function GET__unobserved(
       return json({ error: 'Invalid location identifier' }, 400);
     }
     const access = await authorizeLocation(request, locationId);
-    if (!access.ok) return json({ error: 'Location access denied' }, access.status);
+    if (!access.ok)
+      return json({ error: 'Location access denied' }, access.status);
 
     const { admin, barbershopId } = access;
     const [
@@ -126,7 +127,9 @@ async function GET__unobserved(
       },
       serviceIds: (serviceAssignmentsResult.data ?? [])
         .filter((item) =>
-          (servicesResult.data ?? []).some((service) => service.id === item.service_id),
+          (servicesResult.data ?? []).some(
+            (service) => service.id === item.service_id,
+          ),
         )
         .map((item) => item.service_id),
       professionalIds: (professionalAssignmentsResult.data ?? [])
@@ -154,7 +157,8 @@ async function PUT__unobserved(
       return json({ error: 'Invalid location identifier' }, 400);
     }
     const access = await authorizeLocation(request, locationId);
-    if (!access.ok) return json({ error: 'Location access denied' }, access.status);
+    if (!access.ok)
+      return json({ error: 'Location access denied' }, access.status);
 
     const bodyResult = await readJsonObject(request, {
       maxBytes: 32 * 1024,
@@ -181,7 +185,10 @@ async function PUT__unobserved(
         (value) => typeof value === 'string' && UUID_PATTERN.test(value),
       )
     ) {
-      return json({ error: 'Invalid location booking availability settings' }, 400);
+      return json(
+        { error: 'Invalid location booking availability settings' },
+        400,
+      );
     }
 
     const serviceIds = body.serviceIds as string[];
@@ -206,7 +213,8 @@ async function PUT__unobserved(
       },
     );
     if (error || !data) {
-      const message = error?.message ?? 'Unable to save location booking settings';
+      const message =
+        error?.message ?? 'Unable to save location booking settings';
       if (/does not belong|not active|location is not active/i.test(message)) {
         return json({ error: message }, 403);
       }

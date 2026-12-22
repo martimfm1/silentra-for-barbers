@@ -1,5 +1,12 @@
 import { withApiObservability } from '@/lib/observability/api';
-import { classifyEmailDelivery, recordAppointmentActivity, recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery, noRecipientCustomerWebPushDelivery, unknownCustomerWebPushDelivery } from '@/lib/appointments/activity';
+import {
+  classifyEmailDelivery,
+  recordAppointmentActivity,
+  recordAppointmentNotificationDelivery,
+  summarizeCustomerWebPushDelivery,
+  noRecipientCustomerWebPushDelivery,
+  unknownCustomerWebPushDelivery,
+} from '@/lib/appointments/activity';
 import { NextResponse } from 'next/server';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 import { sendBookingConfirmationEmail } from '@/lib/brevo/brevo';
@@ -275,7 +282,8 @@ async function POST__unobserved(
       metadata: { previousStatus: 'pending', newStatus: 'scheduled' },
     });
 
-    const recipientEmail = appointment.manual_email?.trim().toLowerCase() || null;
+    const recipientEmail =
+      appointment.manual_email?.trim().toLowerCase() || null;
     const recipientName =
       appointment.manual_name?.trim() ||
       clientRelation?.name_complete?.trim() ||
@@ -283,7 +291,10 @@ async function POST__unobserved(
     let emailSent = false;
     let emailError: string | null = null;
     let emailErrorCode: string | null = null;
-    let emailDeliveryStatus: 'accepted' | 'failed' | 'unknown' | 'no_recipient' = recipientEmail ? 'unknown' : 'no_recipient';
+    let emailDeliveryStatus:
+      'accepted' | 'failed' | 'unknown' | 'no_recipient' = recipientEmail
+      ? 'unknown'
+      : 'no_recipient';
 
     if (recipientEmail) {
       try {
@@ -340,18 +351,24 @@ async function POST__unobserved(
       try {
         const pushResult = await sendWebPushToCustomerEmail(recipientEmail, {
           title: 'Marcação confirmada · ' + barbershop.name,
-          body: (service?.name || 'Serviço') + ' · ' + new Intl.DateTimeFormat('pt-PT', {
-            timeZone: 'Europe/Lisbon',
-            dateStyle: 'medium',
-            timeStyle: 'short',
-          }).format(new Date(appointment.date_hour)),
+          body:
+            (service?.name || 'Serviço') +
+            ' · ' +
+            new Intl.DateTimeFormat('pt-PT', {
+              timeZone: 'Europe/Lisbon',
+              dateStyle: 'medium',
+              timeStyle: 'short',
+            }).format(new Date(appointment.date_hour)),
           url: '/my-bookings',
           tag: 'customer-booking-' + appointment.id,
         });
         pushDelivery = summarizeCustomerWebPushDelivery(pushResult);
       } catch (pushError) {
         pushDelivery = unknownCustomerWebPushDelivery();
-        console.error('[APPOINTMENT_CONFIRM_CUSTOMER_PUSH_ERROR]', pushError instanceof Error ? pushError.name : 'UNKNOWN');
+        console.error(
+          '[APPOINTMENT_CONFIRM_CUSTOMER_PUSH_ERROR]',
+          pushError instanceof Error ? pushError.name : 'UNKNOWN',
+        );
       }
     }
 

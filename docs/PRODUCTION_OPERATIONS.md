@@ -76,6 +76,7 @@ Alertas devem apontar para uma pessoa responsável e incluir rota, ambiente, reg
 6. Registar o motivo, duração, impacto e ações de follow-up.
 
 ### Rollback específico — marketing consent e campanhas manuais
+
 Migration `20261123010746_manual_marketing_campaigns_and_preferences`:
 
 - **Rollback da aplicação:** é seguro voltar ao deployment anterior mantendo a migration aplicada. O schema é aditivo; a versão anterior da aplicação pode ignorar as tabelas e funções novas.

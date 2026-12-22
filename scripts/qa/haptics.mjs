@@ -22,7 +22,10 @@ assert.match(provider, /document\.addEventListener\('click'/);
 assert.match(button, /haptic\?: HapticFeedback \| false/);
 assert.match(button, /data-haptic=\{/);
 assert.match(clientShell, /<HapticsProvider>/);
-assert.match(confirmProvider, /haptic=\{pending\.destructive \? 'warning' : 'success'\}/);
+assert.match(
+  confirmProvider,
+  /haptic=\{pending\.destructive \? 'warning' : 'success'\}/,
+);
 assert.match(clientsHook, /haptic\('error'\)/);
 assert.match(clientsHook, /haptic\('success'\)/);
 

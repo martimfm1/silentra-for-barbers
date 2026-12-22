@@ -38,4 +38,6 @@ assert.doesNotMatch(calculator, /Fresha.*[0-9]+[,.][0-9]{2}/);
 assert.match(metadata, /Sem comissões por marcação/);
 assert.match(metadata, /9,90 €/);
 
-console.log('[MARKETING_CONVERSION_QA] positioning, marketplace restraint, decimal-comma calculator and SEO metadata passed');
+console.log(
+  '[MARKETING_CONVERSION_QA] positioning, marketplace restraint, decimal-comma calculator and SEO metadata passed',
+);

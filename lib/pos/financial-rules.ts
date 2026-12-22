@@ -113,11 +113,15 @@ export function calculatePosTotals(
         item.quantity <= 0 ||
         item.quantity > 100_000
       ) {
-        throw new RangeError('Item quantity must be greater than zero and at most 100000');
+        throw new RangeError(
+          'Item quantity must be greater than zero and at most 100000',
+        );
       }
 
       if (!Number.isFinite(item.unitPrice) || item.unitPrice < 0) {
-        throw new RangeError('Item unit price must be a non-negative finite number');
+        throw new RangeError(
+          'Item unit price must be a non-negative finite number',
+        );
       }
 
       const lineCents = Math.round(
@@ -159,7 +163,9 @@ export function calculatePaymentSplit(
   }
 
   if (allocations.length < 2 || allocations.length > 4) {
-    throw new RangeError('Split tender must contain between two and four payments');
+    throw new RangeError(
+      'Split tender must contain between two and four payments',
+    );
   }
 
   const allowedMethods = new Set<PosPaymentMethod>([
@@ -181,10 +187,7 @@ export function calculatePaymentSplit(
     }
     seenMethods.add(allocation.method);
 
-    const amountCents = nonNegativeCents(
-      allocation.amount,
-      'Payment amount',
-    );
+    const amountCents = nonNegativeCents(allocation.amount, 'Payment amount');
     if (amountCents <= 0) {
       throw new RangeError('Each split payment must be greater than zero');
     }
@@ -241,7 +244,9 @@ export function calculateExpectedCash(
     'Expected cash',
   );
   if (expectedCashCents < 0) {
-    throw new RangeError('Expected cash cannot be negative; check cash movements');
+    throw new RangeError(
+      'Expected cash cannot be negative; check cash movements',
+    );
   }
 
   return {
@@ -291,7 +296,9 @@ export function calculateItemRefundPreview(
       line.returnQuantity < 0 ||
       line.returnedQuantity + line.returnQuantity > line.quantity + 1e-9
     ) {
-      throw new RangeError('Refund quantity exceeds the remaining sold quantity');
+      throw new RangeError(
+        'Refund quantity exceeds the remaining sold quantity',
+      );
     }
 
     const grossLineCents = nonNegativeCents(line.total, 'Item total');
@@ -332,7 +339,9 @@ export function calculateItemRefundPreview(
   }
 
   if (grossBeforeCents !== subtotalCents) {
-    throw new RangeError('Sale item totals do not match the transaction subtotal');
+    throw new RangeError(
+      'Sale item totals do not match the transaction subtotal',
+    );
   }
 
   return { lines: preview, refundTotalCents };
@@ -371,7 +380,9 @@ export function calculateRefund(
 
   const remainingBeforeRefund = paidCents - alreadyRefundedCents;
   if (refundCents > remainingBeforeRefund) {
-    throw new RangeError('Refund amount exceeds the remaining refundable balance');
+    throw new RangeError(
+      'Refund amount exceeds the remaining refundable balance',
+    );
   }
 
   return {

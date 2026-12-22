@@ -29,14 +29,24 @@ assert.equal(
   'Nonexistent spring-forward wall-clock times must be rejected',
 );
 
-assert.deepEqual(getZonedDayRange('2026-03-08', 'America/New_York'), {
-  start: '2026-03-08T05:00:00.000Z',
-  end: '2026-03-09T04:00:00.000Z',
-}, 'Spring DST day must span 23 absolute hours');
+assert.deepEqual(
+  getZonedDayRange('2026-03-08', 'America/New_York'),
+  {
+    start: '2026-03-08T05:00:00.000Z',
+    end: '2026-03-09T04:00:00.000Z',
+  },
+  'Spring DST day must span 23 absolute hours',
+);
 
-assert.deepEqual(getZonedDayRange('2026-11-01', 'America/New_York'), {
-  start: '2026-11-01T04:00:00.000Z',
-  end: '2026-11-02T05:00:00.000Z',
-}, 'Autumn DST day must span 25 absolute hours');
+assert.deepEqual(
+  getZonedDayRange('2026-11-01', 'America/New_York'),
+  {
+    start: '2026-11-01T04:00:00.000Z',
+    end: '2026-11-02T05:00:00.000Z',
+  },
+  'Autumn DST day must span 25 absolute hours',
+);
 
-console.log('[MULTI_LOCATION_TIMEZONE_QA] Lisbon, New York, Tokyo and DST boundary conversions passed.');
+console.log(
+  '[MULTI_LOCATION_TIMEZONE_QA] Lisbon, New York, Tokyo and DST boundary conversions passed.',
+);

@@ -10,7 +10,11 @@ async function GET__unobserved(
   { params }: { params: Promise<{ orderId: string }> },
 ) {
   try {
-    const { admin, barbershopId } = await requireModuleContext('pos', 'pos', request);
+    const { admin, barbershopId } = await requireModuleContext(
+      'pos',
+      'pos',
+      request,
+    );
     const { orderId } = await params;
 
     const { data: order, error: orderError } = await admin

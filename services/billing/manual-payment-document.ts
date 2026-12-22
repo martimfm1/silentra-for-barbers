@@ -41,17 +41,17 @@ export type ManualPaymentDocument = {
 const CP1252: Record<string, number> = {
   '€': 0x80,
   '‚': 0x82,
-  'ƒ': 0x83,
+  ƒ: 0x83,
   '„': 0x84,
   '…': 0x85,
   '†': 0x86,
   '‡': 0x87,
-  'ˆ': 0x88,
+  ˆ: 0x88,
   '‰': 0x89,
-  'Š': 0x8a,
+  Š: 0x8a,
   '‹': 0x8b,
-  'Œ': 0x8c,
-  'Ž': 0x8e,
+  Œ: 0x8c,
+  Ž: 0x8e,
   '‘': 0x91,
   '’': 0x92,
   '“': 0x93,
@@ -61,11 +61,11 @@ const CP1252: Record<string, number> = {
   '—': 0x97,
   '˜': 0x98,
   '™': 0x99,
-  'š': 0x9a,
+  š: 0x9a,
   '›': 0x9b,
-  'œ': 0x9c,
-  'ž': 0x9e,
-  'Ÿ': 0x9f,
+  œ: 0x9c,
+  ž: 0x9e,
+  Ÿ: 0x9f,
 };
 
 function toWinAnsi(value: string): string {
@@ -91,7 +91,9 @@ function escapePdfText(value: string): string {
 
 function money(value: number, currency: string): string {
   const safeValue = Number.isFinite(value) ? value : 0;
-  const safeCurrency = /^[A-Z]{3}$/i.test(currency) ? currency.toUpperCase() : 'EUR';
+  const safeCurrency = /^[A-Z]{3}$/i.test(currency)
+    ? currency.toUpperCase()
+    : 'EUR';
   try {
     return new Intl.NumberFormat('pt-PT', {
       style: 'currency',
@@ -188,7 +190,9 @@ export function generateManualPaymentReceiptPdf(
     h: number,
     color: string,
   ) => {
-    commands.push('q ' + color + ' rg ' + x + ' ' + y + ' ' + w + ' ' + h + ' re f Q');
+    commands.push(
+      'q ' + color + ' rg ' + x + ' ' + y + ' ' + w + ' ' + h + ' re f Q',
+    );
   };
 
   const strokeLine = (
@@ -199,7 +203,19 @@ export function generateManualPaymentReceiptPdf(
     thickness = 0.7,
   ) => {
     commands.push(
-      'q ' + color + ' RG ' + thickness + ' w ' + x1 + ' ' + y + ' m ' + x2 + ' ' + y + ' l S Q',
+      'q ' +
+        color +
+        ' RG ' +
+        thickness +
+        ' w ' +
+        x1 +
+        ' ' +
+        y +
+        ' m ' +
+        x2 +
+        ' ' +
+        y +
+        ' l S Q',
     );
   };
 
@@ -214,7 +230,19 @@ export function generateManualPaymentReceiptPdf(
     const safeText = escapePdfText(value);
     if (!safeText) return;
     commands.push(
-      'BT /' + (bold ? 'F2' : 'F1') + ' ' + size + ' Tf ' + color + ' rg ' + x + ' ' + y + ' Td (' + safeText + ') Tj ET',
+      'BT /' +
+        (bold ? 'F2' : 'F1') +
+        ' ' +
+        size +
+        ' Tf ' +
+        color +
+        ' rg ' +
+        x +
+        ' ' +
+        y +
+        ' Td (' +
+        safeText +
+        ') Tj ET',
     );
   };
 
@@ -228,7 +256,14 @@ export function generateManualPaymentReceiptPdf(
   ) => {
     const safeText = toWinAnsi(value);
     const estimatedWidth = safeText.length * size * (bold ? 0.56 : 0.52);
-    drawText(Math.max(left, rightX - estimatedWidth), y, value, size, bold, color);
+    drawText(
+      Math.max(left, rightX - estimatedWidth),
+      y,
+      value,
+      size,
+      bold,
+      color,
+    );
   };
 
   const drawWrapped = (
@@ -268,7 +303,8 @@ export function generateManualPaymentReceiptPdf(
   const safeDescription =
     document.description?.trim() ||
     'Subscrição Silentra for Barbers — ' + safePlan;
-  const paidAt = formatDate(document.issued_at) + ' · ' + formatTime(document.issued_at);
+  const paidAt =
+    formatDate(document.issued_at) + ' · ' + formatTime(document.issued_at);
   const addressLines = [
     document.customer_address_line1,
     document.customer_address_line2,
@@ -329,11 +365,16 @@ export function generateManualPaymentReceiptPdf(
       ? { value: 'Barbearia: ' + document.barbershop_name.trim(), lines: 1 }
       : null,
     document.customer_tax_id?.trim()
-      ? { value: 'NIF / ID fiscal: ' + document.customer_tax_id.trim(), lines: 1 }
+      ? {
+          value: 'NIF / ID fiscal: ' + document.customer_tax_id.trim(),
+          lines: 1,
+        }
       : null,
     contactLine ? { value: contactLine, lines: 2 } : null,
     addressSummary ? { value: addressSummary, lines: 3 } : null,
-  ].filter((value): value is { value: string; lines: number } => Boolean(value));
+  ].filter((value): value is { value: string; lines: number } =>
+    Boolean(value),
+  );
 
   for (const detail of customerDetails) {
     const used = drawWrapped(
@@ -358,7 +399,17 @@ export function generateManualPaymentReceiptPdf(
   drawRightText(right - 12, 457, 'VALOR', 7, true, '0.34 0.36 0.39');
 
   strokeLine(left, 449, right);
-  drawWrapped(left + 12, 429, safeDescription, 48, 8.5, true, '0.13 0.15 0.18', 2, 11);
+  drawWrapped(
+    left + 12,
+    429,
+    safeDescription,
+    48,
+    8.5,
+    true,
+    '0.13 0.15 0.18',
+    2,
+    11,
+  );
   drawText(333, 429, intervalLabel(document.billing_interval), 8.5, false);
   drawRightText(
     right - 12,
@@ -372,7 +423,14 @@ export function generateManualPaymentReceiptPdf(
   // The record stores the confirmed gross amount. No VAT rate or exemption is inferred here.
   fillRect(left, 315, width, 64, '0.075 0.09 0.12');
   drawText(left + 16, 354, 'TOTAL CONFIRMADO', 8, true, '0.73 0.77 0.81');
-  drawText(left + 16, 333, 'Valor registado e recebido', 8, false, '0.73 0.77 0.81');
+  drawText(
+    left + 16,
+    333,
+    'Valor registado e recebido',
+    8,
+    false,
+    '0.73 0.77 0.81',
+  );
   drawRightText(
     right - 16,
     337,
@@ -387,7 +445,14 @@ export function generateManualPaymentReceiptPdf(
   drawText(left, 267, document.document_number || '—', 9, true);
   label(302, 285, 'Subscrição');
   drawText(302, 267, safePlan, 9, true);
-  drawText(302, 251, 'Periodicidade: ' + intervalLabel(document.billing_interval), 8, false, '0.35 0.37 0.40');
+  drawText(
+    302,
+    251,
+    'Periodicidade: ' + intervalLabel(document.billing_interval),
+    8,
+    false,
+    '0.35 0.37 0.40',
+  );
 
   strokeLine(left, 225, right, '0.88 0.89 0.91');
   label(left, 207, 'Nota sobre este documento');
@@ -399,15 +464,37 @@ export function generateManualPaymentReceiptPdf(
   drawWrapped(left, 153, recordNote, 106, 7.5, false, '0.39 0.41 0.44', 2, 11);
 
   strokeLine(left, 105, right, '0.91 0.92 0.93');
-  drawText(left, 86, 'SILENTRA  ·  barbers.silentra.me', 7, true, '0.48 0.50 0.53');
-  drawRightText(right, 86, 'Documento ' + (document.document_number || '—'), 7, false, '0.48 0.50 0.53');
+  drawText(
+    left,
+    86,
+    'SILENTRA  ·  barbers.silentra.me',
+    7,
+    true,
+    '0.48 0.50 0.53',
+  );
+  drawRightText(
+    right,
+    86,
+    'Documento ' + (document.document_number || '—'),
+    7,
+    false,
+    '0.48 0.50 0.53',
+  );
 
   const stream = commands.join('\n');
   const objects = [
     '<< /Type /Catalog /Pages 2 0 R >>',
     '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pageWidth + ' ' + pageHeight + '] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>',
-    '<< /Length ' + Buffer.byteLength(stream, 'latin1') + ' >>\nstream\n' + stream + '\nendstream',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' +
+      pageWidth +
+      ' ' +
+      pageHeight +
+      '] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>',
+    '<< /Length ' +
+      Buffer.byteLength(stream, 'latin1') +
+      ' >>\nstream\n' +
+      stream +
+      '\nendstream',
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
   ];
@@ -416,7 +503,7 @@ export function generateManualPaymentReceiptPdf(
   const offsets: number[] = [0];
   objects.forEach((object, index) => {
     offsets[index + 1] = Buffer.byteLength(output, 'latin1');
-    output += (index + 1) + ' 0 obj\n' + object + '\nendobj\n';
+    output += index + 1 + ' 0 obj\n' + object + '\nendobj\n';
   });
 
   const xrefOffset = Buffer.byteLength(output, 'latin1');
@@ -424,7 +511,12 @@ export function generateManualPaymentReceiptPdf(
   for (let index = 1; index <= objects.length; index += 1) {
     output += String(offsets[index]).padStart(10, '0') + ' 00000 n \n';
   }
-  output += 'trailer\n<< /Size ' + (objects.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xrefOffset + '\n%%EOF\n';
+  output +=
+    'trailer\n<< /Size ' +
+    (objects.length + 1) +
+    ' /Root 1 0 R >>\nstartxref\n' +
+    xrefOffset +
+    '\n%%EOF\n';
 
   return Buffer.from(output, 'latin1');
 }

@@ -72,8 +72,7 @@ function fail(message: string, status: number) {
 
 async function getOwnerContext(request?: Request) {
   const user = await getCurrentUser(request);
-  if (!user)
-    return { response: fail('Tens de iniciar sessão.', 401) } as const;
+  if (!user) return { response: fail('Tens de iniciar sessão.', 401) } as const;
 
   const tenant = await BarbershopStripeService.getTenantContext(user.id);
   const plan = await BarbershopStripeService.getEffectivePlan(user.id);

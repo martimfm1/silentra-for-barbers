@@ -3,7 +3,14 @@
 import { FeaturePlanBadge } from '@/components/billing/FeaturePlanBadge';
 import { Skeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
-import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  FormEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -551,7 +558,10 @@ export function MarketingWorkspace({
       }
 
       const campaign = data.campaign as Campaign;
-      setCampaigns((current) => [campaign, ...current.filter((item) => item.id !== campaign.id)]);
+      setCampaigns((current) => [
+        campaign,
+        ...current.filter((item) => item.id !== campaign.id),
+      ]);
       setSelectedId(campaign.id);
       setAutomation({ ...EMPTY_AUTOMATION, mode: 'birthday' });
       setView('automation');
@@ -604,7 +614,8 @@ export function MarketingWorkspace({
     }
   }
 
-  if (accessLoading) return <div role="status" className="min-h-screen" aria-busy="true" />;
+  if (accessLoading)
+    return <div role="status" className="min-h-screen" aria-busy="true" />;
   if (!allowed)
     return (
       <div className="min-h-screen px-4 py-20 sm:px-8">
@@ -640,18 +651,32 @@ export function MarketingWorkspace({
             className="flex flex-col gap-3 rounded-2xl border border-amber-300/20 bg-amber-300/[0.05] p-4 sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="flex min-w-0 items-start gap-3">
-              <AlertTriangle className="mt-0.5 size-5 shrink-0 text-amber-200" aria-hidden="true" />
+              <AlertTriangle
+                className="mt-0.5 size-5 shrink-0 text-amber-200"
+                aria-hidden="true"
+              />
               <div className="min-w-0">
                 <p className="text-sm font-medium text-zinc-100">
-                  {isAutomationOnly ? 'Não foi possível atualizar as automações.' : 'Não foi possível atualizar as campanhas.'}
+                  {isAutomationOnly
+                    ? 'Não foi possível atualizar as automações.'
+                    : 'Não foi possível atualizar as campanhas.'}
                 </p>
                 <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                  {loadError} Os dados anteriormente carregados continuam visíveis.
+                  {loadError} Os dados anteriormente carregados continuam
+                  visíveis.
                 </p>
               </div>
             </div>
-            <Button variant="outline" onClick={() => void load()} disabled={loading} className="shrink-0">
-              <RefreshCw className={`mr-2 size-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+            <Button
+              variant="outline"
+              onClick={() => void load()}
+              disabled={loading}
+              className="shrink-0"
+            >
+              <RefreshCw
+                className={`mr-2 size-4 ${loading ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              />
               Tentar novamente
             </Button>
           </div>
@@ -680,18 +705,22 @@ export function MarketingWorkspace({
               </p>
             </div>
             <div className="relative flex flex-col gap-2 sm:flex-row">
-              <Button variant="outline" asChild className="border-white/10 bg-black/10">
+              <Button
+                variant="outline"
+                asChild
+                className="border-white/10 bg-black/10"
+              >
                 <Link href="/dashboard">
                   <ArrowLeft className="mr-2 size-4" aria-hidden="true" />
                   Dashboard
                 </Link>
               </Button>
-            {!isAutomationOnly && (
-              <Button onClick={openCreate}>
-                <Plus className="mr-2 size-4" aria-hidden="true" />
-                Nova campanha
-              </Button>
-            )}
+              {!isAutomationOnly && (
+                <Button onClick={openCreate}>
+                  <Plus className="mr-2 size-4" aria-hidden="true" />
+                  Nova campanha
+                </Button>
+              )}
             </div>
           </div>
         </header>
@@ -699,82 +728,108 @@ export function MarketingWorkspace({
         {!isAutomationOnly && hasLoaded && (
           <>
             {quota && (
-          <Card className="border-white/10 bg-white/[0.025]">
-            <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-              <div>
-                <p className="text-sm font-medium">Quota de campanhas manuais</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {quota.used} de {quota.monthlyLimit} envios utilizados este mês · até {quota.maxRecipientsPerCampaign.toLocaleString('pt-PT')} destinatários por campanha
-                </p>
-              </div>
-              <div className="flex items-center gap-4">
-                <div className="min-w-28 flex-1">
-                  <div className="mb-1 flex justify-between text-[11px] text-zinc-500">
-                    <span>Utilização</span>
-                    <span>{Math.round((quota.used / Math.max(1, quota.monthlyLimit)) * 100)}%</span>
-                  </div>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
-                    <div
-                      className="h-full rounded-full bg-emerald-400"
-                      style={{ width: String(Math.min(100, (quota.used / Math.max(1, quota.monthlyLimit)) * 100)) + '%' }}
-                    />
-                  </div>
-                </div>
-                <div className="text-right">
-                  <p className="text-xl font-semibold tabular-nums">{quota.remaining}</p>
-                  <p className="text-[10px] text-zinc-500">restantes</p>
-                </div>
-              </div>
-              <p className="text-xs text-zinc-500 sm:max-w-56">
-                {quota.eligibleContacts.toLocaleString('pt-PT')} contactos com autorização ativa
-              </p>
-            </CardContent>
-          </Card>
-            )}
-            <section
-            className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
-            aria-label="Resumo de marketing"
-          >
-            {metrics.map(({ label, value, Icon, tone }) => (
-              <Card key={label} className="border-white/10 bg-white/[0.025]">
-                <CardContent className="flex items-center justify-between p-5">
+              <Card className="border-white/10 bg-white/[0.025]">
+                <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
                   <div>
-                    <p className="text-xs text-muted-foreground">{label}</p>
-                    <p className="mt-1 text-2xl font-semibold tabular-nums">
-                      {value}
+                    <p className="text-sm font-medium">
+                      Quota de campanhas manuais
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {quota.used} de {quota.monthlyLimit} envios utilizados
+                      este mês · até{' '}
+                      {quota.maxRecipientsPerCampaign.toLocaleString('pt-PT')}{' '}
+                      destinatários por campanha
                     </p>
                   </div>
-                  <Icon className={`size-5 ${tone}`} aria-hidden="true" />
+                  <div className="flex items-center gap-4">
+                    <div className="min-w-28 flex-1">
+                      <div className="mb-1 flex justify-between text-[11px] text-zinc-500">
+                        <span>Utilização</span>
+                        <span>
+                          {Math.round(
+                            (quota.used / Math.max(1, quota.monthlyLimit)) *
+                              100,
+                          )}
+                          %
+                        </span>
+                      </div>
+                      <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+                        <div
+                          className="h-full rounded-full bg-emerald-400"
+                          style={{
+                            width:
+                              String(
+                                Math.min(
+                                  100,
+                                  (quota.used /
+                                    Math.max(1, quota.monthlyLimit)) *
+                                    100,
+                                ),
+                              ) + '%',
+                          }}
+                        />
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xl font-semibold tabular-nums">
+                        {quota.remaining}
+                      </p>
+                      <p className="text-[10px] text-zinc-500">restantes</p>
+                    </div>
+                  </div>
+                  <p className="text-xs text-zinc-500 sm:max-w-56">
+                    {quota.eligibleContacts.toLocaleString('pt-PT')} contactos
+                    com autorização ativa
+                  </p>
                 </CardContent>
               </Card>
-            ))}
-          </section>
+            )}
+            <section
+              className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+              aria-label="Resumo de marketing"
+            >
+              {metrics.map(({ label, value, Icon, tone }) => (
+                <Card key={label} className="border-white/10 bg-white/[0.025]">
+                  <CardContent className="flex items-center justify-between p-5">
+                    <div>
+                      <p className="text-xs text-muted-foreground">{label}</p>
+                      <p className="mt-1 text-2xl font-semibold tabular-nums">
+                        {value}
+                      </p>
+                    </div>
+                    <Icon className={`size-5 ${tone}`} aria-hidden="true" />
+                  </CardContent>
+                </Card>
+              ))}
+            </section>
           </>
         )}
 
         {initialView !== 'automation' && (
-        <div
-          className="flex items-center gap-1 overflow-x-auto rounded-2xl border border-white/10 bg-white/[0.02] p-1"
-          role="tablist"
-          aria-label="Secções de marketing"
-        >
-          {(['campaigns', 'automation', 'performance'] as const).map((item) => (
-            <button
-              key={item}
-              type="button"
-              role="tab"
-              aria-selected={view === item}
-              onClick={() => setView(item)}
-              className={`rounded-xl px-4 py-2.5 text-sm font-medium whitespace-nowrap ${view === item ? 'bg-white/10 text-white' : 'text-zinc-400 hover:bg-white/[0.04]'}`}
-            >
-              {item === 'campaigns'
-                ? 'Campanhas'
-                : item === 'automation'
-                  ? 'Automações de clientes'
-                  : 'Desempenho'}
-            </button>
-          ))}
-        </div>
+          <div
+            className="flex items-center gap-1 overflow-x-auto rounded-2xl border border-white/10 bg-white/[0.02] p-1"
+            role="tablist"
+            aria-label="Secções de marketing"
+          >
+            {(['campaigns', 'automation', 'performance'] as const).map(
+              (item) => (
+                <button
+                  key={item}
+                  type="button"
+                  role="tab"
+                  aria-selected={view === item}
+                  onClick={() => setView(item)}
+                  className={`rounded-xl px-4 py-2.5 text-sm font-medium whitespace-nowrap ${view === item ? 'bg-white/10 text-white' : 'text-zinc-400 hover:bg-white/[0.04]'}`}
+                >
+                  {item === 'campaigns'
+                    ? 'Campanhas'
+                    : item === 'automation'
+                      ? 'Automações de clientes'
+                      : 'Desempenho'}
+                </button>
+              ),
+            )}
+          </div>
         )}
 
         {initialView !== 'automation' && view === 'campaigns' && (
@@ -837,25 +892,45 @@ export function MarketingWorkspace({
                 {filtered.length} campanha(s)
               </h2>
               <span>
-                As campanhas manuais usam apenas contactos com autorização ativa.
+                As campanhas manuais usam apenas contactos com autorização
+                ativa.
               </span>
             </div>
             {!hasLoaded && loading ? (
               <Card className="border-white/10 bg-white/[0.02]">
                 <CardContent className="py-6">
-                  <div className="grid gap-3 sm:grid-cols-2" role="status" aria-label="A carregar campanhas"><Skeleton className="h-36 w-full rounded-2xl" /><Skeleton className="h-36 w-full rounded-2xl" /><Skeleton className="h-36 w-full rounded-2xl" /><Skeleton className="h-36 w-full rounded-2xl" /></div>
+                  <div
+                    className="grid gap-3 sm:grid-cols-2"
+                    role="status"
+                    aria-label="A carregar campanhas"
+                  >
+                    <Skeleton className="h-36 w-full rounded-2xl" />
+                    <Skeleton className="h-36 w-full rounded-2xl" />
+                    <Skeleton className="h-36 w-full rounded-2xl" />
+                    <Skeleton className="h-36 w-full rounded-2xl" />
+                  </div>
                 </CardContent>
               </Card>
             ) : !hasLoaded && loadError ? (
               <Card className="border-amber-300/20 bg-amber-300/[0.04]">
                 <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-                  <AlertTriangle className="size-7 text-amber-200" aria-hidden="true" />
+                  <AlertTriangle
+                    className="size-7 text-amber-200"
+                    aria-hidden="true"
+                  />
                   <div role="alert">
-                    <h3 className="font-medium">Não foi possível carregar as campanhas.</h3>
-                    <p className="mt-1 max-w-lg text-sm text-muted-foreground">{loadError}</p>
+                    <h3 className="font-medium">
+                      Não foi possível carregar as campanhas.
+                    </h3>
+                    <p className="mt-1 max-w-lg text-sm text-muted-foreground">
+                      {loadError}
+                    </p>
                   </div>
                   <Button onClick={() => void load()} disabled={loading}>
-                    <RefreshCw className={`mr-2 size-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+                    <RefreshCw
+                      className={`mr-2 size-4 ${loading ? 'animate-spin' : ''}`}
+                      aria-hidden="true"
+                    />
                     Tentar novamente
                   </Button>
                 </CardContent>
@@ -1023,18 +1098,36 @@ export function MarketingWorkspace({
             <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
               {loadError ? (
                 <>
-                  <AlertTriangle className="size-7 text-amber-200" aria-hidden="true" />
+                  <AlertTriangle
+                    className="size-7 text-amber-200"
+                    aria-hidden="true"
+                  />
                   <div role="alert">
-                    <h2 className="font-medium">Não foi possível carregar as automações.</h2>
-                    <p className="mt-1 max-w-lg text-sm text-muted-foreground">{loadError}</p>
+                    <h2 className="font-medium">
+                      Não foi possível carregar as automações.
+                    </h2>
+                    <p className="mt-1 max-w-lg text-sm text-muted-foreground">
+                      {loadError}
+                    </p>
                   </div>
                   <Button onClick={() => void load()} disabled={loading}>
-                    <RefreshCw className={`mr-2 size-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+                    <RefreshCw
+                      className={`mr-2 size-4 ${loading ? 'animate-spin' : ''}`}
+                      aria-hidden="true"
+                    />
                     Tentar novamente
                   </Button>
                 </>
               ) : (
-                <div className="space-y-3" role="status" aria-label="A carregar automações"><Skeleton className="h-12 w-full rounded-xl" /><Skeleton className="h-12 w-full rounded-xl" /><Skeleton className="h-12 w-4/5 rounded-xl" /></div>
+                <div
+                  className="space-y-3"
+                  role="status"
+                  aria-label="A carregar automações"
+                >
+                  <Skeleton className="h-12 w-full rounded-xl" />
+                  <Skeleton className="h-12 w-full rounded-xl" />
+                  <Skeleton className="h-12 w-4/5 rounded-xl" />
+                </div>
               )}
             </CardContent>
           </Card>
@@ -1063,7 +1156,9 @@ export function MarketingWorkspace({
                       </span>
                     </div>
                     <p className="max-w-2xl text-sm leading-6 text-zinc-300/80">
-                      Envia uma mensagem personalizada por email no aniversário do cliente, com a possibilidade de oferecer um serviço como recompensa.
+                      Envia uma mensagem personalizada por email no aniversário
+                      do cliente, com a possibilidade de oferecer um serviço
+                      como recompensa.
                     </p>
                     <p className="mt-2 text-xs text-zinc-500">
                       Execução diária · Fuso horário Europe/Lisbon
@@ -1093,24 +1188,58 @@ export function MarketingWorkspace({
                 </Button>
               </CardContent>
             </Card>
-            <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5" aria-label="Preparação da audiência de aniversário">
+            <section
+              className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5"
+              aria-label="Preparação da audiência de aniversário"
+            >
               {[
-                { label: 'Clientes', value: birthdayAudience?.totalClients ?? 0, detail: 'Na base da barbearia' },
-                { label: 'Com nascimento', value: birthdayAudience?.withBirthDate ?? 0, detail: 'Data de nascimento registada' },
-                { label: 'Com email', value: birthdayAudience?.withEmail ?? 0, detail: 'Endereço registado na ficha' },
-                { label: 'Elegíveis para campanha', value: birthdayAudience?.birthdayReady ?? 0, detail: 'Data + email com autorização ativa' },
-                { label: 'Aniversários a enviar hoje', value: birthdayAudience?.birthdaysToday ?? 0, detail: 'Correspondem ao ciclo configurado' },
+                {
+                  label: 'Clientes',
+                  value: birthdayAudience?.totalClients ?? 0,
+                  detail: 'Na base da barbearia',
+                },
+                {
+                  label: 'Com nascimento',
+                  value: birthdayAudience?.withBirthDate ?? 0,
+                  detail: 'Data de nascimento registada',
+                },
+                {
+                  label: 'Com email',
+                  value: birthdayAudience?.withEmail ?? 0,
+                  detail: 'Endereço registado na ficha',
+                },
+                {
+                  label: 'Elegíveis para campanha',
+                  value: birthdayAudience?.birthdayReady ?? 0,
+                  detail: 'Data + email com autorização ativa',
+                },
+                {
+                  label: 'Aniversários a enviar hoje',
+                  value: birthdayAudience?.birthdaysToday ?? 0,
+                  detail: 'Correspondem ao ciclo configurado',
+                },
               ].map((item, index) => (
-                <Card key={item.label} className="border-white/10 bg-white/[0.025]">
+                <Card
+                  key={item.label}
+                  className="border-white/10 bg-white/[0.025]"
+                >
                   <CardContent className="p-4 sm:p-5">
-                    <p className="text-xs font-medium text-muted-foreground">{item.label}</p>
+                    <p className="text-xs font-medium text-muted-foreground">
+                      {item.label}
+                    </p>
                     <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-zinc-100">
                       {loading && !birthdayAudience ? '—' : item.value}
                     </p>
-                    <p className="mt-1 text-[11px] text-zinc-500">{item.detail}</p>
+                    <p className="mt-1 text-[11px] text-zinc-500">
+                      {item.detail}
+                    </p>
                     <div className="mt-4 h-1 overflow-hidden rounded-full bg-white/[0.06]">
                       <div
-                        className={index === 4 ? 'h-full rounded-full bg-emerald-300/70' : 'h-full rounded-full bg-primary/60'}
+                        className={
+                          index === 4
+                            ? 'h-full rounded-full bg-emerald-300/70'
+                            : 'h-full rounded-full bg-primary/60'
+                        }
                         style={{
                           width: `${birthdayAudience?.totalClients ? Math.min(100, (item.value / birthdayAudience.totalClients) * 100) : 0}%`,
                         }}
@@ -1121,14 +1250,25 @@ export function MarketingWorkspace({
               ))}
             </section>
             {birthdayAudience && (
-              <Card className={`border ${birthdayAudience.birthdaysToday > 0 ? 'border-emerald-300/15 bg-emerald-300/[0.035]' : birthdayAudience.birthdayReady > 0 ? 'border-sky-300/15 bg-sky-300/[0.035]' : 'border-amber-300/20 bg-amber-300/[0.04]'}`}>
+              <Card
+                className={`border ${birthdayAudience.birthdaysToday > 0 ? 'border-emerald-300/15 bg-emerald-300/[0.035]' : birthdayAudience.birthdayReady > 0 ? 'border-sky-300/15 bg-sky-300/[0.035]' : 'border-amber-300/20 bg-amber-300/[0.04]'}`}
+              >
                 <CardContent className="flex items-start gap-3 p-4 sm:p-5">
                   {birthdayAudience.birthdaysToday > 0 ? (
-                    <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-emerald-300" aria-hidden="true" />
+                    <CheckCircle2
+                      className="mt-0.5 size-5 shrink-0 text-emerald-300"
+                      aria-hidden="true"
+                    />
                   ) : birthdayAudience.birthdayReady > 0 ? (
-                    <Cake className="mt-0.5 size-5 shrink-0 text-sky-300" aria-hidden="true" />
+                    <Cake
+                      className="mt-0.5 size-5 shrink-0 text-sky-300"
+                      aria-hidden="true"
+                    />
                   ) : (
-                    <AlertTriangle className="mt-0.5 size-5 shrink-0 text-amber-200" aria-hidden="true" />
+                    <AlertTriangle
+                      className="mt-0.5 size-5 shrink-0 text-amber-200"
+                      aria-hidden="true"
+                    />
                   )}
                   <div>
                     <p className="text-sm font-medium text-zinc-100">
@@ -1153,7 +1293,9 @@ export function MarketingWorkspace({
               {!selected ? (
                 <Card className="border-white/10 bg-white/[0.02]">
                   <CardContent className="py-16 text-center">
-                    <p className="font-medium">Ainda não tens automações configuradas.</p>
+                    <p className="font-medium">
+                      Ainda não tens automações configuradas.
+                    </p>
                     <p className="mt-1 text-sm text-muted-foreground">
                       Adiciona a automação de aniversário acima para começares.
                     </p>
@@ -1379,15 +1521,20 @@ export function MarketingWorkspace({
                           </span>
                           {selected.birthday_last_run_date && (
                             <span className="mt-1 block text-xs text-zinc-500">
-                              Última execução: {new Intl.DateTimeFormat('pt-PT').format(
-                                new Date(`${selected.birthday_last_run_date}T12:00:00`),
+                              Última execução:{' '}
+                              {new Intl.DateTimeFormat('pt-PT').format(
+                                new Date(
+                                  `${selected.birthday_last_run_date}T12:00:00`,
+                                ),
                               )}
                             </span>
                           )}
                         </p>
                         <Button
                           onClick={() => void saveAutomation()}
-                          disabled={automationSaving || !canManageAutomation(selected)}
+                          disabled={
+                            automationSaving || !canManageAutomation(selected)
+                          }
                         >
                           {automationSaving
                             ? 'A guardar…'
@@ -1402,7 +1549,6 @@ export function MarketingWorkspace({
                       )}
                     </CardContent>
                   </Card>
-                  
                 </>
               )}
             </section>
@@ -1683,12 +1829,17 @@ export function MarketingWorkspace({
                 </div>
 
                 <div className="rounded-xl border border-emerald-400/15 bg-emerald-400/[0.045] p-3 text-xs leading-5 text-zinc-300">
-                  <p className="font-medium text-emerald-200">Audiência autorizada</p>
+                  <p className="font-medium text-emerald-200">
+                    Audiência autorizada
+                  </p>
                   <p className="mt-1 text-zinc-400">
-                    A campanha só será enviada a clientes desta barbearia que aceitaram receber comunicações por email. O link de cancelamento de subscrição é incluído automaticamente.
+                    A campanha só será enviada a clientes desta barbearia que
+                    aceitaram receber comunicações por email. O link de
+                    cancelamento de subscrição é incluído automaticamente.
                   </p>
                   <p className="mt-2 text-zinc-500">
-                    Variáveis: {'{{nome}}'}, {'{{barbearia}}'} e {'{{booking_url}}'}.
+                    Variáveis: {'{{nome}}'}, {'{{barbearia}}'} e{' '}
+                    {'{{booking_url}}'}.
                   </p>
                 </div>
                 {form.channel === 'email' && (

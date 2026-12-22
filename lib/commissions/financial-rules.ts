@@ -59,7 +59,9 @@ export function allocateCommissionDiscount(
   discount: number,
 ): Record<string, number> {
   const ordered = [...lines].sort((a, b) => a.id.localeCompare(b.id));
-  const grossCents = ordered.map((line) => Math.max(0, toCents(line.grossAmount)));
+  const grossCents = ordered.map((line) =>
+    Math.max(0, toCents(line.grossAmount)),
+  );
   const subtotalCents = grossCents.reduce((sum, amount) => sum + amount, 0);
   const discountCents = Math.min(Math.max(0, toCents(discount)), subtotalCents);
   const allocations: Record<string, number> = {};
@@ -69,9 +71,10 @@ export function allocateCommissionDiscount(
   ordered.forEach((line, index) => {
     const grossLineCents = grossCents[index];
     const grossAfterCents = grossBeforeCents + grossLineCents;
-    const discountAfterCents = subtotalCents > 0
-      ? Math.round((discountCents * grossAfterCents) / subtotalCents)
-      : 0;
+    const discountAfterCents =
+      subtotalCents > 0
+        ? Math.round((discountCents * grossAfterCents) / subtotalCents)
+        : 0;
     allocations[line.id] = fromCents(discountAfterCents - discountBeforeCents);
     grossBeforeCents = grossAfterCents;
     discountBeforeCents = discountAfterCents;
@@ -90,28 +93,45 @@ export function resolveCommissionRule(
 
   const matches = rules.filter((rule) => {
     const startsAt = Date.parse(rule.effectiveFrom);
-    const endsAt = rule.effectiveUntil ? Date.parse(rule.effectiveUntil) : Number.POSITIVE_INFINITY;
-    if (!rule.active || !Number.isFinite(startsAt) || effectiveAt < startsAt || effectiveAt >= endsAt) return false;
-    if (rule.locationId !== null && rule.locationId !== context.locationId) return false;
-    if (rule.professionalId !== null && rule.professionalId !== context.professionalId) return false;
-    if (rule.itemType !== 'all' && rule.itemType !== context.itemType) return false;
-    if (rule.serviceId !== null && rule.serviceId !== context.serviceId) return false;
-    if (rule.productId !== null && rule.productId !== context.productId) return false;
+    const endsAt = rule.effectiveUntil
+      ? Date.parse(rule.effectiveUntil)
+      : Number.POSITIVE_INFINITY;
+    if (
+      !rule.active ||
+      !Number.isFinite(startsAt) ||
+      effectiveAt < startsAt ||
+      effectiveAt >= endsAt
+    )
+      return false;
+    if (rule.locationId !== null && rule.locationId !== context.locationId)
+      return false;
+    if (
+      rule.professionalId !== null &&
+      rule.professionalId !== context.professionalId
+    )
+      return false;
+    if (rule.itemType !== 'all' && rule.itemType !== context.itemType)
+      return false;
+    if (rule.serviceId !== null && rule.serviceId !== context.serviceId)
+      return false;
+    if (rule.productId !== null && rule.productId !== context.productId)
+      return false;
     return true;
   });
 
   const specificity = (rule: CommissionRuleLike) =>
-    (rule.professionalId ? 4 : 0)
-    + (rule.locationId ? 2 : 0)
-    + (rule.itemType !== 'all' ? 1 : 0)
-    + (rule.serviceId || rule.productId ? 2 : 0);
+    (rule.professionalId ? 4 : 0) +
+    (rule.locationId ? 2 : 0) +
+    (rule.itemType !== 'all' ? 1 : 0) +
+    (rule.serviceId || rule.productId ? 2 : 0);
 
-  matches.sort((a, b) =>
-    b.priority - a.priority
-    || specificity(b) - specificity(a)
-    || Date.parse(b.updatedAt) - Date.parse(a.updatedAt)
-    || Date.parse(b.createdAt) - Date.parse(a.createdAt)
-    || a.id.localeCompare(b.id),
+  matches.sort(
+    (a, b) =>
+      b.priority - a.priority ||
+      specificity(b) - specificity(a) ||
+      Date.parse(b.updatedAt) - Date.parse(a.updatedAt) ||
+      Date.parse(b.createdAt) - Date.parse(a.createdAt) ||
+      a.id.localeCompare(b.id),
   );
   return matches[0] ?? null;
 }
@@ -130,29 +150,50 @@ export function calculateCommissionSnapshot(input: {
   fixedAmount?: number | null;
 }): CommissionSnapshot {
   const grossAmount = roundMoney(Math.max(0, input.grossAmount));
-  const discountAmount = roundMoney(Math.min(grossAmount, Math.max(0, input.discountAmount)));
+  const discountAmount = roundMoney(
+    Math.min(grossAmount, Math.max(0, input.discountAmount)),
+  );
   const netAmount = roundMoney(grossAmount - discountAmount);
   const quantity = input.quantity;
-  if (!Number.isFinite(quantity) || quantity <= 0) throw new RangeError('Commission quantity must be positive');
+  if (!Number.isFinite(quantity) || quantity <= 0)
+    throw new RangeError('Commission quantity must be positive');
 
-  const percentage = input.calculationType === 'percentage'
-    ? Number(input.percentage ?? 0)
-    : null;
-  const fixedAmount = input.calculationType === 'fixed'
-    ? Number(input.fixedAmount ?? 0)
-    : null;
-  if (input.calculationType === 'percentage' && (!Number.isFinite(percentage) || percentage! < 0 || percentage! > 100)) {
+  const percentage =
+    input.calculationType === 'percentage'
+      ? Number(input.percentage ?? 0)
+      : null;
+  const fixedAmount =
+    input.calculationType === 'fixed' ? Number(input.fixedAmount ?? 0) : null;
+  if (
+    input.calculationType === 'percentage' &&
+    (!Number.isFinite(percentage) || percentage! < 0 || percentage! > 100)
+  ) {
     throw new RangeError('Commission percentage must be between 0 and 100');
   }
-  if (input.calculationType === 'fixed' && (!Number.isFinite(fixedAmount) || fixedAmount! < 0)) {
+  if (
+    input.calculationType === 'fixed' &&
+    (!Number.isFinite(fixedAmount) || fixedAmount! < 0)
+  ) {
     throw new RangeError('Fixed commission must be non-negative');
   }
 
-  const commissionAmount = input.calculationType === 'fixed'
-    ? (grossAmount > 0 ? roundMoney(fixedAmount! * quantity * netAmount / grossAmount) : 0)
-    : roundMoney(netAmount * percentage! / 100);
+  const commissionAmount =
+    input.calculationType === 'fixed'
+      ? grossAmount > 0
+        ? roundMoney((fixedAmount! * quantity * netAmount) / grossAmount)
+        : 0
+      : roundMoney((netAmount * percentage!) / 100);
 
-  return { calculationType: input.calculationType, percentage, fixedAmount, grossAmount, discountAmount, netAmount, quantity, commissionAmount };
+  return {
+    calculationType: input.calculationType,
+    percentage,
+    fixedAmount,
+    grossAmount,
+    discountAmount,
+    netAmount,
+    quantity,
+    commissionAmount,
+  };
 }
 
 /**
@@ -166,14 +207,22 @@ export function calculateRefundCommissionAdjustment(input: {
   previouslyReversedAmount: number;
 }): number {
   const { snapshot } = input;
-  const targetReversal = snapshot.calculationType === 'fixed'
-    ? roundMoney(
-        input.cumulativeRefundQuantity
-        * Number(snapshot.fixedAmount ?? 0)
-        * (snapshot.grossAmount > 0 ? snapshot.netAmount / snapshot.grossAmount : 0),
-      )
-    : roundMoney(input.cumulativeRefundNetAmount * Number(snapshot.percentage ?? 0) / 100);
-  const alreadyReversed = roundMoney(Math.max(0, input.previouslyReversedAmount));
+  const targetReversal =
+    snapshot.calculationType === 'fixed'
+      ? roundMoney(
+          input.cumulativeRefundQuantity *
+            Number(snapshot.fixedAmount ?? 0) *
+            (snapshot.grossAmount > 0
+              ? snapshot.netAmount / snapshot.grossAmount
+              : 0),
+        )
+      : roundMoney(
+          (input.cumulativeRefundNetAmount * Number(snapshot.percentage ?? 0)) /
+            100,
+        );
+  const alreadyReversed = roundMoney(
+    Math.max(0, input.previouslyReversedAmount),
+  );
   return -roundMoney(Math.max(0, targetReversal - alreadyReversed));
 }
 

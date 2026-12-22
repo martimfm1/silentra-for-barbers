@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [customerRoute, adminRoute, billingHub, subscriptionHook, adminConsole, templates, paymentService, renewalMigration] = await Promise.all([
+const [
+  customerRoute,
+  adminRoute,
+  billingHub,
+  subscriptionHook,
+  adminConsole,
+  templates,
+  paymentService,
+  renewalMigration,
+] = await Promise.all([
   readFile('app/api/billing/renew/route.ts', 'utf8'),
   readFile('app/api/silentra-admin/renewals/route.ts', 'utf8'),
   readFile('components/billing/BillingHub.tsx', 'utf8'),
@@ -9,7 +18,10 @@ const [customerRoute, adminRoute, billingHub, subscriptionHook, adminConsole, te
   readFile('app/_silentra-admin/platform-admin-console.tsx', 'utf8'),
   readFile('services/billing/email-templates.ts', 'utf8'),
   readFile('services/billing/manual-payment.service.ts', 'utf8'),
-  readFile('supabase/migrations/20261109150000_allow_manual_renewal_after_expiry.sql', 'utf8'),
+  readFile(
+    'supabase/migrations/20261109150000_allow_manual_renewal_after_expiry.sql',
+    'utf8',
+  ),
 ]);
 
 assert.match(customerRoute, /BillingService\.assertBillingOwner/);
@@ -19,7 +31,10 @@ assert.match(customerRoute, /current_period_end/);
 assert.match(billingHub, /fetch\('\/api\/billing\/renew'/);
 assert.match(billingHub, /Renovar agora/);
 assert.match(billingHub, /manualRequest\?\.requestType === 'RENEWAL'/);
-assert.match(subscriptionHook, /requestType: json\.manualRequest\.request_type/);
+assert.match(
+  subscriptionHook,
+  /requestType: json\.manualRequest\.request_type/,
+);
 
 assert.match(adminRoute, /requirePlatformAdmin/);
 assert.match(adminRoute, /requestType: 'RENEWAL'/);

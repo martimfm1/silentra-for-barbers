@@ -113,7 +113,11 @@ function buildOrderReceiptEmail(input: {
 
 async function GET__unobserved(request: Request) {
   try {
-    const { admin, barbershopId } = await requireModuleContext('pos', 'pos', request);
+    const { admin, barbershopId } = await requireModuleContext(
+      'pos',
+      'pos',
+      request,
+    );
     const { data, error } = await admin
       .from('marketplace_orders')
       .select(

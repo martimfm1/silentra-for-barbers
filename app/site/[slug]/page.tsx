@@ -5,9 +5,20 @@ import SilentraDemoBarbershop from '@/app/silentra/silentra-demo-barbershop';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { normalizeBarbershopAmenities, type BarbershopAmenities } from '@/lib/barbershops/amenities';
-import { normalizeWeeklySchedule, WEEKDAY_KEYS, type WeeklySchedule, type WeekdayKey } from '@/lib/scheduling/weekly-schedule';
-import { resolveEnterpriseLandingPalette, type EnterpriseLandingPageConfig } from '@/lib/barbershops/enterprise-landing-page-config';
+import {
+  normalizeBarbershopAmenities,
+  type BarbershopAmenities,
+} from '@/lib/barbershops/amenities';
+import {
+  normalizeWeeklySchedule,
+  WEEKDAY_KEYS,
+  type WeeklySchedule,
+  type WeekdayKey,
+} from '@/lib/scheduling/weekly-schedule';
+import {
+  resolveEnterpriseLandingPalette,
+  type EnterpriseLandingPageConfig,
+} from '@/lib/barbershops/enterprise-landing-page-config';
 import {
   getPublicProfileBySlug,
   isValidPublicProfileSlug,
@@ -128,7 +139,9 @@ const getLandingPageData = cache(
         .maybeSingle(),
       database
         .from('services')
-        .select('id, name, description, category, color, price, duration, popular')
+        .select(
+          'id, name, description, category, color, price, duration, popular',
+        )
         .eq('barbershop_id', barbershopId)
         .eq('is_active', true)
         .order('popular', { ascending: false })
@@ -148,7 +161,9 @@ const getLandingPageData = cache(
         .maybeSingle(),
       database
         .from('reviews')
-        .select('id, client_name, rating, comment, owner_reply, owner_replied_at, created_at')
+        .select(
+          'id, client_name, rating, comment, owner_reply, owner_replied_at, created_at',
+        )
         .eq('barbershop_id', profile.id)
         .eq('moderation_status', 'published')
         .order('created_at', { ascending: false })
@@ -206,8 +221,10 @@ const getLandingPageData = cache(
 
     const reviewItems = (reviews ?? []) as LandingReview[];
     const calculatedRating = reviewItems.length
-      ? reviewItems.reduce((sum, review) => sum + Number(review.rating || 0), 0) /
-        reviewItems.length
+      ? reviewItems.reduce(
+          (sum, review) => sum + Number(review.rating || 0),
+          0,
+        ) / reviewItems.length
       : 0;
     const storedRating = Number(shop?.rating ?? 0);
     const rating =
@@ -512,14 +529,16 @@ const LANDING_COPY = {
     popular: 'Popular',
     minutes: 'min',
     bookService: 'Marcar este serviço',
-    noServices: 'A barbearia está a atualizar o catálogo de serviços. Contacta-nos para mais informações.',
+    noServices:
+      'A barbearia está a atualizar o catálogo de serviços. Contacta-nos para mais informações.',
     noAddress: 'Contacta a barbearia para confirmar a morada.',
     directions: 'Obter direções',
     call: 'Ligar',
     follow: 'Segue-nos',
     reviewsCount: 'avaliações',
     footer: 'Site criado com Silentra for Barbers.',
-    intro: 'Descobre os nossos serviços, conhece a equipa e reserva o teu próximo horário online.',
+    intro:
+      'Descobre os nossos serviços, conhece a equipa e reserva o teu próximo horário online.',
     tags: 'O que nos distingue',
     parkingFree: 'Estacionamento gratuito',
     parkingPaid: 'Estacionamento pago',
@@ -558,14 +577,16 @@ const LANDING_COPY = {
     popular: 'Popular',
     minutes: 'min',
     bookService: 'Book this service',
-    noServices: 'The barbershop is updating its service catalogue. Contact us for more information.',
+    noServices:
+      'The barbershop is updating its service catalogue. Contact us for more information.',
     noAddress: 'Contact the barbershop to confirm the address.',
     directions: 'Get directions',
     call: 'Call',
     follow: 'Follow us',
     reviewsCount: 'reviews',
     footer: 'Website created with Silentra for Barbers.',
-    intro: 'Discover our services, meet the team and book your next appointment online.',
+    intro:
+      'Discover our services, meet the team and book your next appointment online.',
     tags: 'What makes us different',
     parkingFree: 'Free parking',
     parkingPaid: 'Paid parking',
@@ -644,9 +665,7 @@ async function EnterpriseLandingStructuredData({
           },
         }
       : {}),
-    ...(openingHoursSpecification.length
-      ? { openingHoursSpecification }
-      : {}),
+    ...(openingHoursSpecification.length ? { openingHoursSpecification } : {}),
     ...(data.reviewsCount > 0
       ? {
           aggregateRating: {
@@ -680,11 +699,9 @@ async function EnterpriseLandingStructuredData({
           },
         }
       : {}),
-    sameAs: [
-      config.instagramUrl,
-      config.facebookUrl,
-      config.tiktokUrl,
-    ].filter(Boolean),
+    sameAs: [config.instagramUrl, config.facebookUrl, config.tiktokUrl].filter(
+      Boolean,
+    ),
   };
 
   return (
@@ -846,10 +863,7 @@ export default async function EnterpriseBarbershopLandingPage({
         data={data}
         canonicalUrl={SITE_ORIGIN + '/site/' + encodeURIComponent(profile.slug)}
       />
-      <main
-        className="min-h-screen overflow-x-clip"
-        style={themeStyle}
-      >
+      <main className="min-h-screen overflow-x-clip" style={themeStyle}>
         <header
           className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8"
           style={{ borderBottom: `1px solid ${palette.border}` }}
@@ -884,7 +898,9 @@ export default async function EnterpriseBarbershopLandingPage({
             </span>
           </Link>
           <nav
-            aria-label={data.language === 'en' ? 'Website sections' : 'Secções do site'}
+            aria-label={
+              data.language === 'en' ? 'Website sections' : 'Secções do site'
+            }
             className="flex max-w-full flex-wrap items-center justify-end gap-x-4 gap-y-2 text-xs font-medium"
           >
             <a href="#servicos" className="transition-opacity hover:opacity-70">
@@ -901,7 +917,10 @@ export default async function EnterpriseBarbershopLandingPage({
               </a>
             )}
             {showReviews && (
-              <a href="#avaliacoes" className="transition-opacity hover:opacity-70">
+              <a
+                href="#avaliacoes"
+                className="transition-opacity hover:opacity-70"
+              >
                 {copy.reviews}
               </a>
             )}
@@ -910,7 +929,10 @@ export default async function EnterpriseBarbershopLandingPage({
                 {data.language === 'en' ? 'Locations' : 'Localizações'}
               </a>
             )}
-            <a href="#contactos" className="transition-opacity hover:opacity-70">
+            <a
+              href="#contactos"
+              className="transition-opacity hover:opacity-70"
+            >
               {copy.location}
             </a>
           </nav>
@@ -928,7 +950,9 @@ export default async function EnterpriseBarbershopLandingPage({
           style={{ ...heroBackground, borderColor: palette.border }}
         >
           <div
-            className={heroCentered ? 'mx-auto w-full max-w-3xl' : 'w-full max-w-3xl'}
+            className={
+              heroCentered ? 'mx-auto w-full max-w-3xl' : 'w-full max-w-3xl'
+            }
             style={{ textAlign: heroCentered ? 'center' : 'left' }}
           >
             <p
@@ -943,12 +967,22 @@ export default async function EnterpriseBarbershopLandingPage({
               {profile.name}
             </h1>
             <p
-              className={heroCentered ? 'mx-auto mt-6 max-w-2xl text-base leading-7 sm:text-lg' : 'mt-6 max-w-2xl text-base leading-7 sm:text-lg'}
+              className={
+                heroCentered
+                  ? 'mx-auto mt-6 max-w-2xl text-base leading-7 sm:text-lg'
+                  : 'mt-6 max-w-2xl text-base leading-7 sm:text-lg'
+              }
               style={mutedStyle}
             >
               {copy.intro}
             </p>
-            <div className={heroCentered ? 'mt-8 flex flex-wrap justify-center gap-3' : 'mt-8 flex flex-wrap gap-3'}>
+            <div
+              className={
+                heroCentered
+                  ? 'mt-8 flex flex-wrap justify-center gap-3'
+                  : 'mt-8 flex flex-wrap gap-3'
+              }
+            >
               <Link
                 href={bookingUrl}
                 className="inline-flex min-h-12 items-center justify-center rounded-xl px-5 text-sm font-bold transition-opacity hover:opacity-85"
@@ -965,7 +999,13 @@ export default async function EnterpriseBarbershopLandingPage({
               </a>
             </div>
             {profile.tags.length > 0 && (
-              <div className={heroCentered ? 'mt-8 flex flex-wrap justify-center gap-2' : 'mt-8 flex flex-wrap gap-2'}>
+              <div
+                className={
+                  heroCentered
+                    ? 'mt-8 flex flex-wrap justify-center gap-2'
+                    : 'mt-8 flex flex-wrap gap-2'
+                }
+              >
                 {profile.tags.slice(0, 8).map((tag) => (
                   <span
                     key={tag}
@@ -986,13 +1026,21 @@ export default async function EnterpriseBarbershopLandingPage({
 
         <section className="mx-auto grid w-full max-w-7xl gap-3 px-5 py-7 sm:grid-cols-3 sm:px-8">
           <article className="rounded-2xl border p-4 sm:p-5" style={cardStyle}>
-            <p className="text-xs font-semibold uppercase tracking-[.16em]" style={mutedStyle}>
+            <p
+              className="text-xs font-semibold uppercase tracking-[.16em]"
+              style={mutedStyle}
+            >
               {copy.services}
             </p>
-            <p className="mt-2 text-2xl font-semibold">{data.services.length}</p>
+            <p className="mt-2 text-2xl font-semibold">
+              {data.services.length}
+            </p>
           </article>
           <article className="rounded-2xl border p-4 sm:p-5" style={cardStyle}>
-            <p className="text-xs font-semibold uppercase tracking-[.16em]" style={mutedStyle}>
+            <p
+              className="text-xs font-semibold uppercase tracking-[.16em]"
+              style={mutedStyle}
+            >
               {copy.averageRating}
             </p>
             <p className="mt-2 text-2xl font-semibold">
@@ -1003,7 +1051,10 @@ export default async function EnterpriseBarbershopLandingPage({
             </p>
           </article>
           <article className="rounded-2xl border p-4 sm:p-5" style={cardStyle}>
-            <p className="text-xs font-semibold uppercase tracking-[.16em]" style={mutedStyle}>
+            <p
+              className="text-xs font-semibold uppercase tracking-[.16em]"
+              style={mutedStyle}
+            >
               {copy.location}
             </p>
             <p className="mt-2 truncate text-base font-semibold">
@@ -1020,11 +1071,20 @@ export default async function EnterpriseBarbershopLandingPage({
             id="sobre"
             className="mx-auto w-full max-w-7xl px-5 py-12 sm:px-8 lg:py-16"
           >
-            <div className="max-w-3xl rounded-3xl border p-6 sm:p-9" style={panelStyle}>
-              <p className="text-xs font-semibold uppercase tracking-[.2em]" style={accentStyle}>
+            <div
+              className="max-w-3xl rounded-3xl border p-6 sm:p-9"
+              style={panelStyle}
+            >
+              <p
+                className="text-xs font-semibold uppercase tracking-[.2em]"
+                style={accentStyle}
+              >
                 {copy.about}
               </p>
-              <p className="mt-4 whitespace-pre-line text-base leading-8 sm:text-lg" style={mutedStyle}>
+              <p
+                className="mt-4 whitespace-pre-line text-base leading-8 sm:text-lg"
+                style={mutedStyle}
+              >
                 {config.description}
               </p>
             </div>
@@ -1037,7 +1097,10 @@ export default async function EnterpriseBarbershopLandingPage({
         >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[.22em]" style={accentStyle}>
+              <p
+                className="text-xs font-semibold uppercase tracking-[.22em]"
+                style={accentStyle}
+              >
                 {copy.services}
               </p>
               <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -1064,7 +1127,21 @@ export default async function EnterpriseBarbershopLandingPage({
                       <h3 className="break-words text-base font-semibold">
                         {service.name}
                       </h3>
-                      {service.category ? <p className="mt-1 flex items-center gap-2 text-[11px] font-medium uppercase tracking-wide" style={mutedStyle}><span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ backgroundColor: service.color ?? palette.accent }} />{service.category}</p> : null}
+                      {service.category ? (
+                        <p
+                          className="mt-1 flex items-center gap-2 text-[11px] font-medium uppercase tracking-wide"
+                          style={mutedStyle}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="size-2 shrink-0 rounded-full"
+                            style={{
+                              backgroundColor: service.color ?? palette.accent,
+                            }}
+                          />
+                          {service.category}
+                        </p>
+                      ) : null}
                       {service.popular && (
                         <span
                           className="mt-2 inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide"
@@ -1077,17 +1154,28 @@ export default async function EnterpriseBarbershopLandingPage({
                         </span>
                       )}
                     </div>
-                    <p className="shrink-0 text-base font-semibold" style={accentStyle}>
+                    <p
+                      className="shrink-0 text-base font-semibold"
+                      style={accentStyle}
+                    >
                       {formatPrice(service.price, data.language)}
                     </p>
                   </div>
-                  {service.description ? <p className="mt-3 text-sm leading-6" style={mutedStyle}>{service.description}</p> : null}
+                  {service.description ? (
+                    <p className="mt-3 text-sm leading-6" style={mutedStyle}>
+                      {service.description}
+                    </p>
+                  ) : null}
                   <p className="mt-3 text-sm" style={mutedStyle}>
                     {service.duration} {copy.minutes}
                   </p>
                   <div className="mt-auto pt-5">
                     <Link
-                      href={bookingUrl + '&service=' + encodeURIComponent(service.id)}
+                      href={
+                        bookingUrl +
+                        '&service=' +
+                        encodeURIComponent(service.id)
+                      }
                       className="inline-flex min-h-10 items-center text-sm font-semibold underline decoration-current/30 underline-offset-4 transition-opacity hover:opacity-70"
                       style={accentStyle}
                     >
@@ -1098,7 +1186,10 @@ export default async function EnterpriseBarbershopLandingPage({
               ))}
             </div>
           ) : (
-            <p className="mt-8 rounded-2xl border p-5 text-sm" style={{ ...cardStyle, ...mutedStyle }}>
+            <p
+              className="mt-8 rounded-2xl border p-5 text-sm"
+              style={{ ...cardStyle, ...mutedStyle }}
+            >
               {copy.noServices}
             </p>
           )}
@@ -1110,7 +1201,10 @@ export default async function EnterpriseBarbershopLandingPage({
             className="mx-auto w-full max-w-7xl px-5 py-12 sm:px-8 lg:py-16"
           >
             <div className="mb-7">
-              <p className="text-xs font-semibold uppercase tracking-[.2em]" style={accentStyle}>
+              <p
+                className="text-xs font-semibold uppercase tracking-[.2em]"
+                style={accentStyle}
+              >
                 {copy.team}
               </p>
               <h2 className="mt-3 text-3xl font-semibold tracking-tight">
@@ -1126,7 +1220,10 @@ export default async function EnterpriseBarbershopLandingPage({
                 >
                   <span
                     className="flex size-11 shrink-0 items-center justify-center rounded-xl text-sm font-semibold"
-                    style={{ backgroundColor: palette.accent + '22', color: palette.accent }}
+                    style={{
+                      backgroundColor: palette.accent + '22',
+                      color: palette.accent,
+                    }}
                     aria-hidden="true"
                   >
                     {professional.name.slice(0, 1).toUpperCase()}
@@ -1147,7 +1244,10 @@ export default async function EnterpriseBarbershopLandingPage({
           >
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[.2em]" style={accentStyle}>
+                <p
+                  className="text-xs font-semibold uppercase tracking-[.2em]"
+                  style={accentStyle}
+                >
                   {copy.reviews}
                 </p>
                 <h2 className="mt-3 text-3xl font-semibold tracking-tight">
@@ -1155,8 +1255,11 @@ export default async function EnterpriseBarbershopLandingPage({
                 </h2>
               </div>
               <p className="text-sm" style={mutedStyle}>
-                <span className="font-semibold" style={accentStyle}>★ {data.rating.toFixed(1)}</span>
-                {' · '}{data.reviewsCount} {copy.reviewsCount}
+                <span className="font-semibold" style={accentStyle}>
+                  ★ {data.rating.toFixed(1)}
+                </span>
+                {' · '}
+                {data.reviewsCount} {copy.reviewsCount}
               </p>
             </div>
             {data.reviews.length > 0 && (
@@ -1168,23 +1271,57 @@ export default async function EnterpriseBarbershopLandingPage({
                     style={cardStyle}
                   >
                     <p className="text-sm tracking-[.12em]" style={accentStyle}>
-                      {'★'.repeat(Math.max(0, Math.min(5, Number(review.rating) || 0)))}
+                      {'★'.repeat(
+                        Math.max(0, Math.min(5, Number(review.rating) || 0)),
+                      )}
                     </p>
                     {review.comment && (
-                      <p className="mt-3 whitespace-pre-line text-sm leading-6" style={mutedStyle}>
+                      <p
+                        className="mt-3 whitespace-pre-line text-sm leading-6"
+                        style={mutedStyle}
+                      >
                         “{review.comment}”
                       </p>
                     )}
                     {review.owner_reply?.trim() && (
-                      <div className="mt-4 rounded-xl border p-3" style={{ borderColor: palette.border, background: palette.surface }}>
-                        <p className="text-xs font-semibold" style={accentStyle}>{data.language === 'en' ? 'Barbershop reply' : 'Resposta da barbearia'}</p>
-                        <p className="mt-1 whitespace-pre-line text-sm leading-6" style={mutedStyle}>{review.owner_reply}</p>
+                      <div
+                        className="mt-4 rounded-xl border p-3"
+                        style={{
+                          borderColor: palette.border,
+                          background: palette.surface,
+                        }}
+                      >
+                        <p
+                          className="text-xs font-semibold"
+                          style={accentStyle}
+                        >
+                          {data.language === 'en'
+                            ? 'Barbershop reply'
+                            : 'Resposta da barbearia'}
+                        </p>
+                        <p
+                          className="mt-1 whitespace-pre-line text-sm leading-6"
+                          style={mutedStyle}
+                        >
+                          {review.owner_reply}
+                        </p>
                       </div>
                     )}
-                    <div className="mt-5 flex items-center justify-between gap-3 border-t pt-3" style={{ borderColor: palette.border }}>
-                      <span className="truncate text-sm font-semibold">{review.client_name}</span>
-                      <time className="shrink-0 text-[10px]" style={mutedStyle} dateTime={review.created_at}>
-                        {new Date(review.created_at).toLocaleDateString(data.language === 'en' ? 'en-GB' : 'pt-PT')}
+                    <div
+                      className="mt-5 flex items-center justify-between gap-3 border-t pt-3"
+                      style={{ borderColor: palette.border }}
+                    >
+                      <span className="truncate text-sm font-semibold">
+                        {review.client_name}
+                      </span>
+                      <time
+                        className="shrink-0 text-[10px]"
+                        style={mutedStyle}
+                        dateTime={review.created_at}
+                      >
+                        {new Date(review.created_at).toLocaleDateString(
+                          data.language === 'en' ? 'en-GB' : 'pt-PT',
+                        )}
                       </time>
                     </div>
                   </article>
@@ -1197,7 +1334,10 @@ export default async function EnterpriseBarbershopLandingPage({
         {showAmenities && (
           <section className="mx-auto w-full max-w-7xl px-5 py-12 sm:px-8">
             <div className="rounded-3xl border p-6 sm:p-8" style={panelStyle}>
-              <p className="text-xs font-semibold uppercase tracking-[.2em]" style={accentStyle}>
+              <p
+                className="text-xs font-semibold uppercase tracking-[.2em]"
+                style={accentStyle}
+              >
                 {copy.amenities}
               </p>
               <div className="mt-5 flex flex-wrap gap-2">
@@ -1205,7 +1345,11 @@ export default async function EnterpriseBarbershopLandingPage({
                   <span
                     key={amenity}
                     className="rounded-full border px-3 py-2 text-xs font-medium"
-                    style={{ borderColor: palette.border, backgroundColor: palette.card, color: palette.text }}
+                    style={{
+                      borderColor: palette.border,
+                      backgroundColor: palette.card,
+                      color: palette.text,
+                    }}
                   >
                     {amenity}
                   </span>
@@ -1221,11 +1365,18 @@ export default async function EnterpriseBarbershopLandingPage({
             className="mx-auto w-full max-w-7xl px-5 py-12 sm:px-8 lg:py-16"
           >
             <div className="mb-7 max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[.2em]" style={accentStyle}>
-                {data.language === 'en' ? 'Choose your branch' : 'Escolhe a tua barbearia'}
+              <p
+                className="text-xs font-semibold uppercase tracking-[.2em]"
+                style={accentStyle}
+              >
+                {data.language === 'en'
+                  ? 'Choose your branch'
+                  : 'Escolhe a tua barbearia'}
               </p>
               <h2 className="mt-3 text-2xl font-semibold sm:text-3xl">
-                {data.language === 'en' ? 'Our locations' : 'As nossas localizações'}
+                {data.language === 'en'
+                  ? 'Our locations'
+                  : 'As nossas localizações'}
               </h2>
               <p className="mt-2 text-sm leading-6" style={mutedStyle}>
                 {data.language === 'en'
@@ -1241,15 +1392,28 @@ export default async function EnterpriseBarbershopLandingPage({
                   style={cardStyle}
                 >
                   <h3 className="text-lg font-semibold">{location.name}</h3>
-                  <p className="mt-2 min-h-10 text-sm leading-5" style={mutedStyle}>
-                    {location.address || (data.language === 'en' ? 'Address on request' : 'Morada sob consulta')}
+                  <p
+                    className="mt-2 min-h-10 text-sm leading-5"
+                    style={mutedStyle}
+                  >
+                    {location.address ||
+                      (data.language === 'en'
+                        ? 'Address on request'
+                        : 'Morada sob consulta')}
                   </p>
                   <Link
-                    href={'/barbershops/' + encodeURIComponent(profile.slug) + '?location=' + encodeURIComponent(location.slug)}
+                    href={
+                      '/barbershops/' +
+                      encodeURIComponent(profile.slug) +
+                      '?location=' +
+                      encodeURIComponent(location.slug)
+                    }
                     className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-semibold transition-opacity hover:opacity-85"
                     style={primaryButtonStyle}
                   >
-                    {data.language === 'en' ? 'Book this location' : 'Marcar nesta localização'}
+                    {data.language === 'en'
+                      ? 'Book this location'
+                      : 'Marcar nesta localização'}
                   </Link>
                 </article>
               ))}
@@ -1262,15 +1426,31 @@ export default async function EnterpriseBarbershopLandingPage({
           className="mx-auto grid w-full max-w-7xl gap-4 px-5 py-12 sm:grid-cols-2 sm:px-8 lg:py-16"
         >
           <article className="rounded-3xl border p-6 sm:p-8" style={cardStyle}>
-            <p className="text-xs font-semibold uppercase tracking-[.2em]" style={accentStyle}>
+            <p
+              className="text-xs font-semibold uppercase tracking-[.2em]"
+              style={accentStyle}
+            >
               {copy.schedule}
             </p>
             <h2 className="mt-3 text-2xl font-semibold">{copy.schedule}</h2>
-            <div className="mt-6 divide-y" style={{ borderColor: palette.border }}>
+            <div
+              className="mt-6 divide-y"
+              style={{ borderColor: palette.border }}
+            >
               {scheduleRows.map((row) => (
-                <div key={row.key} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <div
+                  key={row.key}
+                  className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between"
+                >
                   <span className="text-sm font-medium">{row.label}</span>
-                  <span className="text-sm" style={row.hours === copy.closed ? mutedStyle : { color: palette.text }}>
+                  <span
+                    className="text-sm"
+                    style={
+                      row.hours === copy.closed
+                        ? mutedStyle
+                        : { color: palette.text }
+                    }
+                  >
                     {row.hours}
                   </span>
                   {row.breaks && (
@@ -1284,26 +1464,43 @@ export default async function EnterpriseBarbershopLandingPage({
           </article>
 
           <article className="rounded-3xl border p-6 sm:p-8" style={cardStyle}>
-            <p className="text-xs font-semibold uppercase tracking-[.2em]" style={accentStyle}>
+            <p
+              className="text-xs font-semibold uppercase tracking-[.2em]"
+              style={accentStyle}
+            >
               {copy.location}
             </p>
             <h2 className="mt-3 text-2xl font-semibold">{copy.location}</h2>
             <div className="mt-6 space-y-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide" style={mutedStyle}>
+                <p
+                  className="text-xs font-semibold uppercase tracking-wide"
+                  style={mutedStyle}
+                >
                   {data.language === 'en' ? 'Address' : 'Morada'}
                 </p>
                 <p className="mt-1 text-sm leading-6">
                   {profile.address || copy.noAddress}
-                  {profile.city ? <span className="block" style={mutedStyle}>{profile.city}</span> : null}
+                  {profile.city ? (
+                    <span className="block" style={mutedStyle}>
+                      {profile.city}
+                    </span>
+                  ) : null}
                 </p>
               </div>
               {profile.phone && (
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide" style={mutedStyle}>
+                  <p
+                    className="text-xs font-semibold uppercase tracking-wide"
+                    style={mutedStyle}
+                  >
                     {data.language === 'en' ? 'Phone' : 'Telefone'}
                   </p>
-                  <a href={'tel:' + profile.phone} className="mt-1 inline-flex text-sm font-semibold underline decoration-current/30 underline-offset-4" style={accentStyle}>
+                  <a
+                    href={'tel:' + profile.phone}
+                    className="mt-1 inline-flex text-sm font-semibold underline decoration-current/30 underline-offset-4"
+                    style={accentStyle}
+                  >
                     {profile.phone}
                   </a>
                 </div>
@@ -1331,8 +1528,14 @@ export default async function EnterpriseBarbershopLandingPage({
                 )}
               </div>
               {socialLinks.length > 0 && (
-                <div className="border-t pt-4" style={{ borderColor: palette.border }}>
-                  <p className="text-xs font-semibold uppercase tracking-wide" style={mutedStyle}>
+                <div
+                  className="border-t pt-4"
+                  style={{ borderColor: palette.border }}
+                >
+                  <p
+                    className="text-xs font-semibold uppercase tracking-wide"
+                    style={mutedStyle}
+                  >
                     {copy.follow}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
@@ -1343,7 +1546,10 @@ export default async function EnterpriseBarbershopLandingPage({
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex min-h-9 items-center rounded-lg border px-3 text-xs font-semibold"
-                        style={{ borderColor: palette.border, color: palette.text }}
+                        style={{
+                          borderColor: palette.border,
+                          color: palette.text,
+                        }}
                       >
                         {social.name}
                       </a>
@@ -1359,7 +1565,9 @@ export default async function EnterpriseBarbershopLandingPage({
           className="mt-8 border-t px-5 py-8 text-center text-xs"
           style={{ borderColor: palette.border, color: palette.muted }}
         >
-          <p>{profile.name} · {copy.siteLabel}</p>
+          <p>
+            {profile.name} · {copy.siteLabel}
+          </p>
           <p className="mt-2">{copy.footer}</p>
         </footer>
       </main>

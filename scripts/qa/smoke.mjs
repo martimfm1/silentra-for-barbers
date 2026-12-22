@@ -82,8 +82,8 @@ async function checkRoute(route) {
 
     const html = await response.text();
     const scripts = [...html.matchAll(/<script\b([^>]*)>/gi)];
-    const executableScriptsWithoutNonce = scripts.filter(([, attributes]) =>
-      !/\bnonce\s*=/.test(attributes),
+    const executableScriptsWithoutNonce = scripts.filter(
+      ([, attributes]) => !/\bnonce\s*=/.test(attributes),
     );
     assert(
       executableScriptsWithoutNonce.length === 0,
@@ -111,7 +111,9 @@ async function checkRoute(route) {
       route + ': JSON-LD structured data is missing',
     );
     assert(
-      structuredDataScripts.every(([, attributes]) => /\bnonce\s*=/.test(attributes)),
+      structuredDataScripts.every(([, attributes]) =>
+        /\bnonce\s*=/.test(attributes),
+      ),
       route + ': JSON-LD script does not carry the request nonce',
     );
   }

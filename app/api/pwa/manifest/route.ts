@@ -23,9 +23,7 @@ export async function GET(request: Request) {
     .map((part) => part.trim())
     .find((part) => part.startsWith('silentra-pwa-brand='))
     ?.slice('silentra-pwa-brand='.length);
-  const requested = normalizePwaBrand(
-    cookieBrand ?? 'barbers',
-  );
+  const requested = normalizePwaBrand(cookieBrand ?? 'barbers');
   const brand = canChoose ? requested : 'barbers';
   const assets = pwaBrandAssets(brand);
 

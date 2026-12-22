@@ -1,9 +1,21 @@
 import assert from 'node:assert/strict';
-import { getLisbonDateTimeParts, getLisbonDayRange, toLisbonDateTimeUtc } from '../../lib/bookings/lisbon-time';
-import { getZonedDateTimeParts, getZonedWeekday, toZonedDateTimeUtc } from '../../lib/bookings/time-zone';
+import {
+  getLisbonDateTimeParts,
+  getLisbonDayRange,
+  toLisbonDateTimeUtc,
+} from '../../lib/bookings/lisbon-time';
+import {
+  getZonedDateTimeParts,
+  getZonedWeekday,
+  toZonedDateTimeUtc,
+} from '../../lib/bookings/time-zone';
 import { readFileSync } from 'node:fs';
 import type { Appointment, Professional } from '../../types/dashboard/entities';
-import { formatLisbonAppointmentTime, getDayOccupancy, getLisbonDayKey } from '../../lib/agenda/occupancy';
+import {
+  formatLisbonAppointmentTime,
+  getDayOccupancy,
+  getLisbonDayKey,
+} from '../../lib/agenda/occupancy';
 import { getAgendaCapacityDiagnostics } from '../../lib/agenda/capacity-diagnostics';
 import {
   appointmentsShareProfessionalCapacity,
@@ -24,25 +36,85 @@ diagnosticsSchedule.wednesday = {
   break_intervals: [{ start: '12:00', end: '13:00' }],
 };
 const diagnosticsAppointments = [
-  { id: 'diag-a', date_hour: '2026-12-09T09:00:00.000Z', status: 'scheduled', duration_minutes: 60, buffer_minutes: 15, professional_id: 'barber-a', manual_name: 'Cliente A' },
-  { id: 'diag-b', date_hour: '2026-12-09T10:00:00.000Z', status: 'pending', duration_minutes: 60, buffer_minutes: 0, professional_id: 'barber-a', manual_name: 'Cliente B' },
-  { id: 'diag-c', date_hour: '2026-12-09T14:00:00.000Z', status: 'scheduled', duration_minutes: 60, buffer_minutes: 0, professional_id: 'barber-a', manual_name: 'Cliente C' },
-  { id: 'diag-cancelled', date_hour: '2026-12-09T09:30:00.000Z', status: 'cancelled', duration_minutes: 90, buffer_minutes: 0, professional_id: 'barber-a' },
-  { id: 'diag-completed', date_hour: '2026-12-09T09:30:00.000Z', status: 'completed', duration_minutes: 90, buffer_minutes: 0, professional_id: 'barber-a' },
+  {
+    id: 'diag-a',
+    date_hour: '2026-12-09T09:00:00.000Z',
+    status: 'scheduled',
+    duration_minutes: 60,
+    buffer_minutes: 15,
+    professional_id: 'barber-a',
+    manual_name: 'Cliente A',
+  },
+  {
+    id: 'diag-b',
+    date_hour: '2026-12-09T10:00:00.000Z',
+    status: 'pending',
+    duration_minutes: 60,
+    buffer_minutes: 0,
+    professional_id: 'barber-a',
+    manual_name: 'Cliente B',
+  },
+  {
+    id: 'diag-c',
+    date_hour: '2026-12-09T14:00:00.000Z',
+    status: 'scheduled',
+    duration_minutes: 60,
+    buffer_minutes: 0,
+    professional_id: 'barber-a',
+    manual_name: 'Cliente C',
+  },
+  {
+    id: 'diag-cancelled',
+    date_hour: '2026-12-09T09:30:00.000Z',
+    status: 'cancelled',
+    duration_minutes: 90,
+    buffer_minutes: 0,
+    professional_id: 'barber-a',
+  },
+  {
+    id: 'diag-completed',
+    date_hour: '2026-12-09T09:30:00.000Z',
+    status: 'completed',
+    duration_minutes: 90,
+    buffer_minutes: 0,
+    professional_id: 'barber-a',
+  },
 ] as Appointment[];
 const agendaDiagnostics = getAgendaCapacityDiagnostics({
   date: '2026-12-09',
   appointments: diagnosticsAppointments,
-  professionals: [{ id: 'barber-a', name: 'Barbeiro A', active: true }] as Professional[],
+  professionals: [
+    { id: 'barber-a', name: 'Barbeiro A', active: true },
+  ] as Professional[],
   shopSchedule: diagnosticsSchedule,
   blocks: [],
   minimumFreeMinutes: 60,
 });
-assert.equal(agendaDiagnostics.conflicts.length, 1, 'Only the two active overlapping bookings should be reported');
-assert.deepEqual([agendaDiagnostics.conflicts[0].start, agendaDiagnostics.conflicts[0].end], [600, 615]);
-assert.equal(agendaDiagnostics.freeWindows.some((window) => window.start === 720 && window.end === 780), false, 'Breaks must not be suggested as free windows');
-assert.ok(agendaDiagnostics.freeWindows.some((window) => window.start === 780 && window.end === 840), 'A free 60-minute window after the break should be surfaced');
-assert.ok(agendaDiagnostics.freeWindows.every((window) => window.duration >= 60));
+assert.equal(
+  agendaDiagnostics.conflicts.length,
+  1,
+  'Only the two active overlapping bookings should be reported',
+);
+assert.deepEqual(
+  [agendaDiagnostics.conflicts[0].start, agendaDiagnostics.conflicts[0].end],
+  [600, 615],
+);
+assert.equal(
+  agendaDiagnostics.freeWindows.some(
+    (window) => window.start === 720 && window.end === 780,
+  ),
+  false,
+  'Breaks must not be suggested as free windows',
+);
+assert.ok(
+  agendaDiagnostics.freeWindows.some(
+    (window) => window.start === 780 && window.end === 840,
+  ),
+  'A free 60-minute window after the break should be surfaced',
+);
+assert.ok(
+  agendaDiagnostics.freeWindows.every((window) => window.duration >= 60),
+);
 
 // Unassigned appointments reserve capacity across the entire barbershop.
 assert.equal(
@@ -191,15 +263,41 @@ const agendaCalendarSource = readFileSync(
   'app/dashboard/agenda/agenda-calendar-view.tsx',
   'utf8',
 );
-assert.ok(agendaCalendarSource.includes('appointmentDayKey(appointment, locationTimeZone)'));
-assert.ok(agendaCalendarSource.includes('formatAppointmentTime(appointment, locale, locationTimeZone)'));
+assert.ok(
+  agendaCalendarSource.includes(
+    'appointmentDayKey(appointment, locationTimeZone)',
+  ),
+);
+assert.ok(
+  agendaCalendarSource.includes(
+    'formatAppointmentTime(appointment, locale, locationTimeZone)',
+  ),
+);
 assert.ok(agendaCalendarSource.includes('timeZone: locationTimeZone'));
 assert.ok(agendaCalendarSource.includes('getDayOccupancy({'));
-assert.ok(agendaCalendarSource.includes("useState('all')"), 'The selected-day calendar must default to a consolidated team view');
-assert.ok(agendaCalendarSource.includes("appointment.professional_id === selectedProfessional.id || appointment.professional_id == null"), 'Individual professional views must include unassigned bookings because they reserve shared team capacity');
-assert.ok(agendaCalendarSource.includes("block.professional_id === selectedProfessional.id || block.professional_id == null"), 'Individual professional views must include team-wide and own schedule blocks');
-assert.ok(agendaCalendarSource.includes('Filter selected day by professional'), 'The calendar must expose an accessible individual/consolidated agenda selector');
-assert.ok(agendaCalendarSource.includes('getCalendarDateInTimeZone(locationTimeZone)'));
+assert.ok(
+  agendaCalendarSource.includes("useState('all')"),
+  'The selected-day calendar must default to a consolidated team view',
+);
+assert.ok(
+  agendaCalendarSource.includes(
+    'appointment.professional_id === selectedProfessional.id || appointment.professional_id == null',
+  ),
+  'Individual professional views must include unassigned bookings because they reserve shared team capacity',
+);
+assert.ok(
+  agendaCalendarSource.includes(
+    'block.professional_id === selectedProfessional.id || block.professional_id == null',
+  ),
+  'Individual professional views must include team-wide and own schedule blocks',
+);
+assert.ok(
+  agendaCalendarSource.includes('Filter selected day by professional'),
+  'The calendar must expose an accessible individual/consolidated agenda selector',
+);
+assert.ok(
+  agendaCalendarSource.includes('getCalendarDateInTimeZone(locationTimeZone)'),
+);
 assert.ok(agendaCalendarSource.includes('timeZone: locationTimeZone'));
 assert.doesNotMatch(agendaCalendarSource, /isToday\(date\)/);
 assert.doesNotMatch(
@@ -210,7 +308,11 @@ assert.doesNotMatch(
 
 const defaultSchedule = createDefaultWeeklySchedule();
 assert.equal(
-  isSlotWithinDailySchedule(getDailySchedule(defaultSchedule, 6), 9 * 60, 9 * 60 + 30),
+  isSlotWithinDailySchedule(
+    getDailySchedule(defaultSchedule, 6),
+    9 * 60,
+    9 * 60 + 30,
+  ),
   true,
   'Saturday should be a working day by default',
 );
@@ -225,7 +327,10 @@ assert.equal(validateWeeklySchedule(saturdayAfternoon), null);
 const saturday = getDailySchedule(saturdayAfternoon, 6);
 assert.equal(isSlotWithinDailySchedule(saturday, 14 * 60, 14 * 60 + 30), true);
 assert.equal(isSlotWithinDailySchedule(saturday, 13 * 60 + 30, 14 * 60), false);
-assert.equal(isSlotWithinDailySchedule(saturday, 18 * 60 + 45, 19 * 60 + 15), false);
+assert.equal(
+  isSlotWithinDailySchedule(saturday, 18 * 60 + 45, 19 * 60 + 15),
+  false,
+);
 
 const splitDay: WeeklySchedule = createDefaultWeeklySchedule();
 splitDay.monday = {
@@ -262,18 +367,36 @@ locationSchedule.tuesday = {
   break_intervals: [],
 };
 assert.equal(validateWeeklySchedule(locationSchedule), null);
-const locationBookingInstant = toZonedDateTimeUtc('2026-07-14', '00:30', locationTimezone);
-assert.ok(locationBookingInstant, 'A valid local wall-clock slot must convert for the selected location timezone');
+const locationBookingInstant = toZonedDateTimeUtc(
+  '2026-07-14',
+  '00:30',
+  locationTimezone,
+);
+assert.ok(
+  locationBookingInstant,
+  'A valid local wall-clock slot must convert for the selected location timezone',
+);
 assert.equal(locationBookingInstant.toISOString(), '2026-07-13T10:30:00.000Z');
-assert.equal(locationBookingInstant.getUTCDay(), 1, 'The same booking instant must be Monday in UTC');
-assert.equal(getZonedWeekday('2026-07-14', locationTimezone), 2, 'The location calendar must identify Tuesday');
+assert.equal(
+  locationBookingInstant.getUTCDay(),
+  1,
+  'The same booking instant must be Monday in UTC',
+);
+assert.equal(
+  getZonedWeekday('2026-07-14', locationTimezone),
+  2,
+  'The location calendar must identify Tuesday',
+);
 assert.deepEqual(
   getZonedDateTimeParts(locationBookingInstant.toISOString(), locationTimezone),
   { date: '2026-07-14', minutes: 30, hour: 0, minute: 30 },
 );
 assert.equal(
   isSlotWithinDailySchedule(
-    getDailySchedule(locationSchedule, getZonedWeekday('2026-07-14', locationTimezone)!),
+    getDailySchedule(
+      locationSchedule,
+      getZonedWeekday('2026-07-14', locationTimezone)!,
+    ),
     30,
     60,
   ),
@@ -294,7 +417,11 @@ assert.deepEqual(getDailySchedule(legacy, 6).work_intervals, [
   { start: '10:00', end: '18:00' },
 ]);
 assert.equal(
-  isSlotWithinDailySchedule(getDailySchedule(legacy, 6), 13 * 60 + 15, 13 * 60 + 45),
+  isSlotWithinDailySchedule(
+    getDailySchedule(legacy, 6),
+    13 * 60 + 15,
+    13 * 60 + 45,
+  ),
   false,
 );
 
@@ -355,7 +482,8 @@ const files = [
 for (const path of files) {
   const source = readFileSync(path, 'utf8');
   assert.ok(
-    source.includes('weekly_schedule') || source.includes('WeeklyScheduleSettings'),
+    source.includes('weekly_schedule') ||
+      source.includes('WeeklyScheduleSettings'),
     `Expected weekly schedule integration in ${path}`,
   );
 }
@@ -363,16 +491,34 @@ const scheduleBlockCapacityMigration = readFileSync(
   'supabase/migrations/20261120173000_enforce_schedule_block_capacity.sql',
   'utf8',
 );
-assert.ok(scheduleBlockCapacityMigration.includes('create trigger b_enforce_appointment_schedule_block_capacity'));
-assert.ok(scheduleBlockCapacityMigration.includes('create trigger b_enforce_schedule_block_no_appointment_overlap'));
+assert.ok(
+  scheduleBlockCapacityMigration.includes(
+    'create trigger b_enforce_appointment_schedule_block_capacity',
+  ),
+);
+assert.ok(
+  scheduleBlockCapacityMigration.includes(
+    'create trigger b_enforce_schedule_block_no_appointment_overlap',
+  ),
+);
 assert.ok(scheduleBlockCapacityMigration.includes('before insert or update'));
 assert.ok(scheduleBlockCapacityMigration.includes('on public.appointments'));
 assert.ok(scheduleBlockCapacityMigration.includes('on public.schedule_blocks'));
 assert.ok(scheduleBlockCapacityMigration.includes('pg_advisory_xact_lock'));
-assert.ok(scheduleBlockCapacityMigration.includes('hashtextextended(new.barbershop_id::text, 0)'));
-assert.ok(scheduleBlockCapacityMigration.includes('SCHEDULE_BLOCK_OVERLAPS_APPOINTMENT'));
+assert.ok(
+  scheduleBlockCapacityMigration.includes(
+    'hashtextextended(new.barbershop_id::text, 0)',
+  ),
+);
+assert.ok(
+  scheduleBlockCapacityMigration.includes(
+    'SCHEDULE_BLOCK_OVERLAPS_APPOINTMENT',
+  ),
+);
 assert.ok(scheduleBlockCapacityMigration.includes('BOOKING_CONFLICT'));
-assert.ok(scheduleBlockCapacityMigration.includes('Rollback: drop the two triggers'));
+assert.ok(
+  scheduleBlockCapacityMigration.includes('Rollback: drop the two triggers'),
+);
 
 const publicBookingData = readFileSync(
   'app/api/shops/[id]/booking-data/route.ts',
@@ -388,7 +534,9 @@ const customerPortalAppointmentApi = readFileSync(
   'utf8',
 );
 assert.ok(publicBookingData.includes('professionals.every('));
-assert.ok(publicBookingData.includes('professionalAvailability[professionals[0].id]'));
+assert.ok(
+  publicBookingData.includes('professionalAvailability[professionals[0].id]'),
+);
 assert.ok(publicBookingApi.includes('normalizedProfessionalId &&'));
 assert.ok(teamRescheduleApi.includes('!nextProfessionalId ||'));
 assert.ok(customerPortalAppointmentApi.includes('!professionalId ||'));
@@ -396,9 +544,14 @@ const appointmentDashboardHook = readFileSync(
   'app/state/_hooks/dashboard/useAppointments.ts',
   'utf8',
 );
-assert.ok(appointmentDashboardHook.includes('SCHEDULE_BLOCK_OVERLAPS_APPOINTMENT'));
-assert.ok(appointmentDashboardHook.includes('Não podes bloquear um horário que já tem uma marcação ativa.'));
-
+assert.ok(
+  appointmentDashboardHook.includes('SCHEDULE_BLOCK_OVERLAPS_APPOINTMENT'),
+);
+assert.ok(
+  appointmentDashboardHook.includes(
+    'Não podes bloquear um horário que já tem uma marcação ativa.',
+  ),
+);
 
 assert.equal(
   toLisbonDateTimeUtc('2026-07-15', '14:00')?.toISOString(),
@@ -423,10 +576,14 @@ assert.deepEqual(getLisbonDayRange('2026-10-25'), {
   start: '2026-10-24T23:00:00.000Z',
   end: '2026-10-26T00:00:00.000Z',
 });
-assert.deepEqual(getLisbonDayRange('2026-07-15'), {
-  start: '2026-07-14T23:00:00.000Z',
-  end: '2026-07-15T23:00:00.000Z',
-  }, 'Summer availability queries must include the first Lisbon hour and exclude the next day');
+assert.deepEqual(
+  getLisbonDayRange('2026-07-15'),
+  {
+    start: '2026-07-14T23:00:00.000Z',
+    end: '2026-07-15T23:00:00.000Z',
+  },
+  'Summer availability queries must include the first Lisbon hour and exclude the next day',
+);
 assert.deepEqual(
   getLisbonDateTimeParts('2026-07-15T13:00:00.000Z'),
   { date: '2026-07-15', minutes: 14 * 60 },
@@ -437,7 +594,9 @@ const publicBookingAvailability = readFileSync(
   'utf8',
 );
 assert.ok(
-  publicBookingAvailability.includes('getZonedDateTimeParts(new Date(startMs).toISOString(), timeZone)'),
+  publicBookingAvailability.includes(
+    'getZonedDateTimeParts(new Date(startMs).toISOString(), timeZone)',
+  ),
   'Availability must compare appointment instants using the selected location timezone',
 );
 assert.ok(
@@ -445,24 +604,37 @@ assert.ok(
   'Availability day boundaries must be resolved in the selected location timezone',
 );
 assert.ok(
-  publicBookingAvailability.includes("const timeZone = selectedLocation?.timezone || 'Europe/Lisbon'"),
+  publicBookingAvailability.includes(
+    "const timeZone = selectedLocation?.timezone || 'Europe/Lisbon'",
+  ),
   'Legacy tenants must retain Europe/Lisbon while locations use their configured IANA timezone',
 );
-assert.ok(publicBookingAvailability.includes(".gte('date_hour', appointmentsStart)"));
-assert.ok(publicBookingAvailability.includes(".lt('date_hour', appointmentsEnd)"));
+assert.ok(
+  publicBookingAvailability.includes(".gte('date_hour', appointmentsStart)"),
+);
+assert.ok(
+  publicBookingAvailability.includes(".lt('date_hour', appointmentsEnd)"),
+);
 const publicBookingCreation = readFileSync('app/api/bookings/route.ts', 'utf8');
 assert.ok(
-  publicBookingCreation.includes('toZonedDateTimeUtc(bookingDate, bookingTime, bookingTimeZone)'),
+  publicBookingCreation.includes(
+    'toZonedDateTimeUtc(bookingDate, bookingTime, bookingTimeZone)',
+  ),
   'Booking creation must convert local wall-clock time with the selected location timezone',
 );
 assert.ok(
-  publicBookingCreation.includes("const bookingTimeZone = bookingLocation?.timezone || 'Europe/Lisbon'"),
+  publicBookingCreation.includes(
+    "const bookingTimeZone = bookingLocation?.timezone || 'Europe/Lisbon'",
+  ),
   'Booking creation must preserve the Lisbon fallback for legacy tenants',
 );
-assert.ok(publicBookingCreation.includes('p_date_hour: bookingDateTime.toISOString()'));
+assert.ok(
+  publicBookingCreation.includes('p_date_hour: bookingDateTime.toISOString()'),
+);
 
-console.log('Weekly schedule QA passed: split shifts, breaks, duration, day off, shop-wide unassigned capacity and database-enforced schedule blocks.');
-
+console.log(
+  'Weekly schedule QA passed: split shifts, breaks, duration, day off, shop-wide unassigned capacity and database-enforced schedule blocks.',
+);
 
 // Duration-aware public availability must match the atomic booking RPC.
 // A booking without an assigned barber reserves the interval for every barber.
@@ -519,11 +691,21 @@ assert.ok(
 
 // Boundary examples: intervals touching at the exact end are valid, while
 // any real overlap (including a 45-minute service) is rejected.
-const intervalOverlaps = (start: number, end: number, otherStart: number, otherEnd: number) =>
-  start < otherEnd && end > otherStart;
+const intervalOverlaps = (
+  start: number,
+  end: number,
+  otherStart: number,
+  otherEnd: number,
+) => start < otherEnd && end > otherStart;
 assert.equal(intervalOverlaps(9 * 60, 9 * 60 + 45, 9 * 60 + 30, 10 * 60), true);
-assert.equal(intervalOverlaps(9 * 60, 9 * 60 + 45, 9 * 60 + 45, 10 * 60), false);
-assert.equal(intervalOverlaps(9 * 60, 10 * 60, 9 * 60 + 30, 10 * 60 + 30), true);
+assert.equal(
+  intervalOverlaps(9 * 60, 9 * 60 + 45, 9 * 60 + 45, 10 * 60),
+  false,
+);
+assert.equal(
+  intervalOverlaps(9 * 60, 10 * 60, 9 * 60 + 30, 10 * 60 + 30),
+  true,
+);
 
 const teamRescheduleSource = readFileSync(
   'app/api/appointments/[appointmentId]/reschedule/route.ts',
@@ -591,7 +773,6 @@ assert.match(
   'The database guard migration must document its rollback path',
 );
 
-
 const expiredMbwayCapacityMigration = readFileSync(
   'supabase/migrations/20261119233600_ignore_expired_mbway_holds_in_capacity_guard.sql',
   'utf8',
@@ -643,41 +824,94 @@ assert.match(
   'Expired MB WAY holds must not be revived after the cleanup has marked them expired',
 );
 
-
 // Service buffers are configured per service and snapshotted on each booking.
 // Every availability and database capacity path must reserve duration + buffer.
 const serviceBufferMigration = readFileSync(
   'supabase/migrations/20261121183504_service_buffer_capacity.sql',
   'utf8',
 );
-assert.ok(serviceBufferMigration.includes('add column if not exists buffer_minutes smallint not null default 0'));
-assert.ok(serviceBufferMigration.includes('v_requested_end := v_requested_start + v_duration + v_buffer'));
-assert.ok(serviceBufferMigration.includes('p_date_hour + make_interval(mins => v_duration + v_buffer)'));
+assert.ok(
+  serviceBufferMigration.includes(
+    'add column if not exists buffer_minutes smallint not null default 0',
+  ),
+);
+assert.ok(
+  serviceBufferMigration.includes(
+    'v_requested_end := v_requested_start + v_duration + v_buffer',
+  ),
+);
+assert.ok(
+  serviceBufferMigration.includes(
+    'p_date_hour + make_interval(mins => v_duration + v_buffer)',
+  ),
+);
 assert.ok(serviceBufferMigration.includes('coalesce(a.buffer_minutes, 0)'));
 assert.ok(serviceBufferMigration.includes('coalesce(new.buffer_minutes, 0)'));
 assert.ok(serviceBufferMigration.includes('new.buffer_minutes := v_buffer'));
-assert.ok(serviceBufferMigration.includes('greatest(0, least(coalesce(service.buffer_minutes, 0), 120))'));
-assert.ok(serviceBufferMigration.includes('update public.booking_waitlist_vacancies as vacancy'));
-assert.ok(serviceBufferMigration.includes('before insert or update of service_id, barbershop_id, buffer_minutes on public.appointments'));
-assert.ok(serviceBufferMigration.includes('duration_minutes, buffer_minutes, status'));
-assert.ok(serviceBufferMigration.includes('appointment.duration_minutes, 30), 1440)) + greatest(0, coalesce(appointment.buffer_minutes, 0))'));
-assert.ok(serviceBufferMigration.includes('duration_minutes = excluded.duration_minutes'));
+assert.ok(
+  serviceBufferMigration.includes(
+    'greatest(0, least(coalesce(service.buffer_minutes, 0), 120))',
+  ),
+);
+assert.ok(
+  serviceBufferMigration.includes(
+    'update public.booking_waitlist_vacancies as vacancy',
+  ),
+);
+assert.ok(
+  serviceBufferMigration.includes(
+    'before insert or update of service_id, barbershop_id, buffer_minutes on public.appointments',
+  ),
+);
+assert.ok(
+  serviceBufferMigration.includes('duration_minutes, buffer_minutes, status'),
+);
+assert.ok(
+  serviceBufferMigration.includes(
+    'appointment.duration_minutes, 30), 1440)) + greatest(0, coalesce(appointment.buffer_minutes, 0))',
+  ),
+);
+assert.ok(
+  serviceBufferMigration.includes(
+    'duration_minutes = excluded.duration_minutes',
+  ),
+);
 
 assert.ok(serviceBufferMigration.includes('a_serialize_service_buffer_update'));
-assert.ok(serviceBufferMigration.includes('appointment.duration_minutes, 30), 1440)) + greatest(0, coalesce(appointment.buffer_minutes, 0))'));
+assert.ok(
+  serviceBufferMigration.includes(
+    'appointment.duration_minutes, 30), 1440)) + greatest(0, coalesce(appointment.buffer_minutes, 0))',
+  ),
+);
 assert.ok(serviceBufferMigration.includes('v_vacancy.duration_minutes'));
 assert.ok(serviceBufferMigration.includes('coalesce(new.buffer_minutes, 0))'));
-assert.ok(serviceBufferMigration.includes('Rollback: drop the two new triggers'));
-assert.ok(serviceBufferMigration.includes('public.enqueue_booking_waitlist_vacancy()'));
-assert.ok(serviceBufferMigration.includes('public.sync_booking_waitlist_vacancies()'));
-assert.ok(serviceBufferMigration.includes('public.claim_booking_waitlist_vacancies(integer)'));
+assert.ok(
+  serviceBufferMigration.includes('Rollback: drop the two new triggers'),
+);
+assert.ok(
+  serviceBufferMigration.includes('public.enqueue_booking_waitlist_vacancy()'),
+);
+assert.ok(
+  serviceBufferMigration.includes('public.sync_booking_waitlist_vacancies()'),
+);
+assert.ok(
+  serviceBufferMigration.includes(
+    'public.claim_booking_waitlist_vacancies(integer)',
+  ),
+);
 
 const professionalBufferMigration = readFileSync(
   'supabase/migrations/20261203010000_professional_buffer_overrides.sql',
   'utf8',
 );
-assert.match(professionalBufferMigration, /add column if not exists buffer_minutes smallint/i);
-assert.match(professionalBufferMigration, /buffer_minutes is null or buffer_minutes between 0 and 120/i);
+assert.match(
+  professionalBufferMigration,
+  /add column if not exists buffer_minutes smallint/i,
+);
+assert.match(
+  professionalBufferMigration,
+  /buffer_minutes is null or buffer_minutes between 0 and 120/i,
+);
 assert.match(
   professionalBufferMigration,
   /coalesce\(professional\.buffer_minutes, service\.buffer_minutes, 0\)/i,
@@ -699,33 +933,74 @@ assert.match(
   /coalesce\(professional\.buffer_minutes, s\.buffer_minutes, 0\)/i,
   'The atomic public-booking RPC must enforce the professional override inside the transaction.',
 );
-assert.match(professionalBufferMigration, /serialize_professional_buffer_update/);
-assert.match(professionalBufferMigration, /a_serialize_professional_buffer_update/);
+assert.match(
+  professionalBufferMigration,
+  /serialize_professional_buffer_update/,
+);
+assert.match(
+  professionalBufferMigration,
+  /a_serialize_professional_buffer_update/,
+);
 
-const professionalsTeamPage = readFileSync('app/dashboard/equipa/page.tsx', 'utf8');
-const professionalsService = readFileSync('app/dashboard/_services/professionals.service.ts', 'utf8');
-const professionalsHook = readFileSync('app/state/_hooks/dashboard/useProfessionals.ts', 'utf8');
-const professionalCapacity = readFileSync('lib/bookings/appointment-capacity.ts', 'utf8');
-const publicBookingProfessional = readFileSync('app/api/bookings/route.ts', 'utf8');
+const professionalsTeamPage = readFileSync(
+  'app/dashboard/equipa/page.tsx',
+  'utf8',
+);
+const professionalsService = readFileSync(
+  'app/dashboard/_services/professionals.service.ts',
+  'utf8',
+);
+const professionalsHook = readFileSync(
+  'app/state/_hooks/dashboard/useProfessionals.ts',
+  'utf8',
+);
+const professionalCapacity = readFileSync(
+  'lib/bookings/appointment-capacity.ts',
+  'utf8',
+);
+const publicBookingProfessional = readFileSync(
+  'app/api/bookings/route.ts',
+  'utf8',
+);
 const manualBookingAvailability = readFileSync(
   'app/api/barbershops/[barbershopId]/booking-availability/route.ts',
   'utf8',
 );
 assert.ok(
   manualBookingAvailability.includes('getZonedDayRange(fromDate, timeZone)') &&
-    manualBookingAvailability.includes('getZonedDayRange(lastDate, timeZone)') &&
-    manualBookingAvailability.includes(".gte('date_hour', appointmentQueryStart)") &&
+    manualBookingAvailability.includes(
+      'getZonedDayRange(lastDate, timeZone)',
+    ) &&
+    manualBookingAvailability.includes(
+      ".gte('date_hour', appointmentQueryStart)",
+    ) &&
     manualBookingAvailability.includes(".lt('date_hour', lastRange.end)"),
   'Manual availability must query appointment timestamps using the selected location IANA day boundaries, including DST.',
 );
-const completedAppointmentApi = readFileSync('app/api/appointments/register-completed/route.ts', 'utf8');
-const customerBookingData = readFileSync('app/api/shops/[id]/booking-data/route.ts', 'utf8');
+const completedAppointmentApi = readFileSync(
+  'app/api/appointments/register-completed/route.ts',
+  'utf8',
+);
+const customerBookingData = readFileSync(
+  'app/api/shops/[id]/booking-data/route.ts',
+  'utf8',
+);
 assert.ok(professionalsTeamPage.includes('edit-professional-buffer'));
 assert.ok(professionalsTeamPage.includes('teamPage.bufferInherit'));
 assert.ok(professionalsService.includes('buffer_minutes?: number | null'));
-assert.ok(professionalsHook.includes('buffer_minutes: editingProfessional.buffer_minutes ?? null'));
-assert.ok(publicBookingProfessional.includes("selectedProfessional?.buffer_minutes == null"));
-assert.ok(manualBookingAvailability.includes('professional.buffer_minutes == null'));
+assert.ok(
+  professionalsHook.includes(
+    'buffer_minutes: editingProfessional.buffer_minutes ?? null',
+  ),
+);
+assert.ok(
+  publicBookingProfessional.includes(
+    'selectedProfessional?.buffer_minutes == null',
+  ),
+);
+assert.ok(
+  manualBookingAvailability.includes('professional.buffer_minutes == null'),
+);
 assert.ok(completedAppointmentApi.includes("select('id,buffer_minutes')"));
 assert.ok(customerBookingData.includes('reservedDurationForProfessional'));
 assert.ok(
@@ -738,17 +1013,27 @@ const serviceEditor = readFileSync(
   'utf8',
 );
 const serviceEditPage = readFileSync('app/dashboard/servicos/page.tsx', 'utf8');
-const servicesHook = readFileSync('app/state/_hooks/dashboard/useServices.ts', 'utf8');
+const servicesHook = readFileSync(
+  'app/state/_hooks/dashboard/useServices.ts',
+  'utf8',
+);
 assert.ok(serviceEditor.includes('new-service-buffer'));
 assert.ok(serviceEditor.includes('service.buffer_minutes'));
 assert.ok(serviceEditPage.includes('edit-service-buffer'));
 assert.ok(servicesHook.includes('buffer_minutes: bufferMinutes'));
 assert.ok(publicBookingData.includes('serviceBuffer'));
 assert.ok(publicBookingData.includes('reservedDuration'));
-assert.ok(publicBookingApi.includes('selectedServices.reduce') && publicBookingApi.includes('item.buffer_minutes'));
 assert.ok(
-  teamRescheduleApi.includes('services(id,name,price,duration,buffer_minutes)') &&
-    teamRescheduleApi.includes('Math.max(Number(appointment.duration_minutes ?? 0), Number(selectedService.duration ?? 30))'),
+  publicBookingApi.includes('selectedServices.reduce') &&
+    publicBookingApi.includes('item.buffer_minutes'),
+);
+assert.ok(
+  teamRescheduleApi.includes(
+    'services(id,name,price,duration,buffer_minutes)',
+  ) &&
+    teamRescheduleApi.includes(
+      'Math.max(Number(appointment.duration_minutes ?? 0), Number(selectedService.duration ?? 30))',
+    ),
   'Staff rescheduling must preserve legacy service duration when no appointment duration snapshot exists',
 );
 assert.ok(
@@ -756,15 +1041,21 @@ assert.ok(
   'Staff rescheduling must use the linked service duration for existing conflicts',
 );
 assert.ok(
-  customerPortalAppointmentApi.includes('Math.max(Number(appointment.duration_minutes ?? 0), Number(service.duration ?? 30))') &&
-    customerPortalAppointmentApi.includes('professionalSchedule?.buffer_minutes == null'),
+  customerPortalAppointmentApi.includes(
+    'Math.max(Number(appointment.duration_minutes ?? 0), Number(service.duration ?? 30))',
+  ) &&
+    customerPortalAppointmentApi.includes(
+      'professionalSchedule?.buffer_minutes == null',
+    ),
   'Customer portal availability must preserve legacy service duration and apply professional buffer overrides',
 );
 assert.ok(
   customerPortalAppointmentApi.includes('getReservedAppointmentMinutes(item)'),
   'Customer portal availability must use the linked service duration for existing bookings',
 );
-assert.ok(appointmentDashboardHook.includes('SCHEDULE_BLOCK_OVERLAPS_APPOINTMENT'));
+assert.ok(
+  appointmentDashboardHook.includes('SCHEDULE_BLOCK_OVERLAPS_APPOINTMENT'),
+);
 
 // A 60-minute service with a 30-minute buffer reserves 90 minutes.
 // A start at minute 60 still overlaps; the exact minute-90 boundary is free.
@@ -773,46 +1064,105 @@ const reservedInterval = (start: number, duration: number, buffer: number) => ({
   end: start + duration + buffer,
 });
 const bufferedAppointment = reservedInterval(9 * 60, 60, 30);
-assert.equal(intervalOverlaps(10 * 60, 10 * 60 + 30, bufferedAppointment.start, bufferedAppointment.end), true);
-assert.equal(intervalOverlaps(10 * 60 + 30, 11 * 60, bufferedAppointment.start, bufferedAppointment.end), false);
-
+assert.equal(
+  intervalOverlaps(
+    10 * 60,
+    10 * 60 + 30,
+    bufferedAppointment.start,
+    bufferedAppointment.end,
+  ),
+  true,
+);
+assert.equal(
+  intervalOverlaps(
+    10 * 60 + 30,
+    11 * 60,
+    bufferedAppointment.start,
+    bufferedAppointment.end,
+  ),
+  false,
+);
 
 const professionalServiceMigration = readFileSync(
   'supabase/migrations/20261212140000_professional_service_assignments.sql',
   'utf8',
 );
-assert.match(professionalServiceMigration, /create table if not exists public\.professional_service_assignments/i);
-assert.match(professionalServiceMigration, /foreign key \(barbershop_id, professional_id\)[\s\S]*references public\.professionals\(barbershop_id, id\)/i);
-assert.match(professionalServiceMigration, /foreign key \(barbershop_id, service_id\)[\s\S]*references public\.services\(barbershop_id, id\)/i);
-assert.match(professionalServiceMigration, /empty assignment sets preserve legacy behaviour/i);
+assert.match(
+  professionalServiceMigration,
+  /create table if not exists public\.professional_service_assignments/i,
+);
+assert.match(
+  professionalServiceMigration,
+  /foreign key \(barbershop_id, professional_id\)[\s\S]*references public\.professionals\(barbershop_id, id\)/i,
+);
+assert.match(
+  professionalServiceMigration,
+  /foreign key \(barbershop_id, service_id\)[\s\S]*references public\.services\(barbershop_id, id\)/i,
+);
+assert.match(
+  professionalServiceMigration,
+  /empty assignment sets preserve legacy behaviour/i,
+);
 assert.match(professionalServiceMigration, /pg_advisory_xact_lock/i);
-assert.equal((professionalServiceMigration.match(/set search_path = ''/g) ?? []).length, 2, 'Both SECURITY DEFINER capability functions must pin an empty search_path.');
+assert.equal(
+  (professionalServiceMigration.match(/set search_path = ''/g) ?? []).length,
+  2,
+  'Both SECURITY DEFINER capability functions must pin an empty search_path.',
+);
 assert.match(professionalServiceMigration, /PROFESSIONAL_SERVICE_NOT_ASSIGNED/);
-assert.match(professionalServiceMigration, /before insert or update of barbershop_id, professional_id, service_id, status/i);
-assert.match(professionalServiceMigration, /grant execute on function public\.replace_professional_service_assignments\(uuid, uuid, uuid\[\]\)[\s\S]*to service_role/i);
+assert.match(
+  professionalServiceMigration,
+  /before insert or update of barbershop_id, professional_id, service_id, status/i,
+);
+assert.match(
+  professionalServiceMigration,
+  /grant execute on function public\.replace_professional_service_assignments\(uuid, uuid, uuid\[\]\)[\s\S]*to service_role/i,
+);
 
 const professionalServicesApi = readFileSync(
   'app/api/professionals/[professionalId]/services/route.ts',
   'utf8',
 );
-assert.match(professionalServicesApi, /requireTenantAuthorization\(request, ROLES\)/);
+assert.match(
+  professionalServicesApi,
+  /requireTenantAuthorization\(request, ROLES\)/,
+);
 assert.match(professionalServicesApi, /const ROLES = \['owner', 'admin'\]/);
-assert.match(professionalServicesApi, /eq\('barbershop_id', tenant\.barbershopId\)/);
-assert.match(professionalServicesApi, /replace_professional_service_assignments/);
+assert.match(
+  professionalServicesApi,
+  /eq\('barbershop_id', tenant\.barbershopId\)/,
+);
+assert.match(
+  professionalServicesApi,
+  /replace_professional_service_assignments/,
+);
 assert.match(professionalServicesApi, /Cache-Control.*private, no-store/);
-assert.match(professionalServicesApi, /\.order\('name'\)/, 'Service assignments must include inactive rows so owners can clean them up.');
+assert.match(
+  professionalServicesApi,
+  /\.order\('name'\)/,
+  'Service assignments must include inactive rows so owners can clean them up.',
+);
 
 const professionalServicesUi = readFileSync(
   'app/dashboard/_components/team/ProfessionalServicesManager.tsx',
   'utf8',
 );
 assert.match(professionalServicesUi, /Todos os serviços/);
-assert.match(professionalServicesUi, /Limitar este profissional aos serviços selecionados/);
-assert.match(professionalServicesUi, /serviceIds: restricted \? activeSelectedIds : \[\]/);
+assert.match(
+  professionalServicesUi,
+  /Limitar este profissional aos serviços selecionados/,
+);
+assert.match(
+  professionalServicesUi,
+  /serviceIds: restricted \? activeSelectedIds : \[\]/,
+);
 assert.match(professionalServicesUi, /!service\.is_active/);
 assert.match(professionalServicesUi, /Inactive|Inativo/);
 assert.match(professionalServicesUi, /activeSelectedIds\.length === 0/);
-assert.match(professionalServicesUi, /Select at least one active service|Seleciona pelo menos um serviço ativo/);
+assert.match(
+  professionalServicesUi,
+  /Select at least one active service|Seleciona pelo menos um serviço ativo/,
+);
 
 const manualAvailability = readFileSync(
   'app/api/barbershops/[barbershopId]/booking-availability/route.ts',
@@ -820,19 +1170,43 @@ const manualAvailability = readFileSync(
 );
 assert.match(manualAvailability, /location_services/);
 assert.match(manualAvailability, /professional_locations/);
-assert.match(manualAvailability, /Este barbeiro não executa o serviço selecionado/);
+assert.match(
+  manualAvailability,
+  /Este barbeiro não executa o serviço selecionado/,
+);
 
-const professionalCapabilityBookingApi = readFileSync('app/api/bookings/route.ts', 'utf8');
-assert.match(professionalCapabilityBookingApi, /BOOKING_SERVICE_NOT_AVAILABLE_AT_LOCATION/);
-assert.match(professionalCapabilityBookingApi, /BOOKING_PROFESSIONAL_NOT_AVAILABLE_AT_LOCATION/);
+const professionalCapabilityBookingApi = readFileSync(
+  'app/api/bookings/route.ts',
+  'utf8',
+);
+assert.match(
+  professionalCapabilityBookingApi,
+  /BOOKING_SERVICE_NOT_AVAILABLE_AT_LOCATION/,
+);
+assert.match(
+  professionalCapabilityBookingApi,
+  /BOOKING_PROFESSIONAL_NOT_AVAILABLE_AT_LOCATION/,
+);
 assert.match(professionalCapabilityBookingApi, /location_services/);
 assert.match(professionalCapabilityBookingApi, /professional_locations/);
 
-const professionalCapabilityBookingData = readFileSync('app/api/shops/[id]/booking-data/route.ts', 'utf8');
-assert.match(professionalCapabilityBookingData, /professional_service_assignments/);
+const professionalCapabilityBookingData = readFileSync(
+  'app/api/shops/[id]/booking-data/route.ts',
+  'utf8',
+);
+assert.match(
+  professionalCapabilityBookingData,
+  /professional_service_assignments/,
+);
 assert.match(professionalCapabilityBookingData, /assignmentsByProfessional/);
-assert.match(professionalCapabilityBookingData, /assignedServices\.has\(serviceId\)/);
-assert.match(professionalCapabilityBookingData, /Este barbeiro não executa o serviço selecionado/);
+assert.match(
+  professionalCapabilityBookingData,
+  /assignedServices\.has\(serviceId\)/,
+);
+assert.match(
+  professionalCapabilityBookingData,
+  /Este barbeiro não executa o serviço selecionado/,
+);
 
 const changelogDraftMigration = readFileSync(
   'supabase/migrations/20261212130000_seed_professional_services_changelog_draft.sql',

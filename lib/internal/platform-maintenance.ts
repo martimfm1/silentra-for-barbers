@@ -61,7 +61,7 @@ export async function getPlatformMaintenanceState(
   }
 
   const rows = (await response.json()) as PlatformMaintenanceNotice[];
-  const notice = Array.isArray(rows) ? rows[0] ?? null : null;
+  const notice = Array.isArray(rows) ? (rows[0] ?? null) : null;
   const now = Date.now();
   const startsAt = notice ? Date.parse(notice.starts_at) : Number.NaN;
   const endsAt = notice ? Date.parse(notice.ends_at) : Number.NaN;
@@ -72,7 +72,10 @@ export async function getPlatformMaintenanceState(
     notice?.auto_disable && Number.isFinite(endsAt) && endsAt <= now,
   );
   const active = Boolean(
-    notice?.enabled && Number.isFinite(startsAt) && startsAt <= now && !autoExpired,
+    notice?.enabled &&
+    Number.isFinite(startsAt) &&
+    startsAt <= now &&
+    !autoExpired,
   );
 
   cachedState = { notice, scheduled, active, unavailable: false };
@@ -89,7 +92,8 @@ export function invalidatePlatformMaintenanceCache() {
  * used by the Admin pages. No client cookie/parameter can grant this access. */
 export async function isPlatformAdminRequest(request: NextRequest) {
   const allowedUserId = process.env.SILENTRA_PLATFORM_ADMIN_USER_ID?.trim();
-  const allowedEmail = process.env.SILENTRA_PLATFORM_ADMIN_EMAIL?.trim().toLowerCase();
+  const allowedEmail =
+    process.env.SILENTRA_PLATFORM_ADMIN_EMAIL?.trim().toLowerCase();
   if (!allowedUserId && !allowedEmail) return false;
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -107,16 +111,20 @@ export async function isPlatformAdminRequest(request: NextRequest) {
     },
   });
 
-  const { data: { user }, error } = await supabase.auth.getUser();
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
   if (error || !user) return false;
 
   const userMatches = allowedUserId ? user.id === allowedUserId : false;
   const emailMatches = allowedEmail
     ? user.email?.trim().toLowerCase() === allowedEmail
     : false;
-  const identityMatches = allowedUserId && allowedEmail
-    ? userMatches && emailMatches
-    : userMatches || emailMatches;
+  const identityMatches =
+    allowedUserId && allowedEmail
+      ? userMatches && emailMatches
+      : userMatches || emailMatches;
   if (!identityMatches) return false;
 
   const { data: assurance, error: assuranceError } =

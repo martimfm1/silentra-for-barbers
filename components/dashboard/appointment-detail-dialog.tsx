@@ -36,7 +36,12 @@ import { StatusBadge } from '@/app/state/_components/shared/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { AppointmentCompletionDialog } from './appointment-completion-dialog';
 import { CompletedAppointmentProducts } from './completed-appointment-products';
-import type { Appointment, LocationOption, Professional, Service } from '@/types';
+import type {
+  Appointment,
+  LocationOption,
+  Professional,
+  Service,
+} from '@/types';
 import { toZonedDateTimeUtc } from '@/lib/bookings/time-zone';
 
 type AppointmentActivity = {
@@ -64,66 +69,139 @@ function activityLabel(action: string, isEnglish: boolean): string {
     'appointment.rescheduled': ['Marcação atualizada', 'Booking updated'],
     'appointment.cancelled': ['Marcação cancelada', 'Booking cancelled'],
     'appointment.completed': ['Atendimento concluído', 'Appointment completed'],
-    'appointment.corrected': ['Dados da marcação atualizados', 'Booking details updated'],
-    'appointment.notification_delivery': ['Estado de comunicação', 'Notification delivery status'],
-    'appointment.attendance_classified': ['Falta ou cancelamento assinalado', 'Attendance updated'],
-    'appointment.attendance_classification_removed': ['Registo de falta ou cancelamento corrigido', 'Attendance record corrected'],
-    professional_appointment_reschedule: ['Marcação atualizada pelo barbeiro', 'Booking updated by barber'],
-    customer_portal_reschedule: ['Marcação atualizada pelo cliente', 'Booking updated by customer'],
-    customer_portal_cancel: ['Marcação cancelada pelo cliente', 'Booking cancelled by customer'],
+    'appointment.corrected': [
+      'Dados da marcação atualizados',
+      'Booking details updated',
+    ],
+    'appointment.notification_delivery': [
+      'Estado de comunicação',
+      'Notification delivery status',
+    ],
+    'appointment.attendance_classified': [
+      'Falta ou cancelamento assinalado',
+      'Attendance updated',
+    ],
+    'appointment.attendance_classification_removed': [
+      'Registo de falta ou cancelamento corrigido',
+      'Attendance record corrected',
+    ],
+    professional_appointment_reschedule: [
+      'Marcação atualizada pelo barbeiro',
+      'Booking updated by barber',
+    ],
+    customer_portal_reschedule: [
+      'Marcação atualizada pelo cliente',
+      'Booking updated by customer',
+    ],
+    customer_portal_cancel: [
+      'Marcação cancelada pelo cliente',
+      'Booking cancelled by customer',
+    ],
   };
   const value = labels[action];
-  return value ? value[isEnglish ? 1 : 0] : isEnglish ? 'Booking updated' : 'Marcação atualizada';
+  return value
+    ? value[isEnglish ? 1 : 0]
+    : isEnglish
+      ? 'Booking updated'
+      : 'Marcação atualizada';
 }
 
-function activityDetail(event: AppointmentActivity, isEnglish: boolean): string | null {
+function activityDetail(
+  event: AppointmentActivity,
+  isEnglish: boolean,
+): string | null {
   if (event.action === 'appointment.attendance_classified') {
-    const outcome = event.metadata.outcome === 'no_show'
-      ? (isEnglish ? 'No-show recorded' : 'Falta registada')
-      : event.metadata.outcome === 'late_cancelled'
-        ? (isEnglish ? 'Late cancellation recorded' : 'Cancelamento tardio registado')
-        : null;
-    const reason = typeof event.metadata.reason === 'string' ? event.metadata.reason : '';
+    const outcome =
+      event.metadata.outcome === 'no_show'
+        ? isEnglish
+          ? 'No-show recorded'
+          : 'Falta registada'
+        : event.metadata.outcome === 'late_cancelled'
+          ? isEnglish
+            ? 'Late cancellation recorded'
+            : 'Cancelamento tardio registado'
+          : null;
+    const reason =
+      typeof event.metadata.reason === 'string' ? event.metadata.reason : '';
     return [outcome, reason].filter(Boolean).join(' · ') || null;
   }
   if (event.action === 'appointment.attendance_classification_removed') {
-    const previous = event.metadata.previousOutcome === 'no_show'
-      ? (isEnglish ? 'No-show' : 'Falta')
-      : event.metadata.previousOutcome === 'late_cancelled'
-        ? (isEnglish ? 'Late cancellation' : 'Cancelamento tardio')
-        : (isEnglish ? 'Previous classification' : 'Classificação anterior');
-    const reason = typeof event.metadata.reason === 'string' ? event.metadata.reason : '';
-    return [isEnglish ? `Removed: ${previous}` : `Removida: ${previous}`, reason].filter(Boolean).join(' · ');
+    const previous =
+      event.metadata.previousOutcome === 'no_show'
+        ? isEnglish
+          ? 'No-show'
+          : 'Falta'
+        : event.metadata.previousOutcome === 'late_cancelled'
+          ? isEnglish
+            ? 'Late cancellation'
+            : 'Cancelamento tardio'
+          : isEnglish
+            ? 'Previous classification'
+            : 'Classificação anterior';
+    const reason =
+      typeof event.metadata.reason === 'string' ? event.metadata.reason : '';
+    return [
+      isEnglish ? `Removed: ${previous}` : `Removida: ${previous}`,
+      reason,
+    ]
+      .filter(Boolean)
+      .join(' · ');
   }
   if (event.action === 'appointment.notification_delivery') {
-    const channel = event.metadata.notificationChannel === 'web_push'
-      ? (isEnglish ? 'Push notification' : 'Notificação push')
-      : 'Email';
+    const channel =
+      event.metadata.notificationChannel === 'web_push'
+        ? isEnglish
+          ? 'Push notification'
+          : 'Notificação push'
+        : 'Email';
     const status = event.metadata.notificationStatus;
-    const result = status === 'accepted'
-      ? (isEnglish ? 'Accepted by provider' : 'Aceite pelo fornecedor')
-      : status === 'sent'
-        ? (isEnglish ? 'Sent' : 'Enviado')
-        : status === 'failed'
-          ? (isEnglish ? 'Failed' : 'Falhou')
-          : status === 'skipped'
-            ? (isEnglish ? 'Not sent' : 'Não enviado')
-            : (isEnglish ? 'Unknown delivery status' : 'Estado de entrega desconhecido');
-    const provider = typeof event.metadata.notificationProvider === 'string'
-      ? event.metadata.notificationProvider
-      : '';
-    const providerDetail = provider ? ` · ${provider}` : '';
-    const subscriptionCount = Number(event.metadata.notificationSubscriptionCount);
-    const subscriptionDetail = event.metadata.notificationChannel === 'web_push' && subscriptionCount === 0
-      ? (isEnglish ? ' · No active subscription' : ' · Sem subscrição ativa')
-      : Number.isFinite(subscriptionCount) && subscriptionCount > 0
-        ? (isEnglish ? ` · ${subscriptionCount} active subscription(s)` : ` · ${subscriptionCount} subscrição(ões) ativa(s)`)
+    const result =
+      status === 'accepted'
+        ? isEnglish
+          ? 'Accepted by provider'
+          : 'Aceite pelo fornecedor'
+        : status === 'sent'
+          ? isEnglish
+            ? 'Sent'
+            : 'Enviado'
+          : status === 'failed'
+            ? isEnglish
+              ? 'Failed'
+              : 'Falhou'
+            : status === 'skipped'
+              ? isEnglish
+                ? 'Not sent'
+                : 'Não enviado'
+              : isEnglish
+                ? 'Unknown delivery status'
+                : 'Estado de entrega desconhecido';
+    const provider =
+      typeof event.metadata.notificationProvider === 'string'
+        ? event.metadata.notificationProvider
         : '';
-    const errorCode = typeof event.metadata.notificationErrorCode === 'string'
-      ? event.metadata.notificationErrorCode
-      : '';
+    const providerDetail = provider ? ` · ${provider}` : '';
+    const subscriptionCount = Number(
+      event.metadata.notificationSubscriptionCount,
+    );
+    const subscriptionDetail =
+      event.metadata.notificationChannel === 'web_push' &&
+      subscriptionCount === 0
+        ? isEnglish
+          ? ' · No active subscription'
+          : ' · Sem subscrição ativa'
+        : Number.isFinite(subscriptionCount) && subscriptionCount > 0
+          ? isEnglish
+            ? ` · ${subscriptionCount} active subscription(s)`
+            : ` · ${subscriptionCount} subscrição(ões) ativa(s)`
+          : '';
+    const errorCode =
+      typeof event.metadata.notificationErrorCode === 'string'
+        ? event.metadata.notificationErrorCode
+        : '';
     const errorDetail = errorCode
-      ? (isEnglish ? ` · Code: ${errorCode}` : ` · Código: ${errorCode}`)
+      ? isEnglish
+        ? ` · Code: ${errorCode}`
+        : ` · Código: ${errorCode}`
       : '';
     return `${channel}: ${result}${providerDetail}${subscriptionDetail}${errorDetail}`;
   }
@@ -141,7 +219,10 @@ function activityDetail(event: AppointmentActivity, isEnglish: boolean): string 
         : `Localização: ${event.metadata.previousLocationName} → ${event.metadata.locationName}`,
     );
   }
-  if (typeof event.metadata.reason === 'string' && event.metadata.reason.trim()) {
+  if (
+    typeof event.metadata.reason === 'string' &&
+    event.metadata.reason.trim()
+  ) {
     changes.push(
       isEnglish
         ? `Reason: ${event.metadata.reason}`
@@ -186,15 +267,18 @@ function activityDetail(event: AppointmentActivity, isEnglish: boolean): string 
         timeStyle: 'short',
         timeZone,
       }).format(new Date(value));
-    const previousTimeZone = typeof event.metadata.previousTimeZone === 'string'
-      ? event.metadata.previousTimeZone
-      : 'Europe/Lisbon';
-    const timeZone = typeof event.metadata.timeZone === 'string'
-      ? event.metadata.timeZone
-      : previousTimeZone;
-    const timeChange = from !== to
-      ? `${format(from, previousTimeZone)} → ${format(to, timeZone)}`
-      : null;
+    const previousTimeZone =
+      typeof event.metadata.previousTimeZone === 'string'
+        ? event.metadata.previousTimeZone
+        : 'Europe/Lisbon';
+    const timeZone =
+      typeof event.metadata.timeZone === 'string'
+        ? event.metadata.timeZone
+        : previousTimeZone;
+    const timeChange =
+      from !== to
+        ? `${format(from, previousTimeZone)} → ${format(to, timeZone)}`
+        : null;
     return [timeChange, ...changes].filter(Boolean).join(' · ') || null;
   }
   if (changes.length > 0) return changes.join(' · ');
@@ -229,8 +313,13 @@ type Props = {
   setValueProducts: (value: string) => void;
   descriptionProducts: string;
   setDescriptionProducts: (value: string) => void;
-  finalizeBooking: (appointmentId: string, paymentMethod: string) => Promise<boolean>;
-  addCompletedAppointmentClient: (appointmentId: string) => void | Promise<void>;
+  finalizeBooking: (
+    appointmentId: string,
+    paymentMethod: string,
+  ) => Promise<boolean>;
+  addCompletedAppointmentClient: (
+    appointmentId: string,
+  ) => void | Promise<void>;
   addingClientAppointmentId: string | null;
   locale?: string;
   onRefreshData?: () => Promise<void>;
@@ -383,10 +472,19 @@ function getTimeZoneInputValues(value: string | Date, timeZone: string) {
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) return { date: '', time: '' };
   try {
-    const values = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
-      timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
-      hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-    }).formatToParts(date).map((part) => [part.type, part.value]));
+    const values = Object.fromEntries(
+      new Intl.DateTimeFormat('en-CA', {
+        timeZone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+      })
+        .formatToParts(date)
+        .map((part) => [part.type, part.value]),
+    );
     return {
       date: `${values.year}-${values.month}-${values.day}`,
       time: `${values.hour}:${values.minute}`,
@@ -440,12 +538,18 @@ export function AppointmentDetailDialog({
   const [seriesCancelScope, setSeriesCancelScope] = useState<
     'future' | 'all' | null
   >(null);
-  const [activityEvents, setActivityEvents] = useState<AppointmentActivity[]>([]);
+  const [activityEvents, setActivityEvents] = useState<AppointmentActivity[]>(
+    [],
+  );
   const [activityLoading, setActivityLoading] = useState(false);
   const [activityError, setActivityError] = useState(false);
   const [activityRetryKey, setActivityRetryKey] = useState(0);
-  const [retryingActivityId, setRetryingActivityId] = useState<string | null>(null);
-  const [activityRetryErrorId, setActivityRetryErrorId] = useState<string | null>(null);
+  const [retryingActivityId, setRetryingActivityId] = useState<string | null>(
+    null,
+  );
+  const [activityRetryErrorId, setActivityRetryErrorId] = useState<
+    string | null
+  >(null);
   const visibleActivityEvents = activityEvents.filter((event) =>
     [
       'appointment.created',
@@ -461,9 +565,11 @@ export function AppointmentDetailDialog({
       'customer_portal_cancel',
     ].includes(event.action),
   );
-  const [attendanceRecord, setAttendanceRecord] = useState<AppointmentAttendance | null>(null);
+  const [attendanceRecord, setAttendanceRecord] =
+    useState<AppointmentAttendance | null>(null);
   const [attendanceLoaded, setAttendanceLoaded] = useState(false);
-  const [attendanceAction, setAttendanceAction] = useState<AttendanceAction | null>(null);
+  const [attendanceAction, setAttendanceAction] =
+    useState<AttendanceAction | null>(null);
   const [attendanceNote, setAttendanceNote] = useState('');
   const [attendanceSubmitting, setAttendanceSubmitting] = useState(false);
   const [attendanceError, setAttendanceError] = useState<string | null>(null);
@@ -471,7 +577,10 @@ export function AppointmentDetailDialog({
   useEffect(() => {
     if (!appointment) return;
     const currentTimeZone = appointment.locations?.timezone || 'Europe/Lisbon';
-    const zonedInput = getTimeZoneInputValues(appointment.date_hour, currentTimeZone);
+    const zonedInput = getTimeZoneInputValues(
+      appointment.date_hour,
+      currentTimeZone,
+    );
     setEditDate(zonedInput.date);
     setEditTime(zonedInput.time);
     setEditServiceId(appointment.service_id ?? '');
@@ -540,7 +649,8 @@ export function AppointmentDetailDialog({
     appointment?.id,
     appointment?.date_hour,
     appointment?.service_id,
-    appointment?.professional_id,    appointment?.products_sold,
+    appointment?.professional_id,
+    appointment?.products_sold,
     open,
     activityRetryKey,
   ]);
@@ -602,19 +712,23 @@ export function AppointmentDetailDialog({
     };
   }, [activityEvents, appointment?.id, open]);
 
-  const handleRetryActivityNotification = async (event: AppointmentActivity) => {
+  const handleRetryActivityNotification = async (
+    event: AppointmentActivity,
+  ) => {
     if (!appointment || retryingActivityId) return;
-    const action = event.action === 'appointment.rescheduled'
-      ? 'rescheduled'
-      : event.action === 'appointment.cancelled'
-        ? 'cancelled'
-        : null;
+    const action =
+      event.action === 'appointment.rescheduled'
+        ? 'rescheduled'
+        : event.action === 'appointment.cancelled'
+          ? 'cancelled'
+          : null;
     const audience = event.actorType === 'customer' ? 'barbershop' : 'customer';
     if (
       !action ||
       (audience === 'customer' && event.actorType !== 'staff') ||
       (audience === 'barbershop' && event.actorType !== 'customer')
-    ) return;
+    )
+      return;
 
     setRetryingActivityId(event.id);
     setActivityRetryErrorId(null);
@@ -626,8 +740,14 @@ export function AppointmentDetailDialog({
               metadata: {
                 ...item.metadata,
                 ...(audience === 'customer'
-                  ? { notificationRetryInProgress: true, notificationRetryFailed: false }
-                  : { barberNotificationRetryInProgress: true, barberNotificationRetryFailed: false }),
+                  ? {
+                      notificationRetryInProgress: true,
+                      notificationRetryFailed: false,
+                    }
+                  : {
+                      barberNotificationRetryInProgress: true,
+                      barberNotificationRetryFailed: false,
+                    }),
               },
             }
           : item,
@@ -647,16 +767,22 @@ export function AppointmentDetailDialog({
         },
       );
       const payload = await response.json().catch(() => null);
-      const deliveryConfirmed = audience === 'barbershop'
-        ? Number(payload?.emailsSent ?? 0) + Number(payload?.pushSent ?? 0) > 0
-        : payload?.emailSent === true;
+      const deliveryConfirmed =
+        audience === 'barbershop'
+          ? Number(payload?.emailsSent ?? 0) + Number(payload?.pushSent ?? 0) >
+            0
+          : payload?.emailSent === true;
       if (!response.ok || payload?.success !== true || !deliveryConfirmed) {
         throw new Error(
           typeof payload?.error === 'string'
             ? payload.error
             : audience === 'barbershop'
-              ? isEnglish ? 'The push notification could not be resent.' : 'Não foi possível repetir a notificação push.'
-              : isEnglish ? 'The customer email could not be resent.' : 'Não foi possível reenviar o email ao cliente.',
+              ? isEnglish
+                ? 'The push notification could not be resent.'
+                : 'Não foi possível repetir a notificação push.'
+              : isEnglish
+                ? 'The customer email could not be resent.'
+                : 'Não foi possível reenviar o email ao cliente.',
         );
       }
 
@@ -665,52 +791,86 @@ export function AppointmentDetailDialog({
           item.id === event.id
             ? {
                 ...item,
-                metadata: audience === 'barbershop'
-                  ? {
-                      ...item.metadata,
-                      ...(payload.emailRetried === true
-                        ? {
-                            barberEmailsAttempted: Number(item.metadata.barberEmailsAttempted ?? 0) + Number(payload.emailsAttempted ?? 0),
-                            barberEmailsSent: Number(item.metadata.barberEmailsSent ?? 0) + Number(payload.emailsSent ?? 0),
-                            barberEmailsFailed: Number(payload.emailsFailed ?? 0),
-                            barberEmailsUnknown: Number(payload.emailsUnknown ?? 0),
-                            barberEmailStatus: Number(payload.emailsUnknown ?? 0) > 0
-                              ? 'unknown'
-                              : Number(payload.emailsFailed ?? 0) > 0
-                                ? Number(payload.emailsSent ?? 0) > 0 ? 'partial' : 'failed'
-                                : Number(payload.emailsAttempted ?? 0) === 0 ? 'no_target' : 'sent',
-                          }
-                        : {}),
-                      ...(payload.pushRetried === true
-                        ? {
-                            barberPushSent: Number(item.metadata.barberPushSent ?? 0) + Number(payload.pushSent ?? 0),
-                            barberPushFailed: Number(payload.pushFailed ?? 0),
-                            barberPushStatus: Number(payload.pushFailed ?? 0) > 0
-                              ? Number(payload.pushSent ?? 0) > 0 ? 'partial' : 'failed'
-                              : Number(payload.pushSent ?? 0) > 0 ? 'sent' : 'no_delivery',
-                          }
-                        : {}),
-                      barberNotificationRetryInProgress: false,
-                      barberNotificationRetryFailed:
-                        (payload.emailRetried === true &&
-                          (Number(payload.emailsFailed ?? 0) > 0 || Number(payload.emailsUnknown ?? 0) > 0)) ||
-                        (payload.pushRetried === true && Number(payload.pushFailed ?? 0) > 0),
-                      barberNotificationRetryCount: Number(payload.retryCount ?? item.metadata.barberNotificationRetryCount ?? 0),
-                    }
-                  : {
-                      ...item.metadata,
-                      notificationSent: true,
-                      notificationSkipped: false,
-                      notificationRetryCount:
-                        Number(payload.retryCount ?? item.metadata.notificationRetryCount ?? 0),
-                      notificationRetryFailed: false,
-                    },
+                metadata:
+                  audience === 'barbershop'
+                    ? {
+                        ...item.metadata,
+                        ...(payload.emailRetried === true
+                          ? {
+                              barberEmailsAttempted:
+                                Number(
+                                  item.metadata.barberEmailsAttempted ?? 0,
+                                ) + Number(payload.emailsAttempted ?? 0),
+                              barberEmailsSent:
+                                Number(item.metadata.barberEmailsSent ?? 0) +
+                                Number(payload.emailsSent ?? 0),
+                              barberEmailsFailed: Number(
+                                payload.emailsFailed ?? 0,
+                              ),
+                              barberEmailsUnknown: Number(
+                                payload.emailsUnknown ?? 0,
+                              ),
+                              barberEmailStatus:
+                                Number(payload.emailsUnknown ?? 0) > 0
+                                  ? 'unknown'
+                                  : Number(payload.emailsFailed ?? 0) > 0
+                                    ? Number(payload.emailsSent ?? 0) > 0
+                                      ? 'partial'
+                                      : 'failed'
+                                    : Number(payload.emailsAttempted ?? 0) === 0
+                                      ? 'no_target'
+                                      : 'sent',
+                            }
+                          : {}),
+                        ...(payload.pushRetried === true
+                          ? {
+                              barberPushSent:
+                                Number(item.metadata.barberPushSent ?? 0) +
+                                Number(payload.pushSent ?? 0),
+                              barberPushFailed: Number(payload.pushFailed ?? 0),
+                              barberPushStatus:
+                                Number(payload.pushFailed ?? 0) > 0
+                                  ? Number(payload.pushSent ?? 0) > 0
+                                    ? 'partial'
+                                    : 'failed'
+                                  : Number(payload.pushSent ?? 0) > 0
+                                    ? 'sent'
+                                    : 'no_delivery',
+                            }
+                          : {}),
+                        barberNotificationRetryInProgress: false,
+                        barberNotificationRetryFailed:
+                          (payload.emailRetried === true &&
+                            (Number(payload.emailsFailed ?? 0) > 0 ||
+                              Number(payload.emailsUnknown ?? 0) > 0)) ||
+                          (payload.pushRetried === true &&
+                            Number(payload.pushFailed ?? 0) > 0),
+                        barberNotificationRetryCount: Number(
+                          payload.retryCount ??
+                            item.metadata.barberNotificationRetryCount ??
+                            0,
+                        ),
+                      }
+                    : {
+                        ...item.metadata,
+                        notificationSent: true,
+                        notificationSkipped: false,
+                        notificationRetryCount: Number(
+                          payload.retryCount ??
+                            item.metadata.notificationRetryCount ??
+                            0,
+                        ),
+                        notificationRetryFailed: false,
+                      },
               }
             : item,
         ),
       );
     } catch (error) {
-      console.error('[APPOINTMENT_NOTIFICATION_RETRY_ERROR]', error instanceof Error ? error.name : 'UNKNOWN');
+      console.error(
+        '[APPOINTMENT_NOTIFICATION_RETRY_ERROR]',
+        error instanceof Error ? error.name : 'UNKNOWN',
+      );
       setActivityRetryErrorId(event.id);
       setActivityEvents((current) =>
         current.map((item) =>
@@ -720,8 +880,14 @@ export function AppointmentDetailDialog({
                 metadata: {
                   ...item.metadata,
                   ...(audience === 'customer'
-                    ? { notificationRetryFailed: true, notificationRetryInProgress: false }
-                    : { barberNotificationRetryFailed: true, barberNotificationRetryInProgress: false }),
+                    ? {
+                        notificationRetryFailed: true,
+                        notificationRetryInProgress: false,
+                      }
+                    : {
+                        barberNotificationRetryFailed: true,
+                        barberNotificationRetryInProgress: false,
+                      }),
                 },
               }
             : item,
@@ -817,11 +983,17 @@ export function AppointmentDetailDialog({
   const birthDate =
     appointment.users?.birth_date || appointment.manual_birth_date;
   const serviceName = appointment.appointment_service_items?.length
-    ? appointment.appointment_service_items.slice().sort((a, b) => a.position - b.position).map((item) => item.service_name).join(' + ')
+    ? appointment.appointment_service_items
+        .slice()
+        .sort((a, b) => a.position - b.position)
+        .map((item) => item.service_name)
+        .join(' + ')
     : appointment.services?.name || 'Serviço';
   const professionalName = appointment.professionals?.name || 'Sem barbeiro';
   const extra = Number(appointment.value_products ?? 0);
-  const servicePrice = Number(appointment.service_price ?? appointment.services?.price ?? 0);
+  const servicePrice = Number(
+    appointment.service_price ?? appointment.services?.price ?? 0,
+  );
   const total = servicePrice + extra;
   const isEnglish = locale === 'en';
   const canReschedule =
@@ -847,9 +1019,15 @@ export function AppointmentDetailDialog({
     appointment.status === 'cancelled' &&
     Boolean(appointment.cancelled_at);
   const canCancelSeries =
-    canCancel && Boolean(appointment.recurrence_series_id) && Boolean(onCancelSeries);
-  const appointmentTimeZone = appointment.locations?.timezone || 'Europe/Lisbon';
-  const originalZonedInput = getTimeZoneInputValues(appointment.date_hour, appointmentTimeZone);
+    canCancel &&
+    Boolean(appointment.recurrence_series_id) &&
+    Boolean(onCancelSeries);
+  const appointmentTimeZone =
+    appointment.locations?.timezone || 'Europe/Lisbon';
+  const originalZonedInput = getTimeZoneInputValues(
+    appointment.date_hour,
+    appointmentTimeZone,
+  );
   const originalDate = originalZonedInput.date;
   const originalTime = originalZonedInput.time;
   const hasScheduleChanges =
@@ -967,7 +1145,6 @@ export function AppointmentDetailDialog({
     }
   };
 
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -1006,8 +1183,14 @@ export function AppointmentDetailDialog({
                 {serviceName}
               </span>
               {appointment.locations?.name ? (
-                <span className="max-w-full truncate rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-[11px] text-zinc-300" title={appointment.locations.address ?? undefined}>
-                  {appointment.locations.name}{appointment.locations.address ? ` · ${appointment.locations.address}` : ''}
+                <span
+                  className="max-w-full truncate rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-[11px] text-zinc-300"
+                  title={appointment.locations.address ?? undefined}
+                >
+                  {appointment.locations.name}
+                  {appointment.locations.address
+                    ? ` · ${appointment.locations.address}`
+                    : ''}
                 </span>
               ) : null}
             </div>
@@ -1050,7 +1233,9 @@ export function AppointmentDetailDialog({
                     >
                       <span>{appointment.locations.name}</span>
                       {appointment.locations.address ? (
-                        <span className="mt-1 block text-[11px] text-zinc-500">{appointment.locations.address}</span>
+                        <span className="mt-1 block text-[11px] text-zinc-500">
+                          {appointment.locations.address}
+                        </span>
                       ) : null}
                     </DetailItem>
                   ) : null}
@@ -1068,7 +1253,9 @@ export function AppointmentDetailDialog({
                         : 'Confirmar agendamento'
                   }
                 >
-                  <div className={`rounded-2xl border p-4 sm:p-5 ${isMbwayPrepaymentReview ? 'border-amber-400/20 bg-amber-400/[0.035]' : 'border-sky-400/15 bg-sky-400/[0.035]'}`}>
+                  <div
+                    className={`rounded-2xl border p-4 sm:p-5 ${isMbwayPrepaymentReview ? 'border-amber-400/20 bg-amber-400/[0.035]' : 'border-sky-400/15 bg-sky-400/[0.035]'}`}
+                  >
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-zinc-100">
@@ -1101,9 +1288,15 @@ export function AppointmentDetailDialog({
                             className={`min-h-11 shrink-0 ${isMbwayPrepaymentReview ? 'bg-amber-400 text-zinc-950 hover:bg-amber-300' : 'bg-sky-500 text-zinc-950 hover:bg-sky-400'}`}
                           >
                             {isConfirmingBooking ? (
-                              <Loader2 className="mr-2 size-4 animate-spin" aria-hidden="true" />
+                              <Loader2
+                                className="mr-2 size-4 animate-spin"
+                                aria-hidden="true"
+                              />
                             ) : (
-                              <Check className="mr-2 size-4" aria-hidden="true" />
+                              <Check
+                                className="mr-2 size-4"
+                                aria-hidden="true"
+                              />
                             )}
                             {isMbwayPrepaymentReview
                               ? isEnglish
@@ -1139,7 +1332,9 @@ export function AppointmentDetailDialog({
                             <AlertDialogCancel
                               disabled={isConfirmingBooking}
                               className="m-0 min-h-[44px] flex-1 border-white/10 bg-transparent text-white"
-                            >                              {isEnglish ? 'Cancel' : 'Voltar'}
+                            >
+                              {' '}
+                              {isEnglish ? 'Cancel' : 'Voltar'}
                             </AlertDialogCancel>
                             <AlertDialogAction
                               disabled={isConfirmingBooking}
@@ -1166,7 +1361,9 @@ export function AppointmentDetailDialog({
               ) : null}
               {appointment.status === 'scheduled' ? (
                 <Section
-                  title={isEnglish ? 'Complete appointment' : 'Concluir marcação'}
+                  title={
+                    isEnglish ? 'Complete appointment' : 'Concluir marcação'
+                  }
                 >
                   <div className="rounded-2xl border border-emerald-400/15 bg-emerald-400/[0.035] p-4 sm:p-5">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -1198,8 +1395,12 @@ export function AppointmentDetailDialog({
                 <Section
                   title={
                     appointment.status === 'completed'
-                      ? isEnglish ? 'Correct appointment' : 'Corrigir atendimento'
-                      : isEnglish ? 'Change booking' : 'Alterar marcação'
+                      ? isEnglish
+                        ? 'Correct appointment'
+                        : 'Corrigir atendimento'
+                      : isEnglish
+                        ? 'Change booking'
+                        : 'Alterar marcação'
                   }
                 >
                   <div className="relative min-w-0 w-full overflow-hidden rounded-[1.4rem] border border-emerald-300/15 bg-[linear-gradient(145deg,rgba(16,185,129,0.075),rgba(255,255,255,0.025)_38%,rgba(9,9,11,0.9))] shadow-[0_18px_48px_rgba(0,0,0,0.22)]">
@@ -1208,7 +1409,10 @@ export function AppointmentDetailDialog({
                       <div className="relative flex min-w-0 flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
                         <div className="flex min-w-0 items-start gap-3">
                           <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200/20 bg-emerald-300/10 text-emerald-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-                            <CalendarClock className="size-[18px]" aria-hidden="true" />
+                            <CalendarClock
+                              className="size-[18px]"
+                              aria-hidden="true"
+                            />
                           </span>
                           <div className="min-w-0">
                             <p className="text-sm font-semibold tracking-[-0.01em] text-zinc-50">
@@ -1231,10 +1435,17 @@ export function AppointmentDetailDialog({
                           onClick={() => setIsEditingSchedule(true)}
                           className="min-h-11 w-full shrink-0 border-emerald-200/25 bg-emerald-300/[0.08] text-emerald-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-[background-color,border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-emerald-200/45 hover:bg-emerald-300/[0.14] hover:text-white active:translate-y-0 active:bg-emerald-300/[0.2] focus-visible:ring-4 focus-visible:ring-emerald-200/20 sm:w-auto"
                         >
-                          <CalendarClock className="mr-2 size-4" aria-hidden="true" />
+                          <CalendarClock
+                            className="mr-2 size-4"
+                            aria-hidden="true"
+                          />
                           {appointment.status === 'completed'
-                            ? isEnglish ? 'Correct appointment' : 'Corrigir atendimento'
-                            : isEnglish ? 'Edit booking details' : 'Editar dados da marcação'}
+                            ? isEnglish
+                              ? 'Correct appointment'
+                              : 'Corrigir atendimento'
+                            : isEnglish
+                              ? 'Edit booking details'
+                              : 'Editar dados da marcação'}
                         </Button>
                       </div>
                     ) : (
@@ -1244,14 +1455,21 @@ export function AppointmentDetailDialog({
                       >
                         <div className="flex min-w-0 items-start gap-3">
                           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200/25 bg-emerald-300/12 text-emerald-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
-                            <CalendarClock className="size-[18px]" aria-hidden="true" />
+                            <CalendarClock
+                              className="size-[18px]"
+                              aria-hidden="true"
+                            />
                           </span>
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2">
                               <h3 className="text-sm font-semibold tracking-[-0.02em] text-zinc-50">
                                 {appointment.status === 'completed'
-                                  ? isEnglish ? 'Correct appointment details' : 'Corrigir dados da marcação'
-                                  : isEnglish ? 'Edit booking details' : 'Editar dados da marcação'}
+                                  ? isEnglish
+                                    ? 'Correct appointment details'
+                                    : 'Corrigir dados da marcação'
+                                  : isEnglish
+                                    ? 'Edit booking details'
+                                    : 'Editar dados da marcação'}
                               </h3>
                               <span className="inline-flex min-h-6 items-center rounded-full border border-emerald-200/25 bg-emerald-300/10 px-2.5 text-[10px] font-semibold tracking-wide text-emerald-100">
                                 {isEnglish ? 'EDITING' : 'EM EDIÇÃO'}
@@ -1280,22 +1498,44 @@ export function AppointmentDetailDialog({
                           </p>
                         </div>
 
-                        {appointment.status !== 'completed' && locations.length > 1 ? (
+                        {appointment.status !== 'completed' &&
+                        locations.length > 1 ? (
                           <div className="min-w-0 space-y-2 rounded-2xl border border-white/[0.07] bg-black/[0.14] p-3.5">
-                            <label htmlFor={`reschedule-location-${appointment.id}`} className="block text-xs font-semibold text-zinc-300">
-                              {isEnglish ? 'Destination location' : 'Localização de destino'}
+                            <label
+                              htmlFor={`reschedule-location-${appointment.id}`}
+                              className="block text-xs font-semibold text-zinc-300"
+                            >
+                              {isEnglish
+                                ? 'Destination location'
+                                : 'Localização de destino'}
                             </label>
                             <select
                               id={`reschedule-location-${appointment.id}`}
                               value={editLocationId}
                               onChange={(event) => {
                                 const nextLocationId = event.target.value;
-                                const currentZone = locations.find((location) => location.id === editLocationId)?.timezone ||
-                                  appointment.locations?.timezone || 'Europe/Lisbon';
-                                const nextZone = locations.find((location) => location.id === nextLocationId)?.timezone || 'Europe/Lisbon';
-                                const currentInstant = toZonedDateTimeUtc(editDate, editTime, currentZone);
+                                const currentZone =
+                                  locations.find(
+                                    (location) =>
+                                      location.id === editLocationId,
+                                  )?.timezone ||
+                                  appointment.locations?.timezone ||
+                                  'Europe/Lisbon';
+                                const nextZone =
+                                  locations.find(
+                                    (location) =>
+                                      location.id === nextLocationId,
+                                  )?.timezone || 'Europe/Lisbon';
+                                const currentInstant = toZonedDateTimeUtc(
+                                  editDate,
+                                  editTime,
+                                  currentZone,
+                                );
                                 if (currentInstant) {
-                                  const converted = getTimeZoneInputValues(currentInstant, nextZone);
+                                  const converted = getTimeZoneInputValues(
+                                    currentInstant,
+                                    nextZone,
+                                  );
                                   setEditDate(converted.date);
                                   setEditTime(converted.time);
                                 }
@@ -1304,68 +1544,160 @@ export function AppointmentDetailDialog({
                               className="min-h-12 w-full min-w-0 max-w-full rounded-xl border border-white/10 bg-[#101815] px-3.5 text-sm text-zinc-100 outline-none transition-colors hover:border-white/20 focus:border-emerald-200/70 focus:bg-emerald-300/[0.06] focus:ring-4 focus:ring-emerald-300/10 focus-visible:outline-none"
                             >
                               {locations
-                                .filter((location) => location.active !== false || location.id === appointment.location_id)
+                                .filter(
+                                  (location) =>
+                                    location.active !== false ||
+                                    location.id === appointment.location_id,
+                                )
                                 .map((location) => (
                                   <option key={location.id} value={location.id}>
-                                    {location.name}{location.address ? ` · ${location.address}` : ''}
+                                    {location.name}
+                                    {location.address
+                                      ? ` · ${location.address}`
+                                      : ''}
                                   </option>
                                 ))}
                             </select>
                             <p className="text-[11px] leading-4 text-zinc-500">
-                              {isEnglish ? 'Date and time use the destination location time zone.' : 'A data e a hora usam o fuso horário da localização de destino.'}
+                              {isEnglish
+                                ? 'Date and time use the destination location time zone.'
+                                : 'A data e a hora usam o fuso horário da localização de destino.'}
                             </p>
                           </div>
                         ) : null}
 
                         <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
                           <div className="min-w-0 space-y-2">
-                            <label htmlFor={`reschedule-service-${appointment.id}`} className="block text-xs font-semibold text-zinc-300">
+                            <label
+                              htmlFor={`reschedule-service-${appointment.id}`}
+                              className="block text-xs font-semibold text-zinc-300"
+                            >
                               {isEnglish ? 'Service' : 'Serviço'}
                             </label>
                             <select
                               id={`reschedule-service-${appointment.id}`}
                               value={editServiceId}
-                              onChange={(event) => setEditServiceId(event.target.value)}
+                              onChange={(event) =>
+                                setEditServiceId(event.target.value)
+                              }
                               className="min-h-12 w-full min-w-0 max-w-full rounded-xl border border-white/10 bg-[#101815] px-3.5 text-sm text-zinc-100 outline-none transition-colors hover:border-white/20 focus:border-emerald-200/70 focus:bg-emerald-300/[0.06] focus:ring-4 focus:ring-emerald-300/10 focus-visible:outline-none"
                             >
-                              {appointment.service_id && !services.some((service) => service.id === appointment.service_id) ? (
+                              {appointment.service_id &&
+                              !services.some(
+                                (service) =>
+                                  service.id === appointment.service_id,
+                              ) ? (
                                 <option value={appointment.service_id} disabled>
-                                  {isEnglish ? 'Current service unavailable' : 'Serviço atual indisponível'}
+                                  {isEnglish
+                                    ? 'Current service unavailable'
+                                    : 'Serviço atual indisponível'}
                                 </option>
                               ) : null}
                               {services
-                                .filter((service) => service.is_active !== false || service.id === appointment.service_id)
+                                .filter(
+                                  (service) =>
+                                    service.is_active !== false ||
+                                    service.id === appointment.service_id,
+                                )
                                 .map((service) => (
-                                  <option key={service.id} value={service.id} disabled={service.is_active === false && service.id !== appointment.service_id}>
-                                    {service.name} · {Number(service.id === appointment.service_id ? appointment.service_price ?? service.price ?? 0 : service.price ?? 0).toFixed(2)} € · {Number(service.id === appointment.service_id ? appointment.duration_minutes ?? service.duration ?? 30 : service.duration ?? 30)} min
-                                    {service.is_active === false ? (isEnglish ? ' (inactive)' : ' (inativo)') : ''}
+                                  <option
+                                    key={service.id}
+                                    value={service.id}
+                                    disabled={
+                                      service.is_active === false &&
+                                      service.id !== appointment.service_id
+                                    }
+                                  >
+                                    {service.name} ·{' '}
+                                    {Number(
+                                      service.id === appointment.service_id
+                                        ? (appointment.service_price ??
+                                            service.price ??
+                                            0)
+                                        : (service.price ?? 0),
+                                    ).toFixed(2)}{' '}
+                                    € ·{' '}
+                                    {Number(
+                                      service.id === appointment.service_id
+                                        ? (appointment.duration_minutes ??
+                                            service.duration ??
+                                            30)
+                                        : (service.duration ?? 30),
+                                    )}{' '}
+                                    min
+                                    {service.is_active === false
+                                      ? isEnglish
+                                        ? ' (inactive)'
+                                        : ' (inativo)'
+                                      : ''}
                                   </option>
                                 ))}
                             </select>
                           </div>
                           <div className="min-w-0 space-y-2">
-                            <label htmlFor={`reschedule-professional-${appointment.id}`} className="block text-xs font-semibold text-zinc-300">
+                            <label
+                              htmlFor={`reschedule-professional-${appointment.id}`}
+                              className="block text-xs font-semibold text-zinc-300"
+                            >
                               {appointment.status === 'completed'
-                                ? isEnglish ? 'Barber who performed the cut' : 'Barbeiro que realizou o corte'
-                                : isEnglish ? 'Barber' : 'Barbeiro'}
+                                ? isEnglish
+                                  ? 'Barber who performed the cut'
+                                  : 'Barbeiro que realizou o corte'
+                                : isEnglish
+                                  ? 'Barber'
+                                  : 'Barbeiro'}
                             </label>
                             <select
                               id={`reschedule-professional-${appointment.id}`}
                               value={editProfessionalId}
-                              onChange={(event) => setEditProfessionalId(event.target.value)}
+                              onChange={(event) =>
+                                setEditProfessionalId(event.target.value)
+                              }
                               className="min-h-12 w-full min-w-0 max-w-full rounded-xl border border-white/10 bg-[#101815] px-3.5 text-sm text-zinc-100 outline-none transition-colors hover:border-white/20 focus:border-emerald-200/70 focus:bg-emerald-300/[0.06] focus:ring-4 focus:ring-emerald-300/10 focus-visible:outline-none"
                             >
-                              <option value="">{isEnglish ? 'No preference' : 'Sem preferência'}</option>
-                              {appointment.professional_id && !professionals.some((professional) => professional.id === appointment.professional_id) ? (
-                                <option value={appointment.professional_id} disabled>
-                                  {isEnglish ? 'Current barber unavailable' : 'Barbeiro atual indisponível'}
+                              <option value="">
+                                {isEnglish
+                                  ? 'No preference'
+                                  : 'Sem preferência'}
+                              </option>
+                              {appointment.professional_id &&
+                              !professionals.some(
+                                (professional) =>
+                                  professional.id ===
+                                  appointment.professional_id,
+                              ) ? (
+                                <option
+                                  value={appointment.professional_id}
+                                  disabled
+                                >
+                                  {isEnglish
+                                    ? 'Current barber unavailable'
+                                    : 'Barbeiro atual indisponível'}
                                 </option>
                               ) : null}
                               {professionals
-                                .filter((professional) => professional.active !== false || professional.id === appointment.professional_id)
+                                .filter(
+                                  (professional) =>
+                                    professional.active !== false ||
+                                    professional.id ===
+                                      appointment.professional_id,
+                                )
                                 .map((professional) => (
-                                  <option key={professional.id} value={professional.id} disabled={professional.active === false && professional.id !== appointment.professional_id}>
-                                    {professional.name}{professional.active === false ? (isEnglish ? ' (inactive)' : ' (inativo)') : ''}
+                                  <option
+                                    key={professional.id}
+                                    value={professional.id}
+                                    disabled={
+                                      professional.active === false &&
+                                      professional.id !==
+                                        appointment.professional_id
+                                    }
+                                  >
+                                    {professional.name}
+                                    {professional.active === false
+                                      ? isEnglish
+                                        ? ' (inactive)'
+                                        : ' (inativo)'
+                                      : ''}
                                   </option>
                                 ))}
                             </select>
@@ -1383,26 +1715,46 @@ export function AppointmentDetailDialog({
                           </div>
                           <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
                             <div className="min-w-0 space-y-2">
-                              <label htmlFor={`reschedule-date-${appointment.id}`} className="block text-xs font-semibold text-zinc-300">
+                              <label
+                                htmlFor={`reschedule-date-${appointment.id}`}
+                                className="block text-xs font-semibold text-zinc-300"
+                              >
                                 {appointment.status === 'completed'
-                                  ? isEnglish ? 'Actual date' : 'Data real'
-                                  : isEnglish ? 'New date' : 'Nova data'}
+                                  ? isEnglish
+                                    ? 'Actual date'
+                                    : 'Data real'
+                                  : isEnglish
+                                    ? 'New date'
+                                    : 'Nova data'}
                               </label>
                               <input
                                 id={`reschedule-date-${appointment.id}`}
                                 type="date"
                                 required
-                                min={appointment.status === 'completed' ? undefined : today}
+                                min={
+                                  appointment.status === 'completed'
+                                    ? undefined
+                                    : today
+                                }
                                 value={editDate}
-                                onChange={(event) => setEditDate(event.target.value)}
+                                onChange={(event) =>
+                                  setEditDate(event.target.value)
+                                }
                                 className="silentra-datetime-input min-h-12 w-full min-w-0 max-w-full rounded-xl border border-white/10 bg-[#101815] px-3 text-sm text-zinc-100 outline-none transition-colors hover:border-white/20 focus:border-emerald-200/70 focus:bg-emerald-300/[0.06] focus:ring-4 focus:ring-emerald-300/10 focus-visible:outline-none"
                               />
                             </div>
                             <div className="min-w-0 space-y-2">
-                              <label htmlFor={`reschedule-time-${appointment.id}`} className="block text-xs font-semibold text-zinc-300">
+                              <label
+                                htmlFor={`reschedule-time-${appointment.id}`}
+                                className="block text-xs font-semibold text-zinc-300"
+                              >
                                 {appointment.status === 'completed'
-                                  ? isEnglish ? 'Actual time' : 'Hora real'
-                                  : isEnglish ? 'New time' : 'Nova hora'}
+                                  ? isEnglish
+                                    ? 'Actual time'
+                                    : 'Hora real'
+                                  : isEnglish
+                                    ? 'New time'
+                                    : 'Nova hora'}
                               </label>
                               <input
                                 id={`reschedule-time-${appointment.id}`}
@@ -1410,7 +1762,9 @@ export function AppointmentDetailDialog({
                                 required
                                 step={300}
                                 value={editTime}
-                                onChange={(event) => setEditTime(event.target.value)}
+                                onChange={(event) =>
+                                  setEditTime(event.target.value)
+                                }
                                 className="silentra-datetime-input min-h-12 w-full min-w-0 max-w-full rounded-xl border border-white/10 bg-[#101815] px-3 text-sm text-zinc-100 outline-none transition-colors hover:border-white/20 focus:border-emerald-200/70 focus:bg-emerald-300/[0.06] focus:ring-4 focus:ring-emerald-300/10 focus-visible:outline-none"
                               />
                             </div>
@@ -1419,21 +1773,38 @@ export function AppointmentDetailDialog({
 
                         {appointment.status !== 'completed' ? (
                           <div className="min-w-0 space-y-2">
-                            <label htmlFor={`reschedule-reason-${appointment.id}`} className="block text-xs font-semibold text-zinc-300">
-                              {isEnglish ? 'Reason for change' : 'Motivo da alteração'}
-                              {requiresLocationChangeReason ? ' *' : isEnglish ? ' (optional)' : ' (opcional)'}
+                            <label
+                              htmlFor={`reschedule-reason-${appointment.id}`}
+                              className="block text-xs font-semibold text-zinc-300"
+                            >
+                              {isEnglish
+                                ? 'Reason for change'
+                                : 'Motivo da alteração'}
+                              {requiresLocationChangeReason
+                                ? ' *'
+                                : isEnglish
+                                  ? ' (optional)'
+                                  : ' (opcional)'}
                             </label>
                             <input
                               id={`reschedule-reason-${appointment.id}`}
                               required={requiresLocationChangeReason}
-                              minLength={requiresLocationChangeReason ? 3 : undefined}
+                              minLength={
+                                requiresLocationChangeReason ? 3 : undefined
+                              }
                               maxLength={500}
                               value={editReason}
-                              onChange={(event) => setEditReason(event.target.value)}
+                              onChange={(event) =>
+                                setEditReason(event.target.value)
+                              }
                               placeholder={
                                 requiresLocationChangeReason
-                                  ? isEnglish ? 'Explain why this booking is moving location' : 'Indica o motivo da transferência'
-                                  : isEnglish ? 'Optional note about this change' : 'Nota opcional sobre a alteração'
+                                  ? isEnglish
+                                    ? 'Explain why this booking is moving location'
+                                    : 'Indica o motivo da transferência'
+                                  : isEnglish
+                                    ? 'Optional note about this change'
+                                    : 'Nota opcional sobre a alteração'
                               }
                               className="min-h-12 w-full min-w-0 max-w-full rounded-xl border border-white/10 bg-[#101815] px-3.5 text-sm text-zinc-100 outline-none transition-colors placeholder:text-zinc-600 hover:border-white/20 focus:border-emerald-200/70 focus:bg-emerald-300/[0.06] focus:ring-4 focus:ring-emerald-300/10 focus-visible:outline-none"
                             />
@@ -1449,7 +1820,9 @@ export function AppointmentDetailDialog({
                               setEditDate(originalDate);
                               setEditTime(originalTime);
                               setEditServiceId(appointment.service_id ?? '');
-                              setEditProfessionalId(appointment.professional_id ?? '');
+                              setEditProfessionalId(
+                                appointment.professional_id ?? '',
+                              );
                               setEditLocationId(appointment.location_id ?? '');
                               setEditReason('');
                               setIsEditingSchedule(false);
@@ -1465,14 +1838,21 @@ export function AppointmentDetailDialog({
                               !editDate ||
                               !editTime ||
                               !hasScheduleChanges ||
-                              (requiresLocationChangeReason && editReason.trim().length < 3)
+                              (requiresLocationChangeReason &&
+                                editReason.trim().length < 3)
                             }
                             className="min-h-11 w-full border border-emerald-100/45 bg-gradient-to-r from-emerald-200 via-emerald-300 to-teal-200 text-emerald-950 shadow-[0_10px_28px_rgba(16,185,129,0.2)] transition-[filter,box-shadow,transform] hover:-translate-y-0.5 hover:from-emerald-100 hover:via-emerald-200 hover:to-teal-100 hover:shadow-[0_14px_34px_rgba(16,185,129,0.26)] active:translate-y-0 active:from-emerald-100 active:via-emerald-200 active:to-teal-100 active:brightness-105 disabled:opacity-45 focus-visible:ring-4 focus-visible:ring-emerald-200/25 sm:w-auto"
                           >
                             {isSavingSchedule ? (
-                              <Loader2 className="mr-2 size-4 animate-spin" aria-hidden="true" />
+                              <Loader2
+                                className="mr-2 size-4 animate-spin"
+                                aria-hidden="true"
+                              />
                             ) : (
-                              <CalendarClock className="mr-2 size-4" aria-hidden="true" />
+                              <CalendarClock
+                                className="mr-2 size-4"
+                                aria-hidden="true"
+                              />
                             )}
                             {isSavingSchedule
                               ? isEnglish
@@ -1547,7 +1927,10 @@ export function AppointmentDetailDialog({
                       disabled={isResendingBookingEmail}
                     >
                       {isResendingBookingEmail ? (
-                        <Loader2 className="mr-2 size-3.5 animate-spin" aria-hidden="true" />
+                        <Loader2
+                          className="mr-2 size-3.5 animate-spin"
+                          aria-hidden="true"
+                        />
                       ) : (
                         <Mail className="mr-2 size-3.5" aria-hidden="true" />
                       )}
@@ -1596,9 +1979,7 @@ export function AppointmentDetailDialog({
                               className="mr-2 size-4"
                               aria-hidden="true"
                             />
-                            {isEnglish
-                              ? 'Cancel booking'
-                              : 'Cancelar marcação'}
+                            {isEnglish ? 'Cancel booking' : 'Cancelar marcação'}
                           </Button>
                         </AlertDialogTrigger>
                         <AlertDialogContent className="w-[calc(100%-2rem)] max-w-md border-white/10 bg-zinc-950 text-white">
@@ -1652,7 +2033,8 @@ export function AppointmentDetailDialog({
                                 ? isEnglish
                                   ? 'Cancelling…'
                                   : 'A cancelar…'
-                                : appointment.payment_status === 'awaiting_review'
+                                : appointment.payment_status ===
+                                    'awaiting_review'
                                   ? isEnglish
                                     ? 'Reject and cancel'
                                     : 'Rejeitar e cancelar'
@@ -1669,7 +2051,8 @@ export function AppointmentDetailDialog({
                         <AlertDialog
                           open={seriesCancelScope !== null}
                           onOpenChange={(nextOpen) => {
-                            if (!isCancelling && !nextOpen) setSeriesCancelScope(null);
+                            if (!isCancelling && !nextOpen)
+                              setSeriesCancelScope(null);
                           }}
                         >
                           <div className="flex flex-col gap-2 sm:flex-row">
@@ -1680,7 +2063,9 @@ export function AppointmentDetailDialog({
                               className="min-h-11 border-white/10 bg-white/[0.03] text-zinc-200"
                               onClick={() => setSeriesCancelScope('future')}
                             >
-                              {isEnglish ? 'This and following' : 'Esta e as seguintes'}
+                              {isEnglish
+                                ? 'This and following'
+                                : 'Esta e as seguintes'}
                             </Button>
                             <Button
                               type="button"
@@ -1689,15 +2074,21 @@ export function AppointmentDetailDialog({
                               className="min-h-11 border-rose-400/20 bg-rose-400/[0.06] text-rose-200"
                               onClick={() => setSeriesCancelScope('all')}
                             >
-                              {isEnglish ? 'Cancel entire series' : 'Cancelar série completa'}
+                              {isEnglish
+                                ? 'Cancel entire series'
+                                : 'Cancelar série completa'}
                             </Button>
                           </div>
                           <AlertDialogContent className="w-[calc(100%-2rem)] max-w-md border-white/10 bg-zinc-950 text-white">
                             <AlertDialogHeader>
                               <AlertDialogTitle>
                                 {seriesCancelScope === 'all'
-                                  ? isEnglish ? 'Cancel the entire series?' : 'Cancelar a série completa?'
-                                  : isEnglish ? 'Cancel this and all following bookings?' : 'Cancelar esta e todas as seguintes?'}
+                                  ? isEnglish
+                                    ? 'Cancel the entire series?'
+                                    : 'Cancelar a série completa?'
+                                  : isEnglish
+                                    ? 'Cancel this and all following bookings?'
+                                    : 'Cancelar esta e todas as seguintes?'}
                               </AlertDialogTitle>
                               <AlertDialogDescription className="text-sm leading-6 text-zinc-400">
                                 {seriesCancelScope === 'all'
@@ -1706,13 +2097,20 @@ export function AppointmentDetailDialog({
                                     : 'Todas as marcações ativas desta série, incluindo datas anteriores, serão canceladas.'
                                   : isEnglish
                                     ? 'This booking and every later active booking in this recurring series will be cancelled.'
-                                    : 'Esta marcação e todas as marcações futuras ativas desta série serão canceladas.'}
-                                {' '}{isEnglish ? 'No cancellation emails will be sent for series cancellations.' : 'Não serão enviados emails de cancelamento quando cancelares uma série.'}
+                                    : 'Esta marcação e todas as marcações futuras ativas desta série serão canceladas.'}{' '}
+                                {isEnglish
+                                  ? 'No cancellation emails will be sent for series cancellations.'
+                                  : 'Não serão enviados emails de cancelamento quando cancelares uma série.'}
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter className="flex-col-reverse sm:flex-row">
-                              <AlertDialogCancel disabled={isCancelling} className="min-h-11 border-white/10 bg-transparent">
-                                {isEnglish ? 'Keep bookings' : 'Manter marcações'}
+                              <AlertDialogCancel
+                                disabled={isCancelling}
+                                className="min-h-11 border-white/10 bg-transparent"
+                              >
+                                {isEnglish
+                                  ? 'Keep bookings'
+                                  : 'Manter marcações'}
                               </AlertDialogCancel>
                               <AlertDialogAction
                                 disabled={isCancelling}
@@ -1722,8 +2120,14 @@ export function AppointmentDetailDialog({
                                 }}
                                 className="min-h-11 bg-rose-600 text-white hover:bg-rose-500"
                               >
-                                {isCancelling ? <Loader2 className="mr-2 size-4 animate-spin" /> : <CalendarX2 className="mr-2 size-4" />}
-                                {isEnglish ? 'Confirm series cancellation' : 'Confirmar cancelamento da série'}
+                                {isCancelling ? (
+                                  <Loader2 className="mr-2 size-4 animate-spin" />
+                                ) : (
+                                  <CalendarX2 className="mr-2 size-4" />
+                                )}
+                                {isEnglish
+                                  ? 'Confirm series cancellation'
+                                  : 'Confirmar cancelamento da série'}
                               </AlertDialogAction>
                             </AlertDialogFooter>
                           </AlertDialogContent>
@@ -1738,7 +2142,8 @@ export function AppointmentDetailDialog({
                   title={
                     isEnglish
                       ? 'Cancellation history'
-                      : 'Histórico de cancelamento'                  }
+                      : 'Histórico de cancelamento'
+                  }
                 >
                   <div className="grid gap-2.5 sm:grid-cols-2">
                     <DetailItem
@@ -1789,7 +2194,11 @@ export function AppointmentDetailDialog({
                   </div>
                 </Section>
               ) : null}
-                            <Section title={isEnglish ? 'Attendance record' : 'Registo de assiduidade'}>
+              <Section
+                title={
+                  isEnglish ? 'Attendance record' : 'Registo de assiduidade'
+                }
+              >
                 <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
                   <p className="text-sm leading-6 text-zinc-400">
                     {isEnglish
@@ -1798,7 +2207,9 @@ export function AppointmentDetailDialog({
                   </p>
                   {activityLoading || !attendanceLoaded ? (
                     <p className="mt-3 text-xs text-zinc-500">
-                      {isEnglish ? 'Loading attendance record…' : 'A carregar registo de assiduidade…'}
+                      {isEnglish
+                        ? 'Loading attendance record…'
+                        : 'A carregar registo de assiduidade…'}
                     </p>
                   ) : activityError ? (
                     <p className="mt-3 text-xs text-rose-300">
@@ -1810,14 +2221,19 @@ export function AppointmentDetailDialog({
                     <div className="mt-4 rounded-xl border border-amber-400/20 bg-amber-400/[0.045] p-4">
                       <span className="inline-flex rounded-full border border-amber-300/20 bg-amber-300/10 px-2.5 py-1 text-[11px] font-semibold text-amber-200">
                         {attendanceRecord.outcome === 'no_show'
-                          ? (isEnglish ? 'No-show recorded' : 'Falta registada')
-                          : (isEnglish ? 'Late cancellation recorded' : 'Cancelamento tardio registado')}
+                          ? isEnglish
+                            ? 'No-show recorded'
+                            : 'Falta registada'
+                          : isEnglish
+                            ? 'Late cancellation recorded'
+                            : 'Cancelamento tardio registado'}
                       </span>
                       <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-zinc-200">
                         {attendanceRecord.note}
                       </p>
                       <p className="mt-2 text-xs text-zinc-500">
-                        {(isEnglish ? 'Recorded by' : 'Registado por')} {attendanceRecord.recordedByName}
+                        {isEnglish ? 'Recorded by' : 'Registado por'}{' '}
+                        {attendanceRecord.recordedByName}
                         {' · '}
                         {new Date(attendanceRecord.recordedAt).toLocaleString(
                           isEnglish ? 'en-GB' : 'pt-PT',
@@ -1835,7 +2251,9 @@ export function AppointmentDetailDialog({
                         }}
                         disabled={attendanceSubmitting}
                       >
-                        {isEnglish ? 'Remove classification' : 'Remover classificação'}
+                        {isEnglish
+                          ? 'Remove classification'
+                          : 'Remover classificação'}
                       </Button>
                     </div>
                   ) : (
@@ -1864,22 +2282,25 @@ export function AppointmentDetailDialog({
                             setAttendanceError(null);
                           }}
                         >
-                          {isEnglish ? 'Classify as late cancellation' : 'Assinalar cancelamento tardio'}
+                          {isEnglish
+                            ? 'Classify as late cancellation'
+                            : 'Assinalar cancelamento tardio'}
                         </Button>
                       ) : null}
                       {!canRecordNoShow && !canRecordLateCancellation ? (
                         <p className="text-xs leading-5 text-zinc-500">
-                          {appointment.status === 'scheduled' && !appointmentStartHasPassed
-                            ? (isEnglish
-                                ? 'A no-show can only be recorded after the scheduled start time.'
-                                : 'Uma falta só pode ser registada depois da hora prevista para a marcação.')
+                          {appointment.status === 'scheduled' &&
+                          !appointmentStartHasPassed
+                            ? isEnglish
+                              ? 'A no-show can only be recorded after the scheduled start time.'
+                              : 'Uma falta só pode ser registada depois da hora prevista para a marcação.'
                             : appointment.status === 'cancelled'
-                              ? (isEnglish
-                                  ? 'A late-cancellation classification is available for this cancelled booking.'
-                                  : 'Podes classificar este cancelamento como tardio quando isso se justificar.')
-                              : (isEnglish
-                                  ? 'No attendance classification is available for this booking state.'
-                                  : 'Não existe uma classificação de assiduidade disponível para este estado da marcação.')}
+                              ? isEnglish
+                                ? 'A late-cancellation classification is available for this cancelled booking.'
+                                : 'Podes classificar este cancelamento como tardio quando isso se justificar.'
+                              : isEnglish
+                                ? 'No attendance classification is available for this booking state.'
+                                : 'Não existe uma classificação de assiduidade disponível para este estado da marcação.'}
                         </p>
                       ) : null}
                     </div>
@@ -1899,30 +2320,43 @@ export function AppointmentDetailDialog({
                     <AlertDialogHeader>
                       <AlertDialogTitle>
                         {attendanceAction === 'no_show'
-                          ? (isEnglish ? 'Record this customer as a no-show?' : 'Registar esta marcação como falta?')
+                          ? isEnglish
+                            ? 'Record this customer as a no-show?'
+                            : 'Registar esta marcação como falta?'
                           : attendanceAction === 'late_cancelled'
-                            ? (isEnglish ? 'Classify this as a late cancellation?' : 'Assinalar este cancelamento como tardio?')
-                            : (isEnglish ? 'Remove this attendance classification?' : 'Remover esta classificação de assiduidade?')}
+                            ? isEnglish
+                              ? 'Classify this as a late cancellation?'
+                              : 'Assinalar este cancelamento como tardio?'
+                            : isEnglish
+                              ? 'Remove this attendance classification?'
+                              : 'Remover esta classificação de assiduidade?'}
                       </AlertDialogTitle>
                       <AlertDialogDescription className="text-sm leading-6 text-zinc-400">
                         {attendanceAction === 'no_show'
-                          ? (isEnglish
-                              ? 'This does not cancel the booking or change its status. It records a manual no-show decision in the activity history.'
-                              : 'Isto não cancela a marcação nem altera o seu estado. Regista apenas a decisão manual de falta no histórico.')
+                          ? isEnglish
+                            ? 'This does not cancel the booking or change its status. It records a manual no-show decision in the activity history.'
+                            : 'Isto não cancela a marcação nem altera o seu estado. Regista apenas a decisão manual de falta no histórico.'
                           : attendanceAction === 'late_cancelled'
-                            ? (isEnglish
-                                ? 'The booking is already cancelled. This adds a manual late-cancellation classification and reason.'
-                                : 'A marcação já está cancelada. Esta ação acrescenta uma classificação manual de cancelamento tardio e a respetiva justificação.')
-                            : (isEnglish
-                                ? 'The current classification will be removed, but its original entry and this correction will remain in the activity history.'
-                                : 'A classificação atual será removida, mas o registo original e esta correção ficam guardados no histórico de atividade.')}
+                            ? isEnglish
+                              ? 'The booking is already cancelled. This adds a manual late-cancellation classification and reason.'
+                              : 'A marcação já está cancelada. Esta ação acrescenta uma classificação manual de cancelamento tardio e a respetiva justificação.'
+                            : isEnglish
+                              ? 'The current classification will be removed, but its original entry and this correction will remain in the activity history.'
+                              : 'A classificação atual será removida, mas o registo original e esta correção ficam guardados no histórico de atividade.'}
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <div className="space-y-2">
-                      <label htmlFor="attendance-classification-note" className="text-xs font-medium text-zinc-300">
+                      <label
+                        htmlFor="attendance-classification-note"
+                        className="text-xs font-medium text-zinc-300"
+                      >
                         {attendanceAction === 'remove'
-                          ? (isEnglish ? 'Reason for correction' : 'Justificação da correção')
-                          : (isEnglish ? 'Reason' : 'Justificação')}
+                          ? isEnglish
+                            ? 'Reason for correction'
+                            : 'Justificação da correção'
+                          : isEnglish
+                            ? 'Reason'
+                            : 'Justificação'}
                       </label>
                       <textarea
                         id="attendance-classification-note"
@@ -1935,10 +2369,16 @@ export function AppointmentDetailDialog({
                         }}
                         placeholder={
                           attendanceAction === 'no_show'
-                            ? (isEnglish ? 'e.g. Customer did not arrive or contact the shop.' : 'Ex.: O cliente não compareceu nem contactou a barbearia.')
+                            ? isEnglish
+                              ? 'e.g. Customer did not arrive or contact the shop.'
+                              : 'Ex.: O cliente não compareceu nem contactou a barbearia.'
                             : attendanceAction === 'late_cancelled'
-                              ? (isEnglish ? 'e.g. Customer cancelled too close to the appointment.' : 'Ex.: O cliente cancelou demasiado perto da hora marcada.')
-                              : (isEnglish ? 'Explain why this classification is being removed.' : 'Explica por que motivo estás a remover esta classificação.')
+                              ? isEnglish
+                                ? 'e.g. Customer cancelled too close to the appointment.'
+                                : 'Ex.: O cliente cancelou demasiado perto da hora marcada.'
+                              : isEnglish
+                                ? 'Explain why this classification is being removed.'
+                                : 'Explica por que motivo estás a remover esta classificação.'
                         }
                         className="min-h-24 w-full resize-y rounded-xl border border-white/10 bg-zinc-900 px-3 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-emerald-400/40 focus:ring-2 focus:ring-emerald-400/10"
                       />
@@ -1946,7 +2386,10 @@ export function AppointmentDetailDialog({
                         {attendanceNote.trim().length}/500
                       </p>
                       {attendanceError ? (
-                        <p role="alert" className="text-xs leading-5 text-rose-300">
+                        <p
+                          role="alert"
+                          className="text-xs leading-5 text-rose-300"
+                        >
                           {attendanceError}
                         </p>
                       ) : null}
@@ -1959,7 +2402,10 @@ export function AppointmentDetailDialog({
                         {isEnglish ? 'Keep as is' : 'Manter como está'}
                       </AlertDialogCancel>
                       <AlertDialogAction
-                        disabled={attendanceSubmitting || attendanceNote.trim().length < 3}
+                        disabled={
+                          attendanceSubmitting ||
+                          attendanceNote.trim().length < 3
+                        }
                         onClick={(event) => {
                           event.preventDefault();
                           void handleAttendanceSubmit();
@@ -1967,21 +2413,35 @@ export function AppointmentDetailDialog({
                         className="min-h-11 bg-amber-300 text-zinc-950 hover:bg-amber-200"
                       >
                         {attendanceSubmitting ? (
-                          <Loader2 className="mr-2 size-4 animate-spin" aria-hidden="true" />
+                          <Loader2
+                            className="mr-2 size-4 animate-spin"
+                            aria-hidden="true"
+                          />
                         ) : (
                           <Check className="mr-2 size-4" aria-hidden="true" />
                         )}
                         {attendanceSubmitting
-                          ? (isEnglish ? 'Saving…' : 'A guardar…')
-                          : (isEnglish ? 'Save classification' : 'Guardar classificação')}
+                          ? isEnglish
+                            ? 'Saving…'
+                            : 'A guardar…'
+                          : isEnglish
+                            ? 'Save classification'
+                            : 'Guardar classificação'}
                       </AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>
               </Section>
-              <Section title={isEnglish ? 'Activity history' : 'Histórico de atividade'}>
+              <Section
+                title={
+                  isEnglish ? 'Activity history' : 'Histórico de atividade'
+                }
+              >
                 {activityLoading ? (
-                  <div className="space-y-3 rounded-2xl border border-white/8 bg-white/[0.025] p-4" aria-live="polite">
+                  <div
+                    className="space-y-3 rounded-2xl border border-white/8 bg-white/[0.025] p-4"
+                    aria-live="polite"
+                  >
                     <div className="h-3 w-2/5 animate-pulse rounded bg-white/10" />
                     <div className="h-3 w-3/5 animate-pulse rounded bg-white/10" />
                     <div className="h-3 w-1/2 animate-pulse rounded bg-white/10" />
@@ -2017,9 +2477,15 @@ export function AppointmentDetailDialog({
                 ) : (
                   <ol className="relative space-y-0 rounded-2xl border border-white/8 bg-white/[0.025] p-4">
                     {visibleActivityEvents.map((event, index) => (
-                      <li key={event.id} className="relative flex gap-3 pb-5 last:pb-0">
+                      <li
+                        key={event.id}
+                        className="relative flex gap-3 pb-5 last:pb-0"
+                      >
                         {index < visibleActivityEvents.length - 1 ? (
-                          <span className="absolute left-[7px] top-5 h-[calc(100%-0.25rem)] w-px bg-white/10" aria-hidden="true" />
+                          <span
+                            className="absolute left-[7px] top-5 h-[calc(100%-0.25rem)] w-px bg-white/10"
+                            aria-hidden="true"
+                          />
                         ) : null}
                         <span className="relative mt-1 flex size-4 shrink-0 items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-400/10">
                           <span className="size-1.5 rounded-full bg-emerald-300" />
@@ -2044,14 +2510,21 @@ export function AppointmentDetailDialog({
                               {activityDetail(event, isEnglish)}
                             </p>
                           ) : null}
-                          {event.id === visibleActivityEvents[visibleActivityEvents.length - 1]?.id &&
-                          ['appointment.rescheduled', 'appointment.cancelled'].includes(event.action) &&
+                          {event.id ===
+                            visibleActivityEvents[
+                              visibleActivityEvents.length - 1
+                            ]?.id &&
+                          [
+                            'appointment.rescheduled',
+                            'appointment.cancelled',
+                          ].includes(event.action) &&
                           ((event.actorType === 'staff' &&
                             event.metadata.notificationSent === false &&
                             event.metadata.notificationSkipped !== true) ||
                             (event.actorType === 'customer' &&
                               (event.metadata.barberPushStatus === 'failed' ||
-                                event.metadata.barberEmailStatus === 'failed'))) ? (
+                                event.metadata.barberEmailStatus ===
+                                  'failed'))) ? (
                             <div className="mt-2 flex flex-wrap items-center gap-2">
                               <Button
                                 type="button"
@@ -2059,33 +2532,66 @@ export function AppointmentDetailDialog({
                                 variant="outline"
                                 disabled={
                                   retryingActivityId !== null ||
-                                  event.metadata.notificationRetryInProgress === true ||
-                                  event.metadata.barberNotificationRetryInProgress === true
+                                  event.metadata.notificationRetryInProgress ===
+                                    true ||
+                                  event.metadata
+                                    .barberNotificationRetryInProgress === true
                                 }
-                                onClick={() => void handleRetryActivityNotification(event)}
+                                onClick={() =>
+                                  void handleRetryActivityNotification(event)
+                                }
                               >
                                 {retryingActivityId === event.id ||
-                                event.metadata.notificationRetryInProgress === true ||
-                                event.metadata.barberNotificationRetryInProgress === true ? (
-                                  <Loader2 className="mr-2 size-3.5 animate-spin" aria-hidden="true" />
+                                event.metadata.notificationRetryInProgress ===
+                                  true ||
+                                event.metadata
+                                  .barberNotificationRetryInProgress ===
+                                  true ? (
+                                  <Loader2
+                                    className="mr-2 size-3.5 animate-spin"
+                                    aria-hidden="true"
+                                  />
                                 ) : (
-                                  <Mail className="mr-2 size-3.5" aria-hidden="true" />
+                                  <Mail
+                                    className="mr-2 size-3.5"
+                                    aria-hidden="true"
+                                  />
                                 )}
-                                {event.metadata.barberNotificationRetryInProgress === true
-                                  ? isEnglish ? 'Retrying push…' : 'A repetir push…'
-                                  : event.metadata.notificationRetryInProgress === true
-                                    ? isEnglish ? 'Confirming email…' : 'A confirmar envio…'
+                                {event.metadata
+                                  .barberNotificationRetryInProgress === true
+                                  ? isEnglish
+                                    ? 'Retrying push…'
+                                    : 'A repetir push…'
+                                  : event.metadata
+                                        .notificationRetryInProgress === true
+                                    ? isEnglish
+                                      ? 'Confirming email…'
+                                      : 'A confirmar envio…'
                                     : event.actorType === 'customer'
-                                      ? event.metadata.barberEmailStatus === 'failed' && event.metadata.barberPushStatus === 'failed'
-                                        ? isEnglish ? 'Retry email and push' : 'Repetir email e push'
-                                        : event.metadata.barberEmailStatus === 'failed'
-                                          ? isEnglish ? 'Retry team email' : 'Repetir email à equipa'
-                                          : isEnglish ? 'Retry push notification' : 'Repetir notificação push'
-                                      : isEnglish ? 'Resend email' : 'Reenviar email'}
+                                      ? event.metadata.barberEmailStatus ===
+                                          'failed' &&
+                                        event.metadata.barberPushStatus ===
+                                          'failed'
+                                        ? isEnglish
+                                          ? 'Retry email and push'
+                                          : 'Repetir email e push'
+                                        : event.metadata.barberEmailStatus ===
+                                            'failed'
+                                          ? isEnglish
+                                            ? 'Retry team email'
+                                            : 'Repetir email à equipa'
+                                          : isEnglish
+                                            ? 'Retry push notification'
+                                            : 'Repetir notificação push'
+                                      : isEnglish
+                                        ? 'Resend email'
+                                        : 'Reenviar email'}
                               </Button>
                               {activityRetryErrorId === event.id ? (
                                 <span className="text-xs text-rose-300">
-                                  {isEnglish ? 'Retry failed. You can try again.' : 'O reenvio falhou. Podes tentar novamente.'}
+                                  {isEnglish
+                                    ? 'Retry failed. You can try again.'
+                                    : 'O reenvio falhou. Podes tentar novamente.'}
                                 </span>
                               ) : null}
                             </div>

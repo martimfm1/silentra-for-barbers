@@ -30,7 +30,10 @@ function escapeIcs(value: string): string {
 }
 
 function formatUtc(value: Date): string {
-  return value.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+  return value
+    .toISOString()
+    .replace(/[-:]/g, '')
+    .replace(/\.\d{3}Z$/, 'Z');
 }
 
 function foldLine(line: string): string {
@@ -75,7 +78,8 @@ async function GET__unobserved(request: Request) {
       .eq('token_hash', hashPortalToken(token))
       .maybeSingle();
 
-    if (feedError || !feedRecord || feedRecord.enabled !== true) return notFound();
+    if (feedError || !feedRecord || feedRecord.enabled !== true)
+      return notFound();
 
     const email = String(feedRecord.email).trim().toLowerCase();
     const identityLookup = await admin
@@ -85,7 +89,10 @@ async function GET__unobserved(request: Request) {
       .limit(1)
       .maybeSingle();
     if (identityLookup.error) {
-      console.error('[CUSTOMER_CALENDAR_IDENTITY_LOOKUP_ERROR]', identityLookup.error.code ?? 'UNKNOWN');
+      console.error(
+        '[CUSTOMER_CALENDAR_IDENTITY_LOOKUP_ERROR]',
+        identityLookup.error.code ?? 'UNKNOWN',
+      );
       return notFound();
     }
 
@@ -97,10 +104,16 @@ async function GET__unobserved(request: Request) {
           .eq('auth_user_id', authUserId)
       : { data: [], error: null };
     if (aliasLookup.error) {
-      console.error('[CUSTOMER_CALENDAR_EMAIL_ALIAS_LOOKUP_ERROR]', aliasLookup.error.code ?? 'UNKNOWN');
+      console.error(
+        '[CUSTOMER_CALENDAR_EMAIL_ALIAS_LOOKUP_ERROR]',
+        aliasLookup.error.code ?? 'UNKNOWN',
+      );
       return new NextResponse('Calendar temporarily unavailable.', {
         status: 503,
-        headers: { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' },
+        headers: {
+          'Cache-Control': 'no-store',
+          'Referrer-Policy': 'no-referrer',
+        },
       });
     }
     const emails = Array.from(
@@ -116,26 +129,42 @@ async function GET__unobserved(request: Request) {
     const from = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
     const until = new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000);
 
-    const [manualResult, userEmailResult, userIdentityResult] = await Promise.all([
-      admin
-        .from('appointments')
-        .select('id,date_hour,duration_minutes,status,client_id,services(name),barbershops(name,address)')
-        .in('manual_email', emails)
-        .in('status', ['pending', 'scheduled', 'cancelled'])
-        .gte('date_hour', from.toISOString())
-        .lte('date_hour', until.toISOString())
-        .order('date_hour', { ascending: true }),
-      admin.from('users').select('id').in('email', emails),
-      authUserId
-        ? admin.from('users').select('id').eq('auth_user_id', authUserId)
-        : Promise.resolve({ data: [], error: null }),
-    ]);
+    const [manualResult, userEmailResult, userIdentityResult] =
+      await Promise.all([
+        admin
+          .from('appointments')
+          .select(
+            'id,date_hour,duration_minutes,status,client_id,services(name),barbershops(name,address)',
+          )
+          .in('manual_email', emails)
+          .in('status', ['pending', 'scheduled', 'cancelled'])
+          .gte('date_hour', from.toISOString())
+          .lte('date_hour', until.toISOString())
+          .order('date_hour', { ascending: true }),
+        admin.from('users').select('id').in('email', emails),
+        authUserId
+          ? admin.from('users').select('id').eq('auth_user_id', authUserId)
+          : Promise.resolve({ data: [], error: null }),
+      ]);
 
-    if (manualResult.error || userEmailResult.error || userIdentityResult.error) {
-      console.error('[CUSTOMER_CALENDAR_APPOINTMENTS_LOOKUP_ERROR]', manualResult.error?.code ?? userEmailResult.error?.code ?? userIdentityResult.error?.code ?? 'UNKNOWN');
+    if (
+      manualResult.error ||
+      userEmailResult.error ||
+      userIdentityResult.error
+    ) {
+      console.error(
+        '[CUSTOMER_CALENDAR_APPOINTMENTS_LOOKUP_ERROR]',
+        manualResult.error?.code ??
+          userEmailResult.error?.code ??
+          userIdentityResult.error?.code ??
+          'UNKNOWN',
+      );
       return new NextResponse('Calendar temporarily unavailable.', {
         status: 503,
-        headers: { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' },
+        headers: {
+          'Cache-Control': 'no-store',
+          'Referrer-Policy': 'no-referrer',
+        },
       });
     }
 
@@ -150,7 +179,9 @@ async function GET__unobserved(request: Request) {
     if (clientIds.length > 0) {
       const linkedResult = await admin
         .from('appointments')
-        .select('id,date_hour,duration_minutes,status,client_id,services(name),barbershops(name,address)')
+        .select(
+          'id,date_hour,duration_minutes,status,client_id,services(name),barbershops(name,address)',
+        )
         .in('client_id', clientIds)
         .in('status', ['pending', 'scheduled', 'cancelled'])
         .gte('date_hour', from.toISOString())
@@ -158,17 +189,27 @@ async function GET__unobserved(request: Request) {
         .order('date_hour', { ascending: true });
 
       if (linkedResult.error) {
-        console.error('[CUSTOMER_CALENDAR_LINKED_LOOKUP_ERROR]', linkedResult.error.code ?? 'UNKNOWN');
+        console.error(
+          '[CUSTOMER_CALENDAR_LINKED_LOOKUP_ERROR]',
+          linkedResult.error.code ?? 'UNKNOWN',
+        );
         return new NextResponse('Calendar temporarily unavailable.', {
           status: 503,
-          headers: { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' },
+          headers: {
+            'Cache-Control': 'no-store',
+            'Referrer-Policy': 'no-referrer',
+          },
         });
       }
-      linkedAppointments = (linkedResult.data ?? []) as unknown as FeedAppointment[];
+      linkedAppointments = (linkedResult.data ??
+        []) as unknown as FeedAppointment[];
     }
 
     const unique = new Map<string, FeedAppointment>();
-    for (const item of [...((manualResult.data ?? []) as unknown as FeedAppointment[]), ...linkedAppointments]) {
+    for (const item of [
+      ...((manualResult.data ?? []) as unknown as FeedAppointment[]),
+      ...linkedAppointments,
+    ]) {
       if (item?.id) unique.set(item.id, item);
     }
 
@@ -176,7 +217,10 @@ async function GET__unobserved(request: Request) {
     for (const appointment of unique.values()) {
       const start = new Date(appointment.date_hour);
       if (!Number.isFinite(start.getTime())) continue;
-      const duration = Math.max(1, Math.min(Number(appointment.duration_minutes ?? 30), 1440));
+      const duration = Math.max(
+        1,
+        Math.min(Number(appointment.duration_minutes ?? 30), 1440),
+      );
       const end = new Date(start.getTime() + duration * 60_000);
       const service = relation(appointment.services);
       const shop = relation(appointment.barbershops);
@@ -201,7 +245,8 @@ async function GET__unobserved(request: Request) {
         'SUMMARY:' + escapeIcs(summary),
         'DESCRIPTION:' + escapeIcs(description),
         ...(shop?.address ? ['LOCATION:' + escapeIcs(shop.address)] : []),
-        'STATUS:' + (cancelled ? 'CANCELLED' : pending ? 'TENTATIVE' : 'CONFIRMED'),
+        'STATUS:' +
+          (cancelled ? 'CANCELLED' : pending ? 'TENTATIVE' : 'CONFIRMED'),
         'URL:https://barbers.silentra.me/my-bookings',
         'END:VEVENT',
       ];
@@ -232,12 +277,21 @@ async function GET__unobserved(request: Request) {
       },
     });
   } catch (error) {
-    console.error('[CUSTOMER_CALENDAR_FEED_ERROR]', error instanceof Error ? error.name : 'UNKNOWN');
+    console.error(
+      '[CUSTOMER_CALENDAR_FEED_ERROR]',
+      error instanceof Error ? error.name : 'UNKNOWN',
+    );
     return new NextResponse('Calendar temporarily unavailable.', {
       status: 503,
-      headers: { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' },
+      headers: {
+        'Cache-Control': 'no-store',
+        'Referrer-Policy': 'no-referrer',
+      },
     });
   }
 }
 
-export const GET = withApiObservability('/api/customer-portal/calendar', GET__unobserved);
+export const GET = withApiObservability(
+  '/api/customer-portal/calendar',
+  GET__unobserved,
+);

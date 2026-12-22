@@ -237,7 +237,15 @@ export function SettingsAmenitiesPanel({
   if (loading) {
     return (
       <Card className="mt-6 border-white/10 bg-black/30">
-        <CardContent className="space-y-4 p-5" aria-busy="true"><Skeleton className="h-5 w-44" /><Skeleton className="h-4 w-full max-w-sm" /><div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{Array.from({ length: 6 }).map((_, index) => <Skeleton key={index} className="h-12 w-full rounded-xl" />)}</div></CardContent>
+        <CardContent className="space-y-4 p-5" aria-busy="true">
+          <Skeleton className="h-5 w-44" />
+          <Skeleton className="h-4 w-full max-w-sm" />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, index) => (
+              <Skeleton key={index} className="h-12 w-full rounded-xl" />
+            ))}
+          </div>
+        </CardContent>
       </Card>
     );
   }

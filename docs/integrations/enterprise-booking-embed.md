@@ -6,11 +6,11 @@ Estado: registo Enterprise, configuração básica, wrapper iframe com CSP dinâ
 
 A integração recomendada é um **iframe cross-origin carregado por um pequeno loader JavaScript**. O website da barbearia mantém o seu domínio, conteúdo, SEO e frontend. A Silentra controla a experiência de marcação, disponibilidade, validação e persistência.
 
-| Opção | Decisão | Motivo |
-| --- | --- | --- |
-| Widget JavaScript que reimplementa o formulário | Não | Duplica lógica e cria divergência de disponibilidade. |
-| Loader + iframe isolado | **Escolhida para v1** | Isola CSS/JS e permite atualizar a experiência sem alterações ao website. |
-| API pública de reservas | Adiada | Ainda não existe contrato público versionado estável; as rotas atuais são internas. |
+| Opção                                           | Decisão               | Motivo                                                                              |
+| ----------------------------------------------- | --------------------- | ----------------------------------------------------------------------------------- |
+| Widget JavaScript que reimplementa o formulário | Não                   | Duplica lógica e cria divergência de disponibilidade.                               |
+| Loader + iframe isolado                         | **Escolhida para v1** | Isola CSS/JS e permite atualizar a experiência sem alterações ao website.           |
+| API pública de reservas                         | Adiada                | Ainda não existe contrato público versionado estável; as rotas atuais são internas. |
 
 ## Registo Enterprise
 
@@ -37,7 +37,11 @@ Content-Type: application/json
   "name": "Website principal",
   "origins": ["https://barbearia.example"],
   "locationIds": [],
-  "appearance": { "mode": "auto", "accentColor": "#10b981", "borderRadius": "16px" }
+  "appearance": {
+    "mode": "auto",
+    "accentColor": "#10b981",
+    "borderRadius": "16px"
+  }
 }
 ```
 
@@ -60,9 +64,12 @@ Uma lista vazia de localizações permite selecionar as localizações públicas
 
 ```html
 <div id="silentra-booking"></div>
-<script async src="https://barbers.silentra.me/embed/v1.js"
+<script
+  async
+  src="https://barbers.silentra.me/embed/v1.js"
   data-integration="PUBLIC_KEY"
-  data-target="#silentra-booking"></script>
+  data-target="#silentra-booking"
+></script>
 ```
 
 Na configuração Enterprise, cria a integração, define as origens HTTPS e as localizações permitidas e copia o snippet gerado pelo dashboard. A rota pública e o loader usam a chave pública da integração; essa chave identifica a configuração, mas não substitui a validação de origem.
@@ -87,14 +94,16 @@ A versão pública deverá ser `/api/public/booking/v1/...`, com schemas explíc
 
 ```html
 <div id="silentra-booking"></div>
-<script async src="https://barbers.silentra.me/embed/v1.js"
+<script
+  async
+  src="https://barbers.silentra.me/embed/v1.js"
   data-integration="PUBLIC_KEY"
   data-target="#silentra-booking"
-  data-height="860"></script>
+  data-height="860"
+></script>
 ```
 
 A chave pública identifica a configuração; não concede permissões de leitura às tabelas. A allowlist CSP limita os websites que podem enquadrar o endpoint embed. A página pública de marcações continua acessível pelo seu URL habitual. O seu CSP permite framing apenas same-origin; websites externos devem usar `/embed/booking/{publicKey}`, que aplica a allowlist por integração.
-
 
 ## Dashboard setup
 
@@ -106,7 +115,6 @@ A chave pública identifica a configuração; não concede permissões de leitur
 6. Para suspender temporariamente a integração, usa Desativar no dashboard. A rota embed deixa de ser servida.
 
 A interface atual permite criar, copiar o snippet e ativar/desativar. A edição posterior dos domínios, localizações e aparência está disponível na API de gestão, mas ainda não na UI. A personalização visual guardada será aplicada numa fase seguinte.
-
 
 ## Marcação com vários serviços
 
@@ -125,20 +133,26 @@ Exemplo inline:
 
 ```html
 <div id="booking"></div>
-<script async src="https://barbers.silentra.me/embed/v1.js"
+<script
+  async
+  src="https://barbers.silentra.me/embed/v1.js"
   data-integration="PUBLIC_KEY"
-  data-target="#booking"></script>
+  data-target="#booking"
+></script>
 ```
 
 Exemplo modal:
 
 ```html
 <div id="booking-modal"></div>
-<script async src="https://barbers.silentra.me/embed/v1.js"
+<script
+  async
+  src="https://barbers.silentra.me/embed/v1.js"
   data-integration="PUBLIC_KEY"
   data-target="#booking-modal"
   data-mode="modal"
-  data-label="Marcar agora"></script>
+  data-label="Marcar agora"
+></script>
 ```
 
 Eventos DOM emitidos no elemento alvo:
@@ -168,7 +182,11 @@ booking?.addEventListener('silentra:error', (event) => {
 ```tsx
 import { useEffect, useRef } from 'react';
 
-export function SilentraBooking({ integrationKey }: { integrationKey: string }) {
+export function SilentraBooking({
+  integrationKey,
+}: {
+  integrationKey: string;
+}) {
   const target = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -197,19 +215,18 @@ export function SilentraBooking({ integrationKey }: { integrationKey: string }) 
 
 ## Troubleshooting
 
-| Sintoma | Verificação |
-| --- | --- |
-| Integração indisponível | Confirma se está ativa e se o plano Enterprise continua elegível. |
-| Erro de origem | Regista a origem HTTPS exata, incluindo porta e variante com/sem `www`. |
-| Iframe não aparece | Confirma `data-target`, CSP do website (`script-src` e `frame-src`) e bloqueadores de conteúdo. |
-| Altura cortada | Atualiza para o loader v1 e confirma que o site não aplica `height` ou `overflow` ao iframe. |
-| Modal não abre | Confirma `data-mode="modal"` e que o alvo existe quando o script é executado. |
-| iOS Safari não conclui | Testa sem bloqueadores, confirma cookies/privacidade e verifica que o domínio Silentra não está bloqueado por política de conteúdo. |
+| Sintoma                 | Verificação                                                                                                                         |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Integração indisponível | Confirma se está ativa e se o plano Enterprise continua elegível.                                                                   |
+| Erro de origem          | Regista a origem HTTPS exata, incluindo porta e variante com/sem `www`.                                                             |
+| Iframe não aparece      | Confirma `data-target`, CSP do website (`script-src` e `frame-src`) e bloqueadores de conteúdo.                                     |
+| Altura cortada          | Atualiza para o loader v1 e confirma que o site não aplica `height` ou `overflow` ao iframe.                                        |
+| Modal não abre          | Confirma `data-mode="modal"` e que o alvo existe quando o script é executado.                                                       |
+| iOS Safari não conclui  | Testa sem bloqueadores, confirma cookies/privacidade e verifica que o domínio Silentra não está bloqueado por política de conteúdo. |
 
 ## Limites de lançamento
 
 O loader/iframe não constitui ainda uma API pública genérica. A escrita continua a passar pelo fluxo de booking existente e respetiva RPC atómica. Não publicar credenciais de serviço nem expor endpoints internos como API para terceiros. A chave pública é um identificador de configuração e a allowlist/CSP é aplicada pelo servidor; nunca deve ser tratada como segredo.
-
 
 ## Idempotência de marcações
 
@@ -225,19 +242,18 @@ O dashboard permite consultar os últimos 50 eventos por integração. São regi
 
 ## Contrato de erros
 
-| HTTP | Código | Significado |
-| --- | --- | --- |
-| 400 | `IDEMPOTENCY_KEY_REQUIRED` | Falta uma chave UUID para a submissão do embed. |
-| 409 | `IDEMPOTENCY_KEY_CONFLICT` | A chave já foi utilizada com dados diferentes. |
-| 409 | `IDEMPOTENT_BOOKING_UNAVAILABLE` | A referência da marcação original já não está disponível. |
-| 409 | `WAITLIST_DUPLICATE` | Já existe uma entrada ativa equivalente na lista de espera. |
-| 403 | `EMBED_SESSION_INVALID` | A sessão assinada expirou ou não corresponde ao contexto interno. |
-| 403 | `ENTERPRISE_PLAN_REQUIRED` | A organização deixou de ter entitlement Enterprise ativo. |
-| 429 | `RATE_LIMITED` | Limite de utilização atingido; respeitar `Retry-After`. |
-| 503 | `IDEMPOTENCY_UNAVAILABLE` | A configuração HMAC do servidor não está disponível. |
+| HTTP | Código                           | Significado                                                       |
+| ---- | -------------------------------- | ----------------------------------------------------------------- |
+| 400  | `IDEMPOTENCY_KEY_REQUIRED`       | Falta uma chave UUID para a submissão do embed.                   |
+| 409  | `IDEMPOTENCY_KEY_CONFLICT`       | A chave já foi utilizada com dados diferentes.                    |
+| 409  | `IDEMPOTENT_BOOKING_UNAVAILABLE` | A referência da marcação original já não está disponível.         |
+| 409  | `WAITLIST_DUPLICATE`             | Já existe uma entrada ativa equivalente na lista de espera.       |
+| 403  | `EMBED_SESSION_INVALID`          | A sessão assinada expirou ou não corresponde ao contexto interno. |
+| 403  | `ENTERPRISE_PLAN_REQUIRED`       | A organização deixou de ter entitlement Enterprise ativo.         |
+| 429  | `RATE_LIMITED`                   | Limite de utilização atingido; respeitar `Retry-After`.           |
+| 503  | `IDEMPOTENCY_UNAVAILABLE`        | A configuração HMAC do servidor não está disponível.              |
 
 Os endpoints legados `/api/bookings` e `/api/shops/{id}/booking-data` são internos e não devem ser chamados diretamente por websites externos. O contrato suportado para websites é o loader `/embed/v1.js` e os endpoints embed v1 documentados abaixo; não é uma API server-to-server.
-
 
 ## API pública de embed v1
 
@@ -249,11 +265,11 @@ X-Silentra-Embed-Session: <short-lived-signed-token>
 
 O token tem validade limitada, está associado à integração, ao perfil e a uma origem HTTPS autorizada, e é validado no servidor. As chamadas API executadas dentro do iframe também têm de corresponder à origem da própria aplicação Silentra; esta verificação é distinta da origem do website hospedeiro. O loader não o expõe à página hospedeira nem o coloca no URL. O wrapper só entrega o token à aplicação de booking depois de validar a origem do website hospedeiro e receber o sinal de hidratação da aplicação interna. A navegação interna usa `strict-origin-when-cross-origin`; como o token nunca está no URL, o referrer não transporta credenciais.
 
-| Método | Endpoint | Função |
-| --- | --- | --- |
-| GET | `/api/v1/booking-integrations/{publicKey}/availability?date=YYYY-MM-DD` | Disponibilidade, catálogo e localizações permitidas. |
-| POST | `/api/v1/booking-integrations/{publicKey}/bookings` | Cria uma reserva através do Booking Engine existente. Exige `Idempotency-Key`. |
-| POST | `/api/v1/booking-integrations/{publicKey}/waitlist` | Submete um pedido à lista de espera existente. |
+| Método | Endpoint                                                                | Função                                                                         |
+| ------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| GET    | `/api/v1/booking-integrations/{publicKey}/availability?date=YYYY-MM-DD` | Disponibilidade, catálogo e localizações permitidas.                           |
+| POST   | `/api/v1/booking-integrations/{publicKey}/bookings`                     | Cria uma reserva através do Booking Engine existente. Exige `Idempotency-Key`. |
+| POST   | `/api/v1/booking-integrations/{publicKey}/waitlist`                     | Submete um pedido à lista de espera existente.                                 |
 
 O endpoint de disponibilidade tem quota própria por integração/IP (120 pedidos por 10 minutos). A criação de reservas e a lista de espera mantêm também os respetivos limites e validações existentes. As respostas de erro da camada v1 incluem `success: false`, `code` e `error`; os erros do Booking Engine mantêm os respetivos códigos de domínio.
 

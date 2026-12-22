@@ -28,7 +28,11 @@ const INVITE_LINK_TOKEN = /^SIL-[0-9A-F]{32}$/;
  * open redirect.
  */
 export function sanitizeInviteRedirect(value: unknown): string | null {
-  if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//')) {
+  if (
+    typeof value !== 'string' ||
+    !value.startsWith('/') ||
+    value.startsWith('//')
+  ) {
     return null;
   }
 
@@ -64,10 +68,7 @@ export function sanitizeInviteRedirect(value: unknown): string | null {
  * URL único usado pelo Supabase Auth para confirmação de email. O callback
  * valida o destino novamente antes de redirecionar para um convite.
  */
-export function getAuthCallbackUrl(
-  request?: Request,
-  next?: unknown,
-): string {
+export function getAuthCallbackUrl(request?: Request, next?: unknown): string {
   const callback = new URL('/api/auth/callback', getBaseUrl(request));
   const safeNext = sanitizeInviteRedirect(next);
   if (safeNext) callback.searchParams.set('next', safeNext);

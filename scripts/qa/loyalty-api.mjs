@@ -181,9 +181,9 @@ const checks = [
       'getCustomerAuthContext(request)',
       "auth.nextLevel === 'aal2' && auth.currentLevel !== 'aal2'",
       'linkCustomerAuthIdentity(auth.userId, auth.email)',
-      "admin.rpc(",
+      'admin.rpc(',
       "'link_loyalty_members_to_auth_identity'",
-      "getLoyaltySession(barbershopId)",
+      'getLoyaltySession(barbershopId)',
       "request.headers.has('authorization')",
       "'get_legacy_loyalty_member'",
       "status: 'legacy_authenticated'",
@@ -195,7 +195,7 @@ const checks = [
     markers: [
       'assertSameOrigin(request)',
       'resolveLoyaltyAuth(request, tenant.barbershopId)',
-      "identity.admin.rpc(",
+      'identity.admin.rpc(',
       "'join_loyalty_program_for_auth_user'",
       'p_auth_user_id: identity.auth.userId',
       'joinedMember.auth_user_id !== identity.auth.userId',
@@ -240,7 +240,10 @@ const checks = [
   },
   {
     file: 'app/api/loyalty/join/route.ts',
-    markers: ["identity.status === 'legacy_authenticated'", 'alreadyEnrolled: identity.member.status'],
+    markers: [
+      "identity.status === 'legacy_authenticated'",
+      'alreadyEnrolled: identity.member.status',
+    ],
   },
   {
     file: 'app/api/loyalty/leave/route.ts',
@@ -295,7 +298,10 @@ for (const check of checks) {
 }
 
 const loyaltyMemberAuthMigration = fs.readFileSync(
-  path.join(migrationDirectory, '20261129235500_customer_loyalty_auth_identity.sql'),
+  path.join(
+    migrationDirectory,
+    '20261129235500_customer_loyalty_auth_identity.sql',
+  ),
   'utf8',
 );
 for (const marker of [
@@ -319,7 +325,9 @@ for (const marker of [
   'loyalty_members_attach_auth_identity',
 ]) {
   if (!loyaltyMemberAuthMigration.includes(marker)) {
-    failures.push(`20261129235500_customer_loyalty_auth_identity.sql: missing ${marker}`);
+    failures.push(
+      `20261129235500_customer_loyalty_auth_identity.sql: missing ${marker}`,
+    );
   }
 }
 
@@ -333,7 +341,9 @@ for (const file of [
 ]) {
   const source = fs.readFileSync(path.join(root, file), 'utf8');
   if (/getLoyaltySession|loyalty_sessions/.test(source)) {
-    failures.push(`${file}: protected loyalty route still trusts legacy loyalty sessions`);
+    failures.push(
+      `${file}: protected loyalty route still trusts legacy loyalty sessions`,
+    );
   }
 }
 

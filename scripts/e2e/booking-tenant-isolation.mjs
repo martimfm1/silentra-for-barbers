@@ -37,9 +37,17 @@ async function createRealtimeClient(identity = null) {
   return client;
 }
 
-function subscribeRealtimeBroadcast(client, topic, eventName, isPrivate, label) {
+function subscribeRealtimeBroadcast(
+  client,
+  topic,
+  eventName,
+  isPrivate,
+  label,
+) {
   let resolveReady;
-  const ready = new Promise((resolve) => { resolveReady = resolve; });
+  const ready = new Promise((resolve) => {
+    resolveReady = resolve;
+  });
   const entry = {
     topic,
     label,
@@ -52,11 +60,15 @@ function subscribeRealtimeBroadcast(client, topic, eventName, isPrivate, label) 
   };
   entry.channel = client
     .channel(topic, { config: { private: isPrivate } })
-    .on('broadcast', { event: eventName }, (message) => entry.events.push(message.payload))
+    .on('broadcast', { event: eventName }, (message) =>
+      entry.events.push(message.payload),
+    )
     .subscribe((status, error) => {
       entry.status = status;
       entry.error = error ?? null;
-      if (['SUBSCRIBED', 'CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(status)) {
+      if (
+        ['SUBSCRIBED', 'CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(status)
+      ) {
         resolveReady(status);
       }
     });
@@ -76,8 +88,14 @@ async function waitForRealtimeStatus(subscription, expectedStatus, label) {
   assert.equal(
     status,
     expectedStatus,
-    label + ' expected ' + expectedStatus + ', received ' + status +
-      (subscription.error ? ' (' + String(subscription.error.message ?? subscription.error) + ')' : ''),
+    label +
+      ' expected ' +
+      expectedStatus +
+      ', received ' +
+      status +
+      (subscription.error
+        ? ' (' + String(subscription.error.message ?? subscription.error) + ')'
+        : ''),
   );
 }
 
@@ -89,7 +107,9 @@ async function waitForRealtimeDenial(subscription, label) {
   assert.equal(
     status,
     'CHANNEL_ERROR',
-    label + ' must return CHANNEL_ERROR for an authorization denial; received ' + status,
+    label +
+      ' must return CHANNEL_ERROR for an authorization denial; received ' +
+      status,
   );
 }
 
@@ -99,7 +119,9 @@ async function waitForRealtimeEvent(subscription, label) {
     if (subscription.events.length > 0) return subscription.events[0];
     await realtimeWait(50);
   }
-  throw new Error(label + ' did not receive a Realtime event; status=' + subscription.status);
+  throw new Error(
+    label + ' did not receive a Realtime event; status=' + subscription.status,
+  );
 }
 
 async function assertRealtimeSilence(subscriptions, label) {
@@ -114,12 +136,12 @@ async function assertRealtimeSilence(subscriptions, label) {
   }
 }
 
-
 function assertLoopbackUrl(value, label) {
   const parsed = new URL(value);
   assert.ok(
     ['127.0.0.1', 'localhost', '::1'].includes(parsed.hostname),
-    label + ' must be loopback-only; refusing to run against a remote environment.',
+    label +
+      ' must be loopback-only; refusing to run against a remote environment.',
   );
   return parsed;
 }
@@ -128,8 +150,14 @@ assertLoopbackUrl(baseUrl, 'E2E_BASE_URL');
 assertLoopbackUrl(supabaseUrl, 'NEXT_PUBLIC_SUPABASE_URL');
 assert.ok(anonKey, 'NEXT_PUBLIC_SUPABASE_ANON_KEY is required.');
 assert.ok(serviceRoleKey, 'SUPABASE_SERVICE_ROLE_KEY is required.');
-assert.ok(serviceRoleKey !== anonKey, 'The service-role key must differ from the public anon key.');
-assert.ok((process.env.RATE_LIMIT_SECRET || '').length >= 32, 'RATE_LIMIT_SECRET is required for verified synthetic-tenant cleanup.');
+assert.ok(
+  serviceRoleKey !== anonKey,
+  'The service-role key must differ from the public anon key.',
+);
+assert.ok(
+  (process.env.RATE_LIMIT_SECRET || '').length >= 32,
+  'RATE_LIMIT_SECRET is required for verified synthetic-tenant cleanup.',
+);
 
 const admin = createClient(supabaseUrl, serviceRoleKey, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -147,11 +175,21 @@ async function verifyDocumentCsp(path, label, options = {}) {
   assert.equal(response.status, 200, label + ' must return HTTP 200.');
 
   const policy = response.headers.get('content-security-policy') ?? '';
-  assert.ok(policy.includes("'strict-dynamic'"), label + ' must use strict-dynamic.');
-  assert.ok(/frame-ancestors\s/.test(policy), label + ' must declare a frame-ancestors directive.');
+  assert.ok(
+    policy.includes("'strict-dynamic'"),
+    label + ' must use strict-dynamic.',
+  );
+  assert.ok(
+    /frame-ancestors\s/.test(policy),
+    label + ' must declare a frame-ancestors directive.',
+  );
   if (options.referer) {
     assert.ok(
-      (response.headers.get('vary') ?? '').toLowerCase().split(',').map((value) => value.trim()).includes('referer'),
+      (response.headers.get('vary') ?? '')
+        .toLowerCase()
+        .split(',')
+        .map((value) => value.trim())
+        .includes('referer'),
       label + ' must vary on Referer when the embed origin is evaluated.',
     );
   }
@@ -161,8 +199,9 @@ async function verifyDocumentCsp(path, label, options = {}) {
   const html = await response.text();
   const scripts = [...html.matchAll(/<script\b([^>]*)>/gi)];
   assert.ok(scripts.length > 0, label + ' must render script elements.');
-  const inlineScriptsWithoutNonce = scripts.filter(([, attributes]) =>
-    !/\bsrc\s*=/.test(attributes) && !/\bnonce\s*=/.test(attributes),
+  const inlineScriptsWithoutNonce = scripts.filter(
+    ([, attributes]) =>
+      !/\bsrc\s*=/.test(attributes) && !/\bnonce\s*=/.test(attributes),
   );
   assert.equal(
     inlineScriptsWithoutNonce.length,
@@ -172,17 +211,32 @@ async function verifyDocumentCsp(path, label, options = {}) {
 
   const frameOptions = response.headers.get('x-frame-options');
   if (options.noFraming) {
-    assert.ok(policy.includes("frame-ancestors 'none'"), label + ' must deny all framing.');
-    assert.equal(frameOptions?.toLowerCase(), 'deny', label + ' must send X-Frame-Options DENY.');
+    assert.ok(
+      policy.includes("frame-ancestors 'none'"),
+      label + ' must deny all framing.',
+    );
+    assert.equal(
+      frameOptions?.toLowerCase(),
+      'deny',
+      label + ' must send X-Frame-Options DENY.',
+    );
   }
   if (options.embeddable) {
-    assert.ok(!policy.includes("frame-ancestors 'none'"), label + ' must remain embeddable.');
-    assert.notEqual(frameOptions?.toLowerCase(), 'deny', label + ' must not block partner embeds.');
+    assert.ok(
+      !policy.includes("frame-ancestors 'none'"),
+      label + ' must remain embeddable.',
+    );
+    assert.notEqual(
+      frameOptions?.toLowerCase(),
+      'deny',
+      label + ' must not block partner embeds.',
+    );
   }
   if (options.allowedOrigin) {
     assert.ok(
       policy.includes(`frame-ancestors 'self' ${options.allowedOrigin}`),
-      label + ' must allow only the configured partner origin in frame-ancestors.',
+      label +
+        ' must allow only the configured partner origin in frame-ancestors.',
     );
     assert.match(response.headers.get('vary') ?? '', /referer/i);
   }
@@ -192,72 +246,101 @@ async function verifyDocumentCsp(path, label, options = {}) {
     supabase.protocol === 'http:' &&
     ['localhost', '127.0.0.1', '::1'].includes(supabase.hostname)
   ) {
-    const connect = policy.split(';').map((part) => part.trim())
-      .find((part) => part.startsWith('connect-src ')) ?? '';
-    assert.ok(connect.includes('http:') && connect.includes('ws:'), label + ' must allow the local Supabase HTTP/Realtime origin.');
+    const connect =
+      policy
+        .split(';')
+        .map((part) => part.trim())
+        .find((part) => part.startsWith('connect-src ')) ?? '';
+    assert.ok(
+      connect.includes('http:') && connect.includes('ws:'),
+      label + ' must allow the local Supabase HTTP/Realtime origin.',
+    );
   }
 }
 
-
 async function api(page, method, path, body, extraHeaders = {}) {
-  return page.evaluate(async (input) => {
-    const response = await fetch(input.path, {
-      method: input.method,
-      credentials: 'same-origin',
-      cache: 'no-store',
-      headers: {
-        ...(input.body === undefined ? {} : { 'Content-Type': 'application/json' }),
-        ...input.extraHeaders,
-      },
-      body: input.body === undefined ? undefined : JSON.stringify(input.body),
-    });
-    const text = await response.text();
-    let data = null;
-    try {
-      data = text ? JSON.parse(text) : null;
-    } catch {
-      data = { raw: text.slice(0, 400) };
-    }
-    return { status: response.status, data };
-  }, { method, path, body, extraHeaders });
+  return page.evaluate(
+    async (input) => {
+      const response = await fetch(input.path, {
+        method: input.method,
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: {
+          ...(input.body === undefined
+            ? {}
+            : { 'Content-Type': 'application/json' }),
+          ...input.extraHeaders,
+        },
+        body: input.body === undefined ? undefined : JSON.stringify(input.body),
+      });
+      const text = await response.text();
+      let data = null;
+      try {
+        data = text ? JSON.parse(text) : null;
+      } catch {
+        data = { raw: text.slice(0, 400) };
+      }
+      return { status: response.status, data };
+    },
+    { method, path, body, extraHeaders },
+  );
 }
 
 async function uploadCRMReferencePhoto(page, path) {
-  const pngBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==';
-  return page.evaluate(async (input) => {
-    const binary = atob(input.pngBase64);
-    const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
-    const formData = new FormData();
-    formData.set('file', new File([bytes], 'reference.png', { type: 'image/png' }));
-    formData.set('consentConfirmed', 'true');
-    formData.set('consentMethod', 'verbal');
-    const response = await fetch(input.path, {
-      method: 'POST',
-      credentials: 'same-origin',
-      cache: 'no-store',
-      body: formData,
-    });
-    const text = await response.text();
-    let data = null;
-    try {
-      data = text ? JSON.parse(text) : null;
-    } catch {
-      data = { raw: text.slice(0, 400) };
-    }
-    return { status: response.status, data };
-  }, { path, pngBase64 });
+  const pngBase64 =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==';
+  return page.evaluate(
+    async (input) => {
+      const binary = atob(input.pngBase64);
+      const bytes = Uint8Array.from(binary, (character) =>
+        character.charCodeAt(0),
+      );
+      const formData = new FormData();
+      formData.set(
+        'file',
+        new File([bytes], 'reference.png', { type: 'image/png' }),
+      );
+      formData.set('consentConfirmed', 'true');
+      formData.set('consentMethod', 'verbal');
+      const response = await fetch(input.path, {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        body: formData,
+      });
+      const text = await response.text();
+      let data = null;
+      try {
+        data = text ? JSON.parse(text) : null;
+      } catch {
+        data = { raw: text.slice(0, 400) };
+      }
+      return { status: response.status, data };
+    },
+    { path, pngBase64 },
+  );
 }
 
 function assertStatus(response, expected, label) {
-  const responseDetails = response.data && typeof response.data === 'object'
-    ? ' Response: ' + JSON.stringify(response.data).slice(0, 800)
-    : '';
+  const responseDetails =
+    response.data && typeof response.data === 'object'
+      ? ' Response: ' + JSON.stringify(response.data).slice(0, 800)
+      : '';
   assert.equal(
     response.status,
     expected,
-    label + ': expected HTTP ' + expected + ', received ' + response.status + '.' + responseDetails,
+    label +
+      ': expected HTTP ' +
+      expected +
+      ', received ' +
+      response.status +
+      '.' +
+      responseDetails,
   );
-  assert.ok(response.data && typeof response.data === 'object', label + ': expected JSON response.');
+  assert.ok(
+    response.data && typeof response.data === 'object',
+    label + ': expected JSON response.',
+  );
   return response.data;
 }
 
@@ -271,16 +354,22 @@ async function createIdentity(role, label) {
     user_metadata: { name_complete: 'E2E ' + label + ' ' + runId },
   });
   assert.ifError(error);
-  assert.ok(data.user && data.user.id, 'Could not create synthetic ' + label + ' Auth user.');
+  assert.ok(
+    data.user && data.user.id,
+    'Could not create synthetic ' + label + ' Auth user.',
+  );
   createdAuthUsers.push(data.user.id);
 
-  const { error: profileError } = await admin.from('users').upsert({
-    id: data.user.id,
-    name_complete: 'E2E ' + label + ' ' + runId,
-    email,
-    role,
-    barbershop_id: null,
-  }, { onConflict: 'id' });
+  const { error: profileError } = await admin.from('users').upsert(
+    {
+      id: data.user.id,
+      name_complete: 'E2E ' + label + ' ' + runId,
+      email,
+      role,
+      barbershop_id: null,
+    },
+    { onConflict: 'id' },
+  );
   assert.ifError(profileError);
   return { id: data.user.id, email, password };
 }
@@ -298,12 +387,14 @@ async function newPage(browser) {
   // only the browser widget callback so synthetic users can submit the form
   // without a human challenge; the server still verifies the token with the
   // configured hCaptcha test secret through the real siteverify endpoint.
-  await page.route(/^https:\/\/js\.hcaptcha\.com\/1\/api\.js/, async (route) => {
-    console.log('E2E_HCAPTCHA_WIDGET_MOCK_HIT');
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/javascript',
-      body: `
+  await page.route(
+    /^https:\/\/js\.hcaptcha\.com\/1\/api\.js/,
+    async (route) => {
+      console.log('E2E_HCAPTCHA_WIDGET_MOCK_HIT');
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/javascript',
+        body: `
         (() => {
           let nextWidgetId = 1;
           window.hcaptcha = {
@@ -319,8 +410,9 @@ async function newPage(browser) {
           };
         })();
       `,
-    });
-  });
+      });
+    },
+  );
 
   // Address autocomplete is a separate Mapbox integration. The isolated E2E
   // environment intentionally has no production Mapbox secret, so return an
@@ -352,12 +444,17 @@ async function newPage(browser) {
   });
   page.on('console', (message) => {
     if (message.type() === 'error') {
-      console.error('E2E_BROWSER_CONSOLE_ERROR ' + message.text().slice(0, 500));
+      console.error(
+        'E2E_BROWSER_CONSOLE_ERROR ' + message.text().slice(0, 500),
+      );
     }
   });
   page.on('requestfailed', (request) => {
     const url = new URL(request.url());
-    if (url.origin === baseUrl && (url.pathname.startsWith('/api/auth/') || url.pathname === '/login')) {
+    if (
+      url.origin === baseUrl &&
+      (url.pathname.startsWith('/api/auth/') || url.pathname === '/login')
+    ) {
       console.error(
         'E2E_AUTH_REQUEST_FAILED ' +
           request.method() +
@@ -372,7 +469,10 @@ async function newPage(browser) {
 }
 
 async function dismissCookieConsent(page) {
-  const rejectOptionalCookies = page.getByRole('button', { name: 'Rejeitar opcionais', exact: true });
+  const rejectOptionalCookies = page.getByRole('button', {
+    name: 'Rejeitar opcionais',
+    exact: true,
+  });
   try {
     await rejectOptionalCookies.waitFor({ state: 'visible', timeout: 2_000 });
     await rejectOptionalCookies.click();
@@ -382,15 +482,21 @@ async function dismissCookieConsent(page) {
 }
 
 async function login(page, identity, redirectPath) {
-  const query = redirectPath ? '?redirect=' + encodeURIComponent(redirectPath) : '';
+  const query = redirectPath
+    ? '?redirect=' + encodeURIComponent(redirectPath)
+    : '';
   const requestedLoginUrl = baseUrl + '/login' + query;
-  const loginPageResponse = await page.goto(requestedLoginUrl, { waitUntil: 'domcontentloaded' });
+  const loginPageResponse = await page.goto(requestedLoginUrl, {
+    waitUntil: 'domcontentloaded',
+  });
   await dismissCookieConsent(page);
   try {
-    await page.locator('form[data-testid="login-form"][data-login-ready="true"]').waitFor({
-      state: 'visible',
-      timeout: 30_000,
-    });
+    await page
+      .locator('form[data-testid="login-form"][data-login-ready="true"]')
+      .waitFor({
+        state: 'visible',
+        timeout: 30_000,
+      });
   } catch (error) {
     const diagnostics = await page.evaluate(() => ({
       currentUrl: window.location.href,
@@ -416,7 +522,10 @@ async function login(page, identity, redirectPath) {
           diagnostics,
         }),
     );
-    throw new Error('Synthetic login page did not hydrate: ' + (error instanceof Error ? error.message : 'unknown'));
+    throw new Error(
+      'Synthetic login page did not hydrate: ' +
+        (error instanceof Error ? error.message : 'unknown'),
+    );
   }
   await page.locator('#login-email').fill(identity.email);
   await page.locator('#login-password').fill(identity.password);
@@ -427,14 +536,21 @@ async function login(page, identity, redirectPath) {
   const formState = await loginForm.evaluate((form) => ({
     valid: form.checkValidity(),
     disabled: form.querySelector('button[type="submit"]')?.disabled ?? true,
-    invalidFields: Array.from(form.querySelectorAll(':invalid')).map((field) => ({
-      id: field.id,
-      type: field.type,
-      valueLength: String(field.value || '').length,
-    })),
+    invalidFields: Array.from(form.querySelectorAll(':invalid')).map(
+      (field) => ({
+        id: field.id,
+        type: field.type,
+        valueLength: String(field.value || '').length,
+      }),
+    ),
   }));
-  assert.ok(formState.valid && !formState.disabled, 'Synthetic login form is not submittable: ' + JSON.stringify(formState));
-  const loginRequestPromise = page.waitForRequest(isLoginRequest, { timeout: 15_000 });
+  assert.ok(
+    formState.valid && !formState.disabled,
+    'Synthetic login form is not submittable: ' + JSON.stringify(formState),
+  );
+  const loginRequestPromise = page.waitForRequest(isLoginRequest, {
+    timeout: 15_000,
+  });
   const loginResponsePromise = page.waitForResponse(
     (response) => isLoginRequest(response.request()),
     { timeout: 30_000 },
@@ -460,12 +576,18 @@ async function login(page, identity, redirectPath) {
       (loginResult && loginResult.code ? loginResult.code : 'unknown') +
       ').',
   );
-  assert.equal(loginResult && loginResult.success, true, 'Authentication API did not confirm a successful login.');
+  assert.equal(
+    loginResult && loginResult.success,
+    true,
+    'Authentication API did not confirm a successful login.',
+  );
 
   // Next.js App Router transitions are same-document navigations. Poll the
   // pathname instead of waiting for a full document load event.
   await page.waitForFunction(
-    () => window.location.pathname === '/onboarding' || window.location.pathname === '/dashboard',
+    () =>
+      window.location.pathname === '/onboarding' ||
+      window.location.pathname === '/dashboard',
     undefined,
     { timeout: 30_000 },
   );
@@ -473,17 +595,27 @@ async function login(page, identity, redirectPath) {
 }
 
 function createWeeklySchedule() {
-  const keys = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
-  return Object.fromEntries(keys.map((key) => [
-    key,
-    key === 'sunday'
-      ? { day_off: true, work_intervals: [], break_intervals: [] }
-      : {
-          day_off: false,
-          work_intervals: [{ start: '09:00', end: '19:00' }],
-          break_intervals: [{ start: '13:00', end: '14:00' }],
-        },
-  ]));
+  const keys = [
+    'monday',
+    'tuesday',
+    'wednesday',
+    'thursday',
+    'friday',
+    'saturday',
+    'sunday',
+  ];
+  return Object.fromEntries(
+    keys.map((key) => [
+      key,
+      key === 'sunday'
+        ? { day_off: true, work_intervals: [], break_intervals: [] }
+        : {
+            day_off: false,
+            work_intervals: [{ start: '09:00', end: '19:00' }],
+            break_intervals: [{ start: '13:00', end: '14:00' }],
+          },
+    ]),
+  );
 }
 
 async function createBarbershop(page, owner, suffix) {
@@ -497,41 +629,52 @@ async function createBarbershop(page, owner, suffix) {
   await page.getByRole('button', { name: 'Criar a minha barbearia' }).click();
 
   await page.locator('#shop-name').fill('E2E ' + suffix + ' ' + runId);
-  await page.locator('form').getByRole('button', { name: 'Continuar', exact: true }).click();
+  await page
+    .locator('form')
+    .getByRole('button', { name: 'Continuar', exact: true })
+    .click();
 
   const expectedAddress = 'Rua de Teste ' + suffix;
   const addressField = page.locator('#address');
   const cityField = page.locator('#city');
-  const addressSearchPromise = page.waitForResponse((response) => {
-    const url = new URL(response.url());
-    return (
-      url.origin === baseUrl &&
-      url.pathname === '/api/address/search' &&
-      url.searchParams.get('q') === expectedAddress
-    );
-  }, { timeout: 15_000 });
-  const locationDraftSavePromise = page.waitForResponse((response) => {
-    const request = response.request();
-    const url = new URL(response.url());
-    if (
-      url.origin !== baseUrl ||
-      url.pathname !== '/api/onboarding/draft' ||
-      request.method() !== 'PUT' ||
-      !response.ok()
-    ) {
-      return false;
-    }
-
-    try {
-      const payload = JSON.parse(request.postData() || '{}');
+  const addressSearchPromise = page.waitForResponse(
+    (response) => {
+      const url = new URL(response.url());
       return (
-        payload.draft?.address === expectedAddress &&
-        payload.draft?.city === 'Porto'
+        url.origin === baseUrl &&
+        url.pathname === '/api/address/search' &&
+        url.searchParams.get('q') === expectedAddress
       );
-    } catch {
-      return false;
-    }
-  }, { timeout: 15_000 }).catch(() => null);
+    },
+    { timeout: 15_000 },
+  );
+  const locationDraftSavePromise = page
+    .waitForResponse(
+      (response) => {
+        const request = response.request();
+        const url = new URL(response.url());
+        if (
+          url.origin !== baseUrl ||
+          url.pathname !== '/api/onboarding/draft' ||
+          request.method() !== 'PUT' ||
+          !response.ok()
+        ) {
+          return false;
+        }
+
+        try {
+          const payload = JSON.parse(request.postData() || '{}');
+          return (
+            payload.draft?.address === expectedAddress &&
+            payload.draft?.city === 'Porto'
+          );
+        } catch {
+          return false;
+        }
+      },
+      { timeout: 15_000 },
+    )
+    .catch(() => null);
 
   await addressField.fill(expectedAddress);
   await addressSearchPromise;
@@ -540,7 +683,11 @@ async function createBarbershop(page, owner, suffix) {
     expectedAddress,
     'The address input changed immediately after autocomplete finished.',
   );
-  assert.equal(await cityField.count(), 1, 'The onboarding city field must be unique.');
+  assert.equal(
+    await cityField.count(),
+    1,
+    'The onboarding city field must be unique.',
+  );
   await cityField.click();
   assert.equal(
     await cityField.evaluate((element) => document.activeElement === element),
@@ -561,7 +708,8 @@ async function createBarbershop(page, owner, suffix) {
     })),
   }));
   const enteredLocation = {
-    addressPreserved: (await addressField.inputValue()) === addressBeforeCityFill,
+    addressPreserved:
+      (await addressField.inputValue()) === addressBeforeCityFill,
     cityUpdated: (await cityField.inputValue()) === 'Porto',
   };
   console.log(
@@ -576,13 +724,32 @@ async function createBarbershop(page, owner, suffix) {
   assert.equal(enteredLocation.cityUpdated, true);
 
   const locationSavedResponse = await locationDraftSavePromise;
-  assert.ok(locationSavedResponse, 'The onboarding location draft must be saved successfully.');
+  assert.ok(
+    locationSavedResponse,
+    'The onboarding location draft must be saved successfully.',
+  );
 
-  const persistedDraftResponse = await api(page, 'GET', '/api/onboarding/draft');
-  const persistedDraft = assertStatus(persistedDraftResponse, 200, 'Read persisted onboarding draft');
+  const persistedDraftResponse = await api(
+    page,
+    'GET',
+    '/api/onboarding/draft',
+  );
+  const persistedDraft = assertStatus(
+    persistedDraftResponse,
+    200,
+    'Read persisted onboarding draft',
+  );
   console.log('E2E_ONBOARDING_LOCATION_DRAFT_CHECKED');
-  assert.equal(persistedDraft.draft?.address, expectedAddress, 'The saved draft must preserve the street address exactly.');
-  assert.equal(persistedDraft.draft?.city, 'Porto', 'The saved draft must preserve the city separately.');
+  assert.equal(
+    persistedDraft.draft?.address,
+    expectedAddress,
+    'The saved draft must preserve the street address exactly.',
+  );
+  assert.equal(
+    persistedDraft.draft?.city,
+    'Porto',
+    'The saved draft must preserve the city separately.',
+  );
 
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.locator('#address').waitFor({ state: 'visible', timeout: 15_000 });
@@ -591,70 +758,113 @@ async function createBarbershop(page, owner, suffix) {
     city: await cityField.inputValue(),
   };
   console.log('E2E_ONBOARDING_LOCATION_RESTORED_CHECKED');
-  assert.equal(restoredLocation.address, expectedAddress, 'Reload must restore the street address without appending the city.');
+  assert.equal(
+    restoredLocation.address,
+    expectedAddress,
+    'Reload must restore the street address without appending the city.',
+  );
   assert.equal(restoredLocation.city, 'Porto');
-  await page.locator('form').getByRole('button', { name: 'Continuar', exact: true }).click();
+  await page
+    .locator('form')
+    .getByRole('button', { name: 'Continuar', exact: true })
+    .click();
 
-  const serviceForm = page.locator('form').filter({ has: page.locator('#first-service-name') });
-  assert.equal(await serviceForm.count(), 1, 'Onboarding must render one first-service form.');
+  const serviceForm = page
+    .locator('form')
+    .filter({ has: page.locator('#first-service-name') });
+  assert.equal(
+    await serviceForm.count(),
+    1,
+    'Onboarding must render one first-service form.',
+  );
   const serviceNameInput = serviceForm.locator('input#first-service-name');
-  assert.equal(await serviceNameInput.evaluate((input) => input.type), 'text', 'The service name must be a text input.');
+  assert.equal(
+    await serviceNameInput.evaluate((input) => input.type),
+    'text',
+    'The service name must be a text input.',
+  );
   const serviceNumericInputs = serviceForm.locator('input[type="number"]');
-  assert.equal(await serviceNumericInputs.count(), 2, 'The first-service form must expose exactly two numeric inputs.');
+  assert.equal(
+    await serviceNumericInputs.count(),
+    2,
+    'The first-service form must expose exactly two numeric inputs.',
+  );
   const servicePriceInput = serviceNumericInputs.nth(0);
   const serviceDurationInput = serviceNumericInputs.nth(1);
-  assert.equal(await servicePriceInput.getAttribute('id'), 'price', 'The first numeric input must be the service price.');
-  assert.equal(await serviceDurationInput.getAttribute('id'), 'first-service-duration', 'The second numeric input must be service duration.');
+  assert.equal(
+    await servicePriceInput.getAttribute('id'),
+    'price',
+    'The first numeric input must be the service price.',
+  );
+  assert.equal(
+    await serviceDurationInput.getAttribute('id'),
+    'first-service-duration',
+    'The second numeric input must be service duration.',
+  );
   console.log(
     'E2E_ONBOARDING_SERVICE_INPUT_MAP ' +
-      JSON.stringify(await serviceForm.locator('input').evaluateAll((inputs) =>
-        inputs.map((input) => ({
-          id: input.id,
-          type: input.type,
-          value: input.value,
-          name: input.name,
-        })),
-      )),
+      JSON.stringify(
+        await serviceForm.locator('input').evaluateAll((inputs) =>
+          inputs.map((input) => ({
+            id: input.id,
+            type: input.type,
+            value: input.value,
+            name: input.name,
+          })),
+        ),
+      ),
   );
   const expectedServiceName = 'Corte E2E ' + suffix;
 
   // The "saving" status is intentionally transient and can be missed when a
   // local Supabase write completes in a single browser polling interval.
   // Wait for the actual PUT that contains the complete service snapshot.
-  const serviceDraftSavePromise = page.waitForResponse((response) => {
-    const request = response.request();
-    const url = new URL(response.url());
-    if (
-      url.origin !== baseUrl ||
-      url.pathname !== '/api/onboarding/draft' ||
-      request.method() !== 'PUT' ||
-      !response.ok()
-    ) {
-      return false;
-    }
+  const serviceDraftSavePromise = page
+    .waitForResponse(
+      (response) => {
+        const request = response.request();
+        const url = new URL(response.url());
+        if (
+          url.origin !== baseUrl ||
+          url.pathname !== '/api/onboarding/draft' ||
+          request.method() !== 'PUT' ||
+          !response.ok()
+        ) {
+          return false;
+        }
 
-    try {
-      const payload = JSON.parse(request.postData() || '{}');
-      const serviceSnapshot = {
-        firstServiceName: payload.draft?.firstServiceName,
-        price: payload.draft?.price,
-        firstServiceDuration: payload.draft?.firstServiceDuration,
-      };
-      console.log('E2E_ONBOARDING_SERVICE_DRAFT_CANDIDATE ' + JSON.stringify(serviceSnapshot));
-      return (
-        serviceSnapshot.firstServiceName === expectedServiceName &&
-        serviceSnapshot.price === 25 &&
-        serviceSnapshot.firstServiceDuration === '30'
-      );
-    } catch {
-      return false;
-    }
-  }, { timeout: 15_000 }).catch(() => null);
+        try {
+          const payload = JSON.parse(request.postData() || '{}');
+          const serviceSnapshot = {
+            firstServiceName: payload.draft?.firstServiceName,
+            price: payload.draft?.price,
+            firstServiceDuration: payload.draft?.firstServiceDuration,
+          };
+          console.log(
+            'E2E_ONBOARDING_SERVICE_DRAFT_CANDIDATE ' +
+              JSON.stringify(serviceSnapshot),
+          );
+          return (
+            serviceSnapshot.firstServiceName === expectedServiceName &&
+            serviceSnapshot.price === 25 &&
+            serviceSnapshot.firstServiceDuration === '30'
+          );
+        } catch {
+          return false;
+        }
+      },
+      { timeout: 15_000 },
+    )
+    .catch(() => null);
 
   await serviceNameInput.fill(expectedServiceName);
   await serviceNameInput.blur();
   const serviceNameAfterFill = await serviceNameInput.inputValue();
-  assert.equal(serviceNameAfterFill, expectedServiceName, 'Service name must remain unchanged after its own input event.');
+  assert.equal(
+    serviceNameAfterFill,
+    expectedServiceName,
+    'Service name must remain unchanged after its own input event.',
+  );
 
   await servicePriceInput.fill('25');
   await servicePriceInput.blur();
@@ -662,9 +872,20 @@ async function createBarbershop(page, owner, suffix) {
     name: await serviceNameInput.inputValue(),
     price: await servicePriceInput.inputValue(),
   };
-  console.log('E2E_ONBOARDING_AFTER_PRICE_INPUT ' + JSON.stringify(serviceStateAfterPrice));
-  assert.equal(serviceStateAfterPrice.name, expectedServiceName, 'Editing price must not modify the service name.');
-  assert.equal(serviceStateAfterPrice.price, '25', 'Price input must retain the new value.');
+  console.log(
+    'E2E_ONBOARDING_AFTER_PRICE_INPUT ' +
+      JSON.stringify(serviceStateAfterPrice),
+  );
+  assert.equal(
+    serviceStateAfterPrice.name,
+    expectedServiceName,
+    'Editing price must not modify the service name.',
+  );
+  assert.equal(
+    serviceStateAfterPrice.price,
+    '25',
+    'Price input must retain the new value.',
+  );
 
   await serviceDurationInput.fill('30');
   await serviceDurationInput.blur();
@@ -673,23 +894,45 @@ async function createBarbershop(page, owner, suffix) {
     price: await servicePriceInput.inputValue(),
     duration: await serviceDurationInput.inputValue(),
   };
-  console.log('E2E_ONBOARDING_SERVICE_INPUTS_CHECKED ' + JSON.stringify(serviceInputState));
+  console.log(
+    'E2E_ONBOARDING_SERVICE_INPUTS_CHECKED ' +
+      JSON.stringify(serviceInputState),
+  );
   assert.equal(serviceInputState.name, expectedServiceName);
   assert.equal(serviceInputState.price, '25');
   assert.equal(serviceInputState.duration, '30');
 
   const serviceSavedResponse = await serviceDraftSavePromise;
-  assert.ok(serviceSavedResponse, 'The first-service draft must be saved with the expected name, price and duration.');
+  assert.ok(
+    serviceSavedResponse,
+    'The first-service draft must be saved with the expected name, price and duration.',
+  );
 
-  const savedServiceDraftResponse = await api(page, 'GET', '/api/onboarding/draft');
-  const savedServiceDraft = assertStatus(savedServiceDraftResponse, 200, 'Read first-service draft');
-  assert.equal(savedServiceDraft.draft?.firstServiceName, serviceInputState.name);
+  const savedServiceDraftResponse = await api(
+    page,
+    'GET',
+    '/api/onboarding/draft',
+  );
+  const savedServiceDraft = assertStatus(
+    savedServiceDraftResponse,
+    200,
+    'Read first-service draft',
+  );
+  assert.equal(
+    savedServiceDraft.draft?.firstServiceName,
+    serviceInputState.name,
+  );
   assert.equal(savedServiceDraft.draft?.price, 25);
   assert.equal(savedServiceDraft.draft?.firstServiceDuration, '30');
 
   const formState = await serviceForm.evaluate((form) => {
     const invalidFields = Array.from(form.elements)
-      .filter((element) => element instanceof HTMLInputElement && element.willValidate && !element.checkValidity())
+      .filter(
+        (element) =>
+          element instanceof HTMLInputElement &&
+          element.willValidate &&
+          !element.checkValidity(),
+      )
       .map((element) => element.id || element.name || element.type);
     return {
       valid: form.checkValidity(),
@@ -697,9 +940,19 @@ async function createBarbershop(page, owner, suffix) {
       submitEnabled: !form.querySelector('button[type="submit"]')?.disabled,
     };
   });
-  console.log('E2E_ONBOARDING_SERVICE_FORM_VALIDITY ' + JSON.stringify(formState));
-  assert.equal(formState.valid, true, 'First-service form must be natively valid before submitting.');
-  assert.equal(formState.submitEnabled, true, 'First-service submit button must be enabled.');
+  console.log(
+    'E2E_ONBOARDING_SERVICE_FORM_VALIDITY ' + JSON.stringify(formState),
+  );
+  assert.equal(
+    formState.valid,
+    true,
+    'First-service form must be natively valid before submitting.',
+  );
+  assert.equal(
+    formState.submitEnabled,
+    true,
+    'First-service submit button must be enabled.',
+  );
 
   await serviceForm.locator('button[type="submit"]').click();
 
@@ -708,7 +961,9 @@ async function createBarbershop(page, owner, suffix) {
     await mondayDayOff.waitFor({ state: 'visible', timeout: 15_000 });
   } catch {
     const currentScreen = await page.locator('body').innerText();
-    const validationMessages = await page.locator('[data-sonner-toast]').allTextContents();
+    const validationMessages = await page
+      .locator('[data-sonner-toast]')
+      .allTextContents();
     throw new Error(
       'Onboarding did not reach the weekly schedule step. Validation: ' +
         validationMessages.join(' | ').slice(0, 400) +
@@ -719,21 +974,40 @@ async function createBarbershop(page, owner, suffix) {
   if (await mondayDayOff.isChecked()) await mondayDayOff.uncheck();
   await page.locator('#onboarding-monday-start').fill('09:00');
   await page.locator('#onboarding-monday-end').fill('19:00');
-  await page.locator('form').getByRole('button', { name: 'Continuar', exact: true }).click();
+  await page
+    .locator('form')
+    .getByRole('button', { name: 'Continuar', exact: true })
+    .click();
 
   await page.locator('#tags').fill('e2e, teste');
-  const createResponsePromise = page.waitForResponse((response) => {
-    const url = new URL(response.url());
-    return url.pathname === '/api/onboarding/create' && response.request().method() === 'POST';
-  }, { timeout: 30_000 });
-  await page.getByRole('button', { name: 'Criar a minha barbearia', exact: true }).click();
+  const createResponsePromise = page.waitForResponse(
+    (response) => {
+      const url = new URL(response.url());
+      return (
+        url.pathname === '/api/onboarding/create' &&
+        response.request().method() === 'POST'
+      );
+    },
+    { timeout: 30_000 },
+  );
+  await page
+    .getByRole('button', { name: 'Criar a minha barbearia', exact: true })
+    .click();
   const createResponse = await createResponsePromise;
   const result = await createResponse.json();
-  assert.equal(createResponse.status(), 200, 'Browser onboarding API must return HTTP 200.');
+  assert.equal(
+    createResponse.status(),
+    200,
+    'Browser onboarding API must return HTTP 200.',
+  );
   assert.equal(result.success, true);
   assert.equal(result.persisted, true);
   assert.ok(result.barbershopId && result.serviceId && result.professionalId);
-  await page.waitForFunction(() => window.location.pathname === '/dashboard', undefined, { timeout: 30_000 });
+  await page.waitForFunction(
+    () => window.location.pathname === '/dashboard',
+    undefined,
+    { timeout: 30_000 },
+  );
   createdBarbershopIds.add(result.barbershopId);
 
   const assignment = await admin.rpc('set_barbershop_plan_assignment', {
@@ -751,7 +1025,10 @@ async function createBarbershop(page, owner, suffix) {
     .eq('barbershop_id', result.barbershopId)
     .maybeSingle();
   assert.ifError(shopError);
-  assert.ok(shop && shop.id && shop.slug && shop.is_active, 'Public profile for ' + suffix + ' was not persisted.');
+  assert.ok(
+    shop && shop.id && shop.slug && shop.is_active,
+    'Public profile for ' + suffix + ' was not persisted.',
+  );
 
   const { data: service, error: serviceError } = await admin
     .from('services')
@@ -785,7 +1062,15 @@ async function createBarbershop(page, owner, suffix) {
 
 async function createLocationFixture(shop, slug, name, timezone, isDefault) {
   const weeklySchedule = Object.fromEntries(
-    ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map((day) => [
+    [
+      'monday',
+      'tuesday',
+      'wednesday',
+      'thursday',
+      'friday',
+      'saturday',
+      'sunday',
+    ].map((day) => [
       day,
       {
         day_off: false,
@@ -817,36 +1102,54 @@ async function createLocationFixture(shop, slug, name, timezone, isDefault) {
     .eq('slug', slug)
     .single();
   assert.ifError(locationError);
-  assert.ok(location?.id, 'Atomic location creation must persist a location row.');
+  assert.ok(
+    location?.id,
+    'Atomic location creation must persist a location row.',
+  );
 
   const [serviceAssignment, professionalAssignment] = await Promise.all([
-    admin.from('location_services').upsert({
-      barbershop_id: shop.id,
-      location_id: location.id,
-      service_id: shop.serviceId,
-      active: true,
-    }, { onConflict: 'barbershop_id,service_id,location_id' }),
-    admin.from('professional_locations').upsert({
-      barbershop_id: shop.id,
-      location_id: location.id,
-      professional_id: shop.professionalId,
-      active: true,
-      is_primary: isDefault,
-    }, { onConflict: 'barbershop_id,professional_id,location_id' }),
+    admin.from('location_services').upsert(
+      {
+        barbershop_id: shop.id,
+        location_id: location.id,
+        service_id: shop.serviceId,
+        active: true,
+      },
+      { onConflict: 'barbershop_id,service_id,location_id' },
+    ),
+    admin.from('professional_locations').upsert(
+      {
+        barbershop_id: shop.id,
+        location_id: location.id,
+        professional_id: shop.professionalId,
+        active: true,
+        is_primary: isDefault,
+      },
+      { onConflict: 'barbershop_id,professional_id,location_id' },
+    ),
   ]);
   assert.ifError(serviceAssignment.error);
   assert.ifError(professionalAssignment.error);
   if (isDefault) {
-    const { data: primaryAssignments, error: primaryAssignmentsError } = await admin
-      .from('professional_locations')
-      .select('location_id')
-      .eq('barbershop_id', shop.id)
-      .eq('professional_id', shop.professionalId)
-      .eq('active', true)
-      .eq('is_primary', true);
+    const { data: primaryAssignments, error: primaryAssignmentsError } =
+      await admin
+        .from('professional_locations')
+        .select('location_id')
+        .eq('barbershop_id', shop.id)
+        .eq('professional_id', shop.professionalId)
+        .eq('active', true)
+        .eq('is_primary', true);
     assert.ifError(primaryAssignmentsError);
-    assert.equal(primaryAssignments?.length, 1, 'Each professional must have exactly one active primary location.');
-    assert.equal(primaryAssignments?.[0]?.location_id, location.id, 'The default location must be the professional primary location.');
+    assert.equal(
+      primaryAssignments?.length,
+      1,
+      'Each professional must have exactly one active primary location.',
+    );
+    assert.equal(
+      primaryAssignments?.[0]?.location_id,
+      location.id,
+      'The default location must be the professional primary location.',
+    );
   }
   return location;
 }
@@ -856,15 +1159,30 @@ async function joinWithInvite(browser, identity, inviteValue, label) {
   const redirectPath = '/onboarding?invite=' + encodeURIComponent(inviteValue);
   await login(page, identity, redirectPath);
   const current = new URL(page.url());
-  assert.equal(current.pathname, '/onboarding', label + ' did not return to onboarding after login.');
-  assert.equal(current.searchParams.get('invite'), inviteValue, label + ' invite was not preserved through authentication.');
+  assert.equal(
+    current.pathname,
+    '/onboarding',
+    label + ' did not return to onboarding after login.',
+  );
+  assert.equal(
+    current.searchParams.get('invite'),
+    inviteValue,
+    label + ' invite was not preserved through authentication.',
+  );
   await page.waitForFunction(
-    () => Boolean(document.querySelector('#invite-code') && document.querySelector('#invite-code').value),
+    () =>
+      Boolean(
+        document.querySelector('#invite-code') &&
+        document.querySelector('#invite-code').value,
+      ),
     undefined,
     { timeout: 10_000 },
   );
   const visibleValue = await page.locator('#invite-code').inputValue();
-  assert.ok(visibleValue.startsWith('SIL-'), label + ' invite link/QR token was not prefilled.');
+  assert.ok(
+    visibleValue.startsWith('SIL-'),
+    label + ' invite link/QR token was not prefilled.',
+  );
   await page.getByRole('button', { name: 'Continuar com convite' }).click();
   await page.waitForFunction(
     () => window.location.pathname === '/dashboard',
@@ -894,43 +1212,73 @@ function nextWorkingDate() {
 
 let publicBookingIpSequence = 1;
 
-async function createPublicBooking(page, shop, date, slot, label, prepayment, locationId) {
+async function createPublicBooking(
+  page,
+  shop,
+  date,
+  slot,
+  label,
+  prepayment,
+  locationId,
+) {
   // Isolate independent synthetic bookings from the shared persistent rate
   // limiter used by the local production-mode E2E server.
   const testIp = `198.51.100.${publicBookingIpSequence++}`;
-  const response = await api(page, 'POST', '/api/bookings', {
-    shopId: shop.shopId,
-    service: shop.serviceId,
-    date,
-    slot,
-    professionalId: shop.professionalId,
-    ...(locationId ? { locationId } : {}),
-    customerName: 'Cliente E2E ' + label,
-    customerPhone: '912345678',
-    customerEmail: 'customer-' + label + '-' + runId + '@e2e.invalid',
-    customerBirthDate: '1990-02-03',
-    ...(prepayment ? { prepayment: true } : {}),
-  }, { 'x-real-ip': testIp });
+  const response = await api(
+    page,
+    'POST',
+    '/api/bookings',
+    {
+      shopId: shop.shopId,
+      service: shop.serviceId,
+      date,
+      slot,
+      professionalId: shop.professionalId,
+      ...(locationId ? { locationId } : {}),
+      customerName: 'Cliente E2E ' + label,
+      customerPhone: '912345678',
+      customerEmail: 'customer-' + label + '-' + runId + '@e2e.invalid',
+      customerBirthDate: '1990-02-03',
+      ...(prepayment ? { prepayment: true } : {}),
+    },
+    { 'x-real-ip': testIp },
+  );
   const result = assertStatus(response, 201, 'Public booking ' + label);
   assert.equal(result.success, true);
-  assert.ok(result.booking && result.booking.id, 'Public booking did not return an appointment id.');
+  assert.ok(
+    result.booking && result.booking.id,
+    'Public booking did not return an appointment id.',
+  );
   return result;
 }
 
 async function assertTenantCannotAccess(page, appointmentId, label) {
-  const activity = await api(page, 'GET', '/api/appointments/' + appointmentId + '/activity');
+  const activity = await api(
+    page,
+    'GET',
+    '/api/appointments/' + appointmentId + '/activity',
+  );
   assertStatus(activity, 404, label + ' activity isolation');
 
-  const reschedule = await api(page, 'PATCH', '/api/appointments/' + appointmentId + '/reschedule', {
-    date: nextWorkingDate(),
-    time: '12:00',
-  });
+  const reschedule = await api(
+    page,
+    'PATCH',
+    '/api/appointments/' + appointmentId + '/reschedule',
+    {
+      date: nextWorkingDate(),
+      time: '12:00',
+    },
+  );
   assert.ok(
     [404, 409].includes(reschedule.status),
     label + ' reschedule must not expose another tenant appointment.',
   );
 
-  const confirm = await api(page, 'POST', '/api/appointments/' + appointmentId + '/confirm');
+  const confirm = await api(
+    page,
+    'POST',
+    '/api/appointments/' + appointmentId + '/confirm',
+  );
   assert.equal(confirm.status, 404, label + ' confirmation isolation');
 }
 
@@ -983,7 +1331,11 @@ async function main() {
       'Location creation must reject incomplete/invalid weekly schedule contracts.',
     );
     const singleLocationShopB = await createLocationFixture(
-      shopB, 'e2e-' + runId + '-single', 'E2E Single Location ' + runId, 'Europe/Lisbon', true,
+      shopB,
+      'e2e-' + runId + '-single',
+      'E2E Single Location ' + runId,
+      'Europe/Lisbon',
+      true,
     );
 
     const { data: shopALocations, error: shopALocationsError } = await admin
@@ -993,7 +1345,8 @@ async function main() {
       .eq('active', true)
       .order('name', { ascending: true });
     assert.ifError(shopALocationsError);
-    let shopALocation = (shopALocations ?? []).find((location) => location.is_default) ??
+    let shopALocation =
+      (shopALocations ?? []).find((location) => location.is_default) ??
       ((shopALocations ?? []).length === 1 ? shopALocations[0] : null);
     if ((shopALocations ?? []).length === 0) {
       shopALocation = await createLocationFixture(
@@ -1004,51 +1357,79 @@ async function main() {
         true,
       );
     }
-    assert.ok(shopALocation?.id, 'Tenant A must have one active location for location-aware booking tests.');
+    assert.ok(
+      shopALocation?.id,
+      'Tenant A must have one active location for location-aware booking tests.',
+    );
     assert.equal(
       (shopALocations ?? []).length <= 1,
       true,
       'The baseline concurrency fixture must remain a single-location tenant.',
     );
     shopA.locationId = shopALocation.id;
-    const [shopAServiceAssignment, shopAProfessionalAssignment] = await Promise.all([
-      admin.from('location_services').upsert({
-        barbershop_id: shopA.id,
-        location_id: shopA.locationId,
-        service_id: shopA.serviceId,
-        active: true,
-      }, { onConflict: 'barbershop_id,service_id,location_id' }),
-      admin.from('professional_locations').upsert({
-        barbershop_id: shopA.id,
-        location_id: shopA.locationId,
-        professional_id: shopA.professionalId,
-        active: true,
-        is_primary: true,
-      }, { onConflict: 'barbershop_id,professional_id,location_id' }),
-    ]);
+    const [shopAServiceAssignment, shopAProfessionalAssignment] =
+      await Promise.all([
+        admin.from('location_services').upsert(
+          {
+            barbershop_id: shopA.id,
+            location_id: shopA.locationId,
+            service_id: shopA.serviceId,
+            active: true,
+          },
+          { onConflict: 'barbershop_id,service_id,location_id' },
+        ),
+        admin.from('professional_locations').upsert(
+          {
+            barbershop_id: shopA.id,
+            location_id: shopA.locationId,
+            professional_id: shopA.professionalId,
+            active: true,
+            is_primary: true,
+          },
+          { onConflict: 'barbershop_id,professional_id,location_id' },
+        ),
+      ]);
     assert.ifError(shopAServiceAssignment.error);
     assert.ifError(shopAProfessionalAssignment.error);
 
-    const initialCapability = await admin.rpc('replace_professional_service_assignments', {
-      p_barbershop_id: shopA.id,
-      p_professional_id: shopA.professionalId,
-      p_service_ids: [shopA.serviceId],
-    });
+    const initialCapability = await admin.rpc(
+      'replace_professional_service_assignments',
+      {
+        p_barbershop_id: shopA.id,
+        p_professional_id: shopA.professionalId,
+        p_service_ids: [shopA.serviceId],
+      },
+    );
     assert.ifError(initialCapability.error);
     const singleLocationBookingData = assertStatus(
-      await api(pageA, 'GET', '/api/shops/' + shopA.shopId + '/booking-data?date=' +
-        encodeURIComponent(nextWorkingDate()) + '&serviceId=' + encodeURIComponent(shopA.serviceId)),
+      await api(
+        pageA,
+        'GET',
+        '/api/shops/' +
+          shopA.shopId +
+          '/booking-data?date=' +
+          encodeURIComponent(nextWorkingDate()) +
+          '&serviceId=' +
+          encodeURIComponent(shopA.serviceId),
+      ),
       200,
       'Public availability infers the only active default location',
     );
-    assert.equal(singleLocationBookingData.selectedLocationId, shopA.locationId);
+    assert.equal(
+      singleLocationBookingData.selectedLocationId,
+      shopA.locationId,
+    );
     assert.equal(singleLocationBookingData.requiresLocationSelection, false);
     assert.equal(
-      singleLocationBookingData.professionals.some((item) => item.id === shopA.professionalId),
+      singleLocationBookingData.professionals.some(
+        (item) => item.id === shopA.professionalId,
+      ),
       true,
       'The default single location must retain its assigned professional when inferred.',
     );
-    report('Public booking infers a single default location and preserves its assigned professional.');
+    report(
+      'Public booking infers a single default location and preserves its assigned professional.',
+    );
 
     // Smart waitlist database-backed isolation + worker race fixture.
     // The test uses only the disposable local Supabase created by isolated-e2e.yml.
@@ -1076,7 +1457,9 @@ async function main() {
       '23503',
       'Composite tenant/location foreign keys must reject a service assignment into another tenant.',
     );
-    report('Database composite constraints reject cross-tenant location assignments.');
+    report(
+      'Database composite constraints reject cross-tenant location assignments.',
+    );
 
     const waitlistDate = nextWorkingDate();
     const waitlistSlot = '18:00';
@@ -1084,38 +1467,49 @@ async function main() {
       wrongLocation: 'waitlist-a-' + runId + '@e2e.invalid',
       matchingLocation: 'waitlist-b-' + runId + '@e2e.invalid',
     };
-    const waitlistRows = await admin.from('booking_waitlist').insert([
-      {
-        barbershop_id: shopA.id,
-        shop_id: shopA.shopId,
-        service_id: shopA.serviceId,
-        professional_id: shopA.professionalId,
-        location_id: shopA.locationId,
-        customer_name: 'Waitlist Wrong Location ' + runId,
-        customer_email: waitlistEmails.wrongLocation,
-        customer_phone: '912345678',
-        preferred_date: waitlistDate,
-        consented_at: new Date().toISOString(),
-        status: 'waiting',
-      },
-      {
-        barbershop_id: shopA.id,
-        shop_id: shopA.shopId,
-        service_id: shopA.serviceId,
-        professional_id: shopA.professionalId,
-        location_id: waitlistLocationB.id,
-        customer_name: 'Waitlist Matching Location ' + runId,
-        customer_email: waitlistEmails.matchingLocation,
-        customer_phone: '912345678',
-        preferred_date: waitlistDate,
-        consented_at: new Date().toISOString(),
-        status: 'waiting',
-      },
-    ]).select('id,location_id,customer_email');
+    const waitlistRows = await admin
+      .from('booking_waitlist')
+      .insert([
+        {
+          barbershop_id: shopA.id,
+          shop_id: shopA.shopId,
+          service_id: shopA.serviceId,
+          professional_id: shopA.professionalId,
+          location_id: shopA.locationId,
+          customer_name: 'Waitlist Wrong Location ' + runId,
+          customer_email: waitlistEmails.wrongLocation,
+          customer_phone: '912345678',
+          preferred_date: waitlistDate,
+          consented_at: new Date().toISOString(),
+          status: 'waiting',
+        },
+        {
+          barbershop_id: shopA.id,
+          shop_id: shopA.shopId,
+          service_id: shopA.serviceId,
+          professional_id: shopA.professionalId,
+          location_id: waitlistLocationB.id,
+          customer_name: 'Waitlist Matching Location ' + runId,
+          customer_email: waitlistEmails.matchingLocation,
+          customer_phone: '912345678',
+          preferred_date: waitlistDate,
+          consented_at: new Date().toISOString(),
+          status: 'waiting',
+        },
+      ])
+      .select('id,location_id,customer_email');
     assert.ifError(waitlistRows.error);
-    assert.equal(waitlistRows.data?.length, 2, 'Both location-scoped waitlist fixtures must persist.');
-    const wrongLocationWaitlist = waitlistRows.data.find((entry) => entry.location_id === shopA.locationId);
-    const matchingLocationWaitlist = waitlistRows.data.find((entry) => entry.location_id === waitlistLocationB.id);
+    assert.equal(
+      waitlistRows.data?.length,
+      2,
+      'Both location-scoped waitlist fixtures must persist.',
+    );
+    const wrongLocationWaitlist = waitlistRows.data.find(
+      (entry) => entry.location_id === shopA.locationId,
+    );
+    const matchingLocationWaitlist = waitlistRows.data.find(
+      (entry) => entry.location_id === waitlistLocationB.id,
+    );
     assert.ok(wrongLocationWaitlist?.id && matchingLocationWaitlist?.id);
 
     const cancelledSlotBooking = await createPublicBooking(
@@ -1168,11 +1562,24 @@ async function main() {
       matchingLocationWaitlist.id,
       'A vacancy at location B must never be offered to the waiting customer at location A.',
     );
-    const [wrongLocationState, matchingLocationState, vacancyState] = await Promise.all([
-      admin.from('booking_waitlist').select('status').eq('id', wrongLocationWaitlist.id).single(),
-      admin.from('booking_waitlist').select('status').eq('id', matchingLocationWaitlist.id).single(),
-      admin.from('booking_waitlist_vacancies').select('status,waitlist_id').eq('id', waitlistVacancy.id).single(),
-    ]);
+    const [wrongLocationState, matchingLocationState, vacancyState] =
+      await Promise.all([
+        admin
+          .from('booking_waitlist')
+          .select('status')
+          .eq('id', wrongLocationWaitlist.id)
+          .single(),
+        admin
+          .from('booking_waitlist')
+          .select('status')
+          .eq('id', matchingLocationWaitlist.id)
+          .single(),
+        admin
+          .from('booking_waitlist_vacancies')
+          .select('status,waitlist_id')
+          .eq('id', waitlistVacancy.id)
+          .single(),
+      ]);
     assert.ifError(wrongLocationState.error);
     assert.ifError(matchingLocationState.error);
     assert.ifError(vacancyState.error);
@@ -1182,12 +1589,19 @@ async function main() {
     assert.equal(vacancyState.data.waitlist_id, matchingLocationWaitlist.id);
     // Exercise the durable push outbox state machine independently from
     // email delivery. No external push provider or production credentials are used.
-    const emailAccepted = await admin.rpc('complete_booking_waitlist_offer_delivery', {
-      p_vacancy_id: waitlistVacancy.id,
-      p_waitlist_id: matchingLocationWaitlist.id,
-    });
+    const emailAccepted = await admin.rpc(
+      'complete_booking_waitlist_offer_delivery',
+      {
+        p_vacancy_id: waitlistVacancy.id,
+        p_waitlist_id: matchingLocationWaitlist.id,
+      },
+    );
     assert.ifError(emailAccepted.error);
-    assert.equal(emailAccepted.data, true, 'The email acceptance transition must activate the offer.');
+    assert.equal(
+      emailAccepted.data,
+      true,
+      'The email acceptance transition must activate the offer.',
+    );
 
     const pushQueueInsert = await admin
       .from('booking_waitlist_push_deliveries')
@@ -1215,7 +1629,11 @@ async function main() {
       ...(pushWorkerOne.data ?? []),
       ...(pushWorkerTwo.data ?? []),
     ];
-    assert.equal(pushClaims.length, 1, 'Concurrent push workers must claim one delivery exactly once.');
+    assert.equal(
+      pushClaims.length,
+      1,
+      'Concurrent push workers must claim one delivery exactly once.',
+    );
     assert.equal(pushClaims[0].delivery_id, pushQueueInsert.data.id);
     assert.equal(pushClaims[0].waitlist_id, matchingLocationWaitlist.id);
 
@@ -1224,10 +1642,13 @@ async function main() {
       .update({ waitlist_id: wrongLocationWaitlist.id })
       .eq('id', pushQueueInsert.data.id);
     assert.ifError(simulateNewOfferOwner.error);
-    const stalePushCompletion = await admin.rpc('complete_booking_waitlist_push_delivery', {
-      p_delivery_id: pushQueueInsert.data.id,
-      p_waitlist_id: matchingLocationWaitlist.id,
-    });
+    const stalePushCompletion = await admin.rpc(
+      'complete_booking_waitlist_push_delivery',
+      {
+        p_delivery_id: pushQueueInsert.data.id,
+        p_waitlist_id: matchingLocationWaitlist.id,
+      },
+    );
     assert.ifError(stalePushCompletion.error);
     assert.equal(
       stalePushCompletion.data,
@@ -1261,46 +1682,81 @@ async function main() {
       .eq('id', pushQueueInsert.data.id);
     assert.ifError(makeRetryDue.error);
 
-    const pushRetry = await admin.rpc('claim_booking_waitlist_push_deliveries', {
-      p_batch_size: 1,
-    });
+    const pushRetry = await admin.rpc(
+      'claim_booking_waitlist_push_deliveries',
+      {
+        p_batch_size: 1,
+      },
+    );
     assert.ifError(pushRetry.error);
-    assert.equal(pushRetry.data?.length, 1, 'A failed push must be reclaimable after its backoff.');
+    assert.equal(
+      pushRetry.data?.length,
+      1,
+      'A failed push must be reclaimable after its backoff.',
+    );
     assert.equal(pushRetry.data[0].attempts, 2);
-    const pushCompleted = await admin.rpc('complete_booking_waitlist_push_delivery', {
-      p_delivery_id: pushQueueInsert.data.id,
-      p_waitlist_id: matchingLocationWaitlist.id,
-    });
+    const pushCompleted = await admin.rpc(
+      'complete_booking_waitlist_push_delivery',
+      {
+        p_delivery_id: pushQueueInsert.data.id,
+        p_waitlist_id: matchingLocationWaitlist.id,
+      },
+    );
     assert.ifError(pushCompleted.error);
     assert.equal(pushCompleted.data, true);
-    const pushAfterCompletion = await admin.rpc('claim_booking_waitlist_push_deliveries', {
-      p_batch_size: 1,
-    });
+    const pushAfterCompletion = await admin.rpc(
+      'claim_booking_waitlist_push_deliveries',
+      {
+        p_batch_size: 1,
+      },
+    );
     assert.ifError(pushAfterCompletion.error);
-    assert.equal(pushAfterCompletion.data?.length, 0, 'A completed push must not be delivered again.');
+    assert.equal(
+      pushAfterCompletion.data?.length,
+      0,
+      'A completed push must not be delivered again.',
+    );
 
     // Expired priority offers are retired before any worker can reclaim them.
     const expireOffer = await Promise.all([
-      admin.from('booking_waitlist').update({
-        offer_expires_at: new Date(Date.now() - 1_000).toISOString(),
-      }).eq('id', matchingLocationWaitlist.id),
-      admin.from('booking_waitlist_vacancies').update({
-        offer_expires_at: new Date(Date.now() - 1_000).toISOString(),
-      }).eq('id', waitlistVacancy.id),
+      admin
+        .from('booking_waitlist')
+        .update({
+          offer_expires_at: new Date(Date.now() - 1_000).toISOString(),
+        })
+        .eq('id', matchingLocationWaitlist.id),
+      admin
+        .from('booking_waitlist_vacancies')
+        .update({
+          offer_expires_at: new Date(Date.now() - 1_000).toISOString(),
+        })
+        .eq('id', waitlistVacancy.id),
     ]);
     assert.ifError(expireOffer[0].error);
     assert.ifError(expireOffer[1].error);
-    const recoveredOffers = await admin.rpc('recover_stale_booking_waitlist_offers');
+    const recoveredOffers = await admin.rpc(
+      'recover_stale_booking_waitlist_offers',
+    );
     assert.ifError(recoveredOffers.error);
     const [expiredEntry, expiredVacancy] = await Promise.all([
-      admin.from('booking_waitlist').select('status').eq('id', matchingLocationWaitlist.id).single(),
-      admin.from('booking_waitlist_vacancies').select('status').eq('id', waitlistVacancy.id).single(),
+      admin
+        .from('booking_waitlist')
+        .select('status')
+        .eq('id', matchingLocationWaitlist.id)
+        .single(),
+      admin
+        .from('booking_waitlist_vacancies')
+        .select('status')
+        .eq('id', waitlistVacancy.id)
+        .single(),
     ]);
     assert.ifError(expiredEntry.error);
     assert.ifError(expiredVacancy.error);
     assert.equal(expiredEntry.data.status, 'expired');
     assert.equal(expiredVacancy.data.status, 'pending');
-    report('Waitlist push outbox is idempotent under worker races, retries provider timeouts, and stops after success; expired offers are recovered safely.');
+    report(
+      'Waitlist push outbox is idempotent under worker races, retries provider timeouts, and stops after success; expired offers are recovered safely.',
+    );
 
     // The offer is a priority invitation, not a reservation hold. Two public
     // booking requests still race through the atomic booking path; only one wins.
@@ -1320,14 +1776,18 @@ async function main() {
       api(pageA, 'POST', '/api/bookings', bookingRacePayload('one')),
       api(pageB, 'POST', '/api/bookings', bookingRacePayload('two')),
     ]);
-    const bookingRaceWinners = bookingRace.filter((result) => result.status === 201);
+    const bookingRaceWinners = bookingRace.filter(
+      (result) => result.status === 201,
+    );
     assert.equal(
       bookingRaceWinners.length,
       1,
       'Exactly one concurrent public booking request may reserve the offered slot.',
     );
     assert.ok(
-      bookingRace.every((result) => result.status === 201 || [400, 409].includes(result.status)),
+      bookingRace.every(
+        (result) => result.status === 201 || [400, 409].includes(result.status),
+      ),
       'The losing booking request must receive a normal unavailable-slot response.',
     );
     const { data: raceAppointments, error: raceAppointmentsError } = await admin
@@ -1339,8 +1799,14 @@ async function main() {
       .eq('date_hour', waitlistVacancy.slot_starts_at)
       .in('status', ['pending', 'scheduled']);
     assert.ifError(raceAppointmentsError);
-    assert.equal(raceAppointments?.length, 1, 'The database must persist exactly one appointment for the contested slot.');
-    report('Concurrent public booking requests persist exactly one appointment for the same location, professional and instant.');
+    assert.equal(
+      raceAppointments?.length,
+      1,
+      'The database must persist exactly one appointment for the contested slot.',
+    );
+    report(
+      'Concurrent public booking requests persist exactly one appointment for the same location, professional and instant.',
+    );
 
     const createCancelledWaitlistFixture = async (slot, label) => {
       const booking = await createPublicBooking(
@@ -1387,7 +1853,10 @@ async function main() {
       return { entryId: entry.id, vacancyId: vacancy.id };
     };
 
-    const blockedFixture = await createCancelledWaitlistFixture('16:00', 'schedule-block');
+    const blockedFixture = await createCancelledWaitlistFixture(
+      '16:00',
+      'schedule-block',
+    );
     const scheduleBlock = await admin
       .from('schedule_blocks')
       .insert({
@@ -1407,7 +1876,9 @@ async function main() {
     });
     assert.ifError(blockedClaim.error);
     assert.equal(
-      (blockedClaim.data ?? []).some((event) => event.vacancy_id === blockedFixture.vacancyId),
+      (blockedClaim.data ?? []).some(
+        (event) => event.vacancy_id === blockedFixture.vacancyId,
+      ),
       false,
       'A schedule-blocked vacancy must never be offered.',
     );
@@ -1428,15 +1899,28 @@ async function main() {
       .eq('barbershop_id', shopA.id);
     assert.ifError(removeScheduleBlock.error);
 
-    const breakFixture = await createCancelledWaitlistFixture('17:00', 'break-interval');
-    const { data: locationBeforeBreak, error: locationBeforeBreakError } = await admin
-      .from('locations')
-      .select('weekly_schedule')
-      .eq('id', waitlistLocationB.id)
-      .single();
+    const breakFixture = await createCancelledWaitlistFixture(
+      '17:00',
+      'break-interval',
+    );
+    const { data: locationBeforeBreak, error: locationBeforeBreakError } =
+      await admin
+        .from('locations')
+        .select('weekly_schedule')
+        .eq('id', waitlistLocationB.id)
+        .single();
     assert.ifError(locationBeforeBreakError);
-    const weekdayKeys = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-    const breakDayKey = weekdayKeys[new Date(waitlistDate + 'T12:00:00.000Z').getUTCDay()];
+    const weekdayKeys = [
+      'sunday',
+      'monday',
+      'tuesday',
+      'wednesday',
+      'thursday',
+      'friday',
+      'saturday',
+    ];
+    const breakDayKey =
+      weekdayKeys[new Date(waitlistDate + 'T12:00:00.000Z').getUTCDay()];
     const scheduleWithBreak = {
       ...locationBeforeBreak.weekly_schedule,
       [breakDayKey]: {
@@ -1454,7 +1938,9 @@ async function main() {
     });
     assert.ifError(breakClaim.error);
     assert.equal(
-      (breakClaim.data ?? []).some((event) => event.vacancy_id === breakFixture.vacancyId),
+      (breakClaim.data ?? []).some(
+        (event) => event.vacancy_id === breakFixture.vacancyId,
+      ),
       false,
       'A vacancy overlapping a location break must not be offered.',
     );
@@ -1471,18 +1957,26 @@ async function main() {
       .eq('id', waitlistLocationB.id);
     assert.ifError(restoreBreaks.error);
 
-    const inactiveLocationFixture = await createCancelledWaitlistFixture('13:00', 'inactive-location');
+    const inactiveLocationFixture = await createCancelledWaitlistFixture(
+      '13:00',
+      'inactive-location',
+    );
     const deactivateLocation = await admin
       .from('locations')
       .update({ active: false })
       .eq('id', waitlistLocationB.id);
     assert.ifError(deactivateLocation.error);
-    const inactiveLocationClaim = await admin.rpc('claim_booking_waitlist_vacancies', {
-      p_batch_size: 5,
-    });
+    const inactiveLocationClaim = await admin.rpc(
+      'claim_booking_waitlist_vacancies',
+      {
+        p_batch_size: 5,
+      },
+    );
     assert.ifError(inactiveLocationClaim.error);
     assert.equal(
-      (inactiveLocationClaim.data ?? []).some((event) => event.vacancy_id === inactiveLocationFixture.vacancyId),
+      (inactiveLocationClaim.data ?? []).some(
+        (event) => event.vacancy_id === inactiveLocationFixture.vacancyId,
+      ),
       false,
       'An inactive location must not produce a waitlist offer.',
     );
@@ -1500,11 +1994,17 @@ async function main() {
     assert.ifError(reactivateLocation.error);
     const retireInactiveLocationVacancy = await admin
       .from('booking_waitlist_vacancies')
-      .update({ status: 'completed', last_error: 'E2E inactive-location assertion complete' })
+      .update({
+        status: 'completed',
+        last_error: 'E2E inactive-location assertion complete',
+      })
       .eq('id', inactiveLocationFixture.vacancyId);
     assert.ifError(retireInactiveLocationVacancy.error);
 
-    const unassignedProfessionalFixture = await createCancelledWaitlistFixture('12:00', 'unassigned-professional');
+    const unassignedProfessionalFixture = await createCancelledWaitlistFixture(
+      '12:00',
+      'unassigned-professional',
+    );
     const unassignProfessional = await admin
       .from('professional_locations')
       .update({ active: false })
@@ -1512,12 +2012,17 @@ async function main() {
       .eq('location_id', waitlistLocationB.id)
       .eq('professional_id', shopA.professionalId);
     assert.ifError(unassignProfessional.error);
-    const unassignedProfessionalClaim = await admin.rpc('claim_booking_waitlist_vacancies', {
-      p_batch_size: 5,
-    });
+    const unassignedProfessionalClaim = await admin.rpc(
+      'claim_booking_waitlist_vacancies',
+      {
+        p_batch_size: 5,
+      },
+    );
     assert.ifError(unassignedProfessionalClaim.error);
     assert.equal(
-      (unassignedProfessionalClaim.data ?? []).some((event) => event.vacancy_id === unassignedProfessionalFixture.vacancyId),
+      (unassignedProfessionalClaim.data ?? []).some(
+        (event) => event.vacancy_id === unassignedProfessionalFixture.vacancyId,
+      ),
       false,
       'A professional no longer assigned to the vacancy location must not receive an offer.',
     );
@@ -1536,7 +2041,10 @@ async function main() {
       .eq('professional_id', shopA.professionalId);
     assert.ifError(reassignProfessional.error);
 
-    const disabledFixture = await createCancelledWaitlistFixture('15:00', 'booking-disabled');
+    const disabledFixture = await createCancelledWaitlistFixture(
+      '15:00',
+      'booking-disabled',
+    );
     const disableLocation = await admin
       .from('locations')
       .update({ booking_enabled: false })
@@ -1547,7 +2055,9 @@ async function main() {
     });
     assert.ifError(disabledClaim.error);
     assert.equal(
-      (disabledClaim.data ?? []).some((event) => event.vacancy_id === disabledFixture.vacancyId),
+      (disabledClaim.data ?? []).some(
+        (event) => event.vacancy_id === disabledFixture.vacancyId,
+      ),
       false,
       'A booking-disabled location must not produce a waitlist offer.',
     );
@@ -1565,23 +2075,34 @@ async function main() {
     assert.ifError(restoreLocation.error);
     const retireDisabledVacancy = await admin
       .from('booking_waitlist_vacancies')
-      .update({ status: 'completed', last_error: 'E2E disabled-location assertion complete' })
+      .update({
+        status: 'completed',
+        last_error: 'E2E disabled-location assertion complete',
+      })
       .eq('id', disabledFixture.vacancyId);
     assert.ifError(retireDisabledVacancy.error);
 
-    const inactiveServiceFixture = await createCancelledWaitlistFixture('14:00', 'inactive-service');
+    const inactiveServiceFixture = await createCancelledWaitlistFixture(
+      '14:00',
+      'inactive-service',
+    );
     const disableService = await admin
       .from('services')
       .update({ is_active: false })
       .eq('id', shopA.serviceId)
       .eq('barbershop_id', shopA.id);
     assert.ifError(disableService.error);
-    const inactiveServiceClaim = await admin.rpc('claim_booking_waitlist_vacancies', {
-      p_batch_size: 5,
-    });
+    const inactiveServiceClaim = await admin.rpc(
+      'claim_booking_waitlist_vacancies',
+      {
+        p_batch_size: 5,
+      },
+    );
     assert.ifError(inactiveServiceClaim.error);
     assert.equal(
-      (inactiveServiceClaim.data ?? []).some((event) => event.vacancy_id === inactiveServiceFixture.vacancyId),
+      (inactiveServiceClaim.data ?? []).some(
+        (event) => event.vacancy_id === inactiveServiceFixture.vacancyId,
+      ),
       false,
       'A vacancy for an inactive service must not produce an offer.',
     );
@@ -1598,8 +2119,9 @@ async function main() {
       .eq('id', shopA.serviceId)
       .eq('barbershop_id', shopA.id);
     assert.ifError(restoreService.error);
-    report('Database worker rejects schedule-blocked, booking-disabled and inactive-service vacancies.');
-
+    report(
+      'Database worker rejects schedule-blocked, booking-disabled and inactive-service vacancies.',
+    );
 
     await verifyDocumentCsp('/', 'Homepage');
     await verifyDocumentCsp('/login', 'Login page', { noFraming: true });
@@ -1608,29 +2130,35 @@ async function main() {
       'Public barbershop booking page',
       { embeddable: true },
     );
-    report('Nonce CSP covers the homepage and login while preserving embeddable public booking and local Supabase connectivity.');
+    report(
+      'Nonce CSP covers the homepage and login while preserving embeddable public booking and local Supabase connectivity.',
+    );
     report('Two isolated owners completed persisted onboarding.');
 
     // Professional service capabilities must filter public choices and remain
     // enforced by the database when a client bypasses the availability UI.
-    const { data: specialistService, error: specialistServiceError } = await admin
-      .from('services')
-      .insert({
-        barbershop_id: shopA.id,
-        name: 'Serviço especialista E2E ' + runId,
-        price: 21,
-        duration: 45,
-        is_active: true,
-      })
-      .select('id')
-      .single();
+    const { data: specialistService, error: specialistServiceError } =
+      await admin
+        .from('services')
+        .insert({
+          barbershop_id: shopA.id,
+          name: 'Serviço especialista E2E ' + runId,
+          price: 21,
+          duration: 45,
+          is_active: true,
+        })
+        .select('id')
+        .single();
     assert.ifError(specialistServiceError);
     assert.ok(specialistService?.id);
-    const capabilityAssignment = await admin.rpc('replace_professional_service_assignments', {
-      p_barbershop_id: shopA.id,
-      p_professional_id: shopA.professionalId,
-      p_service_ids: [specialistService.id],
-    });
+    const capabilityAssignment = await admin.rpc(
+      'replace_professional_service_assignments',
+      {
+        p_barbershop_id: shopA.id,
+        p_professional_id: shopA.professionalId,
+        p_service_ids: [specialistService.id],
+      },
+    );
     assert.ifError(capabilityAssignment.error);
 
     const { data: capabilityRows, error: capabilityRowsError } = await admin
@@ -1644,53 +2172,91 @@ async function main() {
       [specialistService.id],
       'The professional must have exactly the selected specialist service assignment.',
     );
-    const { data: locationCapabilityRows, error: locationCapabilityRowsError } = await admin
-      .from('professional_locations')
-      .select('location_id,professional_id,active')
-      .eq('barbershop_id', shopA.id)
-      .eq('location_id', shopA.locationId)
-      .eq('professional_id', shopA.professionalId)
-      .eq('active', true);
+    const { data: locationCapabilityRows, error: locationCapabilityRowsError } =
+      await admin
+        .from('professional_locations')
+        .select('location_id,professional_id,active')
+        .eq('barbershop_id', shopA.id)
+        .eq('location_id', shopA.locationId)
+        .eq('professional_id', shopA.professionalId)
+        .eq('active', true);
     assert.ifError(locationCapabilityRowsError);
-    assert.equal(locationCapabilityRows?.length, 1, 'The same professional must be actively assigned to the selected test location.');
+    assert.equal(
+      locationCapabilityRows?.length,
+      1,
+      'The same professional must be actively assigned to the selected test location.',
+    );
 
     const specialistLocationAssignment = await admin
       .from('location_services')
-      .upsert({
-        barbershop_id: shopA.id,
-        location_id: shopA.locationId,
-        service_id: specialistService.id,
-        active: true,
-      }, { onConflict: 'barbershop_id,service_id,location_id' });
+      .upsert(
+        {
+          barbershop_id: shopA.id,
+          location_id: shopA.locationId,
+          service_id: specialistService.id,
+          active: true,
+        },
+        { onConflict: 'barbershop_id,service_id,location_id' },
+      );
     assert.ifError(specialistLocationAssignment.error);
 
     const capabilityDate = nextWorkingDate();
     const publicUnsupportedService = assertStatus(
-      await api(pageA, 'GET', '/api/shops/' + shopA.shopId + '/booking-data?date=' +
-        encodeURIComponent(capabilityDate) + '&serviceId=' + encodeURIComponent(shopA.serviceId)),
+      await api(
+        pageA,
+        'GET',
+        '/api/shops/' +
+          shopA.shopId +
+          '/booking-data?date=' +
+          encodeURIComponent(capabilityDate) +
+          '&serviceId=' +
+          encodeURIComponent(shopA.serviceId),
+      ),
       200,
       'Public availability with a service the barber cannot perform',
     );
     assert.equal(
-      publicUnsupportedService.professionals.some((item) => item.id === shopA.professionalId),
+      publicUnsupportedService.professionals.some(
+        (item) => item.id === shopA.professionalId,
+      ),
       false,
       'The public booking flow must hide professionals that cannot perform the selected service.',
     );
     const publicSupportedService = assertStatus(
-      await api(pageA, 'GET', '/api/shops/' + shopA.shopId + '/booking-data?date=' +
-        encodeURIComponent(capabilityDate) + '&serviceId=' + encodeURIComponent(specialistService.id) + '&locationId=' + encodeURIComponent(shopA.locationId)),
+      await api(
+        pageA,
+        'GET',
+        '/api/shops/' +
+          shopA.shopId +
+          '/booking-data?date=' +
+          encodeURIComponent(capabilityDate) +
+          '&serviceId=' +
+          encodeURIComponent(specialistService.id) +
+          '&locationId=' +
+          encodeURIComponent(shopA.locationId),
+      ),
       200,
       'Public availability with an assigned service',
     );
     assert.equal(
-      publicSupportedService.professionals.some((item) => item.id === shopA.professionalId),
+      publicSupportedService.professionals.some(
+        (item) => item.id === shopA.professionalId,
+      ),
       true,
       'The public booking flow must retain professionals assigned to the selected service.',
     );
 
     const publicSupportedServiceLocationSelection = assertStatus(
-      await api(pageA, 'GET', '/api/shops/' + shopA.shopId + '/booking-data?date=' +
-        encodeURIComponent(capabilityDate) + '&serviceId=' + encodeURIComponent(specialistService.id)),
+      await api(
+        pageA,
+        'GET',
+        '/api/shops/' +
+          shopA.shopId +
+          '/booking-data?date=' +
+          encodeURIComponent(capabilityDate) +
+          '&serviceId=' +
+          encodeURIComponent(specialistService.id),
+      ),
       200,
       'Public availability requires a choice when more than one public location exists',
     );
@@ -1699,29 +2265,50 @@ async function main() {
       true,
       'A multi-location tenant must explicitly select a public location.',
     );
-    assert.equal(publicSupportedServiceLocationSelection.selectedLocationId, null);
-    assert.equal(publicSupportedServiceLocationSelection.professionals.length, 0);
+    assert.equal(
+      publicSupportedServiceLocationSelection.selectedLocationId,
+      null,
+    );
+    assert.equal(
+      publicSupportedServiceLocationSelection.professionals.length,
+      0,
+    );
     assert.ok(
-      publicSupportedServiceLocationSelection.locations.some((location) => location.id === shopA.locationId) &&
-      publicSupportedServiceLocationSelection.locations.some((location) => location.id === waitlistLocationB.id),
+      publicSupportedServiceLocationSelection.locations.some(
+        (location) => location.id === shopA.locationId,
+      ) &&
+        publicSupportedServiceLocationSelection.locations.some(
+          (location) => location.id === waitlistLocationB.id,
+        ),
       'The location selector must expose both active public locations.',
     );
 
-    const bypassedCapabilityBooking = await api(pageA, 'POST', '/api/bookings', {
-      shopId: shopA.shopId,
-      service: shopA.serviceId,
-      date: capabilityDate,
-      slot: '12:00',
-      professionalId: shopA.professionalId,
-      customerName: 'Cliente E2E serviço incompatível',
-      customerPhone: '912345678',
-      customerEmail: 'customer-capability-' + runId + '@e2e.invalid',
-      customerBirthDate: '1990-02-03',
-    });
-    assertStatus(bypassedCapabilityBooking, 409, 'Database rejects a public booking for an unsupported service');
+    const bypassedCapabilityBooking = await api(
+      pageA,
+      'POST',
+      '/api/bookings',
+      {
+        shopId: shopA.shopId,
+        service: shopA.serviceId,
+        date: capabilityDate,
+        slot: '12:00',
+        professionalId: shopA.professionalId,
+        customerName: 'Cliente E2E serviço incompatível',
+        customerPhone: '912345678',
+        customerEmail: 'customer-capability-' + runId + '@e2e.invalid',
+        customerBirthDate: '1990-02-03',
+      },
+    );
+    assertStatus(
+      bypassedCapabilityBooking,
+      409,
+      'Database rejects a public booking for an unsupported service',
+    );
 
     const concurrentDate = nextWorkingDate();
-    const concurrentStart = new Date(concurrentDate + 'T12:00:00.000Z').toISOString();
+    const concurrentStart = new Date(
+      concurrentDate + 'T12:00:00.000Z',
+    ).toISOString();
     const concurrentBookingPayload = (email) => ({
       p_barbershop_id: shopA.id,
       p_service_id: specialistService.id,
@@ -1729,55 +2316,86 @@ async function main() {
       p_date_hour: concurrentStart,
       p_duration_minutes: 45,
       p_manual_name: 'Cliente E2E concorrência',
-      p_manual_phone: '9' + String(Number.parseInt(runId.slice(0, 7), 16) % 100_000_000).padStart(8, '0'),
+      p_manual_phone:
+        '9' +
+        String(Number.parseInt(runId.slice(0, 7), 16) % 100_000_000).padStart(
+          8,
+          '0',
+        ),
       p_manual_email: email,
       p_manual_birth_date: '1990-02-03',
       p_status: 'pending',
       p_location_id: shopA.locationId,
     });
     const concurrentBookings = await Promise.all([
-      admin.rpc('create_booking_for_location_atomic', concurrentBookingPayload('race-a-' + runId + '@e2e.invalid')),
-      admin.rpc('create_booking_for_location_atomic', concurrentBookingPayload('race-b-' + runId + '@e2e.invalid')),
+      admin.rpc(
+        'create_booking_for_location_atomic',
+        concurrentBookingPayload('race-a-' + runId + '@e2e.invalid'),
+      ),
+      admin.rpc(
+        'create_booking_for_location_atomic',
+        concurrentBookingPayload('race-b-' + runId + '@e2e.invalid'),
+      ),
     ]);
-    const concurrentSuccesses = concurrentBookings.filter((result) => !result.error);
-    const concurrentConflicts = concurrentBookings.filter((result) =>
-      result.error?.code === '23P01' ||
-      result.error?.code === '23505' ||
-      result.error?.message?.includes('BOOKING_CONFLICT'),
+    const concurrentSuccesses = concurrentBookings.filter(
+      (result) => !result.error,
+    );
+    const concurrentConflicts = concurrentBookings.filter(
+      (result) =>
+        result.error?.code === '23P01' ||
+        result.error?.code === '23505' ||
+        result.error?.message?.includes('BOOKING_CONFLICT'),
     );
     assert.equal(
       concurrentSuccesses.length,
       1,
       'Exactly one simultaneous booking may reserve a professional/time slot. Results: ' +
-        JSON.stringify(concurrentBookings.map((result) => ({
-          data: result.data?.id ?? null,
-          error: result.error ? {
-            code: result.error.code,
-            message: result.error.message,
-            details: result.error.details,
-            hint: result.error.hint,
-          } : null,
-        }))),
+        JSON.stringify(
+          concurrentBookings.map((result) => ({
+            data: result.data?.id ?? null,
+            error: result.error
+              ? {
+                  code: result.error.code,
+                  message: result.error.message,
+                  details: result.error.details,
+                  hint: result.error.hint,
+                }
+              : null,
+          })),
+        ),
     );
-    assert.equal(concurrentConflicts.length, 1, 'The competing simultaneous booking must be rejected as a conflict.');
+    assert.equal(
+      concurrentConflicts.length,
+      1,
+      'The competing simultaneous booking must be rejected as a conflict.',
+    );
 
     // A service capability change and a booking for the service being removed
     // must serialize on the same professional lock.
     const capabilityRaceDate = nextWorkingDate();
-    const capabilityRaceStart = new Date(capabilityRaceDate + 'T13:00:00.000Z').toISOString();
-    const capabilityRaceBooking = admin.rpc('create_booking_for_location_atomic', {
-      ...concurrentBookingPayload('capability-race-' + runId + '@e2e.invalid'),
-      p_date_hour: capabilityRaceStart,
-    });
-    const capabilityRaceUpdate = admin.rpc('replace_professional_service_assignments', {
-      p_barbershop_id: shopA.id,
-      p_professional_id: shopA.professionalId,
-      p_service_ids: [shopA.serviceId],
-    });
-    const [capabilityBookingResult, capabilityUpdateResult] = await Promise.all([
-      capabilityRaceBooking,
-      capabilityRaceUpdate,
-    ]);
+    const capabilityRaceStart = new Date(
+      capabilityRaceDate + 'T13:00:00.000Z',
+    ).toISOString();
+    const capabilityRaceBooking = admin.rpc(
+      'create_booking_for_location_atomic',
+      {
+        ...concurrentBookingPayload(
+          'capability-race-' + runId + '@e2e.invalid',
+        ),
+        p_date_hour: capabilityRaceStart,
+      },
+    );
+    const capabilityRaceUpdate = admin.rpc(
+      'replace_professional_service_assignments',
+      {
+        p_barbershop_id: shopA.id,
+        p_professional_id: shopA.professionalId,
+        p_service_ids: [shopA.serviceId],
+      },
+    );
+    const [capabilityBookingResult, capabilityUpdateResult] = await Promise.all(
+      [capabilityRaceBooking, capabilityRaceUpdate],
+    );
     assert.ifError(capabilityUpdateResult.error);
     if (capabilityBookingResult.error) {
       assert.equal(
@@ -1786,53 +2404,102 @@ async function main() {
         'A booking that loses the capability-change race must fail with the explicit capability constraint.',
       );
     }
-    report('Professional service capabilities filter public availability, reject bypassed bookings and serialize simultaneous booking/capability changes.');
+    report(
+      'Professional service capabilities filter public availability, reject bypassed bookings and serialize simultaneous booking/capability changes.',
+    );
 
     // The integration registry accepts exact HTTPS origins only. The iframe
     // runtime also validates Referer server-side and returns a CSP limited to
     // the configured origin.
-    const embedAppearance = { mode: 'auto', accentColor: '#10b981', borderRadius: '16px' };
+    const embedAppearance = {
+      mode: 'auto',
+      accentColor: '#10b981',
+      borderRadius: '16px',
+    };
     const allowedOriginA = 'https://embed.partner.example';
     const allowedOriginB = 'https://tenant-b.partner.example';
-    const invalidEmbedOrigins = await api(pageA, 'POST', '/api/enterprise/booking-integrations', {
-      name: 'E2E invalid embed ' + runId,
-      origins: [allowedOriginA + '/widget'],
-      locationIds: [],
-      appearance: embedAppearance,
-    });
-    assert.equal(invalidEmbedOrigins.status, 400, 'Embed settings must reject origins containing paths.');
+    const invalidEmbedOrigins = await api(
+      pageA,
+      'POST',
+      '/api/enterprise/booking-integrations',
+      {
+        name: 'E2E invalid embed ' + runId,
+        origins: [allowedOriginA + '/widget'],
+        locationIds: [],
+        appearance: embedAppearance,
+      },
+    );
+    assert.equal(
+      invalidEmbedOrigins.status,
+      400,
+      'Embed settings must reject origins containing paths.',
+    );
 
-    const savedEmbedSettingsA = await api(pageA, 'POST', '/api/enterprise/booking-integrations', {
-      name: 'E2E tenant A embed ' + runId,
-      origins: [allowedOriginA],
-      locationIds: [],
-      appearance: embedAppearance,
-    });
-    const integrationA = assertStatus(savedEmbedSettingsA, 201, 'Save exact HTTPS embed origin for tenant A').integration;
-    assert.ok(integrationA?.public_key, 'Tenant A integration must return a public embed key.');
+    const savedEmbedSettingsA = await api(
+      pageA,
+      'POST',
+      '/api/enterprise/booking-integrations',
+      {
+        name: 'E2E tenant A embed ' + runId,
+        origins: [allowedOriginA],
+        locationIds: [],
+        appearance: embedAppearance,
+      },
+    );
+    const integrationA = assertStatus(
+      savedEmbedSettingsA,
+      201,
+      'Save exact HTTPS embed origin for tenant A',
+    ).integration;
+    assert.ok(
+      integrationA?.public_key,
+      'Tenant A integration must return a public embed key.',
+    );
 
-    const savedEmbedSettingsB = await api(pageB, 'POST', '/api/enterprise/booking-integrations', {
-      name: 'E2E tenant B embed ' + runId,
-      origins: [allowedOriginB],
-      locationIds: [],
-      appearance: embedAppearance,
-    });
-    const integrationB = assertStatus(savedEmbedSettingsB, 201, 'Save exact HTTPS embed origin for tenant B').integration;
-    assert.ok(integrationB?.public_key, 'Tenant B integration must return a public embed key.');
+    const savedEmbedSettingsB = await api(
+      pageB,
+      'POST',
+      '/api/enterprise/booking-integrations',
+      {
+        name: 'E2E tenant B embed ' + runId,
+        origins: [allowedOriginB],
+        locationIds: [],
+        appearance: embedAppearance,
+      },
+    );
+    const integrationB = assertStatus(
+      savedEmbedSettingsB,
+      201,
+      'Save exact HTTPS embed origin for tenant B',
+    ).integration;
+    assert.ok(
+      integrationB?.public_key,
+      'Tenant B integration must return a public embed key.',
+    );
 
-    const embedPathA = '/embed/booking/' + encodeURIComponent(integrationA.public_key);
-    const embedPathB = '/embed/booking/' + encodeURIComponent(integrationB.public_key);
+    const embedPathA =
+      '/embed/booking/' + encodeURIComponent(integrationA.public_key);
+    const embedPathB =
+      '/embed/booking/' + encodeURIComponent(integrationB.public_key);
     const allowedEmbedA = await fetch(new URL(embedPathA, baseUrl), {
       headers: { Referer: allowedOriginA + '/widget' },
     });
-    assert.equal(allowedEmbedA.status, 200, 'A registered HTTPS origin must receive its embed page.');
-    const embedPolicyA = allowedEmbedA.headers.get('content-security-policy') ?? '';
-    console.log('E2E_EMBED_RESPONSE_HEADERS ' + JSON.stringify({
-      status: allowedEmbedA.status,
-      contentSecurityPolicy: embedPolicyA,
-      vary: allowedEmbedA.headers.get('vary'),
-      cacheControl: allowedEmbedA.headers.get('cache-control'),
-    }));
+    assert.equal(
+      allowedEmbedA.status,
+      200,
+      'A registered HTTPS origin must receive its embed page.',
+    );
+    const embedPolicyA =
+      allowedEmbedA.headers.get('content-security-policy') ?? '';
+    console.log(
+      'E2E_EMBED_RESPONSE_HEADERS ' +
+        JSON.stringify({
+          status: allowedEmbedA.status,
+          contentSecurityPolicy: embedPolicyA,
+          vary: allowedEmbedA.headers.get('vary'),
+          cacheControl: allowedEmbedA.headers.get('cache-control'),
+        }),
+    );
     const frameAncestorsA = embedPolicyA
       .split(';')
       .map((directive) => directive.trim())
@@ -1840,31 +2507,53 @@ async function main() {
     assert.deepEqual(
       frameAncestorsA?.split(/\s+/).slice(1) ?? [],
       [allowedOriginA],
-      'Tenant A embed CSP must contain only its registered origin. Received CSP: ' + embedPolicyA,
+      'Tenant A embed CSP must contain only its registered origin. Received CSP: ' +
+        embedPolicyA,
     );
     assert.ok(
-      (allowedEmbedA.headers.get('vary') ?? '').toLowerCase().split(',').map((value) => value.trim()).includes('referer'),
+      (allowedEmbedA.headers.get('vary') ?? '')
+        .toLowerCase()
+        .split(',')
+        .map((value) => value.trim())
+        .includes('referer'),
       'Embed responses must vary on Referer.',
     );
     const embedHtmlA = await allowedEmbedA.text();
     const iframeSrcA = embedHtmlA.match(/<iframe\b[^>]*\bsrc="([^"]+)"/i)?.[1];
     assert.ok(iframeSrcA, 'Tenant A embed must render its booking iframe.');
     const bookingUrlA = new URL(iframeSrcA, baseUrl);
-    assert.equal(bookingUrlA.origin, new URL(baseUrl).origin, 'Tenant A iframe must remain same-origin.');
-    assert.equal(bookingUrlA.pathname, '/barbershops/' + encodeURIComponent(shopA.slug), 'Tenant A embed must resolve its own public profile.');
-    assert.equal(bookingUrlA.searchParams.get('integration'), integrationA.public_key, 'Tenant A iframe must use its own integration key.');
+    assert.equal(
+      bookingUrlA.origin,
+      new URL(baseUrl).origin,
+      'Tenant A iframe must remain same-origin.',
+    );
+    assert.equal(
+      bookingUrlA.pathname,
+      '/barbershops/' + encodeURIComponent(shopA.slug),
+      'Tenant A embed must resolve its own public profile.',
+    );
+    assert.equal(
+      bookingUrlA.searchParams.get('integration'),
+      integrationA.public_key,
+      'Tenant A iframe must use its own integration key.',
+    );
 
     const rejectedEmbedOrigin = await fetch(new URL(embedPathA, baseUrl), {
       headers: { Referer: 'https://untrusted.partner.example/widget' },
     });
-    assert.equal(rejectedEmbedOrigin.status, 404, 'Unlisted partner origins must not receive the embed page.');
+    assert.equal(
+      rejectedEmbedOrigin.status,
+      404,
+      'Unlisted partner origins must not receive the embed page.',
+    );
     const missingEmbedReferer = await fetch(new URL(embedPathA, baseUrl));
     assert.equal(
       missingEmbedReferer.status,
       200,
       'Privacy-focused browsers may omit Referer; the registered frame-ancestors policy remains authoritative.',
     );
-    const missingRefererPolicy = missingEmbedReferer.headers.get('content-security-policy') ?? '';
+    const missingRefererPolicy =
+      missingEmbedReferer.headers.get('content-security-policy') ?? '';
     const missingRefererAncestors = missingRefererPolicy
       .split(';')
       .map((directive) => directive.trim())
@@ -1875,35 +2564,69 @@ async function main() {
       'A request without Referer must still receive a CSP limited to its registered parent origin.',
     );
     assert.ok(
-      (missingEmbedReferer.headers.get('vary') ?? '').toLowerCase().split(',').map((value) => value.trim()).includes('referer'),
+      (missingEmbedReferer.headers.get('vary') ?? '')
+        .toLowerCase()
+        .split(',')
+        .map((value) => value.trim())
+        .includes('referer'),
       'Referer-optional embed responses must still vary on Referer.',
     );
 
     const crossTenantEmbed = await fetch(new URL(embedPathB, baseUrl), {
       headers: { Referer: allowedOriginA + '/widget' },
     });
-    assert.equal(crossTenantEmbed.status, 404, 'Tenant A origin must not authorize tenant B integration.');
+    assert.equal(
+      crossTenantEmbed.status,
+      404,
+      'Tenant A origin must not authorize tenant B integration.',
+    );
     const allowedEmbedB = await fetch(new URL(embedPathB, baseUrl), {
       headers: { Referer: allowedOriginB + '/widget' },
     });
-    assert.equal(allowedEmbedB.status, 200, 'Tenant B integration must accept only its own registered origin.');
+    assert.equal(
+      allowedEmbedB.status,
+      200,
+      'Tenant B integration must accept only its own registered origin.',
+    );
     const embedHtmlB = await allowedEmbedB.text();
     const iframeSrcB = embedHtmlB.match(/<iframe\b[^>]*\bsrc="([^"]+)"/i)?.[1];
     assert.ok(iframeSrcB, 'Tenant B embed must render its booking iframe.');
     const bookingUrlB = new URL(iframeSrcB, baseUrl);
-    assert.equal(bookingUrlB.origin, new URL(baseUrl).origin, 'Tenant B iframe must remain same-origin.');
-    assert.equal(bookingUrlB.pathname, '/barbershops/' + encodeURIComponent(shopB.slug), 'Tenant B embed must resolve its own public profile.');
-    assert.equal(bookingUrlB.searchParams.get('integration'), integrationB.public_key, 'Tenant B iframe must use its own integration key.');
-    report('External embed enforces exact HTTPS Referer allowlists, dynamic frame-ancestors CSP, Vary: Referer and cross-tenant isolation.');
+    assert.equal(
+      bookingUrlB.origin,
+      new URL(baseUrl).origin,
+      'Tenant B iframe must remain same-origin.',
+    );
+    assert.equal(
+      bookingUrlB.pathname,
+      '/barbershops/' + encodeURIComponent(shopB.slug),
+      'Tenant B embed must resolve its own public profile.',
+    );
+    assert.equal(
+      bookingUrlB.searchParams.get('integration'),
+      integrationB.public_key,
+      'Tenant B iframe must use its own integration key.',
+    );
+    report(
+      'External embed enforces exact HTTPS Referer allowlists, dynamic frame-ancestors CSP, Vary: Referer and cross-tenant isolation.',
+    );
 
     // Exercise atomic location lifecycle and real bookings at two different
     // IANA timezones. Both customers choose 09:00 local time; the stored
     // instants must therefore differ while retaining the same local wall time.
     const lisbonLocation = await createLocationFixture(
-      shopA, 'e2e-' + runId + '-lisbon', 'E2E Lisbon ' + runId, 'Europe/Lisbon', true,
+      shopA,
+      'e2e-' + runId + '-lisbon',
+      'E2E Lisbon ' + runId,
+      'Europe/Lisbon',
+      true,
     );
     const newYorkLocation = await createLocationFixture(
-      shopA, 'e2e-' + runId + '-new-york', 'E2E New York ' + runId, 'America/New_York', false,
+      shopA,
+      'e2e-' + runId + '-new-york',
+      'E2E New York ' + runId,
+      'America/New_York',
+      false,
     );
 
     const promoteNewYorkDefault = await admin.rpc('update_location_atomic', {
@@ -1913,16 +2636,25 @@ async function main() {
     });
     assert.ifError(promoteNewYorkDefault.error);
     assert.equal(promoteNewYorkDefault.data?.is_default, true);
-    const { data: newYorkPrimaryAssignments, error: newYorkPrimaryError } = await admin
-      .from('professional_locations')
-      .select('location_id')
-      .eq('barbershop_id', shopA.id)
-      .eq('professional_id', shopA.professionalId)
-      .eq('active', true)
-      .eq('is_primary', true);
+    const { data: newYorkPrimaryAssignments, error: newYorkPrimaryError } =
+      await admin
+        .from('professional_locations')
+        .select('location_id')
+        .eq('barbershop_id', shopA.id)
+        .eq('professional_id', shopA.professionalId)
+        .eq('active', true)
+        .eq('is_primary', true);
     assert.ifError(newYorkPrimaryError);
-    assert.equal(newYorkPrimaryAssignments?.length, 1, 'Default promotion must retain one primary assignment.');
-    assert.equal(newYorkPrimaryAssignments?.[0]?.location_id, newYorkLocation.id, 'Promoted location must become the professional primary location.');
+    assert.equal(
+      newYorkPrimaryAssignments?.length,
+      1,
+      'Default promotion must retain one primary assignment.',
+    );
+    assert.equal(
+      newYorkPrimaryAssignments?.[0]?.location_id,
+      newYorkLocation.id,
+      'Promoted location must become the professional primary location.',
+    );
 
     const restoreLisbonDefault = await admin.rpc('update_location_atomic', {
       p_parent_barbershop_id: shopA.id,
@@ -1931,16 +2663,24 @@ async function main() {
     });
     assert.ifError(restoreLisbonDefault.error);
     assert.equal(restoreLisbonDefault.data?.is_default, true);
-    const { data: restoredPrimaryAssignments, error: restoredPrimaryError } = await admin
-      .from('professional_locations')
-      .select('location_id')
-      .eq('barbershop_id', shopA.id)
-      .eq('professional_id', shopA.professionalId)
-      .eq('active', true)
-      .eq('is_primary', true);
+    const { data: restoredPrimaryAssignments, error: restoredPrimaryError } =
+      await admin
+        .from('professional_locations')
+        .select('location_id')
+        .eq('barbershop_id', shopA.id)
+        .eq('professional_id', shopA.professionalId)
+        .eq('active', true)
+        .eq('is_primary', true);
     assert.ifError(restoredPrimaryError);
-    assert.equal(restoredPrimaryAssignments?.length, 1, 'Restoring the default must not leave duplicate primary assignments.');
-    assert.equal(restoredPrimaryAssignments?.[0]?.location_id, lisbonLocation.id);
+    assert.equal(
+      restoredPrimaryAssignments?.length,
+      1,
+      'Restoring the default must not leave duplicate primary assignments.',
+    );
+    assert.equal(
+      restoredPrimaryAssignments?.[0]?.location_id,
+      lisbonLocation.id,
+    );
 
     // Archiving the current default while alternatives remain active must
     // release the unique default index before promoting a replacement.
@@ -1950,32 +2690,47 @@ async function main() {
       p_payload: { active: false },
     });
     assert.ifError(archiveCurrentDefault.error);
-    const { data: promotedAfterArchive, error: promotedAfterArchiveError } = await admin
-      .from('locations')
-      .select('id')
-      .eq('parent_barbershop_id', shopA.id)
-      .eq('active', true)
-      .eq('is_default', true)
-      .single();
+    const { data: promotedAfterArchive, error: promotedAfterArchiveError } =
+      await admin
+        .from('locations')
+        .select('id')
+        .eq('parent_barbershop_id', shopA.id)
+        .eq('active', true)
+        .eq('is_default', true)
+        .single();
     assert.ifError(promotedAfterArchiveError);
-    assert.ok(promotedAfterArchive?.id, 'Archiving the default must promote an active replacement.');
+    assert.ok(
+      promotedAfterArchive?.id,
+      'Archiving the default must promote an active replacement.',
+    );
     assert.notEqual(promotedAfterArchive.id, lisbonLocation.id);
-    const { data: primaryAfterArchive, error: primaryAfterArchiveError } = await admin
-      .from('professional_locations')
-      .select('location_id')
-      .eq('barbershop_id', shopA.id)
-      .eq('professional_id', shopA.professionalId)
-      .eq('active', true)
-      .eq('is_primary', true);
+    const { data: primaryAfterArchive, error: primaryAfterArchiveError } =
+      await admin
+        .from('professional_locations')
+        .select('location_id')
+        .eq('barbershop_id', shopA.id)
+        .eq('professional_id', shopA.professionalId)
+        .eq('active', true)
+        .eq('is_primary', true);
     assert.ifError(primaryAfterArchiveError);
-    assert.equal(primaryAfterArchive?.length, 1, 'Default archive must preserve one professional primary assignment.');
-    assert.equal(primaryAfterArchive?.[0]?.location_id, promotedAfterArchive.id);
+    assert.equal(
+      primaryAfterArchive?.length,
+      1,
+      'Default archive must preserve one professional primary assignment.',
+    );
+    assert.equal(
+      primaryAfterArchive?.[0]?.location_id,
+      promotedAfterArchive.id,
+    );
 
-    const restoreLisbonAfterArchive = await admin.rpc('update_location_atomic', {
-      p_parent_barbershop_id: shopA.id,
-      p_location_id: lisbonLocation.id,
-      p_payload: { active: true, is_default: true },
-    });
+    const restoreLisbonAfterArchive = await admin.rpc(
+      'update_location_atomic',
+      {
+        p_parent_barbershop_id: shopA.id,
+        p_location_id: lisbonLocation.id,
+        p_payload: { active: true, is_default: true },
+      },
+    );
     assert.ifError(restoreLisbonAfterArchive.error);
     assert.equal(restoreLisbonAfterArchive.data?.is_default, true);
     const { error: enableLisbonMbwayError } = await admin
@@ -1984,9 +2739,13 @@ async function main() {
       .eq('id', lisbonLocation.id)
       .eq('parent_barbershop_id', shopA.id);
     assert.ifError(enableLisbonMbwayError);
-    report('Creating, promoting and archiving a default location preserves the unique default and professional primary assignments.');
+    report(
+      'Creating, promoting and archiving a default location preserves the unique default and professional primary assignments.',
+    );
 
-    report('Creating and promoting a default location keeps exactly one primary professional assignment.');
+    report(
+      'Creating and promoting a default location keeps exactly one primary professional assignment.',
+    );
 
     // A tenant transfer must remove old location memberships and their local
     // permission rows before the composite users(id, barbershop_id) FK is checked.
@@ -2023,57 +2782,118 @@ async function main() {
       .eq('id', staffTransfer.id);
     assert.ifError(transferUserToBError);
 
-    const [{ data: oldTransferMembership, error: oldTransferMembershipError },
+    const [
+      { data: oldTransferMembership, error: oldTransferMembershipError },
       { data: oldTransferPermission, error: oldTransferPermissionError },
-      { data: newTransferMembership, error: newTransferMembershipError }] = await Promise.all([
-      admin.from('location_members').select('id').eq('user_id', staffTransfer.id).eq('barbershop_id', shopA.id).maybeSingle(),
-      admin.from('location_member_permissions').select('id').eq('user_id', staffTransfer.id).eq('barbershop_id', shopA.id).maybeSingle(),
-      admin.from('location_members').select('id,active,role').eq('user_id', staffTransfer.id).eq('barbershop_id', shopB.id).eq('location_id', singleLocationShopB.id).maybeSingle(),
+      { data: newTransferMembership, error: newTransferMembershipError },
+    ] = await Promise.all([
+      admin
+        .from('location_members')
+        .select('id')
+        .eq('user_id', staffTransfer.id)
+        .eq('barbershop_id', shopA.id)
+        .maybeSingle(),
+      admin
+        .from('location_member_permissions')
+        .select('id')
+        .eq('user_id', staffTransfer.id)
+        .eq('barbershop_id', shopA.id)
+        .maybeSingle(),
+      admin
+        .from('location_members')
+        .select('id,active,role')
+        .eq('user_id', staffTransfer.id)
+        .eq('barbershop_id', shopB.id)
+        .eq('location_id', singleLocationShopB.id)
+        .maybeSingle(),
     ]);
     assert.ifError(oldTransferMembershipError);
     assert.ifError(oldTransferPermissionError);
     assert.ifError(newTransferMembershipError);
-    assert.equal(oldTransferMembership, null, 'Tenant transfer must remove all memberships in the previous tenant.');
-    assert.equal(oldTransferPermission, null, 'Tenant transfer must remove all local permission grants in the previous tenant.');
-    assert.ok(newTransferMembership?.id, 'A transferred staff member must inherit the sole destination location.');
+    assert.equal(
+      oldTransferMembership,
+      null,
+      'Tenant transfer must remove all memberships in the previous tenant.',
+    );
+    assert.equal(
+      oldTransferPermission,
+      null,
+      'Tenant transfer must remove all local permission grants in the previous tenant.',
+    );
+    assert.ok(
+      newTransferMembership?.id,
+      'A transferred staff member must inherit the sole destination location.',
+    );
     assert.equal(newTransferMembership.active, true);
     assert.equal(newTransferMembership.role, 'staff');
-    report('Tenant transfer removed old location permissions before composite FK validation and seeded the destination single-location membership.');
+    report(
+      'Tenant transfer removed old location permissions before composite FK validation and seeded the destination single-location membership.',
+    );
 
     // SECURITY DEFINER location lifecycle functions are server-only. Even an
     // authenticated tenant owner must use the authorized application route.
     const ownerRpcClient = createClient(supabaseUrl, anonKey, {
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+      },
     });
     const ownerRpcLogin = await ownerRpcClient.auth.signInWithPassword({
       email: ownerA.email,
       password: ownerA.password,
     });
     assert.ifError(ownerRpcLogin.error);
-    const directLocationCreate = await ownerRpcClient.rpc('create_location_atomic', {
-      p_parent_barbershop_id: shopA.id,
-      p_payload: {
-        name: 'Unauthorized E2E Location',
-        slug: 'e2e-' + runId + '-unauthorized',
-        timezone: 'Europe/Lisbon',
+    const directLocationCreate = await ownerRpcClient.rpc(
+      'create_location_atomic',
+      {
+        p_parent_barbershop_id: shopA.id,
+        p_payload: {
+          name: 'Unauthorized E2E Location',
+          slug: 'e2e-' + runId + '-unauthorized',
+          timezone: 'Europe/Lisbon',
+        },
       },
-    });
-    assert.equal(directLocationCreate.error?.code, '42501', 'Authenticated clients must not execute the SECURITY DEFINER create RPC.');
-    const directLocationUpdate = await ownerRpcClient.rpc('update_location_atomic', {
-      p_parent_barbershop_id: shopA.id,
-      p_location_id: lisbonLocation.id,
-      p_payload: { name: 'Unauthorized Rename' },
-    });
-    assert.equal(directLocationUpdate.error?.code, '42501', 'Authenticated clients must not execute the SECURITY DEFINER update RPC.');
+    );
+    assert.equal(
+      directLocationCreate.error?.code,
+      '42501',
+      'Authenticated clients must not execute the SECURITY DEFINER create RPC.',
+    );
+    const directLocationUpdate = await ownerRpcClient.rpc(
+      'update_location_atomic',
+      {
+        p_parent_barbershop_id: shopA.id,
+        p_location_id: lisbonLocation.id,
+        p_payload: { name: 'Unauthorized Rename' },
+      },
+    );
+    assert.equal(
+      directLocationUpdate.error?.code,
+      '42501',
+      'Authenticated clients must not execute the SECURITY DEFINER update RPC.',
+    );
     // Do not revoke the owner's server session: pageA uses the same identity for subsequent requests.
     await ownerRpcClient.auth.signOut({ scope: 'local' });
 
     const locationBookingDate = nextWorkingDate();
     const lisbonLocationBooking = await createPublicBooking(
-      pageA, shopA, locationBookingDate, '09:00', 'Location-Lisbon', false, lisbonLocation.id,
+      pageA,
+      shopA,
+      locationBookingDate,
+      '09:00',
+      'Location-Lisbon',
+      false,
+      lisbonLocation.id,
     );
     const newYorkLocationBooking = await createPublicBooking(
-      pageA, shopA, locationBookingDate, '09:00', 'Location-New-York', false, newYorkLocation.id,
+      pageA,
+      shopA,
+      locationBookingDate,
+      '09:00',
+      'Location-New-York',
+      false,
+      newYorkLocation.id,
     );
     const staffLocationReschedule = await api(
       pageA,
@@ -2085,36 +2905,55 @@ async function main() {
         reason: 'E2E timezone-aware reschedule validation',
       },
     );
-    assertStatus(staffLocationReschedule, 200, 'Reschedule New York booking in local time');
-    const { data: locationAppointments, error: locationAppointmentsError } = await admin
-      .from('appointments')
-      .select('id,date_hour,location_id')
-      .in('id', [lisbonLocationBooking.booking.id, newYorkLocationBooking.booking.id]);
+    assertStatus(
+      staffLocationReschedule,
+      200,
+      'Reschedule New York booking in local time',
+    );
+    const { data: locationAppointments, error: locationAppointmentsError } =
+      await admin
+        .from('appointments')
+        .select('id,date_hour,location_id')
+        .in('id', [
+          lisbonLocationBooking.booking.id,
+          newYorkLocationBooking.booking.id,
+        ]);
     assert.ifError(locationAppointmentsError);
-    const lisbonAppointment = locationAppointments?.find((row) => row.id === lisbonLocationBooking.booking.id);
-    const newYorkAppointment = locationAppointments?.find((row) => row.id === newYorkLocationBooking.booking.id);
-    assert.ok(lisbonAppointment && newYorkAppointment, 'Both location bookings must persist.');
+    const lisbonAppointment = locationAppointments?.find(
+      (row) => row.id === lisbonLocationBooking.booking.id,
+    );
+    const newYorkAppointment = locationAppointments?.find(
+      (row) => row.id === newYorkLocationBooking.booking.id,
+    );
+    assert.ok(
+      lisbonAppointment && newYorkAppointment,
+      'Both location bookings must persist.',
+    );
     assert.equal(lisbonAppointment.location_id, lisbonLocation.id);
     assert.equal(newYorkAppointment.location_id, newYorkLocation.id);
     const localParts = (instant, timezone) => {
-      const values = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
-        timeZone: timezone,
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        hourCycle: 'h23',
-      }).formatToParts(new Date(instant)).map((part) => [part.type, part.value]));
+      const values = Object.fromEntries(
+        new Intl.DateTimeFormat('en-CA', {
+          timeZone: timezone,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          hourCycle: 'h23',
+        })
+          .formatToParts(new Date(instant))
+          .map((part) => [part.type, part.value]),
+      );
       return {
         date: values.year + '-' + values.month + '-' + values.day,
         time: values.hour + ':' + values.minute,
       };
     };
-    assert.deepEqual(
-      localParts(lisbonAppointment.date_hour, 'Europe/Lisbon'),
-      { date: locationBookingDate, time: '09:00' },
-    );
+    assert.deepEqual(localParts(lisbonAppointment.date_hour, 'Europe/Lisbon'), {
+      date: locationBookingDate,
+      time: '09:00',
+    });
     assert.deepEqual(
       localParts(newYorkAppointment.date_hour, 'America/New_York'),
       { date: locationBookingDate, time: '10:00' },
@@ -2125,11 +2964,14 @@ async function main() {
       'Equal wall-clock times at different timezones must persist as different UTC instants.',
     );
 
-    const { error: updateLocationError } = await admin.rpc('update_location_atomic', {
-      p_parent_barbershop_id: shopA.id,
-      p_location_id: newYorkLocation.id,
-      p_payload: { phone: '351912345678' },
-    });
+    const { error: updateLocationError } = await admin.rpc(
+      'update_location_atomic',
+      {
+        p_parent_barbershop_id: shopA.id,
+        p_location_id: newYorkLocation.id,
+        p_payload: { phone: '351912345678' },
+      },
+    );
     assert.ifError(updateLocationError);
     const { data: updatedLocation, error: updatedLocationError } = await admin
       .from('locations')
@@ -2137,12 +2979,19 @@ async function main() {
       .eq('id', newYorkLocation.id)
       .single();
     assert.ifError(updatedLocationError);
-    assert.equal(updatedLocation.phone, '351912345678', 'Atomic location update must persist its fields.');
-    const { error: archiveLocationError } = await admin.rpc('update_location_atomic', {
-      p_parent_barbershop_id: shopA.id,
-      p_location_id: newYorkLocation.id,
-      p_payload: { active: false },
-    });
+    assert.equal(
+      updatedLocation.phone,
+      '351912345678',
+      'Atomic location update must persist its fields.',
+    );
+    const { error: archiveLocationError } = await admin.rpc(
+      'update_location_atomic',
+      {
+        p_parent_barbershop_id: shopA.id,
+        p_location_id: newYorkLocation.id,
+        p_payload: { active: false },
+      },
+    );
     assert.ifError(archiveLocationError);
     const { data: archivedLocation, error: archivedLocationError } = await admin
       .from('locations')
@@ -2150,27 +2999,41 @@ async function main() {
       .eq('id', newYorkLocation.id)
       .single();
     assert.ifError(archivedLocationError);
-    assert.equal(archivedLocation.active, false, 'Location archive must deactivate without deleting history.');
-    const { data: retainedAppointment, error: retainedAppointmentError } = await admin
-      .from('appointments')
-      .select('location_id')
-      .eq('id', newYorkLocationBooking.booking.id)
-      .single();
+    assert.equal(
+      archivedLocation.active,
+      false,
+      'Location archive must deactivate without deleting history.',
+    );
+    const { data: retainedAppointment, error: retainedAppointmentError } =
+      await admin
+        .from('appointments')
+        .select('location_id')
+        .eq('id', newYorkLocationBooking.booking.id)
+        .single();
     assert.ifError(retainedAppointmentError);
-    assert.equal(retainedAppointment.location_id, newYorkLocation.id, 'Archived location history must remain attached.');
+    assert.equal(
+      retainedAppointment.location_id,
+      newYorkLocation.id,
+      'Archived location history must remain attached.',
+    );
 
     // Other scenarios created additional synthetic locations (including the
     // waitlist branch). Archive every remaining branch except Lisbon so this
     // assertion really targets the last active location, not merely the
     // original onboarding default.
-    const { data: activeLocationsBeforeFinalArchive, error: activeLocationsBeforeFinalArchiveError } = await admin
+    const {
+      data: activeLocationsBeforeFinalArchive,
+      error: activeLocationsBeforeFinalArchiveError,
+    } = await admin
       .from('locations')
       .select('id')
       .eq('parent_barbershop_id', shopA.id)
       .eq('active', true);
     assert.ifError(activeLocationsBeforeFinalArchiveError);
     assert.ok(
-      activeLocationsBeforeFinalArchive?.some((location) => location.id === lisbonLocation.id),
+      activeLocationsBeforeFinalArchive?.some(
+        (location) => location.id === lisbonLocation.id,
+      ),
       'Lisbon must still be active before the final-location archive check.',
     );
     for (const location of activeLocationsBeforeFinalArchive ?? []) {
@@ -2182,7 +3045,10 @@ async function main() {
       });
       assert.ifError(archiveOtherLocation.error);
     }
-    const { data: remainingActiveLocations, error: remainingActiveLocationsError } = await admin
+    const {
+      data: remainingActiveLocations,
+      error: remainingActiveLocationsError,
+    } = await admin
       .from('locations')
       .select('id')
       .eq('parent_barbershop_id', shopA.id)
@@ -2199,10 +3065,14 @@ async function main() {
       p_location_id: lisbonLocation.id,
       p_payload: { active: false },
     });
-    assert.equal(lastLocationArchive.error?.code, '22023', 'The last active location must not be archived.');
-    report('Atomic location create/update/archive safeguards passed; Lisbon and New York bookings preserved their local 09:00 time.');
-
-
+    assert.equal(
+      lastLocationArchive.error?.code,
+      '22023',
+      'The last active location must not be archived.',
+    );
+    report(
+      'Atomic location create/update/archive safeguards passed; Lisbon and New York bookings preserved their local 09:00 time.',
+    );
 
     // Public Marketplace responses expose only coarse availability. Actual
     // stock remains private and is checked atomically by the checkout RPC.
@@ -2215,20 +3085,22 @@ async function main() {
       .eq('id', shopA.id);
     assert.ifError(marketplaceSettingsError);
 
-    const { data: marketplaceProduct, error: marketplaceProductError } = await admin
-      .from('inventory_products')
-      .insert({
-        barbershop_id: shopA.id,
-        name: 'Produto E2E Marketplace ' + runId,
-        description: 'Produto sintético para testar a disponibilidade pública.',
-        category: 'E2E',
-        unit_price: 9.99,
-        stock_quantity: 3,
-        active: true,
-        marketplace_visible: true,
-      })
-      .select('id')
-      .single();
+    const { data: marketplaceProduct, error: marketplaceProductError } =
+      await admin
+        .from('inventory_products')
+        .insert({
+          barbershop_id: shopA.id,
+          name: 'Produto E2E Marketplace ' + runId,
+          description:
+            'Produto sintético para testar a disponibilidade pública.',
+          category: 'E2E',
+          unit_price: 9.99,
+          stock_quantity: 3,
+          active: true,
+          marketplace_visible: true,
+        })
+        .select('id')
+        .single();
     assert.ifError(marketplaceProductError);
     assert.ok(marketplaceProduct?.id);
 
@@ -2244,7 +3116,10 @@ async function main() {
     const publicMarketplaceProduct = publicMarketplaceCatalog.products?.find(
       (product) => product.id === marketplaceProduct.id,
     );
-    assert.ok(publicMarketplaceProduct, 'The in-stock synthetic product must appear in the public catalogue.');
+    assert.ok(
+      publicMarketplaceProduct,
+      'The in-stock synthetic product must appear in the public catalogue.',
+    );
     assert.equal(publicMarketplaceProduct.stock_status, 'available');
     assert.equal(
       Object.hasOwn(publicMarketplaceProduct, 'stock_quantity'),
@@ -2256,7 +3131,8 @@ async function main() {
       await api(
         pageA,
         'GET',
-        '/api/marketplace/products?id=' + encodeURIComponent(marketplaceProduct.id),
+        '/api/marketplace/products?id=' +
+          encodeURIComponent(marketplaceProduct.id),
       ),
       200,
       'Public marketplace product detail',
@@ -2268,22 +3144,38 @@ async function main() {
       'Public product detail must not disclose exact stock_quantity.',
     );
 
-    const insufficientMarketplaceOrder = await api(pageA, 'POST', '/api/marketplace/orders', {
-      barbershopId: shopA.id,
-      customerName: 'Cliente E2E Marketplace ' + runId,
-      customerEmail: 'marketplace-stock-conflict-' + runId + '@e2e.invalid',
-      customerPhone: '912345678',
-      fulfillmentMethod: 'pickup',
-      items: [{ productId: marketplaceProduct.id, quantity: 4 }],
-    });
-    assertStatus(insufficientMarketplaceOrder, 409, 'Marketplace rejects quantities above real stock');
-    const { data: unchangedMarketplaceProduct, error: unchangedMarketplaceProductError } = await admin
+    const insufficientMarketplaceOrder = await api(
+      pageA,
+      'POST',
+      '/api/marketplace/orders',
+      {
+        barbershopId: shopA.id,
+        customerName: 'Cliente E2E Marketplace ' + runId,
+        customerEmail: 'marketplace-stock-conflict-' + runId + '@e2e.invalid',
+        customerPhone: '912345678',
+        fulfillmentMethod: 'pickup',
+        items: [{ productId: marketplaceProduct.id, quantity: 4 }],
+      },
+    );
+    assertStatus(
+      insufficientMarketplaceOrder,
+      409,
+      'Marketplace rejects quantities above real stock',
+    );
+    const {
+      data: unchangedMarketplaceProduct,
+      error: unchangedMarketplaceProductError,
+    } = await admin
       .from('inventory_products')
       .select('stock_quantity')
       .eq('id', marketplaceProduct.id)
       .single();
     assert.ifError(unchangedMarketplaceProductError);
-    assert.equal(unchangedMarketplaceProduct.stock_quantity, 3, 'Rejected marketplace order must not decrement stock.');
+    assert.equal(
+      unchangedMarketplaceProduct.stock_quantity,
+      3,
+      'Rejected marketplace order must not decrement stock.',
+    );
 
     const marketplaceOrder = assertStatus(
       await api(pageA, 'POST', '/api/marketplace/orders', {
@@ -2299,13 +3191,20 @@ async function main() {
     );
     assert.ok(marketplaceOrder.order?.id);
 
-    const { data: marketplaceStockAfterSale, error: marketplaceStockAfterSaleError } = await admin
+    const {
+      data: marketplaceStockAfterSale,
+      error: marketplaceStockAfterSaleError,
+    } = await admin
       .from('inventory_products')
       .select('stock_quantity')
       .eq('id', marketplaceProduct.id)
       .single();
     assert.ifError(marketplaceStockAfterSaleError);
-    assert.equal(marketplaceStockAfterSale.stock_quantity, 1, 'Successful order must decrement actual stock atomically.');
+    assert.equal(
+      marketplaceStockAfterSale.stock_quantity,
+      1,
+      'Successful order must decrement actual stock atomically.',
+    );
 
     assertStatus(
       await api(pageA, 'POST', '/api/marketplace/orders', {
@@ -2324,7 +3223,8 @@ async function main() {
       await api(
         pageA,
         'GET',
-        '/api/marketplace/products?id=' + encodeURIComponent(marketplaceProduct.id),
+        '/api/marketplace/products?id=' +
+          encodeURIComponent(marketplaceProduct.id),
       ),
       200,
       'Sold-out marketplace product detail',
@@ -2335,8 +3235,9 @@ async function main() {
       false,
       'Sold-out product detail must not disclose exact stock.',
     );
-    report('Marketplace catalogue exposes coarse availability only; atomic checkout rejects insufficient stock and updates real inventory.');
-
+    report(
+      'Marketplace catalogue exposes coarse availability only; atomic checkout rejects insufficient stock and updates real inventory.',
+    );
 
     const linkResponse = await api(pageA, 'POST', '/api/team/invite', {
       method: 'link',
@@ -2352,16 +3253,30 @@ async function main() {
     const qrInvite = assertStatus(qrResponse, 200, 'Create QR invite');
     assert.ok(/^SIL-[0-9A-F]{32}$/.test(qrInvite.inviteValue || ''));
 
-    pageStaffLink = await joinWithInvite(browser, staffLink, linkInvite.inviteValue, 'Link');
+    pageStaffLink = await joinWithInvite(
+      browser,
+      staffLink,
+      linkInvite.inviteValue,
+      'Link',
+    );
     await joinWithInvite(browser, staffQr, qrInvite.inviteValue, 'QR');
 
     const tenantBInviteResponse = await api(pageB, 'POST', '/api/team/invite', {
       method: 'link',
       expiresInHours: 24,
     });
-    const tenantBInvite = assertStatus(tenantBInviteResponse, 200, 'Create tenant B staff invite');
+    const tenantBInvite = assertStatus(
+      tenantBInviteResponse,
+      200,
+      'Create tenant B staff invite',
+    );
     assert.ok(/^SIL-[0-9A-F]{32}$/.test(tenantBInvite.inviteValue || ''));
-    pageStaffB = await joinWithInvite(browser, staffTenantB, tenantBInvite.inviteValue, 'Tenant B');
+    pageStaffB = await joinWithInvite(
+      browser,
+      staffTenantB,
+      tenantBInvite.inviteValue,
+      'Tenant B',
+    );
 
     for (const identity of [staffLink, staffQr]) {
       const { data: membership, error } = await admin
@@ -2372,12 +3287,13 @@ async function main() {
       assert.ifError(error);
       assert.equal(membership && membership.barbershop_id, shopA.id);
       assert.equal(membership && membership.role, 'barber');
-      const { data: assignedLocations, error: assignedLocationsError } = await admin
-        .from('location_members')
-        .select('location_id')
-        .eq('barbershop_id', shopA.id)
-        .eq('user_id', identity.id)
-        .eq('active', true);
+      const { data: assignedLocations, error: assignedLocationsError } =
+        await admin
+          .from('location_members')
+          .select('location_id')
+          .eq('barbershop_id', shopA.id)
+          .eq('user_id', identity.id)
+          .eq('active', true);
       assert.ifError(assignedLocationsError);
       const { data: defaultLocation, error: defaultLocationError } = await admin
         .from('locations')
@@ -2387,7 +3303,10 @@ async function main() {
         .eq('is_default', true)
         .maybeSingle();
       assert.ifError(defaultLocationError);
-      assert.ok(defaultLocation?.id, 'Tenant A must have an active default location for legacy invites.');
+      assert.ok(
+        defaultLocation?.id,
+        'Tenant A must have an active default location for legacy invites.',
+      );
       assert.deepEqual(
         (assignedLocations ?? []).map((item) => item.location_id).sort(),
         [defaultLocation.id].sort(),
@@ -2402,7 +3321,10 @@ async function main() {
     assert.ifError(membershipBError);
     assert.equal(membershipB && membershipB.barbershop_id, shopB.id);
     assert.equal(membershipB && membershipB.role, 'barber');
-    const { data: singleLocationMembership, error: singleLocationMembershipError } = await admin
+    const {
+      data: singleLocationMembership,
+      error: singleLocationMembershipError,
+    } = await admin
       .from('location_members')
       .select('id,active,role')
       .eq('location_id', singleLocationShopB.id)
@@ -2414,25 +3336,42 @@ async function main() {
 
     const inviteList = await api(pageA, 'GET', '/api/team/invite');
     const listed = assertStatus(inviteList, 200, 'List active invites');
-    assert.equal((listed.invites || []).length, 0, 'Used link and QR invites should no longer be listed as active.');
-    report('Synthetic staff accepted link and QR invitations across two isolated tenants; membership survived refresh.');
+    assert.equal(
+      (listed.invites || []).length,
+      0,
+      'Used link and QR invites should no longer be listed as active.',
+    );
+    report(
+      'Synthetic staff accepted link and QR invitations across two isolated tenants; membership survived refresh.',
+    );
 
     // Exercise the real authenticated PostgREST role, not the service-role
     // fixture client: normal manual booking INSERT must work, while payment
     // data, direct UPDATE and hard DELETE must be rejected.
     const staffDb = createClient(supabaseUrl, anonKey, {
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+      },
     });
     const staffLogin = await staffDb.auth.signInWithPassword({
       email: staffTenantB.email,
       password: staffTenantB.password,
     });
     assert.ifError(staffLogin.error);
-    assert.ok(staffLogin.data.session?.access_token, 'Synthetic staff must obtain an authenticated JWT.');
+    assert.ok(
+      staffLogin.data.session?.access_token,
+      'Synthetic staff must obtain an authenticated JWT.',
+    );
 
     const directInsertDay = nextWorkingDate();
-    const [insertYear, insertMonth, insertDate] = directInsertDay.split('-').map(Number);
-    const safeManualDate = new Date(Date.UTC(insertYear, insertMonth - 1, insertDate + 7, 11, 0, 0));
+    const [insertYear, insertMonth, insertDate] = directInsertDay
+      .split('-')
+      .map(Number);
+    const safeManualDate = new Date(
+      Date.UTC(insertYear, insertMonth - 1, insertDate + 7, 11, 0, 0),
+    );
     const manualAppointmentPayload = {
       barbershop_id: shopB.id,
       date_hour: safeManualDate.toISOString(),
@@ -2457,7 +3396,10 @@ async function main() {
       })
       .select('id')
       .maybeSingle();
-    assert.ok(forgedPaymentInsert.error, 'Authenticated direct INSERT must reject payment fields.');
+    assert.ok(
+      forgedPaymentInsert.error,
+      'Authenticated direct INSERT must reject payment fields.',
+    );
     assert.equal(forgedPaymentInsert.error.code, '42501');
     assert.match(
       forgedPaymentInsert.error.message,
@@ -2471,7 +3413,10 @@ async function main() {
       .select('id,status')
       .single();
     assert.ifError(manualInsert.error);
-    assert.ok(manualInsert.data?.id, 'Authorized manual booking INSERT must remain available.');
+    assert.ok(
+      manualInsert.data?.id,
+      'Authorized manual booking INSERT must remain available.',
+    );
 
     const { data: crmLinkedBooking, error: crmLinkedBookingError } = await admin
       .from('appointments')
@@ -2480,7 +3425,10 @@ async function main() {
       .eq('barbershop_id', shopB.id)
       .single();
     assert.ifError(crmLinkedBookingError);
-    assert.ok(crmLinkedBooking.client_id, 'Manual booking must still create/link its CRM client.');
+    assert.ok(
+      crmLinkedBooking.client_id,
+      'Manual booking must still create/link its CRM client.',
+    );
     assert.equal(
       crmLinkedBooking.location_id,
       singleLocationShopB.id,
@@ -2500,11 +3448,18 @@ async function main() {
     assert.equal(crmClient.email, manualAppointmentPayload.manual_email);
     const directUpdate = await staffDb
       .from('appointments')
-      .update({ payment_status: 'confirmed', payment_method: 'mbway', payment_amount: 25 })
+      .update({
+        payment_status: 'confirmed',
+        payment_method: 'mbway',
+        payment_amount: 25,
+      })
       .eq('id', manualInsert.data.id)
       .select('id')
       .maybeSingle();
-    assert.ok(directUpdate.error, 'Authenticated direct UPDATE must be denied.');
+    assert.ok(
+      directUpdate.error,
+      'Authenticated direct UPDATE must be denied.',
+    );
     assert.equal(directUpdate.error.code, '42501');
 
     const directDelete = await staffDb
@@ -2513,21 +3468,30 @@ async function main() {
       .eq('id', manualInsert.data.id)
       .select('id')
       .maybeSingle();
-    assert.ok(directDelete.error, 'Authenticated direct DELETE must be denied.');
+    assert.ok(
+      directDelete.error,
+      'Authenticated direct DELETE must be denied.',
+    );
     assert.equal(directDelete.error.code, '42501');
 
-    const { data: preservedManualBooking, error: preservedManualBookingError } = await admin
-      .from('appointments')
-      .select('id,status,payment_method,payment_status,payment_amount')
-      .eq('id', manualInsert.data.id)
-      .eq('barbershop_id', shopB.id)
-      .maybeSingle();
+    const { data: preservedManualBooking, error: preservedManualBookingError } =
+      await admin
+        .from('appointments')
+        .select('id,status,payment_method,payment_status,payment_amount')
+        .eq('id', manualInsert.data.id)
+        .eq('barbershop_id', shopB.id)
+        .maybeSingle();
     assert.ifError(preservedManualBookingError);
-    assert.ok(preservedManualBooking, 'Denied direct mutations must preserve the manual appointment.');
+    assert.ok(
+      preservedManualBooking,
+      'Denied direct mutations must preserve the manual appointment.',
+    );
     assert.equal(preservedManualBooking.payment_method, null);
     assert.equal(preservedManualBooking.payment_status, null);
     assert.equal(preservedManualBooking.payment_amount, null);
-    report('Authenticated PostgREST allows manual booking INSERT with CRM client linkage, rejects payment-field INSERT, direct UPDATE and hard DELETE.');
+    report(
+      'Authenticated PostgREST allows manual booking INSERT with CRM client linkage, rejects payment-field INSERT, direct UPDATE and hard DELETE.',
+    );
 
     await staffDb.auth.signOut();
 
@@ -2535,16 +3499,25 @@ async function main() {
     // checks. A tenant member without POS/inventory permission cannot read the
     // POS catalogue or call either module API; granting the module restores only
     // the intended reads, never direct Data API writes.
-    const { data: staffPermissionRow, error: staffPermissionReadError } = await admin
-      .from('barbershop_member_permissions')
-      .select('permissions')
-      .eq('barbershop_id', shopA.id)
-      .eq('user_id', staffLink.id)
-      .maybeSingle();
+    const { data: staffPermissionRow, error: staffPermissionReadError } =
+      await admin
+        .from('barbershop_member_permissions')
+        .select('permissions')
+        .eq('barbershop_id', shopA.id)
+        .eq('user_id', staffLink.id)
+        .maybeSingle();
     assert.ifError(staffPermissionReadError);
     const originalStaffPermissions = staffPermissionRow?.permissions ?? {};
-    assert.notEqual(originalStaffPermissions.pos, true, 'Synthetic barber fixture must start without POS permission.');
-    assert.notEqual(originalStaffPermissions.inventory, true, 'Synthetic barber fixture must start without inventory permission.');
+    assert.notEqual(
+      originalStaffPermissions.pos,
+      true,
+      'Synthetic barber fixture must start without POS permission.',
+    );
+    assert.notEqual(
+      originalStaffPermissions.inventory,
+      true,
+      'Synthetic barber fixture must start without inventory permission.',
+    );
 
     const moduleTestProduct = await admin
       .from('inventory_products')
@@ -2567,27 +3540,43 @@ async function main() {
     // location. Earlier lifecycle tests may promote a different location, so
     // do not reuse the original fixture location ID for this authorization
     // check: resolve the member's actual active assignment.
-    const { data: moduleMemberships, error: moduleMembershipsError } = await admin
-      .from('location_members')
-      .select('location_id')
-      .eq('barbershop_id', shopA.id)
-      .eq('user_id', staffLink.id)
-      .eq('active', true);
+    const { data: moduleMemberships, error: moduleMembershipsError } =
+      await admin
+        .from('location_members')
+        .select('location_id')
+        .eq('barbershop_id', shopA.id)
+        .eq('user_id', staffLink.id)
+        .eq('active', true);
     assert.ifError(moduleMembershipsError);
-    const moduleLocationIds = [...new Set((moduleMemberships ?? []).map((membership) => membership.location_id))];
-    assert.ok(moduleLocationIds.length > 0, 'Synthetic module member must retain an active location assignment.');
-    const { data: moduleActiveLocations, error: moduleActiveLocationsError } = await admin
-      .from('locations')
-      .select('id')
-      .eq('parent_barbershop_id', shopA.id)
-      .eq('active', true)
-      .in('id', moduleLocationIds);
+    const moduleLocationIds = [
+      ...new Set(
+        (moduleMemberships ?? []).map((membership) => membership.location_id),
+      ),
+    ];
+    assert.ok(
+      moduleLocationIds.length > 0,
+      'Synthetic module member must retain an active location assignment.',
+    );
+    const { data: moduleActiveLocations, error: moduleActiveLocationsError } =
+      await admin
+        .from('locations')
+        .select('id')
+        .eq('parent_barbershop_id', shopA.id)
+        .eq('active', true)
+        .in('id', moduleLocationIds);
     assert.ifError(moduleActiveLocationsError);
     const moduleLocationId = moduleActiveLocations?.[0]?.id;
-    assert.ok(moduleLocationId, 'Module permission checks must target an active location assigned to the member.');
+    assert.ok(
+      moduleLocationId,
+      'Module permission checks must target an active location assigned to the member.',
+    );
 
     const moduleStaffDb = createClient(supabaseUrl, anonKey, {
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+      },
     });
     const moduleStaffLogin = await moduleStaffDb.auth.signInWithPassword({
       email: staffLink.email,
@@ -2607,12 +3596,22 @@ async function main() {
       'A tenant member without POS/inventory permission must not read the inventory catalogue directly.',
     );
     assertStatus(
-      await api(modulePermissionPage, 'GET', '/api/enterprise/pos?locationId=' + encodeURIComponent(moduleLocationId)),
+      await api(
+        modulePermissionPage,
+        'GET',
+        '/api/enterprise/pos?locationId=' +
+          encodeURIComponent(moduleLocationId),
+      ),
       403,
       'POS API denies member without POS permission',
     );
     assertStatus(
-      await api(modulePermissionPage, 'GET', '/api/enterprise/inventory?locationId=' + encodeURIComponent(moduleLocationId)),
+      await api(
+        modulePermissionPage,
+        'GET',
+        '/api/enterprise/inventory?locationId=' +
+          encodeURIComponent(moduleLocationId),
+      ),
       403,
       'Inventory API denies member without inventory permission',
     );
@@ -2643,21 +3642,34 @@ async function main() {
     assert.equal(permissionWrite.data.permissions.pos, true);
     assert.equal(permissionWrite.data.permissions.inventory, true);
 
-
     const allowedCatalog = await moduleStaffDb
       .from('inventory_products')
       .select('id,name,unit_price,stock_quantity,active')
       .eq('id', moduleTestProduct.data.id);
     assert.ifError(allowedCatalog.error);
-    assert.equal(allowedCatalog.data?.length, 1, 'POS or inventory permission must restore the scoped catalogue read.');
+    assert.equal(
+      allowedCatalog.data?.length,
+      1,
+      'POS or inventory permission must restore the scoped catalogue read.',
+    );
 
     assertStatus(
-      await api(modulePermissionPage, 'GET', '/api/enterprise/pos?locationId=' + encodeURIComponent(moduleLocationId)),
+      await api(
+        modulePermissionPage,
+        'GET',
+        '/api/enterprise/pos?locationId=' +
+          encodeURIComponent(moduleLocationId),
+      ),
       200,
       'POS API allows member with POS permission',
     );
     assertStatus(
-      await api(modulePermissionPage, 'GET', '/api/enterprise/inventory?locationId=' + encodeURIComponent(moduleLocationId)),
+      await api(
+        modulePermissionPage,
+        'GET',
+        '/api/enterprise/inventory?locationId=' +
+          encodeURIComponent(moduleLocationId),
+      ),
       200,
       'Inventory API allows member with inventory permission',
     );
@@ -2668,7 +3680,10 @@ async function main() {
       .eq('id', moduleTestProduct.data.id)
       .select('id')
       .maybeSingle();
-    assert.ok(directInventoryUpdate.error, 'Authenticated direct inventory UPDATE must be denied.');
+    assert.ok(
+      directInventoryUpdate.error,
+      'Authenticated direct inventory UPDATE must be denied.',
+    );
     assert.equal(directInventoryUpdate.error.code, '42501');
 
     const { data: unchangedProduct, error: unchangedProductError } = await admin
@@ -2677,12 +3692,16 @@ async function main() {
       .eq('id', moduleTestProduct.data.id)
       .single();
     assert.ifError(unchangedProductError);
-    assert.equal(unchangedProduct.stock_quantity, 3, 'Denied direct writes must preserve inventory stock.');
-    report('Module-scoped RLS denies POS/inventory reads without permissions, restores authorized reads, and blocks direct inventory writes.');
+    assert.equal(
+      unchangedProduct.stock_quantity,
+      3,
+      'Denied direct writes must preserve inventory stock.',
+    );
+    report(
+      'Module-scoped RLS denies POS/inventory reads without permissions, restores authorized reads, and blocks direct inventory writes.',
+    );
 
     await moduleStaffDb.auth.signOut();
-
-
 
     // Realtime tests use only synthetic identities and the disposable local Supabase stack.
     const module_realtimeOwnerA = await createRealtimeClient(ownerA);
@@ -2693,64 +3712,150 @@ async function main() {
     const module_realtimeAnonymousB = await createRealtimeClient();
 
     const ownerAEvents = subscribeRealtimeBroadcast(
-      module_realtimeOwnerA, 'barbershop:' + shopA.id + ':appointments', 'appointment.changed', true, 'Tenant A owner',
+      module_realtimeOwnerA,
+      'barbershop:' + shopA.id + ':appointments',
+      'appointment.changed',
+      true,
+      'Tenant A owner',
     );
     const ownerBEvents = subscribeRealtimeBroadcast(
-      module_realtimeOwnerB, 'barbershop:' + shopB.id + ':appointments', 'appointment.changed', true, 'Tenant B owner',
+      module_realtimeOwnerB,
+      'barbershop:' + shopB.id + ':appointments',
+      'appointment.changed',
+      true,
+      'Tenant B owner',
     );
     const staffAEvents = subscribeRealtimeBroadcast(
-      module_realtimeStaffA, 'barbershop:' + shopA.id + ':appointments', 'appointment.changed', true, 'Tenant A staff',
+      module_realtimeStaffA,
+      'barbershop:' + shopA.id + ':appointments',
+      'appointment.changed',
+      true,
+      'Tenant A staff',
     );
     const staffBEvents = subscribeRealtimeBroadcast(
-      module_realtimeStaffB, 'barbershop:' + shopB.id + ':appointments', 'appointment.changed', true, 'Tenant B staff',
+      module_realtimeStaffB,
+      'barbershop:' + shopB.id + ':appointments',
+      'appointment.changed',
+      true,
+      'Tenant B staff',
     );
     const staffACrossTenant = subscribeRealtimeBroadcast(
-      module_realtimeStaffA, 'barbershop:' + shopB.id + ':appointments', 'appointment.changed', true, 'Tenant A staff cross-tenant attempt',
+      module_realtimeStaffA,
+      'barbershop:' + shopB.id + ':appointments',
+      'appointment.changed',
+      true,
+      'Tenant A staff cross-tenant attempt',
     );
     const staffBCrossTenant = subscribeRealtimeBroadcast(
-      module_realtimeStaffB, 'barbershop:' + shopA.id + ':appointments', 'appointment.changed', true, 'Tenant B staff cross-tenant attempt',
+      module_realtimeStaffB,
+      'barbershop:' + shopA.id + ':appointments',
+      'appointment.changed',
+      true,
+      'Tenant B staff cross-tenant attempt',
     );
     const anonymousAEvents = subscribeRealtimeBroadcast(
-      module_realtimeAnonymousA, 'barbershop:' + shopA.id + ':availability', 'availability.changed', false, 'Anonymous Tenant A',
+      module_realtimeAnonymousA,
+      'barbershop:' + shopA.id + ':availability',
+      'availability.changed',
+      false,
+      'Anonymous Tenant A',
     );
     const anonymousBEvents = subscribeRealtimeBroadcast(
-      module_realtimeAnonymousB, 'barbershop:' + shopB.id + ':availability', 'availability.changed', false, 'Anonymous Tenant B',
+      module_realtimeAnonymousB,
+      'barbershop:' + shopB.id + ':availability',
+      'availability.changed',
+      false,
+      'Anonymous Tenant B',
     );
     const anonymousCrossTenantProbe = subscribeRealtimeBroadcast(
-      module_realtimeAnonymousA, 'barbershop:' + shopB.id + ':availability', 'availability.changed', false, 'Anonymous cross-tenant public topic',
+      module_realtimeAnonymousA,
+      'barbershop:' + shopB.id + ':availability',
+      'availability.changed',
+      false,
+      'Anonymous cross-tenant public topic',
     );
 
     await Promise.all([
-      waitForRealtimeStatus(ownerAEvents, 'SUBSCRIBED', 'Tenant A owner channel'),
-      waitForRealtimeStatus(ownerBEvents, 'SUBSCRIBED', 'Tenant B owner channel'),
-      waitForRealtimeStatus(staffAEvents, 'SUBSCRIBED', 'Tenant A staff channel'),
-      waitForRealtimeStatus(staffBEvents, 'SUBSCRIBED', 'Tenant B staff channel'),
-      waitForRealtimeStatus(anonymousAEvents, 'SUBSCRIBED', 'Anonymous Tenant A availability'),
-      waitForRealtimeStatus(anonymousBEvents, 'SUBSCRIBED', 'Anonymous Tenant B availability'),
-      waitForRealtimeStatus(anonymousCrossTenantProbe, 'SUBSCRIBED', 'Public availability remains publicly subscribable'),
+      waitForRealtimeStatus(
+        ownerAEvents,
+        'SUBSCRIBED',
+        'Tenant A owner channel',
+      ),
+      waitForRealtimeStatus(
+        ownerBEvents,
+        'SUBSCRIBED',
+        'Tenant B owner channel',
+      ),
+      waitForRealtimeStatus(
+        staffAEvents,
+        'SUBSCRIBED',
+        'Tenant A staff channel',
+      ),
+      waitForRealtimeStatus(
+        staffBEvents,
+        'SUBSCRIBED',
+        'Tenant B staff channel',
+      ),
+      waitForRealtimeStatus(
+        anonymousAEvents,
+        'SUBSCRIBED',
+        'Anonymous Tenant A availability',
+      ),
+      waitForRealtimeStatus(
+        anonymousBEvents,
+        'SUBSCRIBED',
+        'Anonymous Tenant B availability',
+      ),
+      waitForRealtimeStatus(
+        anonymousCrossTenantProbe,
+        'SUBSCRIBED',
+        'Public availability remains publicly subscribable',
+      ),
     ]);
     await Promise.all([
-      waitForRealtimeDenial(staffACrossTenant, 'Tenant A staff cross-tenant appointment channel'),
-      waitForRealtimeDenial(staffBCrossTenant, 'Tenant B staff cross-tenant appointment channel'),
+      waitForRealtimeDenial(
+        staffACrossTenant,
+        'Tenant A staff cross-tenant appointment channel',
+      ),
+      waitForRealtimeDenial(
+        staffBCrossTenant,
+        'Tenant B staff cross-tenant appointment channel',
+      ),
     ]);
 
     const module_realtimeDate = nextWorkingDate();
     const bookingBProbe = await createPublicBooking(
-      pageB, shopB, module_realtimeDate, '16:30', 'b-realtime-probe', false,
+      pageB,
+      shopB,
+      module_realtimeDate,
+      '16:30',
+      'b-realtime-probe',
+      false,
     );
-    const [ownerBEvent, staffBEvent, anonymousBEvent, anonymousCrossEvent] = await Promise.all([
-      waitForRealtimeEvent(ownerBEvents, 'Tenant B owner appointment event'),
-      waitForRealtimeEvent(staffBEvents, 'Tenant B staff appointment event'),
-      waitForRealtimeEvent(anonymousBEvents, 'Anonymous Tenant B availability invalidation'),
-      waitForRealtimeEvent(anonymousCrossTenantProbe, 'Public availability cross-tenant invalidation'),
-    ]);
+    const [ownerBEvent, staffBEvent, anonymousBEvent, anonymousCrossEvent] =
+      await Promise.all([
+        waitForRealtimeEvent(ownerBEvents, 'Tenant B owner appointment event'),
+        waitForRealtimeEvent(staffBEvents, 'Tenant B staff appointment event'),
+        waitForRealtimeEvent(
+          anonymousBEvents,
+          'Anonymous Tenant B availability invalidation',
+        ),
+        waitForRealtimeEvent(
+          anonymousCrossTenantProbe,
+          'Public availability cross-tenant invalidation',
+        ),
+      ]);
     assert.equal(ownerBEvent.appointmentId, bookingBProbe.booking.id);
     assert.equal(staffBEvent.appointmentId, bookingBProbe.booking.id);
     for (const [label, payload] of [
       ['Tenant B anonymous visitor', anonymousBEvent],
       ['Cross-tenant anonymous visitor', anonymousCrossEvent],
     ]) {
-      assert.deepEqual(Object.keys(payload).sort(), ['changedAt', 'id'], label + ' must receive only an opaque invalidation.');
+      assert.deepEqual(
+        Object.keys(payload).sort(),
+        ['changedAt', 'id'],
+        label + ' must receive only an opaque invalidation.',
+      );
       assert.notEqual(payload.id, bookingBProbe.booking.id);
       assert.ok(Number.isFinite(Date.parse(payload.changedAt)));
     }
@@ -2760,12 +3865,20 @@ async function main() {
     );
 
     const bookingAProbe = await createPublicBooking(
-      pageA, shopA, module_realtimeDate, '16:30', 'a-realtime-probe', false,
+      pageA,
+      shopA,
+      module_realtimeDate,
+      '16:30',
+      'a-realtime-probe',
+      false,
     );
     const [ownerAEvent, staffAEvent, anonymousAEvent] = await Promise.all([
       waitForRealtimeEvent(ownerAEvents, 'Tenant A owner appointment event'),
       waitForRealtimeEvent(staffAEvents, 'Tenant A staff appointment event'),
-      waitForRealtimeEvent(anonymousAEvents, 'Anonymous Tenant A availability invalidation'),
+      waitForRealtimeEvent(
+        anonymousAEvents,
+        'Anonymous Tenant A availability invalidation',
+      ),
     ]);
     assert.equal(ownerAEvent.appointmentId, bookingAProbe.booking.id);
     assert.equal(staffAEvent.appointmentId, bookingAProbe.booking.id);
@@ -2776,15 +3889,9 @@ async function main() {
       [ownerBEvents, staffBEvents, anonymousBEvents, anonymousCrossTenantProbe],
       'Tenant A booking must not reach Tenant B appointment or availability channels',
     );
-    report('Realtime delivers private appointment events only within each tenant and public availability as timestamp-only hints.');
-
-
-
-
-
-
-
-
+    report(
+      'Realtime delivers private appointment events only within each tenant and public availability as timestamp-only hints.',
+    );
 
     // Public-page layout must be measured without an authenticated session.
     // Reusing the owner dashboard tab can trigger auth refresh/redirects while
@@ -2794,11 +3901,14 @@ async function main() {
     const publicPageResponse = await publicPage.goto(baseUrl + publicPath, {
       waitUntil: 'load',
     });
-    assert.equal(publicPageResponse && publicPageResponse.status(), 200, 'The public barbershop page must render.');
-    await publicPage.waitForURL(
-      (url) => url.pathname === publicPath,
-      { timeout: 15_000 },
+    assert.equal(
+      publicPageResponse && publicPageResponse.status(),
+      200,
+      'The public barbershop page must render.',
     );
+    await publicPage.waitForURL((url) => url.pathname === publicPath, {
+      timeout: 15_000,
+    });
     await publicPage.waitForFunction(() => document.readyState === 'complete');
     const mobileViewports = [
       { width: 320, height: 640, label: 'small mobile' },
@@ -2808,7 +3918,10 @@ async function main() {
       { width: 844, height: 390, label: 'mobile landscape' },
     ];
     for (const viewport of mobileViewports) {
-      await publicPage.setViewportSize({ width: viewport.width, height: viewport.height });
+      await publicPage.setViewportSize({
+        width: viewport.width,
+        height: viewport.height,
+      });
       await publicPage.waitForLoadState('domcontentloaded');
       const dimensions = await publicPage.evaluate(() => ({
         viewport: document.documentElement.clientWidth,
@@ -2816,11 +3929,18 @@ async function main() {
       }));
       assert.ok(
         dimensions.document <= dimensions.viewport + 1,
-        'Public barbershop page overflows at ' + viewport.label + ' (' +
-          dimensions.document + 'px > ' + dimensions.viewport + 'px).',
+        'Public barbershop page overflows at ' +
+          viewport.label +
+          ' (' +
+          dimensions.document +
+          'px > ' +
+          dimensions.viewport +
+          'px).',
       );
     }
-    report('Persisted public page renders without horizontal overflow at 320, 375, 390, 430px and landscape.');
+    report(
+      'Persisted public page renders without horizontal overflow at 320, 375, 390, 430px and landscape.',
+    );
 
     const publicWaitlistDate = nextWorkingDate();
     const waitlistPayload = {
@@ -2834,11 +3954,25 @@ async function main() {
       customerPhone: '912345678',
       consent: true,
     };
-    const waitlistResponse = await api(pageB, 'POST', '/api/shops/' + shopB.shopId + '/waitlist', waitlistPayload);
-    const waitlistResult = assertStatus(waitlistResponse, 201, 'Create public waitlist entry');
+    const waitlistResponse = await api(
+      pageB,
+      'POST',
+      '/api/shops/' + shopB.shopId + '/waitlist',
+      waitlistPayload,
+    );
+    const waitlistResult = assertStatus(
+      waitlistResponse,
+      201,
+      'Create public waitlist entry',
+    );
     assert.equal(waitlistResult.success, true);
     assert.equal(waitlistResult.entry.status, 'waiting');
-    const duplicateWaitlist = await api(pageB, 'POST', '/api/shops/' + shopB.shopId + '/waitlist', waitlistPayload);
+    const duplicateWaitlist = await api(
+      pageB,
+      'POST',
+      '/api/shops/' + shopB.shopId + '/waitlist',
+      waitlistPayload,
+    );
     assertStatus(duplicateWaitlist, 409, 'Duplicate waitlist entry');
 
     const tenantBWaitlist = assertStatus(
@@ -2846,18 +3980,34 @@ async function main() {
       200,
       'Tenant B lists its waitlist',
     );
-    assert.ok((tenantBWaitlist.entries || []).some((entry) => entry.id === waitlistResult.entry.id));
+    assert.ok(
+      (tenantBWaitlist.entries || []).some(
+        (entry) => entry.id === waitlistResult.entry.id,
+      ),
+    );
     const tenantAWaitlist = assertStatus(
       await api(pageA, 'GET', '/api/dashboard/waitlist'),
       200,
       'Tenant A lists its waitlist',
     );
-    assert.ok(!(tenantAWaitlist.entries || []).some((entry) => entry.id === waitlistResult.entry.id));
-    const crossTenantWaitlistUpdate = await api(pageA, 'PATCH', '/api/dashboard/waitlist', {
-      id: waitlistResult.entry.id,
-      status: 'cancelled',
-    });
-    assert.ok([403, 404].includes(crossTenantWaitlistUpdate.status), 'Cross-tenant waitlist update must be denied without revealing another tenant\'s entry.');
+    assert.ok(
+      !(tenantAWaitlist.entries || []).some(
+        (entry) => entry.id === waitlistResult.entry.id,
+      ),
+    );
+    const crossTenantWaitlistUpdate = await api(
+      pageA,
+      'PATCH',
+      '/api/dashboard/waitlist',
+      {
+        id: waitlistResult.entry.id,
+        status: 'cancelled',
+      },
+    );
+    assert.ok(
+      [403, 404].includes(crossTenantWaitlistUpdate.status),
+      "Cross-tenant waitlist update must be denied without revealing another tenant's entry.",
+    );
     const cancelledWaitlist = assertStatus(
       await api(pageB, 'PATCH', '/api/dashboard/waitlist', {
         id: waitlistResult.entry.id,
@@ -2867,7 +4017,9 @@ async function main() {
       'Tenant B cancels its waitlist entry',
     );
     assert.equal(cancelledWaitlist.entry.status, 'cancelled');
-    report('Enterprise waitlist create, duplicate guard, tenant isolation and cancellation passed.');
+    report(
+      'Enterprise waitlist create, duplicate guard, tenant isolation and cancellation passed.',
+    );
 
     const date = nextWorkingDate();
 
@@ -2899,8 +4051,22 @@ async function main() {
       .eq('barbershop_id', shopB.id);
     assert.ifError(professionalBufferBError);
 
-    const bookingA = await createPublicBooking(pageA, shopA, date, '10:00', 'a-main', false);
-    const bookingB = await createPublicBooking(pageB, shopB, date, '10:00', 'b-main', false);
+    const bookingA = await createPublicBooking(
+      pageA,
+      shopA,
+      date,
+      '10:00',
+      'a-main',
+      false,
+    );
+    const bookingB = await createPublicBooking(
+      pageB,
+      shopB,
+      date,
+      '10:00',
+      'b-main',
+      false,
+    );
     const { data: overrideBooking, error: overrideBookingError } = await admin
       .from('appointments')
       .select('duration_minutes,buffer_minutes')
@@ -2927,12 +4093,13 @@ async function main() {
       .eq('id', shopA.professionalId)
       .eq('barbershop_id', shopA.id);
     assert.ifError(zeroOverrideError);
-    const { data: preservedSnapshot, error: preservedSnapshotError } = await admin
-      .from('appointments')
-      .select('buffer_minutes')
-      .eq('id', bookingA.booking.id)
-      .eq('barbershop_id', shopA.id)
-      .single();
+    const { data: preservedSnapshot, error: preservedSnapshotError } =
+      await admin
+        .from('appointments')
+        .select('buffer_minutes')
+        .eq('id', bookingA.booking.id)
+        .eq('barbershop_id', shopA.id)
+        .single();
     assert.ifError(preservedSnapshotError);
     assert.equal(
       Number(preservedSnapshot.buffer_minutes),
@@ -2956,12 +4123,21 @@ async function main() {
       .single();
     assert.ifError(zeroSnapshotError);
     assert.equal(Number(zeroSnapshot.buffer_minutes), 0);
-    report('Public booking snapshots professional buffer overrides (20 min), explicit zero and service inheritance (5 min).');
+    report(
+      'Public booking snapshots professional buffer overrides (20 min), explicit zero and service inheritance (5 min).',
+    );
     const appointmentA = bookingA.booking.id;
     const appointmentB = bookingB.booking.id;
 
     const portalCustomer = await createIdentity('client', 'customer-portal');
-    const portalBooking = await createPublicBooking(pageA, shopA, date, '14:00', 'portal', false);
+    const portalBooking = await createPublicBooking(
+      pageA,
+      shopA,
+      date,
+      '14:00',
+      'portal',
+      false,
+    );
     const portalEmail = portalCustomer.email;
     createdPortalEmails.add(portalEmail);
 
@@ -2996,22 +4172,18 @@ async function main() {
     assert.ok(verifiedCustomerAuth.session?.refreshToken);
 
     const portalSession = assertStatus(
-      await api(
-        pageA,
-        'POST',
-        '/api/customer-portal/session',
-        undefined,
-        {
-          Authorization: 'Bearer ' + verifiedCustomerAuth.session.accessToken,
-          'x-supabase-refresh-token': verifiedCustomerAuth.session.refreshToken,
-        },
-      ),
+      await api(pageA, 'POST', '/api/customer-portal/session', undefined, {
+        Authorization: 'Bearer ' + verifiedCustomerAuth.session.accessToken,
+        'x-supabase-refresh-token': verifiedCustomerAuth.session.refreshToken,
+      }),
       200,
       'Create customer portal session after Auth verification',
     );
     assert.equal(portalSession.email, portalEmail);
     assert.ok(portalSession.sessionToken);
-    const portalHeaders = { Authorization: 'Bearer ' + portalSession.sessionToken };
+    const portalHeaders = {
+      Authorization: 'Bearer ' + portalSession.sessionToken,
+    };
     const portalAppointments = assertStatus(
       await api(
         pageA,
@@ -3024,8 +4196,10 @@ async function main() {
       'Customer portal lists own appointments',
     );
     assert.ok(
-      [...(portalAppointments.upcoming ?? []), ...(portalAppointments.past ?? [])]
-        .some((appointment) => appointment.id === portalBooking.booking.id),
+      [
+        ...(portalAppointments.upcoming ?? []),
+        ...(portalAppointments.past ?? []),
+      ].some((appointment) => appointment.id === portalBooking.booking.id),
       'Customer portal must return the authenticated customer own booking.',
     );
     const portalAppointmentAvailability = assertStatus(
@@ -3034,7 +4208,8 @@ async function main() {
         'GET',
         '/api/customer-portal/appointments/' +
           portalBooking.booking.id +
-          '?date=' + encodeURIComponent(date),
+          '?date=' +
+          encodeURIComponent(date),
         undefined,
         portalHeaders,
       ),
@@ -3047,11 +4222,16 @@ async function main() {
       'GET',
       '/api/customer-portal/appointments/' +
         appointmentB +
-        '?date=' + encodeURIComponent(date),
+        '?date=' +
+        encodeURIComponent(date),
       undefined,
       portalHeaders,
     );
-    assertStatus(crossTenantPortalRead, 404, 'Customer portal tenant isolation');
+    assertStatus(
+      crossTenantPortalRead,
+      404,
+      'Customer portal tenant isolation',
+    );
     const portalReschedule = assertStatus(
       await api(
         pageA,
@@ -3076,7 +4256,9 @@ async function main() {
       'Customer portal cancels own appointment',
     );
     assert.equal(portalCancellation.success, true);
-    report('Customer portal Supabase Auth OTP, own-booking access, cross-tenant denial, reschedule and cancellation passed.');
+    report(
+      'Customer portal Supabase Auth OTP, own-booking access, cross-tenant denial, reschedule and cancellation passed.',
+    );
 
     const overlappingBooking = await api(pageA, 'POST', '/api/bookings', {
       shopId: shopA.shopId,
@@ -3089,7 +4271,11 @@ async function main() {
       customerEmail: 'conflict-' + runId + '@e2e.invalid',
       customerBirthDate: '1990-02-03',
     });
-    assertStatus(overlappingBooking, 409, 'Overlapping public booking conflict');
+    assertStatus(
+      overlappingBooking,
+      409,
+      'Overlapping public booking conflict',
+    );
 
     await assertTenantCannotAccess(pageB, appointmentA, 'Tenant B owner');
     await assertTenantCannotAccess(pageA, appointmentB, 'Tenant A owner');
@@ -3103,13 +4289,19 @@ async function main() {
       'GET',
       '/api/appointments/' + appointmentA + '/activity',
     );
-    assert.ok([403, 404].includes(staffBCrossTenantActivity.status), 'Tenant B staff must not read Tenant A appointment activity.');
+    assert.ok(
+      [403, 404].includes(staffBCrossTenantActivity.status),
+      'Tenant B staff must not read Tenant A appointment activity.',
+    );
     const staffACrossTenantActivity = await api(
       staffActivityPageA,
       'GET',
       '/api/appointments/' + appointmentB + '/activity',
     );
-    assert.ok([403, 404].includes(staffACrossTenantActivity.status), 'Tenant A staff must not read Tenant B appointment activity.');
+    assert.ok(
+      [403, 404].includes(staffACrossTenantActivity.status),
+      'Tenant A staff must not read Tenant B appointment activity.',
+    );
     const { data: unchangedA, error: unchangedError } = await admin
       .from('appointments')
       .select('status,date_hour,barbershop_id')
@@ -3118,29 +4310,57 @@ async function main() {
     assert.ifError(unchangedError);
     assert.equal(unchangedA && unchangedA.barbershop_id, shopA.id);
     assert.equal(unchangedA && unchangedA.date_hour.slice(11, 16), '10:00');
-    report('Booking records are isolated in both directions across two tenants.');
+    report(
+      'Booking records are isolated in both directions across two tenants.',
+    );
 
     // 11:00 is deliberately occupied by the explicit-zero-buffer fixture above.
     // Move to the next free slot so this lifecycle assertion tests rescheduling,
     // not the expected database overlap constraint.
-    const rescheduled = await api(pageA, 'PATCH', '/api/appointments/' + appointmentA + '/reschedule', {
-      date,
-      time: '11:30',
-      reason: 'E2E owner reschedule lifecycle validation',
-    });
-    const rescheduleResult = assertStatus(rescheduled, 200, 'Owner reschedules pending booking');
+    const rescheduled = await api(
+      pageA,
+      'PATCH',
+      '/api/appointments/' + appointmentA + '/reschedule',
+      {
+        date,
+        time: '11:30',
+        reason: 'E2E owner reschedule lifecycle validation',
+      },
+    );
+    const rescheduleResult = assertStatus(
+      rescheduled,
+      200,
+      'Owner reschedules pending booking',
+    );
     assert.equal(rescheduleResult.success, true);
 
-    const confirmed = await api(pageA, 'POST', '/api/appointments/' + appointmentA + '/confirm');
-    const confirmedResult = assertStatus(confirmed, 200, 'Owner confirms booking');
+    const confirmed = await api(
+      pageA,
+      'POST',
+      '/api/appointments/' + appointmentA + '/confirm',
+    );
+    const confirmedResult = assertStatus(
+      confirmed,
+      200,
+      'Owner confirms booking',
+    );
     assert.equal(confirmedResult.success, true);
 
-    const completed = await api(pageA, 'POST', '/api/appointments/' + appointmentA + '/complete', {
-      paymentMethod: 'cash',
-      descriptionProducts: '',
-      valueProducts: 0,
-    });
-    const completedResult = assertStatus(completed, 200, 'Owner completes appointment');
+    const completed = await api(
+      pageA,
+      'POST',
+      '/api/appointments/' + appointmentA + '/complete',
+      {
+        paymentMethod: 'cash',
+        descriptionProducts: '',
+        valueProducts: 0,
+      },
+    );
+    const completedResult = assertStatus(
+      completed,
+      200,
+      'Owner completes appointment',
+    );
     assert.equal(completedResult.success, true);
 
     const { data: finalAppointment, error: finalError } = await admin
@@ -3151,11 +4371,21 @@ async function main() {
       .maybeSingle();
     assert.ifError(finalError);
     assert.equal(finalAppointment && finalAppointment.status, 'completed');
-    assert.equal(finalAppointment && finalAppointment.date_hour.slice(11, 16), '11:30');
-    assert.ok(finalAppointment?.client_id, 'Completed public booking must be linked to a CRM client profile.');
+    assert.equal(
+      finalAppointment && finalAppointment.date_hour.slice(11, 16),
+      '11:30',
+    );
+    assert.ok(
+      finalAppointment?.client_id,
+      'Completed public booking must be linked to a CRM client profile.',
+    );
 
     const crmInsights = assertStatus(
-      await api(pageA, 'GET', '/api/crm/clients/' + finalAppointment.client_id + '/insights'),
+      await api(
+        pageA,
+        'GET',
+        '/api/crm/clients/' + finalAppointment.client_id + '/insights',
+      ),
       200,
       'Read CRM visit insights for own tenant client',
     );
@@ -3168,9 +4398,16 @@ async function main() {
       'GET',
       '/api/crm/clients/' + finalAppointment.client_id + '/insights',
     );
-    assertStatus(crossTenantCrmInsights, 404, 'CRM visit insights tenant isolation');
-    report('CRM insights return insufficient-data state honestly and enforce cross-tenant denial.');
-    const referencePhotosUrl = '/api/crm/clients/' + finalAppointment.client_id + '/reference-photos';
+    assertStatus(
+      crossTenantCrmInsights,
+      404,
+      'CRM visit insights tenant isolation',
+    );
+    report(
+      'CRM insights return insufficient-data state honestly and enforce cross-tenant denial.',
+    );
+    const referencePhotosUrl =
+      '/api/crm/clients/' + finalAppointment.client_id + '/reference-photos';
     const emptyReferencePhotos = assertStatus(
       await api(pageA, 'GET', referencePhotosUrl),
       200,
@@ -3190,16 +4427,27 @@ async function main() {
       });
       return { status: response.status };
     }, referencePhotosUrl);
-    assert.equal(noConsentUpload.status, 400, 'Reference photo upload must require explicit consent.');
+    assert.equal(
+      noConsentUpload.status,
+      400,
+      'Reference photo upload must require explicit consent.',
+    );
 
-    const firstReferenceUpload = await uploadCRMReferencePhoto(pageA, referencePhotosUrl);
+    const firstReferenceUpload = await uploadCRMReferencePhoto(
+      pageA,
+      referencePhotosUrl,
+    );
     assert.equal(
       firstReferenceUpload.status,
       201,
-      'Reference photo upload with explicit consent must succeed: ' + JSON.stringify(firstReferenceUpload.data),
+      'Reference photo upload with explicit consent must succeed: ' +
+        JSON.stringify(firstReferenceUpload.data),
     );
     const firstReferencePhotoId = firstReferenceUpload.data?.photo?.id;
-    assert.ok(firstReferencePhotoId, 'Reference photo metadata ID must be returned.');
+    assert.ok(
+      firstReferencePhotoId,
+      'Reference photo metadata ID must be returned.',
+    );
 
     const storedReferencePhotos = assertStatus(
       await api(pageA, 'GET', referencePhotosUrl),
@@ -3210,19 +4458,37 @@ async function main() {
     assert.equal(storedReferencePhotos.consent?.method, 'verbal');
     assert.equal(storedReferencePhotos.photos.length, 1);
     assert.ok(storedReferencePhotos.photos[0].signedUrl);
-    assert.ok(!storedReferencePhotos.photos[0].signedUrl.includes('/object/public/'));
+    assert.ok(
+      !storedReferencePhotos.photos[0].signedUrl.includes('/object/public/'),
+    );
 
-    const crossTenantReferencePhotos = await api(pageB, 'GET', referencePhotosUrl);
-    assertStatus(crossTenantReferencePhotos, 404, 'CRM reference photo tenant isolation');
+    const crossTenantReferencePhotos = await api(
+      pageB,
+      'GET',
+      referencePhotosUrl,
+    );
+    assertStatus(
+      crossTenantReferencePhotos,
+      404,
+      'CRM reference photo tenant isolation',
+    );
     const crossTenantPhotoDelete = await api(
       pageB,
       'DELETE',
       referencePhotosUrl + '/' + firstReferencePhotoId,
     );
-    assertStatus(crossTenantPhotoDelete, 404, 'CRM reference photo deletion tenant isolation');
+    assertStatus(
+      crossTenantPhotoDelete,
+      404,
+      'CRM reference photo deletion tenant isolation',
+    );
 
     assertStatus(
-      await api(pageA, 'DELETE', referencePhotosUrl + '/' + firstReferencePhotoId),
+      await api(
+        pageA,
+        'DELETE',
+        referencePhotosUrl + '/' + firstReferencePhotoId,
+      ),
       200,
       'Delete own CRM reference photo',
     );
@@ -3234,8 +4500,15 @@ async function main() {
     assert.equal(afterPhotoDelete.photos.length, 0);
     assert.equal(afterPhotoDelete.consentGranted, true);
 
-    const secondReferenceUpload = await uploadCRMReferencePhoto(pageA, referencePhotosUrl);
-    assert.equal(secondReferenceUpload.status, 201, 'Second photo upload with active consent must succeed.');
+    const secondReferenceUpload = await uploadCRMReferencePhoto(
+      pageA,
+      referencePhotosUrl,
+    );
+    assert.equal(
+      secondReferenceUpload.status,
+      201,
+      'Second photo upload with active consent must succeed.',
+    );
     const withdrawal = assertStatus(
       await api(pageA, 'DELETE', referencePhotosUrl),
       200,
@@ -3251,7 +4524,9 @@ async function main() {
     assert.equal(afterWithdrawal.consentGranted, false);
     assert.deepEqual(afterWithdrawal.photos, []);
 
-    report('CRM reference photos require explicit consent, use private signed URLs, enforce tenant isolation, and delete on withdrawal.');
+    report(
+      'CRM reference photos require explicit consent, use private signed URLs, enforce tenant isolation, and delete on withdrawal.',
+    );
     const exportJson = assertStatus(
       await api(pageA, 'GET', '/api/barbershops/data-export?format=json'),
       200,
@@ -3260,7 +4535,9 @@ async function main() {
     assert.equal(exportJson.scope, 'barbershop');
     assert.equal(exportJson.barbershopId, shopA.id);
     assert.ok(
-      exportJson.data?.clients?.some((client) => client.id === finalAppointment.client_id),
+      exportJson.data?.clients?.some(
+        (client) => client.id === finalAppointment.client_id,
+      ),
       'JSON export must include this tenant CRM client.',
     );
     assert.ok(
@@ -3301,10 +4578,13 @@ async function main() {
     assert.ifError(formulaUpdateError);
 
     const clientsCsv = await pageA.evaluate(async () => {
-      const response = await fetch('/api/barbershops/data-export?format=csv&resource=clients', {
-        credentials: 'same-origin',
-        cache: 'no-store',
-      });
+      const response = await fetch(
+        '/api/barbershops/data-export?format=csv&resource=clients',
+        {
+          credentials: 'same-origin',
+          cache: 'no-store',
+        },
+      );
       const bytes = new Uint8Array(await response.arrayBuffer());
       return {
         status: response.status,
@@ -3343,7 +4623,9 @@ async function main() {
       'Owner exports only their own barbershop data',
     );
     assert.equal(crossTenantExport.barbershopId, shopB.id);
-    assert.ok(!JSON.stringify(crossTenantExport).includes(finalAppointment.client_id));
+    assert.ok(
+      !JSON.stringify(crossTenantExport).includes(finalAppointment.client_id),
+    );
 
     const staffExportPage = await newPage(browser);
     await login(staffExportPage, staffLink, '/dashboard');
@@ -3352,7 +4634,11 @@ async function main() {
       'GET',
       '/api/barbershops/data-export?format=json',
     );
-    assertStatus(staffExportDenied, 403, 'Staff cannot export full barbershop data');
+    assertStatus(
+      staffExportDenied,
+      403,
+      'Staff cannot export full barbershop data',
+    );
 
     const { data: exportAuditRows, error: exportAuditError } = await admin
       .from('barbershop_data_exports')
@@ -3360,21 +4646,56 @@ async function main() {
       .eq('barbershop_id', shopA.id)
       .eq('actor_user_id', ownerA.id);
     assert.ifError(exportAuditError);
-    assert.ok(exportAuditRows?.some((row) => row.export_format === 'json' && row.resource === 'all'));
-    assert.ok(exportAuditRows?.some((row) => row.export_format === 'csv' && row.resource === 'clients'));
+    assert.ok(
+      exportAuditRows?.some(
+        (row) => row.export_format === 'json' && row.resource === 'all',
+      ),
+    );
+    assert.ok(
+      exportAuditRows?.some(
+        (row) => row.export_format === 'csv' && row.resource === 'clients',
+      ),
+    );
     assert.ok(exportAuditRows?.every((row) => row.file_size_bytes > 0));
-    report('GDPR-aware JSON/CSV export is owner-only, tenant-scoped, audited and formula-safe.');
+    report(
+      'GDPR-aware JSON/CSV export is owner-only, tenant-scoped, audited and formula-safe.',
+    );
 
     const staffOwnActivityPage = await newPage(browser);
     await login(staffOwnActivityPage, staffLink, '/dashboard');
-    const activityA = await api(staffOwnActivityPage, 'GET', '/api/appointments/' + appointmentA + '/activity');
-    const activityResult = assertStatus(activityA, 200, 'Staff reads own tenant activity');
+    const activityA = await api(
+      staffOwnActivityPage,
+      'GET',
+      '/api/appointments/' + appointmentA + '/activity',
+    );
+    const activityResult = assertStatus(
+      activityA,
+      200,
+      'Staff reads own tenant activity',
+    );
     assert.ok(Array.isArray(activityResult.events));
-    report('Pending booking → reschedule → confirmation → completion passed for owner and staff.');
+    report(
+      'Pending booking → reschedule → confirmation → completion passed for owner and staff.',
+    );
 
-    const cancellable = await createPublicBooking(pageA, shopA, date, '14:00', 'a-cancel', false);
-    const cancelled = await api(pageA, 'DELETE', '/api/appointments/' + cancellable.booking.id + '/cancel');
-    const cancelledResult = assertStatus(cancelled, 200, 'Owner cancels another booking');
+    const cancellable = await createPublicBooking(
+      pageA,
+      shopA,
+      date,
+      '14:00',
+      'a-cancel',
+      false,
+    );
+    const cancelled = await api(
+      pageA,
+      'DELETE',
+      '/api/appointments/' + cancellable.booking.id + '/cancel',
+    );
+    const cancelledResult = assertStatus(
+      cancelled,
+      200,
+      'Owner cancels another booking',
+    );
     assert.equal(cancelledResult.success, true);
     const { data: cancelledRow, error: cancelledError } = await admin
       .from('appointments')
@@ -3386,47 +4707,76 @@ async function main() {
     // Late cancellation classification is manual and only available once a
     // cancellation has already been persisted. It must not change its status.
     const lateCancellation = assertStatus(
-      await api(pageA, 'POST', '/api/appointments/' + cancellable.booking.id + '/attendance', {
-        outcome: 'late_cancelled',
-        note: 'Cliente cancelou pouco antes da hora marcada.',
-      }),
+      await api(
+        pageA,
+        'POST',
+        '/api/appointments/' + cancellable.booking.id + '/attendance',
+        {
+          outcome: 'late_cancelled',
+          note: 'Cliente cancelou pouco antes da hora marcada.',
+        },
+      ),
       200,
       'Owner manually classifies an already cancelled booking as late',
     );
     assert.equal(lateCancellation.success, true);
     assert.equal(lateCancellation.attendance?.outcome, 'late_cancelled');
-    const { data: lateCancelledStatus, error: lateCancelledStatusError } = await admin
-      .from('appointments')
-      .select('status')
-      .eq('id', cancellable.booking.id)
-      .eq('barbershop_id', shopA.id)
-      .single();
+    const { data: lateCancelledStatus, error: lateCancelledStatusError } =
+      await admin
+        .from('appointments')
+        .select('status')
+        .eq('id', cancellable.booking.id)
+        .eq('barbershop_id', shopA.id)
+        .single();
     assert.ifError(lateCancelledStatusError);
     assert.equal(lateCancelledStatus.status, 'cancelled');
 
     const lateCancellationActivity = assertStatus(
-      await api(pageA, 'GET', '/api/appointments/' + cancellable.booking.id + '/activity'),
+      await api(
+        pageA,
+        'GET',
+        '/api/appointments/' + cancellable.booking.id + '/activity',
+      ),
       200,
       'Read late-cancellation audit history',
     );
-    assert.equal(lateCancellationActivity.attendance?.outcome, 'late_cancelled');
-    assert.ok(lateCancellationActivity.events.some((event) =>
-      event.action === 'appointment.attendance_classified' &&
-      event.metadata?.outcome === 'late_cancelled' &&
-      event.metadata?.reason === 'Cliente cancelou pouco antes da hora marcada.',
-    ));
+    assert.equal(
+      lateCancellationActivity.attendance?.outcome,
+      'late_cancelled',
+    );
+    assert.ok(
+      lateCancellationActivity.events.some(
+        (event) =>
+          event.action === 'appointment.attendance_classified' &&
+          event.metadata?.outcome === 'late_cancelled' &&
+          event.metadata?.reason ===
+            'Cliente cancelou pouco antes da hora marcada.',
+      ),
+    );
 
     const noShowDateValue = new Date(date + 'T12:00:00');
     noShowDateValue.setDate(noShowDateValue.getDate() + 7);
-    while (noShowDateValue.getDay() === 0) noShowDateValue.setDate(noShowDateValue.getDate() + 1);
+    while (noShowDateValue.getDay() === 0)
+      noShowDateValue.setDate(noShowDateValue.getDate() + 1);
     const noShowDate = [
       noShowDateValue.getFullYear(),
       String(noShowDateValue.getMonth() + 1).padStart(2, '0'),
       String(noShowDateValue.getDate()).padStart(2, '0'),
     ].join('-');
-    const noShow = await createPublicBooking(pageA, shopA, noShowDate, '15:00', 'a-no-show', false);
+    const noShow = await createPublicBooking(
+      pageA,
+      shopA,
+      noShowDate,
+      '15:00',
+      'a-no-show',
+      false,
+    );
     const noShowConfirmed = assertStatus(
-      await api(pageA, 'POST', '/api/appointments/' + noShow.booking.id + '/confirm'),
+      await api(
+        pageA,
+        'POST',
+        '/api/appointments/' + noShow.booking.id + '/confirm',
+      ),
       200,
       'Confirm booking before a no-show decision',
     );
@@ -3438,7 +4788,11 @@ async function main() {
       '/api/appointments/' + noShow.booking.id + '/attendance',
       { outcome: 'no_show', note: 'Tentativa antes da hora marcada.' },
     );
-    assertStatus(prematureNoShow, 409, 'No-show cannot be recorded before the booking time');
+    assertStatus(
+      prematureNoShow,
+      409,
+      'No-show cannot be recorded before the booking time',
+    );
 
     const pastStart = new Date(Date.now() - 60 * 60 * 1000).toISOString();
     const { data: pastAppointment, error: pastAppointmentError } = await admin
@@ -3453,10 +4807,15 @@ async function main() {
     assert.ok(pastAppointment && pastAppointment.status === 'scheduled');
 
     const noShowClassification = assertStatus(
-      await api(pageA, 'POST', '/api/appointments/' + noShow.booking.id + '/attendance', {
-        outcome: 'no_show',
-        note: 'Cliente não compareceu nem contactou a barbearia.',
-      }),
+      await api(
+        pageA,
+        'POST',
+        '/api/appointments/' + noShow.booking.id + '/attendance',
+        {
+          outcome: 'no_show',
+          note: 'Cliente não compareceu nem contactou a barbearia.',
+        },
+      ),
       200,
       'Owner manually records a no-show after its scheduled time',
     );
@@ -3471,16 +4830,26 @@ async function main() {
     assertStatus(duplicateNoShow, 409, 'Duplicate attendance classification');
 
     const noShowActivity = assertStatus(
-      await api(pageA, 'GET', '/api/appointments/' + noShow.booking.id + '/activity'),
+      await api(
+        pageA,
+        'GET',
+        '/api/appointments/' + noShow.booking.id + '/activity',
+      ),
       200,
       'Read manual no-show audit history',
     );
     assert.equal(noShowActivity.attendance?.outcome, 'no_show');
-    assert.equal(noShowActivity.attendance?.note, 'Cliente não compareceu nem contactou a barbearia.');
-    assert.ok(noShowActivity.events.some((event) =>
-      event.action === 'appointment.attendance_classified' &&
-      event.metadata?.outcome === 'no_show',
-    ));
+    assert.equal(
+      noShowActivity.attendance?.note,
+      'Cliente não compareceu nem contactou a barbearia.',
+    );
+    assert.ok(
+      noShowActivity.events.some(
+        (event) =>
+          event.action === 'appointment.attendance_classified' &&
+          event.metadata?.outcome === 'no_show',
+      ),
+    );
 
     const crossTenantAttendance = await api(
       pageB,
@@ -3491,30 +4860,46 @@ async function main() {
     assert.ok([403, 404].includes(crossTenantAttendance.status));
 
     const removedNoShow = assertStatus(
-      await api(pageA, 'POST', '/api/appointments/' + noShow.booking.id + '/attendance', {
-        outcome: 'remove',
-        note: 'Revisão manual: classificação removida após validação.',
-      }),
+      await api(
+        pageA,
+        'POST',
+        '/api/appointments/' + noShow.booking.id + '/attendance',
+        {
+          outcome: 'remove',
+          note: 'Revisão manual: classificação removida após validação.',
+        },
+      ),
       200,
       'Owner removes an incorrect no-show classification with an audit reason',
     );
     assert.equal(removedNoShow.attendance, null);
 
     const correctedActivity = assertStatus(
-      await api(pageA, 'GET', '/api/appointments/' + noShow.booking.id + '/activity'),
+      await api(
+        pageA,
+        'GET',
+        '/api/appointments/' + noShow.booking.id + '/activity',
+      ),
       200,
       'Read attendance correction history',
     );
     assert.equal(correctedActivity.attendance, null);
-    assert.ok(correctedActivity.events.some((event) =>
-      event.action === 'appointment.attendance_classified' &&
-      event.metadata?.outcome === 'no_show',
-    ));
-    assert.ok(correctedActivity.events.some((event) =>
-      event.action === 'appointment.attendance_classification_removed' &&
-      event.metadata?.previousOutcome === 'no_show' &&
-      event.metadata?.reason === 'Revisão manual: classificação removida após validação.',
-    ));
+    assert.ok(
+      correctedActivity.events.some(
+        (event) =>
+          event.action === 'appointment.attendance_classified' &&
+          event.metadata?.outcome === 'no_show',
+      ),
+    );
+    assert.ok(
+      correctedActivity.events.some(
+        (event) =>
+          event.action === 'appointment.attendance_classification_removed' &&
+          event.metadata?.previousOutcome === 'no_show' &&
+          event.metadata?.reason ===
+            'Revisão manual: classificação removida após validação.',
+      ),
+    );
     const { data: noShowStatus, error: noShowStatusError } = await admin
       .from('appointments')
       .select('status')
@@ -3524,9 +4909,18 @@ async function main() {
     assert.ifError(noShowStatusError);
     assert.equal(noShowStatus.status, 'scheduled');
 
-    report('Manual no-show and late-cancellation classifications, required reasons, tenant isolation and correction audit passed without changing appointment statuses.');
+    report(
+      'Manual no-show and late-cancellation classifications, required reasons, tenant isolation and correction audit passed without changing appointment statuses.',
+    );
 
-    const prepayment = await createPublicBooking(pageA, shopA, date, '16:00', 'a-mbway', true);
+    const prepayment = await createPublicBooking(
+      pageA,
+      shopA,
+      date,
+      '16:00',
+      'a-mbway',
+      true,
+    );
     assert.equal(prepayment.payment && prepayment.payment.method, 'mbway');
     assert.ok(Number(prepayment.payment && prepayment.payment.amount) > 0);
     const { data: heldRow, error: heldError } = await admin
@@ -3540,8 +4934,22 @@ async function main() {
     assert.ok(heldRow && heldRow.payment_expires_at);
     report('MB WAY prepayment creates a pending review hold with expiry.');
 
-    const seriesOne = await createPublicBooking(pageA, shopA, date, '17:00', 'series-one', false);
-    const seriesTwo = await createPublicBooking(pageA, shopA, date, '18:00', 'series-two', false);
+    const seriesOne = await createPublicBooking(
+      pageA,
+      shopA,
+      date,
+      '17:00',
+      'series-one',
+      false,
+    );
+    const seriesTwo = await createPublicBooking(
+      pageA,
+      shopA,
+      date,
+      '18:00',
+      'series-two',
+      false,
+    );
     const recurrenceSeriesId = randomUUID();
     const { error: seriesLinkError } = await admin
       .from('appointments')
@@ -3550,9 +4958,14 @@ async function main() {
       .in('id', [seriesOne.booking.id, seriesTwo.booking.id]);
     assert.ifError(seriesLinkError);
     const seriesCancellation = assertStatus(
-      await api(pageA, 'POST', '/api/appointments/' + seriesOne.booking.id + '/cancel-series', {
-        scope: 'all',
-      }),
+      await api(
+        pageA,
+        'POST',
+        '/api/appointments/' + seriesOne.booking.id + '/cancel-series',
+        {
+          scope: 'all',
+        },
+      ),
       200,
       'Cancel recurring appointment series',
     );
@@ -3564,8 +4977,14 @@ async function main() {
       .in('id', [seriesOne.booking.id, seriesTwo.booking.id]);
     assert.ifError(cancelledSeriesError);
     assert.equal(cancelledSeries?.length, 2);
-    assert.ok(cancelledSeries.every((appointment) => appointment.status === 'cancelled'));
-    report('Recurring series cancellation updates every active occurrence without sending individual emails.');
+    assert.ok(
+      cancelledSeries.every(
+        (appointment) => appointment.status === 'cancelled',
+      ),
+    );
+    report(
+      'Recurring series cancellation updates every active occurrence without sending individual emails.',
+    );
 
     console.log('E2E_RESULT ' + JSON.stringify({ runId, passed }));
   } finally {
@@ -3587,7 +5006,8 @@ async function main() {
         .select('barbershop_id')
         .in('id', userIds);
       for (const profile of profiles || []) {
-        if (profile.barbershop_id) createdBarbershopIds.add(profile.barbershop_id);
+        if (profile.barbershop_id)
+          createdBarbershopIds.add(profile.barbershop_id);
       }
     }
 
@@ -3597,7 +5017,9 @@ async function main() {
         admin.from('booking_portal_sessions').delete().eq('email', email),
       ]);
       if (verificationCleanup.error || sessionCleanup.error) {
-        console.error('E2E cleanup failed for synthetic customer portal records.');
+        console.error(
+          'E2E cleanup failed for synthetic customer portal records.',
+        );
       }
     }
 
@@ -3610,8 +5032,11 @@ async function main() {
         .eq('id', barbershopId)
         .maybeSingle();
       if (shopLookupError || !shop?.created_by) {
-        console.error('E2E cleanup failed to resolve synthetic tenant owner (' +
-          (shopLookupError?.code || 'owner_not_found') + ').');
+        console.error(
+          'E2E cleanup failed to resolve synthetic tenant owner (' +
+            (shopLookupError?.code || 'owner_not_found') +
+            ').',
+        );
         continue;
       }
 
@@ -3622,8 +5047,11 @@ async function main() {
         .eq('id', actorId)
         .maybeSingle();
       if (ownerLookupError || !owner?.email) {
-        console.error('E2E cleanup failed to resolve synthetic tenant owner email (' +
-          (ownerLookupError?.code || 'email_not_found') + ').');
+        console.error(
+          'E2E cleanup failed to resolve synthetic tenant owner email (' +
+            (ownerLookupError?.code || 'email_not_found') +
+            ').',
+        );
         continue;
       }
 
@@ -3641,9 +5069,13 @@ async function main() {
           expires_at: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
         });
       if (verificationInsertError) {
-        console.error('E2E cleanup failed to create synthetic verification (' +
-          (verificationInsertError.code || 'unknown') + ': ' +
-          (verificationInsertError.message || 'unknown') + ').');
+        console.error(
+          'E2E cleanup failed to create synthetic verification (' +
+            (verificationInsertError.code || 'unknown') +
+            ': ' +
+            (verificationInsertError.message || 'unknown') +
+            ').',
+        );
         continue;
       }
 
@@ -3656,14 +5088,23 @@ async function main() {
         },
       );
       if (purgeError || purgeResult !== 'DELETED') {
-        console.error('E2E cleanup failed for synthetic barbershop (' +
-          (purgeError?.code || purgeResult || 'unknown') + ': ' +
-          (purgeError?.message || 'verified_purge_rejected') + ').');
+        console.error(
+          'E2E cleanup failed for synthetic barbershop (' +
+            (purgeError?.code || purgeResult || 'unknown') +
+            ': ' +
+            (purgeError?.message || 'verified_purge_rejected') +
+            ').',
+        );
       }
     }
     for (const userId of userIds) {
       const { error } = await admin.auth.admin.deleteUser(userId);
-      if (error) console.error('E2E cleanup failed for synthetic Auth user (' + (error.message || 'unknown') + ').');
+      if (error)
+        console.error(
+          'E2E cleanup failed for synthetic Auth user (' +
+            (error.message || 'unknown') +
+            ').',
+        );
     }
   }
 }

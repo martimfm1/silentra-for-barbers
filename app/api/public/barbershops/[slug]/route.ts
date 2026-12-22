@@ -40,14 +40,18 @@ async function GET__unobserved(
     ] = await Promise.all([
       database
         .from('services')
-        .select('id, name, description, category, color, price, duration, popular')
+        .select(
+          'id, name, description, category, color, price, duration, popular',
+        )
         .eq('barbershop_id', barbershopId)
         .eq('is_active', true)
         .order('popular', { ascending: false })
         .order('name', { ascending: true }),
       database
         .from('reviews')
-        .select('id, client_name, rating, comment, owner_reply, owner_replied_at, created_at')
+        .select(
+          'id, client_name, rating, comment, owner_reply, owner_replied_at, created_at',
+        )
         .eq('barbershop_id', profile.id)
         .eq('moderation_status', 'published')
         .order('created_at', { ascending: false }),
@@ -58,7 +62,9 @@ async function GET__unobserved(
         .maybeSingle(),
       database
         .from('barbershops')
-        .select('opening_time,closing_time,lunch_start,lunch_end,closed_days,weekly_schedule,require_birth_date')
+        .select(
+          'opening_time,closing_time,lunch_start,lunch_end,closed_days,weekly_schedule,require_birth_date',
+        )
         .eq('id', barbershopId)
         .maybeSingle(),
     ]);

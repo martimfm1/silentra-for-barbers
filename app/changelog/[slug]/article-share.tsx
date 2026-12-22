@@ -20,7 +20,10 @@ async function copyToClipboard(value: string) {
     }
   }
 
-  const activeElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const activeElement =
+    document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
   const field = document.createElement('textarea');
   field.value = value;
   field.setAttribute('readonly', '');
@@ -37,7 +40,9 @@ async function copyToClipboard(value: string) {
 }
 
 export function ChangelogArticleShare({ title, text, url, isEnglish }: Props) {
-  const [feedback, setFeedback] = useState<'idle' | 'copied' | 'shared' | 'error'>('idle');
+  const [feedback, setFeedback] = useState<
+    'idle' | 'copied' | 'shared' | 'error'
+  >('idle');
 
   const copyLink = async () => {
     try {
@@ -66,7 +71,9 @@ export function ChangelogArticleShare({ title, text, url, isEnglish }: Props) {
     idle: '',
     copied: isEnglish ? 'Link copied.' : 'Ligação copiada.',
     shared: isEnglish ? 'Ready to share.' : 'Partilha iniciada.',
-    error: isEnglish ? 'Could not copy the link. Try selecting the page address.' : 'Não foi possível copiar. Experimenta copiar o endereço da página.',
+    error: isEnglish
+      ? 'Could not copy the link. Try selecting the page address.'
+      : 'Não foi possível copiar. Experimenta copiar o endereço da página.',
   }[feedback];
 
   return (
@@ -84,12 +91,25 @@ export function ChangelogArticleShare({ title, text, url, isEnglish }: Props) {
         onClick={() => void copyLink()}
         className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/10 bg-white/[0.025] px-4 text-sm font-semibold text-zinc-300 transition-colors duration-100 hover:border-white/20 hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
       >
-        {feedback === 'copied' ? <Check aria-hidden="true" size={15} className="text-emerald-300" /> : <Copy aria-hidden="true" size={15} />}
+        {feedback === 'copied' ? (
+          <Check aria-hidden="true" size={15} className="text-emerald-300" />
+        ) : (
+          <Copy aria-hidden="true" size={15} />
+        )}
         {feedback === 'copied'
-          ? (isEnglish ? 'Copied' : 'Copiado')
-          : (isEnglish ? 'Copy link' : 'Copiar ligação')}
+          ? isEnglish
+            ? 'Copied'
+            : 'Copiado'
+          : isEnglish
+            ? 'Copy link'
+            : 'Copiar ligação'}
       </button>
-      <span role="status" aria-live="polite" aria-atomic="true" className="basis-full text-xs text-zinc-400">
+      <span
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="basis-full text-xs text-zinc-400"
+      >
         {feedbackText}
       </span>
     </div>

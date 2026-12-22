@@ -9,7 +9,11 @@ import { createDefaultWeeklySchedule } from '../../lib/scheduling/weekly-schedul
 
 function weekdaySchedule() {
   const schedule = createDefaultWeeklySchedule();
-  schedule.saturday = { day_off: true, work_intervals: [], break_intervals: [] };
+  schedule.saturday = {
+    day_off: true,
+    work_intervals: [],
+    break_intervals: [],
+  };
   schedule.sunday = { day_off: true, work_intervals: [], break_intervals: [] };
   return schedule;
 }
@@ -44,18 +48,36 @@ assert.equal(hasPeriod('2026-11-29T23:58:00Z', 'day', '2026-11-29'), false);
 assert.equal(hasPeriod('2026-11-29T23:59:00Z', 'day', '2026-11-29'), true);
 
 const sundaySchedule = createDefaultWeeklySchedule();
-for (const day of Object.keys(sundaySchedule) as Array<keyof typeof sundaySchedule>) {
-  sundaySchedule[day] = { day_off: true, work_intervals: [], break_intervals: [] };
+for (const day of Object.keys(sundaySchedule) as Array<
+  keyof typeof sundaySchedule
+>) {
+  sundaySchedule[day] = {
+    day_off: true,
+    work_intervals: [],
+    break_intervals: [],
+  };
 }
 sundaySchedule.sunday = {
   day_off: false,
   work_intervals: [{ start: '10:00', end: '19:00' }],
   break_intervals: [],
 };
-assert.equal(hasPeriod('2026-03-29T17:59:00Z', 'day', '2026-03-29', sundaySchedule), false);
-assert.equal(hasPeriod('2026-03-29T18:01:00Z', 'day', '2026-03-29', sundaySchedule), true);
-assert.equal(hasPeriod('2026-03-29T22:58:00Z', 'week', '2026-03-23', sundaySchedule), false);
-assert.equal(hasPeriod('2026-03-29T22:59:00Z', 'week', '2026-03-23', sundaySchedule), true);
+assert.equal(
+  hasPeriod('2026-03-29T17:59:00Z', 'day', '2026-03-29', sundaySchedule),
+  false,
+);
+assert.equal(
+  hasPeriod('2026-03-29T18:01:00Z', 'day', '2026-03-29', sundaySchedule),
+  true,
+);
+assert.equal(
+  hasPeriod('2026-03-29T22:58:00Z', 'week', '2026-03-23', sundaySchedule),
+  false,
+);
+assert.equal(
+  hasPeriod('2026-03-29T22:59:00Z', 'week', '2026-03-23', sundaySchedule),
+  true,
+);
 
 // Catch-up creates only the latest closed window of each type.
 const catchUp = getClosedReportPeriods(
@@ -65,9 +87,18 @@ const catchUp = getClosedReportPeriods(
 assert.equal(catchUp.filter((period) => period.type === 'day').length, 1);
 assert.equal(catchUp.filter((period) => period.type === 'week').length, 1);
 assert.equal(catchUp.filter((period) => period.type === 'month').length, 1);
-assert.equal(catchUp.find((period) => period.type === 'day')?.startDate, '2026-11-30');
-assert.equal(catchUp.find((period) => period.type === 'week')?.startDate, '2026-11-23');
-assert.equal(catchUp.find((period) => period.type === 'month')?.startDate, '2026-11-01');
+assert.equal(
+  catchUp.find((period) => period.type === 'day')?.startDate,
+  '2026-11-30',
+);
+assert.equal(
+  catchUp.find((period) => period.type === 'week')?.startDate,
+  '2026-11-23',
+);
+assert.equal(
+  catchUp.find((period) => period.type === 'month')?.startDate,
+  '2026-11-01',
+);
 
 // Each setting is independent. Re-enabling a type does not surface a period
 // that had already closed while that type was disabled.
@@ -77,6 +108,11 @@ const preferences: Record<PeriodReportType, PeriodReportPreference> = {
   month: { enabled: false, enabledAt: null },
 };
 const eligible = filterEligibleReportPeriods(catchUp, preferences);
-assert.deepEqual(eligible.map((period) => period.type), ['week']);
+assert.deepEqual(
+  eligible.map((period) => period.type),
+  ['week'],
+);
 
-console.log('Periodic reports QA passed: daily shift close, Sunday and month-end boundaries, Lisbon DST, catch-up and independent preferences.');
+console.log(
+  'Periodic reports QA passed: daily shift close, Sunday and month-end boundaries, Lisbon DST, catch-up and independent preferences.',
+);

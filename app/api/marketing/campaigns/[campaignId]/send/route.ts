@@ -1,7 +1,10 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { queueManualCampaignRecipients } from '@/lib/marketing/dispatcher';
-import { moduleErrorResponse, requireModuleContext } from '@/services/modules/authorization';
+import {
+  moduleErrorResponse,
+  requireModuleContext,
+} from '@/services/modules/authorization';
 import { NextResponse } from 'next/server';
 import { DEFAULT_MARKETING_QUOTAS } from '@/lib/marketing/campaigns';
 
@@ -13,7 +16,9 @@ function lisbonMonthStart() {
     year: 'numeric',
     month: '2-digit',
   }).formatToParts(new Date());
-  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  const values = Object.fromEntries(
+    parts.map((part) => [part.type, part.value]),
+  );
   return String(values.year) + '-' + String(values.month) + '-01';
 }
 
@@ -27,12 +32,18 @@ async function POST__unobserved(
   let quotaReserved = false;
 
   try {
-    const context = await requireModuleContext('marketing_campaigns', 'marketing');
+    const context = await requireModuleContext(
+      'marketing_campaigns',
+      'marketing',
+    );
     if (!context.barbershopId) throw new Error('Barbearia não encontrada.');
     barbershopId = context.barbershopId;
     const { campaignId } = await params;
     if (!/^[0-9a-f-]{36}$/i.test(campaignId)) {
-      return NextResponse.json({ error: 'Campanha inválida.' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Campanha inválida.' },
+        { status: 400 },
+      );
     }
 
     usageMonth = lisbonMonthStart();
@@ -58,7 +69,10 @@ async function POST__unobserved(
     }
     quotaReserved = true;
 
-    const result = await queueManualCampaignRecipients(campaignId, barbershopId);
+    const result = await queueManualCampaignRecipients(
+      campaignId,
+      barbershopId,
+    );
     if (result.queued === 0) {
       await admin.rpc('release_marketing_campaign_send', {
         p_barbershop_id: barbershopId,
@@ -69,7 +83,8 @@ async function POST__unobserved(
         {
           ok: false,
           code: 'NO_CONSENTED_RECIPIENTS',
-          error: 'Não existem clientes com email e autorização de marketing ativa para esta campanha.',
+          error:
+            'Não existem clientes com email e autorização de marketing ativa para esta campanha.',
           eligibleContacts: result.total,
         },
         { status: 409 },
@@ -95,13 +110,18 @@ async function POST__unobserved(
         },
       );
       if (releaseError) {
-        console.error('[MARKETING_CAMPAIGN_QUOTA_RELEASE_ERROR]', releaseError.code);
+        console.error(
+          '[MARKETING_CAMPAIGN_QUOTA_RELEASE_ERROR]',
+          releaseError.code,
+        );
       }
     }
     const response = moduleErrorResponse(error);
     if (response) return response;
     const message =
-      error instanceof Error ? error.message : 'Não foi possível iniciar a campanha.';
+      error instanceof Error
+        ? error.message
+        : 'Não foi possível iniciar a campanha.';
     const status =
       message.includes('5.000 destinatários') ||
       message.includes('já foi enviada') ||

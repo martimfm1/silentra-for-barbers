@@ -51,8 +51,12 @@ async function POST__unobserved(request: Request) {
     // Check the cooldown first so repeated requests during the 60-second
     // wait do not consume the longer email/IP quotas.
     const cooldownAllowed = await consumePublicRateLimit(
-      request, 'customer-portal-request-cooldown', email,
-      1, EMAIL_COOLDOWN_SECONDS, false,
+      request,
+      'customer-portal-request-cooldown',
+      email,
+      1,
+      EMAIL_COOLDOWN_SECONDS,
+      false,
     );
     if (!cooldownAllowed) {
       return throttledResponse(
@@ -62,8 +66,12 @@ async function POST__unobserved(request: Request) {
     }
 
     const emailAllowed = await consumePublicRateLimit(
-      request, 'customer-portal-request-email', email,
-      REQUEST_LIMIT, REQUEST_WINDOW_SECONDS, false,
+      request,
+      'customer-portal-request-email',
+      email,
+      REQUEST_LIMIT,
+      REQUEST_WINDOW_SECONDS,
+      false,
     );
     if (!emailAllowed) {
       return throttledResponse(
@@ -73,8 +81,12 @@ async function POST__unobserved(request: Request) {
     }
 
     const ipAllowed = await consumePublicRateLimit(
-      request, 'customer-portal-request-ip', 'all',
-      IP_REQUEST_LIMIT, REQUEST_WINDOW_SECONDS, true,
+      request,
+      'customer-portal-request-ip',
+      'all',
+      IP_REQUEST_LIMIT,
+      REQUEST_WINDOW_SECONDS,
+      true,
     );
     if (!ipAllowed) {
       return throttledResponse(
@@ -94,13 +106,16 @@ async function POST__unobserved(request: Request) {
     });
 
     if (createUserError) {
-      const { data: users, error: usersError } = await admin.auth.admin.listUsers({
-        page: 1,
-        perPage: 1000,
-      });
+      const { data: users, error: usersError } =
+        await admin.auth.admin.listUsers({
+          page: 1,
+          perPage: 1000,
+        });
       const existingUser = usersError
         ? null
-        : users.users.find((user) => user.email?.trim().toLowerCase() === email);
+        : users.users.find(
+            (user) => user.email?.trim().toLowerCase() === email,
+          );
 
       if (!existingUser) {
         console.warn('[CUSTOMER_PORTAL_AUTH_IDENTITY_PREPARE_FAILED]', {
@@ -134,30 +149,48 @@ async function POST__unobserved(request: Request) {
     if (!isBrevoEmailConfigured('transactional')) {
       console.error('[CUSTOMER_PORTAL_CODE_EMAIL_CONFIGURATION_MISSING]');
       return NextResponse.json(
-        { success: false, error: 'Não foi possível enviar o código. Tenta novamente mais tarde.' },
+        {
+          success: false,
+          error:
+            'Não foi possível enviar o código. Tenta novamente mais tarde.',
+        },
         { status: 503, headers: { 'Cache-Control': 'no-store' } },
       );
     }
 
     // Generate the same Auth-owned magic-link OTP used by the passing portal E2E.
     // Send it through Brevo so the portal never uses the signup/recovery email flow.
-    const { data: generated, error: generateError } = await admin.auth.admin.generateLink({
-      type: 'magiclink',
-      email,
-    });
+    const { data: generated, error: generateError } =
+      await admin.auth.admin.generateLink({
+        type: 'magiclink',
+        email,
+      });
     const code = generated?.properties?.email_otp;
-    if (generateError || typeof code !== 'string' || !AUTH_OTP_PATTERN.test(code)) {
+    if (
+      generateError ||
+      typeof code !== 'string' ||
+      !AUTH_OTP_PATTERN.test(code)
+    ) {
       const properties = generated?.properties;
       console.error('[CUSTOMER_PORTAL_AUTH_OTP_GENERATION_FAILED]', {
         errorCode: generateError?.code ?? null,
         generated: Boolean(generated),
-        propertyKeys: Object.keys(properties ?? {}).sort().join(','),
+        propertyKeys: Object.keys(properties ?? {})
+          .sort()
+          .join(','),
         verificationType: properties?.verification_type ?? null,
         emailOtpType: typeof properties?.email_otp,
-        emailOtpLength: typeof properties?.email_otp === 'string' ? properties.email_otp.length : 0,
+        emailOtpLength:
+          typeof properties?.email_otp === 'string'
+            ? properties.email_otp.length
+            : 0,
       });
       return NextResponse.json(
-        { success: false, error: 'Não foi possível enviar o código. Tenta novamente mais tarde.' },
+        {
+          success: false,
+          error:
+            'Não foi possível enviar o código. Tenta novamente mais tarde.',
+        },
         { status: 503, headers: { 'Cache-Control': 'no-store' } },
       );
     }
@@ -171,10 +204,17 @@ async function POST__unobserved(request: Request) {
       });
     } catch (emailError) {
       console.error('[CUSTOMER_PORTAL_CODE_EMAIL_DELIVERY_FAILED]', {
-        status: emailError instanceof CustomerPortalEmailError ? emailError.status ?? 0 : 0,
+        status:
+          emailError instanceof CustomerPortalEmailError
+            ? (emailError.status ?? 0)
+            : 0,
       });
       return NextResponse.json(
-        { success: false, error: 'Não foi possível enviar o código. Tenta novamente mais tarde.' },
+        {
+          success: false,
+          error:
+            'Não foi possível enviar o código. Tenta novamente mais tarde.',
+        },
         { status: 503, headers: { 'Cache-Control': 'no-store' } },
       );
     }

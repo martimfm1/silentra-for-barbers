@@ -12,8 +12,7 @@ const GoogleTagManager = dynamic(
 );
 
 const Analytics = dynamic(
-  () =>
-    import('@vercel/analytics/next').then((module) => module.Analytics),
+  () => import('@vercel/analytics/next').then((module) => module.Analytics),
   { ssr: false },
 );
 

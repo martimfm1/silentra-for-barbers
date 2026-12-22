@@ -74,9 +74,17 @@ async function POST__unobserved(request: Request, context: RouteContext) {
       typeof bodyResult.value.reason === 'string'
         ? bodyResult.value.reason.trim()
         : '';
-    if (!cashSessionId || !idempotencyKey || reason.length < 3 || reason.length > 300) {
+    if (
+      !cashSessionId ||
+      !idempotencyKey ||
+      reason.length < 3 ||
+      reason.length > 300
+    ) {
       return NextResponse.json(
-        { error: 'An open cash session, idempotency key and reason are required' },
+        {
+          error:
+            'An open cash session, idempotency key and reason are required',
+        },
         { status: 400 },
       );
     }
@@ -95,22 +103,28 @@ async function POST__unobserved(request: Request, context: RouteContext) {
       .eq('barbershop_id', barbershopId)
       .maybeSingle();
     if (transactionError) throw transactionError;
-    if (!transaction || !canAccessHistoricalLocation(scope, transaction.location_id)) {
+    if (
+      !transaction ||
+      !canAccessHistoricalLocation(scope, transaction.location_id)
+    ) {
       return NextResponse.json(
         { error: 'You do not have access to this transaction' },
         { status: 403 },
       );
     }
 
-    const { data, error } = await admin.rpc('reverse_pos_transaction_with_cash_session_atomic', {
-      p_transaction_id: transactionId,
-      p_barbershop_id: barbershopId,
-      p_user_id: userId,
-      p_mode: mode,
-      p_cash_session_id: cashSessionId,
-      p_idempotency_key: idempotencyKey,
-      p_reason: reason,
-    });
+    const { data, error } = await admin.rpc(
+      'reverse_pos_transaction_with_cash_session_atomic',
+      {
+        p_transaction_id: transactionId,
+        p_barbershop_id: barbershopId,
+        p_user_id: userId,
+        p_mode: mode,
+        p_cash_session_id: cashSessionId,
+        p_idempotency_key: idempotencyKey,
+        p_reason: reason,
+      },
+    );
 
     if (error || !data) {
       const message = error?.message ?? 'Unable to reverse POS transaction';

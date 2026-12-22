@@ -135,7 +135,8 @@ export function loyaltyAuthFailure(
       body: {
         authenticated: false,
         code: 'MFA_REQUIRED',
-        error: 'Conclui a verificação de dois fatores para aceder à fidelização.',
+        error:
+          'Conclui a verificação de dois fatores para aceder à fidelização.',
       },
     };
   }
@@ -145,7 +146,8 @@ export function loyaltyAuthFailure(
       body: {
         authenticated: false,
         code: 'LOYALTY_IDENTITY_CONFLICT',
-        error: 'Encontrámos mais do que uma adesão associada ao histórico desta conta. Contacta a barbearia para preservar corretamente os teus pontos.',
+        error:
+          'Encontrámos mais do que uma adesão associada ao histórico desta conta. Contacta a barbearia para preservar corretamente os teus pontos.',
       },
     };
   }

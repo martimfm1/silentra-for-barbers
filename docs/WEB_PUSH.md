@@ -45,7 +45,6 @@ Staff push remains focused on operational booking events. Customer push is opt-i
 - A regular iPhone Safari tab can use the dashboard but cannot subscribe to Web Push; use the Home Screen app.
 - Check Vercel function logs for `WEB_PUSH_DELIVERY_FAILED` or `PUSH_SUBSCRIPTION_SAVE_ERROR`.
 
-
 ## Customer calendar feed
 
 The customer portal can create a private read-only iCalendar subscription link for Apple Calendar and Google Calendar. The link contains a revocable credential; anyone with it can view the feed, so it must be treated like a password. Customers can rotate the link or disable the feed from the same panel. The feed is resolved server-side to the verified email and includes only that customer's bookings.

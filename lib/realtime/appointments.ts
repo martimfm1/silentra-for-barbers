@@ -21,7 +21,9 @@ type SubscribeOptions = {
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-function isAppointmentRealtimeEvent(value: unknown): value is AppointmentRealtimeEvent {
+function isAppointmentRealtimeEvent(
+  value: unknown,
+): value is AppointmentRealtimeEvent {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
 
   const payload = value as Record<string, unknown>;

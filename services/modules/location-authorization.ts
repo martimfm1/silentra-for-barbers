@@ -43,7 +43,9 @@ export async function resolveLocationAccessScope(
       hasActiveLocations: activeLocationIds.length > 0,
       hasLocations,
       locationIds: activeLocationIds,
-      historicalLocationIds: (allLocations ?? []).map((location) => location.id),
+      historicalLocationIds: (allLocations ?? []).map(
+        (location) => location.id,
+      ),
     };
   }
 
@@ -82,7 +84,9 @@ export async function resolveLocationAccessScope(
       ),
     ],
     historicalLocationIds: [
-      ...new Set((memberships ?? []).map((membership) => membership.location_id)),
+      ...new Set(
+        (memberships ?? []).map((membership) => membership.location_id),
+      ),
     ],
   };
 }
@@ -95,7 +99,6 @@ export function canAccessLocation(
   if (locationId === null) return false;
   return scope.locationIds.includes(locationId);
 }
-
 
 /**
  * Historical access is separate from active operational access.

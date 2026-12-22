@@ -43,8 +43,14 @@ function notificationCopy(
     typeof notification.metadata.paymentStatus === 'string'
       ? notification.metadata.paymentStatus
       : null;
-  const customTitle = typeof notification.metadata.title === 'string' ? notification.metadata.title : null;
-  const customDescription = typeof notification.metadata.description === 'string' ? notification.metadata.description : null;
+  const customTitle =
+    typeof notification.metadata.title === 'string'
+      ? notification.metadata.title
+      : null;
+  const customDescription =
+    typeof notification.metadata.description === 'string'
+      ? notification.metadata.description
+      : null;
 
   const copy = {
     pt: {
@@ -104,8 +110,17 @@ function notificationCopy(
         description: 'O estado do plano ou da subscrição foi atualizado.',
         action: 'Ver plano',
       },
-      'billing.alert': { title: customTitle || 'Atualização de faturação', description: customDescription || 'Existe uma atualização sobre a tua subscrição.', action: 'Ver faturação' },
-      'platform.announcement': { title: customTitle || 'Comunicado Silentra', description: customDescription || 'Tens uma nova mensagem da Silentra.', action: 'Abrir dashboard' },
+      'billing.alert': {
+        title: customTitle || 'Atualização de faturação',
+        description:
+          customDescription || 'Existe uma atualização sobre a tua subscrição.',
+        action: 'Ver faturação',
+      },
+      'platform.announcement': {
+        title: customTitle || 'Comunicado Silentra',
+        description: customDescription || 'Tens uma nova mensagem da Silentra.',
+        action: 'Abrir dashboard',
+      },
     },
     en: {
       'appointment.created': {
@@ -164,45 +179,84 @@ function notificationCopy(
         description: 'Your plan or subscription status has changed.',
         action: 'View plan',
       },
-      'billing.alert': { title: customTitle || 'Billing update', description: customDescription || 'There is an update about your subscription.', action: 'View billing' },
-      'platform.announcement': { title: customTitle || 'Silentra announcement', description: customDescription || 'You have a new message from Silentra.', action: 'Open dashboard' },
+      'billing.alert': {
+        title: customTitle || 'Billing update',
+        description:
+          customDescription || 'There is an update about your subscription.',
+        action: 'View billing',
+      },
+      'platform.announcement': {
+        title: customTitle || 'Silentra announcement',
+        description:
+          customDescription || 'You have a new message from Silentra.',
+        action: 'Open dashboard',
+      },
     },
   } as const;
 
   const text = copy[locale][notification.type];
-  const customHref = typeof notification.metadata.href === 'string' && notification.metadata.href.startsWith('/dashboard/') && !notification.metadata.href.startsWith('//') ? notification.metadata.href : null;
+  const customHref =
+    typeof notification.metadata.href === 'string' &&
+    notification.metadata.href.startsWith('/dashboard/') &&
+    !notification.metadata.href.startsWith('//')
+      ? notification.metadata.href
+      : null;
   const href =
     notification.type === 'billing.alert'
       ? customHref || '/dashboard/billing'
       : notification.type === 'platform.announcement'
         ? customHref || '/dashboard'
         : notification.type === 'subscription.updated'
-      ? '/dashboard/billing'
-      : notification.type === 'review.received'
-        ? '/dashboard/reviews'
-        : notification.type === 'payment.received' || notification.type === 'payment.refunded' || notification.type === 'payment.voided'
-          ? '/dashboard/pos'
-          : notification.type === 'payment.updated' && notification.entity_id
-            ? `/dashboard/agenda?appointment=${notification.entity_id}`
-            : notification.entity_id
-          ? `/dashboard/agenda?appointment=${notification.entity_id}`
-          : '/dashboard/agenda';
+          ? '/dashboard/billing'
+          : notification.type === 'review.received'
+            ? '/dashboard/reviews'
+            : notification.type === 'payment.received' ||
+                notification.type === 'payment.refunded' ||
+                notification.type === 'payment.voided'
+              ? '/dashboard/pos'
+              : notification.type === 'payment.updated' &&
+                  notification.entity_id
+                ? `/dashboard/agenda?appointment=${notification.entity_id}`
+                : notification.entity_id
+                  ? `/dashboard/agenda?appointment=${notification.entity_id}`
+                  : '/dashboard/agenda';
 
   return { ...text, href };
 }
 
-function NotificationIcon({ notification }: { notification: DashboardNotification }) {
+function NotificationIcon({
+  notification,
+}: {
+  notification: DashboardNotification;
+}) {
   const className = 'size-5';
-  const status = typeof notification.metadata.paymentStatus === 'string' ? notification.metadata.paymentStatus : null;
+  const status =
+    typeof notification.metadata.paymentStatus === 'string'
+      ? notification.metadata.paymentStatus
+      : null;
   const type = notification.type;
-  if (type === 'appointment.created') return <CalendarCheck className={className} />;
-  if (type === 'appointment.cancelled') return <CalendarX className={className} />;
-  if (type === 'appointment.rescheduled') return <CalendarClock className={className} />;
+  if (type === 'appointment.created')
+    return <CalendarCheck className={className} />;
+  if (type === 'appointment.cancelled')
+    return <CalendarX className={className} />;
+  if (type === 'appointment.rescheduled')
+    return <CalendarClock className={className} />;
   if (type === 'review.received') return <Star className={className} />;
   if (type === 'payment.received') return <Wallet className={className} />;
   if (type === 'payment.refunded') return <RotateCcw className={className} />;
   if (type === 'payment.voided') return <Ban className={className} />;
-  if (type === 'payment.updated') return status === 'awaiting_review' ? <Clock3 className={className} /> : status === 'confirmed' ? <BadgeCheck className={className} /> : status === 'rejected' ? <AlertTriangle className={className} /> : status === 'expired' ? <TimerOff className={className} /> : <CreditCard className={className} />;
+  if (type === 'payment.updated')
+    return status === 'awaiting_review' ? (
+      <Clock3 className={className} />
+    ) : status === 'confirmed' ? (
+      <BadgeCheck className={className} />
+    ) : status === 'rejected' ? (
+      <AlertTriangle className={className} />
+    ) : status === 'expired' ? (
+      <TimerOff className={className} />
+    ) : (
+      <CreditCard className={className} />
+    );
   if (type === 'billing.alert') return <CreditCard className={className} />;
   if (type === 'platform.announcement') return <Bell className={className} />;
   return <RefreshIcon className={className} />;
@@ -309,7 +363,9 @@ export default function NotificationsPage() {
           >
             <CheckCheck className="size-4" aria-hidden="true" />
             <span className="hidden sm:inline">{copy.markAll}</span>
-            <span className="sm:hidden">{language === 'pt' ? 'Ler todas' : 'Read all'}</span>
+            <span className="sm:hidden">
+              {language === 'pt' ? 'Ler todas' : 'Read all'}
+            </span>
           </button>
         </div>
       </header>
@@ -317,24 +373,84 @@ export default function NotificationsPage() {
       <details className="group overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.025]">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm text-zinc-200 marker:hidden [&::-webkit-details-marker]:hidden">
           <span className="flex min-w-0 items-center gap-2.5">
-            <span className="grid size-8 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-zinc-300"><Settings2 className="size-4" /></span>
+            <span className="grid size-8 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-zinc-300">
+              <Settings2 className="size-4" />
+            </span>
             <span className="min-w-0">
-              <span className="block font-medium">{language === 'pt' ? 'Definições de notificações' : 'Notification settings'}</span>
-              <span className="mt-0.5 block text-xs text-zinc-500">{language === 'pt' ? 'Controla os avisos rápidos que aparecem no ecrã' : 'Control which quick alerts appear on screen'}</span>
+              <span className="block font-medium">
+                {language === 'pt'
+                  ? 'Definições de notificações'
+                  : 'Notification settings'}
+              </span>
+              <span className="mt-0.5 block text-xs text-zinc-500">
+                {language === 'pt'
+                  ? 'Controla os avisos rápidos que aparecem no ecrã'
+                  : 'Control which quick alerts appear on screen'}
+              </span>
             </span>
           </span>
-          <span className="text-xs text-zinc-500 transition-transform group-open:rotate-180">⌄</span>
+          <span className="text-xs text-zinc-500 transition-transform group-open:rotate-180">
+            ⌄
+          </span>
         </summary>
         <div className="grid gap-1 border-t border-white/[0.07] p-3 sm:grid-cols-2">
-          {([
-            ['enabled', language === 'pt' ? 'Mostrar toasts' : 'Show toast alerts', language === 'pt' ? 'Ativa ou desativa todos os avisos rápidos.' : 'Enable or disable all quick alerts.'],
-            ['appointments', language === 'pt' ? 'Marcações' : 'Appointments', language === 'pt' ? 'Novas marcações, cancelamentos e reagendamentos.' : 'New bookings, cancellations and reschedules.'],
-            ['reviews', language === 'pt' ? 'Avaliações' : 'Reviews', language === 'pt' ? 'Quando um cliente deixa uma avaliação.' : 'When a customer leaves a review.'],
-            ['payments', language === 'pt' ? 'Pagamentos' : 'Payments', language === 'pt' ? 'Vendas, reembolsos, anulações e pré-pagamentos.' : 'Sales, refunds, voids and prepayments.'],
-            ['subscription', language === 'pt' ? 'Plano e subscrição' : 'Plan and subscription', language === 'pt' ? 'Alterações ao estado do teu plano.' : 'Changes to your plan status.'],
-            ['billing', language === 'pt' ? 'Alertas de faturação' : 'Billing alerts', language === 'pt' ? 'Renovações, pagamentos e avisos de fim de subscrição.' : 'Renewals, payments and subscription expiry alerts.'],
-            ['announcements', language === 'pt' ? 'Comunicados Silentra' : 'Silentra announcements', language === 'pt' ? 'Mensagens enviadas pela equipa Silentra.' : 'Messages sent by the Silentra team.'],
-          ] as const).map(([key, title, description]) => (
+          {(
+            [
+              [
+                'enabled',
+                language === 'pt' ? 'Mostrar toasts' : 'Show toast alerts',
+                language === 'pt'
+                  ? 'Ativa ou desativa todos os avisos rápidos.'
+                  : 'Enable or disable all quick alerts.',
+              ],
+              [
+                'appointments',
+                language === 'pt' ? 'Marcações' : 'Appointments',
+                language === 'pt'
+                  ? 'Novas marcações, cancelamentos e reagendamentos.'
+                  : 'New bookings, cancellations and reschedules.',
+              ],
+              [
+                'reviews',
+                language === 'pt' ? 'Avaliações' : 'Reviews',
+                language === 'pt'
+                  ? 'Quando um cliente deixa uma avaliação.'
+                  : 'When a customer leaves a review.',
+              ],
+              [
+                'payments',
+                language === 'pt' ? 'Pagamentos' : 'Payments',
+                language === 'pt'
+                  ? 'Vendas, reembolsos, anulações e pré-pagamentos.'
+                  : 'Sales, refunds, voids and prepayments.',
+              ],
+              [
+                'subscription',
+                language === 'pt'
+                  ? 'Plano e subscrição'
+                  : 'Plan and subscription',
+                language === 'pt'
+                  ? 'Alterações ao estado do teu plano.'
+                  : 'Changes to your plan status.',
+              ],
+              [
+                'billing',
+                language === 'pt' ? 'Alertas de faturação' : 'Billing alerts',
+                language === 'pt'
+                  ? 'Renovações, pagamentos e avisos de fim de subscrição.'
+                  : 'Renewals, payments and subscription expiry alerts.',
+              ],
+              [
+                'announcements',
+                language === 'pt'
+                  ? 'Comunicados Silentra'
+                  : 'Silentra announcements',
+                language === 'pt'
+                  ? 'Mensagens enviadas pela equipa Silentra.'
+                  : 'Messages sent by the Silentra team.',
+              ],
+            ] as const
+          ).map(([key, title, description]) => (
             <label
               key={key}
               className="notification-preference-option flex w-full min-w-0 cursor-pointer items-start gap-3 rounded-xl px-3 py-3 transition hover:bg-white/[0.035]"
@@ -343,12 +459,20 @@ export default function NotificationsPage() {
                 type="checkbox"
                 checked={toastPreferences[key]}
                 disabled={key !== 'enabled' && !toastPreferences.enabled}
-                onChange={(event) => updateToastPreferences({ [key]: event.target.checked } as Parameters<typeof updateToastPreferences>[0])}
+                onChange={(event) =>
+                  updateToastPreferences({
+                    [key]: event.target.checked,
+                  } as Parameters<typeof updateToastPreferences>[0])
+                }
                 className="!size-4 !min-w-4 !max-w-4 mt-0.5 flex-none accent-emerald-400"
               />
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-medium text-zinc-200">{title}</span>
-                <span className="mt-0.5 block text-xs leading-5 text-zinc-500">{description}</span>
+                <span className="block text-sm font-medium text-zinc-200">
+                  {title}
+                </span>
+                <span className="mt-0.5 block text-xs leading-5 text-zinc-500">
+                  {description}
+                </span>
               </span>
             </label>
           ))}
@@ -408,11 +532,13 @@ export default function NotificationsPage() {
                   unread ? 'bg-emerald-400/[0.035]' : ''
                 }`}
               >
-                <span className={`mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl border ${
-                  unread
-                    ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300'
-                    : 'border-white/[0.08] bg-white/[0.035] text-zinc-500'
-                }`}>
+                <span
+                  className={`mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl border ${
+                    unread
+                      ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300'
+                      : 'border-white/[0.08] bg-white/[0.035] text-zinc-500'
+                  }`}
+                >
                   <NotificationIcon notification={notification} />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -449,7 +575,9 @@ export default function NotificationsPage() {
                         className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-xs text-zinc-500 transition hover:text-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                       >
                         <Check className="size-3.5" aria-hidden="true" />
-                        {language === 'pt' ? 'Marcar como lida' : 'Mark as read'}
+                        {language === 'pt'
+                          ? 'Marcar como lida'
+                          : 'Mark as read'}
                       </button>
                     ) : null}
                   </div>
@@ -473,7 +601,10 @@ export default function NotificationsPage() {
             disabled={loadingMore}
             className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.035] px-4 text-sm text-zinc-300 transition hover:bg-white/[0.07] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
           >
-            <RefreshCw className={`size-4 ${loadingMore ? 'animate-spin' : ''}`} aria-hidden="true" />
+            <RefreshCw
+              className={`size-4 ${loadingMore ? 'animate-spin' : ''}`}
+              aria-hidden="true"
+            />
             {copy.loadMore}
           </button>
         </div>

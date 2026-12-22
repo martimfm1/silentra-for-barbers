@@ -210,13 +210,16 @@ async function POST__unobserved(request: Request) {
       }
     }
 
-    const { data: review, error } = await database.rpc('submit_public_review_with_token', {
-      p_shop_id: shop.id,
-      p_token_hash: tokenHash,
-      p_client_name: '',
-      p_rating: rating,
-      p_comment: comment,
-    });
+    const { data: review, error } = await database.rpc(
+      'submit_public_review_with_token',
+      {
+        p_shop_id: shop.id,
+        p_token_hash: tokenHash,
+        p_client_name: '',
+        p_rating: rating,
+        p_comment: comment,
+      },
+    );
 
     if (error) {
       console.error('[PUBLIC_REVIEW_SUBMIT_FAILED]', error.code ?? 'UNKNOWN');

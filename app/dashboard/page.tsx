@@ -127,8 +127,8 @@ function hasConfiguredWorkingHours(
 
   return Boolean(
     config.opening_time &&
-      config.closing_time &&
-      isValidInterval(config.opening_time, config.closing_time),
+    config.closing_time &&
+    isValidInterval(config.opening_time, config.closing_time),
   );
 }
 
@@ -147,7 +147,9 @@ export default function DashboardPage() {
   const [dashboardLoadError, setDashboardLoadError] = useState(false);
   const [hasLoadedDashboardData, setHasLoadedDashboardData] = useState(false);
   const [hasLoadedAppointments, setHasLoadedAppointments] = useState(false);
-  const [dashboardDataBarbershopId, setDashboardDataBarbershopId] = useState<string | null>(null);
+  const [dashboardDataBarbershopId, setDashboardDataBarbershopId] = useState<
+    string | null
+  >(null);
   const dashboardRequestIdRef = useRef(0);
   const lastDashboardBarbershopIdRef = useRef<string | null>(null);
   const [loadingSetupData, setLoadingSetupData] = useState(true);
@@ -162,7 +164,8 @@ export default function DashboardPage() {
   const [loadingGrowthKeys, setLoadingGrowthKeys] = useState(true);
   const [savingGrowthKey, setSavingGrowthKey] =
     useState<GrowthRecommendationKey | null>(null);
-  const [enterpriseOnboardingComplete, setEnterpriseOnboardingComplete] = useState<boolean | null>(null);
+  const [enterpriseOnboardingComplete, setEnterpriseOnboardingComplete] =
+    useState<boolean | null>(null);
 
   useEffect(() => {
     if (!barbershopId) {
@@ -338,8 +341,15 @@ export default function DashboardPage() {
               return null;
             }
 
-            const profile = payload.data as Omit<PublicProfileSetup, 'publicPageReachable'>;
-            const publicSlug = (profile.custom_slug || profile.slug || '').trim();
+            const profile = payload.data as Omit<
+              PublicProfileSetup,
+              'publicPageReachable'
+            >;
+            const publicSlug = (
+              profile.custom_slug ||
+              profile.slug ||
+              ''
+            ).trim();
             let publicPageReachable = false;
 
             if (publicSlug && profile.public_profile_enabled === true) {
@@ -354,12 +364,12 @@ export default function DashboardPage() {
                     .catch(() => null);
                   publicPageReachable = Boolean(
                     publicPagePayload &&
-                      typeof publicPagePayload === 'object' &&
-                      'data' in publicPagePayload &&
-                      publicPagePayload.data &&
-                      typeof publicPagePayload.data === 'object' &&
-                      'slug' in publicPagePayload.data &&
-                      typeof publicPagePayload.data.slug === 'string',
+                    typeof publicPagePayload === 'object' &&
+                    'data' in publicPagePayload &&
+                    publicPagePayload.data &&
+                    typeof publicPagePayload.data === 'object' &&
+                    'slug' in publicPagePayload.data &&
+                    typeof publicPagePayload.data.slug === 'string',
                   );
                 }
               } catch {
@@ -384,7 +394,9 @@ export default function DashboardPage() {
           : null;
 
       if (!savedConfig || !savedPublicProfile) {
-        console.error('[Dashboard Setup Progress] Could not verify all saved setup data.');
+        console.error(
+          '[Dashboard Setup Progress] Could not verify all saved setup data.',
+        );
       }
 
       setSetupBarbershopConfig(savedConfig);
@@ -431,7 +443,8 @@ export default function DashboardPage() {
           !payload.data ||
           typeof payload.data !== 'object' ||
           !('completedKeys' in payload.data) ||
-          !Array.isArray(payload.data.completedKeys)        ) {
+          !Array.isArray(payload.data.completedKeys)
+        ) {
           throw new Error('GROWTH_RECOMMENDATIONS_INVALID_RESPONSE');
         }
 
@@ -470,9 +483,16 @@ export default function DashboardPage() {
         });
         if (!response.ok) return;
         const payload: unknown = await response.json().catch(() => null);
-        if (!payload || typeof payload !== 'object' || !('progress' in payload)) return;
-        const progress = payload.progress as { completedAt?: string | null; completedSteps?: string[] } | null;
-        const complete = Boolean(progress?.completedAt || progress?.completedSteps?.includes('final_review'));
+        if (!payload || typeof payload !== 'object' || !('progress' in payload))
+          return;
+        const progress = payload.progress as {
+          completedAt?: string | null;
+          completedSteps?: string[];
+        } | null;
+        const complete = Boolean(
+          progress?.completedAt ||
+          progress?.completedSteps?.includes('final_review'),
+        );
         if (cancelled) return;
         setEnterpriseOnboardingComplete(complete);
 
@@ -491,7 +511,9 @@ export default function DashboardPage() {
     }
 
     void checkEnterpriseOnboarding();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [barbershopId, isLoadingBarbershop, plan, router]);
 
   useEffect(() => {
@@ -533,7 +555,8 @@ export default function DashboardPage() {
         !Number.isFinite(timestamp) ||
         timestamp < weekStart.getTime() ||
         timestamp >= weekEnd.getTime()
-      ) continue;
+      )
+        continue;
 
       const dayIndex = (date.getDay() + 6) % 7;
       const point = values[dayIndex];
@@ -604,7 +627,10 @@ export default function DashboardPage() {
     const now = Date.now();
     return appointments
       .filter((appointment) => {
-        if (appointment.status !== 'scheduled' && appointment.status !== 'pending') {
+        if (
+          appointment.status !== 'scheduled' &&
+          appointment.status !== 'pending'
+        ) {
           return false;
         }
         const timestamp = new Date(appointment.date_hour).getTime();
@@ -623,8 +649,8 @@ export default function DashboardPage() {
       label: t('dashboard.setupBusinessProfile'),
       done: Boolean(
         setupBarbershopConfig?.name.trim() &&
-          setupBarbershopConfig.address?.trim() &&
-          setupPublicProfile?.city?.trim(),
+        setupBarbershopConfig.address?.trim() &&
+        setupPublicProfile?.city?.trim(),
       ),
       href: '/dashboard/settings',
     },
@@ -637,9 +663,9 @@ export default function DashboardPage() {
       label: t('dashboard.setupPublicPage'),
       done: Boolean(
         (setupPublicProfile?.custom_slug || setupPublicProfile?.slug)?.trim() &&
-          setupPublicProfile.city?.trim() &&
-          setupPublicProfile.public_profile_enabled === true &&
-          setupPublicProfile.publicPageReachable,
+        setupPublicProfile.city?.trim() &&
+        setupPublicProfile.public_profile_enabled === true &&
+        setupPublicProfile.publicPageReachable,
       ),
       href: '/dashboard/settings/public-profile',
     },
@@ -673,9 +699,9 @@ export default function DashboardPage() {
   ).trim();
   const publicPageReadyForGrowth = Boolean(
     publicSlugForGrowth &&
-      setupPublicProfile?.public_profile_enabled === true &&
-      setupPublicProfile.publicPageReachable &&
-      setupBarbershopConfig?.allow_online_bookings !== false,
+    setupPublicProfile?.public_profile_enabled === true &&
+    setupPublicProfile.publicPageReachable &&
+    setupBarbershopConfig?.allow_online_bookings !== false,
   );
   const nonCancelledBookings = appointments.filter(
     (appointment) => appointment.status !== 'cancelled',
@@ -698,18 +724,20 @@ export default function DashboardPage() {
     (professional) => professional.active !== false,
   ).length;
   const now = new Date();
-  const appointmentsThisMonthCount = nonCancelledBookings.filter((appointment) => {
-    const date = new Date(appointment.date_hour);
-    return (
-      Number.isFinite(date.getTime()) &&
-      date.getFullYear() === now.getFullYear() &&
-      date.getMonth() === now.getMonth()
-    );
-  }).length;
+  const appointmentsThisMonthCount = nonCancelledBookings.filter(
+    (appointment) => {
+      const date = new Date(appointment.date_hour);
+      return (
+        Number.isFinite(date.getTime()) &&
+        date.getFullYear() === now.getFullYear() &&
+        date.getMonth() === now.getMonth()
+      );
+    },
+  ).length;
   const publicProfileReachableForGrowth = Boolean(
     publicSlugForGrowth &&
-      setupPublicProfile?.public_profile_enabled === true &&
-      setupPublicProfile.publicPageReachable,
+    setupPublicProfile?.public_profile_enabled === true &&
+    setupPublicProfile.publicPageReachable,
   );
   const growthRecommendations: GrowthRecommendation[] = (() => {
     if (
@@ -776,10 +804,7 @@ export default function DashboardPage() {
       });
     }
 
-    if (
-      completedAppointmentCount >= 5 &&
-      activeServicesCount === 1
-    ) {
+    if (completedAppointmentCount >= 5 && activeServicesCount === 1) {
       suggestions.push({
         key: 'service-menu',
         priority: 70,
@@ -845,10 +870,7 @@ export default function DashboardPage() {
       });
     }
 
-    if (
-      appointmentsThisMonthCount >= 20 &&
-      activeProfessionalsCount <= 1
-    ) {
+    if (appointmentsThisMonthCount >= 20 && activeProfessionalsCount <= 1) {
       suggestions.push({
         key: 'team-capacity',
         priority: 35,
@@ -889,7 +911,8 @@ export default function DashboardPage() {
       } finally {
         setSavingGrowthKey(null);
       }
-    },    [barbershopId, savingGrowthKey, t],
+    },
+    [barbershopId, savingGrowthKey, t],
   );
 
   const handleCopyPublicPageLink = useCallback(async () => {
@@ -899,7 +922,8 @@ export default function DashboardPage() {
       window.location.origin,
     ).toString();
     try {
-      if (!navigator.clipboard?.writeText) throw new Error('CLIPBOARD_UNAVAILABLE');
+      if (!navigator.clipboard?.writeText)
+        throw new Error('CLIPBOARD_UNAVAILABLE');
       await navigator.clipboard.writeText(publicUrl);
       toast.success(t('dashboard.growthShareCopied'));
     } catch {
@@ -1000,9 +1024,7 @@ export default function DashboardPage() {
     (barbershopId && dashboardDataBarbershopId !== barbershopId) ||
     (!barbershopId && dashboardDataBarbershopId !== null)
   ) {
-    return (
-      <DashboardHomeSkeleton />
-    );
+    return <DashboardHomeSkeleton />;
   }
 
   return (
@@ -1015,7 +1037,9 @@ export default function DashboardPage() {
           } as React.CSSProperties
         }
       >
-        {barbershopId ? <DashboardClosingReports barbershopId={barbershopId} /> : null}
+        {barbershopId ? (
+          <DashboardClosingReports barbershopId={barbershopId} />
+        ) : null}
         <div className="relative mx-auto w-full min-w-0 px-3 pb-5 pt-4 sm:px-5 sm:pt-8 md:px-8 md:pb-12">
           <section
             className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
@@ -1092,77 +1116,81 @@ export default function DashboardPage() {
             </section>
           )}
 
-          {!loadingInitial && !loadingSetupData && hasLoadedDashboardData && nextSetupStep && !setupDismissed && (
-            <section
-              className="mb-6 overflow-hidden rounded-3xl border border-emerald-500/20 bg-emerald-500/[0.05] p-5 backdrop-blur-xl sm:p-6"
-              aria-labelledby="setup-title"
-            >
-              <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">
-                    <span className="flex size-7 items-center justify-center rounded-full bg-emerald-500/15">
-                      {setupCompleted + 1}
-                    </span>
-                    {t('dashboard.setupTitle')}
-                  </div>
-                  <h2
-                    id="setup-title"
-                    className="mt-3 text-xl font-semibold tracking-tight text-zinc-50"
-                  >
-                    {t('dashboard.setupSubtitle')}
-                  </h2>
-                  <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">
-                    {t('dashboard.setupProgress', {
-                      completed: setupCompleted,
-                      total: setupSteps.length,
-                    })}
-                    {t('dashboard.setupNextStep')}
-                  </p>
-                  <div
-                    className="mt-4 h-1.5 max-w-md overflow-hidden rounded-full bg-white/10"
-                    role="progressbar"
-                    aria-valuenow={setupCompleted}
-                    aria-valuemin={0}
-                    aria-valuemax={setupSteps.length}
-                    aria-label={t('dashboard.setupProgress', {
-                      completed: setupCompleted,
-                      total: setupSteps.length,
-                    })}
-                  >
+          {!loadingInitial &&
+            !loadingSetupData &&
+            hasLoadedDashboardData &&
+            nextSetupStep &&
+            !setupDismissed && (
+              <section
+                className="mb-6 overflow-hidden rounded-3xl border border-emerald-500/20 bg-emerald-500/[0.05] p-5 backdrop-blur-xl sm:p-6"
+                aria-labelledby="setup-title"
+              >
+                <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">
+                      <span className="flex size-7 items-center justify-center rounded-full bg-emerald-500/15">
+                        {setupCompleted + 1}
+                      </span>
+                      {t('dashboard.setupTitle')}
+                    </div>
+                    <h2
+                      id="setup-title"
+                      className="mt-3 text-xl font-semibold tracking-tight text-zinc-50"
+                    >
+                      {t('dashboard.setupSubtitle')}
+                    </h2>
+                    <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">
+                      {t('dashboard.setupProgress', {
+                        completed: setupCompleted,
+                        total: setupSteps.length,
+                      })}
+                      {t('dashboard.setupNextStep')}
+                    </p>
                     <div
-                      ref={setupProgressRef}
-                      className="h-full w-0 rounded-full bg-emerald-400"
-                    />
+                      className="mt-4 h-1.5 max-w-md overflow-hidden rounded-full bg-white/10"
+                      role="progressbar"
+                      aria-valuenow={setupCompleted}
+                      aria-valuemin={0}
+                      aria-valuemax={setupSteps.length}
+                      aria-label={t('dashboard.setupProgress', {
+                        completed: setupCompleted,
+                        total: setupSteps.length,
+                      })}
+                    >
+                      <div
+                        ref={setupProgressRef}
+                        className="h-full w-0 rounded-full bg-emerald-400"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 flex-col gap-2 sm:items-end">
+                    <Link
+                      href={nextSetupStep.href}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-50 px-5 py-3 text-sm font-semibold text-zinc-950 transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    >
+                      {nextSetupStep.label}
+                      <ArrowRight className="size-4" aria-hidden="true" />
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!barbershopId) return;
+                        window.localStorage.setItem(
+                          `silentra:dashboard-setup-dismissed:${barbershopId}`,
+                          'true',
+                        );
+                        setSetupDismissed(true);
+                        toast.success(t('dashboard.setupDismissSuccess'));
+                      }}
+                      className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/10 px-4 py-2 text-sm font-medium text-emerald-200 transition hover:bg-emerald-400/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                    >
+                      <CheckCircle2 className="size-4" aria-hidden="true" />
+                      {t('dashboard.setupDismissAction')}
+                    </button>
                   </div>
                 </div>
-                <div className="flex shrink-0 flex-col gap-2 sm:items-end">
-                  <Link
-                    href={nextSetupStep.href}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-50 px-5 py-3 text-sm font-semibold text-zinc-950 transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                  >
-                    {nextSetupStep.label}
-                    <ArrowRight className="size-4" aria-hidden="true" />
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!barbershopId) return;
-                      window.localStorage.setItem(
-                        `silentra:dashboard-setup-dismissed:${barbershopId}`,
-                        'true',
-                      );
-                      setSetupDismissed(true);
-                      toast.success(t('dashboard.setupDismissSuccess'));
-                    }}
-                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/10 px-4 py-2 text-sm font-medium text-emerald-200 transition hover:bg-emerald-400/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-                  >
-                    <CheckCircle2 className="size-4" aria-hidden="true" />
-                    {t('dashboard.setupDismissAction')}
-                  </button>
-                </div>
-              </div>
-            </section>
-          )}
+              </section>
+            )}
 
           {plan === 'enterprise' && (
             <section
@@ -1177,7 +1205,10 @@ export default function DashboardPage() {
                   <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-300">
                     {t('dashboard.enterpriseSetupEyebrow')}
                   </p>
-                  <h2 id="enterprise-onboarding-recommendation" className="mt-1 text-base font-semibold text-zinc-100">
+                  <h2
+                    id="enterprise-onboarding-recommendation"
+                    className="mt-1 text-base font-semibold text-zinc-100"
+                  >
                     {enterpriseOnboardingComplete
                       ? t('dashboard.enterpriseSetupCompleteTitle')
                       : t('dashboard.enterpriseSetupTitle')}
@@ -1224,7 +1255,8 @@ export default function DashboardPage() {
                   </p>
                 </div>
                 <span className="text-xs font-medium text-zinc-500">
-                  {growthRecommendations.length} {t('dashboard.growthOpportunities')}
+                  {growthRecommendations.length}{' '}
+                  {t('dashboard.growthOpportunities')}
                 </span>
               </div>
 
@@ -1283,7 +1315,9 @@ export default function DashboardPage() {
                         <button
                           type="button"
                           onClick={() =>
-                            void handleCompleteGrowthRecommendation(recommendation.key)
+                            void handleCompleteGrowthRecommendation(
+                              recommendation.key,
+                            )
                           }
                           disabled={isSaving || savingGrowthKey !== null}
                           className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-medium text-zinc-400 transition hover:bg-white/[0.06] hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-50"
@@ -1347,7 +1381,9 @@ export default function DashboardPage() {
                       key={action.id}
                       type="button"
                       onClick={() =>
-                        window.dispatchEvent(new Event('silentra:open-create-booking'))
+                        window.dispatchEvent(
+                          new Event('silentra:open-create-booking'),
+                        )
                       }
                       className={className}
                     >
@@ -1363,7 +1399,8 @@ export default function DashboardPage() {
                     </Link>
                   );
                 })}
-              </div>            </section>
+              </div>{' '}
+            </section>
           )}
 
           {customization.config.sections.nextAppointment &&
@@ -1398,8 +1435,13 @@ export default function DashboardPage() {
                       </h2>
                       <p className="mt-1 truncate text-sm text-zinc-400">
                         {(nextAppointment.appointment_service_items?.length
-                          ? nextAppointment.appointment_service_items.slice().sort((a, b) => a.position - b.position).map((item) => item.service_name).join(' + ')
-                          : nextAppointment.services?.name) || t('dashboard.service')}{' '}
+                          ? nextAppointment.appointment_service_items
+                              .slice()
+                              .sort((a, b) => a.position - b.position)
+                              .map((item) => item.service_name)
+                              .join(' + ')
+                          : nextAppointment.services?.name) ||
+                          t('dashboard.service')}{' '}
                         ·{' '}
                         {nextAppointment.professionals?.name ||
                           t('dashboard.noBarberAssigned')}
@@ -1483,7 +1525,10 @@ export default function DashboardPage() {
                                   color: 'var(--dashboard-accent)',
                                 }}
                               >
-                                <metric.icon className="relative -translate-y-px size-5" aria-hidden="true" />
+                                <metric.icon
+                                  className="relative -translate-y-px size-5"
+                                  aria-hidden="true"
+                                />
                               </span>
                             </CardHeader>
                           </Card>
@@ -1515,8 +1560,13 @@ export default function DashboardPage() {
                   </CardHeader>
                   <CardContent className="h-[310px] min-w-0 w-full pt-4">
                     {!loadingInitial && !hasLoadedAppointments ? (
-                      <div className="flex h-full min-h-[240px] items-center justify-center rounded-xl border border-dashed border-white/10 bg-white/[0.02] px-4 text-center text-sm text-zinc-400" role="alert">
-                        {locale === 'en' ? 'Appointment data could not be confirmed.' : 'Não foi possível confirmar os dados das marcações.'}
+                      <div
+                        className="flex h-full min-h-[240px] items-center justify-center rounded-xl border border-dashed border-white/10 bg-white/[0.02] px-4 text-center text-sm text-zinc-400"
+                        role="alert"
+                      >
+                        {locale === 'en'
+                          ? 'Appointment data could not be confirmed.'
+                          : 'Não foi possível confirmar os dados das marcações.'}
                       </div>
                     ) : !loadingInitial && !hasChartActivity ? (
                       <div className="flex h-full min-h-[240px] min-w-0 flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-white/[0.02] px-4 text-center">
@@ -1543,81 +1593,87 @@ export default function DashboardPage() {
                             : 'Atividade semanal de marcações por dia da semana. Os valores diários detalhados seguem o gráfico.'
                         }
                       >
-                        <div className="relative flex min-h-0 flex-1 gap-3" aria-hidden="true">
+                        <div
+                          className="relative flex min-h-0 flex-1 gap-3"
+                          aria-hidden="true"
+                        >
                           <div
                             aria-hidden="true"
                             className="flex w-8 shrink-0 flex-col justify-between pb-8 text-right text-[10px] tabular-nums text-zinc-500"
                           >
                             {bookingAxisTicks.map((tick, index) => (
                               <span key={index}>
-                                {index > 0 && tick === bookingAxisTicks[index - 1] ? '' : tick}
+                                {index > 0 &&
+                                tick === bookingAxisTicks[index - 1]
+                                  ? ''
+                                  : tick}
                               </span>
                             ))}
                           </div>
                           <div className="relative min-w-0 flex-1">
-                          <div
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-0 flex flex-col justify-between"
-                          >
-                            {[0, 1, 2, 3].map((line) => (
-                              <div
-                                key={line}
-                                className="border-t border-dashed border-white/[0.08]"
-                              />
-                            ))}
-                          </div>
-                          <div className="relative grid h-full min-w-0 grid-cols-7 gap-1 sm:gap-3">
-                            {dynamicChartData.map((point) => {
-                              const barHeight =
-                                point.bookings > 0
-                                  ? Math.max(
-                                      6,
-                                      (point.bookings / maxBookings) * 100,
-                                    )
-                                  : 2;
-                              const revenueLabel = point.revenue
-                                .toFixed(2)
-                                .replace('.', locale === 'en' ? '.' : ',');
-                              return (
+                            <div
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-0 flex flex-col justify-between"
+                            >
+                              {[0, 1, 2, 3].map((line) => (
                                 <div
-                                  key={point.day}
-                                  className="flex min-w-0 flex-col items-center justify-end gap-2"
-                                >
-                                  <div className="flex h-full w-full flex-col items-center justify-end gap-1.5">
-                                    <span className="text-[10px] font-medium tabular-nums text-zinc-300">
-                                      {point.bookings}
+                                  key={line}
+                                  className="border-t border-dashed border-white/[0.08]"
+                                />
+                              ))}
+                            </div>
+                            <div className="relative grid h-full min-w-0 grid-cols-7 gap-1 sm:gap-3">
+                              {dynamicChartData.map((point) => {
+                                const barHeight =
+                                  point.bookings > 0
+                                    ? Math.max(
+                                        6,
+                                        (point.bookings / maxBookings) * 100,
+                                      )
+                                    : 2;
+                                const revenueLabel = point.revenue
+                                  .toFixed(2)
+                                  .replace('.', locale === 'en' ? '.' : ',');
+                                return (
+                                  <div
+                                    key={point.day}
+                                    className="flex min-w-0 flex-col items-center justify-end gap-2"
+                                  >
+                                    <div className="flex h-full w-full flex-col items-center justify-end gap-1.5">
+                                      <span className="text-[10px] font-medium tabular-nums text-zinc-300">
+                                        {point.bookings}
+                                      </span>
+                                      <div
+                                        title={
+                                          locale === 'en'
+                                            ? `${point.day}: ${point.bookings} bookings · ${revenueLabel} € completed revenue`
+                                            : `${point.day}: ${point.bookings} marcações · ${revenueLabel} € de faturação concluída`
+                                        }
+                                        aria-label={
+                                          locale === 'en'
+                                            ? `${point.day}: ${point.bookings} bookings, ${revenueLabel} euros completed revenue`
+                                            : `${point.day}: ${point.bookings} marcações, ${revenueLabel} euros de faturação concluída`
+                                        }
+                                        className="w-full max-w-10 rounded-t-md transition-[height,filter] hover:brightness-125"
+                                        style={{
+                                          backgroundColor:
+                                            'var(--dashboard-accent)',
+                                          boxShadow:
+                                            '0 0 18px color-mix(in srgb, var(--dashboard-accent) 20%, transparent)',
+                                          height: `${barHeight}%`,
+                                          minHeight:
+                                            point.bookings > 0 ? '8px' : '2px',
+                                        }}
+                                      />
+                                    </div>
+                                    <span className="w-full truncate text-center text-[10px] text-zinc-400 sm:text-xs">
+                                      {point.day}
                                     </span>
-                                    <div
-                                      title={
-                                        locale === 'en'
-                                          ? `${point.day}: ${point.bookings} bookings · ${revenueLabel} € completed revenue`
-                                          : `${point.day}: ${point.bookings} marcações · ${revenueLabel} € de faturação concluída`
-                                      }
-                                      aria-label={
-                                        locale === 'en'
-                                          ? `${point.day}: ${point.bookings} bookings, ${revenueLabel} euros completed revenue`
-                                          : `${point.day}: ${point.bookings} marcações, ${revenueLabel} euros de faturação concluída`
-                                      }
-                                      className="w-full max-w-10 rounded-t-md transition-[height,filter] hover:brightness-125"
-                                      style={{
-                                        backgroundColor:
-                                          'var(--dashboard-accent)',
-                                        boxShadow:
-                                          '0 0 18px color-mix(in srgb, var(--dashboard-accent) 20%, transparent)',
-                                        height: `${barHeight}%`,
-                                        minHeight:
-                                          point.bookings > 0 ? '8px' : '2px',
-                                      }}
-                                    />
                                   </div>
-                                  <span className="w-full truncate text-center text-[10px] text-zinc-400 sm:text-xs">
-                                    {point.day}
-                                  </span>
-                                </div>
-                              );
-                            })}
+                                );
+                              })}
+                            </div>
                           </div>
-                        </div>
                         </div>
                         <ul className="sr-only">
                           {dynamicChartData.map((point) => (
@@ -1656,8 +1712,13 @@ export default function DashboardPage() {
                         ))}
                       </div>
                     ) : !hasLoadedAppointments ? (
-                      <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] px-4 py-8 text-center text-sm text-zinc-400" role="alert">
-                        {locale === 'en' ? 'Appointment data could not be confirmed.' : 'Não foi possível confirmar os dados das marcações.'}
+                      <div
+                        className="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] px-4 py-8 text-center text-sm text-zinc-400"
+                        role="alert"
+                      >
+                        {locale === 'en'
+                          ? 'Appointment data could not be confirmed.'
+                          : 'Não foi possível confirmar os dados das marcações.'}
                       </div>
                     ) : upcomingAppointments.length === 0 ? (
                       <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] px-4 py-8 text-center">

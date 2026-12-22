@@ -30,12 +30,14 @@ function isNotificationEvent(
     UUID_PATTERN.test(payload.notificationId) &&
     typeof payload.type === 'string' &&
     (payload.entityId === null ||
-      (typeof payload.entityId === 'string' && UUID_PATTERN.test(payload.entityId))) &&
+      (typeof payload.entityId === 'string' &&
+        UUID_PATTERN.test(payload.entityId))) &&
     typeof payload.createdAt === 'string' &&
     Number.isFinite(Date.parse(payload.createdAt)) &&
     (payload.readAt === undefined ||
       payload.readAt === null ||
-      (typeof payload.readAt === 'string' && Number.isFinite(Date.parse(payload.readAt))))
+      (typeof payload.readAt === 'string' &&
+        Number.isFinite(Date.parse(payload.readAt))))
   );
 }
 

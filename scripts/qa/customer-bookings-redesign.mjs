@@ -13,17 +13,39 @@ const appointmentsRoute = read('app/api/customer-portal/appointments/route.ts');
 const portalSecurity = read('lib/customer-booking-portal.ts');
 
 const requiredKeys = [
-  'pageTitle', 'pageDescription', 'newBooking', 'bookingSummary',
-  'summaryTotal', 'summaryCompleted', 'summaryCancelled', 'nextAppointment',
-  'bookingListTitle', 'upcoming', 'past', 'noUpcomingTitle', 'noPastTitle',
-  'dateAndTime', 'durationAndBarber', 'viewDetails', 'changeAppointment',
-  'detailsTitle', 'confirmCancel', 'status', 'statusDescription',
-  'verificationDescription', 'sendCode', 'confirmEmail', 'rescheduleSuccess',
-  'rescheduleFailed', 'closeReschedule',
+  'pageTitle',
+  'pageDescription',
+  'newBooking',
+  'bookingSummary',
+  'summaryTotal',
+  'summaryCompleted',
+  'summaryCancelled',
+  'nextAppointment',
+  'bookingListTitle',
+  'upcoming',
+  'past',
+  'noUpcomingTitle',
+  'noPastTitle',
+  'dateAndTime',
+  'durationAndBarber',
+  'viewDetails',
+  'changeAppointment',
+  'detailsTitle',
+  'confirmCancel',
+  'status',
+  'statusDescription',
+  'verificationDescription',
+  'sendCode',
+  'confirmEmail',
+  'rescheduleSuccess',
+  'rescheduleFailed',
+  'closeReschedule',
 ];
 
 function getCustomerBookingsSection(source, locale) {
-  const match = source.match(/customerBookings:\s*\{([\s\S]*?)\n  \},\n\} as const;/);
+  const match = source.match(
+    /customerBookings:\s*\{([\s\S]*?)\n  \},\n\} as const;/,
+  );
   assert.ok(match, 'Missing customerBookings translation section in ' + locale);
   return match[1];
 }
@@ -41,20 +63,40 @@ for (const locale of [
 }
 
 assert.ok(page.includes('MyBookingsPage'));
-assert.ok(component.includes("import { useLanguage } from '@/context/LanguageContext';"));
+assert.ok(
+  component.includes(
+    "import { useLanguage } from '@/context/LanguageContext';",
+  ),
+);
 assert.ok(component.includes('customerBookings.'));
-assert.ok(component.includes("import styles from './my-bookings-page.module.css';"));
+assert.ok(
+  component.includes("import styles from './my-bookings-page.module.css';"),
+);
 assert.ok(component.includes('customer-bookings-page ${styles.root}'));
 assert.ok(component.includes('${styles.drawer}'));
 assert.ok(styles.includes('var(--primary)'));
 assert.ok(styles.includes('var(--card)'));
 assert.ok(styles.includes('prefers-reduced-motion'));
 assert.ok(styles.includes('max-width: 640px'));
-assert.ok(component.includes('const totalCount = upcoming.length + past.length;'));
-assert.ok(component.includes("past.filter((item) => item.status === 'completed')"));
-assert.ok(component.includes("past.filter((item) => item.status === 'cancelled')"));
-assert.ok(component.includes("item.status === 'scheduled' || item.status === 'pending'"));
-assert.ok(component.includes('new Date(a.dateHour).getTime() - new Date(b.dateHour).getTime()'));
+assert.ok(
+  component.includes('const totalCount = upcoming.length + past.length;'),
+);
+assert.ok(
+  component.includes("past.filter((item) => item.status === 'completed')"),
+);
+assert.ok(
+  component.includes("past.filter((item) => item.status === 'cancelled')"),
+);
+assert.ok(
+  component.includes(
+    "item.status === 'scheduled' || item.status === 'pending'",
+  ),
+);
+assert.ok(
+  component.includes(
+    'new Date(a.dateHour).getTime() - new Date(b.dateHour).getTime()',
+  ),
+);
 assert.ok(component.includes('motion-safe:animate-pulse'));
 assert.ok(component.includes('overflow-x-clip'));
 assert.ok(component.includes('env(safe-area-inset-bottom)'));
@@ -63,11 +105,15 @@ assert.ok(component.includes('useAccessibleDialog'));
 assert.ok(component.includes('DrawerContent'));
 assert.ok(component.includes('xl:grid-cols-[minmax(0,1fr)_19rem]'));
 assert.ok(component.includes('xl:sticky xl:top-6'));
-assert.ok(component.includes('aria-label={copy(\'nextAppointment\')}'));
+assert.ok(component.includes("aria-label={copy('nextAppointment')}"));
 assert.ok(component.includes('max-h-[min(92dvh,52rem)]'));
 assert.ok(component.includes('sm:max-w-xl'));
 assert.ok(component.includes('max-w-2xl'));
-assert.ok(component.includes('rounded-2xl border border-white/[0.065] bg-white/[0.018]'));
+assert.ok(
+  component.includes(
+    'rounded-2xl border border-white/[0.065] bg-white/[0.018]',
+  ),
+);
 assert.ok(component.includes('border-t border-white/[0.055] pt-3'));
 assert.ok(component.includes('statusDescription(details.status, copy)'));
 
@@ -78,7 +124,10 @@ for (const endpoint of [
   '/api/customer-portal/session',
   '/api/customer-portal/logout',
 ]) {
-  assert.ok(component.includes(endpoint), 'Missing customer portal endpoint: ' + endpoint);
+  assert.ok(
+    component.includes(endpoint),
+    'Missing customer portal endpoint: ' + endpoint,
+  );
 }
 
 assert.ok(component.includes("sessionData.code === 'MFA_REQUIRED'"));
@@ -98,4 +147,6 @@ assert.ok(appointmentsRoute.includes('upcoming: withRebookingLinks(upcoming)'));
 assert.ok(appointmentsRoute.includes('past: withRebookingLinks(past)'));
 assert.ok(portalSecurity.includes('getPortalSession'));
 
-console.log('Customer bookings redesign, PT-PT/EN, OTP/MFA, data and action contracts passed.');
+console.log(
+  'Customer bookings redesign, PT-PT/EN, OTP/MFA, data and action contracts passed.',
+);

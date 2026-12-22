@@ -1,23 +1,118 @@
 export const DASHBOARD_MOBILE_NAVIGATION_OPTIONS = [
-  { href: '/dashboard', labelPt: 'Visão geral', labelEn: 'Overview', group: 'main' },
-  { href: '/dashboard/agenda', labelPt: 'Agenda', labelEn: 'Appointments', group: 'main' },
-  { href: '/dashboard/analytics', labelPt: 'Relatórios', labelEn: 'Reports', group: 'main' },
-  { href: '/dashboard/enterprise', labelPt: 'Painel Enterprise', labelEn: 'Enterprise dashboard', group: 'main' },
-  { href: '/dashboard/clientes', labelPt: 'Clientes', labelEn: 'Clients', group: 'management' },
-  { href: '/dashboard/servicos', labelPt: 'Serviços', labelEn: 'Services', group: 'management' },
-  { href: '/dashboard/equipa', labelPt: 'Equipa', labelEn: 'Team', group: 'management' },
-  { href: '/dashboard/automations', labelPt: 'Automações de clientes', labelEn: 'Customer automations', group: 'relationships' },
-  { href: '/dashboard/qr-code', labelPt: 'QR Code', labelEn: 'QR code', group: 'relationships' },
-  { href: '/dashboard/espera', labelPt: 'Lista de espera', labelEn: 'Waitlist', group: 'relationships' },
-  { href: '/dashboard/loyalty', labelPt: 'Fidelização', labelEn: 'Loyalty', group: 'relationships' },
-  { href: '/dashboard/loyalty/points', labelPt: 'Regras de pontos', labelEn: 'Points rules', group: 'relationships' },
-  { href: '/dashboard/loyalty/validate', labelPt: 'Validar recompensa', labelEn: 'Validate reward', group: 'relationships' },
-  { href: '/dashboard/pos', labelPt: 'Vendas', labelEn: 'Sales', group: 'growth' },
-  { href: '/dashboard/website', labelPt: 'Site próprio', labelEn: 'Website', group: 'growth' },
-  { href: '/dashboard/notificacoes', labelPt: 'Notificações', labelEn: 'Notifications', group: 'account' },
-  { href: '/dashboard/suporte', labelPt: 'Suporte Silentra', labelEn: 'Silentra Support', group: 'account' },
-  { href: '/dashboard/billing', labelPt: 'Plano e pagamentos', labelEn: 'Plan and billing', group: 'account' },
-  { href: '/dashboard/settings', labelPt: 'Definições', labelEn: 'Settings', group: 'account' },
+  {
+    href: '/dashboard',
+    labelPt: 'Visão geral',
+    labelEn: 'Overview',
+    group: 'main',
+  },
+  {
+    href: '/dashboard/agenda',
+    labelPt: 'Agenda',
+    labelEn: 'Appointments',
+    group: 'main',
+  },
+  {
+    href: '/dashboard/analytics',
+    labelPt: 'Relatórios',
+    labelEn: 'Reports',
+    group: 'main',
+  },
+  {
+    href: '/dashboard/enterprise',
+    labelPt: 'Painel Enterprise',
+    labelEn: 'Enterprise dashboard',
+    group: 'main',
+  },
+  {
+    href: '/dashboard/clientes',
+    labelPt: 'Clientes',
+    labelEn: 'Clients',
+    group: 'management',
+  },
+  {
+    href: '/dashboard/servicos',
+    labelPt: 'Serviços',
+    labelEn: 'Services',
+    group: 'management',
+  },
+  {
+    href: '/dashboard/equipa',
+    labelPt: 'Equipa',
+    labelEn: 'Team',
+    group: 'management',
+  },
+  {
+    href: '/dashboard/automations',
+    labelPt: 'Automações de clientes',
+    labelEn: 'Customer automations',
+    group: 'relationships',
+  },
+  {
+    href: '/dashboard/qr-code',
+    labelPt: 'QR Code',
+    labelEn: 'QR code',
+    group: 'relationships',
+  },
+  {
+    href: '/dashboard/espera',
+    labelPt: 'Lista de espera',
+    labelEn: 'Waitlist',
+    group: 'relationships',
+  },
+  {
+    href: '/dashboard/loyalty',
+    labelPt: 'Fidelização',
+    labelEn: 'Loyalty',
+    group: 'relationships',
+  },
+  {
+    href: '/dashboard/loyalty/points',
+    labelPt: 'Regras de pontos',
+    labelEn: 'Points rules',
+    group: 'relationships',
+  },
+  {
+    href: '/dashboard/loyalty/validate',
+    labelPt: 'Validar recompensa',
+    labelEn: 'Validate reward',
+    group: 'relationships',
+  },
+  {
+    href: '/dashboard/pos',
+    labelPt: 'Vendas',
+    labelEn: 'Sales',
+    group: 'growth',
+  },
+  {
+    href: '/dashboard/website',
+    labelPt: 'Site próprio',
+    labelEn: 'Website',
+    group: 'growth',
+  },
+  {
+    href: '/dashboard/notificacoes',
+    labelPt: 'Notificações',
+    labelEn: 'Notifications',
+    group: 'account',
+  },
+  {
+    href: '/dashboard/suporte',
+    labelPt: 'Suporte Silentra',
+    labelEn: 'Silentra Support',
+    group: 'account',
+  },
+  {
+    href: '/dashboard/billing',
+    labelPt: 'Plano e pagamentos',
+    labelEn: 'Plan and billing',
+    group: 'account',
+  },
+  {
+    href: '/dashboard/settings',
+    labelPt: 'Definições',
+    labelEn: 'Settings',
+    group: 'account',
+  },
 ] as const;
 
 export type DashboardNavigationHref =
@@ -38,5 +133,7 @@ const DASHBOARD_MOBILE_NAVIGATION_HREFS = new Set<string>(
 export function isDashboardMobileNavigationHref(
   value: unknown,
 ): value is DashboardNavigationHref {
-  return typeof value === 'string' && DASHBOARD_MOBILE_NAVIGATION_HREFS.has(value);
+  return (
+    typeof value === 'string' && DASHBOARD_MOBILE_NAVIGATION_HREFS.has(value)
+  );
 }

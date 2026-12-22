@@ -48,11 +48,22 @@ export async function requireTenantAuthorization(
   }
 
   const allowedRoles: readonly TenantRole[] = [
-    'owner', 'admin', 'manager', 'barber', 'receptionist', 'staff',
+    'owner',
+    'admin',
+    'manager',
+    'barber',
+    'receptionist',
+    'staff',
   ];
-  const access = await requireScopedTenantAuthorization(options.request, allowedRoles);
+  const access = await requireScopedTenantAuthorization(
+    options.request,
+    allowedRoles,
+  );
   if (!access.ok) {
-    throw new TenantAuthorizationError(access.status, access.status === 401 ? 'UNAUTHORIZED' : 'TENANT_ACCESS_DENIED');
+    throw new TenantAuthorizationError(
+      access.status,
+      access.status === 401 ? 'UNAUTHORIZED' : 'TENANT_ACCESS_DENIED',
+    );
   }
 
   if (barbershopId && access.barbershopId !== barbershopId) {

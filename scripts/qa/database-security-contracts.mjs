@@ -49,8 +49,9 @@ const crmAppointmentSyncIdFix = await read(
   'supabase/migrations/20261130123000_fix_crm_client_sync_profile_id.sql',
 );
 assert.ok(
-  crmAppointmentSyncIdFix.includes('insert into public.users (\n      id,\n      barbershop_id,\n      name_complete,\n      num_phone,\n      email,\n      role\n    )') &&
-    crmAppointmentSyncIdFix.includes('gen_random_uuid()'),
+  crmAppointmentSyncIdFix.includes(
+    'insert into public.users (\n      id,\n      barbershop_id,\n      name_complete,\n      num_phone,\n      email,\n      role\n    )',
+  ) && crmAppointmentSyncIdFix.includes('gen_random_uuid()'),
   'CRM customer rows created by appointment sync must receive a profile UUID without creating an Auth account.',
 );
 const servicesTablePrivileges = await read(
@@ -449,9 +450,15 @@ const barbershopReadHardening = await read(
 );
 const publicProfileResolver = await read('lib/barbershops/public-profile.ts');
 const enterpriseLandingPage = await read('app/site/[slug]/page.tsx');
-const publicBookingAvailability = await read('app/api/shops/[id]/booking-data/route.ts');
-const barbershopSettingsService = await read('app/dashboard/_services/barbershop.service.ts');
-const legacyClientsService = await read('app/dashboard/_services/clients.service.ts');
+const publicBookingAvailability = await read(
+  'app/api/shops/[id]/booking-data/route.ts',
+);
+const barbershopSettingsService = await read(
+  'app/dashboard/_services/barbershop.service.ts',
+);
+const legacyClientsService = await read(
+  'app/dashboard/_services/clients.service.ts',
+);
 const barbershopLocationRoute = await read(
   'app/api/barbershops/[barbershopId]/location/route.ts',
 );
@@ -464,12 +471,16 @@ assert.ok(
 );
 assert.ok(
   barbershopReadHardening.includes('revoke all privileges (') &&
-    barbershopReadHardening.includes(') on table public.barbershops from anon, authenticated;'),
+    barbershopReadHardening.includes(
+      ') on table public.barbershops from anon, authenticated;',
+    ),
   'Existing column-level grants must also be revoked.',
 );
 assert.ok(
   barbershopReadHardening.includes('grant select (') &&
-    barbershopReadHardening.includes(') on table public.barbershops to authenticated;'),
+    barbershopReadHardening.includes(
+      ') on table public.barbershops to authenticated;',
+    ),
   'Authenticated dashboard reads must be limited to an explicit column allowlist.',
 );
 assert.ok(
@@ -485,7 +496,9 @@ assert.ok(
   'The unconditional public read policy must be removed.',
 );
 assert.ok(
-  barbershopReadHardening.includes('create policy barbershops_authenticated_tenant_read') &&
+  barbershopReadHardening.includes(
+    'create policy barbershops_authenticated_tenant_read',
+  ) &&
     barbershopReadHardening.includes('to authenticated') &&
     barbershopReadHardening.includes('actor.id = (select auth.uid())') &&
     barbershopReadHardening.includes('actor.barbershop_id = barbershops.id'),
@@ -522,7 +535,9 @@ assert.ok(
 );
 assert.ok(
   barbershopLocationRoute.includes('profile?.barbershop_id !== barbershopId') &&
-    barbershopLocationRoute.includes("!['owner', 'admin'].includes(profile.role)") &&
+    barbershopLocationRoute.includes(
+      "!['owner', 'admin'].includes(profile.role)",
+    ) &&
     barbershopLocationRoute.includes(".from('barbershops')") &&
     barbershopLocationRoute.includes('.update({ address })'),
   'The address-only direct update must check the authenticated tenant and owner/admin role.',
@@ -531,7 +546,9 @@ assert.ok(
 const publicBookingCreateRoute = await read('app/api/bookings/route.ts');
 const publicDirectoryRoute = await read('app/api/shops/route.ts');
 const publicSlotsRoute = await read('app/api/shops/[id]/slots/route.ts');
-const privateMbwaySettingsRoute = await read('app/api/barbershops/mbway-settings/route.ts');
+const privateMbwaySettingsRoute = await read(
+  'app/api/barbershops/mbway-settings/route.ts',
+);
 
 const selectGrantStart = barbershopReadHardening.indexOf('grant select (');
 const selectGrantEnd = barbershopReadHardening.indexOf(
@@ -539,20 +556,29 @@ const selectGrantEnd = barbershopReadHardening.indexOf(
   selectGrantStart,
 );
 assert.ok(selectGrantStart >= 0 && selectGrantEnd > selectGrantStart);
-const selectGrant = barbershopReadHardening.slice(selectGrantStart, selectGrantEnd);
+const selectGrant = barbershopReadHardening.slice(
+  selectGrantStart,
+  selectGrantEnd,
+);
 assert.ok(
   !selectGrant.includes('mbway_phone'),
   'The private MB WAY destination must not be readable by every authenticated staff member.',
 );
 assert.ok(
-  privateMbwaySettingsRoute.includes("!['owner', 'admin'].includes(profile.role)") &&
-    privateMbwaySettingsRoute.includes(".select('mbway_enabled, mbway_phone')") &&
+  privateMbwaySettingsRoute.includes(
+    "!['owner', 'admin'].includes(profile.role)",
+  ) &&
+    privateMbwaySettingsRoute.includes(
+      ".select('mbway_enabled, mbway_phone')",
+    ) &&
     privateMbwaySettingsRoute.includes(".eq('id', profile.barbershop_id)"),
   'The MB WAY destination must be served only after owner/admin authorization and scoped to the authenticated tenant.',
 );
 assert.ok(
   !barbershopSettingsService.includes('mbway_enabled, mbway_phone') &&
-    barbershopSettingsService.includes("fetch('/api/barbershops/mbway-settings'"),
+    barbershopSettingsService.includes(
+      "fetch('/api/barbershops/mbway-settings'",
+    ),
   'Dashboard config must not read mbway_phone directly from the broad tenant SELECT grant.',
 );
 assert.ok(
@@ -564,7 +590,9 @@ assert.ok(
 assert.ok(
   publicDirectoryRoute.includes('const admin = createAdminClient()') &&
     !publicDirectoryRoute.includes('createClient') &&
-    publicDirectoryRoute.includes(".eq('barbershops.is_public_in_directory', true)"),
+    publicDirectoryRoute.includes(
+      ".eq('barbershops.is_public_in_directory', true)",
+    ),
   'The public directory must use server-side reads and keep its public-directory visibility filter.',
 );
 assert.ok(
@@ -579,7 +607,7 @@ assert.ok(
     'mbwayPhone: manualPrepaymentEnabled ? mbwayPhone :',
   ) &&
     publicBookingAvailability.includes(
-      "whatsappPhone: manualPrepaymentEnabled ? whatsappPhone :",
+      'whatsappPhone: manualPrepaymentEnabled ? whatsappPhone :',
     ),
   'Public booking availability must not return payment destination numbers when MB WAY prepayment is unavailable.',
 );
@@ -619,7 +647,6 @@ assert.doesNotMatch(
   /revoke (?:all|select|insert|update|delete)[\s\S]*on all tables/i,
   'The hardening must not remove normal application read/write privileges.',
 );
-
 
 const enterpriseReadPolicies = [
   [
@@ -703,24 +730,76 @@ assert.doesNotMatch(
   'Enterprise financial and location read policies must not rely on tenant membership alone.',
 );
 
-
 console.log(
   '[DATABASE_SECURITY_QA] tenant RLS, privileged RPCs, internal table grants and loyalty redemption contracts passed',
 );
 
-
 const rlsInertClientDmlHardening = await read(
   'supabase/migrations/20261207000500_revoke_rls_inert_client_dml.sql',
 );
-assert.match(rlsInertClientDmlHardening, /relrowsecurity[\s\S]*from pg_catalog\.pg_class[\s\S]*RLS must remain enabled/i);
-assert.match(rlsInertClientDmlHardening, /pg_policy[\s\S]*polpermissive[\s\S]*polcmd in \('[*]', 'a', 'w', 'd'\)[\s\S]*review before revoking DML/i);
-assert.match(rlsInertClientDmlHardening, /revoke insert, update, delete on table[\s\S]*from public, anon, authenticated/i);
-assert.match(rlsInertClientDmlHardening, /information_schema\.column_privileges[\s\S]*privilege_type in \('INSERT', 'UPDATE'\)[\s\S]*revoke %s \(%I\)/i);
-assert.match(rlsInertClientDmlHardening, /alter default privileges for role postgres in schema public[\s\S]*revoke insert, update, delete[\s\S]*on tables from public, anon, authenticated/i);
-assert.match(rlsInertClientDmlHardening, /array\['anon', 'authenticated'\][\s\S]*has_table_privilege\([\s\S]*v_role[\s\S]*v_privilege/i);
-assert.match(rlsInertClientDmlHardening, /has_table_privilege\([\s\S]*'service_role'[\s\S]*'INSERT'[\s\S]*'UPDATE'[\s\S]*'DELETE'/i);
-assert.match(rlsInertClientDmlHardening, /has_column_privilege[\s\S]*'INSERT'[\s\S]*'UPDATE'/i);
-assert.doesNotMatch(rlsInertClientDmlHardening, /revoke (?:all|select)[\s\S]*on table/i);
-for (const table of ['advanced_report_configs','automation_rules','automation_runs','barbershop_billing_accounts','commissions','customer_segments','customer_tag_assignments','customer_tags','customers','inventory_movements','inventory_products','location_members','locations','marketing_campaign_recipients','marketing_delivery_events','marketplace_order_events','marketplace_order_items','marketplace_orders','pos_transaction_items','pos_transactions','staff_permissions','subscription_requests','subscriptions']) {
-  assert.ok(rlsInertClientDmlHardening.includes(`'${table}'`), `Missing target table ${table}`);
+assert.match(
+  rlsInertClientDmlHardening,
+  /relrowsecurity[\s\S]*from pg_catalog\.pg_class[\s\S]*RLS must remain enabled/i,
+);
+assert.match(
+  rlsInertClientDmlHardening,
+  /pg_policy[\s\S]*polpermissive[\s\S]*polcmd in \('[*]', 'a', 'w', 'd'\)[\s\S]*review before revoking DML/i,
+);
+assert.match(
+  rlsInertClientDmlHardening,
+  /revoke insert, update, delete on table[\s\S]*from public, anon, authenticated/i,
+);
+assert.match(
+  rlsInertClientDmlHardening,
+  /information_schema\.column_privileges[\s\S]*privilege_type in \('INSERT', 'UPDATE'\)[\s\S]*revoke %s \(%I\)/i,
+);
+assert.match(
+  rlsInertClientDmlHardening,
+  /alter default privileges for role postgres in schema public[\s\S]*revoke insert, update, delete[\s\S]*on tables from public, anon, authenticated/i,
+);
+assert.match(
+  rlsInertClientDmlHardening,
+  /array\['anon', 'authenticated'\][\s\S]*has_table_privilege\([\s\S]*v_role[\s\S]*v_privilege/i,
+);
+assert.match(
+  rlsInertClientDmlHardening,
+  /has_table_privilege\([\s\S]*'service_role'[\s\S]*'INSERT'[\s\S]*'UPDATE'[\s\S]*'DELETE'/i,
+);
+assert.match(
+  rlsInertClientDmlHardening,
+  /has_column_privilege[\s\S]*'INSERT'[\s\S]*'UPDATE'/i,
+);
+assert.doesNotMatch(
+  rlsInertClientDmlHardening,
+  /revoke (?:all|select)[\s\S]*on table/i,
+);
+for (const table of [
+  'advanced_report_configs',
+  'automation_rules',
+  'automation_runs',
+  'barbershop_billing_accounts',
+  'commissions',
+  'customer_segments',
+  'customer_tag_assignments',
+  'customer_tags',
+  'customers',
+  'inventory_movements',
+  'inventory_products',
+  'location_members',
+  'locations',
+  'marketing_campaign_recipients',
+  'marketing_delivery_events',
+  'marketplace_order_events',
+  'marketplace_order_items',
+  'marketplace_orders',
+  'pos_transaction_items',
+  'pos_transactions',
+  'staff_permissions',
+  'subscription_requests',
+  'subscriptions',
+]) {
+  assert.ok(
+    rlsInertClientDmlHardening.includes(`'${table}'`),
+    `Missing target table ${table}`,
+  );
 }

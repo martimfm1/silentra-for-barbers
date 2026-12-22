@@ -509,7 +509,6 @@ body:has(.silentra-dashboard-shell) {
   z-index: 50;
 }
 
-
 /* Authenticated dashboard width and touch-accessibility contract.
    Explicitly stretch the transition grid and its animated page so intrinsic
    grid sizing can never leave a narrow column on mobile Safari. */
@@ -541,7 +540,14 @@ body:has(.silentra-dashboard-shell) {
     padding-bottom: calc(6rem + env(safe-area-inset-bottom));
   }
 
-  .silentra-dashboard-shell :is(button, input:not([type='checkbox']):not([type='radio']), select, textarea, [role='button']) {
+  .silentra-dashboard-shell
+    :is(
+      button,
+      input:not([type='checkbox']):not([type='radio']),
+      select,
+      textarea,
+      [role='button']
+    ) {
     min-height: 2.75rem;
     touch-action: manipulation;
   }

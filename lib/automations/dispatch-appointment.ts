@@ -151,7 +151,9 @@ export async function dispatchAppointmentAutomations(
               appointment_id: event.appointmentId,
               shop_id: reviewShop.id,
               token_hash: tokenHash,
-              expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+              expires_at: new Date(
+                Date.now() + 30 * 24 * 60 * 60 * 1000,
+              ).toISOString(),
             });
           if (tokenError) throw tokenError;
 
@@ -167,7 +169,8 @@ export async function dispatchAppointmentAutomations(
           const emailResult = await sendBookingReviewRequestEmail({
             to: email,
             clientName: name,
-            serviceName: event.serviceName || serviceRelation?.name || 'o teu atendimento',
+            serviceName:
+              event.serviceName || serviceRelation?.name || 'o teu atendimento',
             barbershopName: reviewShop.name || shop?.name || 'a barbearia',
             reviewUrl: reviewUrl.toString(),
           });
@@ -179,7 +182,9 @@ export async function dispatchAppointmentAutomations(
               .delete()
               .eq('token_hash', tokenHash);
             if (cleanupError) throw cleanupError;
-            throw new Error(emailResult.error || 'Failed to send booking review email');
+            throw new Error(
+              emailResult.error || 'Failed to send booking review email',
+            );
           }
         }
       }
@@ -258,7 +263,10 @@ export async function dispatchAppointmentAutomations(
         continue;
       }
 
-      const unsubscribeUrl = getMarketingUnsubscribeUrl(event.barbershopId, email);
+      const unsubscribeUrl = getMarketingUnsubscribeUrl(
+        event.barbershopId,
+        email,
+      );
       const result = await sendBrevoEmail({
         to: email,
         toName: name,

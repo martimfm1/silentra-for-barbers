@@ -20,13 +20,20 @@ async function POST__unobserved(request: Request) {
     const auth = await getCustomerAuthContext(request);
     if (!auth) {
       return NextResponse.json(
-        { success: false, error: 'Sessão de autenticação inválida ou expirada.' },
+        {
+          success: false,
+          error: 'Sessão de autenticação inválida ou expirada.',
+        },
         { status: 401, headers: { 'Cache-Control': 'no-store' } },
       );
     }
     if (auth.nextLevel === 'aal2' && auth.currentLevel !== 'aal2') {
       return NextResponse.json(
-        { success: false, code: 'MFA_REQUIRED', error: 'Confirma o segundo fator antes de continuar.' },
+        {
+          success: false,
+          code: 'MFA_REQUIRED',
+          error: 'Confirma o segundo fator antes de continuar.',
+        },
         { status: 403, headers: { 'Cache-Control': 'no-store' } },
       );
     }
@@ -48,7 +55,10 @@ async function POST__unobserved(request: Request) {
       error instanceof Error ? error.name : 'unknown',
     );
     return NextResponse.json(
-      { success: false, error: 'Não foi possível terminar as outras sessões do portal.' },
+      {
+        success: false,
+        error: 'Não foi possível terminar as outras sessões do portal.',
+      },
       { status: 503, headers: { 'Cache-Control': 'no-store' } },
     );
   }

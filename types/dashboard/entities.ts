@@ -105,7 +105,19 @@ export interface Appointment {
     birth_date?: string | null;
     style_notes?: string;
   };
-  services?: { name: string; price: number; duration?: number | null; buffer_minutes?: number | null };
-  appointment_service_items?: Array<{ service_id: string; service_name: string; service_price: number; duration_minutes: number; buffer_minutes: number; position: number }>;
+  services?: {
+    name: string;
+    price: number;
+    duration?: number | null;
+    buffer_minutes?: number | null;
+  };
+  appointment_service_items?: Array<{
+    service_id: string;
+    service_name: string;
+    service_price: number;
+    duration_minutes: number;
+    buffer_minutes: number;
+    position: number;
+  }>;
   professionals?: { name: string };
 }

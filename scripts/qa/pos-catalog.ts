@@ -18,4 +18,6 @@ const duplicateSku = [
 ];
 assert.equal(findPosProductByScanCode(duplicateSku, 'DUPLICATE'), null);
 
-console.log('POS catalog QA passed: exact SKU scans, normalization and duplicate protection.');
+console.log(
+  'POS catalog QA passed: exact SKU scans, normalization and duplicate protection.',
+);

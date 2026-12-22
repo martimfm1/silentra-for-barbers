@@ -124,12 +124,11 @@ export function useAccessibleDialog<T extends HTMLElement>({
       unlockBodyScroll();
 
       const fallback = restoreFocusRef?.current;
-      const target =
-        previouslyFocused?.isConnected
-          ? previouslyFocused
-          : fallback?.isConnected
-            ? fallback
-            : null;
+      const target = previouslyFocused?.isConnected
+        ? previouslyFocused
+        : fallback?.isConnected
+          ? fallback
+          : null;
       target?.focus();
     };
   }, [dialogRef, open, restoreFocusRef]);

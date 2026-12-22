@@ -26,7 +26,8 @@ function isValidBirthDate(value: string): boolean {
 
 async function GET__unobserved(request: Request) {
   const session = await getPortalSession(request);
-  if (!session) return jsonError('Inicia sessão para consultares os teus dados.', 401);
+  if (!session)
+    return jsonError('Inicia sessão para consultares os teus dados.', 401);
 
   const admin = createAdminClient();
   const [
@@ -79,7 +80,8 @@ async function PUT__unobserved(request: Request) {
   }
 
   const session = await getPortalSession(request);
-  if (!session) return jsonError('Inicia sessão para guardares os teus dados.', 401);
+  if (!session)
+    return jsonError('Inicia sessão para guardares os teus dados.', 401);
 
   const bodyResult = await readJsonObject(request, {
     maxBytes: 4 * 1024,
@@ -108,7 +110,9 @@ async function PUT__unobserved(request: Request) {
   if (birthDate && !isValidBirthDate(birthDate))
     return jsonError('Indica uma data de nascimento válida.');
   if (typeof autoFillEnabled !== 'boolean')
-    return jsonError('Escolhe se queres preencher automaticamente os teus dados.');
+    return jsonError(
+      'Escolhe se queres preencher automaticamente os teus dados.',
+    );
 
   const admin = createAdminClient();
   const { error } = await admin.from('customer_booking_preferences').upsert(
@@ -124,12 +128,22 @@ async function PUT__unobserved(request: Request) {
   );
 
   if (error) {
-    console.error('[CUSTOMER_PORTAL_PREFERENCES_SAVE_ERROR]', error.code ?? 'UNKNOWN');
+    console.error(
+      '[CUSTOMER_PORTAL_PREFERENCES_SAVE_ERROR]',
+      error.code ?? 'UNKNOWN',
+    );
     return jsonError('Não foi possível guardar as tuas preferências.', 503);
   }
 
   return NextResponse.json(
-    { success: true, email: session.email, fullName, phone, birthDate: birthDate || null, autoFillEnabled },
+    {
+      success: true,
+      email: session.email,
+      fullName,
+      phone,
+      birthDate: birthDate || null,
+      autoFillEnabled,
+    },
     { headers: { 'Cache-Control': 'no-store' } },
   );
 }

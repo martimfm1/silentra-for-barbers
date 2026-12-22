@@ -263,7 +263,6 @@ const PUBLIC_PROFILE_COPY = {
       'A imagem OG personalizada está disponível no Enterprise.',
     ogRecommendation: 'Recomendado: 1200×630.',
     viewPage: 'Ver página pública',
-
   },
   en: {
     loadError: 'Could not load the public profile.',
@@ -313,7 +312,6 @@ const PUBLIC_PROFILE_COPY = {
     ogImageEnterprise: 'Custom OG images are available on the Enterprise plan.',
     ogRecommendation: 'Recommended: 1200×630.',
     viewPage: 'View public page',
-
   },
 } as const;
 
@@ -353,7 +351,8 @@ export function PublicProfileSettingsCard({
     DEFAULT_BARBERSHOP_AMENITIES,
   );
   const [loading, setLoading] = useState(true);
-  const [initialDraft, setInitialDraft] = useState<PublicProfileSettingsDraft | null>(null);
+  const [initialDraft, setInitialDraft] =
+    useState<PublicProfileSettingsDraft | null>(null);
   const [appliedSaveVersion, setAppliedSaveVersion] = useState(0);
 
   async function load() {
@@ -451,7 +450,6 @@ export function PublicProfileSettingsCard({
     setAppliedSaveVersion(saveVersion);
   }, [saveVersion, appliedSaveVersion, initialDraft, draft]);
 
-
   const selectedCount = useMemo(() => {
     const flags = AMENITIES.filter((item) => amenities[item.key]);
     return flags.length + (amenities.parking !== 'none' ? 1 : 0);
@@ -476,381 +474,382 @@ export function PublicProfileSettingsCard({
   return (
     <div className="space-y-4">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-400">
-              {copy.onlinePresence}
-            </p>
-            <h2 className="mt-1 text-lg font-semibold tracking-tight">
-              {copy.pageTitle}
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-400">
+            {copy.onlinePresence}
+          </p>
+          <h2 className="mt-1 text-lg font-semibold tracking-tight">
+            {copy.pageTitle}
+          </h2>
+          <p className="mt-1 max-w-2xl text-sm leading-6 text-zinc-400">
+            {copy.pageDescription}
+          </p>
+        </div>
+        <span className="text-xs font-medium uppercase tracking-wide text-zinc-400">
+          {copy.plan[profile.plan]}
+        </span>
+      </header>
+
+      <section
+        className="min-w-0 border-t border-white/[.08] pt-4"
+        aria-labelledby="public-page-visibility-title"
+      >
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <h2
+              id="public-page-visibility-title"
+              className="text-sm font-semibold"
+            >
+              {copy.publicPageVisibility}
             </h2>
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-zinc-400">
-              {copy.pageDescription}
+            <p className="mt-1 text-xs leading-5 text-zinc-400">
+              {copy.publicPageVisibilityDescription}
             </p>
-          </div>
-          <span className="text-xs font-medium uppercase tracking-wide text-zinc-400">
-            {copy.plan[profile.plan]}
-          </span>
-        </header>
-
-        <section
-          className="min-w-0 border-t border-white/[.08] pt-4"
-          aria-labelledby="public-page-visibility-title"
-        >
-          <div className="flex items-center justify-between gap-4">
-            <div className="min-w-0">
-              <h2 id="public-page-visibility-title" className="text-sm font-semibold">
-                {copy.publicPageVisibility}
-              </h2>
-              <p className="mt-1 text-xs leading-5 text-zinc-400">
-                {copy.publicPageVisibilityDescription}
+            {!publicProfileEnabled && (
+              <p className="mt-1 text-xs leading-5 text-amber-300/90">
+                {copy.publicPageDisabledHint}
               </p>
-              {!publicProfileEnabled && (
-                <p className="mt-1 text-xs leading-5 text-amber-300/90">
-                  {copy.publicPageDisabledHint}
-                </p>
-              )}
-            </div>
-            <Switch
-              checked={publicProfileEnabled}
-              disabled={saving}
-              onCheckedChange={setPublicProfileEnabled}
-              aria-label={copy.publicPageEnabled}
-            />
-          </div>
-        </section>
-
-        <section
-          className="min-w-0 border-t border-white/[.08] pt-4"
-          aria-labelledby="directory-visibility-title"
-        >
-          <div className="flex items-center justify-between gap-4">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 id="directory-visibility-title" className="text-sm font-semibold">
-                  {english ? 'Directory visibility' : 'Visibilidade no diretório'}
-                </h2>
-                <FeaturePlanBadge feature="directory_visibility" />
-              </div>
-              <p className="mt-1 text-xs leading-5 text-zinc-400">
-                {canDirectory
-                  ? english
-                    ? 'Choose whether customers can discover your barbershop in the public directory.'
-                    : 'Escolhe se os clientes podem encontrar a tua barbearia no diretório público.'
-                  : english
-                    ? 'Your barbershop remains visible on the Free plan. Pro lets you hide it from directory results.'
-                    : 'No plano Free, a tua barbearia aparece sempre no diretório. Com o Pro, podes ocultá-la dos resultados.'}
-                <span className="mt-1 block text-zinc-400">
-                  {english
-                    ? 'This option is saved using the button at the top of Settings.'
-                    : 'Esta opção é guardada pelo botão no topo das definições.'}
-                </span>
-              </p>
-            </div>
-            <Switch
-              checked={!canDirectory || directoryVisible}
-              disabled={!canDirectory || saving}
-              onCheckedChange={onDirectoryVisibilityChange}
-              aria-label={english ? 'Show in public directory' : 'Mostrar no diretório público'}
-            />
-          </div>
-        </section>
-
-        <section
-          className="min-w-0 border-t border-white/[.08] pt-4"
-          aria-labelledby="public-basics-title"
-        >
-          <div>
-            <h2 id="public-basics-title" className="font-semibold">
-              {copy.publicBasics}
-            </h2>
-            <p className="mt-2 text-sm leading-6 text-zinc-400">
-              {copy.publicBasicsDescription}
-            </p>
-          </div>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <label className="grid gap-2 text-sm text-zinc-300">
-              {copy.city}
-              <Input
-                value={city}
-                onChange={(event) => setCity(event.target.value)}
-                maxLength={100}
-                className={inputClass}
-              />
-            </label>
-            <label className="grid gap-2 text-sm text-zinc-300">
-              {copy.price}
-              <Input
-                type="number"
-                min={0}
-                max={10000}
-                step={0.5}
-                value={price}
-                onChange={(event) =>
-                  setPrice(
-                    event.target.value === '' ? 0 : Number(event.target.value),
-                  )
-                }
-                className={inputClass}
-              />
-            </label>
-            <label className="grid gap-2 text-sm text-zinc-300 sm:col-span-2">
-              {copy.tags}
-              <Input
-                value={tags.join(', ')}
-                onChange={(event) =>
-                  setTags(
-                    event.target.value
-                      .split(',')
-                      .map((tag) => tag.trim())
-                      .filter(Boolean)
-                      .slice(0, 12),
-                  )
-                }
-                placeholder="Corte, Barba, Degradê"
-                className={inputClass}
-              />
-              <span className="text-xs text-zinc-400">{copy.tagsHint}</span>
-            </label>
-          </div>
-        </section>
-
-        <section
-          className="min-w-0 border-t border-white/[.08] pt-4"
-          aria-labelledby="amenities-title"
-        >
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <div className="flex items-center gap-3">
-                <Sparkles
-                  className="size-5 text-emerald-400"
-                  aria-hidden="true"
-                />
-                <h2 id="amenities-title" className="font-semibold">
-                  {copy.establishmentInfo}
-                </h2>
-              </div>
-              <p className="mt-2 text-sm text-zinc-400">
-                {copy.amenitiesDescription}
-              </p>
-            </div>
-            <span className="text-xs text-zinc-400" aria-live="polite">
-              {copy.selectedCount(selectedCount)}
-            </span>
-          </div>
-
-          <div className="mt-4 grid gap-x-5 gap-y-1 sm:grid-cols-2">
-            <div className="border-t border-white/[.08] pt-4 sm:col-span-2">
-              <div className="flex items-start gap-3">
-                <Car
-                  className="mt-0.5 size-5 text-sky-300"
-                  aria-hidden="true"
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium">{copy.parking}</p>
-                  <p className="mt-1 text-xs text-zinc-400">
-                    {copy.parkingHint}
-                  </p>
-                  <select
-                    aria-label={copy.parkingAvailability}
-                    value={amenities.parking}
-                    disabled={saving}
-                    onChange={(e) =>
-                      setAmenities((current) => ({
-                        ...current,
-                        parking: e.target
-                          .value as BarbershopAmenities['parking'],
-                      }))
-                    }
-                    className="mt-3 min-h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm text-zinc-100"
-                  >
-                    <option value="none">{copy.noParking}</option>
-                    <option value="free">{copy.freeParking}</option>
-                    <option value="paid">{copy.paidParking}</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-            {displayAmenities.map(({ key, label, description, Icon }) => {
-              const checked = amenities[key];
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  aria-pressed={checked}
-                  onClick={() => toggle(key)}
-                  disabled={saving}
-                  className={`group flex min-h-14 min-w-0 items-center gap-3 border-b border-white/[.07] py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${checked ? 'text-emerald-100' : 'text-zinc-300 hover:text-zinc-100'}`}
-                >
-                  <span
-                    className={`mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl border ${checked ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-300' : 'border-white/10 bg-white/[0.03] text-zinc-400'}`}
-                  >
-                    <Icon className="size-4" aria-hidden="true" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-2 text-sm font-medium">
-                      <span>{label}</span>
-                      {checked && (
-                        <Check
-                          className="size-4 text-emerald-300"
-                          aria-hidden="true"
-                        />
-                      )}
-                    </span>
-                    <span className="mt-1 block text-xs leading-5 text-zinc-400">
-                      {description}
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        <section
-          className="min-w-0 border-t border-white/[.08] pt-4"
-          aria-labelledby="url-title"
-        >
-          <div className="flex items-center gap-3">
-            <Globe2 className="size-5 text-emerald-400" aria-hidden="true" />
-            <h2 id="url-title" className="font-semibold">
-              {copy.publicUrl}
-            </h2>
-            <FeaturePlanBadge minimumPlan="pro" />
-          </div>
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div className="flex min-w-0 flex-1 items-center overflow-hidden rounded-lg border-b border-white/[.12] bg-transparent">
-              <span className="hidden shrink-0 px-3 text-xs text-zinc-400 md:inline">
-                barbers.silentra.me/barbershops/
-              </span>
-              <Input
-                aria-label={copy.publicSlug}
-                value={slug}
-                onChange={(e) => setSlug(e.target.value.toLowerCase())}
-                disabled={!profile.canCustomizeSlug}
-                className="min-h-11 border-0 bg-transparent px-3 shadow-none focus-visible:ring-0 md:px-0"
-              />
-            </div>
-            {profile.canCustomizeSlug ? (
-              <span className="text-xs text-emerald-300">
-                {copy.includedEnterprise}
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 text-xs text-zinc-400">
-                <Lock className="size-3" aria-hidden="true" />{' '}
-                {copy.exclusiveEnterprise}
-              </span>
             )}
           </div>
-        </section>
+          <Switch
+            checked={publicProfileEnabled}
+            disabled={saving}
+            onCheckedChange={setPublicProfileEnabled}
+            aria-label={copy.publicPageEnabled}
+          />
+        </div>
+      </section>
 
-        <section
-          className="min-w-0 border-t border-white/[.08] pt-4"
-          aria-labelledby="seo-title"
-        >
-          <div className="flex items-center gap-3">
-            <Sparkles className="size-5 text-amber-300" aria-hidden="true" />
-            <h2 id="seo-title" className="font-semibold">
-              {copy.advancedSeo}
-            </h2>
-            <FeaturePlanBadge minimumPlan="enterprise" />
+      <section
+        className="min-w-0 border-t border-white/[.08] pt-4"
+        aria-labelledby="directory-visibility-title"
+      >
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2
+                id="directory-visibility-title"
+                className="text-sm font-semibold"
+              >
+                {english ? 'Directory visibility' : 'Visibilidade no diretório'}
+              </h2>
+              <FeaturePlanBadge feature="directory_visibility" />
+            </div>
+            <p className="mt-1 text-xs leading-5 text-zinc-400">
+              {canDirectory
+                ? english
+                  ? 'Choose whether customers can discover your barbershop in the public directory.'
+                  : 'Escolhe se os clientes podem encontrar a tua barbearia no diretório público.'
+                : english
+                  ? 'Your barbershop remains visible on the Free plan. Pro lets you hide it from directory results.'
+                  : 'No plano Free, a tua barbearia aparece sempre no diretório. Com o Pro, podes ocultá-la dos resultados.'}
+              <span className="mt-1 block text-zinc-400">
+                {english
+                  ? 'This option is saved using the button at the top of Settings.'
+                  : 'Esta opção é guardada pelo botão no topo das definições.'}
+              </span>
+            </p>
           </div>
-          {profile.canCustomizeEnterprise ? (
-            <div className="mt-5 space-y-4">
-              <div className="grid gap-2">
-                <label
-                  htmlFor="seo-title-input"
-                  className="text-sm font-medium"
-                >
-                  {copy.seoTitle}
-                </label>
-                <Input
-                  id="seo-title-input"
-                  value={seoTitle}
-                  onChange={(e) => setSeoTitle(e.target.value)}
-                  maxLength={60}
-                  className={inputClass}
-                />
-              </div>
-              <div className="grid gap-2">
-                <label
-                  htmlFor="seo-description-input"
-                  className="text-sm font-medium"
-                >
-                  {copy.seoDescription}
-                </label>
-                <Textarea
-                  id="seo-description-input"
-                  value={seoDescription}
-                  onChange={(e) => setSeoDescription(e.target.value)}
-                  maxLength={160}
-                  className={`${inputClass} min-h-28 resize-none`}
-                />
-              </div>
-            </div>
-          ) : (
-            <div className="mt-4 inline-flex items-center gap-2 text-sm text-zinc-400">
-              <Lock className="size-4" aria-hidden="true" />{' '}
-              {copy.advancedSeoEnterprise}
-            </div>
-          )}
-        </section>
+          <Switch
+            checked={!canDirectory || directoryVisible}
+            disabled={!canDirectory || saving}
+            onCheckedChange={onDirectoryVisibilityChange}
+            aria-label={
+              english
+                ? 'Show in public directory'
+                : 'Mostrar no diretório público'
+            }
+          />
+        </div>
+      </section>
 
-        <section
-          className="min-w-0 border-t border-white/[.08] pt-4"
-          aria-labelledby="og-title"
-        >
-          <div className="flex items-center gap-3">
-            <ImageIcon className="size-5 text-violet-300" aria-hidden="true" />
-            <h2 id="og-title" className="font-semibold">
-              Open Graph
-            </h2>
-            <FeaturePlanBadge minimumPlan="enterprise" />
-          </div>
-          {profile.canCustomizeEnterprise ? (
-            <div className="mt-5 grid gap-2">
-              <label htmlFor="og-url" className="text-sm font-medium">
-                {copy.ogImageUrl}
-              </label>
-              <Input
-                id="og-url"
-                value={ogImageUrl}
-                onChange={(e) => setOgImageUrl(e.target.value)}
-                className={inputClass}
-                placeholder="https://.../og-image.webp"
+      <section
+        className="min-w-0 border-t border-white/[.08] pt-4"
+        aria-labelledby="public-basics-title"
+      >
+        <div>
+          <h2 id="public-basics-title" className="font-semibold">
+            {copy.publicBasics}
+          </h2>
+          <p className="mt-2 text-sm leading-6 text-zinc-400">
+            {copy.publicBasicsDescription}
+          </p>
+        </div>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <label className="grid gap-2 text-sm text-zinc-300">
+            {copy.city}
+            <Input
+              value={city}
+              onChange={(event) => setCity(event.target.value)}
+              maxLength={100}
+              className={inputClass}
+            />
+          </label>
+          <label className="grid gap-2 text-sm text-zinc-300">
+            {copy.price}
+            <Input
+              type="number"
+              min={0}
+              max={10000}
+              step={0.5}
+              value={price}
+              onChange={(event) =>
+                setPrice(
+                  event.target.value === '' ? 0 : Number(event.target.value),
+                )
+              }
+              className={inputClass}
+            />
+          </label>
+          <label className="grid gap-2 text-sm text-zinc-300 sm:col-span-2">
+            {copy.tags}
+            <Input
+              value={tags.join(', ')}
+              onChange={(event) =>
+                setTags(
+                  event.target.value
+                    .split(',')
+                    .map((tag) => tag.trim())
+                    .filter(Boolean)
+                    .slice(0, 12),
+                )
+              }
+              placeholder="Corte, Barba, Degradê"
+              className={inputClass}
+            />
+            <span className="text-xs text-zinc-400">{copy.tagsHint}</span>
+          </label>
+        </div>
+      </section>
+
+      <section
+        className="min-w-0 border-t border-white/[.08] pt-4"
+        aria-labelledby="amenities-title"
+      >
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <div className="flex items-center gap-3">
+              <Sparkles
+                className="size-5 text-emerald-400"
+                aria-hidden="true"
               />
-              <p className="text-xs text-zinc-400">{copy.ogRecommendation}</p>
+              <h2 id="amenities-title" className="font-semibold">
+                {copy.establishmentInfo}
+              </h2>
             </div>
-          ) : (
-            <div className="mt-4 inline-flex items-center gap-2 text-sm text-zinc-400">
-              <Lock className="size-4" aria-hidden="true" />{' '}
-              {copy.ogImageEnterprise}
-            </div>
-          )}
-        </section>
+            <p className="mt-2 text-sm text-zinc-400">
+              {copy.amenitiesDescription}
+            </p>
+          </div>
+          <span className="text-xs text-zinc-400" aria-live="polite">
+            {copy.selectedCount(selectedCount)}
+          </span>
+        </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-white/[.08] pt-4">
-          {publicProfileEnabled ? (
-            <Link
-              href={publicUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 text-sm font-medium hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-            >
-              <ExternalLink className="size-4" aria-hidden="true" />{' '}
-              {copy.viewPage}
-            </Link>
-          ) : (
-            <span className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.02] px-4 text-sm text-zinc-400">
-              <Lock className="size-4" aria-hidden="true" />{' '}
-              {copy.publicPageDisabled}
+        <div className="mt-4 grid gap-x-5 gap-y-1 sm:grid-cols-2">
+          <div className="border-t border-white/[.08] pt-4 sm:col-span-2">
+            <div className="flex items-start gap-3">
+              <Car className="mt-0.5 size-5 text-sky-300" aria-hidden="true" />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium">{copy.parking}</p>
+                <p className="mt-1 text-xs text-zinc-400">{copy.parkingHint}</p>
+                <select
+                  aria-label={copy.parkingAvailability}
+                  value={amenities.parking}
+                  disabled={saving}
+                  onChange={(e) =>
+                    setAmenities((current) => ({
+                      ...current,
+                      parking: e.target.value as BarbershopAmenities['parking'],
+                    }))
+                  }
+                  className="mt-3 min-h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm text-zinc-100"
+                >
+                  <option value="none">{copy.noParking}</option>
+                  <option value="free">{copy.freeParking}</option>
+                  <option value="paid">{copy.paidParking}</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          {displayAmenities.map(({ key, label, description, Icon }) => {
+            const checked = amenities[key];
+            return (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={checked}
+                onClick={() => toggle(key)}
+                disabled={saving}
+                className={`group flex min-h-14 min-w-0 items-center gap-3 border-b border-white/[.07] py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${checked ? 'text-emerald-100' : 'text-zinc-300 hover:text-zinc-100'}`}
+              >
+                <span
+                  className={`mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl border ${checked ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-300' : 'border-white/10 bg-white/[0.03] text-zinc-400'}`}
+                >
+                  <Icon className="size-4" aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-2 text-sm font-medium">
+                    <span>{label}</span>
+                    {checked && (
+                      <Check
+                        className="size-4 text-emerald-300"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </span>
+                  <span className="mt-1 block text-xs leading-5 text-zinc-400">
+                    {description}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <section
+        className="min-w-0 border-t border-white/[.08] pt-4"
+        aria-labelledby="url-title"
+      >
+        <div className="flex items-center gap-3">
+          <Globe2 className="size-5 text-emerald-400" aria-hidden="true" />
+          <h2 id="url-title" className="font-semibold">
+            {copy.publicUrl}
+          </h2>
+          <FeaturePlanBadge minimumPlan="pro" />
+        </div>
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="flex min-w-0 flex-1 items-center overflow-hidden rounded-lg border-b border-white/[.12] bg-transparent">
+            <span className="hidden shrink-0 px-3 text-xs text-zinc-400 md:inline">
+              barbers.silentra.me/barbershops/
             </span>
-          )}
-          {draftDirty && (
-            <span className="text-xs text-amber-300">
-              {english ? 'Unsaved changes' : 'Alterações por guardar'}
+            <Input
+              aria-label={copy.publicSlug}
+              value={slug}
+              onChange={(e) => setSlug(e.target.value.toLowerCase())}
+              disabled={!profile.canCustomizeSlug}
+              className="min-h-11 border-0 bg-transparent px-3 shadow-none focus-visible:ring-0 md:px-0"
+            />
+          </div>
+          {profile.canCustomizeSlug ? (
+            <span className="text-xs text-emerald-300">
+              {copy.includedEnterprise}
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 text-xs text-zinc-400">
+              <Lock className="size-3" aria-hidden="true" />{' '}
+              {copy.exclusiveEnterprise}
             </span>
           )}
         </div>
+      </section>
+
+      <section
+        className="min-w-0 border-t border-white/[.08] pt-4"
+        aria-labelledby="seo-title"
+      >
+        <div className="flex items-center gap-3">
+          <Sparkles className="size-5 text-amber-300" aria-hidden="true" />
+          <h2 id="seo-title" className="font-semibold">
+            {copy.advancedSeo}
+          </h2>
+          <FeaturePlanBadge minimumPlan="enterprise" />
+        </div>
+        {profile.canCustomizeEnterprise ? (
+          <div className="mt-5 space-y-4">
+            <div className="grid gap-2">
+              <label htmlFor="seo-title-input" className="text-sm font-medium">
+                {copy.seoTitle}
+              </label>
+              <Input
+                id="seo-title-input"
+                value={seoTitle}
+                onChange={(e) => setSeoTitle(e.target.value)}
+                maxLength={60}
+                className={inputClass}
+              />
+            </div>
+            <div className="grid gap-2">
+              <label
+                htmlFor="seo-description-input"
+                className="text-sm font-medium"
+              >
+                {copy.seoDescription}
+              </label>
+              <Textarea
+                id="seo-description-input"
+                value={seoDescription}
+                onChange={(e) => setSeoDescription(e.target.value)}
+                maxLength={160}
+                className={`${inputClass} min-h-28 resize-none`}
+              />
+            </div>
+          </div>
+        ) : (
+          <div className="mt-4 inline-flex items-center gap-2 text-sm text-zinc-400">
+            <Lock className="size-4" aria-hidden="true" />{' '}
+            {copy.advancedSeoEnterprise}
+          </div>
+        )}
+      </section>
+
+      <section
+        className="min-w-0 border-t border-white/[.08] pt-4"
+        aria-labelledby="og-title"
+      >
+        <div className="flex items-center gap-3">
+          <ImageIcon className="size-5 text-violet-300" aria-hidden="true" />
+          <h2 id="og-title" className="font-semibold">
+            Open Graph
+          </h2>
+          <FeaturePlanBadge minimumPlan="enterprise" />
+        </div>
+        {profile.canCustomizeEnterprise ? (
+          <div className="mt-5 grid gap-2">
+            <label htmlFor="og-url" className="text-sm font-medium">
+              {copy.ogImageUrl}
+            </label>
+            <Input
+              id="og-url"
+              value={ogImageUrl}
+              onChange={(e) => setOgImageUrl(e.target.value)}
+              className={inputClass}
+              placeholder="https://.../og-image.webp"
+            />
+            <p className="text-xs text-zinc-400">{copy.ogRecommendation}</p>
+          </div>
+        ) : (
+          <div className="mt-4 inline-flex items-center gap-2 text-sm text-zinc-400">
+            <Lock className="size-4" aria-hidden="true" />{' '}
+            {copy.ogImageEnterprise}
+          </div>
+        )}
+      </section>
+
+      <div className="flex items-center justify-between gap-3 border-t border-white/[.08] pt-4">
+        {publicProfileEnabled ? (
+          <Link
+            href={publicUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 text-sm font-medium hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+          >
+            <ExternalLink className="size-4" aria-hidden="true" />{' '}
+            {copy.viewPage}
+          </Link>
+        ) : (
+          <span className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.02] px-4 text-sm text-zinc-400">
+            <Lock className="size-4" aria-hidden="true" />{' '}
+            {copy.publicPageDisabled}
+          </span>
+        )}
+        {draftDirty && (
+          <span className="text-xs text-amber-300">
+            {english ? 'Unsaved changes' : 'Alterações por guardar'}
+          </span>
+        )}
+      </div>
     </div>
   );
 }

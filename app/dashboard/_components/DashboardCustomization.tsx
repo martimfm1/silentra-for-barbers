@@ -167,10 +167,11 @@ function normalizeConfig(
     : DEFAULT_CONFIG.visibleMetrics;
 
   const mobileNavigation = Array.isArray(input?.mobileNavigation)
-    ? [...new Set(input.mobileNavigation.filter(isDashboardMobileNavigationHref))].slice(
-        0,
-        MAX_DASHBOARD_MOBILE_NAVIGATION_ITEMS,
-      )
+    ? [
+        ...new Set(
+          input.mobileNavigation.filter(isDashboardMobileNavigationHref),
+        ),
+      ].slice(0, MAX_DASHBOARD_MOBILE_NAVIGATION_ITEMS)
     : [];
 
   return {
@@ -458,7 +459,10 @@ export function DashboardCustomizationDialog({
                       {copy('+ Nova personalização', '+ New customization')}
                     </option>
                   </select>
-                  <ChevronDown className="size-4 shrink-0 text-zinc-500" aria-hidden="true" />
+                  <ChevronDown
+                    className="size-4 shrink-0 text-zinc-500"
+                    aria-hidden="true"
+                  />
                 </div>
               </div>
               <label
@@ -528,7 +532,10 @@ export function DashboardCustomizationDialog({
                               -1,
                             )
                           }
-                          disabled={disabled || draftShortcuts.indexOf(shortcut.id) === 0}
+                          disabled={
+                            disabled ||
+                            draftShortcuts.indexOf(shortcut.id) === 0
+                          }
                           className="rounded-md p-1.5 text-zinc-400 hover:bg-white/10 disabled:opacity-30"
                         >
                           <ArrowUp className="size-3.5" />
@@ -627,9 +634,7 @@ export function DashboardCustomizationDialog({
                   >
                     <input
                       type="checkbox"
-                      checked={config.visibleMetrics.includes(
-                        metric.id,
-                      )}
+                      checked={config.visibleMetrics.includes(metric.id)}
                       onChange={(event) =>
                         setConfig((current) => ({
                           ...current,
@@ -668,9 +673,7 @@ export function DashboardCustomizationDialog({
                     type="button"
                     disabled={disabled}
                     aria-label={isEnglish ? color.en : color.pt}
-                    aria-pressed={
-                      config.accentColor === color.value
-                    }
+                    aria-pressed={config.accentColor === color.value}
                     onClick={() =>
                       setConfig((current) => ({
                         ...current,

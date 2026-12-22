@@ -15,8 +15,9 @@ export function findPosProductByScanCode<T extends PosScannableProduct>(
   if (!code) return null;
 
   const matches = products.filter(
-    (product) => product.sku?.trim().toLocaleLowerCase() === code
-      || product.barcode?.trim().toLocaleLowerCase() === code,
+    (product) =>
+      product.sku?.trim().toLocaleLowerCase() === code ||
+      product.barcode?.trim().toLocaleLowerCase() === code,
   );
 
   return matches.length === 1 ? matches[0] : null;

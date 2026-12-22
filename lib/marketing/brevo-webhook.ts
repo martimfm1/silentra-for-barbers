@@ -7,7 +7,10 @@ function authorized(request: NextRequest) {
   if (!secret) return false;
   const authorization = request.headers.get('authorization');
   const headerSecret = request.headers.get('x-webhook-secret');
-  const bearerMatches = constantTimeSecretMatch(authorization, `Bearer ${secret}`);
+  const bearerMatches = constantTimeSecretMatch(
+    authorization,
+    `Bearer ${secret}`,
+  );
   const headerMatches = constantTimeSecretMatch(headerSecret, secret);
   return bearerMatches || headerMatches;
 }

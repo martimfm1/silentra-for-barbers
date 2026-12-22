@@ -17,14 +17,22 @@ function jsonError(message: string, status = 400) {
 }
 
 function verifiedEmails(session: { email: string; emails: string[] }) {
-  return [...new Set([session.email, ...(session.emails ?? [])]
-    .map((email) => email.trim().toLowerCase())
-    .filter((email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)))];
+  return [
+    ...new Set(
+      [session.email, ...(session.emails ?? [])]
+        .map((email) => email.trim().toLowerCase())
+        .filter((email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)),
+    ),
+  ];
 }
 
 async function GET__unobserved(request: Request) {
   const session = await getPortalSession(request);
-  if (!session) return jsonError('Confirma novamente o teu email para gerir preferências.', 401);
+  if (!session)
+    return jsonError(
+      'Confirma novamente o teu email para gerir preferências.',
+      401,
+    );
 
   const admin = createAdminClient();
   const emails = verifiedEmails(session);
@@ -37,7 +45,9 @@ async function GET__unobserved(request: Request) {
       .limit(100),
     admin
       .from('marketing_contact_preferences')
-      .select('id,barbershop_id,client_id,email,email_consent_at,email_unsubscribed_at,sms_phone,sms_consent_at,sms_unsubscribed_at')
+      .select(
+        'id,barbershop_id,client_id,email,email_consent_at,email_unsubscribed_at,sms_phone,sms_consent_at,sms_unsubscribed_at',
+      )
       .in('email', emails)
       .limit(500),
   ]);
@@ -55,28 +65,47 @@ async function GET__unobserved(request: Request) {
   const { data: smsPreferences, error: smsPreferenceError } = profileIds.length
     ? await admin
         .from('marketing_contact_preferences')
-        .select('id,barbershop_id,client_id,email,email_consent_at,email_unsubscribed_at,sms_phone,sms_consent_at,sms_unsubscribed_at')
+        .select(
+          'id,barbershop_id,client_id,email,email_consent_at,email_unsubscribed_at,sms_phone,sms_consent_at,sms_unsubscribed_at',
+        )
         .in('client_id', profileIds)
         .limit(500)
     : { data: [], error: null };
 
   if (smsPreferenceError) {
-    console.error('[CUSTOMER_COMMUNICATION_SMS_PREFERENCES_LOAD]', smsPreferenceError.code ?? 'UNKNOWN');
+    console.error(
+      '[CUSTOMER_COMMUNICATION_SMS_PREFERENCES_LOAD]',
+      smsPreferenceError.code ?? 'UNKNOWN',
+    );
     return jsonError('Não foi possível carregar as preferências de SMS.', 503);
   }
 
-  const combinedPreferences = [...(preferenceResult.data ?? []), ...(smsPreferences ?? [])];
-  const preferenceRows = combinedPreferences.filter((preference, index) =>
-    combinedPreferences.findIndex((candidate) => candidate.id === preference.id) === index,
+  const combinedPreferences = [
+    ...(preferenceResult.data ?? []),
+    ...(smsPreferences ?? []),
+  ];
+  const preferenceRows = combinedPreferences.filter(
+    (preference, index) =>
+      combinedPreferences.findIndex(
+        (candidate) => candidate.id === preference.id,
+      ) === index,
   );
-  const barbershopIds = [...new Set([
-    ...profileRows.map((row) => row.barbershop_id),
-    ...preferenceRows.map((row) => row.barbershop_id),
-  ].filter((value): value is string => Boolean(value)))];
+  const barbershopIds = [
+    ...new Set(
+      [
+        ...profileRows.map((row) => row.barbershop_id),
+        ...preferenceRows.map((row) => row.barbershop_id),
+      ].filter((value): value is string => Boolean(value)),
+    ),
+  ];
 
   if (!barbershopIds.length) {
     return NextResponse.json(
-      { success: true, smsAvailable: Boolean(process.env.BREVO_API_KEY), shops: [] },
+      {
+        success: true,
+        smsAvailable: Boolean(process.env.BREVO_API_KEY),
+        shops: [],
+      },
       { headers: { 'Cache-Control': 'no-store' } },
     );
   }
@@ -86,53 +115,87 @@ async function GET__unobserved(request: Request) {
     .select('id,name')
     .in('id', barbershopIds);
   if (shopsError) {
-    console.error('[CUSTOMER_COMMUNICATION_SHOPS_LOAD]', shopsError.code ?? 'UNKNOWN');
+    console.error(
+      '[CUSTOMER_COMMUNICATION_SHOPS_LOAD]',
+      shopsError.code ?? 'UNKNOWN',
+    );
     return jsonError('Não foi possível carregar as barbearias.', 503);
   }
 
   const result = (shops ?? []).map((shop) => {
-    const shopProfiles = profileRows.filter((profile) => profile.barbershop_id === shop.id);
-    const profile = shopProfiles.find((item) => item.email && emails.includes(item.email.trim().toLowerCase()))
-      ?? shopProfiles[0]
-      ?? null;
-    const shopPreferences = preferenceRows.filter((item) => item.barbershop_id === shop.id);
-    const emailPreferences = new Map<string, { email: string; enabled: boolean }>();
+    const shopProfiles = profileRows.filter(
+      (profile) => profile.barbershop_id === shop.id,
+    );
+    const profile =
+      shopProfiles.find(
+        (item) =>
+          item.email && emails.includes(item.email.trim().toLowerCase()),
+      ) ??
+      shopProfiles[0] ??
+      null;
+    const shopPreferences = preferenceRows.filter(
+      (item) => item.barbershop_id === shop.id,
+    );
+    const emailPreferences = new Map<
+      string,
+      { email: string; enabled: boolean }
+    >();
 
     for (const preference of shopPreferences) {
-      const email = String(preference.email ?? '').trim().toLowerCase();
+      const email = String(preference.email ?? '')
+        .trim()
+        .toLowerCase();
       if (!email || !emails.includes(email)) continue;
       emailPreferences.set(email, {
         email,
-        enabled: Boolean(preference.email_consent_at && !preference.email_unsubscribed_at),
+        enabled: Boolean(
+          preference.email_consent_at && !preference.email_unsubscribed_at,
+        ),
       });
     }
 
-    const profileEmail = String(profile?.email ?? '').trim().toLowerCase();
-    const accountEmail = profileEmail && emails.includes(profileEmail)
-      ? profileEmail
-      : session.email.trim().toLowerCase();
-    if (accountEmail && emails.includes(accountEmail) && !emailPreferences.has(accountEmail)) {
-      emailPreferences.set(accountEmail, { email: accountEmail, enabled: false });
+    const profileEmail = String(profile?.email ?? '')
+      .trim()
+      .toLowerCase();
+    const accountEmail =
+      profileEmail && emails.includes(profileEmail)
+        ? profileEmail
+        : session.email.trim().toLowerCase();
+    if (
+      accountEmail &&
+      emails.includes(accountEmail) &&
+      !emailPreferences.has(accountEmail)
+    ) {
+      emailPreferences.set(accountEmail, {
+        email: accountEmail,
+        enabled: false,
+      });
     }
 
-    const normalizedPhone = normalizeMarketingPhone(String(profile?.num_phone ?? ''));
+    const normalizedPhone = normalizeMarketingPhone(
+      String(profile?.num_phone ?? ''),
+    );
     const activeSmsPreference = profile
-      ? shopPreferences.find((preference) =>
-          preference.client_id === profile.id &&
-          preference.sms_consent_at &&
-          !preference.sms_unsubscribed_at,
-        ) ?? null
+      ? (shopPreferences.find(
+          (preference) =>
+            preference.client_id === profile.id &&
+            preference.sms_consent_at &&
+            !preference.sms_unsubscribed_at,
+        ) ?? null)
       : null;
     const smsEnabled = Boolean(activeSmsPreference);
     const smsPhoneChanged = Boolean(
       activeSmsPreference &&
-      normalizeMarketingPhone(String(activeSmsPreference.sms_phone ?? '')) !== normalizedPhone,
+      normalizeMarketingPhone(String(activeSmsPreference.sms_phone ?? '')) !==
+        normalizedPhone,
     );
 
     return {
       barbershopId: shop.id,
       barbershopName: shop.name ?? 'Barbearia',
-      emails: [...emailPreferences.values()].sort((a, b) => a.email.localeCompare(b.email)),
+      emails: [...emailPreferences.values()].sort((a, b) =>
+        a.email.localeCompare(b.email),
+      ),
       smsEnabled,
       smsPhoneAvailable: Boolean(normalizedPhone),
       smsPhoneChanged,
@@ -157,7 +220,11 @@ async function PUT__unobserved(request: Request) {
   }
 
   const session = await getPortalSession(request);
-  if (!session) return jsonError('Confirma novamente o teu email para alterares preferências.', 401);
+  if (!session)
+    return jsonError(
+      'Confirma novamente o teu email para alterares preferências.',
+      401,
+    );
 
   const parsed = await readJsonObject(request, {
     maxBytes: 4 * 1024,
@@ -165,16 +232,23 @@ async function PUT__unobserved(request: Request) {
   });
   if (!parsed.ok) return parsed.response;
 
-  const barbershopId = typeof parsed.value.barbershopId === 'string'
-    ? parsed.value.barbershopId.trim()
-    : '';
+  const barbershopId =
+    typeof parsed.value.barbershopId === 'string'
+      ? parsed.value.barbershopId.trim()
+      : '';
   const channel = parsed.value.channel;
   const enabled = parsed.value.enabled;
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(barbershopId)) {
+  if (
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+      barbershopId,
+    )
+  ) {
     return jsonError('Barbearia inválida.');
   }
-  if (channel !== 'email' && channel !== 'sms') return jsonError('Canal inválido.');
-  if (typeof enabled !== 'boolean') return jsonError('Escolhe se pretendes receber mensagens promocionais.');
+  if (channel !== 'email' && channel !== 'sms')
+    return jsonError('Canal inválido.');
+  if (typeof enabled !== 'boolean')
+    return jsonError('Escolhe se pretendes receber mensagens promocionais.');
 
   const admin = createAdminClient();
   const emails = verifiedEmails(session);
@@ -185,14 +259,17 @@ async function PUT__unobserved(request: Request) {
     .eq('barbershop_id', barbershopId)
     .eq('role', 'client')
     .limit(1);
-  if (profileError) return jsonError('Não foi possível validar a conta nesta barbearia.', 503);
+  if (profileError)
+    return jsonError('Não foi possível validar a conta nesta barbearia.', 503);
   const profile = profiles?.[0] ?? null;
 
   if (channel === 'email') {
-    const email = typeof parsed.value.email === 'string'
-      ? parsed.value.email.trim().toLowerCase()
-      : session.email.trim().toLowerCase();
-    if (!emails.includes(email)) return jsonError('Só podes gerir emails confirmados nesta conta.', 403);
+    const email =
+      typeof parsed.value.email === 'string'
+        ? parsed.value.email.trim().toLowerCase()
+        : session.email.trim().toLowerCase();
+    if (!emails.includes(email))
+      return jsonError('Só podes gerir emails confirmados nesta conta.', 403);
 
     const { data: existing, error: existingError } = await admin
       .from('marketing_contact_preferences')
@@ -200,7 +277,11 @@ async function PUT__unobserved(request: Request) {
       .eq('barbershop_id', barbershopId)
       .eq('email', email)
       .maybeSingle();
-    if (existingError) return jsonError('Não foi possível consultar a preferência de email.', 503);
+    if (existingError)
+      return jsonError(
+        'Não foi possível consultar a preferência de email.',
+        503,
+      );
 
     if (enabled) {
       const now = new Date().toISOString();
@@ -219,7 +300,11 @@ async function PUT__unobserved(request: Request) {
           },
           { onConflict: 'barbershop_id,email' },
         );
-      if (error) return jsonError('Não foi possível guardar a autorização de email.', 503);
+      if (error)
+        return jsonError(
+          'Não foi possível guardar a autorização de email.',
+          503,
+        );
     } else if (existing?.id) {
       const { error } = await admin
         .from('marketing_contact_preferences')
@@ -229,23 +314,39 @@ async function PUT__unobserved(request: Request) {
           updated_at: new Date().toISOString(),
         })
         .eq('id', existing.id);
-      if (error) return jsonError('Não foi possível revogar a autorização de email.', 503);
+      if (error)
+        return jsonError(
+          'Não foi possível revogar a autorização de email.',
+          503,
+        );
     }
 
-    return NextResponse.json({ success: true, channel, enabled }, { headers: { 'Cache-Control': 'no-store' } });
+    return NextResponse.json(
+      { success: true, channel, enabled },
+      { headers: { 'Cache-Control': 'no-store' } },
+    );
   }
 
   if (enabled && !process.env.BREVO_API_KEY) {
-    return jsonError('O envio de SMS promocional não está configurado nesta plataforma.', 503);
+    return jsonError(
+      'O envio de SMS promocional não está configurado nesta plataforma.',
+      503,
+    );
   }
 
   if (enabled && !profile) {
-    return jsonError('É necessário ter um perfil de cliente nesta barbearia para autorizar SMS.', 409);
+    return jsonError(
+      'É necessário ter um perfil de cliente nesta barbearia para autorizar SMS.',
+      409,
+    );
   }
 
   const phone = normalizeMarketingPhone(String(profile?.num_phone ?? ''));
   if (enabled && !phone) {
-    return jsonError('Adiciona um número de telemóvel válido ao teu perfil antes de autorizar SMS.', 409);
+    return jsonError(
+      'Adiciona um número de telemóvel válido ao teu perfil antes de autorizar SMS.',
+      409,
+    );
   }
 
   if (profile && phone) {
@@ -256,7 +357,8 @@ async function PUT__unobserved(request: Request) {
       .eq('client_id', profile.id)
       .not('sms_phone', 'is', null)
       .not('sms_consent_at', 'is', null);
-    if (smsRowsError) return jsonError('Não foi possível consultar a preferência de SMS.', 503);
+    if (smsRowsError)
+      return jsonError('Não foi possível consultar a preferência de SMS.', 503);
 
     if (existingSmsRows?.length) {
       const { error } = await admin
@@ -276,8 +378,12 @@ async function PUT__unobserved(request: Request) {
               }),
           updated_at: new Date().toISOString(),
         })
-        .in('id', existingSmsRows.map((row) => row.id));
-      if (error) return jsonError('Não foi possível guardar a preferência de SMS.', 503);
+        .in(
+          'id',
+          existingSmsRows.map((row) => row.id),
+        );
+      if (error)
+        return jsonError('Não foi possível guardar a preferência de SMS.', 503);
     } else if (enabled) {
       const email = session.email.trim().toLowerCase();
       const { data: existingEmailRow, error: emailRowError } = await admin
@@ -286,7 +392,8 @@ async function PUT__unobserved(request: Request) {
         .eq('barbershop_id', barbershopId)
         .eq('email', email)
         .maybeSingle();
-      if (emailRowError) return jsonError('Não foi possível guardar a preferência de SMS.', 503);
+      if (emailRowError)
+        return jsonError('Não foi possível guardar a preferência de SMS.', 503);
 
       if (existingEmailRow?.id) {
         const { error } = await admin
@@ -301,7 +408,11 @@ async function PUT__unobserved(request: Request) {
             updated_at: new Date().toISOString(),
           })
           .eq('id', existingEmailRow.id);
-        if (error) return jsonError('Não foi possível guardar a preferência de SMS.', 503);
+        if (error)
+          return jsonError(
+            'Não foi possível guardar a preferência de SMS.',
+            503,
+          );
       } else {
         const { error } = await admin
           .from('marketing_contact_preferences')
@@ -316,7 +427,11 @@ async function PUT__unobserved(request: Request) {
             sms_preference_updated_by: session.authUserId,
             updated_at: new Date().toISOString(),
           });
-        if (error) return jsonError('Não foi possível guardar a preferência de SMS.', 503);
+        if (error)
+          return jsonError(
+            'Não foi possível guardar a preferência de SMS.',
+            503,
+          );
       }
     } else if (!enabled) {
       // The customer's phone may have changed since the original consent.
@@ -328,7 +443,11 @@ async function PUT__unobserved(request: Request) {
         .in('email', emails)
         .not('sms_consent_at', 'is', null)
         .is('sms_unsubscribed_at', null);
-      if (activeRowsError) return jsonError('Não foi possível consultar a preferência de SMS.', 503);
+      if (activeRowsError)
+        return jsonError(
+          'Não foi possível consultar a preferência de SMS.',
+          503,
+        );
       if (activeRows?.length) {
         const { error } = await admin
           .from('marketing_contact_preferences')
@@ -337,8 +456,15 @@ async function PUT__unobserved(request: Request) {
             sms_preference_updated_by: session.authUserId,
             updated_at: new Date().toISOString(),
           })
-          .in('id', activeRows.map((row) => row.id));
-        if (error) return jsonError('Não foi possível revogar a autorização de SMS.', 503);
+          .in(
+            'id',
+            activeRows.map((row) => row.id),
+          );
+        if (error)
+          return jsonError(
+            'Não foi possível revogar a autorização de SMS.',
+            503,
+          );
       }
     }
   } else {
@@ -353,7 +479,8 @@ async function PUT__unobserved(request: Request) {
     const { data: existingRows, error: existingRowsError } = profile
       ? await smsRevocationQuery.eq('client_id', profile.id)
       : await smsRevocationQuery.in('email', emails);
-    if (existingRowsError) return jsonError('Não foi possível consultar a preferência de SMS.', 503);
+    if (existingRowsError)
+      return jsonError('Não foi possível consultar a preferência de SMS.', 503);
     if (existingRows?.length) {
       const { error } = await admin
         .from('marketing_contact_preferences')
@@ -362,13 +489,26 @@ async function PUT__unobserved(request: Request) {
           sms_preference_updated_by: session.authUserId,
           updated_at: new Date().toISOString(),
         })
-        .in('id', existingRows.map((row) => row.id));
-      if (error) return jsonError('Não foi possível revogar a autorização de SMS.', 503);
+        .in(
+          'id',
+          existingRows.map((row) => row.id),
+        );
+      if (error)
+        return jsonError('Não foi possível revogar a autorização de SMS.', 503);
     }
   }
 
-  return NextResponse.json({ success: true, channel, enabled }, { headers: { 'Cache-Control': 'no-store' } });
+  return NextResponse.json(
+    { success: true, channel, enabled },
+    { headers: { 'Cache-Control': 'no-store' } },
+  );
 }
 
-export const GET = withApiObservability('/api/customer-portal/communications', GET__unobserved);
-export const PUT = withApiObservability('/api/customer-portal/communications', PUT__unobserved);
+export const GET = withApiObservability(
+  '/api/customer-portal/communications',
+  GET__unobserved,
+);
+export const PUT = withApiObservability(
+  '/api/customer-portal/communications',
+  PUT__unobserved,
+);

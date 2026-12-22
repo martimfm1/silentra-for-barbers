@@ -68,7 +68,9 @@ export function CompletedAppointmentProducts({
   const productsSold = appointment.products_sold;
   const legacyDescription = appointment.description_products;
   const legacyValue = appointment.value_products;
-  const [items, setItems] = useState<Draft[]>(() => initialDrafts(appointment, locale));
+  const [items, setItems] = useState<Draft[]>(() =>
+    initialDrafts(appointment, locale),
+  );
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -84,20 +86,15 @@ export function CompletedAppointmentProducts({
       ),
     );
     setIsEditing(false);
-  }, [
-    appointment.id,
-    productsSold,
-    legacyDescription,
-    legacyValue,
-    locale,
-  ]);
+  }, [appointment.id, productsSold, legacyDescription, legacyValue, locale]);
 
   const total = useMemo(
     () =>
       items.reduce((sum, item) => {
         const quantity = Number(item.quantity);
         const unitPrice = Number(item.unitPrice);
-        if (!Number.isFinite(quantity) || !Number.isFinite(unitPrice)) return sum;
+        if (!Number.isFinite(quantity) || !Number.isFinite(unitPrice))
+          return sum;
         return sum + quantity * unitPrice;
       }, 0),
     [items],
@@ -255,7 +252,9 @@ export function CompletedAppointmentProducts({
         <div className="mt-4 space-y-2">
           {items.length === 0 ? (
             <p className="rounded-xl border border-dashed border-white/10 px-3 py-4 text-center text-xs text-zinc-500">
-              {isEnglish ? 'No products recorded.' : 'Ainda não foram registados produtos.'}
+              {isEnglish
+                ? 'No products recorded.'
+                : 'Ainda não foram registados produtos.'}
             </p>
           ) : (
             items.map((item, index) => {
@@ -408,7 +407,10 @@ export function CompletedAppointmentProducts({
               className="min-h-10 bg-emerald-300 text-xs text-zinc-950 hover:bg-emerald-200"
             >
               {isSaving ? (
-                <Loader2 className="mr-1.5 size-3.5 animate-spin" aria-hidden="true" />
+                <Loader2
+                  className="mr-1.5 size-3.5 animate-spin"
+                  aria-hidden="true"
+                />
               ) : (
                 <Save className="mr-1.5 size-3.5" aria-hidden="true" />
               )}

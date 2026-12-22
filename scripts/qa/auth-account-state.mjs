@@ -10,14 +10,18 @@ const pt = read('app/locales/pt.ts');
 const en = read('app/locales/en.ts');
 const otpRequest = read('app/api/customer-portal/request-code/route.ts');
 const otpVerify = read('app/api/customer-portal/verify-code/route.ts');
-const customerPortalPage = read('components/customer-portal/my-bookings-page.tsx');
+const customerPortalPage = read(
+  'components/customer-portal/my-bookings-page.tsx',
+);
 const portalSecurity = read('lib/customer-booking-portal.ts');
 const passwordPolicy = read('lib/security/password-policy.ts');
 const resetPassword = read('app/api/auth/reset-password/route.ts');
 const forgotPassword = read('app/api/auth/forgot-password/route.ts');
 const authCallback = read('app/api/auth/callback/route.ts');
 const supabaseConfig = read('supabase/config.toml');
-const otpMigration = read('supabase/migrations/20261128150403_harden_customer_portal_otp_attempts.sql');
+const otpMigration = read(
+  'supabase/migrations/20261128150403_harden_customer_portal_otp_attempts.sql',
+);
 const supabaseProxy = read('lib/supabase/proxy.ts');
 const tenantGuard = read('lib/security/tenant-guard.ts');
 const tenantAuthorization = read('services/modules/tenant-authorization.ts');
@@ -42,13 +46,19 @@ assert.match(forgotPassword, /searchParams\.set\('type', 'recovery'/);
 assert.doesNotMatch(forgotPassword, /properties\.action_link/);
 assert.match(authCallback, /searchParams\.get\('token_hash'\)/);
 assert.match(authCallback, /tokenType === 'recovery'/);
-assert.match(authCallback, /auth\.verifyOtp\(\{[\s\S]*token_hash: tokenHash![\s\S]*type: 'recovery'/);
+assert.match(
+  authCallback,
+  /auth\.verifyOtp\(\{[\s\S]*token_hash: tokenHash![\s\S]*type: 'recovery'/,
+);
 assert.match(passwordPolicy, /\?=.*\[a-z\]/);
 assert.match(passwordPolicy, /\?=.*\[A-Z\]/);
 assert.match(passwordPolicy, /\?=.*\\d/);
 assert.match(passwordPolicy, /\?=.*\[\^A-Za-z0-9\\s\]/);
 assert.match(supabaseConfig, /minimum_password_length = 12/);
-assert.match(supabaseConfig, /password_requirements = "lower_upper_letters_digits_symbols"/);
+assert.match(
+  supabaseConfig,
+  /password_requirements = "lower_upper_letters_digits_symbols"/,
+);
 assert.match(loginPage, /isInvalidCredentials/);
 assert.match(loginRoute, /consumePublicRateLimit/);
 assert.match(loginRoute, /LOGIN_EMAIL_LIMIT = 5/);
@@ -60,7 +70,10 @@ assert.match(pt, /invalidCredentials:/);
 assert.match(pt, /unconfirmedLogin:/);
 assert.match(en, /invalidCredentials:/);
 assert.match(en, /unconfirmedLogin:/);
-assert.doesNotMatch(portalSecurity, /generateVerificationCode|getVerificationExpiry|CODE_TTL_MS/);
+assert.doesNotMatch(
+  portalSecurity,
+  /generateVerificationCode|getVerificationExpiry|CODE_TTL_MS/,
+);
 assert.match(portalSecurity, /httpOnly: true/);
 assert.match(portalSecurity, /sameSite: 'lax'/);
 assert.match(supabaseServer, /sameSite: 'lax'/);
@@ -109,7 +122,9 @@ assert.match(
   'Public navbar logout must not invalidate refresh tokens on other devices or tabs.',
 );
 
-const accountSecurity = read('components/account/account-security-settings.tsx');
+const accountSecurity = read(
+  'components/account/account-security-settings.tsx',
+);
 const mfaChallenge = read('components/auth/mfa-challenge.tsx');
 const mfaPage = read('app/auth/mfa/page.tsx');
 
@@ -130,13 +145,18 @@ assert.match(loginRoute, /mfaRequired/);
 assert.match(supabaseProxy, /isMfaProtectedApi/);
 assert.match(supabaseProxy, /code: 'MFA_REQUIRED'/);
 const customerSessionRoute = read('app/api/customer-portal/session/route.ts');
-const customerSessionRevokeRoute = read('app/api/customer-portal/security/revoke-sessions/route.ts');
-const customerIdentityMigration = read('supabase/migrations/20261129231000_customer_auth_identity_and_portal_sessions.sql');
-const loyaltyIdentityMigration = read('supabase/migrations/20261129235500_customer_loyalty_auth_identity.sql');
+const customerSessionRevokeRoute = read(
+  'app/api/customer-portal/security/revoke-sessions/route.ts',
+);
+const customerIdentityMigration = read(
+  'supabase/migrations/20261129231000_customer_auth_identity_and_portal_sessions.sql',
+);
+const loyaltyIdentityMigration = read(
+  'supabase/migrations/20261129235500_customer_loyalty_auth_identity.sql',
+);
 const loyaltyAuth = read('lib/loyalty/auth.ts');
 const loyaltyStore = read('app/barbershops/[slug]/loyalty/loyalty-store.tsx');
 const mobileAuthContract = read('docs/customer-auth-mobile-contract.md');
-
 
 assert.match(otpRequest, /auth\.admin\.generateLink\(/);
 assert.match(otpRequest, /type: 'magiclink'/);
@@ -149,16 +169,35 @@ assert.match(otpRequest, /auth\.admin\.updateUserById\(/);
 assert.match(otpRequest, /CUSTOMER_PORTAL_AUTH_IDENTITY_PREPARE_FAILED/);
 assert.match(otpVerify, /auth\.verifyOtp\(/);
 assert.match(otpVerify, /type: 'magiclink'/);
-assert.ok(otpRequest.includes('6,10'), 'OTP generation must accept Supabase-supported code lengths.');
-assert.ok(otpVerify.includes('6,10'), 'OTP verification must accept Supabase-supported code lengths.');
+assert.ok(
+  otpRequest.includes('6,10'),
+  'OTP generation must accept Supabase-supported code lengths.',
+);
+assert.ok(
+  otpVerify.includes('6,10'),
+  'OTP verification must accept Supabase-supported code lengths.',
+);
 assert.match(customerPortalPage, /maxLength=\{10\}/);
 assert.match(customerPortalPage, /slice\(0, 10\)/);
 assert.match(supabaseConfig, /otp_length = 8/);
-const customerAppointmentsRoute = read('app/api/customer-portal/appointments/route.ts');
-assert.match(customerAppointmentsRoute, /\.eq\('role', 'client'\)[\s\S]*\.in\('email', session\.emails\)/);
-assert.match(customerAppointmentsRoute, /\.eq\('role', 'client'\)[\s\S]*\.eq\('auth_user_id', session\.authUserId\)/);
-const customerAppointmentDetailRoute = read('app/api/customer-portal/appointments/[appointmentId]/route.ts');
-assert.match(customerAppointmentDetailRoute, /\.eq\('role', 'client'\)[\s\S]*\.eq\('id', appointment\.client_id\)/);
+const customerAppointmentsRoute = read(
+  'app/api/customer-portal/appointments/route.ts',
+);
+assert.match(
+  customerAppointmentsRoute,
+  /\.eq\('role', 'client'\)[\s\S]*\.in\('email', session\.emails\)/,
+);
+assert.match(
+  customerAppointmentsRoute,
+  /\.eq\('role', 'client'\)[\s\S]*\.eq\('auth_user_id', session\.authUserId\)/,
+);
+const customerAppointmentDetailRoute = read(
+  'app/api/customer-portal/appointments/[appointmentId]/route.ts',
+);
+assert.match(
+  customerAppointmentDetailRoute,
+  /\.eq\('role', 'client'\)[\s\S]*\.eq\('id', appointment\.client_id\)/,
+);
 assert.match(otpVerify, /mfaRequired/);
 assert.match(otpVerify, /clientPlatform === 'mobile'/);
 assert.match(otpVerify, /accessToken: data\.session\.access_token/);
@@ -178,8 +217,14 @@ assert.match(customerSessionRevokeRoute, /auth_user_id/);
 assert.match(portalSecurity, /auth_user_id/);
 assert.match(portalSecurity, /!user\.email_confirmed_at/);
 assert.match(loyaltyAuth, /getCustomerAuthContext\(request\)/);
-assert.match(loyaltyAuth, /auth\.nextLevel === 'aal2' && auth\.currentLevel !== 'aal2'/);
-assert.match(loyaltyAuth, /linkCustomerAuthIdentity\(auth\.userId, auth\.email\)/);
+assert.match(
+  loyaltyAuth,
+  /auth\.nextLevel === 'aal2' && auth\.currentLevel !== 'aal2'/,
+);
+assert.match(
+  loyaltyAuth,
+  /linkCustomerAuthIdentity\(auth\.userId, auth\.email\)/,
+);
 assert.match(loyaltyAuth, /LOYALTY_IDENTITY_CONFLICT/);
 assert.match(loyaltyIdentityMigration, /REFERENCES auth\.users\(id\)/);
 assert.match(loyaltyIdentityMigration, /FROM public\.customer_account_emails/);
@@ -193,19 +238,37 @@ assert.match(mfaPage, /isLoyaltyDestination/);
 assert.match(portalSecurity, /customer_account_emails/);
 assert.match(portalSecurity, /auth\.admin\.mfa\.listFactors\(/);
 assert.match(portalSecurity, /if \(authorization !== null\)/);
-assert.match(portalSecurity, /if \(!bearer \|\| !isSupabaseJwt\(bearer\)\) return null/);
+assert.match(
+  portalSecurity,
+  /if \(!bearer \|\| !isSupabaseJwt\(bearer\)\) return null/,
+);
 assert.match(portalSecurity, /if \(!match\) return null/);
 assert.match(portalSecurity, /data\.auth_assurance_level !== 'aal2'/);
 assert.match(portalSecurity, /assuranceLevel: 'aal1' \| 'aal2'/);
-assert.match(customerSessionRoute, /auth\.currentLevel === 'aal2' \? 'aal2' : 'aal1'/);
-assert.match(customerIdentityMigration, /auth_assurance_level text NOT NULL DEFAULT 'aal1'/);
-assert.match(customerIdentityMigration, /auth_assurance_level IN \('aal1', 'aal2'\)/);
+assert.match(
+  customerSessionRoute,
+  /auth\.currentLevel === 'aal2' \? 'aal2' : 'aal1'/,
+);
+assert.match(
+  customerIdentityMigration,
+  /auth_assurance_level text NOT NULL DEFAULT 'aal1'/,
+);
+assert.match(
+  customerIdentityMigration,
+  /auth_assurance_level IN \('aal1', 'aal2'\)/,
+);
 assert.match(portalSecurity, /!data\.auth_user_id/);
-assert.match(customerIdentityMigration, /ADD COLUMN IF NOT EXISTS auth_user_id/);
+assert.match(
+  customerIdentityMigration,
+  /ADD COLUMN IF NOT EXISTS auth_user_id/,
+);
 assert.match(customerIdentityMigration, /customer_account_emails/);
 assert.match(customerIdentityMigration, /auth_user\.id = profile\.id/);
 assert.match(customerPortalPage, /AccountSecuritySettings/);
-assert.match(customerPortalPage, /api\/customer-portal\/security\/revoke-sessions/);
+assert.match(
+  customerPortalPage,
+  /api\/customer-portal\/security\/revoke-sessions/,
+);
 assert.match(customerPortalPage, /MFA_REQUIRED/);
 
 console.log(

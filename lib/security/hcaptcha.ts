@@ -7,7 +7,9 @@ export async function verifyHCaptchaToken(
   if (!secret) {
     console.error('[HCAPTCHA_CONFIG_ERROR] Missing HCAPTCHA_SECRET_KEY.');
     return NextResponse.json(
-      { error: 'A verificação de segurança está temporariamente indisponível.' },
+      {
+        error: 'A verificação de segurança está temporariamente indisponível.',
+      },
       { status: 503, headers: { 'Cache-Control': 'no-store' } },
     );
   }
@@ -32,14 +34,20 @@ export async function verifyHCaptchaToken(
 
     if (!response.ok || result.success !== true) {
       return NextResponse.json(
-        { error: 'A verificação hCaptcha expirou ou não foi validada. Tenta novamente.' },
+        {
+          error:
+            'A verificação hCaptcha expirou ou não foi validada. Tenta novamente.',
+        },
         { status: 400, headers: { 'Cache-Control': 'no-store' } },
       );
     }
 
     return null;
   } catch (error) {
-    console.error('[HCAPTCHA_VERIFY_ERROR]', error instanceof Error ? error.name : 'UNKNOWN');
+    console.error(
+      '[HCAPTCHA_VERIFY_ERROR]',
+      error instanceof Error ? error.name : 'UNKNOWN',
+    );
     return NextResponse.json(
       { error: 'Não foi possível validar o hCaptcha. Tenta novamente.' },
       { status: 503, headers: { 'Cache-Control': 'no-store' } },

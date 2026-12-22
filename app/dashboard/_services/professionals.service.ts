@@ -57,14 +57,22 @@ export const professionalService = {
     return { data: body.data as Professional | null, error: null };
   },
 
-  async update(id: string, updates: UpdateProfessionalPayload, barbershopId: string) {
+  async update(
+    id: string,
+    updates: UpdateProfessionalPayload,
+    barbershopId: string,
+  ) {
     const res = await fetch(`/api/barbershops/${barbershopId}/professionals`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ professionalId: id, ...updates }),
     });
     const body = await res.json().catch(() => ({}));
-    if (!res.ok) return { data: null as Professional | null, error: new Error(body.error || 'Não foi possível guardar o barbeiro.') };
+    if (!res.ok)
+      return {
+        data: null as Professional | null,
+        error: new Error(body.error || 'Não foi possível guardar o barbeiro.'),
+      };
     return { data: body.data as Professional | null, error: null };
   },
 
@@ -86,7 +94,11 @@ export const professionalService = {
       body: JSON.stringify({ professionalId: id }),
     });
     const body = await res.json().catch(() => ({}));
-    return { error: res.ok ? null : new Error(body.error || 'Não foi possível remover o barbeiro.') };
+    return {
+      error: res.ok
+        ? null
+        : new Error(body.error || 'Não foi possível remover o barbeiro.'),
+    };
   },
 
   async createBlock(payload: {

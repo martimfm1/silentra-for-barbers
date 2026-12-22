@@ -59,7 +59,8 @@ const formatDisplayPrice = (
   rawPrice: unknown,
   locale: string,
 ): string | null => {
-  if (rawPrice === null || rawPrice === undefined || rawPrice === '') return null;
+  if (rawPrice === null || rawPrice === undefined || rawPrice === '')
+    return null;
   const parsed =
     typeof rawPrice === 'number'
       ? rawPrice
@@ -137,7 +138,11 @@ export const ShopCard: React.FC<ShopCardProps> = ({
         onClick={publicPageEnabled ? () => onNavigate?.(rawShop) : undefined}
         disabled={!publicPageEnabled}
         className="block w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-inset disabled:cursor-default"
-        aria-label={publicPageEnabled ? t('directory.viewDetails', { shop: shop.name }) : undefined}
+        aria-label={
+          publicPageEnabled
+            ? t('directory.viewDetails', { shop: shop.name })
+            : undefined
+        }
       >
         <div className="relative h-36 w-full overflow-hidden border-b border-white/[0.07] bg-zinc-900 sm:h-40">
           <Image
@@ -256,19 +261,25 @@ export const ShopCard: React.FC<ShopCardProps> = ({
             </span>
           )}
         </div>
-        <div className={publicPageEnabled ? "grid grid-cols-2 gap-2 sm:flex sm:shrink-0" : "grid grid-cols-1 gap-2 sm:flex sm:shrink-0"}>
+        <div
+          className={
+            publicPageEnabled
+              ? 'grid grid-cols-2 gap-2 sm:flex sm:shrink-0'
+              : 'grid grid-cols-1 gap-2 sm:flex sm:shrink-0'
+          }
+        >
           {publicPageEnabled && (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onNavigate?.(rawShop);
-            }}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-xs font-semibold text-zinc-200 transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:w-auto"
-          >
-            <Eye className="h-3.5 w-3.5 text-zinc-400" />
-            <span>{locale === 'pt' ? 'Detalhes' : 'Details'}</span>
-          </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onNavigate?.(rawShop);
+              }}
+              className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-xs font-semibold text-zinc-200 transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:w-auto"
+            >
+              <Eye className="h-3.5 w-3.5 text-zinc-400" />
+              <span>{locale === 'pt' ? 'Detalhes' : 'Details'}</span>
+            </button>
           )}
           <button
             type="button"

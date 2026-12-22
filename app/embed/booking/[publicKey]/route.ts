@@ -8,13 +8,25 @@ import { NextResponse } from 'next/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const NO_STORE_REFERER_HEADERS = { 'Cache-Control': 'no-store', Vary: 'Referer' };
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const NO_STORE_REFERER_HEADERS = {
+  'Cache-Control': 'no-store',
+  Vary: 'Referer',
+};
 
 function escapeHtml(value: string) {
-  return value.replace(/[&<>"']/g, (character) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-  })[character] ?? character);
+  return value.replace(
+    /[&<>"']/g,
+    (character) =>
+      ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      })[character] ?? character,
+  );
 }
 
 export async function GET(
@@ -23,7 +35,10 @@ export async function GET(
 ) {
   const { publicKey } = await params;
   if (!UUID_PATTERN.test(publicKey)) {
-    return new NextResponse('Not found', { status: 404, headers: NO_STORE_REFERER_HEADERS });
+    return new NextResponse('Not found', {
+      status: 404,
+      headers: NO_STORE_REFERER_HEADERS,
+    });
   }
 
   const admin = createAdminClient();
@@ -33,24 +48,37 @@ export async function GET(
     .eq('public_key', publicKey)
     .maybeSingle();
 
-  if (error || !integration || !integration.active ||
+  if (
+    error ||
+    !integration ||
+    !integration.active ||
     !Array.isArray(integration.allowed_origins) ||
-    integration.allowed_origins.length === 0) {
-    return new NextResponse('Integration unavailable', { status: 404, headers: NO_STORE_REFERER_HEADERS });
+    integration.allowed_origins.length === 0
+  ) {
+    return new NextResponse('Integration unavailable', {
+      status: 404,
+      headers: NO_STORE_REFERER_HEADERS,
+    });
   }
 
   const secret = process.env.RATE_LIMIT_SECRET;
   if (!secret || secret.length < 32) {
-    return new NextResponse('Temporarily unavailable', { status: 503, headers: NO_STORE_REFERER_HEADERS });
+    return new NextResponse('Temporarily unavailable', {
+      status: 503,
+      headers: NO_STORE_REFERER_HEADERS,
+    });
   }
   const rateKey = createHmac('sha256', secret)
     .update(`booking-embed:${integration.id}:${getClientIp(request)}`)
     .digest('hex');
-  const { data: allowed, error: rateError } = await admin.rpc('consume_public_rate_limit', {
-    p_key: rateKey,
-    p_limit: 60,
-    p_window_seconds: 600,
-  });
+  const { data: allowed, error: rateError } = await admin.rpc(
+    'consume_public_rate_limit',
+    {
+      p_key: rateKey,
+      p_limit: 60,
+      p_window_seconds: 600,
+    },
+  );
   if (rateError || allowed !== true) {
     return new NextResponse('Too many requests', {
       status: rateError ? 503 : 429,
@@ -59,24 +87,39 @@ export async function GET(
   }
 
   const profile = await getPublicProfileById(integration.barbershop_id);
-  if (!profile || profile.id !== integration.shop_id || profile.plan !== 'enterprise') {
-    return new NextResponse('Booking profile unavailable', { status: 404, headers: NO_STORE_REFERER_HEADERS });
+  if (
+    !profile ||
+    profile.id !== integration.shop_id ||
+    profile.plan !== 'enterprise'
+  ) {
+    return new NextResponse('Booking profile unavailable', {
+      status: 404,
+      headers: NO_STORE_REFERER_HEADERS,
+    });
   }
 
-  const allowedOrigins = integration.allowed_origins
-    .filter((origin: unknown): origin is string => {
+  const allowedOrigins = integration.allowed_origins.filter(
+    (origin: unknown): origin is string => {
       if (typeof origin !== 'string' || origin.length > 255) return false;
       try {
         const parsed = new URL(origin);
-        return parsed.protocol === 'https:' && parsed.origin === origin &&
-          !parsed.username && !parsed.password;
+        return (
+          parsed.protocol === 'https:' &&
+          parsed.origin === origin &&
+          !parsed.username &&
+          !parsed.password
+        );
       } catch {
         return false;
       }
-    });
+    },
+  );
   const frameAncestors = allowedOrigins.join(' ');
   if (!frameAncestors) {
-    return new NextResponse('Integration unavailable', { status: 404, headers: NO_STORE_REFERER_HEADERS });
+    return new NextResponse('Integration unavailable', {
+      status: 404,
+      headers: NO_STORE_REFERER_HEADERS,
+    });
   }
 
   // Referrer may be omitted by privacy-focused browsers. When present, reject
@@ -87,7 +130,11 @@ export async function GET(
     let refererOrigin: string | null = null;
     try {
       const parsedReferer = new URL(referer);
-      if (parsedReferer.protocol === 'https:' && !parsedReferer.username && !parsedReferer.password) {
+      if (
+        parsedReferer.protocol === 'https:' &&
+        !parsedReferer.username &&
+        !parsedReferer.password
+      ) {
         refererOrigin = parsedReferer.origin;
       }
     } catch {
@@ -108,20 +155,38 @@ export async function GET(
   }
 
   const nonce = randomBytes(18).toString('base64');
-  const allowedOriginsJson = JSON.stringify(allowedOrigins).replace(/</g, '\\u003c');
+  const allowedOriginsJson = JSON.stringify(allowedOrigins).replace(
+    /</g,
+    '\\u003c',
+  );
   const safeProfileSlug = JSON.stringify(profile.slug).replace(/</g, '\\u003c');
-  const appearance = integration.appearance && typeof integration.appearance === 'object'
-    ? integration.appearance as Record<string, unknown>
-    : {};
-  const theme = ['light', 'dark', 'auto'].includes(String(appearance.mode)) ? String(appearance.mode) : 'auto';
-  const accentColor = typeof appearance.accentColor === 'string' && /^#[0-9a-f]{6}$/i.test(appearance.accentColor)
-    ? appearance.accentColor
-    : '#10b981';
-  const borderRadius = typeof appearance.borderRadius === 'string' && /^(0|[4-9]|1[0-9]|2[0-4])px$/.test(appearance.borderRadius)
-    ? appearance.borderRadius
-    : '16px';
-  const embedSessionToken = createEnterpriseBookingSessionToken({ integrationId: integration.id, shopId: integration.shop_id, allowedOrigins, ttlSeconds: 1800 });
-  const safeSessionToken = JSON.stringify(embedSessionToken).replace(/</g, '\\u003c');
+  const appearance =
+    integration.appearance && typeof integration.appearance === 'object'
+      ? (integration.appearance as Record<string, unknown>)
+      : {};
+  const theme = ['light', 'dark', 'auto'].includes(String(appearance.mode))
+    ? String(appearance.mode)
+    : 'auto';
+  const accentColor =
+    typeof appearance.accentColor === 'string' &&
+    /^#[0-9a-f]{6}$/i.test(appearance.accentColor)
+      ? appearance.accentColor
+      : '#10b981';
+  const borderRadius =
+    typeof appearance.borderRadius === 'string' &&
+    /^(0|[4-9]|1[0-9]|2[0-4])px$/.test(appearance.borderRadius)
+      ? appearance.borderRadius
+      : '16px';
+  const embedSessionToken = createEnterpriseBookingSessionToken({
+    integrationId: integration.id,
+    shopId: integration.shop_id,
+    allowedOrigins,
+    ttlSeconds: 1800,
+  });
+  const safeSessionToken = JSON.stringify(embedSessionToken).replace(
+    /</g,
+    '\\u003c',
+  );
   const bookingUrl = `/barbershops/${encodeURIComponent(profile.slug)}?booking=1&integration=${encodeURIComponent(publicKey)}&embedTheme=${theme}&embedAccent=${encodeURIComponent(accentColor)}&embedRadius=${encodeURIComponent(borderRadius)}`;
   const html = `<!doctype html>
 <html lang="pt-PT">

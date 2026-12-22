@@ -21,7 +21,9 @@ type Entry = {
 
 export async function generateMetadata(): Promise<Metadata> {
   const isEnglish = (await cookies()).get('locale')?.value === 'en';
-  const title = isEnglish ? 'The Silentra Journal — Product updates' : 'The Silentra Journal — Novidades e atualizações';
+  const title = isEnglish
+    ? 'The Silentra Journal — Product updates'
+    : 'The Silentra Journal — Novidades e atualizações';
   const description = isEnglish
     ? 'Discover the latest features, improvements and fixes shaping the Silentra experience.'
     : 'Descobre as novidades, melhorias e correções que fazem a Silentra evoluir todos os dias.';
@@ -53,7 +55,10 @@ export default async function ChangelogPage() {
   const [latestResult, oldestResult] = await Promise.all([
     database
       .from('platform_changelog_entries')
-      .select('id,slug,title_pt,title_en,excerpt_pt,excerpt_en,content_pt,content_en,category,featured,published_at', { count: 'exact' })
+      .select(
+        'id,slug,title_pt,title_en,excerpt_pt,excerpt_en,content_pt,content_en,category,featured,published_at',
+        { count: 'exact' },
+      )
       .eq('status', 'published')
       .lte('published_at', now)
       .order('published_at', { ascending: false })
@@ -71,11 +76,19 @@ export default async function ChangelogPage() {
 
   const initialEntries = (latestResult.data ?? []) as Entry[];
   const initialCount = latestResult.count ?? 0;
-  const latestYear = initialEntries[0] ? new Date(initialEntries[0].published_at).getUTCFullYear() : new Date().getUTCFullYear();
-  const oldestYear = oldestResult.data ? new Date(oldestResult.data.published_at).getUTCFullYear() : latestYear;
-  const availableYears = oldestYear < latestYear
-    ? Array.from({ length: Math.min(20, latestYear - oldestYear + 1) }, (_, index) => latestYear - index)
-    : [];
+  const latestYear = initialEntries[0]
+    ? new Date(initialEntries[0].published_at).getUTCFullYear()
+    : new Date().getUTCFullYear();
+  const oldestYear = oldestResult.data
+    ? new Date(oldestResult.data.published_at).getUTCFullYear()
+    : latestYear;
+  const availableYears =
+    oldestYear < latestYear
+      ? Array.from(
+          { length: Math.min(20, latestYear - oldestYear + 1) },
+          (_, index) => latestYear - index,
+        )
+      : [];
 
   return (
     <ChangelogJournal

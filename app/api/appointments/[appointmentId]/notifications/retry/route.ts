@@ -9,9 +9,19 @@ import { requireTenantAuthorization } from '@/services/modules/tenant-authorizat
 import { sendCustomerAppointmentRescheduledEmail } from '@/lib/brevo/appointment-change-notifications';
 import { sendAppointmentCancellationEmail } from '@/lib/brevo/appointment-cancellation';
 import { notifyBarberOfAppointmentChange } from '@/lib/brevo/appointment-change-notifications';
-import { classifyEmailDelivery, recordAppointmentNotificationDelivery } from '@/lib/appointments/activity';
+import {
+  classifyEmailDelivery,
+  recordAppointmentNotificationDelivery,
+} from '@/lib/appointments/activity';
 
-const ROLES = ['owner', 'admin', 'manager', 'barber', 'receptionist', 'staff'] as const;
+const ROLES = [
+  'owner',
+  'admin',
+  'manager',
+  'barber',
+  'receptionist',
+  'staff',
+] as const;
 
 function hasAgendaGrant(value: unknown): boolean {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
@@ -19,10 +29,15 @@ function hasAgendaGrant(value: unknown): boolean {
   return permissions.agenda === true || permissions.appointments === true;
 }
 
-function isAmbiguousEmailFailure(result: { success: boolean; errorCode?: string }): boolean {
+function isAmbiguousEmailFailure(result: {
+  success: boolean;
+  errorCode?: string;
+}): boolean {
   if (result.success) return false;
   const errorCode = result.errorCode ?? '';
-  const httpStatus = Number(/^BREVO_HTTP_([0-9]{3})$/.exec(errorCode)?.[1] ?? 0);
+  const httpStatus = Number(
+    /^BREVO_HTTP_([0-9]{3})$/.exec(errorCode)?.[1] ?? 0,
+  );
   return (
     errorCode === 'BREVO_NETWORK_ERROR' ||
     !errorCode ||
@@ -47,7 +62,10 @@ async function POST__unobserved(
     const tenant = await requireTenantAuthorization(request, ROLES);
     if (!tenant.ok) {
       return NextResponse.json(
-        { success: false, error: 'Sem autorização para reenviar notificações.' },
+        {
+          success: false,
+          error: 'Sem autorização para reenviar notificações.',
+        },
         { status: tenant.status },
       );
     }
@@ -79,7 +97,10 @@ async function POST__unobserved(
           .maybeSingle();
         if (error) {
           return NextResponse.json(
-            { success: false, error: 'Não foi possível validar as permissões.' },
+            {
+              success: false,
+              error: 'Não foi possível validar as permissões.',
+            },
             { status: 503 },
           );
         }
@@ -87,7 +108,10 @@ async function POST__unobserved(
       }
       if (!allowed) {
         return NextResponse.json(
-          { success: false, error: 'Sem permissão para repetir notificações da agenda.' },
+          {
+            success: false,
+            error: 'Sem permissão para repetir notificações da agenda.',
+          },
           { status: 403 },
         );
       }
@@ -107,9 +131,10 @@ async function POST__unobserved(
     });
     if (!bodyResult.ok) return bodyResult.response;
     const action = bodyResult.value.action;
-    const audience = bodyResult.value.audience === undefined
-      ? 'customer'
-      : bodyResult.value.audience;
+    const audience =
+      bodyResult.value.audience === undefined
+        ? 'customer'
+        : bodyResult.value.audience;
     if (audience !== 'customer' && audience !== 'barbershop') {
       return NextResponse.json(
         { success: false, error: 'Destino da notificação inválido.' },
@@ -139,13 +164,25 @@ async function POST__unobserved(
 
     if (activityError) {
       return NextResponse.json(
-        { success: false, error: 'Não foi possível consultar o histórico da marcação.' },
+        {
+          success: false,
+          error: 'Não foi possível consultar o histórico da marcação.',
+        },
         { status: 503 },
       );
     }
-    if (!latestActivity || latestActivity.action !== `appointment.${action}` || (audience === 'customer' && latestActivity.actor_type !== 'staff') || (audience === 'barbershop' && latestActivity.actor_type !== 'customer')) {
+    if (
+      !latestActivity ||
+      latestActivity.action !== `appointment.${action}` ||
+      (audience === 'customer' && latestActivity.actor_type !== 'staff') ||
+      (audience === 'barbershop' && latestActivity.actor_type !== 'customer')
+    ) {
       return NextResponse.json(
-        { success: false, error: 'Esta notificação já não corresponde à última alteração da marcação.' },
+        {
+          success: false,
+          error:
+            'Esta notificação já não corresponde à última alteração da marcação.',
+        },
         { status: 409 },
       );
     }
@@ -155,7 +192,10 @@ async function POST__unobserved(
     if (audience === 'barbershop') {
       if (latestActivity.actor_type !== 'customer') {
         return NextResponse.json(
-          { success: false, error: 'Esta alteração não foi iniciada pelo cliente.' },
+          {
+            success: false,
+            error: 'Esta alteração não foi iniciada pelo cliente.',
+          },
           { status: 409 },
         );
       }
@@ -166,17 +206,24 @@ async function POST__unobserved(
       const retryPush = metadata.barberPushStatus === 'failed';
       if (!retryEmail && !retryPush) {
         return NextResponse.json(
-          { success: false, error: 'Não existe um canal totalmente falhado que possa ser repetido em segurança.' },
+          {
+            success: false,
+            error:
+              'Não existe um canal totalmente falhado que possa ser repetido em segurança.',
+          },
           { status: 409 },
         );
       }
 
-      const { data: barberAppointment, error: barberAppointmentError } = await tenant.admin
-        .from('appointments')
-        .select('id,status,date_hour,barbershop_id,manual_name,manual_email,service_id,professional_id')
-        .eq('id', appointmentId)
-        .eq('barbershop_id', tenant.barbershopId)
-        .maybeSingle();
+      const { data: barberAppointment, error: barberAppointmentError } =
+        await tenant.admin
+          .from('appointments')
+          .select(
+            'id,status,date_hour,barbershop_id,manual_name,manual_email,service_id,professional_id',
+          )
+          .eq('id', appointmentId)
+          .eq('barbershop_id', tenant.barbershopId)
+          .maybeSingle();
 
       if (barberAppointmentError) {
         return NextResponse.json(
@@ -206,19 +253,23 @@ async function POST__unobserved(
           Date.parse(metadata.from) === Date.parse(metadata.to))
       ) {
         return NextResponse.json(
-          { success: false, error: 'O horário da marcação já foi alterado novamente.' },
+          {
+            success: false,
+            error: 'O horário da marcação já foi alterado novamente.',
+          },
           { status: 409 },
         );
       }
 
-      const { data: service, error: serviceError } = barberAppointment.service_id
-        ? await tenant.admin
-            .from('services')
-            .select('name')
-            .eq('id', barberAppointment.service_id)
-            .eq('barbershop_id', tenant.barbershopId)
-            .maybeSingle()
-        : { data: null, error: null };
+      const { data: service, error: serviceError } =
+        barberAppointment.service_id
+          ? await tenant.admin
+              .from('services')
+              .select('name')
+              .eq('id', barberAppointment.service_id)
+              .eq('barbershop_id', tenant.barbershopId)
+              .maybeSingle()
+          : { data: null, error: null };
 
       if (serviceError) {
         return NextResponse.json(
@@ -252,58 +303,78 @@ async function POST__unobserved(
       const retryCount = Number(claimResult);
       if (!Number.isSafeInteger(retryCount) || retryCount < 1) {
         return NextResponse.json(
-          { success: false, error: 'Esta notificação já está a ser repetida ou deixou de ser a mais recente.' },
+          {
+            success: false,
+            error:
+              'Esta notificação já está a ser repetida ou deixou de ser a mais recente.',
+          },
           { status: 409, headers: { 'Cache-Control': 'no-store' } },
         );
       }
 
-      const notification = action === 'cancelled'
-        ? await notifyBarberOfAppointmentChange({
-            event: 'cancelled',
-            appointmentId: barberAppointment.id,
-            barbershopId: tenant.barbershopId,
-            professionalId: barberAppointment.professional_id,
-            customerName: latestActivity.actor_name?.trim() || barberAppointment.manual_name?.trim() || 'Cliente',
-            serviceName: service?.name?.trim() || 'Serviço',
-            dateHour: barberAppointment.date_hour,
-            channels: { email: retryEmail, push: retryPush },
-          })
-        : await notifyBarberOfAppointmentChange({
-            event: 'rescheduled',
-            appointmentId: barberAppointment.id,
-            barbershopId: tenant.barbershopId,
-            professionalId: barberAppointment.professional_id,
-            excludeEmails: barberAppointment.manual_email?.trim() ? [barberAppointment.manual_email.trim()] : [],
-            customerName: latestActivity.actor_name?.trim() || barberAppointment.manual_name?.trim() || 'Cliente',
-            serviceName: service?.name?.trim() || 'Serviço',
-            previousDateHour: metadata.from as string,
-            newDateHour: barberAppointment.date_hour,
-            channels: { email: retryEmail, push: retryPush },
-          });
+      const notification =
+        action === 'cancelled'
+          ? await notifyBarberOfAppointmentChange({
+              event: 'cancelled',
+              appointmentId: barberAppointment.id,
+              barbershopId: tenant.barbershopId,
+              professionalId: barberAppointment.professional_id,
+              customerName:
+                latestActivity.actor_name?.trim() ||
+                barberAppointment.manual_name?.trim() ||
+                'Cliente',
+              serviceName: service?.name?.trim() || 'Serviço',
+              dateHour: barberAppointment.date_hour,
+              channels: { email: retryEmail, push: retryPush },
+            })
+          : await notifyBarberOfAppointmentChange({
+              event: 'rescheduled',
+              appointmentId: barberAppointment.id,
+              barbershopId: tenant.barbershopId,
+              professionalId: barberAppointment.professional_id,
+              excludeEmails: barberAppointment.manual_email?.trim()
+                ? [barberAppointment.manual_email.trim()]
+                : [],
+              customerName:
+                latestActivity.actor_name?.trim() ||
+                barberAppointment.manual_name?.trim() ||
+                'Cliente',
+              serviceName: service?.name?.trim() || 'Serviço',
+              previousDateHour: metadata.from as string,
+              newDateHour: barberAppointment.date_hour,
+              channels: { email: retryEmail, push: retryPush },
+            });
 
-      const { data: completed, error: completionError } = await tenant.admin.rpc(
-        'complete_appointment_barber_notification_retry',
-        {
-          p_audit_log_id: latestActivity.id,
-          p_barbershop_id: tenant.barbershopId,
-          p_claim_token: claimToken,
-          p_retry_email: retryEmail,
-          p_emails_attempted: notification.emailsAttempted,
-          p_emails_sent: notification.emailsSent,
-          p_emails_failed: notification.emailsFailed,
-          p_emails_unknown: notification.emailsUnknown,
-          p_retry_push: retryPush,
-          p_push_sent: notification.pushSent,
-          p_push_failed: notification.pushFailed,
-        },
-      );
+      const { data: completed, error: completionError } =
+        await tenant.admin.rpc(
+          'complete_appointment_barber_notification_retry',
+          {
+            p_audit_log_id: latestActivity.id,
+            p_barbershop_id: tenant.barbershopId,
+            p_claim_token: claimToken,
+            p_retry_email: retryEmail,
+            p_emails_attempted: notification.emailsAttempted,
+            p_emails_sent: notification.emailsSent,
+            p_emails_failed: notification.emailsFailed,
+            p_emails_unknown: notification.emailsUnknown,
+            p_retry_push: retryPush,
+            p_push_sent: notification.pushSent,
+            p_push_failed: notification.pushFailed,
+          },
+        );
 
       if (completionError || completed !== true) {
         console.error('[BARBER_NOTIFICATION_RETRY_COMPLETION_FAILED]', {
           code: completionError?.code ?? 'CLAIM_NOT_OWNED',
         });
         return NextResponse.json(
-          { success: false, retryPending: true, retryCount, error: 'A notificação foi tentada, mas não foi possível guardar o resultado.' },
+          {
+            success: false,
+            retryPending: true,
+            retryCount,
+            error:
+              'A notificação foi tentada, mas não foi possível guardar o resultado.',
+          },
           { status: 503, headers: { 'Cache-Control': 'no-store' } },
         );
       }
@@ -351,20 +422,28 @@ async function POST__unobserved(
     }
     if (metadata.notificationSkipped === true) {
       return NextResponse.json(
-        { success: false, error: 'Esta marcação não tinha um email de cliente associado.' },
+        {
+          success: false,
+          error: 'Esta marcação não tinha um email de cliente associado.',
+        },
         { status: 409 },
       );
     }
     if (metadata.notificationSent !== false) {
       return NextResponse.json(
-        { success: false, error: 'Não existe um envio falhado registado para esta alteração.' },
+        {
+          success: false,
+          error: 'Não existe um envio falhado registado para esta alteração.',
+        },
         { status: 409 },
       );
     }
 
     const { data: appointment, error: appointmentError } = await tenant.admin
       .from('appointments')
-      .select('id,status,date_hour,manual_email,manual_name,client_id,service_id,professional_id')
+      .select(
+        'id,status,date_hour,manual_email,manual_name,client_id,service_id,professional_id',
+      )
       .eq('id', appointmentId)
       .eq('barbershop_id', tenant.barbershopId)
       .maybeSingle();
@@ -396,7 +475,10 @@ async function POST__unobserved(
         Date.parse(metadata.from) === Date.parse(metadata.to))
     ) {
       return NextResponse.json(
-        { success: false, error: 'O horário da marcação já foi alterado novamente.' },
+        {
+          success: false,
+          error: 'O horário da marcação já foi alterado novamente.',
+        },
         { status: 409 },
       );
     }
@@ -404,41 +486,58 @@ async function POST__unobserved(
     const customerEmail = appointment.manual_email?.trim().toLowerCase() || '';
     if (!customerEmail) {
       return NextResponse.json(
-        { success: false, error: 'Esta marcação não tem um email de cliente guardado.' },
+        {
+          success: false,
+          error: 'Esta marcação não tem um email de cliente guardado.',
+        },
         { status: 409 },
       );
     }
 
-    const [shopResult, serviceResult, professionalResult, clientResult] = await Promise.all([
-      tenant.admin.from('barbershops')
-        .select('name,default_language')
-        .eq('id', tenant.barbershopId)
-        .maybeSingle(),
-      appointment.service_id
-        ? tenant.admin.from('services')
-            .select('name')
-            .eq('id', appointment.service_id)
-            .eq('barbershop_id', tenant.barbershopId)
-            .maybeSingle()
-        : Promise.resolve({ data: null, error: null }),
-      appointment.professional_id
-        ? tenant.admin.from('professionals')
-            .select('name')
-            .eq('id', appointment.professional_id)
-            .eq('barbershop_id', tenant.barbershopId)
-            .maybeSingle()
-        : Promise.resolve({ data: null, error: null }),
-      appointment.client_id
-        ? tenant.admin.from('users')
-            .select('name_complete')
-            .eq('id', appointment.client_id)
-            .eq('barbershop_id', tenant.barbershopId)
-            .maybeSingle()
-        : Promise.resolve({ data: null, error: null }),
-    ]);
-    if (!shopResult.data || shopResult.error || serviceResult.error || professionalResult.error || clientResult.error) {
+    const [shopResult, serviceResult, professionalResult, clientResult] =
+      await Promise.all([
+        tenant.admin
+          .from('barbershops')
+          .select('name,default_language')
+          .eq('id', tenant.barbershopId)
+          .maybeSingle(),
+        appointment.service_id
+          ? tenant.admin
+              .from('services')
+              .select('name')
+              .eq('id', appointment.service_id)
+              .eq('barbershop_id', tenant.barbershopId)
+              .maybeSingle()
+          : Promise.resolve({ data: null, error: null }),
+        appointment.professional_id
+          ? tenant.admin
+              .from('professionals')
+              .select('name')
+              .eq('id', appointment.professional_id)
+              .eq('barbershop_id', tenant.barbershopId)
+              .maybeSingle()
+          : Promise.resolve({ data: null, error: null }),
+        appointment.client_id
+          ? tenant.admin
+              .from('users')
+              .select('name_complete')
+              .eq('id', appointment.client_id)
+              .eq('barbershop_id', tenant.barbershopId)
+              .maybeSingle()
+          : Promise.resolve({ data: null, error: null }),
+      ]);
+    if (
+      !shopResult.data ||
+      shopResult.error ||
+      serviceResult.error ||
+      professionalResult.error ||
+      clientResult.error
+    ) {
       return NextResponse.json(
-        { success: false, error: 'Não foi possível preparar o email da marcação.' },
+        {
+          success: false,
+          error: 'Não foi possível preparar o email da marcação.',
+        },
         { status: 503 },
       );
     }
@@ -467,7 +566,10 @@ async function POST__unobserved(
         code: claimError.code ?? 'UNKNOWN',
       });
       return NextResponse.json(
-        { success: false, error: 'Não foi possível reservar o reenvio. Tenta novamente.' },
+        {
+          success: false,
+          error: 'Não foi possível reservar o reenvio. Tenta novamente.',
+        },
         { status: 503, headers: { 'Cache-Control': 'no-store' } },
       );
     }
@@ -475,7 +577,11 @@ async function POST__unobserved(
     const retryCount = Number(claimResult);
     if (!Number.isSafeInteger(retryCount) || retryCount < 1) {
       return NextResponse.json(
-        { success: false, error: 'Este email já está a ser enviado ou a alteração deixou de ser a mais recente.' },
+        {
+          success: false,
+          error:
+            'Este email já está a ser enviado ou a alteração deixou de ser a mais recente.',
+        },
         { status: 409, headers: { 'Cache-Control': 'no-store' } },
       );
     }
@@ -525,7 +631,10 @@ async function POST__unobserved(
         barbershopId: tenant.barbershopId,
         appointmentId: appointment.id,
         channel: 'email',
-        type: action === 'cancelled' ? 'booking_cancellation' : 'booking_reschedule',
+        type:
+          action === 'cancelled'
+            ? 'booking_cancellation'
+            : 'booking_reschedule',
         provider: 'brevo',
         status: 'unknown',
         attemptedCount: 1,
@@ -540,7 +649,8 @@ async function POST__unobserved(
           emailSent: false,
           retryPending: true,
           retryCount,
-          error: 'Não foi possível confirmar se o email foi aceite. O reenvio ficará temporariamente bloqueado para evitar duplicados.',
+          error:
+            'Não foi possível confirmar se o email foi aceite. O reenvio ficará temporariamente bloqueado para evitar duplicados.',
         },
         { status: 503, headers: { 'Cache-Control': 'no-store' } },
       );
@@ -550,7 +660,8 @@ async function POST__unobserved(
       barbershopId: tenant.barbershopId,
       appointmentId: appointment.id,
       channel: 'email',
-      type: action === 'cancelled' ? 'booking_cancellation' : 'booking_reschedule',
+      type:
+        action === 'cancelled' ? 'booking_cancellation' : 'booking_reschedule',
       provider: 'brevo',
       status: emailSent ? 'accepted' : 'failed',
       attemptedCount: 1,
@@ -574,14 +685,26 @@ async function POST__unobserved(
         code: completionError?.code ?? 'CLAIM_NOT_OWNED',
       });
       return NextResponse.json(
-        { success: false, emailSent, retryCount, error: 'O envio foi iniciado, mas não foi possível guardar o resultado. O estado será reconciliado automaticamente.' },
+        {
+          success: false,
+          emailSent,
+          retryCount,
+          error:
+            'O envio foi iniciado, mas não foi possível guardar o resultado. O estado será reconciliado automaticamente.',
+        },
         { status: 503, headers: { 'Cache-Control': 'no-store' } },
       );
     }
 
     if (!emailSent) {
       return NextResponse.json(
-        { success: false, emailSent: false, retryCount, error: 'O fornecedor de email não confirmou o envio. Podes tentar novamente.' },
+        {
+          success: false,
+          emailSent: false,
+          retryCount,
+          error:
+            'O fornecedor de email não confirmou o envio. Podes tentar novamente.',
+        },
         { status: 502, headers: { 'Cache-Control': 'no-store' } },
       );
     }
@@ -591,7 +714,10 @@ async function POST__unobserved(
       { headers: { 'Cache-Control': 'no-store' } },
     );
   } catch (error) {
-    console.error('[APPOINTMENT_NOTIFICATION_RETRY_ERROR]', error instanceof Error ? error.name : 'UNKNOWN');
+    console.error(
+      '[APPOINTMENT_NOTIFICATION_RETRY_ERROR]',
+      error instanceof Error ? error.name : 'UNKNOWN',
+    );
     return NextResponse.json(
       { success: false, error: 'Erro interno ao reenviar a notificação.' },
       { status: 500 },

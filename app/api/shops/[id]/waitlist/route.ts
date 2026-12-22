@@ -4,7 +4,10 @@ import { readJsonObject } from '@/lib/security/request-validation';
 import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
 import { withApiObservability } from '@/lib/observability/api';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { getEnterpriseBookingRequestOrigin, verifyEnterpriseBookingSessionToken } from '@/lib/bookings/enterprise-integration-session';
+import {
+  getEnterpriseBookingRequestOrigin,
+  verifyEnterpriseBookingSessionToken,
+} from '@/lib/bookings/enterprise-integration-session';
 import { SubscriptionService } from '@/services/billing/subscription.service';
 import {
   isSafePublicBookingDate,
@@ -99,12 +102,16 @@ async function POST__unobserved(
     if (
       !UUID_PATTERN.test(serviceId) ||
       (professionalId && !UUID_PATTERN.test(professionalId)) ||
-      (body.integrationKey !== undefined && body.integrationKey !== null && body.integrationKey !== '' &&
-        (typeof body.integrationKey !== 'string' || !UUID_PATTERN.test(body.integrationKey))) ||
+      (body.integrationKey !== undefined &&
+        body.integrationKey !== null &&
+        body.integrationKey !== '' &&
+        (typeof body.integrationKey !== 'string' ||
+          !UUID_PATTERN.test(body.integrationKey))) ||
       (body.locationId !== undefined &&
         body.locationId !== null &&
         body.locationId !== '' &&
-        (typeof body.locationId !== 'string' || !UUID_PATTERN.test(body.locationId))) ||
+        (typeof body.locationId !== 'string' ||
+          !UUID_PATTERN.test(body.locationId))) ||
       !isSafePublicBookingDate(date) ||
       !isWithinPublicBookingWindow(date) ||
       !name ||
@@ -165,25 +172,73 @@ async function POST__unobserved(
     let integrationId: string | null = null;
     let integrationIdempotencyKey: string | null = null;
     if (typeof body.integrationKey === 'string' && body.integrationKey) {
-      const { data: integration, error: integrationError } = await admin.from('booking_integrations')
-        .select('id,location_ids,allowed_origins').eq('public_key', body.integrationKey).eq('shop_id', shopId)
-        .eq('barbershop_id', shop.barbershop_id).eq('active', true).maybeSingle();
-      if (integrationError || !integration) return NextResponse.json(
-        { success: false, error: 'Esta integração de marcação já não está disponível.' }, { status: 404 },
+      const { data: integration, error: integrationError } = await admin
+        .from('booking_integrations')
+        .select('id,location_ids,allowed_origins')
+        .eq('public_key', body.integrationKey)
+        .eq('shop_id', shopId)
+        .eq('barbershop_id', shop.barbershop_id)
+        .eq('active', true)
+        .maybeSingle();
+      if (integrationError || !integration)
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'Esta integração de marcação já não está disponível.',
+          },
+          { status: 404 },
+        );
+      const { data: effectivePlan, error: planError } = await admin.rpc(
+        'get_effective_billing_plan_for_barbershop',
+        { p_barbershop_id: shop.barbershop_id },
       );
-      const { data: effectivePlan, error: planError } = await admin.rpc('get_effective_billing_plan_for_barbershop', { p_barbershop_id: shop.barbershop_id });
-      if (planError || effectivePlan !== 'enterprise') return NextResponse.json({ success: false, code: 'ENTERPRISE_PLAN_REQUIRED', error: 'Esta integração requer um plano Enterprise ativo.' }, { status: 403 });
-      if (!verifyEnterpriseBookingSessionToken({ token: request.headers.get('x-silentra-embed-session'), integrationId: integration.id, shopId, allowedOrigins: integration.allowed_origins, requestOrigin: getEnterpriseBookingRequestOrigin(request), expectedRequestOrigin: new URL(request.url).origin })) return NextResponse.json(
-        { success: false, code: 'EMBED_SESSION_INVALID', error: 'A sessão desta integração expirou. Atualiza a página.' }, { status: 403 },
-      );
+      if (planError || effectivePlan !== 'enterprise')
+        return NextResponse.json(
+          {
+            success: false,
+            code: 'ENTERPRISE_PLAN_REQUIRED',
+            error: 'Esta integração requer um plano Enterprise ativo.',
+          },
+          { status: 403 },
+        );
+      if (
+        !verifyEnterpriseBookingSessionToken({
+          token: request.headers.get('x-silentra-embed-session'),
+          integrationId: integration.id,
+          shopId,
+          allowedOrigins: integration.allowed_origins,
+          requestOrigin: getEnterpriseBookingRequestOrigin(request),
+          expectedRequestOrigin: new URL(request.url).origin,
+        })
+      )
+        return NextResponse.json(
+          {
+            success: false,
+            code: 'EMBED_SESSION_INVALID',
+            error: 'A sessão desta integração expirou. Atualiza a página.',
+          },
+          { status: 403 },
+        );
       const headerKey = request.headers.get('idempotency-key')?.trim() ?? '';
-      if (!UUID_PATTERN.test(headerKey)) return NextResponse.json({ success: false, code: 'IDEMPOTENCY_KEY_REQUIRED', error: 'Atualiza a integração e tenta novamente.' }, { status: 400 });
+      if (!UUID_PATTERN.test(headerKey))
+        return NextResponse.json(
+          {
+            success: false,
+            code: 'IDEMPOTENCY_KEY_REQUIRED',
+            error: 'Atualiza a integração e tenta novamente.',
+          },
+          { status: 400 },
+        );
       integrationId = integration.id;
       integrationIdempotencyKey = headerKey;
-      integrationLocationIds = Array.isArray(integration.location_ids) ? integration.location_ids : [];
+      integrationLocationIds = Array.isArray(integration.location_ids)
+        ? integration.location_ids
+        : [];
     }
 
-    const { data: activeLocations, error: locationsError } = await (admin as any)
+    const { data: activeLocations, error: locationsError } = await (
+      admin as any
+    )
       .from('locations')
       .select('id,waitlist_enabled')
       .eq('parent_barbershop_id', shop.barbershop_id)
@@ -191,14 +246,25 @@ async function POST__unobserved(
       .order('name')
       .limit(100);
     if (locationsError) throw new Error('WAITLIST_LOCATION_LOOKUP_FAILED');
-    const activeLocationRows = (activeLocations ?? []) as Array<{ id: string; waitlist_enabled: boolean | null }>;
+    const activeLocationRows = (activeLocations ?? []) as Array<{
+      id: string;
+      waitlist_enabled: boolean | null;
+    }>;
     const isMultiLocation = activeLocationRows.length > 1;
     const availableLocationIds = activeLocationRows
       .filter((item) => !isMultiLocation || item.waitlist_enabled === true)
       .map((item) => item.id)
-      .filter((id) => integrationLocationIds === null || integrationLocationIds.length === 0 || integrationLocationIds.includes(id));
+      .filter(
+        (id) =>
+          integrationLocationIds === null ||
+          integrationLocationIds.length === 0 ||
+          integrationLocationIds.includes(id),
+      );
     let resolvedLocationId = requestedLocationId;
-    if (resolvedLocationId && !availableLocationIds.includes(resolvedLocationId)) {
+    if (
+      resolvedLocationId &&
+      !availableLocationIds.includes(resolvedLocationId)
+    ) {
       return NextResponse.json(
         { success: false, error: 'Localização indisponível.' },
         { status: 400 },
@@ -208,7 +274,11 @@ async function POST__unobserved(
       resolvedLocationId = availableLocationIds[0];
     } else if (!resolvedLocationId && availableLocationIds.length > 1) {
       return NextResponse.json(
-        { success: false, error: 'Escolhe a localização onde pretendes entrar na lista de espera.' },
+        {
+          success: false,
+          error:
+            'Escolhe a localização onde pretendes entrar na lista de espera.',
+        },
         { status: 400 },
       );
     }
@@ -262,25 +332,28 @@ async function POST__unobserved(
     let assignedServiceIds: string[] = [];
     let assignedProfessionalIds: string[] = [];
     if (resolvedLocationId) {
-      const [settingsResult, serviceAssignmentsResult, professionalAssignmentsResult] =
-        await Promise.all([
-          admin
-            .from('location_booking_settings')
-            .select('restrict_services,restrict_professionals')
-            .eq('barbershop_id', shop.barbershop_id)
-            .eq('location_id', resolvedLocationId)
-            .maybeSingle(),
-          admin
-            .from('location_booking_services')
-            .select('service_id')
-            .eq('barbershop_id', shop.barbershop_id)
-            .eq('location_id', resolvedLocationId),
-          admin
-            .from('location_booking_professionals')
-            .select('professional_id')
-            .eq('barbershop_id', shop.barbershop_id)
-            .eq('location_id', resolvedLocationId),
-        ]);
+      const [
+        settingsResult,
+        serviceAssignmentsResult,
+        professionalAssignmentsResult,
+      ] = await Promise.all([
+        admin
+          .from('location_booking_settings')
+          .select('restrict_services,restrict_professionals')
+          .eq('barbershop_id', shop.barbershop_id)
+          .eq('location_id', resolvedLocationId)
+          .maybeSingle(),
+        admin
+          .from('location_booking_services')
+          .select('service_id')
+          .eq('barbershop_id', shop.barbershop_id)
+          .eq('location_id', resolvedLocationId),
+        admin
+          .from('location_booking_professionals')
+          .select('professional_id')
+          .eq('barbershop_id', shop.barbershop_id)
+          .eq('location_id', resolvedLocationId),
+      ]);
       if (
         settingsResult.error ||
         serviceAssignmentsResult.error ||
@@ -289,8 +362,12 @@ async function POST__unobserved(
         throw new Error('WAITLIST_LOCATION_AVAILABILITY_LOOKUP_FAILED');
       }
       locationSettings = settingsResult.data;
-      assignedServiceIds = (serviceAssignmentsResult.data ?? []).map((item) => item.service_id);
-      assignedProfessionalIds = (professionalAssignmentsResult.data ?? []).map((item) => item.professional_id);
+      assignedServiceIds = (serviceAssignmentsResult.data ?? []).map(
+        (item) => item.service_id,
+      );
+      assignedProfessionalIds = (professionalAssignmentsResult.data ?? []).map(
+        (item) => item.professional_id,
+      );
     }
 
     if (
@@ -298,7 +375,10 @@ async function POST__unobserved(
       !assignedServiceIds.includes(serviceId)
     ) {
       return NextResponse.json(
-        { success: false, error: 'Este serviço não está disponível nesta localização.' },
+        {
+          success: false,
+          error: 'Este serviço não está disponível nesta localização.',
+        },
         { status: 400 },
       );
     }
@@ -321,7 +401,10 @@ async function POST__unobserved(
         !assignedProfessionalIds.includes(professionalId)
       ) {
         return NextResponse.json(
-          { success: false, error: 'Este profissional não está disponível nesta localização.' },
+          {
+            success: false,
+            error: 'Este profissional não está disponível nesta localização.',
+          },
           { status: 400 },
         );
       }
@@ -330,13 +413,18 @@ async function POST__unobserved(
       assignedProfessionalIds.length === 0
     ) {
       return NextResponse.json(
-        { success: false, error: 'Não existem profissionais disponíveis nesta localização.' },
+        {
+          success: false,
+          error: 'Não existem profissionais disponíveis nesta localização.',
+        },
         { status: 400 },
       );
     }
 
     if (resolvedLocationId) {
-      const { data: locationService, error: locationServiceError } = await (admin as any)
+      const { data: locationService, error: locationServiceError } = await (
+        admin as any
+      )
         .from('location_services')
         .select('service_id')
         .eq('barbershop_id', shop.barbershop_id)
@@ -344,10 +432,14 @@ async function POST__unobserved(
         .eq('service_id', serviceId)
         .eq('active', true)
         .maybeSingle();
-      if (locationServiceError) throw new Error('WAITLIST_LOCATION_SERVICE_LOOKUP_FAILED');
+      if (locationServiceError)
+        throw new Error('WAITLIST_LOCATION_SERVICE_LOOKUP_FAILED');
       if (!locationService)
         return NextResponse.json(
-          { success: false, error: 'Este serviço não está disponível nesta localização.' },
+          {
+            success: false,
+            error: 'Este serviço não está disponível nesta localização.',
+          },
           { status: 400 },
         );
 
@@ -357,16 +449,25 @@ async function POST__unobserved(
         .eq('barbershop_id', shop.barbershop_id)
         .eq('location_id', resolvedLocationId)
         .eq('active', true);
-      if (professionalId) professionalAssignments = professionalAssignments.eq('professional_id', professionalId);
-      const { data: assignedProfessionals, error: professionalAssignmentsError } =
-        await professionalAssignments.limit(100);
+      if (professionalId)
+        professionalAssignments = professionalAssignments.eq(
+          'professional_id',
+          professionalId,
+        );
+      const {
+        data: assignedProfessionals,
+        error: professionalAssignmentsError,
+      } = await professionalAssignments.limit(100);
       if (professionalAssignmentsError)
         throw new Error('WAITLIST_LOCATION_PROFESSIONAL_LOOKUP_FAILED');
       if (!assignedProfessionals?.length)
         return NextResponse.json(
-          { success: false, error: professionalId
-            ? 'Este profissional não está disponível nesta localização.'
-            : 'Não existem profissionais disponíveis nesta localização.' },
+          {
+            success: false,
+            error: professionalId
+              ? 'Este profissional não está disponível nesta localização.'
+              : 'Não existem profissionais disponíveis nesta localização.',
+          },
           { status: 400 },
         );
     }
@@ -374,20 +475,65 @@ async function POST__unobserved(
     let integrationRequestHash: string | null = null;
     if (integrationId && integrationIdempotencyKey) {
       const rateLimitSecret = process.env.RATE_LIMIT_SECRET;
-      if (!rateLimitSecret || rateLimitSecret.length < 32) return NextResponse.json({ success: false, code: 'IDEMPOTENCY_UNAVAILABLE', error: 'O serviço de lista de espera está temporariamente indisponível.' }, { status: 503 });
-      integrationRequestHash = createHmac('sha256', rateLimitSecret).update(JSON.stringify({
-        shopId, serviceId, professionalId, locationId: resolvedLocationId, date,
-        timeStart, timeEnd, customerName: name, customerEmail: email, customerPhone: phone,
-      })).digest('hex');
-      const { data: replayedEntry, error: replayLookupError } = await admin.from('booking_waitlist')
+      if (!rateLimitSecret || rateLimitSecret.length < 32)
+        return NextResponse.json(
+          {
+            success: false,
+            code: 'IDEMPOTENCY_UNAVAILABLE',
+            error:
+              'O serviço de lista de espera está temporariamente indisponível.',
+          },
+          { status: 503 },
+        );
+      integrationRequestHash = createHmac('sha256', rateLimitSecret)
+        .update(
+          JSON.stringify({
+            shopId,
+            serviceId,
+            professionalId,
+            locationId: resolvedLocationId,
+            date,
+            timeStart,
+            timeEnd,
+            customerName: name,
+            customerEmail: email,
+            customerPhone: phone,
+          }),
+        )
+        .digest('hex');
+      const { data: replayedEntry, error: replayLookupError } = await admin
+        .from('booking_waitlist')
         .select('id,status,integration_request_hash')
         .eq('integration_id', integrationId)
         .eq('integration_idempotency_key', integrationIdempotencyKey)
         .maybeSingle();
-      if (replayLookupError) throw new Error('WAITLIST_IDEMPOTENCY_LOOKUP_FAILED');
+      if (replayLookupError)
+        throw new Error('WAITLIST_IDEMPOTENCY_LOOKUP_FAILED');
       if (replayedEntry) {
-        if (replayedEntry.integration_request_hash !== integrationRequestHash) return NextResponse.json({ success: false, code: 'IDEMPOTENCY_KEY_CONFLICT', error: 'Esta tentativa de lista de espera já foi utilizada com dados diferentes.' }, { status: 409 });
-        return NextResponse.json({ success: true, replayed: true, entry: { id: replayedEntry.id, status: replayedEntry.status } }, { status: 200, headers: { 'Cache-Control': 'no-store', 'Idempotency-Replayed': 'true' } });
+        if (replayedEntry.integration_request_hash !== integrationRequestHash)
+          return NextResponse.json(
+            {
+              success: false,
+              code: 'IDEMPOTENCY_KEY_CONFLICT',
+              error:
+                'Esta tentativa de lista de espera já foi utilizada com dados diferentes.',
+            },
+            { status: 409 },
+          );
+        return NextResponse.json(
+          {
+            success: true,
+            replayed: true,
+            entry: { id: replayedEntry.id, status: replayedEntry.status },
+          },
+          {
+            status: 200,
+            headers: {
+              'Cache-Control': 'no-store',
+              'Idempotency-Replayed': 'true',
+            },
+          },
+        );
       }
     }
 
@@ -433,30 +579,80 @@ async function POST__unobserved(
         preferred_time_end: timeEnd,
         status: 'waiting',
         consented_at: new Date().toISOString(),
-        ...(integrationId && integrationIdempotencyKey && integrationRequestHash ? { integration_id: integrationId, integration_idempotency_key: integrationIdempotencyKey, integration_request_hash: integrationRequestHash } : {}),
+        ...(integrationId && integrationIdempotencyKey && integrationRequestHash
+          ? {
+              integration_id: integrationId,
+              integration_idempotency_key: integrationIdempotencyKey,
+              integration_request_hash: integrationRequestHash,
+            }
+          : {}),
       })
       .select('id,status')
       .single();
     if (insertError) {
       if (insertError.code === '23505') {
-        if (integrationId && integrationIdempotencyKey && integrationRequestHash) {
-          const { data: concurrentEntry } = await admin.from('booking_waitlist')
+        if (
+          integrationId &&
+          integrationIdempotencyKey &&
+          integrationRequestHash
+        ) {
+          const { data: concurrentEntry } = await admin
+            .from('booking_waitlist')
             .select('id,status,integration_request_hash')
             .eq('integration_id', integrationId)
             .eq('integration_idempotency_key', integrationIdempotencyKey)
             .maybeSingle();
           if (concurrentEntry) {
-            if (concurrentEntry.integration_request_hash !== integrationRequestHash) return NextResponse.json({ success: false, code: 'IDEMPOTENCY_KEY_CONFLICT', error: 'Esta tentativa de lista de espera já foi utilizada com dados diferentes.' }, { status: 409 });
-            return NextResponse.json({ success: true, replayed: true, entry: { id: concurrentEntry.id, status: concurrentEntry.status } }, { status: 200, headers: { 'Cache-Control': 'no-store', 'Idempotency-Replayed': 'true' } });
+            if (
+              concurrentEntry.integration_request_hash !==
+              integrationRequestHash
+            )
+              return NextResponse.json(
+                {
+                  success: false,
+                  code: 'IDEMPOTENCY_KEY_CONFLICT',
+                  error:
+                    'Esta tentativa de lista de espera já foi utilizada com dados diferentes.',
+                },
+                { status: 409 },
+              );
+            return NextResponse.json(
+              {
+                success: true,
+                replayed: true,
+                entry: {
+                  id: concurrentEntry.id,
+                  status: concurrentEntry.status,
+                },
+              },
+              {
+                status: 200,
+                headers: {
+                  'Cache-Control': 'no-store',
+                  'Idempotency-Replayed': 'true',
+                },
+              },
+            );
           }
         }
-        return NextResponse.json({ success: false, code: 'WAITLIST_DUPLICATE', error: 'Já estás na lista de espera para este serviço e dia.' }, { status: 409 });
+        return NextResponse.json(
+          {
+            success: false,
+            code: 'WAITLIST_DUPLICATE',
+            error: 'Já estás na lista de espera para este serviço e dia.',
+          },
+          { status: 409 },
+        );
       }
       throw new Error('WAITLIST_INSERT_FAILED');
     }
 
     return NextResponse.json(
-      { success: true, replayed: false, entry: { id: entry.id, status: entry.status } },
+      {
+        success: true,
+        replayed: false,
+        entry: { id: entry.id, status: entry.status },
+      },
       { status: 201, headers: { 'Cache-Control': 'no-store' } },
     );
   } catch (error) {

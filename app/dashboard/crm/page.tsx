@@ -74,13 +74,20 @@ export default function CRMPage() {
           ),
           fetch('/api/crm/tags', { headers, cache: 'no-store' }),
           selectedTagId
-            ? fetch(`/api/crm/tags?tagId=${encodeURIComponent(selectedTagId)}`, {
-                headers,
-                cache: 'no-store',
-              })
+            ? fetch(
+                `/api/crm/tags?tagId=${encodeURIComponent(selectedTagId)}`,
+                {
+                  headers,
+                  cache: 'no-store',
+                },
+              )
             : Promise.resolve(null),
         ]);
-        if (!clientsRes.ok || !tagsRes.ok || (tagAssignmentsRes && !tagAssignmentsRes.ok)) {
+        if (
+          !clientsRes.ok ||
+          !tagsRes.ok ||
+          (tagAssignmentsRes && !tagAssignmentsRes.ok)
+        ) {
           throw new Error(t('crm.loadFailed'));
         }
         const clientsJson = await clientsRes.json();
@@ -89,13 +96,15 @@ export default function CRMPage() {
           ? await tagAssignmentsRes.json()
           : null;
         if (!cancelled) {
-          const assignedClientIds = new Set<string>(tagAssignments?.clientIds ?? []);
+          const assignedClientIds = new Set<string>(
+            tagAssignments?.clientIds ?? [],
+          );
           setClients(
             selectedTagId
               ? (clientsJson.clients ?? []).filter((client: ClientRow) =>
                   assignedClientIds.has(client.id),
                 )
-              : clientsJson.clients ?? [],
+              : (clientsJson.clients ?? []),
           );
           setTags(tagsJson.tags ?? []);
         }
@@ -173,7 +182,9 @@ export default function CRMPage() {
       setEditingTagId(null);
       toast.success(locale === 'pt' ? 'Etiqueta atualizada.' : 'Tag updated.');
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t('crm.tagCreateFailed'));
+      toast.error(
+        error instanceof Error ? error.message : t('crm.tagCreateFailed'),
+      );
     }
   }
 
@@ -201,18 +212,20 @@ export default function CRMPage() {
       if (selectedTagId === tag.id) setSelectedTagId('');
       toast.success(locale === 'pt' ? 'Etiqueta eliminada.' : 'Tag deleted.');
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t('crm.tagCreateFailed'));
+      toast.error(
+        error instanceof Error ? error.message : t('crm.tagCreateFailed'),
+      );
     }
   }
 
   const hasSearch = search.trim().length > 0;
   const hasTagFilter = selectedTagId.length > 0;
-  const emptyTitle = hasSearch || hasTagFilter
-    ? t('crm.noCustomerFound')
-    : t('crm.baseStartsHere');
-  const emptyDescription = hasSearch || hasTagFilter
-    ? t('crm.trySearch')
-    : t('crm.autoPopulate');
+  const emptyTitle =
+    hasSearch || hasTagFilter
+      ? t('crm.noCustomerFound')
+      : t('crm.baseStartsHere');
+  const emptyDescription =
+    hasSearch || hasTagFilter ? t('crm.trySearch') : t('crm.autoPopulate');
   const clientCountLabel = useMemo(
     () =>
       `${clients.length} ${t(clients.length === 1 ? 'crm.customerSingular' : 'crm.customerPlural')}`,
@@ -316,7 +329,9 @@ export default function CRMPage() {
               </div>
               <div className="mt-3">
                 <label htmlFor="crm-tag-filter" className="sr-only">
-                  {locale === 'pt' ? 'Filtrar clientes por etiqueta' : 'Filter customers by tag'}
+                  {locale === 'pt'
+                    ? 'Filtrar clientes por etiqueta'
+                    : 'Filter customers by tag'}
                 </label>
                 <select
                   id="crm-tag-filter"
@@ -324,9 +339,13 @@ export default function CRMPage() {
                   onChange={(event) => setSelectedTagId(event.target.value)}
                   className="min-h-11 w-full rounded-lg border border-white/10 bg-zinc-950 px-3 text-sm text-zinc-200"
                 >
-                  <option value="">{locale === 'pt' ? 'Todas as etiquetas' : 'All tags'}</option>
+                  <option value="">
+                    {locale === 'pt' ? 'Todas as etiquetas' : 'All tags'}
+                  </option>
                   {tags.map((tag) => (
-                    <option key={tag.id} value={tag.id}>{tag.name}</option>
+                    <option key={tag.id} value={tag.id}>
+                      {tag.name}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -431,7 +450,9 @@ export default function CRMPage() {
                     type="color"
                     value={newTagColor}
                     onChange={(event) => setNewTagColor(event.target.value)}
-                    aria-label={locale === 'pt' ? 'Cor da nova etiqueta' : 'New tag color'}
+                    aria-label={
+                      locale === 'pt' ? 'Cor da nova etiqueta' : 'New tag color'
+                    }
                     className="h-11 w-11 shrink-0 cursor-pointer rounded-lg border border-white/10 bg-zinc-950 p-1"
                   />
                   <Button
@@ -446,25 +467,52 @@ export default function CRMPage() {
               <div className="mt-4 space-y-2">
                 {tags.length ? (
                   tags.map((tag) => (
-                    <div key={tag.id} className="flex min-w-0 items-center gap-2">
+                    <div
+                      key={tag.id}
+                      className="flex min-w-0 items-center gap-2"
+                    >
                       {editingTagId === tag.id ? (
-                        <form onSubmit={handleUpdateTag} className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                        <form
+                          onSubmit={handleUpdateTag}
+                          className="flex min-w-0 flex-1 flex-wrap items-center gap-2"
+                        >
                           <Input
                             value={editingTagName}
-                            onChange={(event) => setEditingTagName(event.target.value)}
+                            onChange={(event) =>
+                              setEditingTagName(event.target.value)
+                            }
                             maxLength={80}
-                            aria-label={locale === 'pt' ? 'Nome da etiqueta' : 'Tag name'}
+                            aria-label={
+                              locale === 'pt' ? 'Nome da etiqueta' : 'Tag name'
+                            }
                             className="min-h-10 min-w-0 flex-1"
                           />
                           <input
                             type="color"
                             value={editingTagColor}
-                            onChange={(event) => setEditingTagColor(event.target.value)}
-                            aria-label={locale === 'pt' ? 'Cor da etiqueta' : 'Tag color'}
+                            onChange={(event) =>
+                              setEditingTagColor(event.target.value)
+                            }
+                            aria-label={
+                              locale === 'pt' ? 'Cor da etiqueta' : 'Tag color'
+                            }
                             className="h-10 w-10 cursor-pointer rounded-lg border border-white/10 bg-zinc-950 p-1"
                           />
-                          <Button type="submit" size="sm" disabled={!editingTagName.trim()}>{t('common.save')}</Button>
-                          <Button type="button" size="sm" variant="outline" onClick={() => setEditingTagId(null)}>{t('common.cancel')}</Button>
+                          <Button
+                            type="submit"
+                            size="sm"
+                            disabled={!editingTagName.trim()}
+                          >
+                            {t('common.save')}
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setEditingTagId(null)}
+                          >
+                            {t('common.cancel')}
+                          </Button>
                         </form>
                       ) : (
                         <>
@@ -472,8 +520,11 @@ export default function CRMPage() {
                             className="min-w-0 flex-1 truncate rounded-full border px-3 py-2 text-xs"
                             style={{
                               color: tag.color || undefined,
-                              borderColor: tag.color || 'rgba(255,255,255,0.12)',
-                              backgroundColor: tag.color ? `${tag.color}18` : 'rgba(255,255,255,0.04)',
+                              borderColor:
+                                tag.color || 'rgba(255,255,255,0.12)',
+                              backgroundColor: tag.color
+                                ? `${tag.color}18`
+                                : 'rgba(255,255,255,0.04)',
                             }}
                           >
                             {tag.name}
@@ -483,7 +534,11 @@ export default function CRMPage() {
                             size="icon"
                             variant="ghost"
                             className="size-10 shrink-0"
-                            aria-label={locale === 'pt' ? `Editar etiqueta ${tag.name}` : `Edit tag ${tag.name}`}
+                            aria-label={
+                              locale === 'pt'
+                                ? `Editar etiqueta ${tag.name}`
+                                : `Edit tag ${tag.name}`
+                            }
                             onClick={() => {
                               setEditingTagId(tag.id);
                               setEditingTagName(tag.name);
@@ -497,7 +552,11 @@ export default function CRMPage() {
                             size="icon"
                             variant="ghost"
                             className="size-10 shrink-0 text-red-300 hover:text-red-200"
-                            aria-label={locale === 'pt' ? `Eliminar etiqueta ${tag.name}` : `Delete tag ${tag.name}`}
+                            aria-label={
+                              locale === 'pt'
+                                ? `Eliminar etiqueta ${tag.name}`
+                                : `Delete tag ${tag.name}`
+                            }
                             onClick={() => void handleDeleteTag(tag)}
                           >
                             <Trash2 className="size-4" aria-hidden="true" />

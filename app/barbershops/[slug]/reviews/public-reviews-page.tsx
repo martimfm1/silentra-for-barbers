@@ -439,8 +439,12 @@ export function PublicReviewsPage({
                 )}
                 {review.owner_reply?.trim() && (
                   <div className="mt-4 rounded-xl border border-emerald-400/15 bg-emerald-400/[0.05] p-3">
-                    <p className="text-xs font-semibold text-emerald-300">{isEnglish ? 'Barbershop reply' : 'Resposta da barbearia'}</p>
-                    <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-zinc-300">{review.owner_reply}</p>
+                    <p className="text-xs font-semibold text-emerald-300">
+                      {isEnglish ? 'Barbershop reply' : 'Resposta da barbearia'}
+                    </p>
+                    <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-zinc-300">
+                      {review.owner_reply}
+                    </p>
                   </div>
                 )}
                 <div className="mt-4 flex items-center gap-1.5 border-t border-white/[0.06] pt-3 text-[11px] text-zinc-500">

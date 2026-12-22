@@ -3,7 +3,10 @@ import { withApiObservability } from '@/lib/observability/api';
 import { assertSameOrigin } from '@/services/billing/http';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
-import { recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery } from '@/lib/appointments/activity';
+import {
+  recordAppointmentNotificationDelivery,
+  summarizeCustomerWebPushDelivery,
+} from '@/lib/appointments/activity';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -41,13 +44,18 @@ async function POST__unobserved(
   const { appointmentId } = await context.params;
   const { data: appointment, error } = await tenant.admin
     .from('appointments')
-    .select('id,status,date_hour,manual_email,manual_name,services(name),barbershops(name)')
+    .select(
+      'id,status,date_hour,manual_email,manual_name,services(name),barbershops(name)',
+    )
     .eq('id', appointmentId)
     .eq('barbershop_id', tenant.barbershopId)
     .maybeSingle();
 
   if (error) {
-    console.error('[MANUAL_BOOKING_CUSTOMER_PUSH_LOOKUP_ERROR]', error.code ?? 'UNKNOWN');
+    console.error(
+      '[MANUAL_BOOKING_CUSTOMER_PUSH_LOOKUP_ERROR]',
+      error.code ?? 'UNKNOWN',
+    );
     return NextResponse.json(
       { success: false, error: 'Não foi possível consultar a marcação.' },
       { status: 503 },
@@ -93,8 +101,13 @@ async function POST__unobserved(
 
   const result = await sendWebPushToCustomerEmail(email, {
     title: 'Nova marcação · ' + (shop?.name?.trim() || 'Silentra'),
-    body: (service?.name?.trim() || 'Serviço') + ' · ' + localDate +
-      (appointment.status === 'scheduled' ? ' · Confirmada' : ' · Aguarda confirmação'),
+    body:
+      (service?.name?.trim() || 'Serviço') +
+      ' · ' +
+      localDate +
+      (appointment.status === 'scheduled'
+        ? ' · Confirmada'
+        : ' · Aguarda confirmação'),
     url: '/my-bookings',
     tag: 'customer-booking-' + appointment.id,
   });

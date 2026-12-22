@@ -59,7 +59,9 @@ export function PlatformMaintenanceBanner() {
       if (Date.now() - lastLoadAt < minimumInterval) return;
       lastLoadAt = Date.now();
       try {
-        const response = await fetch('/api/maintenance-notice', { cache: 'no-store' });
+        const response = await fetch('/api/maintenance-notice', {
+          cache: 'no-store',
+        });
         if (!response.ok) throw new Error('Não foi possível carregar o aviso.');
         const payload = await response.json();
         if (!mounted) return;
@@ -133,10 +135,14 @@ export function PlatformMaintenanceBanner() {
   const endsAt = new Date(notice.endsAt).getTime();
   const target = now < startsAt ? startsAt : endsAt;
   const remaining = target - now;
-  const pastExpectedEnd = !notice.scheduled && now >= endsAt && notice.autoDisable !== true;
+  const pastExpectedEnd =
+    !notice.scheduled && now >= endsAt && notice.autoDisable !== true;
   const dismiss = () => {
     try {
-      window.localStorage.setItem(`silentra:maintenance-dismissed:${notice.endsAt}`, '1');
+      window.localStorage.setItem(
+        `silentra:maintenance-dismissed:${notice.endsAt}`,
+        '1',
+      );
     } catch {
       // Keep dismissal functional for the current page when storage is blocked.
     }
@@ -156,16 +162,25 @@ export function PlatformMaintenanceBanner() {
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <p className="text-sm font-semibold tracking-tight text-white">{notice.title}</p>
+            <p className="text-sm font-semibold tracking-tight text-white">
+              {notice.title}
+            </p>
             <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
               {notice.scheduled ? 'Agendada' : 'Em curso'}
             </span>
           </div>
-          <p className="mt-1 text-xs leading-relaxed text-zinc-300 sm:text-sm">{notice.message}</p>
+          <p className="mt-1 text-xs leading-relaxed text-zinc-300 sm:text-sm">
+            {notice.message}
+          </p>
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-medium text-zinc-400">
             <span className="inline-flex items-center gap-1.5">
-              <CalendarClock className="size-3.5 text-emerald-300" aria-hidden="true" />
-              {formatLisbonDate(notice.startsAt)} · {formatLisbonTime(notice.startsAt)}–{formatLisbonTime(notice.endsAt)} (Lisboa)
+              <CalendarClock
+                className="size-3.5 text-emerald-300"
+                aria-hidden="true"
+              />
+              {formatLisbonDate(notice.startsAt)} ·{' '}
+              {formatLisbonTime(notice.startsAt)}–
+              {formatLisbonTime(notice.endsAt)} (Lisboa)
             </span>
             <span className="inline-flex items-center gap-1.5 text-emerald-200">
               <Clock3 className="size-3.5" aria-hidden="true" />

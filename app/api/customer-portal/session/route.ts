@@ -23,7 +23,10 @@ async function POST__unobserved(request: Request) {
     const auth = await getCustomerAuthContext(request);
     if (!auth) {
       return NextResponse.json(
-        { success: false, error: 'Sessão de autenticação inválida ou expirada.' },
+        {
+          success: false,
+          error: 'Sessão de autenticação inválida ou expirada.',
+        },
         { status: 401, headers: { 'Cache-Control': 'no-store' } },
       );
     }
@@ -33,7 +36,8 @@ async function POST__unobserved(request: Request) {
         {
           success: false,
           code: 'MFA_REQUIRED',
-          error: 'Conclui a verificação de dois fatores para aceder à tua conta.',
+          error:
+            'Conclui a verificação de dois fatores para aceder à tua conta.',
         },
         { status: 403, headers: { 'Cache-Control': 'no-store' } },
       );

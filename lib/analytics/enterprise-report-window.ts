@@ -17,11 +17,14 @@ function dateKeyInZone(date: Date, timeZone: string): string {
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
-    }).formatToParts(date)
+    })
+      .formatToParts(date)
       .filter((part) => part.type !== 'literal')
       .map((part) => [part.type, part.value]),
   );
-  return String(values.year) + '-' + String(values.month) + '-' + String(values.day);
+  return (
+    String(values.year) + '-' + String(values.month) + '-' + String(values.day)
+  );
 }
 
 function addDays(value: string, days: number): string {
@@ -75,9 +78,12 @@ export function getEnterpriseReportWindow(
     const currentMonthStart = monthStart(today);
     const periodEnd = addDays(currentMonthStart, -1);
     const periodStart = monthStart(periodEnd);
-    const periodDays = Math.floor(
-      (Date.parse(periodEnd + 'T00:00:00.000Z') - Date.parse(periodStart + 'T00:00:00.000Z')) / 86_400_000,
-    ) + 1;
+    const periodDays =
+      Math.floor(
+        (Date.parse(periodEnd + 'T00:00:00.000Z') -
+          Date.parse(periodStart + 'T00:00:00.000Z')) /
+          86_400_000,
+      ) + 1;
     return {
       frequency,
       periodStart,

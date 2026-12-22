@@ -16,13 +16,21 @@ const directory = read('app/barbershops/page.tsx');
 const marketplace = read('app/marketplace/page.tsx');
 
 // 1–2: one concentric scale and translucent edges are shared by core primitives.
-for (const token of ['--silentra-radius-control', '--silentra-radius-card', '--silentra-radius-panel', '--silentra-radius-dialog']) {
+for (const token of [
+  '--silentra-radius-control',
+  '--silentra-radius-card',
+  '--silentra-radius-panel',
+  '--silentra-radius-dialog',
+]) {
   assert.ok(design.includes(token), `Missing radius token: ${token}`);
 }
 assert.ok(design.includes('--silentra-border-soft: oklch('));
 assert.ok(design.includes('--silentra-border-medium: oklch('));
 for (const source of [card, button, dialog, sheet, drawer]) {
-  assert.ok(source.includes('--silentra-radius-'), 'A shared primitive is not using radius tokens');
+  assert.ok(
+    source.includes('--silentra-radius-'),
+    'A shared primitive is not using radius tokens',
+  );
 }
 assert.ok(card.includes('rounded-[var(--silentra-radius-card)]'));
 assert.ok(button.includes('rounded-[var(--silentra-radius-control)]'));
@@ -41,7 +49,10 @@ assert.ok(design.includes('-webkit-text-stroke: 0.12px currentColor'));
 // 6: fade masks are applied to real horizontally scrollable filter rails.
 assert.ok(design.includes('.silentra-mask-fade-x'));
 for (const source of [agenda, waitlist, directory, marketplace]) {
-  assert.ok(source.includes('silentra-mask-fade-x'), 'A filter rail is missing its fade mask');
+  assert.ok(
+    source.includes('silentra-mask-fade-x'),
+    'A filter rail is missing its fade mask',
+  );
 }
 
 // 7: the live mobile menu icon uses the blur crossfade and keeps reduced-motion support.
@@ -58,7 +69,10 @@ assert.ok(design.includes('--silentra-shadow-rest:'));
 assert.ok(design.includes('--silentra-shadow-raised:'));
 assert.ok(design.includes('--silentra-shadow-floating:'));
 assert.ok(design.includes('.dark :where([data-slot='));
-assert.ok(!design.includes('background: linear-gradient(155deg, oklch(0.22'), 'Dark depth must not override explicit light-theme dialog surfaces');
+assert.ok(
+  !design.includes('background: linear-gradient(155deg, oklch(0.22'),
+  'Dark depth must not override explicit light-theme dialog surfaces',
+);
 
 // 9: page shells and overlays use dynamic viewport sizing and safe areas.
 assert.ok(design.includes('min-height: 100dvh'));
@@ -67,8 +81,14 @@ assert.ok(dialog.includes('100dvh'));
 assert.ok(drawer.includes('100dvh'));
 
 // 10: multiply blending is only enabled inside an explicitly light surface.
-assert.ok(design.includes(':where(.silentra-light-surface, [data-silentra-surface=\'light\'])'));
-assert.ok(!/^\.silentra-blend-multiply,|^\[data-blend-mode='multiply'\]/m.test(design));
+assert.ok(
+  design.includes(
+    ":where(.silentra-light-surface, [data-silentra-surface='light'])",
+  ),
+);
+assert.ok(
+  !/^\.silentra-blend-multiply,|^\[data-blend-mode='multiply'\]/m.test(design),
+);
 
 // Explicit duration utilities must not be globally collapsed into the 100ms micro-motion token.
 assert.ok(globalCss.includes('--motion-duration-small: 100ms;'));

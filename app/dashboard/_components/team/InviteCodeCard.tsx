@@ -15,12 +15,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { useLanguage } from '@/context/LanguageContext';
 
@@ -45,8 +40,7 @@ type InviteCodeCardProps = {
   seats?: { used: number; limit: number; unlimited: boolean };
 };
 
-const INVITE_CODE_PATTERN =
-  /^BARB-(?:[0-9A-HJ-NP-Z]{4}-){2}[0-9A-HJ-NP-Z]{4}$/;
+const INVITE_CODE_PATTERN = /^BARB-(?:[0-9A-HJ-NP-Z]{4}-){2}[0-9A-HJ-NP-Z]{4}$/;
 const LINK_TOKEN_PATTERN = /^SIL-[0-9A-F]{32}$/;
 const EXPIRY_OPTIONS = [
   { value: 24, labelKey: 'oneDay' },
@@ -91,7 +85,8 @@ export function InviteCodeCard({ seats }: InviteCodeCardProps) {
         cache: 'no-store',
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || t('inviteCode.loadError'));
+      if (!response.ok)
+        throw new Error(data.error || t('inviteCode.loadError'));
       setActiveInvites(Array.isArray(data.invites) ? data.invites : []);
     } catch (error) {
       const message =
@@ -153,10 +148,7 @@ export function InviteCodeCard({ seats }: InviteCodeCardProps) {
         throw new Error(data.error || t('inviteCode.generateError'));
 
       const value = String(data.inviteValue ?? '').toUpperCase();
-      if (
-        !INVITE_CODE_PATTERN.test(value) &&
-        !LINK_TOKEN_PATTERN.test(value)
-      ) {
+      if (!INVITE_CODE_PATTERN.test(value) && !LINK_TOKEN_PATTERN.test(value)) {
         throw new Error(t('inviteCode.invalidFormat'));
       }
 
@@ -273,7 +265,9 @@ export function InviteCodeCard({ seats }: InviteCodeCardProps) {
             }`}
           >
             <KeyRound className="size-5 shrink-0" aria-hidden="true" />
-            <span className="text-sm font-medium">{t('inviteCode.methodCode')}</span>
+            <span className="text-sm font-medium">
+              {t('inviteCode.methodCode')}
+            </span>
           </button>
           <button
             type="button"
@@ -286,7 +280,9 @@ export function InviteCodeCard({ seats }: InviteCodeCardProps) {
             }`}
           >
             <Link2 className="size-5 shrink-0" aria-hidden="true" />
-            <span className="text-sm font-medium">{t('inviteCode.methodLink')}</span>
+            <span className="text-sm font-medium">
+              {t('inviteCode.methodLink')}
+            </span>
           </button>
           <button
             type="button"
@@ -299,7 +295,9 @@ export function InviteCodeCard({ seats }: InviteCodeCardProps) {
             }`}
           >
             <QrCode className="size-5 shrink-0" aria-hidden="true" />
-            <span className="text-sm font-medium">{t('inviteCode.methodQr')}</span>
+            <span className="text-sm font-medium">
+              {t('inviteCode.methodQr')}
+            </span>
           </button>
         </div>
 
@@ -498,7 +496,11 @@ export function InviteCodeCard({ seats }: InviteCodeCardProps) {
           )}
 
           {loadingInvites ? (
-            <div className="flex items-center gap-2 py-3 text-xs text-zinc-500" role="status" aria-live="polite">
+            <div
+              className="flex items-center gap-2 py-3 text-xs text-zinc-500"
+              role="status"
+              aria-live="polite"
+            >
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />
               {t('inviteCode.loading')}
             </div>
@@ -549,7 +551,8 @@ export function InviteCodeCard({ seats }: InviteCodeCardProps) {
                       )}
                     </p>
                     <p className="mt-1 text-xs text-zinc-500">
-                      {t('inviteCode.expires')} {formatExpiry(activeInvite.expires_at)}
+                      {t('inviteCode.expires')}{' '}
+                      {formatExpiry(activeInvite.expires_at)}
                     </p>
                   </div>
                   <Button

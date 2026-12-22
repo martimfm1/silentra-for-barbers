@@ -4,7 +4,10 @@ import { readJsonObject } from '@/lib/security/request-validation';
 import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { normalizeText, UUID_PATTERN } from '@/lib/validation';
-import { estimateWaitMinutes, type WaitEstimateEntry } from '@/lib/walk-ins/estimate-wait';
+import {
+  estimateWaitMinutes,
+  type WaitEstimateEntry,
+} from '@/lib/walk-ins/estimate-wait';
 
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{32,128}$/;
 const RATE_LIMIT = 5;
@@ -97,18 +100,28 @@ async function POST__unobserved(request: Request, context: RouteContext) {
 
   const payload = await readJsonObject(request, {
     maxBytes: 4 * 1024,
-    allowedKeys: ['serviceId', 'professionalId', 'customerName', 'customerPhone', 'customerEmail'],
+    allowedKeys: [
+      'serviceId',
+      'professionalId',
+      'customerName',
+      'customerPhone',
+      'customerEmail',
+    ],
   });
   if (!payload.ok) return payload.response;
 
-  const serviceId = typeof payload.value.serviceId === 'string' ? payload.value.serviceId : '';
+  const serviceId =
+    typeof payload.value.serviceId === 'string' ? payload.value.serviceId : '';
   const professionalId =
-    typeof payload.value.professionalId === 'string' && payload.value.professionalId
+    typeof payload.value.professionalId === 'string' &&
+    payload.value.professionalId
       ? payload.value.professionalId
       : null;
   const customerName = normalizeText(payload.value.customerName, 120);
-  const customerPhone = normalizeText(payload.value.customerPhone, 30)?.replace(/\D/g, '') ?? null;
-  const customerEmail = normalizeText(payload.value.customerEmail, 254)?.toLowerCase() ?? null;
+  const customerPhone =
+    normalizeText(payload.value.customerPhone, 30)?.replace(/\D/g, '') ?? null;
+  const customerEmail =
+    normalizeText(payload.value.customerEmail, 254)?.toLowerCase() ?? null;
 
   if (
     !UUID_PATTERN.test(serviceId) ||
@@ -120,9 +133,12 @@ async function POST__unobserved(request: Request, context: RouteContext) {
     (customerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail))
   ) {
     return NextResponse.json(
-      { error: 'Confirma o serviço e preenche o nome e o telefone corretamente.' },
+      {
+        error:
+          'Confirma o serviço e preenche o nome e o telefone corretamente.',
+      },
       { status: 400 },
-      );
+    );
   }
 
   const allowed = await consumePublicRateLimit(
@@ -156,19 +172,26 @@ async function POST__unobserved(request: Request, context: RouteContext) {
       .maybeSingle();
   }
   if (serviceQuery.error || !serviceQuery.data) {
-    return NextResponse.json({ error: 'O serviço selecionado já não está disponível.' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'O serviço selecionado já não está disponível.' },
+      { status: 400 },
+    );
   }
 
   if (professionalId) {
-    const { data: professional, error: professionalError } = await resolved.admin
-      .from('professionals')
-      .select('id')
-      .eq('id', professionalId)
-      .eq('barbershop_id', resolved.barbershop.id)
-      .eq('active', true)
-      .maybeSingle();
+    const { data: professional, error: professionalError } =
+      await resolved.admin
+        .from('professionals')
+        .select('id')
+        .eq('id', professionalId)
+        .eq('barbershop_id', resolved.barbershop.id)
+        .eq('active', true)
+        .maybeSingle();
     if (professionalError || !professional) {
-      return NextResponse.json({ error: 'O profissional selecionado já não está disponível.' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'O profissional selecionado já não está disponível.' },
+        { status: 400 },
+      );
     }
   }
 
@@ -182,7 +205,10 @@ async function POST__unobserved(request: Request, context: RouteContext) {
     .gte('checked_in_at', duplicateSince)
     .maybeSingle();
   if (duplicateError) {
-    return NextResponse.json({ error: 'Não foi possível validar o check-in.' }, { status: 503 });
+    return NextResponse.json(
+      { error: 'Não foi possível validar o check-in.' },
+      { status: 503 },
+    );
   }
   if (duplicate) {
     return NextResponse.json(
@@ -214,7 +240,10 @@ async function POST__unobserved(request: Request, context: RouteContext) {
     );
   }
   if (insertError || !entry) {
-    return NextResponse.json({ error: 'Não foi possível concluir o check-in. Tenta novamente.' }, { status: 503 });
+    return NextResponse.json(
+      { error: 'Não foi possível concluir o check-in. Tenta novamente.' },
+      { status: 503 },
+    );
   }
 
   let position = 1;
@@ -232,24 +261,28 @@ async function POST__unobserved(request: Request, context: RouteContext) {
   }
 
   try {
-    const [{ data: activeEntries, error: queueError }, { data: qrConfig, error: qrConfigError }] =
-      await Promise.all([
-        resolved.admin
-          .from('walk_in_queue')
-          .select('id, professional_id, status, started_at, services(duration)')
-          .eq('barbershop_id', resolved.barbershop.id)
-          .in('status', ['waiting', 'called', 'in_service'])
-          .order('checked_in_at', { ascending: true })
-          .limit(100),
-        resolved.admin
-          .from('barbershop_checkin_qr')
-          .select('wait_time_adjustment_minutes')
-          .eq('barbershop_id', resolved.barbershop.id)
-          .maybeSingle(),
-      ]);
+    const [
+      { data: activeEntries, error: queueError },
+      { data: qrConfig, error: qrConfigError },
+    ] = await Promise.all([
+      resolved.admin
+        .from('walk_in_queue')
+        .select('id, professional_id, status, started_at, services(duration)')
+        .eq('barbershop_id', resolved.barbershop.id)
+        .in('status', ['waiting', 'called', 'in_service'])
+        .order('checked_in_at', { ascending: true })
+        .limit(100),
+      resolved.admin
+        .from('barbershop_checkin_qr')
+        .select('wait_time_adjustment_minutes')
+        .eq('barbershop_id', resolved.barbershop.id)
+        .maybeSingle(),
+    ]);
 
     if (!queueError && !qrConfigError && activeEntries) {
-      const currentIndex = activeEntries.findIndex((item) => item.id === entry.id);
+      const currentIndex = activeEntries.findIndex(
+        (item) => item.id === entry.id,
+      );
       if (currentIndex >= 0) {
         estimatedWaitMinutes = estimateWaitMinutes(
           activeEntries as WaitEstimateEntry[],

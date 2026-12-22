@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import { requirePlatformAdmin } from '@/lib/internal/platform-admin';
-import { readJsonObject, isBoundedString } from '@/lib/security/request-validation';
+import {
+  readJsonObject,
+  isBoundedString,
+} from '@/lib/security/request-validation';
 import { assertSameOrigin } from '@/services/billing/http';
 import { withApiObservability } from '@/lib/observability/api';
 
@@ -28,9 +31,7 @@ async function POST__unobserved(request: Request) {
       typeof parsed.value.action === 'string' ? parsed.value.action : '';
     const enabled = parsed.value.enabled;
     const reason =
-      typeof parsed.value.reason === 'string'
-        ? parsed.value.reason.trim()
-        : '';
+      typeof parsed.value.reason === 'string' ? parsed.value.reason.trim() : '';
 
     if (!UUID_RE.test(barbershopId)) {
       return NextResponse.json(
@@ -79,7 +80,10 @@ async function POST__unobserved(request: Request) {
         error.message.includes('INVALID_MODERATION_REASON')
       ) {
         return NextResponse.json(
-          { ok: false, error: 'Os dados da ação de moderação não são válidos.' },
+          {
+            ok: false,
+            error: 'Os dados da ação de moderação não são válidos.',
+          },
           { status: 400, headers: { 'Cache-Control': 'no-store' } },
         );
       }
@@ -98,7 +102,13 @@ async function POST__unobserved(request: Request) {
       );
     }
     const message = error instanceof Error ? error.message : '';
-    if (message.includes('CSRF_VALIDATION_FAILED') || (typeof error === 'object' && error !== null && 'code' in error && error.code === 'CSRF_VALIDATION_FAILED')) {
+    if (
+      message.includes('CSRF_VALIDATION_FAILED') ||
+      (typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        error.code === 'CSRF_VALIDATION_FAILED')
+    ) {
       return NextResponse.json(
         { ok: false, error: 'Pedido de origem não autorizado.' },
         { status: 403, headers: { 'Cache-Control': 'no-store' } },

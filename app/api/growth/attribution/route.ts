@@ -2,7 +2,10 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { randomUUID } from 'node:crypto';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
-import { COOKIE_CONSENT_COOKIE, parseCookieConsent } from '@/lib/privacy/cookie-consent';
+import {
+  COOKIE_CONSENT_COOKIE,
+  parseCookieConsent,
+} from '@/lib/privacy/cookie-consent';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -11,22 +14,33 @@ const VISITOR_COOKIE = 'silentra_growth_visitor';
 const MAX_AGE = 60 * 60 * 24 * 180;
 const GROWTH_ATTRIBUTION_RATE_LIMIT = 20;
 const GROWTH_ATTRIBUTION_RATE_WINDOW_SECONDS = 60 * 60;
-const TOUCH_KEYS = ['source', 'medium', 'campaign', 'content', 'term', 'referrer', 'landingPath', 'capturedAt'] as const;
+const TOUCH_KEYS = [
+  'source',
+  'medium',
+  'campaign',
+  'content',
+  'term',
+  'referrer',
+  'landingPath',
+  'capturedAt',
+] as const;
 
 type Touch = Record<(typeof TOUCH_KEYS)[number], string | null>;
 
 function normalizeTouch(value: unknown): Touch | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const record = value as Record<string, unknown>;
-  const capturedAtMs = typeof record.capturedAt === 'string'
-    ? Date.parse(record.capturedAt)
-    : Number.NaN;
+  const capturedAtMs =
+    typeof record.capturedAt === 'string'
+      ? Date.parse(record.capturedAt)
+      : Number.NaN;
   const now = Date.now();
   if (
     !Number.isFinite(capturedAtMs) ||
     capturedAtMs > now + 5 * 60_000 ||
     capturedAtMs < now - MAX_AGE * 1000
-  ) return null;
+  )
+    return null;
 
   const clean = (key: string, max: number): string | null => {
     const item = record[key];
@@ -36,7 +50,11 @@ function normalizeTouch(value: unknown): Touch | null {
   };
 
   const landingPath = clean('landingPath', 300);
-  if (!landingPath?.startsWith('/') || landingPath.includes('?') || landingPath.includes('#')) {
+  if (
+    !landingPath?.startsWith('/') ||
+    landingPath.includes('?') ||
+    landingPath.includes('#')
+  ) {
     return null;
   }
 
@@ -53,7 +71,10 @@ function normalizeTouch(value: unknown): Touch | null {
 }
 
 function consentAllowsMarketing(request: NextRequest) {
-  return parseCookieConsent(request.cookies.get(COOKIE_CONSENT_COOKIE)?.value)?.marketing === true;
+  return (
+    parseCookieConsent(request.cookies.get(COOKIE_CONSENT_COOKIE)?.value)
+      ?.marketing === true
+  );
 }
 
 function sameOrigin(request: NextRequest) {
@@ -71,7 +92,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: false }, { status: 403 });
   }
   if (!consentAllowsMarketing(request)) {
-    return NextResponse.json({ ok: false, reason: 'consent_required' }, { status: 403 });
+    return NextResponse.json(
+      { ok: false, reason: 'consent_required' },
+      { status: 403 },
+    );
   }
 
   let body: unknown;
@@ -106,12 +130,21 @@ export async function POST(request: NextRequest) {
       GROWTH_ATTRIBUTION_RATE_WINDOW_SECONDS,
     );
   } catch {
-    return NextResponse.json({ ok: false }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+    return NextResponse.json(
+      { ok: false },
+      { status: 503, headers: { 'Cache-Control': 'no-store' } },
+    );
   }
   if (!rateLimitAllowed) {
     return NextResponse.json(
       { ok: false, reason: 'rate_limited' },
-      { status: 429, headers: { 'Cache-Control': 'no-store', 'Retry-After': String(GROWTH_ATTRIBUTION_RATE_WINDOW_SECONDS) } },
+      {
+        status: 429,
+        headers: {
+          'Cache-Control': 'no-store',
+          'Retry-After': String(GROWTH_ATTRIBUTION_RATE_WINDOW_SECONDS),
+        },
+      },
     );
   }
 
@@ -127,7 +160,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: false }, { status: 503 });
   }
 
-  const preservedFirstTouch = (existing?.first_touch as Touch | null) ?? firstTouch;
+  const preservedFirstTouch =
+    (existing?.first_touch as Touch | null) ?? firstTouch;
   const values = {
     anonymous_id: visitorId,
     first_touch: preservedFirstTouch,
@@ -138,7 +172,10 @@ export async function POST(request: NextRequest) {
   };
 
   const result = existing
-    ? await admin.from('growth_attributions').update(values).eq('id', existing.id)
+    ? await admin
+        .from('growth_attributions')
+        .update(values)
+        .eq('id', existing.id)
     : await admin.from('growth_attributions').insert(values);
 
   if (result.error) {
@@ -146,7 +183,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: false }, { status: 503 });
   }
 
-  const response = NextResponse.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
+  const response = NextResponse.json(
+    { ok: true },
+    { headers: { 'Cache-Control': 'no-store' } },
+  );
   response.cookies.set(VISITOR_COOKIE, visitorId, {
     httpOnly: true,
     secure: request.nextUrl.protocol === 'https:',

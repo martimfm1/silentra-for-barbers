@@ -52,7 +52,6 @@ export async function recordAppointmentActivity(
   }
 }
 
-
 export type AppointmentNotificationChannel = 'email' | 'push';
 export type AppointmentNotificationStatus =
   | 'accepted'
@@ -86,7 +85,9 @@ export function classifyEmailDelivery(result: {
 }): 'accepted' | 'failed' | 'unknown' {
   if (result.success) return 'accepted';
   const errorCode = result.errorCode ?? '';
-  const httpStatus = Number(/^BREVO_HTTP_([0-9]{3})$/.exec(errorCode)?.[1] ?? 0);
+  const httpStatus = Number(
+    /^BREVO_HTTP_([0-9]{3})$/.exec(errorCode)?.[1] ?? 0,
+  );
   if (
     errorCode === 'BREVO_NETWORK_ERROR' ||
     !errorCode ||
@@ -160,11 +161,15 @@ export async function recordAppointmentNotificationDelivery(
       notificationType: input.type,
       notificationStatus: input.status,
       notificationProvider: input.provider,
-      notificationAttemptedCount: Math.max(0, Number(input.attemptedCount ?? 0) || 0),
+      notificationAttemptedCount: Math.max(
+        0,
+        Number(input.attemptedCount ?? 0) || 0,
+      ),
       notificationSentCount: Math.max(0, Number(input.sentCount ?? 0) || 0),
       notificationFailedCount: Math.max(0, Number(input.failedCount ?? 0) || 0),
       notificationSubscriptionCount:
-        input.subscriptionCount === null || input.subscriptionCount === undefined
+        input.subscriptionCount === null ||
+        input.subscriptionCount === undefined
           ? null
           : Math.max(0, Number(input.subscriptionCount) || 0),
       notificationErrorCode: safeErrorCode,
@@ -172,7 +177,6 @@ export async function recordAppointmentNotificationDelivery(
     },
   });
 }
-
 
 export function unknownCustomerWebPushDelivery(): CustomerWebPushDeliverySummary {
   return {

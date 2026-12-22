@@ -102,7 +102,9 @@ function getLisbonAppointmentParts(value: string) {
     minute: '2-digit',
     hourCycle: 'h23',
   }).formatToParts(date);
-  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  const values = Object.fromEntries(
+    parts.map((part) => [part.type, part.value]),
+  );
   return {
     date: `${values.year}-${values.month}-${values.day}`,
     minutes: Number(values.hour) * 60 + Number(values.minute),
@@ -123,9 +125,12 @@ export default function AgendaPage() {
   const [agendaLoadError, setAgendaLoadError] = useState<string | null>(null);
   const [calendarBlocksRefreshKey, setCalendarBlocksRefreshKey] = useState(0);
   const [bookingDialogOpen, setBookingDialogOpen] = useState(false);
-  const [completedAppointmentDialogOpen, setCompletedAppointmentDialogOpen] = useState(false);
+  const [completedAppointmentDialogOpen, setCompletedAppointmentDialogOpen] =
+    useState(false);
   const [blockDialogOpen, setBlockDialogOpen] = useState(false);
-  const [editingScheduleBlockId, setEditingScheduleBlockId] = useState<string | null>(null);
+  const [editingScheduleBlockId, setEditingScheduleBlockId] = useState<
+    string | null
+  >(null);
   const [selectedAppointment, setSelectedAppointment] =
     useState<Appointment | null>(null);
   const [search, setSearch] = useState('');
@@ -135,44 +140,49 @@ export default function AgendaPage() {
   const [todayOnly, setTodayOnly] = useState(false);
   const requestSequenceRef = useRef(0);
 
-  const fetchInitialData = useCallback(async (options?: { silent?: boolean }) => {
-    if (!barbershopId) return;
-    const requestId = ++requestSequenceRef.current;
-    if (!options?.silent) setLoadingInitial(true);
-    try {
-      const [appointmentsRes, servicesRes, professionalsRes, clientsRes] =
-        await Promise.all([
-          appointmentService.getAll(barbershopId),
-          servicesService.getAll(barbershopId),
-          professionalService.getAll(barbershopId),
-          appointmentService.getClients(barbershopId),
-        ]);
-      if (requestId !== requestSequenceRef.current) return;
-      if (appointmentsRes.error) throw appointmentsRes.error;
-      if (servicesRes.error) throw servicesRes.error;
-      if (professionalsRes.error) throw professionalsRes.error;
-      if (clientsRes.error) throw clientsRes.error;
-      const nextAppointments = appointmentsRes.data ?? [];
-      setAppointments(nextAppointments);
-      setSelectedAppointment((current) =>
-        current
-          ? nextAppointments.find((appointment) => appointment.id === current.id) ?? current
-          : current,
-      );
-      setServices(servicesRes.data ?? []);
-      setProfessionals(professionalsRes.data ?? []);
-      setClients(clientsRes.data ?? []);
-      setHasLoadedInitialData(true);
-      setAgendaLoadError(null);
-    } catch (error) {
-      if (requestId !== requestSequenceRef.current) return;
-      console.error('[Agenda Sync Error]:', error);
-      setAgendaLoadError(t('agenda.loadingError'));
-      if (!options?.silent) toast.error(t('agenda.loadingError'));
-    } finally {
-      if (requestId === requestSequenceRef.current) setLoadingInitial(false);
-    }
-  }, [barbershopId, t]);
+  const fetchInitialData = useCallback(
+    async (options?: { silent?: boolean }) => {
+      if (!barbershopId) return;
+      const requestId = ++requestSequenceRef.current;
+      if (!options?.silent) setLoadingInitial(true);
+      try {
+        const [appointmentsRes, servicesRes, professionalsRes, clientsRes] =
+          await Promise.all([
+            appointmentService.getAll(barbershopId),
+            servicesService.getAll(barbershopId),
+            professionalService.getAll(barbershopId),
+            appointmentService.getClients(barbershopId),
+          ]);
+        if (requestId !== requestSequenceRef.current) return;
+        if (appointmentsRes.error) throw appointmentsRes.error;
+        if (servicesRes.error) throw servicesRes.error;
+        if (professionalsRes.error) throw professionalsRes.error;
+        if (clientsRes.error) throw clientsRes.error;
+        const nextAppointments = appointmentsRes.data ?? [];
+        setAppointments(nextAppointments);
+        setSelectedAppointment((current) =>
+          current
+            ? (nextAppointments.find(
+                (appointment) => appointment.id === current.id,
+              ) ?? current)
+            : current,
+        );
+        setServices(servicesRes.data ?? []);
+        setProfessionals(professionalsRes.data ?? []);
+        setClients(clientsRes.data ?? []);
+        setHasLoadedInitialData(true);
+        setAgendaLoadError(null);
+      } catch (error) {
+        if (requestId !== requestSequenceRef.current) return;
+        console.error('[Agenda Sync Error]:', error);
+        setAgendaLoadError(t('agenda.loadingError'));
+        if (!options?.silent) toast.error(t('agenda.loadingError'));
+      } finally {
+        if (requestId === requestSequenceRef.current) setLoadingInitial(false);
+      }
+    },
+    [barbershopId, t],
+  );
 
   useEffect(() => {
     if (isLoadingBarbershop) return;
@@ -214,21 +224,28 @@ export default function AgendaPage() {
       cache: 'no-store',
       headers: { Accept: 'application/json' },
     })
-      .then(async (response) => response.ok ? response.json() : null)
+      .then(async (response) => (response.ok ? response.json() : null))
       .then((payload) => {
         if (!active) return;
         const nextLocations = Array.isArray(payload?.locations)
-          ? payload.locations.filter((location: unknown): location is LocationOption =>
-              Boolean(location && typeof location === 'object' &&
-                typeof (location as LocationOption).id === 'string' &&
-                typeof (location as LocationOption).name === 'string'))
+          ? payload.locations.filter(
+              (location: unknown): location is LocationOption =>
+                Boolean(
+                  location &&
+                  typeof location === 'object' &&
+                  typeof (location as LocationOption).id === 'string' &&
+                  typeof (location as LocationOption).name === 'string',
+                ),
+            )
           : [];
         setLocations(nextLocations);
       })
       .catch(() => {
         if (active) setLocations([]);
       });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [barbershopId]);
 
   const [formData, setFormData] = useState<BookingFormData>({
@@ -249,9 +266,10 @@ export default function AgendaPage() {
 
   useEffect(() => {
     if (formData.location_id || locations.length === 0) return;
-    const defaultLocation = locationFilterId !== 'all'
-      ? locations.find((location) => location.id === locationFilterId)
-      : locations.find((location) => location.is_default) ?? locations[0];
+    const defaultLocation =
+      locationFilterId !== 'all'
+        ? locations.find((location) => location.id === locationFilterId)
+        : (locations.find((location) => location.is_default) ?? locations[0]);
     if (defaultLocation) {
       setFormData((previous) => ({
         ...previous,
@@ -319,7 +337,8 @@ export default function AgendaPage() {
       num_phone: client.num_phone ?? '',
       email: client.email ?? '',
       service_id: '',
-      location_id: locations.find((location) => location.is_default)?.id ??
+      location_id:
+        locations.find((location) => location.is_default)?.id ??
         (locations.length === 1 ? locations[0].id : ''),
       birth_date: client.birth_date ?? '',
     });
@@ -336,7 +355,9 @@ export default function AgendaPage() {
         clientId: formData.clientId || '',
         serviceId: formData.service_id,
         locationId: formData.location_id,
-        timeZone: locations.find((location) => location.id === formData.location_id)?.timezone || 'Europe/Lisbon',
+        timeZone:
+          locations.find((location) => location.id === formData.location_id)
+            ?.timezone || 'Europe/Lisbon',
         professionalId: selectedProfessionalId,
         date: selectedDate,
         time: selectedTime,
@@ -402,11 +423,13 @@ export default function AgendaPage() {
   }, [appointments, todayAppointments]);
 
   const locationScopedAppointments = useMemo(
-    () => appointments.filter((appointment) =>
-      locationFilterId === 'all' ||
-      !appointment.location_id ||
-      appointment.location_id === locationFilterId
-    ),
+    () =>
+      appointments.filter(
+        (appointment) =>
+          locationFilterId === 'all' ||
+          !appointment.location_id ||
+          appointment.location_id === locationFilterId,
+      ),
     [appointments, locationFilterId],
   );
 
@@ -418,7 +441,8 @@ export default function AgendaPage() {
             locationFilterId !== 'all' &&
             appointment.location_id &&
             appointment.location_id !== locationFilterId
-          ) return false;
+          )
+            return false;
           if (todayOnly && !sameLocalDay(appointment.date_hour, now))
             return false;
           if (statusFilter !== 'all' && appointment.status !== statusFilter)
@@ -434,7 +458,9 @@ export default function AgendaPage() {
             appointment.users?.name_complete,
             appointment.users?.num_phone,
             appointment.users?.email,
-            appointment.appointment_service_items?.map((item) => item.service_name).join(' + ') || appointment.services?.name,
+            appointment.appointment_service_items
+              ?.map((item) => item.service_name)
+              .join(' + ') || appointment.services?.name,
             appointment.professionals?.name,
             appointment.locations?.name,
             appointment.locations?.address,
@@ -445,7 +471,15 @@ export default function AgendaPage() {
           (a, b) =>
             new Date(a.date_hour).getTime() - new Date(b.date_hour).getTime(),
         ),
-    [appointments, locale, locationFilterId, now, search, statusFilter, todayOnly],
+    [
+      appointments,
+      locale,
+      locationFilterId,
+      now,
+      search,
+      statusFilter,
+      todayOnly,
+    ],
   );
 
   const handleRescheduleAppointment = useCallback(
@@ -466,7 +500,10 @@ export default function AgendaPage() {
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              date, time, serviceId, professionalId,
+              date,
+              time,
+              serviceId,
+              professionalId,
               locationId: locationId || null,
               reason,
             }),
@@ -541,21 +578,27 @@ export default function AgendaPage() {
 
   const handleCreateBlock = useCallback(
     async (event?: Parameters<typeof createBlockAction>[0]) => {
-      const { professional_id, start_date, start_time, end_time } = blockFormData;
-      const startMinutes = Number(start_time.slice(0, 2)) * 60 + Number(start_time.slice(3, 5));
-      const endMinutes = Number(end_time.slice(0, 2)) * 60 + Number(end_time.slice(3, 5));
+      const { professional_id, start_date, start_time, end_time } =
+        blockFormData;
+      const startMinutes =
+        Number(start_time.slice(0, 2)) * 60 + Number(start_time.slice(3, 5));
+      const endMinutes =
+        Number(end_time.slice(0, 2)) * 60 + Number(end_time.slice(3, 5));
       const conflicts = appointments.filter((appointment) => {
-        if (!['pending', 'scheduled'].includes(appointment.status)) return false;
+        if (!['pending', 'scheduled'].includes(appointment.status))
+          return false;
         const parts = getLisbonAppointmentParts(appointment.date_hour);
         if (!parts || parts.date !== start_date) return false;
         if (
           professional_id &&
           appointment.professional_id &&
           appointment.professional_id !== professional_id
-        ) return false;
+        )
+          return false;
         const appointmentStart = parts.minutes;
         const appointmentEnd =
-          appointmentStart + Math.max(1, Number(appointment.duration_minutes ?? 30));
+          appointmentStart +
+          Math.max(1, Number(appointment.duration_minutes ?? 30));
         return appointmentStart < endMinutes && appointmentEnd > startMinutes;
       });
 
@@ -574,7 +617,8 @@ export default function AgendaPage() {
             return `• ${time} · ${client}`;
           })
           .join('\n');
-        const moreCount = conflicts.length > 8 ? `\n… +${conflicts.length - 8}` : '';
+        const moreCount =
+          conflicts.length > 8 ? `\n… +${conflicts.length - 8}` : '';
         const confirmed = window.confirm(
           (locale === 'en'
             ? `This block overlaps ${conflicts.length} active booking(s):\n\n`
@@ -643,9 +687,12 @@ export default function AgendaPage() {
   );
 
   const handleOpenCreateBlock = useCallback(() => {
-    const defaultLocationId = locationFilterId !== 'all'
-      ? locationFilterId
-      : (locations.find((location) => location.is_default)?.id ?? locations[0]?.id ?? '');
+    const defaultLocationId =
+      locationFilterId !== 'all'
+        ? locationFilterId
+        : (locations.find((location) => location.is_default)?.id ??
+          locations[0]?.id ??
+          '');
     setEditingScheduleBlockId(null);
     setBlockFormData({
       professional_id: '',
@@ -698,14 +745,20 @@ export default function AgendaPage() {
         );
         const payload = await response.json().catch(() => ({}));
         if (!response.ok || payload.success !== true) {
-          throw new Error(payload.error || 'Não foi possível cancelar a série.');
+          throw new Error(
+            payload.error || 'Não foi possível cancelar a série.',
+          );
         }
         const count = Number(payload.cancelledCount || 0);
         toast.success(t('agenda.bookingSeriesCancelled', { count }));
         await fetchInitialData();
         return true;
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : 'Não foi possível cancelar a série.');
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : 'Não foi possível cancelar a série.',
+        );
         return false;
       }
     },
@@ -837,15 +890,28 @@ export default function AgendaPage() {
             <AgendaCalendarView
               appointments={locationScopedAppointments}
               locationFilterId={locationFilterId}
-              locationTimeZone={locations.find((location) => location.id === locationFilterId)?.timezone || 'Europe/Lisbon'}
-              locationConfig={locations.find((location) => location.id === locationFilterId) ?? undefined}
+              locationTimeZone={
+                locations.find((location) => location.id === locationFilterId)
+                  ?.timezone || 'Europe/Lisbon'
+              }
+              locationConfig={
+                locations.find(
+                  (location) => location.id === locationFilterId,
+                ) ?? undefined
+              }
               appointmentsLoading={loadingInitial}
               blocksRefreshKey={calendarBlocksRefreshKey}
-              professionals={locationFilterId === 'all'
-                ? professionals
-                : professionals.filter((professional) =>
-                    locations.find((location) => location.id === locationFilterId)?.professional_ids?.includes(professional.id) === true
-                  )}
+              professionals={
+                locationFilterId === 'all'
+                  ? professionals
+                  : professionals.filter(
+                      (professional) =>
+                        locations
+                          .find((location) => location.id === locationFilterId)
+                          ?.professional_ids?.includes(professional.id) ===
+                        true,
+                    )
+              }
               onAppointmentClick={setSelectedAppointment}
               onEditBlock={(block) => {
                 setEditingScheduleBlockId(block.id);
@@ -866,246 +932,266 @@ export default function AgendaPage() {
         ) : null}
 
         <div className={isCalendarView ? 'hidden' : ''}>
-        {loadingInitial ? (
-          <div className="mt-5">
-            <AgendaLinesSkeleton />
-          </div>
-        ) : hasLoadedInitialData ? (
-          <>
-            <section
-              className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-5 sm:grid-cols-3 sm:gap-3 xl:grid-cols-5"
-              aria-label={
-                locale === 'en' ? 'Booking overview' : 'Resumo das marcações'
-              }
-            >
-              {[
-                [
-                  locale === 'en' ? 'Today' : 'Hoje',
-                  metrics.today,
-                  CalendarDays,
-                  'text-emerald-300',
-                ],
-                [
-                  t('agenda.upcomingToday'),
-                  metrics.upcomingToday,
-                  Clock3,
-                  'text-sky-300',
-                ],
-                [
-                  locale === 'en' ? 'To confirm' : 'Por confirmar',
-                  metrics.pending,
-                  Clock3,
-                  'text-amber-300',
-                ],
-                [
-                  locale === 'en' ? 'Completed' : 'Concluídas',
-                  metrics.completed,
-                  CheckCircle2,
-                  'text-violet-300',
-                ],
-                [
-                  locale === 'en' ? 'Cancelled' : 'Canceladas',
-                  metrics.cancelled,
-                  XCircle,
-                  'text-rose-300',
-                ],
-              ].map(([label, value, Icon, iconClass]) => {
-                const MetricIcon = Icon as typeof CalendarDays;
-                return (
-                  <div
-                    key={label as string}
-                    className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.025] p-3.5 backdrop-blur-md sm:p-4"
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <span
-                        className={`flex size-9 items-center justify-center rounded-xl bg-white/[0.04] ${iconClass}`}
-                      >
-                        <MetricIcon className="size-4" aria-hidden="true" />
-                      </span>
-                      <span className="text-2xl font-semibold tracking-tight text-zinc-50">
-                        {value as number}
-                      </span>
-                    </div>
-                    <p className="mt-3 text-xs font-medium text-zinc-400">
-                      {label as string}
-                    </p>
-                  </div>
-                );
-              })}
-            </section>
-            <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-white/[0.075] bg-black/20 p-3 backdrop-blur-xl lg:flex-row lg:items-center">
-              {locations.length > 1 ? (
-                <label className="flex min-w-0 flex-col gap-1 text-[10px] font-medium text-zinc-500 lg:w-56">
-                  {locale === 'en' ? 'Location' : 'Localização'}
-                  <select
-                    value={locationFilterId}
-                    onChange={(event) => setLocationFilterId(event.target.value)}
-                    className="min-h-11 w-full rounded-xl border border-white/10 bg-zinc-950 px-3 text-xs font-medium text-zinc-100 outline-none transition focus:border-emerald-300/50"
-                    aria-label={locale === 'en' ? 'Filter bookings by location' : 'Filtrar marcações por localização'}
-                  >
-                    <option value="all">{locale === 'en' ? 'All locations' : 'Todas as localizações'}</option>
-                    {locations.filter((location) => location.active !== false).map((location) => (
-                      <option key={location.id} value={location.id}>{location.name}</option>
-                    ))}
-                  </select>
-                </label>
-              ) : null}
-              <div className="relative min-w-0 flex-1">
-                <Search
-                  className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600"
-                  aria-hidden="true"
-                />
-                <input
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                  placeholder={t('agenda.searchPlaceholder')}
-                  className="min-h-11 w-full rounded-xl border border-white/10 bg-white/[0.03] pl-9 text-sm text-zinc-100 outline-none focus:border-emerald-400/30"
-                  aria-label={
-                    locale === 'en' ? 'Search bookings' : 'Pesquisar marcações'
-                  }
-                />
-              </div>
-              <div
-                className="silentra-mask-fade-x flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                role="tablist"
-                aria-label={t('agenda.filterStatus')}
-              >
-                {STATUS_FILTERS.map((filter) => (
-                  <button
-                    key={filter.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={statusFilter === filter.id}
-                    onClick={() => setStatusFilter(filter.id)}
-                    className={`min-h-10 shrink-0 rounded-xl border px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${statusFilter === filter.id ? 'border-emerald-400/30 bg-emerald-400/[0.1] text-emerald-200' : 'border-white/10 bg-white/[0.02] text-zinc-500 hover:bg-white/[0.05] hover:text-zinc-300'}`}
-                  >
-                    <span>{t(filter.label)}</span>
-                    <span className="rounded-md bg-black/15 px-1.5 py-0.5 text-[10px] tabular-nums opacity-75">
-                      {filter.id === 'all'
-                        ? appointments.length
-                        : metrics[filter.id]}
-                    </span>
-                  </button>
-                ))}
-              </div>
-              <button
-                type="button"
-                onClick={() => setTodayOnly((value) => !value)}
-                aria-pressed={todayOnly}
-                className={`min-h-10 shrink-0 rounded-xl border px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${todayOnly ? 'border-sky-400/30 bg-sky-400/[0.08] text-sky-200' : 'border-white/10 bg-white/[0.02] text-zinc-500 hover:bg-white/[0.05]'}`}
-              >
-                {locale === 'en' ? 'Today only' : 'Apenas hoje'}
-              </button>
+          {loadingInitial ? (
+            <div className="mt-5">
+              <AgendaLinesSkeleton />
             </div>
-            <div className="mt-4 space-y-4">
+          ) : hasLoadedInitialData ? (
+            <>
               <section
-                className="silentra-section-block overflow-hidden"
-                aria-labelledby="agenda-list-title"
+                className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-5 sm:grid-cols-3 sm:gap-3 xl:grid-cols-5"
+                aria-label={
+                  locale === 'en' ? 'Booking overview' : 'Resumo das marcações'
+                }
               >
-                <div className="flex flex-col gap-3 border-b border-white/[0.075] p-4 sm:flex-row sm:items-end sm:justify-between sm:px-6 sm:py-5">
-                  <div>
-                    <p className="silentra-eyebrow mb-0">
-                      {t('agenda.eyebrow')}
-                    </p>
-                    <h2
-                      id="agenda-list-title"
-                      className="mt-1 text-xl font-semibold tracking-[-0.03em] text-zinc-50 sm:text-2xl"
+                {[
+                  [
+                    locale === 'en' ? 'Today' : 'Hoje',
+                    metrics.today,
+                    CalendarDays,
+                    'text-emerald-300',
+                  ],
+                  [
+                    t('agenda.upcomingToday'),
+                    metrics.upcomingToday,
+                    Clock3,
+                    'text-sky-300',
+                  ],
+                  [
+                    locale === 'en' ? 'To confirm' : 'Por confirmar',
+                    metrics.pending,
+                    Clock3,
+                    'text-amber-300',
+                  ],
+                  [
+                    locale === 'en' ? 'Completed' : 'Concluídas',
+                    metrics.completed,
+                    CheckCircle2,
+                    'text-violet-300',
+                  ],
+                  [
+                    locale === 'en' ? 'Cancelled' : 'Canceladas',
+                    metrics.cancelled,
+                    XCircle,
+                    'text-rose-300',
+                  ],
+                ].map(([label, value, Icon, iconClass]) => {
+                  const MetricIcon = Icon as typeof CalendarDays;
+                  return (
+                    <div
+                      key={label as string}
+                      className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.025] p-3.5 backdrop-blur-md sm:p-4"
                     >
-                      {t('agenda.title')}
-                    </h2>
-                    <p className="mt-1 text-sm leading-6 text-zinc-500">
-                      {locale === 'en'
-                        ? 'Search, filter and open the booking that needs your attention.'
-                        : 'Pesquisa, filtra e abre rapidamente a marcação que precisa da tua atenção.'}
-                    </p>
-                  </div>
-                  <span className="silentra-pill w-fit border border-white/10 bg-white/[0.035] px-3 py-1.5 text-xs font-medium text-zinc-400">
-                    {orderedAppointments.length}{' '}
-                    {locale === 'en'
-                      ? orderedAppointments.length === 1
-                        ? 'result'
-                        : 'results'
-                      : orderedAppointments.length === 1
-                        ? 'resultado'
-                        : 'resultados'}
-                  </span>
-                </div>
-                {orderedAppointments.length === 0 ? (
-                  <div className="m-4 rounded-3xl border border-dashed border-white/10 bg-white/[0.015] px-5 py-12 text-center sm:m-6">
-                    <div className="mx-auto flex size-12 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.06] text-emerald-300">
-                      <Sparkles className="size-5" aria-hidden="true" />
+                      <div className="flex items-center justify-between gap-3">
+                        <span
+                          className={`flex size-9 items-center justify-center rounded-xl bg-white/[0.04] ${iconClass}`}
+                        >
+                          <MetricIcon className="size-4" aria-hidden="true" />
+                        </span>
+                        <span className="text-2xl font-semibold tracking-tight text-zinc-50">
+                          {value as number}
+                        </span>
+                      </div>
+                      <p className="mt-3 text-xs font-medium text-zinc-400">
+                        {label as string}
+                      </p>
                     </div>
-                    <h2 className="mt-4 text-base font-semibold text-zinc-100">
-                      {search || statusFilter !== 'all' || todayOnly
-                        ? t('agenda.noMatches')
-                        : t('agenda.emptyTitle')}
-                    </h2>
-                    <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-zinc-500">
-                      {search || statusFilter !== 'all' || todayOnly
-                        ? locale === 'en'
-                          ? 'Try clearing your search or choosing another status.'
-                          : 'Experimenta limpar a pesquisa ou escolher outro estado.'
-                        : t('agenda.emptySubtitle')}
-                    </p>
-                    {search || statusFilter !== 'all' || todayOnly ? (
-                      <Button
-                        variant="outline"
-                        className="mt-5"
-                        onClick={() => {
-                          setSearch('');
-                          setStatusFilter('all');
-                          setTodayOnly(false);
-                        }}
+                  );
+                })}
+              </section>
+              <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-white/[0.075] bg-black/20 p-3 backdrop-blur-xl lg:flex-row lg:items-center">
+                {locations.length > 1 ? (
+                  <label className="flex min-w-0 flex-col gap-1 text-[10px] font-medium text-zinc-500 lg:w-56">
+                    {locale === 'en' ? 'Location' : 'Localização'}
+                    <select
+                      value={locationFilterId}
+                      onChange={(event) =>
+                        setLocationFilterId(event.target.value)
+                      }
+                      className="min-h-11 w-full rounded-xl border border-white/10 bg-zinc-950 px-3 text-xs font-medium text-zinc-100 outline-none transition focus:border-emerald-300/50"
+                      aria-label={
+                        locale === 'en'
+                          ? 'Filter bookings by location'
+                          : 'Filtrar marcações por localização'
+                      }
+                    >
+                      <option value="all">
+                        {locale === 'en'
+                          ? 'All locations'
+                          : 'Todas as localizações'}
+                      </option>
+                      {locations
+                        .filter((location) => location.active !== false)
+                        .map((location) => (
+                          <option key={location.id} value={location.id}>
+                            {location.name}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                ) : null}
+                <div className="relative min-w-0 flex-1">
+                  <Search
+                    className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600"
+                    aria-hidden="true"
+                  />
+                  <input
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    placeholder={t('agenda.searchPlaceholder')}
+                    className="min-h-11 w-full rounded-xl border border-white/10 bg-white/[0.03] pl-9 text-sm text-zinc-100 outline-none focus:border-emerald-400/30"
+                    aria-label={
+                      locale === 'en'
+                        ? 'Search bookings'
+                        : 'Pesquisar marcações'
+                    }
+                  />
+                </div>
+                <div
+                  className="silentra-mask-fade-x flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                  role="tablist"
+                  aria-label={t('agenda.filterStatus')}
+                >
+                  {STATUS_FILTERS.map((filter) => (
+                    <button
+                      key={filter.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={statusFilter === filter.id}
+                      onClick={() => setStatusFilter(filter.id)}
+                      className={`min-h-10 shrink-0 rounded-xl border px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${statusFilter === filter.id ? 'border-emerald-400/30 bg-emerald-400/[0.1] text-emerald-200' : 'border-white/10 bg-white/[0.02] text-zinc-500 hover:bg-white/[0.05] hover:text-zinc-300'}`}
+                    >
+                      <span>{t(filter.label)}</span>
+                      <span className="rounded-md bg-black/15 px-1.5 py-0.5 text-[10px] tabular-nums opacity-75">
+                        {filter.id === 'all'
+                          ? appointments.length
+                          : metrics[filter.id]}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setTodayOnly((value) => !value)}
+                  aria-pressed={todayOnly}
+                  className={`min-h-10 shrink-0 rounded-xl border px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${todayOnly ? 'border-sky-400/30 bg-sky-400/[0.08] text-sky-200' : 'border-white/10 bg-white/[0.02] text-zinc-500 hover:bg-white/[0.05]'}`}
+                >
+                  {locale === 'en' ? 'Today only' : 'Apenas hoje'}
+                </button>
+              </div>
+              <div className="mt-4 space-y-4">
+                <section
+                  className="silentra-section-block overflow-hidden"
+                  aria-labelledby="agenda-list-title"
+                >
+                  <div className="flex flex-col gap-3 border-b border-white/[0.075] p-4 sm:flex-row sm:items-end sm:justify-between sm:px-6 sm:py-5">
+                    <div>
+                      <p className="silentra-eyebrow mb-0">
+                        {t('agenda.eyebrow')}
+                      </p>
+                      <h2
+                        id="agenda-list-title"
+                        className="mt-1 text-xl font-semibold tracking-[-0.03em] text-zinc-50 sm:text-2xl"
                       >
-                        {locale === 'en' ? 'Clear filters' : 'Limpar filtros'}
-                      </Button>
-                    ) : (
-                      <Button
-                        onClick={() =>
-                          window.dispatchEvent(new Event('silentra:open-create-booking'))
-                        }
-                        className="mt-5 bg-zinc-50 text-zinc-950 hover:bg-white"
-                      >
-                        <Plus className="size-4" aria-hidden="true" />
-                        {t('agenda.createFirst')}
-                      </Button>
-                    )}
+                        {t('agenda.title')}
+                      </h2>
+                      <p className="mt-1 text-sm leading-6 text-zinc-500">
+                        {locale === 'en'
+                          ? 'Search, filter and open the booking that needs your attention.'
+                          : 'Pesquisa, filtra e abre rapidamente a marcação que precisa da tua atenção.'}
+                      </p>
+                    </div>
+                    <span className="silentra-pill w-fit border border-white/10 bg-white/[0.035] px-3 py-1.5 text-xs font-medium text-zinc-400">
+                      {orderedAppointments.length}{' '}
+                      {locale === 'en'
+                        ? orderedAppointments.length === 1
+                          ? 'result'
+                          : 'results'
+                        : orderedAppointments.length === 1
+                          ? 'resultado'
+                          : 'resultados'}
+                    </span>
                   </div>
-                ) : (
-                  <>
-                    <div className="grid gap-3 px-3 py-3 sm:grid-cols-2 sm:px-4 xl:hidden">
-                      {orderedAppointments.map((appointment) => (
-                        <AppointmentMobileCard
-                          key={appointment.id}
-                          appointment={appointment}
+                  {orderedAppointments.length === 0 ? (
+                    <div className="m-4 rounded-3xl border border-dashed border-white/10 bg-white/[0.015] px-5 py-12 text-center sm:m-6">
+                      <div className="mx-auto flex size-12 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.06] text-emerald-300">
+                        <Sparkles className="size-5" aria-hidden="true" />
+                      </div>
+                      <h2 className="mt-4 text-base font-semibold text-zinc-100">
+                        {search || statusFilter !== 'all' || todayOnly
+                          ? t('agenda.noMatches')
+                          : t('agenda.emptyTitle')}
+                      </h2>
+                      <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-zinc-500">
+                        {search || statusFilter !== 'all' || todayOnly
+                          ? locale === 'en'
+                            ? 'Try clearing your search or choosing another status.'
+                            : 'Experimenta limpar a pesquisa ou escolher outro estado.'
+                          : t('agenda.emptySubtitle')}
+                      </p>
+                      {search || statusFilter !== 'all' || todayOnly ? (
+                        <Button
+                          variant="outline"
+                          className="mt-5"
+                          onClick={() => {
+                            setSearch('');
+                            setStatusFilter('all');
+                            setTodayOnly(false);
+                          }}
+                        >
+                          {locale === 'en' ? 'Clear filters' : 'Limpar filtros'}
+                        </Button>
+                      ) : (
+                        <Button
+                          onClick={() =>
+                            window.dispatchEvent(
+                              new Event('silentra:open-create-booking'),
+                            )
+                          }
+                          className="mt-5 bg-zinc-50 text-zinc-950 hover:bg-white"
+                        >
+                          <Plus className="size-4" aria-hidden="true" />
+                          {t('agenda.createFirst')}
+                        </Button>
+                      )}
+                    </div>
+                  ) : (
+                    <>
+                      <div className="grid gap-3 px-3 py-3 sm:grid-cols-2 sm:px-4 xl:hidden">
+                        {orderedAppointments.map((appointment) => (
+                          <AppointmentMobileCard
+                            key={appointment.id}
+                            appointment={appointment}
+                            locale={locale}
+                            onDetails={() =>
+                              setSelectedAppointment(appointment)
+                            }
+                            {...actionProps}
+                          />
+                        ))}
+                      </div>
+                      <div className="hidden xl:block">
+                        <AppointmentsTable
+                          appointments={orderedAppointments}
                           locale={locale}
-                          onDetails={() => setSelectedAppointment(appointment)}
+                          onDetails={setSelectedAppointment}
                           {...actionProps}
                         />
-                      ))}
-                    </div>
-                    <div className="hidden xl:block">
-                      <AppointmentsTable
-                        appointments={orderedAppointments}
-                        locale={locale}
-                        onDetails={setSelectedAppointment}
-                        {...actionProps}
-                      />
-                    </div>
-                  </>
+                      </div>
+                    </>
+                  )}
+                </section>
+                {appointments.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2 px-1 text-xs text-zinc-600">
+                    <Users className="size-3.5" aria-hidden="true" />
+                    {clients.length} {t('agenda.clientsAvailable')} ·{' '}
+                    {services.length} {t('agenda.servicesAvailable')} ·{' '}
+                    {professionals.length} {t('agenda.barbersAvailable')}
+                  </div>
                 )}
-              </section>
-              {appointments.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2 px-1 text-xs text-zinc-600">
-                  <Users className="size-3.5" aria-hidden="true" />
-                  {clients.length} {t('agenda.clientsAvailable')} ·{' '}
-                  {services.length} {t('agenda.servicesAvailable')} ·{' '}
-                  {professionals.length} {t('agenda.barbersAvailable')}
-                </div>
-              )}
-            </div>
-          </>
-        ) : null}
+              </div>
+            </>
+          ) : null}
         </div>
       </div>
       <div className="mx-auto mt-8 w-full max-w-7xl space-y-5 px-1">
@@ -1153,9 +1239,12 @@ export default function AgendaPage() {
                 num_phone: '',
                 email: '',
                 service_id: '',
-                location_id: locationFilterId !== 'all'
-                  ? locationFilterId
-                  : (locations.find((location) => location.is_default)?.id ?? locations[0]?.id ?? ''),
+                location_id:
+                  locationFilterId !== 'all'
+                    ? locationFilterId
+                    : (locations.find((location) => location.is_default)?.id ??
+                      locations[0]?.id ??
+                      ''),
                 birth_date: '',
               });
               setSelectedProfessionalId('');
@@ -1179,15 +1268,23 @@ export default function AgendaPage() {
       <Dialog open={blockDialogOpen} onOpenChange={setBlockDialogOpen}>
         <DialogContent className="w-[calc(100%-1rem)] max-h-[calc(100dvh-1rem)] max-w-xl overflow-y-auto border-white/10 bg-zinc-950 p-2 shadow-[0_24px_100px_rgba(0,0,0,0.65)] sm:w-[calc(100%-2rem)] sm:max-h-[min(92dvh,760px)] sm:p-3">
           <DialogTitle className="sr-only">
-            {editingScheduleBlockId ? t('agenda.editBlock') : t('agenda.blockTime')}
+            {editingScheduleBlockId
+              ? t('agenda.editBlock')
+              : t('agenda.blockTime')}
           </DialogTitle>
           <DialogDescription className="sr-only">
-            {editingScheduleBlockId ? t('agenda.editBlockDescription') : t('agenda.blockTimeDescription')}
+            {editingScheduleBlockId
+              ? t('agenda.editBlockDescription')
+              : t('agenda.blockTimeDescription')}
           </DialogDescription>
           <BlockScheduleForm
             professionals={professionals}
             locations={locations
-              .filter((location) => location.active !== false || location.id === blockFormData.location_id)
+              .filter(
+                (location) =>
+                  location.active !== false ||
+                  location.id === blockFormData.location_id,
+              )
               .map(({ id, name }) => ({ id, name }))}
             loading={loadingAppointments}
             editing={Boolean(editingScheduleBlockId)}

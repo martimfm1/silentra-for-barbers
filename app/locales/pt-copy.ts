@@ -50,7 +50,8 @@ export const ptCopy = {
     namePlaceholder: 'Ex.: João Silva',
     mobile: 'Telemóvel',
     email: 'Email do cliente (opcional)',
-    emailHelp: 'Opcional. Sem email, não serão enviados avisos por email ao cliente.',
+    emailHelp:
+      'Opcional. Sem email, não serão enviados avisos por email ao cliente.',
     emailPlaceholder: 'cliente@email.com',
     birthDate: 'Data de nascimento',
     serviceAndProfessional: 'Serviço e profissional',
@@ -90,7 +91,8 @@ export const ptCopy = {
     generateError: 'Não foi possível gerar o convite.',
     invalidFormat: 'O convite gerado tem um formato inválido.',
     loadError: 'Não foi possível carregar os convites ativos.',
-    loadErrorHint: 'A lista não foi confirmada. Tenta novamente antes de assumires que um convite está ativo ou foi removido.',
+    loadErrorHint:
+      'A lista não foi confirmada. Tenta novamente antes de assumires que um convite está ativo ou foi removido.',
     retry: 'Tentar novamente',
     revokeError: 'Não foi possível revogar este convite.',
     qrError: 'Não foi possível gerar o QR code.',
@@ -100,7 +102,8 @@ export const ptCopy = {
     linkCopied: 'Link copiado.',
     revoked: 'Convite revogado.',
     title: 'Convidar para a equipa',
-    description: 'Escolhe como queres partilhar o convite. Todos os métodos usam a mesma validação segura.',
+    description:
+      'Escolhe como queres partilhar o convite. Todos os métodos usam a mesma validação segura.',
     limitReached: 'Limite da equipa atingido',
     noSeats: 'Não existem lugares disponíveis no plano atual.',
     generate: 'Gerar convite',
@@ -114,7 +117,8 @@ export const ptCopy = {
     threeDays: '3 dias',
     sevenDays: '7 dias',
     copyCode: 'Copiar código',
-    linkDescription: 'Quem abrir este link entra diretamente no passo de adesão à equipa.',
+    linkDescription:
+      'Quem abrir este link entra diretamente no passo de adesão à equipa.',
     copyLink: 'Copiar link',
     share: 'Partilhar',
     shareTitle: 'Convite para a equipa · Silentra',
@@ -127,7 +131,8 @@ export const ptCopy = {
     loading: 'A carregar convites…',
     empty: 'Não existem convites ativos de momento.',
     revoke: 'Revogar',
-    singleUseSecurity: 'Cada convite só pode ser utilizado uma vez. Podes revogá-lo a qualquer momento antes de ser aceite.',
+    singleUseSecurity:
+      'Cada convite só pode ser utilizado uma vez. Podes revogá-lo a qualquer momento antes de ser aceite.',
   },
   teamMembers: {
     roles: {
@@ -364,7 +369,8 @@ export const ptCopy = {
     description:
       'Mantém os contactos essenciais organizados. O histórico cresce com as marcações.',
     loadError: 'Não foi possível carregar os clientes. Tenta novamente.',
-    previousResultsHint: 'Os resultados anteriores continuam visíveis. Volta a tentar para carregar a pesquisa atual.',
+    previousResultsHint:
+      'Os resultados anteriores continuam visíveis. Volta a tentar para carregar a pesquisa atual.',
     loading: 'A carregar clientes',
     editTitle: 'Editar cliente',
     name: 'Nome',
@@ -491,10 +497,13 @@ export const ptCopy = {
     loadStateError: 'Não foi possível carregar o estado da equipa.',
     loadProfilesError:
       'Não foi possível carregar os perfis de barbeiro. Tenta novamente.',
-    seatsUnavailableHint: 'Os lugares não foram confirmados. Tenta novamente antes de criares perfis ou enviares convites.',
-    previousSeatsHint: 'O último limite confirmado continua visível. Tenta novamente para atualizar.',
+    seatsUnavailableHint:
+      'Os lugares não foram confirmados. Tenta novamente antes de criares perfis ou enviares convites.',
+    previousSeatsHint:
+      'O último limite confirmado continua visível. Tenta novamente para atualizar.',
     loadingSeats: 'A confirmar os lugares da equipa…',
-    previousProfilesHint: 'Os perfis carregados anteriormente continuam visíveis.',
+    previousProfilesHint:
+      'Os perfis carregados anteriormente continuam visíveis.',
     teamSeats: 'Lugares de equipa',
     barberProfiles: 'Perfis de barbeiro',
     teamDescription:
@@ -503,7 +512,8 @@ export const ptCopy = {
     teamLimitReached: 'Limite da equipa atingido',
     editBarber: 'Editar barbeiro',
     photo: 'Fotografia do profissional',
-    photoHint: 'A fotografia aparece na seleção de profissionais durante a marcação online. JPG, PNG ou WebP até 10 MB.',
+    photoHint:
+      'A fotografia aparece na seleção de profissionais durante a marcação online. JPG, PNG ou WebP até 10 MB.',
     changePhoto: 'Carregar ou alterar fotografia',
     uploadingPhoto: 'A carregar fotografia…',
     photoUploaded: 'Fotografia atualizada.',
@@ -511,7 +521,8 @@ export const ptCopy = {
     commission: 'Comissão (%)',
     buffer: 'Buffer individual (minutos)',
     bufferInherit: 'Herdar do serviço',
-    bufferHint: 'Quando definido, substitui o buffer do serviço para este barbeiro. As marcações existentes mantêm o valor original.',
+    bufferHint:
+      'Quando definido, substitui o buffer do serviço para este barbeiro. As marcações existentes mantêm o valor original.',
 
     freeCommissionHint: 'No plano gratuito, a comissão é fixa em 100%.',
     loadingProfiles: 'A carregar perfis de barbeiro',
@@ -523,7 +534,8 @@ export const ptCopy = {
     calendarOptionsDescription: 'Sincronização e filtros num só lugar.',
     filters: 'Filtros',
     filtersTitle: 'O que aparece no calendário',
-    filtersDescription: 'Escolhe os elementos que queres ver. As preferências são guardadas automaticamente neste dispositivo.',
+    filtersDescription:
+      'Escolhe os elementos que queres ver. As preferências são guardadas automaticamente neste dispositivo.',
     filtersSaved: 'Preferências guardadas automaticamente',
     resetFilters: 'Repor',
     otherItems: 'Outros elementos',
@@ -565,7 +577,8 @@ export const ptCopy = {
     team: 'Equipa',
     availableTeam: 'Equipa disponível',
     noActiveProfessionals: 'Ainda não tens profissionais ativos.',
-    daySummary: '{date}. {availability}. Marcações: {appointments}. Cancelamentos: {cancelled}. Bloqueios: {blocks}.',
+    daySummary:
+      '{date}. {availability}. Marcações: {appointments}. Cancelamentos: {cancelled}. Bloqueios: {blocks}.',
     cancelledTooltip: 'Cancelamentos: {count}',
     appointmentAriaLabel: 'Ver marcação de {client} às {time}{status}',
     cancelledStatus: ', cancelada',
@@ -1320,7 +1333,8 @@ export const ptCopy = {
     confirmBooking: 'Confirmar marcação',
     bookingConfirmed: 'Marcação confirmada',
     bookingPendingTitle: 'Pedido de marcação recebido',
-    bookingPendingDescription: 'A tua marcação ainda aguarda confirmação da barbearia. Não precisas de fazer mais nada por agora — receberás uma atualização quando for confirmada.',
+    bookingPendingDescription:
+      'A tua marcação ainda aguarda confirmação da barbearia. Não precisas de fazer mais nada por agora — receberás uma atualização quando for confirmada.',
     finish: 'Concluir',
     with: 'com',
     at: 'às',
@@ -1329,17 +1343,24 @@ export const ptCopy = {
   customerPortal: {
     experienceTitle: 'Experiência do cliente',
     appInstallTitle: 'Instala a aplicação Silentra',
-    appInstallDescription: 'Acede às tuas marcações como numa aplicação, diretamente a partir do ecrã principal.',
+    appInstallDescription:
+      'Acede às tuas marcações como numa aplicação, diretamente a partir do ecrã principal.',
     appInstallHint: 'Gratuita e sem passar pela App Store.',
     notificationsTitle: 'Notificações neste dispositivo',
-    notificationsDescription: 'Recebe atualizações quando a barbearia confirma, altera ou cancela uma marcação.',
+    notificationsDescription:
+      'Recebe atualizações quando a barbearia confirma, altera ou cancela uma marcação.',
     notificationsActive: 'Ativas',
     notificationsLoading: 'A verificar as notificações neste dispositivo…',
-    notificationsUnsupported: 'Este navegador não suporta notificações Web Push.',
-    notificationsUnavailable: 'As notificações estão temporariamente indisponíveis.',
-    notificationsDenied: 'As notificações estão bloqueadas nas definições do navegador. Altera a permissão para as poderes ativar.',
-    notificationsPermissionDismissed: 'Não foi dada autorização para enviar notificações.',
-    notificationsDeviceCount: '{count} dispositivo(s) com notificações ativas para este email.',
+    notificationsUnsupported:
+      'Este navegador não suporta notificações Web Push.',
+    notificationsUnavailable:
+      'As notificações estão temporariamente indisponíveis.',
+    notificationsDenied:
+      'As notificações estão bloqueadas nas definições do navegador. Altera a permissão para as poderes ativar.',
+    notificationsPermissionDismissed:
+      'Não foi dada autorização para enviar notificações.',
+    notificationsDeviceCount:
+      '{count} dispositivo(s) com notificações ativas para este email.',
     notificationsWorking: 'A processar…',
     notificationsEnable: 'Ativar notificações',
     notificationsTest: 'Enviar teste',
@@ -1348,13 +1369,17 @@ export const ptCopy = {
     notificationsDisabled: 'Notificações desativadas neste dispositivo.',
     notificationsEnableError: 'Não foi possível ativar as notificações.',
     notificationsDisableError: 'Não foi possível desativar as notificações.',
-    notificationsLoadError: 'Não foi possível carregar as definições de notificações.',
+    notificationsLoadError:
+      'Não foi possível carregar as definições de notificações.',
     notificationsTestError: 'Não foi possível enviar a notificação de teste.',
     notificationsTestSent: 'Notificação de teste enviada.',
-    notificationsIosInstall: 'No iPhone, instala primeiro a aplicação no ecrã principal e abre-a pelo novo ícone. O Safari num separador normal não recebe Web Push.',
-    notificationsPrivacy: 'Só enviamos avisos relacionados com as tuas marcações. Podes desativar as notificações neste dispositivo quando quiseres.',
+    notificationsIosInstall:
+      'No iPhone, instala primeiro a aplicação no ecrã principal e abre-a pelo novo ícone. O Safari num separador normal não recebe Web Push.',
+    notificationsPrivacy:
+      'Só enviamos avisos relacionados com as tuas marcações. Podes desativar as notificações neste dispositivo quando quiseres.',
     calendarTitle: 'Sincronizar calendário',
-    calendarDescription: 'Adiciona as tuas marcações ao Apple Calendar ou Google Calendar e acompanha as atualizações.',
+    calendarDescription:
+      'Adiciona as tuas marcações ao Apple Calendar ou Google Calendar e acompanha as atualizações.',
     calendarLoading: 'A verificar a sincronização do calendário…',
     calendarWorking: 'A gerar link…',
     calendarEnable: 'Criar links de sincronização',
@@ -1366,14 +1391,20 @@ export const ptCopy = {
     calendarCopyError: 'Não foi possível copiar o link do calendário.',
     calendarEnabled: 'Sincronização do calendário ativada.',
     calendarDisabled: 'Sincronização do calendário desativada.',
-    calendarLoadError: 'Não foi possível carregar a sincronização do calendário.',
-    calendarSaveError: 'Não foi possível atualizar a sincronização do calendário.',
-    calendarPrivacy: 'Este link é privado: qualquer pessoa que o tenha pode consultar as tuas marcações. Não o partilhes publicamente.',
+    calendarLoadError:
+      'Não foi possível carregar a sincronização do calendário.',
+    calendarSaveError:
+      'Não foi possível atualizar a sincronização do calendário.',
+    calendarPrivacy:
+      'Este link é privado: qualquer pessoa que o tenha pode consultar as tuas marcações. Não o partilhes publicamente.',
     calendarRotate: 'Gerar novo link',
-    calendarRotateConfirm: 'Gerar um novo link? O link anterior deixa de funcionar.',
+    calendarRotateConfirm:
+      'Gerar um novo link? O link anterior deixa de funcionar.',
     calendarDisable: 'Desativar',
-    calendarDisableConfirm: 'Desativar a sincronização? O calendário externo deixará de receber atualizações.',
-    calendarReadOnly: 'A sincronização é apenas de leitura. As alterações às marcações continuam a ser feitas na Silentra.',
+    calendarDisableConfirm:
+      'Desativar a sincronização? O calendário externo deixará de receber atualizações.',
+    calendarReadOnly:
+      'A sincronização é apenas de leitura. As alterações às marcações continuam a ser feitas na Silentra.',
 
     title: 'As tuas marcações, num só lugar.',
     subtitle:

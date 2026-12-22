@@ -178,7 +178,11 @@ export function ChangelogJournal({
         setEntries(Array.isArray(payload.entries) ? payload.entries : []);
         setTotalCount(typeof payload.count === 'number' ? payload.count : 0);
       } catch (error) {
-        if (controller.signal.aborted || (error instanceof Error && error.name === 'AbortError')) return;
+        if (
+          controller.signal.aborted ||
+          (error instanceof Error && error.name === 'AbortError')
+        )
+          return;
         setRequestError(true);
       } finally {
         if (!controller.signal.aborted) setIsLoading(false);
@@ -214,16 +218,31 @@ export function ChangelogJournal({
       const nextEntries = Array.isArray(payload.entries) ? payload.entries : [];
       setEntries((current) => {
         const existing = new Set(current.map((entry) => entry.slug));
-        return current.concat(nextEntries.filter((entry) => !existing.has(entry.slug)));
+        return current.concat(
+          nextEntries.filter((entry) => !existing.has(entry.slug)),
+        );
       });
-      setTotalCount(typeof payload.count === 'number' ? payload.count : totalCount);
+      setTotalCount(
+        typeof payload.count === 'number' ? payload.count : totalCount,
+      );
     } catch (error) {
-      if (controller.signal.aborted || (error instanceof Error && error.name === 'AbortError')) return;
+      if (
+        controller.signal.aborted ||
+        (error instanceof Error && error.name === 'AbortError')
+      )
+        return;
       setRequestError(true);
     } finally {
       if (!controller.signal.aborted) setIsLoading(false);
     }
-  }, [entries.length, isLoading, search, selectedCategory, selectedYear, totalCount]);
+  }, [
+    entries.length,
+    isLoading,
+    search,
+    selectedCategory,
+    selectedYear,
+    totalCount,
+  ]);
 
   const clearFilters = () => {
     setSearch('');
@@ -249,7 +268,10 @@ export function ChangelogJournal({
         String(date.getUTCMonth() + 1).padStart(2, '0');
 
       if (!groups.has(key)) {
-        groups.set(key, { label: monthLabel(entry.published_at, isEnglish), entries: [] });
+        groups.set(key, {
+          label: monthLabel(entry.published_at, isEnglish),
+          entries: [],
+        });
       }
       groups.get(key)?.entries.push(entry);
     }
@@ -285,12 +307,17 @@ export function ChangelogJournal({
       <div className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[34rem] bg-[radial-gradient(ellipse_at_50%_0%,rgba(16,185,129,0.10),transparent_65%)]" />
 
       <div className="relative z-10 mx-auto w-full max-w-5xl px-4 pb-20 pt-8 sm:px-6 sm:pt-12">
-        <nav className="flex items-center justify-between" aria-label={isEnglish ? 'Main navigation' : 'Navegação principal'}>
+        <nav
+          className="flex items-center justify-between"
+          aria-label={isEnglish ? 'Main navigation' : 'Navegação principal'}
+        >
           <Link
             href="/"
             className="inline-flex min-h-11 items-center gap-2 rounded-full pr-3 text-sm font-medium text-zinc-400 transition-colors duration-100 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
           >
-            <span aria-hidden="true" className="text-lg leading-none">←</span>
+            <span aria-hidden="true" className="text-lg leading-none">
+              ←
+            </span>
             {isEnglish ? 'Back to Silentra' : 'Voltar à Silentra'}
           </Link>
           <span className="hidden text-[11px] font-medium tracking-[0.16em] text-zinc-600 sm:inline">
@@ -300,12 +327,17 @@ export function ChangelogJournal({
 
         <header className="mx-auto max-w-3xl pb-14 pt-14 text-center sm:pb-20 sm:pt-20">
           <div className="inline-flex items-center gap-2 rounded-full border border-emerald-300/15 bg-emerald-300/[0.055] px-3 py-1.5 text-[10px] font-semibold tracking-[0.2em] text-emerald-200">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-emerald-300 shadow-[0_0_10px_rgba(110,231,183,0.45)]" />
+            <span
+              aria-hidden="true"
+              className="size-1.5 rounded-full bg-emerald-300 shadow-[0_0_10px_rgba(110,231,183,0.45)]"
+            />
             SILENTRA UPDATES
           </div>
 
           <h1 className="mt-6 text-balance text-4xl font-semibold leading-[1.08] tracking-[-0.045em] text-white sm:text-6xl">
-            {isEnglish ? 'Always getting better.' : 'Estamos sempre a melhorar.'}
+            {isEnglish
+              ? 'Always getting better.'
+              : 'Estamos sempre a melhorar.'}
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-pretty text-base leading-7 text-zinc-400 sm:text-lg sm:leading-8">
             {isEnglish
@@ -316,14 +348,30 @@ export function ChangelogJournal({
           <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-zinc-500">
             {latestEntry ? (
               <span className="inline-flex items-center gap-2">
-                <CalendarDays aria-hidden="true" size={14} className="text-emerald-300/80" />
-                {isEnglish ? 'Latest update' : 'Atualização mais recente'} · {dateLabel(latestEntry.published_at, isEnglish)}
+                <CalendarDays
+                  aria-hidden="true"
+                  size={14}
+                  className="text-emerald-300/80"
+                />
+                {isEnglish ? 'Latest update' : 'Atualização mais recente'} ·{' '}
+                {dateLabel(latestEntry.published_at, isEnglish)}
               </span>
             ) : (
-              <span>{isEnglish ? 'A journal of ongoing progress' : 'Um diário de evolução contínua'}</span>
+              <span>
+                {isEnglish
+                  ? 'A journal of ongoing progress'
+                  : 'Um diário de evolução contínua'}
+              </span>
             )}
-            <span aria-hidden="true" className="hidden size-1 rounded-full bg-zinc-700 sm:inline-block" />
-            <span>{isEnglish ? 'Made with care, updated with purpose.' : 'Feito com cuidado. Melhorado com intenção.'}</span>
+            <span
+              aria-hidden="true"
+              className="hidden size-1 rounded-full bg-zinc-700 sm:inline-block"
+            />
+            <span>
+              {isEnglish
+                ? 'Made with care, updated with purpose.'
+                : 'Feito com cuidado. Melhorado com intenção.'}
+            </span>
           </div>
 
           <div
@@ -345,27 +393,47 @@ export function ChangelogJournal({
                 {isEnglish ? 'The latest chapter' : 'O capítulo mais recente'}
               </p>
               <span className="text-[11px] text-zinc-600">
-                {isEnglish ? 'A closer look at what changed' : 'Um olhar mais próximo sobre o que mudou'}
+                {isEnglish
+                  ? 'A closer look at what changed'
+                  : 'Um olhar mais próximo sobre o que mudou'}
               </span>
             </div>
 
             <article className="relative overflow-hidden rounded-[1.7rem] border border-emerald-300/15 bg-[linear-gradient(135deg,rgba(16,185,129,0.075),rgba(255,255,255,0.025)_52%,rgba(255,255,255,0.012))] p-5 shadow-[0_24px_80px_rgba(0,0,0,0.2)] sm:p-8">
-              <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 size-64 rounded-full border border-emerald-300/[0.08]" />
-              <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-12 size-40 rounded-full border border-emerald-300/[0.08]" />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-20 -top-24 size-64 rounded-full border border-emerald-300/[0.08]"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-8 -top-12 size-40 rounded-full border border-emerald-300/[0.08]"
+              />
 
               <div className="relative">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-300/[0.09] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-200">
-                    <span aria-hidden="true" className="size-1.5 rounded-full bg-emerald-300" />
+                    <span
+                      aria-hidden="true"
+                      className="size-1.5 rounded-full bg-emerald-300"
+                    />
                     {isEnglish ? 'Latest update' : 'Última atualização'}
                   </span>
-                  <CategoryLabel category={latestEntry.category} isEnglish={isEnglish} />
-                  <time dateTime={latestEntry.published_at} className="text-xs text-zinc-500">
+                  <CategoryLabel
+                    category={latestEntry.category}
+                    isEnglish={isEnglish}
+                  />
+                  <time
+                    dateTime={latestEntry.published_at}
+                    className="text-xs text-zinc-500"
+                  >
                     {dateLabel(latestEntry.published_at, isEnglish)}
                   </time>
                 </div>
 
-                <h2 id="latest-update-heading" className="mt-6 max-w-3xl text-balance text-2xl font-semibold leading-tight tracking-[-0.035em] text-white sm:text-3xl">
+                <h2
+                  id="latest-update-heading"
+                  className="mt-6 max-w-3xl text-balance text-2xl font-semibold leading-tight tracking-[-0.035em] text-white sm:text-3xl"
+                >
                   {entryTitle(latestEntry, isEnglish)}
                 </h2>
                 <p className="mt-3 max-w-3xl text-sm leading-7 text-zinc-300 sm:text-base">
@@ -373,7 +441,8 @@ export function ChangelogJournal({
                 </p>
 
                 {entryContent(latestEntry, isEnglish) &&
-                entryContent(latestEntry, isEnglish)?.trim() !== entryExcerpt(latestEntry, isEnglish).trim() ? (
+                entryContent(latestEntry, isEnglish)?.trim() !==
+                  entryExcerpt(latestEntry, isEnglish).trim() ? (
                   <p className="mt-4 max-w-3xl whitespace-pre-line text-sm leading-7 text-zinc-400">
                     {entryContent(latestEntry, isEnglish)}
                   </p>
@@ -383,8 +452,14 @@ export function ChangelogJournal({
                   href={'/changelog/' + encodeURIComponent(latestEntry.slug)}
                   className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/10 bg-white/[0.045] px-4 text-sm font-semibold text-white transition-colors duration-100 hover:border-emerald-300/25 hover:bg-emerald-300/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101013]"
                 >
-                  {isEnglish ? 'Explore this update' : 'Explorar esta atualização'}
-                  <ArrowUpRight aria-hidden="true" size={15} className="text-emerald-300" />
+                  {isEnglish
+                    ? 'Explore this update'
+                    : 'Explorar esta atualização'}
+                  <ArrowUpRight
+                    aria-hidden="true"
+                    size={15}
+                    className="text-emerald-300"
+                  />
                 </Link>
               </div>
             </article>
@@ -397,29 +472,66 @@ export function ChangelogJournal({
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-emerald-300/80">
                 {isEnglish ? 'The journey so far' : 'O caminho até aqui'}
               </p>
-              <h2 id="journal-history-heading" className="mt-2 text-2xl font-semibold tracking-[-0.035em] text-white sm:text-3xl">
-                {isEnglish ? 'A little better, every day.' : 'A evoluir, todos os dias.'}
+              <h2
+                id="journal-history-heading"
+                className="mt-2 text-2xl font-semibold tracking-[-0.035em] text-white sm:text-3xl"
+              >
+                {isEnglish
+                  ? 'A little better, every day.'
+                  : 'A evoluir, todos os dias.'}
               </h2>
             </div>
-            <p className="text-xs text-zinc-500" aria-live="polite" aria-atomic="true">
-              {isEnglish ? 'Showing ' + Math.min(entries.length, totalCount) + ' of ' + totalCount + ' updates' : 'A mostrar ' + Math.min(entries.length, totalCount) + ' de ' + totalCount + ' atualizações'}
+            <p
+              className="text-xs text-zinc-500"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              {isEnglish
+                ? 'Showing ' +
+                  Math.min(entries.length, totalCount) +
+                  ' of ' +
+                  totalCount +
+                  ' updates'
+                : 'A mostrar ' +
+                  Math.min(entries.length, totalCount) +
+                  ' de ' +
+                  totalCount +
+                  ' atualizações'}
             </p>
           </div>
 
           <div className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-3 sm:p-4">
-            <div className={'grid gap-3 sm:items-end ' + (availableYears.length > 1 ? 'sm:grid-cols-[minmax(0,1fr)_12rem_9rem_auto]' : 'sm:grid-cols-[minmax(0,1fr)_12rem_auto]')}>
+            <div
+              className={
+                'grid gap-3 sm:items-end ' +
+                (availableYears.length > 1
+                  ? 'sm:grid-cols-[minmax(0,1fr)_12rem_9rem_auto]'
+                  : 'sm:grid-cols-[minmax(0,1fr)_12rem_auto]')
+              }
+            >
               <div className="min-w-0">
-                <label htmlFor="changelog-search" className="mb-1.5 block text-xs font-medium text-zinc-400">
+                <label
+                  htmlFor="changelog-search"
+                  className="mb-1.5 block text-xs font-medium text-zinc-400"
+                >
                   {isEnglish ? 'Search updates' : 'Pesquisar atualizações'}
                 </label>
                 <div className="relative">
-                  <Search aria-hidden="true" size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" />
+                  <Search
+                    aria-hidden="true"
+                    size={16}
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500"
+                  />
                   <input
                     id="changelog-search"
                     type="search"
                     value={search}
                     onChange={(event) => handleSearchChange(event.target.value)}
-                    placeholder={isEnglish ? 'A feature, improvement…' : 'Uma novidade, melhoria…'}
+                    placeholder={
+                      isEnglish
+                        ? 'A feature, improvement…'
+                        : 'Uma novidade, melhoria…'
+                    }
                     autoComplete="off"
                     className="h-11 w-full rounded-xl border border-white/10 bg-[#0d0d10] pl-10 pr-10 text-sm text-zinc-100 outline-none transition-colors duration-100 placeholder:text-zinc-600 hover:border-white/15 focus:border-emerald-300/45 focus:ring-2 focus:ring-emerald-300/15"
                   />
@@ -427,7 +539,9 @@ export function ChangelogJournal({
                     <button
                       type="button"
                       onClick={() => handleSearchChange('')}
-                      aria-label={isEnglish ? 'Clear search' : 'Limpar pesquisa'}
+                      aria-label={
+                        isEnglish ? 'Clear search' : 'Limpar pesquisa'
+                      }
                       className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-lg text-zinc-500 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
                     >
                       <X aria-hidden="true" size={15} />
@@ -437,28 +551,44 @@ export function ChangelogJournal({
               </div>
 
               <div className="min-w-0">
-                <label htmlFor="changelog-category" className="mb-1.5 block text-xs font-medium text-zinc-400">
+                <label
+                  htmlFor="changelog-category"
+                  className="mb-1.5 block text-xs font-medium text-zinc-400"
+                >
                   {isEnglish ? 'Category' : 'Categoria'}
                 </label>
                 <div className="relative">
                   <select
                     id="changelog-category"
                     value={selectedCategory}
-                    onChange={(event) => handleCategoryChange(event.target.value)}
+                    onChange={(event) =>
+                      handleCategoryChange(event.target.value)
+                    }
                     className="h-11 w-full appearance-none rounded-xl border border-white/10 bg-[#0d0d10] px-3.5 pr-9 text-sm text-zinc-200 outline-none transition-colors duration-100 hover:border-white/15 focus:border-emerald-300/45 focus:ring-2 focus:ring-emerald-300/15"
                   >
-                    <option value="">{isEnglish ? 'All categories' : 'Todas as categorias'}</option>
+                    <option value="">
+                      {isEnglish ? 'All categories' : 'Todas as categorias'}
+                    </option>
                     {Object.entries(CATEGORY_META).map(([key, category]) => (
-                      <option key={key} value={key}>{isEnglish ? category.en : category.pt}</option>
+                      <option key={key} value={key}>
+                        {isEnglish ? category.en : category.pt}
+                      </option>
                     ))}
                   </select>
-                  <ChevronDown aria-hidden="true" size={15} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500" />
+                  <ChevronDown
+                    aria-hidden="true"
+                    size={15}
+                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500"
+                  />
                 </div>
               </div>
 
               {availableYears.length > 1 ? (
                 <div className="min-w-0">
-                  <label htmlFor="changelog-year" className="mb-1.5 block text-xs font-medium text-zinc-400">
+                  <label
+                    htmlFor="changelog-year"
+                    className="mb-1.5 block text-xs font-medium text-zinc-400"
+                  >
                     {isEnglish ? 'Year' : 'Ano'}
                   </label>
                   <div className="relative">
@@ -468,10 +598,20 @@ export function ChangelogJournal({
                       onChange={(event) => handleYearChange(event.target.value)}
                       className="h-11 w-full appearance-none rounded-xl border border-white/10 bg-[#0d0d10] px-3.5 pr-9 text-sm text-zinc-200 outline-none transition-colors duration-100 hover:border-white/15 focus:border-emerald-300/45 focus:ring-2 focus:ring-emerald-300/15"
                     >
-                      <option value="">{isEnglish ? 'Any year' : 'Qualquer ano'}</option>
-                      {availableYears.map((year) => <option key={year} value={String(year)}>{year}</option>)}
+                      <option value="">
+                        {isEnglish ? 'Any year' : 'Qualquer ano'}
+                      </option>
+                      {availableYears.map((year) => (
+                        <option key={year} value={String(year)}>
+                          {year}
+                        </option>
+                      ))}
                     </select>
-                    <ChevronDown aria-hidden="true" size={15} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500" />
+                    <ChevronDown
+                      aria-hidden="true"
+                      size={15}
+                      className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500"
+                    />
                   </div>
                 </div>
               ) : null}
@@ -492,8 +632,12 @@ export function ChangelogJournal({
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3">
               <p className="text-xs text-zinc-500" aria-live="polite">
                 {isLoading
-                  ? (isEnglish ? 'Updating results…' : 'A atualizar resultados…')
-                  : (isEnglish ? 'Search and filters work together.' : 'A pesquisa e os filtros funcionam em conjunto.')}
+                  ? isEnglish
+                    ? 'Updating results…'
+                    : 'A atualizar resultados…'
+                  : isEnglish
+                    ? 'Search and filters work together.'
+                    : 'A pesquisa e os filtros funcionam em conjunto.'}
               </p>
               {hasFilters ? (
                 <span className="text-[11px] font-medium text-emerald-300/80">
@@ -504,13 +648,20 @@ export function ChangelogJournal({
           </div>
 
           {requestError ? (
-            <div role="alert" className="mt-6 flex flex-col gap-3 rounded-2xl border border-rose-300/15 bg-rose-300/[0.045] p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div
+              role="alert"
+              className="mt-6 flex flex-col gap-3 rounded-2xl border border-rose-300/15 bg-rose-300/[0.045] p-5 sm:flex-row sm:items-center sm:justify-between"
+            >
               <div>
                 <p className="text-sm font-semibold text-zinc-100">
-                  {isEnglish ? 'We could not load the updates.' : 'Não foi possível carregar as atualizações.'}
+                  {isEnglish
+                    ? 'We could not load the updates.'
+                    : 'Não foi possível carregar as atualizações.'}
                 </p>
                 <p className="mt-1 text-xs leading-5 text-zinc-400">
-                  {isEnglish ? 'Your filters are still here. Please try again.' : 'Os teus filtros continuam guardados. Experimenta novamente.'}
+                  {isEnglish
+                    ? 'Your filters are still here. Please try again.'
+                    : 'Os teus filtros continuam guardados. Experimenta novamente.'}
                 </p>
               </div>
               <button
@@ -534,7 +685,9 @@ export function ChangelogJournal({
                 <Search aria-hidden="true" size={18} />
               </div>
               <h3 className="mt-4 text-base font-semibold text-white">
-                {isEnglish ? 'Nothing found this time.' : 'Não encontrámos resultados.'}
+                {isEnglish
+                  ? 'Nothing found this time.'
+                  : 'Não encontrámos resultados.'}
               </h3>
               <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-zinc-500">
                 {isEnglish
@@ -546,17 +699,26 @@ export function ChangelogJournal({
                 onClick={clearFilters}
                 className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full border border-white/10 px-4 text-xs font-semibold text-emerald-200 transition-colors hover:bg-emerald-300/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
               >
-                {isEnglish ? 'Show all updates' : 'Mostrar todas as atualizações'}
+                {isEnglish
+                  ? 'Show all updates'
+                  : 'Mostrar todas as atualizações'}
               </button>
             </div>
           ) : null}
 
           {!requestError && historyEntries.length > 0 ? (
             <div className="relative mt-9">
-              <div aria-hidden="true" className="absolute bottom-3 left-[7px] top-8 w-px bg-gradient-to-b from-emerald-300/35 via-white/10 to-transparent" />
+              <div
+                aria-hidden="true"
+                className="absolute bottom-3 left-[7px] top-8 w-px bg-gradient-to-b from-emerald-300/35 via-white/10 to-transparent"
+              />
 
               {monthGroups.map((group) => (
-                <section key={group.key} aria-labelledby={'month-' + group.key} className="mb-9">
+                <section
+                  key={group.key}
+                  aria-labelledby={'month-' + group.key}
+                  className="mb-9"
+                >
                   <h3
                     id={'month-' + group.key}
                     className="mb-4 pl-7 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500"
@@ -569,14 +731,23 @@ export function ChangelogJournal({
                       <article key={entry.id} className="relative pl-7">
                         <span
                           aria-hidden="true"
-                          className={'absolute left-[3px] top-6 size-[9px] rounded-full border-2 border-[#09090b] ring-1 ring-white/15 ' + CATEGORY_META[entry.category].dot}
+                          className={
+                            'absolute left-[3px] top-6 size-[9px] rounded-full border-2 border-[#09090b] ring-1 ring-white/15 ' +
+                            CATEGORY_META[entry.category].dot
+                          }
                         />
 
                         <details className="group border-b border-white/[0.075] pb-5">
                           <summary className="list-none cursor-pointer rounded-xl py-1 outline-none transition-colors duration-100 marker:hidden focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-4 focus-visible:ring-offset-[#09090b] [&::-webkit-details-marker]:hidden">
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                              <CategoryLabel category={entry.category} isEnglish={isEnglish} />
-                              <time dateTime={entry.published_at} className="text-[11px] text-zinc-600">
+                              <CategoryLabel
+                                category={entry.category}
+                                isEnglish={isEnglish}
+                              />
+                              <time
+                                dateTime={entry.published_at}
+                                className="text-[11px] text-zinc-600"
+                              >
                                 {dateLabel(entry.published_at, isEnglish)}
                               </time>
                             </div>
@@ -597,20 +768,29 @@ export function ChangelogJournal({
                               </span>
                             </div>
                             <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300/85">
-                              <span className="group-open:hidden">{isEnglish ? 'Read more' : 'Ver detalhes'}</span>
-                              <span className="hidden group-open:inline">{isEnglish ? 'Show less' : 'Fechar detalhes'}</span>
+                              <span className="group-open:hidden">
+                                {isEnglish ? 'Read more' : 'Ver detalhes'}
+                              </span>
+                              <span className="hidden group-open:inline">
+                                {isEnglish ? 'Show less' : 'Fechar detalhes'}
+                              </span>
                             </span>
                           </summary>
 
                           <div className="mt-4 rounded-xl border border-white/[0.065] bg-white/[0.025] p-4 sm:p-5">
                             <p className="whitespace-pre-line text-sm leading-7 text-zinc-300">
-                              {entryContent(entry, isEnglish) || entryExcerpt(entry, isEnglish)}
+                              {entryContent(entry, isEnglish) ||
+                                entryExcerpt(entry, isEnglish)}
                             </p>
                             <Link
-                              href={'/changelog/' + encodeURIComponent(entry.slug)}
+                              href={
+                                '/changelog/' + encodeURIComponent(entry.slug)
+                              }
                               className="mt-4 inline-flex min-h-10 items-center gap-2 text-xs font-semibold text-emerald-300 transition-colors hover:text-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
                             >
-                              {isEnglish ? 'Open full update' : 'Consultar atualização completa'}
+                              {isEnglish
+                                ? 'Open full update'
+                                : 'Consultar atualização completa'}
                               <ArrowUpRight aria-hidden="true" size={14} />
                             </Link>
                           </div>
@@ -624,10 +804,21 @@ export function ChangelogJournal({
           ) : null}
 
           {isLoading ? (
-            <div className="mt-8 space-y-5" role="status" aria-label={isEnglish ? 'Loading updates' : 'A carregar atualizações'}>
-              <span className="sr-only">{isEnglish ? 'Loading updates…' : 'A carregar atualizações…'}</span>
+            <div
+              className="mt-8 space-y-5"
+              role="status"
+              aria-label={
+                isEnglish ? 'Loading updates' : 'A carregar atualizações'
+              }
+            >
+              <span className="sr-only">
+                {isEnglish ? 'Loading updates…' : 'A carregar atualizações…'}
+              </span>
               {[0, 1, 2].map((item) => (
-                <div key={item} className="animate-pulse border-b border-white/[0.07] pb-5 pl-7 motion-reduce:animate-none">
+                <div
+                  key={item}
+                  className="animate-pulse border-b border-white/[0.07] pb-5 pl-7 motion-reduce:animate-none"
+                >
                   <div className="h-3 w-28 rounded bg-white/[0.08]" />
                   <div className="mt-4 h-5 w-2/3 rounded bg-white/[0.08]" />
                   <div className="mt-3 h-3 w-full max-w-2xl rounded bg-white/[0.055]" />
@@ -645,9 +836,19 @@ export function ChangelogJournal({
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/10 bg-white/[0.025] px-5 text-sm font-semibold text-zinc-200 transition-colors duration-100 hover:border-emerald-300/25 hover:bg-emerald-300/[0.055] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:cursor-wait disabled:opacity-55"
               >
                 {isLoading
-                  ? (isEnglish ? 'Loading…' : 'A carregar…')
-                  : (isEnglish ? 'Load more updates' : 'Carregar mais atualizações')}
-                {!isLoading ? <ArrowDown aria-hidden="true" size={15} className="text-emerald-300" /> : null}
+                  ? isEnglish
+                    ? 'Loading…'
+                    : 'A carregar…'
+                  : isEnglish
+                    ? 'Load more updates'
+                    : 'Carregar mais atualizações'}
+                {!isLoading ? (
+                  <ArrowDown
+                    aria-hidden="true"
+                    size={15}
+                    className="text-emerald-300"
+                  />
+                ) : null}
               </button>
             </div>
           ) : null}
@@ -664,7 +865,9 @@ export function ChangelogJournal({
             {isEnglish ? 'The story continues' : 'A história continua'}
           </p>
           <h2 className="mx-auto mt-4 max-w-2xl text-balance text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl">
-            {isEnglish ? 'There is still so much to build.' : 'Ainda há muito por construir.'}
+            {isEnglish
+              ? 'There is still so much to build.'
+              : 'Ainda há muito por construir.'}
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-zinc-400 sm:text-base">
             {isEnglish
@@ -689,20 +892,36 @@ export function ChangelogJournal({
         </section>
 
         <footer className="mt-16 border-t border-white/[0.06] pt-6 text-center text-[11px] text-zinc-600">
-          SILENTRA JOURNAL <span aria-hidden="true" className="mx-2 text-zinc-800">·</span>
-          {isEnglish ? 'A clearer view of what is changing.' : 'Uma visão clara do que está a mudar.'}
+          SILENTRA JOURNAL{' '}
+          <span aria-hidden="true" className="mx-2 text-zinc-800">
+            ·
+          </span>
+          {isEnglish
+            ? 'A clearer view of what is changing.'
+            : 'Uma visão clara do que está a mudar.'}
         </footer>
       </div>
     </main>
   );
 }
 
-function CategoryLabel({ category, isEnglish }: { category: Category; isEnglish: boolean }) {
+function CategoryLabel({
+  category,
+  isEnglish,
+}: {
+  category: Category;
+  isEnglish: boolean;
+}) {
   const meta = CATEGORY_META[category];
   const Icon = meta.icon;
 
   return (
-    <span className={'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold ' + meta.tone}>
+    <span
+      className={
+        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold ' +
+        meta.tone
+      }
+    >
       <Icon aria-hidden="true" size={12} strokeWidth={2} />
       {isEnglish ? meta.en : meta.pt}
     </span>

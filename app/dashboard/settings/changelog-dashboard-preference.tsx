@@ -15,15 +15,31 @@ export function ChangelogDashboardPreference() {
 
   useEffect(() => {
     let active = true;
-    fetch('/api/dashboard/changelog-preferences', { credentials: 'same-origin', cache: 'no-store' })
+    fetch('/api/dashboard/changelog-preferences', {
+      credentials: 'same-origin',
+      cache: 'no-store',
+    })
       .then(async (response) => {
         if (!response.ok) throw new Error('PREFERENCES_LOAD_FAILED');
         return response.json() as Promise<{ dashboardEnabled?: boolean }>;
       })
-      .then((preferences) => { if (active) setEnabled(preferences.dashboardEnabled === true); })
-      .catch(() => { if (active) toast.error(isEnglish ? 'Could not load update preferences.' : 'Não foi possível carregar as preferências de novidades.'); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+      .then((preferences) => {
+        if (active) setEnabled(preferences.dashboardEnabled === true);
+      })
+      .catch(() => {
+        if (active)
+          toast.error(
+            isEnglish
+              ? 'Could not load update preferences.'
+              : 'Não foi possível carregar as preferências de novidades.',
+          );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [isEnglish]);
 
   async function changeEnabled(next: boolean) {
@@ -39,24 +55,43 @@ export function ChangelogDashboardPreference() {
         body: JSON.stringify({ dashboardEnabled: next }),
       });
       if (!response.ok) throw new Error('PREFERENCES_SAVE_FAILED');
-      toast.success(isEnglish ? 'Dashboard preference saved.' : 'Preferência da dashboard guardada.');
+      toast.success(
+        isEnglish
+          ? 'Dashboard preference saved.'
+          : 'Preferência da dashboard guardada.',
+      );
     } catch {
       setEnabled(previous);
-      toast.error(isEnglish ? 'Could not save this preference.' : 'Não foi possível guardar esta preferência.');
+      toast.error(
+        isEnglish
+          ? 'Could not save this preference.'
+          : 'Não foi possível guardar esta preferência.',
+      );
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <section className="rounded-2xl border border-white/[.08] bg-white/[.018] p-4 sm:p-5" aria-labelledby="changelog-dashboard-preference-title">
+    <section
+      className="rounded-2xl border border-white/[.08] bg-white/[.018] p-4 sm:p-5"
+      aria-labelledby="changelog-dashboard-preference-title"
+    >
       <div className="flex items-start gap-3">
-        <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-emerald-400/15 bg-emerald-400/[.06] text-emerald-300" aria-hidden="true">
+        <span
+          className="grid size-9 shrink-0 place-items-center rounded-xl border border-emerald-400/15 bg-emerald-400/[.06] text-emerald-300"
+          aria-hidden="true"
+        >
           <Sparkles className="size-4" />
         </span>
         <div className="min-w-0 flex-1">
-          <h3 id="changelog-dashboard-preference-title" className="text-sm font-semibold text-zinc-100">
-            {isEnglish ? 'Product updates on dashboard' : 'Novidades na dashboard'}
+          <h3
+            id="changelog-dashboard-preference-title"
+            className="text-sm font-semibold text-zinc-100"
+          >
+            {isEnglish
+              ? 'Product updates on dashboard'
+              : 'Novidades na dashboard'}
           </h3>
           <p className="mt-1 max-w-2xl text-xs leading-5 text-zinc-400">
             {isEnglish
@@ -68,15 +103,29 @@ export function ChangelogDashboardPreference() {
           checked={enabled}
           onCheckedChange={(value) => void changeEnabled(value)}
           disabled={loading || saving}
-          aria-label={isEnglish ? 'Show product updates on dashboard' : 'Mostrar novidades na dashboard'}
+          aria-label={
+            isEnglish
+              ? 'Show product updates on dashboard'
+              : 'Mostrar novidades na dashboard'
+          }
         />
       </div>
-      <p className="mt-3 text-[11px] text-zinc-400" role="status" aria-live="polite">
+      <p
+        className="mt-3 text-[11px] text-zinc-400"
+        role="status"
+        aria-live="polite"
+      >
         {loading
-          ? (isEnglish ? 'Loading preference…' : 'A carregar preferência…')
+          ? isEnglish
+            ? 'Loading preference…'
+            : 'A carregar preferência…'
           : enabled
-            ? (isEnglish ? 'Enabled for your account.' : 'Ativado apenas para a tua conta.')
-            : (isEnglish ? 'Hidden from your dashboard.' : 'Oculto na tua dashboard.')}
+            ? isEnglish
+              ? 'Enabled for your account.'
+              : 'Ativado apenas para a tua conta.'
+            : isEnglish
+              ? 'Hidden from your dashboard.'
+              : 'Oculto na tua dashboard.'}
       </p>
     </section>
   );

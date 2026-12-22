@@ -24,7 +24,9 @@ type Props = {
     appointmentId: string,
     paymentMethod: string,
   ) => Promise<boolean>;
-  addCompletedAppointmentClient: (appointmentId: string) => void | Promise<void>;
+  addCompletedAppointmentClient: (
+    appointmentId: string,
+  ) => void | Promise<void>;
   addingClientAppointmentId: string | null;
   locale?: string;
   onCompleted?: () => void;
@@ -78,14 +80,14 @@ export function AppointmentCompletionDialog({
             {isEnglish ? (
               <>
                 Complete the appointment for{' '}
-                <strong className="text-zinc-200">{name}</strong> and choose
-                how the payment was received.
+                <strong className="text-zinc-200">{name}</strong> and choose how
+                the payment was received.
               </>
             ) : (
               <>
                 Finaliza o atendimento de{' '}
-                <strong className="text-zinc-200">{name}</strong> e escolhe
-                como foi recebido o pagamento.
+                <strong className="text-zinc-200">{name}</strong> e escolhe como
+                foi recebido o pagamento.
               </>
             )}
           </DialogDescription>
@@ -155,12 +157,17 @@ export function AppointmentCompletionDialog({
             <Button
               type="button"
               variant="ghost"
-              disabled={Boolean(appointment.client_id) || isAddingClient || isSubmitting}
+              disabled={
+                Boolean(appointment.client_id) || isAddingClient || isSubmitting
+              }
               onClick={() => addCompletedAppointmentClient(appointment.id)}
               className="min-h-[44px] w-full border border-white/10 bg-white/[0.04] text-xs text-zinc-100 hover:bg-white/[0.08] disabled:opacity-50"
             >
               {isAddingClient ? (
-                <Loader2 className="mr-2 size-4 animate-spin" aria-hidden="true" />
+                <Loader2
+                  className="mr-2 size-4 animate-spin"
+                  aria-hidden="true"
+                />
               ) : (
                 <UserPlus className="mr-2 size-4" aria-hidden="true" />
               )}
@@ -208,9 +215,14 @@ export function AppointmentCompletionDialog({
               </Button>
             </div>
             {isSubmitting ? (
-              <p className="flex items-center gap-2 text-xs text-zinc-500" role="status">
+              <p
+                className="flex items-center gap-2 text-xs text-zinc-500"
+                role="status"
+              >
                 <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-                {isEnglish ? 'Completing appointment…' : 'A concluir a marcação…'}
+                {isEnglish
+                  ? 'Completing appointment…'
+                  : 'A concluir a marcação…'}
               </p>
             ) : null}
           </div>

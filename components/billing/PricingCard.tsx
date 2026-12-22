@@ -78,10 +78,10 @@ export function PricingCard({
   const { checkout: beginCheckout, loading: checkoutLoading } = useCheckout();
   const isManualIntervalChange = Boolean(
     isAuthenticated &&
-      currentPlan === tier &&
-      tier !== 'free' &&
-      subscription?.payment_method === 'MANUAL' &&
-      currentBillingInterval !== billingInterval,
+    currentPlan === tier &&
+    tier !== 'free' &&
+    subscription?.payment_method === 'MANUAL' &&
+    currentBillingInterval !== billingInterval,
   );
   const isCurrentPlan = useMemo(() => {
     if (!isAuthenticated || currentPlan !== tier) return false;

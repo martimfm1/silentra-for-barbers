@@ -80,41 +80,52 @@ export function DashboardCreateBookingDialog() {
     if (!barbershopId) return;
     setLoadingData(true);
     try {
-      const [servicesResult, professionalsResult, clientsResult, locationPayload] =
-        await Promise.all([
-          servicesService.getAll(barbershopId),
-          professionalService.getAll(barbershopId),
-          appointmentService.getClients(barbershopId),
-          fetch('/api/enterprise/locations', {
-            credentials: 'same-origin',
-            cache: 'no-store',
-            headers: { Accept: 'application/json' },
-          }).then(async (response) => response.ok ? response.json() : null).catch(() => null),
-        ]);
+      const [
+        servicesResult,
+        professionalsResult,
+        clientsResult,
+        locationPayload,
+      ] = await Promise.all([
+        servicesService.getAll(barbershopId),
+        professionalService.getAll(barbershopId),
+        appointmentService.getClients(barbershopId),
+        fetch('/api/enterprise/locations', {
+          credentials: 'same-origin',
+          cache: 'no-store',
+          headers: { Accept: 'application/json' },
+        })
+          .then(async (response) => (response.ok ? response.json() : null))
+          .catch(() => null),
+      ]);
       if (servicesResult.error) throw servicesResult.error;
       if (professionalsResult.error) throw professionalsResult.error;
       if (clientsResult.error) throw clientsResult.error;
-      const nextLocations: LocationOption[] = Array.isArray(locationPayload?.locations)
-        ? locationPayload.locations.filter((location: unknown): location is LocationOption =>
-            Boolean(
-              location &&
-              typeof location === 'object' &&
-              typeof (location as LocationOption).id === 'string' &&
-              typeof (location as LocationOption).name === 'string' &&
-              (location as LocationOption).active !== false,
-            ),
+      const nextLocations: LocationOption[] = Array.isArray(
+        locationPayload?.locations,
+      )
+        ? locationPayload.locations.filter(
+            (location: unknown): location is LocationOption =>
+              Boolean(
+                location &&
+                typeof location === 'object' &&
+                typeof (location as LocationOption).id === 'string' &&
+                typeof (location as LocationOption).name === 'string' &&
+                (location as LocationOption).active !== false,
+              ),
           )
         : [];
       setServices(servicesResult.data ?? []);
       setProfessionals(professionalsResult.data ?? []);
       setClients(clientsResult.data ?? []);
       setLocations(nextLocations);
-      const defaultLocation = nextLocations.find((location) => location.is_default) ??
+      const defaultLocation =
+        nextLocations.find((location) => location.is_default) ??
         (nextLocations.length === 1 ? nextLocations[0] : null);
       if (defaultLocation) {
-        setFormData((previous) => previous.location_id
-          ? previous
-          : { ...previous, location_id: defaultLocation.id },
+        setFormData((previous) =>
+          previous.location_id
+            ? previous
+            : { ...previous, location_id: defaultLocation.id },
         );
       }
     } catch (error) {
@@ -129,13 +140,12 @@ export function DashboardCreateBookingDialog() {
     }
   }, [barbershopId, locale]);
 
-  const selectedLocationTimeZone = locations.find((location) => location.id === formData.location_id)?.timezone || 'Europe/Lisbon';
+  const selectedLocationTimeZone =
+    locations.find((location) => location.id === formData.location_id)
+      ?.timezone || 'Europe/Lisbon';
 
-  const {
-    loadingAppointments,
-    setBookingFormData,
-    handleCreateBooking,
-  } = useAppointments(barbershopId, refreshBookingData);
+  const { loadingAppointments, setBookingFormData, handleCreateBooking } =
+    useAppointments(barbershopId, refreshBookingData);
 
   useEffect(() => {
     const openCreateBooking = () => setOpen(true);

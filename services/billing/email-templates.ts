@@ -259,7 +259,14 @@ export function adminPaymentRequestEmail(context: BillingEmailContext) {
     ['Cliente', name],
     ['Email', context.customerEmail || '—'],
     ['Barbearia', context.barbershopName || '—'],
-    ['Tipo de pedido', isRenewal ? 'Renovação antecipada' : context.requestType === 'CHANGE' ? 'Alteração de plano' : 'Nova subscrição'],
+    [
+      'Tipo de pedido',
+      isRenewal
+        ? 'Renovação antecipada'
+        : context.requestType === 'CHANGE'
+          ? 'Alteração de plano'
+          : 'Nova subscrição',
+    ],
     ['Plano', planLabel(context.plan)],
     ['Período', intervalLabel(context.billingInterval)],
     ...promotionDetails,
@@ -271,7 +278,9 @@ export function adminPaymentRequestEmail(context: BillingEmailContext) {
   return shell({
     preheader: `${isRenewal ? 'Renovação antecipada' : 'Novo pedido'} · ${planLabel(context.plan)} · ${name}.`,
     eyebrow: isRenewal ? 'Billing · Renovação' : 'Billing · Novo pedido',
-    title: isRenewal ? 'Pedido de renovação antecipada' : 'Novo pedido de subscrição',
+    title: isRenewal
+      ? 'Pedido de renovação antecipada'
+      : 'Novo pedido de subscrição',
     intro: isRenewal
       ? `Foi solicitada uma renovação antecipada de ${escapeHtml(planLabel(context.plan))}. O novo período só começa quando terminar o período atual.`
       : `Existe um pedido de ${escapeHtml(planLabel(context.plan))} que precisa da tua atenção.`,
@@ -286,7 +295,9 @@ export function customerPaymentLinkEmail(context: BillingEmailContext) {
   const name = context.customerName || 'Cliente';
   const isRenewal = context.requestType === 'RENEWAL';
   const link = safeUrl(context.paymentLink);
-  const dashboardUrl = safeUrl(context.dashboardUrl) ?? new URL('/dashboard/billing', getBaseUrl()).toString();
+  const dashboardUrl =
+    safeUrl(context.dashboardUrl) ??
+    new URL('/dashboard/billing', getBaseUrl()).toString();
   const requestRef = reference(context.requestId);
   const promotionDetails: Array<[string, string]> =
     (context.discountAmount ?? 0) > 0
@@ -305,7 +316,9 @@ export function customerPaymentLinkEmail(context: BillingEmailContext) {
 
   const content =
     details([
-      ...(isRenewal ? [['Tipo de pedido', 'Renovação antecipada'] as [string, string]] : []),
+      ...(isRenewal
+        ? [['Tipo de pedido', 'Renovação antecipada'] as [string, string]]
+        : []),
       ['Plano', planLabel(context.plan)],
       ['Período', intervalLabel(context.billingInterval)],
       ...promotionDetails,
@@ -317,12 +330,19 @@ export function customerPaymentLinkEmail(context: BillingEmailContext) {
   return shell({
     preheader: `${isRenewal ? 'Renovação' : 'Pagamento'} de ${money(context.price, context.currency)} · ${planLabel(context.plan)}.`,
     eyebrow: isRenewal ? 'Billing · Renovação' : 'Billing · Pagamento',
-    title: isRenewal ? 'A tua renovação está pronta' : 'O teu pagamento está pronto',
+    title: isRenewal
+      ? 'A tua renovação está pronta'
+      : 'O teu pagamento está pronto',
     intro: isRenewal
       ? `Olá, ${escapeHtml(name)}. O pagamento para renovar antecipadamente a tua ${escapeHtml(planLabel(context.plan))} já está disponível.`
       : `Olá, ${escapeHtml(name)}. O link de pagamento da tua ${escapeHtml(planLabel(context.plan))} já está disponível.`,
     content,
-    cta: link ? { label: isRenewal ? 'Pagar renovação' : 'Efetuar pagamento', href: link } : { label: 'Consultar faturação', href: dashboardUrl },
+    cta: link
+      ? {
+          label: isRenewal ? 'Pagar renovação' : 'Efetuar pagamento',
+          href: link,
+        }
+      : { label: 'Consultar faturação', href: dashboardUrl },
     footer: isRenewal
       ? 'Depois da confirmação, o novo período será acrescentado ao fim do período atual. Não perdes os dias que ainda tens disponíveis.'
       : 'Depois da confirmação do pagamento, a tua subscrição será ativada pela equipa Silentra.',
@@ -337,7 +357,9 @@ export function customerSubscriptionActivatedEmail(
     new URL('/dashboard/billing', getBaseUrl()).toString();
   const isRenewal = context.requestType === 'RENEWAL';
   const content = details([
-    ...(isRenewal ? [['Tipo', 'Renovação antecipada'] as [string, string]] : []),
+    ...(isRenewal
+      ? [['Tipo', 'Renovação antecipada'] as [string, string]]
+      : []),
     ['Plano', planLabel(context.plan)],
     ['Período', intervalLabel(context.billingInterval)],
     ['Valor', money(context.price, context.currency)],
@@ -470,10 +492,10 @@ export function customerSubscriptionExpiryReminderEmail(
       : days === 1
         ? 'A tua subscrição termina amanhã'
         : 'A tua subscrição termina daqui a 3 dias';
-  const expiryDate = new Intl.DateTimeFormat(
-    isEnglish ? 'en-GB' : 'pt-PT',
-    { dateStyle: 'long', timeZone: 'Europe/Lisbon' },
-  ).format(new Date(context.expiresAt));
+  const expiryDate = new Intl.DateTimeFormat(isEnglish ? 'en-GB' : 'pt-PT', {
+    dateStyle: 'long',
+    timeZone: 'Europe/Lisbon',
+  }).format(new Date(context.expiresAt));
   const urgency = hasEnded || days === 1 ? '#b45309' : '#52525b';
   const timeLeft = hasEnded
     ? isEnglish
@@ -486,24 +508,26 @@ export function customerSubscriptionExpiryReminderEmail(
     ? isEnglish
       ? 'Your paid access has ended'
       : 'O teu acesso pago terminou'
-    : `${days} <span style="font-size:14px;font-weight:650;letter-spacing:0;color:#71717a">${isEnglish ? (days === 1 ? 'day' : 'days') : (days === 1 ? 'dia' : 'dias')}</span>`;
+    : `${days} <span style="font-size:14px;font-weight:650;letter-spacing:0;color:#71717a">${isEnglish ? (days === 1 ? 'day' : 'days') : days === 1 ? 'dia' : 'dias'}</span>`;
   const content =
     `<div style="margin-bottom:17px;padding:17px 18px;background:#ffffff;border:1px solid #e4e4e7;border-radius:12px">
       <div style="color:${urgency};font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase">${timeLeft}</div>
       <div style="margin-top:5px;color:#18181b;font-size:${hasEnded ? '18px' : '30px'};line-height:1.2;font-weight:800;letter-spacing:-.03em">${counter}</div>
-      <div style="margin-top:8px;color:#71717a;font-size:12px;line-height:1.5">${isEnglish ? (hasEnded ? 'Your paid access ended on' : 'Your current access is scheduled to end on') : (hasEnded ? 'O teu acesso pago terminou a' : 'O teu acesso atual está previsto terminar a')} <strong style="color:#3f3f46">${escapeHtml(expiryDate)}</strong>.</div>
+      <div style="margin-top:8px;color:#71717a;font-size:12px;line-height:1.5">${isEnglish ? (hasEnded ? 'Your paid access ended on' : 'Your current access is scheduled to end on') : hasEnded ? 'O teu acesso pago terminou a' : 'O teu acesso atual está previsto terminar a'} <strong style="color:#3f3f46">${escapeHtml(expiryDate)}</strong>.</div>
     </div>` +
     details([
       [isEnglish ? 'Plan' : 'Plano', planLabel(context.plan)],
       [isEnglish ? 'End date' : 'Data de fim', expiryDate],
     ]) +
-    `<p style="margin:17px 0 0;color:#52525b;font-size:12px;line-height:1.7">${isEnglish
-      ? hasEnded
-        ? 'Your workspace and booking data remain associated with your account. You can renew from the billing area to restore paid features.'
-        : 'Your workspace and booking data remain associated with your account. Manage your subscription before the end date to avoid an interruption.'
-      : hasEnded
-        ? 'O teu espaço e os dados das marcações continuam associados à tua conta. Podes renovar a subscrição na área de faturação para recuperar as funcionalidades pagas.'
-        : 'O teu espaço e os dados das marcações continuam associados à tua conta. Gere a subscrição antes desta data para evitares uma interrupção no serviço.'}</p>`;
+    `<p style="margin:17px 0 0;color:#52525b;font-size:12px;line-height:1.7">${
+      isEnglish
+        ? hasEnded
+          ? 'Your workspace and booking data remain associated with your account. You can renew from the billing area to restore paid features.'
+          : 'Your workspace and booking data remain associated with your account. Manage your subscription before the end date to avoid an interruption.'
+        : hasEnded
+          ? 'O teu espaço e os dados das marcações continuam associados à tua conta. Podes renovar a subscrição na área de faturação para recuperar as funcionalidades pagas.'
+          : 'O teu espaço e os dados das marcações continuam associados à tua conta. Gere a subscrição antes desta data para evitares uma interrupção no serviço.'
+    }</p>`;
 
   return shell({
     lang: isEnglish ? 'en' : 'pt',
@@ -521,7 +545,9 @@ export function customerSubscriptionExpiryReminderEmail(
         : `Olá ${escapeHtml(name)}. A tua subscrição ${escapeHtml(planLabel(context.plan))} termina ${days === 1 ? 'amanhã' : 'daqui a 3 dias'}. Para continuares a utilizar o plano, consulta as opções de renovação na área de faturação.`,
     content,
     cta: {
-      label: isEnglish ? 'Renew / manage subscription' : 'Renovar / gerir subscrição',
+      label: isEnglish
+        ? 'Renew / manage subscription'
+        : 'Renovar / gerir subscrição',
       href: dashboardUrl,
     },
     footer: isEnglish

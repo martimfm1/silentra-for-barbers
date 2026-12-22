@@ -128,7 +128,10 @@ export default function ForgotPasswordPage() {
                         exit={{
                           opacity: 0,
                           x: 12,
-                          transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] },
+                          transition: {
+                            duration: 0.2,
+                            ease: [0.7, 0, 0.84, 0],
+                          },
                         }}
                         transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                         className="grid gap-4"
@@ -180,19 +183,21 @@ export default function ForgotPasswordPage() {
                         </Field>
 
                         <HCaptchaWidget
-                        onTokenChange={setCaptchaToken}
-                        resetKey={captchaResetKey}
-                        language={locale === 'en' ? 'en' : 'pt'}
-                      />
+                          onTokenChange={setCaptchaToken}
+                          resetKey={captchaResetKey}
+                          language={locale === 'en' ? 'en' : 'pt'}
+                        />
 
-                      <Button
+                        <Button
                           aria-label={
                             isSubmitting
                               ? 'A enviar pedido'
                               : 'Enviar instruções de recuperação'
                           }
                           type="submit"
-                          disabled={isSubmitting || !email.trim() || !captchaToken}
+                          disabled={
+                            isSubmitting || !email.trim() || !captchaToken
+                          }
                           className="h-11 w-full rounded-full bg-zinc-50 text-xs font-bold text-zinc-950 hover:bg-white active:scale-[0.98] transition-all shadow-md mt-1 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 disabled:opacity-30 disabled:pointer-events-none"
                         >
                           {isSubmitting ? (

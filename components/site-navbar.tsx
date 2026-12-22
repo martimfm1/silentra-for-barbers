@@ -16,7 +16,10 @@ import { lockBodyScroll } from '@/lib/ui/body-scroll-lock';
 import { NAVBAR_POPUP_TRANSITION, NAVBAR_TRANSITION } from './navbar-motion';
 
 const PwaInstallButton = dynamic(
-  () => import('@/components/pwa-install-button').then((module) => module.PwaInstallButton),
+  () =>
+    import('@/components/pwa-install-button').then(
+      (module) => module.PwaInstallButton,
+    ),
   { ssr: false },
 );
 
@@ -83,7 +86,10 @@ export function SiteNavbar() {
   const router = useRouter();
   const dropdownRef = useRef<HTMLDivElement>(null);
   const supabasePromise = useMemo(
-    () => import('@/lib/supabase/client').then(({ createClient }) => createClient()),
+    () =>
+      import('@/lib/supabase/client').then(({ createClient }) =>
+        createClient(),
+      ),
     [],
   );
   const prefersReducedMotion = useReducedMotion();
@@ -128,7 +134,8 @@ export function SiteNavbar() {
       mounted = false;
       unsubscribe?.();
     };
-  }, [supabasePromise]);  useEffect(() => {
+  }, [supabasePromise]);
+  useEffect(() => {
     if (!user) return;
     let cancelled = false;
     async function syncNavigationContext() {
@@ -332,7 +339,9 @@ export function SiteNavbar() {
         href: '/plans',
       },
       {
-        label: t('nav.professionalAccess', { defaultValue: 'Acesso profissional' }),
+        label: t('nav.professionalAccess', {
+          defaultValue: 'Acesso profissional',
+        }),
         href: '/login',
       },
     ],
@@ -522,22 +531,28 @@ export function SiteNavbar() {
                       initial={
                         isMotionEnabled
                           ? {
-                             opacity: 0,
-                             y: -6,
-                             scale: 0.97,
-                             transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] },
-                           }
+                              opacity: 0,
+                              y: -6,
+                              scale: 0.97,
+                              transition: {
+                                duration: 0.2,
+                                ease: [0.7, 0, 0.84, 0],
+                              },
+                            }
                           : false
                       }
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={
                         isMotionEnabled
                           ? {
-                             opacity: 0,
-                             y: -6,
-                             scale: 0.97,
-                             transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] },
-                           }
+                              opacity: 0,
+                              y: -6,
+                              scale: 0.97,
+                              transition: {
+                                duration: 0.2,
+                                ease: [0.7, 0, 0.84, 0],
+                              },
+                            }
                           : undefined
                       }
                       transition={NAVBAR_POPUP_TRANSITION}
@@ -656,7 +671,10 @@ export function SiteNavbar() {
             id="site-navigation-overlay"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] } }}
+            exit={{
+              opacity: 0,
+              transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] },
+            }}
             transition={NAVBAR_TRANSITION}
             className="fixed inset-0 z-[250] flex h-[100dvh] min-h-0 w-screen flex-col overflow-hidden bg-[#09090b] px-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-[calc(env(safe-area-inset-top)+1.25rem)] text-zinc-50 sm:px-8"
             role="dialog"
@@ -668,7 +686,9 @@ export function SiteNavbar() {
             <div className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto overscroll-contain touch-pan-y [-webkit-overflow-scrolling:touch]">
               <div className="mb-5 flex shrink-0 items-center justify-between gap-4 border-b border-white/10 pb-5 sm:mb-8">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">Silentra</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
+                    Silentra
+                  </p>
                   <p className="mt-1 text-sm text-zinc-400">
                     {user
                       ? `${firstName} · ${roleLabel}`
@@ -677,7 +697,14 @@ export function SiteNavbar() {
                         : 'Navigation'}
                   </p>
                 </div>
-                <button type="button" onClick={() => setOpen(false)} aria-label={t('dashboard.closeMenu', { defaultValue: 'Fechar menu' })} className="flex size-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-zinc-100 transition-colors hover:bg-white/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40">
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  aria-label={t('dashboard.closeMenu', {
+                    defaultValue: 'Fechar menu',
+                  })}
+                  className="flex size-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-zinc-100 transition-colors hover:bg-white/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                >
                   <MenuIcon open className="size-5" />
                 </button>
               </div>

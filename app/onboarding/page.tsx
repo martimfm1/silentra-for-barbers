@@ -332,7 +332,9 @@ export default function OnboardingPage() {
             );
           }
           if (best.city) {
-            setCity((currentCity) => (currentCity.trim() ? currentCity : best.city));
+            setCity((currentCity) =>
+              currentCity.trim() ? currentCity : best.city,
+            );
           }
           if (best.lat != null) setLat(best.lat);
           if (best.lng != null) setLng(best.lng);
@@ -477,7 +479,9 @@ export default function OnboardingPage() {
 
   const progress =
     step === 'join'
-      ? (inviteCode.trim() ? 100 : 0)
+      ? inviteCode.trim()
+        ? 100
+        : 0
       : step === 'create'
         ? Math.round((createStep / ONBOARDING_CREATE_STEP_COUNT) * 100)
         : 0;
@@ -485,8 +489,12 @@ export default function OnboardingPage() {
   const progressDescription =
     step === 'join'
       ? inviteCode.trim()
-        ? (locale === 'pt' ? 'Convite introduzido' : 'Invite entered')
-        : (locale === 'pt' ? 'Código de convite' : 'Invite code')
+        ? locale === 'pt'
+          ? 'Convite introduzido'
+          : 'Invite entered'
+        : locale === 'pt'
+          ? 'Código de convite'
+          : 'Invite code'
       : locale === 'pt'
         ? `Passo ${createStep} de ${ONBOARDING_CREATE_STEP_COUNT}`
         : `Step ${createStep} of ${ONBOARDING_CREATE_STEP_COUNT}`;
@@ -622,13 +630,17 @@ export default function OnboardingPage() {
         window.clearTimeout(draftSaveTimerRef.current);
         draftSaveTimerRef.current = null;
       }
-      await fetch('/api/onboarding/draft', { method: 'DELETE' }).catch(() => undefined);
+      await fetch('/api/onboarding/draft', { method: 'DELETE' }).catch(
+        () => undefined,
+      );
 
       captureProductEvent('onboarding_shop_created', {
         business_mode: businessMode,
       });
       toast.success('Barbearia criada. Vamos abrir o seu painel.');
-      router.push(businessMode === 'team' ? '/dashboard/equipa?tab=invite' : '/dashboard');
+      router.push(
+        businessMode === 'team' ? '/dashboard/equipa?tab=invite' : '/dashboard',
+      );
     } catch (error) {
       console.error(error);
       toast.error(getErrorMessage(error));
@@ -765,7 +777,11 @@ export default function OnboardingPage() {
   const goBack = () => setStep('selection');
 
   return (
-    <main data-draft-ready={draftReady ? "true" : "false"} aria-busy={!draftReady} className="min-h-dvh overflow-x-hidden bg-background text-foreground antialiased">
+    <main
+      data-draft-ready={draftReady ? 'true' : 'false'}
+      aria-busy={!draftReady}
+      className="min-h-dvh overflow-x-hidden bg-background text-foreground antialiased"
+    >
       <StarfieldBackground>
         <section className="mx-auto flex min-h-dvh w-full max-w-3xl items-center px-4 py-6 sm:px-6 sm:py-10">
           <div className="w-full">
@@ -812,23 +828,43 @@ export default function OnboardingPage() {
               >
                 {draftStatus === 'saving' ? (
                   <>
-                    <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-                    {locale === 'pt' ? 'A guardar o rascunho…' : 'Saving draft…'}
+                    <Loader2
+                      className="size-3.5 animate-spin"
+                      aria-hidden="true"
+                    />
+                    {locale === 'pt'
+                      ? 'A guardar o rascunho…'
+                      : 'Saving draft…'}
                   </>
                 ) : draftStatus === 'saved' ? (
                   <>
-                    <CheckCircle2 className="size-3.5 text-emerald-400" aria-hidden="true" />
-                    {locale === 'pt' ? 'Rascunho guardado automaticamente' : 'Draft saved automatically'}
+                    <CheckCircle2
+                      className="size-3.5 text-emerald-400"
+                      aria-hidden="true"
+                    />
+                    {locale === 'pt'
+                      ? 'Rascunho guardado automaticamente'
+                      : 'Draft saved automatically'}
                   </>
                 ) : draftStatus === 'error' ? (
                   <>
-                    <AlertCircle className="size-3.5 text-amber-400" aria-hidden="true" />
-                    {locale === 'pt' ? 'Não foi possível guardar. Vamos tentar novamente ao editar.' : 'Could not save. We will retry when you edit.'}
+                    <AlertCircle
+                      className="size-3.5 text-amber-400"
+                      aria-hidden="true"
+                    />
+                    {locale === 'pt'
+                      ? 'Não foi possível guardar. Vamos tentar novamente ao editar.'
+                      : 'Could not save. We will retry when you edit.'}
                   </>
                 ) : (
                   <>
-                    <CheckCircle2 className="size-3.5 text-zinc-500" aria-hidden="true" />
-                    {locale === 'pt' ? 'Podes continuar mais tarde' : 'You can continue later'}
+                    <CheckCircle2
+                      className="size-3.5 text-zinc-500"
+                      aria-hidden="true"
+                    />
+                    {locale === 'pt'
+                      ? 'Podes continuar mais tarde'
+                      : 'You can continue later'}
                   </>
                 )}
               </p>
@@ -861,7 +897,11 @@ export default function OnboardingPage() {
                     key="selection"
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8, transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] } }}
+                    exit={{
+                      opacity: 0,
+                      y: -8,
+                      transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] },
+                    }}
                     className="space-y-7"
                   >
                     <CardHeader className="p-0">
@@ -955,7 +995,11 @@ export default function OnboardingPage() {
                     key="create"
                     initial={{ opacity: 0, x: 14 }}
                     animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -14, transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] } }}
+                    exit={{
+                      opacity: 0,
+                      x: -14,
+                      transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] },
+                    }}
                     onSubmit={handleCreateWizardSubmit}
                     className="space-y-6"
                   >
@@ -980,7 +1024,10 @@ export default function OnboardingPage() {
                     </CardHeader>
                     {draftWasRestored && (
                       <div className="flex items-start gap-2 rounded-xl border border-emerald-500/15 bg-emerald-500/[0.04] px-3 py-2.5 text-xs leading-5 text-zinc-300">
-                        <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-400" aria-hidden="true" />
+                        <CheckCircle2
+                          className="mt-0.5 size-4 shrink-0 text-emerald-400"
+                          aria-hidden="true"
+                        />
                         <span>
                           {locale === 'pt'
                             ? 'Recuperámos o teu rascunho. Podes continuar exatamente de onde ficaste.'
@@ -988,7 +1035,6 @@ export default function OnboardingPage() {
                         </span>
                       </div>
                     )}
-
 
                     {createStep === 1 && (
                       <div className="space-y-5">
@@ -1006,10 +1052,18 @@ export default function OnboardingPage() {
                               type="button"
                               aria-pressed={businessMode === 'solo'}
                               onClick={() => setBusinessMode('solo')}
-                              className={'min-h-24 rounded-xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ' + (businessMode === 'solo' ? 'border-emerald-400/40 bg-emerald-400/[.08]' : 'border-white/10 bg-white/[.02] hover:bg-white/[.04]')}
+                              className={
+                                'min-h-24 rounded-xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ' +
+                                (businessMode === 'solo'
+                                  ? 'border-emerald-400/40 bg-emerald-400/[.08]'
+                                  : 'border-white/10 bg-white/[.02] hover:bg-white/[.04]')
+                              }
                             >
                               <span className="flex items-center gap-2 text-sm font-semibold text-zinc-100">
-                                <UserPlus className="size-4 text-emerald-300" aria-hidden="true" />
+                                <UserPlus
+                                  className="size-4 text-emerald-300"
+                                  aria-hidden="true"
+                                />
                                 {t('onboarding.soloMode')}
                               </span>
                               <span className="mt-2 block text-xs leading-5 text-zinc-500">
@@ -1020,10 +1074,18 @@ export default function OnboardingPage() {
                               type="button"
                               aria-pressed={businessMode === 'team'}
                               onClick={() => setBusinessMode('team')}
-                              className={'min-h-24 rounded-xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ' + (businessMode === 'team' ? 'border-emerald-400/40 bg-emerald-400/[.08]' : 'border-white/10 bg-white/[.02] hover:bg-white/[.04]')}
+                              className={
+                                'min-h-24 rounded-xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ' +
+                                (businessMode === 'team'
+                                  ? 'border-emerald-400/40 bg-emerald-400/[.08]'
+                                  : 'border-white/10 bg-white/[.02] hover:bg-white/[.04]')
+                              }
                             >
                               <span className="flex items-center gap-2 text-sm font-semibold text-zinc-100">
-                                <Users className="size-4 text-emerald-300" aria-hidden="true" />
+                                <Users
+                                  className="size-4 text-emerald-300"
+                                  aria-hidden="true"
+                                />
                                 {t('onboarding.teamMode')}
                               </span>
                               <span className="mt-2 block text-xs leading-5 text-zinc-500">
@@ -1034,7 +1096,10 @@ export default function OnboardingPage() {
                         </div>
                         <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
                           <div className="mb-4 flex items-start gap-3">
-                            <Building2 className="mt-0.5 size-5 text-emerald-400" aria-hidden="true" />
+                            <Building2
+                              className="mt-0.5 size-5 text-emerald-400"
+                              aria-hidden="true"
+                            />
                             <div>
                               <h2 className="font-semibold text-zinc-100">
                                 {t('onboarding.identity')}
@@ -1045,13 +1110,17 @@ export default function OnboardingPage() {
                             </div>
                           </div>
                           <div className="grid gap-2">
-                            <Label htmlFor="shop-name">{t('onboarding.barbershopName')}</Label>
+                            <Label htmlFor="shop-name">
+                              {t('onboarding.barbershopName')}
+                            </Label>
                             <Input
                               id="shop-name"
                               required
                               maxLength={120}
                               value={shopName}
-                              onChange={(event) => setShopName(event.target.value)}
+                              onChange={(event) =>
+                                setShopName(event.target.value)
+                              }
                               placeholder={t('onboarding.shopNamePlaceholder')}
                               className={inputClass}
                             />
@@ -1063,7 +1132,10 @@ export default function OnboardingPage() {
                     {createStep === 2 && (
                       <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
                         <div className="mb-4 flex items-start gap-3">
-                          <MapPin className="mt-0.5 size-5 text-emerald-400" aria-hidden="true" />
+                          <MapPin
+                            className="mt-0.5 size-5 text-emerald-400"
+                            aria-hidden="true"
+                          />
                           <div>
                             <h2 className="font-semibold text-zinc-100">
                               {t('onboarding.stepLocationTitle')}
@@ -1074,18 +1146,29 @@ export default function OnboardingPage() {
                           </div>
                         </div>
                         <div className="grid gap-4">
-                          <div ref={dropdownRef} className="relative grid gap-2">
+                          <div
+                            ref={dropdownRef}
+                            className="relative grid gap-2"
+                          >
                             <div className="flex items-center justify-between gap-2">
-                              <Label htmlFor="address">{t('onboarding.shopAddress')}</Label>
+                              <Label htmlFor="address">
+                                {t('onboarding.shopAddress')}
+                              </Label>
                               {isAddressSelected && (
                                 <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-400">
-                                  <CheckCircle2 className="size-3.5" aria-hidden="true" />
+                                  <CheckCircle2
+                                    className="size-3.5"
+                                    aria-hidden="true"
+                                  />
                                   {t('onboarding.addressConfirmed')}
                                 </span>
                               )}
                             </div>
                             <div className="relative">
-                              <MapPin className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-500" aria-hidden="true" />
+                              <MapPin
+                                className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-500"
+                                aria-hidden="true"
+                              />
                               <Input
                                 id="address"
                                 required
@@ -1119,7 +1202,8 @@ export default function OnboardingPage() {
                                     className="flex min-h-11 w-full flex-col items-start rounded-lg px-3 py-2 text-left hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                                   >
                                     <span className="w-full truncate text-sm font-medium text-zinc-100">
-                                      {item.streetWithNumber || item.fullAddress}
+                                      {item.streetWithNumber ||
+                                        item.fullAddress}
                                     </span>
                                     <span className="w-full truncate text-xs text-zinc-500">
                                       {item.fullAddress}
@@ -1131,12 +1215,16 @@ export default function OnboardingPage() {
                           </div>
                           <div className="grid gap-4 sm:grid-cols-[1fr_160px]">
                             <div className="grid gap-2">
-                              <Label htmlFor="city">{t('onboarding.cityTown')}</Label>
+                              <Label htmlFor="city">
+                                {t('onboarding.cityTown')}
+                              </Label>
                               <Input
                                 id="city"
                                 required
                                 value={city}
-                                onChange={(event) => setCity(event.target.value)}
+                                onChange={(event) =>
+                                  setCity(event.target.value)
+                                }
                                 placeholder={t('onboarding.cityPlaceholder')}
                                 className={inputClass}
                               />
@@ -1149,7 +1237,10 @@ export default function OnboardingPage() {
                                 </span>
                               </Label>
                               <div className="relative">
-                                <Hash className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-500" aria-hidden="true" />
+                                <Hash
+                                  className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-500"
+                                  aria-hidden="true"
+                                />
                                 <Input
                                   id="door-number"
                                   value={doorNumber}
@@ -1170,7 +1261,10 @@ export default function OnboardingPage() {
                     {createStep === 3 && (
                       <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
                         <div className="mb-4 flex items-start gap-3">
-                          <PlusCircle className="mt-0.5 size-5 text-emerald-400" aria-hidden="true" />
+                          <PlusCircle
+                            className="mt-0.5 size-5 text-emerald-400"
+                            aria-hidden="true"
+                          />
                           <div>
                             <h2 className="font-semibold text-zinc-100">
                               {t('onboarding.initialSetup')}
@@ -1190,16 +1284,27 @@ export default function OnboardingPage() {
                               required
                               maxLength={100}
                               value={firstServiceName}
-                              onChange={(event) => setFirstServiceName(event.target.value)}
-                              placeholder={locale === 'pt' ? 'Ex.: Corte de cabelo' : 'e.g. Haircut'}
+                              onChange={(event) =>
+                                setFirstServiceName(event.target.value)
+                              }
+                              placeholder={
+                                locale === 'pt'
+                                  ? 'Ex.: Corte de cabelo'
+                                  : 'e.g. Haircut'
+                              }
                               className={inputClass}
                             />
                           </div>
                           <div className="grid gap-4 sm:grid-cols-2">
                             <div className="grid gap-2">
-                              <Label htmlFor="price">{t('onboarding.firstServicePrice')}</Label>
+                              <Label htmlFor="price">
+                                {t('onboarding.firstServicePrice')}
+                              </Label>
                               <div className="relative">
-                                <Euro className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-500" aria-hidden="true" />
+                                <Euro
+                                  className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-500"
+                                  aria-hidden="true"
+                                />
                                 <Input
                                   id="price"
                                   type="number"
@@ -1208,7 +1313,11 @@ export default function OnboardingPage() {
                                   step="0.5"
                                   value={price}
                                   onChange={(event) =>
-                                    setPrice(event.target.value === '' ? '' : Number(event.target.value))
+                                    setPrice(
+                                      event.target.value === ''
+                                        ? ''
+                                        : Number(event.target.value),
+                                    )
                                   }
                                   className={inputClass + ' pl-10'}
                                 />
@@ -1230,7 +1339,9 @@ export default function OnboardingPage() {
                                 step="1"
                                 required
                                 value={firstServiceDuration}
-                                onChange={(event) => setFirstServiceDuration(event.target.value)}
+                                onChange={(event) =>
+                                  setFirstServiceDuration(event.target.value)
+                                }
                                 className={inputClass}
                               />
                             </div>
@@ -1247,7 +1358,10 @@ export default function OnboardingPage() {
                     {createStep === 4 && (
                       <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
                         <div className="mb-4 flex items-start gap-3">
-                          <Clock3 className="mt-0.5 size-5 text-blue-400" aria-hidden="true" />
+                          <Clock3
+                            className="mt-0.5 size-5 text-blue-400"
+                            aria-hidden="true"
+                          />
                           <div>
                             <h2 className="font-semibold text-zinc-100">
                               {t('onboarding.stepHoursTitle')}
@@ -1259,10 +1373,14 @@ export default function OnboardingPage() {
                         </div>
                         <div className="mb-3 flex items-center justify-between gap-2">
                           <span className="text-[11px] text-zinc-500">
-                            {locale === 'pt' ? 'Hora local da barbearia' : 'Barbershop local time'}
+                            {locale === 'pt'
+                              ? 'Hora local da barbearia'
+                              : 'Barbershop local time'}
                           </span>
                           <span className="text-[11px] text-zinc-500">
-                            {locale === 'pt' ? 'Podes alterar mais tarde' : 'You can change this later'}
+                            {locale === 'pt'
+                              ? 'Podes alterar mais tarde'
+                              : 'You can change this later'}
                           </span>
                         </div>
                         <div className="grid gap-2">
@@ -1282,14 +1400,21 @@ export default function OnboardingPage() {
                                     {weekdayLabels[dayKey]}
                                   </span>
                                   <label
-                                    htmlFor={'onboarding-' + dayKey + '-day-off'}
+                                    htmlFor={
+                                      'onboarding-' + dayKey + '-day-off'
+                                    }
                                     className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg px-2 text-xs text-zinc-400 hover:bg-white/[0.04]"
                                   >
                                     <input
                                       id={'onboarding-' + dayKey + '-day-off'}
                                       type="checkbox"
                                       checked={day.day_off}
-                                      onChange={(event) => updateDayOff(dayKey, event.target.checked)}
+                                      onChange={(event) =>
+                                        updateDayOff(
+                                          dayKey,
+                                          event.target.checked,
+                                        )
+                                      }
                                       className="size-4 rounded border-white/20 bg-zinc-900 accent-emerald-400"
                                     />
                                     {locale === 'pt' ? 'Folga' : 'Closed'}
@@ -1297,31 +1422,55 @@ export default function OnboardingPage() {
                                 </div>
                                 {day.day_off ? (
                                   <p className="text-xs text-zinc-600 sm:text-right">
-                                    {locale === 'pt' ? 'Sem atendimento' : 'Closed all day'}
+                                    {locale === 'pt'
+                                      ? 'Sem atendimento'
+                                      : 'Closed all day'}
                                   </p>
                                 ) : (
                                   <div className="grid grid-cols-2 gap-3">
                                     <div className="grid gap-1.5">
-                                      <Label htmlFor={'onboarding-' + dayKey + '-start'} className="text-[11px] text-zinc-500">
+                                      <Label
+                                        htmlFor={
+                                          'onboarding-' + dayKey + '-start'
+                                        }
+                                        className="text-[11px] text-zinc-500"
+                                      >
                                         {locale === 'pt' ? 'Abre' : 'Opens'}
                                       </Label>
                                       <Input
                                         id={'onboarding-' + dayKey + '-start'}
                                         type="time"
                                         value={interval.start}
-                                        onChange={(event) => updateWorkingTime(dayKey, 'start', event.target.value)}
+                                        onChange={(event) =>
+                                          updateWorkingTime(
+                                            dayKey,
+                                            'start',
+                                            event.target.value,
+                                          )
+                                        }
                                         className={inputClass + ' min-h-10'}
                                       />
                                     </div>
                                     <div className="grid gap-1.5">
-                                      <Label htmlFor={'onboarding-' + dayKey + '-end'} className="text-[11px] text-zinc-500">
+                                      <Label
+                                        htmlFor={
+                                          'onboarding-' + dayKey + '-end'
+                                        }
+                                        className="text-[11px] text-zinc-500"
+                                      >
                                         {locale === 'pt' ? 'Fecha' : 'Closes'}
                                       </Label>
                                       <Input
                                         id={'onboarding-' + dayKey + '-end'}
                                         type="time"
                                         value={interval.end}
-                                        onChange={(event) => updateWorkingTime(dayKey, 'end', event.target.value)}
+                                        onChange={(event) =>
+                                          updateWorkingTime(
+                                            dayKey,
+                                            'end',
+                                            event.target.value,
+                                          )
+                                        }
                                         className={inputClass + ' min-h-10'}
                                       />
                                     </div>
@@ -1337,7 +1486,10 @@ export default function OnboardingPage() {
                     {createStep === 5 && (
                       <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
                         <div className="mb-4 flex items-start gap-3">
-                          <Tag className="mt-0.5 size-5 text-amber-400" aria-hidden="true" />
+                          <Tag
+                            className="mt-0.5 size-5 text-amber-400"
+                            aria-hidden="true"
+                          />
                           <div>
                             <h2 className="font-semibold text-zinc-100">
                               {t('onboarding.visibility')}
@@ -1347,7 +1499,9 @@ export default function OnboardingPage() {
                             </p>
                           </div>
                         </div>
-                        <Label htmlFor="tags">{t('onboarding.publicTagsLabel')}</Label>
+                        <Label htmlFor="tags">
+                          {t('onboarding.publicTagsLabel')}
+                        </Label>
                         <Input
                           id="tags"
                           value={tagsInput}
@@ -1376,7 +1530,11 @@ export default function OnboardingPage() {
                         {t('onboarding.stepSaveHint')}
                       </p>
                       <Button
-                        aria-label={createStep === ONBOARDING_CREATE_STEP_COUNT ? t('onboarding.createMyShop') : t('onboarding.continue')}
+                        aria-label={
+                          createStep === ONBOARDING_CREATE_STEP_COUNT
+                            ? t('onboarding.createMyShop')
+                            : t('onboarding.continue')
+                        }
                         type="submit"
                         disabled={loading}
                         className="min-h-12 w-full rounded-xl bg-zinc-50 font-semibold text-zinc-950 hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-emerald-400 sm:w-auto sm:min-w-48"
@@ -1385,18 +1543,23 @@ export default function OnboardingPage() {
                           <Spinner className="size-4" />
                         ) : createStep === ONBOARDING_CREATE_STEP_COUNT ? (
                           <>
-                            <Sparkles className="mr-2 size-4" aria-hidden="true" />
+                            <Sparkles
+                              className="mr-2 size-4"
+                              aria-hidden="true"
+                            />
                             {t('onboarding.createMyShop')}
                           </>
                         ) : (
                           <>
                             {t('onboarding.continue')}
-                            <ArrowRight className="ml-2 size-4" aria-hidden="true" />
+                            <ArrowRight
+                              className="ml-2 size-4"
+                              aria-hidden="true"
+                            />
                           </>
                         )}
                       </Button>
                     </div>
-
                   </motion.form>
                 )}
 
@@ -1405,7 +1568,11 @@ export default function OnboardingPage() {
                     key="join"
                     initial={{ opacity: 0, x: 14 }}
                     animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -14, transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] } }}
+                    exit={{
+                      opacity: 0,
+                      x: -14,
+                      transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] },
+                    }}
                     onSubmit={handleJoinShop}
                     className="space-y-6"
                   >

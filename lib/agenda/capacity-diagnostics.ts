@@ -35,7 +35,9 @@ export type AgendaFreeWindow = {
 type Interval = { start: number; end: number };
 
 function scheduleFor(professional: Professional, shopSchedule: WeeklySchedule) {
-  const personal = (professional as Professional & { weekly_schedule?: unknown }).weekly_schedule;
+  const personal = (
+    professional as Professional & { weekly_schedule?: unknown }
+  ).weekly_schedule;
   return personal ? normalizeWeeklySchedule(personal) : shopSchedule;
 }
 
@@ -54,9 +56,15 @@ function availableIntervals(
       end: timeToMinutes(item.end),
     })),
     ...blocks
-      .filter((block) => block.date === date && (!block.professional_id || block.professional_id === professionalId))
+      .filter(
+        (block) =>
+          block.date === date &&
+          (!block.professional_id || block.professional_id === professionalId),
+      )
       .map((block) => ({
-        start: block.start_time ? timeToMinutes(block.start_time.slice(0, 5)) : 0,
+        start: block.start_time
+          ? timeToMinutes(block.start_time.slice(0, 5))
+          : 0,
         end: block.end_time ? timeToMinutes(block.end_time.slice(0, 5)) : 1440,
       })),
   ];
@@ -64,7 +72,10 @@ function availableIntervals(
     const start = timeToMinutes(work.start);
     const end = timeToMinutes(work.end);
     const sorted = unavailable
-      .map((item) => ({ start: Math.max(start, item.start), end: Math.min(end, item.end) }))
+      .map((item) => ({
+        start: Math.max(start, item.start),
+        end: Math.min(end, item.end),
+      }))
       .filter((item) => item.end > item.start)
       .sort((a, b) => a.start - b.start);
     const result: Interval[] = [];
@@ -78,7 +89,10 @@ function availableIntervals(
   });
 }
 
-function appointmentDateTimeParts(appointment: Appointment, fallbackTimeZone: string) {
+function appointmentDateTimeParts(
+  appointment: Appointment,
+  fallbackTimeZone: string,
+) {
   try {
     const parts = new Intl.DateTimeFormat('en-CA', {
       timeZone: appointment.locations?.timezone || fallbackTimeZone,
@@ -89,7 +103,9 @@ function appointmentDateTimeParts(appointment: Appointment, fallbackTimeZone: st
       minute: '2-digit',
       hourCycle: 'h23',
     }).formatToParts(new Date(appointment.date_hour));
-    const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+    const values = Object.fromEntries(
+      parts.map((part) => [part.type, part.value]),
+    );
     return {
       date: `${values.year}-${values.month}-${values.day}`,
       minutes: Number(values.hour) * 60 + Number(values.minute),
@@ -99,11 +115,16 @@ function appointmentDateTimeParts(appointment: Appointment, fallbackTimeZone: st
   }
 }
 
-function reservedInterval(appointment: Appointment, timeZone: string): Interval | null {
+function reservedInterval(
+  appointment: Appointment,
+  timeZone: string,
+): Interval | null {
   const parts = appointmentDateTimeParts(appointment, timeZone);
   if (!parts) return null;
   const duration = getReservedAppointmentMinutes(appointment);
-  return duration > 0 ? { start: parts.minutes, end: parts.minutes + duration } : null;
+  return duration > 0
+    ? { start: parts.minutes, end: parts.minutes + duration }
+    : null;
 }
 
 function overlaps(a: Interval, b: Interval) {
@@ -139,11 +160,14 @@ export function getAgendaCapacityDiagnostics({
   minimumFreeMinutes?: number;
   timeZone?: string;
 }): { conflicts: AgendaConflict[]; freeWindows: AgendaFreeWindow[] } {
-  const active = appointments.filter((item) =>
-    (item.status === 'pending' || item.status === 'scheduled') &&
-    appointmentDateTimeParts(item, timeZone)?.date === date,
+  const active = appointments.filter(
+    (item) =>
+      (item.status === 'pending' || item.status === 'scheduled') &&
+      appointmentDateTimeParts(item, timeZone)?.date === date,
   );
-  const activeProfessionals = professionals.filter((item) => item.active !== false);
+  const activeProfessionals = professionals.filter(
+    (item) => item.active !== false,
+  );
   const lanes = activeProfessionals.length
     ? activeProfessionals
     : [{ id: '__shop__', name: 'Barbearia', active: true } as Professional];
@@ -153,10 +177,25 @@ export function getAgendaCapacityDiagnostics({
 
   for (const professional of lanes) {
     const laneAppointments = active
-      .filter((item) => activeProfessionals.length === 0 || !item.professional_id || item.professional_id === professional.id)
-      .map((appointment) => ({ appointment, interval: reservedInterval(appointment, timeZone) }))
-      .filter((item): item is { appointment: Appointment; interval: Interval } => Boolean(item.interval))
-      .sort((a, b) => a.interval.start - b.interval.start || a.interval.end - b.interval.end);
+      .filter(
+        (item) =>
+          activeProfessionals.length === 0 ||
+          !item.professional_id ||
+          item.professional_id === professional.id,
+      )
+      .map((appointment) => ({
+        appointment,
+        interval: reservedInterval(appointment, timeZone),
+      }))
+      .filter(
+        (item): item is { appointment: Appointment; interval: Interval } =>
+          Boolean(item.interval),
+      )
+      .sort(
+        (a, b) =>
+          a.interval.start - b.interval.start ||
+          a.interval.end - b.interval.end,
+      );
 
     for (let i = 0; i < laneAppointments.length; i += 1) {
       for (let j = i + 1; j < laneAppointments.length; j += 1) {
@@ -170,7 +209,8 @@ export function getAgendaCapacityDiagnostics({
         const key = ids.join(':');
         const existing = conflictMap.get(key);
         if (existing) {
-          if (!existing.professionals.includes(professional.name)) existing.professionals.push(professional.name);
+          if (!existing.professionals.includes(professional.name))
+            existing.professionals.push(professional.name);
         } else {
           conflictMap.set(key, {
             first: first.appointment,
@@ -183,7 +223,9 @@ export function getAgendaCapacityDiagnostics({
       }
     }
 
-    const schedule = activeProfessionals.length ? scheduleFor(professional, shopSchedule) : shopSchedule;
+    const schedule = activeProfessionals.length
+      ? scheduleFor(professional, shopSchedule)
+      : shopSchedule;
     const windows = availableIntervals(
       schedule,
       new Date(`${date}T12:00:00.000Z`).getUTCDay(),
@@ -202,7 +244,8 @@ export function getAgendaCapacityDiagnostics({
       const merged: Interval[] = [];
       for (const booking of bookings) {
         const last = merged[merged.length - 1];
-        if (last && booking.start <= last.end) last.end = Math.max(last.end, booking.end);
+        if (last && booking.start <= last.end)
+          last.end = Math.max(last.end, booking.end);
         else merged.push({ ...booking });
       }
       let cursor = window.start;
@@ -232,6 +275,8 @@ export function getAgendaCapacityDiagnostics({
 
   return {
     conflicts: [...conflictMap.values()].sort((a, b) => a.start - b.start),
-    freeWindows: freeWindows.sort((a, b) => b.duration - a.duration || a.start - b.start),
+    freeWindows: freeWindows.sort(
+      (a, b) => b.duration - a.duration || a.start - b.start,
+    ),
   };
 }

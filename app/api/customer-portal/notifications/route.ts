@@ -45,7 +45,11 @@ function isAllowedPushEndpoint(value: string): boolean {
 
 async function GET__unobserved(request: Request) {
   const session = await getPortalSession(request);
-  if (!session) return error('Confirma novamente o teu email para gerir notificações.', 401);
+  if (!session)
+    return error(
+      'Confirma novamente o teu email para gerir notificações.',
+      401,
+    );
 
   const admin = createAdminClient();
   const { count, error: lookupError } = await admin
@@ -54,7 +58,10 @@ async function GET__unobserved(request: Request) {
     .in('email', session.emails);
 
   if (lookupError) {
-    console.error('[CUSTOMER_PUSH_STATUS_ERROR]', lookupError.code ?? 'UNKNOWN');
+    console.error(
+      '[CUSTOMER_PUSH_STATUS_ERROR]',
+      lookupError.code ?? 'UNKNOWN',
+    );
     return error('Não foi possível consultar as notificações.', 503);
   }
 
@@ -77,7 +84,11 @@ async function POST__unobserved(request: Request) {
   }
 
   const session = await getPortalSession(request);
-  if (!session) return error('Confirma novamente o teu email para gerir notificações.', 401);
+  if (!session)
+    return error(
+      'Confirma novamente o teu email para gerir notificações.',
+      401,
+    );
 
   const parsed = await readJsonObject(request, {
     maxBytes: 8 * 1024,
@@ -91,7 +102,8 @@ async function POST__unobserved(request: Request) {
       typeof parsed.value.endpoint === 'string'
         ? parsed.value.endpoint.trim()
         : '';
-    if (!isAllowedPushEndpoint(endpoint)) return error('Endpoint inválido.', 400);
+    if (!isAllowedPushEndpoint(endpoint))
+      return error('Endpoint inválido.', 400);
 
     const { data, error: statusError } = await admin
       .from('customer_notification_subscriptions')
@@ -99,7 +111,8 @@ async function POST__unobserved(request: Request) {
       .in('email', session.emails)
       .eq('endpoint', endpoint)
       .maybeSingle();
-    if (statusError) return error('Não foi possível consultar esta subscrição.', 503);
+    if (statusError)
+      return error('Não foi possível consultar esta subscrição.', 503);
 
     return NextResponse.json(
       { success: true, subscribed: Boolean(data) },
@@ -113,7 +126,11 @@ async function POST__unobserved(request: Request) {
   }
 
   const subscription = parsed.value.subscription;
-  if (!subscription || typeof subscription !== 'object' || Array.isArray(subscription)) {
+  if (
+    !subscription ||
+    typeof subscription !== 'object' ||
+    Array.isArray(subscription)
+  ) {
     return error('Subscrição inválida.', 400);
   }
 
@@ -122,7 +139,8 @@ async function POST__unobserved(request: Request) {
     value.keys && typeof value.keys === 'object' && !Array.isArray(value.keys)
       ? (value.keys as Record<string, unknown>)
       : {};
-  const endpoint = typeof value.endpoint === 'string' ? value.endpoint.trim() : '';
+  const endpoint =
+    typeof value.endpoint === 'string' ? value.endpoint.trim() : '';
   const p256dh = typeof keys.p256dh === 'string' ? keys.p256dh : '';
   const auth = typeof keys.auth === 'string' ? keys.auth : '';
   const platform =
@@ -154,11 +172,17 @@ async function POST__unobserved(request: Request) {
     );
 
   if (saveError) {
-    console.error('[CUSTOMER_PUSH_SUBSCRIPTION_SAVE_ERROR]', saveError.code ?? 'UNKNOWN');
+    console.error(
+      '[CUSTOMER_PUSH_SUBSCRIPTION_SAVE_ERROR]',
+      saveError.code ?? 'UNKNOWN',
+    );
     return error('Não foi possível ativar as notificações.', 503);
   }
 
-  return NextResponse.json({ success: true }, { headers: { 'Cache-Control': 'no-store' } });
+  return NextResponse.json(
+    { success: true },
+    { headers: { 'Cache-Control': 'no-store' } },
+  );
 }
 
 async function DELETE__unobserved(request: Request) {
@@ -169,7 +193,11 @@ async function DELETE__unobserved(request: Request) {
   }
 
   const session = await getPortalSession(request);
-  if (!session) return error('Confirma novamente o teu email para gerir notificações.', 401);
+  if (!session)
+    return error(
+      'Confirma novamente o teu email para gerir notificações.',
+      401,
+    );
 
   const parsed = await readJsonObject(request, {
     maxBytes: 4 * 1024,
@@ -191,13 +219,28 @@ async function DELETE__unobserved(request: Request) {
     .eq('endpoint', endpoint);
 
   if (deleteError) {
-    console.error('[CUSTOMER_PUSH_SUBSCRIPTION_DELETE_ERROR]', deleteError.code ?? 'UNKNOWN');
+    console.error(
+      '[CUSTOMER_PUSH_SUBSCRIPTION_DELETE_ERROR]',
+      deleteError.code ?? 'UNKNOWN',
+    );
     return error('Não foi possível desativar as notificações.', 503);
   }
 
-  return NextResponse.json({ success: true }, { headers: { 'Cache-Control': 'no-store' } });
+  return NextResponse.json(
+    { success: true },
+    { headers: { 'Cache-Control': 'no-store' } },
+  );
 }
 
-export const GET = withApiObservability('/api/customer-portal/notifications', GET__unobserved);
-export const POST = withApiObservability('/api/customer-portal/notifications', POST__unobserved);
-export const DELETE = withApiObservability('/api/customer-portal/notifications', DELETE__unobserved);
+export const GET = withApiObservability(
+  '/api/customer-portal/notifications',
+  GET__unobserved,
+);
+export const POST = withApiObservability(
+  '/api/customer-portal/notifications',
+  POST__unobserved,
+);
+export const DELETE = withApiObservability(
+  '/api/customer-portal/notifications',
+  DELETE__unobserved,
+);

@@ -119,24 +119,34 @@ export async function requireModuleContext(
         // Preserve only explicit active legacy location memberships; never
         // widen an empty scope to every organization location.
         if (locationIds.length === 0) {
-          const { data: legacyMemberships, error: legacyMembershipError } = await admin
-            .from('location_members')
-            .select('location_id')
-            .eq('barbershop_id', access.barbershopId)
-            .eq('user_id', access.userId)
-            .eq('active', true);
-          if (legacyMembershipError) throw new ModuleAuthorizationError('FORBIDDEN');
+          const { data: legacyMemberships, error: legacyMembershipError } =
+            await admin
+              .from('location_members')
+              .select('location_id')
+              .eq('barbershop_id', access.barbershopId)
+              .eq('user_id', access.userId)
+              .eq('active', true);
+          if (legacyMembershipError)
+            throw new ModuleAuthorizationError('FORBIDDEN');
 
-          const legacyLocationIds = [...new Set((legacyMemberships ?? []).map((item) => item.location_id))];
+          const legacyLocationIds = [
+            ...new Set(
+              (legacyMemberships ?? []).map((item) => item.location_id),
+            ),
+          ];
           if (legacyLocationIds.length > 0) {
-            const { data: activeLocations, error: activeLocationsError } = await admin
-              .from('locations')
-              .select('id')
-              .eq('parent_barbershop_id', access.barbershopId)
-              .eq('active', true)
-              .in('id', legacyLocationIds);
-            if (activeLocationsError) throw new ModuleAuthorizationError('FORBIDDEN');
-            locationIds = (activeLocations ?? []).map((location) => location.id);
+            const { data: activeLocations, error: activeLocationsError } =
+              await admin
+                .from('locations')
+                .select('id')
+                .eq('parent_barbershop_id', access.barbershopId)
+                .eq('active', true)
+                .in('id', legacyLocationIds);
+            if (activeLocationsError)
+              throw new ModuleAuthorizationError('FORBIDDEN');
+            locationIds = (activeLocations ?? []).map(
+              (location) => location.id,
+            );
           }
         }
       }
@@ -144,16 +154,21 @@ export async function requireModuleContext(
       // Compatibility for staff invited before Enterprise RBAC was introduced.
       // Legacy permissions still come from get_module_access_context; location
       // access is restricted to explicit active location_members assignments.
-      const { data: legacyMemberships, error: legacyMembershipError } = await admin
-        .from('location_members')
-        .select('location_id')
-        .eq('barbershop_id', access.barbershopId)
-        .eq('user_id', access.userId)
-        .eq('active', true);
-      if (legacyMembershipError) throw new ModuleAuthorizationError('FORBIDDEN');
+      const { data: legacyMemberships, error: legacyMembershipError } =
+        await admin
+          .from('location_members')
+          .select('location_id')
+          .eq('barbershop_id', access.barbershopId)
+          .eq('user_id', access.userId)
+          .eq('active', true);
+      if (legacyMembershipError)
+        throw new ModuleAuthorizationError('FORBIDDEN');
 
-      const legacyLocationIds = [...new Set((legacyMemberships ?? []).map((item) => item.location_id))];
-      if (legacyLocationIds.length === 0) throw new ModuleAuthorizationError('FORBIDDEN');
+      const legacyLocationIds = [
+        ...new Set((legacyMemberships ?? []).map((item) => item.location_id)),
+      ];
+      if (legacyLocationIds.length === 0)
+        throw new ModuleAuthorizationError('FORBIDDEN');
 
       const { data: activeLocations, error: activeLocationsError } = await admin
         .from('locations')
@@ -164,13 +179,23 @@ export async function requireModuleContext(
       if (activeLocationsError) throw new ModuleAuthorizationError('FORBIDDEN');
 
       locationIds = (activeLocations ?? []).map((location) => location.id);
-      if (locationIds.length === 0) throw new ModuleAuthorizationError('FORBIDDEN');
+      if (locationIds.length === 0)
+        throw new ModuleAuthorizationError('FORBIDDEN');
       scopeType = 'locations';
     }
 
-    if (scopeType === 'locations' && (!request || !(await hasRequestLocationAccess(
-      request, admin, access.barbershopId, locationIds, access.userId, permission ? [permission] : [],
-    )))) {
+    if (
+      scopeType === 'locations' &&
+      (!request ||
+        !(await hasRequestLocationAccess(
+          request,
+          admin,
+          access.barbershopId,
+          locationIds,
+          access.userId,
+          permission ? [permission] : [],
+        )))
+    ) {
       throw new ModuleAuthorizationError('PERMISSION_DENIED');
     }
   } else {

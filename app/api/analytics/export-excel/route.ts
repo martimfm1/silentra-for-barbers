@@ -171,7 +171,8 @@ async function GET__unobserved(request: Request) {
       const rows = (data ?? []).map((row: RowRecord) => {
         const service = relationRecord(row.service);
         const total =
-          Number(row.service_price ?? service?.price ?? 0) + Number(row.value_products ?? 0);
+          Number(row.service_price ?? service?.price ?? 0) +
+          Number(row.value_products ?? 0);
         return [
           formatDateTime(row.date_hour),
           row.status,

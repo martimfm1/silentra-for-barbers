@@ -1,5 +1,9 @@
 import { withApiObservability } from '@/lib/observability/api';
-import { recordAppointmentActivity, noRecipientCustomerWebPushDelivery, unknownCustomerWebPushDelivery } from '@/lib/appointments/activity';
+import {
+  recordAppointmentActivity,
+  noRecipientCustomerWebPushDelivery,
+  unknownCustomerWebPushDelivery,
+} from '@/lib/appointments/activity';
 import { NextResponse } from 'next/server';
 import { UUID_PATTERN, isValidDate } from '@/lib/validation';
 import { readJsonObject } from '@/lib/security/request-validation';
@@ -15,9 +19,18 @@ import {
   sendCustomerAppointmentRescheduledEmail,
 } from '@/lib/brevo/appointment-change-notifications';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
-import { classifyEmailDelivery, recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery } from '@/lib/appointments/activity';
+import {
+  classifyEmailDelivery,
+  recordAppointmentNotificationDelivery,
+  summarizeCustomerWebPushDelivery,
+} from '@/lib/appointments/activity';
 import { getReservedAppointmentMinutes } from '@/lib/bookings/appointment-capacity';
-import { getZonedDayRange, getZonedNow, getZonedWeekday, toZonedDateTimeUtc } from '@/lib/bookings/time-zone';
+import {
+  getZonedDayRange,
+  getZonedNow,
+  getZonedWeekday,
+  toZonedDateTimeUtc,
+} from '@/lib/bookings/time-zone';
 import {
   appointmentsShareProfessionalCapacity,
   getDailySchedule,
@@ -125,20 +138,32 @@ async function PATCH__unobserved(
 
     const bodyResult = await readJsonObject(request, {
       maxBytes: 2048,
-      allowedKeys: ['date', 'time', 'serviceId', 'professionalId', 'locationId', 'reason'],
+      allowedKeys: [
+        'date',
+        'time',
+        'serviceId',
+        'professionalId',
+        'locationId',
+        'reason',
+      ],
     });
     if (!bodyResult.ok) return bodyResult.response;
     const date =
       typeof bodyResult.value.date === 'string' ? bodyResult.value.date : '';
     const time =
       typeof bodyResult.value.time === 'string' ? bodyResult.value.time : '';
-    const requestedServiceId = typeof bodyResult.value.serviceId === 'string'
-      ? bodyResult.value.serviceId
-      : undefined;
-    const requestedProfessionalId = typeof bodyResult.value.professionalId === 'string'
-      ? bodyResult.value.professionalId
-      : undefined;
-    const hasRequestedLocation = Object.prototype.hasOwnProperty.call(bodyResult.value, 'locationId');
+    const requestedServiceId =
+      typeof bodyResult.value.serviceId === 'string'
+        ? bodyResult.value.serviceId
+        : undefined;
+    const requestedProfessionalId =
+      typeof bodyResult.value.professionalId === 'string'
+        ? bodyResult.value.professionalId
+        : undefined;
+    const hasRequestedLocation = Object.prototype.hasOwnProperty.call(
+      bodyResult.value,
+      'locationId',
+    );
     const requestedLocationId = hasRequestedLocation
       ? bodyResult.value.locationId === null
         ? null
@@ -146,16 +171,20 @@ async function PATCH__unobserved(
           ? bodyResult.value.locationId.trim()
           : undefined
       : undefined;
-    const reason = typeof bodyResult.value.reason === 'string'
-      ? bodyResult.value.reason.trim().slice(0, 500)
-      : '';
+    const reason =
+      typeof bodyResult.value.reason === 'string'
+        ? bodyResult.value.reason.trim().slice(0, 500)
+        : '';
     if (
       !isValidDate(date) ||
       !/^([01]\d|2[0-3]):[0-5]\d$/.test(time) ||
       (requestedServiceId && !UUID_PATTERN.test(requestedServiceId)) ||
-      (requestedProfessionalId && !UUID_PATTERN.test(requestedProfessionalId)) ||
-      (hasRequestedLocation && requestedLocationId !== null &&
-        (typeof requestedLocationId !== 'string' || !UUID_PATTERN.test(requestedLocationId))) ||
+      (requestedProfessionalId &&
+        !UUID_PATTERN.test(requestedProfessionalId)) ||
+      (hasRequestedLocation &&
+        requestedLocationId !== null &&
+        (typeof requestedLocationId !== 'string' ||
+          !UUID_PATTERN.test(requestedLocationId))) ||
       (hasRequestedLocation && requestedLocationId === undefined)
     ) {
       return NextResponse.json(
@@ -184,46 +213,65 @@ async function PATCH__unobserved(
         { status: 404 },
       );
 
-    const { data: sourceLocation, error: sourceLocationError } = appointment.location_id
-      ? await admin
-          .from('locations')
-          .select('id,name,address,timezone,weekly_schedule,opening_time,closing_time,lunch_start,lunch_end,closed_days,active,booking_enabled')
-          .eq('id', appointment.location_id)
-          .eq('parent_barbershop_id', barbershopId)
-          .maybeSingle()
-      : { data: null, error: null };
+    const { data: sourceLocation, error: sourceLocationError } =
+      appointment.location_id
+        ? await admin
+            .from('locations')
+            .select(
+              'id,name,address,timezone,weekly_schedule,opening_time,closing_time,lunch_start,lunch_end,closed_days,active,booking_enabled',
+            )
+            .eq('id', appointment.location_id)
+            .eq('parent_barbershop_id', barbershopId)
+            .maybeSingle()
+        : { data: null, error: null };
     if (sourceLocationError || (appointment.location_id && !sourceLocation))
       return NextResponse.json(
-        { success: false, error: 'Não foi possível validar a localização da marcação.' },
+        {
+          success: false,
+          error: 'Não foi possível validar a localização da marcação.',
+        },
         { status: 503 },
       );
 
-    const nextLocationId = requestedLocationId === undefined
-      ? appointment.location_id
-      : requestedLocationId;
+    const nextLocationId =
+      requestedLocationId === undefined
+        ? appointment.location_id
+        : requestedLocationId;
     if (nextLocationId !== appointment.location_id && reason.length < 3) {
       return NextResponse.json(
-        { success: false, error: 'Indica o motivo da transferência entre localizações.' },
+        {
+          success: false,
+          error: 'Indica o motivo da transferência entre localizações.',
+        },
         { status: 400 },
       );
     }
     if (nextLocationId === null && appointment.location_id !== null) {
       return NextResponse.json(
-        { success: false, error: 'Uma marcação associada a uma unidade não pode ser transferida para o âmbito global.' },
+        {
+          success: false,
+          error:
+            'Uma marcação associada a uma unidade não pode ser transferida para o âmbito global.',
+        },
         { status: 409 },
       );
     }
     const { data: targetLocation, error: targetLocationError } = nextLocationId
       ? await admin
           .from('locations')
-          .select('id,name,address,timezone,weekly_schedule,opening_time,closing_time,lunch_start,lunch_end,closed_days,active,booking_enabled')
+          .select(
+            'id,name,address,timezone,weekly_schedule,opening_time,closing_time,lunch_start,lunch_end,closed_days,active,booking_enabled',
+          )
           .eq('id', nextLocationId)
           .eq('parent_barbershop_id', barbershopId)
           .maybeSingle()
       : { data: null, error: null };
     if (targetLocationError || (nextLocationId && !targetLocation))
       return NextResponse.json(
-        { success: false, error: 'A localização de destino não pertence a esta organização.' },
+        {
+          success: false,
+          error: 'A localização de destino não pertence a esta organização.',
+        },
         { status: 409 },
       );
 
@@ -239,7 +287,11 @@ async function PATCH__unobserved(
         !canAccessLocation(locationScope, nextLocationId ?? null))
     ) {
       return NextResponse.json(
-        { success: false, error: 'Não tens permissões sobre a localização de origem ou destino.' },
+        {
+          success: false,
+          error:
+            'Não tens permissões sobre a localização de origem ou destino.',
+        },
         { status: 403 },
       );
     }
@@ -251,11 +303,16 @@ async function PATCH__unobserved(
     if (appointment.status === 'completed') {
       if (nextLocationId !== appointment.location_id) {
         return NextResponse.json(
-          { success: false, error: 'Não é possível transferir uma marcação concluída; apenas corrigir os seus dados históricos.' },
+          {
+            success: false,
+            error:
+              'Não é possível transferir uma marcação concluída; apenas corrigir os seus dados históricos.',
+          },
           { status: 409 },
         );
       }
-      const correctedDateHour = toZonedDateTimeUtc(date, time, timeZone)?.toISOString() ?? null;
+      const correctedDateHour =
+        toZonedDateTimeUtc(date, time, timeZone)?.toISOString() ?? null;
       if (!correctedDateHour) {
         return NextResponse.json(
           {
@@ -281,9 +338,21 @@ async function PATCH__unobserved(
           { status: 400 },
         );
       }
-      const completedBundleItems = (appointment.appointment_service_items ?? []).slice().sort((x: any, y: any) => x.position - y.position);
-      if (completedBundleItems.length > 1 && nextServiceId !== appointment.service_id)
-        return NextResponse.json({ success: false, error: 'Esta marcação inclui vários serviços. Não é possível alterar apenas um deles.' }, { status: 409 });
+      const completedBundleItems = (appointment.appointment_service_items ?? [])
+        .slice()
+        .sort((x: any, y: any) => x.position - y.position);
+      if (
+        completedBundleItems.length > 1 &&
+        nextServiceId !== appointment.service_id
+      )
+        return NextResponse.json(
+          {
+            success: false,
+            error:
+              'Esta marcação inclui vários serviços. Não é possível alterar apenas um deles.',
+          },
+          { status: 409 },
+        );
 
       const [
         { data: selectedService, error: selectedServiceError },
@@ -315,22 +384,45 @@ async function PATCH__unobserved(
         (serviceChanged && selectedService.is_active !== true)
       ) {
         return NextResponse.json(
-          { success: false, error: 'O serviço selecionado já não está disponível.' },
+          {
+            success: false,
+            error: 'O serviço selecionado já não está disponível.',
+          },
           { status: 409 },
         );
       }
       if (nextProfessionalId && completedBundleItems.length > 1) {
-        const bundleServiceIds = completedBundleItems.map((item: any) => item.service_id);
+        const bundleServiceIds = completedBundleItems.map(
+          (item: any) => item.service_id,
+        );
         const { data: assignments, error: assignmentsError } = await admin
           .from('professional_service_assignments')
           .select('service_id')
           .eq('barbershop_id', barbershopId)
           .eq('professional_id', nextProfessionalId);
         if (assignmentsError)
-          return NextResponse.json({ success: false, error: 'Não foi possível validar os serviços deste barbeiro.' }, { status: 503 });
-        const assignedIds = new Set((assignments ?? []).map((item: any) => item.service_id));
-        if (assignedIds.size > 0 && bundleServiceIds.some((id: string) => !assignedIds.has(id)))
-          return NextResponse.json({ success: false, error: 'Este barbeiro não realiza todos os serviços desta marcação.' }, { status: 409 });
+          return NextResponse.json(
+            {
+              success: false,
+              error: 'Não foi possível validar os serviços deste barbeiro.',
+            },
+            { status: 503 },
+          );
+        const assignedIds = new Set(
+          (assignments ?? []).map((item: any) => item.service_id),
+        );
+        if (
+          assignedIds.size > 0 &&
+          bundleServiceIds.some((id: string) => !assignedIds.has(id))
+        )
+          return NextResponse.json(
+            {
+              success: false,
+              error:
+                'Este barbeiro não realiza todos os serviços desta marcação.',
+            },
+            { status: 409 },
+          );
       }
       if (
         professionalResult.error ||
@@ -338,7 +430,10 @@ async function PATCH__unobserved(
         (professionalChanged && selectedProfessional?.active !== true)
       ) {
         return NextResponse.json(
-          { success: false, error: 'O barbeiro selecionado já não está disponível.' },
+          {
+            success: false,
+            error: 'O barbeiro selecionado já não está disponível.',
+          },
           { status: 409 },
         );
       }
@@ -350,21 +445,40 @@ async function PATCH__unobserved(
           Math.round(
             Number(
               serviceChanged
-                ? selectedService.duration ?? 30
-                : appointment.duration_minutes ?? selectedService.duration ?? 30,
+                ? (selectedService.duration ?? 30)
+                : (appointment.duration_minutes ??
+                    selectedService.duration ??
+                    30),
             ),
           ),
         ),
       );
-      const serviceBufferMinutes = completedBundleItems.length > 1
-        ? Math.min(120, completedBundleItems.reduce((total: number, item: any) => total + Math.max(0, Number(item.buffer_minutes ?? 0)), 0))
-        : Math.max(0, Math.min(120, Math.round(Number(selectedService.buffer_minutes ?? 0))));
+      const serviceBufferMinutes =
+        completedBundleItems.length > 1
+          ? Math.min(
+              120,
+              completedBundleItems.reduce(
+                (total: number, item: any) =>
+                  total + Math.max(0, Number(item.buffer_minutes ?? 0)),
+                0,
+              ),
+            )
+          : Math.max(
+              0,
+              Math.min(
+                120,
+                Math.round(Number(selectedService.buffer_minutes ?? 0)),
+              ),
+            );
       const bufferMinutes =
         selectedProfessional?.buffer_minutes == null
           ? serviceBufferMinutes
           : Math.max(
               0,
-              Math.min(120, Math.round(Number(selectedProfessional.buffer_minutes) || 0)),
+              Math.min(
+                120,
+                Math.round(Number(selectedProfessional.buffer_minutes) || 0),
+              ),
             );
 
       let correction = admin
@@ -391,7 +505,9 @@ async function PATCH__unobserved(
         : correction.is('professional_id', null);
 
       const { data: updated, error: updateError } = await correction
-        .select('id,date_hour,status,service_id,professional_id,service_price,duration_minutes,buffer_minutes')
+        .select(
+          'id,date_hour,status,service_id,professional_id,service_price,duration_minutes,buffer_minutes',
+        )
         .maybeSingle();
 
       if (updateError) {
@@ -408,7 +524,8 @@ async function PATCH__unobserved(
         return NextResponse.json(
           {
             success: false,
-            error: 'O atendimento já foi alterado. Atualiza a agenda e tenta novamente.',
+            error:
+              'O atendimento já foi alterado. Atualiza a agenda e tenta novamente.',
           },
           { status: 409 },
         );
@@ -432,12 +549,23 @@ async function PATCH__unobserved(
           to: correctedDateHour,
           previousServiceId: appointment.service_id,
           serviceId: nextServiceId,
-          previousServiceName: String(previousService?.name || 'Serviço').trim(),
-          serviceName: (appointment.appointment_service_items ?? []).slice().sort((a: any, b: any) => a.position - b.position).map((item: any) => item.service_name).join(' + ') || String(selectedService.name || 'Serviço').trim(),
+          previousServiceName: String(
+            previousService?.name || 'Serviço',
+          ).trim(),
+          serviceName:
+            (appointment.appointment_service_items ?? [])
+              .slice()
+              .sort((a: any, b: any) => a.position - b.position)
+              .map((item: any) => item.service_name)
+              .join(' + ') || String(selectedService.name || 'Serviço').trim(),
           previousProfessionalId: appointment.professional_id,
           professionalId: nextProfessionalId,
-          previousProfessionalName: String(previousProfessional?.name || 'Sem preferência').trim(),
-          professionalName: String(selectedProfessional?.name || 'Sem preferência').trim(),
+          previousProfessionalName: String(
+            previousProfessional?.name || 'Sem preferência',
+          ).trim(),
+          professionalName: String(
+            selectedProfessional?.name || 'Sem preferência',
+          ).trim(),
           completedAppointmentCorrected: true,
         },
       });
@@ -454,9 +582,17 @@ async function PATCH__unobserved(
       );
     }
 
-    if (targetLocation && (targetLocation.active !== true || targetLocation.booking_enabled === false))
+    if (
+      targetLocation &&
+      (targetLocation.active !== true ||
+        targetLocation.booking_enabled === false)
+    )
       return NextResponse.json(
-        { success: false, error: 'A localização de destino está arquivada ou não aceita marcações.' },
+        {
+          success: false,
+          error:
+            'A localização de destino está arquivada ou não aceita marcações.',
+        },
         { status: 409 },
       );
     if (!['pending', 'scheduled'].includes(appointment.status))
@@ -478,7 +614,8 @@ async function PATCH__unobserved(
         { status: 400 },
       );
     }
-    const newDateHour = toZonedDateTimeUtc(date, time, timeZone)?.toISOString() ?? null;
+    const newDateHour =
+      toZonedDateTimeUtc(date, time, timeZone)?.toISOString() ?? null;
     if (!newDateHour) {
       return NextResponse.json(
         {
@@ -489,23 +626,37 @@ async function PATCH__unobserved(
         { status: 400 },
       );
     }
-    const nextServiceId = requestedServiceId === undefined
-      ? appointment.service_id
-      : requestedServiceId || null;
-    const nextProfessionalId = requestedProfessionalId === undefined
-      ? appointment.professional_id
-      : requestedProfessionalId || null;
+    const nextServiceId =
+      requestedServiceId === undefined
+        ? appointment.service_id
+        : requestedServiceId || null;
+    const nextProfessionalId =
+      requestedProfessionalId === undefined
+        ? appointment.professional_id
+        : requestedProfessionalId || null;
     if (!nextServiceId) {
       return NextResponse.json(
         { success: false, error: 'Seleciona um serviço válido.' },
         { status: 400 },
       );
     }
-    const bundleItems = (appointment.appointment_service_items ?? []).slice().sort((x: any, y: any) => x.position - y.position);
+    const bundleItems = (appointment.appointment_service_items ?? [])
+      .slice()
+      .sort((x: any, y: any) => x.position - y.position);
     if (bundleItems.length > 1 && nextServiceId !== appointment.service_id)
-      return NextResponse.json({ success: false, error: 'Esta marcação inclui vários serviços. Não é possível alterar apenas um deles.' }, { status: 409 });
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            'Esta marcação inclui vários serviços. Não é possível alterar apenas um deles.',
+        },
+        { status: 409 },
+      );
 
-    const [{ data: selectedService, error: selectedServiceError }, professionalResult] = await Promise.all([
+    const [
+      { data: selectedService, error: selectedServiceError },
+      professionalResult,
+    ] = await Promise.all([
       admin
         .from('services')
         .select('id,name,price,duration,buffer_minutes,is_active')
@@ -523,10 +674,18 @@ async function PATCH__unobserved(
     ]);
     const selectedProfessional = professionalResult.data;
     const serviceChanged = nextServiceId !== appointment.service_id;
-    const professionalChanged = nextProfessionalId !== appointment.professional_id;
-    if (selectedServiceError || !selectedService || (serviceChanged && selectedService.is_active !== true)) {
+    const professionalChanged =
+      nextProfessionalId !== appointment.professional_id;
+    if (
+      selectedServiceError ||
+      !selectedService ||
+      (serviceChanged && selectedService.is_active !== true)
+    ) {
       return NextResponse.json(
-        { success: false, error: 'O serviço selecionado já não está disponível.' },
+        {
+          success: false,
+          error: 'O serviço selecionado já não está disponível.',
+        },
         { status: 409 },
       );
     }
@@ -538,14 +697,39 @@ async function PATCH__unobserved(
         .eq('barbershop_id', barbershopId)
         .eq('professional_id', nextProfessionalId);
       if (assignmentsError)
-        return NextResponse.json({ success: false, error: 'Não foi possível validar os serviços deste barbeiro.' }, { status: 503 });
-      const assignedIds = new Set((assignments ?? []).map((item: any) => item.service_id));
-      if (assignedIds.size > 0 && bundleServiceIds.some((id: string) => !assignedIds.has(id)))
-        return NextResponse.json({ success: false, error: 'Este barbeiro não realiza todos os serviços desta marcação.' }, { status: 409 });
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'Não foi possível validar os serviços deste barbeiro.',
+          },
+          { status: 503 },
+        );
+      const assignedIds = new Set(
+        (assignments ?? []).map((item: any) => item.service_id),
+      );
+      if (
+        assignedIds.size > 0 &&
+        bundleServiceIds.some((id: string) => !assignedIds.has(id))
+      )
+        return NextResponse.json(
+          {
+            success: false,
+            error:
+              'Este barbeiro não realiza todos os serviços desta marcação.',
+          },
+          { status: 409 },
+        );
     }
-    if (professionalResult.error || (nextProfessionalId && !selectedProfessional) || (professionalChanged && selectedProfessional?.active !== true)) {
+    if (
+      professionalResult.error ||
+      (nextProfessionalId && !selectedProfessional) ||
+      (professionalChanged && selectedProfessional?.active !== true)
+    ) {
       return NextResponse.json(
-        { success: false, error: 'O barbeiro selecionado já não está disponível.' },
+        {
+          success: false,
+          error: 'O barbeiro selecionado já não está disponível.',
+        },
         { status: 409 },
       );
     }
@@ -556,7 +740,12 @@ async function PATCH__unobserved(
           .select('service_id')
           .eq('barbershop_id', barbershopId)
           .eq('location_id', nextLocationId)
-          .in('service_id', bundleItems.length > 1 ? bundleItems.map((item: any) => item.service_id) : [nextServiceId])
+          .in(
+            'service_id',
+            bundleItems.length > 1
+              ? bundleItems.map((item: any) => item.service_id)
+              : [nextServiceId],
+          )
           .eq('active', true),
         nextProfessionalId
           ? admin
@@ -571,42 +760,94 @@ async function PATCH__unobserved(
       ]);
       if (serviceAssignment.error || professionalAssignment.error)
         return NextResponse.json(
-          { success: false, error: 'Não foi possível validar os serviços e profissionais desta localização.' },
+          {
+            success: false,
+            error:
+              'Não foi possível validar os serviços e profissionais desta localização.',
+          },
           { status: 503 },
         );
-      const expectedLocationServiceCount = bundleItems.length > 1 ? bundleItems.length : 1;
-      if ((serviceAssignment.data?.length ?? 0) !== expectedLocationServiceCount || (nextProfessionalId && !professionalAssignment.data))
+      const expectedLocationServiceCount =
+        bundleItems.length > 1 ? bundleItems.length : 1;
+      if (
+        (serviceAssignment.data?.length ?? 0) !==
+          expectedLocationServiceCount ||
+        (nextProfessionalId && !professionalAssignment.data)
+      )
         return NextResponse.json(
-          { success: false, error: 'O serviço ou profissional não está disponível nesta localização.' },
+          {
+            success: false,
+            error:
+              'O serviço ou profissional não está disponível nesta localização.',
+          },
           { status: 409 },
         );
     }
 
     if (
       serviceChanged &&
-      ['awaiting_review', 'confirmed'].includes(String(appointment.payment_status ?? ''))
+      ['awaiting_review', 'confirmed'].includes(
+        String(appointment.payment_status ?? ''),
+      )
     ) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Não é possível alterar o serviço enquanto existir um pagamento pendente ou confirmado associado. Contacta a barbearia para ajustar o pagamento.',
+          error:
+            'Não é possível alterar o serviço enquanto existir um pagamento pendente ou confirmado associado. Contacta a barbearia para ajustar o pagamento.',
         },
         { status: 409 },
       );
     }
 
     const durationMinutes = serviceChanged
-      ? Math.max(1, Math.min(1440, Math.round(Number(selectedService.duration ?? 30))))
-      : Math.max(1, Math.min(1440, Math.round(Math.max(Number(appointment.duration_minutes ?? 0), Number(selectedService.duration ?? 30)))));
-    const serviceBufferMinutes = bundleItems.length > 1
-      ? Math.min(120, bundleItems.reduce((total: number, item: any) => total + Math.max(0, Number(item.buffer_minutes ?? 0)), 0))
-      : Math.max(0, Math.min(120, Math.round(Number(selectedService.buffer_minutes ?? 0))));
-    const bufferMinutes = selectedProfessional?.buffer_minutes == null
-      ? serviceBufferMinutes
-      : Math.max(0, Math.min(120, Math.round(Number(selectedProfessional.buffer_minutes) || 0)));
+      ? Math.max(
+          1,
+          Math.min(1440, Math.round(Number(selectedService.duration ?? 30))),
+        )
+      : Math.max(
+          1,
+          Math.min(
+            1440,
+            Math.round(
+              Math.max(
+                Number(appointment.duration_minutes ?? 0),
+                Number(selectedService.duration ?? 30),
+              ),
+            ),
+          ),
+        );
+    const serviceBufferMinutes =
+      bundleItems.length > 1
+        ? Math.min(
+            120,
+            bundleItems.reduce(
+              (total: number, item: any) =>
+                total + Math.max(0, Number(item.buffer_minutes ?? 0)),
+              0,
+            ),
+          )
+        : Math.max(
+            0,
+            Math.min(
+              120,
+              Math.round(Number(selectedService.buffer_minutes ?? 0)),
+            ),
+          );
+    const bufferMinutes =
+      selectedProfessional?.buffer_minutes == null
+        ? serviceBufferMinutes
+        : Math.max(
+            0,
+            Math.min(
+              120,
+              Math.round(Number(selectedProfessional.buffer_minutes) || 0),
+            ),
+          );
     const startMinutes = minutes(time);
     const reservedMinutes = durationMinutes + bufferMinutes;
-    const endMinutes = startMinutes + Math.max(reservedMinutes, durationMinutes + bufferMinutes);
+    const endMinutes =
+      startMinutes + Math.max(reservedMinutes, durationMinutes + bufferMinutes);
 
     const [
       { data: shop, error: shopError },
@@ -633,7 +874,9 @@ async function PATCH__unobserved(
         ).toISOString();
         return admin
           .from('appointments')
-          .select('id,date_hour,duration_minutes,buffer_minutes,professional_id,location_id,services(duration,buffer_minutes)')
+          .select(
+            'id,date_hour,duration_minutes,buffer_minutes,professional_id,location_id,services(duration,buffer_minutes)',
+          )
           .eq('barbershop_id', barbershopId)
           .gte('date_hour', startWithOverlap)
           .lt('date_hour', bounds.end)
@@ -671,7 +914,8 @@ async function PATCH__unobserved(
     const effectiveSchedule = professionalSchedule?.weekly_schedule
       ? normalizeWeeklySchedule(professionalSchedule.weekly_schedule)
       : shopSchedule;
-    const weekday = getZonedWeekday(date, timeZone) ?? new Date(`${date}T12:00:00`).getDay();
+    const weekday =
+      getZonedWeekday(date, timeZone) ?? new Date(`${date}T12:00:00`).getDay();
     const daySchedule = getDailySchedule(effectiveSchedule, weekday);
     if (daySchedule.day_off)
       return NextResponse.json(
@@ -682,7 +926,8 @@ async function PATCH__unobserved(
       return NextResponse.json(
         {
           success: false,
-          error: 'O horário está fora dos períodos de trabalho ou coincide com uma pausa.',
+          error:
+            'O horário está fora dos períodos de trabalho ou coincide com uma pausa.',
         },
         { status: 409 },
       );
@@ -718,7 +963,8 @@ async function PATCH__unobserved(
         return false;
       const otherStartMs = new Date(item.date_hour).getTime();
       if (!Number.isFinite(otherStartMs)) return false;
-      const otherEndMs = otherStartMs + getReservedAppointmentMinutes(item) * 60_000;
+      const otherEndMs =
+        otherStartMs + getReservedAppointmentMinutes(item) * 60_000;
       return candidateStartMs < otherEndMs && candidateEndMs > otherStartMs;
     });
     if (conflict)
@@ -765,7 +1011,11 @@ async function PATCH__unobserved(
           ? Number(selectedService.price ?? 0)
           : Number(appointment.service_price ?? selectedService.price ?? 0),
         p_actor_id: tenant.userId,
-        p_reason: reason || (nextLocationId !== appointment.location_id ? 'Transferência entre localizações solicitada pela equipa.' : null),
+        p_reason:
+          reason ||
+          (nextLocationId !== appointment.location_id
+            ? 'Transferência entre localizações solicitada pela equipa.'
+            : null),
         p_actor_type: 'staff',
         p_actor_name: null,
         p_expected_customer_reschedule_count: null,
@@ -776,7 +1026,11 @@ async function PATCH__unobserved(
         updateError.code === '23P01' ||
         updateError.code === '23505' ||
         updateError.code === '40001' ||
-        ['APPOINTMENT_CHANGED', 'BOOKING_CONFLICT', 'SCHEDULE_BLOCK_OVERLAPS_APPOINTMENT'].includes(String(updateError.message ?? ''))
+        [
+          'APPOINTMENT_CHANGED',
+          'BOOKING_CONFLICT',
+          'SCHEDULE_BLOCK_OVERLAPS_APPOINTMENT',
+        ].includes(String(updateError.message ?? ''))
       )
         return NextResponse.json(
           {
@@ -814,8 +1068,12 @@ async function PATCH__unobserved(
         : Promise.resolve({ data: null, error: null }),
     ]);
 
-    const previousService = Array.isArray(appointment.services) ? appointment.services[0] : appointment.services;
-    const previousProfessional = Array.isArray(appointment.professionals) ? appointment.professionals[0] : appointment.professionals;
+    const previousService = Array.isArray(appointment.services)
+      ? appointment.services[0]
+      : appointment.services;
+    const previousProfessional = Array.isArray(appointment.professionals)
+      ? appointment.professionals[0]
+      : appointment.professionals;
     const recipientEmail =
       appointment.manual_email?.trim().toLowerCase() ||
       client?.email?.trim().toLowerCase() ||
@@ -825,7 +1083,10 @@ async function PATCH__unobserved(
       client?.name_complete?.trim() ||
       'Cliente';
     let notificationSent = false;
-    let emailDeliveryStatus: 'accepted' | 'failed' | 'unknown' | 'no_recipient' = recipientEmail ? 'unknown' : 'no_recipient';
+    let emailDeliveryStatus:
+      'accepted' | 'failed' | 'unknown' | 'no_recipient' = recipientEmail
+      ? 'unknown'
+      : 'no_recipient';
     let emailDeliveryErrorCode: string | null = null;
     let pushDelivery = recipientEmail
       ? unknownCustomerWebPushDelivery()
@@ -840,10 +1101,21 @@ async function PATCH__unobserved(
           locationAddress: targetLocation?.address ?? undefined,
           previousLocationName: sourceLocation?.name ?? undefined,
           previousTimeZone: sourceLocation?.timezone || 'Europe/Lisbon',
-          serviceName: (appointment.appointment_service_items ?? []).slice().sort((a: any, b: any) => a.position - b.position).map((item: any) => item.service_name).join(' + ') || String(selectedService.name || 'Serviço').trim(),
-          previousServiceName: String(previousService?.name || 'Serviço').trim(),
-          previousProfessionalName: String(previousProfessional?.name || 'Sem preferência').trim(),
-          professionalName: String(selectedProfessional?.name || 'Sem preferência').trim(),
+          serviceName:
+            (appointment.appointment_service_items ?? [])
+              .slice()
+              .sort((a: any, b: any) => a.position - b.position)
+              .map((item: any) => item.service_name)
+              .join(' + ') || String(selectedService.name || 'Serviço').trim(),
+          previousServiceName: String(
+            previousService?.name || 'Serviço',
+          ).trim(),
+          previousProfessionalName: String(
+            previousProfessional?.name || 'Sem preferência',
+          ).trim(),
+          professionalName: String(
+            selectedProfessional?.name || 'Sem preferência',
+          ).trim(),
           previousDateHour: appointment.date_hour,
           newDateHour: updated.date_hour,
           appointmentId: appointment.id,
@@ -853,7 +1125,8 @@ async function PATCH__unobserved(
         });
         notificationSent = emailResult.success;
         emailDeliveryStatus = classifyEmailDelivery(emailResult);
-        if (!emailResult.success) emailDeliveryErrorCode = emailResult.errorCode ?? 'EMAIL_SEND_FAILED';
+        if (!emailResult.success)
+          emailDeliveryErrorCode = emailResult.errorCode ?? 'EMAIL_SEND_FAILED';
       } catch (emailError) {
         emailDeliveryErrorCode = 'EMAIL_OUTCOME_UNKNOWN';
         emailDeliveryStatus = 'unknown';
@@ -866,19 +1139,36 @@ async function PATCH__unobserved(
         console.error('[PRO_APPOINTMENT_RESCHEDULE_EMAIL_FAILED]');
       try {
         const pushResult = await sendWebPushToCustomerEmail(recipientEmail, {
-          title: shop?.default_language === 'en' ? 'Your appointment was changed' : 'A tua marcação foi alterada',
-          body: [String(selectedService.name || 'Serviço'), String(selectedProfessional?.name || 'Sem preferência'), targetLocation?.name, targetLocation?.address, new Intl.DateTimeFormat(shop?.default_language === 'en' ? 'en-GB' : 'pt-PT', {
-            timeZone,
-            dateStyle: 'medium',
-            timeStyle: 'short',
-          }).format(new Date(updated.date_hour))].filter(Boolean).join(' · '),
+          title:
+            shop?.default_language === 'en'
+              ? 'Your appointment was changed'
+              : 'A tua marcação foi alterada',
+          body: [
+            String(selectedService.name || 'Serviço'),
+            String(selectedProfessional?.name || 'Sem preferência'),
+            targetLocation?.name,
+            targetLocation?.address,
+            new Intl.DateTimeFormat(
+              shop?.default_language === 'en' ? 'en-GB' : 'pt-PT',
+              {
+                timeZone,
+                dateStyle: 'medium',
+                timeStyle: 'short',
+              },
+            ).format(new Date(updated.date_hour)),
+          ]
+            .filter(Boolean)
+            .join(' · '),
           url: '/my-bookings',
           tag: 'customer-booking-' + appointment.id,
         });
         pushDelivery = summarizeCustomerWebPushDelivery(pushResult);
       } catch (pushError) {
         pushDelivery = unknownCustomerWebPushDelivery();
-        console.error('[PRO_APPOINTMENT_RESCHEDULE_PUSH_ERROR]', pushError instanceof Error ? pushError.name : 'UNKNOWN');
+        console.error(
+          '[PRO_APPOINTMENT_RESCHEDULE_PUSH_ERROR]',
+          pushError instanceof Error ? pushError.name : 'UNKNOWN',
+        );
       }
     }
 
@@ -891,13 +1181,22 @@ async function PATCH__unobserved(
       professionalId: nextProfessionalId,
       previousProfessionalId: appointment.professional_id,
       customerName: recipientName,
-      serviceName: (appointment.appointment_service_items ?? []).slice().sort((a: any, b: any) => a.position - b.position).map((item: any) => item.service_name).join(' + ') || String(selectedService.name || 'Serviço').trim(),
+      serviceName:
+        (appointment.appointment_service_items ?? [])
+          .slice()
+          .sort((a: any, b: any) => a.position - b.position)
+          .map((item: any) => item.service_name)
+          .join(' + ') || String(selectedService.name || 'Serviço').trim(),
       previousServiceName: String(previousService?.name || 'Serviço').trim(),
-      previousProfessionalName: String(previousProfessional?.name || 'Sem preferência').trim(),
-      professionalName: String(selectedProfessional?.name || 'Sem preferência').trim(),
+      previousProfessionalName: String(
+        previousProfessional?.name || 'Sem preferência',
+      ).trim(),
+      professionalName: String(
+        selectedProfessional?.name || 'Sem preferência',
+      ).trim(),
       locationName: targetLocation?.name ?? undefined,
       locationAddress: targetLocation?.address ?? undefined,
-          previousLocationName: sourceLocation?.name ?? undefined,
+      previousLocationName: sourceLocation?.name ?? undefined,
       previousTimeZone: sourceLocation?.timezone || 'Europe/Lisbon',
       previousDateHour: appointment.date_hour,
       newDateHour: updated.date_hour,
@@ -942,9 +1241,19 @@ async function PATCH__unobserved(
           location_id: nextLocationId,
           location_name: targetLocation?.name ?? null,
           location_address: targetLocation?.address ?? null,
-          service_name: (appointment.appointment_service_items ?? []).slice().sort((a: any, b: any) => a.position - b.position).map((item: any) => item.service_name).join(' + ') || selectedService.name,
+          service_name:
+            (appointment.appointment_service_items ?? [])
+              .slice()
+              .sort((a: any, b: any) => a.position - b.position)
+              .map((item: any) => item.service_name)
+              .join(' + ') || selectedService.name,
           professional_name: selectedProfessional?.name ?? null,
-          service_price: Number(updated.service_price ?? (serviceChanged ? selectedService.price ?? 0 : appointment.service_price ?? selectedService.price ?? 0)),
+          service_price: Number(
+            updated.service_price ??
+              (serviceChanged
+                ? (selectedService.price ?? 0)
+                : (appointment.service_price ?? selectedService.price ?? 0)),
+          ),
           duration_minutes: durationMinutes,
           buffer_minutes: bufferMinutes,
         },

@@ -19,7 +19,10 @@ async function GET__unobserved(request: Request) {
     const tagId = new URL(request.url).searchParams.get('tagId');
     if (tagId) {
       if (!UUID_PATTERN.test(tagId)) {
-        return NextResponse.json({ error: 'Invalid tag identifier' }, { status: 400 });
+        return NextResponse.json(
+          { error: 'Invalid tag identifier' },
+          { status: 400 },
+        );
       }
       const { data: tag, error: tagError } = await admin
         .from('customer_tags')
@@ -28,7 +31,8 @@ async function GET__unobserved(request: Request) {
         .eq('barbershop_id', barbershopId)
         .maybeSingle();
       if (tagError) throw tagError;
-      if (!tag) return NextResponse.json({ error: 'Tag not found' }, { status: 404 });
+      if (!tag)
+        return NextResponse.json({ error: 'Tag not found' }, { status: 404 });
       const { data: assignments, error } = await admin
         .from('customer_tag_assignments')
         .select('client_id')
@@ -36,7 +40,9 @@ async function GET__unobserved(request: Request) {
         .eq('tag_id', tagId);
       if (error) throw error;
       return NextResponse.json({
-        clientIds: (assignments ?? []).map((assignment) => assignment.client_id),
+        clientIds: (assignments ?? []).map(
+          (assignment) => assignment.client_id,
+        ),
       });
     }
     const { data, error } = await admin
@@ -124,7 +130,10 @@ async function PATCH__unobserved(request: Request) {
     const name = typeof body.name === 'string' ? body.name.trim() : '';
     const color = typeof body.color === 'string' ? body.color : null;
     if (!UUID_PATTERN.test(id) || name.length < 1 || name.length > 80) {
-      return NextResponse.json({ error: 'Invalid tag details' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Invalid tag details' },
+        { status: 400 },
+      );
     }
     if (color !== null && !/^#[0-9a-fA-F]{6}$/.test(color)) {
       return NextResponse.json({ error: 'Invalid tag color' }, { status: 400 });
@@ -137,15 +146,22 @@ async function PATCH__unobserved(request: Request) {
       .select('id,name,color,created_at')
       .maybeSingle();
     if (error?.code === '23505') {
-      return NextResponse.json({ error: 'Tag already exists' }, { status: 409 });
+      return NextResponse.json(
+        { error: 'Tag already exists' },
+        { status: 409 },
+      );
     }
     if (error) throw error;
-    if (!data) return NextResponse.json({ error: 'Tag not found' }, { status: 404 });
+    if (!data)
+      return NextResponse.json({ error: 'Tag not found' }, { status: 404 });
     return NextResponse.json({ tag: data });
   } catch (error) {
     const response = moduleErrorResponse(error);
     if (response) return response;
-    return NextResponse.json({ error: 'Unable to update CRM tag' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Unable to update CRM tag' },
+      { status: 500 },
+    );
   }
 }
 
@@ -158,7 +174,10 @@ async function DELETE__unobserved(request: Request) {
     );
     const tagId = new URL(request.url).searchParams.get('tagId') ?? '';
     if (!UUID_PATTERN.test(tagId)) {
-      return NextResponse.json({ error: 'Invalid tag identifier' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Invalid tag identifier' },
+        { status: 400 },
+      );
     }
     const { data, error } = await admin
       .from('customer_tags')
@@ -168,12 +187,16 @@ async function DELETE__unobserved(request: Request) {
       .select('id')
       .maybeSingle();
     if (error) throw error;
-    if (!data) return NextResponse.json({ error: 'Tag not found' }, { status: 404 });
+    if (!data)
+      return NextResponse.json({ error: 'Tag not found' }, { status: 404 });
     return NextResponse.json({ success: true });
   } catch (error) {
     const response = moduleErrorResponse(error);
     if (response) return response;
-    return NextResponse.json({ error: 'Unable to delete CRM tag' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Unable to delete CRM tag' },
+      { status: 500 },
+    );
   }
 }
 

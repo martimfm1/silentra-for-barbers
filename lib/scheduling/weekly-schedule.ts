@@ -143,9 +143,7 @@ export function createWeeklyScheduleFromLegacy(
               ? [{ start: opening, end: closing }]
               : [],
           break_intervals:
-            !dayOff && validBreak
-              ? [{ start: lunchStart, end: lunchEnd }]
-              : [],
+            !dayOff && validBreak ? [{ start: lunchStart, end: lunchEnd }] : [],
         },
       ];
     }),

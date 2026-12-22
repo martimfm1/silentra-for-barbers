@@ -47,7 +47,8 @@ export const enCopy = {
     namePlaceholder: 'e.g. John Smith',
     mobile: 'Mobile phone',
     email: 'Customer email (optional)',
-    emailHelp: 'Optional. No email notifications are sent to the customer when this is left blank.',
+    emailHelp:
+      'Optional. No email notifications are sent to the customer when this is left blank.',
     emailPlaceholder: 'client@email.com',
     birthDate: 'Date of birth',
     serviceAndProfessional: 'Service and professional',
@@ -86,7 +87,8 @@ export const enCopy = {
     generateError: 'Unable to generate the invite.',
     invalidFormat: 'The generated invite has an invalid format.',
     loadError: 'Unable to load active invites.',
-    loadErrorHint: 'The list could not be verified. Try again before assuming an invitation is still active or has been removed.',
+    loadErrorHint:
+      'The list could not be verified. Try again before assuming an invitation is still active or has been removed.',
     retry: 'Try again',
     revokeError: 'Unable to revoke this invite.',
     qrError: 'Unable to generate the QR code.',
@@ -96,7 +98,8 @@ export const enCopy = {
     linkCopied: 'Link copied.',
     revoked: 'Invite revoked.',
     title: 'Invite to the team',
-    description: 'Choose how to share the invite. Every method uses the same secure validation.',
+    description:
+      'Choose how to share the invite. Every method uses the same secure validation.',
     limitReached: 'Team limit reached',
     noSeats: 'There are no seats available on the current plan.',
     generate: 'Generate invite',
@@ -110,7 +113,8 @@ export const enCopy = {
     threeDays: '3 days',
     sevenDays: '7 days',
     copyCode: 'Copy code',
-    linkDescription: 'Anyone opening this link goes straight to the team-joining step.',
+    linkDescription:
+      'Anyone opening this link goes straight to the team-joining step.',
     copyLink: 'Copy link',
     share: 'Share',
     shareTitle: 'Team invitation · Silentra',
@@ -123,7 +127,8 @@ export const enCopy = {
     loading: 'Loading invites…',
     empty: 'There are no active invites right now.',
     revoke: 'Revoke',
-    singleUseSecurity: 'Each invitation can only be used once. You can revoke it at any time before it is accepted.',
+    singleUseSecurity:
+      'Each invitation can only be used once. You can revoke it at any time before it is accepted.',
   },
   teamMembers: {
     roles: {
@@ -361,7 +366,8 @@ export const enCopy = {
     description:
       'Keep essential contact details organised. Client history grows with each booking.',
     loadError: 'Unable to load clients. Please try again.',
-    previousResultsHint: 'Previously loaded results are still visible. Retry to load the current search.',
+    previousResultsHint:
+      'Previously loaded results are still visible. Retry to load the current search.',
     loading: 'Loading clients',
     editTitle: 'Edit client',
     name: 'Name',
@@ -487,8 +493,10 @@ export const enCopy = {
     invite: 'Invite',
     loadStateError: 'Unable to load team status.',
     loadProfilesError: 'Unable to load barber profiles. Please try again.',
-    seatsUnavailableHint: 'Team seats could not be confirmed. Retry before creating profiles or sending invitations.',
-    previousSeatsHint: 'The last confirmed limit is still visible. Retry to refresh it.',
+    seatsUnavailableHint:
+      'Team seats could not be confirmed. Retry before creating profiles or sending invitations.',
+    previousSeatsHint:
+      'The last confirmed limit is still visible. Retry to refresh it.',
     loadingSeats: 'Confirming team seats…',
     previousProfilesHint: 'Previously loaded profiles are still visible.',
     teamSeats: 'Team seats',
@@ -498,7 +506,8 @@ export const enCopy = {
     teamLimitReached: 'Team limit reached',
     editBarber: 'Edit barber',
     photo: 'Professional photo',
-    photoHint: 'This photo appears in the professional selector during online booking. JPG, PNG or WebP up to 10 MB.',
+    photoHint:
+      'This photo appears in the professional selector during online booking. JPG, PNG or WebP up to 10 MB.',
     changePhoto: 'Upload or change photo',
     uploadingPhoto: 'Uploading photo…',
     photoUploaded: 'Photo updated.',
@@ -506,7 +515,8 @@ export const enCopy = {
     commission: 'Commission (%)',
     buffer: 'Individual buffer (minutes)',
     bufferInherit: 'Inherit from service',
-    bufferHint: 'When set, this overrides the service buffer for this barber. Existing bookings keep their original value.',
+    bufferHint:
+      'When set, this overrides the service buffer for this barber. Existing bookings keep their original value.',
 
     freeCommissionHint: 'On the free plan, commission is fixed at 100%.',
     loadingProfiles: 'Loading barber profiles',
@@ -518,7 +528,8 @@ export const enCopy = {
     calendarOptionsDescription: 'Sync and filters in one place.',
     filters: 'Filters',
     filtersTitle: 'What appears on the calendar',
-    filtersDescription: 'Choose what you want to see. Your preferences are saved automatically on this device.',
+    filtersDescription:
+      'Choose what you want to see. Your preferences are saved automatically on this device.',
     filtersSaved: 'Preferences saved automatically',
     resetFilters: 'Reset',
     otherItems: 'Other items',
@@ -559,7 +570,8 @@ export const enCopy = {
     team: 'Team',
     availableTeam: 'Available team',
     noActiveProfessionals: 'You do not have any active professionals yet.',
-    daySummary: '{date}. {availability}. Bookings: {appointments}. Cancellations: {cancelled}. Blocked times: {blocks}.',
+    daySummary:
+      '{date}. {availability}. Bookings: {appointments}. Cancellations: {cancelled}. Blocked times: {blocks}.',
     cancelledTooltip: 'Cancellations: {count}',
     appointmentAriaLabel: 'View booking for {client} at {time}{status}',
     cancelledStatus: ', cancelled',
@@ -1259,7 +1271,8 @@ export const enCopy = {
       'We found a customer linked to this phone number at this barbershop. Is this you?',
     profileConfirm: 'Yes, that is me',
     profileReject: 'No, that is not me',
-    profileAutofilled: 'Customer details filled in. Review any remaining fields.',
+    profileAutofilled:
+      'Customer details filled in. Review any remaining fields.',
     profileNew:
       "We couldn't find a customer with this contact. You can continue normally.",
     profileError: "We couldn't verify the profile right now. You can continue.",
@@ -1308,7 +1321,8 @@ export const enCopy = {
     confirmBooking: 'Confirm booking',
     bookingConfirmed: 'Booking confirmed',
     bookingPendingTitle: 'Booking request received',
-    bookingPendingDescription: 'Your booking is awaiting confirmation from the barbershop. There is nothing else you need to do right now — you will receive an update when it is confirmed.',
+    bookingPendingDescription:
+      'Your booking is awaiting confirmation from the barbershop. There is nothing else you need to do right now — you will receive an update when it is confirmed.',
     finish: 'Done',
     with: 'with',
     at: 'at',
@@ -1317,17 +1331,23 @@ export const enCopy = {
   customerPortal: {
     experienceTitle: 'Customer experience',
     appInstallTitle: 'Install the Silentra app',
-    appInstallDescription: 'Access your bookings like an app, directly from your home screen.',
+    appInstallDescription:
+      'Access your bookings like an app, directly from your home screen.',
     appInstallHint: 'Free and no App Store download required.',
     notificationsTitle: 'Notifications on this device',
-    notificationsDescription: 'Get updates when the barbershop confirms, changes or cancels an appointment.',
+    notificationsDescription:
+      'Get updates when the barbershop confirms, changes or cancels an appointment.',
     notificationsActive: 'Active',
     notificationsLoading: 'Checking notifications on this device…',
-    notificationsUnsupported: 'This browser does not support Web Push notifications.',
+    notificationsUnsupported:
+      'This browser does not support Web Push notifications.',
     notificationsUnavailable: 'Notifications are temporarily unavailable.',
-    notificationsDenied: 'Notifications are blocked in browser settings. Change the permission to enable them.',
-    notificationsPermissionDismissed: 'Notification permission was not granted.',
-    notificationsDeviceCount: '{count} device(s) have notifications enabled for this email.',
+    notificationsDenied:
+      'Notifications are blocked in browser settings. Change the permission to enable them.',
+    notificationsPermissionDismissed:
+      'Notification permission was not granted.',
+    notificationsDeviceCount:
+      '{count} device(s) have notifications enabled for this email.',
     notificationsWorking: 'Working…',
     notificationsEnable: 'Enable notifications',
     notificationsTest: 'Send test',
@@ -1339,10 +1359,13 @@ export const enCopy = {
     notificationsLoadError: 'Could not load notification settings.',
     notificationsTestError: 'Could not send the test notification.',
     notificationsTestSent: 'Test notification sent.',
-    notificationsIosInstall: 'On iPhone, first install the app on your Home Screen and open it from its icon. A normal Safari tab cannot receive Web Push.',
-    notificationsPrivacy: 'We only send updates related to your bookings. You can turn notifications off on this device at any time.',
+    notificationsIosInstall:
+      'On iPhone, first install the app on your Home Screen and open it from its icon. A normal Safari tab cannot receive Web Push.',
+    notificationsPrivacy:
+      'We only send updates related to your bookings. You can turn notifications off on this device at any time.',
     calendarTitle: 'Calendar sync',
-    calendarDescription: 'Add your bookings to Apple Calendar or Google Calendar and keep up with changes.',
+    calendarDescription:
+      'Add your bookings to Apple Calendar or Google Calendar and keep up with changes.',
     calendarLoading: 'Checking calendar sync…',
     calendarWorking: 'Generating link…',
     calendarEnable: 'Create sync links',
@@ -1356,12 +1379,16 @@ export const enCopy = {
     calendarDisabled: 'Calendar sync disabled.',
     calendarLoadError: 'Could not load calendar sync.',
     calendarSaveError: 'Could not update calendar sync.',
-    calendarPrivacy: 'This link is private: anyone who has it can view your bookings. Do not share it publicly.',
+    calendarPrivacy:
+      'This link is private: anyone who has it can view your bookings. Do not share it publicly.',
     calendarRotate: 'Generate new link',
-    calendarRotateConfirm: 'Generate a new link? The previous link will stop working.',
+    calendarRotateConfirm:
+      'Generate a new link? The previous link will stop working.',
     calendarDisable: 'Disable',
-    calendarDisableConfirm: 'Disable sync? The external calendar will stop receiving updates.',
-    calendarReadOnly: 'Sync is read-only. Continue to manage booking changes in Silentra.',
+    calendarDisableConfirm:
+      'Disable sync? The external calendar will stop receiving updates.',
+    calendarReadOnly:
+      'Sync is read-only. Continue to manage booking changes in Silentra.',
 
     title: 'Your bookings, all in one place.',
     subtitle:

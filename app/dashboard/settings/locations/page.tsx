@@ -19,7 +19,10 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { SilentraLoading } from '@/components/ui/silentra-loading';
 import { Switch } from '@/components/ui/switch';
-import { SettingsPageHeader, SettingsToggleRow } from '@/app/dashboard/settings/_components/settings-primitives';
+import {
+  SettingsPageHeader,
+  SettingsToggleRow,
+} from '@/app/dashboard/settings/_components/settings-primitives';
 
 type Location = { id: string; name: string; slug: string; active: boolean };
 type Service = { id: string; name: string; price: number; duration: number };
@@ -40,7 +43,9 @@ type AvailabilityData = {
 
 export default function LocationBookingAvailabilityPage() {
   const { barbershopId } = useBarbershop();
-  const [requestedLocationId, setRequestedLocationId] = useState<string | null>(null);
+  const [requestedLocationId, setRequestedLocationId] = useState<string | null>(
+    null,
+  );
   const [returnTo, setReturnTo] = useState<string | null>(null);
   const [navigationParamsReady, setNavigationParamsReady] = useState(false);
   const { locale } = useLanguage();
@@ -49,7 +54,9 @@ export default function LocationBookingAvailabilityPage() {
   const isEnglish = locale === 'en';
   const [locations, setLocations] = useState<Location[]>([]);
   const [locationId, setLocationId] = useState('');
-  const [availability, setAvailability] = useState<AvailabilityData | null>(null);
+  const [availability, setAvailability] = useState<AvailabilityData | null>(
+    null,
+  );
   const [restrictServices, setRestrictServices] = useState(false);
   const [restrictProfessionals, setRestrictProfessionals] = useState(false);
   const [serviceIds, setServiceIds] = useState<string[]>([]);
@@ -67,10 +74,14 @@ export default function LocationBookingAvailabilityPage() {
 
   const authHeaders = useCallback(async () => {
     const supabase = createClient();
-    const { data: { session } } = await supabase.auth.getSession();
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
     if (!session?.access_token) {
       throw new Error(
-        isEnglish ? 'Your session expired. Sign in again.' : 'A sessão expirou. Inicia sessão novamente.',
+        isEnglish
+          ? 'Your session expired. Sign in again.'
+          : 'A sessão expirou. Inicia sessão novamente.',
       );
     }
     return { Authorization: `Bearer ${session.access_token}` };
@@ -86,64 +97,82 @@ export default function LocationBookingAvailabilityPage() {
         cache: 'no-store',
       });
       const json = await response.json();
-      if (!response.ok) throw new Error(json.error ?? 'Unable to load locations');
-      const active = ((json.locations ?? []) as Location[]).filter((item) => item.active);
+      if (!response.ok)
+        throw new Error(json.error ?? 'Unable to load locations');
+      const active = ((json.locations ?? []) as Location[]).filter(
+        (item) => item.active,
+      );
       setLocations(active);
       setLocationId((current) =>
-        requestedLocationId && active.some((item) => item.id === requestedLocationId)
+        requestedLocationId &&
+        active.some((item) => item.id === requestedLocationId)
           ? requestedLocationId
           : current && active.some((item) => item.id === current)
             ? current
-            : active[0]?.id ?? '',
+            : (active[0]?.id ?? ''),
       );
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Unable to load locations');
+      toast.error(
+        error instanceof Error ? error.message : 'Unable to load locations',
+      );
     } finally {
       setLoadingLocations(false);
     }
   }, [authHeaders, barbershopId, requestedLocationId]);
 
-  const loadAvailability = useCallback(async (requestedLocationId: string) => {
-    if (!requestedLocationId) {
-      setAvailability(null);
-      return;
-    }
-    setLoadingAvailability(true);
-    try {
-      const headers = await authHeaders();
-      const response = await fetch(
-        `/api/enterprise/locations/${requestedLocationId}/booking-availability`,
-        { headers, cache: 'no-store' },
-      );
-      const json = await response.json();
-      if (!response.ok) throw new Error(json.error ?? 'Unable to load availability');
-      const data = json as AvailabilityData;
-      setAvailability(data);
-      setRestrictServices(data.settings.restrictServices);
-      setRestrictProfessionals(data.settings.restrictProfessionals);
-      setServiceIds(data.serviceIds ?? []);
-      setProfessionalIds(data.professionalIds ?? []);
-    } catch (error) {
-      setAvailability(null);
-      toast.error(error instanceof Error ? error.message : 'Unable to load availability');
-    } finally {
-      setLoadingAvailability(false);
-    }
-  }, [authHeaders]);
+  const loadAvailability = useCallback(
+    async (requestedLocationId: string) => {
+      if (!requestedLocationId) {
+        setAvailability(null);
+        return;
+      }
+      setLoadingAvailability(true);
+      try {
+        const headers = await authHeaders();
+        const response = await fetch(
+          `/api/enterprise/locations/${requestedLocationId}/booking-availability`,
+          { headers, cache: 'no-store' },
+        );
+        const json = await response.json();
+        if (!response.ok)
+          throw new Error(json.error ?? 'Unable to load availability');
+        const data = json as AvailabilityData;
+        setAvailability(data);
+        setRestrictServices(data.settings.restrictServices);
+        setRestrictProfessionals(data.settings.restrictProfessionals);
+        setServiceIds(data.serviceIds ?? []);
+        setProfessionalIds(data.professionalIds ?? []);
+      } catch (error) {
+        setAvailability(null);
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : 'Unable to load availability',
+        );
+      } finally {
+        setLoadingAvailability(false);
+      }
+    },
+    [authHeaders],
+  );
 
   useEffect(() => {
-    if (!featureLoading && allowed && barbershopId && navigationParamsReady) void loadLocations();
-  }, [allowed, barbershopId, featureLoading, loadLocations, navigationParamsReady]);
+    if (!featureLoading && allowed && barbershopId && navigationParamsReady)
+      void loadLocations();
+  }, [
+    allowed,
+    barbershopId,
+    featureLoading,
+    loadLocations,
+    navigationParamsReady,
+  ]);
 
   useEffect(() => {
     if (locationId) void loadAvailability(locationId);
     else setAvailability(null);
   }, [locationId, loadAvailability]);
 
-  const selectedServices = useMemo(
-    () => new Set(serviceIds),
-    [serviceIds],
-  );
+  const selectedServices = useMemo(() => new Set(serviceIds), [serviceIds]);
   const selectedProfessionals = useMemo(
     () => new Set(professionalIds),
     [professionalIds],
@@ -151,7 +180,9 @@ export default function LocationBookingAvailabilityPage() {
 
   function toggleService(id: string) {
     setServiceIds((current) =>
-      current.includes(id) ? current.filter((value) => value !== id) : [...current, id],
+      current.includes(id)
+        ? current.filter((value) => value !== id)
+        : [...current, id],
     );
   }
 
@@ -182,7 +213,8 @@ export default function LocationBookingAvailabilityPage() {
         },
       );
       const json = await response.json();
-      if (!response.ok) throw new Error(json.error ?? 'Unable to save availability');
+      if (!response.ok)
+        throw new Error(json.error ?? 'Unable to save availability');
       toast.success(
         isEnglish
           ? 'Location booking availability saved.'
@@ -232,14 +264,20 @@ export default function LocationBookingAvailabilityPage() {
               className="mb-3 inline-flex min-h-9 items-center gap-2 text-xs text-emerald-300 transition hover:text-emerald-200"
             >
               <ArrowLeft className="size-3.5" />
-              {isEnglish ? 'Back to Enterprise dashboard' : 'Voltar ao dashboard Enterprise'}
+              {isEnglish
+                ? 'Back to Enterprise dashboard'
+                : 'Voltar ao dashboard Enterprise'}
             </Link>
           ) : null}
           <SettingsPageHeader
-            title={isEnglish ? 'Booking by location' : 'Marcações por localização'}
-            description={isEnglish
-              ? 'Choose which services and professionals can receive bookings at each location.'
-              : 'Escolhe que serviços e profissionais podem receber marcações em cada localização.'}
+            title={
+              isEnglish ? 'Booking by location' : 'Marcações por localização'
+            }
+            description={
+              isEnglish
+                ? 'Choose which services and professionals can receive bookings at each location.'
+                : 'Escolhe que serviços e profissionais podem receber marcações em cada localização.'
+            }
             backLabel={isEnglish ? 'Back to settings' : 'Voltar às definições'}
           />
         </div>
@@ -264,7 +302,10 @@ export default function LocationBookingAvailabilityPage() {
                 ? 'Create and activate at least one Enterprise location first.'
                 : 'Cria e ativa primeiro pelo menos uma localização Enterprise.'}
             </p>
-            <Link href="/dashboard/settings" className="text-emerald-300 hover:text-emerald-200">
+            <Link
+              href="/dashboard/settings"
+              className="text-emerald-300 hover:text-emerald-200"
+            >
               {isEnglish ? 'Open settings' : 'Abrir definições'}
             </Link>
           </CardContent>
@@ -273,7 +314,10 @@ export default function LocationBookingAvailabilityPage() {
         <>
           <Card className="border-white/10 bg-zinc-950/50">
             <CardContent className="p-4">
-              <label className="mb-2 block text-xs font-medium text-zinc-400" htmlFor="booking-location-select">
+              <label
+                className="mb-2 block text-xs font-medium text-zinc-400"
+                htmlFor="booking-location-select"
+              >
                 {isEnglish ? 'Location' : 'Localização'}
               </label>
               <select
@@ -283,7 +327,9 @@ export default function LocationBookingAvailabilityPage() {
                 className="min-h-11 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
               >
                 {locations.map((location) => (
-                  <option key={location.id} value={location.id}>{location.name}</option>
+                  <option key={location.id} value={location.id}>
+                    {location.name}
+                  </option>
                 ))}
               </select>
             </CardContent>
@@ -299,31 +345,47 @@ export default function LocationBookingAvailabilityPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-base text-white">
                     <Scissors className="size-4 text-emerald-300" />
-                    {isEnglish ? 'Services available here' : 'Serviços disponíveis aqui'}
+                    {isEnglish
+                      ? 'Services available here'
+                      : 'Serviços disponíveis aqui'}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                                    <SettingsToggleRow
-                    title={isEnglish ? 'Restrict services at this location' : 'Restringir serviços nesta localização'}
-                    description={isEnglish
-                      ? 'Off means all active services are available. On means only checked services can be booked.'
-                      : 'Desligado: todos os serviços ativos estão disponíveis. Ligado: só os serviços selecionados podem ser marcados.'}
+                  <SettingsToggleRow
+                    title={
+                      isEnglish
+                        ? 'Restrict services at this location'
+                        : 'Restringir serviços nesta localização'
+                    }
+                    description={
+                      isEnglish
+                        ? 'Off means all active services are available. On means only checked services can be booked.'
+                        : 'Desligado: todos os serviços ativos estão disponíveis. Ligado: só os serviços selecionados podem ser marcados.'
+                    }
                     control={
                       <Switch
                         checked={restrictServices}
                         onCheckedChange={(checked) => {
                           setRestrictServices(checked);
                           if (checked && serviceIds.length === 0) {
-                            setServiceIds(availability.services.map((item) => item.id));
+                            setServiceIds(
+                              availability.services.map((item) => item.id),
+                            );
                           }
                         }}
-                        aria-label={isEnglish ? 'Restrict services at this location' : 'Restringir serviços nesta localização'}
+                        aria-label={
+                          isEnglish
+                            ? 'Restrict services at this location'
+                            : 'Restringir serviços nesta localização'
+                        }
                       />
                     }
                   />
                   {availability.services.length === 0 ? (
                     <p className="text-sm text-zinc-400">
-                      {isEnglish ? 'No active services found.' : 'Não existem serviços ativos.'}
+                      {isEnglish
+                        ? 'No active services found.'
+                        : 'Não existem serviços ativos.'}
                     </p>
                   ) : (
                     <div className="grid gap-2 sm:grid-cols-2">
@@ -339,7 +401,9 @@ export default function LocationBookingAvailabilityPage() {
                             disabled={!restrictServices || saving}
                             className="size-4 accent-emerald-400"
                           />
-                          <span className="min-w-0 flex-1 truncate">{service.name}</span>
+                          <span className="min-w-0 flex-1 truncate">
+                            {service.name}
+                          </span>
                           <span className="shrink-0 text-xs tabular-nums text-zinc-400">
                             {Number(service.duration ?? 0)} min
                           </span>
@@ -354,31 +418,47 @@ export default function LocationBookingAvailabilityPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-base text-white">
                     <Users className="size-4 text-emerald-300" />
-                    {isEnglish ? 'Professionals available here' : 'Profissionais disponíveis aqui'}
+                    {isEnglish
+                      ? 'Professionals available here'
+                      : 'Profissionais disponíveis aqui'}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                                    <SettingsToggleRow
-                    title={isEnglish ? 'Restrict professionals at this location' : 'Restringir profissionais nesta localização'}
-                    description={isEnglish
-                      ? 'Off means all active professionals are available. On means only checked professionals can be booked.'
-                      : 'Desligado: todos os profissionais ativos estão disponíveis. Ligado: só os profissionais selecionados podem receber marcações.'}
+                  <SettingsToggleRow
+                    title={
+                      isEnglish
+                        ? 'Restrict professionals at this location'
+                        : 'Restringir profissionais nesta localização'
+                    }
+                    description={
+                      isEnglish
+                        ? 'Off means all active professionals are available. On means only checked professionals can be booked.'
+                        : 'Desligado: todos os profissionais ativos estão disponíveis. Ligado: só os profissionais selecionados podem receber marcações.'
+                    }
                     control={
                       <Switch
                         checked={restrictProfessionals}
                         onCheckedChange={(checked) => {
                           setRestrictProfessionals(checked);
                           if (checked && professionalIds.length === 0) {
-                            setProfessionalIds(availability.professionals.map((item) => item.id));
+                            setProfessionalIds(
+                              availability.professionals.map((item) => item.id),
+                            );
                           }
                         }}
-                        aria-label={isEnglish ? 'Restrict professionals at this location' : 'Restringir profissionais nesta localização'}
+                        aria-label={
+                          isEnglish
+                            ? 'Restrict professionals at this location'
+                            : 'Restringir profissionais nesta localização'
+                        }
                       />
                     }
                   />
                   {availability.professionals.length === 0 ? (
                     <p className="text-sm text-zinc-400">
-                      {isEnglish ? 'No active professionals found.' : 'Não existem profissionais ativos.'}
+                      {isEnglish
+                        ? 'No active professionals found.'
+                        : 'Não existem profissionais ativos.'}
                     </p>
                   ) : (
                     <div className="grid gap-2 sm:grid-cols-2">
@@ -394,7 +474,9 @@ export default function LocationBookingAvailabilityPage() {
                             disabled={!restrictProfessionals || saving}
                             className="size-4 accent-emerald-400"
                           />
-                          <span className="min-w-0 flex-1 truncate">{professional.name}</span>
+                          <span className="min-w-0 flex-1 truncate">
+                            {professional.name}
+                          </span>
                         </label>
                       ))}
                     </div>
@@ -414,10 +496,18 @@ export default function LocationBookingAvailabilityPage() {
                   disabled={saving || loadingAvailability}
                   className="min-h-11 bg-emerald-500 text-white hover:bg-emerald-400"
                 >
-                  {saving ? <RefreshCw className="mr-2 size-4 animate-spin" /> : <Save className="mr-2 size-4" />}
+                  {saving ? (
+                    <RefreshCw className="mr-2 size-4 animate-spin" />
+                  ) : (
+                    <Save className="mr-2 size-4" />
+                  )}
                   {saving
-                    ? (isEnglish ? 'Saving…' : 'A guardar…')
-                    : (isEnglish ? 'Save availability' : 'Guardar disponibilidade')}
+                    ? isEnglish
+                      ? 'Saving…'
+                      : 'A guardar…'
+                    : isEnglish
+                      ? 'Save availability'
+                      : 'Guardar disponibilidade'}
                 </Button>
               </div>
             </>

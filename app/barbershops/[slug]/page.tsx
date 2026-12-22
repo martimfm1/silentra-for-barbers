@@ -158,7 +158,9 @@ async function PublicBusinessJsonLd({
     <script
       nonce={nonce}
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+      dangerouslySetInnerHTML={{
+        __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
+      }}
     />
   );
 }
@@ -181,14 +183,18 @@ async function getInitialPublicDetails(
   ] = await Promise.all([
     database
       .from('services')
-      .select('id, name, description, category, color, price, duration, popular')
+      .select(
+        'id, name, description, category, color, price, duration, popular',
+      )
       .eq('barbershop_id', barbershopId)
       .eq('is_active', true)
       .order('popular', { ascending: false })
       .order('name', { ascending: true }),
     database
       .from('reviews')
-      .select('id, client_name, rating, comment, owner_reply, owner_replied_at, created_at')
+      .select(
+        'id, client_name, rating, comment, owner_reply, owner_replied_at, created_at',
+      )
       .eq('barbershop_id', profile.id)
       .eq('moderation_status', 'published')
       .order('created_at', { ascending: false }),
@@ -293,16 +299,28 @@ export default async function BarbershopPage({
     params,
     searchParams ?? Promise.resolve({} as BarbershopSearchParams),
   ]);
-  const integrationKey = query.integration && UUID_PATTERN.test(query.integration)
-    ? query.integration
-    : null;
+  const integrationKey =
+    query.integration && UUID_PATTERN.test(query.integration)
+      ? query.integration
+      : null;
   const embedMode = Boolean(integrationKey);
-  const embedAppearance = embedMode ? {
-    mode: ['light', 'dark', 'auto'].includes(query.embedTheme || '') ? query.embedTheme as 'light' | 'dark' | 'auto' : 'auto' as const,
-    accentColor: /^#[0-9a-f]{6}$/i.test(query.embedAccent || '') ? query.embedAccent! : '#10b981',
-    borderRadius: /^(0|[4-9]|1[0-9]|2[0-4])px$/.test(query.embedRadius || '') ? query.embedRadius! : '16px',
-  } : undefined;
-  const bookingMode = query.booking === '1' || embedMode || Boolean(query.location);
+  const embedAppearance = embedMode
+    ? {
+        mode: ['light', 'dark', 'auto'].includes(query.embedTheme || '')
+          ? (query.embedTheme as 'light' | 'dark' | 'auto')
+          : ('auto' as const),
+        accentColor: /^#[0-9a-f]{6}$/i.test(query.embedAccent || '')
+          ? query.embedAccent!
+          : '#10b981',
+        borderRadius: /^(0|[4-9]|1[0-9]|2[0-4])px$/.test(
+          query.embedRadius || '',
+        )
+          ? query.embedRadius!
+          : '16px',
+      }
+    : undefined;
+  const bookingMode =
+    query.booking === '1' || embedMode || Boolean(query.location);
   const bookingOffer =
     query.service &&
     UUID_PATTERN.test(query.service) &&
@@ -320,9 +338,17 @@ export default async function BarbershopPage({
               : null,
         }
       : null;
-  const requestedRebookServiceIds = typeof query.services === 'string'
-    ? [...new Set(query.services.split(',').map((id) => id.trim()).filter((id) => UUID_PATTERN.test(id)))].slice(0, 10)
-    : [];
+  const requestedRebookServiceIds =
+    typeof query.services === 'string'
+      ? [
+          ...new Set(
+            query.services
+              .split(',')
+              .map((id) => id.trim())
+              .filter((id) => UUID_PATTERN.test(id)),
+          ),
+        ].slice(0, 10)
+      : [];
   const bookingDefaults =
     query.booking === '1' &&
     query.rebook === '1' &&
@@ -330,7 +356,9 @@ export default async function BarbershopPage({
     UUID_PATTERN.test(query.service)
       ? {
           serviceId: query.service,
-          serviceIds: requestedRebookServiceIds.length ? requestedRebookServiceIds : [query.service],
+          serviceIds: requestedRebookServiceIds.length
+            ? requestedRebookServiceIds
+            : [query.service],
           professionalId:
             query.professional && UUID_PATTERN.test(query.professional)
               ? query.professional
@@ -465,8 +493,12 @@ export default async function BarbershopPage({
           closingTime={initialData.closing_time ?? null}
           closedDays={initialData.closed_days ?? null}
           requireBirthDate={initialData.require_birth_date !== false}
-          cancellationWindowHours={initialData.time_limit_cancellation_hours ?? 24}
-          minimumBookingNoticeMinutes={initialData.minimum_booking_notice_minutes ?? 0}
+          cancellationWindowHours={
+            initialData.time_limit_cancellation_hours ?? 24
+          }
+          minimumBookingNoticeMinutes={
+            initialData.minimum_booking_notice_minutes ?? 0
+          }
           preselectedLocationId={preselectedLocationId}
           embedMode={embedMode}
           embedAppearance={embedAppearance}

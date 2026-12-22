@@ -252,10 +252,7 @@ export function SettingsPushNotificationsPanel() {
                   ? copy.setup
                   : copy.enableFailed;
   return (
-    <section
-      className="w-full min-w-0"
-      aria-labelledby="push-settings-title"
-    >
+    <section className="w-full min-w-0" aria-labelledby="push-settings-title">
       <h3 id="push-settings-title" className="sr-only">
         {copy.title}
       </h3>

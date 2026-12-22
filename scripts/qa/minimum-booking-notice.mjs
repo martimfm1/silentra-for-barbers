@@ -53,8 +53,12 @@ const configLoadStart = settings.indexOf('const load = useCallback');
 const configLoadEnd = settings.indexOf('  useEffect(() => {', configLoadStart);
 assert.ok(configLoadStart >= 0 && configLoadEnd > configLoadStart);
 const configLoader = settings.slice(configLoadStart, configLoadEnd);
-assert.ok(configLoader.includes('loadedBarbershopIdRef.current === barbershopId'));
-assert.ok(configLoader.includes('loadingBarbershopIdRef.current === barbershopId'));
+assert.ok(
+  configLoader.includes('loadedBarbershopIdRef.current === barbershopId'),
+);
+assert.ok(
+  configLoader.includes('loadingBarbershopIdRef.current === barbershopId'),
+);
 assert.ok(configLoader.includes('}, [barbershopId, t]);'));
 assert.match(settings, /settingsPage\.allowOnline/);
 assert.match(settings, /settingsPage\.autoConfirm/);

@@ -2,7 +2,20 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const read = (path) => readFile(path, 'utf8');
-const [publicPage, landing, priceApi, leadApi, quotePage, quoteUi, quoteApi, portalPage, portalUi, portalApi, sidebar, plans] = await Promise.all([
+const [
+  publicPage,
+  landing,
+  priceApi,
+  leadApi,
+  quotePage,
+  quoteUi,
+  quoteApi,
+  portalPage,
+  portalUi,
+  portalApi,
+  sidebar,
+  plans,
+] = await Promise.all([
   read('app/enterprise/page.tsx'),
   read('app/enterprise/enterprise-landing.tsx'),
   read('app/api/public/enterprise-pricing/route.ts'),
@@ -21,7 +34,10 @@ const [publicPage, landing, priceApi, leadApi, quotePage, quoteUi, quoteApi, por
 // exposed until an explicitly approved public-pricing release.
 assert.match(priceApi, /available: false, mode: 'quote_only'/);
 assert.match(priceApi, /Cache-Control/);
-assert.doesNotMatch(priceApi, /enterprise_pricing_catalogs|calculateEnterprisePrice|fromMonthlyCents/);
+assert.doesNotMatch(
+  priceApi,
+  /enterprise_pricing_catalogs|calculateEnterprisePrice|fromMonthlyCents/,
+);
 assert.doesNotMatch(landing, /api\/public\/enterprise-pricing/);
 assert.doesNotMatch(landing, /fromMonthlyCents\s*[:=]\s*\d+/);
 assert.match(publicPage, /EnterpriseLanding/);
@@ -41,7 +57,10 @@ assert.match(leadApi, /enterprise_quote_request_email/);
 assert.match(leadApi, /enterprise_quote_request_ip/);
 assert.match(leadApi, /website/);
 assert.match(leadApi, /from\('growth_leads'\)/);
-assert.doesNotMatch(leadApi, /from\('enterprise_contracts'\)|from\('barbershops'\)/);
+assert.doesNotMatch(
+  leadApi,
+  /from\('enterprise_contracts'\)|from\('barbershops'\)/,
+);
 
 // Public proposal links are hashed, expire, are revoked, and are rate limited.
 // Responses must be bound to the exact version the customer reviewed.
@@ -71,7 +90,10 @@ assert.match(quotePage, /robots: \{ index: false, follow: false \}/);
 // Organization portal must authorize owner/global admin and scope every
 // commercial query to the authenticated tenant; confidential discounts/notes
 // are intentionally omitted from the customer response.
-assert.match(portalApi, /requireTenantAuthorization\(request, \['owner', 'admin'\]\)/);
+assert.match(
+  portalApi,
+  /requireTenantAuthorization\(request, \['owner', 'admin'\]\)/,
+);
 assert.match(portalApi, /\.eq\('barbershop_id', tenant\.barbershopId\)/);
 assert.match(portalApi, /enterprise_contract_resources/);
 assert.match(portalApi, /enterprise_contract_invoices/);
@@ -81,7 +103,10 @@ assert.match(portalApi, /professionalsContracted/);
 assert.match(portalApi, /monthlyEquivalentCents/);
 assert.match(portalApi, /renewsAt/);
 assert.match(portalApi, /extras/);
-assert.doesNotMatch(portalApi, /internal_notes|discounts_snapshot|discount_amount_cents/);
+assert.doesNotMatch(
+  portalApi,
+  /internal_notes|discounts_snapshot|discount_amount_cents/,
+);
 assert.match(portalApi, /private, no-store/);
 assert.match(portalUi, /Commercial overview|Área comercial/);
 assert.match(portalUi, /Faturação|Invoices/);
@@ -105,7 +130,11 @@ assert.match(leadApi, /Number\.isSafeInteger\(professionals\)/);
 assert.match(leadApi, /needs\.length > 1500/);
 assert.match(leadApi, /status: 429/);
 assert.match(portalApi, /tenant\.barbershopId/);
-assert.ok((portalApi.match(/\.eq\('barbershop_id', tenant\.barbershopId\)/g) ?? []).length >= 6, 'every financial/contract query must remain tenant-scoped');
+assert.ok(
+  (portalApi.match(/\.eq\('barbershop_id', tenant\.barbershopId\)/g) ?? [])
+    .length >= 6,
+  'every financial/contract query must remain tenant-scoped',
+);
 assert.match(portalApi, /summarizeBillable/);
 assert.match(portalApi, /billableProfessionals/);
 assert.match(portalApi, /billableLocations/);
@@ -114,4 +143,6 @@ assert.match(quoteApi, /Date\.parse\(quote\.public_token_expires_at\)/);
 assert.match(quoteApi, /locale === 'en'/);
 assert.match(quoteUi, /line\.interval === 'one_time'/);
 assert.match(portalApi, /Cache-Control/);
-console.log('Enterprise public pricing, lead intake, proposal security and organization portal contracts passed.');
+console.log(
+  'Enterprise public pricing, lead intake, proposal security and organization portal contracts passed.',
+);

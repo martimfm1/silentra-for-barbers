@@ -6,13 +6,16 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 declare global {
   interface Window {
     hcaptcha?: {
-      render: (container: HTMLElement, options: {
-        sitekey: string;
-        theme?: 'light' | 'dark';
-        callback: (token: string) => void;
-        'expired-callback'?: () => void;
-        'error-callback'?: () => void;
-      }) => string | number;
+      render: (
+        container: HTMLElement,
+        options: {
+          sitekey: string;
+          theme?: 'light' | 'dark';
+          callback: (token: string) => void;
+          'expired-callback'?: () => void;
+          'error-callback'?: () => void;
+        },
+      ) => string | number;
       reset: (widgetId?: string | number) => void;
       remove: (widgetId: string | number) => void;
     };
@@ -39,7 +42,8 @@ export function HCaptchaWidget({
   const clearToken = useCallback(() => onTokenChange(null), [onTokenChange]);
 
   useEffect(() => {
-    if (!sitekey || !scriptReady || !containerRef.current || !window.hcaptcha) return;
+    if (!sitekey || !scriptReady || !containerRef.current || !window.hcaptcha)
+      return;
 
     setWidgetError(false);
     widgetIdRef.current = window.hcaptcha.render(containerRef.current, {
@@ -63,8 +67,12 @@ export function HCaptchaWidget({
 
   if (!sitekey) {
     return (
-      <p role="alert" className="rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-200">
-        A verificação de segurança ainda não está configurada. Contacta o suporte.
+      <p
+        role="alert"
+        className="rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-200"
+      >
+        A verificação de segurança ainda não está configurada. Contacta o
+        suporte.
       </p>
     );
   }
@@ -80,7 +88,8 @@ export function HCaptchaWidget({
       <div ref={containerRef} className="min-h-[78px]" />
       {widgetError ? (
         <p role="alert" className="text-center text-xs text-red-300">
-          Não foi possível carregar o hCaptcha. Verifica a ligação e tenta novamente.
+          Não foi possível carregar o hCaptcha. Verifica a ligação e tenta
+          novamente.
         </p>
       ) : null}
     </div>

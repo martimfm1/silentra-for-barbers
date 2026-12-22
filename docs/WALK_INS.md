@@ -17,6 +17,7 @@ Não é criada uma marcação, não é bloqueado um horário e não é pedido lo
 A fila aparece na página Dashboard → Agenda. Cada entrada apresenta posição, cliente, serviço, profissional, origem e hora de check-in. A equipa pode chamar o cliente, iniciar o atendimento, devolver uma chamada à fila, concluir ou marcar falta. A agenda apresenta estimativas por profissional apenas quando a ordem e as durações são conhecidas.
 
 Estados permitidos:
+
 - `waiting`: aguarda chamada;
 - `called`: cliente chamado;
 - `in_service`: atendimento iniciado;

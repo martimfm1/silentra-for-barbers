@@ -157,7 +157,11 @@ async function PATCH__unobserved(
   { params }: { params: Promise<{ orderId: string }> },
 ) {
   try {
-    const { admin, barbershopId } = await requireModuleContext('pos', 'pos', request);
+    const { admin, barbershopId } = await requireModuleContext(
+      'pos',
+      'pos',
+      request,
+    );
     const { orderId } = await params;
     const bodyResult = await readJsonObject(request, {
       maxBytes: 2 * 1024,

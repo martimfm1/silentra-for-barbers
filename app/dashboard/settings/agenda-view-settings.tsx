@@ -13,7 +13,9 @@ const DETAIL_CHANGE_EVENT = 'silentra:agenda-calendar-detail-mode-change';
 
 export function readCalendarDetailMode(): CalendarDetailMode {
   if (typeof window === 'undefined') return 'complete';
-  return window.localStorage.getItem(DETAIL_STORAGE_KEY) === 'simple' ? 'simple' : 'complete';
+  return window.localStorage.getItem(DETAIL_STORAGE_KEY) === 'simple'
+    ? 'simple'
+    : 'complete';
 }
 
 export function saveCalendarDetailMode(mode: CalendarDetailMode) {
@@ -25,7 +27,9 @@ export function useCalendarDetailMode() {
   const [mode, setMode] = useState<CalendarDetailMode>('complete');
   useEffect(() => {
     const read = () => setMode(readCalendarDetailMode());
-    const handleStorage = (event: StorageEvent) => { if (event.key === DETAIL_STORAGE_KEY) read(); };
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === DETAIL_STORAGE_KEY) read();
+    };
     read();
     window.addEventListener('storage', handleStorage);
     window.addEventListener(DETAIL_CHANGE_EVENT, read);
@@ -106,7 +110,9 @@ export function AgendaViewSettings({
       </div>
       <div
         role="group"
-        aria-label={isEnglish ? 'Default agenda layout' : 'Layout predefinido da agenda'}
+        aria-label={
+          isEnglish ? 'Default agenda layout' : 'Layout predefinido da agenda'
+        }
         className="grid w-full min-w-0 grid-cols-2 gap-2 sm:w-auto"
       >
         <Button
@@ -135,16 +141,38 @@ export function AgendaViewSettings({
           <p className="mb-2 text-xs font-medium text-zinc-300">
             {isEnglish ? 'Selected day details' : 'Detalhes do dia selecionado'}
           </p>
-          <div role="group" aria-label={isEnglish ? 'Calendar day detail mode' : 'Modo de detalhe do calendário'} className="grid w-full grid-cols-2 gap-2 sm:w-auto">
-            <Button type="button" variant="outline" aria-pressed={detailMode === 'simple'} onClick={() => onDetailModeChange('simple')} className={`min-h-11 min-w-0 px-3 text-xs sm:text-sm ${detailMode === 'simple' ? 'border-emerald-400/40 bg-emerald-400/10 text-emerald-200 hover:bg-emerald-400/15' : 'border-white/10 bg-white/[.03] text-zinc-300 hover:bg-white/[.07]'}`}>
+          <div
+            role="group"
+            aria-label={
+              isEnglish
+                ? 'Calendar day detail mode'
+                : 'Modo de detalhe do calendário'
+            }
+            className="grid w-full grid-cols-2 gap-2 sm:w-auto"
+          >
+            <Button
+              type="button"
+              variant="outline"
+              aria-pressed={detailMode === 'simple'}
+              onClick={() => onDetailModeChange('simple')}
+              className={`min-h-11 min-w-0 px-3 text-xs sm:text-sm ${detailMode === 'simple' ? 'border-emerald-400/40 bg-emerald-400/10 text-emerald-200 hover:bg-emerald-400/15' : 'border-white/10 bg-white/[.03] text-zinc-300 hover:bg-white/[.07]'}`}
+            >
               {isEnglish ? 'Simple' : 'Simples'}
             </Button>
-            <Button type="button" variant="outline" aria-pressed={detailMode === 'complete'} onClick={() => onDetailModeChange('complete')} className={`min-h-11 min-w-0 px-3 text-xs sm:text-sm ${detailMode === 'complete' ? 'border-emerald-400/40 bg-emerald-400/10 text-emerald-200 hover:bg-emerald-400/15' : 'border-white/10 bg-white/[.03] text-zinc-300 hover:bg-white/[.07]'}`}>
+            <Button
+              type="button"
+              variant="outline"
+              aria-pressed={detailMode === 'complete'}
+              onClick={() => onDetailModeChange('complete')}
+              className={`min-h-11 min-w-0 px-3 text-xs sm:text-sm ${detailMode === 'complete' ? 'border-emerald-400/40 bg-emerald-400/10 text-emerald-200 hover:bg-emerald-400/15' : 'border-white/10 bg-white/[.03] text-zinc-300 hover:bg-white/[.07]'}`}
+            >
               {isEnglish ? 'Complete' : 'Completa'}
             </Button>
           </div>
           <p className="mt-2 text-[11px] leading-5 text-zinc-400">
-            {isEnglish ? 'Simple shows only upcoming bookings for the selected day. Complete keeps the full overview.' : 'A vista simples mostra apenas as próximas marcações do dia. A completa mantém toda a informação atual.'}
+            {isEnglish
+              ? 'Simple shows only upcoming bookings for the selected day. Complete keeps the full overview.'
+              : 'A vista simples mostra apenas as próximas marcações do dia. A completa mantém toda a informação atual.'}
           </p>
         </div>
       ) : null}

@@ -15,7 +15,10 @@ const types = fs.readFileSync('lib/status/types.ts', 'utf8');
 assert.match(page, /canonical: 'https:\/\/barbers\.silentra\.me\/status'/);
 assert.match(page, /robots:[\s\S]*index: true/);
 assert.match(client, /setInterval\([\s\S]*60_000/);
-assert.match(client, /document\.visibilityState !== 'visible'[\s\S]*interval !== null/);
+assert.match(
+  client,
+  /document\.visibilityState !== 'visible'[\s\S]*interval !== null/,
+);
 assert.match(client, /addEventListener\('visibilitychange'/);
 assert.match(client, /stopPolling[\s\S]*clearInterval\(interval\)/);
 assert.match(client, /aria-live="polite"/);

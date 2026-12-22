@@ -125,12 +125,27 @@ assert.match(serviceTypes, /is_active\?: boolean/);
 assert.match(serviceTypes, /description\?: string \| null/);
 assert.match(serviceTypes, /category\?: string \| null/);
 assert.match(serviceTypes, /color\?: string \| null/);
-assert.match(catalogueCustomizationMigration, /add column if not exists description text/i);
-assert.match(catalogueCustomizationMigration, /add column if not exists category varchar\(80\)/i);
+assert.match(
+  catalogueCustomizationMigration,
+  /add column if not exists description text/i,
+);
+assert.match(
+  catalogueCustomizationMigration,
+  /add column if not exists category varchar\(80\)/i,
+);
 assert.match(catalogueCustomizationMigration, /services_color_hex_check/);
-assert.match(catalogueCustomizationMigration, /services_description_length_check/);
-assert.match(serviceHook, /description: newServiceData\.description\.trim\(\) \|\| null/);
-assert.match(serviceHook, /category: newServiceData\.category\.trim\(\) \|\| null/);
+assert.match(
+  catalogueCustomizationMigration,
+  /services_description_length_check/,
+);
+assert.match(
+  serviceHook,
+  /description: newServiceData\.description\.trim\(\) \|\| null/,
+);
+assert.match(
+  serviceHook,
+  /category: newServiceData\.category\.trim\(\) \|\| null/,
+);
 assert.match(serviceHook, /color: \/\^#\[0-9A-Fa-f\]\{6\}\$\//);
 assert.match(serviceCard, /new-service-description/);
 assert.match(serviceCard, /new-service-category/);
@@ -140,9 +155,18 @@ assert.match(servicePage, /edit-service-category/);
 assert.match(servicePage, /edit-service-color/);
 assert.match(enterpriseLandingPage, /service\.description/);
 assert.match(enterpriseLandingPage, /service\.category/);
-assert.match(enterpriseLandingPage, /description, category, color, price, duration, popular/);
-assert.match(publicBarbershopPage, /description, category, color, price, duration, popular/);
-assert.match(publicBarbershopApi, /description, category, color, price, duration, popular/);
+assert.match(
+  enterpriseLandingPage,
+  /description, category, color, price, duration, popular/,
+);
+assert.match(
+  publicBarbershopPage,
+  /description, category, color, price, duration, popular/,
+);
+assert.match(
+  publicBarbershopApi,
+  /description, category, color, price, duration, popular/,
+);
 assert.match(serviceTypes, /buffer_minutes\?: number/);
 assert.match(serviceRepository, /buffer_minutes/);
 assert.match(serviceHook, /bufferMinutes > 120/);
@@ -150,7 +174,10 @@ assert.match(serviceHook, /buffer_minutes: bufferMinutes/);
 assert.match(serviceCard, /new-service-buffer/);
 assert.match(servicePage, /edit-service-buffer/);
 assert.match(servicePage, /const hasLoadedServicesRef = useRef\(false\)/);
-assert.match(servicePage, /const \[hasLoadedServices, setHasLoadedServices\] = useState\(false\)/);
+assert.match(
+  servicePage,
+  /const \[hasLoadedServices, setHasLoadedServices\] = useState\(false\)/,
+);
 assert.match(servicePage, /setHasLoadedServices\(true\)/);
 assert.match(servicePage, /setLoadError\(t\('servicesPage\.loadError'\)\)/);
 assert.match(servicePage, /loadError && !hasLoadedServices/);
@@ -160,10 +187,15 @@ assert.match(servicePage, /hasLoadedServicesRef\.current = true/);
 
 assert.match(bookingDataApi, /service\.buffer_minutes/);
 assert.match(bookingDataApi, /reservedDuration/);
-assert.match(bookingApi, /selectedServices\.reduce\(\(total, item\) => total \+ Math\.max\(0, Number\(item\.buffer_minutes \?\? 0\)\), 0\)/);
+assert.match(
+  bookingApi,
+  /selectedServices\.reduce\(\(total, item\) => total \+ Math\.max\(0, Number\(item\.buffer_minutes \?\? 0\)\), 0\)/,
+);
 assert.match(bookingApi, /selectedProfessional\?\.buffer_minutes/);
-assert.match(bookingApi, /const requestedEnd = requestedStart \+ durationMinutes \+ bufferMinutes/);
-
+assert.match(
+  bookingApi,
+  /const requestedEnd = requestedStart \+ durationMinutes \+ bufferMinutes/,
+);
 
 for (const source of [
   bookingApi,

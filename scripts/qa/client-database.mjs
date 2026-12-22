@@ -77,10 +77,22 @@ assert.match(
   /Authorization: \`Bearer \$\{session\.access_token\}\`/,
 );
 assert.match(clientsPage, /onViewClient/);
-assert.match(clientsPage, /const \[loadError, setLoadError\] = useState<string \| null>\(null\)/);
-assert.match(clientsPage, /const \[hasLoadedClients, setHasLoadedClients\] = useState\(false\)/);
-assert.match(clientsPage, /const lastBarbershopIdRef = useRef<string \| null \| undefined>\(undefined\)/);
-assert.match(clientsPage, /lastBarbershopIdRef\.current !== currentBarbershopId/);
+assert.match(
+  clientsPage,
+  /const \[loadError, setLoadError\] = useState<string \| null>\(null\)/,
+);
+assert.match(
+  clientsPage,
+  /const \[hasLoadedClients, setHasLoadedClients\] = useState\(false\)/,
+);
+assert.match(
+  clientsPage,
+  /const lastBarbershopIdRef = useRef<string \| null \| undefined>\(undefined\)/,
+);
+assert.match(
+  clientsPage,
+  /lastBarbershopIdRef\.current !== currentBarbershopId/,
+);
 assert.match(clientsPage, /lastClientDialogBarbershopIdRef/);
 assert.match(clientsPage, /setSelectedClientId\(null\)/);
 assert.match(clientsPage, /setEditingClient\(null\)/);
@@ -107,15 +119,16 @@ assert.match(clientsCard, /common\.delete/);
 // Profile shows customer data, booking history, summary metrics and preferences.
 assert.doesNotMatch(clientProfile, /<DialogContent className="relative /);
 assert.match(clientProfile, /appointmentHistory/);
-assert.doesNotMatch(clientProfile, /internalNotes|notePlaceholder|saveNote|addNote/);
+assert.doesNotMatch(
+  clientProfile,
+  /internalNotes|notePlaceholder|saveNote|addNote/,
+);
 assert.match(clientProfile, /completedAppointments/);
 assert.match(clientProfile, /totalSpent/);
 assert.match(clientProfile, /client\.style_notes/);
 assert.match(clientProfile, /client\.birth_date/);
 assert.ok(
-  clientProfile.includes(
-    'const [loadRetryKey, setLoadRetryKey] = useState(0)',
-  ),
+  clientProfile.includes('const [loadRetryKey, setLoadRetryKey] = useState(0)'),
 );
 assert.ok(
   clientProfile.includes('}, [clientId, open, t, loadRetryKey]);'),
@@ -151,7 +164,11 @@ assert.match(clientsListApi, /total_spent/);
 assert.match(clientsCard, /value="visits"/);
 assert.match(clientsCard, /value="spent"/);
 assert.equal(
-  [...clientsCard.matchAll(/aria-label=\{locale === 'pt' \? 'Ordenar clientes' : 'Sort clients'\}/g)].length,
+  [
+    ...clientsCard.matchAll(
+      /aria-label=\{locale === 'pt' \? 'Ordenar clientes' : 'Sort clients'\}/g,
+    ),
+  ].length,
   1,
   'The CRM must expose one complete client sort control, not duplicate selectors with incomplete options.',
 );
@@ -215,8 +232,14 @@ assert.match(
 assert.doesNotMatch(clientDetailApi, /\.from\('client_notes'\)/);
 assert.match(clientDetailApi, /get_client_crm_insights/);
 assert.match(clientDetailApi, /insights: clientInsightsResult\.data/);
-assert.match(clientInsightsApi, /requireModuleContext\('clients', 'clients', req\)/);
-assert.match(clientInsightsApi, /\.eq\('barbershop_id', tenant\.barbershopId\)/);
+assert.match(
+  clientInsightsApi,
+  /requireModuleContext\('clients', 'clients', req\)/,
+);
+assert.match(
+  clientInsightsApi,
+  /\.eq\('barbershop_id', tenant\.barbershopId\)/,
+);
 assert.match(clientInsightsApi, /get_client_crm_insights/);
 assert.match(clientInsightsApi, /p_barbershop_id: tenant\.barbershopId/);
 assert.match(clientInsightsApi, /p_client_id: clientId/);

@@ -87,7 +87,10 @@ async function POST__unobserved(request: Request) {
 
       if (grantError) {
         return NextResponse.json(
-          { success: false, error: 'Não foi possível validar as permissões da agenda.' },
+          {
+            success: false,
+            error: 'Não foi possível validar as permissões da agenda.',
+          },
           { status: 503 },
         );
       }
@@ -106,7 +109,10 @@ async function POST__unobserved(request: Request) {
 
         if (legacyError) {
           return NextResponse.json(
-            { success: false, error: 'Não foi possível validar as permissões da agenda.' },
+            {
+              success: false,
+              error: 'Não foi possível validar as permissões da agenda.',
+            },
             { status: 503 },
           );
         }
@@ -115,7 +121,10 @@ async function POST__unobserved(request: Request) {
 
       if (!allowed) {
         return NextResponse.json(
-          { success: false, error: 'Sem permissão para registar atendimentos.' },
+          {
+            success: false,
+            error: 'Sem permissão para registar atendimentos.',
+          },
           { status: 403 },
         );
       }
@@ -124,7 +133,10 @@ async function POST__unobserved(request: Request) {
     const plan = await resolveAccessPlanForUser(tenant.userId);
     if (!hasPlanFeature(plan, 'appointments')) {
       return NextResponse.json(
-        { success: false, error: 'A agenda não está incluída no plano desta barbearia.' },
+        {
+          success: false,
+          error: 'A agenda não está incluída no plano desta barbearia.',
+        },
         { status: 403 },
       );
     }
@@ -141,9 +153,13 @@ async function POST__unobserved(request: Request) {
         ? body.paymentMethod.trim().toLowerCase()
         : '';
     const clientName =
-      typeof body.clientName === 'string' ? body.clientName.trim().slice(0, 120) : '';
+      typeof body.clientName === 'string'
+        ? body.clientName.trim().slice(0, 120)
+        : '';
     const clientPhone =
-      typeof body.clientPhone === 'string' ? body.clientPhone.trim().slice(0, 40) : '';
+      typeof body.clientPhone === 'string'
+        ? body.clientPhone.trim().slice(0, 40)
+        : '';
     const clientEmail =
       typeof body.clientEmail === 'string'
         ? body.clientEmail.trim().toLowerCase().slice(0, 254)
@@ -166,7 +182,10 @@ async function POST__unobserved(request: Request) {
       (clientId !== null && !UUID_PATTERN.test(clientId))
     ) {
       return NextResponse.json(
-        { success: false, error: 'Seleciona um serviço, barbeiro e cliente válidos.' },
+        {
+          success: false,
+          error: 'Seleciona um serviço, barbeiro e cliente válidos.',
+        },
         { status: 400 },
       );
     }
@@ -175,7 +194,10 @@ async function POST__unobserved(request: Request) {
       !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/.test(rawDateHour)
     ) {
       return NextResponse.json(
-        { success: false, error: 'A data e hora do atendimento são inválidas.' },
+        {
+          success: false,
+          error: 'A data e hora do atendimento são inválidas.',
+        },
         { status: 400 },
       );
     }
@@ -185,14 +207,20 @@ async function POST__unobserved(request: Request) {
       !isValidDate(rawDateHour.slice(0, 10))
     ) {
       return NextResponse.json(
-        { success: false, error: 'Só podes registar atendimentos cuja data e hora já passaram.' },
+        {
+          success: false,
+          error: 'Só podes registar atendimentos cuja data e hora já passaram.',
+        },
         { status: 400 },
       );
     }
 
     if (dateHour < oneMonthBefore(new Date())) {
       return NextResponse.json(
-        { success: false, error: 'Só podes registar atendimentos do último mês.' },
+        {
+          success: false,
+          error: 'Só podes registar atendimentos do último mês.',
+        },
         { status: 400 },
       );
     }
@@ -238,7 +266,10 @@ async function POST__unobserved(request: Request) {
       .maybeSingle();
     if (serviceError || !service) {
       return NextResponse.json(
-        { success: false, error: 'O serviço selecionado não pertence a esta barbearia.' },
+        {
+          success: false,
+          error: 'O serviço selecionado não pertence a esta barbearia.',
+        },
         { status: 404 },
       );
     }
@@ -249,7 +280,11 @@ async function POST__unobserved(request: Request) {
     );
     if (dateHour.getTime() + durationMinutes * 60_000 > Date.now()) {
       return NextResponse.json(
-        { success: false, error: 'Só podes registar atendimentos cuja duração completa já tenha terminado.' },
+        {
+          success: false,
+          error:
+            'Só podes registar atendimentos cuja duração completa já tenha terminado.',
+        },
         { status: 400 },
       );
     }
@@ -262,7 +297,10 @@ async function POST__unobserved(request: Request) {
       .maybeSingle();
     if (professionalError || !professional) {
       return NextResponse.json(
-        { success: false, error: 'O barbeiro selecionado não pertence a esta barbearia.' },
+        {
+          success: false,
+          error: 'O barbeiro selecionado não pertence a esta barbearia.',
+        },
         { status: 404 },
       );
     }
@@ -283,14 +321,24 @@ async function POST__unobserved(request: Request) {
         .maybeSingle();
       if (clientError || !client) {
         return NextResponse.json(
-          { success: false, error: 'O cliente selecionado não pertence a esta barbearia.' },
+          {
+            success: false,
+            error: 'O cliente selecionado não pertence a esta barbearia.',
+          },
           { status: 404 },
         );
       }
       resolvedClientId = client.id;
-      resolvedClientName = String(client.name_complete ?? '').trim().slice(0, 120);
-      resolvedClientPhone = String(client.num_phone ?? '').trim().slice(0, 40);
-      resolvedClientEmail = String(client.email ?? '').trim().toLowerCase() || null;
+      resolvedClientName = String(client.name_complete ?? '')
+        .trim()
+        .slice(0, 120);
+      resolvedClientPhone = String(client.num_phone ?? '')
+        .trim()
+        .slice(0, 40);
+      resolvedClientEmail =
+        String(client.email ?? '')
+          .trim()
+          .toLowerCase() || null;
       manualBirthDate = client.birth_date ?? null;
     }
 
@@ -298,9 +346,13 @@ async function POST__unobserved(request: Request) {
       Math.max(Math.round(Number(service.buffer_minutes ?? 0)), 0),
       120,
     );
-    const bufferMinutes = professional.buffer_minutes == null
-      ? serviceBufferMinutes
-      : Math.min(Math.max(Math.round(Number(professional.buffer_minutes) || 0), 0), 120);
+    const bufferMinutes =
+      professional.buffer_minutes == null
+        ? serviceBufferMinutes
+        : Math.min(
+            Math.max(Math.round(Number(professional.buffer_minutes) || 0), 0),
+            120,
+          );
 
     const { data: appointment, error: insertError } = await admin
       .from('appointments')

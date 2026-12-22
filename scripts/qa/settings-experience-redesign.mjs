@@ -25,7 +25,9 @@ const [
   read('app/dashboard/settings/booking-integrations/page.tsx'),
   read('app/dashboard/settings/locations/page.tsx'),
   read('app/dashboard/settings/data-export/DataExportPanel.tsx'),
-  read('app/dashboard/settings/public-profile/public-profile-settings-card.tsx'),
+  read(
+    'app/dashboard/settings/public-profile/public-profile-settings-card.tsx',
+  ),
   read('app/dashboard/settings/enterprise-landing-page-settings-card.tsx'),
   read('components/account/account-security-settings.tsx'),
   read('app/dashboard/settings/app-icon/settings.tsx'),
@@ -38,7 +40,7 @@ for (const token of [
   'barbershopService.updateConfig',
   'async function saveAll()',
   'setSaving(true)',
-  'toast.success(t(\'settingsPage.saved\'))',
+  "toast.success(t('settingsPage.saved'))",
   'toast.error(',
   'useFeatureAccess',
   "hasFeature('multi_location')",
@@ -51,7 +53,10 @@ for (const token of [
   '/api/dashboard/customizations',
   'processAndUploadImage',
 ]) {
-  assert.ok(settings.includes(token), `Settings business flow missing: ${token}`);
+  assert.ok(
+    settings.includes(token),
+    `Settings business flow missing: ${token}`,
+  );
 }
 
 // The new workspace navigation exposes all eight groups and advanced routes, with responsive
@@ -66,11 +71,20 @@ for (const id of [
   'settings-notifications-category',
   'settings-account-category',
 ]) {
-  assert.ok(settings.includes(`id: '${id}'`), `Missing settings navigation target: ${id}`);
-  assert.ok(settings.includes(`id="${id}"`), `Missing settings category: ${id}`);
+  assert.ok(
+    settings.includes(`id: '${id}'`),
+    `Missing settings navigation target: ${id}`,
+  );
+  assert.ok(
+    settings.includes(`id="${id}"`),
+    `Missing settings category: ${id}`,
+  );
 }
 assert.match(settings, /aria-label=\{locale === 'en' \? 'Settings navigation'/);
-assert.match(settings, /aria-current=\{activeSettingsSection === item\.id \? 'location'/);
+assert.match(
+  settings,
+  /aria-current=\{activeSettingsSection === item\.id \? 'location'/,
+);
 assert.match(settings, /lg:grid-cols-\[15rem_minmax\(0,1fr\)\]/);
 assert.match(settings, /grid-cols-2 gap-2 rounded-2xl[\s\S]*?sm:grid-cols-4/);
 assert.match(settings, /focus-visible:ring-2 focus-visible:ring-emerald-400/);
@@ -107,7 +121,11 @@ assert.match(mobileNavigation, /DEFAULT_DASHBOARD_MOBILE_NAVIGATION/);
 const switchTags = [...settings.matchAll(/<Switch\b([\s\S]*?)\/>/g)];
 assert.ok(switchTags.length > 0, 'Expected existing settings switches.');
 for (const [index, match] of switchTags.entries()) {
-  assert.match(match[1], /aria-label=|aria-labelledby=/, `Switch ${index + 1} has no accessible name`);
+  assert.match(
+    match[1],
+    /aria-label=|aria-labelledby=/,
+    `Switch ${index + 1} has no accessible name`,
+  );
 }
 
 // Nested routes preserve their feature gates and use shared settings primitives.
@@ -146,6 +164,10 @@ assert.match(settings, /AlertDialog/);
 
 // No duplicate DOM IDs may be introduced by the navigation refactor.
 const ids = [...settings.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
-assert.equal(ids.length, new Set(ids).size, 'Settings page contains duplicate static IDs.');
+assert.equal(
+  ids.length,
+  new Set(ids).size,
+  'Settings page contains duplicate static IDs.',
+);
 
 console.log('Settings experience redesign contracts passed.');

@@ -132,7 +132,12 @@ const secondaryItems: SidebarItem[] = [
   { href: '/dashboard/notificacoes', label: 'Notificações', icon: Bell },
   { href: '/dashboard/suporte', label: 'Suporte Silentra', icon: Headset },
   { href: '/dashboard/billing', label: 'Plano e pagamentos', icon: CreditCard },
-  { href: '/dashboard/enterprise/commercial', label: 'Área comercial', icon: Building2, feature: 'enterprise_reports' },
+  {
+    href: '/dashboard/enterprise/commercial',
+    label: 'Área comercial',
+    icon: Building2,
+    feature: 'enterprise_reports',
+  },
   { href: '/dashboard/settings', label: 'Definições', icon: Settings },
   { href: '/changelog', label: 'Novidades', icon: Sparkles },
 ];
@@ -190,7 +195,7 @@ const englishLabels: Record<string, string> = {
   'Validar recompensa': 'Validate reward',
   Vendas: 'Sales',
   'Site próprio': 'Website',
-  'Notificações': 'Notifications',
+  Notificações: 'Notifications',
   'Suporte Silentra': 'Silentra Support',
   'Plano e pagamentos': 'Plan and billing',
   'Área comercial': 'Commercial portal',
@@ -234,9 +239,11 @@ export function DashboardSidebar() {
   const { barbershopAvatarUrl } = useBarbershop();
   const { locale } = useLanguage();
   const { notifications } = useDashboardNotifications();
-  const hasUnreadChangelog = notifications.some((item) =>
-    item.type === 'platform.announcement' && item.read_at === null
-      && item.metadata.announcementKind === 'product_update',
+  const hasUnreadChangelog = notifications.some(
+    (item) =>
+      item.type === 'platform.announcement' &&
+      item.read_at === null &&
+      item.metadata.announcementKind === 'product_update',
   );
   const [moreOpen, setMoreOpen] = useState(false);
   const [isCompact, setIsCompact] = useState(false);
@@ -275,7 +282,10 @@ export function DashboardSidebar() {
 
   const closeMore = () => {
     setMoreOpen(false);
-    if (scrollDirectionRef.current === 'down' && lastScrollPositionRef.current > 24) {
+    if (
+      scrollDirectionRef.current === 'down' &&
+      lastScrollPositionRef.current > 24
+    ) {
       setIsCompact(true);
     }
   };
@@ -359,7 +369,8 @@ export function DashboardSidebar() {
 
     const handleScroll = (event: Event) => {
       const target = event.target;
-      if (target instanceof Node && moreDialogRef.current?.contains(target)) return;
+      if (target instanceof Node && moreDialogRef.current?.contains(target))
+        return;
       if (scrollFrameRef.current !== null) return;
       scrollFrameRef.current = window.requestAnimationFrame(() => {
         scrollFrameRef.current = null;
@@ -368,7 +379,10 @@ export function DashboardSidebar() {
     };
 
     lastScrollPositionRef.current = window.scrollY || 0;
-    document.addEventListener('scroll', handleScroll, { passive: true, capture: true });
+    document.addEventListener('scroll', handleScroll, {
+      passive: true,
+      capture: true,
+    });
     // The capturing document listener also observes window and nested-container scrolls.
 
     return () => {
@@ -387,9 +401,16 @@ export function DashboardSidebar() {
     const handlePointerDown = (event: PointerEvent) => {
       const target = event.target;
       if (!(target instanceof Node)) return;
-      if (dockRef.current?.contains(target) || moreDialogRef.current?.contains(target)) return;
+      if (
+        dockRef.current?.contains(target) ||
+        moreDialogRef.current?.contains(target)
+      )
+        return;
       setMoreOpen(false);
-      if (scrollDirectionRef.current === 'down' && lastScrollPositionRef.current > 24) {
+      if (
+        scrollDirectionRef.current === 'down' &&
+        lastScrollPositionRef.current > 24
+      ) {
         setIsCompact(true);
       }
     };
@@ -397,7 +418,10 @@ export function DashboardSidebar() {
       if (event.key === 'Escape') {
         event.preventDefault();
         setMoreOpen(false);
-        if (scrollDirectionRef.current === 'down' && lastScrollPositionRef.current > 24) {
+        if (
+          scrollDirectionRef.current === 'down' &&
+          lastScrollPositionRef.current > 24
+        ) {
           setIsCompact(true);
         }
         moreTriggerRef.current?.focus();
@@ -505,8 +529,17 @@ export function DashboardSidebar() {
           aria-hidden="true"
         />
         <span className="min-w-0 flex-1 truncate">{label}</span>
-        {item.href === '/changelog' && hasUnreadChangelog ? <span className="size-2 shrink-0 rounded-full bg-emerald-300" aria-hidden="true" /> : null}
-        {item.href === '/changelog' && hasUnreadChangelog ? <span className="sr-only">{locale === 'en' ? 'Unread updates' : 'Novidades por consultar'}</span> : null}
+        {item.href === '/changelog' && hasUnreadChangelog ? (
+          <span
+            className="size-2 shrink-0 rounded-full bg-emerald-300"
+            aria-hidden="true"
+          />
+        ) : null}
+        {item.href === '/changelog' && hasUnreadChangelog ? (
+          <span className="sr-only">
+            {locale === 'en' ? 'Unread updates' : 'Novidades por consultar'}
+          </span>
+        ) : null}
         {active ? (
           <span
             className="size-1.5 shrink-0 rounded-full bg-emerald-400"
@@ -560,7 +593,12 @@ export function DashboardSidebar() {
             >
               {icon}
               {visibleLabel}
-              {item.href === '/changelog' && hasUnreadChangelog ? <span className="absolute right-2 top-1.5 size-1.5 rounded-full bg-emerald-300" aria-hidden="true" /> : null}
+              {item.href === '/changelog' && hasUnreadChangelog ? (
+                <span
+                  className="absolute right-2 top-1.5 size-1.5 rounded-full bg-emerald-300"
+                  aria-hidden="true"
+                />
+              ) : null}
             </button>
           ) : (
             <Link
@@ -601,7 +639,10 @@ export function DashboardSidebar() {
         }
         initial={motionEnabled ? { opacity: 0, x: -10 } : false}
         animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: motionEnabled ? 0.4 : 0, ease: [0.16, 1, 0.3, 1] }}
+        transition={{
+          duration: motionEnabled ? 0.4 : 0,
+          ease: [0.16, 1, 0.3, 1],
+        }}
         className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-white/[0.07] bg-zinc-950/80 shadow-[12px_0_48px_rgba(0,0,0,0.18)] backdrop-blur-2xl lg:flex"
       >
         <div className="flex h-16 shrink-0 items-center gap-3 border-b border-white/[0.07] px-5">
@@ -683,9 +724,7 @@ export function DashboardSidebar() {
           <p className="mb-2 px-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-600">
             {locale === 'en' ? 'Account & support' : 'Conta e ajuda'}
           </p>
-          <div className="grid gap-1">
-            {secondaryItems.map(renderItem)}
-          </div>
+          <div className="grid gap-1">{secondaryItems.map(renderItem)}</div>
         </div>
       </motion.aside>
 
@@ -693,9 +732,7 @@ export function DashboardSidebar() {
         <motion.nav
           ref={dockRef}
           aria-label={
-            locale === 'en'
-              ? 'Dashboard navigation'
-              : 'Navegação da dashboard'
+            locale === 'en' ? 'Dashboard navigation' : 'Navegação da dashboard'
           }
           initial={false}
           layout
@@ -718,7 +755,10 @@ export function DashboardSidebar() {
               ? {
                   duration: SILENTRA_MOTION.duration.screen / 1000,
                   ease: [0.16, 1, 0.3, 1],
-                  layout: { duration: SILENTRA_MOTION.duration.screen / 1000, ease: [0.16, 1, 0.3, 1] },
+                  layout: {
+                    duration: SILENTRA_MOTION.duration.screen / 1000,
+                    ease: [0.16, 1, 0.3, 1],
+                  },
                 }
               : { duration: 0, layout: { duration: 0 } }
           }
@@ -728,25 +768,46 @@ export function DashboardSidebar() {
             {isCompact ? (
               <motion.div
                 key="compact"
-                initial={motionEnabled ? { opacity: 0, scale: 0.97, y: 5 } : false}
+                initial={
+                  motionEnabled ? { opacity: 0, scale: 0.97, y: 5 } : false
+                }
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={motionEnabled ? { opacity: 0, scale: 0.98, y: 3 } : undefined}
-                transition={motionEnabled ? { duration: SILENTRA_MOTION.duration.screen / 1000, ease: [0.16, 1, 0.3, 1] } : { duration: 0 }}
+                exit={
+                  motionEnabled ? { opacity: 0, scale: 0.98, y: 3 } : undefined
+                }
+                transition={
+                  motionEnabled
+                    ? {
+                        duration: SILENTRA_MOTION.duration.screen / 1000,
+                        ease: [0.16, 1, 0.3, 1],
+                      }
+                    : { duration: 0 }
+                }
                 className="flex w-full items-center justify-between px-3"
               >
                 <button
                   type="button"
                   onClick={openCreateBooking}
-                  aria-label={locale === 'en' ? 'Create appointment' : 'Criar marcação'}
+                  aria-label={
+                    locale === 'en' ? 'Create appointment' : 'Criar marcação'
+                  }
                   className="flex size-11 shrink-0 touch-manipulation items-center justify-center rounded-xl border border-emerald-300/30 bg-emerald-400 text-zinc-950 shadow-[0_6px_18px_rgba(52,211,153,0.2)] transition-transform duration-100 active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 motion-reduce:transition-none"
                 >
-                  <Plus className="size-5" strokeWidth={2.5} aria-hidden="true" />
+                  <Plus
+                    className="size-5"
+                    strokeWidth={2.5}
+                    aria-hidden="true"
+                  />
                 </button>
                 <button
                   ref={moreTriggerRef}
                   type="button"
                   onClick={toggleMore}
-                  aria-label={locale === 'en' ? 'Open more dashboard sections' : 'Abrir mais secções da dashboard'}
+                  aria-label={
+                    locale === 'en'
+                      ? 'Open more dashboard sections'
+                      : 'Abrir mais secções da dashboard'
+                  }
                   aria-expanded={moreOpen}
                   aria-controls="dashboard-more-panel"
                   className="flex size-11 shrink-0 touch-manipulation items-center justify-center rounded-xl text-zinc-200 transition-[background-color,transform] duration-100 hover:bg-white/[0.07] active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 motion-reduce:transition-none"
@@ -757,10 +818,21 @@ export function DashboardSidebar() {
             ) : (
               <motion.div
                 key="expanded"
-                initial={motionEnabled ? { opacity: 0, scale: 0.985, y: 4 } : false}
+                initial={
+                  motionEnabled ? { opacity: 0, scale: 0.985, y: 4 } : false
+                }
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={motionEnabled ? { opacity: 0, scale: 0.985, y: 3 } : undefined}
-                transition={motionEnabled ? { duration: SILENTRA_MOTION.duration.screen / 1000, ease: [0.16, 1, 0.3, 1] } : { duration: 0 }}
+                exit={
+                  motionEnabled ? { opacity: 0, scale: 0.985, y: 3 } : undefined
+                }
+                transition={
+                  motionEnabled
+                    ? {
+                        duration: SILENTRA_MOTION.duration.screen / 1000,
+                        ease: [0.16, 1, 0.3, 1],
+                      }
+                    : { duration: 0 }
+                }
                 className="mx-auto grid max-w-xl grid-cols-5 gap-1 lg:flex lg:max-w-none lg:items-end lg:gap-1"
               >
                 {mobileNavigationSlots.map((item, index) =>
@@ -779,16 +851,28 @@ export function DashboardSidebar() {
                     <button
                       type="button"
                       onClick={openCreateBooking}
-                      aria-label={locale === 'en' ? 'Create appointment' : 'Criar marcação'}
+                      aria-label={
+                        locale === 'en'
+                          ? 'Create appointment'
+                          : 'Criar marcação'
+                      }
                       className="group relative flex min-h-12 min-w-0 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-xl border border-emerald-300/30 bg-emerald-400 px-2 text-[10px] font-semibold text-zinc-950 shadow-[0_8px_24px_rgba(52,211,153,0.2)] transition-[background-color,box-shadow,transform] duration-100 ease-out active:scale-[0.94] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
                     >
-                      <Plus className="size-5 shrink-0" strokeWidth={2.5} aria-hidden="true" />
+                      <Plus
+                        className="size-5 shrink-0"
+                        strokeWidth={2.5}
+                        aria-hidden="true"
+                      />
                       <span className="max-w-full truncate text-[9px] sm:text-[10px]">
                         {locale === 'en' ? 'Create' : 'Criar'}
                       </span>
                     </button>
                   </TooltipTrigger>
-                  <TooltipContent side="top" sideOffset={12} className="hidden border border-white/10 bg-zinc-900/95 text-zinc-100 shadow-xl lg:inline-flex">
+                  <TooltipContent
+                    side="top"
+                    sideOffset={12}
+                    className="hidden border border-white/10 bg-zinc-900/95 text-zinc-100 shadow-xl lg:inline-flex"
+                  >
                     {locale === 'en' ? 'Create appointment' : 'Criar marcação'}
                   </TooltipContent>
                 </Tooltip>
@@ -801,12 +885,18 @@ export function DashboardSidebar() {
                   ref={moreTriggerRef}
                   type="button"
                   onClick={toggleMore}
-                  aria-label={locale === 'en' ? 'Open more dashboard sections' : 'Abrir mais secções da dashboard'}
+                  aria-label={
+                    locale === 'en'
+                      ? 'Open more dashboard sections'
+                      : 'Abrir mais secções da dashboard'
+                  }
                   aria-expanded={moreOpen}
                   aria-controls="dashboard-more-panel"
                   className={cn(
                     'dashboard-dock-item flex min-h-12 min-w-0 touch-manipulation flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] font-medium transition-[background-color,color,transform] duration-100 active:scale-[0.96] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500',
-                    moreOpen || moreActive ? 'bg-white/[0.09] text-white' : 'text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-100',
+                    moreOpen || moreActive
+                      ? 'bg-white/[0.09] text-white'
+                      : 'text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-100',
                   )}
                 >
                   <MoreHorizontal className="size-4" aria-hidden="true" />
@@ -833,20 +923,34 @@ export function DashboardSidebar() {
               ref={moreDialogRef}
               role="dialog"
               aria-modal="true"
-              aria-label={locale === 'en' ? 'Dashboard sections' : 'Secções da dashboard'}
-              initial={motionEnabled ? { opacity: 0, y: 18, scale: 0.98 } : false}
+              aria-label={
+                locale === 'en' ? 'Dashboard sections' : 'Secções da dashboard'
+              }
+              initial={
+                motionEnabled ? { opacity: 0, y: 18, scale: 0.98 } : false
+              }
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={motionEnabled ? { opacity: 0, y: 10, scale: 0.985 } : undefined}
-              transition={motionEnabled ? { duration: 0.3, ease: [0.16, 1, 0.3, 1] } : { duration: 0 }}
+              exit={
+                motionEnabled ? { opacity: 0, y: 10, scale: 0.985 } : undefined
+              }
+              transition={
+                motionEnabled
+                  ? { duration: 0.3, ease: [0.16, 1, 0.3, 1] }
+                  : { duration: 0 }
+              }
               className="pointer-events-auto absolute inset-0 flex h-[100dvh] min-h-[100svh] w-full max-w-none flex-col overflow-hidden bg-zinc-950 text-white"
             >
               <div className="flex shrink-0 items-center justify-between border-b border-white/[0.08] px-5 pb-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-8 lg:px-12">
                 <div className="min-w-0">
                   <h2 className="text-sm font-semibold text-white">
-                    {locale === 'en' ? 'Dashboard sections' : 'Secções da dashboard'}
+                    {locale === 'en'
+                      ? 'Dashboard sections'
+                      : 'Secções da dashboard'}
                   </h2>
                   <p className="text-xs text-zinc-500">
-                    {locale === 'en' ? 'Choose where to go next' : 'Escolhe para onde queres ir'}
+                    {locale === 'en'
+                      ? 'Choose where to go next'
+                      : 'Escolhe para onde queres ir'}
                   </p>
                 </div>
                 <button
@@ -863,19 +967,25 @@ export function DashboardSidebar() {
                   {morePrimaryItems.length > 0 ? (
                     <section className="min-w-0">
                       {sectionTitle('Principal', 'Main')}
-                      <div className="grid gap-1.5">{morePrimaryItems.map(renderItem)}</div>
+                      <div className="grid gap-1.5">
+                        {morePrimaryItems.map(renderItem)}
+                      </div>
                     </section>
                   ) : null}
                   {moreNavigationGroups.map((group) => (
                     <section key={group.id} className="min-w-0">
                       {sectionTitle(group.titlePt, group.titleEn)}
-                      <div className="grid gap-1.5">{group.items.map(renderItem)}</div>
+                      <div className="grid gap-1.5">
+                        {group.items.map(renderItem)}
+                      </div>
                     </section>
                   ))}
                   {moreSecondaryItems.length > 0 ? (
                     <section className="min-w-0">
                       {sectionTitle('Conta e ajuda', 'Account & support')}
-                      <div className="grid gap-1.5">{moreSecondaryItems.map(renderItem)}</div>
+                      <div className="grid gap-1.5">
+                        {moreSecondaryItems.map(renderItem)}
+                      </div>
                     </section>
                   ) : null}
                 </div>

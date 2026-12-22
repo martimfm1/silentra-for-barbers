@@ -35,12 +35,20 @@ async function POST__unobserved(request: Request) {
 
     const [emailAllowed, ipAllowed] = await Promise.all([
       consumePublicRateLimit(
-        request, 'barber-login-email', email,
-        LOGIN_EMAIL_LIMIT, LOGIN_RATE_WINDOW_SECONDS, false,
+        request,
+        'barber-login-email',
+        email,
+        LOGIN_EMAIL_LIMIT,
+        LOGIN_RATE_WINDOW_SECONDS,
+        false,
       ),
       consumePublicRateLimit(
-        request, 'barber-login-ip', 'all',
-        LOGIN_IP_LIMIT, LOGIN_RATE_WINDOW_SECONDS, true,
+        request,
+        'barber-login-ip',
+        'all',
+        LOGIN_IP_LIMIT,
+        LOGIN_RATE_WINDOW_SECONDS,
+        true,
       ),
     ]);
 
@@ -59,7 +67,16 @@ async function POST__unobserved(request: Request) {
 
     const supabase = await createClient();
     const { data: authData, error: authError } =
-      await supabase.auth.signInWithPassword({ email, password, options: { captchaToken: typeof body.captchaToken === 'string' ? body.captchaToken : undefined } });
+      await supabase.auth.signInWithPassword({
+        email,
+        password,
+        options: {
+          captchaToken:
+            typeof body.captchaToken === 'string'
+              ? body.captchaToken
+              : undefined,
+        },
+      });
 
     if (authError || !authData.user) {
       // Keep unknown accounts and incorrect passwords indistinguishable.
@@ -93,9 +110,15 @@ async function POST__unobserved(request: Request) {
     const { data: assurance, error: assuranceError } =
       await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
     if (assuranceError) {
-      console.error('[LOGIN_MFA_ASSURANCE_ERROR]', assuranceError.code ?? 'UNKNOWN');
+      console.error(
+        '[LOGIN_MFA_ASSURANCE_ERROR]',
+        assuranceError.code ?? 'UNKNOWN',
+      );
       return NextResponse.json(
-        { error: 'Não foi possível validar a segurança desta sessão. Tenta novamente.' },
+        {
+          error:
+            'Não foi possível validar a segurança desta sessão. Tenta novamente.',
+        },
         { status: 503, headers: { 'Cache-Control': 'no-store' } },
       );
     }

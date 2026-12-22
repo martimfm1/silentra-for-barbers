@@ -99,7 +99,12 @@ export function PricingCta({ locale, plan, featured }: Props) {
           : pt
             ? 'Pedir proposta'
             : 'Request a proposal';
-    href = plan === 'free' ? '/registo' : plan === 'enterprise' ? '/enterprise' : `/plans#${plan}`;
+    href =
+      plan === 'free'
+        ? '/registo'
+        : plan === 'enterprise'
+          ? '/enterprise'
+          : `/plans#${plan}`;
     disabled = false;
   } else if (billing && billing.plan === plan) {
     label = pt ? 'Plano atual' : 'Current plan';
@@ -126,7 +131,12 @@ export function PricingCta({ locale, plan, featured }: Props) {
           : pt
             ? 'Pedir proposta'
             : 'Request a proposal';
-    href = plan === 'free' ? '/dashboard/billing' : plan === 'enterprise' ? '/enterprise' : `/plans#${plan}`;
+    href =
+      plan === 'free'
+        ? '/dashboard/billing'
+        : plan === 'enterprise'
+          ? '/enterprise'
+          : `/plans#${plan}`;
     disabled = false;
   }
 
@@ -143,14 +153,12 @@ export function PricingCta({ locale, plan, featured }: Props) {
       <button
         type="button"
         disabled
-        aria-label={billingLoading ? (pt ? 'A carregar plano' : 'Loading plan') : label}
+        aria-label={
+          billingLoading ? (pt ? 'A carregar plano' : 'Loading plan') : label
+        }
         className={className}
       >
-        {billingLoading ? (
-          <Loader2 className="size-4 animate-spin" />
-        ) : (
-          label
-        )}
+        {billingLoading ? <Loader2 className="size-4 animate-spin" /> : label}
       </button>
     );
   }

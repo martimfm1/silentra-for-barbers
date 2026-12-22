@@ -35,19 +35,31 @@ async function GET__unobserved(req: Request) {
     const offset = Number.isFinite(parsedOffset)
       ? Math.min(Math.max(Math.trunc(parsedOffset), 0), 100_000)
       : 0;
-    const sort = ['name', 'visits', 'spent'].includes(url.searchParams.get('sort') ?? '')
+    const sort = ['name', 'visits', 'spent'].includes(
+      url.searchParams.get('sort') ?? '',
+    )
       ? url.searchParams.get('sort')!
       : 'recent';
 
     const requestedLocationId = url.searchParams.get('locationId');
-    const locationFilter = requestedLocationId && tenant.locationIds.includes(requestedLocationId)
-      ? requestedLocationId
-      : null;
-    const scopedLocationIds = tenant.scopeType === 'locations'
-      ? tenant.locationIds
-      : locationFilter ? [locationFilter] : null;
-    if ((requestedLocationId && !locationFilter) || (tenant.scopeType === 'locations' && !scopedLocationIds?.length)) {
-      return NextResponse.json({ error: 'Localização não autorizada.' }, { status: 403 });
+    const locationFilter =
+      requestedLocationId && tenant.locationIds.includes(requestedLocationId)
+        ? requestedLocationId
+        : null;
+    const scopedLocationIds =
+      tenant.scopeType === 'locations'
+        ? tenant.locationIds
+        : locationFilter
+          ? [locationFilter]
+          : null;
+    if (
+      (requestedLocationId && !locationFilter) ||
+      (tenant.scopeType === 'locations' && !scopedLocationIds?.length)
+    ) {
+      return NextResponse.json(
+        { error: 'Localização não autorizada.' },
+        { status: 403 },
+      );
     }
 
     let count: number | null = null;
@@ -105,7 +117,10 @@ async function GET__unobserved(req: Request) {
     }
 
     if (countError || error) {
-      console.error('[CRM_CLIENTS_LIST_ERROR]', countError?.code ?? error?.code ?? 'UNKNOWN');
+      console.error(
+        '[CRM_CLIENTS_LIST_ERROR]',
+        countError?.code ?? error?.code ?? 'UNKNOWN',
+      );
       return NextResponse.json(
         { error: 'Não foi possível carregar os clientes.' },
         { status: 503 },

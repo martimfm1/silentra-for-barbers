@@ -98,14 +98,15 @@ const SOCIAL_DOMAINS = {
   tiktokUrl: 'tiktok.com',
 } as const;
 
-const isRecord = (
-  value: unknown,
-): value is Record<string, unknown> =>
+const isRecord = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
 function cleanText(value: unknown, maxLength: number): string {
   return typeof value === 'string'
-    ? value.trim().replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').slice(0, maxLength)
+    ? value
+        .trim()
+        .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '')
+        .slice(0, maxLength)
     : '';
 }
 
@@ -211,11 +212,7 @@ export function validateEnterpriseLandingPageConfig(
     };
   }
 
-  for (const field of [
-    'instagramUrl',
-    'facebookUrl',
-    'tiktokUrl',
-  ] as const) {
+  for (const field of ['instagramUrl', 'facebookUrl', 'tiktokUrl'] as const) {
     const raw = value[field];
     if (typeof raw !== 'string' || raw.trim().length > 300) {
       return {
@@ -261,9 +258,7 @@ export function resolveEnterpriseLandingPalette(
   const toLinear = (channel: number) =>
     channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
   const luminance =
-    0.2126 * toLinear(red) +
-    0.7152 * toLinear(green) +
-    0.0722 * toLinear(blue);
+    0.2126 * toLinear(red) + 0.7152 * toLinear(green) + 0.0722 * toLinear(blue);
 
   return {
     ...palette,

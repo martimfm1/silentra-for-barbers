@@ -196,7 +196,15 @@ export function EarningRulesCard() {
         </div>
 
         {loading ? (
-          <div className="space-y-3" role="status" aria-label={t('common.loading')}><Skeleton className="h-12 w-full rounded-xl" /><Skeleton className="h-12 w-full rounded-xl" /><Skeleton className="h-12 w-4/5 rounded-xl" /></div>
+          <div
+            className="space-y-3"
+            role="status"
+            aria-label={t('common.loading')}
+          >
+            <Skeleton className="h-12 w-full rounded-xl" />
+            <Skeleton className="h-12 w-full rounded-xl" />
+            <Skeleton className="h-12 w-4/5 rounded-xl" />
+          </div>
         ) : rules.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-white/10 p-8 text-center">
             <p className="font-medium">{t('earningRules.noRules')}</p>

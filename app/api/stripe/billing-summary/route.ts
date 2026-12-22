@@ -309,11 +309,11 @@ async function GET__unobserved(request: Request) {
     const billingInterval =
       subscription?.payment_method === 'MANUAL'
         ? ['active', 'trialing'].includes(subscription.status)
-          ? (
+          ? ((
               await ManualPaymentService.getLatestActivatedRequestForSubscription(
                 subscription.id,
               )
-            )?.billing_interval ?? null
+            )?.billing_interval ?? null)
           : (manualRequest?.billing_interval ?? null)
         : intervalForPriceId(subscription?.stripe_price_id);
 

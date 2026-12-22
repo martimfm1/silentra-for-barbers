@@ -6,7 +6,11 @@ function sanitizeMfaDestination(value: string | undefined): string {
   if (value.startsWith('/onboarding')) {
     return sanitizeInviteRedirect(value) ?? '/dashboard';
   }
-  if (!value.startsWith('/') || value.startsWith('//') || value.includes('\\')) {
+  if (
+    !value.startsWith('/') ||
+    value.startsWith('//') ||
+    value.includes('\\')
+  ) {
     return '/dashboard';
   }
   try {

@@ -22,13 +22,8 @@ function getLisbonDateKey(value: Date): string {
 
 export function SubscriptionExpiryBanner() {
   const { locale } = useLanguage();
-  const {
-    subscription,
-    plan,
-    planSource,
-    isAuthenticated,
-    isBillingOwner,
-  } = useSubscription();
+  const { subscription, plan, planSource, isAuthenticated, isBillingOwner } =
+    useSubscription();
 
   if (
     !isAuthenticated ||

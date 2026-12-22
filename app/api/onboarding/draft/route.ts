@@ -3,10 +3,16 @@ import { getCurrentUser } from '@/lib/auth';
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { isRecord } from '@/lib/validation';
-import { isBoundedString, readJsonObject } from '@/lib/security/request-validation';
+import {
+  isBoundedString,
+  readJsonObject,
+} from '@/lib/security/request-validation';
 import { assertSameOrigin } from '@/services/billing/http';
 import { BillingError } from '@/types/stripe';
-import { WEEKDAY_KEYS, type WeeklySchedule } from '@/lib/scheduling/weekly-schedule';
+import {
+  WEEKDAY_KEYS,
+  type WeeklySchedule,
+} from '@/lib/scheduling/weekly-schedule';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -103,24 +109,31 @@ function normalizeDraft(value: unknown): OnboardingDraft | null {
     !isBoundedString(postalCode, { min: 0, max: 20 }) ||
     !isBoundedString(city, { min: 0, max: 100 }) ||
     !isScheduleDraft(weeklySchedule) ||
-    !(price === '' || (
-      typeof price === 'number' &&
-      Number.isFinite(price) &&
-      price >= 0 &&
-      price <= 10_000
-    )) ||
+    !(
+      price === '' ||
+      (typeof price === 'number' &&
+        Number.isFinite(price) &&
+        price >= 0 &&
+        price <= 10_000)
+    ) ||
     !isBoundedString(firstServiceName, { min: 0, max: 100 }) ||
     !isBoundedString(firstServiceDuration, { min: 0, max: 4 }) ||
     !isBoundedString(tagsInput, { min: 0, max: 500 }) ||
     !(
       lat === null ||
-      (typeof lat === 'number' && Number.isFinite(lat) && lat >= -90 && lat <= 90)
+      (typeof lat === 'number' &&
+        Number.isFinite(lat) &&
+        lat >= -90 &&
+        lat <= 90)
     ) ||
     !(
       lng === null ||
-      (typeof lng === 'number' && Number.isFinite(lng) && lng >= -180 && lng <= 180)
+      (typeof lng === 'number' &&
+        Number.isFinite(lng) &&
+        lng >= -180 &&
+        lng <= 180)
     ) ||
-    ((lat === null) !== (lng === null))
+    (lat === null) !== (lng === null)
   ) {
     return null;
   }
@@ -221,7 +234,9 @@ async function PUT__unobserved(request: Request) {
 
     const now = new Date();
     const updatedAt = now.toISOString();
-    const expiresAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
+    const expiresAt = new Date(
+      now.getTime() + 30 * 24 * 60 * 60 * 1000,
+    ).toISOString();
     const { error } = await supabase.from('onboarding_drafts').upsert(
       {
         user_id: user.id,
@@ -242,7 +257,10 @@ async function PUT__unobserved(request: Request) {
       { headers: { 'Cache-Control': 'no-store' } },
     );
   } catch (error) {
-    if (error instanceof BillingError && error.code === 'CSRF_VALIDATION_FAILED') {
+    if (
+      error instanceof BillingError &&
+      error.code === 'CSRF_VALIDATION_FAILED'
+    ) {
       return jsonError(error.message, 403);
     }
     console.error(
@@ -265,7 +283,10 @@ async function DELETE__unobserved(request: Request) {
       .eq('user_id', user.id);
 
     if (error) {
-      console.error('[ONBOARDING_DRAFT_DELETE_FAILED]', error.code ?? 'UNKNOWN');
+      console.error(
+        '[ONBOARDING_DRAFT_DELETE_FAILED]',
+        error.code ?? 'UNKNOWN',
+      );
       return jsonError('Não foi possível limpar o rascunho.', 503);
     }
 
@@ -274,7 +295,10 @@ async function DELETE__unobserved(request: Request) {
       { headers: { 'Cache-Control': 'no-store' } },
     );
   } catch (error) {
-    if (error instanceof BillingError && error.code === 'CSRF_VALIDATION_FAILED') {
+    if (
+      error instanceof BillingError &&
+      error.code === 'CSRF_VALIDATION_FAILED'
+    ) {
       return jsonError(error.message, 403);
     }
     console.error(
@@ -285,6 +309,15 @@ async function DELETE__unobserved(request: Request) {
   }
 }
 
-export const GET = withApiObservability('/api/onboarding/draft', GET__unobserved);
-export const PUT = withApiObservability('/api/onboarding/draft', PUT__unobserved);
-export const DELETE = withApiObservability('/api/onboarding/draft', DELETE__unobserved);
+export const GET = withApiObservability(
+  '/api/onboarding/draft',
+  GET__unobserved,
+);
+export const PUT = withApiObservability(
+  '/api/onboarding/draft',
+  PUT__unobserved,
+);
+export const DELETE = withApiObservability(
+  '/api/onboarding/draft',
+  DELETE__unobserved,
+);

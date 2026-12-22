@@ -46,4 +46,6 @@ assert.doesNotMatch(
   /delete from public\.notification_queue|truncate table public\.notification_queue/i,
   'Existing legacy notification rows must be preserved.',
 );
-console.log('[PRODUCTION_HARDENING_QA] production regression remediation contracts passed.');
+console.log(
+  '[PRODUCTION_HARDENING_QA] production regression remediation contracts passed.',
+);

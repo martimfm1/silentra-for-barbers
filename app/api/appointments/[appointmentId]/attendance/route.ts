@@ -6,7 +6,14 @@ import { requireTenantAuthorization } from '@/services/modules/tenant-authorizat
 import { hasPlanFeature } from '@/lib/billing/plan-features';
 import { resolveAccessPlanForUser } from '@/services/billing/plan-access.guard';
 
-const ROLES = ['owner', 'admin', 'manager', 'barber', 'receptionist', 'staff'] as const;
+const ROLES = [
+  'owner',
+  'admin',
+  'manager',
+  'barber',
+  'receptionist',
+  'staff',
+] as const;
 const OUTCOMES = new Set(['no_show', 'late_cancelled', 'remove']);
 
 function hasAgendaGrant(value: unknown): boolean {
@@ -34,12 +41,14 @@ async function POST__unobserved(
     });
     if (!bodyResult.ok) return bodyResult.response;
 
-    const outcome = typeof bodyResult.value.outcome === 'string'
-      ? bodyResult.value.outcome.trim()
-      : '';
-    const note = typeof bodyResult.value.note === 'string'
-      ? bodyResult.value.note.trim()
-      : '';
+    const outcome =
+      typeof bodyResult.value.outcome === 'string'
+        ? bodyResult.value.outcome.trim()
+        : '';
+    const note =
+      typeof bodyResult.value.note === 'string'
+        ? bodyResult.value.note.trim()
+        : '';
     if (!OUTCOMES.has(outcome)) {
       return NextResponse.json(
         { success: false, error: 'Seleciona uma classificação válida.' },
@@ -48,7 +57,10 @@ async function POST__unobserved(
     }
     if (note.length < 3 || note.length > 500) {
       return NextResponse.json(
-        { success: false, error: 'Indica uma justificação entre 3 e 500 caracteres.' },
+        {
+          success: false,
+          error: 'Indica uma justificação entre 3 e 500 caracteres.',
+        },
         { status: 400 },
       );
     }
@@ -56,7 +68,10 @@ async function POST__unobserved(
     const tenant = await requireTenantAuthorization(request, ROLES);
     if (!tenant.ok) {
       return NextResponse.json(
-        { success: false, error: 'Sem autorização para atualizar a assiduidade desta marcação.' },
+        {
+          success: false,
+          error: 'Sem autorização para atualizar a assiduidade desta marcação.',
+        },
         { status: tenant.status },
       );
     }
@@ -89,7 +104,10 @@ async function POST__unobserved(
           .maybeSingle();
         if (error) {
           return NextResponse.json(
-            { success: false, error: 'Não foi possível validar as permissões.' },
+            {
+              success: false,
+              error: 'Não foi possível validar as permissões.',
+            },
             { status: 503 },
           );
         }
@@ -97,7 +115,10 @@ async function POST__unobserved(
       }
       if (!allowed) {
         return NextResponse.json(
-          { success: false, error: 'Sem permissão para alterar a assiduidade das marcações.' },
+          {
+            success: false,
+            error: 'Sem permissão para alterar a assiduidade das marcações.',
+          },
           { status: 403 },
         );
       }
@@ -106,7 +127,10 @@ async function POST__unobserved(
     const plan = await resolveAccessPlanForUser(userId);
     if (!hasPlanFeature(plan, 'appointments')) {
       return NextResponse.json(
-        { success: false, error: 'A agenda não está incluída no plano desta barbearia.' },
+        {
+          success: false,
+          error: 'A agenda não está incluída no plano desta barbearia.',
+        },
         { status: 403 },
       );
     }
@@ -119,7 +143,10 @@ async function POST__unobserved(
       .maybeSingle();
     if (actorError) {
       return NextResponse.json(
-        { success: false, error: 'Não foi possível identificar o membro da equipa.' },
+        {
+          success: false,
+          error: 'Não foi possível identificar o membro da equipa.',
+        },
         { status: 503 },
       );
     }
@@ -166,13 +193,22 @@ async function POST__unobserved(
       }
       if (message.includes('APPOINTMENT_ATTENDANCE_INVALID')) {
         return NextResponse.json(
-          { success: false, error: 'Os dados da classificação não são válidos.' },
+          {
+            success: false,
+            error: 'Os dados da classificação não são válidos.',
+          },
           { status: 400 },
         );
       }
-      console.error('[APPOINTMENT_ATTENDANCE_CLASSIFICATION_FAILED]', error.code ?? 'UNKNOWN');
+      console.error(
+        '[APPOINTMENT_ATTENDANCE_CLASSIFICATION_FAILED]',
+        error.code ?? 'UNKNOWN',
+      );
       return NextResponse.json(
-        { success: false, error: 'Não foi possível guardar a classificação de assiduidade.' },
+        {
+          success: false,
+          error: 'Não foi possível guardar a classificação de assiduidade.',
+        },
         { status: 503 },
       );
     }

@@ -324,7 +324,9 @@ export default async function BarbershopManagementSoftwarePage() {
       <script
         type="application/ld+json"
         nonce={nonce}
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, '\\u003c'),
+        }}
       />
       <SiteNavbar />
       <main className="mx-auto w-full max-w-7xl px-4 pb-16 pt-28 sm:px-6 lg:px-8 lg:pt-36">
@@ -522,15 +524,30 @@ export default async function BarbershopManagementSoftwarePage() {
           </TrackedMarketingLink>
         </section>
         <section className="py-10" aria-labelledby="related-booking-guides">
-          <h2 id="related-booking-guides" className="text-xl font-semibold tracking-tight">
-            {locale === 'pt' ? 'Explora as soluções de marcação online' : 'Explore online booking solutions'}
+          <h2
+            id="related-booking-guides"
+            className="text-xl font-semibold tracking-tight"
+          >
+            {locale === 'pt'
+              ? 'Explora as soluções de marcação online'
+              : 'Explore online booking solutions'}
           </h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <Link href="/agenda-online-barbearia" className="rounded-xl border border-white/10 bg-white/[0.025] p-4 text-sm font-medium text-zinc-200 transition hover:border-emerald-300/30 hover:text-emerald-200">
-              {locale === 'pt' ? 'Agenda online para barbearias' : 'Online booking calendar for barbershops'}
+            <Link
+              href="/agenda-online-barbearia"
+              className="rounded-xl border border-white/10 bg-white/[0.025] p-4 text-sm font-medium text-zinc-200 transition hover:border-emerald-300/30 hover:text-emerald-200"
+            >
+              {locale === 'pt'
+                ? 'Agenda online para barbearias'
+                : 'Online booking calendar for barbershops'}
             </Link>
-            <Link href="/marcacoes-online-barbearia" className="rounded-xl border border-white/10 bg-white/[0.025] p-4 text-sm font-medium text-zinc-200 transition hover:border-emerald-300/30 hover:text-emerald-200">
-              {locale === 'pt' ? 'Sistema de marcações online para barbearias' : 'Online booking system for barbershops'}
+            <Link
+              href="/marcacoes-online-barbearia"
+              className="rounded-xl border border-white/10 bg-white/[0.025] p-4 text-sm font-medium text-zinc-200 transition hover:border-emerald-300/30 hover:text-emerald-200"
+            >
+              {locale === 'pt'
+                ? 'Sistema de marcações online para barbearias'
+                : 'Online booking system for barbershops'}
             </Link>
           </div>
         </section>

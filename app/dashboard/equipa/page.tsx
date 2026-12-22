@@ -15,7 +15,14 @@ import { AnimatedTabList } from '@/components/dashboard/animated-tabs';
 import { Spinner } from '@/components/ui/spinner';
 import { DashboardSkeleton } from '@/app/dashboard/_components/dashboard-skeleton';
 import { Skeleton } from '@/components/ui/skeleton';
-import { AlertTriangle, Briefcase, KeyRound, RefreshCw, UserPlus, UsersRound } from 'lucide-react';
+import {
+  AlertTriangle,
+  Briefcase,
+  KeyRound,
+  RefreshCw,
+  UserPlus,
+  UsersRound,
+} from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -54,12 +61,18 @@ export default function EquipaPage() {
   const { barbershopId, loading: isLoadingBarbershop } = useBarbershop();
   const { plan, loading: isLoadingPlan } = useFeatureAccess();
   const [professionals, setProfessionals] = useState<Professional[]>([]);
-  const [professionalsBarbershopId, setProfessionalsBarbershopId] = useState<string | null>(null);
-  const [professionalsLoadError, setProfessionalsLoadError] = useState<string | null>(null);
-  const [professionalsErrorBarbershopId, setProfessionalsErrorBarbershopId] = useState<string | null>(null);
+  const [professionalsBarbershopId, setProfessionalsBarbershopId] = useState<
+    string | null
+  >(null);
+  const [professionalsLoadError, setProfessionalsLoadError] = useState<
+    string | null
+  >(null);
+  const [professionalsErrorBarbershopId, setProfessionalsErrorBarbershopId] =
+    useState<string | null>(null);
   const [showAddProfessionalForm, setShowAddProfessionalForm] = useState(false);
   const [loadingInitial, setLoadingInitial] = useState(true);
-  const [uploadingProfessionalPhoto, setUploadingProfessionalPhoto] = useState(false);
+  const [uploadingProfessionalPhoto, setUploadingProfessionalPhoto] =
+    useState(false);
   const professionalsRequestIdRef = useRef(0);
   const loadedProfessionalsBarbershopIdRef = useRef<string | null>(null);
   const [activeTab, setActiveTab] = useState<TeamTab>('professionals');
@@ -90,9 +103,15 @@ export default function EquipaPage() {
     );
   }, []);
   const [teamSeats, setTeamSeats] = useState<TeamSeatState | null>(null);
-  const [teamSeatsBarbershopId, setTeamSeatsBarbershopId] = useState<string | null>(null);
-  const [teamSeatsLoadError, setTeamSeatsLoadError] = useState<string | null>(null);
-  const [teamSeatsErrorBarbershopId, setTeamSeatsErrorBarbershopId] = useState<string | null>(null);
+  const [teamSeatsBarbershopId, setTeamSeatsBarbershopId] = useState<
+    string | null
+  >(null);
+  const [teamSeatsLoadError, setTeamSeatsLoadError] = useState<string | null>(
+    null,
+  );
+  const [teamSeatsErrorBarbershopId, setTeamSeatsErrorBarbershopId] = useState<
+    string | null
+  >(null);
   const [teamLoading, setTeamLoading] = useState(true);
   const teamSeatsRequestRef = useRef<AbortController | null>(null);
   const lastTeamBarbershopIdRef = useRef<string | null>(null);
@@ -161,9 +180,7 @@ export default function EquipaPage() {
       }
 
       setProfessionals(
-        res.data.filter(
-          (professional) => professional.active !== false,
-        ),
+        res.data.filter((professional) => professional.active !== false),
       );
       loadedProfessionalsBarbershopIdRef.current = barbershopId;
       setProfessionalsBarbershopId(barbershopId);
@@ -173,10 +190,7 @@ export default function EquipaPage() {
       setProfessionalsLoadError(t('teamPage.loadProfilesError'));
       setProfessionalsErrorBarbershopId(barbershopId);
     } finally {
-      if (
-        requestId === professionalsRequestIdRef.current &&
-        isInitialLoad
-      ) {
+      if (requestId === professionalsRequestIdRef.current && isInitialLoad) {
         setLoadingInitial(false);
       }
     }
@@ -259,12 +273,7 @@ export default function EquipaPage() {
       teamSeatsRequestRef.current?.abort();
       professionalsRequestIdRef.current += 1;
     };
-  }, [
-    barbershopId,
-    isLoadingBarbershop,
-    refreshTeam,
-    setEditingProfessional,
-  ]);
+  }, [barbershopId, isLoadingBarbershop, refreshTeam, setEditingProfessional]);
 
   const currentTeamSeats =
     Boolean(barbershopId) &&
@@ -286,25 +295,22 @@ export default function EquipaPage() {
     professionalsErrorBarbershopId === barbershopId
       ? professionalsLoadError
       : null;
-  const noProfileYet =
-    hasCurrentProfessionals && professionals.length === 0;
+  const noProfileYet = hasCurrentProfessionals && professionals.length === 0;
   const canCreateProfile = Boolean(
     currentTeamSeats &&
-      hasCurrentProfessionals &&
-      (currentTeamSeats.unlimited ||
-        currentTeamSeats.used < currentTeamSeats.limit ||
-        noProfileYet),
+    hasCurrentProfessionals &&
+    (currentTeamSeats.unlimited ||
+      currentTeamSeats.used < currentTeamSeats.limit ||
+      noProfileYet),
   );
   const teamLimitReached = Boolean(
     currentTeamSeats &&
-      !currentTeamSeats.unlimited &&
-      currentTeamSeats.used >= currentTeamSeats.limit,
+    !currentTeamSeats.unlimited &&
+    currentTeamSeats.used >= currentTeamSeats.limit,
   );
 
   if (isLoadingPlan || isLoadingBarbershop) {
-    return (
-      <DashboardSkeleton variant="table" />
-    );
+    return <DashboardSkeleton variant="table" />;
   }
 
   return (
@@ -331,15 +337,25 @@ export default function EquipaPage() {
             className="flex flex-col gap-3 rounded-xl border border-amber-300/20 bg-amber-300/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="min-w-0">
-              <p className="text-sm font-medium text-zinc-100">{currentTeamSeatsError}</p>
+              <p className="text-sm font-medium text-zinc-100">
+                {currentTeamSeatsError}
+              </p>
               <p className="mt-1 text-xs leading-5 text-muted-foreground">
                 {currentTeamSeats
                   ? t('teamPage.previousSeatsHint')
                   : t('teamPage.seatsUnavailableHint')}
               </p>
             </div>
-            <Button variant="outline" onClick={() => void fetchTeamState()} disabled={teamLoading} className="shrink-0">
-              <RefreshCw className={`mr-2 size-4 ${teamLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
+            <Button
+              variant="outline"
+              onClick={() => void fetchTeamState()}
+              disabled={teamLoading}
+              className="shrink-0"
+            >
+              <RefreshCw
+                className={`mr-2 size-4 ${teamLoading ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              />
               {t('common.retry')}
             </Button>
           </div>
@@ -351,12 +367,18 @@ export default function EquipaPage() {
             className="flex flex-col gap-3 rounded-xl border border-amber-300/20 bg-amber-300/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="min-w-0">
-              <p className="text-sm font-medium text-zinc-100">{currentProfessionalsError}</p>
+              <p className="text-sm font-medium text-zinc-100">
+                {currentProfessionalsError}
+              </p>
               <p className="mt-1 text-xs leading-5 text-muted-foreground">
                 {t('teamPage.previousProfilesHint')}
               </p>
             </div>
-            <Button variant="outline" onClick={() => void fetchProfessionals()} className="shrink-0">
+            <Button
+              variant="outline"
+              onClick={() => void fetchProfessionals()}
+              className="shrink-0"
+            >
               <RefreshCw className="mr-2 size-4" aria-hidden="true" />
               {t('common.retry')}
             </Button>
@@ -419,17 +441,34 @@ export default function EquipaPage() {
         {activeTab === 'invite' && !currentTeamSeats && (
           <div className="flex flex-col items-center gap-3 rounded-2xl border border-amber-300/20 bg-amber-300/[0.04] px-5 py-10 text-center">
             {teamLoading ? (
-              <div role="status" aria-label={t('teamPage.loadingSeats')} className="w-full space-y-3"><Skeleton className="mx-auto h-4 w-32" /><Skeleton className="mx-auto h-10 w-48 rounded-xl" /></div>
+              <div
+                role="status"
+                aria-label={t('teamPage.loadingSeats')}
+                className="w-full space-y-3"
+              >
+                <Skeleton className="mx-auto h-4 w-32" />
+                <Skeleton className="mx-auto h-10 w-48 rounded-xl" />
+              </div>
             ) : (
               <div role="alert" className="flex flex-col items-center gap-2">
-                <AlertTriangle className="size-6 text-amber-200" aria-hidden="true" />
+                <AlertTriangle
+                  className="size-6 text-amber-200"
+                  aria-hidden="true"
+                />
                 <p className="max-w-lg text-sm text-muted-foreground">
                   {currentTeamSeatsError || t('teamPage.seatsUnavailableHint')}
                 </p>
               </div>
             )}
-            <Button variant="outline" onClick={() => void fetchTeamState()} disabled={teamLoading}>
-              <RefreshCw className={`mr-2 size-4 ${teamLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
+            <Button
+              variant="outline"
+              onClick={() => void fetchTeamState()}
+              disabled={teamLoading}
+            >
+              <RefreshCw
+                className={`mr-2 size-4 ${teamLoading ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              />
               {t('common.retry')}
             </Button>
           </div>
@@ -455,7 +494,8 @@ export default function EquipaPage() {
                 </div>
               </div>
             )}
-            {loadingInitial || (!hasCurrentProfessionals && !currentProfessionalsError) ? (
+            {loadingInitial ||
+            (!hasCurrentProfessionals && !currentProfessionalsError) ? (
               <div
                 role="status"
                 aria-label={t('teamPage.loadingProfiles')}
@@ -471,10 +511,18 @@ export default function EquipaPage() {
             ) : !hasCurrentProfessionals && currentProfessionalsError ? (
               <div className="flex flex-col items-center gap-3 rounded-2xl border border-amber-300/20 bg-amber-300/[0.04] px-5 py-12 text-center">
                 <div role="alert" className="flex flex-col items-center gap-2">
-                  <AlertTriangle className="size-7 text-amber-200" aria-hidden="true" />
-                  <p className="max-w-lg text-sm text-muted-foreground">{currentProfessionalsError}</p>
+                  <AlertTriangle
+                    className="size-7 text-amber-200"
+                    aria-hidden="true"
+                  />
+                  <p className="max-w-lg text-sm text-muted-foreground">
+                    {currentProfessionalsError}
+                  </p>
                 </div>
-                <Button variant="outline" onClick={() => void fetchProfessionals()}>
+                <Button
+                  variant="outline"
+                  onClick={() => void fetchProfessionals()}
+                >
                   <RefreshCw className="mr-2 size-4" aria-hidden="true" />
                   {t('common.retry')}
                 </Button>
@@ -584,17 +632,21 @@ export default function EquipaPage() {
                               const file = input.files?.[0];
                               if (!file || !editingProfessional) return;
                               setUploadingProfessionalPhoto(true);
-                              const { data, error } = await processAndUploadImage({
-                                file,
-                                bucket: 'professional',
-                                path: `${barbershopId}/professionals/${editingProfessional.id}.webp`,
-                                professionalId: editingProfessional.id,
-                                maxWidth: 640,
-                                quality: 0.85,
-                              });
+                              const { data, error } =
+                                await processAndUploadImage({
+                                  file,
+                                  bucket: 'professional',
+                                  path: `${barbershopId}/professionals/${editingProfessional.id}.webp`,
+                                  professionalId: editingProfessional.id,
+                                  maxWidth: 640,
+                                  quality: 0.85,
+                                });
                               input.value = '';
                               if (error || !data?.publicUrl) {
-                                toast.error(error?.message || t('teamPage.photoUploadError'));
+                                toast.error(
+                                  error?.message ||
+                                    t('teamPage.photoUploadError'),
+                                );
                               } else {
                                 setEditingProfessional((current) =>
                                   current
@@ -673,11 +725,13 @@ export default function EquipaPage() {
                         }
                       >
                         <option value="">{t('teamPage.bufferInherit')}</option>
-                        {[0, 5, 10, 15, 20, 30, 45, 60, 90, 120].map((minutes) => (
-                          <option key={minutes} value={minutes}>
-                            {minutes} min
-                          </option>
-                        ))}
+                        {[0, 5, 10, 15, 20, 30, 45, 60, 90, 120].map(
+                          (minutes) => (
+                            <option key={minutes} value={minutes}>
+                              {minutes} min
+                            </option>
+                          ),
+                        )}
                       </select>
                       <p className="text-xs leading-5 text-zinc-500">
                         {t('teamPage.bufferHint')}

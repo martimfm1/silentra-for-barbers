@@ -21,8 +21,14 @@ const [
   readFile('app/api/silentra-admin/high-risk/route.ts', 'utf8'),
   readFile('app/api/silentra-admin/moderation/route.ts', 'utf8'),
   readFile('app/api/silentra-admin/shop/route.ts', 'utf8'),
-  readFile('supabase/migrations/20261213223421_silentra_admin_control_plane.sql', 'utf8'),
-  readFile('supabase/migrations/20261214115816_admin_delete_tenant_purge_dependencies.sql', 'utf8'),
+  readFile(
+    'supabase/migrations/20261213223421_silentra_admin_control_plane.sql',
+    'utf8',
+  ),
+  readFile(
+    'supabase/migrations/20261214115816_admin_delete_tenant_purge_dependencies.sql',
+    'utf8',
+  ),
 ]);
 
 assert.match(page, /getPlatformAdminContext/);
@@ -44,7 +50,10 @@ for (const label of [
   'Desempenho comercial',
   'Erros HTTP recentes',
 ]) {
-  assert.ok(commandCenter.includes(label), 'Missing command center feature: ' + label);
+  assert.ok(
+    commandCenter.includes(label),
+    'Missing command center feature: ' + label,
+  );
 }
 assert.match(commandCenter, /\/api\/silentra-admin\/moderation/);
 assert.match(commandCenter, /reason\.trim\(\)\.length < 8/);
@@ -83,7 +92,10 @@ for (const requirement of [
   'inventory_purchase_items',
   'inventory_stock_transfers',
 ]) {
-  assert.ok(migration.toLowerCase().includes(requirement.toLowerCase()), 'Missing database safeguard: ' + requirement);
+  assert.ok(
+    migration.toLowerCase().includes(requirement.toLowerCase()),
+    'Missing database safeguard: ' + requirement,
+  );
 }
 
 for (const requirement of [
@@ -95,7 +107,10 @@ for (const requirement of [
   'delete from public.inventory_products',
   "set_config('app.allow_tenant_purge', 'on', true)",
 ]) {
-  assert.ok(purgeMigration.toLowerCase().includes(requirement.toLowerCase()), 'Missing tenant purge dependency: ' + requirement);
+  assert.ok(
+    purgeMigration.toLowerCase().includes(requirement.toLowerCase()),
+    'Missing tenant purge dependency: ' + requirement,
+  );
 }
 
 for (const requirement of [
@@ -106,7 +121,12 @@ for (const requirement of [
   'delete_barbershop',
   'Não existe botão de anular',
 ]) {
-  assert.ok(highRiskConsole.includes(requirement), 'Missing high-risk UX safeguard: ' + requirement);
+  assert.ok(
+    highRiskConsole.includes(requirement),
+    'Missing high-risk UX safeguard: ' + requirement,
+  );
 }
 
-console.log('Silentra Admin command center and high-risk safety contract passed.');
+console.log(
+  'Silentra Admin command center and high-risk safety contract passed.',
+);

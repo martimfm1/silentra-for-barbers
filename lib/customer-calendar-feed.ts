@@ -13,8 +13,16 @@ function getSecret(): string {
  * in the database, so the iCalendar endpoint can resolve the customer without
  * exposing their email address in the subscription URL.
  */
-export function createCustomerCalendarFeedToken(email: string, version: number): string {
+export function createCustomerCalendarFeedToken(
+  email: string,
+  version: number,
+): string {
   return createHmac('sha256', getSecret())
-    .update('silentra-customer-calendar:' + email.toLowerCase().trim() + ':' + version)
+    .update(
+      'silentra-customer-calendar:' +
+        email.toLowerCase().trim() +
+        ':' +
+        version,
+    )
     .digest('base64url');
 }

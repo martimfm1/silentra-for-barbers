@@ -300,7 +300,10 @@ export async function sendWebPushToCustomerEmail(
     .eq('email', normalized);
 
   if (error) {
-    console.error('[CUSTOMER_WEB_PUSH_SUBSCRIPTIONS_LOOKUP_FAILED]', error.code ?? 'UNKNOWN');
+    console.error(
+      '[CUSTOMER_WEB_PUSH_SUBSCRIPTIONS_LOOKUP_FAILED]',
+      error.code ?? 'UNKNOWN',
+    );
     return {
       sent: 0,
       failed: 1,

@@ -209,9 +209,13 @@ ${avatarMarkup}
 <p style="font-size:13px;line-height:1.6;color:#a1a1aa;margin:0 0 12px;">${copy.manageHint}</p>
 <a href="${customerPortalUrl}" style="display:block;background:#fff;color:#09090b;text-decoration:none;text-align:center;border-radius:10px;padding:14px 16px;font-size:14px;font-weight:700;margin-bottom:22px;">${copy.manageBooking}</a>
 ${recurringMarkup}
-${isPending ? '' : `<p style="font-size:13px;font-weight:700;color:#fff;margin:0 0 10px;">${copy.addCalendar}</p>
+${
+  isPending
+    ? ''
+    : `<p style="font-size:13px;font-weight:700;color:#fff;margin:0 0 10px;">${copy.addCalendar}</p>
 <a href="${google}" style="display:block;background:#fff;color:#09090b;text-decoration:none;text-align:center;border-radius:10px;padding:13px 16px;font-size:13px;font-weight:700;margin-bottom:10px;">Google Calendar</a>
-<a href="${apple}" style="display:block;background:#1c1c20;color:#fff;text-decoration:none;text-align:center;border:1px solid #3f3f46;border-radius:10px;padding:13px 16px;font-size:13px;font-weight:700;margin-bottom:18px;">Apple Calendar (.ics)</a>`}
+<a href="${apple}" style="display:block;background:#1c1c20;color:#fff;text-decoration:none;text-align:center;border:1px solid #3f3f46;border-radius:10px;padding:13px 16px;font-size:13px;font-weight:700;margin-bottom:18px;">Apple Calendar (.ics)</a>`
+}
 <p style="font-size:13px;font-weight:700;color:#fff;margin:0 0 10px;">${copy.openLocation}</p>
 <a href="${googleMaps}" style="display:block;background:#1c1c20;color:#fff;text-decoration:none;text-align:center;border:1px solid #3f3f46;border-radius:10px;padding:12px 16px;font-size:13px;margin-bottom:8px;">Google Maps</a>
 <a href="${appleMaps}" style="display:block;background:#1c1c20;color:#fff;text-decoration:none;text-align:center;border:1px solid #3f3f46;border-radius:10px;padding:12px 16px;font-size:13px;">Apple Maps</a>

@@ -37,7 +37,23 @@ const [files, theme] = await Promise.all([
   Promise.all(paths.map((path) => readFile(path, 'utf8'))),
   readFile('lib/email/silentra-template.ts', 'utf8'),
 ]);
-const [transport, booking, review, loyalty, portal, deletion, recovery, loyaltyRoute, deletionRoute, support, billing, receipt, expiryDispatcher, notificationTypes, notificationProvider] = files;
+const [
+  transport,
+  booking,
+  review,
+  loyalty,
+  portal,
+  deletion,
+  recovery,
+  loyaltyRoute,
+  deletionRoute,
+  support,
+  billing,
+  receipt,
+  expiryDispatcher,
+  notificationTypes,
+  notificationProvider,
+] = files;
 
 assert.match(transport, /BREVO_TRANSACTIONAL_FROM_EMAIL/);
 assert.match(transport, /noreply@silentra\.me/);
@@ -49,7 +65,10 @@ assert.match(transport, /replyTo:\s*\{/);
 assert.match(transport, /BREVO_HTTP_\$\{response\.status\}/);
 assert.match(transport, /EMAIL_INPUT_INVALID/);
 assert.match(transport, /textContent\?: string/);
-assert.match(transport, /renderSilentraEmail\(input\.htmlContent, input\.subject\)/);
+assert.match(
+  transport,
+  /renderSilentraEmail\(input\.htmlContent, input\.subject\)/,
+);
 assert.match(theme, /SILENTRA/);
 assert.match(theme, /FOR BARBERS/);
 assert.match(theme, /#0b0b0b/);
@@ -64,10 +83,24 @@ assert.match(theme, /safeSubject/);
 assert.match(theme, /isButtonLink/);
 assert.match(theme, /background-color:#ffffff;color:#111111;border-radius:8px/);
 assert.match(theme, /<h1 style=/);
-assert.equal(stripElementContent('<p>before</p><script data-note="x > y">run()</script\t\n ><p>after</p>', 'script'), '<p>before</p><p>after</p>');
-assert.equal(stripElementContent('<style media="screen">body { color: red; }</style ><p>safe</p>', 'style'), '<p>safe</p>');
-assert.equal(stripElementContent('<p>safe</p><script>unterminated()', 'script'), '<p>safe</p>');
-
+assert.equal(
+  stripElementContent(
+    '<p>before</p><script data-note="x > y">run()</script\t\n ><p>after</p>',
+    'script',
+  ),
+  '<p>before</p><p>after</p>',
+);
+assert.equal(
+  stripElementContent(
+    '<style media="screen">body { color: red; }</style ><p>safe</p>',
+    'style',
+  ),
+  '<p>safe</p>',
+);
+assert.equal(
+  stripElementContent('<p>safe</p><script>unterminated()', 'script'),
+  '<p>safe</p>',
+);
 
 const nonTransport = files.slice(1).join('\n');
 assert.doesNotMatch(
@@ -75,8 +108,20 @@ assert.doesNotMatch(
   /api\.brevo\.com\/v3\/smtp\/email/,
   'Every application email must go through the shared Brevo transport.',
 );
-for (const source of [booking, review, loyalty, portal, deletion, recovery, loyaltyRoute, deletionRoute]) {
-  assert.match(source, /sendBrevoEmail|sendTransactionalBrevoEmail|sendLoyaltyCodeEmail|sendBarbershopDeletionCodeEmail|isBrevoEmailConfigured/);
+for (const source of [
+  booking,
+  review,
+  loyalty,
+  portal,
+  deletion,
+  recovery,
+  loyaltyRoute,
+  deletionRoute,
+]) {
+  assert.match(
+    source,
+    /sendBrevoEmail|sendTransactionalBrevoEmail|sendLoyaltyCodeEmail|sendBarbershopDeletionCodeEmail|isBrevoEmailConfigured/,
+  );
 }
 assert.match(support, /senderPurpose: 'support'/);
 assert.match(notificationTypes, /senderPurpose\?: EmailSenderPurpose/);
@@ -101,6 +146,11 @@ assert.equal(
   'node scripts/qa/email-sender-routing.mjs',
 );
 assert.match(packageJson.scripts.qa, /pnpm qa:email-senders/);
-assert.match(workflow, /Unified email sender routing contracts\s+run: pnpm qa:email-senders/);
+assert.match(
+  workflow,
+  /Unified email sender routing contracts\s+run: pnpm qa:email-senders/,
+);
 
-console.log('[EMAIL_SENDER_ROUTING_QA] unified sender and Reply-To contracts passed.');
+console.log(
+  '[EMAIL_SENDER_ROUTING_QA] unified sender and Reply-To contracts passed.',
+);

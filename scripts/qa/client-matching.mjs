@@ -16,7 +16,10 @@ const [
   readFile('app/dashboard/_services/clients.service.ts', 'utf8'),
   readFile('app/barbershops/components/booking-drawer-canonical.tsx', 'utf8'),
   readFile('lib/bookings/public-customer-profile.ts', 'utf8'),
-  readFile('supabase/migrations/20261113174709_booking_customer_profile_lookup.sql', 'utf8'),
+  readFile(
+    'supabase/migrations/20261113174709_booking_customer_profile_lookup.sql',
+    'utf8',
+  ),
   readFile('package.json', 'utf8').then(JSON.parse),
   readFile('.github/workflows/ci.yml', 'utf8'),
 ]);
@@ -31,8 +34,12 @@ assert.ok(profileRoute.includes('verifyLookupToken'));
 assert.ok(profileRoute.includes('createDecipheriv'));
 assert.ok(profileRoute.includes('createCipheriv'));
 assert.ok(profileRoute.includes('consume_public_rate_limit'));
-assert.ok(profileRoute.includes(".eq('barbershop_id', tokenPayload.barbershopId)"));
-assert.ok(customerLookupMigration.includes('where (select count(*) from matches) = 1'));
+assert.ok(
+  profileRoute.includes(".eq('barbershop_id', tokenPayload.barbershopId)"),
+);
+assert.ok(
+  customerLookupMigration.includes('where (select count(*) from matches) = 1'),
+);
 assert.ok(customerLookupMigration.includes('public.users'));
 assert.ok(customerLookupMigration.includes('from public, anon, authenticated'));
 assert.ok(customerLookupMigration.includes('to service_role'));
@@ -58,7 +65,11 @@ assert.ok(
 );
 assert.ok(drawer.includes('<DialogContent'));
 assert.ok(drawer.includes('onOpenChange={(open) => {'));
-assert.ok(drawer.includes('if (!open && !customerProfileConfirming) declineCustomerProfile();'));
+assert.ok(
+  drawer.includes(
+    'if (!open && !customerProfileConfirming) declineCustomerProfile();',
+  ),
+);
 assert.ok(drawer.includes('</Drawer>\n\n      <Dialog'));
 assert.ok(drawer.includes('<DialogTitle'));
 assert.ok(drawer.includes('<DialogDescription'));
@@ -70,7 +81,11 @@ assert.equal(
   false,
   'The customer identity suggestion must not render inside the booking drawer.',
 );
-assert.ok(drawer.includes("setName((current) => current.trim() || profile.name?.trim() || '')"));
+assert.ok(
+  drawer.includes(
+    "setName((current) => current.trim() || profile.name?.trim() || '')",
+  ),
+);
 assert.match(
   bookingService,
   /\.eq\('barbershop_id', payload\.barbershop_id\)[\s\S]*?\.eq\('role', 'client'\)[\s\S]*?\.eq\('email', clientEmail\)/,

@@ -92,10 +92,7 @@ export interface MarketplaceBookingResponse {
   requiresLocationSelection?: boolean;
   services: MarketplaceService[];
   availableSlots: string[];
-  dayAvailability?: Record<
-    string,
-    { available: boolean; closedDay: boolean }
-  >;
+  dayAvailability?: Record<string, { available: boolean; closedDay: boolean }>;
   isClosed: boolean;
   closedDay?: boolean;
   blockedIntervals?: BookingBlockedInterval[];

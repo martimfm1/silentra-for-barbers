@@ -165,17 +165,21 @@ const failures = [];
 
 const serverTranslations = read('lib/locale-translations.ts');
 if (!serverTranslations.includes('getTranslationsForLocale')) {
-  failures.push('Locale translations: the active locale must be resolved on the server');
+  failures.push(
+    'Locale translations: the active locale must be resolved on the server',
+  );
 }
-if (!serverTranslations.includes('return mergeTranslations(fallback, primary)')) {
-  failures.push('Locale translations: the selected locale must override fallback entries');
+if (
+  !serverTranslations.includes('return mergeTranslations(fallback, primary)')
+) {
+  failures.push(
+    'Locale translations: the selected locale must override fallback entries',
+  );
 }
 
 const languageContext = read('context/LanguageContext.tsx');
 if (!languageContext.includes('resolveTranslation(translations, path)')) {
-  failures.push(
-    'LanguageContext: missing server-resolved fallback dictionary',
-  );
+  failures.push('LanguageContext: missing server-resolved fallback dictionary');
 }
 if (languageContext.includes('if (translated === undefined) return path;')) {
   failures.push(
@@ -203,7 +207,11 @@ if (!languageContext.includes('document.documentElement.lang = locale ===')) {
 const dashboardRouteFiles = discoverTsxFiles('app/dashboard').filter((path) =>
   /(?:^|\/)page\.tsx$/.test(path),
 );
-const delegatedDashboardRoutes = ['SettingsPage', 'MarketingWorkspace', 'EnterpriseCommercialPortal'];
+const delegatedDashboardRoutes = [
+  'SettingsPage',
+  'MarketingWorkspace',
+  'EnterpriseCommercialPortal',
+];
 for (const path of dashboardRouteFiles) {
   const source = read(path);
   const isLocalized =

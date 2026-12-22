@@ -8,7 +8,10 @@ export type DateRange = {
 export function isValidDateOnly(value: string): boolean {
   if (!ISO_DATE_PATTERN.test(value)) return false;
   const parsed = new Date(value + 'T00:00:00.000Z');
-  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+  return (
+    !Number.isNaN(parsed.getTime()) &&
+    parsed.toISOString().slice(0, 10) === value
+  );
 }
 
 export function addDateOnlyDays(value: string, amount: number): string {
@@ -21,7 +24,11 @@ export function addDateOnlyDays(value: string, amount: number): string {
 }
 
 export function getInclusiveDateRangeDays(range: DateRange): number {
-  if (!isValidDateOnly(range.from) || !isValidDateOnly(range.to) || range.to < range.from) {
+  if (
+    !isValidDateOnly(range.from) ||
+    !isValidDateOnly(range.to) ||
+    range.to < range.from
+  ) {
     return 0;
   }
   const start = new Date(range.from + 'T00:00:00.000Z').getTime();
@@ -45,6 +52,10 @@ export function getTodayInTimeZone(timeZone: string): string {
     month: '2-digit',
     day: '2-digit',
   }).formatToParts(new Date());
-  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-  return String(values.year) + '-' + String(values.month) + '-' + String(values.day);
+  const values = Object.fromEntries(
+    parts.map((part) => [part.type, part.value]),
+  );
+  return (
+    String(values.year) + '-' + String(values.month) + '-' + String(values.day)
+  );
 }

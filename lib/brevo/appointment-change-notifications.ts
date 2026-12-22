@@ -57,7 +57,9 @@ function createEmailIdempotencyKey(parts: string[]): string {
   // Brevo expects a UUID. A deterministic UUID makes retries of the same
   // appointment transition safe without deduplicating later transitions.
   characters[12] = '5';
-  characters[16] = ((Number.parseInt(characters[16], 16) & 0x3) | 0x8).toString(16);
+  characters[16] = ((Number.parseInt(characters[16], 16) & 0x3) | 0x8).toString(
+    16,
+  );
 
   const value = characters.join('');
   return `${value.slice(0, 8)}-${value.slice(8, 12)}-${value.slice(12, 16)}-${value.slice(16, 20)}-${value.slice(20, 32)}`;
@@ -78,10 +80,18 @@ function escapeHtml(value: string): string {
 }
 
 function safeSubject(value: string): string {
-  return value.replace(/[\r\n\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+  return value
+    .replace(/[\r\n\u0000-\u001f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 120);
 }
 
-function formatDate(value: string, language: Language, timeZone = 'Europe/Lisbon'): string {
+function formatDate(
+  value: string,
+  language: Language,
+  timeZone = 'Europe/Lisbon',
+): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : 'pt-PT', {
@@ -90,7 +100,11 @@ function formatDate(value: string, language: Language, timeZone = 'Europe/Lisbon
   }).format(date);
 }
 
-function formatTime(value: string, language: Language, timeZone = 'Europe/Lisbon'): string {
+function formatTime(
+  value: string,
+  language: Language,
+  timeZone = 'Europe/Lisbon',
+): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
   return new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : 'pt-PT', {
@@ -101,7 +115,11 @@ function formatTime(value: string, language: Language, timeZone = 'Europe/Lisbon
   }).format(date);
 }
 
-function appointmentDateTime(value: string, language: Language, timeZone = 'Europe/Lisbon'): string {
+function appointmentDateTime(
+  value: string,
+  language: Language,
+  timeZone = 'Europe/Lisbon',
+): string {
   const date = formatDate(value, language, timeZone);
   const time = formatTime(value, language, timeZone);
   return time ? `${date} · ${time}` : date;
@@ -144,11 +162,19 @@ async function getBarberRecipients(
       }
 
       if (user?.id) {
-        return [{
-          userId: user.id,
-          email: typeof user.email === 'string' ? user.email.trim().toLowerCase() : null,
-          name: user.name_complete?.trim() || professional.name?.trim() || 'Barbeiro',
-        }];
+        return [
+          {
+            userId: user.id,
+            email:
+              typeof user.email === 'string'
+                ? user.email.trim().toLowerCase()
+                : null,
+            name:
+              user.name_complete?.trim() ||
+              professional.name?.trim() ||
+              'Barbeiro',
+          },
+        ];
       }
     }
   }
@@ -169,20 +195,30 @@ async function getBarberRecipients(
 
   return (staff ?? []).map((user) => ({
     userId: user.id,
-    email: typeof user.email === 'string' ? user.email.trim().toLowerCase() : null,
+    email:
+      typeof user.email === 'string' ? user.email.trim().toLowerCase() : null,
     name: user.name_complete?.trim() || 'Barbeiro',
   }));
 }
 
-function buildBarberEmail(input: BarberAppointmentChange, shopName: string, language: Language) {
+function buildBarberEmail(
+  input: BarberAppointmentChange,
+  shopName: string,
+  language: Language,
+) {
   const isEnglish = language === 'en';
   const cancelled = input.event === 'cancelled';
   const eventDate = cancelled
     ? appointmentDateTime(input.dateHour, language, input.timeZone)
     : appointmentDateTime(input.newDateHour, language, input.timeZone);
-  const previousDate = input.event === 'rescheduled'
-    ? appointmentDateTime(input.previousDateHour, language, input.previousTimeZone || input.timeZone)
-    : null;
+  const previousDate =
+    input.event === 'rescheduled'
+      ? appointmentDateTime(
+          input.previousDateHour,
+          language,
+          input.previousTimeZone || input.timeZone,
+        )
+      : null;
   const subject = cancelled
     ? isEnglish
       ? `Customer cancelled a booking — ${input.customerName} — ${eventDate}`
@@ -191,10 +227,16 @@ function buildBarberEmail(input: BarberAppointmentChange, shopName: string, lang
       ? `Booking updated — ${input.customerName} — ${eventDate}`
       : `Marcação atualizada — ${input.customerName} — ${eventDate}`;
   const title = cancelled
-    ? isEnglish ? 'The customer cancelled an appointment' : 'O cliente cancelou a marcação'
+    ? isEnglish
+      ? 'The customer cancelled an appointment'
+      : 'O cliente cancelou a marcação'
     : input.actorSource === 'staff'
-      ? isEnglish ? 'The barbershop updated an appointment' : 'A barbearia atualizou a marcação'
-      : isEnglish ? 'The customer updated an appointment' : 'O cliente atualizou a marcação';
+      ? isEnglish
+        ? 'The barbershop updated an appointment'
+        : 'A barbearia atualizou a marcação'
+      : isEnglish
+        ? 'The customer updated an appointment'
+        : 'O cliente atualizou a marcação';
   const changedByStaff = input.actorSource === 'staff';
   const description = cancelled
     ? isEnglish
@@ -209,29 +251,76 @@ function buildBarberEmail(input: BarberAppointmentChange, shopName: string, lang
         : 'O cliente atualizou esta marcação através do portal. Consulta os novos detalhes abaixo.';
   const rows: Array<[string, string]> = [
     [isEnglish ? 'Customer' : 'Cliente', input.customerName],
-    ...(input.previousServiceName && input.previousServiceName !== input.serviceName
-      ? [[isEnglish ? 'Previous service' : 'Serviço anterior', input.previousServiceName] as [string, string]]
+    ...(input.previousServiceName &&
+    input.previousServiceName !== input.serviceName
+      ? [
+          [
+            isEnglish ? 'Previous service' : 'Serviço anterior',
+            input.previousServiceName,
+          ] as [string, string],
+        ]
       : []),
     [isEnglish ? 'Service' : 'Serviço', input.serviceName],
-    ...(input.previousLocationName && input.previousLocationName !== input.locationName
-      ? [[isEnglish ? 'Previous location' : 'Localização anterior', input.previousLocationName] as [string, string]]
+    ...(input.previousLocationName &&
+    input.previousLocationName !== input.locationName
+      ? [
+          [
+            isEnglish ? 'Previous location' : 'Localização anterior',
+            input.previousLocationName,
+          ] as [string, string],
+        ]
       : []),
     ...(input.locationName
-      ? [[isEnglish ? 'Location' : 'Localização', input.locationName] as [string, string]]
+      ? [
+          [isEnglish ? 'Location' : 'Localização', input.locationName] as [
+            string,
+            string,
+          ],
+        ]
       : []),
     ...(input.locationAddress
-      ? [[isEnglish ? 'Address' : 'Morada', input.locationAddress] as [string, string]]
+      ? [
+          [isEnglish ? 'Address' : 'Morada', input.locationAddress] as [
+            string,
+            string,
+          ],
+        ]
       : []),
-    ...(input.previousProfessionalName && input.previousProfessionalName !== input.professionalName
-      ? [[isEnglish ? 'Previous barber' : 'Barbeiro anterior', input.previousProfessionalName] as [string, string]]
+    ...(input.previousProfessionalName &&
+    input.previousProfessionalName !== input.professionalName
+      ? [
+          [
+            isEnglish ? 'Previous barber' : 'Barbeiro anterior',
+            input.previousProfessionalName,
+          ] as [string, string],
+        ]
       : []),
     ...(input.professionalName
-      ? [[isEnglish ? 'Barber' : 'Barbeiro', input.professionalName] as [string, string]]
+      ? [
+          [isEnglish ? 'Barber' : 'Barbeiro', input.professionalName] as [
+            string,
+            string,
+          ],
+        ]
       : []),
     ...(previousDate
-      ? [[isEnglish ? 'Previous time' : 'Horário anterior', previousDate] as [string, string]]
+      ? [
+          [isEnglish ? 'Previous time' : 'Horário anterior', previousDate] as [
+            string,
+            string,
+          ],
+        ]
       : []),
-    [isEnglish ? (cancelled ? 'Cancelled time' : 'New time') : (cancelled ? 'Horário cancelado' : 'Novo horário'), eventDate],
+    [
+      isEnglish
+        ? cancelled
+          ? 'Cancelled time'
+          : 'New time'
+        : cancelled
+          ? 'Horário cancelado'
+          : 'Novo horário',
+      eventDate,
+    ],
   ];
 
   return {
@@ -241,16 +330,21 @@ function buildBarberEmail(input: BarberAppointmentChange, shopName: string, lang
     pushBody: cancelled
       ? `${input.customerName} · ${input.serviceName} · ${eventDate}`
       : [
-           input.customerName,
-           input.serviceName,
-           input.professionalName || 'Sem preferência',
-           input.previousLocationName && input.previousLocationName !== input.locationName
-             ? (isEnglish ? `From ${input.previousLocationName} to ${input.locationName || 'the new location'}` : `De ${input.previousLocationName} para ${input.locationName || 'a nova localização'}`)
-             : null,
-           input.locationName,
-           input.locationAddress,
-           eventDate,
-         ].filter(Boolean).join(' · '),
+          input.customerName,
+          input.serviceName,
+          input.professionalName || 'Sem preferência',
+          input.previousLocationName &&
+          input.previousLocationName !== input.locationName
+            ? isEnglish
+              ? `From ${input.previousLocationName} to ${input.locationName || 'the new location'}`
+              : `De ${input.previousLocationName} para ${input.locationName || 'a nova localização'}`
+            : null,
+          input.locationName,
+          input.locationAddress,
+          eventDate,
+        ]
+          .filter(Boolean)
+          .join(' · '),
   };
 }
 
@@ -259,17 +353,22 @@ export async function notifyBarberOfAppointmentChange(
 ): Promise<BarberAppointmentChangeResult> {
   try {
     const admin = createAdminClient();
-    const [{ data: shop, error: shopError }, recipients, previousRecipients] = await Promise.all([
-      admin
-        .from('barbershops')
-        .select('name,default_language')
-        .eq('id', input.barbershopId)
-        .maybeSingle(),
-      getBarberRecipients(input.barbershopId, input.professionalId),
-      input.previousProfessionalId && input.previousProfessionalId !== input.professionalId
-        ? getBarberRecipients(input.barbershopId, input.previousProfessionalId)
-        : Promise.resolve([]),
-    ]);
+    const [{ data: shop, error: shopError }, recipients, previousRecipients] =
+      await Promise.all([
+        admin
+          .from('barbershops')
+          .select('name,default_language')
+          .eq('id', input.barbershopId)
+          .maybeSingle(),
+        getBarberRecipients(input.barbershopId, input.professionalId),
+        input.previousProfessionalId &&
+        input.previousProfessionalId !== input.professionalId
+          ? getBarberRecipients(
+              input.barbershopId,
+              input.previousProfessionalId,
+            )
+          : Promise.resolve([]),
+      ]);
 
     if (shopError || !shop) {
       console.error(
@@ -290,7 +389,10 @@ export async function notifyBarberOfAppointmentChange(
 
     const uniqueRecipients = [
       ...new Map(
-        [...recipients, ...previousRecipients].map((recipient) => [recipient.userId, recipient]),
+        [...recipients, ...previousRecipients].map((recipient) => [
+          recipient.userId,
+          recipient,
+        ]),
       ).values(),
     ];
     if (uniqueRecipients.length === 0) {
@@ -309,7 +411,9 @@ export async function notifyBarberOfAppointmentChange(
 
     const language: Language = String(shop.default_language ?? '')
       .toLowerCase()
-      .startsWith('en') ? 'en' : 'pt';
+      .startsWith('en')
+      ? 'en'
+      : 'pt';
     const shopName = String(shop.name || 'Silentra for Barbers').trim();
     const email = buildBarberEmail(input, shopName, language);
     const excludedEmails = new Set(
@@ -324,60 +428,74 @@ export async function notifyBarberOfAppointmentChange(
             const emailAddress = recipient.email?.trim().toLowerCase();
             return Boolean(emailAddress) && !excludedEmails.has(emailAddress!);
           })
-          .map((recipient) => [recipient.email!.trim().toLowerCase(), recipient]),
+          .map((recipient) => [
+            recipient.email!.trim().toLowerCase(),
+            recipient,
+          ]),
       ).values(),
     ];
 
-    const emailResults = input.channels?.email === false
-      ? []
-      : await Promise.all(
-          emailRecipients.map(async (recipient) => {
-            const result = await sendBrevoEmail({
-              to: recipient.email!,
-              toName: recipient.name,
-              senderName: shopName,
-              subject: email.subject,
-              htmlContent: email.htmlContent,
-              idempotencyKey: createEmailIdempotencyKey([
-                'barber-appointment-change',
-                input.event,
-                input.appointmentId,
-                recipient.email!.trim().toLowerCase(),
-                input.event === 'rescheduled' ? input.previousDateHour : input.dateHour,
-                input.event === 'rescheduled' ? input.newDateHour : input.dateHour,
-                input.previousServiceName ?? '',
-                input.serviceName,
-                input.previousProfessionalName ?? '',
-                input.professionalName ?? '',
-                input.previousLocationName ?? '',
-                input.locationName ?? '',
-                input.locationAddress ?? '',
-              ]),
-            });
-            const errorCode = result.success ? '' : result.errorCode ?? 'UNKNOWN';
-            if (!result.success)
-              console.error('[BARBER_APPOINTMENT_CHANGE_EMAIL_FAILED]', errorCode);
-            const unknown =
-              !result.success &&
-              (errorCode === 'UNKNOWN' ||
-                errorCode === 'BREVO_NETWORK_ERROR' ||
-                errorCode === 'BREVO_HTTP_408' ||
-                errorCode.startsWith('BREVO_HTTP_5'));
-            return { success: result.success, unknown };
-          }),
-        );
+    const emailResults =
+      input.channels?.email === false
+        ? []
+        : await Promise.all(
+            emailRecipients.map(async (recipient) => {
+              const result = await sendBrevoEmail({
+                to: recipient.email!,
+                toName: recipient.name,
+                senderName: shopName,
+                subject: email.subject,
+                htmlContent: email.htmlContent,
+                idempotencyKey: createEmailIdempotencyKey([
+                  'barber-appointment-change',
+                  input.event,
+                  input.appointmentId,
+                  recipient.email!.trim().toLowerCase(),
+                  input.event === 'rescheduled'
+                    ? input.previousDateHour
+                    : input.dateHour,
+                  input.event === 'rescheduled'
+                    ? input.newDateHour
+                    : input.dateHour,
+                  input.previousServiceName ?? '',
+                  input.serviceName,
+                  input.previousProfessionalName ?? '',
+                  input.professionalName ?? '',
+                  input.previousLocationName ?? '',
+                  input.locationName ?? '',
+                  input.locationAddress ?? '',
+                ]),
+              });
+              const errorCode = result.success
+                ? ''
+                : (result.errorCode ?? 'UNKNOWN');
+              if (!result.success)
+                console.error(
+                  '[BARBER_APPOINTMENT_CHANGE_EMAIL_FAILED]',
+                  errorCode,
+                );
+              const unknown =
+                !result.success &&
+                (errorCode === 'UNKNOWN' ||
+                  errorCode === 'BREVO_NETWORK_ERROR' ||
+                  errorCode === 'BREVO_HTTP_408' ||
+                  errorCode.startsWith('BREVO_HTTP_5'));
+              return { success: result.success, unknown };
+            }),
+          );
 
-    const push = input.channels?.push === false
-      ? { sent: 0, failed: 0 }
-      : await sendWebPushToUsers(
-          uniqueRecipients.map((recipient) => recipient.userId),
-          {
-            title: email.title,
-            body: email.pushBody,
-            url: '/dashboard/agenda',
-            tag: `appointment-change-${input.appointmentId}`,
-          },
-        );
+    const push =
+      input.channels?.push === false
+        ? { sent: 0, failed: 0 }
+        : await sendWebPushToUsers(
+            uniqueRecipients.map((recipient) => recipient.userId),
+            {
+              title: email.title,
+              body: email.pushBody,
+              url: '/dashboard/agenda',
+              tag: `appointment-change-${input.appointmentId}`,
+            },
+          );
 
     return {
       recipients: uniqueRecipients.length,
@@ -395,15 +513,15 @@ export async function notifyBarberOfAppointmentChange(
       error instanceof Error ? error.name : 'UNKNOWN',
     );
     return {
-        recipients: 0,
-        emailsAttempted: 0,
-        emailsSent: 0,
-        emailsFailed: 0,
-        emailsUnknown: 0,
-        pushTargets: 0,
-        pushSent: 0,
-        pushFailed: 0,
-      };
+      recipients: 0,
+      emailsAttempted: 0,
+      emailsSent: 0,
+      emailsFailed: 0,
+      emailsUnknown: 0,
+      pushTargets: 0,
+      pushSent: 0,
+      pushFailed: 0,
+    };
   }
 }
 
@@ -428,44 +546,104 @@ export async function sendCustomerAppointmentRescheduledEmail(input: {
 }) {
   const language = input.language ?? 'pt';
   const isEnglish = language === 'en';
-  const previousDate = appointmentDateTime(input.previousDateHour, language, input.previousTimeZone || input.timeZone);
-  const newDate = appointmentDateTime(input.newDateHour, language, input.timeZone);
-  const shopName = String(input.barbershopName || 'Silentra for Barbers').trim();
-  const customerName = input.customerName || (isEnglish ? 'Customer' : 'Cliente');
+  const previousDate = appointmentDateTime(
+    input.previousDateHour,
+    language,
+    input.previousTimeZone || input.timeZone,
+  );
+  const newDate = appointmentDateTime(
+    input.newDateHour,
+    language,
+    input.timeZone,
+  );
+  const shopName = String(
+    input.barbershopName || 'Silentra for Barbers',
+  ).trim();
+  const customerName =
+    input.customerName || (isEnglish ? 'Customer' : 'Cliente');
   const serviceName = input.serviceName || (isEnglish ? 'Service' : 'Serviço');
   const subject = isEnglish
     ? `Your appointment was updated — ${shopName}`
     : `A tua marcação foi atualizada — ${shopName}`;
-  const title = isEnglish ? 'Your appointment was updated' : 'A tua marcação foi atualizada';
+  const title = isEnglish
+    ? 'Your appointment was updated'
+    : 'A tua marcação foi atualizada';
   const previousServiceName = input.previousServiceName?.trim() || '';
   const previousProfessionalName = input.previousProfessionalName?.trim() || '';
   const professionalName = input.professionalName?.trim() || '';
-  const serviceChanged = Boolean(previousServiceName && previousServiceName !== serviceName);
-  const professionalChanged = Boolean(previousProfessionalName && previousProfessionalName !== professionalName);
+  const serviceChanged = Boolean(
+    previousServiceName && previousServiceName !== serviceName,
+  );
+  const professionalChanged = Boolean(
+    previousProfessionalName && previousProfessionalName !== professionalName,
+  );
   const timeChanged =
-    new Date(input.previousDateHour).getTime() !== new Date(input.newDateHour).getTime();
-  const statusMessage = input.status === 'scheduled'
-    ? isEnglish
-      ? timeChanged
-        ? 'Your appointment remains confirmed for the updated time below.'
-        : 'Your appointment remains confirmed. The updated service and barber details are shown below.'
-      : timeChanged
-        ? 'A tua marcação continua confirmada para o novo horário abaixo.'
-        : 'A tua marcação continua confirmada. O serviço e o barbeiro atualizados estão indicados abaixo.'
-    : isEnglish
-      ? 'Your appointment is still awaiting confirmation from the barbershop. The updated details will be used once it is confirmed.'
-      : 'A tua marcação continua pendente de confirmação da barbearia. Os dados atualizados serão utilizados assim que for confirmada.';
+    new Date(input.previousDateHour).getTime() !==
+    new Date(input.newDateHour).getTime();
+  const statusMessage =
+    input.status === 'scheduled'
+      ? isEnglish
+        ? timeChanged
+          ? 'Your appointment remains confirmed for the updated time below.'
+          : 'Your appointment remains confirmed. The updated service and barber details are shown below.'
+        : timeChanged
+          ? 'A tua marcação continua confirmada para o novo horário abaixo.'
+          : 'A tua marcação continua confirmada. O serviço e o barbeiro atualizados estão indicados abaixo.'
+      : isEnglish
+        ? 'Your appointment is still awaiting confirmation from the barbershop. The updated details will be used once it is confirmed.'
+        : 'A tua marcação continua pendente de confirmação da barbearia. Os dados atualizados serão utilizados assim que for confirmada.';
 
   const detailRows = [
-    ...(serviceChanged ? [[isEnglish ? 'Previous service' : 'Serviço anterior', previousServiceName] as [string, string]] : []),
-    [isEnglish ? 'Service' : 'Serviço', serviceName] as [string, string],
-    ...(professionalChanged ? [[isEnglish ? 'Previous barber' : 'Barbeiro anterior', previousProfessionalName] as [string, string]] : []),
-    ...(professionalName ? [[isEnglish ? 'Barber' : 'Barbeiro', professionalName] as [string, string]] : []),
-    ...(input.previousLocationName && input.previousLocationName !== input.locationName
-      ? [[isEnglish ? 'Previous location' : 'Localização anterior', input.previousLocationName] as [string, string]]
+    ...(serviceChanged
+      ? [
+          [
+            isEnglish ? 'Previous service' : 'Serviço anterior',
+            previousServiceName,
+          ] as [string, string],
+        ]
       : []),
-    ...(input.locationName ? [[isEnglish ? 'Location' : 'Localização', input.locationName] as [string, string]] : []),
-    ...(input.locationAddress ? [[isEnglish ? 'Address' : 'Morada', input.locationAddress] as [string, string]] : []),
+    [isEnglish ? 'Service' : 'Serviço', serviceName] as [string, string],
+    ...(professionalChanged
+      ? [
+          [
+            isEnglish ? 'Previous barber' : 'Barbeiro anterior',
+            previousProfessionalName,
+          ] as [string, string],
+        ]
+      : []),
+    ...(professionalName
+      ? [
+          [isEnglish ? 'Barber' : 'Barbeiro', professionalName] as [
+            string,
+            string,
+          ],
+        ]
+      : []),
+    ...(input.previousLocationName &&
+    input.previousLocationName !== input.locationName
+      ? [
+          [
+            isEnglish ? 'Previous location' : 'Localização anterior',
+            input.previousLocationName,
+          ] as [string, string],
+        ]
+      : []),
+    ...(input.locationName
+      ? [
+          [isEnglish ? 'Location' : 'Localização', input.locationName] as [
+            string,
+            string,
+          ],
+        ]
+      : []),
+    ...(input.locationAddress
+      ? [
+          [isEnglish ? 'Address' : 'Morada', input.locationAddress] as [
+            string,
+            string,
+          ],
+        ]
+      : []),
   ];
   const htmlContent = `<!doctype html><html lang="${isEnglish ? 'en' : 'pt-PT'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:24px;background:#f4f4f5;color:#18181b;font-family:Arial,sans-serif;line-height:1.6"><main style="max-width:560px;margin:auto;padding:28px;border:1px solid #e4e4e7;border-radius:16px;background:#fff"><p style="font-size:12px;font-weight:bold;letter-spacing:1px;color:#52525b">${escapeHtml(shopName)}</p><h1 style="font-size:24px;margin-bottom:12px">${title}</h1><p>${isEnglish ? 'Hello' : 'Olá'} ${escapeHtml(customerName)},</p><p>${isEnglish ? 'The details of your appointment have been updated. Check the new information below.' : 'Os detalhes da tua marcação foram atualizados. Consulta a nova informação abaixo.'}</p><p>${statusMessage}</p><table role="presentation" style="width:100%;border-collapse:collapse">${detailRows.map(([label, value]) => `<tr><td style="padding:10px 0;border-bottom:1px solid #e4e4e7;color:#71717a">${escapeHtml(label)}</td><td style="padding:10px 0;border-bottom:1px solid #e4e4e7;text-align:right;font-weight:600">${escapeHtml(value)}</td></tr>`).join('')}</table><div style="margin:20px 0;padding:16px;border-radius:12px;background:#f4f4f5"><p style="margin:0 0 8px;color:#71717a;font-size:12px">${isEnglish ? 'PREVIOUS TIME' : 'HORÁRIO ANTERIOR'}</p><p style="margin:0;text-decoration:line-through">${escapeHtml(previousDate)}</p><p style="margin:18px 0 8px;color:#047857;font-size:12px;font-weight:bold">${isEnglish ? 'NEW TIME' : 'NOVO HORÁRIO'}</p><p style="margin:0;font-size:18px;font-weight:bold">${escapeHtml(newDate)}</p></div><p>${isEnglish ? 'If the new details do not work for you, contact the barbershop.' : 'Se os novos detalhes não te forem convenientes, contacta a barbearia.'}</p><p style="margin-top:28px;color:#71717a;font-size:12px">${isEnglish ? 'Automatic message sent by Silentra for Barbers.' : 'Mensagem automática enviada pela Silentra for Barbers.'}</p><p style="margin-top:12px;color:#71717a;font-size:11px">${isEnglish ? 'Booking reference' : 'Referência da marcação'}: ${escapeHtml(input.appointmentId)}</p></main></body></html>`;
 

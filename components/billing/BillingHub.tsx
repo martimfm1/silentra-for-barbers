@@ -215,10 +215,14 @@ export function BillingHub() {
 
   const handleEarlyRenewal = async () => {
     const confirmed = await confirm({
-      title: locale === 'en' ? 'Request an early renewal?' : 'Pedir renovação antecipada?',
-      description: locale === 'en'
-        ? 'A renewal payment request will be created. Your current paid time is preserved and the new period only starts when it ends.'
-        : 'Será criado um pedido de pagamento. O período que já tens pago é preservado e a nova subscrição só começa quando terminar.',
+      title:
+        locale === 'en'
+          ? 'Request an early renewal?'
+          : 'Pedir renovação antecipada?',
+      description:
+        locale === 'en'
+          ? 'A renewal payment request will be created. Your current paid time is preserved and the new period only starts when it ends.'
+          : 'Será criado um pedido de pagamento. O período que já tens pago é preservado e a nova subscrição só começa quando terminar.',
       confirmLabel: locale === 'en' ? 'Continue' : 'Continuar',
     });
     if (!confirmed) return;
@@ -231,14 +235,19 @@ export function BillingHub() {
       });
       const body = await response.json().catch(() => ({}));
       if (!response.ok || typeof body.redirectUrl !== 'string') {
-        throw new Error(body.error || (locale === 'en'
-          ? 'Could not start the renewal request.'
-          : 'Não foi possível iniciar o pedido de renovação.'));
+        throw new Error(
+          body.error ||
+            (locale === 'en'
+              ? 'Could not start the renewal request.'
+              : 'Não foi possível iniciar o pedido de renovação.'),
+        );
       }
       window.location.assign(body.redirectUrl);
     } catch (error) {
       setRenewing(false);
-      toast.error(error instanceof Error ? error.message : t('billingHub.checkoutFailed'));
+      toast.error(
+        error instanceof Error ? error.message : t('billingHub.checkoutFailed'),
+      );
     }
   };
 
@@ -444,7 +453,9 @@ export function BillingHub() {
               hasPendingRenewal ? (
                 <span className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-4 text-sm font-medium text-amber-200">
                   <CalendarDays className="size-4" />
-                  {locale === 'en' ? 'Renewal request in progress' : 'Renovação em processamento'}
+                  {locale === 'en'
+                    ? 'Renewal request in progress'
+                    : 'Renovação em processamento'}
                 </span>
               ) : (
                 <button
@@ -453,7 +464,11 @@ export function BillingHub() {
                   disabled={renewing || loading}
                   className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-400 px-4 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-300 disabled:cursor-wait disabled:opacity-60"
                 >
-                  {renewing ? <Loader2 className="size-4 animate-spin" /> : <ArrowUpRight className="size-4" />}
+                  {renewing ? (
+                    <Loader2 className="size-4 animate-spin" />
+                  ) : (
+                    <ArrowUpRight className="size-4" />
+                  )}
                   {locale === 'en' ? 'Renew now' : 'Renovar agora'}
                 </button>
               )
@@ -618,7 +633,15 @@ export function BillingHub() {
         </div>
         <div className="mt-5 space-y-2">
           {loadingInvoices ? (
-            <div className="space-y-3 rounded-2xl border border-white/8 bg-black/20 p-4" role="status" aria-busy="true"><Skeleton className="h-4 w-36" /><Skeleton className="h-10 w-full rounded-xl" /><Skeleton className="h-10 w-full rounded-xl" /></div>
+            <div
+              className="space-y-3 rounded-2xl border border-white/8 bg-black/20 p-4"
+              role="status"
+              aria-busy="true"
+            >
+              <Skeleton className="h-4 w-36" />
+              <Skeleton className="h-10 w-full rounded-xl" />
+              <Skeleton className="h-10 w-full rounded-xl" />
+            </div>
           ) : invoices.length === 0 ? (
             <div className="rounded-2xl border border-white/8 bg-black/20 p-5 text-sm text-zinc-500">
               {t('billingHub.noReceipts')}
@@ -634,18 +657,27 @@ export function BillingHub() {
                     <p className="text-sm font-semibold text-zinc-100">
                       {invoice.plan}
                     </p>
-                    <span className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold ${invoice.source === 'MANUAL' ? 'border-sky-400/15 bg-sky-400/[0.06] text-sky-200' : 'border-violet-400/15 bg-violet-400/[0.06] text-violet-200'}`}>
+                    <span
+                      className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold ${invoice.source === 'MANUAL' ? 'border-sky-400/15 bg-sky-400/[0.06] text-sky-200' : 'border-violet-400/15 bg-violet-400/[0.06] text-violet-200'}`}
+                    >
                       {invoice.source === 'MANUAL'
                         ? t('billingHub.manualReceipt')
                         : t('billingHub.stripeInvoice')}
                     </span>
-                    <span className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold ${invoice.status_code === 'paid' ? 'border-emerald-400/15 bg-emerald-400/[0.06] text-emerald-200' : 'border-amber-400/15 bg-amber-400/[0.06] text-amber-200'}`}>
-                      {invoiceStatusLabel(invoice.status_code ?? invoice.status)}
+                    <span
+                      className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold ${invoice.status_code === 'paid' ? 'border-emerald-400/15 bg-emerald-400/[0.06] text-emerald-200' : 'border-amber-400/15 bg-amber-400/[0.06] text-amber-200'}`}
+                    >
+                      {invoiceStatusLabel(
+                        invoice.status_code ?? invoice.status,
+                      )}
                     </span>
                   </div>
                   {invoice.document_number ? (
                     <p className="mt-2 text-[11px] font-medium text-zinc-400">
-                      {t('billingHub.documentNumber')}: <span className="font-mono text-zinc-300">{invoice.document_number}</span>
+                      {t('billingHub.documentNumber')}:{' '}
+                      <span className="font-mono text-zinc-300">
+                        {invoice.document_number}
+                      </span>
                     </p>
                   ) : null}
                   <p className="mt-1 text-xs text-zinc-500">
@@ -653,7 +685,9 @@ export function BillingHub() {
                     {formatAmount(invoice.amount, invoice.currency, locale)}
                   </p>
                 </div>
-                {invoice.invoice_pdf || invoice.download_url || invoice.hosted_invoice_url ? (
+                {invoice.invoice_pdf ||
+                invoice.download_url ||
+                invoice.hosted_invoice_url ? (
                   <a
                     href={
                       invoice.invoice_pdf ??

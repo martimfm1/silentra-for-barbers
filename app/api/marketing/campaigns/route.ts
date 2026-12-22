@@ -30,22 +30,25 @@ async function GET__unobserved() {
     const monthValues = Object.fromEntries(
       dateParts.map((part) => [part.type, part.value]),
     );
-    const usageMonth = String(monthValues.year) + '-' + String(monthValues.month) + '-01';
-    const [{ data: usage, error: usageError }, { count: eligibleCount, error: eligibleError }] =
-      await Promise.all([
-        admin
-          .from('marketing_campaign_monthly_usage')
-          .select('manual_campaigns_sent')
-          .eq('barbershop_id', barbershopId)
-          .eq('usage_month', usageMonth)
-          .maybeSingle(),
-        admin
-          .from('marketing_contact_preferences')
-          .select('id', { count: 'exact', head: true })
-          .eq('barbershop_id', barbershopId)
-          .not('email_consent_at', 'is', null)
-          .is('email_unsubscribed_at', null),
-      ]);
+    const usageMonth =
+      String(monthValues.year) + '-' + String(monthValues.month) + '-01';
+    const [
+      { data: usage, error: usageError },
+      { count: eligibleCount, error: eligibleError },
+    ] = await Promise.all([
+      admin
+        .from('marketing_campaign_monthly_usage')
+        .select('manual_campaigns_sent')
+        .eq('barbershop_id', barbershopId)
+        .eq('usage_month', usageMonth)
+        .maybeSingle(),
+      admin
+        .from('marketing_contact_preferences')
+        .select('id', { count: 'exact', head: true })
+        .eq('barbershop_id', barbershopId)
+        .not('email_consent_at', 'is', null)
+        .is('email_unsubscribed_at', null),
+    ]);
     if (usageError) throw usageError;
     if (eligibleError) throw eligibleError;
 
@@ -56,9 +59,14 @@ async function GET__unobserved() {
         quota: {
           monthlyLimit: DEFAULT_MARKETING_QUOTAS.monthlyCampaigns,
           used: usage?.manual_campaigns_sent ?? 0,
-          remaining: Math.max(0, DEFAULT_MARKETING_QUOTAS.monthlyCampaigns - (usage?.manual_campaigns_sent ?? 0)),
+          remaining: Math.max(
+            0,
+            DEFAULT_MARKETING_QUOTAS.monthlyCampaigns -
+              (usage?.manual_campaigns_sent ?? 0),
+          ),
           eligibleContacts: eligibleCount ?? 0,
-          maxRecipientsPerCampaign: DEFAULT_MARKETING_QUOTAS.maxRecipientsPerCampaign,
+          maxRecipientsPerCampaign:
+            DEFAULT_MARKETING_QUOTAS.maxRecipientsPerCampaign,
           month: usageMonth,
         },
         meta: {
@@ -106,7 +114,10 @@ async function POST__unobserved(request: NextRequest) {
       }
       if (body.channel !== undefined && body.channel !== 'email') {
         return NextResponse.json(
-          { error: 'De momento, as campanhas manuais estão disponíveis por email.' },
+          {
+            error:
+              'De momento, as campanhas manuais estão disponíveis por email.',
+          },
           { status: 400 },
         );
       }
@@ -307,7 +318,10 @@ async function PATCH__unobserved(request: NextRequest) {
     if (error) throw error;
     if (!data) {
       return NextResponse.json(
-        { error: 'Só podes editar campanhas manuais que ainda não começaram a enviar.' },
+        {
+          error:
+            'Só podes editar campanhas manuais que ainda não começaram a enviar.',
+        },
         { status: 409 },
       );
     }
@@ -354,7 +368,10 @@ async function DELETE__unobserved(request: NextRequest) {
     }
     if (!['draft', 'scheduled', 'cancelled'].includes(automation.status)) {
       return NextResponse.json(
-        { error: 'Só é possível eliminar automações antes de iniciarem o envio.' },
+        {
+          error:
+            'Só é possível eliminar automações antes de iniciarem o envio.',
+        },
         { status: 409 },
       );
     }

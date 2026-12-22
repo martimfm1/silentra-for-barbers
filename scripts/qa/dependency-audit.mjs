@@ -6,7 +6,9 @@ const lines = workspaceConfig.split(/\r?\n/);
 const auditIndex = lines.findIndex((line) => /^audit:[ \t]*$/.test(line));
 
 if (auditIndex < 0) {
-  console.error('Dependency audit configuration is missing from pnpm-workspace.yaml.');
+  console.error(
+    'Dependency audit configuration is missing from pnpm-workspace.yaml.',
+  );
   process.exit(1);
 }
 
@@ -17,7 +19,9 @@ for (let index = auditIndex + 1; index < lines.length; index += 1) {
   auditLines.push(line);
 }
 
-const ignoreIndex = auditLines.findIndex((line) => /^  ignore:[ \t]*$/.test(line));
+const ignoreIndex = auditLines.findIndex((line) =>
+  /^  ignore:[ \t]*$/.test(line),
+);
 const ignoredAdvisories = [];
 
 if (ignoreIndex >= 0) {

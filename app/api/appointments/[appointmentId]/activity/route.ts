@@ -9,7 +9,14 @@ import {
   resolveLocationAccessScope,
 } from '@/services/modules/location-authorization';
 
-const ROLES = ['owner', 'admin', 'manager', 'barber', 'receptionist', 'staff'] as const;
+const ROLES = [
+  'owner',
+  'admin',
+  'manager',
+  'barber',
+  'receptionist',
+  'staff',
+] as const;
 
 function hasAgendaGrant(value: unknown): boolean {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
@@ -34,13 +41,19 @@ async function GET__unobserved(
   try {
     const { appointmentId } = await context.params;
     if (!UUID_PATTERN.test(appointmentId)) {
-      return NextResponse.json({ success: false, error: 'Identificador de marcação inválido.' }, { status: 400 });
+      return NextResponse.json(
+        { success: false, error: 'Identificador de marcação inválido.' },
+        { status: 400 },
+      );
     }
 
     const tenant = await requireTenantAuthorization(request, ROLES);
     if (!tenant.ok) {
       return NextResponse.json(
-        { success: false, error: 'Sem autorização para consultar a atividade desta marcação.' },
+        {
+          success: false,
+          error: 'Sem autorização para consultar a atividade desta marcação.',
+        },
         { status: tenant.status },
       );
     }
@@ -53,7 +66,10 @@ async function GET__unobserved(
         .eq('user_id', tenant.userId)
         .maybeSingle();
       if (grantError) {
-        return NextResponse.json({ success: false, error: 'Não foi possível validar as permissões.' }, { status: 503 });
+        return NextResponse.json(
+          { success: false, error: 'Não foi possível validar as permissões.' },
+          { status: 503 },
+        );
       }
 
       let allowed = grant ? hasAgendaGrant(grant.permissions) : false;
@@ -68,18 +84,33 @@ async function GET__unobserved(
           .limit(1)
           .maybeSingle();
         if (error) {
-          return NextResponse.json({ success: false, error: 'Não foi possível validar as permissões.' }, { status: 503 });
+          return NextResponse.json(
+            {
+              success: false,
+              error: 'Não foi possível validar as permissões.',
+            },
+            { status: 503 },
+          );
         }
         allowed = legacy?.allowed === true;
       }
       if (!allowed) {
-        return NextResponse.json({ success: false, error: 'Sem permissão para consultar a atividade.' }, { status: 403 });
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'Sem permissão para consultar a atividade.',
+          },
+          { status: 403 },
+        );
       }
     }
 
     const plan = await resolveAccessPlanForUser(tenant.userId);
     if (!hasPlanFeature(plan, 'appointments')) {
-      return NextResponse.json({ success: false, error: 'A agenda não está incluída no plano.' }, { status: 403 });
+      return NextResponse.json(
+        { success: false, error: 'A agenda não está incluída no plano.' },
+        { status: 403 },
+      );
     }
 
     const { data: appointment, error: appointmentError } = await tenant.admin
@@ -89,10 +120,16 @@ async function GET__unobserved(
       .eq('barbershop_id', tenant.barbershopId)
       .maybeSingle();
     if (appointmentError) {
-      return NextResponse.json({ success: false, error: 'Não foi possível consultar a marcação.' }, { status: 503 });
+      return NextResponse.json(
+        { success: false, error: 'Não foi possível consultar a marcação.' },
+        { status: 503 },
+      );
     }
     if (!appointment) {
-      return NextResponse.json({ success: false, error: 'Marcação não encontrada.' }, { status: 404 });
+      return NextResponse.json(
+        { success: false, error: 'Marcação não encontrada.' },
+        { status: 404 },
+      );
     }
     const locationScope = await resolveLocationAccessScope(
       tenant.admin,
@@ -105,7 +142,11 @@ async function GET__unobserved(
       !canAccessLocation(locationScope, appointment.location_id ?? null)
     ) {
       return NextResponse.json(
-        { success: false, error: 'Não tens permissões para consultar o histórico desta localização.' },
+        {
+          success: false,
+          error:
+            'Não tens permissões para consultar o histórico desta localização.',
+        },
         { status: 403 },
       );
     }
@@ -121,28 +162,45 @@ async function GET__unobserved(
       .limit(100);
 
     if (error) {
-      console.error('[APPOINTMENT_ACTIVITY_READ_FAILED]', error.code ?? 'UNKNOWN');
-      return NextResponse.json({ success: false, error: 'Não foi possível carregar o histórico.' }, { status: 503 });
+      console.error(
+        '[APPOINTMENT_ACTIVITY_READ_FAILED]',
+        error.code ?? 'UNKNOWN',
+      );
+      return NextResponse.json(
+        { success: false, error: 'Não foi possível carregar o histórico.' },
+        { status: 503 },
+      );
     }
 
-    const { data: attendanceRecord, error: attendanceError } = await tenant.admin
-      .from('appointment_attendance_records')
-      .select('outcome,note,recorded_at,recorded_by_name')
-      .eq('barbershop_id', tenant.barbershopId)
-      .eq('appointment_id', appointmentId)
-      .maybeSingle();
+    const { data: attendanceRecord, error: attendanceError } =
+      await tenant.admin
+        .from('appointment_attendance_records')
+        .select('outcome,note,recorded_at,recorded_by_name')
+        .eq('barbershop_id', tenant.barbershopId)
+        .eq('appointment_id', appointmentId)
+        .maybeSingle();
     if (attendanceError) {
-      console.error('[APPOINTMENT_ATTENDANCE_READ_FAILED]', attendanceError.code ?? 'UNKNOWN');
+      console.error(
+        '[APPOINTMENT_ATTENDANCE_READ_FAILED]',
+        attendanceError.code ?? 'UNKNOWN',
+      );
       return NextResponse.json(
-        { success: false, error: 'Não foi possível carregar o registo de assiduidade.' },
+        {
+          success: false,
+          error: 'Não foi possível carregar o registo de assiduidade.',
+        },
         { status: 503 },
       );
     }
 
     const rows = (data ?? []) as ActivityRow[];
-    const actorIds = [...new Set(rows
-      .filter((row) => !row.actor_name && row.actor_id)
-      .map((row) => row.actor_id as string))];
+    const actorIds = [
+      ...new Set(
+        rows
+          .filter((row) => !row.actor_name && row.actor_id)
+          .map((row) => row.actor_id as string),
+      ),
+    ];
     const actorNames = new Map<string, string>();
     if (actorIds.length) {
       const { data: users } = await tenant.admin
@@ -151,7 +209,10 @@ async function GET__unobserved(
         .eq('barbershop_id', tenant.barbershopId)
         .in('id', actorIds);
       for (const user of users ?? []) {
-        if (typeof user.name_complete === 'string' && user.name_complete.trim()) {
+        if (
+          typeof user.name_complete === 'string' &&
+          user.name_complete.trim()
+        ) {
           actorNames.set(user.id, user.name_complete.trim().slice(0, 120));
         }
       }
@@ -222,18 +283,20 @@ async function GET__unobserved(
         if (metadata[key] !== undefined) safeMetadata[key] = metadata[key];
       }
       if (typeof metadata.barberNotificationRetryInProgress === 'boolean') {
-        const retryLeaseUntil = typeof metadata.barberNotificationRetryLeaseUntil === 'string'
-          ? Date.parse(metadata.barberNotificationRetryLeaseUntil)
-          : Number.NaN;
+        const retryLeaseUntil =
+          typeof metadata.barberNotificationRetryLeaseUntil === 'string'
+            ? Date.parse(metadata.barberNotificationRetryLeaseUntil)
+            : Number.NaN;
         safeMetadata.barberNotificationRetryInProgress =
           metadata.barberNotificationRetryInProgress &&
           Number.isFinite(retryLeaseUntil) &&
           retryLeaseUntil > Date.now();
       }
       if (typeof metadata.notificationRetryInProgress === 'boolean') {
-        const retryLeaseUntil = typeof metadata.notificationRetryLeaseUntil === 'string'
-          ? Date.parse(metadata.notificationRetryLeaseUntil)
-          : Number.NaN;
+        const retryLeaseUntil =
+          typeof metadata.notificationRetryLeaseUntil === 'string'
+            ? Date.parse(metadata.notificationRetryLeaseUntil)
+            : Number.NaN;
         safeMetadata.notificationRetryInProgress =
           metadata.notificationRetryInProgress &&
           Number.isFinite(retryLeaseUntil) &&
@@ -243,8 +306,14 @@ async function GET__unobserved(
         id: row.id,
         action: row.action,
         actorType: row.actor_type || 'system',
-        actorName: row.actor_name || (row.actor_id ? actorNames.get(row.actor_id) : null) ||
-          (row.actor_type === 'customer' ? 'Cliente' : row.actor_type === 'staff' ? 'Equipa da barbearia' : 'Sistema'),
+        actorName:
+          row.actor_name ||
+          (row.actor_id ? actorNames.get(row.actor_id) : null) ||
+          (row.actor_type === 'customer'
+            ? 'Cliente'
+            : row.actor_type === 'staff'
+              ? 'Equipa da barbearia'
+              : 'Sistema'),
         createdAt: row.created_at,
         metadata: safeMetadata,
       };
@@ -266,8 +335,14 @@ async function GET__unobserved(
       { headers: { 'Cache-Control': 'no-store' } },
     );
   } catch (error) {
-    console.error('[APPOINTMENT_ACTIVITY_ERROR]', error instanceof Error ? error.name : 'UNKNOWN');
-    return NextResponse.json({ success: false, error: 'Erro interno ao carregar a atividade.' }, { status: 500 });
+    console.error(
+      '[APPOINTMENT_ACTIVITY_ERROR]',
+      error instanceof Error ? error.name : 'UNKNOWN',
+    );
+    return NextResponse.json(
+      { success: false, error: 'Erro interno ao carregar a atividade.' },
+      { status: 500 },
+    );
   }
 }
 

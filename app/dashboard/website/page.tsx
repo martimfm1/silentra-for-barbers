@@ -1,7 +1,13 @@
 'use client';
 
 import { FeaturePlanBadge } from '@/components/billing/FeaturePlanBadge';
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from 'react';
 import { DashboardSkeleton } from '@/app/dashboard/_components/dashboard-skeleton';
 import Link from 'next/link';
 import {
@@ -84,9 +90,7 @@ function isWebsiteAccess(value: unknown): value is WebsiteAccess {
     typeof access.monthlyFee === 'number' &&
     Number.isFinite(access.monthlyFee) &&
     access.monthlyFee >= 0 &&
-    ['enterprise', 'admin_grant', 'not_granted'].includes(
-      String(access.source),
-    )
+    ['enterprise', 'admin_grant', 'not_granted'].includes(String(access.source))
   );
 }
 
@@ -181,7 +185,9 @@ export default function CustomWebsiteDashboardPage() {
       const body: unknown = await response.json().catch(() => null);
       if (!response.ok) {
         const message =
-          body && typeof body === 'object' && 'error' in body &&
+          body &&
+          typeof body === 'object' &&
+          'error' in body &&
           typeof body.error === 'string'
             ? body.error
             : pt
@@ -282,9 +288,7 @@ export default function CustomWebsiteDashboardPage() {
   }
 
   if (planLoading || (loading && !hasLoadedRequests)) {
-    return (
-      <DashboardSkeleton variant="website" />
-    );
+    return <DashboardSkeleton variant="website" />;
   }
 
   if (loadError && access === null) {
@@ -406,7 +410,10 @@ export default function CustomWebsiteDashboardPage() {
             className="min-h-10 shrink-0"
           >
             {refreshing ? (
-              <Loader2 className="mr-2 size-4 animate-spin" aria-hidden="true" />
+              <Loader2
+                className="mr-2 size-4 animate-spin"
+                aria-hidden="true"
+              />
             ) : null}
             {pt ? 'Tentar novamente' : 'Try again'}
           </Button>

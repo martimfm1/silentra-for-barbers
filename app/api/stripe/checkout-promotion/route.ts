@@ -10,8 +10,7 @@ export const dynamic = 'force-dynamic';
 async function GET__unobserved(request: Request) {
   try {
     const user = await getCurrentUser(request);
-    if (!user)
-      return NextResponse.json({ applied: false }, { status: 401 });
+    if (!user) return NextResponse.json({ applied: false }, { status: 401 });
 
     const database = createAdminClient();
     const { data: userRow, error: userError } = await database

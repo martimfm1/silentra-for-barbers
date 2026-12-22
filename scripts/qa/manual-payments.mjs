@@ -48,7 +48,9 @@ const manualService = read('services/billing/manual-payment.service.ts');
 const pricingCard = read('components/billing/PricingCard.tsx');
 const cron = read('app/api/cron/manual-subscriptions/route.ts');
 const vercel = read('vercel.json');
-const idleDispatchMigration = read('supabase/migrations/20261218194851_gate_idle_worker_dispatch.sql');
+const idleDispatchMigration = read(
+  'supabase/migrations/20261218194851_gate_idle_worker_dispatch.sql',
+);
 const documentsMigration = read(
   'supabase/migrations/20261006132715_manual_payment_documents.sql',
 );
@@ -99,7 +101,9 @@ const checks = [
   ],
   [
     'Manual annual prices are available by default at 12 times the resolved monthly price',
-    manualPricing.includes("interval === 'year' ? Number((monthly * 12).toFixed(2)) : monthly") &&
+    manualPricing.includes(
+      "interval === 'year' ? Number((monthly * 12).toFixed(2)) : monthly",
+    ) &&
       manualPricing.includes("year: 'MANUAL_PRICE_PRO_YEARLY_EUR'") &&
       manualPricing.includes("year: 'MANUAL_PRICE_ENTERPRISE_YEARLY_EUR'"),
   ],
@@ -111,11 +115,17 @@ const checks = [
   ],
   [
     'Existing manual subscribers can select a different interval on the same plan',
-    pricingCardSource.includes('subscription?.payment_method !== \'MANUAL\'') &&
-      pricingCardSource.includes('currentBillingInterval === billingInterval') &&
-      manualCheckoutRoute.includes('getLatestActivatedRequestForSubscription') &&
+    pricingCardSource.includes("subscription?.payment_method !== 'MANUAL'") &&
+      pricingCardSource.includes(
+        'currentBillingInterval === billingInterval',
+      ) &&
+      manualCheckoutRoute.includes(
+        'getLatestActivatedRequestForSubscription',
+      ) &&
       manualService.includes(".in('status', ['PAID', 'TRIAL'])") &&
-      manualCheckoutRoute.includes("currentPaidRequest.billing_interval === intent.interval"),
+      manualCheckoutRoute.includes(
+        'currentPaidRequest.billing_interval === intent.interval',
+      ),
   ],
   [
     'Manual interval changes are scheduled as renewals instead of replacing paid time',
@@ -138,7 +148,7 @@ const checks = [
   [
     'Billing summary exposes the manual annual interval for dashboard display',
     billingSummary.includes('getLatestActivatedRequestForSubscription') &&
-      billingSummary.includes("manualRequest?.billing_interval ?? null") &&
+      billingSummary.includes('manualRequest?.billing_interval ?? null') &&
       billingHub.includes('Faturação anual') &&
       billingHub.includes('Acesso até'),
   ],
@@ -171,15 +181,23 @@ const checks = [
   ['Manual expiry cron exists', cron.includes('expire_manual_subscriptions')],
   [
     'Manual expiry is scheduled by Supabase Cron without an idle Vercel invocation',
-    idleDispatchMigration.includes('silentra-subscription-expiry-notifications') &&
+    idleDispatchMigration.includes(
+      'silentra-subscription-expiry-notifications',
+    ) &&
       idleDispatchMigration.includes('public.expire_manual_subscriptions()') &&
       !vercel.includes('/api/cron/manual-subscriptions'),
   ],
   [
     'Legacy admin console redirects to the current command center and manual-payment operations remain visible',
-    read('app/silentra-admin/console/page.tsx').includes("redirect('/silentra-admin')") &&
-      read('app/_silentra-admin/command-center.tsx').includes('openPaymentRequests') &&
-      read('app/_silentra-admin/command-center.tsx').includes('manualRevenue30d'),
+    read('app/silentra-admin/console/page.tsx').includes(
+      "redirect('/silentra-admin')",
+    ) &&
+      read('app/_silentra-admin/command-center.tsx').includes(
+        'openPaymentRequests',
+      ) &&
+      read('app/_silentra-admin/command-center.tsx').includes(
+        'manualRevenue30d',
+      ),
   ],
   [
     'Admin email carries request deep link',
@@ -243,9 +261,15 @@ const checks = [
   ],
   [
     'Manual receipt email summarizes the confirmed payment',
-    billingEmailTemplates.includes("['Barbearia', context.barbershopName || '—']") &&
-      billingEmailTemplates.includes("['Método', 'Pagamento manual validado pela Silentra']") &&
-      billingEmailTemplates.includes("['Total confirmado', money(context.price, context.currency)]"),
+    billingEmailTemplates.includes(
+      "['Barbearia', context.barbershopName || '—']",
+    ) &&
+      billingEmailTemplates.includes(
+        "['Método', 'Pagamento manual validado pela Silentra']",
+      ) &&
+      billingEmailTemplates.includes(
+        "['Total confirmado', money(context.price, context.currency)]",
+      ),
   ],
   [
     'Manual receipt PDF generation exists',
@@ -271,7 +295,9 @@ const checks = [
     'Billing history exposes localized status codes and Stripe hosted invoice links',
     billingHistory.includes("status_code: 'paid'") &&
       billingHistory.includes("status_code: invoice.status ?? 'issued'") &&
-      billingHistory.includes('hosted_invoice_url: invoice.hosted_invoice_url ?? null'),
+      billingHistory.includes(
+        'hosted_invoice_url: invoice.hosted_invoice_url ?? null',
+      ),
   ],
   [
     'Billing history UI shows document number and supports Stripe hosted invoice fallback',

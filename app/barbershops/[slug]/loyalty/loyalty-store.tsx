@@ -1,7 +1,14 @@
 'use client';
 
 import Image from 'next/image';
-import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  FormEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import QRCode from 'qrcode';
 import {
   Copy,
@@ -120,7 +127,9 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
       setMember(data.member ?? null);
       setRewards(Array.isArray(data.rewards) ? data.rewards : []);
       setRedemptions(Array.isArray(data.redemptions) ? data.redemptions : []);
-      setTransactions(Array.isArray(data.transactions) ? data.transactions : []);
+      setTransactions(
+        Array.isArray(data.transactions) ? data.transactions : [],
+      );
       if (data.email) setEmail(data.email);
     } catch (err) {
       setError(
@@ -181,7 +190,9 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
 
       setEmail(normalizedEmail);
       setStep('code');
-      toast.success('Se o pedido for elegível, vais receber um código por email. Verifica também a pasta de spam.');
+      toast.success(
+        'Se o pedido for elegível, vais receber um código por email. Verifica também a pasta de spam.',
+      );
     } catch (err) {
       const message =
         err instanceof Error
@@ -228,7 +239,9 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
         return;
       }
       if (!joinResponse.ok)
-        throw new Error(joinData.error || 'Não foi possível ativar a adesão à fidelização.');
+        throw new Error(
+          joinData.error || 'Não foi possível ativar a adesão à fidelização.',
+        );
 
       await load();
     } catch (err) {
@@ -258,7 +271,9 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
         return;
       }
       if (!response.ok)
-        throw new Error(data.error || 'Não foi possível ativar a adesão à fidelização.');
+        throw new Error(
+          data.error || 'Não foi possível ativar a adesão à fidelização.',
+        );
       await load();
     } catch (err) {
       setError(
@@ -489,11 +504,18 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
         <div className="flex size-11 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-200">
           <Star className="size-5" />
         </div>
-        <h2 className="mt-5 text-xl font-semibold">Adere ao programa de fidelização</h2>
+        <h2 className="mt-5 text-xl font-semibold">
+          Adere ao programa de fidelização
+        </h2>
         <p className="mt-2 text-sm leading-6 text-zinc-400">
-          A tua identidade está confirmada. Ativa a adesão para consultar os pontos e começar a acumular recompensas na {shopName}.
+          A tua identidade está confirmada. Ativa a adesão para consultar os
+          pontos e começar a acumular recompensas na {shopName}.
         </p>
-        {error ? <p role="alert" className="mt-4 text-xs text-red-300">{error}</p> : null}
+        {error ? (
+          <p role="alert" className="mt-4 text-xs text-red-300">
+            {error}
+          </p>
+        ) : null}
         <button
           type="button"
           onClick={() => void joinProgram()}
@@ -530,27 +552,61 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
       </section>
 
       {(() => {
-        const nextReward = rewards.find((reward) => reward.points_cost > points);
-        const readyRewards = rewards.filter((reward) => reward.points_cost <= points).length;
+        const nextReward = rewards.find(
+          (reward) => reward.points_cost > points,
+        );
+        const readyRewards = rewards.filter(
+          (reward) => reward.points_cost <= points,
+        ).length;
         const progress = nextReward
           ? Math.min(100, Math.floor((points / nextReward.points_cost) * 100))
-          : rewards.length > 0 ? 100 : 0;
+          : rewards.length > 0
+            ? 100
+            : 0;
         return (
-          <section className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5" aria-labelledby="loyalty-progress-title">
+          <section
+            className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5"
+            aria-labelledby="loyalty-progress-title"
+          >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300">O teu progresso</p>
-                <h2 id="loyalty-progress-title" className="mt-1 text-base font-semibold text-white">
-                  {nextReward ? `Faltam ${Math.max(0, nextReward.points_cost - points)} pontos para ${nextReward.name}` : rewards.length > 0 ? 'Já desbloqueaste todas as recompensas disponíveis' : 'A barbearia está a preparar as recompensas'}
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300">
+                  O teu progresso
+                </p>
+                <h2
+                  id="loyalty-progress-title"
+                  className="mt-1 text-base font-semibold text-white"
+                >
+                  {nextReward
+                    ? `Faltam ${Math.max(0, nextReward.points_cost - points)} pontos para ${nextReward.name}`
+                    : rewards.length > 0
+                      ? 'Já desbloqueaste todas as recompensas disponíveis'
+                      : 'A barbearia está a preparar as recompensas'}
                 </h2>
               </div>
-              <span className="shrink-0 rounded-full bg-white/[0.06] px-3 py-1 text-xs font-semibold text-zinc-300">{readyRewards} / {rewards.length}</span>
+              <span className="shrink-0 rounded-full bg-white/[0.06] px-3 py-1 text-xs font-semibold text-zinc-300">
+                {readyRewards} / {rewards.length}
+              </span>
             </div>
-            <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label="Progresso para a próxima recompensa" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
-              <div className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-[width] motion-reduce:transition-none" style={{ width: `${progress}%` }} />
+            <div
+              className="mt-4 h-2.5 overflow-hidden rounded-full bg-white/10"
+              role="progressbar"
+              aria-label="Progresso para a próxima recompensa"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={progress}
+            >
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-[width] motion-reduce:transition-none"
+                style={{ width: `${progress}%` }}
+              />
             </div>
             <p className="mt-2 text-xs leading-5 text-zinc-500">
-              {nextReward ? `A próxima recompensa é ${nextReward.name}, por ${nextReward.points_cost} pontos.` : rewards.length > 0 ? 'Podes escolher qualquer uma das recompensas apresentadas.' : 'Assim que existirem recompensas, aparecem aqui automaticamente.'}
+              {nextReward
+                ? `A próxima recompensa é ${nextReward.name}, por ${nextReward.points_cost} pontos.`
+                : rewards.length > 0
+                  ? 'Podes escolher qualquer uma das recompensas apresentadas.'
+                  : 'Assim que existirem recompensas, aparecem aqui automaticamente.'}
             </p>
           </section>
         );
@@ -683,16 +739,29 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
         </section>
       ) : null}
 
-      <section className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5" aria-labelledby="loyalty-activity-title">
+      <section
+        className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5"
+        aria-labelledby="loyalty-activity-title"
+      >
         <div className="flex items-center gap-2">
           <History className="size-4 text-emerald-300" aria-hidden="true" />
           <div>
-            <h2 id="loyalty-activity-title" className="font-semibold text-white">Movimentos de pontos</h2>
-            <p className="mt-0.5 text-xs text-zinc-500">Vê quando ganhaste ou utilizaste pontos.</p>
+            <h2
+              id="loyalty-activity-title"
+              className="font-semibold text-white"
+            >
+              Movimentos de pontos
+            </h2>
+            <p className="mt-0.5 text-xs text-zinc-500">
+              Vê quando ganhaste ou utilizaste pontos.
+            </p>
           </div>
         </div>
         {transactions.length === 0 ? (
-          <p className="mt-4 rounded-xl border border-dashed border-white/10 p-4 text-sm text-zinc-500">Ainda não existem movimentos. Quando concluíres uma marcação elegível, os pontos aparecem aqui.</p>
+          <p className="mt-4 rounded-xl border border-dashed border-white/10 p-4 text-sm text-zinc-500">
+            Ainda não existem movimentos. Quando concluíres uma marcação
+            elegível, os pontos aparecem aqui.
+          </p>
         ) : (
           <ul className="mt-4 divide-y divide-white/[.06]">
             {transactions.map((transaction) => {
@@ -707,14 +776,40 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
                 product: 'Compra de produto',
               };
               return (
-                <li key={transaction.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                <li
+                  key={transaction.id}
+                  className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                >
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-zinc-200">{labels[transaction.type] ?? transaction.description ?? 'Movimento de pontos'}</p>
-                    {transaction.description && labels[transaction.type] ? <p className="mt-0.5 truncate text-xs text-zinc-500">{transaction.description}</p> : null}
-                    <time className="mt-1 block text-[11px] text-zinc-600" dateTime={transaction.created_at}>{new Date(transaction.created_at).toLocaleString('pt-PT', { dateStyle: 'medium', timeStyle: 'short' })}</time>
+                    <p className="truncate text-sm font-medium text-zinc-200">
+                      {labels[transaction.type] ??
+                        transaction.description ??
+                        'Movimento de pontos'}
+                    </p>
+                    {transaction.description && labels[transaction.type] ? (
+                      <p className="mt-0.5 truncate text-xs text-zinc-500">
+                        {transaction.description}
+                      </p>
+                    ) : null}
+                    <time
+                      className="mt-1 block text-[11px] text-zinc-600"
+                      dateTime={transaction.created_at}
+                    >
+                      {new Date(transaction.created_at).toLocaleString(
+                        'pt-PT',
+                        { dateStyle: 'medium', timeStyle: 'short' },
+                      )}
+                    </time>
                   </div>
-                  <span className={positive ? 'shrink-0 rounded-full bg-emerald-400/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-emerald-300' : 'shrink-0 rounded-full bg-rose-400/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-rose-200'}>
-                    {positive ? '+' : ''}{transaction.points} pts
+                  <span
+                    className={
+                      positive
+                        ? 'shrink-0 rounded-full bg-emerald-400/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-emerald-300'
+                        : 'shrink-0 rounded-full bg-rose-400/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-rose-200'
+                    }
+                  >
+                    {positive ? '+' : ''}
+                    {transaction.points} pts
                   </span>
                 </li>
               );

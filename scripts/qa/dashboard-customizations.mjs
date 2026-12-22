@@ -1,7 +1,17 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [dashboard, settingsPage, editor, api, migration, locationPanel, mobileNavigationSettings, navigationCatalog, mobileSidebar] = await Promise.all([
+const [
+  dashboard,
+  settingsPage,
+  editor,
+  api,
+  migration,
+  locationPanel,
+  mobileNavigationSettings,
+  navigationCatalog,
+  mobileSidebar,
+] = await Promise.all([
   readFile('app/dashboard/page.tsx', 'utf8'),
   readFile('app/dashboard/settings/settings-page.tsx', 'utf8'),
   readFile('app/dashboard/_components/DashboardCustomization.tsx', 'utf8'),
@@ -102,12 +112,21 @@ assert.match(api, /\.eq\('user_id', context\.user\.id\)/);
 assert.match(api, /Podes guardar até 10 personalizações/);
 assert.match(api, /Mantém pelo menos uma personalização/);
 assert.match(editor, /useDashboardCustomization/);
-assert.match(editor, /Changes stay pending until you press Save at the top of Settings/);
-assert.match(settingsPage, /const \[loadError, setLoadError\] = useState<string \| null>\(null\)/);
+assert.match(
+  editor,
+  /Changes stay pending until you press Save at the top of Settings/,
+);
+assert.match(
+  settingsPage,
+  /const \[loadError, setLoadError\] = useState<string \| null>\(null\)/,
+);
 assert.match(settingsPage, /if \(c\.error \|\| !c\.data\)/);
 assert.match(settingsPage, /finally \{[\s\S]*?setLoading\(false\)/);
 assert.match(settingsPage, /loadError && !initial && !loading && !planLoading/);
-assert.match(settingsPage, /const isInitialLoad = loadedBarbershopIdRef\.current !== barbershopId/);
+assert.match(
+  settingsPage,
+  /const isInitialLoad = loadedBarbershopIdRef\.current !== barbershopId/,
+);
 assert.match(settingsPage, /loadedBarbershopIdRef\.current === barbershopId/);
 assert.match(settingsPage, /loadingBarbershopIdRef\.current === barbershopId/);
 assert.match(settingsPage, /loadRequestIdRef\.current/);
@@ -115,18 +134,36 @@ assert.match(settingsPage, /requestId !== loadRequestIdRef\.current/);
 assert.match(settingsPage, /if \(isInitialLoad\) setLoading\(true\)/);
 assert.match(settingsPage, /if \(isInitialLoad\) setLoading\(false\)/);
 assert.match(settingsPage, /loadError && initial/);
-assert.match(settingsPage, /A configuração anteriormente carregada continua visível/);
+assert.match(
+  settingsPage,
+  /A configuração anteriormente carregada continua visível/,
+);
 assert.match(settingsPage, /role="alert"/);
 assert.match(settingsPage, /onClick=\{\(\) => void load\(true\)\}/);
 assert.match(settingsPage, /t\('common\.retry'\)/);
-assert.match(locationPanel, /const \[loadError, setLoadError\] = useState<string \| null>\(null\)/);
-assert.match(locationPanel, /lastSuccessfulBarbershopIdRef\.current !== barbershopId/);
+assert.match(
+  locationPanel,
+  /const \[loadError, setLoadError\] = useState<string \| null>\(null\)/,
+);
+assert.match(
+  locationPanel,
+  /lastSuccessfulBarbershopIdRef\.current !== barbershopId/,
+);
 assert.match(locationPanel, /if \(result\.error \|\| !result\.data\)/);
 assert.match(locationPanel, /catch \(error: unknown\)/);
 assert.match(locationPanel, /finally \{/);
-assert.match(locationPanel, /hasCurrentBarbershopLoadError && !isCurrentBarbershopLoaded/);
-assert.match(locationPanel, /hasCurrentBarbershopLoadError && isCurrentBarbershopLoaded/);
-assert.match(locationPanel, /const \[loadErrorBarbershopId, setLoadErrorBarbershopId\] = useState</);
+assert.match(
+  locationPanel,
+  /hasCurrentBarbershopLoadError && !isCurrentBarbershopLoaded/,
+);
+assert.match(
+  locationPanel,
+  /hasCurrentBarbershopLoadError && isCurrentBarbershopLoaded/,
+);
+assert.match(
+  locationPanel,
+  /const \[loadErrorBarbershopId, setLoadErrorBarbershopId\] = useState</,
+);
 assert.match(locationPanel, /loadErrorBarbershopId === barbershopId/);
 assert.match(locationPanel, /setLoadErrorBarbershopId\(barbershopId\)/);
 assert.match(locationPanel, /setLoadErrorBarbershopId\(null\)/);
@@ -163,7 +200,6 @@ assert.match(globalStyles, /dashboard-dock-item/);
 assert.match(sidebar, /dashboard-dock-item/);
 assert.match(sidebar, /MoreHorizontal/);
 
-
 assert.match(dashboard, /const dashboardRequestIdRef = useRef\(0\)/);
 assert.match(dashboard, /dashboardDataBarbershopId !== barbershopId/);
 assert.match(dashboard, /requestId !== dashboardRequestIdRef\.current/);
@@ -180,6 +216,8 @@ assert.match(dashboard, /Array\.isArray\(appointmentsResult\.value\.data\)/);
 assert.match(dashboard, /Array\.isArray\(servicesResult\.value\.data\)/);
 assert.match(dashboard, /Array\.isArray\(professionalsResult\.value\.data\)/);
 assert.match(dashboard, /Array\.isArray\(clientsResult\.value\.data\)/);
-console.log('[DASHBOARD_OVERVIEW_RECOVERY_QA] Overview reads are tenant-scoped, response arrays are validated, retry errors are persistent, and unconfirmed appointment/metric data is not presented as an empty state.');
+console.log(
+  '[DASHBOARD_OVERVIEW_RECOVERY_QA] Overview reads are tenant-scoped, response arrays are validated, retry errors are persistent, and unconfirmed appointment/metric data is not presented as an empty state.',
+);
 
 console.log('Dashboard customization contracts passed.');

@@ -59,6 +59,7 @@ Use a small public loader script that mounts a responsive, cross-origin Silentra
 The host website remains responsible for its own pages, branding, SEO and content. Silentra owns the booking experience, availability, validation, customer submission, confirmation and booking management.
 
 The loader should support:
+
 - Inline embedded mode.
 - Button-triggered modal / overlay mode.
 - A location-specific booking entry point or an organization-level location selector.
@@ -71,6 +72,7 @@ The iframe communicates only presentation events and non-sensitive state. Bookin
 ### Integration registration and security
 
 Each integration has:
+
 - Organization ID.
 - Allowed exact origins (scheme + host + optional port; no wildcard by default).
 - Allowed location IDs, if location-restricted.
@@ -79,6 +81,7 @@ Each integration has:
 - Optional style configuration.
 
 Security requirements:
+
 - Never put service-role keys, secret API keys or staff tokens in browser code.
 - Enforce origin allowlists on the server and in the embed handshake; CORS alone is not authorization.
 - Apply per-origin, per-organization and IP-based rate limits.
@@ -92,6 +95,7 @@ Security requirements:
 ### Public API boundaries
 
 Separate public read operations from booking writes:
+
 - Public configuration: published services, public location details and safe branding.
 - Availability: only the selected location/service/professional and requested date range.
 - Booking submission: strict payload allowlist, rate limits, origin validation, server-side ownership checks and atomic conflict protection.
@@ -117,6 +121,7 @@ The server resolves all identifiers and verifies their relationship. It computes
 ## Multi-location data and authorization requirements
 
 Before enabling multi-location production:
+
 1. Audit every booking, appointment, service, customer, professional, schedule, block, payment, report, notification, storage and automation path for location awareness.
 2. Define whether a customer is organization-wide or location-specific. Recommended default: organization-wide customer identity with location-scoped visit/booking history and explicit access rules.
 3. Add location scope to bookings/appointments only after validating existing schema and backfill rules.
@@ -130,12 +135,14 @@ Before enabling multi-location production:
 ## Roles and permission model
 
 Keep predefined roles for onboarding and understandable UX:
+
 - Owner: full organization control.
 - Admin: organization administration, excluding protected ownership/billing actions unless explicitly granted.
 - Manager: assigned location(s), with configurable capabilities.
 - Barber / Staff: own agenda and explicitly granted operational capabilities.
 
 Use stable permission keys, for example:
+
 - `organization.read`, `organization.manage`
 - `locations.read`, `locations.manage`
 - `locations.assign_members`
@@ -152,6 +159,7 @@ Authorization checks must evaluate both permission and scope (organization-wide 
 ## Chat architecture
 
 Chat is a separate module, not part of the booking engine:
+
 - Direct conversations between organization members.
 - Organization channels.
 - Location channels.
@@ -166,6 +174,7 @@ All conversations and messages must carry organization scope. Location channels 
 The Enterprise website entitlement currently provisions a Silentra-hosted landing page per barbershop. Keep this as an optional hosted-site product, but do not make it the required path.
 
 The primary Enterprise integration value is:
+
 - Existing customer-owned website stays in place.
 - Silentra booking appears within that website.
 - The organization controls its own content, SEO and brand.
@@ -175,6 +184,7 @@ The primary Enterprise integration value is:
 ## Phased implementation
 
 ### Phase 0 — Discovery and compatibility (current)
+
 - Inventory current tables, RLS, RPCs, routes, billing entitlements and booking UI.
 - Trace the full booking lifecycle from public UI through API and database atomic function.
 - Identify all places where `barbershop_id` is assumed to equal a single location.
@@ -182,6 +192,7 @@ The primary Enterprise integration value is:
 - No production schema changes.
 
 ### Phase 1 — Booking Engine contract and embed MVP
+
 - Define public API contracts and versioning.
 - Extract shared validation and booking domain logic without changing existing behavior.
 - Add registered website integrations and exact-origin allowlists.
@@ -190,6 +201,7 @@ The primary Enterprise integration value is:
 - Add end-to-end tests for external website embed, mobile, origin rejection, rate limiting, booking conflicts and PII isolation.
 
 ### Phase 2 — Real multi-location foundation
+
 - Normalize location-aware booking, professional assignment, schedules, services and customer access.
 - Add organization and location context resolution.
 - Replace broad location RLS policies with scope-aware policies.
@@ -197,6 +209,7 @@ The primary Enterprise integration value is:
 - Keep Pro restricted to one location and five professionals.
 
 ### Phase 3 — Enterprise operations
+
 - Organization and location dashboards.
 - Location-aware team and permission management.
 - Consolidated analytics and operational reporting.
@@ -204,6 +217,7 @@ The primary Enterprise integration value is:
 - Website integration management UI.
 
 ### Phase 4 — Commercial readiness
+
 - Hybrid Enterprise billing and contract-specific quotas.
 - Sales/demo flow and integration partner documentation.
 - Staging validation, load tests, security review and gradual rollout.
@@ -329,7 +343,6 @@ Based on the existing production-facing URL and SEO structure, the lowest-risk m
 
 This model keeps the existing public brand and URL stable, supports a single corporate website with many branch booking experiences, and avoids duplicate staff identities. It is the recommended direction, but schema changes should wait until the full dependency inventory and migration test plan are complete.
 
-
 ## Additional findings — manual booking writes and database capacity guard (2026-12-06)
 
 A deeper trace of the internal agenda corrected and refined the initial booking-lifecycle assumption:
@@ -363,21 +376,20 @@ A deeper trace of the internal agenda corrected and refined the initial booking-
 - Verify that all appointment writers preserve service duration and buffer snapshots.
 - Add regression tests proving direct multi-row INSERTs, RPC bookings, staff reschedules and customer reschedules cannot create cross-location professional overlaps.
 
-
 ## Appointment lifecycle writer inventory — expanded (2026-12-06)
 
 Repository search on the current default branch found these additional write surfaces. This inventory is not yet a complete call-graph proof; each route still needs its authorization and side-effect contract documented before implementation.
 
-| Lifecycle operation | Current write surface | Enterprise concern |
-|---|---|---|
-| Public create | `POST /api/bookings` → `create_booking_atomic` | Add location and integration context to the RPC contract. |
-| Manual create | `appointmentService.create` → direct browser INSERT | Must resolve and validate location/service/professional assignment server-side or through trusted DB constraints. |
-| Recurring manual create | `appointmentService.createMany` → one multi-row browser INSERT | Preserve all-or-nothing series behavior and reject conflicts across every occurrence. |
-| Dashboard edit/delete/finalize | `appointmentService.update/delete/finalize` | Generic update/delete helpers need location-aware authorization and must not permit cross-location reassignment by ID. |
-| Staff reschedule | `/api/appointments/[appointmentId]/reschedule` | Revalidate location, service, professional assignment, timezone and capacity atomically. |
-| Customer portal reschedule/cancel | `/api/customer-portal/appointments/[appointmentId]` | Customer session must remain bound to the booking; preserve location context and customer-specific limits. |
-| Staff confirm/cancel/cancel-series/complete | `/api/appointments/[appointmentId]/confirm`, `cancel`, `cancel-series`, `complete` | Verify each mutation's permission scope and preserve notification, activity, payment and waitlist side effects. |
-| Booking cleanup / payment expiry | `/api/bookings` cleanup plus expiry SQL functions/triggers | Automated state changes must preserve location attribution and waitlist/notification effects. |
+| Lifecycle operation                         | Current write surface                                                              | Enterprise concern                                                                                                     |
+| ------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Public create                               | `POST /api/bookings` → `create_booking_atomic`                                     | Add location and integration context to the RPC contract.                                                              |
+| Manual create                               | `appointmentService.create` → direct browser INSERT                                | Must resolve and validate location/service/professional assignment server-side or through trusted DB constraints.      |
+| Recurring manual create                     | `appointmentService.createMany` → one multi-row browser INSERT                     | Preserve all-or-nothing series behavior and reject conflicts across every occurrence.                                  |
+| Dashboard edit/delete/finalize              | `appointmentService.update/delete/finalize`                                        | Generic update/delete helpers need location-aware authorization and must not permit cross-location reassignment by ID. |
+| Staff reschedule                            | `/api/appointments/[appointmentId]/reschedule`                                     | Revalidate location, service, professional assignment, timezone and capacity atomically.                               |
+| Customer portal reschedule/cancel           | `/api/customer-portal/appointments/[appointmentId]`                                | Customer session must remain bound to the booking; preserve location context and customer-specific limits.             |
+| Staff confirm/cancel/cancel-series/complete | `/api/appointments/[appointmentId]/confirm`, `cancel`, `cancel-series`, `complete` | Verify each mutation's permission scope and preserve notification, activity, payment and waitlist side effects.        |
+| Booking cleanup / payment expiry            | `/api/bookings` cleanup plus expiry SQL functions/triggers                         | Automated state changes must preserve location attribution and waitlist/notification effects.                          |
 
 ### Existing database guarantees to preserve
 
@@ -394,7 +406,6 @@ Repository search on the current default branch found these additional write sur
 - Existing direct-write behavior should either be moved behind a small set of explicit server commands or remain supported by RLS plus database-enforced tenant/location constraints. A hybrid must have one authoritative capacity rule in SQL.
 - Before narrowing any query to a location, decide the visibility rules for organization-wide owners/admins, assigned location managers, professionals assigned to multiple locations, receptionists and customer support.
 - Appointment cancellation/completion does not free or move the appointment to another location; retain its original location as historical attribution for reports, commissions, CRM and audit history.
-
 
 ## Approved public identity model and existing Enterprise foundation audit (2026-12-06)
 
@@ -445,7 +456,6 @@ The current `locations` table is a partial Enterprise foundation, not yet a book
 - Verify every location-aware POS/inventory writer and ensure transaction, product and appointment location consistency.
 - Inspect the live Supabase migration state and production schema before claiming the repository snapshot matches production. No live schema or production data has been changed as part of this audit.
 
-
 ## Live Supabase verification — production read-only inspection (2026-12-06)
 
 The linked production project `silentra for barbers` (`yzrdpwsfqsazxvwsjobf`, PostgreSQL 17.6) was inspected using read-only project, migration, table metadata and catalog queries. No SQL writes, migrations or data changes were executed.
@@ -454,21 +464,21 @@ The linked production project `silentra for barbers` (`yzrdpwsfqsazxvwsjobf`, Po
 
 The live migration history reaches `20261205205720_walk_in_wait_estimates`, matching the latest migration family inspected in the repository at the time of this audit. Relevant live row counts and schema facts:
 
-| Table | Rows | Live location support |
-|---|---:|---|
-| `barbershops` | 4 | Organization records; no location timezone column |
-| `shops` | 4 | One profile per barbershop; unique `barbershop_id` and unique slug |
-| `appointments` | 188 | No `location_id` column |
-| `services` | 9 | Organization-scoped; no location assignment relation |
-| `professionals` | 5 | Organization-scoped; no location assignment relation |
-| `schedule_blocks` | 24 | Organization-scoped; no `location_id` |
-| `locations` | 0 | Existing table, but no configured location rows |
-| `location_members` | 0 | Existing table, but no configured memberships |
-| `inventory_products` | 1 | Nullable `location_id` |
-| `inventory_movements` | 2 | No `location_id` |
-| `pos_transactions` | 0 | Nullable `location_id` |
-| `commissions` | 0 | No `location_id` |
-| `walk_in_queue` | 0 | No `location_id`; tied to organization and shop |
+| Table                 | Rows | Live location support                                              |
+| --------------------- | ---: | ------------------------------------------------------------------ |
+| `barbershops`         |    4 | Organization records; no location timezone column                  |
+| `shops`               |    4 | One profile per barbershop; unique `barbershop_id` and unique slug |
+| `appointments`        |  188 | No `location_id` column                                            |
+| `services`            |    9 | Organization-scoped; no location assignment relation               |
+| `professionals`       |    5 | Organization-scoped; no location assignment relation               |
+| `schedule_blocks`     |   24 | Organization-scoped; no `location_id`                              |
+| `locations`           |    0 | Existing table, but no configured location rows                    |
+| `location_members`    |    0 | Existing table, but no configured memberships                      |
+| `inventory_products`  |    1 | Nullable `location_id`                                             |
+| `inventory_movements` |    2 | No `location_id`                                                   |
+| `pos_transactions`    |    0 | Nullable `location_id`                                             |
+| `commissions`         |    0 | No `location_id`                                                   |
+| `walk_in_queue`       |    0 | No `location_id`; tied to organization and shop                    |
 
 All listed relevant tables have RLS enabled. This does not by itself prove location isolation: the live RLS policies and authorization code must be considered together.
 
@@ -504,7 +514,6 @@ The live `create_booking_atomic` function still uses `Europe/Lisbon` when interp
 6. Implement location-scoped authorization and negative tests before enabling managers/staff to operate across locations.
 7. Only then add strict constraints for new appointments and activate public location pages and external embeds.
 
-
 ## Live RLS policy semantics — location boundary review (2026-12-06)
 
 A second read-only catalog query inspected policy mode (PERMISSIVE vs RESTRICTIVE), command, USING and WITH CHECK expressions for the public identity, appointment and availability tables.
@@ -529,22 +538,21 @@ A second read-only catalog query inspected policy mode (PERMISSIVE vs RESTRICTIV
 
 These findings are an architectural gap, not evidence that the current tenant-level RLS permits cross-tenant reads. The missing boundary is within a tenant between physical locations.
 
-
 ## Secondary booking domains — waitlist, walk-ins, reports and event queues (2026-12-06)
 
 Live production metadata confirms that location attribution is absent from the secondary systems surrounding appointments:
 
-| Domain | Current live columns | Enterprise requirement |
-|---|---|---|
-| `booking_waitlist` | tenant, shop, service, optional professional, preferred date/time, customer contact, linked appointment | Add location context; a vacancy in one location must never be offered as a vacancy in another. |
-| `booking_waitlist_vacancies` | appointment, tenant, shop, service, professional, slot date/time, duration, delivery state | Derive and persist location from the source appointment; match waitlist entries by location. |
-| `walk_in_queue` | tenant, shop, service, optional professional/appointment, customer contact and queue state | Add location; QR/check-in tokens and wait estimates must resolve to one location, not the whole organization. |
-| `appointment_reminder_outbox` | appointment, tenant, scheduled time, status and attempts | Keep location on the appointment and resolve local time/locale through that location when dispatching. |
-| `booking_automation_outbox` | appointment, tenant, client, event and status | Resolve location from the appointment; automations may have organization or location scope. |
-| `barbershop_period_reports` | tenant, period, immutable JSON snapshot | Add optional location dimension or explicitly distinguish organization-wide reports from location reports. |
-| `commissions` | tenant, professional, appointment, amounts and status | Derive location from appointment; preserve historical attribution if professional changes location later. |
-| `inventory_movements` | product, tenant, quantity, reason, reference and actor | Derive location from product/transaction and retain immutable stock movement history. |
-| `client_notes` / `client_plans` / loyalty | tenant and client; plans may reference services | Decide whether customer profile/notes/loyalty remain organization-wide (recommended) while appointment and financial history can be filtered by location. |
+| Domain                                    | Current live columns                                                                                    | Enterprise requirement                                                                                                                                    |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `booking_waitlist`                        | tenant, shop, service, optional professional, preferred date/time, customer contact, linked appointment | Add location context; a vacancy in one location must never be offered as a vacancy in another.                                                            |
+| `booking_waitlist_vacancies`              | appointment, tenant, shop, service, professional, slot date/time, duration, delivery state              | Derive and persist location from the source appointment; match waitlist entries by location.                                                              |
+| `walk_in_queue`                           | tenant, shop, service, optional professional/appointment, customer contact and queue state              | Add location; QR/check-in tokens and wait estimates must resolve to one location, not the whole organization.                                             |
+| `appointment_reminder_outbox`             | appointment, tenant, scheduled time, status and attempts                                                | Keep location on the appointment and resolve local time/locale through that location when dispatching.                                                    |
+| `booking_automation_outbox`               | appointment, tenant, client, event and status                                                           | Resolve location from the appointment; automations may have organization or location scope.                                                               |
+| `barbershop_period_reports`               | tenant, period, immutable JSON snapshot                                                                 | Add optional location dimension or explicitly distinguish organization-wide reports from location reports.                                                |
+| `commissions`                             | tenant, professional, appointment, amounts and status                                                   | Derive location from appointment; preserve historical attribution if professional changes location later.                                                 |
+| `inventory_movements`                     | product, tenant, quantity, reason, reference and actor                                                  | Derive location from product/transaction and retain immutable stock movement history.                                                                     |
+| `client_notes` / `client_plans` / loyalty | tenant and client; plans may reference services                                                         | Decide whether customer profile/notes/loyalty remain organization-wide (recommended) while appointment and financial history can be filtered by location. |
 
 ### Behavioural rules
 
@@ -566,7 +574,6 @@ Live production metadata confirms that location attribution is absent from the s
 - [ ] Commissions, inventory movements, POS sales/refunds and completed appointment product sales.
 - [ ] Customer portal, loyalty, CRM notes/plans, review links and calendar feeds.
 - [ ] Realtime invalidation and dashboard notifications: recipient visibility by location.
-
 
 ## POS — auditoria e reformulação profissional (2026-12-06)
 
@@ -682,21 +689,20 @@ O POS deve reduzir o tempo de checkout, diminuir erros humanos, preservar a rast
 
 Nenhuma alteração de código funcional, schema ou dados de produção foi feita nesta etapa.
 
-
 ## POS — verificação read-only do schema live (2026-12-06)
 
 Consultas SELECT a `information_schema`, `pg_constraint`, `pg_policies`, `information_schema.triggers`, `pg_proc` e `pg_indexes` no projeto Supabase de produção. Nenhuma escrita ou migration foi executada.
 
 ### Snapshot de dados
 
-| Tabela | Registos |
-|---|---:|
-| `pos_transactions` | 0 |
-| `pos_transaction_items` | 0 |
-| `inventory_products` | 1 |
-| `inventory_movements` | 2 |
-| `commissions` | 0 |
-| `locations` | 0 |
+| Tabela                  | Registos |
+| ----------------------- | -------: |
+| `pos_transactions`      |        0 |
+| `pos_transaction_items` |        0 |
+| `inventory_products`    |        1 |
+| `inventory_movements`   |        2 |
+| `commissions`           |        0 |
+| `locations`             |        0 |
 
 Não existem transações POS ou linhas de venda históricas em produção neste snapshot. O produto e os dois movimentos de stock existentes têm de ser preservados; não há ainda vendas POS para backfill.
 
@@ -744,7 +750,6 @@ Não existem transações POS ou linhas de venda históricas em produção neste
 
 Nenhuma alteração de schema, dados ou aplicação de produção foi feita.
 
-
 ## Secondary booking flows — reader/writer trace (2026-12-06)
 
 Inspected public waitlist create/decline, staff waitlist management, waitlist vacancy claim/dispatch, public walk-in QR check-in, staff queue management and reminder/automation cron workers on `main`.
@@ -784,22 +789,21 @@ Inspected public waitlist create/decline, staff waitlist management, waitlist va
 
 No code, schema or production data was changed.
 
-
 ## Live verification — waitlist, walk-in, outboxes and periodic reports (2026-12-06)
 
 Read-only production catalog/schema/count queries were run for the seven tables below. RLS is enabled on all seven; `FORCE ROW LEVEL SECURITY` is false. No permissive policies were returned for these tables; the only policy returned was the restrictive MFA assurance policy on `barbershop_period_reports`. The current application uses server-side service-role APIs/RPCs for these paths.
 
 ### Production row counts and state
 
-| Table | Rows / state |
-|---|---|
-| `booking_waitlist` | 0 |
-| `booking_waitlist_vacancies` | 65: 47 completed, 16 no_match, 2 pending |
-| `walk_in_queue` | 0 |
-| `barbershop_checkin_qr` | 0 |
-| `appointment_reminder_outbox` | 0 |
-| `booking_automation_outbox` | 72, all completed |
-| `barbershop_period_reports` | 33: 20 day, 6 week, 7 month |
+| Table                         | Rows / state                             |
+| ----------------------------- | ---------------------------------------- |
+| `booking_waitlist`            | 0                                        |
+| `booking_waitlist_vacancies`  | 65: 47 completed, 16 no_match, 2 pending |
+| `walk_in_queue`               | 0                                        |
+| `barbershop_checkin_qr`       | 0                                        |
+| `appointment_reminder_outbox` | 0                                        |
+| `booking_automation_outbox`   | 72, all completed                        |
+| `barbershop_period_reports`   | 33: 20 day, 6 week, 7 month              |
 
 ### Schema findings
 
@@ -828,7 +832,6 @@ Read-only production catalog/schema/count queries were run for the seven tables 
 - Validate outbox retries/leases, HMAC authorization, duplicate delivery protection, waitlist matching, walk-in state transitions, and report snapshot immutability after introducing location scope.
 
 No production data, schema or application code was changed.
-
 
 ## Commissions and analytics — reader/writer trace (2026-12-06)
 
@@ -862,7 +865,6 @@ Inspected `app/api/enterprise/commissions/route.ts`, `app/api/analytics/route.ts
 - Exports must carry the same filters and accounting definitions as the on-screen reports and include a reproducible snapshot timestamp.
 
 No code, schema or production data was changed.
-
 
 ## Customer portal and calendar feeds — reader trace (2026-12-06)
 
@@ -906,7 +908,6 @@ Inspected customer portal appointment list/detail flows, customer-owned ICS feed
 
 No code, schema or production data was changed.
 
-
 ## Realtime and dashboard notifications — live authorization audit (2026-12-06)
 
 Read-only inspection of live `pg_policies`, RLS flags and relevant SECURITY DEFINER functions.
@@ -928,7 +929,6 @@ Read-only inspection of live `pg_policies`, RLS flags and relevant SECURITY DEFI
 - [ ] Keep public availability broadcasts non-sensitive; determine whether a location-specific topic is useful or whether organization-wide invalidation is simpler and safe.
 
 No production policy, function or data was changed.
-
 
 ## Location administration and authorization — live audit (2026-12-06)
 
@@ -984,7 +984,6 @@ Two active API surfaces manage the same locations table:
 
 No code, schema, policy or production data was changed.
 
-
 ## Public identity, SEO, sitemap and embed prerequisites (2026-12-06)
 
 Inspected public profile resolver, profile page metadata, Enterprise landing page, sitemap, robots, public profile API and booking-data endpoint.
@@ -1028,7 +1027,6 @@ Inspected public profile resolver, profile page metadata, Enterprise landing pag
 
 No code, schema, SEO metadata, sitemap or production setting was changed.
 
-
 ## Live SQL function audit — waitlist and outbox claims (2026-12-06)
 
 Inspected live definitions via pg_get_functiondef and EXECUTE ACLs. No function was invoked; all inspection was catalog/definition read-only.
@@ -1058,7 +1056,6 @@ Inspected live definitions via pg_get_functiondef and EXECUTE ACLs. No function 
 - Tests must cover simultaneous claims, stale lease recovery, location-specific overlapping offers, location-specific professional assignments, DST transitions, and expiry across local midnight.
 
 No production functions, grants, queue rows or data were changed.
-
 
 ## POS professional redesign — live audit and target operating model (2026-12-06)
 
@@ -1099,13 +1096,13 @@ Status: **POS audit in progress.** This section records the confirmed current im
 
 ### Production snapshot (read-only, 2026-12-06)
 
-| Table | Rows |
-|---|---:|
-| `pos_transactions` | 0 |
-| `pos_transaction_items` | 0 |
-| `inventory_products` | 1 |
-| `inventory_movements` | 2 |
-| `commissions` | 0 |
+| Table                   | Rows |
+| ----------------------- | ---: |
+| `pos_transactions`      |    0 |
+| `pos_transaction_items` |    0 |
+| `inventory_products`    |    1 |
+| `inventory_movements`   |    2 |
+| `commissions`           |    0 |
 
 The two current inventory movements are both sales of one unit and have no location attribution. No POS sale history currently exists in production, so an actual refund/cash-session lifecycle cannot be validated against production examples.
 
@@ -1152,12 +1149,14 @@ A POS sale record or a document's internal label does not determine its fiscal c
 Where customer-facing documents are processed electronically, the legal design needs to account for the required document sequence, issue date/time, issuer name/NIF, item/service descriptions and quantities, price/tax information or tax-inclusive price, and explicit non-invoice wording where applicable. Article 7(3) establishes QR and unique document code requirements; AT guidance clarifies ATCUD obligations for fiscal documents and that QR is mandatory for fiscal documents issued by AT-certified software. The applicable series, ATCUD, QR, SAF-T(PT), communication to AT, correction/credit-note, cancellation and retention flows must be confirmed for the issuer and document type before building them.
 
 **Product boundary until fiscal scope is approved:**
+
 - Keep POS sale, payment, stock and cash records as operational records.
 - Do not label or market a POS screen, printout, PDF or email as an invoice, fiscal receipt or legally compliant fiscal document unless issued through an appropriately certified/authorized solution and validated for the shop's tax regime.
 - Do not generate any customer-facing sale document merely under an "internal receipt" label until its Article 7(2) classification and mandatory content are reviewed. A safe initial POS may provide an internal staff-only sale detail and link the operator to the shop's existing fiscal invoicing solution.
 - Before a customer document is introduced, obtain Portuguese accounting/legal validation and choose either an AT-certified invoicing integration or the applicable AT-provided invoicing app. Define who owns document series and credentials (the shop/issuer, not Silentra globally).
 
 Official sources checked on 2026-12-06:
+
 - [Diário da República — Decreto-Lei n.º 28/2019, consolidated version in force (last change 2025-03-27)](https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2019-119662485) — articles 2, 4, 4-A, 6, 7 and 11. The consolidated text is informative and does not replace the original acts.
 - [Diário da República — Decreto-Lei n.º 49/2025](https://diariodarepublica.pt/dr/detalhe/decreto-lei/49-2025-912653926) — adds article 4-A, effective 2025-07-01.
 - [AT — Regras de faturação](https://info.portaldasfinancas.gov.pt/pt/apoio_ao_contribuinte/Negocios/Faturacao/Regras_de_faturacao/Paginas/default.aspx).
@@ -1176,7 +1175,6 @@ This is product/engineering risk guidance, not a legal or accounting opinion. No
 - [ ] Produce the final schema/API/state-machine specification and migration/backfill plan; validate it on a disposable database before any production change.
 
 **No POS implementation, schema change, production mutation, merge or deployment was performed.**
-
 
 ### Cross-channel stock, marketplace and appointment settlement trace (2026-12-06)
 
@@ -1211,15 +1209,15 @@ This follow-up extends the POS audit across every confirmed stock writer, the ma
 
 #### Additional production snapshot (read-only, 2026-12-06)
 
-| Dataset | Rows |
-|---|---:|
-| `appointments` | 188 |
-| `appointments` with `status = completed` | 75 |
-| `appointments` with `payment_status = confirmed` | 5 |
-| `appointments` with `payment_status = awaiting_review` | 0 |
-| `marketplace_orders` | 2 |
-| `marketplace_orders` with `status = completed` | 2 |
-| `barbershop_period_reports` (current distribution) | 34 (21 day, 6 week, 7 month) |
+| Dataset                                                |                         Rows |
+| ------------------------------------------------------ | ---------------------------: |
+| `appointments`                                         |                          188 |
+| `appointments` with `status = completed`               |                           75 |
+| `appointments` with `payment_status = confirmed`       |                            5 |
+| `appointments` with `payment_status = awaiting_review` |                            0 |
+| `marketplace_orders`                                   |                            2 |
+| `marketplace_orders` with `status = completed`         |                            2 |
+| `barbershop_period_reports` (current distribution)     | 34 (21 day, 6 week, 7 month) |
 
 These are operational status counts only; they do not prove cash settlement. No customer-level data was copied into this document.
 
@@ -1233,7 +1231,6 @@ These are operational status counts only; they do not prove cash settlement. No 
 - [ ] Produce the final schema/API/state-machine specification and migration/backfill plan; validate it on a disposable database before any production change.
 
 **No application code, production schema, grants, policies, data, migration, merge or deployment was changed by this follow-up.**
-
 
 ### Location authorization and retention follow-up (2026-12-06)
 
@@ -1273,7 +1270,6 @@ There is currently no live multi-location/member assignment fixture on which to 
 
 **Audit status:** route-level findings are confirmed; live same-tenant cross-location tests are not yet executable because the production project has zero locations and zero location memberships. No production fixtures were created and no data was changed.
 
-
 ### Operational record lifecycle and mutation surface (2026-12-06)
 
 A repository-wide search of the current application paths found no direct application handler that deletes POS transactions, POS line items, inventory movements or commissions, and no direct update handler for those records. The only POS transaction state mutation found is the service-role-only `refund_pos_transaction_atomic` RPC behind the reversal route. This is a useful starting boundary, but it does not yet provide a complete append-only financial ledger.
@@ -1287,7 +1283,6 @@ A repository-wide search of the current application paths found no direct applic
 - Current production POS transaction and line tables are empty, and commissions are empty. No POS history needs an in-place conversion today, but current inventory movements and completed appointments are existing business history and must not be dropped or silently revalued.
 
 **Design rule:** financial, inventory and commission events must be append-only. A correction is represented by a compensating event linked to the original, with actor, timestamp, reason and idempotency key. Archive catalogue and location identities; do not hard-delete parents of operational history.
-
 
 ### POS schema gaps and acceptance test matrix (2026-12-06)
 
@@ -1311,40 +1306,40 @@ Preferred evaluation candidate: organization-level product identity/catalogue (S
 
 #### Acceptance test matrix — required before production rollout
 
-| Area | Acceptance test | Required result |
-|---|---|---|
-| Tenant isolation | User submits another tenant's product, sale, appointment, client or location ID | Rejected; no rows or stock changes |
-| Location isolation | Manager assigned to location A reads or mutates location B sales/products/stock/refunds/cash/reports | Denied; no data leakage |
-| Location reference integrity | Sale location A contains a product/service/appointment assigned only to B | Rejected unless an explicit shared-catalog policy allows it |
-| Owner/admin scope | Organization owner/admin works across locations | Only when organization-wide permission is explicit and audited |
-| Checkout idempotency | Repeat the same checkout request/key after timeout or double-click | One sale, one set of tenders and one inventory issue; replay returns original result |
-| Idempotency mismatch | Reuse a key with a different normalized request body | Conflict; no second sale |
-| Price snapshots | Change product/service price after a completed sale | Historic receipt, margin and reports remain unchanged |
-| Stock concurrency | Two checkouts compete for the last units | No negative stock; at most one checkout succeeds |
-| Inventory adjustment | Create opening balance, receive stock, count correction, damage or waste | Every stock delta has an actor, reason, location, source and ledger entry in the same transaction |
-| Product archive | Archive product with old sales/movements | Product hidden from new sale; history and line snapshots remain readable |
-| Stock transfer | Transfer stock A → B, including concurrent sale at either location | Paired outbound/inbound ledger movements; balances reconcile atomically; no cross-location shortcut |
-| Split tender | Pay one sale using multiple methods | Sum of settled tender allocations equals amount due exactly; no silent rounding gap |
-| Cash tender | Cash received exceeds amount due | Received amount, applied amount and change are stored separately and reconcile |
-| Appointment deposit | MB WAY deposit already confirmed, remaining balance paid at POS | Only outstanding balance can be captured; total settlement equals appointment due; duplicate deposit/collection rejected |
-| Appointment/POS revenue | Complete appointment and settle it via POS | One economic service event in net revenue; no duplicate booking + POS service recognition |
-| Appointment products | Sell catalog products during appointment | Inventory ledger decrements exact location stock; item/price snapshots preserved |
-| Partial refund | Refund one line or amount over multiple operations | Cumulative refunds cannot exceed captured payment; original sale remains traceable |
-| Refund tender | Refund a card/cash/split-tender sale | Refund allocations reconcile to original tender policy and captured amount |
-| Physical return | Refund without receiving item; receive sellable item; receive damaged item | Money refund and stock restock are distinct; only sellable returned goods increase sellable on-hand |
-| Void | Void an unpaid/unsettled sale vs reverse an already-settled sale | Void and refund have different allowed state transitions; settled payment is never silently erased |
-| Discount/override | Staff exceeds discount/price override limit | Requires permission, configured ceiling, reason and (when needed) second-person approval |
-| Cash session | Open float, cash sales/refunds, paid-in/out, close and count | Expected cash = float + cash payments + paid-in − cash refunds − paid-out; variance immutable and attributable |
-| Cash concurrency | Two operators attempt incompatible actions on a shared drawer/session | Serialized or rejected; no duplicated tender or close |
-| Commission | Re-submit commission generation or race two requests for same source event | One commission per configured source event; rate/base/location snapshots immutable |
-| Commission correction | Refund/partial refund after commission generation | Commission adjustment/reversal is explicit and linked; paid commission is not silently rewritten |
-| Marketplace | Mark order completed without recorded settlement | Fulfilment status does not add financial revenue |
-| Marketplace cancel | Cancel order with reserved stock | Exactly one cancellation/release and one stock return; retries do not duplicate stock |
-| Reporting | Compare dashboard, periodic report, CSV/HTML/XLS exports and sale history | Same canonical filters and ledger totals; excludes voids and deducts partial/full refunds consistently |
-| Pagination | Generate reports beyond current 5k/10k/20k limits | All matching rows included exactly once; stable cursor/order |
-| Timezone | Query daily/weekly close around daylight-saving transitions | Boundaries follow the location IANA timezone; no missing/double-counted records |
-| Retention | Archive/delete location, product, appointment or staff identity with historic transactions | Historic location/product/professional/operator values remain attributable; no cascade deletes operational evidence |
-| Fiscal integration | Issue a legally fiscal document through selected provider | Provider's legal/certification requirements, document sequence, ATCUD/QR, status/retry and cancellation flows are verified; internal receipt is never labelled invoice |
+| Area                         | Acceptance test                                                                                      | Required result                                                                                                                                                        |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tenant isolation             | User submits another tenant's product, sale, appointment, client or location ID                      | Rejected; no rows or stock changes                                                                                                                                     |
+| Location isolation           | Manager assigned to location A reads or mutates location B sales/products/stock/refunds/cash/reports | Denied; no data leakage                                                                                                                                                |
+| Location reference integrity | Sale location A contains a product/service/appointment assigned only to B                            | Rejected unless an explicit shared-catalog policy allows it                                                                                                            |
+| Owner/admin scope            | Organization owner/admin works across locations                                                      | Only when organization-wide permission is explicit and audited                                                                                                         |
+| Checkout idempotency         | Repeat the same checkout request/key after timeout or double-click                                   | One sale, one set of tenders and one inventory issue; replay returns original result                                                                                   |
+| Idempotency mismatch         | Reuse a key with a different normalized request body                                                 | Conflict; no second sale                                                                                                                                               |
+| Price snapshots              | Change product/service price after a completed sale                                                  | Historic receipt, margin and reports remain unchanged                                                                                                                  |
+| Stock concurrency            | Two checkouts compete for the last units                                                             | No negative stock; at most one checkout succeeds                                                                                                                       |
+| Inventory adjustment         | Create opening balance, receive stock, count correction, damage or waste                             | Every stock delta has an actor, reason, location, source and ledger entry in the same transaction                                                                      |
+| Product archive              | Archive product with old sales/movements                                                             | Product hidden from new sale; history and line snapshots remain readable                                                                                               |
+| Stock transfer               | Transfer stock A → B, including concurrent sale at either location                                   | Paired outbound/inbound ledger movements; balances reconcile atomically; no cross-location shortcut                                                                    |
+| Split tender                 | Pay one sale using multiple methods                                                                  | Sum of settled tender allocations equals amount due exactly; no silent rounding gap                                                                                    |
+| Cash tender                  | Cash received exceeds amount due                                                                     | Received amount, applied amount and change are stored separately and reconcile                                                                                         |
+| Appointment deposit          | MB WAY deposit already confirmed, remaining balance paid at POS                                      | Only outstanding balance can be captured; total settlement equals appointment due; duplicate deposit/collection rejected                                               |
+| Appointment/POS revenue      | Complete appointment and settle it via POS                                                           | One economic service event in net revenue; no duplicate booking + POS service recognition                                                                              |
+| Appointment products         | Sell catalog products during appointment                                                             | Inventory ledger decrements exact location stock; item/price snapshots preserved                                                                                       |
+| Partial refund               | Refund one line or amount over multiple operations                                                   | Cumulative refunds cannot exceed captured payment; original sale remains traceable                                                                                     |
+| Refund tender                | Refund a card/cash/split-tender sale                                                                 | Refund allocations reconcile to original tender policy and captured amount                                                                                             |
+| Physical return              | Refund without receiving item; receive sellable item; receive damaged item                           | Money refund and stock restock are distinct; only sellable returned goods increase sellable on-hand                                                                    |
+| Void                         | Void an unpaid/unsettled sale vs reverse an already-settled sale                                     | Void and refund have different allowed state transitions; settled payment is never silently erased                                                                     |
+| Discount/override            | Staff exceeds discount/price override limit                                                          | Requires permission, configured ceiling, reason and (when needed) second-person approval                                                                               |
+| Cash session                 | Open float, cash sales/refunds, paid-in/out, close and count                                         | Expected cash = float + cash payments + paid-in − cash refunds − paid-out; variance immutable and attributable                                                         |
+| Cash concurrency             | Two operators attempt incompatible actions on a shared drawer/session                                | Serialized or rejected; no duplicated tender or close                                                                                                                  |
+| Commission                   | Re-submit commission generation or race two requests for same source event                           | One commission per configured source event; rate/base/location snapshots immutable                                                                                     |
+| Commission correction        | Refund/partial refund after commission generation                                                    | Commission adjustment/reversal is explicit and linked; paid commission is not silently rewritten                                                                       |
+| Marketplace                  | Mark order completed without recorded settlement                                                     | Fulfilment status does not add financial revenue                                                                                                                       |
+| Marketplace cancel           | Cancel order with reserved stock                                                                     | Exactly one cancellation/release and one stock return; retries do not duplicate stock                                                                                  |
+| Reporting                    | Compare dashboard, periodic report, CSV/HTML/XLS exports and sale history                            | Same canonical filters and ledger totals; excludes voids and deducts partial/full refunds consistently                                                                 |
+| Pagination                   | Generate reports beyond current 5k/10k/20k limits                                                    | All matching rows included exactly once; stable cursor/order                                                                                                           |
+| Timezone                     | Query daily/weekly close around daylight-saving transitions                                          | Boundaries follow the location IANA timezone; no missing/double-counted records                                                                                        |
+| Retention                    | Archive/delete location, product, appointment or staff identity with historic transactions           | Historic location/product/professional/operator values remain attributable; no cascade deletes operational evidence                                                    |
+| Fiscal integration           | Issue a legally fiscal document through selected provider                                            | Provider's legal/certification requirements, document sequence, ATCUD/QR, status/retry and cancellation flows are verified; internal receipt is never labelled invoice |
 
 #### Release gates
 
@@ -1357,7 +1352,6 @@ Preferred evaluation candidate: organization-level product identity/catalogue (S
 7. **Production rollout:** backup, migration dry-run, reconciliation report, staged rollout/rollback plan and post-deploy verification. No rollout until every release gate has an owner and passing evidence.
 
 This matrix is the acceptance baseline for the POS workstream. It does not mark the audit complete and does not authorize implementation.
-
 
 ### QA and operational reporting consistency checks (2026-12-06)
 
@@ -1379,7 +1373,6 @@ This matrix is the acceptance baseline for the POS workstream. It does not mark 
 
 All user-facing and platform-admin reporting must consume a canonical accounting projection/ledger with explicit event types and amounts: captured payment, refund, refund reversal, void, stock cost, commission liability and tax liability. Fulfilment state, appointment completion and booking counts must remain separate measures from payment settlement. Naming must distinguish gross order value, captured gross payments, refunds, net captured sales and recognized revenue rather than using a generic `revenue` label for mixed operational statuses.
 
-
 ### Payment-like records are domain-specific, not a POS ledger (2026-12-06)
 
 A read-only schema/function scan found no generic merchant payment ledger, cash-session model or refund ledger elsewhere in the live database. Two payment-adjacent structures exist, but neither is a replacement for POS settlement:
@@ -1390,13 +1383,11 @@ A read-only schema/function scan found no generic merchant payment ledger, cash-
 
 Do not reuse or broaden these tables implicitly. The POS needs its own settlement model or a deliberately shared accounting abstraction with explicit domain references, idempotency, location scope, refund semantics and retained snapshots. Keep Silentra's own subscription-payment documents separate from barber-to-customer commerce.
 
-
 ### Current POS customer-document surface (2026-12-06)
 
 A targeted scan of the current POS page, overview, API routes and Portuguese locale strings found no POS invoice/receipt renderer, PDF/download action, browser print action or thermal-printer integration. The `Receipt` component in the checkout/history is only a Lucide icon/section marker; it does not generate a customer document. The current POS is therefore a sales recording/history surface, not a document-emission solution.
 
 This distinction matters for the redesign: adding a printable or shareable customer-facing "receipt" is a new product capability and must pass the fiscal classification in the Portugal boundary above before release. The initial redesign can keep detailed sale views internal to authenticated staff while the operator opens the barber's existing fiscal invoicing system/provider for customer documents. Do not silently add an unverified PDF, print template or email attachment as part of the visual redesign.
-
 
 ### Effective SQL grants and default-privilege gap (2026-12-06)
 
@@ -1407,6 +1398,7 @@ A direct, read-only check of `has_table_privilege`, `pg_class.relacl`, `pg_defau
 For each of `pos_transactions`, `pos_transaction_items`, `inventory_products` and `inventory_movements`, both PostgreSQL roles `anon` and `authenticated` currently have table-level `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `REFERENCES`, `TRIGGER` and `TRUNCATE` privileges according to `has_table_privilege`. The table owner is `postgres`. RLS is enabled, but `FORCE ROW LEVEL SECURITY` is false.
 
 The effective policies on these four tables are:
+
 - `authenticated`: tenant-scoped `SELECT` policy only (plus the restrictive MFA policy).
 - `anon`: no applicable RLS policy.
 - no permissive `INSERT`, `UPDATE` or `DELETE` policy for client roles.
@@ -1431,20 +1423,19 @@ This is still a finding, not a production remediation. No grants, default privil
 
 Reference: [PostgreSQL documentation — Row Security Policies](https://www.postgresql.org/docs/current/ddl-rowsecurity.html) states that normal row operations are policy-gated but `TRUNCATE` and `REFERENCES` are not subject to row security.
 
-
 ### Public-schema privilege exposure scope (95-table scan, 2026-12-06)
 
 The ACL follow-up was expanded from the four POS/inventory tables to every base/partitioned table in the live `public` schema. This remains a read-only check.
 
-| Metric | Live result |
-|---|---:|
-| Public base/partitioned tables | 95 |
-| Tables where `anon` has `TRUNCATE` | 32 |
-| Tables where `authenticated` has `TRUNCATE` | 34 |
-| Tables where `anon` has at least one INSERT/UPDATE/DELETE grant | 31 |
-| Tables where `authenticated` has at least one INSERT/UPDATE/DELETE grant | 35 |
-| Tables with RLS enabled | 95 |
-| Tables with FORCE RLS | 0 |
+| Metric                                                                   | Live result |
+| ------------------------------------------------------------------------ | ----------: |
+| Public base/partitioned tables                                           |          95 |
+| Tables where `anon` has `TRUNCATE`                                       |          32 |
+| Tables where `authenticated` has `TRUNCATE`                              |          34 |
+| Tables where `anon` has at least one INSERT/UPDATE/DELETE grant          |          31 |
+| Tables where `authenticated` has at least one INSERT/UPDATE/DELETE grant |          35 |
+| Tables with RLS enabled                                                  |          95 |
+| Tables with FORCE RLS                                                    |           0 |
 
 The high-risk table-name scan confirms that this extends beyond POS to business-critical records, including (non-exhaustive): `appointments`, `commissions`, `locations`, `location_members`, `professionals`, `services`, `shops`, `users`, `marketplace_orders`, `marketplace_order_items`, `marketplace_order_events`, `inventory_products`, `inventory_movements`, `pos_transactions`, `pos_transaction_items`, `customer_segments`, `customer_tags`, `customer_tag_assignments`, `customers`, `automation_rules`, `automation_runs`, `marketing_campaigns` and `subscription_requests`.
 
@@ -1464,7 +1455,6 @@ This finding now belongs to the cross-platform database-security workstream, not
 6. Roll out in a dedicated security migration after staging validation and a complete dependency map; this audit has not executed any revoke or default-privilege change.
 
 PostgreSQL documents that row policies apply to normal row reads/writes, but operations applying to the entire table such as `TRUNCATE` and `REFERENCES` are not subject to RLS: [Row Security Policies](https://www.postgresql.org/docs/current/ddl-rowsecurity.html). This explains why the present grants matter despite all 95 tables reporting RLS enabled.
-
 
 ### POS navigation and operational surface audit (2026-12-06)
 
@@ -1498,7 +1488,6 @@ Navigation must be responsive and role-aware. A cashier should land directly in 
 
 **No UI routes/components or API handlers were modified in this audit.**
 
-
 ### Stripe and merchant payment-provider boundary (2026-12-06)
 
 A repository search and route inspection confirmed that the current Stripe integration is for **Silentra's own B2B plan subscriptions**, not for a barbershop collecting money from its customer.
@@ -1511,7 +1500,6 @@ A repository search and route inspection confirmed that the current Stripe integ
 - Marketplace order creation records fulfilment and amount but has no tender/payment provider record. The email says the shop handles payment questions directly.
 
 Therefore, the POS architecture must treat payment capture/integration as a separate product capability from the existing Silentra subscription billing integration. It must not reuse Silentra's platform subscription Stripe customer or Checkout session as the barbershop merchant account. An integration decision must explicitly cover merchant onboarding/connected-account ownership, supported Portuguese payment methods, capture/refund webhooks, idempotency, settlement timing, fee reporting, provider outage recovery and reconciliation. The POS must continue to support accurately recorded external/manual tenders as a distinct state until a merchant payment provider is integrated; a method label alone must never imply provider-confirmed settlement.
-
 
 ### Marketplace retry safety and order idempotency (2026-12-06)
 
@@ -1527,12 +1515,12 @@ Apply the same replay-safe pattern required by POS: client-generated stable requ
 
 This requirement is shared by POS checkout and public Marketplace order creation, even though their payment/fulfilment states remain distinct.
 
-
 ### Marketplace order location assignment gap (2026-12-06)
 
 A live `information_schema.columns` and FK scan confirms that neither `marketplace_orders` nor `marketplace_order_items` has `location_id`. The order is scoped only by `barbershop_id`; its item links to the organization-wide inventory product. There is no fulfillment-location assignment, pickup-location identity, origin warehouse snapshot or location-level operator attribution.
 
 This is a material gap for Enterprise:
+
 - Marketplace order creation decrements the product's shared `stock_quantity` without resolving which branch supplied the item.
 - Pickup orders cannot be attributed to the location where the customer will collect.
 - Delivery orders cannot identify the branch/warehouse responsible for reservation, packing and dispatch.
@@ -1540,6 +1528,7 @@ This is a material gap for Enterprise:
 - A location-specific stock model must not introduce a guess-based branch selection. Order creation must resolve an explicit pickup location or a deterministic fulfillment origin under a documented organization policy, and persist the assignment in the order before reserving stock.
 
 Target requirements:
+
 1. Add a validated fulfillment location/warehouse reference to every Enterprise Marketplace order; retain organization-level tenant ownership.
 2. For pickup, customer selects an active public pickup location; the location page or direct location URL may preselect it. For delivery, apply a tenant-defined fulfillment rule (explicit location, central warehouse, or deterministic eligible-stock selection) and store the chosen origin before stock reservation. Never silently decrement stock from an arbitrary branch.
 3. Lock and decrement the stock balance at the chosen location in the same transaction that creates the order and its item snapshots. If an order spans locations, either split it into explicit fulfillment groups or reject it; do not aggregate branch stock invisibly.
@@ -1548,7 +1537,6 @@ Target requirements:
 6. Keep fulfillment states separate from tender/settlement state; a location assignment and a completed delivery still do not prove captured payment.
 
 The public Marketplace remains one organization storefront/brand identity; the order's fulfillment location is an operational assignment, not a second SEO identity.
-
 
 ### POS action permissions and catalogue authorization mismatch (2026-12-06)
 
@@ -1583,7 +1571,6 @@ Separate feature entitlements from action permissions and location scope:
 
 **No team permission, API, route, table, function or production row was changed by this audit.**
 
-
 #### Legacy permission fallback can be shadowed by canonical member saves
 
 The permission resolver uses canonical `barbershop_member_permissions` when a row exists and consults legacy `staff_permissions` only when the canonical row does not exist. The normal TeamMembersManager GET merges a fixed set of 13 visible permissions into each member object; it does not display `pos`, `inventory` or `commissions`. Its Save posts that visible object to `update_barbershop_member`, which upserts/replaces the canonical JSONB permission object for the user.
@@ -1592,7 +1579,6 @@ Consequently, if a legacy member has a `staff_permissions` allow for POS/invento
 
 The live database currently has 0 rows in both permission tables, so no production user is affected by this fallback-shadowing condition today. It must nevertheless be included in the migration/backfill plan: read both stores, resolve conflicts explicitly, migrate to one canonical action model and then disable legacy fallback only after QA proves effective permissions are preserved.
 
-
 #### Legacy advanced-permissions API has different governance
 
 The legacy `/api/enterprise/permissions` PUT route gates access with `requireModuleContext('advanced_permissions', 'team')`, then directly upserts a target user's legacy `staff_permissions` row. It does not itself enforce the owner-only rule used by the hardened `update_barbershop_member` RPC. A non-owner who has the `team` permission and Enterprise entitlement can therefore write legacy grants for another same-tenant member through this API. This may have been intended as delegated advanced-permission administration, but it is a different governance rule and storage path from the owner-only canonical editor.
@@ -1600,7 +1586,6 @@ The legacy `/api/enterprise/permissions` PUT route gates access with `requireMod
 The route accepts `pos`, `inventory` and `commissions` values. Because the current access resolver only uses legacy grants when the target has no canonical `barbershop_member_permissions` row, a legacy grant may or may not take effect depending on whether that target already has a canonical row. This is inconsistent and must not be left as an implicit permission escalation/assignment mechanism.
 
 Required design decision: define whether high-risk commerce permissions are owner-only, delegated to explicitly authorized admins, or require two-person approval. Then enforce that same policy in one server API/RPC and persist one canonical action model. A team-read/manage permission must not implicitly mean authority to grant refunds, price overrides, stock transfers or financial exports.
-
 
 #### Browser checkout reads bypass the POS action gate
 
@@ -1611,17 +1596,18 @@ The live RLS policy `inventory_products_staff_read` permits authenticated reads 
 The services table is separately exposed by an intentionally broad public SELECT policy; that is a distinct public-catalogue/tenant-scope concern already tracked under the service-visibility audit, and must not be conflated with POS access. The `users` table policies are more restricted and require self, client/agenda, or team-related permissions; no broad client list access is inferred from this POS query.
 
 Required remediation:
+
 - Make POS page and tab visibility resolve both Enterprise entitlement and the current member's `pos` action permission.
 - Move the checkout's catalogue/client reads behind an authorized server loader or add narrowly scoped RLS read policies that explicitly enforce action and location access.
 - Define whether a cashier may read product identity/prices but not stock/cost, or whether the same permission protects all stock quantities. Avoid returning cost/margin fields to checkout roles unless required.
 - Add an RLS/Data API test for an authenticated tenant member without POS/inventory access attempting to select product rows, alongside a positive allowed-cashier test.
-
 
 ## Estado atualizado — auditoria de integração externa (2026-12-12)
 
 A implementação de localização evoluiu desde as observações iniciais deste documento. A migration `20261208240000_location_booking_availability.sql` e as rotas atuais já acrescentam `appointments.location_id`, catálogo e profissionais filtrados por localização e criação através de `create_booking_atomic_for_location`. A página pública também passa `locationId` no fluxo de reserva. As notas históricas das secções A–C acima devem ser lidas como diagnóstico anterior, não como estado atual.
 
 A nova auditoria está em `docs/architecture/enterprise-website-booking-integration-audit.md`. A decisão mantém-se: loader + iframe cross-origin, API pública de escrita adiada. A branch acrescenta o registo Enterprise `booking_integrations` e endpoints de gestão autenticados; não publica ainda loader, iframe runtime, CORS/Origin handshake ou CSP dinâmica. O snippet documentado não deve ser instalado até esses gates estarem concluídos.
+
 ## Professional service capabilities
 
 The Advanced Team Scheduling implementation introduces an optional organization-level mapping between a professional and the active services they can perform.

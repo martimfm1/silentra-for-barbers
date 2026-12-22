@@ -335,7 +335,9 @@ async function GET__unobserved(request: Request) {
         if (!checkoutSessionId) {
           recentStripeAccountRecoveryChecks.set(barbershopId, Date.now());
           while (recentStripeAccountRecoveryChecks.size > 500) {
-            const oldestKey = recentStripeAccountRecoveryChecks.keys().next().value;
+            const oldestKey = recentStripeAccountRecoveryChecks
+              .keys()
+              .next().value;
             if (oldestKey === undefined) break;
             recentStripeAccountRecoveryChecks.delete(oldestKey);
           }

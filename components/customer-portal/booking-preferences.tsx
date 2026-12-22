@@ -21,7 +21,8 @@ const EMPTY_PREFERENCES: Preferences = {
 };
 
 export function CustomerBookingPreferences() {
-  const [preferences, setPreferences] = useState<Preferences>(EMPTY_PREFERENCES);
+  const [preferences, setPreferences] =
+    useState<Preferences>(EMPTY_PREFERENCES);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -36,7 +37,9 @@ export function CustomerBookingPreferences() {
       .then(async (response) => {
         const data = await response.json().catch(() => ({}));
         if (!response.ok)
-          throw new Error(data.error || 'Não foi possível carregar as preferências.');
+          throw new Error(
+            data.error || 'Não foi possível carregar as preferências.',
+          );
         return data as Partial<Preferences>;
       })
       .then((data) => {
@@ -87,7 +90,9 @@ export function CustomerBookingPreferences() {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok)
-        throw new Error(data.error || 'Não foi possível guardar as preferências.');
+        throw new Error(
+          data.error || 'Não foi possível guardar as preferências.',
+        );
       setPreferences((current) => ({
         ...current,
         email: data.email ?? current.email,
@@ -115,8 +120,8 @@ export function CustomerBookingPreferences() {
         className="flex min-h-24 items-center justify-center gap-2 text-base text-zinc-300"
         role="status"
       >
-        <Loader2 className="size-5 animate-spin" aria-hidden="true" />
-        A carregar os teus dados…
+        <Loader2 className="size-5 animate-spin" aria-hidden="true" />A carregar
+        os teus dados…
       </div>
     );
   }
@@ -127,7 +132,8 @@ export function CustomerBookingPreferences() {
   return (
     <div className="space-y-5">
       <p className="text-base leading-6 text-zinc-300">
-        Guarda os teus dados uma vez. Nas próximas marcações, o formulário pode ficar preenchido automaticamente.
+        Guarda os teus dados uma vez. Nas próximas marcações, o formulário pode
+        ficar preenchido automaticamente.
       </p>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -199,7 +205,8 @@ export function CustomerBookingPreferences() {
           {preferences.email || 'Não disponível'}
         </p>
         <p className="mt-1 text-sm leading-5 text-zinc-400">
-          O email é confirmado através da tua sessão e não precisa de ser preenchido em cada reserva.
+          O email é confirmado através da tua sessão e não precisa de ser
+          preenchido em cada reserva.
         </p>
       </div>
 
@@ -218,7 +225,11 @@ export function CustomerBookingPreferences() {
         )}
         {saving ? 'A guardar…' : saved ? 'Guardado' : 'Guardar dados'}
       </button>
-      <p className="text-sm leading-5 text-zinc-400" role="status" aria-live="polite">
+      <p
+        className="text-sm leading-5 text-zinc-400"
+        role="status"
+        aria-live="polite"
+      >
         {saved
           ? 'As tuas preferências estão guardadas.'
           : 'Os teus dados só são usados para facilitar as tuas marcações.'}

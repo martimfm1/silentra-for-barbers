@@ -39,7 +39,11 @@ function escapeHtml(value: string): string {
   );
 }
 
-function formatBookingDate(value: string, language: 'pt' | 'en', timeZone = 'Europe/Lisbon'): string {
+function formatBookingDate(
+  value: string,
+  language: 'pt' | 'en',
+  timeZone = 'Europe/Lisbon',
+): string {
   return new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : 'pt-PT', {
     dateStyle: 'long',
     timeZone,
@@ -153,13 +157,19 @@ export async function notifyBarbersOfNewBooking(
       .select('user_id')
       .eq('location_id', input.locationId);
     if (locationMembersError) {
-      console.error('[BARBER_BOOKING_NOTIFICATION_LOCATION_SCOPE_FAILED]', locationMembersError.code ?? 'UNKNOWN');
+      console.error(
+        '[BARBER_BOOKING_NOTIFICATION_LOCATION_SCOPE_FAILED]',
+        locationMembersError.code ?? 'UNKNOWN',
+      );
       uniqueRecipients = [];
     } else {
-      const localMemberIds = new Set((locationMembers ?? []).map((member) => member.user_id));
-      uniqueRecipients = uniqueRecipients.filter((recipient) =>
-        localMemberIds.has(recipient.userId) ||
-        recipient.userId === assignedProfessionalUserId,
+      const localMemberIds = new Set(
+        (locationMembers ?? []).map((member) => member.user_id),
+      );
+      uniqueRecipients = uniqueRecipients.filter(
+        (recipient) =>
+          localMemberIds.has(recipient.userId) ||
+          recipient.userId === assignedProfessionalUserId,
       );
     }
   }
@@ -195,13 +205,28 @@ export async function notifyBarbersOfNewBooking(
     [isEnglish ? 'Email' : 'Email', input.customerEmail],
     [isEnglish ? 'Service' : 'Serviço', input.serviceName],
     ...(input.seriesCount && input.seriesCount > 1
-      ? [[isEnglish ? 'Recurring series' : 'Série recorrente', String(input.seriesCount)] as [string, string]]
+      ? [
+          [
+            isEnglish ? 'Recurring series' : 'Série recorrente',
+            String(input.seriesCount),
+          ] as [string, string],
+        ]
       : []),
     ...(input.locationName
-      ? [[isEnglish ? 'Location' : 'Localização', input.locationName] as [string, string]]
+      ? [
+          [isEnglish ? 'Location' : 'Localização', input.locationName] as [
+            string,
+            string,
+          ],
+        ]
       : []),
     ...(input.locationAddress
-      ? [[isEnglish ? 'Address' : 'Morada', input.locationAddress] as [string, string]]
+      ? [
+          [isEnglish ? 'Address' : 'Morada', input.locationAddress] as [
+            string,
+            string,
+          ],
+        ]
       : []),
     [isEnglish ? 'Date' : 'Data', date],
     [isEnglish ? 'Time' : 'Hora', input.time],
@@ -258,15 +283,19 @@ export async function notifyBarbersOfNewBooking(
       barbershopId: input.barbershopId,
       appointmentId: input.appointmentId,
       channel: 'email',
-      type: input.status === 'confirmed' ? 'booking_confirmation' : 'booking_request',
+      type:
+        input.status === 'confirmed'
+          ? 'booking_confirmation'
+          : 'booking_request',
       provider: 'brevo',
-      status: emailRecipients.length === 0
-        ? 'no_recipient'
-        : emailSent === emailRecipients.length
-          ? 'accepted'
-          : emailSent > 0
-            ? 'partial'
-            : 'failed',
+      status:
+        emailRecipients.length === 0
+          ? 'no_recipient'
+          : emailSent === emailRecipients.length
+            ? 'accepted'
+            : emailSent > 0
+              ? 'partial'
+              : 'failed',
       attemptedCount: emailRecipients.length,
       sentCount: emailSent,
       failedCount: emailRecipients.length - emailSent,
@@ -289,10 +318,14 @@ export async function notifyBarbersOfNewBooking(
           input.locationName,
           input.locationAddress,
           input.seriesCount && input.seriesCount > 1
-            ? (isEnglish ? `Series of ${input.seriesCount} bookings` : `Série de ${input.seriesCount} marcações`)
+            ? isEnglish
+              ? `Series of ${input.seriesCount} bookings`
+              : `Série de ${input.seriesCount} marcações`
             : null,
           `${date} · ${input.time}`,
-        ].filter(Boolean).join(' · '),
+        ]
+          .filter(Boolean)
+          .join(' · '),
         url: '/dashboard/agenda',
         tag: `booking-${input.appointmentId}`,
       },
@@ -302,15 +335,19 @@ export async function notifyBarbersOfNewBooking(
       barbershopId: input.barbershopId,
       appointmentId: input.appointmentId,
       channel: 'push',
-      type: input.status === 'confirmed' ? 'booking_confirmation' : 'booking_request',
+      type:
+        input.status === 'confirmed'
+          ? 'booking_confirmation'
+          : 'booking_request',
       provider: 'web_push',
-      status: pushAttempted === 0
-        ? 'no_subscriptions'
-        : pushResult.failed === 0
-          ? 'accepted'
-          : pushResult.sent > 0
-            ? 'partial'
-            : 'failed',
+      status:
+        pushAttempted === 0
+          ? 'no_subscriptions'
+          : pushResult.failed === 0
+            ? 'accepted'
+            : pushResult.sent > 0
+              ? 'partial'
+              : 'failed',
       attemptedCount: pushAttempted,
       sentCount: pushResult.sent,
       failedCount: pushResult.failed,
@@ -321,7 +358,10 @@ export async function notifyBarbersOfNewBooking(
       barbershopId: input.barbershopId,
       appointmentId: input.appointmentId,
       channel: 'push',
-      type: input.status === 'confirmed' ? 'booking_confirmation' : 'booking_request',
+      type:
+        input.status === 'confirmed'
+          ? 'booking_confirmation'
+          : 'booking_request',
       provider: 'web_push',
       status: 'failed',
       attemptedCount: uniqueRecipients.length,

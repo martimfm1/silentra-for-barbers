@@ -34,9 +34,10 @@ export function getReservedAppointmentMinutes(
   );
 
   const serviceBuffer = finiteNumber(service?.buffer_minutes, 0);
-  const snapshotBuffer = appointment.buffer_minutes == null
-    ? serviceBuffer
-    : finiteNumber(appointment.buffer_minutes, serviceBuffer);
+  const snapshotBuffer =
+    appointment.buffer_minutes == null
+      ? serviceBuffer
+      : finiteNumber(appointment.buffer_minutes, serviceBuffer);
   const buffer = Math.min(Math.max(Math.round(snapshotBuffer), 0), 120);
 
   return duration + buffer;

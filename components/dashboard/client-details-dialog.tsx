@@ -134,7 +134,7 @@ function statusLabel(status: string, t: (key: string) => string) {
     cancelled: 'common.cancelled',
   };
   const key = statusKeys[status];
-  return key ? t(key) : (status === 'no_show' ? 'Falta' : 'Atualizada');
+  return key ? t(key) : status === 'no_show' ? 'Falta' : 'Atualizada';
 }
 
 export function ClientDetailsDialog({
@@ -219,9 +219,13 @@ export function ClientDetailsDialog({
           ]);
 
           if (!controller.signal.aborted) {
-            setAvailableTags(tagsResult.status === 'fulfilled' ? tagsResult.value : []);
+            setAvailableTags(
+              tagsResult.status === 'fulfilled' ? tagsResult.value : [],
+            );
             setMarketingPreference(
-              preferenceResult.status === 'fulfilled' ? preferenceResult.value : null,
+              preferenceResult.status === 'fulfilled'
+                ? preferenceResult.value
+                : null,
             );
           }
         }
@@ -383,7 +387,16 @@ export function ClientDetailsDialog({
             role="status"
             aria-label={t('crmDetail.loadingClient')}
           >
-            <div className="w-full space-y-3" role="status" aria-label={t('crmDetail.loadingClient')}><Skeleton className="h-5 w-44" /><Skeleton className="h-4 w-full" /><Skeleton className="h-24 w-full rounded-xl" /><Skeleton className="h-10 w-2/3 rounded-xl" /></div>
+            <div
+              className="w-full space-y-3"
+              role="status"
+              aria-label={t('crmDetail.loadingClient')}
+            >
+              <Skeleton className="h-5 w-44" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-24 w-full rounded-xl" />
+              <Skeleton className="h-10 w-2/3 rounded-xl" />
+            </div>
           </div>
         ) : error ? (
           <div
@@ -396,9 +409,7 @@ export function ClientDetailsDialog({
               variant="outline"
               size="sm"
               className="min-h-10 shrink-0 border-red-400/25 text-red-100 hover:bg-red-500/10"
-              onClick={() =>
-                setLoadRetryKey((current) => current + 1)
-              }
+              onClick={() => setLoadRetryKey((current) => current + 1)}
             >
               {locale === 'pt' ? 'Tentar novamente' : 'Try again'}
             </Button>
@@ -555,11 +566,15 @@ export function ClientDetailsDialog({
                               {appointment.payment_method ? (
                                 <p className="mt-1 text-xs text-zinc-500">
                                   {appointment.payment_method === 'cash'
-                                    ? (locale === 'pt' ? 'Dinheiro' : 'Cash')
+                                    ? locale === 'pt'
+                                      ? 'Dinheiro'
+                                      : 'Cash'
                                     : appointment.payment_method === 'mbway'
                                       ? 'MB WAY'
                                       : appointment.payment_method === 'card'
-                                        ? (locale === 'pt' ? 'Cartão' : 'Card')
+                                        ? locale === 'pt'
+                                          ? 'Cartão'
+                                          : 'Card'
                                         : null}
                                 </p>
                               ) : null}
@@ -682,7 +697,8 @@ export function ClientDetailsDialog({
                             : 'No active permission'}
                       </p>
                     </div>
-                    {marketingPreference.active && marketingPreference.consentedAt ? (
+                    {marketingPreference.active &&
+                    marketingPreference.consentedAt ? (
                       <p className="text-xs text-zinc-500">
                         {locale === 'pt' ? 'Registada em' : 'Recorded on'}{' '}
                         {formatDate(marketingPreference.consentedAt, locale)}
@@ -720,7 +736,10 @@ export function ClientDetailsDialog({
                             onChange={(event) =>
                               setMarketingConsentConfirmed(event.target.checked)
                             }
-                            disabled={!marketingPreference.email || savingMarketingPreference}
+                            disabled={
+                              !marketingPreference.email ||
+                              savingMarketingPreference
+                            }
                             className="mt-0.5 size-4 shrink-0 accent-emerald-500"
                           />
                           <span>
@@ -793,9 +812,10 @@ export function ClientDetailsDialog({
                           style={{
                             color: tag.color || undefined,
                             borderColor: tag.color || 'rgba(255,255,255,0.12)',
-                            backgroundColor: tag.color && /^#[0-9a-fA-F]{6}$/.test(tag.color)
-                              ? `${tag.color}18`
-                              : 'rgba(255,255,255,0.04)',
+                            backgroundColor:
+                              tag.color && /^#[0-9a-fA-F]{6}$/.test(tag.color)
+                                ? `${tag.color}18`
+                                : 'rgba(255,255,255,0.04)',
                           }}
                         >
                           {tag.name}
@@ -880,7 +900,6 @@ export function ClientDetailsDialog({
                   ) : null}
                 </CardContent>
               </Card>
-
             </aside>
           </div>
         ) : null}

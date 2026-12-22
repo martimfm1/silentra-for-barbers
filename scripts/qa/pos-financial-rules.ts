@@ -165,16 +165,17 @@ assert.throws(
   /remaining sold quantity/,
 );
 assert.throws(
-  () => calculateItemRefundPreview(31, 3, [
-    {
-      id: '00000000-0000-0000-0000-000000000001',
-      quantity: 2,
-      total: 20,
-      returnedQuantity: 0,
-      returnedAmount: 0,
-      returnQuantity: 1,
-    },
-  ]),
+  () =>
+    calculateItemRefundPreview(31, 3, [
+      {
+        id: '00000000-0000-0000-0000-000000000001',
+        quantity: 2,
+        total: 20,
+        returnedQuantity: 0,
+        returnedAmount: 0,
+        returnQuantity: 1,
+      },
+    ]),
   /do not match/,
 );
 
@@ -243,11 +244,14 @@ assert.throws(
   /method is invalid/,
 );
 assert.throws(
-  () => calculatePaymentSplit(0, [
-    { method: 'cash', amount: 1 },
-    { method: 'card', amount: 0 },
-  ]),
+  () =>
+    calculatePaymentSplit(0, [
+      { method: 'cash', amount: 1 },
+      { method: 'card', amount: 0 },
+    ]),
   /positive sale total/,
 );
 
-console.log('POS financial rules QA passed: line rounding, discount caps, split tender, cash close and refund limits.');
+console.log(
+  'POS financial rules QA passed: line rounding, discount caps, split tender, cash close and refund limits.',
+);

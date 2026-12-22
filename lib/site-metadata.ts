@@ -52,7 +52,9 @@ export const guestMetadata: Metadata = {
       ? { google: process.env.GOOGLE_SITE_VERIFICATION.trim() }
       : {}),
     ...(process.env.BING_SITE_VERIFICATION?.trim()
-      ? { other: { 'msvalidate.01': process.env.BING_SITE_VERIFICATION.trim() } }
+      ? {
+          other: { 'msvalidate.01': process.env.BING_SITE_VERIFICATION.trim() },
+        }
       : {}),
   },
 

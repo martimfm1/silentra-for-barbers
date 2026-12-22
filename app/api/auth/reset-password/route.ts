@@ -3,7 +3,10 @@ import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { readJsonObject } from '@/lib/security/request-validation';
-import { isStrongPassword, PASSWORD_POLICY_MESSAGE } from '@/lib/security/password-policy';
+import {
+  isStrongPassword,
+  PASSWORD_POLICY_MESSAGE,
+} from '@/lib/security/password-policy';
 import { revokeCustomerPortalSessionsForAuthUser } from '@/lib/customer-booking-portal';
 
 async function POST__unobserved(request: Request) {
@@ -85,7 +88,10 @@ async function POST__unobserved(request: Request) {
         revokeError instanceof Error ? revokeError.name : 'unknown',
       );
       return NextResponse.json(
-        { error: 'A palavra-passe foi atualizada, mas não foi possível terminar as outras sessões. Contacta o suporte.' },
+        {
+          error:
+            'A palavra-passe foi atualizada, mas não foi possível terminar as outras sessões. Contacta o suporte.',
+        },
         { status: 503, headers: { 'Cache-Control': 'no-store' } },
       );
     }

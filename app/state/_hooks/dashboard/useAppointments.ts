@@ -197,7 +197,10 @@ export function useAppointments(
           );
           return false;
         }
-        if (manualEmail.trim() && !CUSTOMER_EMAIL_PATTERN.test(manualEmail.trim())) {
+        if (
+          manualEmail.trim() &&
+          !CUSTOMER_EMAIL_PATTERN.test(manualEmail.trim())
+        ) {
           toast.error(
             locale === 'en'
               ? 'Enter a valid customer email address.'
@@ -242,23 +245,25 @@ export function useAppointments(
           );
           return false;
         }
-        const createPayloads = generatedDates.dates.map((bookingDate, index) => ({
-          barbershop_id: barbershopId,
-          recurrence_series_id: recurrenceSeriesId,
-          date_hour: zonedInstants[index]!.toISOString(),
-          status: 'pending' as const,
-          client_id: clientId || null,
-          service_id: serviceId,
-          professional_id: professionalId,
-          location_id: locationId || null,
-          local_date: bookingDate,
-          local_time: time,
-          time_zone: timeZone,
-          manual_name: manualName || null,
-          manual_phone: manualPhone || null,
-          manual_email: manualEmail.trim().toLowerCase() || null,
-          manual_birth_date: birthDate || null,
-        }));
+        const createPayloads = generatedDates.dates.map(
+          (bookingDate, index) => ({
+            barbershop_id: barbershopId,
+            recurrence_series_id: recurrenceSeriesId,
+            date_hour: zonedInstants[index]!.toISOString(),
+            status: 'pending' as const,
+            client_id: clientId || null,
+            service_id: serviceId,
+            professional_id: professionalId,
+            location_id: locationId || null,
+            local_date: bookingDate,
+            local_time: time,
+            time_zone: timeZone,
+            manual_name: manualName || null,
+            manual_phone: manualPhone || null,
+            manual_email: manualEmail.trim().toLowerCase() || null,
+            manual_birth_date: birthDate || null,
+          }),
+        );
         const result =
           createPayloads.length === 1
             ? await appointmentService.create(createPayloads[0])
@@ -392,7 +397,11 @@ export function useAppointments(
           { method: 'POST', cache: 'no-store' },
         );
         const result = await response.json().catch(() => null);
-        if (!response.ok || result?.success !== true || result?.emailSent !== true) {
+        if (
+          !response.ok ||
+          result?.success !== true ||
+          result?.emailSent !== true
+        ) {
           if (result?.emailSkipped === true) {
             throw new Error(
               locale === 'en'
@@ -441,8 +450,7 @@ export function useAppointments(
           toast.success(t('agenda.bookingConfirmedEmailSent'));
         else if (result.emailError)
           toast.warning(t('agenda.bookingConfirmedEmailFailed'));
-        else
-          toast.success(t('agenda.bookingConfirmedNoEmail'));
+        else toast.success(t('agenda.bookingConfirmedNoEmail'));
         await onRefreshData();
         return true;
       } catch (error) {
@@ -518,8 +526,14 @@ export function useAppointments(
     async (e?: React.SyntheticEvent) => {
       if (e && 'preventDefault' in e) e.preventDefault();
       if (!barbershopId) return false;
-      const { professional_id, location_id, start_date, start_time, end_time, reason } =
-        blockFormData;
+      const {
+        professional_id,
+        location_id,
+        start_date,
+        start_time,
+        end_time,
+        reason,
+      } = blockFormData;
       if (!professional_id || !start_date || !start_time || !end_time) {
         toast.error('Por favor, seleciona uma data válida para o bloqueio.');
         return false;
@@ -539,7 +553,9 @@ export function useAppointments(
           const databaseError = error as Error & { code?: string };
           if (
             databaseError.code === '23P01' ||
-            databaseError.message.includes('SCHEDULE_BLOCK_OVERLAPS_APPOINTMENT')
+            databaseError.message.includes(
+              'SCHEDULE_BLOCK_OVERLAPS_APPOINTMENT',
+            )
           ) {
             toast.error(
               locale === 'en'
@@ -583,21 +599,33 @@ export function useAppointments(
         reason,
       } = blockFormData;
 
-      if (!professional_id || !isValidDateValue(start_date) || !start_time || !end_time) {
+      if (
+        !professional_id ||
+        !isValidDateValue(start_date) ||
+        !start_time ||
+        !end_time
+      ) {
         toast.error(t('agenda.blockFieldsRequired'));
         return false;
       }
 
-      const [startHour, startMinute] = start_time.slice(0, 5).split(':').map(Number);
+      const [startHour, startMinute] = start_time
+        .slice(0, 5)
+        .split(':')
+        .map(Number);
       const [endHour, endMinute] = end_time.slice(0, 5).split(':').map(Number);
       const startMinutes = startHour * 60 + startMinute;
       const endMinutes = endHour * 60 + endMinute;
       if (
         ![startHour, startMinute, endHour, endMinute].every(Number.isInteger) ||
-        startHour < 0 || startHour > 23 ||
-        endHour < 0 || endHour > 23 ||
-        startMinute < 0 || startMinute > 59 ||
-        endMinute < 0 || endMinute > 59 ||
+        startHour < 0 ||
+        startHour > 23 ||
+        endHour < 0 ||
+        endHour > 23 ||
+        startMinute < 0 ||
+        startMinute > 59 ||
+        endMinute < 0 ||
+        endMinute > 59 ||
         endMinutes <= startMinutes
       ) {
         toast.error(t('agenda.blockInvalidTimeRange'));
@@ -618,7 +646,9 @@ export function useAppointments(
           const databaseError = error as Error & { code?: string };
           if (
             databaseError.code === '23P01' ||
-            databaseError.message.includes('SCHEDULE_BLOCK_OVERLAPS_APPOINTMENT')
+            databaseError.message.includes(
+              'SCHEDULE_BLOCK_OVERLAPS_APPOINTMENT',
+            )
           ) {
             toast.error(t('agenda.blockUpdateConflict'));
             return false;

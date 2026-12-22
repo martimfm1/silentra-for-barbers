@@ -241,7 +241,6 @@ assert.match(
   'The combined resolver must not be executable by public or authenticated roles.',
 );
 
-
 assert.match(
   supabaseProxy,
   /supabase\.auth\.getClaims\(\)/,
@@ -272,7 +271,6 @@ assert.match(
   /cron\.unschedule\('silentra-booking-waitlist-offers'\)[\s\S]*cron\.unschedule\('silentra-marketing'\)[\s\S]*cron\.unschedule\('silentra-booking-automation-outbox'/,
   'Cron rescheduling should replace existing jobs rather than duplicate them.',
 );
-
 
 assert.match(
   idleReminderDispatchMigration,
@@ -331,7 +329,7 @@ assert.match(
   'An explicit checkout session should still be reconciled immediately.',
 );
 assert.ok(
-  !pricingSection.includes("useLanguage") &&
+  !pricingSection.includes('useLanguage') &&
     !pricingSection.includes('createClient') &&
     pricingSection.includes('<PricingCta'),
   'Pricing content should stay server-rendered with isolated client billing actions.',
@@ -351,16 +349,56 @@ assert.match(
   /fetch\('\/api\/stripe\/subscription'/,
   'Authenticated pricing visitors should still load their billing context.',
 );
-assert.doesNotMatch(menuIcon, /motion\/react|motion\./, 'Menu icon must not ship the animation runtime.');
-assert.match(menuIcon, /menu-icon__line--top/, 'Menu icon must use the CSS transition contract.');
-assert.doesNotMatch(languageSwitcher, /motion\/react|AnimatePresence|<motion\./, 'Language switcher must not ship the animation runtime.');
-assert.match(languageSwitcher, /language-switcher-dropdown-enter/, 'Language dropdown must retain its CSS entrance class.');
-assert.doesNotMatch(siteNavbar, /from ['"]@\/lib\/supabase\/client['"]/, 'Navbar must not statically import the Supabase SDK.');
-assert.match(siteNavbar, /import\(['"]@\/lib\/supabase\/client['"]\)/, 'Navbar must load Supabase dynamically.');
-assert.doesNotMatch(siteNavbar, /from ['"]@\/components\/pwa-install-button['"]/, 'Navbar must not statically import the PWA guide.');
-assert.match(siteNavbar, /dynamic\([\s\S]*pwa-install-button/, 'PWA guide must be loaded on demand.');
-assert.match(menuIcon, /menu-icon__line--top[\s\S]*rotate-45[\s\S]*duration-100 ease-out/, 'Menu icon must use the 100ms CSS rotation transition.');
-assert.match(responsiveStyles, /prefers-reduced-motion: reduce/, 'Public navigation CSS must respect reduced-motion preferences.');
+assert.doesNotMatch(
+  menuIcon,
+  /motion\/react|motion\./,
+  'Menu icon must not ship the animation runtime.',
+);
+assert.match(
+  menuIcon,
+  /menu-icon__line--top/,
+  'Menu icon must use the CSS transition contract.',
+);
+assert.doesNotMatch(
+  languageSwitcher,
+  /motion\/react|AnimatePresence|<motion\./,
+  'Language switcher must not ship the animation runtime.',
+);
+assert.match(
+  languageSwitcher,
+  /language-switcher-dropdown-enter/,
+  'Language dropdown must retain its CSS entrance class.',
+);
+assert.doesNotMatch(
+  siteNavbar,
+  /from ['"]@\/lib\/supabase\/client['"]/,
+  'Navbar must not statically import the Supabase SDK.',
+);
+assert.match(
+  siteNavbar,
+  /import\(['"]@\/lib\/supabase\/client['"]\)/,
+  'Navbar must load Supabase dynamically.',
+);
+assert.doesNotMatch(
+  siteNavbar,
+  /from ['"]@\/components\/pwa-install-button['"]/,
+  'Navbar must not statically import the PWA guide.',
+);
+assert.match(
+  siteNavbar,
+  /dynamic\([\s\S]*pwa-install-button/,
+  'PWA guide must be loaded on demand.',
+);
+assert.match(
+  menuIcon,
+  /menu-icon__line--top[\s\S]*rotate-45[\s\S]*duration-100 ease-out/,
+  'Menu icon must use the 100ms CSS rotation transition.',
+);
+assert.match(
+  responsiveStyles,
+  /prefers-reduced-motion: reduce/,
+  'Public navigation CSS must respect reduced-motion preferences.',
+);
 
 console.log(
   '[PERFORMANCE_QA] image optimization, parallel data paths, tenant access aggregation and CRM database aggregates passed',

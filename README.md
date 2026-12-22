@@ -191,28 +191,28 @@ A publicação de perfis, páginas e produtos depende das definições de visibi
 
 A Silentra disponibiliza três planos para diferentes fases e dimensões de operação.
 
-| Funcionalidade | Barbers Free | Barbers Pro | Barbers Enterprise |
-|---|:---:|:---:|:---:|
-| Marcações, clientes e serviços ilimitados | ✓ | ✓ | ✓ |
-| Página pública e reservas online | ✓ | ✓ | ✓ |
-| Link de marcação e QR code | ✓ | ✓ | ✓ |
-| Agenda e disponibilidade | ✓ | ✓ | ✓ |
-| Dashboard e histórico essencial | ✓ | ✓ | ✓ |
-| Profissionais incluídos | 1 | Até 5 | Ilimitados |
-| Localizações | 1 | 1 | Ilimitadas |
-| Gestão avançada de equipa | — | ✓ | ✓ |
-| CRM avançado e segmentos | — | ✓ | ✓ |
-| Fidelização com pontos e recompensas | — | ✓ | ✓ |
-| Estatísticas e relatórios avançados | — | ✓ | ✓ |
-| Lembretes e follow-ups automáticos por email | — | ✓ | ✓ |
-| Campanhas e automações de email | — | ✓ | ✓ |
-| Aniversários automáticos | — | ✓ | ✓ |
-| Pré-pagamento manual por MB WAY | — | ✓ | ✓ |
-| Lista de espera e recuperação de vagas | — | — | ✓ |
-| POS, stock e comissões | — | — | ✓ |
-| Dashboard global e permissões avançadas | — | — | ✓ |
-| Landing page profissional | — | — | ✓ |
-| Website próprio no domínio Silentra | — | — | Configuração única de 50 € |
+| Funcionalidade                               | Barbers Free | Barbers Pro |     Barbers Enterprise     |
+| -------------------------------------------- | :----------: | :---------: | :------------------------: |
+| Marcações, clientes e serviços ilimitados    |      ✓       |      ✓      |             ✓              |
+| Página pública e reservas online             |      ✓       |      ✓      |             ✓              |
+| Link de marcação e QR code                   |      ✓       |      ✓      |             ✓              |
+| Agenda e disponibilidade                     |      ✓       |      ✓      |             ✓              |
+| Dashboard e histórico essencial              |      ✓       |      ✓      |             ✓              |
+| Profissionais incluídos                      |      1       |    Até 5    |         Ilimitados         |
+| Localizações                                 |      1       |      1      |         Ilimitadas         |
+| Gestão avançada de equipa                    |      —       |      ✓      |             ✓              |
+| CRM avançado e segmentos                     |      —       |      ✓      |             ✓              |
+| Fidelização com pontos e recompensas         |      —       |      ✓      |             ✓              |
+| Estatísticas e relatórios avançados          |      —       |      ✓      |             ✓              |
+| Lembretes e follow-ups automáticos por email |      —       |      ✓      |             ✓              |
+| Campanhas e automações de email              |      —       |      ✓      |             ✓              |
+| Aniversários automáticos                     |      —       |      ✓      |             ✓              |
+| Pré-pagamento manual por MB WAY              |      —       |      ✓      |             ✓              |
+| Lista de espera e recuperação de vagas       |      —       |      —      |             ✓              |
+| POS, stock e comissões                       |      —       |      —      |             ✓              |
+| Dashboard global e permissões avançadas      |      —       |      —      |             ✓              |
+| Landing page profissional                    |      —       |      —      |             ✓              |
+| Website próprio no domínio Silentra          |      —       |      —      | Configuração única de 50 € |
 
 **Barbers Free** — Para começar a receber reservas online e organizar uma barbearia com um profissional e uma localização.
 
@@ -367,16 +367,16 @@ Consulta a [página pública de estado](https://barbers.silentra.me/status) para
 
 ## Explorar a Silentra
 
-| Página | O que podes encontrar |
-|---|---|
-| [Homepage](https://barbers.silentra.me/) | Apresentação da plataforma e acesso ao registo |
-| [Software para barbearias](https://barbers.silentra.me/software-gestao-barbearia) | Visão geral das funcionalidades |
-| [Planos e preços](https://barbers.silentra.me/plans) | Comparação completa e condições atuais |
-| [Registo](https://barbers.silentra.me/registo) | Criar uma conta e começar |
-| [Diretório de barbearias](https://barbers.silentra.me/barbershops) | Descobrir barbearias com perfil público |
-| [Marketplace](https://barbers.silentra.me/marketplace) | Descobrir produtos publicados por barbearias |
-| [Marcações do cliente](https://barbers.silentra.me/my-bookings) | Área dedicada à consulta de marcações |
-| [Estado da plataforma](https://barbers.silentra.me/status) | Consultar o estado dos serviços monitorizados |
+| Página                                                                            | O que podes encontrar                          |
+| --------------------------------------------------------------------------------- | ---------------------------------------------- |
+| [Homepage](https://barbers.silentra.me/)                                          | Apresentação da plataforma e acesso ao registo |
+| [Software para barbearias](https://barbers.silentra.me/software-gestao-barbearia) | Visão geral das funcionalidades                |
+| [Planos e preços](https://barbers.silentra.me/plans)                              | Comparação completa e condições atuais         |
+| [Registo](https://barbers.silentra.me/registo)                                    | Criar uma conta e começar                      |
+| [Diretório de barbearias](https://barbers.silentra.me/barbershops)                | Descobrir barbearias com perfil público        |
+| [Marketplace](https://barbers.silentra.me/marketplace)                            | Descobrir produtos publicados por barbearias   |
+| [Marcações do cliente](https://barbers.silentra.me/my-bookings)                   | Área dedicada à consulta de marcações          |
+| [Estado da plataforma](https://barbers.silentra.me/status)                        | Consultar o estado dos serviços monitorizados  |
 
 ## Contacto
 
@@ -394,7 +394,7 @@ Tens dúvidas, precisas de ajuda ou queres conhecer melhor a Silentra?
 
 **Silentra for Barbers**
 
-*you think. we do.*
+_you think. we do._
 
 [**Começa gratuitamente →**](https://barbers.silentra.me/registo)
 

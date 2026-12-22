@@ -55,7 +55,9 @@ export default function BillingPage() {
               variant="outline"
               className="min-h-11 w-full border-white/10 bg-white/5 text-zinc-100 hover:bg-white/10 sm:w-auto"
             >
-              <Link href="/dashboard/settings">{t('billingPage.settings')}</Link>
+              <Link href="/dashboard/settings">
+                {t('billingPage.settings')}
+              </Link>
             </Button>
           }
         />

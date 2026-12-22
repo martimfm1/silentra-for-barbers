@@ -66,14 +66,17 @@ export async function getBarbershopConfig(
       credentials: 'same-origin',
     });
     if (mbwayResponse.ok) {
-      const mbwayPayload = (await mbwayResponse.json().catch(() => null)) as
-        | { data?: { mbway_phone?: unknown } }
-        | null;
+      const mbwayPayload = (await mbwayResponse.json().catch(() => null)) as {
+        data?: { mbway_phone?: unknown };
+      } | null;
       if (typeof mbwayPayload?.data?.mbway_phone === 'string') {
         mbwayPhone = mbwayPayload.data.mbway_phone;
       }
     } else if (mbwayResponse.status !== 403) {
-      console.warn('[BARBERSHOP_MBWAY_SETTINGS_UNAVAILABLE]', mbwayResponse.status);
+      console.warn(
+        '[BARBERSHOP_MBWAY_SETTINGS_UNAVAILABLE]',
+        mbwayResponse.status,
+      );
     }
 
     return {
@@ -113,9 +116,12 @@ export async function getBarbershopConfig(
           ),
         ),
         require_birth_date: barberData.require_birth_date !== false,
-        periodic_reports_daily_enabled: barberData.periodic_reports_daily_enabled !== false,
-        periodic_reports_weekly_enabled: barberData.periodic_reports_weekly_enabled !== false,
-        periodic_reports_monthly_enabled: barberData.periodic_reports_monthly_enabled !== false,
+        periodic_reports_daily_enabled:
+          barberData.periodic_reports_daily_enabled !== false,
+        periodic_reports_weekly_enabled:
+          barberData.periodic_reports_weekly_enabled !== false,
+        periodic_reports_monthly_enabled:
+          barberData.periodic_reports_monthly_enabled !== false,
         popular_service_id: shopData?.popular_service_id ?? null,
       },
       error: null,
@@ -164,7 +170,9 @@ export async function updateBarbershopConfig(
     if (payload.customer_reschedule_limit !== undefined) {
       const limit = Number(payload.customer_reschedule_limit);
       if (!Number.isInteger(limit) || limit < 0 || limit > 10)
-        throw new Error('O limite de reagendamentos tem de estar entre 0 e 10.');
+        throw new Error(
+          'O limite de reagendamentos tem de estar entre 0 e 10.',
+        );
     }
 
     if (

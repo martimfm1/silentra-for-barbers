@@ -1051,7 +1051,9 @@ export class BarbershopStripeService {
       try {
         const { data: pendingEvent, error: eventReadError } = await database
           .from('subscription_expiry_reminder_outbox')
-          .select('id,subscription_id,period_end,days_before,attempts,plan_snapshot')
+          .select(
+            'id,subscription_id,period_end,days_before,attempts,plan_snapshot',
+          )
           .eq('subscription_id', existing.id)
           .eq('period_end', periodEndIso)
           .eq('days_before', 0)
@@ -1071,7 +1073,9 @@ export class BarbershopStripeService {
             })
             .eq('id', pendingEvent.id)
             .eq('status', 'pending')
-            .select('id,subscription_id,period_end,days_before,attempts,plan_snapshot')
+            .select(
+              'id,subscription_id,period_end,days_before,attempts,plan_snapshot',
+            )
             .maybeSingle();
           if (claimError) throw claimError;
 
@@ -1128,8 +1132,8 @@ export class BarbershopStripeService {
                   : null,
                 hasActiveAssignment: Boolean(
                   assignment &&
-                    (!assignment.expires_at ||
-                      new Date(assignment.expires_at).getTime() > Date.now()),
+                  (!assignment.expires_at ||
+                    new Date(assignment.expires_at).getTime() > Date.now()),
                 ),
               },
             );

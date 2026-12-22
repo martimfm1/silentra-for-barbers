@@ -19,11 +19,12 @@ async function GET__unobserved(request: Request) {
   }
 
   const admin = createAdminClient();
-  const [manualEmailResult, clientEmailResult, clientAuthResult] = await Promise.all([
-    admin
-      .from('appointments')
-      .select(
-        `
+  const [manualEmailResult, clientEmailResult, clientAuthResult] =
+    await Promise.all([
+      admin
+        .from('appointments')
+        .select(
+          `
         id,
         date_hour,
         duration_minutes,
@@ -43,20 +44,20 @@ async function GET__unobserved(request: Request) {
         appointment_service_items ( service_id, service_name, service_price, duration_minutes, position ),
         barbershops ( name, address, time_limit_cancellation_hours, customer_reschedule_limit )
       `,
-      )
-      .in('manual_email', session.emails)
-      .order('date_hour', { ascending: true }),
-    admin
-      .from('users')
-      .select('id')
-      .eq('role', 'client')
-      .in('email', session.emails),
-    admin
-      .from('users')
-      .select('id')
-      .eq('role', 'client')
-      .eq('auth_user_id', session.authUserId),
-  ]);
+        )
+        .in('manual_email', session.emails)
+        .order('date_hour', { ascending: true }),
+      admin
+        .from('users')
+        .select('id')
+        .eq('role', 'client')
+        .in('email', session.emails),
+      admin
+        .from('users')
+        .select('id')
+        .eq('role', 'client')
+        .eq('auth_user_id', session.authUserId),
+    ]);
 
   if (manualEmailResult.error) {
     console.error(
@@ -158,10 +159,22 @@ async function GET__unobserved(request: Request) {
       bufferMinutes: Number(appointment.buffer_minutes ?? 0),
       status: appointment.status,
       serviceId: appointment.service_id ?? null,
-      serviceIds: (appointment.appointment_service_items ?? []).sort((a: any, b: any) => a.position - b.position).map((item: any) => item.service_id),
-      serviceNames: (appointment.appointment_service_items ?? []).sort((a: any, b: any) => a.position - b.position).map((item: any) => item.service_name),
-      serviceName: (appointment.appointment_service_items ?? []).sort((a: any, b: any) => a.position - b.position).map((item: any) => item.service_name).join(' + ') || appointment.services?.name || 'Serviço',
-      servicePrice: Number(appointment.service_price ?? appointment.services?.price ?? 0),
+      serviceIds: (appointment.appointment_service_items ?? [])
+        .sort((a: any, b: any) => a.position - b.position)
+        .map((item: any) => item.service_id),
+      serviceNames: (appointment.appointment_service_items ?? [])
+        .sort((a: any, b: any) => a.position - b.position)
+        .map((item: any) => item.service_name),
+      serviceName:
+        (appointment.appointment_service_items ?? [])
+          .sort((a: any, b: any) => a.position - b.position)
+          .map((item: any) => item.service_name)
+          .join(' + ') ||
+        appointment.services?.name ||
+        'Serviço',
+      servicePrice: Number(
+        appointment.service_price ?? appointment.services?.price ?? 0,
+      ),
       professionalName: appointment.professionals?.name ?? null,
       professionalId: appointment.professional_id,
       barbershopId: appointment.barbershop_id,
@@ -172,8 +185,14 @@ async function GET__unobserved(request: Request) {
         Number(appointment.barbershops?.time_limit_cancellation_hours ?? 24),
       ),
       customerReschedulesRemaining: (() => {
-        const limit = Math.max(0, Number(appointment.barbershops?.customer_reschedule_limit ?? 0));
-        const count = Math.max(0, Number(appointment.customer_reschedule_count ?? 0));
+        const limit = Math.max(
+          0,
+          Number(appointment.barbershops?.customer_reschedule_limit ?? 0),
+        );
+        const count = Math.max(
+          0,
+          Number(appointment.customer_reschedule_count ?? 0),
+        );
         return limit > 0 ? Math.max(0, limit - count) : null;
       })(),
       cancellationReason: appointment.cancellation_reason ?? null,
@@ -190,12 +209,20 @@ async function GET__unobserved(request: Request) {
   );
 
   const barbershopIds = Array.from(
-    new Set(appointments.map((item) => String(item.barbershopId)).filter(Boolean)),
+    new Set(
+      appointments.map((item) => String(item.barbershopId)).filter(Boolean),
+    ),
   );
-  const publicProfiles = new Map<string, Awaited<ReturnType<typeof getPublicProfileById>>>();
+  const publicProfiles = new Map<
+    string,
+    Awaited<ReturnType<typeof getPublicProfileById>>
+  >();
   await Promise.all(
     barbershopIds.map(async (barbershopId) => {
-      publicProfiles.set(barbershopId, await getPublicProfileById(barbershopId));
+      publicProfiles.set(
+        barbershopId,
+        await getPublicProfileById(barbershopId),
+      );
     }),
   );
   const withRebookingLinks = (items: typeof appointments) =>
@@ -207,7 +234,8 @@ async function GET__unobserved(request: Request) {
         rebook: '1',
         service: item.serviceId,
       });
-      if (item.serviceIds?.length > 1) query.set('services', item.serviceIds.join(','));
+      if (item.serviceIds?.length > 1)
+        query.set('services', item.serviceIds.join(','));
       if (item.professionalId) query.set('professional', item.professionalId);
       const bookingPath =
         profile.barbershop_id === AGENDA_DO_VICTOR_BARBERSHOP_ID &&

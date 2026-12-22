@@ -63,7 +63,8 @@ const PLAN_COPY = {
     price: '9,90 € / mês',
     description:
       'Para equipas até 5 profissionais que querem aprofundar a relação com clientes e automatizar operações.',
-    trial: '1 mês de Pro grátis pode aplicar-se a novos utilizadores elegíveis em subscrições mensais.',
+    trial:
+      '1 mês de Pro grátis pode aplicar-se a novos utilizadores elegíveis em subscrições mensais.',
     highlights: [
       'Até 5 profissionais e gestão de equipa',
       'CRM avançado, segmentos e fidelização',
@@ -95,7 +96,8 @@ const PLAN_COPY_EN = {
     price: '€9.90 / month',
     description:
       'For teams of up to 5 barbers that want stronger customer relationships and automated operations.',
-    trial: 'One month of Pro free may apply to eligible new users on monthly subscriptions.',
+    trial:
+      'One month of Pro free may apply to eligible new users on monthly subscriptions.',
     highlights: [
       'Up to 5 professionals and team management',
       'Advanced CRM, segments and loyalty',
@@ -273,9 +275,7 @@ function CheckoutForm({ plan }: CheckoutFormProps) {
         {isZeroTotal ? (
           <div className="mt-4 inline-flex items-center gap-2 rounded-lg border border-emerald-300/15 bg-emerald-300/5 px-3 py-2 text-xs font-medium text-emerald-200">
             <Check className="size-3.5" />
-            {english
-              ? 'No initial charge'
-              : 'Sem cobrança inicial'}
+            {english ? 'No initial charge' : 'Sem cobrança inicial'}
           </div>
         ) : null}
       </div>

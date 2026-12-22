@@ -3,11 +3,28 @@ import { withApiObservability } from '@/lib/observability/api';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 import { UUID_PATTERN } from '@/lib/validation';
-import { estimateWaitMinutes, type WaitEstimateEntry } from '@/lib/walk-ins/estimate-wait';
+import {
+  estimateWaitMinutes,
+  type WaitEstimateEntry,
+} from '@/lib/walk-ins/estimate-wait';
 
-const STAFF_ROLES = ['owner', 'admin', 'manager', 'barber', 'receptionist', 'staff'] as const;
+const STAFF_ROLES = [
+  'owner',
+  'admin',
+  'manager',
+  'barber',
+  'receptionist',
+  'staff',
+] as const;
 const ACTIVE_STATUSES = ['waiting', 'called', 'in_service'] as const;
-const ALLOWED_STATUSES = ['waiting', 'called', 'in_service', 'completed', 'cancelled', 'no_show'] as const;
+const ALLOWED_STATUSES = [
+  'waiting',
+  'called',
+  'in_service',
+  'completed',
+  'cancelled',
+  'no_show',
+] as const;
 
 type QueueStatus = (typeof ALLOWED_STATUSES)[number];
 
@@ -47,7 +64,8 @@ async function agendaPermissionError(tenant: AuthorizedTenant) {
     .eq('barbershop_id', tenant.barbershopId)
     .eq('user_id', tenant.userId)
     .maybeSingle();
-  if (grantError) return jsonError('Não foi possível validar as permissões da agenda.', 503);
+  if (grantError)
+    return jsonError('Não foi possível validar as permissões da agenda.', 503);
 
   let allowed = grant ? hasAgendaGrant(grant.permissions) : false;
   if (!grant) {
@@ -60,18 +78,26 @@ async function agendaPermissionError(tenant: AuthorizedTenant) {
       .eq('allowed', true)
       .limit(1)
       .maybeSingle();
-    if (legacyError) return jsonError('Não foi possível validar as permissões da agenda.', 503);
+    if (legacyError)
+      return jsonError(
+        'Não foi possível validar as permissões da agenda.',
+        503,
+      );
     allowed = legacyGrant?.allowed === true;
   }
 
-  return allowed ? null : jsonError('Sem permissão para gerir a fila da agenda.', 403);
+  return allowed
+    ? null
+    : jsonError('Sem permissão para gerir a fila da agenda.', 403);
 }
 
 async function GET__unobserved(request: Request) {
   const tenant = await requireTenantAuthorization(request, STAFF_ROLES);
   if (!tenant.ok) {
     return jsonError(
-      tenant.status === 401 ? 'Não autenticado.' : 'Sem permissão para consultar a fila.',
+      tenant.status === 401
+        ? 'Não autenticado.'
+        : 'Sem permissão para consultar a fila.',
       tenant.status,
     );
   }
@@ -81,7 +107,9 @@ async function GET__unobserved(request: Request) {
   const [queueResult, qrConfigResult] = await Promise.all([
     tenant.admin
       .from('walk_in_queue')
-      .select('id, customer_name, customer_phone, customer_email, status, source, checked_in_at, called_at, started_at, service_id, professional_id, services(name, duration), professionals(name)')
+      .select(
+        'id, customer_name, customer_phone, customer_email, status, source, checked_in_at, called_at, started_at, service_id, professional_id, services(name, duration), professionals(name)',
+      )
       .eq('barbershop_id', tenant.barbershopId)
       .in('status', [...ACTIVE_STATUSES])
       .order('checked_in_at', { ascending: true })
@@ -124,7 +152,9 @@ async function PATCH__unobserved(request: Request) {
   const tenant = await requireTenantAuthorization(request, STAFF_ROLES);
   if (!tenant.ok) {
     return jsonError(
-      tenant.status === 401 ? 'Não autenticado.' : 'Sem permissão para gerir a fila.',
+      tenant.status === 401
+        ? 'Não autenticado.'
+        : 'Sem permissão para gerir a fila.',
       tenant.status,
     );
   }
@@ -140,7 +170,8 @@ async function PATCH__unobserved(request: Request) {
   const id = typeof payload.value.id === 'string' ? payload.value.id : '';
   const nextStatus = payload.value.status as QueueStatus | undefined;
   const professionalId =
-    typeof payload.value.professionalId === 'string' && payload.value.professionalId
+    typeof payload.value.professionalId === 'string' &&
+    payload.value.professionalId
       ? payload.value.professionalId
       : null;
 
@@ -165,7 +196,10 @@ async function PATCH__unobserved(request: Request) {
       .eq('active', true)
       .maybeSingle();
     if (professionalError || !professional) {
-      return jsonError('O profissional selecionado não está disponível nesta barbearia.', 400);
+      return jsonError(
+        'O profissional selecionado não está disponível nesta barbearia.',
+        400,
+      );
     }
   }
 
@@ -175,7 +209,8 @@ async function PATCH__unobserved(request: Request) {
     .eq('id', id)
     .eq('barbershop_id', tenant.barbershopId)
     .maybeSingle();
-  if (currentError || !current) return jsonError('Entrada da fila não encontrada.', 404);
+  if (currentError || !current)
+    return jsonError('Entrada da fila não encontrada.', 404);
 
   const currentStatus = current.status as QueueStatus;
   if (!TRANSITIONS[currentStatus]?.includes(nextStatus)) {
@@ -191,7 +226,8 @@ async function PATCH__unobserved(request: Request) {
   if (nextStatus === 'called') updates.called_at = now;
   if (nextStatus === 'in_service') updates.started_at = now;
   if (nextStatus === 'completed') updates.completed_at = now;
-  if (nextStatus === 'cancelled' || nextStatus === 'no_show') updates.cancelled_at = now;
+  if (nextStatus === 'cancelled' || nextStatus === 'no_show')
+    updates.cancelled_at = now;
 
   const { data: updated, error: updateError } = await tenant.admin
     .from('walk_in_queue')
@@ -203,7 +239,11 @@ async function PATCH__unobserved(request: Request) {
     .maybeSingle();
 
   if (updateError) return jsonError('Não foi possível atualizar a fila.', 503);
-  if (!updated) return jsonError('A entrada foi atualizada por outro membro da equipa. Atualiza a fila.', 409);
+  if (!updated)
+    return jsonError(
+      'A entrada foi atualizada por outro membro da equipa. Atualiza a fila.',
+      409,
+    );
 
   return NextResponse.json(
     { success: true, entry: updated },

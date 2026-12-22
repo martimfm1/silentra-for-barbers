@@ -152,7 +152,9 @@ export default async function PlansPage() {
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.07] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-200">
               <ShieldCheck className="size-3.5" aria-hidden="true" />
-              {english ? 'Plans for independent barbershops' : 'Planos para barbearias independentes'}
+              {english
+                ? 'Plans for independent barbershops'
+                : 'Planos para barbearias independentes'}
             </span>
             <h1 className="mt-5 text-[2.45rem] font-semibold leading-[1] tracking-[-0.055em] sm:text-5xl">
               {english
@@ -187,21 +189,57 @@ export default async function PlansPage() {
           </div>
         </section>
 
-        <section className="mt-4 grid gap-3 sm:grid-cols-3" aria-label={english ? 'Silentra pricing highlights' : 'Destaques dos planos Silentra'}>
+        <section
+          className="mt-4 grid gap-3 sm:grid-cols-3"
+          aria-label={
+            english
+              ? 'Silentra pricing highlights'
+              : 'Destaques dos planos Silentra'
+          }
+        >
           <article className="glassmorphism rounded-2xl border border-emerald-400/15 bg-emerald-400/[0.035] p-4 sm:p-5">
-            <ShieldCheck className="size-5 text-emerald-300" aria-hidden="true" />
-            <h2 className="mt-3 text-sm font-semibold text-zinc-100">{english ? '0% booking commission' : '0% de comissão'}</h2>
-            <p className="mt-1 text-xs leading-5 text-zinc-500">{english ? 'Keep what you earn. Silentra does not charge a fee per booking.' : 'Ficas com o valor do teu trabalho. A Silentra não cobra uma taxa por marcação.'}</p>
+            <ShieldCheck
+              className="size-5 text-emerald-300"
+              aria-hidden="true"
+            />
+            <h2 className="mt-3 text-sm font-semibold text-zinc-100">
+              {english ? '0% booking commission' : '0% de comissão'}
+            </h2>
+            <p className="mt-1 text-xs leading-5 text-zinc-500">
+              {english
+                ? 'Keep what you earn. Silentra does not charge a fee per booking.'
+                : 'Ficas com o valor do teu trabalho. A Silentra não cobra uma taxa por marcação.'}
+            </p>
           </article>
           <article className="glassmorphism rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
-            <CheckCircle2 className="size-5 text-emerald-300" aria-hidden="true" />
-            <h2 className="mt-3 text-sm font-semibold text-zinc-100">{english ? 'Frictionless booking' : 'Reservas sem complicações'}</h2>
-            <p className="mt-1 text-xs leading-5 text-zinc-500">{english ? 'Customers book from your public link or QR code, without creating an account.' : 'Os clientes marcam através do teu link público ou QR code, sem criar conta.'}</p>
+            <CheckCircle2
+              className="size-5 text-emerald-300"
+              aria-hidden="true"
+            />
+            <h2 className="mt-3 text-sm font-semibold text-zinc-100">
+              {english ? 'Frictionless booking' : 'Reservas sem complicações'}
+            </h2>
+            <p className="mt-1 text-xs leading-5 text-zinc-500">
+              {english
+                ? 'Customers book from your public link or QR code, without creating an account.'
+                : 'Os clientes marcam através do teu link público ou QR code, sem criar conta.'}
+            </p>
           </article>
           <article className="glassmorphism rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
-            <CheckCircle2 className="size-5 text-emerald-300" aria-hidden="true" />
-            <h2 className="mt-3 text-sm font-semibold text-zinc-100">{english ? 'A clear plan for every stage' : 'Um plano para cada fase'}</h2>
-            <p className="mt-1 text-xs leading-5 text-zinc-500">{english ? 'Start with Free, move to Pro for up to 5 barbers, or choose Enterprise for larger teams.' : 'Começa com o Free, passa ao Pro para até 5 barbeiros ou escolhe Enterprise para equipas maiores.'}</p>
+            <CheckCircle2
+              className="size-5 text-emerald-300"
+              aria-hidden="true"
+            />
+            <h2 className="mt-3 text-sm font-semibold text-zinc-100">
+              {english
+                ? 'A clear plan for every stage'
+                : 'Um plano para cada fase'}
+            </h2>
+            <p className="mt-1 text-xs leading-5 text-zinc-500">
+              {english
+                ? 'Start with Free, move to Pro for up to 5 barbers, or choose Enterprise for larger teams.'
+                : 'Começa com o Free, passa ao Pro para até 5 barbeiros ou escolhe Enterprise para equipas maiores.'}
+            </p>
           </article>
         </section>
 
@@ -212,8 +250,24 @@ export default async function PlansPage() {
         <section id="comparacao" className="mt-10 scroll-mt-24 sm:mt-14">
           <PlanComparison />
           <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-emerald-300/15 bg-emerald-300/[0.035] p-5 sm:flex-row sm:items-center sm:justify-between">
-            <div><h3 className="text-base font-semibold text-zinc-100">{english ? 'Enterprise for growing operations' : 'Enterprise para operações em crescimento'}</h3><p className="mt-1 text-xs leading-5 text-zinc-500">{english ? 'Custom pricing from the published catalogue, with a detailed proposal for your organization.' : 'Preços personalizados a partir do catálogo publicado, com proposta detalhada para a tua organização.'}</p></div>
-            <Link href="/enterprise" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-emerald-400 px-4 py-2.5 text-xs font-semibold text-zinc-950">{english ? 'Explore Enterprise' : 'Explorar Enterprise'}</Link>
+            <div>
+              <h3 className="text-base font-semibold text-zinc-100">
+                {english
+                  ? 'Enterprise for growing operations'
+                  : 'Enterprise para operações em crescimento'}
+              </h3>
+              <p className="mt-1 text-xs leading-5 text-zinc-500">
+                {english
+                  ? 'Custom pricing from the published catalogue, with a detailed proposal for your organization.'
+                  : 'Preços personalizados a partir do catálogo publicado, com proposta detalhada para a tua organização.'}
+              </p>
+            </div>
+            <Link
+              href="/enterprise"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-emerald-400 px-4 py-2.5 text-xs font-semibold text-zinc-950"
+            >
+              {english ? 'Explore Enterprise' : 'Explorar Enterprise'}
+            </Link>
           </div>
         </section>
 

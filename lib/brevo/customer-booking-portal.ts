@@ -38,7 +38,6 @@ export async function sendCustomerPortalCodeEmail(email: string, code: string) {
       </div>
     </div>`;
 
-
   const result = await sendBrevoEmail({
     to: email,
     subject: 'Código para aceder às tuas marcações — Silentra',

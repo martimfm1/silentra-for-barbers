@@ -40,7 +40,11 @@ import { SiteNavbar } from '@/components/site-navbar';
 import { TermsDrawer } from '@/components/legal/terms-drawer';
 import { HCaptchaWidget } from '@/components/auth/hcaptcha-widget';
 import { useLanguage } from '@/context/LanguageContext';
-import { handleLogin, handlePasskeyLogin, handleRegister } from './services/auth-handles';
+import {
+  handleLogin,
+  handlePasskeyLogin,
+  handleRegister,
+} from './services/auth-handles';
 import { sanitizeInviteRedirect } from '@/lib/auth/email-confirmation';
 
 export default function LoginPage() {
@@ -118,7 +122,10 @@ export default function LoginPage() {
                 aria-label="Silentra · Área do cliente"
                 className="relative isolate col-span-full mb-2 overflow-hidden rounded-2xl border border-emerald-300/25 bg-gradient-to-br from-emerald-300/[0.13] via-white/[0.04] to-sky-300/[0.08] p-4 shadow-[0_16px_45px_rgba(16,185,129,0.07)] sm:p-5"
               >
-                <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-12 size-40 rounded-full bg-emerald-300/[0.13] blur-3xl" />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-10 -top-12 size-40 rounded-full bg-emerald-300/[0.13] blur-3xl"
+                />
                 <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
                     <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-200/85">
@@ -368,7 +375,9 @@ export default function LoginPage() {
                             isSubmitting ? 'A iniciar sessão' : 'Iniciar sessão'
                           }
                           type="submit"
-                          disabled={isSubmitting || !isClientReady || !captchaToken}
+                          disabled={
+                            isSubmitting || !isClientReady || !captchaToken
+                          }
                           className="min-h-11 w-full rounded-full font-semibold"
                         >
                           {isSubmitting ? (
@@ -384,7 +393,10 @@ export default function LoginPage() {
                           )}
                         </Button>
                         <div className="relative py-1 text-center">
-                          <span className="absolute inset-x-0 top-1/2 border-t border-white/10" aria-hidden="true" />
+                          <span
+                            className="absolute inset-x-0 top-1/2 border-t border-white/10"
+                            aria-hidden="true"
+                          />
                           <span className="relative bg-zinc-950 px-3 text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-500">
                             {locale === 'en' ? 'or' : 'ou'}
                           </span>
@@ -392,7 +404,9 @@ export default function LoginPage() {
                         <Button
                           type="button"
                           variant="outline"
-                          disabled={isSubmitting || !isClientReady || !captchaToken}
+                          disabled={
+                            isSubmitting || !isClientReady || !captchaToken
+                          }
                           onClick={() =>
                             void handlePasskeyLogin({
                               router,
@@ -410,9 +424,14 @@ export default function LoginPage() {
                           {isSubmitting ? (
                             <Spinner className="mr-2 size-4" />
                           ) : (
-                            <KeyRound className="mr-2 size-4" aria-hidden="true" />
+                            <KeyRound
+                              className="mr-2 size-4"
+                              aria-hidden="true"
+                            />
                           )}
-                          {locale === 'en' ? 'Continue with a passkey' : 'Continuar com uma passkey'}
+                          {locale === 'en'
+                            ? 'Continue with a passkey'
+                            : 'Continuar com uma passkey'}
                         </Button>
                       </form>
                     ) : (
@@ -437,8 +456,11 @@ export default function LoginPage() {
                             onSuccess: () => {
                               const params = new URLSearchParams();
                               if (email) params.set('email', email);
-                              if (inviteRedirect) params.set('redirect', inviteRedirect);
-                              router.push(`/confirm-email?${params.toString()}`);
+                              if (inviteRedirect)
+                                params.set('redirect', inviteRedirect);
+                              router.push(
+                                `/confirm-email?${params.toString()}`,
+                              );
                             },
                           });
                         }}

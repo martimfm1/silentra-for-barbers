@@ -55,12 +55,24 @@ async function GET__unobserved(request: Request) {
 async function PUT__unobserved(request: Request) {
   try {
     await requireModuleContext('advanced_permissions', 'team');
-    const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+    const body = (await request.json().catch(() => null)) as Record<
+      string,
+      unknown
+    > | null;
     const userId = typeof body?.userId === 'string' ? body.userId : '';
-    const permission = typeof body?.permission === 'string' ? body.permission : '';
-    const locationId = typeof body?.locationId === 'string' ? body.locationId : null;
-    if (!userId || !PERMISSIONS.includes(permission as (typeof PERMISSIONS)[number]) || typeof body?.allowed !== 'boolean') {
-      return NextResponse.json({ error: 'Invalid permission' }, { status: 400 });
+    const permission =
+      typeof body?.permission === 'string' ? body.permission : '';
+    const locationId =
+      typeof body?.locationId === 'string' ? body.locationId : null;
+    if (
+      !userId ||
+      !PERMISSIONS.includes(permission as (typeof PERMISSIONS)[number]) ||
+      typeof body?.allowed !== 'boolean'
+    ) {
+      return NextResponse.json(
+        { error: 'Invalid permission' },
+        { status: 400 },
+      );
     }
     const supabase = await createClient();
     const { error } = await supabase.rpc('enterprise_set_permission_override', {
@@ -71,7 +83,12 @@ async function PUT__unobserved(request: Request) {
     });
     if (error) {
       return NextResponse.json(
-        { error: error.code === '42501' ? 'Not allowed to change this permission.' : 'Unable to update permission' },
+        {
+          error:
+            error.code === '42501'
+              ? 'Not allowed to change this permission.'
+              : 'Unable to update permission',
+        },
         { status: error.code === '42501' ? 403 : 400 },
       );
     }
@@ -79,7 +96,9 @@ async function PUT__unobserved(request: Request) {
   } catch (error) {
     const response = moduleErrorResponse(error);
     if (response) return response;
-    return NextResponse.json({ error: 'Unable to update permission' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Unable to update permission' },
+      { status: 500 },
+    );
   }
 }
-

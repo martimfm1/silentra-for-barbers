@@ -73,7 +73,14 @@ export function AppointmentsTable({
               appointment.manual_name ||
               (isEnglish ? 'Customer' : 'Cliente');
             const service =
-              (appointment.appointment_service_items?.length ? appointment.appointment_service_items.slice().sort((a, b) => a.position - b.position).map((item) => item.service_name).join(' + ') : appointment.services?.name) || (isEnglish ? 'Service' : 'Serviço');
+              (appointment.appointment_service_items?.length
+                ? appointment.appointment_service_items
+                    .slice()
+                    .sort((a, b) => a.position - b.position)
+                    .map((item) => item.service_name)
+                    .join(' + ')
+                : appointment.services?.name) ||
+              (isEnglish ? 'Service' : 'Serviço');
             const professional =
               appointment.professionals?.name ||
               (isEnglish ? 'No barber assigned' : 'Sem barbeiro');
@@ -122,7 +129,10 @@ export function AppointmentsTable({
                       {professional}
                     </p>
                     {appointment.locations?.name ? (
-                      <p className="mt-1 truncate text-[10px] text-emerald-200/70" title={appointment.locations.address ?? undefined}>
+                      <p
+                        className="mt-1 truncate text-[10px] text-emerald-200/70"
+                        title={appointment.locations.address ?? undefined}
+                      >
                         {appointment.locations.name}
                       </p>
                     ) : null}

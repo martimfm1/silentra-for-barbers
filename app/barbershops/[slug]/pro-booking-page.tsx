@@ -54,7 +54,11 @@ export type ProBookingPageProps = {
   preselectedLocationId?: string | null;
   /** Render only the booking flow inside the same-origin Enterprise integration wrapper. */
   embedMode?: boolean;
-  embedAppearance?: { mode: 'light' | 'dark' | 'auto'; accentColor: string; borderRadius: string };
+  embedAppearance?: {
+    mode: 'light' | 'dark' | 'auto';
+    accentColor: string;
+    borderRadius: string;
+  };
   /** Desktop split hero used by the dedicated Agenda do Victor page. */
   agendaHeroLayout?: boolean;
 };
@@ -96,8 +100,11 @@ export default function ProBookingPage({
   const [pageTheme, setPageTheme] = useState<'light' | 'dark'>('light');
   useEffect(() => {
     try {
-      const savedTheme = window.localStorage.getItem(`silentra:pro-booking-theme:${profile.slug}`);
-      if (savedTheme === 'light' || savedTheme === 'dark') setPageTheme(savedTheme);
+      const savedTheme = window.localStorage.getItem(
+        `silentra:pro-booking-theme:${profile.slug}`,
+      );
+      if (savedTheme === 'light' || savedTheme === 'dark')
+        setPageTheme(savedTheme);
     } catch {
       // Theme selection remains usable when browser storage is unavailable.
     }
@@ -105,7 +112,10 @@ export default function ProBookingPage({
   const changePageTheme = (nextTheme: 'light' | 'dark') => {
     setPageTheme(nextTheme);
     try {
-      window.localStorage.setItem(`silentra:pro-booking-theme:${profile.slug}`, nextTheme);
+      window.localStorage.setItem(
+        `silentra:pro-booking-theme:${profile.slug}`,
+        nextTheme,
+      );
     } catch {
       // The selected theme still applies for the current page session.
     }
@@ -118,15 +128,27 @@ export default function ProBookingPage({
       return;
     }
     const handleSession = (event: MessageEvent) => {
-      if (event.origin !== window.location.origin || event.source !== window.parent ||
-        !event.data || event.data.type !== 'silentra:session' ||
-        typeof event.data.token !== 'string' || event.data.token.length > 2048) return;
+      if (
+        event.origin !== window.location.origin ||
+        event.source !== window.parent ||
+        !event.data ||
+        event.data.type !== 'silentra:session' ||
+        typeof event.data.token !== 'string' ||
+        event.data.token.length > 2048
+      )
+        return;
       setIntegrationToken(event.data.token);
       setEmbedSessionReady(true);
-      window.parent.postMessage({ type: 'silentra:session-ready' }, window.location.origin);
+      window.parent.postMessage(
+        { type: 'silentra:session-ready' },
+        window.location.origin,
+      );
     };
     window.addEventListener('message', handleSession);
-    window.parent.postMessage({ type: 'silentra:child-ready' }, window.location.origin);
+    window.parent.postMessage(
+      { type: 'silentra:child-ready' },
+      window.location.origin,
+    );
     return () => window.removeEventListener('message', handleSession);
   }, [embedMode]);
   useEffect(() => {
@@ -135,12 +157,24 @@ export default function ProBookingPage({
     const applyTheme = (dark: boolean) => root.classList.toggle('dark', dark);
     const media = window.matchMedia('(prefers-color-scheme: dark)');
     const hadDarkClass = root.classList.contains('dark');
-    const update = () => applyTheme(embedAppearance.mode === 'dark' || (embedAppearance.mode === 'auto' && media.matches));
-    root.style.colorScheme = embedAppearance.mode === 'auto' ? 'light dark' : embedAppearance.mode;
+    const update = () =>
+      applyTheme(
+        embedAppearance.mode === 'dark' ||
+          (embedAppearance.mode === 'auto' && media.matches),
+      );
+    root.style.colorScheme =
+      embedAppearance.mode === 'auto' ? 'light dark' : embedAppearance.mode;
     root.style.accentColor = embedAppearance.accentColor;
-    const rgb = embedAppearance.accentColor.match(/[0-9a-f]{2}/gi)?.map((part) => parseInt(part, 16) / 255) ?? [0.06, 0.62, 0.42];
-    const linear = rgb.map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
-    const luminance = 0.2126 * (linear[0] ?? 0) + 0.7152 * (linear[1] ?? 0) + 0.0722 * (linear[2] ?? 0);
+    const rgb = embedAppearance.accentColor
+      .match(/[0-9a-f]{2}/gi)
+      ?.map((part) => parseInt(part, 16) / 255) ?? [0.06, 0.62, 0.42];
+    const linear = rgb.map((channel) =>
+      channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4,
+    );
+    const luminance =
+      0.2126 * (linear[0] ?? 0) +
+      0.7152 * (linear[1] ?? 0) +
+      0.0722 * (linear[2] ?? 0);
     const foreground = luminance > 0.48 ? '#111827' : '#ffffff';
     root.style.setProperty('--primary', embedAppearance.accentColor);
     root.style.setProperty('--accent', embedAppearance.accentColor);
@@ -148,7 +182,8 @@ export default function ProBookingPage({
     root.style.setProperty('--accent-foreground', foreground);
     root.style.setProperty('--radius', embedAppearance.borderRadius);
     update();
-    if (embedAppearance.mode === 'auto') media.addEventListener('change', update);
+    if (embedAppearance.mode === 'auto')
+      media.addEventListener('change', update);
     return () => {
       media.removeEventListener('change', update);
       root.classList.toggle('dark', hadDarkClass);
@@ -162,18 +197,23 @@ export default function ProBookingPage({
     };
   }, [embedMode, embedAppearance]);
   const [activeBookingOffer, setActiveBookingOffer] = useState(bookingOffer);
-  const [activeBookingProfessionalId, setActiveBookingProfessionalId] = useState<string | null>(
-    bookingDefaults?.professionalId ?? null,
-  );
+  const [activeBookingProfessionalId, setActiveBookingProfessionalId] =
+    useState<string | null>(bookingDefaults?.professionalId ?? null);
   const [bookingOpen, setBookingOpen] = useState(
-    Boolean(embedMode || bookingOffer || bookingDefaults || preselectedLocationId),
+    Boolean(
+      embedMode || bookingOffer || bookingDefaults || preselectedLocationId,
+    ),
   );
   const [bookingCompleted, setBookingCompleted] = useState(false);
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(
     bookingOffer?.serviceId ?? bookingDefaults?.serviceId ?? null,
   );
   const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>(
-    bookingDefaults?.serviceIds?.length ? bookingDefaults.serviceIds.slice(0, 10) : bookingDefaults?.serviceId ? [bookingDefaults.serviceId] : [],
+    bookingDefaults?.serviceIds?.length
+      ? bookingDefaults.serviceIds.slice(0, 10)
+      : bookingDefaults?.serviceId
+        ? [bookingDefaults.serviceId]
+        : [],
   );
   const barbershopId = profile.barbershop_id || profile.id;
   // Keep this page on the exact object uploaded by Dashboard > Settings > Appearance.
@@ -229,7 +269,9 @@ export default function ProBookingPage({
           selectedServiceIds={selectedServiceIds}
           selectedDate={activeBookingOffer?.date}
           selectedTime={activeBookingOffer?.time}
-          selectedProfessionalId={activeBookingOffer?.professionalId ?? activeBookingProfessionalId}
+          selectedProfessionalId={
+            activeBookingOffer?.professionalId ?? activeBookingProfessionalId
+          }
           preselectedLocationId={preselectedLocationId}
           integrationKey={integrationKey}
           integrationToken={integrationToken}
@@ -255,15 +297,33 @@ export default function ProBookingPage({
           }}
         />
         {bookingCompleted ? (
-          <div className="mx-auto flex min-h-dvh max-w-xl flex-col items-center justify-center px-6 text-center" role="status" aria-live="polite">
-            <h1 className="text-2xl font-semibold">{locale === 'en' ? 'Booking confirmed' : 'Marcação concluída'}</h1>
-            <p className="mt-2 text-sm text-muted-foreground">{locale === 'en' ? 'You can safely close this window.' : 'Já podes fechar esta janela.'}</p>
+          <div
+            className="mx-auto flex min-h-dvh max-w-xl flex-col items-center justify-center px-6 text-center"
+            role="status"
+            aria-live="polite"
+          >
+            <h1 className="text-2xl font-semibold">
+              {locale === 'en' ? 'Booking confirmed' : 'Marcação concluída'}
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {locale === 'en'
+                ? 'You can safely close this window.'
+                : 'Já podes fechar esta janela.'}
+            </p>
           </div>
         ) : null}
         {!bookingOpen && !bookingCompleted ? (
           <div className="mx-auto flex min-h-dvh max-w-xl flex-col items-center justify-center px-6 text-center">
-            <p className="text-sm text-muted-foreground">{locale === 'en' ? 'The booking panel is closed.' : 'O painel de marcações está fechado.'}</p>
-            <button type="button" className="mt-4 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground" onClick={() => setBookingOpen(true)}>
+            <p className="text-sm text-muted-foreground">
+              {locale === 'en'
+                ? 'The booking panel is closed.'
+                : 'O painel de marcações está fechado.'}
+            </p>
+            <button
+              type="button"
+              className="mt-4 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground"
+              onClick={() => setBookingOpen(true)}
+            >
               {locale === 'en' ? 'Open booking' : 'Abrir marcação'}
             </button>
           </div>
@@ -284,32 +344,91 @@ export default function ProBookingPage({
       }
     >
       <style jsx global>{`
-        [data-pro-booking-theme="light"] { background-color: #f7f7f5 !important; color: #171717 !important; }
-        [data-pro-booking-theme="light"] .pro-booking-card { background: #fff !important; border-color: #e8e7e2 !important; color: #171717 !important; }
-        [data-pro-booking-theme="light"] .pro-booking-card [class*="border-white"] { border-color: #e8e7e2 !important; }
-        [data-pro-booking-theme="light"] .pro-booking-card [class*="bg-white/"] { background-color: #f8f8f6 !important; }
-        [data-pro-booking-theme="light"] .pro-booking-card .text-white,
-        [data-pro-booking-theme="light"] .pro-booking-card .text-zinc-50,
-        [data-pro-booking-theme="light"] .pro-booking-card .text-zinc-100,
-        [data-pro-booking-theme="light"] .pro-booking-card .text-zinc-200 { color: #171717 !important; }
-        [data-pro-booking-theme="light"] .pro-booking-card .text-emerald-300 { color: #8a8a84 !important; }
-        [data-pro-booking-theme="light"] .pro-booking-card .text-zinc-300,
-        [data-pro-booking-theme="light"] .pro-booking-card .text-zinc-400,
-        [data-pro-booking-theme="light"] .pro-booking-card .text-zinc-500 { color: #777770 !important; }
-        [data-pro-booking-theme="light"] .pro-booking-card button { background: #171717 !important; color: #fff !important; border-color: #171717 !important; }
-        [data-pro-booking-theme="light"] .pro-booking-card button:hover { background: #333 !important; }
-        [data-pro-booking-theme="dark"] .pro-booking-card { background: #101013 !important; border-color: #29292e !important; color: #f4f4f5 !important; }
-        [data-pro-booking-theme="dark"] .pro-booking-card [class*="border-[#ededeb]"],
-        [data-pro-booking-theme="dark"] .pro-booking-card [class*="border-[#e8e7e2]"] { border-color: #29292e !important; }
-        [data-pro-booking-theme="dark"] .pro-booking-card [class*="text-[#222]"],
-        [data-pro-booking-theme="dark"] .pro-booking-card [class*="text-[#171717]"] { color: #f4f4f5 !important; }
-        [data-pro-booking-theme="dark"] .pro-booking-card [class*="text-[#777"],
-        [data-pro-booking-theme="dark"] .pro-booking-card [class*="text-[#8a8a"],
-        [data-pro-booking-theme="dark"] .pro-booking-card [class*="text-[#9696"],
-        [data-pro-booking-theme="dark"] .pro-booking-card [class*="text-[#8585"] { color: #a1a1aa !important; }
-        [data-pro-booking-theme="dark"] .pro-booking-card [class*="bg-white"] { background-color: #101013 !important; }
-        [data-pro-booking-theme="dark"] .pro-booking-card button { background: #f4f4f5 !important; color: #18181b !important; border-color: #f4f4f5 !important; }
-        [data-pro-booking-theme="dark"] .pro-booking-card button:hover { background: #d4d4d8 !important; }
+        [data-pro-booking-theme='light'] {
+          background-color: #f7f7f5 !important;
+          color: #171717 !important;
+        }
+        [data-pro-booking-theme='light'] .pro-booking-card {
+          background: #fff !important;
+          border-color: #e8e7e2 !important;
+          color: #171717 !important;
+        }
+        [data-pro-booking-theme='light']
+          .pro-booking-card
+          [class*='border-white'] {
+          border-color: #e8e7e2 !important;
+        }
+        [data-pro-booking-theme='light']
+          .pro-booking-card
+          [class*='bg-white/'] {
+          background-color: #f8f8f6 !important;
+        }
+        [data-pro-booking-theme='light'] .pro-booking-card .text-white,
+        [data-pro-booking-theme='light'] .pro-booking-card .text-zinc-50,
+        [data-pro-booking-theme='light'] .pro-booking-card .text-zinc-100,
+        [data-pro-booking-theme='light'] .pro-booking-card .text-zinc-200 {
+          color: #171717 !important;
+        }
+        [data-pro-booking-theme='light'] .pro-booking-card .text-emerald-300 {
+          color: #8a8a84 !important;
+        }
+        [data-pro-booking-theme='light'] .pro-booking-card .text-zinc-300,
+        [data-pro-booking-theme='light'] .pro-booking-card .text-zinc-400,
+        [data-pro-booking-theme='light'] .pro-booking-card .text-zinc-500 {
+          color: #777770 !important;
+        }
+        [data-pro-booking-theme='light'] .pro-booking-card button {
+          background: #171717 !important;
+          color: #fff !important;
+          border-color: #171717 !important;
+        }
+        [data-pro-booking-theme='light'] .pro-booking-card button:hover {
+          background: #333 !important;
+        }
+        [data-pro-booking-theme='dark'] .pro-booking-card {
+          background: #101013 !important;
+          border-color: #29292e !important;
+          color: #f4f4f5 !important;
+        }
+        [data-pro-booking-theme='dark']
+          .pro-booking-card
+          [class*='border-[#ededeb]'],
+        [data-pro-booking-theme='dark']
+          .pro-booking-card
+          [class*='border-[#e8e7e2]'] {
+          border-color: #29292e !important;
+        }
+        [data-pro-booking-theme='dark']
+          .pro-booking-card
+          [class*='text-[#222]'],
+        [data-pro-booking-theme='dark']
+          .pro-booking-card
+          [class*='text-[#171717]'] {
+          color: #f4f4f5 !important;
+        }
+        [data-pro-booking-theme='dark'] .pro-booking-card [class*='text-[#777'],
+        [data-pro-booking-theme='dark']
+          .pro-booking-card
+          [class*='text-[#8a8a'],
+        [data-pro-booking-theme='dark']
+          .pro-booking-card
+          [class*='text-[#9696'],
+        [data-pro-booking-theme='dark']
+          .pro-booking-card
+          [class*='text-[#8585'] {
+          color: #a1a1aa !important;
+        }
+        [data-pro-booking-theme='dark'] .pro-booking-card [class*='bg-white'] {
+          background-color: #101013 !important;
+        }
+        [data-pro-booking-theme='dark'] .pro-booking-card button {
+          background: #f4f4f5 !important;
+          color: #18181b !important;
+          border-color: #f4f4f5 !important;
+        }
+        [data-pro-booking-theme='dark'] .pro-booking-card button:hover {
+          background: #d4d4d8 !important;
+        }
       `}</style>
       {agendaHeroLayout ? (
         <>
@@ -560,7 +679,9 @@ export default function ProBookingPage({
           </section>
 
           <section className="relative z-10 mx-auto -mt-7 w-full max-w-3xl px-4 pb-16 sm:px-6">
-            <div className={`pro-booking-card overflow-hidden ${pageTheme === 'light' ? 'rounded-sm border-0 bg-white shadow-[0_14px_50px_rgba(0,0,0,.08)]' : 'rounded-3xl border border-white/[0.08] bg-[#111113]/95 shadow-[0_24px_80px_rgba(0,0,0,.32)] backdrop-blur-2xl'}`}>
+            <div
+              className={`pro-booking-card overflow-hidden ${pageTheme === 'light' ? 'rounded-sm border-0 bg-white shadow-[0_14px_50px_rgba(0,0,0,.08)]' : 'rounded-3xl border border-white/[0.08] bg-[#111113]/95 shadow-[0_24px_80px_rgba(0,0,0,.32)] backdrop-blur-2xl'}`}
+            >
               <header className="border-b border-white/[0.08] px-5 py-7 sm:px-9 sm:py-8">
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300">
                   {t('proBookingPage.onlineBooking')}
@@ -601,7 +722,7 @@ export default function ProBookingPage({
                           <button
                             type="button"
                             onClick={() => openBooking(service.id)}
-                            className="mt-3 inline-flex min-h-10 items-center justify-center bg-[#171717] px-4 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-emerald-400"
+                            className="mt-3 inline-flex min-h-10 items-center justify-center bg-[#171717] px-4 text-xs font-semibold text-white transition hover:bg-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-emerald-400"
                           >
                             {t('proBookingPage.choose')}
                           </button>
@@ -648,37 +769,61 @@ export default function ProBookingPage({
       )}
 
       {agendaHeroLayout ? (
-      <div className="mx-auto flex w-full justify-center px-4 pb-8 pt-2">
-        <div
-          role="group"
-          aria-label={locale === 'en' ? 'Page appearance' : 'Aparência da página'}
-          className={`inline-flex items-center gap-0.5 rounded-full border p-0.5 shadow-sm transition-colors ${pageTheme === 'light' ? 'border-black/10 bg-white/80' : 'border-white/10 bg-zinc-900/80'}`}
-        >
-          <button
-            type="button"
-            aria-label={locale === 'en' ? 'Use light theme' : 'Usar tema claro'}
-            aria-pressed={pageTheme === 'light'}
-            onClick={() => changePageTheme('light')}
-            className={`flex size-8 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 ${pageTheme === 'light' ? 'bg-zinc-900 text-white' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-white'}`}
+        <div className="mx-auto flex w-full justify-center px-4 pb-8 pt-2">
+          <div
+            role="group"
+            aria-label={
+              locale === 'en' ? 'Page appearance' : 'Aparência da página'
+            }
+            className={`inline-flex items-center gap-0.5 rounded-full border p-0.5 shadow-sm transition-colors ${pageTheme === 'light' ? 'border-black/10 bg-white/80' : 'border-white/10 bg-zinc-900/80'}`}
           >
-            <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            aria-label={locale === 'en' ? 'Use dark theme' : 'Usar tema escuro'}
-            aria-pressed={pageTheme === 'dark'}
-            onClick={() => changePageTheme('dark')}
-            className={`flex size-8 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 ${pageTheme === 'dark' ? 'bg-white text-zinc-900' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-white'}`}
-          >
-            <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z" />
-            </svg>
-          </button>
+            <button
+              type="button"
+              aria-label={
+                locale === 'en' ? 'Use light theme' : 'Usar tema claro'
+              }
+              aria-pressed={pageTheme === 'light'}
+              onClick={() => changePageTheme('light')}
+              className={`flex size-8 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 ${pageTheme === 'light' ? 'bg-zinc-900 text-white' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-white'}`}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="size-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              aria-label={
+                locale === 'en' ? 'Use dark theme' : 'Usar tema escuro'
+              }
+              aria-pressed={pageTheme === 'dark'}
+              onClick={() => changePageTheme('dark')}
+              className={`flex size-8 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 ${pageTheme === 'dark' ? 'bg-white text-zinc-900' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-white'}`}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="size-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z" />
+              </svg>
+            </button>
+          </div>
         </div>
-      </div>
       ) : null}
       <BookingDrawer
         shop={bookingShop}
@@ -694,7 +839,9 @@ export default function ProBookingPage({
         selectedServiceIds={selectedServiceIds}
         selectedDate={activeBookingOffer?.date}
         selectedTime={activeBookingOffer?.time}
-        selectedProfessionalId={activeBookingOffer?.professionalId ?? activeBookingProfessionalId}
+        selectedProfessionalId={
+          activeBookingOffer?.professionalId ?? activeBookingProfessionalId
+        }
         integrationKey={integrationKey}
         integrationToken={integrationToken}
         preselectedLocationId={preselectedLocationId}

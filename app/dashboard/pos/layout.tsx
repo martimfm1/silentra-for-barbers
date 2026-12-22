@@ -2,7 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowLeftRight, BarChart3, ClipboardList, Package, ShoppingCart, Boxes } from 'lucide-react';
+import {
+  ArrowLeftRight,
+  BarChart3,
+  ClipboardList,
+  Package,
+  ShoppingCart,
+  Boxes,
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const tabs = [
@@ -11,7 +18,11 @@ const tabs = [
   { href: '/dashboard/pos/inventario', label: 'Inventário', icon: Boxes },
   { href: '/dashboard/pos/pedidos', label: 'Encomendas', icon: ClipboardList },
   { href: '/dashboard/pos/overview', label: 'Relatórios', icon: BarChart3 },
-  { href: '/dashboard/pos/transfers', label: 'Transferências', icon: ArrowLeftRight },
+  {
+    href: '/dashboard/pos/transfers',
+    label: 'Transferências',
+    icon: ArrowLeftRight,
+  },
 ];
 
 export default function SalesLayout({

@@ -81,55 +81,120 @@ async function POST__unobserved(
   const context = await contextFor(barbershopId);
   if ('response' in context) return context.response;
   if (context.role !== 'owner')
-    return NextResponse.json({ error: 'Apenas o proprietário pode criar localizações.' }, { status: 403 });
+    return NextResponse.json(
+      { error: 'Apenas o proprietário pode criar localizações.' },
+      { status: 403 },
+    );
   const parsed = await readJsonObject(request, {
     maxBytes: 8 * 1024,
     allowedKeys: [
-      'name','slug','phone','address','timezone','weekly_schedule',
-      'opening_time','closing_time','lunch_start','lunch_end','closed_days',
-      'minimum_booking_notice_minutes','auto_confirm_bookings',
-      'auto_confirm_manual_bookings','mbway_enabled','mbway_phone',
-      'public_visibility','booking_enabled','is_default',
+      'name',
+      'slug',
+      'phone',
+      'address',
+      'timezone',
+      'weekly_schedule',
+      'opening_time',
+      'closing_time',
+      'lunch_start',
+      'lunch_end',
+      'closed_days',
+      'minimum_booking_notice_minutes',
+      'auto_confirm_bookings',
+      'auto_confirm_manual_bookings',
+      'mbway_enabled',
+      'mbway_phone',
+      'public_visibility',
+      'booking_enabled',
+      'is_default',
     ],
   });
   if (!parsed.ok) return parsed.response;
   const body = parsed.value;
   const name = typeof body.name === 'string' ? body.name.trim() : '';
-  const slug = typeof body.slug === 'string'
-    ? body.slug.trim().toLowerCase()
-    : name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  const timezone = typeof body.timezone === 'string' && body.timezone.trim()
-    ? body.timezone.trim()
-    : 'Europe/Lisbon';
+  const slug =
+    typeof body.slug === 'string'
+      ? body.slug.trim().toLowerCase()
+      : name
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '');
+  const timezone =
+    typeof body.timezone === 'string' && body.timezone.trim()
+      ? body.timezone.trim()
+      : 'Europe/Lisbon';
   if (!name || name.length > 120 || !/^[a-z0-9-]{1,120}$/.test(slug)) {
-    return NextResponse.json({ error: 'Nome ou slug inválido.' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'Nome ou slug inválido.' },
+      { status: 400 },
+    );
   }
   if (!isValidTimeZone(timezone)) {
-    return NextResponse.json({ error: 'Fuso horário IANA inválido.' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'Fuso horário IANA inválido.' },
+      { status: 400 },
+    );
   }
-  for (const field of ['opening_time','closing_time','lunch_start','lunch_end'] as const) {
+  for (const field of [
+    'opening_time',
+    'closing_time',
+    'lunch_start',
+    'lunch_end',
+  ] as const) {
     const value = body[field];
-    if (value !== undefined && value !== null &&
-      (typeof value !== 'string' || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value))) {
-      return NextResponse.json({ error: `Hora local inválida: ${field}` }, { status: 400 });
+    if (
+      value !== undefined &&
+      value !== null &&
+      (typeof value !== 'string' || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value))
+    ) {
+      return NextResponse.json(
+        { error: `Hora local inválida: ${field}` },
+        { status: 400 },
+      );
     }
   }
   const minimumNotice = body.minimum_booking_notice_minutes ?? 0;
-  if (typeof minimumNotice !== 'number' || !Number.isInteger(minimumNotice) ||
-      minimumNotice < 0 || minimumNotice > 43200) {
-    return NextResponse.json({ error: 'Antecedência mínima inválida.' }, { status: 400 });
+  if (
+    typeof minimumNotice !== 'number' ||
+    !Number.isInteger(minimumNotice) ||
+    minimumNotice < 0 ||
+    minimumNotice > 43200
+  ) {
+    return NextResponse.json(
+      { error: 'Antecedência mínima inválida.' },
+      { status: 400 },
+    );
   }
-  if (body.weekly_schedule !== undefined && body.weekly_schedule !== null &&
-      (typeof body.weekly_schedule !== 'object' || Array.isArray(body.weekly_schedule))) {
-    return NextResponse.json({ error: 'O horário semanal tem de ser um objeto.' }, { status: 400 });
+  if (
+    body.weekly_schedule !== undefined &&
+    body.weekly_schedule !== null &&
+    (typeof body.weekly_schedule !== 'object' ||
+      Array.isArray(body.weekly_schedule))
+  ) {
+    return NextResponse.json(
+      { error: 'O horário semanal tem de ser um objeto.' },
+      { status: 400 },
+    );
   }
-  for (const field of ['auto_confirm_bookings','auto_confirm_manual_bookings','mbway_enabled','public_visibility','booking_enabled','is_default'] as const) {
+  for (const field of [
+    'auto_confirm_bookings',
+    'auto_confirm_manual_bookings',
+    'mbway_enabled',
+    'public_visibility',
+    'booking_enabled',
+    'is_default',
+  ] as const) {
     if (body[field] !== undefined && typeof body[field] !== 'boolean') {
-      return NextResponse.json({ error: `Campo inválido: ${field}` }, { status: 400 });
+      return NextResponse.json(
+        { error: `Campo inválido: ${field}` },
+        { status: 400 },
+      );
     }
   }
   const payload: Record<string, unknown> = {
-    name, slug, timezone,
+    name,
+    slug,
+    timezone,
     phone: body.phone ?? null,
     address: body.address ?? null,
     weekly_schedule: body.weekly_schedule ?? null,
@@ -147,18 +212,30 @@ async function POST__unobserved(
     booking_enabled: body.booking_enabled ?? true,
     is_default: body.is_default ?? false,
   };
-  const { data, error } = await (context.admin as any).rpc('create_location_atomic', {
-    p_parent_barbershop_id: barbershopId,
-    p_payload: payload,
-  });
+  const { data, error } = await (context.admin as any).rpc(
+    'create_location_atomic',
+    {
+      p_parent_barbershop_id: barbershopId,
+      p_payload: payload,
+    },
+  );
   if (error?.code === '23505')
     return NextResponse.json({ error: 'Slug já existe.' }, { status: 409 });
   if (error?.code === '42501')
-    return NextResponse.json({ error: 'É necessário o plano Enterprise.' }, { status: 403 });
+    return NextResponse.json(
+      { error: 'É necessário o plano Enterprise.' },
+      { status: 403 },
+    );
   if (error?.code === '22023')
-    return NextResponse.json({ error: 'Dados da localização inválidos.' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'Dados da localização inválidos.' },
+      { status: 400 },
+    );
   if (error)
-    return NextResponse.json({ error: 'Não foi possível criar a localização.' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Não foi possível criar a localização.' },
+      { status: 500 },
+    );
   return NextResponse.json({ data }, { status: 201 });
 }
 async function PATCH__unobserved(
@@ -171,18 +248,37 @@ async function PATCH__unobserved(
   const parsed = await readJsonObject(request, {
     maxBytes: 8 * 1024,
     allowedKeys: [
-      'id','name','slug','phone','address','timezone','weekly_schedule',
-      'opening_time','closing_time','lunch_start','lunch_end','closed_days',
-      'minimum_booking_notice_minutes','auto_confirm_bookings',
-      'auto_confirm_manual_bookings','mbway_enabled','mbway_phone',
-      'public_visibility','booking_enabled','is_default','active',
+      'id',
+      'name',
+      'slug',
+      'phone',
+      'address',
+      'timezone',
+      'weekly_schedule',
+      'opening_time',
+      'closing_time',
+      'lunch_start',
+      'lunch_end',
+      'closed_days',
+      'minimum_booking_notice_minutes',
+      'auto_confirm_bookings',
+      'auto_confirm_manual_bookings',
+      'mbway_enabled',
+      'mbway_phone',
+      'public_visibility',
+      'booking_enabled',
+      'is_default',
+      'active',
     ],
   });
   if (!parsed.ok) return parsed.response;
   const body = parsed.value;
   const id = typeof body.id === 'string' ? body.id : '';
   if (!UUID_PATTERN.test(id))
-    return NextResponse.json({ error: 'Localização inválida.' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'Localização inválida.' },
+      { status: 400 },
+    );
   const scope = await resolveLocationAccessScope(
     context.admin,
     barbershopId,
@@ -190,59 +286,143 @@ async function PATCH__unobserved(
     context.role,
   );
   if (context.role !== 'owner' && !canAccessLocation(scope, id))
-    return NextResponse.json({ error: 'Sem acesso a esta localização.' }, { status: 403 });
+    return NextResponse.json(
+      { error: 'Sem acesso a esta localização.' },
+      { status: 403 },
+    );
   const updates: Record<string, unknown> = {};
   for (const key of [
-    'name','slug','phone','address','timezone','weekly_schedule',
-    'opening_time','closing_time','lunch_start','lunch_end','closed_days',
-    'minimum_booking_notice_minutes','auto_confirm_bookings',
-    'auto_confirm_manual_bookings','mbway_enabled','mbway_phone',
-    'public_visibility','booking_enabled','is_default','active',
+    'name',
+    'slug',
+    'phone',
+    'address',
+    'timezone',
+    'weekly_schedule',
+    'opening_time',
+    'closing_time',
+    'lunch_start',
+    'lunch_end',
+    'closed_days',
+    'minimum_booking_notice_minutes',
+    'auto_confirm_bookings',
+    'auto_confirm_manual_bookings',
+    'mbway_enabled',
+    'mbway_phone',
+    'public_visibility',
+    'booking_enabled',
+    'is_default',
+    'active',
   ] as const) {
     if (body[key] !== undefined) updates[key] = body[key];
   }
-  if (context.role !== 'owner' && ('active' in updates || 'is_default' in updates))
-    return NextResponse.json({ error: 'Apenas o proprietário pode arquivar localizações ou alterar a unidade predefinida.' }, { status: 403 });
+  if (
+    context.role !== 'owner' &&
+    ('active' in updates || 'is_default' in updates)
+  )
+    return NextResponse.json(
+      {
+        error:
+          'Apenas o proprietário pode arquivar localizações ou alterar a unidade predefinida.',
+      },
+      { status: 403 },
+    );
   if (Object.keys(updates).length === 0)
-    return NextResponse.json({ error: 'Não foram indicadas alterações.' }, { status: 400 });
-  if (typeof updates.timezone === 'string' && !isValidTimeZone(updates.timezone))
-    return NextResponse.json({ error: 'Fuso horário IANA inválido.' }, { status: 400 });
-  for (const field of ['opening_time','closing_time','lunch_start','lunch_end'] as const) {
+    return NextResponse.json(
+      { error: 'Não foram indicadas alterações.' },
+      { status: 400 },
+    );
+  if (
+    typeof updates.timezone === 'string' &&
+    !isValidTimeZone(updates.timezone)
+  )
+    return NextResponse.json(
+      { error: 'Fuso horário IANA inválido.' },
+      { status: 400 },
+    );
+  for (const field of [
+    'opening_time',
+    'closing_time',
+    'lunch_start',
+    'lunch_end',
+  ] as const) {
     const value = updates[field];
-    if (value !== undefined && value !== null &&
-      (typeof value !== 'string' || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value))) {
-      return NextResponse.json({ error: `Hora local inválida: ${field}` }, { status: 400 });
+    if (
+      value !== undefined &&
+      value !== null &&
+      (typeof value !== 'string' || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value))
+    ) {
+      return NextResponse.json(
+        { error: `Hora local inválida: ${field}` },
+        { status: 400 },
+      );
     }
   }
-  if (updates.minimum_booking_notice_minutes !== undefined &&
-      (typeof updates.minimum_booking_notice_minutes !== 'number' ||
-       !Number.isInteger(updates.minimum_booking_notice_minutes) ||
-       updates.minimum_booking_notice_minutes < 0 ||
-       updates.minimum_booking_notice_minutes > 43200)) {
-    return NextResponse.json({ error: 'Antecedência mínima inválida.' }, { status: 400 });
+  if (
+    updates.minimum_booking_notice_minutes !== undefined &&
+    (typeof updates.minimum_booking_notice_minutes !== 'number' ||
+      !Number.isInteger(updates.minimum_booking_notice_minutes) ||
+      updates.minimum_booking_notice_minutes < 0 ||
+      updates.minimum_booking_notice_minutes > 43200)
+  ) {
+    return NextResponse.json(
+      { error: 'Antecedência mínima inválida.' },
+      { status: 400 },
+    );
   }
-  for (const field of ['active','auto_confirm_bookings','auto_confirm_manual_bookings','mbway_enabled','public_visibility','booking_enabled','is_default'] as const) {
+  for (const field of [
+    'active',
+    'auto_confirm_bookings',
+    'auto_confirm_manual_bookings',
+    'mbway_enabled',
+    'public_visibility',
+    'booking_enabled',
+    'is_default',
+  ] as const) {
     if (updates[field] !== undefined && typeof updates[field] !== 'boolean') {
-      return NextResponse.json({ error: `Campo inválido: ${field}` }, { status: 400 });
+      return NextResponse.json(
+        { error: `Campo inválido: ${field}` },
+        { status: 400 },
+      );
     }
   }
-  if (updates.weekly_schedule !== undefined && updates.weekly_schedule !== null &&
-      (typeof updates.weekly_schedule !== 'object' || Array.isArray(updates.weekly_schedule))) {
-    return NextResponse.json({ error: 'O horário semanal tem de ser um objeto.' }, { status: 400 });
+  if (
+    updates.weekly_schedule !== undefined &&
+    updates.weekly_schedule !== null &&
+    (typeof updates.weekly_schedule !== 'object' ||
+      Array.isArray(updates.weekly_schedule))
+  ) {
+    return NextResponse.json(
+      { error: 'O horário semanal tem de ser um objeto.' },
+      { status: 400 },
+    );
   }
-  const { data, error } = await (context.admin as any).rpc('update_location_atomic', {
-    p_parent_barbershop_id: barbershopId,
-    p_location_id: id,
-    p_payload: updates,
-  });
+  const { data, error } = await (context.admin as any).rpc(
+    'update_location_atomic',
+    {
+      p_parent_barbershop_id: barbershopId,
+      p_location_id: id,
+      p_payload: updates,
+    },
+  );
   if (error?.code === '23505')
     return NextResponse.json({ error: 'Slug já existe.' }, { status: 409 });
   if (error?.code === 'P0002')
-    return NextResponse.json({ error: 'Localização não encontrada.' }, { status: 404 });
+    return NextResponse.json(
+      { error: 'Localização não encontrada.' },
+      { status: 404 },
+    );
   if (error?.code === '22023')
-    return NextResponse.json({ error: 'Não foi possível atualizar: verifica os dados da localização.' }, { status: 400 });
+    return NextResponse.json(
+      {
+        error: 'Não foi possível atualizar: verifica os dados da localização.',
+      },
+      { status: 400 },
+    );
   if (error)
-    return NextResponse.json({ error: 'Não foi possível atualizar a localização.' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Não foi possível atualizar a localização.' },
+      { status: 500 },
+    );
   return NextResponse.json({ data });
 }
 async function DELETE__unobserved(
@@ -254,20 +434,35 @@ async function DELETE__unobserved(
   if ('response' in context) return context.response;
   const id = new URL(request.url).searchParams.get('id') ?? '';
   if (!UUID_PATTERN.test(id))
-    return NextResponse.json({ error: 'Localização inválida.' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'Localização inválida.' },
+      { status: 400 },
+    );
   if (context.role !== 'owner')
-    return NextResponse.json({ error: 'Apenas o proprietário pode arquivar localizações.' }, { status: 403 });
+    return NextResponse.json(
+      { error: 'Apenas o proprietário pode arquivar localizações.' },
+      { status: 403 },
+    );
   const { data, error } = await context.admin.rpc('update_location_atomic', {
     p_parent_barbershop_id: barbershopId,
     p_location_id: id,
     p_payload: { active: false },
   });
   if (error?.code === 'P0002')
-    return NextResponse.json({ error: 'Localização não encontrada.' }, { status: 404 });
+    return NextResponse.json(
+      { error: 'Localização não encontrada.' },
+      { status: 404 },
+    );
   if (error?.code === '22023')
-    return NextResponse.json({ error: 'Não é possível arquivar a última localização ativa.' }, { status: 409 });
+    return NextResponse.json(
+      { error: 'Não é possível arquivar a última localização ativa.' },
+      { status: 409 },
+    );
   if (error)
-    return NextResponse.json({ error: 'Não foi possível arquivar a localização.' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Não foi possível arquivar a localização.' },
+      { status: 500 },
+    );
   return NextResponse.json({ success: true, data });
 }
 

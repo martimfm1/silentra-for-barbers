@@ -21,7 +21,8 @@ function toPublicProduct<T extends { stock_quantity: number }>(item: T) {
   const { stock_quantity, ...publicProduct } = item;
   return {
     ...publicProduct,
-    stock_status: stock_quantity > 0 ? ('available' as const) : ('sold_out' as const),
+    stock_status:
+      stock_quantity > 0 ? ('available' as const) : ('sold_out' as const),
   };
 }
 

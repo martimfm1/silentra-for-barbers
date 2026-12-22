@@ -1,11 +1,21 @@
 import { withApiObservability } from '@/lib/observability/api';
-import { classifyEmailDelivery, noRecipientCustomerWebPushDelivery, recordAppointmentActivity, recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery, unknownCustomerWebPushDelivery } from '@/lib/appointments/activity';
+import {
+  classifyEmailDelivery,
+  noRecipientCustomerWebPushDelivery,
+  recordAppointmentActivity,
+  recordAppointmentNotificationDelivery,
+  summarizeCustomerWebPushDelivery,
+  unknownCustomerWebPushDelivery,
+} from '@/lib/appointments/activity';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { getClientIp } from '@/lib/security/public-rate-limit';
 import { createHmac } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { getEnterpriseBookingRequestOrigin, verifyEnterpriseBookingSessionToken } from '@/lib/bookings/enterprise-integration-session';
+import {
+  getEnterpriseBookingRequestOrigin,
+  verifyEnterpriseBookingSessionToken,
+} from '@/lib/bookings/enterprise-integration-session';
 import { sendBookingConfirmationEmail } from '@/lib/brevo/brevo';
 import { notifyBarbersOfNewBooking } from '@/lib/brevo/barber-booking-notification';
 import { sendBrevoEmail } from '@/lib/email/brevo';
@@ -136,7 +146,13 @@ async function POST__unobserved(request: Request) {
       customerMarketingEmailConsent,
       prepayment,
     } = payload as BookingRequestBody;
-    const normalizedServiceIds: string[] = (Array.isArray(serviceIds) ? serviceIds : typeof service === 'string' ? [service] : []).map((id) => typeof id === 'string' ? id : '');
+    const normalizedServiceIds: string[] = (
+      Array.isArray(serviceIds)
+        ? serviceIds
+        : typeof service === 'string'
+          ? [service]
+          : []
+    ).map((id) => (typeof id === 'string' ? id : ''));
     let isPrepayment = prepayment === true;
     if (
       customerMarketingEmailConsent !== undefined &&
@@ -176,13 +192,18 @@ async function POST__unobserved(request: Request) {
         locationId !== null &&
         locationId !== '' &&
         (typeof locationId !== 'string' || !UUID_PATTERN.test(locationId))) ||
-      (integrationKey !== undefined && integrationKey !== null && integrationKey !== '' &&
-        (typeof integrationKey !== 'string' || !UUID_PATTERN.test(integrationKey))) ||
+      (integrationKey !== undefined &&
+        integrationKey !== null &&
+        integrationKey !== '' &&
+        (typeof integrationKey !== 'string' ||
+          !UUID_PATTERN.test(integrationKey))) ||
       typeof service !== 'string' ||
       !UUID_PATTERN.test(service) ||
       normalizedServiceIds.length < 1 ||
       normalizedServiceIds.length > 10 ||
-      normalizedServiceIds.some((id) => typeof id !== 'string' || !UUID_PATTERN.test(id)) ||
+      normalizedServiceIds.some(
+        (id) => typeof id !== 'string' || !UUID_PATTERN.test(id),
+      ) ||
       new Set(normalizedServiceIds).size !== normalizedServiceIds.length ||
       normalizedServiceIds[0] !== service ||
       !name ||
@@ -236,22 +257,70 @@ async function POST__unobserved(request: Request) {
     let integrationId: string | null = null;
     let integrationIdempotencyKey: string | null = null;
     if (typeof integrationKey === 'string' && integrationKey) {
-      const { data: integration, error: integrationError } = await admin.from('booking_integrations')
-        .select('id,location_ids,allowed_origins').eq('public_key', integrationKey).eq('shop_id', shopId)
-        .eq('barbershop_id', barbershopId).eq('active', true).maybeSingle();
+      const { data: integration, error: integrationError } = await admin
+        .from('booking_integrations')
+        .select('id,location_ids,allowed_origins')
+        .eq('public_key', integrationKey)
+        .eq('shop_id', shopId)
+        .eq('barbershop_id', barbershopId)
+        .eq('active', true)
+        .maybeSingle();
       if (integrationError || !integration) {
-        return NextResponse.json({ success: false, error: 'Esta integração de marcação já não está disponível.' }, { status: 404 });
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'Esta integração de marcação já não está disponível.',
+          },
+          { status: 404 },
+        );
       }
-      const { data: effectivePlan, error: planError } = await admin.rpc('get_effective_billing_plan_for_barbershop', { p_barbershop_id: barbershopId });
-      if (planError || effectivePlan !== 'enterprise') return NextResponse.json({ success: false, code: 'ENTERPRISE_PLAN_REQUIRED', error: 'Esta integração requer um plano Enterprise ativo.' }, { status: 403 });
+      const { data: effectivePlan, error: planError } = await admin.rpc(
+        'get_effective_billing_plan_for_barbershop',
+        { p_barbershop_id: barbershopId },
+      );
+      if (planError || effectivePlan !== 'enterprise')
+        return NextResponse.json(
+          {
+            success: false,
+            code: 'ENTERPRISE_PLAN_REQUIRED',
+            error: 'Esta integração requer um plano Enterprise ativo.',
+          },
+          { status: 403 },
+        );
       integrationId = integration.id;
-      if (!verifyEnterpriseBookingSessionToken({ token: request.headers.get('x-silentra-embed-session'), integrationId: integration.id, shopId, allowedOrigins: integration.allowed_origins, requestOrigin: getEnterpriseBookingRequestOrigin(request), expectedRequestOrigin: new URL(request.url).origin })) {
-        return NextResponse.json({ success: false, code: 'EMBED_SESSION_INVALID', error: 'A sessão desta integração expirou. Atualiza a página e tenta novamente.' }, { status: 403 });
+      if (
+        !verifyEnterpriseBookingSessionToken({
+          token: request.headers.get('x-silentra-embed-session'),
+          integrationId: integration.id,
+          shopId,
+          allowedOrigins: integration.allowed_origins,
+          requestOrigin: getEnterpriseBookingRequestOrigin(request),
+          expectedRequestOrigin: new URL(request.url).origin,
+        })
+      ) {
+        return NextResponse.json(
+          {
+            success: false,
+            code: 'EMBED_SESSION_INVALID',
+            error:
+              'A sessão desta integração expirou. Atualiza a página e tenta novamente.',
+          },
+          { status: 403 },
+        );
       }
-      integrationLocationIds = Array.isArray(integration.location_ids) ? integration.location_ids : [];
+      integrationLocationIds = Array.isArray(integration.location_ids)
+        ? integration.location_ids
+        : [];
       const headerKey = request.headers.get('idempotency-key')?.trim() ?? '';
       if (!UUID_PATTERN.test(headerKey)) {
-        return NextResponse.json({ success: false, code: 'IDEMPOTENCY_KEY_REQUIRED', error: 'Atualiza a integração e tenta novamente.' }, { status: 400 });
+        return NextResponse.json(
+          {
+            success: false,
+            code: 'IDEMPOTENCY_KEY_REQUIRED',
+            error: 'Atualiza a integração e tenta novamente.',
+          },
+          { status: 400 },
+        );
       }
       integrationIdempotencyKey = headerKey;
     }
@@ -262,14 +331,21 @@ async function POST__unobserved(request: Request) {
       typeof locationId === 'string' && locationId.trim()
         ? locationId.trim()
         : null;
-    const { data: activeLocations, error: locationsError } = await (admin as any)
+    const { data: activeLocations, error: locationsError } = await (
+      admin as any
+    )
       .from('locations')
-      .select('id,name,address,phone,timezone,weekly_schedule,opening_time,closing_time,lunch_start,lunch_end,closed_days,minimum_booking_notice_minutes,auto_confirm_bookings,auto_confirm_manual_bookings,mbway_enabled,mbway_phone,is_default,public_visibility,booking_enabled,active')
+      .select(
+        'id,name,address,phone,timezone,weekly_schedule,opening_time,closing_time,lunch_start,lunch_end,closed_days,minimum_booking_notice_minutes,auto_confirm_bookings,auto_confirm_manual_bookings,mbway_enabled,mbway_phone,is_default,public_visibility,booking_enabled,active',
+      )
       .eq('parent_barbershop_id', barbershopId)
       .eq('active', true)
       .order('name', { ascending: true });
     if (locationsError) {
-      console.error('[API_BOOKING_LOCATIONS_ERROR]', locationsError.code ?? 'UNKNOWN');
+      console.error(
+        '[API_BOOKING_LOCATIONS_ERROR]',
+        locationsError.code ?? 'UNKNOWN',
+      );
       return NextResponse.json(
         { success: false, error: 'Não foi possível carregar as localizações.' },
         { status: 503 },
@@ -277,20 +353,34 @@ async function POST__unobserved(request: Request) {
     }
 
     const eligibleLocations = (activeLocations ?? []).filter(
-      (location: any) => integrationLocationIds === null || integrationLocationIds.length === 0 || integrationLocationIds.includes(location.id),
+      (location: any) =>
+        integrationLocationIds === null ||
+        integrationLocationIds.length === 0 ||
+        integrationLocationIds.includes(location.id),
     );
     const publicLocations = eligibleLocations.filter(
-      (location: any) => location.public_visibility !== false && location.booking_enabled !== false,
+      (location: any) =>
+        location.public_visibility !== false &&
+        location.booking_enabled !== false,
     );
     let bookingLocation: any = null;
 
     if (requestedLocationId) {
-      bookingLocation = eligibleLocations.find(
-        (location: any) => location.id === requestedLocationId,
-      ) ?? null;
-      if (!bookingLocation || bookingLocation.booking_enabled === false || bookingLocation.public_visibility === false) {
+      bookingLocation =
+        eligibleLocations.find(
+          (location: any) => location.id === requestedLocationId,
+        ) ?? null;
+      if (
+        !bookingLocation ||
+        bookingLocation.booking_enabled === false ||
+        bookingLocation.public_visibility === false
+      ) {
         return NextResponse.json(
-          { success: false, error: 'A localização selecionada não está disponível para marcações.' },
+          {
+            success: false,
+            error:
+              'A localização selecionada não está disponível para marcações.',
+          },
           { status: 404 },
         );
       }
@@ -313,45 +403,69 @@ async function POST__unobserved(request: Request) {
       );
     } else if (eligibleLocations.length > 0) {
       return NextResponse.json(
-        { success: false, error: 'Não existem localizações disponíveis para marcações.' },
+        {
+          success: false,
+          error: 'Não existem localizações disponíveis para marcações.',
+        },
         { status: 404 },
       );
     }
 
     if (integrationLocationIds?.length && eligibleLocations.length === 0) {
       return NextResponse.json(
-        { success: false, error: 'Esta integração não tem localizações disponíveis para marcações.' },
+        {
+          success: false,
+          error:
+            'Esta integração não tem localizações disponíveis para marcações.',
+        },
         { status: 404 },
       );
     }
 
     const bookingTimeZone = bookingLocation?.timezone || 'Europe/Lisbon';
-    const bookingDateTime = toZonedDateTimeUtc(bookingDate, bookingTime, bookingTimeZone);
+    const bookingDateTime = toZonedDateTimeUtc(
+      bookingDate,
+      bookingTime,
+      bookingTimeZone,
+    );
     if (!bookingDateTime)
       return NextResponse.json(
         {
           success: false,
-          error: 'Este horário não existe neste fuso horário devido à mudança da hora. Escolhe outro horário.',
+          error:
+            'Este horário não existe neste fuso horário devido à mudança da hora. Escolhe outro horário.',
         },
         { status: 400 },
       );
 
     if (bookingLocation) {
-      const { data: serviceAssignment, error: serviceAssignmentError } = await (admin as any)
+      const { data: serviceAssignment, error: serviceAssignmentError } = await (
+        admin as any
+      )
         .from('location_services')
         .select('id')
         .eq('barbershop_id', barbershopId)
         .eq('location_id', bookingLocation.id)
         .in('service_id', normalizedServiceIds)
         .eq('active', true);
-      if (serviceAssignmentError || (serviceAssignment?.length ?? 0) !== normalizedServiceIds.length) {
+      if (
+        serviceAssignmentError ||
+        (serviceAssignment?.length ?? 0) !== normalizedServiceIds.length
+      ) {
         return NextResponse.json(
-          { success: false, error: 'O serviço selecionado não está disponível nesta localização.' },
+          {
+            success: false,
+            error:
+              'O serviço selecionado não está disponível nesta localização.',
+          },
           { status: 409 },
         );
       }
       if (normalizedProfessionalId) {
-        const { data: professionalAssignment, error: professionalAssignmentError } = await (admin as any)
+        const {
+          data: professionalAssignment,
+          error: professionalAssignmentError,
+        } = await (admin as any)
           .from('professional_locations')
           .select('id')
           .eq('barbershop_id', barbershopId)
@@ -361,7 +475,11 @@ async function POST__unobserved(request: Request) {
           .maybeSingle();
         if (professionalAssignmentError || !professionalAssignment) {
           return NextResponse.json(
-            { success: false, error: 'O profissional selecionado não trabalha nesta localização.' },
+            {
+              success: false,
+              error:
+                'O profissional selecionado não trabalha nesta localização.',
+            },
             { status: 409 },
           );
         }
@@ -373,15 +491,20 @@ async function POST__unobserved(request: Request) {
           ...shopRelation,
           address: bookingLocation.address ?? shopRelation?.address,
           phone: bookingLocation.phone ?? shopRelation?.phone,
-          weekly_schedule: bookingLocation.weekly_schedule ?? shopRelation?.weekly_schedule,
-          opening_time: bookingLocation.opening_time ?? shopRelation?.opening_time,
-          closing_time: bookingLocation.closing_time ?? shopRelation?.closing_time,
+          weekly_schedule:
+            bookingLocation.weekly_schedule ?? shopRelation?.weekly_schedule,
+          opening_time:
+            bookingLocation.opening_time ?? shopRelation?.opening_time,
+          closing_time:
+            bookingLocation.closing_time ?? shopRelation?.closing_time,
           lunch_start: bookingLocation.lunch_start ?? shopRelation?.lunch_start,
           lunch_end: bookingLocation.lunch_end ?? shopRelation?.lunch_end,
           closed_days: bookingLocation.closed_days ?? shopRelation?.closed_days,
           minimum_booking_notice_minutes:
-            bookingLocation.minimum_booking_notice_minutes ?? shopRelation?.minimum_booking_notice_minutes,
-          mbway_enabled: bookingLocation.mbway_enabled ?? shopRelation?.mbway_enabled,
+            bookingLocation.minimum_booking_notice_minutes ??
+            shopRelation?.minimum_booking_notice_minutes,
+          mbway_enabled:
+            bookingLocation.mbway_enabled ?? shopRelation?.mbway_enabled,
           mbway_phone: bookingLocation.mbway_phone ?? shopRelation?.mbway_phone,
         }
       : shopRelation;
@@ -453,7 +576,10 @@ async function POST__unobserved(request: Request) {
     }
 
     const barbershopName = shopRelation?.name || 'Barbearia';
-    const barbershopAddress = bookingLocation?.address || shopRelation?.address || 'Endereço sob consulta';
+    const barbershopAddress =
+      bookingLocation?.address ||
+      shopRelation?.address ||
+      'Endereço sob consulta';
     const minimumNoticeMinutes = Math.max(
       0,
       Math.min(
@@ -481,21 +607,32 @@ async function POST__unobserved(request: Request) {
     const selectedWeekday = getZonedWeekday(bookingDate, bookingTimeZone);
     if (selectedWeekday === null)
       return NextResponse.json(
-        { success: false, error: 'Data inválida para a localização selecionada.' },
+        {
+          success: false,
+          error: 'Data inválida para a localização selecionada.',
+        },
         { status: 400 },
       );
     const { data: selectedProfessional, error: selectedProfessionalError } =
       normalizedProfessionalId
         ? await admin
             .from('professionals')
-            .select('id,weekly_schedule,buffer_minutes,accepts_multiple_services')
+            .select(
+              'id,weekly_schedule,buffer_minutes,accepts_multiple_services',
+            )
             .eq('id', normalizedProfessionalId)
             .eq('barbershop_id', barbershopId)
             .maybeSingle()
         : { data: null, error: null };
-    if (selectedProfessionalError || (normalizedProfessionalId && !selectedProfessional))
+    if (
+      selectedProfessionalError ||
+      (normalizedProfessionalId && !selectedProfessional)
+    )
       return NextResponse.json(
-        { success: false, error: 'O barbeiro selecionado não está disponível nesta barbearia.' },
+        {
+          success: false,
+          error: 'O barbeiro selecionado não está disponível nesta barbearia.',
+        },
         { status: 400 },
       );
     const shopSchedule = normalizeWeeklySchedule(
@@ -509,30 +646,74 @@ async function POST__unobserved(request: Request) {
     const requestedStart = timeToMinutes(bookingTime);
     const { data: selectedServiceRows, error: serviceError } = await admin
       .from('services')
-      .select('id,name,duration,buffer_minutes,price,prepayment_enabled,prepayment_scope,prepayment_amount_type,prepayment_amount')
+      .select(
+        'id,name,duration,buffer_minutes,price,prepayment_enabled,prepayment_scope,prepayment_amount_type,prepayment_amount',
+      )
       .in('id', normalizedServiceIds)
       .eq('barbershop_id', barbershopId)
       .eq('is_active', true);
-    const selectedServices = normalizedServiceIds.map((id) => (selectedServiceRows ?? []).find((item: any) => item.id === id)).filter(Boolean) as any[];
+    const selectedServices = normalizedServiceIds
+      .map((id) =>
+        (selectedServiceRows ?? []).find((item: any) => item.id === id),
+      )
+      .filter(Boolean) as any[];
     const selectedService = selectedServices[0] ?? null;
-    if (selectedProfessional?.accepts_multiple_services === false && selectedServices.length > 1)
-      return NextResponse.json({ success: false, error: 'Este profissional só aceita um serviço por marcação. Seleciona apenas um serviço.' }, { status: 409 });
-    if (serviceError || selectedServices.length !== normalizedServiceIds.length || !selectedService)
+    if (
+      selectedProfessional?.accepts_multiple_services === false &&
+      selectedServices.length > 1
+    )
       return NextResponse.json(
-        { success: false, error: 'Um ou mais serviços estão indisponíveis nesta barbearia.' },
+        {
+          success: false,
+          error:
+            'Este profissional só aceita um serviço por marcação. Seleciona apenas um serviço.',
+        },
+        { status: 409 },
+      );
+    if (
+      serviceError ||
+      selectedServices.length !== normalizedServiceIds.length ||
+      !selectedService
+    )
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Um ou mais serviços estão indisponíveis nesta barbearia.',
+        },
         { status: 400 },
       );
     if (normalizedProfessionalId) {
-      const { data: professionalAssignments, error: professionalAssignmentsError } = await admin
+      const {
+        data: professionalAssignments,
+        error: professionalAssignmentsError,
+      } = await admin
         .from('professional_service_assignments')
         .select('service_id')
         .eq('barbershop_id', barbershopId)
         .eq('professional_id', normalizedProfessionalId);
       if (professionalAssignmentsError)
-        return NextResponse.json({ success: false, error: 'Não foi possível validar os serviços deste profissional.' }, { status: 503 });
-      const assignedIds = new Set((professionalAssignments ?? []).map((item: any) => item.service_id));
-      if (assignedIds.size > 0 && normalizedServiceIds.some((id) => !assignedIds.has(id)))
-        return NextResponse.json({ success: false, error: 'O profissional escolhido não realiza todos os serviços selecionados.' }, { status: 409 });
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'Não foi possível validar os serviços deste profissional.',
+          },
+          { status: 503 },
+        );
+      const assignedIds = new Set(
+        (professionalAssignments ?? []).map((item: any) => item.service_id),
+      );
+      if (
+        assignedIds.size > 0 &&
+        normalizedServiceIds.some((id) => !assignedIds.has(id))
+      )
+        return NextResponse.json(
+          {
+            success: false,
+            error:
+              'O profissional escolhido não realiza todos os serviços selecionados.',
+          },
+          { status: 409 },
+        );
     }
     let hasCompletedVisit = false;
     if (existingCustomerId) {
@@ -545,9 +726,15 @@ async function POST__unobserved(request: Request) {
         .limit(1)
         .maybeSingle();
       if (previousVisitError) {
-        console.error('[API_BOOKING_PREPAYMENT_HISTORY_ERROR]', previousVisitError.code ?? 'UNKNOWN');
+        console.error(
+          '[API_BOOKING_PREPAYMENT_HISTORY_ERROR]',
+          previousVisitError.code ?? 'UNKNOWN',
+        );
         return NextResponse.json(
-          { success: false, error: 'Não foi possível verificar o histórico do cliente.' },
+          {
+            success: false,
+            error: 'Não foi possível verificar o histórico do cliente.',
+          },
           { status: 503 },
         );
       }
@@ -560,19 +747,26 @@ async function POST__unobserved(request: Request) {
     );
     const requiredPrepaymentServices = selectedServices.filter((item) => {
       const scope = item.prepayment_scope ?? 'all';
-      return item.prepayment_enabled === true && (
-        scope === 'all' ||
-        (scope === 'new_clients' && !hasCompletedVisit) ||
-        (scope === 'returning_clients' && hasCompletedVisit)
+      return (
+        item.prepayment_enabled === true &&
+        (scope === 'all' ||
+          (scope === 'new_clients' && !hasCompletedVisit) ||
+          (scope === 'returning_clients' && hasCompletedVisit))
       );
     });
     isPrepayment = isPrepayment || requiredPrepaymentServices.length > 0;
 
     let expectedPrepaymentAmountCents: number | null = null;
     if (isPrepayment) {
-      if (!Number.isFinite(totalServicePriceCents) || totalServicePriceCents <= 0)
+      if (
+        !Number.isFinite(totalServicePriceCents) ||
+        totalServicePriceCents <= 0
+      )
         return NextResponse.json(
-          { success: false, error: 'O total dos serviços não permite pré-pagamento.' },
+          {
+            success: false,
+            error: 'O total dos serviços não permite pré-pagamento.',
+          },
           { status: 409 },
         );
 
@@ -580,24 +774,67 @@ async function POST__unobserved(request: Request) {
       for (const item of selectedServices) {
         const itemPriceCents = Math.round(Number(item.price ?? 0) * 100);
         if (!Number.isFinite(itemPriceCents) || itemPriceCents < 0)
-          return NextResponse.json({ success: false, error: 'O preço de um dos serviços é inválido.' }, { status: 409 });
-        const isRequired = requiredPrepaymentServices.some((required) => required.id === item.id);
-        const amountType = isRequired ? item.prepayment_amount_type ?? 'full' : 'full';
+          return NextResponse.json(
+            { success: false, error: 'O preço de um dos serviços é inválido.' },
+            { status: 409 },
+          );
+        const isRequired = requiredPrepaymentServices.some(
+          (required) => required.id === item.id,
+        );
+        const amountType = isRequired
+          ? (item.prepayment_amount_type ?? 'full')
+          : 'full';
         const configuredAmount = Number(item.prepayment_amount ?? 0);
         let itemPrepaymentCents = itemPriceCents;
         if (isRequired && amountType === 'percentage') {
-          if (!Number.isFinite(configuredAmount) || configuredAmount <= 0 || configuredAmount > 100)
-            return NextResponse.json({ success: false, error: 'A percentagem de pré-pagamento de um serviço é inválida.' }, { status: 409 });
-          itemPrepaymentCents = Math.round(itemPriceCents * configuredAmount / 100);
+          if (
+            !Number.isFinite(configuredAmount) ||
+            configuredAmount <= 0 ||
+            configuredAmount > 100
+          )
+            return NextResponse.json(
+              {
+                success: false,
+                error:
+                  'A percentagem de pré-pagamento de um serviço é inválida.',
+              },
+              { status: 409 },
+            );
+          itemPrepaymentCents = Math.round(
+            (itemPriceCents * configuredAmount) / 100,
+          );
         } else if (isRequired && amountType === 'fixed') {
           if (!Number.isFinite(configuredAmount) || configuredAmount <= 0)
-            return NextResponse.json({ success: false, error: 'O valor fixo de pré-pagamento de um serviço é inválido.' }, { status: 409 });
+            return NextResponse.json(
+              {
+                success: false,
+                error:
+                  'O valor fixo de pré-pagamento de um serviço é inválido.',
+              },
+              { status: 409 },
+            );
           itemPrepaymentCents = Math.round(configuredAmount * 100);
         } else if (isRequired && amountType !== 'full') {
-          return NextResponse.json({ success: false, error: 'A configuração de pré-pagamento de um serviço é inválida.' }, { status: 409 });
+          return NextResponse.json(
+            {
+              success: false,
+              error:
+                'A configuração de pré-pagamento de um serviço é inválida.',
+            },
+            { status: 409 },
+          );
         }
-        if (isRequired && (itemPrepaymentCents <= 0 || itemPrepaymentCents > itemPriceCents))
-          return NextResponse.json({ success: false, error: 'O valor de pré-pagamento de um serviço não é válido.' }, { status: 409 });
+        if (
+          isRequired &&
+          (itemPrepaymentCents <= 0 || itemPrepaymentCents > itemPriceCents)
+        )
+          return NextResponse.json(
+            {
+              success: false,
+              error: 'O valor de pré-pagamento de um serviço não é válido.',
+            },
+            { status: 409 },
+          );
         expectedPrepaymentAmountCents += itemPrepaymentCents;
       }
     }
@@ -615,12 +852,15 @@ async function POST__unobserved(request: Request) {
       };
       if (
         planError ||
-        !['pro', 'enterprise'].includes(String(effectivePlan ?? '').toLowerCase())
+        !['pro', 'enterprise'].includes(
+          String(effectivePlan ?? '').toLowerCase(),
+        )
       )
         return NextResponse.json(
           {
             success: false,
-            error: 'O pré-pagamento MB WAY está disponível apenas nos planos Pro e Enterprise.',
+            error:
+              'O pré-pagamento MB WAY está disponível apenas nos planos Pro e Enterprise.',
           },
           { status: 403 },
         );
@@ -628,7 +868,8 @@ async function POST__unobserved(request: Request) {
         return NextResponse.json(
           {
             success: false,
-            error: 'O pré-pagamento MB WAY não está configurado nesta barbearia.',
+            error:
+              'O pré-pagamento MB WAY não está configurado nesta barbearia.',
           },
           { status: 409 },
         );
@@ -636,7 +877,8 @@ async function POST__unobserved(request: Request) {
         return NextResponse.json(
           {
             success: false,
-            error: 'A barbearia ainda não configurou o número de telefone/WhatsApp.',
+            error:
+              'A barbearia ainda não configurou o número de telefone/WhatsApp.',
           },
           { status: 409 },
         );
@@ -654,11 +896,27 @@ async function POST__unobserved(request: Request) {
         },
         { status: 409 },
       );
-    const durationMinutes = Math.min(1440, selectedServices.reduce((total, item) => total + Math.max(1, Number(item.duration ?? 30)), 0));
-    const serviceBufferMinutes = Math.min(120, selectedServices.reduce((total, item) => total + Math.max(0, Number(item.buffer_minutes ?? 0)), 0));
-    const bufferMinutes = selectedProfessional?.buffer_minutes == null
-      ? serviceBufferMinutes
-      : Math.max(0, Math.min(120, Number(selectedProfessional.buffer_minutes ?? 0)));
+    const durationMinutes = Math.min(
+      1440,
+      selectedServices.reduce(
+        (total, item) => total + Math.max(1, Number(item.duration ?? 30)),
+        0,
+      ),
+    );
+    const serviceBufferMinutes = Math.min(
+      120,
+      selectedServices.reduce(
+        (total, item) => total + Math.max(0, Number(item.buffer_minutes ?? 0)),
+        0,
+      ),
+    );
+    const bufferMinutes =
+      selectedProfessional?.buffer_minutes == null
+        ? serviceBufferMinutes
+        : Math.max(
+            0,
+            Math.min(120, Number(selectedProfessional.buffer_minutes ?? 0)),
+          );
     const requestedEnd = requestedStart + durationMinutes + bufferMinutes;
     if (daySchedule.day_off)
       return NextResponse.json(
@@ -674,7 +932,8 @@ async function POST__unobserved(request: Request) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Este horário está fora dos períodos de trabalho ou coincide com uma pausa.',
+          error:
+            'Este horário está fora dos períodos de trabalho ou coincide com uma pausa.',
         },
         { status: 409 },
       );
@@ -701,7 +960,8 @@ async function POST__unobserved(request: Request) {
         bookingLocation &&
         block.location_id &&
         block.location_id !== bookingLocation.id &&
-        (!normalizedProfessionalId || block.professional_id !== normalizedProfessionalId)
+        (!normalizedProfessionalId ||
+          block.professional_id !== normalizedProfessionalId)
       )
         return false;
       if (
@@ -732,23 +992,52 @@ async function POST__unobserved(request: Request) {
       );
     }
     const bookingStatus = isPrepayment ? 'prepayment_pending' : 'pending';
-    const bookingPrimaryServiceId = requiredPrepaymentServices[0]?.id ?? (isPrepayment ? selectedServices.find((item) => Number(item.price ?? 0) > 0)?.id : null) ?? selectedService.id;
-    const bookingServiceNames = selectedServices.map((item) => item.name || 'Serviço').join(' + ');
+    const bookingPrimaryServiceId =
+      requiredPrepaymentServices[0]?.id ??
+      (isPrepayment
+        ? selectedServices.find((item) => Number(item.price ?? 0) > 0)?.id
+        : null) ??
+      selectedService.id;
+    const bookingServiceNames = selectedServices
+      .map((item) => item.name || 'Serviço')
+      .join(' + ');
     const totalServicePrice = totalServicePriceCents / 100;
     const rateLimitSecret = process.env.RATE_LIMIT_SECRET;
-    if (integrationId && integrationIdempotencyKey && (!rateLimitSecret || rateLimitSecret.length < 32)) {
-      return NextResponse.json({ success: false, code: 'IDEMPOTENCY_UNAVAILABLE', error: 'O serviço de marcações está temporariamente indisponível.' }, { status: 503 });
+    if (
+      integrationId &&
+      integrationIdempotencyKey &&
+      (!rateLimitSecret || rateLimitSecret.length < 32)
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: 'IDEMPOTENCY_UNAVAILABLE',
+          error: 'O serviço de marcações está temporariamente indisponível.',
+        },
+        { status: 503 },
+      );
     }
-    const requestFingerprint = integrationId && integrationIdempotencyKey
-      ? createHmac('sha256', rateLimitSecret!)
-          .update(JSON.stringify({
-            shopId, locationId: bookingLocation?.id ?? null, serviceIds: normalizedServiceIds,
-            date: bookingDate, slot: bookingTime, professionalId: normalizedProfessionalId,
-            customerName: name, customerPhone: phone, customerEmail: email,
-            customerBirthDate: birthDate, marketingEmailConsent, prepayment: isPrepayment,
-          }))
-          .digest('hex')
-      : null;
+    const requestFingerprint =
+      integrationId && integrationIdempotencyKey
+        ? createHmac('sha256', rateLimitSecret!)
+            .update(
+              JSON.stringify({
+                shopId,
+                locationId: bookingLocation?.id ?? null,
+                serviceIds: normalizedServiceIds,
+                date: bookingDate,
+                slot: bookingTime,
+                professionalId: normalizedProfessionalId,
+                customerName: name,
+                customerPhone: phone,
+                customerEmail: email,
+                customerBirthDate: birthDate,
+                marketingEmailConsent,
+                prepayment: isPrepayment,
+              }),
+            )
+            .digest('hex')
+        : null;
     const multiServiceBookingArgs = {
       p_barbershop_id: barbershopId,
       p_location_id: bookingLocation?.id ?? null,
@@ -763,19 +1052,27 @@ async function POST__unobserved(request: Request) {
       p_manual_email: email,
       p_manual_birth_date: birthDate,
       p_status: bookingStatus,
-      p_prepayment_amount: isPrepayment && expectedPrepaymentAmountCents !== null
-        ? expectedPrepaymentAmountCents / 100
-        : null,
+      p_prepayment_amount:
+        isPrepayment && expectedPrepaymentAmountCents !== null
+          ? expectedPrepaymentAmountCents / 100
+          : null,
     };
-    const bookingRpcResult = integrationId && integrationIdempotencyKey && requestFingerprint
-      ? await (admin as any).rpc('create_multi_service_booking_for_integration_atomic', {
-          ...multiServiceBookingArgs,
-          p_integration_id: integrationId,
-          p_idempotency_key: integrationIdempotencyKey,
-          p_request_hash: requestFingerprint,
-          p_shop_id: shopId,
-        })
-      : await (admin as any).rpc('create_multi_service_booking_atomic', multiServiceBookingArgs);
+    const bookingRpcResult =
+      integrationId && integrationIdempotencyKey && requestFingerprint
+        ? await (admin as any).rpc(
+            'create_multi_service_booking_for_integration_atomic',
+            {
+              ...multiServiceBookingArgs,
+              p_integration_id: integrationId,
+              p_idempotency_key: integrationIdempotencyKey,
+              p_request_hash: requestFingerprint,
+              p_shop_id: shopId,
+            },
+          )
+        : await (admin as any).rpc(
+            'create_multi_service_booking_atomic',
+            multiServiceBookingArgs,
+          );
     const rpcData = bookingRpcResult.data as any;
     const appointment = integrationId ? rpcData?.appointment : rpcData;
     const replayed = integrationId && rpcData?.replayed === true;
@@ -783,11 +1080,15 @@ async function POST__unobserved(request: Request) {
     if (createError || !appointment) {
       if (integrationId) {
         const errorMessage = String(createError?.message ?? '');
-        const safeErrorCode = errorMessage.includes('IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_REQUEST')
+        const safeErrorCode = errorMessage.includes(
+          'IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_REQUEST',
+        )
           ? 'IDEMPOTENCY_KEY_CONFLICT'
           : errorMessage.includes('BOOKING_INTEGRATION_UNAVAILABLE')
             ? 'INTEGRATION_UNAVAILABLE'
-            : createError?.code === '23P01' || createError?.code === '23505' || errorMessage.includes('BOOKING_CONFLICT')
+            : createError?.code === '23P01' ||
+                createError?.code === '23505' ||
+                errorMessage.includes('BOOKING_CONFLICT')
               ? 'BOOKING_CONFLICT'
               : 'BOOKING_CREATE_FAILED';
         await admin.from('booking_integration_events').insert({
@@ -798,11 +1099,33 @@ async function POST__unobserved(request: Request) {
           location_id: bookingLocation?.id ?? null,
         });
       }
-      if (createError?.message?.includes('IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_REQUEST')) {
-        return NextResponse.json({ success: false, code: 'IDEMPOTENCY_KEY_CONFLICT', error: 'Esta tentativa de marcação já foi utilizada com dados diferentes. Atualiza o formulário e tenta novamente.' }, { status: 409 });
+      if (
+        createError?.message?.includes(
+          'IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_REQUEST',
+        )
+      ) {
+        return NextResponse.json(
+          {
+            success: false,
+            code: 'IDEMPOTENCY_KEY_CONFLICT',
+            error:
+              'Esta tentativa de marcação já foi utilizada com dados diferentes. Atualiza o formulário e tenta novamente.',
+          },
+          { status: 409 },
+        );
       }
-      if (createError?.message?.includes('IDEMPOTENT_BOOKING_NO_LONGER_AVAILABLE')) {
-        return NextResponse.json({ success: false, code: 'IDEMPOTENT_BOOKING_UNAVAILABLE', error: 'Não foi possível recuperar esta marcação. Contacta a barbearia antes de submeter novamente.' }, { status: 409 });
+      if (
+        createError?.message?.includes('IDEMPOTENT_BOOKING_NO_LONGER_AVAILABLE')
+      ) {
+        return NextResponse.json(
+          {
+            success: false,
+            code: 'IDEMPOTENT_BOOKING_UNAVAILABLE',
+            error:
+              'Não foi possível recuperar esta marcação. Contacta a barbearia antes de submeter novamente.',
+          },
+          { status: 409 },
+        );
       }
       if (
         createError?.code === '23P01' ||
@@ -824,7 +1147,8 @@ async function POST__unobserved(request: Request) {
         return NextResponse.json(
           {
             success: false,
-            error: 'O horário já não está disponível de acordo com o horário definido para este barbeiro.',
+            error:
+              'O horário já não está disponível de acordo com o horário definido para este barbeiro.',
           },
           { status: 409 },
         );
@@ -844,7 +1168,10 @@ async function POST__unobserved(request: Request) {
         createError?.message === 'BOOKING_LOCATION_NOT_AVAILABLE'
       )
         return NextResponse.json(
-          { success: false, error: 'Escolhe uma localização válida para esta marcação.' },
+          {
+            success: false,
+            error: 'Escolhe uma localização válida para esta marcação.',
+          },
           { status: 409 },
         );
       if (
@@ -861,7 +1188,8 @@ async function POST__unobserved(request: Request) {
         );
       if (
         createError?.message === 'BOOKING_PROFESSIONAL_NOT_AVAILABLE' ||
-        createError?.message === 'BOOKING_PROFESSIONAL_NOT_AVAILABLE_AT_LOCATION'
+        createError?.message ===
+          'BOOKING_PROFESSIONAL_NOT_AVAILABLE_AT_LOCATION'
       )
         return NextResponse.json(
           {
@@ -878,7 +1206,8 @@ async function POST__unobserved(request: Request) {
         return NextResponse.json(
           {
             success: false,
-            error: 'Este serviço exige pré-pagamento MB WAY. Verifica a configuração da barbearia e tenta novamente.',
+            error:
+              'Este serviço exige pré-pagamento MB WAY. Verifica a configuração da barbearia e tenta novamente.',
           },
           { status: 409 },
         );
@@ -910,48 +1239,80 @@ async function POST__unobserved(request: Request) {
       );
     }
     if (replayed) {
-      const replayPaymentExpiresAt = isPrepayment ? appointment.payment_expires_at as string | null : null;
-      const replayPaymentAmount = isPrepayment ? Number(appointment.payment_amount ?? 0) : 0;
-      const replayPaymentInvalid = isPrepayment && (
-        appointment.status !== 'pending' ||
-        appointment.payment_status !== 'awaiting_review' ||
-        !replayPaymentExpiresAt ||
-        replayPaymentAmount <= 0 ||
-        expectedPrepaymentAmountCents === null ||
-        Math.round(replayPaymentAmount * 100) !== expectedPrepaymentAmountCents ||
-        appointment.payment_method !== 'mbway'
-      );
+      const replayPaymentExpiresAt = isPrepayment
+        ? (appointment.payment_expires_at as string | null)
+        : null;
+      const replayPaymentAmount = isPrepayment
+        ? Number(appointment.payment_amount ?? 0)
+        : 0;
+      const replayPaymentInvalid =
+        isPrepayment &&
+        (appointment.status !== 'pending' ||
+          appointment.payment_status !== 'awaiting_review' ||
+          !replayPaymentExpiresAt ||
+          replayPaymentAmount <= 0 ||
+          expectedPrepaymentAmountCents === null ||
+          Math.round(replayPaymentAmount * 100) !==
+            expectedPrepaymentAmountCents ||
+          appointment.payment_method !== 'mbway');
       if (replayPaymentInvalid) {
-        return NextResponse.json({ success: false, code: 'PREPAYMENT_REPLAY_UNAVAILABLE', error: 'Não foi possível recuperar o estado do pré-pagamento. Contacta a barbearia antes de repetir a marcação.' }, { status: 409, headers: { 'Cache-Control': 'no-store', 'Idempotency-Replayed': 'true' } });
+        return NextResponse.json(
+          {
+            success: false,
+            code: 'PREPAYMENT_REPLAY_UNAVAILABLE',
+            error:
+              'Não foi possível recuperar o estado do pré-pagamento. Contacta a barbearia antes de repetir a marcação.',
+          },
+          {
+            status: 409,
+            headers: {
+              'Cache-Control': 'no-store',
+              'Idempotency-Replayed': 'true',
+            },
+          },
+        );
       }
-      return NextResponse.json({
-        success: true,
-        replayed: true,
-        message: isPrepayment
-          ? 'Pedido de pré-pagamento criado. Envia o comprovativo pelo WhatsApp e aguarda a validação da barbearia.'
-          : appointment.status === 'scheduled'
-            ? 'Marcação confirmada com sucesso!'
-            : 'Pedido de marcação recebido. Aguarda a confirmação da barbearia.',
-        payment: isPrepayment ? {
-          method: 'mbway',
-          amount: replayPaymentAmount,
-          mbwayPhone: prepaymentSettings!.mbwayPhone,
-          whatsappPhone: prepaymentSettings!.whatsappPhone,
-          expiresAt: replayPaymentExpiresAt,
-        } : null,
-        booking: {
-          id: appointment.id,
-          barbershopId: appointment.barbershop_id,
-          serviceId: appointment.service_id,
-          serviceIds: normalizedServiceIds,
-          serviceNames: selectedServices.map((item) => item.name || 'Serviço'),
-          totalPrice: totalServicePrice,
-          durationMinutes,
-          dateHour: appointment.date_hour,
-          status: appointment.status,
-          locationId: appointment.location_id ?? bookingLocation?.id ?? null,
+      return NextResponse.json(
+        {
+          success: true,
+          replayed: true,
+          message: isPrepayment
+            ? 'Pedido de pré-pagamento criado. Envia o comprovativo pelo WhatsApp e aguarda a validação da barbearia.'
+            : appointment.status === 'scheduled'
+              ? 'Marcação confirmada com sucesso!'
+              : 'Pedido de marcação recebido. Aguarda a confirmação da barbearia.',
+          payment: isPrepayment
+            ? {
+                method: 'mbway',
+                amount: replayPaymentAmount,
+                mbwayPhone: prepaymentSettings!.mbwayPhone,
+                whatsappPhone: prepaymentSettings!.whatsappPhone,
+                expiresAt: replayPaymentExpiresAt,
+              }
+            : null,
+          booking: {
+            id: appointment.id,
+            barbershopId: appointment.barbershop_id,
+            serviceId: appointment.service_id,
+            serviceIds: normalizedServiceIds,
+            serviceNames: selectedServices.map(
+              (item) => item.name || 'Serviço',
+            ),
+            totalPrice: totalServicePrice,
+            durationMinutes,
+            dateHour: appointment.date_hour,
+            status: appointment.status,
+            locationId: appointment.location_id ?? bookingLocation?.id ?? null,
+          },
         },
-      }, { status: 200, headers: { 'Cache-Control': 'no-store', 'Idempotency-Replayed': 'true' } });
+        {
+          status: 200,
+          headers: {
+            'Cache-Control': 'no-store',
+            'Idempotency-Replayed': 'true',
+          },
+        },
+      );
     }
     // The database RPC reserves the slot and stores all payment metadata in the same transaction.
     await recordAppointmentActivity(admin, {
@@ -982,7 +1343,10 @@ async function POST__unobserved(request: Request) {
         );
       if (consentError) {
         // Marketing consent is optional: do not undo an already-created booking.
-        console.error('[API_BOOKING_MARKETING_CONSENT_ERROR]', consentError.code ?? 'UNKNOWN');
+        console.error(
+          '[API_BOOKING_MARKETING_CONSENT_ERROR]',
+          consentError.code ?? 'UNKNOWN',
+        );
       }
     }
 
@@ -1086,22 +1450,31 @@ async function POST__unobserved(request: Request) {
     if (email) {
       try {
         const pushResult = await sendWebPushToCustomerEmail(email, {
-          title: appointment.status === 'scheduled'
-            ? 'Marcação confirmada · ' + barbershopName
-            : 'Pedido recebido · ' + barbershopName,
-          body: (bookingServiceNames) + ' · ' + bookingDate + ' às ' + bookingTime,
+          title:
+            appointment.status === 'scheduled'
+              ? 'Marcação confirmada · ' + barbershopName
+              : 'Pedido recebido · ' + barbershopName,
+          body:
+            bookingServiceNames + ' · ' + bookingDate + ' às ' + bookingTime,
           url: '/my-bookings',
           tag: 'customer-booking-' + appointment.id,
         });
         pushDelivery = summarizeCustomerWebPushDelivery(pushResult);
       } catch (pushError) {
         pushDelivery = unknownCustomerWebPushDelivery();
-        console.error('[CUSTOMER_BOOKING_PUSH_ERROR]', pushError instanceof Error ? pushError.name : 'UNKNOWN');
+        console.error(
+          '[CUSTOMER_BOOKING_PUSH_ERROR]',
+          pushError instanceof Error ? pushError.name : 'UNKNOWN',
+        );
       }
     }
 
-    let emailDeliveryStatus: 'accepted' | 'failed' | 'unknown' | 'deferred' | 'no_recipient' =
-      email ? (isPrepayment ? 'deferred' : 'failed') : 'no_recipient';
+    let emailDeliveryStatus:
+      'accepted' | 'failed' | 'unknown' | 'deferred' | 'no_recipient' = email
+      ? isPrepayment
+        ? 'deferred'
+        : 'failed'
+      : 'no_recipient';
     let emailAttempted = false;
     let emailSentCount = 0;
     let emailFailedCount = 0;
@@ -1187,19 +1560,30 @@ async function POST__unobserved(request: Request) {
       barbershopId,
       appointmentId: appointment.id,
       channel: 'email',
-      type: appointment.status === 'scheduled' ? 'booking_confirmation' : 'booking_request',
+      type:
+        appointment.status === 'scheduled'
+          ? 'booking_confirmation'
+          : 'booking_request',
       provider: 'brevo',
       status: emailDeliveryStatus,
       attemptedCount: emailAttempted ? 1 : 0,
       sentCount: emailSentCount,
       failedCount: emailFailedCount,
-      errorCode: emailDeliveryStatus === 'failed' ? 'EMAIL_SEND_FAILED' : emailDeliveryStatus === 'unknown' ? 'EMAIL_OUTCOME_UNKNOWN' : null,
+      errorCode:
+        emailDeliveryStatus === 'failed'
+          ? 'EMAIL_SEND_FAILED'
+          : emailDeliveryStatus === 'unknown'
+            ? 'EMAIL_OUTCOME_UNKNOWN'
+            : null,
     });
     await recordAppointmentNotificationDelivery(admin, {
       barbershopId,
       appointmentId: appointment.id,
       channel: 'push',
-      type: appointment.status === 'scheduled' ? 'booking_confirmation' : 'booking_request',
+      type:
+        appointment.status === 'scheduled'
+          ? 'booking_confirmation'
+          : 'booking_request',
       provider: 'web_push',
       status: pushDelivery.status,
       attemptedCount: pushDelivery.attemptedCount,

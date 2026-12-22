@@ -5,11 +5,11 @@
 All application-owned transactional email is sent through `lib/email/brevo.ts`.
 The transport selects the verified Brevo sender by purpose:
 
-| Purpose | From | Reply-To |
-| --- | --- | --- |
+| Purpose                                                                      | From                  | Reply-To              |
+| ---------------------------------------------------------------------------- | --------------------- | --------------------- |
 | Transactional (bookings, OTP, password recovery, reviews, loyalty, security) | `noreply@silentra.me` | `support@silentra.me` |
-| Support conversations | `support@silentra.me` | `support@silentra.me` |
-| Billing, receipts and subscription updates | `billing@silentra.me` | `billing@silentra.me` |
+| Support conversations                                                        | `support@silentra.me` | `support@silentra.me` |
+| Billing, receipts and subscription updates                                   | `billing@silentra.me` | `billing@silentra.me` |
 
 Optional Vercel environment overrides:
 

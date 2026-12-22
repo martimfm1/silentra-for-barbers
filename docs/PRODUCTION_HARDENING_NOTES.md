@@ -156,7 +156,6 @@ Consulta aos Supabase advisors do projeto de produção (`ACTIVE_HEALTHY`, Postg
 - Próxima ação segura: exportar inventário de constraints, índices, grants e definições das 14 funções; cruzar com migrations e contratos QA antes de preparar uma migration.
 - Validar leaked-password protection no dashboard e depois confirmar o estado no advisor.
 
-
 ## Revalidação e remediação — 15 de novembro de 2026
 
 Revalidação da produção: Supabase `yzrdpwsfqsazxvwsjobf` (`eu-west-1`), GitHub `main` e Vercel.
@@ -184,7 +183,6 @@ Migration aplicada em produção a 15/11 depois de CI passar. Os advisors e as p
 
 Não marcar os itens dependentes de validação/configuração como concluídos sem evidência.
 
-
 ## Seguimento — CI/runtime e auditoria de 15 de novembro de 2026
 
 - [x] Corrigidas em produção as ambiguidades SQLSTATE 42702 em `join_barbershop_with_invite` e `claim_subscription_expiry_reminder_events`.
@@ -205,7 +203,6 @@ Não marcar os itens dependentes de validação/configuração como concluídos 
 - [ ] Avaliar relocação de `btree_gist` após análise das dependências; `pg_net` não é relocável.
 - [ ] Executar teste de restauro PITR num ambiente de recuperação dedicado e testes E2E com fixtures staff em ambiente seguro.
 - [x] Rever as falhas históricas de email de cancelamento e melhorar a telemetria no PR #273; o código atual já diferencia configuração, input inválido, HTTP do Brevo e falha de rede. A causa específica dos 26 eventos antigos não pode ser reconstruída porque o log antigo não guardava esse detalhe.
-
 
 ## Verificação final — 15 de novembro de 2026 (15:00–16:00 UTC)
 
@@ -244,7 +241,6 @@ Não marcar os itens dependentes de validação/configuração como concluídos 
 - [ ] Avaliar btree_gist; pg_net é não relocável e não deve ser movido.
 - [ ] Configurar `SENTRY_AUTH_TOKEN` para que os source maps/releases sejam enviados ao Sentry; o build atual passou, mas o upload foi ignorado por falta de token. A variável não consta da lista de envs de produção.
 
-
 ## Revalidação e remediação — 22 de novembro de 2026
 
 ### P1 — leitura pública de barbershops (correção preparada)
@@ -267,7 +263,6 @@ Não marcar os itens dependentes de validação/configuração como concluídos 
 - [ ] Rever refresh-token errors com logs correlacionados da Vercel/Auth e testar a recuperação de sessão.
 - [ ] Profiling por workload para as 50 FKs sem cobertura e os 71 índices sem uso; não remover/adicionar índices em massa.
 - [ ] Testes reais com staff de permissões distintas, testes E2E multi-tenant e teste de restauro PITR.
-
 
 ### Remediação adicional após dry-run (22/11/2026)
 
@@ -292,8 +287,6 @@ Não marcar os itens dependentes de validação/configuração como concluídos 
 - [ ] Sentry: falta `SENTRY_AUTH_TOKEN` para upload de source maps/releases. Configurar privadamente em Vercel/Sentry; não colocar o token no repositório ou em comentários.
 - [ ] Não foi possível correlacionar individualmente os refresh-token errors históricos com um evento de logout; a mudança para scope local previne a invalidação acidental de sessões independentes, mas a monitorização deve continuar.
 
-
-
 ### Sincronização da migration Marketing Cron — 22/11/2026
 
 - [x] Confirmado em produção que o job `silentra-marketing` está ativo a cada 5 minutos, assina os pedidos com HMAC a partir de segredos do Vault e chama `/api/cron/marketing`.
@@ -302,7 +295,6 @@ Não marcar os itens dependentes de validação/configuração como concluídos 
 - [x] Renomeada a migration do repositório de `20261122134000` para `20261122140747`, preservando o SQL aplicado, e atualizadas as referências em `docs/CRON.md`, `scripts/qa/feature-workflows.mjs` e `scripts/qa/product-contracts.mjs`.
 - [ ] Não reaplicar esta migration em produção: está registada como aplicada. Confirmar apenas que a sincronização GitHub/produção é reconhecida pelo Supabase CLI durante o próximo workflow de migrations, sem executar um novo push nesta fase.
 
-
 ### Aplicação e verificação em produção — 22/11/2026
 
 - [x] Aplicada a migration de hardening em produção através de Supabase e registada como `20261122154328_restrict_public_barbershop_read`; o SQL foi aplicado de forma idempotente porque a matriz de privilégios e a policy já coincidiam com o estado esperado.
@@ -310,7 +302,6 @@ Não marcar os itens dependentes de validação/configuração como concluídos 
 - [x] Simulação read-only no papel `authenticated` com dois proprietários existentes: cada um viu exatamente a sua barbearia e zero barbearias do outro tenant. Ambas as transações terminaram com ROLLBACK.
 - [ ] Smoke QA das rotas públicas e dashboard após o deploy do código que usa `createAdminClient()`; não foram criadas marcações, nem enviados emails/mensagens durante esta validação.
 - [ ] E2E visual completo com contas independentes owner/admin/staff continua por fazer; foi decidido não criar uma branch Supabase paga.
-
 
 ### Remediação — 29 de novembro de 2026
 

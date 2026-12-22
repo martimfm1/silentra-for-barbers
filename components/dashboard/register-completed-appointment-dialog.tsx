@@ -99,14 +99,19 @@ function buildPastDays(locale: 'pt' | 'en'): PastDay[] {
 
     days.push({
       dateStr: localDateValue(date),
-      weekdayShort: locale === 'pt'
-        ? ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][date.getDay()]
-        : date.toLocaleDateString(dateLocale, { weekday: 'short' }).replace('.', '').toUpperCase(),
+      weekdayShort:
+        locale === 'pt'
+          ? ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][date.getDay()]
+          : date
+              .toLocaleDateString(dateLocale, { weekday: 'short' })
+              .replace('.', '')
+              .toUpperCase(),
       dayNumeric: date.getDate(),
       monthShort: date
         .toLocaleDateString(dateLocale, { month: 'short' })
         .replace('.', ''),
-      fullDateFormatted: full.charAt(0).toLocaleUpperCase(dateLocale) + full.slice(1),
+      fullDateFormatted:
+        full.charAt(0).toLocaleUpperCase(dateLocale) + full.slice(1),
       isToday: offset === 0,
     });
   }
@@ -179,9 +184,10 @@ export function RegisterCompletedAppointmentDialog({
   const visibleDays = calendarExpanded ? days : days.slice(0, 7);
   const hasPastSelection = Boolean(
     date &&
-      time &&
-      new Date(date + 'T' + time + ':00').getTime() +
-        serviceDurationMinutes * 60_000 <= Date.now(),
+    time &&
+    new Date(date + 'T' + time + ':00').getTime() +
+      serviceDurationMinutes * 60_000 <=
+      Date.now(),
   );
 
   useEffect(() => {
@@ -214,7 +220,8 @@ export function RegisterCompletedAppointmentDialog({
 
     if (
       !normalizedValue ||
-      (field === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedValue)) ||
+      (field === 'email' &&
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedValue)) ||
       (field === 'phone' && normalizedValue.length < 8) ||
       (field === 'name' && normalizedValue.length < 3)
     ) {
@@ -272,8 +279,10 @@ export function RegisterCompletedAppointmentDialog({
   };
 
   const matchedByLabel = (field: MatchField) => {
-    if (field === 'email') return isEnglish ? 'email address' : 'endereço de email';
-    if (field === 'phone') return isEnglish ? 'phone number' : 'número de telemóvel';
+    if (field === 'email')
+      return isEnglish ? 'email address' : 'endereço de email';
+    if (field === 'phone')
+      return isEnglish ? 'phone number' : 'número de telemóvel';
     return isEnglish ? 'full name' : 'nome completo';
   };
 
@@ -415,7 +424,10 @@ export function RegisterCompletedAppointmentDialog({
             </DialogHeader>
           </div>
 
-          <form onSubmit={handleSubmit} className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4 sm:space-y-5 sm:p-6">
+          <form
+            onSubmit={handleSubmit}
+            className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4 sm:space-y-5 sm:p-6"
+          >
             <section className={sectionClass}>
               <div className="flex items-center gap-3">
                 <div className="flex size-9 items-center justify-center rounded-xl bg-emerald-400/[0.09] text-emerald-200">
@@ -426,13 +438,18 @@ export function RegisterCompletedAppointmentDialog({
                     {isEnglish ? 'Customer' : 'Cliente'}
                   </h3>
                   <p className="text-xs text-zinc-500">
-                    {isEnglish ? 'Select an existing profile or enter their details' : 'Escolhe um perfil existente ou introduz os dados'}
+                    {isEnglish
+                      ? 'Select an existing profile or enter their details'
+                      : 'Escolhe um perfil existente ou introduz os dados'}
                   </p>
                 </div>
               </div>
 
               <div className="grid gap-2">
-                <label htmlFor="historical-client" className="text-xs font-medium text-zinc-400">
+                <label
+                  htmlFor="historical-client"
+                  className="text-xs font-medium text-zinc-400"
+                >
                   {isEnglish ? 'Existing customer' : 'Cliente existente'}{' '}
                   <span className="font-normal text-zinc-600">
                     ({isEnglish ? 'optional' : 'opcional'})
@@ -452,7 +469,9 @@ export function RegisterCompletedAppointmentDialog({
                   disabled={isSubmitting}
                 >
                   <option value="">
-                    {isEnglish ? 'Enter customer details manually' : 'Introduzir cliente manualmente'}
+                    {isEnglish
+                      ? 'Enter customer details manually'
+                      : 'Introduzir cliente manualmente'}
                   </option>
                   {clients.map((client) => (
                     <option key={client.id} value={client.id}>
@@ -467,17 +486,25 @@ export function RegisterCompletedAppointmentDialog({
                 <div className="flex flex-col gap-3 rounded-xl border border-emerald-300/15 bg-emerald-300/[0.055] p-3.5 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex min-w-0 items-start gap-3">
                     <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-emerald-300/15 bg-emerald-300/[0.09] text-sm font-bold text-emerald-100">
-                      {selectedClient.name_complete?.trim().charAt(0).toUpperCase() || 'C'}
+                      {selectedClient.name_complete
+                        ?.trim()
+                        .charAt(0)
+                        .toUpperCase() || 'C'}
                     </div>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-emerald-100">
                         {selectedClient.name_complete}
                       </p>
                       <p className="mt-0.5 text-xs text-zinc-400">
-                        {selectedClient.num_phone || (isEnglish ? 'No phone saved' : 'Sem telemóvel guardado')}
+                        {selectedClient.num_phone ||
+                          (isEnglish
+                            ? 'No phone saved'
+                            : 'Sem telemóvel guardado')}
                       </p>
                       {selectedClient.email ? (
-                        <p className="break-all text-xs text-zinc-500">{selectedClient.email}</p>
+                        <p className="break-all text-xs text-zinc-500">
+                          {selectedClient.email}
+                        </p>
                       ) : null}
                     </div>
                   </div>
@@ -490,7 +517,10 @@ export function RegisterCompletedAppointmentDialog({
                 <>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="grid min-w-0 gap-1.5">
-                      <label htmlFor="historical-client-name" className="text-xs font-medium text-zinc-400">
+                      <label
+                        htmlFor="historical-client-name"
+                        className="text-xs font-medium text-zinc-400"
+                      >
                         {isEnglish ? 'Customer name' : 'Nome do cliente'}
                       </label>
                       <input
@@ -498,16 +528,26 @@ export function RegisterCompletedAppointmentDialog({
                         className={fieldClass}
                         value={manualName}
                         onChange={(event) => setManualName(event.target.value)}
-                        onBlur={(event) => checkForExistingClient('name', event.currentTarget.value)}
+                        onBlur={(event) =>
+                          checkForExistingClient(
+                            'name',
+                            event.currentTarget.value,
+                          )
+                        }
                         maxLength={120}
                         autoComplete="name"
                         required
                         disabled={isSubmitting}
-                        placeholder={isEnglish ? 'e.g. John Smith' : 'Ex.: João Silva'}
+                        placeholder={
+                          isEnglish ? 'e.g. John Smith' : 'Ex.: João Silva'
+                        }
                       />
                     </div>
                     <div className="grid min-w-0 gap-1.5">
-                      <label htmlFor="historical-client-phone" className="text-xs font-medium text-zinc-400">
+                      <label
+                        htmlFor="historical-client-phone"
+                        className="text-xs font-medium text-zinc-400"
+                      >
                         {isEnglish ? 'Phone number' : 'Telemóvel'}
                       </label>
                       <input
@@ -515,7 +555,12 @@ export function RegisterCompletedAppointmentDialog({
                         className={fieldClass}
                         value={manualPhone}
                         onChange={(event) => setManualPhone(event.target.value)}
-                        onBlur={(event) => checkForExistingClient('phone', event.currentTarget.value)}
+                        onBlur={(event) =>
+                          checkForExistingClient(
+                            'phone',
+                            event.currentTarget.value,
+                          )
+                        }
                         maxLength={40}
                         autoComplete="tel"
                         required
@@ -524,7 +569,10 @@ export function RegisterCompletedAppointmentDialog({
                       />
                     </div>
                     <div className="grid min-w-0 gap-1.5 sm:col-span-2">
-                      <label htmlFor="historical-client-email" className="text-xs font-medium text-zinc-400">
+                      <label
+                        htmlFor="historical-client-email"
+                        className="text-xs font-medium text-zinc-400"
+                      >
                         {isEnglish ? 'Email (optional)' : 'Email (opcional)'}
                       </label>
                       <input
@@ -533,7 +581,12 @@ export function RegisterCompletedAppointmentDialog({
                         className={fieldClass}
                         value={manualEmail}
                         onChange={(event) => setManualEmail(event.target.value)}
-                        onBlur={(event) => checkForExistingClient('email', event.currentTarget.value)}
+                        onBlur={(event) =>
+                          checkForExistingClient(
+                            'email',
+                            event.currentTarget.value,
+                          )
+                        }
                         maxLength={254}
                         autoComplete="email"
                         disabled={isSubmitting}
@@ -560,14 +613,19 @@ export function RegisterCompletedAppointmentDialog({
                     {isEnglish ? 'Appointment details' : 'Detalhes do corte'}
                   </h3>
                   <p className="text-xs text-zinc-500">
-                    {isEnglish ? 'Choose the service, barber and when it happened' : 'Escolhe o serviço, o barbeiro e quando aconteceu'}
+                    {isEnglish
+                      ? 'Choose the service, barber and when it happened'
+                      : 'Escolhe o serviço, o barbeiro e quando aconteceu'}
                   </p>
                 </div>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="grid min-w-0 gap-1.5">
-                  <label htmlFor="historical-service" className="text-xs font-medium text-zinc-400">
+                  <label
+                    htmlFor="historical-service"
+                    className="text-xs font-medium text-zinc-400"
+                  >
                     {isEnglish ? 'Service' : 'Serviço'}
                   </label>
                   <select
@@ -578,7 +636,9 @@ export function RegisterCompletedAppointmentDialog({
                     required
                     disabled={isSubmitting}
                   >
-                    <option value="">{isEnglish ? 'Choose a service' : 'Escolher serviço'}</option>
+                    <option value="">
+                      {isEnglish ? 'Choose a service' : 'Escolher serviço'}
+                    </option>
                     {services.map((service) => (
                       <option key={service.id} value={service.id}>
                         {service.name}
@@ -587,7 +647,10 @@ export function RegisterCompletedAppointmentDialog({
                   </select>
                 </div>
                 <div className="grid min-w-0 gap-1.5">
-                  <label htmlFor="historical-professional" className="text-xs font-medium text-zinc-400">
+                  <label
+                    htmlFor="historical-professional"
+                    className="text-xs font-medium text-zinc-400"
+                  >
                     {isEnglish ? 'Barber' : 'Barbeiro'}
                   </label>
                   <select
@@ -598,7 +661,9 @@ export function RegisterCompletedAppointmentDialog({
                     required
                     disabled={isSubmitting}
                   >
-                    <option value="">{isEnglish ? 'Choose a barber' : 'Escolher barbeiro'}</option>
+                    <option value="">
+                      {isEnglish ? 'Choose a barber' : 'Escolher barbeiro'}
+                    </option>
                     {professionals.map((professional) => (
                       <option key={professional.id} value={professional.id}>
                         {professional.name}
@@ -615,7 +680,9 @@ export function RegisterCompletedAppointmentDialog({
                       {isEnglish ? 'Day' : 'Dia'}
                     </p>
                     <p className="mt-0.5 text-[11px] text-zinc-500">
-                      {isEnglish ? 'You can go back up to one month' : 'Podes recuar até um mês'}
+                      {isEnglish
+                        ? 'You can go back up to one month'
+                        : 'Podes recuar até um mês'}
                     </p>
                   </div>
                   <button
@@ -640,7 +707,11 @@ export function RegisterCompletedAppointmentDialog({
                       ? 'grid grid-cols-7 gap-1.5 sm:gap-2'
                       : 'flex snap-x gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
                   }
-                  aria-label={isEnglish ? 'Past appointment dates' : 'Datas de cortes anteriores'}
+                  aria-label={
+                    isEnglish
+                      ? 'Past appointment dates'
+                      : 'Datas de cortes anteriores'
+                  }
                 >
                   {visibleDays.map((day) => {
                     const isSelected = date === day.dateStr;
@@ -654,7 +725,9 @@ export function RegisterCompletedAppointmentDialog({
                         disabled={isSubmitting}
                         className={[
                           'min-w-0 rounded-2xl border py-3 text-center transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400',
-                          calendarExpanded ? 'w-full px-1' : 'w-[4.15rem] shrink-0 snap-start px-2',
+                          calendarExpanded
+                            ? 'w-full px-1'
+                            : 'w-[4.15rem] shrink-0 snap-start px-2',
                           isSelected
                             ? 'border-emerald-300/45 bg-emerald-300/[0.12] shadow-[0_8px_24px_rgba(16,185,129,0.08)]'
                             : 'border-white/10 bg-white/[0.025] hover:border-white/20 hover:bg-white/[0.045]',
@@ -679,7 +752,10 @@ export function RegisterCompletedAppointmentDialog({
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.07] bg-black/20 px-3 py-2.5">
                   <span className="inline-flex items-center gap-2 text-xs text-zinc-400">
-                    <CalendarDays className="size-3.5 text-emerald-300" aria-hidden="true" />
+                    <CalendarDays
+                      className="size-3.5 text-emerald-300"
+                      aria-hidden="true"
+                    />
                     {isEnglish ? 'Selected day' : 'Data selecionada'}
                   </span>
                   <span className="text-xs font-semibold text-zinc-100">
@@ -689,7 +765,10 @@ export function RegisterCompletedAppointmentDialog({
               </div>
 
               <div className="grid gap-1.5 sm:max-w-xs">
-                <label htmlFor="historical-time" className="inline-flex items-center gap-2 text-xs font-medium text-zinc-400">
+                <label
+                  htmlFor="historical-time"
+                  className="inline-flex items-center gap-2 text-xs font-medium text-zinc-400"
+                >
                   <Clock3 className="size-3.5" aria-hidden="true" />
                   {isEnglish ? 'Time' : 'Hora'}
                 </label>
@@ -721,14 +800,19 @@ export function RegisterCompletedAppointmentDialog({
                     {isEnglish ? 'Payment received' : 'Pagamento recebido'}
                   </h3>
                   <p className="text-xs text-zinc-500">
-                    {isEnglish ? 'Record how the customer paid' : 'Regista como o cliente pagou'}
+                    {isEnglish
+                      ? 'Record how the customer paid'
+                      : 'Regista como o cliente pagou'}
                   </p>
                 </div>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="grid min-w-0 gap-1.5">
-                  <label htmlFor="historical-payment" className="text-xs font-medium text-zinc-400">
+                  <label
+                    htmlFor="historical-payment"
+                    className="text-xs font-medium text-zinc-400"
+                  >
                     {isEnglish ? 'Payment method' : 'Método de pagamento'}
                   </label>
                   <select
@@ -739,14 +823,23 @@ export function RegisterCompletedAppointmentDialog({
                     required
                     disabled={isSubmitting}
                   >
-                    <option value="">{isEnglish ? 'Choose payment method' : 'Escolher método'}</option>
-                    <option value="cash">{isEnglish ? 'Cash' : 'Dinheiro'}</option>
+                    <option value="">
+                      {isEnglish ? 'Choose payment method' : 'Escolher método'}
+                    </option>
+                    <option value="cash">
+                      {isEnglish ? 'Cash' : 'Dinheiro'}
+                    </option>
                     <option value="mbway">MB WAY</option>
-                    <option value="card">{isEnglish ? 'Card' : 'Cartão'}</option>
+                    <option value="card">
+                      {isEnglish ? 'Card' : 'Cartão'}
+                    </option>
                   </select>
                 </div>
                 <div className="grid min-w-0 gap-1.5">
-                  <label htmlFor="historical-product-value" className="text-xs font-medium text-zinc-400">
+                  <label
+                    htmlFor="historical-product-value"
+                    className="text-xs font-medium text-zinc-400"
+                  >
                     {isEnglish ? 'Extra products (€)' : 'Produtos extra (€)'}
                     <span className="ml-1 font-normal text-zinc-600">
                       ({isEnglish ? 'optional' : 'opcional'})
@@ -766,22 +859,34 @@ export function RegisterCompletedAppointmentDialog({
                   />
                 </div>
                 <div className="grid min-w-0 gap-1.5 sm:col-span-2">
-                  <label htmlFor="historical-product-description" className="text-xs font-medium text-zinc-400">
-                    {isEnglish ? 'Extra product details' : 'Descrição dos produtos extra'}
+                  <label
+                    htmlFor="historical-product-description"
+                    className="text-xs font-medium text-zinc-400"
+                  >
+                    {isEnglish
+                      ? 'Extra product details'
+                      : 'Descrição dos produtos extra'}
                     <span className="ml-1 font-normal text-zinc-600">
                       ({isEnglish ? 'optional' : 'opcional'})
                     </span>
                   </label>
                   <div className="relative">
-                    <Package className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600" aria-hidden="true" />
+                    <Package
+                      className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600"
+                      aria-hidden="true"
+                    />
                     <input
                       id="historical-product-description"
                       className={fieldClass + ' pl-9'}
                       value={descriptionProducts}
-                      onChange={(event) => setDescriptionProducts(event.target.value)}
+                      onChange={(event) =>
+                        setDescriptionProducts(event.target.value)
+                      }
                       maxLength={500}
                       disabled={isSubmitting}
-                      placeholder={isEnglish ? 'e.g. Styling clay' : 'Ex.: Pomada'}
+                      placeholder={
+                        isEnglish ? 'e.g. Styling clay' : 'Ex.: Pomada'
+                      }
                     />
                   </div>
                 </div>
@@ -789,7 +894,10 @@ export function RegisterCompletedAppointmentDialog({
             </section>
 
             <div className="flex gap-3 rounded-xl border border-emerald-300/10 bg-emerald-300/[0.045] p-3.5">
-              <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-300" aria-hidden="true" />
+              <CheckCircle2
+                className="mt-0.5 size-4 shrink-0 text-emerald-300"
+                aria-hidden="true"
+              />
               <p className="text-xs leading-5 text-zinc-400">
                 {isEnglish
                   ? 'This record is saved as completed straight away. It does not block the calendar or send booking confirmations, reminders or review emails.'
@@ -809,11 +917,20 @@ export function RegisterCompletedAppointmentDialog({
               </Button>
               <Button
                 type="submit"
-                disabled={isSubmitting || !hasPastSelection || !serviceId || !professionalId || !paymentMethod}
+                disabled={
+                  isSubmitting ||
+                  !hasPastSelection ||
+                  !serviceId ||
+                  !professionalId ||
+                  !paymentMethod
+                }
                 className="min-h-11 rounded-xl bg-emerald-500 px-5 font-semibold text-emerald-950 shadow-[0_8px_28px_rgba(16,185,129,0.18)] hover:bg-emerald-400 disabled:opacity-50"
               >
                 {isSubmitting ? (
-                  <Loader2 className="mr-2 size-4 animate-spin" aria-hidden="true" />
+                  <Loader2
+                    className="mr-2 size-4 animate-spin"
+                    aria-hidden="true"
+                  />
                 ) : (
                   <Scissors className="mr-2 size-4" aria-hidden="true" />
                 )}
@@ -842,13 +959,19 @@ export function RegisterCompletedAppointmentDialog({
               <UserRound className="size-5" aria-hidden="true" />
             </div>
             <AlertDialogTitle className="text-lg font-semibold text-white">
-              {isEnglish ? 'We found an existing customer' : 'Encontrámos um cliente existente'}
+              {isEnglish
+                ? 'We found an existing customer'
+                : 'Encontrámos um cliente existente'}
             </AlertDialogTitle>
             <AlertDialogDescription className="text-sm leading-6 text-zinc-400">
               {pendingClientMatch
                 ? isEnglish
-                  ? 'The ' + matchedByLabel(pendingClientMatch.matchedBy) + ' matches a customer already saved in this barbershop. Do you want to use that profile?'
-                  : 'O ' + matchedByLabel(pendingClientMatch.matchedBy) + ' corresponde a um cliente já guardado nesta barbearia. Queres utilizar esse perfil?'
+                  ? 'The ' +
+                    matchedByLabel(pendingClientMatch.matchedBy) +
+                    ' matches a customer already saved in this barbershop. Do you want to use that profile?'
+                  : 'O ' +
+                    matchedByLabel(pendingClientMatch.matchedBy) +
+                    ' corresponde a um cliente já guardado nesta barbearia. Queres utilizar esse perfil?'
                 : ''}
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -864,10 +987,13 @@ export function RegisterCompletedAppointmentDialog({
                     {client.name_complete}
                   </p>
                   <p className="mt-0.5 text-xs text-zinc-400">
-                    {client.num_phone || (isEnglish ? 'No phone saved' : 'Sem telemóvel guardado')}
+                    {client.num_phone ||
+                      (isEnglish ? 'No phone saved' : 'Sem telemóvel guardado')}
                   </p>
                   {client.email ? (
-                    <p className="break-all text-xs text-zinc-500">{client.email}</p>
+                    <p className="break-all text-xs text-zinc-500">
+                      {client.email}
+                    </p>
                   ) : null}
                 </div>
                 <Button

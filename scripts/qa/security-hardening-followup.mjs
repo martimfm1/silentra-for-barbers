@@ -12,7 +12,11 @@ for (const path of [
   'app/api/cron/booking-lifecycle/route.ts',
   'app/api/cron/booking-completion/route.ts',
 ]) {
-  assert.match(read(path), /hasValidCronSecret\(request, process\.env\.CRON_SECRET\)/, path);
+  assert.match(
+    read(path),
+    /hasValidCronSecret\(request, process\.env\.CRON_SECRET\)/,
+    path,
+  );
 }
 
 const marketingCron = read('app/api/cron/marketing/route.ts');
@@ -31,7 +35,10 @@ assert.match(documentProxy, /"base-uri 'self'"/);
 assert.match(embedDocument, /object-src 'none'/);
 assert.match(embedDocument, /base-uri 'none'/);
 const genericHeaderStart = nextConfig.indexOf("source: '/:path*'");
-const genericHeaderEnd = nextConfig.indexOf("source: '/marketplace/track/:path*'", genericHeaderStart);
+const genericHeaderEnd = nextConfig.indexOf(
+  "source: '/marketplace/track/:path*'",
+  genericHeaderStart,
+);
 assert.ok(genericHeaderStart >= 0 && genericHeaderEnd > genericHeaderStart);
 assert.doesNotMatch(
   nextConfig.slice(genericHeaderStart, genericHeaderEnd),
@@ -42,7 +49,9 @@ assert.doesNotMatch(
 const supabaseProxy = read('lib/supabase/proxy.ts');
 const rootLayout = read('app/layout.tsx');
 const consentedAnalytics = read('components/marketing/consented-analytics.tsx');
-assert.ok(documentProxy.includes("script-src 'self' 'nonce-${nonce}' 'strict-dynamic'"));
+assert.ok(
+  documentProxy.includes("script-src 'self' 'nonce-${nonce}' 'strict-dynamic'"),
+);
 assert.match(documentProxy, /script-src-attr 'none'/);
 assert.match(documentProxy, /isLocalSupabaseOrigin/);
 assert.match(documentProxy, /connect-src 'self' https: wss: http: ws:/);
@@ -51,19 +60,41 @@ assert.ok(documentProxy.includes("'127.0.0.1'"));
 assert.match(documentProxy, /frame-ancestors 'none'/);
 assert.match(documentProxy, /frame-ancestors 'self'/);
 assert.doesNotMatch(documentProxy, /isEmbeddableBookingPage/);
-assert.match(documentProxy, /Public booking pages may be framed only by the same-origin embed wrapper/);
-assert.match(documentProxy, /External websites must use \/embed\/booking\/\{publicKey\}/);
+assert.match(
+  documentProxy,
+  /Public booking pages may be framed only by the same-origin embed wrapper/,
+);
+assert.match(
+  documentProxy,
+  /External websites must use \/embed\/booking\/\{publicKey\}/,
+);
 assert.match(documentProxy, /requiresNoFraming/);
 assert.match(documentProxy, /private, no-store/);
 assert.ok(documentProxy.includes("source: '/((?!api/"));
 assert.match(supabaseProxy, /securityRequestHeaders\?\.forEach/);
 assert.match(rootLayout, /requestHeaders\.get\('x-nonce'\)/);
-assert.match(rootLayout, /id="google-consent-mode-bootstrap"[\s\S]*?nonce=\{nonce\}/);
-assert.match(rootLayout, /id="marketplace-tracking-token-bootstrap"[\s\S]*?nonce=\{nonce\}/);
-assert.match(rootLayout, /id="global-session-cache-reset"[\s\S]*?nonce=\{nonce\}/);
-assert.match(rootLayout, /<Script id="whop-pixel" strategy="afterInteractive" nonce=\{nonce\}>/);
+assert.match(
+  rootLayout,
+  /id="google-consent-mode-bootstrap"[\s\S]*?nonce=\{nonce\}/,
+);
+assert.match(
+  rootLayout,
+  /id="marketplace-tracking-token-bootstrap"[\s\S]*?nonce=\{nonce\}/,
+);
+assert.match(
+  rootLayout,
+  /id="global-session-cache-reset"[\s\S]*?nonce=\{nonce\}/,
+);
+assert.match(
+  rootLayout,
+  /<Script id="whop-pixel" strategy="afterInteractive" nonce=\{nonce\}>/,
+);
 assert.ok(rootLayout.includes('<ConsentedAnalytics\n          nonce={nonce}'));
-assert.ok(consentedAnalytics.includes('<GoogleTagManager gtmId={GOOGLE_TAG_MANAGER_ID} nonce={nonce} />'));
+assert.ok(
+  consentedAnalytics.includes(
+    '<GoogleTagManager gtmId={GOOGLE_TAG_MANAGER_ID} nonce={nonce} />',
+  ),
+);
 
 for (const path of [
   'app/page.tsx',
@@ -74,12 +105,20 @@ for (const path of [
   'app/software-gestao-barbearia/page.tsx',
 ]) {
   const source = read(path);
-  assert.match(source, /nonce=\{nonce\}/, path + ' structured data must receive the request nonce.');
+  assert.match(
+    source,
+    /nonce=\{nonce\}/,
+    path + ' structured data must receive the request nonce.',
+  );
 }
-assert.match(read('app/site/[slug]/page.tsx'), /async function EnterpriseLandingStructuredData/);
-assert.match(read('app/barbershops/[slug]/page.tsx'), /async function PublicBusinessJsonLd/);
-
-
+assert.match(
+  read('app/site/[slug]/page.tsx'),
+  /async function EnterpriseLandingStructuredData/,
+);
+assert.match(
+  read('app/barbershops/[slug]/page.tsx'),
+  /async function PublicBusinessJsonLd/,
+);
 
 // Public JSON-LD must escape HTML's script-closing delimiter characters.
 const publicBarbershopPage = read('app/barbershops/[slug]/page.tsx');
@@ -92,14 +131,36 @@ assert.match(
 const criticalHardeningMigration = read(
   'supabase/migrations/20261203170000_harden_storage_and_module_write_permissions.sql',
 );
-assert.ok(criticalHardeningMigration.includes('private.has_barbershop_permission(barbershop_id'));
-assert.ok(criticalHardeningMigration.includes("'schedule_blocks', array['agenda', 'appointments']"));
-assert.ok(criticalHardeningMigration.includes("'marketing_campaigns', array['marketing']"));
-assert.ok(criticalHardeningMigration.includes('revoke insert, update, delete on table storage.objects from anon, authenticated'));
+assert.ok(
+  criticalHardeningMigration.includes(
+    'private.has_barbershop_permission(barbershop_id',
+  ),
+);
+assert.ok(
+  criticalHardeningMigration.includes(
+    "'schedule_blocks', array['agenda', 'appointments']",
+  ),
+);
+assert.ok(
+  criticalHardeningMigration.includes(
+    "'marketing_campaigns', array['marketing']",
+  ),
+);
+assert.ok(
+  criticalHardeningMigration.includes(
+    'revoke insert, update, delete on table storage.objects from anon, authenticated',
+  ),
+);
 
 const mediaUploadRoute = read('app/api/barbershops/media-upload/route.ts');
-assert.match(mediaUploadRoute, /requireTenantAuthorization\(request, \['owner', 'admin', 'barber'\]\)/);
-assert.match(mediaUploadRoute, /tenant\.role === 'barber' && bucket !== 'professional'/);
+assert.match(
+  mediaUploadRoute,
+  /requireTenantAuthorization\(request, \['owner', 'admin', 'barber'\]\)/,
+);
+assert.match(
+  mediaUploadRoute,
+  /tenant\.role === 'barber' && bucket !== 'professional'/,
+);
 assert.ok(mediaUploadRoute.includes("metadata.format !== 'webp'"));
 assert.ok(mediaUploadRoute.includes('tenant.admin.storage'));
 assert.ok(mediaUploadRoute.includes('tenant.barbershopId'));

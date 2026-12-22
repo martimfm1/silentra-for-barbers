@@ -72,8 +72,7 @@ function fail(message: string, status: number) {
 
 async function getContext(request?: Request) {
   const user = await getCurrentUser(request);
-  if (!user)
-    return { response: fail('Tens de iniciar sessão.', 401) } as const;
+  if (!user) return { response: fail('Tens de iniciar sessão.', 401) } as const;
 
   const database = createAdminClient();
   const { data: profile, error } = await database
@@ -112,9 +111,13 @@ function parseConfig(value: unknown): DashboardConfig | null {
   if (
     Object.keys(input).some(
       (key) =>
-        !['shortcuts', 'mobileNavigation', 'visibleMetrics', 'sections', 'accentColor'].includes(
-          key,
-        ),
+        ![
+          'shortcuts',
+          'mobileNavigation',
+          'visibleMetrics',
+          'sections',
+          'accentColor',
+        ].includes(key),
     )
   )
     return null;

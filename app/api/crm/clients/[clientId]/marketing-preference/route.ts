@@ -41,7 +41,9 @@ async function GET__unobserved(request: Request, { params }: Params) {
       );
     }
 
-    const email = String(client.email ?? '').trim().toLowerCase();
+    const email = String(client.email ?? '')
+      .trim()
+      .toLowerCase();
     if (!email) {
       return NextResponse.json({
         ok: true,
@@ -141,7 +143,9 @@ async function POST__unobserved(request: Request, { params }: Params) {
       );
     }
 
-    const email = String(client.email ?? '').trim().toLowerCase();
+    const email = String(client.email ?? '')
+      .trim()
+      .toLowerCase();
     if (!email) {
       return NextResponse.json(
         { error: 'Adiciona primeiro um email válido à ficha do cliente.' },

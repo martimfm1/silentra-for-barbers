@@ -44,7 +44,8 @@ async function GET__unobserved(request: Request) {
   try {
     const { admin } = await requirePlatformAdmin();
     const url = new URL(request.url);
-    const type = url.searchParams.get('type') === 'account' ? 'account' : 'barbershop';
+    const type =
+      url.searchParams.get('type') === 'account' ? 'account' : 'barbershop';
     const query = url.searchParams.get('q')?.trim() ?? '';
 
     if (query.length > 100 || (query && !SEARCH_RE.test(query))) {
@@ -62,11 +63,14 @@ async function GET__unobserved(request: Request) {
         const pattern = '%' + query.replace(/[%_]/g, '') + '%';
         shopsQuery = UUID_RE.test(query)
           ? shopsQuery.or(
-              'id.eq.' + query + ',name.ilike.' + pattern + ',slug.ilike.' + pattern,
+              'id.eq.' +
+                query +
+                ',name.ilike.' +
+                pattern +
+                ',slug.ilike.' +
+                pattern,
             )
-          : shopsQuery.or(
-              'name.ilike.' + pattern + ',slug.ilike.' + pattern,
-            );
+          : shopsQuery.or('name.ilike.' + pattern + ',slug.ilike.' + pattern);
       }
 
       const { data, error } = await shopsQuery;
@@ -93,7 +97,9 @@ async function GET__unobserved(request: Request) {
 
     let profilesQuery = admin
       .from('users')
-      .select('id,auth_user_id,role,barbershop_id,name_complete,email,created_at')
+      .select(
+        'id,auth_user_id,role,barbershop_id,name_complete,email,created_at',
+      )
       .order('created_at', { ascending: false })
       .limit(query ? 60 : 30);
 
@@ -101,8 +107,14 @@ async function GET__unobserved(request: Request) {
       const pattern = '%' + query.replace(/[%_]/g, '') + '%';
       profilesQuery = UUID_RE.test(query)
         ? profilesQuery.or(
-            'id.eq.' + query + ',auth_user_id.eq.' + query +
-              ',email.ilike.' + pattern + ',name_complete.ilike.' + pattern,
+            'id.eq.' +
+              query +
+              ',auth_user_id.eq.' +
+              query +
+              ',email.ilike.' +
+              pattern +
+              ',name_complete.ilike.' +
+              pattern,
           )
         : profilesQuery.or(
             'email.ilike.' + pattern + ',name_complete.ilike.' + pattern,
@@ -130,33 +142,43 @@ async function GET__unobserved(request: Request) {
           .filter((id) => UUID_RE.test(id)),
         ...(accountEmailMatches.data ?? [])
           .map((entry) => entry.auth_user_id)
-          .filter((id): id is string => typeof id === 'string' && UUID_RE.test(id)),
+          .filter(
+            (id): id is string => typeof id === 'string' && UUID_RE.test(id),
+          ),
       ]),
     ].slice(0, 30);
 
     const results = await Promise.all(
       candidateIds.map(async (id) => {
-        const [{ data: authResult, error: authError }, linkedProfiles, ownedShops, activeSubscriptions] =
-          await Promise.all([
-            admin.auth.admin.getUserById(id),
-            admin
-              .from('users')
-              .select('id,auth_user_id,role,barbershop_id,name_complete,email,created_at')
-              .or('id.eq.' + id + ',auth_user_id.eq.' + id),
-            admin
-              .from('barbershops')
-              .select('id')
-              .eq('created_by', id)
-              .limit(1),
-            admin
-              .from('subscriptions')
-              .select('id')
-              .eq('user_id', id)
-              .in('status', ['active', 'trialing'])
-              .limit(1),
-          ]);
+        const [
+          { data: authResult, error: authError },
+          linkedProfiles,
+          ownedShops,
+          activeSubscriptions,
+        ] = await Promise.all([
+          admin.auth.admin.getUserById(id),
+          admin
+            .from('users')
+            .select(
+              'id,auth_user_id,role,barbershop_id,name_complete,email,created_at',
+            )
+            .or('id.eq.' + id + ',auth_user_id.eq.' + id),
+          admin.from('barbershops').select('id').eq('created_by', id).limit(1),
+          admin
+            .from('subscriptions')
+            .select('id')
+            .eq('user_id', id)
+            .in('status', ['active', 'trialing'])
+            .limit(1),
+        ]);
 
-        if (authError || !authResult.user || linkedProfiles.error || ownedShops.error || activeSubscriptions.error) {
+        if (
+          authError ||
+          !authResult.user ||
+          linkedProfiles.error ||
+          ownedShops.error ||
+          activeSubscriptions.error
+        ) {
           return null;
         }
 
@@ -164,7 +186,8 @@ async function GET__unobserved(request: Request) {
         if (!linked.length) return null;
 
         const hasActiveTeamProfile = linked.some(
-          (profile) => profile.role !== 'client' && Boolean(profile.barbershop_id),
+          (profile) =>
+            profile.role !== 'client' && Boolean(profile.barbershop_id),
         );
         const hasProtectedPlatformRole = linked.some((profile) =>
           ['admin', 'platform_admin', 'superadmin'].includes(
@@ -172,8 +195,12 @@ async function GET__unobserved(request: Request) {
           ),
         );
         const ownsBarbershop = (ownedShops.data ?? []).length > 0;
-        const hasActiveSubscription = (activeSubscriptions.data ?? []).length > 0;
-        const email = authResult.user.email ?? linked.find((profile) => profile.email)?.email ?? null;
+        const hasActiveSubscription =
+          (activeSubscriptions.data ?? []).length > 0;
+        const email =
+          authResult.user.email ??
+          linked.find((profile) => profile.email)?.email ??
+          null;
         const displayName =
           linked.find((profile) => profile.name_complete)?.name_complete ??
           email ??
@@ -185,10 +212,18 @@ async function GET__unobserved(request: Request) {
           name: displayName,
           email,
           slug: null,
-          createdAt: authResult.user.created_at ?? linked[0]?.created_at ?? null,
+          createdAt:
+            authResult.user.created_at ?? linked[0]?.created_at ?? null,
           profileCount: linked.length,
-          roles: [...new Set(linked.map((profile) => profile.role ?? 'sem função'))],
-          eligible: !hasActiveTeamProfile && !hasProtectedPlatformRole && !ownsBarbershop && !hasActiveSubscription && Boolean(email),
+          roles: [
+            ...new Set(linked.map((profile) => profile.role ?? 'sem função')),
+          ],
+          eligible:
+            !hasActiveTeamProfile &&
+            !hasProtectedPlatformRole &&
+            !ownsBarbershop &&
+            !hasActiveSubscription &&
+            Boolean(email),
           blockReason: ownsBarbershop
             ? 'A conta é proprietária de uma barbearia ativa.'
             : hasActiveTeamProfile
@@ -208,7 +243,9 @@ async function GET__unobserved(request: Request) {
       {
         ok: true,
         type,
-        results: results.filter((item): item is NonNullable<typeof item> => item !== null),
+        results: results.filter(
+          (item): item is NonNullable<typeof item> => item !== null,
+        ),
       },
       { headers: { 'Cache-Control': 'no-store' } },
     );
@@ -236,8 +273,14 @@ async function deleteBarbershop(
 
   if (shopError) throw shopError;
   if (!shop) return jsonError(404, 'A barbearia já não existe.');
-  if (shop.name.trim().toLocaleLowerCase('pt-PT') !== confirmName.trim().toLocaleLowerCase('pt-PT')) {
-    return jsonError(409, 'O nome de confirmação não corresponde à barbearia selecionada.');
+  if (
+    shop.name.trim().toLocaleLowerCase('pt-PT') !==
+    confirmName.trim().toLocaleLowerCase('pt-PT')
+  ) {
+    return jsonError(
+      409,
+      'O nome de confirmação não corresponde à barbearia selecionada.',
+    );
   }
 
   const subscription =
@@ -299,7 +342,10 @@ async function deleteCustomerAccount(
   reason: string,
 ) {
   if (targetId === actorId) {
-    return jsonError(403, 'Não podes eliminar a tua própria identidade administrativa.');
+    return jsonError(
+      403,
+      'Não podes eliminar a tua própria identidade administrativa.',
+    );
   }
 
   const { data: authResult, error: authError } =
@@ -309,24 +355,35 @@ async function deleteCustomerAccount(
   }
 
   const authEmail = authResult.user.email ?? '';
-  if (!authEmail || authEmail.trim().toLowerCase() !== confirmName.trim().toLowerCase()) {
-    return jsonError(409, 'O email de confirmação não corresponde à conta selecionada.');
+  if (
+    !authEmail ||
+    authEmail.trim().toLowerCase() !== confirmName.trim().toLowerCase()
+  ) {
+    return jsonError(
+      409,
+      'O email de confirmação não corresponde à conta selecionada.',
+    );
   }
 
-  const [{ data: profiles, error: profileError }, { data: ownedShops, error: shopError }, { data: subscriptions, error: subscriptionError }] =
-    await Promise.all([
-      admin
-        .from('users')
-        .select('id,auth_user_id,role,barbershop_id,name_complete,email,created_at')
-        .or('id.eq.' + targetId + ',auth_user_id.eq.' + targetId),
-      admin.from('barbershops').select('id').eq('created_by', targetId).limit(1),
-      admin
-        .from('subscriptions')
-        .select('id,status')
-        .eq('user_id', targetId)
-        .in('status', ['active', 'trialing'])
-        .limit(1),
-    ]);
+  const [
+    { data: profiles, error: profileError },
+    { data: ownedShops, error: shopError },
+    { data: subscriptions, error: subscriptionError },
+  ] = await Promise.all([
+    admin
+      .from('users')
+      .select(
+        'id,auth_user_id,role,barbershop_id,name_complete,email,created_at',
+      )
+      .or('id.eq.' + targetId + ',auth_user_id.eq.' + targetId),
+    admin.from('barbershops').select('id').eq('created_by', targetId).limit(1),
+    admin
+      .from('subscriptions')
+      .select('id,status')
+      .eq('user_id', targetId)
+      .in('status', ['active', 'trialing'])
+      .limit(1),
+  ]);
 
   if (profileError) throw profileError;
   if (shopError) throw shopError;
@@ -334,7 +391,10 @@ async function deleteCustomerAccount(
 
   const linkedProfiles = (profiles ?? []) as CustomerProfile[];
   if (!linkedProfiles.length) {
-    return jsonError(409, 'Não foi encontrado um perfil de cliente associado a esta identidade.');
+    return jsonError(
+      409,
+      'Não foi encontrado um perfil de cliente associado a esta identidade.',
+    );
   }
   const hasActiveTeamProfile = linkedProfiles.some(
     (profile) => profile.role !== 'client' && Boolean(profile.barbershop_id),
@@ -364,13 +424,14 @@ async function deleteCustomerAccount(
   }
 
   const profileIds = linkedProfiles.map((profile) => profile.id);
-  const { data: futureAppointments, error: futureAppointmentsError } = await admin
-    .from('appointments')
-    .select('id')
-    .in('client_id', profileIds)
-    .in('status', ['pending', 'scheduled'])
-    .gte('date_hour', new Date().toISOString())
-    .limit(1);
+  const { data: futureAppointments, error: futureAppointmentsError } =
+    await admin
+      .from('appointments')
+      .select('id')
+      .in('client_id', profileIds)
+      .in('status', ['pending', 'scheduled'])
+      .gte('date_hour', new Date().toISOString())
+      .limit(1);
   if (futureAppointmentsError) throw futureAppointmentsError;
   if ((futureAppointments ?? []).length > 0) {
     return jsonError(
@@ -417,10 +478,13 @@ async function deleteCustomerAccount(
     })
     .in('client_id', profileIds);
   if (appointmentAnonymizationError) {
-    console.error('[SILENTRA_ADMIN_CUSTOMER_APPOINTMENT_ANONYMIZATION_FAILED]', {
-      targetId,
-      code: appointmentAnonymizationError.code ?? 'UNKNOWN',
-    });
+    console.error(
+      '[SILENTRA_ADMIN_CUSTOMER_APPOINTMENT_ANONYMIZATION_FAILED]',
+      {
+        targetId,
+        code: appointmentAnonymizationError.code ?? 'UNKNOWN',
+      },
+    );
   }
 
   const { error: auditError } = await admin.from('audit_logs').insert({
@@ -461,15 +525,32 @@ async function POST__unobserved(request: Request) {
     const { admin, user } = await requirePlatformAdmin();
     const parsed = await readJsonObject(request, {
       maxBytes: 8 * 1024,
-      allowedKeys: ['action', 'targetId', 'confirmName', 'confirmation', 'reason'],
+      allowedKeys: [
+        'action',
+        'targetId',
+        'confirmName',
+        'confirmation',
+        'reason',
+      ],
     });
     if (!parsed.ok) return parsed.response;
 
-    const action = typeof parsed.value.action === 'string' ? parsed.value.action : '';
-    const targetId = typeof parsed.value.targetId === 'string' ? parsed.value.targetId.trim() : '';
-    const confirmName = typeof parsed.value.confirmName === 'string' ? parsed.value.confirmName.trim() : '';
-    const confirmation = typeof parsed.value.confirmation === 'string' ? parsed.value.confirmation : '';
-    const reason = typeof parsed.value.reason === 'string' ? parsed.value.reason.trim() : '';
+    const action =
+      typeof parsed.value.action === 'string' ? parsed.value.action : '';
+    const targetId =
+      typeof parsed.value.targetId === 'string'
+        ? parsed.value.targetId.trim()
+        : '';
+    const confirmName =
+      typeof parsed.value.confirmName === 'string'
+        ? parsed.value.confirmName.trim()
+        : '';
+    const confirmation =
+      typeof parsed.value.confirmation === 'string'
+        ? parsed.value.confirmation
+        : '';
+    const reason =
+      typeof parsed.value.reason === 'string' ? parsed.value.reason.trim() : '';
 
     if (!['delete_barbershop', 'delete_customer_account'].includes(action)) {
       return jsonError(400, 'Ação de alto risco inválida.');
@@ -503,17 +584,32 @@ async function POST__unobserved(request: Request) {
 
     return action === 'delete_barbershop'
       ? await deleteBarbershop(admin, user.id, targetId, confirmName, reason)
-      : await deleteCustomerAccount(admin, user.id, targetId, confirmName, reason);
+      : await deleteCustomerAccount(
+          admin,
+          user.id,
+          targetId,
+          confirmName,
+          reason,
+        );
   } catch (error) {
     if (isPlatformAdminError(error)) return jsonError(404, 'Not found');
     const message = error instanceof Error ? error.message : '';
-    if (message.includes('CSRF_VALIDATION_FAILED') || (typeof error === 'object' && error !== null && 'code' in error && error.code === 'CSRF_VALIDATION_FAILED')) {
+    if (
+      message.includes('CSRF_VALIDATION_FAILED') ||
+      (typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        error.code === 'CSRF_VALIDATION_FAILED')
+    ) {
       return jsonError(403, 'Pedido de origem não autorizado.');
     }
     console.error('[SILENTRA_ADMIN_HIGH_RISK_POST_FAILED]', {
       error: error instanceof Error ? error.name : 'UNKNOWN',
     });
-    return jsonError(500, 'Não foi possível concluir a operação de alto risco.');
+    return jsonError(
+      500,
+      'Não foi possível concluir a operação de alto risco.',
+    );
   }
 }
 

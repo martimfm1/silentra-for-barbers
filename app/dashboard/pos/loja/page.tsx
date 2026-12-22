@@ -179,7 +179,9 @@ export default function POSStorePage() {
   const [editing, setEditing] = useState<Product | null>(null);
   const [productOpen, setProductOpen] = useState(false);
   const [product, setProduct] = useState(emptyProduct);
-  const [stockAdjustmentReason, setStockAdjustmentReason] = useState('Ajuste manual de stock');
+  const [stockAdjustmentReason, setStockAdjustmentReason] = useState(
+    'Ajuste manual de stock',
+  );
   const [orderBusy, setOrderBusy] = useState<string | null>(null);
 
   async function loadProducts() {
@@ -273,7 +275,8 @@ export default function POSStorePage() {
     setEditing(null);
     setProduct({
       ...emptyProduct,
-      locationId: selectedLocationId || (locations.length === 1 ? locations[0].id : ''),
+      locationId:
+        selectedLocationId || (locations.length === 1 ? locations[0].id : ''),
     });
     setStockAdjustmentReason('Stock inicial');
     setProductOpen(true);
@@ -297,7 +300,9 @@ export default function POSStorePage() {
       marketplaceFeatured: item.marketplace_featured,
     });
     setStockAdjustmentReason(
-      item.location_id ? 'Ajuste manual de stock' : 'Atribuição inicial de localização',
+      item.location_id
+        ? 'Ajuste manual de stock'
+        : 'Atribuição inicial de localização',
     );
     setProductOpen(true);
   }
@@ -306,7 +311,13 @@ export default function POSStorePage() {
     event.preventDefault();
     if (saving) return;
     if (locations.length > 0 && !product.locationId) {
-      toast.error(localizedText(activeLocale, 'Seleciona a localização do produto.', 'Select the product location.'));
+      toast.error(
+        localizedText(
+          activeLocale,
+          'Seleciona a localização do produto.',
+          'Select the product location.',
+        ),
+      );
       return;
     }
 
@@ -325,11 +336,23 @@ export default function POSStorePage() {
       targetStock > 100_000 ||
       Math.round(targetStock * 1000) !== targetStock * 1000
     ) {
-      toast.error(localizedText(activeLocale, 'Quantidade de stock inválida.', 'Invalid stock quantity.'));
+      toast.error(
+        localizedText(
+          activeLocale,
+          'Quantidade de stock inválida.',
+          'Invalid stock quantity.',
+        ),
+      );
       return;
     }
     if (stockNeedsAdjustment && stockAdjustmentReason.trim().length < 3) {
-      toast.error(localizedText(activeLocale, 'Indica o motivo do ajuste de stock.', 'Enter a reason for the stock adjustment.'));
+      toast.error(
+        localizedText(
+          activeLocale,
+          'Indica o motivo do ajuste de stock.',
+          'Enter a reason for the stock adjustment.',
+        ),
+      );
       return;
     }
 
@@ -338,7 +361,9 @@ export default function POSStorePage() {
     try {
       const productPayload = {
         ...product,
-        stockQuantity: hasLocationContext ? String(previousStock) : product.stockQuantity,
+        stockQuantity: hasLocationContext
+          ? String(previousStock)
+          : product.stockQuantity,
         marketplaceFeatured:
           stockNeedsAdjustment && targetStock > 0 && product.marketplaceFeatured
             ? false
@@ -374,17 +399,20 @@ export default function POSStorePage() {
       if (hasLocationContext) setEditing(savedProduct);
 
       if (stockNeedsAdjustment) {
-        const adjustmentResponse = await fetch('/api/enterprise/inventory/adjustments', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            locationId: product.locationId,
-            productId: savedProduct.id,
-            targetStock,
-            reason: stockAdjustmentReason.trim(),
-            idempotencyKey: crypto.randomUUID(),
-          }),
-        });
+        const adjustmentResponse = await fetch(
+          '/api/enterprise/inventory/adjustments',
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              locationId: product.locationId,
+              productId: savedProduct.id,
+              targetStock,
+              reason: stockAdjustmentReason.trim(),
+              idempotencyKey: crypto.randomUUID(),
+            }),
+          },
+        );
         const adjustmentBody = await adjustmentResponse.json();
         if (!adjustmentResponse.ok) {
           throw new Error(
@@ -398,7 +426,11 @@ export default function POSStorePage() {
         }
       }
 
-      if (stockNeedsAdjustment && targetStock > 0 && product.marketplaceFeatured) {
+      if (
+        stockNeedsAdjustment &&
+        targetStock > 0 &&
+        product.marketplaceFeatured
+      ) {
         const featureResponse = await fetch(
           `/api/marketplace/manage/products/${savedProduct.id}`,
           {
@@ -426,7 +458,11 @@ export default function POSStorePage() {
 
       toast.success(
         editing
-          ? localizedText(activeLocale, 'Produto atualizado.', 'Product updated.')
+          ? localizedText(
+              activeLocale,
+              'Produto atualizado.',
+              'Product updated.',
+            )
           : localizedText(activeLocale, 'Produto criado.', 'Product created.'),
       );
       setEditing(null);
@@ -680,11 +716,23 @@ export default function POSStorePage() {
                 {localizedText(activeLocale, 'Localização', 'Location')}
                 <select
                   value={selectedLocationId}
-                  onChange={(event) => setSelectedLocationId(event.target.value)}
+                  onChange={(event) =>
+                    setSelectedLocationId(event.target.value)
+                  }
                   className="min-h-11 rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white"
                 >
-                  <option value="">{localizedText(activeLocale, 'Todas as localizações', 'All locations')}</option>
-                  {locations.map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}
+                  <option value="">
+                    {localizedText(
+                      activeLocale,
+                      'Todas as localizações',
+                      'All locations',
+                    )}
+                  </option>
+                  {locations.map((location) => (
+                    <option key={location.id} value={location.id}>
+                      {location.name}
+                    </option>
+                  ))}
                 </select>
               </label>
             ) : null}
@@ -1187,18 +1235,47 @@ export default function POSStorePage() {
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 {locations.length > 0 ? (
                   <label className="grid gap-1.5 sm:col-span-2">
-                    <span className="text-xs font-medium text-zinc-300">{localizedText(activeLocale, 'Localização do stock *', 'Stock location *')}</span>
+                    <span className="text-xs font-medium text-zinc-300">
+                      {localizedText(
+                        activeLocale,
+                        'Localização do stock *',
+                        'Stock location *',
+                      )}
+                    </span>
                     <select
                       required
                       value={product.locationId}
-                      onChange={(event) => setProduct({ ...product, locationId: event.target.value })}
+                      onChange={(event) =>
+                        setProduct({
+                          ...product,
+                          locationId: event.target.value,
+                        })
+                      }
                       disabled={Boolean(editing?.location_id)}
                       className="min-h-11 rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white disabled:opacity-70"
                     >
-                      <option value="">{localizedText(activeLocale, 'Seleciona uma localização', 'Select a location')}</option>
-                      {locations.map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}
+                      <option value="">
+                        {localizedText(
+                          activeLocale,
+                          'Seleciona uma localização',
+                          'Select a location',
+                        )}
+                      </option>
+                      {locations.map((location) => (
+                        <option key={location.id} value={location.id}>
+                          {location.name}
+                        </option>
+                      ))}
                     </select>
-                    {editing?.location_id ? <span className="text-xs text-zinc-500">{localizedText(activeLocale, 'A localização não pode ser alterada numa edição. Transfere o stock entre localizações.', 'Location cannot be changed while editing. Use a stock transfer instead.')}</span> : null}
+                    {editing?.location_id ? (
+                      <span className="text-xs text-zinc-500">
+                        {localizedText(
+                          activeLocale,
+                          'A localização não pode ser alterada numa edição. Transfere o stock entre localizações.',
+                          'Location cannot be changed while editing. Use a stock transfer instead.',
+                        )}
+                      </span>
+                    ) : null}
                   </label>
                 ) : null}
                 <label className="grid gap-1.5 sm:col-span-2">
@@ -1303,12 +1380,22 @@ export default function POSStorePage() {
                 </label>
                 {locations.length > 0 ? (
                   <label className="grid gap-1.5 sm:col-span-2">
-                    <span className="text-xs font-medium text-zinc-300">{localizedText(activeLocale, 'Motivo do ajuste de stock', 'Stock adjustment reason')}</span>
+                    <span className="text-xs font-medium text-zinc-300">
+                      {localizedText(
+                        activeLocale,
+                        'Motivo do ajuste de stock',
+                        'Stock adjustment reason',
+                      )}
+                    </span>
                     <Input
                       value={stockAdjustmentReason}
                       maxLength={300}
                       onChange={(e) => setStockAdjustmentReason(e.target.value)}
-                      placeholder={localizedText(activeLocale, 'Reposição, quebra, correção de inventário…', 'Restock, damage, inventory correction…')}
+                      placeholder={localizedText(
+                        activeLocale,
+                        'Reposição, quebra, correção de inventário…',
+                        'Restock, damage, inventory correction…',
+                      )}
                     />
                   </label>
                 ) : null}

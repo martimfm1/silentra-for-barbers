@@ -2,9 +2,38 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const read = (path) => readFile(path, 'utf8');
-const [migration, integrationChangelog, publicFeed, publicDetail, publicApi, adminApi, adminItemApi, githubImport, cron, notifier, adminConsole, editor, sitemap, vercel, journal, loading, error, articleContent, articleShare, articleLoading, articleError, githubImportService, autoImportCron, cronDocs, agents, pullRequestTemplate] = await Promise.all([
+const [
+  migration,
+  integrationChangelog,
+  publicFeed,
+  publicDetail,
+  publicApi,
+  adminApi,
+  adminItemApi,
+  githubImport,
+  cron,
+  notifier,
+  adminConsole,
+  editor,
+  sitemap,
+  vercel,
+  journal,
+  loading,
+  error,
+  articleContent,
+  articleShare,
+  articleLoading,
+  articleError,
+  githubImportService,
+  autoImportCron,
+  cronDocs,
+  agents,
+  pullRequestTemplate,
+] = await Promise.all([
   read('supabase/migrations/20261212090000_public_platform_changelog.sql'),
-  read('supabase/migrations/20261212120000_enterprise_booking_integrations_changelog.sql'),
+  read(
+    'supabase/migrations/20261212120000_enterprise_booking_integrations_changelog.sql',
+  ),
   read('app/changelog/page.tsx'),
   read('app/changelog/[slug]/page.tsx'),
   read('app/api/changelog/route.ts'),
@@ -31,12 +60,23 @@ const [migration, integrationChangelog, publicFeed, publicDetail, publicApi, adm
   read('.github/PULL_REQUEST_TEMPLATE.md'),
 ]);
 
-assert.match(migration, /create table if not exists public\.platform_changelog_entries/);
+assert.match(
+  migration,
+  /create table if not exists public\.platform_changelog_entries/,
+);
 assert.match(migration, /enable row level security/);
 assert.match(migration, /revoke all .* from anon, authenticated/);
 assert.match(migration, /grant all .* to service_role/);
-for (const status of ['draft', 'scheduled', 'published', 'archived']) assert.ok(migration.includes("'" + status + "'"));
-for (const category of ['feature', 'improvement', 'fix', 'security', 'announcement']) assert.ok(migration.includes("'" + category + "'"));
+for (const status of ['draft', 'scheduled', 'published', 'archived'])
+  assert.ok(migration.includes("'" + status + "'"));
+for (const category of [
+  'feature',
+  'improvement',
+  'fix',
+  'security',
+  'announcement',
+])
+  assert.ok(migration.includes("'" + category + "'"));
 
 for (const source of [publicFeed, publicDetail, publicApi]) {
   assert.match(source, /\.eq\('status', 'published'\)/);
@@ -73,7 +113,6 @@ assert.match(articleShare, /aria-live="polite"/);
 assert.match(articleLoading, /animate-pulse/);
 assert.match(articleError, /onClick=\{reset\}/);
 
-
 assert.match(publicApi, /\.range\(offset, offset \+ limit - 1\)/);
 assert.match(publicApi, /\.or\(/);
 assert.match(publicApi, /\.gte\('published_at'/);
@@ -93,7 +132,10 @@ assert.match(adminApi, /requirePlatformAdmin\(\)/);
 assert.match(adminApi, /assertSameOrigin\(request\)/);
 assert.match(adminItemApi, /requirePlatformAdmin\(\)/);
 assert.match(adminItemApi, /assertSameOrigin\(request\)/);
-assert.match(adminItemApi, /status === 'published' && current\.status !== 'published'/);
+assert.match(
+  adminItemApi,
+  /status === 'published' && current\.status !== 'published'/,
+);
 assert.match(githubImport, /requirePlatformAdmin\(\)/);
 assert.match(githubImport, /assertSameOrigin\(request\)/);
 assert.match(githubImport, /importMergedPullRequestChangelogDrafts/);
@@ -105,7 +147,10 @@ assert.match(githubImportService, /ignoreDuplicates: true/);
 assert.match(githubImportService, /changelog:skip/);
 assert.match(githubImportService, /HEADER_PATTERN/);
 assert.doesNotMatch(githubImportService, /status: 'published'/);
-assert.match(autoImportCron, /hasValidCronSecret\(request, process\.env\.CRON_SECRET\)/);
+assert.match(
+  autoImportCron,
+  /hasValidCronSecret\(request, process\.env\.CRON_SECRET\)/,
+);
 assert.match(autoImportCron, /importMergedPullRequestChangelogDrafts/);
 assert.match(cronDocs, /01:10 UTC/);
 assert.match(agents, /Changelog público obrigatório/);
@@ -138,6 +183,11 @@ assert.match(vercel, /\/api\/cron\/publish-changelog/);
 assert.match(vercel, /\/api\/cron\/import-changelog/);
 assert.match(integrationChangelog, /'feature',\s*'published'/);
 assert.match(integrationChangelog, /booking-integrations-on-existing-websites/);
-assert.match(integrationChangelog, /Integrações de marcações em websites existentes/);
+assert.match(
+  integrationChangelog,
+  /Integrações de marcações em websites existentes/,
+);
 
-console.log('[CHANGELOG_QA] public feed, article SEO and structured data, sharing, editorial content blocks, adjacent navigation, loading/error states, journal UX, RLS and publishing verified.');
+console.log(
+  '[CHANGELOG_QA] public feed, article SEO and structured data, sharing, editorial content blocks, adjacent navigation, loading/error states, journal UX, RLS and publishing verified.',
+);

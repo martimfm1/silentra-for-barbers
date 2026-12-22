@@ -57,10 +57,15 @@ function validate(product: ReturnType<typeof normalize>) {
     product.unit_price >= 0 &&
     Number.isFinite(product.stock_quantity) &&
     product.stock_quantity >= 0 &&
-    Math.abs(product.stock_quantity * 1000 - Math.round(product.stock_quantity * 1000)) < 0.000001 &&
+    Math.abs(
+      product.stock_quantity * 1000 - Math.round(product.stock_quantity * 1000),
+    ) < 0.000001 &&
     Number.isFinite(product.low_stock_threshold) &&
     product.low_stock_threshold >= 0 &&
-    Math.abs(product.low_stock_threshold * 1000 - Math.round(product.low_stock_threshold * 1000)) < 0.000001 &&
+    Math.abs(
+      product.low_stock_threshold * 1000 -
+        Math.round(product.low_stock_threshold * 1000),
+    ) < 0.000001 &&
     (product.compare_at_price == null ||
       (Number.isFinite(product.compare_at_price) &&
         product.compare_at_price >= product.unit_price))
@@ -85,8 +90,17 @@ async function PATCH__unobserved(
   { params }: { params: Promise<{ productId: string }> },
 ) {
   try {
-    const { admin, barbershopId, userId, role } = await requireModuleContext('pos', 'pos', request);
-    const scope = await resolveLocationAccessScope(admin, barbershopId, userId, role);
+    const { admin, barbershopId, userId, role } = await requireModuleContext(
+      'pos',
+      'pos',
+      request,
+    );
+    const scope = await resolveLocationAccessScope(
+      admin,
+      barbershopId,
+      userId,
+      role,
+    );
     const { productId } = await params;
     const body = (await request.json().catch(() => null)) as Record<
       string,
@@ -137,22 +151,50 @@ async function PATCH__unobserved(
         : null;
     const targetLocationId = existing.location_id ?? requestedLocationId;
     if (existing.location_id === null && scope.hasLocations && !scope.isOwner) {
-      return NextResponse.json({ error: 'Só o administrador pode atribuir um produto legado a uma localização.' }, { status: 403 });
+      return NextResponse.json(
+        {
+          error:
+            'Só o administrador pode atribuir um produto legado a uma localização.',
+        },
+        { status: 403 },
+      );
     }
-    if (existing.location_id !== null && requestedLocationId && requestedLocationId !== existing.location_id) {
-      return NextResponse.json({ error: 'A localização de um produto existente não pode ser alterada. Usa uma transferência de stock.' }, { status: 409 });
+    if (
+      existing.location_id !== null &&
+      requestedLocationId &&
+      requestedLocationId !== existing.location_id
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            'A localização de um produto existente não pode ser alterada. Usa uma transferência de stock.',
+        },
+        { status: 409 },
+      );
     }
-    if (scope.hasLocations && (!targetLocationId || !canAccessLocation(scope, targetLocationId))) {
-      return NextResponse.json({ error: 'Seleciona uma localização autorizada para este produto.' }, { status: 403 });
+    if (
+      scope.hasLocations &&
+      (!targetLocationId || !canAccessLocation(scope, targetLocationId))
+    ) {
+      return NextResponse.json(
+        { error: 'Seleciona uma localização autorizada para este produto.' },
+        { status: 403 },
+      );
     }
     if (scope.hasLocations && targetLocationId && product.marketplace_visible) {
       return NextResponse.json(
-        { error: 'O Marketplace online ainda não permite escolher a localização de expedição. Desativa a publicação online para produtos atribuídos a uma filial.' },
+        {
+          error:
+            'O Marketplace online ainda não permite escolher a localização de expedição. Desativa a publicação online para produtos atribuídos a uma filial.',
+        },
         { status: 409 },
       );
     }
     if (!scope.hasLocations && requestedLocationId) {
-      return NextResponse.json({ error: 'Esta organização não tem localizações ativas.' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Esta organização não tem localizações ativas.' },
+        { status: 400 },
+      );
     }
 
     const now = new Date();
@@ -249,8 +291,17 @@ async function DELETE__unobserved(
   { params }: { params: Promise<{ productId: string }> },
 ) {
   try {
-    const { admin, barbershopId, userId, role } = await requireModuleContext('pos', 'pos', request);
-    const scope = await resolveLocationAccessScope(admin, barbershopId, userId, role);
+    const { admin, barbershopId, userId, role } = await requireModuleContext(
+      'pos',
+      'pos',
+      request,
+    );
+    const scope = await resolveLocationAccessScope(
+      admin,
+      barbershopId,
+      userId,
+      role,
+    );
     const { productId } = await params;
     const { data: existing, error: existingError } = await admin
       .from('inventory_products')
@@ -259,9 +310,19 @@ async function DELETE__unobserved(
       .eq('barbershop_id', barbershopId)
       .maybeSingle();
     if (existingError) throw existingError;
-    if (!existing) return NextResponse.json({ error: 'Produto não encontrado.' }, { status: 404 });
-    if (!canAccessLocation(scope, existing.location_id) && !(scope.isOwner && existing.location_id === null)) {
-      return NextResponse.json({ error: 'Sem acesso à localização deste produto.' }, { status: 403 });
+    if (!existing)
+      return NextResponse.json(
+        { error: 'Produto não encontrado.' },
+        { status: 404 },
+      );
+    if (
+      !canAccessLocation(scope, existing.location_id) &&
+      !(scope.isOwner && existing.location_id === null)
+    ) {
+      return NextResponse.json(
+        { error: 'Sem acesso à localização deste produto.' },
+        { status: 403 },
+      );
     }
     const { error } = await admin
       .from('inventory_products')

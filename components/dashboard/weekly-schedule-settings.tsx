@@ -1,12 +1,25 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CalendarOff, Clock3, Plus, Save, Trash2, UserRound } from 'lucide-react';
+import {
+  CalendarOff,
+  Clock3,
+  Plus,
+  Save,
+  Trash2,
+  UserRound,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { barbershopService } from '@/app/dashboard/_services/barbershop.service';
 import { professionalService } from '@/app/dashboard/_services/professionals.service';
@@ -98,7 +111,9 @@ function IntervalRows({
                 type="time"
                 aria-label={`${title} ${index + 1} ${locale === 'pt' ? 'início' : 'start'}`}
                 value={interval.start}
-                onChange={(event) => update(index, { start: event.target.value })}
+                onChange={(event) =>
+                  update(index, { start: event.target.value })
+                }
                 className="h-11 min-w-0 color-scheme-dark"
               />
               <span className="text-xs text-zinc-400">—</span>
@@ -113,9 +128,15 @@ function IntervalRows({
                 type="button"
                 size="icon"
                 variant="ghost"
-                aria-label={locale === 'pt' ? 'Remover período' : 'Remove period'}
+                aria-label={
+                  locale === 'pt' ? 'Remover período' : 'Remove period'
+                }
                 className="size-11 text-zinc-400 hover:bg-rose-400/10 hover:text-rose-300"
-                onClick={() => onChange(intervals.filter((_, itemIndex) => itemIndex !== index))}
+                onClick={() =>
+                  onChange(
+                    intervals.filter((_, itemIndex) => itemIndex !== index),
+                  )
+                }
               >
                 <Trash2 className="size-3.5" />
               </Button>
@@ -133,13 +154,23 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
   const [saving, setSaving] = useState(false);
   const [barbers, setBarbers] = useState<BarberOption[]>([]);
   const [selectedProfessionalId, setSelectedProfessionalId] = useState('shop');
-  const [shopSchedule, setShopSchedule] = useState<WeeklySchedule>(() => createDefaultWeeklySchedule());
-  const [initialShopSchedule, setInitialShopSchedule] = useState<WeeklySchedule>(() => createDefaultWeeklySchedule());
-  const [professionalSchedules, setProfessionalSchedules] = useState<Record<string, WeeklySchedule | null>>({});
-  const [draft, setDraft] = useState<WeeklySchedule>(() => createDefaultWeeklySchedule());
-  const [initialDraft, setInitialDraft] = useState<WeeklySchedule>(() => createDefaultWeeklySchedule());
+  const [shopSchedule, setShopSchedule] = useState<WeeklySchedule>(() =>
+    createDefaultWeeklySchedule(),
+  );
+  const [initialShopSchedule, setInitialShopSchedule] =
+    useState<WeeklySchedule>(() => createDefaultWeeklySchedule());
+  const [professionalSchedules, setProfessionalSchedules] = useState<
+    Record<string, WeeklySchedule | null>
+  >({});
+  const [draft, setDraft] = useState<WeeklySchedule>(() =>
+    createDefaultWeeklySchedule(),
+  );
+  const [initialDraft, setInitialDraft] = useState<WeeklySchedule>(() =>
+    createDefaultWeeklySchedule(),
+  );
   const [hasCustomSchedule, setHasCustomSchedule] = useState(false);
-  const [initialHasCustomSchedule, setInitialHasCustomSchedule] = useState(false);
+  const [initialHasCustomSchedule, setInitialHasCustomSchedule] =
+    useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -159,7 +190,8 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
       const nextBarbers = (professionalsResult.data ?? []).map((item) => ({
         id: item.id,
         name: item.name,
-        weekly_schedule: (item as unknown as BarberOption).weekly_schedule ?? null,
+        weekly_schedule:
+          (item as unknown as BarberOption).weekly_schedule ?? null,
       }));
       const nextProfessionalSchedules = Object.fromEntries(
         nextBarbers.map((item) => [
@@ -204,7 +236,8 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
       setInitialHasCustomSchedule(false);
       return;
     }
-    const customSchedule = professionalSchedules[selectedProfessionalId] ?? null;
+    const customSchedule =
+      professionalSchedules[selectedProfessionalId] ?? null;
     const nextDraft = cloneSchedule(customSchedule ?? shopSchedule);
     setDraft(nextDraft);
     setInitialDraft(cloneSchedule(nextDraft));
@@ -217,11 +250,22 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
       selectedProfessionalId === 'shop'
         ? JSON.stringify(draft) !== JSON.stringify(initialShopSchedule)
         : hasCustomSchedule !== initialHasCustomSchedule ||
-          (hasCustomSchedule && JSON.stringify(draft) !== JSON.stringify(initialDraft)),
-    [draft, hasCustomSchedule, initialDraft, initialHasCustomSchedule, initialShopSchedule, selectedProfessionalId],
+          (hasCustomSchedule &&
+            JSON.stringify(draft) !== JSON.stringify(initialDraft)),
+    [
+      draft,
+      hasCustomSchedule,
+      initialDraft,
+      initialHasCustomSchedule,
+      initialShopSchedule,
+      selectedProfessionalId,
+    ],
   );
 
-  const updateDay = (day: WeekdayKey, patch: Partial<WeeklySchedule[WeekdayKey]>) =>
+  const updateDay = (
+    day: WeekdayKey,
+    patch: Partial<WeeklySchedule[WeekdayKey]>,
+  ) =>
     setDraft((current) => ({
       ...current,
       [day]: { ...current[day], ...patch },
@@ -231,8 +275,12 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
     if (!dirty || saving) return;
     const scheduleToSave = cloneSchedule(draft);
     for (const day of WEEKDAY_KEYS) {
-      scheduleToSave[day].work_intervals.sort((a, b) => a.start.localeCompare(b.start));
-      scheduleToSave[day].break_intervals.sort((a, b) => a.start.localeCompare(b.start));
+      scheduleToSave[day].work_intervals.sort((a, b) =>
+        a.start.localeCompare(b.start),
+      );
+      scheduleToSave[day].break_intervals.sort((a, b) =>
+        a.start.localeCompare(b.start),
+      );
     }
     const validation = validateWeeklySchedule(scheduleToSave, locale);
     if (validation) {
@@ -259,19 +307,22 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
         if (result.error) throw result.error;
         setProfessionalSchedules((current) => ({
           ...current,
-          [selectedProfessionalId]: hasCustomSchedule ? cloneSchedule(scheduleToSave) : null,
+          [selectedProfessionalId]: hasCustomSchedule
+            ? cloneSchedule(scheduleToSave)
+            : null,
         }));
         if (hasCustomSchedule) {
           setDraft(cloneSchedule(scheduleToSave));
           setInitialDraft(cloneSchedule(scheduleToSave));
-        }
-        else {
+        } else {
           setDraft(cloneSchedule(shopSchedule));
           setInitialDraft(cloneSchedule(shopSchedule));
         }
         setInitialHasCustomSchedule(hasCustomSchedule);
       }
-      toast.success(isPt ? 'Horário guardado com sucesso.' : 'Schedule saved successfully.');
+      toast.success(
+        isPt ? 'Horário guardado com sucesso.' : 'Schedule saved successfully.',
+      );
     } catch (error) {
       console.error('[WEEKLY_SCHEDULE_SAVE_FAILED]', error);
       toast.error(
@@ -286,8 +337,11 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
     }
   }
 
-  const activeBarber = barbers.find((item) => item.id === selectedProfessionalId);
-  const usingShopSchedule = selectedProfessionalId !== 'shop' && !hasCustomSchedule;
+  const activeBarber = barbers.find(
+    (item) => item.id === selectedProfessionalId,
+  );
+  const usingShopSchedule =
+    selectedProfessionalId !== 'shop' && !hasCustomSchedule;
 
   if (loading) {
     return (
@@ -299,7 +353,10 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
         <div className="h-10 animate-pulse motion-reduce:animate-none rounded-xl bg-white/[.05]" />
         <div className="grid gap-3 sm:grid-cols-2">
           {Array.from({ length: 4 }, (_, index) => (
-            <div key={index} className="h-52 animate-pulse rounded-2xl bg-white/[.035]" />
+            <div
+              key={index}
+              className="h-52 animate-pulse rounded-2xl bg-white/[.035]"
+            />
           ))}
         </div>
       </section>
@@ -321,14 +378,23 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
         </div>
         <div className="flex min-w-0 items-center gap-2 sm:w-[min(100%,20rem)]">
           <UserRound className="size-4 shrink-0 text-zinc-400" />
-          <Select value={selectedProfessionalId} onValueChange={setSelectedProfessionalId}>
+          <Select
+            value={selectedProfessionalId}
+            onValueChange={setSelectedProfessionalId}
+          >
             <SelectTrigger className="h-11 min-w-0 flex-1 border-white/10 bg-white/[.04] text-sm">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="shop">{isPt ? 'Horário geral da barbearia' : 'Barbershop default schedule'}</SelectItem>
+              <SelectItem value="shop">
+                {isPt
+                  ? 'Horário geral da barbearia'
+                  : 'Barbershop default schedule'}
+              </SelectItem>
               {barbers.map((barber) => (
-                <SelectItem key={barber.id} value={barber.id}>{barber.name}</SelectItem>
+                <SelectItem key={barber.id} value={barber.id}>
+                  {barber.name}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -339,12 +405,18 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
         <div className="flex items-start justify-between gap-3 rounded-xl border border-white/10 bg-white/[.025] p-3">
           <div className="min-w-0">
             <p className="text-sm font-medium text-zinc-200">
-              {isPt ? `Horário de ${activeBarber.name}` : `${activeBarber.name}'s schedule`}
+              {isPt
+                ? `Horário de ${activeBarber.name}`
+                : `${activeBarber.name}'s schedule`}
             </p>
             <p className="mt-1 text-xs leading-5 text-zinc-400">
               {usingShopSchedule
-                ? (isPt ? 'Este barbeiro segue o horário geral da barbearia.' : 'This barber follows the barbershop schedule.')
-                : (isPt ? 'Este barbeiro tem um horário próprio.' : 'This barber has a personal schedule.')}
+                ? isPt
+                  ? 'Este barbeiro segue o horário geral da barbearia.'
+                  : 'This barber follows the barbershop schedule.'
+                : isPt
+                  ? 'Este barbeiro tem um horário próprio.'
+                  : 'This barber has a personal schedule.'}
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
@@ -355,9 +427,12 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
               checked={hasCustomSchedule}
               onCheckedChange={(checked) => {
                 setHasCustomSchedule(checked);
-                if (checked && !hasCustomSchedule) setDraft(cloneSchedule(shopSchedule));
+                if (checked && !hasCustomSchedule)
+                  setDraft(cloneSchedule(shopSchedule));
               }}
-              aria-label={isPt ? 'Ativar horário próprio' : 'Enable personal schedule'}
+              aria-label={
+                isPt ? 'Ativar horário próprio' : 'Enable personal schedule'
+              }
             />
           </div>
         </div>
@@ -381,10 +456,13 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
             const day = draft[dayKey];
             const label = DAY_LABELS[dayKey][locale];
             return (
-              <Card key={dayKey} className={cn(
-                'min-w-0 overflow-hidden border-white/10 bg-white/[.018] shadow-none',
-                day.day_off && 'border-amber-300/15 bg-amber-300/[.025]',
-              )}>
+              <Card
+                key={dayKey}
+                className={cn(
+                  'min-w-0 overflow-hidden border-white/10 bg-white/[.018] shadow-none',
+                  day.day_off && 'border-amber-300/15 bg-amber-300/[.025]',
+                )}
+              >
                 <CardContent className="space-y-4 p-3.5 sm:p-4">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-2">
@@ -393,14 +471,24 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
                       ) : (
                         <Clock3 className="size-4 shrink-0 text-emerald-300" />
                       )}
-                      <p className="truncate text-sm font-semibold text-zinc-100">{label}</p>
-                      <span className={cn(
-                        'rounded-full px-2 py-0.5 text-[10px] font-medium',
-                        day.day_off
-                          ? 'bg-amber-300/10 text-amber-200'
-                          : 'bg-emerald-300/10 text-emerald-200',
-                      )}>
-                        {day.day_off ? (isPt ? 'Folga' : 'Day off') : (isPt ? 'Trabalho' : 'Working')}
+                      <p className="truncate text-sm font-semibold text-zinc-100">
+                        {label}
+                      </p>
+                      <span
+                        className={cn(
+                          'rounded-full px-2 py-0.5 text-[10px] font-medium',
+                          day.day_off
+                            ? 'bg-amber-300/10 text-amber-200'
+                            : 'bg-emerald-300/10 text-emerald-200',
+                        )}
+                      >
+                        {day.day_off
+                          ? isPt
+                            ? 'Folga'
+                            : 'Day off'
+                          : isPt
+                            ? 'Trabalho'
+                            : 'Working'}
                       </span>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
@@ -409,8 +497,12 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
                       </span>
                       <Switch
                         checked={day.day_off}
-                        onCheckedChange={(checked) => updateDay(dayKey, { day_off: checked })}
-                        aria-label={isPt ? `${label}: dia de folga` : `${label}: day off`}
+                        onCheckedChange={(checked) =>
+                          updateDay(dayKey, { day_off: checked })
+                        }
+                        aria-label={
+                          isPt ? `${label}: dia de folga` : `${label}: day off`
+                        }
                       />
                     </div>
                   </div>
@@ -418,11 +510,15 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
                   {!day.day_off ? (
                     <div className="space-y-4">
                       <IntervalRows
-                        title={isPt ? 'Períodos de trabalho' : 'Working periods'}
+                        title={
+                          isPt ? 'Períodos de trabalho' : 'Working periods'
+                        }
                         intervals={day.work_intervals}
                         kind="work_intervals"
                         locale={locale}
-                        onChange={(next) => updateDay(dayKey, { work_intervals: next })}
+                        onChange={(next) =>
+                          updateDay(dayKey, { work_intervals: next })
+                        }
                       />
                       <div className="border-t border-white/[.07]" />
                       <IntervalRows
@@ -430,12 +526,16 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
                         intervals={day.break_intervals}
                         kind="break_intervals"
                         locale={locale}
-                        onChange={(next) => updateDay(dayKey, { break_intervals: next })}
+                        onChange={(next) =>
+                          updateDay(dayKey, { break_intervals: next })
+                        }
                       />
                     </div>
                   ) : (
                     <p className="rounded-lg border border-dashed border-amber-300/15 bg-amber-300/[.025] px-3 py-3 text-xs text-amber-200/70">
-                      {isPt ? 'Sem marcações neste dia.' : 'No appointments on this day.'}
+                      {isPt
+                        ? 'Sem marcações neste dia.'
+                        : 'No appointments on this day.'}
                     </p>
                   )}
                 </CardContent>
@@ -459,8 +559,12 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
         >
           <Save className="size-4" />
           {saving
-            ? (isPt ? 'A guardar…' : 'Saving…')
-            : (isPt ? 'Guardar horário' : 'Save schedule')}
+            ? isPt
+              ? 'A guardar…'
+              : 'Saving…'
+            : isPt
+              ? 'Guardar horário'
+              : 'Save schedule'}
         </Button>
       </div>
     </section>

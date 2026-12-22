@@ -14,7 +14,12 @@ async function GET__unobserved(req: Request, { params }: Params) {
   try {
     const tenant = await requireModuleContext('clients', 'clients', req);
     if (tenant.scopeType === 'locations') {
-      return NextResponse.json({ error: 'Insights globais indisponíveis para acessos por localização.' }, { status: 403 });
+      return NextResponse.json(
+        {
+          error: 'Insights globais indisponíveis para acessos por localização.',
+        },
+        { status: 403 },
+      );
     }
     const { clientId } = await params;
     if (!UUID_PATTERN.test(clientId)) {
@@ -32,7 +37,10 @@ async function GET__unobserved(req: Request, { params }: Params) {
       .eq('role', 'client')
       .maybeSingle();
     if (clientError) {
-      console.error('[CRM_CLIENT_INSIGHTS_CLIENT_LOOKUP_FAILED]', clientError.code ?? 'UNKNOWN');
+      console.error(
+        '[CRM_CLIENT_INSIGHTS_CLIENT_LOOKUP_FAILED]',
+        clientError.code ?? 'UNKNOWN',
+      );
       return NextResponse.json(
         { error: 'Não foi possível validar o cliente.' },
         { status: 503, headers: { 'Cache-Control': 'no-store' } },
@@ -50,7 +58,10 @@ async function GET__unobserved(req: Request, { params }: Params) {
       p_client_id: clientId,
     });
     if (error || !data) {
-      console.error('[CRM_CLIENT_INSIGHTS_FAILED]', error?.code ?? 'EMPTY_RESULT');
+      console.error(
+        '[CRM_CLIENT_INSIGHTS_FAILED]',
+        error?.code ?? 'EMPTY_RESULT',
+      );
       return NextResponse.json(
         { error: 'Não foi possível calcular os padrões de visita.' },
         { status: 503, headers: { 'Cache-Control': 'no-store' } },

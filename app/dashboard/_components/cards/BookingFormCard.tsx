@@ -5,7 +5,11 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useBarbershop } from '@/context/BarbershopContext';
 import { cn } from '@/lib/utils';
 import { type BookingFormProps } from '@/types';
-import { getZonedNow, getZonedWeekday, toZonedDateTimeUtc } from '@/lib/bookings/time-zone';
+import {
+  getZonedNow,
+  getZonedWeekday,
+  toZonedDateTimeUtc,
+} from '@/lib/bookings/time-zone';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import {
@@ -29,7 +33,8 @@ import {
   X,
 } from 'lucide-react';
 
-type ManualBookingSlotStatus = 'available' | 'booked' | 'blocked' | 'break' | 'past';
+type ManualBookingSlotStatus =
+  'available' | 'booked' | 'blocked' | 'break' | 'past';
 
 type ManualBookingAvailabilitySlot = {
   time: string;
@@ -66,7 +71,11 @@ type ManualBookingCalendarDay = {
   isToday: boolean;
 };
 
-function buildManualBookingDays(locale: 'pt' | 'en', timeZone: string, count = 42): ManualBookingCalendarDay[] {
+function buildManualBookingDays(
+  locale: 'pt' | 'en',
+  timeZone: string,
+  count = 42,
+): ManualBookingCalendarDay[] {
   const dateLocale = locale === 'pt' ? 'pt-PT' : 'en-GB';
   const todayValue = getZonedNow(timeZone).date;
   const [year, month, day] = todayValue.split('-').map(Number);
@@ -91,11 +100,17 @@ function buildManualBookingDays(locale: 'pt' | 'en', timeZone: string, count = 4
 
     return {
       dateStr,
-      weekdayShort: locale === 'pt'
-        ? ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][weekday]
-        : new Intl.DateTimeFormat(dateLocale, { timeZone, weekday: 'short' }).format(localNoon).replace('.', '').toUpperCase(),
+      weekdayShort:
+        locale === 'pt'
+          ? ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][weekday]
+          : new Intl.DateTimeFormat(dateLocale, { timeZone, weekday: 'short' })
+              .format(localNoon)
+              .replace('.', '')
+              .toUpperCase(),
       dayNumeric: Number(dateStr.slice(8, 10)),
-      fullDateFormatted: (fullDate.charAt(0).toUpperCase() + fullDate.slice(1)).replace(/\s+de\s+/gi, ' '),
+      fullDateFormatted: (
+        fullDate.charAt(0).toUpperCase() + fullDate.slice(1)
+      ).replace(/\s+de\s+/gi, ' '),
       isToday: index === 0,
     };
   });
@@ -123,11 +138,15 @@ export function BookingForm({
 }: BookingFormProps) {
   const { t, locale } = useLanguage();
   const { barbershopId } = useBarbershop();
-  const selectedLocation = locations.find((location) => location.id === formData.location_id) ??
+  const selectedLocation =
+    locations.find((location) => location.id === formData.location_id) ??
     (locations.length === 1 ? locations[0] : null);
   const requiresLocation = locations.length > 0;
   const timeZone = selectedLocation?.timezone || 'Europe/Lisbon';
-  const calendarDays = useMemo(() => buildManualBookingDays(locale, timeZone), [locale, timeZone]);
+  const calendarDays = useMemo(
+    () => buildManualBookingDays(locale, timeZone),
+    [locale, timeZone],
+  );
   const today = getZonedNow(timeZone).date;
   const [availability, setAvailability] =
     useState<ManualBookingAvailabilityResponse | null>(null);
@@ -136,17 +155,25 @@ export function BookingForm({
   const [availabilityRetryKey, setAvailabilityRetryKey] = useState(0);
   const [calendarExpanded, setCalendarExpanded] = useState(false);
   const selectableServices = useMemo(
-    () => services.filter((service) =>
-      service.is_active === true &&
-      (!requiresLocation || Boolean(selectedLocation?.service_ids?.includes(service.id)))
-    ),
+    () =>
+      services.filter(
+        (service) =>
+          service.is_active === true &&
+          (!requiresLocation ||
+            Boolean(selectedLocation?.service_ids?.includes(service.id))),
+      ),
     [requiresLocation, services, selectedLocation],
   );
   const selectableProfessionals = useMemo(
-    () => professionals.filter((professional) =>
-      professional.active === true &&
-      (!requiresLocation || Boolean(selectedLocation?.professional_ids?.includes(professional.id)))
-    ),
+    () =>
+      professionals.filter(
+        (professional) =>
+          professional.active === true &&
+          (!requiresLocation ||
+            Boolean(
+              selectedLocation?.professional_ids?.includes(professional.id),
+            )),
+      ),
     [professionals, requiresLocation, selectedLocation],
   );
   const selectedClient = clients.find(
@@ -174,16 +201,22 @@ export function BookingForm({
 
   useEffect(() => {
     if (locations.length === 1 && !formData.location_id) {
-      setFormData((previous) => previous.location_id
-        ? previous
-        : { ...previous, location_id: locations[0].id },
+      setFormData((previous) =>
+        previous.location_id
+          ? previous
+          : { ...previous, location_id: locations[0].id },
       );
     }
   }, [formData.location_id, locations, setFormData]);
 
   useEffect(() => {
     setSelectedTime('');
-  }, [formData.service_id, formData.location_id, selectedProfessionalId, setSelectedTime]);
+  }, [
+    formData.service_id,
+    formData.location_id,
+    selectedProfessionalId,
+    setSelectedTime,
+  ]);
 
   useEffect(() => {
     if (
@@ -205,7 +238,7 @@ export function BookingForm({
       selectedDate,
       serviceId: formData.service_id,
       professionalId: selectedProfessionalId,
-      ...((selectedLocation?.id || formData.location_id)
+      ...(selectedLocation?.id || formData.location_id
         ? { locationId: selectedLocation?.id || formData.location_id }
         : {}),
     });
@@ -401,7 +434,10 @@ export function BookingForm({
 
   return (
     <div className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-2xl bg-zinc-950/95 sm:h-auto">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-[radial-gradient(ellipse_at_top_left,rgba(16,185,129,0.13),transparent_68%)]" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-[radial-gradient(ellipse_at_top_left,rgba(16,185,129,0.13),transparent_68%)]"
+      />
       <header className="relative flex shrink-0 items-start justify-between gap-4 border-b border-white/[0.07] bg-white/[0.012] px-4 pb-5 pt-[calc(1rem+env(safe-area-inset-top))] sm:px-6 sm:pb-6 sm:pt-5">
         <div className="flex min-w-0 items-start gap-3">
           <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.09] text-emerald-300 shadow-[0_8px_30px_rgba(16,185,129,0.08)]">
@@ -433,7 +469,10 @@ export function BookingForm({
         </DialogClose>
       </header>
 
-      <form onSubmit={handleFormSubmit} className="relative z-[1] flex min-h-0 flex-1 flex-col">
+      <form
+        onSubmit={handleFormSubmit}
+        className="relative z-[1] flex min-h-0 flex-1 flex-col"
+      >
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4 sm:space-y-5 sm:px-6 sm:py-6">
           <section
             className="rounded-2xl border border-white/[0.08] bg-gradient-to-br from-white/[0.045] to-white/[0.015] p-3.5 shadow-inner shadow-black/10 sm:p-5"
@@ -753,12 +792,17 @@ export function BookingForm({
                 maxLength={254}
                 value={formData.email}
                 onFocus={() => setShowClientResults(false)}
-                onChange={(event) => updateCustomer('email', event.target.value)}
+                onChange={(event) =>
+                  updateCustomer('email', event.target.value)
+                }
                 placeholder={t('bookingForm.emailPlaceholder')}
                 aria-describedby="booking-email-help"
                 className="min-h-12 w-full min-w-0 rounded-xl border border-white/10 bg-white/[0.035] px-3.5 text-base text-white outline-none transition focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08] placeholder:text-zinc-600"
               />
-              <p id="booking-email-help" className="text-xs leading-5 text-zinc-500">
+              <p
+                id="booking-email-help"
+                className="text-xs leading-5 text-zinc-500"
+              >
                 {t('bookingForm.emailHelp')}
               </p>
             </div>
@@ -824,7 +868,10 @@ export function BookingForm({
 
             {locations.length > 1 ? (
               <div className="mb-4 grid min-w-0 gap-1.5">
-                <label htmlFor="booking-location" className="text-xs font-medium text-zinc-400">
+                <label
+                  htmlFor="booking-location"
+                  className="text-xs font-medium text-zinc-400"
+                >
                   {locale === 'en' ? 'Location' : 'Localização'}
                 </label>
                 <Select
@@ -835,8 +882,13 @@ export function BookingForm({
                       location_id: value,
                       service_id: '',
                     }));
-                    const nextLocation = locations.find((location) => location.id === value);
-                    setSelectedDate(getZonedNow(nextLocation?.timezone || 'Europe/Lisbon').date);
+                    const nextLocation = locations.find(
+                      (location) => location.id === value,
+                    );
+                    setSelectedDate(
+                      getZonedNow(nextLocation?.timezone || 'Europe/Lisbon')
+                        .date,
+                    );
                     setSelectedProfessionalId('');
                     setSelectedTime('');
                   }}
@@ -845,7 +897,13 @@ export function BookingForm({
                     id="booking-location"
                     className="box-border flex min-h-12 w-full min-w-0 max-w-full items-center rounded-xl border-white/10 bg-zinc-900 px-3.5 text-base text-white"
                   >
-                    <SelectValue placeholder={locale === 'en' ? 'Choose a location' : 'Escolhe uma localização'} />
+                    <SelectValue
+                      placeholder={
+                        locale === 'en'
+                          ? 'Choose a location'
+                          : 'Escolhe uma localização'
+                      }
+                    />
                   </SelectTrigger>
                   <SelectContent
                     position="popper"
@@ -853,11 +911,18 @@ export function BookingForm({
                     className="w-[var(--radix-select-trigger-width)] max-h-72 min-w-0 max-w-[calc(100vw-2rem)] border-white/10 bg-zinc-900 text-white"
                   >
                     <SelectGroup>
-                      {locations.filter((location) => location.active !== false).map((location) => (
-                        <SelectItem key={location.id} value={location.id} className="min-h-11 rounded-lg py-2.5">
-                          {location.name}{location.address ? ` · ${location.address}` : ''}
-                        </SelectItem>
-                      ))}
+                      {locations
+                        .filter((location) => location.active !== false)
+                        .map((location) => (
+                          <SelectItem
+                            key={location.id}
+                            value={location.id}
+                            className="min-h-11 rounded-lg py-2.5"
+                          >
+                            {location.name}
+                            {location.address ? ` · ${location.address}` : ''}
+                          </SelectItem>
+                        ))}
                     </SelectGroup>
                   </SelectContent>
                 </Select>
@@ -985,10 +1050,16 @@ export function BookingForm({
               )}
             </div>
             {requiresLocation && !selectedLocation ? (
-              <p role="status" className="mt-3 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] px-3 py-2.5 text-xs leading-5 text-amber-200/80">
-                {locale === 'en' ? 'Choose a location before selecting a service and barber.' : 'Escolhe uma localização antes de selecionar o serviço e o barbeiro.'}
+              <p
+                role="status"
+                className="mt-3 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] px-3 py-2.5 text-xs leading-5 text-amber-200/80"
+              >
+                {locale === 'en'
+                  ? 'Choose a location before selecting a service and barber.'
+                  : 'Escolhe uma localização antes de selecionar o serviço e o barbeiro.'}
               </p>
-            ) : selectableServices.length === 0 || selectableProfessionals.length === 0 ? (
+            ) : selectableServices.length === 0 ||
+              selectableProfessionals.length === 0 ? (
               <p
                 role="status"
                 className="mt-3 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] px-3 py-2.5 text-xs leading-5 text-amber-200/80"
@@ -1051,21 +1122,48 @@ export function BookingForm({
                     ) : null}
                   </div>
 
-                  <div className="mb-2 flex justify-end"><button type="button" onClick={() => setCalendarExpanded((value) => !value)} aria-expanded={calendarExpanded} className="min-h-9 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-xs font-semibold text-emerald-200 hover:bg-white/[0.08]">{calendarExpanded ? (locale === 'en' ? 'Show less' : 'Ver menos') : (locale === 'en' ? 'Show more' : 'Ver mais')}</button></div>
+                  <div className="mb-2 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => setCalendarExpanded((value) => !value)}
+                      aria-expanded={calendarExpanded}
+                      className="min-h-9 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-xs font-semibold text-emerald-200 hover:bg-white/[0.08]"
+                    >
+                      {calendarExpanded
+                        ? locale === 'en'
+                          ? 'Show less'
+                          : 'Ver menos'
+                        : locale === 'en'
+                          ? 'Show more'
+                          : 'Ver mais'}
+                    </button>
+                  </div>
                   <div
-                    className={cn(calendarExpanded ? "grid grid-cols-7 gap-1 px-0.5 pb-2" : "-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-2")}
-                    aria-label={locale === 'en' ? 'Available days' : 'Dias disponíveis'}
+                    className={cn(
+                      calendarExpanded
+                        ? 'grid grid-cols-7 gap-1 px-0.5 pb-2'
+                        : '-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-2',
+                    )}
+                    aria-label={
+                      locale === 'en' ? 'Available days' : 'Dias disponíveis'
+                    }
                   >
-                    {(calendarExpanded ? calendarDays : calendarDays.slice(0, 7)).map((day) => {
+                    {(calendarExpanded
+                      ? calendarDays
+                      : calendarDays.slice(0, 7)
+                    ).map((day) => {
                       const dayStatus = availability?.days.find(
                         (item) => item.date === day.dateStr,
                       );
                       const isSelected = selectedDate === day.dateStr;
                       const isDayOff = dayStatus?.closedDay === true;
                       const isFullyBooked = Boolean(
-                        dayStatus && !dayStatus.available && !dayStatus.closedDay,
+                        dayStatus &&
+                        !dayStatus.available &&
+                        !dayStatus.closedDay,
                       );
-                      const isDisabled = isDayOff || availabilityLoading || !dayStatus;
+                      const isDisabled =
+                        isDayOff || availabilityLoading || !dayStatus;
 
                       return (
                         <button
@@ -1073,7 +1171,7 @@ export function BookingForm({
                           type="button"
                           disabled={isDisabled}
                           aria-pressed={isSelected}
-                          aria-label={`${day.fullDateFormatted}${isDayOff ? locale === 'en' ? ', day off' : ', folga' : isFullyBooked ? locale === 'en' ? ', fully booked' : ', sem vagas' : ''}`}
+                          aria-label={`${day.fullDateFormatted}${isDayOff ? (locale === 'en' ? ', day off' : ', folga') : isFullyBooked ? (locale === 'en' ? ', fully booked' : ', sem vagas') : ''}`}
                           onClick={() => {
                             if (isDisabled || isSelected) return;
                             setSelectedDate(day.dateStr);
@@ -1146,7 +1244,9 @@ export function BookingForm({
                       </p>
                       <button
                         type="button"
-                        onClick={() => setAvailabilityRetryKey((current) => current + 1)}
+                        onClick={() =>
+                          setAvailabilityRetryKey((current) => current + 1)
+                        }
                         className="min-h-9 shrink-0 rounded-lg border border-rose-300/20 px-3 text-xs font-semibold text-rose-100 hover:bg-rose-300/[0.08]"
                       >
                         {locale === 'en' ? 'Try again' : 'Tentar novamente'}
@@ -1176,13 +1276,18 @@ export function BookingForm({
                         </div>
                         <div className="flex flex-wrap gap-2 text-[10px] font-medium">
                           <span className="rounded-full border border-emerald-400/20 bg-emerald-400/[0.06] px-2 py-1 text-emerald-200">
-                            {availability.days.find((day) => day.date === selectedDate)?.availableCount ?? 0} {locale === 'en' ? 'free' : 'livres'}
+                            {availability.days.find(
+                              (day) => day.date === selectedDate,
+                            )?.availableCount ?? 0}{' '}
+                            {locale === 'en' ? 'free' : 'livres'}
                           </span>
                           <span className="rounded-full border border-amber-400/20 bg-amber-400/[0.06] px-2 py-1 text-amber-200">
-                            {selectedAvailabilityDay?.bookedCount ?? 0} {locale === 'en' ? 'booked' : 'marcados'}
+                            {selectedAvailabilityDay?.bookedCount ?? 0}{' '}
+                            {locale === 'en' ? 'booked' : 'marcados'}
                           </span>
                           <span className="rounded-full border border-rose-400/20 bg-rose-400/[0.06] px-2 py-1 text-rose-200">
-                            {selectedAvailabilityDay?.blockedCount ?? 0} {locale === 'en' ? 'blocked' : 'bloqueados'}
+                            {selectedAvailabilityDay?.blockedCount ?? 0}{' '}
+                            {locale === 'en' ? 'blocked' : 'bloqueados'}
                           </span>
                         </div>
                       </div>
@@ -1190,14 +1295,21 @@ export function BookingForm({
                       <div className="rounded-xl border border-white/[0.07] bg-black/15 px-3 py-2.5">
                         <p className="text-[11px] leading-5 text-zinc-400">
                           <span className="font-semibold text-zinc-300">
-                            {locale === 'en' ? 'Working hours' : 'Horário de trabalho'}:
+                            {locale === 'en'
+                              ? 'Working hours'
+                              : 'Horário de trabalho'}
+                            :
                           </span>{' '}
-                          {availability.dayOff || availability.workingIntervals.length === 0
+                          {availability.dayOff ||
+                          availability.workingIntervals.length === 0
                             ? locale === 'en'
                               ? 'Day off'
                               : 'Dia de folga'
                             : availability.workingIntervals
-                                .map((interval) => `${interval.start}–${interval.end}`)
+                                .map(
+                                  (interval) =>
+                                    `${interval.start}–${interval.end}`,
+                                )
                                 .join(' · ')}
                         </p>
                         {availability.breakIntervals.length > 0 ? (
@@ -1206,7 +1318,10 @@ export function BookingForm({
                               {locale === 'en' ? 'Breaks' : 'Pausas'}:
                             </span>{' '}
                             {availability.breakIntervals
-                              .map((interval) => `${interval.start}–${interval.end}`)
+                              .map(
+                                (interval) =>
+                                  `${interval.start}–${interval.end}`,
+                              )
                               .join(' · ')}
                           </p>
                         ) : null}
@@ -1215,14 +1330,18 @@ export function BookingForm({
                       {availability.dayOff ? (
                         <div className="rounded-xl border border-rose-400/20 bg-rose-400/[0.055] px-3 py-4 text-center">
                           <p className="text-sm font-semibold text-rose-200">
-                            {locale === 'en' ? 'The barber is off on this day.' : 'O barbeiro está de folga neste dia.'}
+                            {locale === 'en'
+                              ? 'The barber is off on this day.'
+                              : 'O barbeiro está de folga neste dia.'}
                           </p>
                         </div>
                       ) : selectedAvailabilitySlots.length > 0 ? (
                         <div className="space-y-2">
                           <div className="flex items-center justify-between gap-2">
                             <p className="text-xs font-semibold text-zinc-300">
-                              {locale === 'en' ? 'Start time' : 'Hora de início'}
+                              {locale === 'en'
+                                ? 'Start time'
+                                : 'Hora de início'}
                             </p>
                             <p className="text-[10px] text-zinc-600">
                               {locale === 'en'
@@ -1233,17 +1352,28 @@ export function BookingForm({
                           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
                             {selectedAvailabilitySlots.map((slot) => {
                               const isAvailable = slot.status === 'available';
-                              const isSelected = selectedTime === slot.time && isAvailable;
+                              const isSelected =
+                                selectedTime === slot.time && isAvailable;
                               const statusLabel =
                                 slot.status === 'booked'
-                                  ? locale === 'en' ? 'Booked' : 'Marcado'
+                                  ? locale === 'en'
+                                    ? 'Booked'
+                                    : 'Marcado'
                                   : slot.status === 'blocked'
-                                    ? locale === 'en' ? 'Blocked' : 'Bloqueado'
+                                    ? locale === 'en'
+                                      ? 'Blocked'
+                                      : 'Bloqueado'
                                     : slot.status === 'break'
-                                      ? locale === 'en' ? 'Break' : 'Pausa'
+                                      ? locale === 'en'
+                                        ? 'Break'
+                                        : 'Pausa'
                                       : slot.status === 'past'
-                                        ? locale === 'en' ? 'Passed' : 'Já passou'
-                                        : locale === 'en' ? 'Available' : 'Livre';
+                                        ? locale === 'en'
+                                          ? 'Passed'
+                                          : 'Já passou'
+                                        : locale === 'en'
+                                          ? 'Available'
+                                          : 'Livre';
                               return (
                                 <button
                                   key={slot.time}
@@ -1278,7 +1408,9 @@ export function BookingForm({
                                     </span>
                                   ) : slot.status === 'available' ? (
                                     <span className="mt-1 block text-[10px] text-emerald-200/60">
-                                      {locale === 'en' ? `Until ${slot.endTime}` : `Até às ${slot.endTime}`}
+                                      {locale === 'en'
+                                        ? `Until ${slot.endTime}`
+                                        : `Até às ${slot.endTime}`}
                                     </span>
                                   ) : null}
                                 </button>

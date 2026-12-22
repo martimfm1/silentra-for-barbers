@@ -84,10 +84,16 @@ async function GET__unobserved(request: Request) {
         !canAccessHistoricalLocation(scope, selectedSession.location_id) ||
         (locationId !== null && selectedSession.location_id !== locationId)
       ) {
-        return json({ error: 'You do not have access to this cash session' }, 403);
+        return json(
+          { error: 'You do not have access to this cash session' },
+          403,
+        );
       }
       if (selectedSession.status !== 'closed') {
-        return json({ error: 'Only closed cash sessions can be reconciled' }, 409);
+        return json(
+          { error: 'Only closed cash sessions can be reconciled' },
+          409,
+        );
       }
 
       const { data: audit, error: auditError } = await admin.rpc(
@@ -165,7 +171,8 @@ async function GET__unobserved(request: Request) {
     );
     if (summaryError) throw summaryError;
     const summary = Array.isArray(summaryRows) ? summaryRows[0] : summaryRows;
-    if (!summary) throw new Error('Unable to calculate the cash drawer balance');
+    if (!summary)
+      throw new Error('Unable to calculate the cash drawer balance');
 
     const { data: movements, error: movementsError } = await admin
       .from('pos_cash_movements')
@@ -245,27 +252,30 @@ async function POST__unobserved(request: Request) {
       }
 
       if (scope.hasLocations && locationId === null) {
-        return json({ error: 'A location is required to open a cash session' }, 400);
+        return json(
+          { error: 'A location is required to open a cash session' },
+          400,
+        );
       }
       if (!canAccessLocation(scope, locationId)) {
         return json({ error: 'You do not have access to this location' }, 403);
       }
 
-      const { data, error } = await admin.rpc(
-        'open_pos_cash_session_atomic',
-        {
-          p_barbershop_id: barbershopId,
-          p_location_id: locationId,
-          p_register_key: registerKey,
-          p_opening_float: openingFloat,
-          p_opened_by: userId,
-          p_idempotency_key: idempotencyKey,
-        },
-      );
+      const { data, error } = await admin.rpc('open_pos_cash_session_atomic', {
+        p_barbershop_id: barbershopId,
+        p_location_id: locationId,
+        p_register_key: registerKey,
+        p_opening_float: openingFloat,
+        p_opened_by: userId,
+        p_idempotency_key: idempotencyKey,
+      });
       if (error || !data) {
         const message = error?.message ?? 'Unable to open the cash session';
         if (/already open/i.test(message))
-          return json({ error: message, code: 'CASH_SESSION_ALREADY_OPEN' }, 409);
+          return json(
+            { error: message, code: 'CASH_SESSION_ALREADY_OPEN' },
+            409,
+          );
         if (/does not belong/i.test(message))
           return json({ error: message }, 403);
         throw error ?? new Error(message);
@@ -302,8 +312,14 @@ async function POST__unobserved(request: Request) {
         .eq('id', cashSessionId)
         .maybeSingle();
       if (sessionError) throw sessionError;
-      if (!session || !canAccessHistoricalLocation(scope, session.location_id)) {
-        return json({ error: 'You do not have access to this cash session' }, 403);
+      if (
+        !session ||
+        !canAccessHistoricalLocation(scope, session.location_id)
+      ) {
+        return json(
+          { error: 'You do not have access to this cash session' },
+          403,
+        );
       }
 
       const { data, error } = await admin.rpc(
@@ -323,7 +339,10 @@ async function POST__unobserved(request: Request) {
         if (/already closed/i.test(message))
           return json({ error: message, code: 'CASH_SESSION_CLOSED' }, 409);
         if (/exceeds/i.test(message))
-          return json({ error: message, code: 'CASH_BALANCE_INSUFFICIENT' }, 409);
+          return json(
+            { error: message, code: 'CASH_BALANCE_INSUFFICIENT' },
+            409,
+          );
         if (/does not belong/i.test(message))
           return json({ error: message }, 403);
         throw error ?? new Error(message);
@@ -355,20 +374,23 @@ async function POST__unobserved(request: Request) {
         .eq('id', cashSessionId)
         .maybeSingle();
       if (sessionError) throw sessionError;
-      if (!session || !canAccessHistoricalLocation(scope, session.location_id)) {
-        return json({ error: 'You do not have access to this cash session' }, 403);
+      if (
+        !session ||
+        !canAccessHistoricalLocation(scope, session.location_id)
+      ) {
+        return json(
+          { error: 'You do not have access to this cash session' },
+          403,
+        );
       }
 
-      const { data, error } = await admin.rpc(
-        'close_pos_cash_session_atomic',
-        {
-          p_barbershop_id: barbershopId,
-          p_cash_session_id: cashSessionId,
-          p_user_id: userId,
-          p_counted_cash: countedCash,
-          p_closing_note: closingNote,
-        },
-      );
+      const { data, error } = await admin.rpc('close_pos_cash_session_atomic', {
+        p_barbershop_id: barbershopId,
+        p_cash_session_id: cashSessionId,
+        p_user_id: userId,
+        p_counted_cash: countedCash,
+        p_closing_note: closingNote,
+      });
       if (error || !data) {
         const message = error?.message ?? 'Unable to close the cash session';
         if (/already closed/i.test(message))
@@ -376,7 +398,10 @@ async function POST__unobserved(request: Request) {
         if (/does not belong/i.test(message))
           return json({ error: message }, 403);
         if (/closing note is required/i.test(message))
-          return json({ error: message, code: 'CASH_VARIANCE_NOTE_REQUIRED' }, 400);
+          return json(
+            { error: message, code: 'CASH_VARIANCE_NOTE_REQUIRED' },
+            400,
+          );
         throw error ?? new Error(message);
       }
       return json({ session: data });

@@ -26,7 +26,9 @@ function getCalendarParts(value: Date, timeZone: string): CalendarParts {
     minute: '2-digit',
     hourCycle: 'h23',
   }).formatToParts(value);
-  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  const values = Object.fromEntries(
+    parts.map((part) => [part.type, part.value]),
+  );
   return {
     year: Number(values.year),
     month: Number(values.month),
@@ -36,7 +38,9 @@ function getCalendarParts(value: Date, timeZone: string): CalendarParts {
   };
 }
 
-function formatDate(value: Pick<CalendarParts, 'year' | 'month' | 'day'>): string {
+function formatDate(
+  value: Pick<CalendarParts, 'year' | 'month' | 'day'>,
+): string {
   return `${value.year}-${String(value.month).padStart(2, '0')}-${String(value.day).padStart(2, '0')}`;
 }
 
@@ -169,14 +173,11 @@ export function getZonedWeekday(date: string, timeZone: string): number | null {
     timeZone,
     weekday: 'short',
   }).format(localNoon);
-  return ({ Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 })[weekday as
-    | 'Sun'
-    | 'Mon'
-    | 'Tue'
-    | 'Wed'
-    | 'Thu'
-    | 'Fri'
-    | 'Sat'] ?? null;
+  return (
+    { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[
+      weekday as 'Sun' | 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat'
+    ] ?? null
+  );
 }
 
 /** Returns the current calendar date and local wall-clock time in a timezone. */

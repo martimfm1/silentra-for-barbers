@@ -44,7 +44,8 @@ export function BlockScheduleForm({
   editing = false,
 }: BlockScheduleFormProps) {
   const { t } = useLanguage();
-  const allDay = blockFormData.start_time === '00:00' && blockFormData.end_time === '23:59';
+  const allDay =
+    blockFormData.start_time === '00:00' && blockFormData.end_time === '23:59';
 
   return (
     <div className="relative -m-1 overflow-hidden rounded-2xl bg-zinc-950 sm:-m-2">
@@ -52,10 +53,7 @@ export function BlockScheduleForm({
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(ellipse_at_top_left,rgba(244,63,94,0.13),transparent_68%)]"
       />
-      <form
-        onSubmit={onSubmit}
-        className="relative flex min-w-0 flex-col"
-      >
+      <form onSubmit={onSubmit} className="relative flex min-w-0 flex-col">
         <header className="border-b border-white/[0.07] px-4 pb-5 pt-4 sm:px-6 sm:pb-6 sm:pt-5">
           <div className="flex items-start gap-3.5">
             <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-rose-400/20 bg-rose-400/[0.09] text-rose-300 shadow-[0_8px_30px_rgba(244,63,94,0.08)]">
@@ -66,7 +64,9 @@ export function BlockScheduleForm({
                 {editing ? t('agenda.editBlock') : t('agenda.blockTime')}
               </h3>
               <p className="mt-1 max-w-md text-xs leading-5 text-zinc-500">
-                {editing ? t('agenda.editBlockDescription') : t('agenda.blockTimeDescription')}
+                {editing
+                  ? t('agenda.editBlockDescription')
+                  : t('agenda.blockTimeDescription')}
               </p>
             </div>
           </div>
@@ -94,7 +94,10 @@ export function BlockScheduleForm({
                     })
                   }
                 >
-                  <SelectTrigger id="block-location" className={cn(fieldClassName, 'cursor-pointer')}>
+                  <SelectTrigger
+                    id="block-location"
+                    className={cn(fieldClassName, 'cursor-pointer')}
+                  >
                     <SelectValue placeholder="Seleciona a localização" />
                   </SelectTrigger>
                   <SelectContent className="max-w-[calc(100vw-2rem)] border-white/10 bg-zinc-900 text-white">
@@ -190,7 +193,10 @@ export function BlockScheduleForm({
 
           <div className="sm:col-span-2 flex items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3.5 py-3">
             <div className="min-w-0">
-              <label htmlFor="block-all-day" className="text-sm font-medium text-zinc-200">
+              <label
+                htmlFor="block-all-day"
+                className="text-sm font-medium text-zinc-200"
+              >
                 {t('agenda.blockAllDay')}
               </label>
               <p className="mt-0.5 text-xs leading-5 text-zinc-500">
@@ -291,7 +297,9 @@ export function BlockScheduleForm({
             {loading ? (
               <>
                 <Spinner className="mr-2 size-4" />
-                {editing ? t('agenda.savingBlockChanges') : t('agenda.savingBlock')}
+                {editing
+                  ? t('agenda.savingBlockChanges')
+                  : t('agenda.savingBlock')}
               </>
             ) : (
               <>

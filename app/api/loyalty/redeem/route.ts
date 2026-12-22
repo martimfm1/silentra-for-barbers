@@ -83,7 +83,9 @@ async function POST__unobserved(request: Request) {
     }
     const memberIdentity = identity.member;
     if (!memberIdentity || memberIdentity.status !== 'active') {
-      return errorResponse('Não tens uma adesão ativa nesta barbearia.', 409, { requestId });
+      return errorResponse('Não tens uma adesão ativa nesta barbearia.', 409, {
+        requestId,
+      });
     }
 
     const admin = createAdminClient();
@@ -117,7 +119,9 @@ async function POST__unobserved(request: Request) {
         requestId,
       });
 
-    const { error: expiryError } = await admin.rpc('expire_loyalty_redemptions');
+    const { error: expiryError } = await admin.rpc(
+      'expire_loyalty_redemptions',
+    );
     if (expiryError) {
       console.error('[LOYALTY_REDEEM_EXPIRY_ERROR]', {
         requestId,

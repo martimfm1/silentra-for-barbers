@@ -17,4 +17,7 @@ async function GET__unobserved() {
   );
 }
 
-export const GET = withApiObservability('/api/public/enterprise-pricing', GET__unobserved);
+export const GET = withApiObservability(
+  '/api/public/enterprise-pricing',
+  GET__unobserved,
+);

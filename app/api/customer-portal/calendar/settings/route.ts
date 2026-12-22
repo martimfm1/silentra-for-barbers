@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
-import { getPortalSession, hashPortalToken } from '@/lib/customer-booking-portal';
+import {
+  getPortalSession,
+  hashPortalToken,
+} from '@/lib/customer-booking-portal';
 import { createCustomerCalendarFeedToken } from '@/lib/customer-calendar-feed';
 import { getPublicAppUrl } from '@/lib/email/calendar-link';
 import { assertSameOrigin } from '@/services/billing/http';
@@ -24,7 +27,11 @@ function buildFeedUrl(token: string): string {
 
 async function GET__unobserved(request: Request) {
   const session = await getPortalSession(request);
-  if (!session) return responseError('Confirma novamente o teu email para gerir o calendário.', 401);
+  if (!session)
+    return responseError(
+      'Confirma novamente o teu email para gerir o calendário.',
+      401,
+    );
 
   const admin = createAdminClient();
   const { data, error } = await admin
@@ -36,13 +43,22 @@ async function GET__unobserved(request: Request) {
     .maybeSingle();
 
   if (error) {
-    console.error('[CUSTOMER_CALENDAR_SETTINGS_READ_ERROR]', error.code ?? 'UNKNOWN');
-    return responseError('Não foi possível carregar a sincronização do calendário.', 503);
+    console.error(
+      '[CUSTOMER_CALENDAR_SETTINGS_READ_ERROR]',
+      error.code ?? 'UNKNOWN',
+    );
+    return responseError(
+      'Não foi possível carregar a sincronização do calendário.',
+      503,
+    );
   }
 
   const enabled = data?.enabled === true;
   const token = enabled
-    ? createCustomerCalendarFeedToken(data?.email ?? session.email, Number(data?.version ?? 1))
+    ? createCustomerCalendarFeedToken(
+        data?.email ?? session.email,
+        Number(data?.version ?? 1),
+      )
     : null;
 
   return NextResponse.json(
@@ -59,7 +75,11 @@ async function POST__unobserved(request: Request) {
   }
 
   const session = await getPortalSession(request);
-  if (!session) return responseError('Confirma novamente o teu email para gerir o calendário.', 401);
+  if (!session)
+    return responseError(
+      'Confirma novamente o teu email para gerir o calendário.',
+      401,
+    );
 
   const admin = createAdminClient();
   const { data: current, error: readError } = await admin
@@ -71,7 +91,10 @@ async function POST__unobserved(request: Request) {
     .maybeSingle();
 
   if (readError) {
-    console.error('[CUSTOMER_CALENDAR_SETTINGS_READ_ERROR]', readError.code ?? 'UNKNOWN');
+    console.error(
+      '[CUSTOMER_CALENDAR_SETTINGS_READ_ERROR]',
+      readError.code ?? 'UNKNOWN',
+    );
     return responseError('Não foi possível gerar o link do calendário.', 503);
   }
 
@@ -92,7 +115,10 @@ async function POST__unobserved(request: Request) {
     );
 
   if (saveError) {
-    console.error('[CUSTOMER_CALENDAR_SETTINGS_SAVE_ERROR]', saveError.code ?? 'UNKNOWN');
+    console.error(
+      '[CUSTOMER_CALENDAR_SETTINGS_SAVE_ERROR]',
+      saveError.code ?? 'UNKNOWN',
+    );
     return responseError('Não foi possível gerar o link do calendário.', 503);
   }
 
@@ -110,7 +136,11 @@ async function DELETE__unobserved(request: Request) {
   }
 
   const session = await getPortalSession(request);
-  if (!session) return responseError('Confirma novamente o teu email para gerir o calendário.', 401);
+  if (!session)
+    return responseError(
+      'Confirma novamente o teu email para gerir o calendário.',
+      401,
+    );
 
   const admin = createAdminClient();
   const { error } = await admin
@@ -119,7 +149,10 @@ async function DELETE__unobserved(request: Request) {
     .in('email', session.emails);
 
   if (error) {
-    console.error('[CUSTOMER_CALENDAR_SETTINGS_DELETE_ERROR]', error.code ?? 'UNKNOWN');
+    console.error(
+      '[CUSTOMER_CALENDAR_SETTINGS_DELETE_ERROR]',
+      error.code ?? 'UNKNOWN',
+    );
     return responseError('Não foi possível desativar a sincronização.', 503);
   }
 
@@ -129,6 +162,15 @@ async function DELETE__unobserved(request: Request) {
   );
 }
 
-export const GET = withApiObservability('/api/customer-portal/calendar/settings', GET__unobserved);
-export const POST = withApiObservability('/api/customer-portal/calendar/settings', POST__unobserved);
-export const DELETE = withApiObservability('/api/customer-portal/calendar/settings', DELETE__unobserved);
+export const GET = withApiObservability(
+  '/api/customer-portal/calendar/settings',
+  GET__unobserved,
+);
+export const POST = withApiObservability(
+  '/api/customer-portal/calendar/settings',
+  POST__unobserved,
+);
+export const DELETE = withApiObservability(
+  '/api/customer-portal/calendar/settings',
+  DELETE__unobserved,
+);

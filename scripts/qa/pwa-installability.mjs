@@ -51,10 +51,16 @@ for (const icon of manifest.icons) {
 assert.match(metadata, /manifest:\s*'\/api\/pwa\/manifest'/);
 assert.match(dynamicManifest, /resolvePwaBrandAccess\(request\)/);
 assert.match(dynamicManifest, /canChoose \? requested : 'barbers'/);
-assert.match(dynamicManifest, /'Cache-Control': 'private, no-store, max-age=0'/);
+assert.match(
+  dynamicManifest,
+  /'Cache-Control': 'private, no-store, max-age=0'/,
+);
 assert.match(dynamicManifest, /Vary: 'Cookie'/);
 assert.match(pwaBrand, /canChoose: plan === 'pro' \|\| plan === 'enterprise'/);
-assert.match(pwaBrand, /return \{ userId: null, plan: 'free', canChoose: false \}/);
+assert.match(
+  pwaBrand,
+  /return \{ userId: null, plan: 'free', canChoose: false \}/,
+);
 assert.match(pwaBrand, /image\/webp/);
 assert.match(metadata, /appleWebApp:\s*\{[\s\S]*?capable:\s*true/);
 assert.match(layout, /<PwaRegistration\s*\/>/);

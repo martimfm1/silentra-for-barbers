@@ -54,9 +54,10 @@ export async function getCurrentUser(req?: Request) {
         // sessions need the extra Auth Admin lookup to determine whether MFA
         // is enabled for this identity.
         if (claimsResult.data?.claims?.aal !== 'aal2') {
-          const factorsResult = await createAdminClient().auth.admin.mfa.listFactors({
-            userId: user.id,
-          });
+          const factorsResult =
+            await createAdminClient().auth.admin.mfa.listFactors({
+              userId: user.id,
+            });
           if (factorsResult.error) {
             console.error('[AUTH_MFA_BEARER_FACTORS_ERROR]', {
               code: factorsResult.error.code ?? 'UNKNOWN',

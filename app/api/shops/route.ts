@@ -227,7 +227,9 @@ async function GET__unobserved(request: Request) {
           .eq('active', true),
         admin
           .from('appointments')
-          .select('barbershop_id,professional_id,date_hour,duration_minutes,buffer_minutes')
+          .select(
+            'barbershop_id,professional_id,date_hour,duration_minutes,buffer_minutes',
+          )
           .in('barbershop_id', barbershopIds)
           .in('status', ['pending', 'scheduled'])
           .gte('date_hour', `${date}T00:00:00`)
@@ -245,12 +247,14 @@ async function GET__unobserved(request: Request) {
         );
       }
 
-      professionals = (professionalsResult.data ?? []) as ProfessionalScheduleRecord[];
+      professionals = (professionalsResult.data ??
+        []) as ProfessionalScheduleRecord[];
       appointments = (appointmentsResult.data ?? []) as typeof appointments;
     }
 
     const professionalsByShop = new Map<string, ProfessionalScheduleRecord[]>();
-    for (const professional of (professionals ?? []) as ProfessionalScheduleRecord[]) {
+    for (const professional of (professionals ??
+      []) as ProfessionalScheduleRecord[]) {
       const current = professionalsByShop.get(professional.barbershop_id) ?? [];
       current.push(professional);
       professionalsByShop.set(professional.barbershop_id, current);
@@ -262,7 +266,9 @@ async function GET__unobserved(request: Request) {
       const [hours, minutesPart] = time.split(':').map(Number);
       if (!Number.isFinite(hours) || !Number.isFinite(minutesPart)) continue;
       const start = hours * 60 + minutesPart;
-      const duration = Math.max(1, Number(appointment.duration_minutes ?? 30)) + Math.max(0, Number(appointment.buffer_minutes ?? 0));
+      const duration =
+        Math.max(1, Number(appointment.duration_minutes ?? 30)) +
+        Math.max(0, Number(appointment.buffer_minutes ?? 0));
       const current = bookedByShop.get(appointment.barbershop_id) ?? [];
       current.push({
         professionalId: appointment.professional_id ?? null,

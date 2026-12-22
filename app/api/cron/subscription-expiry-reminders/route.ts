@@ -76,8 +76,7 @@ function authorized(request: Request): boolean {
 }
 
 function safeErrorName(error: unknown) {
-  return error instanceof Error &&
-    /^[A-Za-z0-9_.:-]{1,60}$/.test(error.name)
+  return error instanceof Error && /^[A-Za-z0-9_.:-]{1,60}$/.test(error.name)
     ? error.name
     : 'UNKNOWN';
 }
@@ -111,7 +110,10 @@ async function releaseClaimedEvents(
       last_error: errorCode,
       updated_at: new Date().toISOString(),
     })
-    .in('id', events.map((event) => event.id))
+    .in(
+      'id',
+      events.map((event) => event.id),
+    )
     .eq('status', 'processing');
   if (error) throw error;
 }
@@ -140,10 +142,10 @@ async function processEvent(
   return dispatchSubscriptionExpiryReminder(admin, event, subscription, {
     owner: context.owners.get(subscription.user_id) ?? null,
     shop: subscription.barbershop_id
-      ? context.shops.get(subscription.barbershop_id) ?? null
+      ? (context.shops.get(subscription.barbershop_id) ?? null)
       : null,
     billingAccount: subscription.barbershop_id
-      ? context.billingAccounts.get(subscription.barbershop_id) ?? null
+      ? (context.billingAccounts.get(subscription.barbershop_id) ?? null)
       : null,
     hasActiveAssignment: subscription.barbershop_id
       ? context.activeAssignments.has(subscription.barbershop_id)
@@ -262,10 +264,7 @@ async function GET__unobserved(request: Request) {
 
     const now = Date.now();
     const owners = new Map(
-      ((ownerResult.data ?? []) as OwnerSnapshot[]).map((row) => [
-        row.id,
-        row,
-      ]),
+      ((ownerResult.data ?? []) as OwnerSnapshot[]).map((row) => [row.id, row]),
     );
     const shops = new Map(
       ((shopResult.data ?? []) as BarbershopSnapshot[]).map((row) => [
@@ -282,15 +281,12 @@ async function GET__unobserved(request: Request) {
     const activeAssignments = new Set(
       ((assignmentResult.data ?? []) as AssignmentSnapshot[])
         .filter(
-          (row) =>
-            !row.expires_at || new Date(row.expires_at).getTime() > now,
+          (row) => !row.expires_at || new Date(row.expires_at).getTime() > now,
         )
         .map((row) => row.barbershop_id),
     );
     const context = {
-      subscriptions: new Map(
-        subscriptions.map((row) => [row.id, row]),
-      ),
+      subscriptions: new Map(subscriptions.map((row) => [row.id, row])),
       owners,
       shops,
       billingAccounts,
@@ -305,10 +301,7 @@ async function GET__unobserved(request: Request) {
       offset < claimedEvents.length;
       offset += PROCESS_CONCURRENCY
     ) {
-      const batch = claimedEvents.slice(
-        offset,
-        offset + PROCESS_CONCURRENCY,
-      );
+      const batch = claimedEvents.slice(offset, offset + PROCESS_CONCURRENCY);
       const results = await Promise.all(
         batch.map(async (event) => {
           try {
@@ -354,7 +347,11 @@ async function GET__unobserved(request: Request) {
   } catch (error) {
     if (claimedEvents.length) {
       try {
-        await releaseClaimedEvents(admin, claimedEvents, 'worker_context_failed');
+        await releaseClaimedEvents(
+          admin,
+          claimedEvents,
+          'worker_context_failed',
+        );
       } catch (releaseError) {
         console.error('[SUBSCRIPTION_EXPIRY_EMAIL_RELEASE_FAILED]', {
           requestId,

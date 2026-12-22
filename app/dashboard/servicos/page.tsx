@@ -78,11 +78,7 @@ export default function ServicosPage() {
     handleUpdateService,
     handleDeleteService,
     handleToggleServiceActive,
-  } = useServices(
-    barbershopId,
-    fetchServices,
-    updateServiceOptimistically,
-  );
+  } = useServices(barbershopId, fetchServices, updateServiceOptimistically);
 
   return (
     <div className="w-full min-w-0">
@@ -100,9 +96,14 @@ export default function ServicosPage() {
         ) : loadError && !hasLoadedServices ? (
           <div className="flex flex-col items-center gap-3 rounded-2xl border border-amber-300/20 bg-amber-300/[0.04] px-5 py-12 text-center">
             <div role="alert" className="flex flex-col items-center gap-2">
-              <AlertTriangle className="size-7 text-amber-200" aria-hidden="true" />
+              <AlertTriangle
+                className="size-7 text-amber-200"
+                aria-hidden="true"
+              />
               <h2 className="font-medium">{t('servicesPage.loadError')}</h2>
-              <p className="max-w-lg text-sm text-muted-foreground">{loadError}</p>
+              <p className="max-w-lg text-sm text-muted-foreground">
+                {loadError}
+              </p>
             </div>
             <Button variant="outline" onClick={() => void fetchServices()}>
               <RefreshCw className="mr-2 size-4" aria-hidden="true" />
@@ -116,8 +117,14 @@ export default function ServicosPage() {
                 role="alert"
                 className="flex flex-col gap-3 rounded-xl border border-amber-300/20 bg-amber-300/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between"
               >
-                <p className="text-sm text-muted-foreground">{loadError} Os serviços já carregados continuam visíveis.</p>
-                <Button variant="outline" onClick={() => void fetchServices()} className="shrink-0">
+                <p className="text-sm text-muted-foreground">
+                  {loadError} Os serviços já carregados continuam visíveis.
+                </p>
+                <Button
+                  variant="outline"
+                  onClick={() => void fetchServices()}
+                  className="shrink-0"
+                >
                   <RefreshCw className="mr-2 size-4" aria-hidden="true" />
                   {t('common.retry')}
                 </Button>
@@ -221,19 +228,76 @@ function EditServiceDialog({
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="grid gap-1.5">
-              <label htmlFor="edit-service-category" className="text-xs font-medium text-zinc-400">{locale === 'pt' ? 'Categoria' : 'Category'}</label>
-              <Input id="edit-service-category" disabled={loadingService} maxLength={80} className="min-h-11 bg-zinc-900/80" value={editingService.category ?? ''} onChange={(e) => setEditingService({ ...editingService, category: e.target.value })} />
+              <label
+                htmlFor="edit-service-category"
+                className="text-xs font-medium text-zinc-400"
+              >
+                {locale === 'pt' ? 'Categoria' : 'Category'}
+              </label>
+              <Input
+                id="edit-service-category"
+                disabled={loadingService}
+                maxLength={80}
+                className="min-h-11 bg-zinc-900/80"
+                value={editingService.category ?? ''}
+                onChange={(e) =>
+                  setEditingService({
+                    ...editingService,
+                    category: e.target.value,
+                  })
+                }
+              />
             </div>
             <div className="grid gap-1.5">
-              <label htmlFor="edit-service-color" className="text-xs font-medium text-zinc-400">{locale === 'pt' ? 'Cor de identificação' : 'Accent colour'}</label>
+              <label
+                htmlFor="edit-service-color"
+                className="text-xs font-medium text-zinc-400"
+              >
+                {locale === 'pt' ? 'Cor de identificação' : 'Accent colour'}
+              </label>
               <div className="flex min-h-11 items-center gap-3 rounded-lg border border-white/10 bg-zinc-900/80 px-3">
-                <input id="edit-service-color" aria-label={locale === 'pt' ? 'Cor do serviço' : 'Service colour'} type="color" disabled={loadingService} value={editingService.color ?? '#10b981'} onChange={(e) => setEditingService({ ...editingService, color: e.target.value })} className="size-7 cursor-pointer rounded border-0 bg-transparent p-0" />
-                <span className="text-xs tabular-nums text-zinc-400">{(editingService.color ?? '#10b981').toUpperCase()}</span>
+                <input
+                  id="edit-service-color"
+                  aria-label={
+                    locale === 'pt' ? 'Cor do serviço' : 'Service colour'
+                  }
+                  type="color"
+                  disabled={loadingService}
+                  value={editingService.color ?? '#10b981'}
+                  onChange={(e) =>
+                    setEditingService({
+                      ...editingService,
+                      color: e.target.value,
+                    })
+                  }
+                  className="size-7 cursor-pointer rounded border-0 bg-transparent p-0"
+                />
+                <span className="text-xs tabular-nums text-zinc-400">
+                  {(editingService.color ?? '#10b981').toUpperCase()}
+                </span>
               </div>
             </div>
             <div className="grid gap-1.5 sm:col-span-2">
-              <label htmlFor="edit-service-description" className="text-xs font-medium text-zinc-400">{locale === 'pt' ? 'Descrição' : 'Description'}</label>
-              <textarea id="edit-service-description" disabled={loadingService} maxLength={500} rows={2} value={editingService.description ?? ''} onChange={(e) => setEditingService({ ...editingService, description: e.target.value })} className="min-h-20 w-full resize-y rounded-lg border border-white/10 bg-zinc-900/80 px-3 py-2 text-sm text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60" />
+              <label
+                htmlFor="edit-service-description"
+                className="text-xs font-medium text-zinc-400"
+              >
+                {locale === 'pt' ? 'Descrição' : 'Description'}
+              </label>
+              <textarea
+                id="edit-service-description"
+                disabled={loadingService}
+                maxLength={500}
+                rows={2}
+                value={editingService.description ?? ''}
+                onChange={(e) =>
+                  setEditingService({
+                    ...editingService,
+                    description: e.target.value,
+                  })
+                }
+                className="min-h-20 w-full resize-y rounded-lg border border-white/10 bg-zinc-900/80 px-3 py-2 text-sm text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+              />
             </div>
           </div>
 
@@ -300,7 +364,9 @@ function EditServiceDialog({
               htmlFor="edit-service-buffer"
               className="text-xs font-medium text-zinc-400"
             >
-              {locale === 'pt' ? 'Buffer após o serviço' : 'Buffer after service'}
+              {locale === 'pt'
+                ? 'Buffer após o serviço'
+                : 'Buffer after service'}
             </label>
             <div className="relative">
               <Clock3 className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500" />
@@ -316,7 +382,8 @@ function EditServiceDialog({
                 onChange={(e) =>
                   setEditingService({
                     ...editingService,
-                    buffer_minutes: e.target.value === '' ? 0 : Number(e.target.value),
+                    buffer_minutes:
+                      e.target.value === '' ? 0 : Number(e.target.value),
                   })
                 }
               />
@@ -343,14 +410,17 @@ function EditServiceDialog({
                     ...editingService,
                     prepayment_enabled: e.target.checked,
                     prepayment_scope: editingService.prepayment_scope ?? 'all',
-                    prepayment_amount_type: editingService.prepayment_amount_type ?? 'full',
+                    prepayment_amount_type:
+                      editingService.prepayment_amount_type ?? 'full',
                     prepayment_amount: editingService.prepayment_amount ?? 0,
                   })
                 }
               />
               <span>
                 <span className="block font-medium">
-                  {locale === 'pt' ? 'Exigir pré-pagamento neste serviço' : 'Require prepayment for this service'}
+                  {locale === 'pt'
+                    ? 'Exigir pré-pagamento neste serviço'
+                    : 'Require prepayment for this service'}
                 </span>
                 <span className="mt-1 block text-xs leading-5 text-zinc-500">
                   {locale === 'pt'
@@ -370,13 +440,24 @@ function EditServiceDialog({
                     onChange={(e) =>
                       setEditingService({
                         ...editingService,
-                        prepayment_scope: e.target.value as 'all' | 'new_clients' | 'returning_clients',
+                        prepayment_scope: e.target.value as
+                          'all' | 'new_clients' | 'returning_clients',
                       })
                     }
                   >
-                    <option value="all">{locale === 'pt' ? 'Todos os clientes' : 'All customers'}</option>
-                    <option value="new_clients">{locale === 'pt' ? 'Apenas novos clientes' : 'New customers only'}</option>
-                    <option value="returning_clients">{locale === 'pt' ? 'Apenas clientes recorrentes' : 'Returning customers only'}</option>
+                    <option value="all">
+                      {locale === 'pt' ? 'Todos os clientes' : 'All customers'}
+                    </option>
+                    <option value="new_clients">
+                      {locale === 'pt'
+                        ? 'Apenas novos clientes'
+                        : 'New customers only'}
+                    </option>
+                    <option value="returning_clients">
+                      {locale === 'pt'
+                        ? 'Apenas clientes recorrentes'
+                        : 'Returning customers only'}
+                    </option>
                   </select>
                 </label>
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -389,33 +470,56 @@ function EditServiceDialog({
                       onChange={(e) =>
                         setEditingService({
                           ...editingService,
-                          prepayment_amount_type: e.target.value as 'full' | 'percentage' | 'fixed',
-                          prepayment_amount: e.target.value === 'full' ? 0 : editingService.prepayment_amount ?? 10,
+                          prepayment_amount_type: e.target.value as
+                            'full' | 'percentage' | 'fixed',
+                          prepayment_amount:
+                            e.target.value === 'full'
+                              ? 0
+                              : (editingService.prepayment_amount ?? 10),
                         })
                       }
                     >
-                      <option value="full">{locale === 'pt' ? 'Preço total' : 'Full price'}</option>
-                      <option value="percentage">{locale === 'pt' ? 'Percentagem' : 'Percentage'}</option>
-                      <option value="fixed">{locale === 'pt' ? 'Valor fixo (€)' : 'Fixed amount (€)'}</option>
+                      <option value="full">
+                        {locale === 'pt' ? 'Preço total' : 'Full price'}
+                      </option>
+                      <option value="percentage">
+                        {locale === 'pt' ? 'Percentagem' : 'Percentage'}
+                      </option>
+                      <option value="fixed">
+                        {locale === 'pt'
+                          ? 'Valor fixo (€)'
+                          : 'Fixed amount (€)'}
+                      </option>
                     </select>
                   </label>
                   {editingService.prepayment_amount_type !== 'full' && (
                     <label className="grid gap-1.5 text-xs font-medium text-zinc-400">
                       {editingService.prepayment_amount_type === 'percentage'
-                        ? (locale === 'pt' ? 'Percentagem (%)' : 'Percentage (%)')
-                        : (locale === 'pt' ? 'Montante (€)' : 'Amount (€)')}
+                        ? locale === 'pt'
+                          ? 'Percentagem (%)'
+                          : 'Percentage (%)'
+                        : locale === 'pt'
+                          ? 'Montante (€)'
+                          : 'Amount (€)'}
                       <Input
                         disabled={loadingService}
                         type="number"
                         min="0.01"
-                        max={editingService.prepayment_amount_type === 'percentage' ? 100 : Number(editingService.price)}
+                        max={
+                          editingService.prepayment_amount_type === 'percentage'
+                            ? 100
+                            : Number(editingService.price)
+                        }
                         step="0.01"
                         className="min-h-11 bg-zinc-900/80"
                         value={editingService.prepayment_amount ?? ''}
                         onChange={(e) =>
                           setEditingService({
                             ...editingService,
-                            prepayment_amount: e.target.value === '' ? 0 : Number(e.target.value),
+                            prepayment_amount:
+                              e.target.value === ''
+                                ? 0
+                                : Number(e.target.value),
                           })
                         }
                       />

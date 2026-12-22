@@ -3,16 +3,29 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@supabase/supabase-js';
-import { getAuthCallbackUrl, sanitizeInviteRedirect } from '@/lib/auth/email-confirmation';
+import {
+  getAuthCallbackUrl,
+  sanitizeInviteRedirect,
+} from '@/lib/auth/email-confirmation';
 import { normalizeText } from '@/lib/validation';
 import { readJsonObject } from '@/lib/security/request-validation';
-import { isStrongPassword, PASSWORD_POLICY_MESSAGE } from '@/lib/security/password-policy';
+import {
+  isStrongPassword,
+  PASSWORD_POLICY_MESSAGE,
+} from '@/lib/security/password-policy';
 
 async function POST__unobserved(request: Request) {
   try {
     const bodyResult = await readJsonObject(request, {
       maxBytes: 8 * 1024,
-      allowedKeys: ['email', 'name_complete', 'num_phone', 'password', 'redirect', 'captchaToken'],
+      allowedKeys: [
+        'email',
+        'name_complete',
+        'num_phone',
+        'password',
+        'redirect',
+        'captchaToken',
+      ],
     });
     if (!bodyResult.ok) return bodyResult.response;
     const body = bodyResult.value;
@@ -82,7 +95,8 @@ async function POST__unobserved(request: Request) {
       password,
       options: {
         emailRedirectTo,
-        captchaToken: typeof body.captchaToken === 'string' ? body.captchaToken : undefined,
+        captchaToken:
+          typeof body.captchaToken === 'string' ? body.captchaToken : undefined,
         data: {
           name_complete: name,
           full_name: name,
@@ -145,27 +159,39 @@ async function POST__unobserved(request: Request) {
           validTouch(lastTouch)
         ) {
           const admin = createAdminClient();
-          const firstCaptured = typeof firstTouch.captured_at === 'string'
-            ? firstTouch.captured_at : null;
-          const lastCaptured = typeof lastTouch.captured_at === 'string'
-            ? lastTouch.captured_at : null;
+          const firstCaptured =
+            typeof firstTouch.captured_at === 'string'
+              ? firstTouch.captured_at
+              : null;
+          const lastCaptured =
+            typeof lastTouch.captured_at === 'string'
+              ? lastTouch.captured_at
+              : null;
           const { error: attributionError } = await admin
             .from('growth_attributions')
-            .upsert({
-              user_id: data.user.id,
-              anonymous_id: attribution.anonymous_id,
-              first_touch: firstTouch,
-              last_touch: lastTouch,
-              first_landed_at: firstCaptured,
-              last_touched_at: lastCaptured,
-              converted_at: new Date().toISOString(),
-              updated_at: new Date().toISOString(),
-            }, { onConflict: 'user_id' });
+            .upsert(
+              {
+                user_id: data.user.id,
+                anonymous_id: attribution.anonymous_id,
+                first_touch: firstTouch,
+                last_touch: lastTouch,
+                first_landed_at: firstCaptured,
+                last_touched_at: lastCaptured,
+                converted_at: new Date().toISOString(),
+                updated_at: new Date().toISOString(),
+              },
+              { onConflict: 'user_id' },
+            );
           if (attributionError) throw attributionError;
         }
       }
     } catch (attributionError) {
-      console.error('[GROWTH_ATTRIBUTION_REGISTER_FAILED]', attributionError instanceof Error ? attributionError.message : 'UNKNOWN');
+      console.error(
+        '[GROWTH_ATTRIBUTION_REGISTER_FAILED]',
+        attributionError instanceof Error
+          ? attributionError.message
+          : 'UNKNOWN',
+      );
     }
 
     return NextResponse.json(

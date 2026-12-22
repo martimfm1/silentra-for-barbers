@@ -2,14 +2,27 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const read = (path) => readFile(path, 'utf8');
-const [page, consoleSource, api, catalogApi, quoteCreateApi, quoteApi, contractApi, shopApi, commandCenter, navigation] = await Promise.all([
+const [
+  page,
+  consoleSource,
+  api,
+  catalogApi,
+  quoteCreateApi,
+  quoteApi,
+  contractApi,
+  shopApi,
+  commandCenter,
+  navigation,
+] = await Promise.all([
   read('app/silentra-admin/enterprise-pricing/page.tsx'),
   read('app/silentra-admin/enterprise-pricing/console.tsx'),
   read('app/api/silentra-admin/enterprise-pricing/overview/route.ts'),
   read('app/api/silentra-admin/enterprise-pricing/catalog/route.ts'),
   read('app/api/silentra-admin/enterprise-pricing/quotes/route.ts'),
   read('app/api/silentra-admin/enterprise-pricing/quotes/[quoteId]/route.ts'),
-  read('app/api/silentra-admin/enterprise-pricing/contracts/[contractId]/route.ts'),
+  read(
+    'app/api/silentra-admin/enterprise-pricing/contracts/[contractId]/route.ts',
+  ),
   read('app/api/silentra-admin/shop/route.ts'),
   read('app/_silentra-admin/command-center.tsx'),
   read('app/_silentra-admin/command-center.tsx'),
@@ -20,7 +33,10 @@ assert.match(api, /requirePlatformAdmin\(\)/);
 assert.match(api, /Cache-Control.*private, no-store/);
 assert.match(api, /enterprise_contract_payments/);
 assert.match(api, /enterprise_contract_invoices/);
-assert.match(api, /const adjustments = inPeriod\(adjustmentsResult\.data \?\? \[\]\)/);
+assert.match(
+  api,
+  /const adjustments = inPeriod\(adjustmentsResult\.data \?\? \[\]\)/,
+);
 assert.match(api, /invoices, payments, adjustments, audit: recentAudit/);
 assert.match(api, /enterprise_quote_events/);
 assert.match(api, /receivedCents/);
@@ -108,4 +124,6 @@ assert.match(consoleSource, /Receita recebida/);
 assert.match(consoleSource, /sem dados demonstrativos/i);
 assert.match(consoleSource, /aria-label="Gestão comercial Enterprise"/);
 assert.match(navigation, /Enterprise Pricing/);
-console.log('Silentra Admin Enterprise Pricing access, financial separation and navigation contracts passed.');
+console.log(
+  'Silentra Admin Enterprise Pricing access, financial separation and navigation contracts passed.',
+);

@@ -1,16 +1,13 @@
 'use client';
 
 import { FeaturePlanBadge } from '@/components/billing/FeaturePlanBadge';
-import { ClientVisitInsights, type CRMClientInsights } from '@/app/dashboard/_components/ClientVisitInsights';
+import {
+  ClientVisitInsights,
+  type CRMClientInsights,
+} from '@/app/dashboard/_components/ClientVisitInsights';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import {
-  ArrowLeft,
-  CalendarDays,
-  Lock,
-  Tag,
-  UserRound,
-} from 'lucide-react';
+import { ArrowLeft, CalendarDays, Lock, Tag, UserRound } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { Button } from '@/components/ui/button';
@@ -207,9 +204,11 @@ export default function CRMClientPage({ params }: Props) {
                 )}
               </CardContent>
             </Card>
-            <ClientVisitInsights insights={insights} unavailable={!insightsAvailable} />
+            <ClientVisitInsights
+              insights={insights}
+              unavailable={!insightsAvailable}
+            />
             <ClientReferencePhotos clientId={client.id} />
-
           </div>
           <Card className="h-fit border-white/10 bg-white/[0.03]">
             <CardHeader>

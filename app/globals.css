@@ -520,7 +520,8 @@ input[type='datetime-local']::-webkit-calendar-picker-indicator {
   text-transform: uppercase;
 }
 .dashboard-page table tbody tr {
-  transition: background-color var(--motion-duration-small) var(--motion-ease-out);
+  transition: background-color var(--motion-duration-small)
+    var(--motion-ease-out);
 }
 .dashboard-page table tbody tr:hover {
   background: rgb(255 255 255 / 0.025);
@@ -903,7 +904,12 @@ input[type='datetime-local'] {
   font-variant-numeric: tabular-nums;
 }
 
-:is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input)::-webkit-date-and-time-value {
+:is(
+  input[type='date'],
+  input[type='time'],
+  input[type='datetime-local'],
+  .silentra-datetime-input
+)::-webkit-date-and-time-value {
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -918,7 +924,12 @@ input[type='datetime-local'] {
   text-align: left;
 }
 
-:is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input)::-webkit-datetime-edit {
+:is(
+  input[type='date'],
+  input[type='time'],
+  input[type='datetime-local'],
+  .silentra-datetime-input
+)::-webkit-datetime-edit {
   display: inline-flex;
   align-items: center;
   min-width: 0;
@@ -928,7 +939,12 @@ input[type='datetime-local'] {
   padding: 0;
 }
 
-:is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input)::-webkit-datetime-edit-fields-wrapper {
+:is(
+  input[type='date'],
+  input[type='time'],
+  input[type='datetime-local'],
+  .silentra-datetime-input
+)::-webkit-datetime-edit-fields-wrapper {
   display: inline-flex;
   align-items: center;
   min-width: 0;
@@ -937,21 +953,61 @@ input[type='datetime-local'] {
   padding: 0;
 }
 
-:is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input)::-webkit-datetime-edit-text {
+:is(
+  input[type='date'],
+  input[type='time'],
+  input[type='datetime-local'],
+  .silentra-datetime-input
+)::-webkit-datetime-edit-text {
   padding: 0 0.08em;
 }
 
-:is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input)::-webkit-datetime-edit-day-field,
-:is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input)::-webkit-datetime-edit-month-field,
-:is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input)::-webkit-datetime-edit-year-field,
-:is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input)::-webkit-datetime-edit-hour-field,
-:is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input)::-webkit-datetime-edit-minute-field,
-:is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input)::-webkit-datetime-edit-ampm-field {
+:is(
+  input[type='date'],
+  input[type='time'],
+  input[type='datetime-local'],
+  .silentra-datetime-input
+)::-webkit-datetime-edit-day-field,
+:is(
+  input[type='date'],
+  input[type='time'],
+  input[type='datetime-local'],
+  .silentra-datetime-input
+)::-webkit-datetime-edit-month-field,
+:is(
+  input[type='date'],
+  input[type='time'],
+  input[type='datetime-local'],
+  .silentra-datetime-input
+)::-webkit-datetime-edit-year-field,
+:is(
+  input[type='date'],
+  input[type='time'],
+  input[type='datetime-local'],
+  .silentra-datetime-input
+)::-webkit-datetime-edit-hour-field,
+:is(
+  input[type='date'],
+  input[type='time'],
+  input[type='datetime-local'],
+  .silentra-datetime-input
+)::-webkit-datetime-edit-minute-field,
+:is(
+  input[type='date'],
+  input[type='time'],
+  input[type='datetime-local'],
+  .silentra-datetime-input
+)::-webkit-datetime-edit-ampm-field {
   min-width: 0;
   padding: 0;
 }
 
-:is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input)::-webkit-calendar-picker-indicator {
+:is(
+  input[type='date'],
+  input[type='time'],
+  input[type='datetime-local'],
+  .silentra-datetime-input
+)::-webkit-calendar-picker-indicator {
   flex: 0 0 auto;
   margin-inline-start: auto;
   opacity: 0.75;
@@ -960,22 +1016,42 @@ input[type='datetime-local'] {
 /* iOS WebKit has its own date/time shadow controls; keep segments in one
    compact line and preserve the native picker when the field is tapped. */
 @supports (-webkit-touch-callout: none) {
-  :is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input) {
+  :is(
+    input[type='date'],
+    input[type='time'],
+    input[type='datetime-local'],
+    .silentra-datetime-input
+  ) {
     min-height: 48px;
     font-size: 16px;
     line-height: 1.25;
     -webkit-text-size-adjust: 100%;
   }
 
-  :is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input)::-webkit-date-and-time-value {
+  :is(
+    input[type='date'],
+    input[type='time'],
+    input[type='datetime-local'],
+    .silentra-datetime-input
+  )::-webkit-date-and-time-value {
     display: flex;
     align-items: center;
     justify-content: flex-start;
     white-space: nowrap;
   }
 
-  :is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input)::-webkit-datetime-edit,
-  :is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input)::-webkit-datetime-edit-fields-wrapper {
+  :is(
+    input[type='date'],
+    input[type='time'],
+    input[type='datetime-local'],
+    .silentra-datetime-input
+  )::-webkit-datetime-edit,
+  :is(
+    input[type='date'],
+    input[type='time'],
+    input[type='datetime-local'],
+    .silentra-datetime-input
+  )::-webkit-datetime-edit-fields-wrapper {
     display: inline-flex;
     align-items: center;
     min-width: 0;
@@ -983,7 +1059,12 @@ input[type='datetime-local'] {
     overflow: hidden;
   }
 
-  :is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input)::-webkit-calendar-picker-indicator {
+  :is(
+    input[type='date'],
+    input[type='time'],
+    input[type='datetime-local'],
+    .silentra-datetime-input
+  )::-webkit-calendar-picker-indicator {
     flex: 0 0 auto;
     margin-inline-start: auto;
   }
@@ -1359,13 +1440,15 @@ body[data-dashboard-theme='true']
 [data-slot='alert-dialog-overlay'][data-state='open'],
 [data-slot='sheet-overlay'][data-state='open'],
 [data-slot='drawer-overlay'][data-state='open'] {
-  animation: silentra-modal-overlay-in var(--motion-duration-enter) var(--motion-ease-out) both;
+  animation: silentra-modal-overlay-in var(--motion-duration-enter)
+    var(--motion-ease-out) both;
 }
 [data-slot='dialog-overlay'][data-state='closed'],
 [data-slot='alert-dialog-overlay'][data-state='closed'],
 [data-slot='sheet-overlay'][data-state='closed'],
 [data-slot='drawer-overlay'][data-state='closed'] {
-  animation: silentra-modal-overlay-out var(--motion-duration-exit) var(--motion-ease-in) both;
+  animation: silentra-modal-overlay-out var(--motion-duration-exit)
+    var(--motion-ease-in) both;
 }
 
 [data-slot='drawer-content'][data-state='open'] {
@@ -1381,37 +1464,47 @@ body[data-dashboard-theme='true']
   transform-origin: center;
   backface-visibility: hidden;
   will-change: transform, opacity, filter;
-  animation: silentra-dialog-enter var(--motion-duration-enter) var(--motion-ease-out) both;
+  animation: silentra-dialog-enter var(--motion-duration-enter)
+    var(--motion-ease-out) both;
 }
 [data-slot='dialog-content'][data-state='closed'],
 [data-slot='alert-dialog-content'][data-state='closed'] {
   transform-origin: center;
   backface-visibility: hidden;
-  animation: silentra-dialog-exit var(--motion-duration-exit) var(--motion-ease-in) both;
+  animation: silentra-dialog-exit var(--motion-duration-exit)
+    var(--motion-ease-in) both;
 }
 [data-slot='sheet-content'][data-side='right'][data-state='open'] {
-  animation: silentra-sheet-in-right var(--motion-duration-enter) var(--motion-ease-out) both;
+  animation: silentra-sheet-in-right var(--motion-duration-enter)
+    var(--motion-ease-out) both;
 }
 [data-slot='sheet-content'][data-side='right'][data-state='closed'] {
-  animation: silentra-sheet-out-right var(--motion-duration-exit) var(--motion-ease-in) both;
+  animation: silentra-sheet-out-right var(--motion-duration-exit)
+    var(--motion-ease-in) both;
 }
 [data-slot='sheet-content'][data-side='left'][data-state='open'] {
-  animation: silentra-sheet-in-left var(--motion-duration-enter) var(--motion-ease-out) both;
+  animation: silentra-sheet-in-left var(--motion-duration-enter)
+    var(--motion-ease-out) both;
 }
 [data-slot='sheet-content'][data-side='left'][data-state='closed'] {
-  animation: silentra-sheet-out-left var(--motion-duration-exit) var(--motion-ease-in) both;
+  animation: silentra-sheet-out-left var(--motion-duration-exit)
+    var(--motion-ease-in) both;
 }
 [data-slot='sheet-content'][data-side='top'][data-state='open'] {
-  animation: silentra-sheet-in-top var(--motion-duration-enter) var(--motion-ease-out) both;
+  animation: silentra-sheet-in-top var(--motion-duration-enter)
+    var(--motion-ease-out) both;
 }
 [data-slot='sheet-content'][data-side='top'][data-state='closed'] {
-  animation: silentra-sheet-out-top var(--motion-duration-exit) var(--motion-ease-in) both;
+  animation: silentra-sheet-out-top var(--motion-duration-exit)
+    var(--motion-ease-in) both;
 }
 [data-slot='sheet-content'][data-side='bottom'][data-state='open'] {
-  animation: silentra-sheet-in-bottom var(--motion-duration-enter) var(--motion-ease-out) both;
+  animation: silentra-sheet-in-bottom var(--motion-duration-enter)
+    var(--motion-ease-out) both;
 }
 [data-slot='sheet-content'][data-side='bottom'][data-state='closed'] {
-  animation: silentra-sheet-out-bottom var(--motion-duration-exit) var(--motion-ease-in) both;
+  animation: silentra-sheet-out-bottom var(--motion-duration-exit)
+    var(--motion-ease-in) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1469,7 +1562,8 @@ body[data-dashboard-theme='true']
 [data-slot='select-content'][data-state='open'],
 [data-slot='tooltip-content'][data-state='delayed-open'],
 [data-slot='tooltip-content'][data-state='instant-open'] {
-  animation: silentra-floating-enter var(--motion-duration-enter) var(--motion-ease-out) both;
+  animation: silentra-floating-enter var(--motion-duration-enter)
+    var(--motion-ease-out) both;
   will-change: transform, opacity, filter;
 }
 [data-slot='popover-content'][data-state='closed'],
@@ -1477,7 +1571,8 @@ body[data-dashboard-theme='true']
 [data-slot='dropdown-menu-sub-content'][data-state='closed'],
 [data-slot='select-content'][data-state='closed'],
 [data-slot='tooltip-content'][data-state='closed'] {
-  animation: silentra-floating-exit var(--motion-duration-exit) var(--motion-ease-in) both;
+  animation: silentra-floating-exit var(--motion-duration-exit)
+    var(--motion-ease-in) both;
 }
 @media (prefers-reduced-motion: reduce) {
   [data-slot='popover-content'],
@@ -1738,10 +1833,7 @@ body[data-dashboard-theme='true']
     width: 100% !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
-    padding:
-      max(0.75rem, env(safe-area-inset-top))
-      0.75rem
-      0.5rem !important;
+    padding: max(0.75rem, env(safe-area-inset-top)) 0.75rem 0.5rem !important;
   }
 
   [data-sonner-toast].silentra-toast {
@@ -1791,6 +1883,30 @@ body[data-dashboard-theme='true']
   }
 }
 
-
 /* Silentra skeleton system: subtle shimmer with stable geometry. */
-.silentra-skeleton-shimmer,.animate-pulse{background-image:linear-gradient(100deg,rgba(255,255,255,.035) 18%,rgba(255,255,255,.105) 42%,rgba(255,255,255,.035) 66%)!important;background-size:220% 100%!important;animation:silentra-skeleton-shimmer 1.65s ease-in-out infinite!important}@keyframes silentra-skeleton-shimmer{from{background-position:100% 0}to{background-position:-120% 0}}@media(prefers-reduced-motion:reduce){.silentra-skeleton-shimmer,.animate-pulse{animation:none!important;background-position:50% 0!important}}
+.silentra-skeleton-shimmer,
+.animate-pulse {
+  background-image: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0.035) 18%,
+    rgba(255, 255, 255, 0.105) 42%,
+    rgba(255, 255, 255, 0.035) 66%
+  ) !important;
+  background-size: 220% 100% !important;
+  animation: silentra-skeleton-shimmer 1.65s ease-in-out infinite !important;
+}
+@keyframes silentra-skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .silentra-skeleton-shimmer,
+  .animate-pulse {
+    animation: none !important;
+    background-position: 50% 0 !important;
+  }
+}

@@ -4,7 +4,12 @@ import { withApiObservability } from '@/lib/observability/api';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendBrevoEmail } from '@/lib/email/brevo';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
-import { classifyEmailDelivery, recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery, unknownCustomerWebPushDelivery } from '@/lib/appointments/activity';
+import {
+  classifyEmailDelivery,
+  recordAppointmentNotificationDelivery,
+  summarizeCustomerWebPushDelivery,
+  unknownCustomerWebPushDelivery,
+} from '@/lib/appointments/activity';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -150,7 +155,9 @@ async function GET__unobserved(request: Request) {
         ] = await Promise.all([
           admin
             .from('barbershops')
-            .select('name,address,phone,default_language,auto_reminders,auto_reminders_two_hours')
+            .select(
+              'name,address,phone,default_language,auto_reminders,auto_reminders_two_hours',
+            )
             .eq('id', event.barbershop_id)
             .maybeSingle(),
           admin.rpc('get_effective_billing_plan_for_barbershop', {
@@ -300,14 +307,22 @@ async function GET__unobserved(request: Request) {
         try {
           const pushResult = await sendWebPushToCustomerEmail(recipient, {
             title: isEnglish ? 'Appointment reminder' : 'Lembrete de marcação',
-            body: (service?.name || (isEnglish ? 'Appointment' : 'Marcação')) + ' · ' + date.date + ' · ' + date.time,
+            body:
+              (service?.name || (isEnglish ? 'Appointment' : 'Marcação')) +
+              ' · ' +
+              date.date +
+              ' · ' +
+              date.time,
             url: '/my-bookings',
             tag: 'appointment-reminder-' + appointment.id + '-' + reminderType,
           });
           pushDelivery = summarizeCustomerWebPushDelivery(pushResult);
         } catch (pushError) {
           pushDelivery = unknownCustomerWebPushDelivery();
-          console.error('[CUSTOMER_APPOINTMENT_REMINDER_PUSH_ERROR]', pushError instanceof Error ? pushError.name : 'UNKNOWN');
+          console.error(
+            '[CUSTOMER_APPOINTMENT_REMINDER_PUSH_ERROR]',
+            pushError instanceof Error ? pushError.name : 'UNKNOWN',
+          );
         }
         await recordAppointmentNotificationDelivery(admin, {
           barbershopId: event.barbershop_id,
@@ -322,7 +337,6 @@ async function GET__unobserved(request: Request) {
           subscriptionCount: pushDelivery.subscriptionCount,
           errorCode: pushDelivery.errorCode,
         });
-
       } catch (error) {
         failed += 1;
         const attempts = Number(event.attempts ?? 1);

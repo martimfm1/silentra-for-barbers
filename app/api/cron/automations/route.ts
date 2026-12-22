@@ -100,8 +100,14 @@ async function GET__unobserved(request: Request) {
         continue;
       }
       for (const client of clients ?? []) {
-        const recipientEmail = String(client.email ?? '').trim().toLowerCase();
-        if (recent.has(client.id) || !recipientEmail || !consentedEmails.has(recipientEmail)) {
+        const recipientEmail = String(client.email ?? '')
+          .trim()
+          .toLowerCase();
+        if (
+          recent.has(client.id) ||
+          !recipientEmail ||
+          !consentedEmails.has(recipientEmail)
+        ) {
           skipped += 1;
           continue;
         }
@@ -132,7 +138,10 @@ async function GET__unobserved(request: Request) {
           failed += 1;
           continue;
         }
-        const unsubscribeUrl = getMarketingUnsubscribeUrl(rule.barbershop_id, recipientEmail);
+        const unsubscribeUrl = getMarketingUnsubscribeUrl(
+          rule.barbershop_id,
+          recipientEmail,
+        );
         const result = await sendBrevoEmail({
           to: recipientEmail,
           toName: client.name_complete ?? undefined,

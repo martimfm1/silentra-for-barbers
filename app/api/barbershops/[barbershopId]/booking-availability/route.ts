@@ -33,16 +33,22 @@ type AppointmentRow = {
   payment_status?: string | null;
   payment_expires_at?: string | null;
   manual_name?: string | null;
-  services?: {
-    name?: string | null;
-    duration?: number | string | null;
-    buffer_minutes?: number | string | null;
-  } | {
-    name?: string | null;
-    duration?: number | string | null;
-    buffer_minutes?: number | string | null;
-  }[] | null;
-  users?: { name_complete?: string | null } | { name_complete?: string | null }[] | null;
+  services?:
+    | {
+        name?: string | null;
+        duration?: number | string | null;
+        buffer_minutes?: number | string | null;
+      }
+    | {
+        name?: string | null;
+        duration?: number | string | null;
+        buffer_minutes?: number | string | null;
+      }[]
+    | null;
+  users?:
+    | { name_complete?: string | null }
+    | { name_complete?: string | null }[]
+    | null;
 };
 
 type ScheduleBlockRow = {
@@ -80,7 +86,12 @@ function minutesToTime(totalMinutes: number) {
   return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
 }
 
-function overlaps(start: number, end: number, otherStart: number, otherEnd: number) {
+function overlaps(
+  start: number,
+  end: number,
+  otherStart: number,
+  otherEnd: number,
+) {
   return start < otherEnd && end > otherStart;
 }
 
@@ -116,7 +127,10 @@ async function authorizeAgenda(request: Request, barbershopId: string) {
       .maybeSingle();
 
     if (grantError) {
-      console.error('[MANUAL_BOOKING_AVAILABILITY_PERMISSION_ERROR]', grantError.code ?? 'UNKNOWN');
+      console.error(
+        '[MANUAL_BOOKING_AVAILABILITY_PERMISSION_ERROR]',
+        grantError.code ?? 'UNKNOWN',
+      );
       return { ok: false as const, status: 503 };
     }
 
@@ -132,7 +146,10 @@ async function authorizeAgenda(request: Request, barbershopId: string) {
         .limit(1)
         .maybeSingle();
       if (legacy.error) {
-        console.error('[MANUAL_BOOKING_AVAILABILITY_LEGACY_PERMISSION_ERROR]', legacy.error.code ?? 'UNKNOWN');
+        console.error(
+          '[MANUAL_BOOKING_AVAILABILITY_LEGACY_PERMISSION_ERROR]',
+          legacy.error.code ?? 'UNKNOWN',
+        );
         return { ok: false as const, status: 503 };
       }
       allowed = legacy.data?.allowed === true;
@@ -162,12 +179,9 @@ function getAppointmentDescription(appointment: AppointmentRow, start: number) {
   const statusLabel =
     appointment.status === 'pending' ? 'Pendente' : 'Confirmada';
 
-  return [
-    `${minutesToTime(start)}`,
-    customerName,
-    serviceName,
-    statusLabel,
-  ].filter(Boolean).join(' · ');
+  return [`${minutesToTime(start)}`, customerName, serviceName, statusLabel]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 async function GET__unobserved(
@@ -186,7 +200,10 @@ async function GET__unobserved(
     const access = await authorizeAgenda(request, barbershopId);
     if (!access.ok) {
       return NextResponse.json(
-        { error: 'Não tem permissão para consultar a disponibilidade da agenda.' },
+        {
+          error:
+            'Não tem permissão para consultar a disponibilidade da agenda.',
+        },
         { status: access.status },
       );
     }
@@ -235,7 +252,10 @@ async function GET__unobserved(
       if (activeLocationsError) throw activeLocationsError;
       if ((activeLocations ?? []).length > 0) {
         return NextResponse.json(
-          { code: 'BOOKING_LOCATION_REQUIRED', error: 'Seleciona a localização da marcação.' },
+          {
+            code: 'BOOKING_LOCATION_REQUIRED',
+            error: 'Seleciona a localização da marcação.',
+          },
           { status: 409 },
         );
       }
@@ -248,24 +268,41 @@ async function GET__unobserved(
         access.role,
       );
       if (!canAccessLocation(locationScope, locationId)) {
-        return NextResponse.json({ error: 'Não tens acesso a esta localização.' }, { status: 403 });
+        return NextResponse.json(
+          { error: 'Não tens acesso a esta localização.' },
+          { status: 403 },
+        );
       }
       const locationResult = await admin
         .from('locations')
-        .select('id,name,timezone,weekly_schedule,opening_time,closing_time,lunch_start,lunch_end,closed_days,booking_enabled,active')
+        .select(
+          'id,name,timezone,weekly_schedule,opening_time,closing_time,lunch_start,lunch_end,closed_days,booking_enabled,active',
+        )
         .eq('id', locationId)
         .eq('parent_barbershop_id', barbershopId)
         .eq('active', true)
         .maybeSingle();
       if (locationResult.error) throw locationResult.error;
       if (!locationResult.data) {
-        return NextResponse.json({ error: 'A localização não existe ou está arquivada.' }, { status: 404 });
+        return NextResponse.json(
+          { error: 'A localização não existe ou está arquivada.' },
+          { status: 404 },
+        );
       }
       if (locationResult.data.booking_enabled === false) {
-        return NextResponse.json({ error: 'Esta localização não aceita novas marcações.' }, { status: 409 });
+        return NextResponse.json(
+          { error: 'Esta localização não aceita novas marcações.' },
+          { status: 409 },
+        );
       }
-      if (!locationResult.data.timezone || !isValidTimeZone(locationResult.data.timezone)) {
-        return NextResponse.json({ error: 'A localização não tem um fuso horário válido.' }, { status: 409 });
+      if (
+        !locationResult.data.timezone ||
+        !isValidTimeZone(locationResult.data.timezone)
+      ) {
+        return NextResponse.json(
+          { error: 'A localização não tem um fuso horário válido.' },
+          { status: 409 },
+        );
       }
       location = locationResult.data;
       timeZone = locationResult.data.timezone;
@@ -289,7 +326,9 @@ async function GET__unobserved(
 
     let blocksQuery = admin
       .from('schedule_blocks')
-      .select('id, professional_id, location_id, date, start_time, end_time, reason')
+      .select(
+        'id, professional_id, location_id, date, start_time, end_time, reason',
+      )
       .eq('barbershop_id', barbershopId)
       .gte('date', fromDate)
       .lte('date', lastDate)
@@ -309,7 +348,9 @@ async function GET__unobserved(
     ] = await Promise.all([
       admin
         .from('barbershops')
-        .select('weekly_schedule, opening_time, closing_time, lunch_start, lunch_end, closed_days')
+        .select(
+          'weekly_schedule, opening_time, closing_time, lunch_start, lunch_end, closed_days',
+        )
         .eq('id', barbershopId)
         .maybeSingle(),
       admin
@@ -329,7 +370,9 @@ async function GET__unobserved(
       blocksQuery,
       admin
         .from('appointments')
-        .select('date_hour, duration_minutes, buffer_minutes, professional_id, location_id, status, payment_status, payment_expires_at, manual_name, services(name,duration,buffer_minutes), users!fk_appointments_user(name_complete)')
+        .select(
+          'date_hour, duration_minutes, buffer_minutes, professional_id, location_id, status, payment_status, payment_expires_at, manual_name, services(name,duration,buffer_minutes), users!fk_appointments_user(name_complete)',
+        )
         .eq('barbershop_id', barbershopId)
         .gte('date_hour', appointmentQueryStart)
         .lt('date_hour', lastRange.end)
@@ -337,7 +380,10 @@ async function GET__unobserved(
     ]);
 
     if (barbershopResult.error || !barbershopResult.data) {
-      console.error('[MANUAL_BOOKING_AVAILABILITY_BARBERSHOP_ERROR]', barbershopResult.error?.code ?? 'NOT_FOUND');
+      console.error(
+        '[MANUAL_BOOKING_AVAILABILITY_BARBERSHOP_ERROR]',
+        barbershopResult.error?.code ?? 'NOT_FOUND',
+      );
       return NextResponse.json(
         { error: 'Não foi possível carregar o horário da barbearia.' },
         { status: 503 },
@@ -355,45 +401,62 @@ async function GET__unobserved(
         { status: 404 },
       );
     }
-    const { data: serviceAssignments, error: serviceAssignmentsError } = await admin
-      .from('professional_service_assignments')
-      .select('service_id')
-      .eq('barbershop_id', barbershopId)
-      .eq('professional_id', professionalId);
+    const { data: serviceAssignments, error: serviceAssignmentsError } =
+      await admin
+        .from('professional_service_assignments')
+        .select('service_id')
+        .eq('barbershop_id', barbershopId)
+        .eq('professional_id', professionalId);
     if (locationId) {
-      const [serviceLocationAssignment, professionalLocationAssignment] = await Promise.all([
-        admin
-          .from('location_services')
-          .select('service_id')
-          .eq('barbershop_id', barbershopId)
-          .eq('location_id', locationId)
-          .eq('service_id', serviceId)
-          .eq('active', true)
-          .maybeSingle(),
-        admin
-          .from('professional_locations')
-          .select('professional_id')
-          .eq('barbershop_id', barbershopId)
-          .eq('location_id', locationId)
-          .eq('professional_id', professionalId)
-          .eq('active', true)
-          .maybeSingle(),
-      ]);
-      if (serviceLocationAssignment.error || professionalLocationAssignment.error) {
+      const [serviceLocationAssignment, professionalLocationAssignment] =
+        await Promise.all([
+          admin
+            .from('location_services')
+            .select('service_id')
+            .eq('barbershop_id', barbershopId)
+            .eq('location_id', locationId)
+            .eq('service_id', serviceId)
+            .eq('active', true)
+            .maybeSingle(),
+          admin
+            .from('professional_locations')
+            .select('professional_id')
+            .eq('barbershop_id', barbershopId)
+            .eq('location_id', locationId)
+            .eq('professional_id', professionalId)
+            .eq('active', true)
+            .maybeSingle(),
+        ]);
+      if (
+        serviceLocationAssignment.error ||
+        professionalLocationAssignment.error
+      ) {
         return NextResponse.json(
-          { error: 'Não foi possível validar a equipa e os serviços desta localização.' },
+          {
+            error:
+              'Não foi possível validar a equipa e os serviços desta localização.',
+          },
           { status: 503 },
         );
       }
-      if (!serviceLocationAssignment.data || !professionalLocationAssignment.data) {
+      if (
+        !serviceLocationAssignment.data ||
+        !professionalLocationAssignment.data
+      ) {
         return NextResponse.json(
-          { error: 'O profissional ou o serviço não está associado a esta localização.' },
+          {
+            error:
+              'O profissional ou o serviço não está associado a esta localização.',
+          },
           { status: 409 },
         );
       }
     }
     if (serviceAssignmentsError) {
-      console.error('[MANUAL_BOOKING_PROFESSIONAL_SERVICES_ERROR]', serviceAssignmentsError.code ?? 'UNKNOWN');
+      console.error(
+        '[MANUAL_BOOKING_PROFESSIONAL_SERVICES_ERROR]',
+        serviceAssignmentsError.code ?? 'UNKNOWN',
+      );
       return NextResponse.json(
         { error: 'Não foi possível validar os serviços deste barbeiro.' },
         { status: 503 },
@@ -401,22 +464,33 @@ async function GET__unobserved(
     }
     if (
       (serviceAssignments ?? []).length > 0 &&
-      !(serviceAssignments ?? []).some((assignment) => assignment.service_id === serviceId)
+      !(serviceAssignments ?? []).some(
+        (assignment) => assignment.service_id === serviceId,
+      )
     ) {
       return NextResponse.json(
-        { error: 'Este barbeiro não executa o serviço selecionado. Escolhe outro profissional.' },
+        {
+          error:
+            'Este barbeiro não executa o serviço selecionado. Escolhe outro profissional.',
+        },
         { status: 409 },
       );
     }
     if (blocksResult.error && blocksResult.error.code !== '42P01') {
-      console.error('[MANUAL_BOOKING_AVAILABILITY_BLOCKS_ERROR]', blocksResult.error.code ?? 'UNKNOWN');
+      console.error(
+        '[MANUAL_BOOKING_AVAILABILITY_BLOCKS_ERROR]',
+        blocksResult.error.code ?? 'UNKNOWN',
+      );
       return NextResponse.json(
         { error: 'Não foi possível carregar os bloqueios da agenda.' },
         { status: 503 },
       );
     }
     if (appointmentsResult.error) {
-      console.error('[MANUAL_BOOKING_AVAILABILITY_APPOINTMENTS_ERROR]', appointmentsResult.error.code ?? 'UNKNOWN');
+      console.error(
+        '[MANUAL_BOOKING_AVAILABILITY_APPOINTMENTS_ERROR]',
+        appointmentsResult.error.code ?? 'UNKNOWN',
+      );
       return NextResponse.json(
         { error: 'Não foi possível confirmar as marcações existentes.' },
         { status: 503 },
@@ -425,12 +499,17 @@ async function GET__unobserved(
 
     const branchScheduleSource = location
       ? {
-          weekly_schedule: location.weekly_schedule ?? barbershopResult.data?.weekly_schedule,
-          opening_time: location.opening_time ?? barbershopResult.data?.opening_time,
-          closing_time: location.closing_time ?? barbershopResult.data?.closing_time,
-          lunch_start: location.lunch_start ?? barbershopResult.data?.lunch_start,
+          weekly_schedule:
+            location.weekly_schedule ?? barbershopResult.data?.weekly_schedule,
+          opening_time:
+            location.opening_time ?? barbershopResult.data?.opening_time,
+          closing_time:
+            location.closing_time ?? barbershopResult.data?.closing_time,
+          lunch_start:
+            location.lunch_start ?? barbershopResult.data?.lunch_start,
           lunch_end: location.lunch_end ?? barbershopResult.data?.lunch_end,
-          closed_days: location.closed_days ?? barbershopResult.data?.closed_days,
+          closed_days:
+            location.closed_days ?? barbershopResult.data?.closed_days,
         }
       : barbershopResult.data;
     const barbershopSchedule = normalizeWeeklySchedule(
@@ -446,24 +525,32 @@ async function GET__unobserved(
       1440,
     );
     const serviceBuffer = Math.min(
-      Math.max(Math.round(Number(serviceResult.data.buffer_minutes ?? 0) || 0), 0),
+      Math.max(
+        Math.round(Number(serviceResult.data.buffer_minutes ?? 0) || 0),
+        0,
+      ),
       120,
     );
-    const effectiveBuffer = professional.buffer_minutes == null
-      ? serviceBuffer
-      : Math.min(Math.max(Math.round(Number(professional.buffer_minutes) || 0), 0), 120);
+    const effectiveBuffer =
+      professional.buffer_minutes == null
+        ? serviceBuffer
+        : Math.min(
+            Math.max(Math.round(Number(professional.buffer_minutes) || 0), 0),
+            120,
+          );
     const reservedDuration = serviceDuration + effectiveBuffer;
     const nowTimestamp = Date.now();
     const blocks = (blocksResult.data ?? []) as ScheduleBlockRow[];
-    const activeAppointments = ((appointmentsResult.data ?? []) as AppointmentRow[])
-      .filter(
-        (appointment) =>
-          !(
-            appointment.payment_status === 'awaiting_review' &&
-            appointment.payment_expires_at &&
-            new Date(appointment.payment_expires_at).getTime() <= nowTimestamp
-          ),
-      );
+    const activeAppointments = (
+      (appointmentsResult.data ?? []) as AppointmentRow[]
+    ).filter(
+      (appointment) =>
+        !(
+          appointment.payment_status === 'awaiting_review' &&
+          appointment.payment_expires_at &&
+          new Date(appointment.payment_expires_at).getTime() <= nowTimestamp
+        ),
+    );
     const appointmentIntervals = activeAppointments
       .map((appointment) => {
         if (!appointment.date_hour) return null;
@@ -477,7 +564,9 @@ async function GET__unobserved(
       })
       .filter((item): item is NonNullable<typeof item> => item !== null);
 
-    const getSlotsForDate = (date: string): {
+    const getSlotsForDate = (
+      date: string,
+    ): {
       dayOff: boolean;
       workingIntervals: Array<{ start: string; end: string }>;
       breakIntervals: Array<{ start: string; end: string }>;
@@ -493,7 +582,8 @@ async function GET__unobserved(
         };
       }
       const daySchedule = getDailySchedule(professionalSchedule, weekday);
-      const dayOff = daySchedule.day_off || daySchedule.work_intervals.length === 0;
+      const dayOff =
+        daySchedule.day_off || daySchedule.work_intervals.length === 0;
       if (dayOff) {
         return {
           dayOff: true,
@@ -520,7 +610,11 @@ async function GET__unobserved(
           slotStart += 30
         ) {
           const slotEnd = slotStart + reservedDuration;
-          const slotStartInstant = toZonedDateTimeUtc(date, minutesToTime(slotStart), timeZone);
+          const slotStartInstant = toZonedDateTimeUtc(
+            date,
+            minutesToTime(slotStart),
+            timeZone,
+          );
           if (!slotStartInstant) {
             slots.push({
               time: minutesToTime(slotStart),
@@ -530,7 +624,8 @@ async function GET__unobserved(
             });
             continue;
           }
-          const slotEndInstant = slotStartInstant.getTime() + reservedDuration * 60_000;
+          const slotEndInstant =
+            slotStartInstant.getTime() + reservedDuration * 60_000;
           if (!isSlotWithinDailySchedule(daySchedule, slotStart, slotEnd)) {
             const overlappingBreak = daySchedule.break_intervals.find((pause) =>
               overlaps(
@@ -567,10 +662,13 @@ async function GET__unobserved(
               status: 'booked',
               detail: collidingAppointments
                 .slice(0, 2)
-                .map((item) => getAppointmentDescription(
-                  item.appointment,
-                  getZonedDateTimeParts(item.appointment.date_hour, timeZone)?.minutes ?? 0,
-                ))
+                .map((item) =>
+                  getAppointmentDescription(
+                    item.appointment,
+                    getZonedDateTimeParts(item.appointment.date_hour, timeZone)
+                      ?.minutes ?? 0,
+                  ),
+                )
                 .join(' / '),
             });
             continue;
@@ -628,9 +726,13 @@ async function GET__unobserved(
         date,
         available: result.slots.some((slot) => slot.status === 'available'),
         closedDay: result.dayOff,
-        availableCount: result.slots.filter((slot) => slot.status === 'available').length,
-        bookedCount: result.slots.filter((slot) => slot.status === 'booked').length,
-        blockedCount: result.slots.filter((slot) => slot.status === 'blocked').length,
+        availableCount: result.slots.filter(
+          (slot) => slot.status === 'available',
+        ).length,
+        bookedCount: result.slots.filter((slot) => slot.status === 'booked')
+          .length,
+        blockedCount: result.slots.filter((slot) => slot.status === 'blocked')
+          .length,
       };
     });
     const selectedDay = getSlotsForDate(selectedDate);
@@ -654,7 +756,9 @@ async function GET__unobserved(
       error instanceof Error ? error.name : 'UNKNOWN',
     );
     return NextResponse.json(
-      { error: 'Não foi possível carregar a disponibilidade. Tenta novamente.' },
+      {
+        error: 'Não foi possível carregar a disponibilidade. Tenta novamente.',
+      },
       { status: 500, headers: { 'Cache-Control': 'no-store' } },
     );
   }

@@ -5,7 +5,6 @@ import { useEffect, useRef } from 'react';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { SILENTRA_MOTION } from '@/lib/motion/tokens';
 
-
 export function useAnimeWidth<T extends HTMLElement>(widthPercent: number) {
   const elementRef = useRef<T | null>(null);
   const reducedMotion = useReducedMotion();
