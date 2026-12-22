@@ -252,8 +252,13 @@ export function BookingDrawerCanonical({
     setGuestEmail('');
     setGuestBirthDate('');
     setGuestProfessionalId(null);
+    setGuestProfessionals([]);
+    setGuestSlots([]);
+    setGuestAvailabilityLoading(false);
+    setGuestAvailabilityError(false);
     setGuestSlot(null);
     setBookingArrangement('together');
+    setPrepaymentSelected(false);
   }, [isOpen]);
 
   const [error, setError] = useState('');
@@ -803,6 +808,7 @@ export function BookingDrawerCanonical({
           const next = current.filter((id) => loadedServices.some((item) => item.id === id));
           return next.length === current.length ? current : next;
         });
+        setGuestServiceIds((current) => current.filter((id) => loadedServices.some((item) => item.id === id)));
         setProfessionals(loadedProfessionals);
         const requestedProfessional = selectedProfessionalId
           ? loadedProfessionals.find(
