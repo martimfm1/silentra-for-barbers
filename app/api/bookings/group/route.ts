@@ -6,6 +6,7 @@ import { getClientIp } from '@/lib/security/public-rate-limit';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { getZonedWeekday, toZonedDateTimeUtc } from '@/lib/bookings/time-zone';
 import { isBeforeMinimumBookingNotice } from '@/lib/bookings/minimum-notice';
+import { findPublicBookingCustomer } from '@/lib/bookings/public-customer-profile';
 import {
   getDailySchedule,
   isSlotWithinDailySchedule,
@@ -97,7 +98,12 @@ async function POST__unobserved(request: Request) {
       return { serviceIds, professionalId, slot, customerName, customerPhone, customerEmail, customerBirthDate, customerMarketingEmailConsent };
     });
 
-    for (const booking of bookings) {
+    for (let index = 0; index < bookings.length; index += 1) {
+      const booking = bookings[index];
+      const rawConsent = rawBookings[index]?.customerMarketingEmailConsent;
+      if (rawConsent !== undefined && typeof rawConsent !== 'boolean') {
+        return NextResponse.json({ success: false, error: 'A preferência de email é inválida.' }, { status: 400 });
+      }
       if (
         booking.serviceIds.length < 1 || booking.serviceIds.length > 10 ||
         booking.serviceIds.some((id) => !UUID_PATTERN.test(id)) ||
@@ -339,19 +345,24 @@ async function POST__unobserved(request: Request) {
         } catch {
           pushDelivery = unknownCustomerWebPushDelivery();
         }
+        const existingCustomer = await findPublicBookingCustomer({
+          barbershopId,
+          email: booking.customerEmail,
+          phone: booking.customerPhone,
+        }).catch(() => null);
         await recordAppointmentActivity(admin, {
           barbershopId,
           appointmentId: appointment.id,
           event: 'created',
           actorType: 'customer',
-          actorId: null,
+          actorId: existingCustomer?.id ?? null,
           actorName: booking.customerName,
           metadata: { newStatus: appointment.status ?? 'pending', groupId: groupResult.groupId },
         });
         if (booking.customerMarketingEmailConsent && booking.customerEmail) {
           const { error: consentError } = await admin.from('marketing_contact_preferences').upsert({
             barbershop_id: barbershopId,
-            client_id: null,
+            client_id: existingCustomer?.id ?? null,
             email: booking.customerEmail.toLowerCase(),
             email_consent_at: new Date().toISOString(),
             email_consent_source: 'public_booking',
