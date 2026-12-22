@@ -38,6 +38,9 @@ const birthdayReconciliation = read(
 );
 const marketingCron = read('app/api/cron/marketing/route.ts');
 const bookingApi = read('app/api/bookings/route.ts');
+const groupBookingApi = read('app/api/bookings/group/route.ts');
+const groupBookingMigration = read('supabase/migrations/20261222103000_atomic_group_public_bookings.sql');
+const proBookingPage = read('app/barbershops/[slug]/pro-booking-page.tsx');
 const mbwayBookingDrawer = read(
   'app/barbershops/components/booking-drawer-canonical.tsx',
 );
@@ -179,6 +182,22 @@ assert.match(marketingCronWorkflow, /workflow_dispatch:/);
 assert.doesNotMatch(marketingCronWorkflow, /schedule:/);
 
 assert.match(bookingApi, /create_multi_service_booking_atomic/);
+assert.match(groupBookingApi, /consume_public_rate_limit/);
+assert.match(groupBookingApi, /create_group_booking_atomic/);
+assert.match(groupBookingApi, /secondStart < firstEnd/);
+assert.match(groupBookingApi, /arrangement === 'together'/);
+assert.match(groupBookingMigration, /create or replace function public\\.create_group_booking_atomic/);
+assert.match(groupBookingMigration, /create_multi_service_booking_atomic/);
+assert.match(groupBookingMigration, /appointment_group_members/);
+assert.match(groupBookingMigration, /enable row level security/);
+assert.match(groupBookingMigration, /grant execute on function public\\.create_group_booking_atomic/);
+assert.match(mbwayBookingDrawer, /Estás acompanhado\?/);
+assert.match(mbwayBookingDrawer, /Repetir os meus serviços/);
+assert.match(mbwayBookingDrawer, /guestSequentialSlots/);
+assert.match(mbwayBookingDrawer, /effectiveProfessionalBuffer/);
+assert.match(mbwayBookingDrawer, /'\/api\/bookings\/group'/);
+assert.match(proBookingPage, /agendaHeroLayout = true/);
+assert.match(proBookingPage, /silentra:pro-booking-theme:/);
 assert.match(bookingApi, /create_multi_service_booking_for_integration_atomic/);
 assert.match(
   locationBookingMigration,
