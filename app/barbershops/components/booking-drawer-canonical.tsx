@@ -362,6 +362,7 @@ export function BookingDrawerCanonical({
   const selectedServices = selectedServiceIds.map((id) => services.find((item) => item.id === id)).filter((item): item is MarketplaceService => Boolean(item));
   const guestServices = guestServiceIds.map((id) => services.find((item) => item.id === id)).filter((item): item is MarketplaceService => Boolean(item));
   const canBookCompanionTogether = Boolean(professional?.id && guestProfessionals.some((item) => item.id !== professional.id));
+  const hasSingleSharedProfessional = Boolean(professional?.id && guestProfessionals.length === 1 && guestProfessionals[0]?.id === professional.id);
   const suggestedGuestService = services
     .filter((item) => !guestServiceIds.includes(item.id))
     .filter((item) => !selectedServiceIds.includes(item.id))
@@ -2306,8 +2307,8 @@ export function BookingDrawerCanonical({
                             {isAccompanied === true && shopPlan === 'pro' && !integrationKey ? (
                 <section className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.025] p-4" aria-labelledby="companion-arrangement-heading">
                   <div>
-                    <h4 id="companion-arrangement-heading" className="text-sm font-semibold text-zinc-100">{!canBookCompanionTogether ? (locale === 'pt' ? 'Em que horários preferem ser atendidos?' : 'What times would you prefer to be seen?') : (locale === 'pt' ? 'Como preferem fazer as marcações?' : 'How would you like the appointments?')}</h4>
-                    <p className="mt-1 text-xs text-zinc-400">{!canBookCompanionTogether ? (locale === 'pt' ? 'Como só existe um profissional elegível para os serviços de ambos, vamos sugerir horários consecutivos, respeitando a duração dos serviços e o intervalo de preparação.' : 'Only one professional is eligible for both service selections, so we will suggest consecutive times based on service duration and the professional’s buffer.') : (locale === 'pt' ? 'Vamos procurar uma combinação que respeite a disponibilidade de cada profissional.' : 'We will find a combination that respects each professional’s availability.')}</p>
+                    <h4 id="companion-arrangement-heading" className="text-sm font-semibold text-zinc-100">{hasSingleSharedProfessional ? (locale === 'pt' ? 'Em que horários preferem ser atendidos?' : 'What times would you prefer to be seen?') : (locale === 'pt' ? 'Como preferem fazer as marcações?' : 'How would you like the appointments?')}</h4>
+                    <p className="mt-1 text-xs text-zinc-400">{hasSingleSharedProfessional ? (locale === 'pt' ? 'Como só existe um profissional elegível para os serviços de ambos, vamos sugerir horários consecutivos, respeitando a duração dos serviços e o intervalo de preparação.' : 'Only one professional is eligible for both service selections, so we will suggest consecutive times based on service duration and the professional’s buffer.') : (locale === 'pt' ? 'Vamos procurar uma combinação que respeite a disponibilidade de cada profissional.' : 'We will find a combination that respects each professional’s availability.')}</p>
                   </div>
                   {guestAvailabilityLoading ? <p className="text-xs text-zinc-400" role="status">{locale === 'pt' ? 'A verificar profissionais e horários do convidado…' : 'Checking guest professionals and times…'}</p> : null}
                   {guestAvailabilityError ? <p className="text-xs text-rose-300" role="alert">{locale === 'pt' ? 'Não encontrámos disponibilidade para os serviços do convidado nesta localização e data.' : 'No availability was found for the guest services at this location and date.'}</p> : null}
@@ -2320,10 +2321,10 @@ export function BookingDrawerCanonical({
                         {locale === 'pt' ? 'Uma depois da outra' : 'One after another'}
                       </button>
                     </div>
-                  ) : (
+                  ) : hasSingleSharedProfessional ? (
                     <p className="rounded-xl border border-emerald-300/15 bg-emerald-300/[0.04] p-3 text-xs text-zinc-300">{locale === 'pt' ? 'A disponibilidade permite fazer as duas marcações uma depois da outra.' : 'Availability supports booking the two appointments one after another.'}</p>
-                  )}
-                  {guestProfessionals.length > 1 || canBookCompanionTogether ? (
+                  ) : null}
+                  {guestProfessionals.length > 1 ? (
                   <div className="space-y-2">
                     <p className="text-xs font-semibold text-zinc-300">{locale === 'pt' ? 'Profissional do convidado' : 'Guest professional'}</p>
                     <div className="grid gap-2 sm:grid-cols-2">
