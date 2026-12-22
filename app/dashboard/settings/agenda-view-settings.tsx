@@ -98,7 +98,7 @@ export function AgendaViewSettings({
         <p className="text-sm font-medium text-zinc-100">
           {isEnglish ? 'Default agenda view' : 'Vista predefinida da agenda'}
         </p>
-        <p className="mt-1 text-xs leading-5 text-zinc-500">
+        <p className="mt-1 text-xs leading-5 text-zinc-400">
           {isEnglish
             ? 'Choose what opens when you visit the agenda.'
             : 'Escolhe o que aparece quando abres a agenda.'}
@@ -143,7 +143,7 @@ export function AgendaViewSettings({
               {isEnglish ? 'Complete' : 'Completa'}
             </Button>
           </div>
-          <p className="mt-2 text-[11px] leading-5 text-zinc-500">
+          <p className="mt-2 text-[11px] leading-5 text-zinc-400">
             {isEnglish ? 'Simple shows only upcoming bookings for the selected day. Complete keeps the full overview.' : 'A vista simples mostra apenas as próximas marcações do dia. A completa mantém toda a informação atual.'}
           </p>
         </div>
