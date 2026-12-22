@@ -170,4 +170,4 @@ No schema changes are planned for the visual/navigation work. Table-level and RL
 - Standardized shared settings section/toggle primitives and minimum button heights across the main settings, account security, mobile navigation and Enterprise integration surfaces.
 - Added `scripts/qa/settings-experience-redesign.mjs` and wired it into the repository QA script.
 - No database migrations, API contracts, server actions, RLS policies or plan permissions were changed.
-- Remaining: full component-by-component nested route redesign, runtime/mobile browser validation, WCAG contrast audit with computed rendered colours, and CI confirmation. Do not mark the overall task complete until these pass.
+- Remaining: runtime/mobile browser validation, WCAG contrast audit with computed rendered colours, and completion of the second CI run. Do not mark the overall task complete until these pass.
