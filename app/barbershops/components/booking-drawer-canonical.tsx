@@ -1640,7 +1640,7 @@ export function BookingDrawerCanonical({
     if (!bookingConfirmed || !currentDay || !selectedSlot) return;
     const start = toZonedDateTimeUtc(currentDay.dateStr, selectedSlot, selectedLocationTimeZone);
     if (!start) return toast.error(locale === 'pt' ? 'Não foi possível preparar o evento de calendário.' : 'Could not prepare the calendar event.');
-    const end = new Date(start.getTime() + (serviceTotalDuration + serviceTotalBuffer) * 60_000);
+    const end = new Date(start.getTime() + (serviceTotalDuration + effectiveProfessionalBuffer) * 60_000);
     const toIcsDate = (date: Date) => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
     const escapeIcs = (value: string) => value.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
     const title = escapeIcs(selectedServices.map((item) => item.name).join(' + ') + ' — ' + (shop?.name ?? 'Barbershop'));
@@ -2240,7 +2240,7 @@ export function BookingDrawerCanonical({
                     <div className="space-y-1">{selectedServices.map((item) => <p key={item.id} className="truncate text-sm font-semibold text-zinc-100">{item.name}</p>)}</div>
                     <p className="mt-1 text-xs text-zinc-400">
                       {professional?.name} · {serviceTotalDuration} min
-                      {serviceTotalBuffer > 0 ? ` · + ${serviceTotalBuffer} min ${locale === 'pt' ? 'de preparação' : 'buffer'}` : ''}
+                      {effectiveProfessionalBuffer > 0 ? ` · + ${effectiveProfessionalBuffer} min ${locale === 'pt' ? 'de preparação' : 'buffer'}` : ''}
                     </p>
                   </div>
                   <p className="shrink-0 text-base font-semibold tabular-nums text-emerald-200">
@@ -2551,9 +2551,9 @@ export function BookingDrawerCanonical({
                       <p className="mt-1 text-xs text-zinc-400">
                         {professional?.name ? `${professional.name} · ` : ''}
                         {serviceTotalDuration} {locale === 'en' ? 'min' : 'min'}
-                        {serviceTotalBuffer > 0 ? (
+                        {effectiveProfessionalBuffer > 0 ? (
                           <span className="ml-1 text-amber-300">
-                            · + {serviceTotalBuffer} {locale === 'en' ? 'min buffer' : 'min de preparação'}
+                            · + {effectiveProfessionalBuffer} {locale === 'en' ? 'min buffer' : 'min de preparação'}
                           </span>
                         ) : null}
                       </p>
@@ -2928,7 +2928,7 @@ export function BookingDrawerCanonical({
               </div>
               <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.025]">
                 <div className="flex items-center justify-between gap-3 border-b border-white/10 p-4">
-                  <div className="min-w-0"><p className="text-xs text-zinc-500">{locale === 'pt' ? 'Serviços' : 'Services'}</p><div className="mt-1 space-y-1">{selectedServices.map((item) => <p key={item.id} className="truncate text-sm font-semibold text-zinc-100">{item.name} · {Number(item.price ?? 0).toFixed(2)} €</p>)}</div><p className="mt-1 text-xs text-zinc-400">{serviceTotalDuration} min{serviceTotalBuffer > 0 ? ` · + ${serviceTotalBuffer} min preparação` : ''}</p></div>
+                  <div className="min-w-0"><p className="text-xs text-zinc-500">{locale === 'pt' ? 'Serviços' : 'Services'}</p><div className="mt-1 space-y-1">{selectedServices.map((item) => <p key={item.id} className="truncate text-sm font-semibold text-zinc-100">{item.name} · {Number(item.price ?? 0).toFixed(2)} €</p>)}</div><p className="mt-1 text-xs text-zinc-400">{serviceTotalDuration} min{effectiveProfessionalBuffer > 0 ? ` · + ${effectiveProfessionalBuffer} min preparação` : ''}</p></div>
                   <Button type="button" size="sm" variant="ghost" onClick={() => setStep(1)}>{locale === 'pt' ? 'Editar' : 'Edit'}</Button>
                 </div>
                 <div className="flex items-center justify-between gap-3 border-b border-white/10 p-4">
@@ -3062,7 +3062,7 @@ export function BookingDrawerCanonical({
                     <div className="rounded-xl border border-white/10 bg-white/[0.025] p-3">
                       <p className="text-[11px] text-zinc-500">{locale === 'en' ? 'Duration' : 'Duração'}</p>
                       <p className="mt-1 text-sm font-medium text-zinc-100">{serviceTotalDuration} min</p>
-                      {serviceTotalBuffer > 0 ? (
+                      {effectiveProfessionalBuffer > 0 ? (
                         <p className="mt-1 text-[11px] text-amber-300">
                           + {serviceTotalBuffer} min {locale === 'pt' ? 'de preparação' : 'buffer'}
                         </p>
