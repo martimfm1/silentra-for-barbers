@@ -1386,6 +1386,9 @@ export function BookingDrawerCanonical({
     setSubmitting(true);
     setError('');
     try {
+      if (isAccompanied === true && waitlistOnly) {
+        throw new Error(locale === 'pt' ? 'Para marcar duas pessoas, escolhe uma combinação de horários disponíveis em vez da lista de espera.' : 'For two people, choose an available time combination instead of the waitlist.');
+      }
       const bookingPayload = waitlistOnly
         ? {
             serviceId: service.id,
@@ -1417,7 +1420,34 @@ export function BookingDrawerCanonical({
             customerMarketingEmailConsent: marketingEmailConsent,
             prepayment: prepaymentActionSelected,
           };
-      const serializedBookingPayload = JSON.stringify(bookingPayload);
+      const companionBookingPayload = isAccompanied === true ? {
+        shopId: shop.id,
+        ...(selectedLocationId ? { locationId: selectedLocationId } : {}),
+        date: currentDay.dateStr,
+        arrangement: bookingArrangement,
+        bookings: [
+          {
+            serviceIds: selectedServiceIds,
+            professionalId: professional?.id ?? null,
+            slot: selectedSlot,
+            customerName: name.trim(),
+            customerPhone: phone.trim(),
+            customerEmail: email.trim(),
+            ...(birthDateIso ? { customerBirthDate: birthDateIso } : {}),
+          },
+          {
+            serviceIds: guestServiceIds,
+            professionalId: guestProfessionalId,
+            slot: bookingArrangement === 'together' ? selectedSlot : guestSlot,
+            customerName: guestName.trim(),
+            customerPhone: guestPhone.trim(),
+            customerEmail: guestEmail.trim(),
+            ...(birthDateToIso(guestBirthDate) ? { customerBirthDate: birthDateToIso(guestBirthDate) } : {}),
+          },
+        ],
+      } : null;
+      const finalBookingPayload = companionBookingPayload ?? bookingPayload;
+      const serializedBookingPayload = JSON.stringify(finalBookingPayload);
       const bookingHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
       let idempotencyStorageKey: string | null = null;
       if (integrationToken) bookingHeaders['X-Silentra-Embed-Session'] = integrationToken;
@@ -1455,7 +1485,7 @@ export function BookingDrawerCanonical({
       const response = await fetch(
         integrationKey
           ? `/api/v1/booking-integrations/${encodeURIComponent(integrationKey)}/${waitlistOnly ? 'waitlist' : 'bookings'}`
-          : waitlistOnly ? `/api/shops/${shop.id}/waitlist` : '/api/bookings',
+          : waitlistOnly ? `/api/shops/${shop.id}/waitlist` : isAccompanied === true ? '/api/bookings/group' : '/api/bookings',
         {
           method: 'POST',
           headers: bookingHeaders,
@@ -1486,8 +1516,9 @@ export function BookingDrawerCanonical({
         responseData.booking && typeof responseData.booking === 'object'
           ? responseData.booking
           : null;
+      const groupAppointments = Array.isArray(responseData.group?.appointments) ? responseData.group.appointments : [];
       setBookingReceipt({
-        id: typeof bookingData?.id === 'string' ? bookingData.id : null,
+        id: typeof bookingData?.id === 'string' ? bookingData.id : typeof groupAppointments[0]?.id === 'string' ? groupAppointments[0].id : null,
         status: bookingData?.status === 'scheduled' ? 'scheduled' : 'pending',
       });
       const paymentMethod = responseData.payment?.method ?? null;
