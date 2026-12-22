@@ -1792,6 +1792,14 @@ export function BookingDrawerCanonical({
             /* Keep the recommended "Escolher" action readable on the light Pro booking theme. */
             [data-booking-theme="agenda"] button[class~="bg-emerald-600"] { background-color: #047857 !important; color: #fff !important; border-color: #047857 !important; }
             [data-booking-theme="agenda"] button[class~="bg-emerald-600"]:hover { background-color: #065f46 !important; border-color: #065f46 !important; }
+            /* Primary "Escolher" CTA on the Pro booking page must keep white text in light mode. */
+            [data-booking-theme="agenda"]:not([data-booking-color-scheme="dark"]) button[class~="bg-emerald-400"],
+            [data-booking-theme="agenda"]:not([data-booking-color-scheme="dark"]) button[class~="bg-emerald-300"],
+            [data-booking-theme="agenda"]:not([data-booking-color-scheme="dark"]) button[class~="bg-emerald-400"] *,
+            [data-booking-theme="agenda"]:not([data-booking-color-scheme="dark"]) button[class~="bg-emerald-300"] * {
+              color: #ffffff !important;
+              -webkit-text-fill-color: #ffffff !important;
+            }
             [data-booking-theme="agenda"] [class~="bg-emerald-300"],
             [data-booking-theme="agenda"] [class~="bg-emerald-400"] { background-color: #10b981 !important; color: #052e24 !important; }
             [data-booking-theme="agenda"] [class~="text-zinc-950"] { color: #052e24 !important; }
