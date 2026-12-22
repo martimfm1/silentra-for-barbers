@@ -1727,6 +1727,10 @@ export function BookingDrawerCanonical({
                         type="button"
                         aria-pressed={selected}
                         onClick={() => {
+                          if (!selectedServiceIds.includes(item.id) && professional?.acceptsMultipleServices === false && selectedServiceIds.length >= 1) {
+                            toast.error(locale === 'pt' ? 'Este profissional só aceita um serviço por marcação.' : 'This professional accepts only one service per booking.');
+                            return;
+                          }
                           if (!selectedServiceIds.includes(item.id) && selectedServiceIds.length >= 10) {
                             toast.error(locale === 'pt' ? 'Podes selecionar até 10 serviços por marcação.' : 'You can select up to 10 services per booking.');
                             return;
@@ -1855,6 +1859,12 @@ export function BookingDrawerCanonical({
                           aria-pressed={professional?.id === item.id}
                           onClick={() => {
                             setProfessional(item);
+                            if (item.acceptsMultipleServices === false && selectedServiceIds.length > 1) {
+                              const firstServiceId = selectedServiceIds[0];
+                              setSelectedServiceIds([firstServiceId]);
+                              setServiceId(firstServiceId);
+                              toast.info(locale === 'pt' ? 'Este profissional aceita apenas um serviço por marcação. Mantivemos o primeiro serviço.' : 'This professional accepts only one service per booking. We kept the first service.');
+                            }
                             setSelectedSlot(null);
                           }}
                           className={`flex min-h-16 items-center justify-between rounded-2xl border p-4 text-left transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${professional?.id === item.id ? (appearance === 'agenda' ? 'border-emerald-500/35 bg-emerald-50 text-[#173d30]' : 'border-emerald-400/40 bg-emerald-400/[0.08]') : appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#292929] hover:border-[#c5c5bb]' : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-white/20'}`}
