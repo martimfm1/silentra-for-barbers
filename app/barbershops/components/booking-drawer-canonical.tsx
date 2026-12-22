@@ -1438,6 +1438,7 @@ export function BookingDrawerCanonical({
             customerPhone: phone.trim(),
             customerEmail: email.trim(),
             ...(birthDateIso ? { customerBirthDate: birthDateIso } : {}),
+            customerMarketingEmailConsent: marketingEmailConsent,
           },
           {
             serviceIds: guestServiceIds,
