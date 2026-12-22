@@ -532,11 +532,11 @@ export function AccountSecuritySettings({
               </label>
               <p className="text-[11px] leading-5 text-zinc-400 sm:col-span-2">{t.passwordPolicy}</p>
               <div className="flex flex-col gap-2 sm:col-span-2 sm:flex-row">
-                <Button type="submit" disabled={busy !== null} className="min-h-10 w-full rounded-xl sm:w-auto">
+                <Button type="submit" disabled={busy !== null} className="min-h-11 w-full rounded-xl sm:w-auto">
                   {busy === 'password' ? <Spinner className="mr-2 size-4" /> : <KeyRound className="mr-2 size-4" />}
                   {t.updatePassword}
                 </Button>
-                <Button type="button" variant="ghost" onClick={() => void requestPasswordReset()} disabled={busy !== null} className="min-h-10 w-full rounded-xl text-xs text-zinc-400 hover:text-zinc-100 sm:w-auto">
+                <Button type="button" variant="ghost" onClick={() => void requestPasswordReset()} disabled={busy !== null} className="min-h-11 w-full rounded-xl text-xs text-zinc-400 hover:text-zinc-100 sm:w-auto">
                   {busy === 'recovery' ? <Spinner className="mr-2 size-4" /> : null}
                   {t.resetPassword}
                 </Button>
@@ -587,7 +587,7 @@ export function AccountSecuritySettings({
                   <p className="text-sm font-medium text-amber-100">{t.mfaPending}</p>
                   <p className="mt-1 text-xs leading-5 text-amber-100/70">{t.pendingFactor}</p>
                 </div>
-                <Button type="button" variant="outline" disabled={busy !== null} onClick={() => void removePendingFactor(factor.id)} className="min-h-10 rounded-xl border-white/10">
+                <Button type="button" variant="outline" disabled={busy !== null} onClick={() => void removePendingFactor(factor.id)} className="min-h-11 rounded-xl border-white/10">
                   {busy === 'remove-pending' ? <Spinner className="mr-2 size-4" /> : null}
                   {t.removePending}
                 </Button>
