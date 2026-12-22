@@ -1783,6 +1783,41 @@ const checks = [
       );
     },
   },
+
+  {
+    name: 'Pro companion booking keeps each customer separate and offers smart service suggestions',
+    file: 'app/barbershops/components/booking-drawer-canonical.tsx',
+    test: (source) =>
+      source.includes('Estás acompanhado?') &&
+      source.includes('Serviços do convidado') &&
+      source.includes('Sugestão:') &&
+      source.includes('Dados do convidado') &&
+      source.includes("bookingArrangement === 'together'") &&
+      source.includes("bookingArrangement === 'sequential'") &&
+      source.includes("'/api/bookings/group'"),
+  },
+  {
+    name: 'Companion booking validates both customers and creates both appointments through an idempotent atomic API',
+    file: 'app/api/bookings/group/route.ts',
+    test: (source) =>
+      source.includes("get_effective_billing_plan_for_barbershop") &&
+      source.includes("create_group_booking_atomic") &&
+      source.includes("Idempotency-Key") &&
+      source.includes("isBeforeMinimumBookingNotice") &&
+      source.includes('notifyBarbersOfNewBooking') &&
+      source.includes('recordAppointmentActivity'),
+  },
+  {
+    name: 'Atomic companion booking migration groups appointments with tenant-scoped RLS and replay protection',
+    file: 'supabase/migrations/20261222103000_atomic_group_public_bookings.sql',
+    test: (source) =>
+      source.includes('create table if not exists public.appointment_groups') &&
+      source.includes('create table if not exists public.appointment_group_members') &&
+      source.includes('create or replace function public.create_group_booking_atomic') &&
+      source.includes('pg_advisory_xact_lock') &&
+      source.includes('GROUP_BOOKING_IDEMPOTENCY_CONFLICT') &&
+      source.includes('private.has_barbershop_permission'),
+  },
 ];
 let failed = 0;
 for (const check of checks) {
