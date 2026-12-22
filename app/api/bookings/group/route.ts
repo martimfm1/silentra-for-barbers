@@ -149,7 +149,7 @@ async function POST__unobserved(request: Request) {
       return NextResponse.json({ success: false, error: 'Barbearia indisponível.' }, { status: 404 });
     }
     const { data: effectivePlan, error: planError } = await admin.rpc('get_effective_billing_plan_for_barbershop', { p_barbershop_id: shop.barbershop_id });
-    if (planError || effectivePlan !== 'pro') {
+    if (planError || String(effectivePlan ?? '').toLowerCase() !== 'pro') {
       return NextResponse.json({ success: false, code: 'PRO_PLAN_REQUIRED', error: 'As marcações acompanhadas estão disponíveis nas páginas públicas Pro.' }, { status: 403 });
     }
     const barbershopId = shop.barbershop_id;
@@ -376,7 +376,7 @@ async function POST__unobserved(request: Request) {
           barbershopId,
           appointmentId: appointment.id,
           channel: 'email',
-          type: 'booking_request',
+          type: appointment.status === 'scheduled' ? 'booking_confirmation' : 'booking_request',
           provider: 'brevo',
           status: emailStatus,
           attemptedCount: 1,
@@ -388,7 +388,7 @@ async function POST__unobserved(request: Request) {
           barbershopId,
           appointmentId: appointment.id,
           channel: 'push',
-          type: 'booking_request',
+          type: appointment.status === 'scheduled' ? 'booking_confirmation' : 'booking_request',
           provider: 'web_push',
           status: pushDelivery.status,
           attemptedCount: pushDelivery.attemptedCount,
