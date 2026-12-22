@@ -273,7 +273,7 @@ export default function BookingIntegrationsPage() {
               </select>
             </label>
             <label className="space-y-1.5 text-xs text-zinc-400">{isEnglish ? 'Accent colour' : 'Cor de destaque'}
-              <input type="color" value={accentColor} onChange={(event) => setAccentColor(event.target.value)} className="h-10 w-full cursor-pointer rounded-lg border border-white/10 bg-zinc-900 p-1" />
+              <input type="color" value={accentColor} onChange={(event) => setAccentColor(event.target.value)} className="h-11 w-full cursor-pointer rounded-lg border border-white/10 bg-zinc-900 p-1" />
             </label>
             <label className="space-y-1.5 text-xs text-zinc-400">{isEnglish ? 'Corner radius' : 'Arredondamento'}
               <select value={borderRadius} onChange={(event) => setBorderRadius(event.target.value)} className="min-h-11 w-full rounded-lg border border-white/10 bg-zinc-900 px-2 text-sm text-white">
@@ -301,7 +301,7 @@ export default function BookingIntegrationsPage() {
               </select>
             </label>
             <label className="space-y-1 text-xs text-zinc-400">{isEnglish ? 'Accent colour' : 'Cor de destaque'}
-              <input type="color" aria-label={isEnglish ? 'Accent colour' : 'Cor de destaque'} value={integration.appearance?.accentColor ?? '#10b981'} onChange={(event) => void saveAppearance(integration, { ...integration.appearance, accentColor: event.target.value })} className="h-10 w-full cursor-pointer rounded-lg border border-white/10 bg-zinc-900 p-1" />
+              <input type="color" aria-label={isEnglish ? 'Accent colour' : 'Cor de destaque'} value={integration.appearance?.accentColor ?? '#10b981'} onChange={(event) => void saveAppearance(integration, { ...integration.appearance, accentColor: event.target.value })} className="h-11 w-full cursor-pointer rounded-lg border border-white/10 bg-zinc-900 p-1" />
             </label>
             <label className="space-y-1 text-xs text-zinc-400">{isEnglish ? 'Radius' : 'Arredondamento'}
               <select value={integration.appearance?.borderRadius ?? '16px'} onChange={(event) => void saveAppearance(integration, { ...integration.appearance, borderRadius: event.target.value })} className="min-h-11 w-full rounded-lg border border-white/10 bg-zinc-900 px-2 text-sm text-white">
