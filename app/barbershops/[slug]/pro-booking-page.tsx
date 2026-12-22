@@ -90,7 +90,7 @@ export default function ProBookingPage({
   embedMode = false,
   embedAppearance,
   hideClosedDays = false,
-  agendaHeroLayout = false,
+  agendaHeroLayout = true,
 }: ProBookingPageProps) {
   const { t, locale } = useLanguage();
   const [pageTheme, setPageTheme] = useState<'light' | 'dark'>('light');
@@ -234,7 +234,7 @@ export default function ProBookingPage({
           integrationKey={integrationKey}
           integrationToken={integrationToken}
           appearance="agenda"
-          colorScheme={agendaHeroLayout ? pageTheme : 'light'}
+          colorScheme="light"
           hideClosedDays={hideClosedDays}
           requireBirthDate={requireBirthDate}
           cancellationWindowHours={cancellationWindowHours}
