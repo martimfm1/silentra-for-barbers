@@ -34,6 +34,41 @@ export default function AgendaDoVictorPage({
   } | null;
 }) {
   return (
+    <div className="agenda-do-victor-light">
+      <style jsx global>{`
+
+/* The dedicated Victor booking page intentionally keeps its original light identity. */
+.agenda-do-victor-light,
+.agenda-do-victor-light main {
+  background: #fff !important;
+  color: #18181b !important;
+}
+.agenda-do-victor-light main [class*="text-white"],
+.agenda-do-victor-light main [class*="text-zinc-"] {
+  color: #27272a !important;
+}
+.agenda-do-victor-light main [class*="border-white"] {
+  border-color: #e4e4e7 !important;
+}
+.agenda-do-victor-light main [class*="bg-white/"] {
+  background-color: #f8fafc !important;
+}
+.agenda-do-victor-light main [class*="bg-zinc-900"],
+.agenda-do-victor-light main [class*="bg-[#09090b]"],
+.agenda-do-victor-light main [class*="bg-[#101013]"],
+.agenda-do-victor-light main [class*="bg-[#141417]"] {
+  background-color: #fff !important;
+}
+.agenda-do-victor-light main [class*="shadow-"] {
+  --tw-shadow-color: rgb(24 24 27 / 0.06);
+}
+.agenda-do-victor-light main [class*="text-white/"] {
+  color: #71717a !important;
+}
+.agenda-do-victor-light main [class*="bg-black/"] {
+  background-color: rgb(255 255 255 / 0.18) !important;
+}
+`}</style>
     <ProBookingPage
       profile={profile}
       bookingDefaults={bookingDefaults}
@@ -47,5 +82,6 @@ export default function AgendaDoVictorPage({
       requireBirthDate={false}
       agendaHeroLayout
     />
+    </div>
   );
 }
