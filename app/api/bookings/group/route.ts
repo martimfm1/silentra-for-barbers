@@ -328,9 +328,8 @@ async function POST__unobserved(request: Request) {
       const secondStart = new Date(second.dateHour).getTime();
       const sameProfessional = bookings[0].professionalId === bookings[1].professionalId;
       const firstEnd = firstStart + (first.durationMinutes + (sameProfessional ? first.bufferMinutes : 0)) * 60000;
-      const secondEnd = secondStart + (second.durationMinutes + (sameProfessional ? second.bufferMinutes : 0)) * 60000;
-      if (firstStart < secondEnd && secondStart < firstEnd) {
-        return NextResponse.json({ success: false, error: 'As marcações consecutivas não podem sobrepor-se. O intervalo do profissional é respeitado quando ambas usam o mesmo profissional.' }, { status: 409 });
+      if (secondStart < firstEnd) {
+        return NextResponse.json({ success: false, error: 'A segunda marcação tem de começar depois da primeira e do intervalo do profissional, quando partilham o mesmo profissional.' }, { status: 409 });
       }
     }
 
