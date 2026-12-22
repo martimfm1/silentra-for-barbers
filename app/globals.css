@@ -1790,3 +1790,13 @@ body[data-dashboard-theme='true']
     animation-duration: 0.01ms !important;
   }
 }
+
+
+/* Platform-wide removal of visual loading placeholders and indicators. */
+[data-slot='skeleton'],
+.animate-pulse,
+.animate-spin,
+svg[class~='animate-spin'],
+[role='status'][aria-busy='true'] {
+  display: none !important;
+}
