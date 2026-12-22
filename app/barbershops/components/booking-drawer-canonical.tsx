@@ -1806,6 +1806,14 @@ export function BookingDrawerCanonical({
             [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [data-slot="button"][data-variant="default"] { background: #e4e4e7 !important; color: #18181b !important; border-color: #e4e4e7 !important; }
             [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [data-slot="button"][data-variant="outline"] { background: #18181b !important; color: #f4f4f5 !important; border-color: #3f3f46 !important; }
             [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [data-slot="button"][data-variant="ghost"] { color: #d4d4d8 !important; }
+            /* Strong, consistent contrast for selectable cards and actions in dark mode. */
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[aria-pressed="false"] { background-color: #27272a !important; border-color: #52525b !important; color: #f4f4f5 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[aria-pressed="false"]:hover { background-color: #3f3f46 !important; border-color: #71717a !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[aria-pressed="true"] { background-color: #064e3b !important; border-color: #34d399 !important; color: #ecfdf5 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[aria-pressed="true"] svg { color: #6ee7b7 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[class~="bg-emerald-600"] { background-color: #34d399 !important; color: #052e24 !important; border-color: #34d399 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[class~="bg-emerald-600"]:hover { background-color: #6ee7b7 !important; border-color: #6ee7b7 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[aria-pressed="true"] .text-zinc-950 { color: #ecfdf5 !important; }
           `}</style>
         ) : null}
         <header className="shrink-0 border-b border-white/10 px-4 pb-4 pt-5 sm:px-6">
