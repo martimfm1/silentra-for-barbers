@@ -106,6 +106,20 @@ const specializedGuards = [
       'private, no-store, max-age=0',
     ],
   },
+  {
+    // Public group booking: tenant ownership is resolved from the shop, the
+    // effective Pro plan is checked server-side, inputs are UUID-validated,
+    // requests are rate-limited, and creation is delegated to an atomic RPC.
+    pattern: /\\/bookings\\/group\\/route\\.ts$/,
+    markers: [
+      'createAdminClient',
+      'consume_public_rate_limit',
+      'get_effective_billing_plan_for_barbershop',
+      'UUID_PATTERN.test(shopId)',
+      ".eq('barbershop_id', barbershopId)",
+      'create_group_booking_atomic',
+    ],
+  },
 ];
 
 const routeSecurityChecks = [
