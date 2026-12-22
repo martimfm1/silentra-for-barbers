@@ -105,7 +105,6 @@ async function POST__unobserved(request: Request) {
         !booking.professionalId || !UUID_PATTERN.test(booking.professionalId) ||
         !isValidTime(booking.slot) ||
         !booking.customerName || !booking.customerPhone || !booking.customerEmail ||
-        (requiresBirthDate && !isValidBirthDate(booking.customerBirthDate)) ||
         !EMAIL_PATTERN.test(booking.customerEmail) ||
         (booking.customerBirthDate && !isValidBirthDate(booking.customerBirthDate))
       ) {
@@ -156,7 +155,7 @@ async function POST__unobserved(request: Request) {
     if (locationsError) return NextResponse.json({ success: false, error: 'Não foi possível validar a localização.' }, { status: 503 });
     const location = requestedLocationId ? (locations ?? []).find((item: any) => item.id === requestedLocationId && item.public_visibility !== false && item.booking_enabled !== false) : null;
     if (requestedLocationId && !location) return NextResponse.json({ success: false, error: 'A localização selecionada não está disponível.' }, { status: 404 });
-    if (!locationId && (locations ?? []).filter((item: any) => item.public_visibility !== false && item.booking_enabled !== false).length > 1) {
+    if (!requestedLocationId && (locations ?? []).filter((item: any) => item.public_visibility !== false && item.booking_enabled !== false).length > 1) {
       return NextResponse.json({ success: false, code: 'BOOKING_LOCATION_REQUIRED', error: 'Escolhe primeiro a localização.' }, { status: 409 });
     }
     const selectedLocation = location ?? (locations ?? []).find((item: any) => item.public_visibility !== false && item.booking_enabled !== false) ?? null;
@@ -173,6 +172,9 @@ async function POST__unobserved(request: Request) {
     } : shopRelation;
     const minimumNotice = Math.max(0, Math.min(43200, Number(bookingRelation?.minimum_booking_notice_minutes ?? 0)));
     const requiresBirthDate = shopRelation?.require_birth_date !== false;
+    if (requiresBirthDate && bookings.some((booking) => !isValidBirthDate(booking.customerBirthDate))) {
+      return NextResponse.json({ success: false, error: 'Indica a data de nascimento válida de cada pessoa.' }, { status: 400 });
+    }
     const weekday = getZonedWeekday(bookingDate, timeZone);
     if (weekday === null) return NextResponse.json({ success: false, error: 'Data inválida.' }, { status: 400 });
 
@@ -267,8 +269,8 @@ async function POST__unobserved(request: Request) {
       const firstEnd = firstStart + (first.durationMinutes + first.bufferMinutes) * 60000;
       const secondStart = new Date(second.dateHour).getTime();
       const secondEnd = secondStart + (second.durationMinutes + second.bufferMinutes) * 60000;
-      if (firstStart < secondEnd && secondStart < firstEnd) {
-        return NextResponse.json({ success: false, error: 'As marcações consecutivas do mesmo profissional não podem sobrepor-se.' }, { status: 409 });
+      if (secondStart < firstEnd) {
+        return NextResponse.json({ success: false, error: 'A segunda marcação tem de começar depois de terminar a primeira e o intervalo do profissional.' }, { status: 409 });
       }
     }
 
