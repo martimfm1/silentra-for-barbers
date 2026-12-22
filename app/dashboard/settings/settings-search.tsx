@@ -135,7 +135,7 @@ export function SettingsSearch() {
         ) : null}
       </div>
       {normalized ? (
-        <div className="mt-2 overflow-hidden rounded-xl border border-white/10 bg-zinc-950/95 shadow-2xl" role="region" aria-live="polite" aria-label={isEnglish ? 'Search results' : 'Resultados da pesquisa'}>
+        <div className="mt-2 max-h-[min(60dvh,32rem)] overflow-y-auto overscroll-contain rounded-xl border border-white/10 bg-zinc-950/95 shadow-2xl" role="region" aria-live="polite" aria-label={isEnglish ? 'Search results' : 'Resultados da pesquisa'}>
           {results.length ? groups.map((group) => (
             <div key={group}>
               <p className="px-4 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[.14em] text-zinc-400">{group}</p>
