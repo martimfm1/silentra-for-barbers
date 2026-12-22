@@ -173,6 +173,13 @@ export function BookingDrawerCanonical({
   const [guestPhone, setGuestPhone] = useState('');
   const [guestEmail, setGuestEmail] = useState('');
   const [guestBirthDate, setGuestBirthDate] = useState('');
+  const [guestProfessionals, setGuestProfessionals] = useState<MarketplaceProfessional[]>([]);
+  const [guestProfessionalId, setGuestProfessionalId] = useState<string | null>(null);
+  const [guestSlots, setGuestSlots] = useState<string[]>([]);
+  const [guestAvailabilityLoading, setGuestAvailabilityLoading] = useState(false);
+  const [guestAvailabilityError, setGuestAvailabilityError] = useState(false);
+  const [guestSlot, setGuestSlot] = useState<string | null>(null);
+
 
 
   const [professional, setProfessional] =
@@ -393,6 +400,86 @@ export function BookingDrawerCanonical({
   const availableDays = days;
   const firstOpenDayIndex = 0;
   const currentDay = availableDays[dayIndex] ?? null;
+  // Load a second, independent availability pool for the guest's own services.
+  useEffect(() => {
+    if (!isOpen || integrationKey || shopPlan !== 'pro' || isAccompanied !== true || !shop || !currentDay || guestServiceIds.length === 0) {
+      setGuestProfessionals([]);
+      setGuestProfessionalId(null);
+      setGuestSlots([]);
+      setGuestSlot(null);
+      setGuestAvailabilityLoading(false);
+      return;
+    }
+    const controller = new AbortController();
+    const query = new URLSearchParams({ date: currentDay.dateStr, serviceId: guestServiceIds[0], serviceIds: guestServiceIds.join(',') });
+    if (selectedLocationId) query.set('locationId', selectedLocationId);
+    setGuestAvailabilityLoading(true);
+    setGuestAvailabilityError(false);
+    void fetch(`/api/shops/${shop.id}/booking-data?${query.toString()}`, { signal: controller.signal, cache: 'no-store' })
+      .then(async (response) => {
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data?.error || 'Não foi possível validar os serviços do convidado.');
+        return data as MarketplaceBookingResponse;
+      })
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        const nextProfessionals = data.professionals ?? [];
+        setGuestProfessionals(nextProfessionals);
+        setGuestProfessionalId((current) => {
+          if (current && nextProfessionals.some((item) => item.id === current)) return current;
+          const sameAsPrimary = professional?.id && nextProfessionals.some((item) => item.id === professional.id) ? professional.id : null;
+          return sameAsPrimary ?? nextProfessionals[0]?.id ?? null;
+        });
+        if (nextProfessionals.length === 1) setBookingArrangement('sequential');
+        setGuestAvailabilityError(nextProfessionals.length === 0);
+      })
+      .catch((error) => {
+        if (error?.name !== 'AbortError') {
+          setGuestProfessionals([]);
+          setGuestProfessionalId(null);
+          setGuestAvailabilityError(true);
+        }
+      })
+      .finally(() => { if (!controller.signal.aborted) setGuestAvailabilityLoading(false); });
+    return () => controller.abort();
+  }, [currentDay?.dateStr, guestServiceIds.join(','), integrationKey, isAccompanied, isOpen, professional?.id, selectedLocationId, shop?.id, shopPlan]);
+
+  useEffect(() => {
+    if (!isOpen || integrationKey || isAccompanied !== true || !shop || !currentDay || !guestProfessionalId || guestServiceIds.length === 0) {
+      setGuestSlots([]);
+      setGuestSlot(null);
+      return;
+    }
+    const controller = new AbortController();
+    const query = new URLSearchParams({ date: currentDay.dateStr, serviceId: guestServiceIds[0], serviceIds: guestServiceIds.join(','), professionalId: guestProfessionalId });
+    if (selectedLocationId) query.set('locationId', selectedLocationId);
+    setGuestAvailabilityLoading(true);
+    setGuestAvailabilityError(false);
+    void fetch(`/api/shops/${shop.id}/booking-data?${query.toString()}`, { signal: controller.signal, cache: 'no-store' })
+      .then(async (response) => {
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data?.error || 'Não foi possível validar os horários do convidado.');
+        return data as MarketplaceBookingResponse;
+      })
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        const nextSlots = data.availableSlots ?? [];
+        setGuestSlots(nextSlots);
+        setGuestSlot((current) => current && nextSlots.includes(current) ? current : null);
+        setGuestAvailabilityError(false);
+      })
+      .catch((error) => {
+        if (error?.name !== 'AbortError') {
+          setGuestSlots([]);
+          setGuestSlot(null);
+          setGuestAvailabilityError(true);
+        }
+      })
+      .finally(() => { if (!controller.signal.aborted) setGuestAvailabilityLoading(false); });
+    return () => controller.abort();
+  }, [currentDay?.dateStr, guestProfessionalId, guestServiceIds.join(','), integrationKey, isAccompanied, isOpen, selectedLocationId, shop?.id]);
+
+
   const dayAvailabilityRequestKey = [
     shop?.id ?? '',
     selectedLocationId ?? 'default-location',
@@ -434,7 +521,8 @@ export function BookingDrawerCanonical({
       selectedServiceIds.length &&
         !dayAvailabilityReady &&
         !loadingDayAvailability &&
-        !dayAvailabilityError,
+        !dayAvailabilityError &&
+      (isAccompanied !== true || (guestAvailabilityLoading === false && !guestAvailabilityError && Boolean(guestProfessionalId) && (bookingArrangement === 'together' ? guestSlots.includes(selectedSlot ?? '') && guestProfessionalId !== professional?.id : Boolean(guestSlot)))),
     );
     const verificationFailed = Boolean(selectedServiceIds.length && dayAvailabilityError);
     return {
@@ -1173,7 +1261,7 @@ export function BookingDrawerCanonical({
   const canContinueOne = Boolean(
     (!requiresLocationSelection || Boolean(selectedLocationId)) &&
       selectedServices.length > 0 &&
-      (isAccompanied !== true || guestServiceIds.length > 0) &&
+      (isAccompanied !== true || (guestServiceIds.length > 0 && !guestAvailabilityLoading && guestProfessionals.length > 0 && Boolean(guestProfessionalId))) &&
       (locations.length === 0 || Boolean(selectedLocationId)) &&
       !loadingBookingData,
   );
@@ -1814,6 +1902,7 @@ export function BookingDrawerCanonical({
                 </p>
               </div>
 
+              {shopPlan === 'pro' && !integrationKey ? (
               <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-3 sm:p-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
@@ -1877,6 +1966,7 @@ export function BookingDrawerCanonical({
                   </div>
                 ) : null}
               </div>
+              ) : null}
 
 
 
