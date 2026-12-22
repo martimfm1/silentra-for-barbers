@@ -182,7 +182,9 @@ export function BookingDrawerCanonical({
   const [guestProfessionalsLoading, setGuestProfessionalsLoading] = useState(false);
   const [guestSlotsLoading, setGuestSlotsLoading] = useState(false);
   const guestAvailabilityLoading = guestProfessionalsLoading || guestSlotsLoading;
-  const [guestAvailabilityError, setGuestAvailabilityError] = useState(false);
+  const [guestProfessionalsError, setGuestProfessionalsError] = useState(false);
+  const [guestSlotsError, setGuestSlotsError] = useState(false);
+  const guestAvailabilityError = guestProfessionalsError || guestSlotsError;
   const [guestSlot, setGuestSlot] = useState<string | null>(null);
 
 
@@ -259,7 +261,8 @@ export function BookingDrawerCanonical({
     setGuestSlots([]);
     setGuestProfessionalsLoading(false);
     setGuestSlotsLoading(false);
-    setGuestAvailabilityError(false);
+    setGuestProfessionalsError(false);
+    setGuestSlotsError(false);
     setGuestSlot(null);
     setBookingArrangement('together');
     setPrepaymentSelected(false);
@@ -463,7 +466,7 @@ export function BookingDrawerCanonical({
     const query = new URLSearchParams({ date: currentDay.dateStr, serviceId: guestServiceIds[0], serviceIds: guestServiceIds.join(',') });
     if (selectedLocationId) query.set('locationId', selectedLocationId);
     setGuestProfessionalsLoading(true);
-    setGuestAvailabilityError(false);
+    setGuestProfessionalsError(false);
     void fetch(`/api/shops/${shop.id}/booking-data?${query.toString()}`, { signal: controller.signal, cache: 'no-store' })
       .then(async (response) => {
         const data = await response.json().catch(() => ({}));
@@ -481,13 +484,13 @@ export function BookingDrawerCanonical({
           return differentFromPrimary ?? sameAsPrimary ?? nextProfessionals[0]?.id ?? null;
         });
         setBookingArrangement(professional?.id && nextProfessionals.some((item) => item.id !== professional.id) ? 'together' : 'sequential');
-        setGuestAvailabilityError(nextProfessionals.length === 0);
+        setGuestProfessionalsError(nextProfessionals.length === 0);
       })
       .catch((error) => {
         if (error?.name !== 'AbortError') {
           setGuestProfessionals([]);
           setGuestProfessionalId(null);
-          setGuestAvailabilityError(true);
+          setGuestProfessionalsError(true);
         }
       })
       .finally(() => { if (!controller.signal.aborted) setGuestProfessionalsLoading(false); });
@@ -504,7 +507,7 @@ export function BookingDrawerCanonical({
     const query = new URLSearchParams({ date: currentDay.dateStr, serviceId: guestServiceIds[0], serviceIds: guestServiceIds.join(','), professionalId: guestProfessionalId });
     if (selectedLocationId) query.set('locationId', selectedLocationId);
     setGuestSlotsLoading(true);
-    setGuestAvailabilityError(false);
+    setGuestSlotsError(false);
     void fetch(`/api/shops/${shop.id}/booking-data?${query.toString()}`, { signal: controller.signal, cache: 'no-store' })
       .then(async (response) => {
         const data = await response.json().catch(() => ({}));
@@ -516,13 +519,13 @@ export function BookingDrawerCanonical({
         const nextSlots = data.availableSlots ?? [];
         setGuestSlots(nextSlots);
         setGuestSlot((current) => current && nextSlots.includes(current) ? current : null);
-        setGuestAvailabilityError(false);
+        setGuestSlotsError(false);
       })
       .catch((error) => {
         if (error?.name !== 'AbortError') {
           setGuestSlots([]);
           setGuestSlot(null);
-          setGuestAvailabilityError(true);
+          setGuestSlotsError(true);
         }
       })
       .finally(() => { if (!controller.signal.aborted) setGuestSlotsLoading(false); });
