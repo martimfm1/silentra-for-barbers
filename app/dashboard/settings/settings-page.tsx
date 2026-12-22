@@ -872,11 +872,11 @@ export default function SettingsPageOrganized() {
               <p className="col-span-full hidden px-2 pb-1 text-[11px] font-semibold uppercase tracking-[.14em] text-zinc-400 lg:block">{locale === 'en' ? 'Your settings' : 'As tuas definições'}</p>
               {[
                 { id: 'settings-business-category', group: locale === 'en' ? 'ORGANIZATION' : 'ORGANIZAÇÃO', label: locale === 'en' ? 'Business' : 'Negócio' },
-                { id: 'settings-appearance-category', group: locale === 'en' ? 'PERSONAL' : 'PESSOAL', label: locale === 'en' ? 'Appearance' : 'Aparência' },
                 { id: 'settings-hours', group: locale === 'en' ? 'ORGANIZATION' : 'ORGANIZAÇÃO', label: locale === 'en' ? 'Working hours' : 'Horários' },
                 { id: 'settings-rules-category', group: locale === 'en' ? 'ORGANIZATION' : 'ORGANIZAÇÃO', label: locale === 'en' ? 'Booking rules' : 'Marcações' },
-                { id: 'settings-periodic-reports', group: locale === 'en' ? 'PERSONAL' : 'PESSOAL', label: locale === 'en' ? 'Reports' : 'Relatórios' },
                 { id: 'public-profile', group: locale === 'en' ? 'ORGANIZATION' : 'ORGANIZAÇÃO', label: locale === 'en' ? 'Public profile' : 'Perfil público' },
+                { id: 'settings-appearance-category', group: locale === 'en' ? 'PERSONAL' : 'PESSOAL', label: locale === 'en' ? 'Personalization' : 'Personalização' },
+                { id: 'settings-periodic-reports', group: locale === 'en' ? 'PERSONAL' : 'PESSOAL', label: locale === 'en' ? 'Reports' : 'Relatórios' },
                 { id: 'settings-notifications-category', group: locale === 'en' ? 'PERSONAL' : 'PESSOAL', label: locale === 'en' ? 'Notifications' : 'Notificações' },
                 { id: 'settings-account-category', group: locale === 'en' ? 'ACCOUNT' : 'CONTA', label: locale === 'en' ? 'Account & security' : 'Conta e segurança' },
               ].map((item, index, items) => (
