@@ -2026,19 +2026,7 @@ export function BookingDrawerCanonical({
 
 
 
-              {isAccompanied === true && bookingArrangement === 'sequential' && guestProfessionals.length > 0 ? (
-                <section className="space-y-2 rounded-2xl border border-white/10 bg-white/[0.025] p-4" aria-labelledby="guest-time-heading">
-                  <div>
-                    <h4 id="guest-time-heading" className="text-sm font-semibold text-zinc-100">{locale === 'pt' ? 'Horário do convidado' : 'Guest time'}</h4>
-                    <p className="mt-1 text-xs text-zinc-400">{locale === 'pt' ? 'Mostramos apenas horários que começam depois de terminar a tua marcação e o intervalo do profissional.' : 'Only times after your appointment and the professional’s buffer are shown.'}</p>
-                  </div>
-                  {guestAvailabilityLoading ? <p className="text-xs text-zinc-400">{locale === 'pt' ? 'A verificar…' : 'Checking…'}</p> : guestSequentialSlots.length ? (
-                    <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-                      {guestSequentialSlots.map((slot) => <button key={slot} type="button" aria-pressed={guestSlot === slot} onClick={() => setGuestSlot(slot)} className={`min-h-10 rounded-xl border text-sm font-semibold tabular-nums ${guestSlot === slot ? 'border-emerald-300 bg-emerald-300 text-zinc-950' : 'border-white/10 bg-white/[0.025] text-zinc-300'}`}>{slot}</button>)}
-                    </div>
-                  ) : <p className="text-xs text-amber-300">{locale === 'pt' ? 'Não há horários consecutivos depois desta hora. Experimenta outra hora ou outro profissional.' : 'There are no consecutive times after this one. Try another time or professional.'}</p>}
-                </section>
-              ) : null}
+
               <div className="sticky bottom-0 z-10 -mx-4 mt-5 border-t border-white/10 bg-zinc-950/95 px-4 py-4 backdrop-blur-xl sm:-mx-5 sm:px-5">
                 <Button
                   type="button"
@@ -2427,6 +2415,19 @@ export function BookingDrawerCanonical({
                   )}
                 </div>
               </section>
+              {isAccompanied === true && bookingArrangement === 'sequential' && guestProfessionals.length > 0 ? (
+                <section className="space-y-2 rounded-2xl border border-white/10 bg-white/[0.025] p-4" aria-labelledby="guest-time-heading">
+                  <div>
+                    <h4 id="guest-time-heading" className="text-sm font-semibold text-zinc-100">{locale === 'pt' ? 'Horário do convidado' : 'Guest time'}</h4>
+                    <p className="mt-1 text-xs text-zinc-400">{locale === 'pt' ? 'Mostramos apenas horários que começam depois de terminar a tua marcação e o intervalo do profissional.' : 'Only times after your appointment and the professional’s buffer are shown.'}</p>
+                  </div>
+                  {guestAvailabilityLoading ? <p className="text-xs text-zinc-400">{locale === 'pt' ? 'A verificar…' : 'Checking…'}</p> : guestSequentialSlots.length ? (
+                    <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                      {guestSequentialSlots.map((slot) => <button key={slot} type="button" aria-pressed={guestSlot === slot} onClick={() => setGuestSlot(slot)} className={`min-h-10 rounded-xl border text-sm font-semibold tabular-nums ${guestSlot === slot ? 'border-emerald-300 bg-emerald-300 text-zinc-950' : 'border-white/10 bg-white/[0.025] text-zinc-300'}`}>{slot}</button>)}
+                    </div>
+                  ) : <p className="text-xs text-amber-300">{locale === 'pt' ? 'Não há horários consecutivos depois desta hora. Experimenta outra hora ou outro profissional.' : 'There are no consecutive times after this one. Try another time or professional.'}</p>}
+                </section>
+              ) : null}
               <div className="sticky bottom-0 z-10 -mx-4 mt-5 space-y-3 border-t border-white/10 bg-zinc-950/95 px-4 py-3 backdrop-blur-xl sm:-mx-5 sm:px-5">
                 <div className="flex items-center justify-between gap-3 text-xs">
                   <div className="min-w-0">
