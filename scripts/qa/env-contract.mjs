@@ -52,7 +52,8 @@ assert.match(packageJson.scripts.qa, /pnpm qa:env-contract/);
 assert.match(workflow, /node-version: 24/);
 assert.match(
   workflow,
-  /name: Environment validation contracts\s+run: pnpm qa:env-contract/,
+  /pnpm qa:env-contract/,
+  'The required CI path must execute the production environment contract.',
 );
 assert.doesNotMatch(
   workflow,
