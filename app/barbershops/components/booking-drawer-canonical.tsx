@@ -71,6 +71,7 @@ type BookingReceipt = {
   status: 'pending' | 'scheduled';
   groupId?: string | null;
   appointmentIds?: string[];
+  appointments?: Array<{ id: string; serviceName: string; date: string; time: string }>;
 };
 function normalizeWhatsAppNumber(value: string): string {
   let digits = value.replace(/\D/g, '');
@@ -1582,6 +1583,7 @@ export function BookingDrawerCanonical({
         status: bookingData?.status === 'scheduled' || (groupAppointments.length === 2 && groupAppointments.every((item: any) => item?.status === 'scheduled')) ? 'scheduled' : 'pending',
         groupId: typeof responseData.group?.id === 'string' ? responseData.group.id : null,
         appointmentIds: groupAppointments.map((item: any) => item?.id).filter((id: unknown): id is string => typeof id === 'string'),
+        appointments: groupAppointments.map((item: any) => ({ id: String(item?.id ?? ''), serviceName: String(item?.serviceName ?? ''), date: String(item?.date ?? currentDay.dateStr), time: String(item?.time ?? '') })).filter((item: { id: string }) => item.id),
       });
       const paymentMethod = responseData.payment?.method ?? null;
       trackBookingCompleted(appearance, prepaymentActionSelected, paymentMethod);
@@ -3057,6 +3059,11 @@ export function BookingDrawerCanonical({
                         <p>{locale === 'en' ? 'Booking reference' : 'Referência da marcação'}: <span className="font-mono text-zinc-300">{bookingReceipt.id}</span></p>
                         {bookingReceipt.appointmentIds && bookingReceipt.appointmentIds.length > 1 ? <p>{locale === 'en' ? 'Guest reference' : 'Referência do convidado'}: <span className="font-mono text-zinc-300">{bookingReceipt.appointmentIds[1]}</span></p> : null}
                         {bookingReceipt.groupId ? <p>{locale === 'en' ? 'Group reference' : 'Referência do grupo'}: <span className="font-mono text-zinc-300">{bookingReceipt.groupId}</span></p> : null}
+                        {bookingReceipt.appointments?.map((appointment, index) => (
+                          <p key={appointment.id} className="text-zinc-400">
+                            {index === 0 ? (locale === 'pt' ? 'Tu' : 'You') : (locale === 'pt' ? 'Convidado' : 'Guest')}: {appointment.serviceName} · {appointment.date} · {appointment.time}
+                          </p>
+                        ))}
                       </div>
                     ) : null}
                   </div>
