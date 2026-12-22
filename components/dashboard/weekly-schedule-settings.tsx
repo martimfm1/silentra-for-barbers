@@ -114,7 +114,7 @@ function IntervalRows({
                 size="icon"
                 variant="ghost"
                 aria-label={locale === 'pt' ? 'Remover período' : 'Remove period'}
-                className="size-8 text-zinc-400 hover:bg-rose-400/10 hover:text-rose-300"
+                className="size-11 text-zinc-400 hover:bg-rose-400/10 hover:text-rose-300"
                 onClick={() => onChange(intervals.filter((_, itemIndex) => itemIndex !== index))}
               >
                 <Trash2 className="size-3.5" />
@@ -296,7 +296,7 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
         className="scroll-mt-24 space-y-3"
         aria-busy="true"
       >
-        <div className="h-10 animate-pulse rounded-xl bg-white/[.05]" />
+        <div className="h-10 animate-pulse motion-reduce:animate-none rounded-xl bg-white/[.05]" />
         <div className="grid gap-3 sm:grid-cols-2">
           {Array.from({ length: 4 }, (_, index) => (
             <div key={index} className="h-52 animate-pulse rounded-2xl bg-white/[.035]" />
