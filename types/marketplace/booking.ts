@@ -17,6 +17,8 @@ export interface MarketplaceProfessional {
   role?: string;
   weekly_schedule?: WeeklySchedule;
   acceptsMultipleServices?: boolean;
+  /** Optional per-professional capacity buffer, in minutes. */
+  bufferMinutes?: number | null;
 }
 
 export interface MarketplaceBookingLocation {
