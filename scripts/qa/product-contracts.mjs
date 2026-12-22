@@ -1684,7 +1684,7 @@ const checks = [
     name: 'Public booking time-slot lookup distinguishes loading, available, empty and retryable states',
     file: 'app/barbershops/components/booking-drawer-canonical.tsx',
     test: (source) => {
-      const normalized = source.replace(/\\s+/g, ' ');
+      const normalized = source.replace(/\s+/g, ' ');
       return (
         normalized.includes('loadingAvailability ? (') &&
         normalized.includes('role="status" aria-live="polite"') &&
