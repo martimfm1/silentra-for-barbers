@@ -1685,7 +1685,7 @@ export function BookingDrawerCanonical({
         `SUMMARY:${escapeIcs(appointment.serviceName + ' — ' + (shop?.name ?? 'Barbershop'))}`,
         `DESCRIPTION:${description}`,
         'END:VEVENT',
-      ].join('\\r\\n');
+      ].join('\r\n');
     }).filter((event): event is string => Boolean(event));
     if (events.length !== appointments.length) {
       return toast.error(locale === 'pt' ? 'Não foi possível preparar todos os eventos de calendário.' : 'Could not prepare every calendar event.');
@@ -1697,7 +1697,7 @@ export function BookingDrawerCanonical({
       'CALSCALE:GREGORIAN',
       ...events,
       'END:VCALENDAR',
-    ].join('\\r\\n');
+    ].join('\r\n');
     const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
     const anchor = document.createElement('a');
     anchor.href = url;
