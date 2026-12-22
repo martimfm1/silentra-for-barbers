@@ -128,7 +128,7 @@ export function EnterpriseLandingPageSettingsCard({
           type="button"
           variant="outline"
           onClick={() => void load()}
-          className="min-h-10 rounded-xl border-white/10"
+          className="min-h-11 rounded-xl border-white/10"
         >
           <RefreshCw className="mr-2 size-4" />
           {isPt ? 'Tentar novamente' : 'Try again'}
@@ -237,7 +237,7 @@ export function EnterpriseLandingPageSettingsCard({
               variant="ghost"
               disabled={saving || !draft.accentColor}
               onClick={() => update({ accentColor: '' })}
-              className="min-h-9 text-xs text-zinc-400 hover:text-white"
+              className="min-h-11 text-xs text-zinc-400 hover:text-white"
             >
               {isPt ? 'Repor cor do tema' : 'Reset theme colour'}
             </Button>
@@ -428,7 +428,7 @@ export function EnterpriseLandingPageSettingsCard({
         </div>
         <a
           href={`mailto:support@silentra.me?subject=${encodeURIComponent(isPt ? 'Site personalizado Enterprise' : 'Enterprise bespoke website')}`}
-          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[.05] px-4 text-xs font-semibold text-zinc-100 transition-colors hover:bg-white/[.09]"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[.05] px-4 text-xs font-semibold text-zinc-100 transition-colors hover:bg-white/[.09]"
         >
           <Mail className="size-4" aria-hidden="true" />
           {isPt ? 'Contactar a Silentra' : 'Contact Silentra'}
