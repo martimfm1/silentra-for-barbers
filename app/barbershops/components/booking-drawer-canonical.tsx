@@ -154,6 +154,7 @@ export function BookingDrawerCanonical({
   integrationToken = null,
   preselectedLocationId = null,
   appearance = 'default',
+  colorScheme = 'light',
   requireBirthDate = true,
   cancellationWindowHours = 24,
   minimumBookingNoticeMinutes = 0,
@@ -1486,6 +1487,7 @@ export function BookingDrawerCanonical({
       <Drawer open={isOpen} modal onOpenChange={(open) => !open && onClose()}>
       <DrawerContent
         data-booking-theme={appearance}
+        data-booking-color-scheme={colorScheme}
         className={`mx-auto flex h-[min(90svh,48rem)] max-h-[90svh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl sm:h-auto sm:max-h-[92dvh] sm:rounded-t-3xl ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#171717]' : 'border-white/10 bg-zinc-950 text-zinc-100'}`}
       >
         {appearance === 'agenda' && (
@@ -1560,6 +1562,19 @@ export function BookingDrawerCanonical({
             [data-booking-theme="agenda"] [class*="bg-violet-"] { background-color: #f5f3ff !important; }
           `}</style>
         )}
+        {appearance === 'agenda' && colorScheme === 'dark' ? (
+          <style>{`
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] { background: #101013 !important; color: #f4f4f5 !important; border-color: #29292e !important; box-shadow: 0 -18px 60px rgba(0,0,0,.42) !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="bg-white"], [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="bg-[#fff"], [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="bg-[#f"] { background-color: #18181b !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="border-[#"], [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="border-white"] { border-color: #303036 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-950, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-900, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-800, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-700, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-600, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-500, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-400, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="text-[#171"], [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="text-[#292"] { color: #a1a1aa !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-100, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-200, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-300, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="text-[#171717"] { color: #f4f4f5 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [data-slot="input"], [data-booking-theme="agenda"][data-booking-color-scheme="dark"] select { background: #18181b !important; color: #f4f4f5 !important; border-color: #3f3f46 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [data-slot="button"][data-variant="default"] { background: #e4e4e7 !important; color: #18181b !important; border-color: #e4e4e7 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [data-slot="button"][data-variant="outline"] { background: #18181b !important; color: #f4f4f5 !important; border-color: #3f3f46 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [data-slot="button"][data-variant="ghost"] { color: #d4d4d8 !important; }
+          `}</style>
+        ) : null}
         <header className="shrink-0 border-b border-white/10 px-4 pb-4 pt-5 sm:px-6">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
