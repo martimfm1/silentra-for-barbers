@@ -109,7 +109,7 @@ const specializedGuards = [
   {
     // Public group booking: tenant ownership is resolved from the shop, the
     // effective Pro plan is checked server-side, inputs are UUID-validated,
-    // requests are rate-limited, and creation is delegated to an atomic RPC.
+    pattern: /\/bookings\/group\/route\.ts$/,
     pattern: /\\/bookings\\/group\\/route\\.ts$/,
     markers: [
       'createAdminClient',
