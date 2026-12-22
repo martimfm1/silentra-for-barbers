@@ -220,7 +220,7 @@ function MemberOverrides({ member, role, locations, defaultLocationId, canGrantG
         {PERMISSIONS.map(([key, label]) => {
           const override = scopedOverrides.find((item) => item.permission === key);
           const checked = override?.allowed ?? Boolean(role?.permissions[key]);
-          return <label key={key} className="flex min-h-10 items-center justify-between gap-3 rounded-lg border border-white/5 px-3 py-2 text-xs text-zinc-300">
+          return <label key={key} className="flex min-h-11 items-center justify-between gap-3 rounded-lg border border-white/5 px-3 py-2 text-xs text-zinc-300">
             <span>{label}{override ? <span className="ml-1 text-emerald-300">· exceção</span> : null}</span>
             <Checkbox checked={checked} onCheckedChange={(value) => void onSave(member.id, key, Boolean(value), locationId === 'organization' ? null : locationId)} />
           </label>;
