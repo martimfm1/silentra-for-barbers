@@ -440,7 +440,9 @@ async function POST__unobserved(request: Request) {
     return NextResponse.json({
       success: true,
       group: { id: groupResult.groupId, appointments: appointmentResults },
-      message: 'As duas marcações foram enviadas à barbearia para confirmação.',
+      message: appointmentResults.every((item: any) => item.status === 'scheduled')
+        ? 'As duas marcações foram confirmadas com sucesso.'
+        : 'As duas marcações foram enviadas à barbearia para confirmação.',
     });
   } catch (error) {
     console.error('[API_GROUP_BOOKING_ERROR]', error instanceof Error ? error.name : 'UNKNOWN');
