@@ -104,7 +104,7 @@ export function DataExportPanel() {
           <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-emerald-400/15 bg-emerald-400/[.06] text-emerald-200">
             <FileJson className="size-4" aria-hidden="true" />
           </span>
-          <p className="text-xs leading-5 text-zinc-500">
+          <p className="text-xs leading-5 text-zinc-400">
             {isEnglish ? 'Includes all supported datasets in a single structured file.' : 'Inclui todos os conjuntos de dados suportados num único ficheiro estruturado.'}
           </p>
         </div>
