@@ -37,7 +37,7 @@ const THEME_COPY: Record<
 };
 
 const inputClass =
-  'min-h-11 rounded-xl border-white/10 bg-white/[.04] text-zinc-100 placeholder:text-zinc-600';
+  'min-h-11 rounded-xl border-white/10 bg-white/[.04] text-zinc-100 placeholder:text-zinc-400';
 
 export function EnterpriseLandingPageSettingsCard({
   onDraftChange,
@@ -148,7 +148,7 @@ export function EnterpriseLandingPageSettingsCard({
             <h3 id="enterprise-landing-theme-title" className="text-sm font-semibold text-zinc-100">
               {isPt ? 'Tema de cores' : 'Colour theme'}
             </h3>
-            <p className="mt-1 text-xs leading-5 text-zinc-500">
+            <p className="mt-1 text-xs leading-5 text-zinc-400">
               {isPt
                 ? 'Escolhe uma paleta pronta para combinar com a identidade da tua barbearia.'
                 : 'Choose a ready-made palette that fits your barbershop identity.'}
@@ -216,7 +216,7 @@ export function EnterpriseLandingPageSettingsCard({
             <p className="text-sm font-medium text-zinc-200">
               {isPt ? 'Cor de destaque' : 'Accent colour'}
             </p>
-            <p className="mt-1 text-xs leading-5 text-zinc-500">
+            <p className="mt-1 text-xs leading-5 text-zinc-400">
               {isPt
                 ? 'Opcional. Personaliza botões, links e pequenos detalhes.'
                 : 'Optional. Customizes buttons, links and small highlights.'}
@@ -250,7 +250,7 @@ export function EnterpriseLandingPageSettingsCard({
           <h3 id="enterprise-landing-content-title" className="text-sm font-semibold text-zinc-100">
             {isPt ? 'Conteúdo do site' : 'Website content'}
           </h3>
-          <p className="mt-1 text-xs leading-5 text-zinc-500">
+          <p className="mt-1 text-xs leading-5 text-zinc-400">
             {isPt
               ? 'Acrescenta um pouco de contexto sobre a tua barbearia. O resto é preenchido automaticamente com os dados da plataforma.'
               : 'Add some context about your barbershop. The remaining sections are filled automatically from your Silentra data.'}
@@ -271,7 +271,7 @@ export function EnterpriseLandingPageSettingsCard({
             }
             className={inputClass + ' min-h-28 resize-y'}
           />
-          <span className="text-right text-[11px] text-zinc-600">
+          <span className="text-right text-[11px] text-zinc-400">
             {draft.description.length}/600
           </span>
         </label>
@@ -320,7 +320,7 @@ export function EnterpriseLandingPageSettingsCard({
           <h3 id="enterprise-landing-sections-title" className="text-sm font-semibold text-zinc-100">
             {isPt ? 'Secções visíveis' : 'Visible sections'}
           </h3>
-          <p className="mt-1 text-xs leading-5 text-zinc-500">
+          <p className="mt-1 text-xs leading-5 text-zinc-400">
             {isPt
               ? 'Escolhe quais as secções opcionais que aparecem na landing page.'
               : 'Choose which optional sections appear on your landing page.'}
@@ -352,7 +352,7 @@ export function EnterpriseLandingPageSettingsCard({
           <div key={item.key} className="flex items-center justify-between gap-4 border-b border-white/[.06] pb-3 last:border-0 last:pb-0">
             <div className="min-w-0">
               <p className="text-sm font-medium text-zinc-200">{item.label}</p>
-              <p className="mt-1 text-xs leading-5 text-zinc-500">{item.description}</p>
+              <p className="mt-1 text-xs leading-5 text-zinc-400">{item.description}</p>
             </div>
             <Switch
               checked={draft[item.key]}
@@ -369,7 +369,7 @@ export function EnterpriseLandingPageSettingsCard({
           <h3 id="enterprise-landing-layout-title" className="text-sm font-semibold text-zinc-100">
             {isPt ? 'Alinhamento do destaque' : 'Hero alignment'}
           </h3>
-          <p className="mt-1 text-xs leading-5 text-zinc-500">
+          <p className="mt-1 text-xs leading-5 text-zinc-400">
             {isPt
               ? 'Uma pequena alteração de layout que podes fazer sem um projeto à medida.'
               : 'A small layout adjustment you can make without a bespoke project.'}
@@ -436,7 +436,7 @@ export function EnterpriseLandingPageSettingsCard({
         </a>
       </section>
 
-      <p className="text-[11px] leading-5 text-zinc-600">
+      <p className="text-[11px] leading-5 text-zinc-400">
         {isPt
           ? 'As alterações ficam pendentes até carregares em Guardar no topo das definições.'
           : 'Changes stay pending until you press Save at the top of Settings.'}
