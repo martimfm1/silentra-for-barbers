@@ -30,8 +30,8 @@ export function Switch({
   };
 
   const dimensions =
-    size === 'sm' ? { width: 32, height: 18 } : { width: 40, height: 20 };
-  const thumbDimensions = size === 'sm' ? 14 : 16;
+    size === 'sm' ? { width: 36, height: 20 } : { width: 44, height: 24 };
+  const thumbDimensions = size === 'sm' ? 16 : 20;
 
   return (
     <button
