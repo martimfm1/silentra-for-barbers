@@ -77,13 +77,21 @@ export default function AgendaDoVictorPage({
           color: #047857 !important;
         }
 
-        .agenda-do-victor-light main button[class*="bg-[#171717"] {
-          background: #10b981 !important;
+        /* Service selection actions stay dark for clear contrast on every viewport. */
+        .agenda-do-victor-light main button[class*="bg-[#171717"],
+        .agenda-do-victor-light main button[class*="bg-emerald-300"] {
+          background: #18181b !important;
           color: #fff !important;
-          border-color: #10b981 !important;
+          border-color: #18181b !important;
         }
 
-        .agenda-do-victor-light main button[class*="bg-emerald-"] {
+        .agenda-do-victor-light main button[class*="bg-[#171717"]:hover,
+        .agenda-do-victor-light main button[class*="bg-emerald-300"]:hover {
+          background: #27272a !important;
+          border-color: #27272a !important;
+        }
+
+        .agenda-do-victor-light main button[class*="bg-emerald-"]:not([class*="bg-emerald-300"]) {
           background: #10b981 !important;
           color: #052e25 !important;
           border-color: #10b981 !important;
