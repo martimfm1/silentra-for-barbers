@@ -222,11 +222,27 @@ async function POST__unobserved(request: Request) {
         return NextResponse.json({ success: false, error: 'Um dos profissionais não realiza todos os serviços escolhidos.' }, { status: 409 });
       }
       if (selectedLocation) {
-        const [{ data: professionalLocation }, { data: locationServiceRows }] = await Promise.all([
+        const [
+          { data: professionalLocation, error: professionalLocationError },
+          { data: locationServiceRows, error: locationServicesError },
+          { data: locationSettings, error: locationSettingsError },
+          { data: restrictedServiceRows, error: restrictedServicesError },
+          { data: restrictedProfessionalRows, error: restrictedProfessionalsError },
+        ] = await Promise.all([
           admin.from('professional_locations').select('id').eq('barbershop_id', barbershopId).eq('location_id', selectedLocation.id).eq('professional_id', booking.professionalId).eq('active', true).maybeSingle(),
           admin.from('location_services').select('service_id').eq('barbershop_id', barbershopId).eq('location_id', selectedLocation.id).in('service_id', booking.serviceIds).eq('active', true),
+          admin.from('location_booking_settings').select('restrict_services,restrict_professionals').eq('barbershop_id', barbershopId).eq('location_id', selectedLocation.id).maybeSingle(),
+          admin.from('location_booking_services').select('service_id').eq('barbershop_id', barbershopId).eq('location_id', selectedLocation.id),
+          admin.from('location_booking_professionals').select('professional_id').eq('barbershop_id', barbershopId).eq('location_id', selectedLocation.id),
         ]);
-        if (!professionalLocation || (locationServiceRows ?? []).length !== booking.serviceIds.length) {
+        if (professionalLocationError || locationServicesError || locationSettingsError || restrictedServicesError || restrictedProfessionalsError) {
+          return NextResponse.json({ success: false, error: 'Não foi possível validar as restrições desta localização.' }, { status: 503 });
+        }
+        const restrictedServiceIds = new Set((restrictedServiceRows ?? []).map((item: any) => item.service_id));
+        const restrictedProfessionalIds = new Set((restrictedProfessionalRows ?? []).map((item: any) => item.professional_id));
+        const violatesRestrictedServices = locationSettings?.restrict_services === true && booking.serviceIds.some((id) => !restrictedServiceIds.has(id));
+        const violatesRestrictedProfessionals = locationSettings?.restrict_professionals === true && !restrictedProfessionalIds.has(booking.professionalId);
+        if (!professionalLocation || (locationServiceRows ?? []).length !== booking.serviceIds.length || violatesRestrictedServices || violatesRestrictedProfessionals) {
           return NextResponse.json({ success: false, error: 'Um dos serviços ou profissionais não está disponível nesta localização.' }, { status: 409 });
         }
       }
