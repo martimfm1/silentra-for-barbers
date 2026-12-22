@@ -370,7 +370,7 @@ export function MyBookingsPage({
       if (!response.ok) throw new Error(data.error || copy('invalidCode'));
       setCode('');
       if (data.mfaRequired) {
-        window.location.assign('/auth/mfa?next=%2Fmy-bookings');
+        router.push('/auth/mfa?next=%2Fmy-bookings');
         return;
       }
       const sessionResponse = await fetch('/api/customer-portal/session', {
@@ -379,7 +379,7 @@ export function MyBookingsPage({
       });
       const sessionData = await sessionResponse.json().catch(() => ({}));
       if (sessionResponse.status === 403 && sessionData.code === 'MFA_REQUIRED') {
-        window.location.assign('/auth/mfa?next=%2Fmy-bookings');
+        router.push('/auth/mfa?next=%2Fmy-bookings');
         return;
       }
       if (!sessionResponse.ok)
