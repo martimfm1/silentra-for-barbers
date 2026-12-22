@@ -186,6 +186,7 @@ export function BookingDrawerCanonical({
   const [guestSlotsError, setGuestSlotsError] = useState(false);
   const guestAvailabilityError = guestProfessionalsError || guestSlotsError;
   const [guestSlot, setGuestSlot] = useState<string | null>(null);
+  const [prepaymentSelected, setPrepaymentSelected] = useState(false);
 
 
 
@@ -283,7 +284,6 @@ export function BookingDrawerCanonical({
   const [manualPrepayment, setManualPrepayment] = useState<
     MarketplaceBookingResponse['manualPrepayment'] | null
   >(null);
-  const [prepaymentSelected, setPrepaymentSelected] = useState(false);
   const [prepaymentPreview, setPrepaymentPreview] = useState<ServicePrepaymentPreview | null>(null);
   const [prepaymentPreviewStatus, setPrepaymentPreviewStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [waitlistOnly, setWaitlistOnly] = useState(false);
