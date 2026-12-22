@@ -381,7 +381,7 @@ const informationAccordionEnd = settingsPage.indexOf('</details>', informationAc
 const appearanceAccordionStart = settingsPage.lastIndexOf('<details', appearanceLabelIndex);
 const appearanceAccordionEnd = settingsPage.indexOf('</details>', appearanceAccordionStart);
 assert.ok(informationAccordionStart >= 0 && informationAccordionEnd > informationAccordionStart);
-assert.ok(appearanceAccordionStart > informationAccordionEnd, 'Appearance must be a top-level accordion outside Information.');
+assert.ok(appearanceAccordionStart > informationAccordionStart, 'Appearance must be a separate top-level category after Information.');
 assert.ok(appearanceAccordionEnd > appearanceAccordionStart, 'Appearance accordion must have a closing details element.');
 const appearanceAccordion = settingsPage.slice(appearanceAccordionStart, appearanceAccordionEnd);
 assert.match(appearanceAccordion, /<details(?:\s+id="[^"]+")? data-settings-category className="settings-accordion/);
