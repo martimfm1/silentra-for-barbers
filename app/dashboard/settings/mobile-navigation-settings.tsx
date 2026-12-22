@@ -110,7 +110,7 @@ export function MobileNavigationSettings({
               <h5 className="mb-2 break-words text-[10px] font-semibold uppercase tracking-[.12em] text-zinc-500 sm:tracking-[.15em]">
                 {isEnglish ? GROUP_LABELS[group].en : GROUP_LABELS[group].pt}
               </h5>
-              <div className="grid min-w-0 gap-2 sm:grid-cols-2">
+              <div className="grid min-w-0 grid-cols-1 gap-2 xl:grid-cols-2">
                 {options.map((item) => {
                   const checked = selectedItems.includes(item.href);
                   const limitReached = !checked && selectedItems.length >= MAX_DASHBOARD_MOBILE_NAVIGATION_ITEMS;
