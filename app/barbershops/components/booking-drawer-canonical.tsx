@@ -388,7 +388,8 @@ export function BookingDrawerCanonical({
     ? guestSlots.filter((slot) => {
         const [hour, minute] = slot.slice(0, 5).split(':').map(Number);
         const [startHour, startMinute] = selectedSlot.slice(0, 5).split(':').map(Number);
-        return hour * 60 + minute >= startHour * 60 + startMinute + serviceTotalDuration + effectiveProfessionalBuffer;
+        const sequentialBuffer = guestProfessionalId === professional?.id ? effectiveProfessionalBuffer : 0;
+        return hour * 60 + minute >= startHour * 60 + startMinute + serviceTotalDuration + sequentialBuffer;
       })
     : [];
 
