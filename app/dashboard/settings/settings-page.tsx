@@ -343,7 +343,7 @@ export default function SettingsPageOrganized() {
     }
     accordion.open = true;
     requestAnimationFrame(() =>
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+      target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }),
     );
   }, []);
   const dashboardCustomizationDirty =
@@ -880,7 +880,7 @@ export default function SettingsPageOrganized() {
                 { id: 'settings-notifications-category', group: locale === 'en' ? 'PERSONAL' : 'PESSOAL', label: locale === 'en' ? 'Notifications' : 'Notificações' },
                 { id: 'settings-account-category', group: locale === 'en' ? 'ACCOUNT' : 'CONTA', label: locale === 'en' ? 'Account & security' : 'Conta e segurança' },
               ].map((item, index, items) => (
-                <div key={item.id} className="min-w-0"><span className="mb-1 hidden px-2 text-[10px] font-semibold tracking-[.12em] text-zinc-400 lg:block">{index === 0 || item.group !== items[index - 1].group ? item.group : null}</span><a href={`#${item.id}`} onClick={() => setActiveSettingsSection(item.id)} aria-current={activeSettingsSection === item.id ? 'location' : undefined} className={cn('flex min-h-11 min-w-0 items-center rounded-xl border px-3 py-2 text-left text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 lg:justify-start', activeSettingsSection === item.id ? 'border-emerald-400/30 bg-emerald-400/[.09] text-emerald-100' : 'border-white/[.07] bg-white/[.02] text-zinc-300 hover:border-white/15 hover:bg-white/[.05] hover:text-white')}>
+                <div key={item.id} className="min-w-0"><span className="mb-1 hidden px-2 text-[10px] font-semibold tracking-[.12em] text-zinc-400 lg:block">{index === 0 || item.group !== items[index - 1].group ? item.group : null}</span><a href={`#${item.id}`} onClick={() => { setActiveSettingsSection(item.id); const target = document.getElementById(item.id); if (target instanceof HTMLDetailsElement) target.open = true; }} aria-current={activeSettingsSection === item.id ? 'location' : undefined} className={cn('flex min-h-11 min-w-0 items-center rounded-xl border px-3 py-2 text-left text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 lg:justify-start', activeSettingsSection === item.id ? 'border-emerald-400/30 bg-emerald-400/[.09] text-emerald-100' : 'border-white/[.07] bg-white/[.02] text-zinc-300 hover:border-white/15 hover:bg-white/[.05] hover:text-white')}>
                   <span className="min-w-0 truncate">{item.label}</span>
                 </a></div>
               ))}
@@ -897,7 +897,7 @@ export default function SettingsPageOrganized() {
         <span className="mt-0.5 block text-xs leading-5 text-zinc-400">{locale === 'en' ? 'Business details and location.' : 'Dados da barbearia e localização.'}</span>
       </span>
     </span>
-    <ChevronDown className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+    <ChevronDown className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 motion-reduce:transition-none group-open:rotate-180" aria-hidden="true" />
   </summary>
   <div className="settings-accordion-content border-t border-white/[.07] px-4 pb-4 pt-4 sm:px-5">
 <section id="settings-business" className="scroll-mt-24">
@@ -1089,7 +1089,7 @@ export default function SettingsPageOrganized() {
         <span className="mt-1 block text-xs leading-5 text-zinc-400">{locale === 'en' ? 'Brand identity, dashboard styling and agenda layout.' : 'Identidade da marca, estilo da dashboard e apresentação da agenda.'}</span>
       </span>
     </span>
-    <ChevronDown className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+    <ChevronDown className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 motion-reduce:transition-none group-open:rotate-180" aria-hidden="true" />
   </summary>
 
   <div className="settings-accordion-content space-y-4 border-t border-white/[.07] bg-black/[.045] px-3 py-4 sm:space-y-5 sm:px-5 sm:py-5">
@@ -1302,7 +1302,7 @@ export default function SettingsPageOrganized() {
         <span className="mt-0.5 block text-xs leading-5 text-zinc-400">{t('settingsPage.hoursDialogDescription')}</span>
       </span>
     </span>
-    <ChevronDown className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+    <ChevronDown className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 motion-reduce:transition-none group-open:rotate-180" aria-hidden="true" />
   </summary>
   <div className="settings-accordion-content border-t border-white/[.07] px-4 pb-4 pt-4 sm:px-5">
 <WeeklyScheduleSettings barbershopId={barbershopId!} locale={locale} />
@@ -1319,7 +1319,7 @@ export default function SettingsPageOrganized() {
         <span className="mt-0.5 block text-xs leading-5 text-zinc-400">{locale === 'en' ? 'Availability, confirmations and cancellation behaviour.' : 'Disponibilidade, confirmações e regras de cancelamento.'}</span>
       </span>
     </span>
-    <ChevronDown className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+    <ChevronDown className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 motion-reduce:transition-none group-open:rotate-180" aria-hidden="true" />
   </summary>
   <div className="settings-accordion-content border-t border-white/[.07] px-4 pb-4 pt-4 sm:px-5">
 <section id="settings-rules" className="scroll-mt-24">
@@ -1645,7 +1645,7 @@ export default function SettingsPageOrganized() {
         <span className="mt-0.5 block text-xs leading-5 text-zinc-400">{locale === 'en' ? 'Choose which closing summaries open automatically on your dashboard.' : 'Escolhe quais os resumos de fecho que aparecem automaticamente na dashboard.'}</span>
       </span>
     </span>
-    <ChevronDown className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+    <ChevronDown className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 motion-reduce:transition-none group-open:rotate-180" aria-hidden="true" />
   </summary>
   <div className="settings-accordion-content space-y-4 border-t border-white/[.07] px-4 pb-4 pt-4 sm:px-5">
     <p className="text-xs leading-5 text-zinc-400">
@@ -1700,7 +1700,7 @@ export default function SettingsPageOrganized() {
         <span className="mt-0.5 block text-xs leading-5 text-zinc-400">{locale === 'en' ? 'Manage the information customers see and how your barbershop appears in search.' : 'Gere a informação que os clientes veem e a forma como a tua barbearia aparece nas pesquisas.'}</span>
       </span>
     </span>
-    <ChevronDown className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+    <ChevronDown className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 motion-reduce:transition-none group-open:rotate-180" aria-hidden="true" />
   </summary>
   <div className="settings-accordion-content border-t border-white/[.07] px-4 py-4 sm:px-5">
     <PublicProfileSettingsCard
@@ -1727,7 +1727,7 @@ export default function SettingsPageOrganized() {
         <span className="mt-0.5 block text-xs leading-5 text-zinc-400">{locale === 'en' ? 'Manage booking alerts on this device.' : 'Gere os avisos de novas marcações neste dispositivo.'}</span>
       </span>
     </span>
-    <ChevronDown className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+    <ChevronDown className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 motion-reduce:transition-none group-open:rotate-180" aria-hidden="true" />
   </summary>
   <div className="settings-accordion-content border-t border-white/[.07] px-4 pb-4 pt-4 sm:px-5">
 <section id="settings-notifications" className="scroll-mt-24">
@@ -1764,7 +1764,7 @@ export default function SettingsPageOrganized() {
     </span>
     <span className="flex shrink-0 items-center gap-2">
       <span className="account-security-count">{locale === 'en' ? '6 areas' : '6 áreas'}</span>
-      <ChevronDown className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+      <ChevronDown className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 motion-reduce:transition-none group-open:rotate-180" aria-hidden="true" />
     </span>
   </summary>
   <div className="settings-accordion-content space-y-3">
@@ -1780,7 +1780,7 @@ export default function SettingsPageOrganized() {
             <span className="mt-0.5 block text-xs leading-5 text-zinc-400">{locale === 'en' ? 'Sign out from this device.' : 'Termina a sessão neste dispositivo.'}</span>
           </span>
         </span>
-        <ChevronDown className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+        <ChevronDown className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 motion-reduce:transition-none group-open:rotate-180" aria-hidden="true" />
       </summary>
       <div className="border-t border-white/[.07] px-4 py-4 sm:px-5">
       <section id="settings-account" className="settings-account-security-panel">
@@ -1825,7 +1825,7 @@ export default function SettingsPageOrganized() {
             <span className="mt-0.5 block text-xs leading-5 text-zinc-400">{locale === 'en' ? 'Manage your plan and billing details.' : 'Gere o teu plano e consulta os dados de faturação.'}</span>
           </span>
         </span>
-        <ChevronDown className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+        <ChevronDown className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 motion-reduce:transition-none group-open:rotate-180" aria-hidden="true" />
       </summary>
       <div className="border-t border-white/[.07] px-4 py-4 sm:px-5">
       <section id="settings-billing" className="settings-account-security-panel">
@@ -1863,7 +1863,7 @@ export default function SettingsPageOrganized() {
             <span className="mt-0.5 block text-xs leading-5 text-zinc-400">{locale === 'en' ? 'Permanent actions that cannot be undone.' : 'Ações permanentes que não podem ser anuladas.'}</span>
           </span>
         </span>
-        <ChevronDown className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+        <ChevronDown className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 motion-reduce:transition-none group-open:rotate-180" aria-hidden="true" />
       </summary>
       <div className="border-t border-white/[.07] px-4 py-4 sm:px-5">
       <section id="settings-danger" className="settings-account-security-panel settings-account-security-panel--danger scroll-mt-24">
