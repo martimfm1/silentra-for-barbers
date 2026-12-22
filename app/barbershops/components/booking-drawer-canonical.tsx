@@ -234,8 +234,12 @@ export function BookingDrawerCanonical({
 
   const [submitting, setSubmitting] = useState(false);
   const bookingIdempotencyRef = useRef<{ fingerprint: string; key: string } | null>(null);
+  const groupBookingIdempotencyRef = useRef<{ fingerprint: string; key: string } | null>(null);
   useEffect(() => {
-    if (!isOpen) bookingIdempotencyRef.current = null;
+    if (!isOpen) {
+      bookingIdempotencyRef.current = null;
+      groupBookingIdempotencyRef.current = null;
+    }
   }, [isOpen]);
   const [error, setError] = useState('');
   const [retryKey, setRetryKey] = useState(0);
@@ -1449,6 +1453,13 @@ export function BookingDrawerCanonical({
       const finalBookingPayload = companionBookingPayload ?? bookingPayload;
       const serializedBookingPayload = JSON.stringify(finalBookingPayload);
       const bookingHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (isAccompanied === true) {
+        const fingerprint = serializedBookingPayload;
+        if (!groupBookingIdempotencyRef.current || groupBookingIdempotencyRef.current.fingerprint !== fingerprint) {
+          groupBookingIdempotencyRef.current = { fingerprint, key: crypto.randomUUID() };
+        }
+        bookingHeaders['Idempotency-Key'] = groupBookingIdempotencyRef.current.key;
+      }
       let idempotencyStorageKey: string | null = null;
       if (integrationToken) bookingHeaders['X-Silentra-Embed-Session'] = integrationToken;
       if (integrationKey) {
