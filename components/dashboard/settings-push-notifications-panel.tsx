@@ -268,7 +268,7 @@ export function SettingsPushNotificationsPanel() {
           )}
           <div className="min-w-0">
             <p className="text-sm leading-6 text-zinc-200">{statusText}</p>
-            <p className="mt-1 text-xs leading-5 text-zinc-500">
+            <p className="mt-1 text-xs leading-5 text-zinc-400">
               {copy.description}
             </p>
           </div>

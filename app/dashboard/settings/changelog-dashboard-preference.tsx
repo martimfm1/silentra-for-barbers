@@ -58,7 +58,7 @@ export function ChangelogDashboardPreference() {
           <h3 id="changelog-dashboard-preference-title" className="text-sm font-semibold text-zinc-100">
             {isEnglish ? 'Product updates on dashboard' : 'Novidades na dashboard'}
           </h3>
-          <p className="mt-1 max-w-2xl text-xs leading-5 text-zinc-500">
+          <p className="mt-1 max-w-2xl text-xs leading-5 text-zinc-400">
             {isEnglish
               ? 'Optionally show the changelog banner and latest updates on your dashboard. Disabled by default.'
               : 'Se quiseres, mostra o banner e as últimas atualizações do Changelog na tua dashboard. Desativado por defeito.'}
@@ -71,7 +71,7 @@ export function ChangelogDashboardPreference() {
           aria-label={isEnglish ? 'Show product updates on dashboard' : 'Mostrar novidades na dashboard'}
         />
       </div>
-      <p className="mt-3 text-[11px] text-zinc-500" role="status" aria-live="polite">
+      <p className="mt-3 text-[11px] text-zinc-400" role="status" aria-live="polite">
         {loading
           ? (isEnglish ? 'Loading preference…' : 'A carregar preferência…')
           : enabled

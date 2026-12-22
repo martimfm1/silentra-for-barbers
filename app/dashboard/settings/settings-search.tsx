@@ -118,7 +118,7 @@ export function SettingsSearch() {
         {isEnglish ? 'Search all settings' : 'Pesquisar todas as definições'}
       </label>
       <div className="relative">
-        <Search aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-500" />
+        <Search aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
         <input
           id="settings-global-search"
           type="search"
@@ -126,19 +126,19 @@ export function SettingsSearch() {
           onChange={(event) => setQuery(event.currentTarget.value)}
           placeholder={isEnglish ? 'Search settings, e.g. opening hours…' : 'Pesquisar definições, por exemplo horário…'}
           autoComplete="off"
-          className="min-h-12 w-full rounded-xl border border-white/10 bg-white/[.035] py-3 pl-10 pr-11 text-base text-zinc-100 outline-none transition placeholder:text-zinc-500 focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/15 sm:text-sm"
+          className="min-h-12 w-full rounded-xl border border-white/10 bg-white/[.035] py-3 pl-10 pr-11 text-base text-zinc-100 outline-none transition motion-reduce:transition-none placeholder:text-zinc-400 focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/15 sm:text-sm"
         />
         {query ? (
-          <button type="button" onClick={() => setQuery('')} aria-label={isEnglish ? 'Clear search' : 'Limpar pesquisa'} className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-lg text-zinc-400 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
+          <button type="button" onClick={() => setQuery('')} aria-label={isEnglish ? 'Clear search' : 'Limpar pesquisa'} className="absolute right-2 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-lg text-zinc-400 transition motion-reduce:transition-none hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
             <X className="size-4" />
           </button>
         ) : null}
       </div>
       {normalized ? (
-        <div className="mt-2 overflow-hidden rounded-xl border border-white/10 bg-zinc-950/95 shadow-2xl" role="region" aria-live="polite" aria-label={isEnglish ? 'Search results' : 'Resultados da pesquisa'}>
+        <div className="mt-2 max-h-[min(60dvh,32rem)] overflow-y-auto overscroll-contain rounded-xl border border-white/10 bg-zinc-950/95 shadow-2xl" role="region" aria-live="polite" aria-label={isEnglish ? 'Search results' : 'Resultados da pesquisa'}>
           {results.length ? groups.map((group) => (
             <div key={group}>
-              <p className="px-4 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[.14em] text-zinc-500">{group}</p>
+              <p className="px-4 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[.14em] text-zinc-400">{group}</p>
               {results.filter((entry) => entry.group === group).map((entry) => (
                 <Link
                   key={entry.id}
@@ -150,25 +150,25 @@ export function SettingsSearch() {
                     }
                     setQuery('');
                   }}
-                  className="flex min-h-14 items-center gap-3 px-4 py-2 transition hover:bg-white/[.05] focus-visible:bg-white/[.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400"
+                  className="flex min-h-14 items-center gap-3 px-4 py-2 transition motion-reduce:transition-none hover:bg-white/[.05] focus-visible:bg-white/[.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400"
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-medium text-zinc-100"><HighlightMatch text={entry.title} query={query.trim()} /></span>
-                    <span className="mt-0.5 block text-xs text-zinc-500"><HighlightMatch text={entry.description} query={query.trim()} /></span>
+                    <span className="mt-0.5 block text-xs text-zinc-400"><HighlightMatch text={entry.description} query={query.trim()} /></span>
                   </span>
-                  <ArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-zinc-500" />
+                  <ArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-zinc-400" />
                 </Link>
               ))}
             </div>
           )) : (
             <div className="px-4 py-6 text-center">
               <p className="text-sm font-medium text-zinc-200">{isEnglish ? 'No settings found' : 'Não foram encontradas definições'}</p>
-              <p className="mt-1 text-xs text-zinc-500">{isEnglish ? 'Try another term or a broader keyword.' : 'Experimenta outro termo ou uma palavra mais abrangente.'}</p>
+              <p className="mt-1 text-xs text-zinc-400">{isEnglish ? 'Try another term or a broader keyword.' : 'Experimenta outro termo ou uma palavra mais abrangente.'}</p>
             </div>
           )}
         </div>
       ) : (
-        <p className="mt-2 text-xs text-zinc-500">{isEnglish ? 'Search by setting name, description or keyword.' : 'Pesquisa por nome, descrição ou palavra-chave.'}</p>
+        <p className="mt-2 text-xs text-zinc-400">{isEnglish ? 'Search by setting name, description or keyword.' : 'Pesquisa por nome, descrição ou palavra-chave.'}</p>
       )}
     </section>
   );

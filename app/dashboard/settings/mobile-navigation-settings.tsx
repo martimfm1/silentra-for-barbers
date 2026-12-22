@@ -83,10 +83,10 @@ export function MobileNavigationSettings({
               <span className="grid size-6 shrink-0 place-items-center rounded-md bg-emerald-400/10 text-[10px] font-semibold tabular-nums text-emerald-200">{index + 1}</span>
               <span className="min-w-0 flex-1 break-words text-xs font-medium leading-4 text-zinc-200">{isEnglish ? item.labelEn : item.labelPt}</span>
               <div className="flex shrink-0 items-center gap-1">
-                <button type="button" onClick={() => moveItem(index, -1)} disabled={disabled || index === 0} aria-label={isEnglish ? `Move ${item.labelEn} up` : `Mover ${item.labelPt} para cima`} className="grid size-8 place-items-center rounded-lg text-zinc-400 transition hover:bg-white/[.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:cursor-not-allowed disabled:opacity-30">
-                  <ArrowUp className="size-3.5" aria-hidden="true" />
+                <button type="button" onClick={() => moveItem(index, -1)} disabled={disabled || index === 0} aria-label={isEnglish ? `Move ${item.labelEn} up` : `Mover ${item.labelPt} para cima`} className="grid size-11 place-items-center rounded-lg text-zinc-400 transition hover:bg-white/[.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:cursor-not-allowed disabled:opacity-30">
+                  <ArrowUp className="size-4" aria-hidden="true" />
                 </button>
-                <button type="button" onClick={() => moveItem(index, 1)} disabled={disabled || index === selectedOptions.length - 1} aria-label={isEnglish ? `Move ${item.labelEn} down` : `Mover ${item.labelPt} para baixo`} className="grid size-8 place-items-center rounded-lg text-zinc-400 transition hover:bg-white/[.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:cursor-not-allowed disabled:opacity-30">
+                <button type="button" onClick={() => moveItem(index, 1)} disabled={disabled || index === selectedOptions.length - 1} aria-label={isEnglish ? `Move ${item.labelEn} down` : `Mover ${item.labelPt} para baixo`} className="grid size-11 place-items-center rounded-lg text-zinc-400 transition hover:bg-white/[.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:cursor-not-allowed disabled:opacity-30">
                   <ArrowDown className="size-3.5" aria-hidden="true" />
                 </button>
               </div>
@@ -149,7 +149,7 @@ export function MobileNavigationSettings({
           disabled={disabled || (selectedItems.length === DEFAULT_DASHBOARD_MOBILE_NAVIGATION.length &&
             selectedItems.every((item, index) => item === DEFAULT_DASHBOARD_MOBILE_NAVIGATION[index]))}
           onClick={() => onChange([...DEFAULT_DASHBOARD_MOBILE_NAVIGATION])}
-          className="min-h-10 w-full rounded-xl border-white/10 bg-white/[.025] text-xs text-zinc-200 hover:bg-white/[.07] sm:w-auto"
+          className="min-h-11 w-full rounded-xl border-white/10 bg-white/[.025] text-xs text-zinc-200 hover:bg-white/[.07] sm:w-auto"
         >
           {t('settingsPage.mobileNavigationReset')}
         </Button>

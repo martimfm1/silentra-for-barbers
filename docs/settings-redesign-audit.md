@@ -11,6 +11,8 @@
 - [ ] `/dashboard/settings/locations` — multi-location management and booking availability
 - [ ] `/dashboard/settings/public-profile` — legacy route redirecting to the public-profile section
 - [ ] `/dashboard/settings/data-export` — data export panel
+- [ ] `/dashboard/settings/app-icon` — PWA app identity preference
+- [ ] `/dashboard/settings/team-access` — Enterprise team roles, access scopes and audit
 
 ### Sections and embedded settings in the primary hub
 - [ ] Business information and contact details
@@ -39,6 +41,8 @@
 - `app/dashboard/settings/public-profile/public-profile-settings-card.tsx`
 - `app/dashboard/settings/enterprise-landing-page-settings-card.tsx`
 - `app/dashboard/settings/data-export/DataExportPanel.tsx`
+- `app/dashboard/settings/app-icon/settings.tsx`
+- `app/dashboard/settings/team-access/page.tsx`
 - `components/account/account-security-settings.tsx`
 - `components/dashboard/settings-amenities-panel.tsx`
 - `components/dashboard/settings-automatic-booking-panel.tsx`
@@ -94,7 +98,7 @@ No schema changes are planned for the visual/navigation work. Table-level and RL
 - [x] Add a stable anchor for the weekly schedule section.
 - [x] Verify embedded search targets and expand collapsed parent categories before navigation.
 - [x] Apply plan-aware visibility to multi-location and Enterprise integration search results.
-- [ ] Rebuild the settings landing page information architecture and desktop/mobile navigation.
+- [x] Add responsive category navigation with a desktop side rail, compact mobile grid, category anchors and selected-state feedback.
 - [x] Add shared settings page header, section, toggle-row and empty-state primitives.
 - [x] Standardize the service/professional availability controls on the multi-location settings page.
 - [x] Apply the shared page header to booking integrations, location booking and data export.
@@ -150,3 +154,20 @@ No schema changes are planned for the visual/navigation work. Table-level and RL
 
 - Standardized the two data-export actions on the shared settings section primitive while retaining the existing explicit data-safety confirmation, endpoint and export formats.
 - Standardized daily, weekly and monthly automatic-summary preferences on the shared touch-friendly settings toggle row without changing their values or save behaviour.
+
+
+## Progress update — complete redesign follow-up (2026-12-22)
+
+- Started a new continuation branch from the current `main`; the earlier PR #592 remains the baseline tranche and is not treated as completion.
+- Added a responsive category navigation rail to the existing settings hub: desktop side navigation, mobile two/four-column navigation, category anchors, active selection and automatic expansion of the selected accordion.
+- Kept the existing single settings page, staged global save, service/API calls, feature gates and destructive-action confirmation flow.
+- Improved muted text contrast in the settings hub and nested settings surfaces by moving low-contrast zinc-500/zinc-600 helper copy to zinc-400.
+- Increased the default shared switch target to 44×24 CSS px and improved the mobile navigation reorder controls to 44×44 CSS px.
+- Added accessible names to all switches in the booking rules section and made category/accordion, switch and loading motion respect reduced-motion preferences.
+- Standardized the PWA app-icon page with the shared settings header/section, selected-state semantics and accessible focus targets.
+- Aligned Enterprise team access with the shared settings header, improved low-contrast helper text, associated invitation/member controls with labels and exposed permission-matrix values to assistive technology.
+- Improved global settings search contrast and its clear-search touch target.
+- Standardized shared settings section/toggle primitives and minimum button heights across the main settings, account security, mobile navigation and Enterprise integration surfaces.
+- Added `scripts/qa/settings-experience-redesign.mjs` and wired it into the repository QA script.
+- No database migrations, API contracts, server actions, RLS policies or plan permissions were changed.
+- Remaining: runtime/mobile browser validation, WCAG contrast audit with computed rendered colours, and completion of the second CI run. Do not mark the overall task complete until these pass.

@@ -384,7 +384,7 @@ assert.ok(informationAccordionStart >= 0 && informationAccordionEnd > informatio
 assert.ok(appearanceAccordionStart > informationAccordionEnd, 'Appearance must be a top-level accordion outside Information.');
 assert.ok(appearanceAccordionEnd > appearanceAccordionStart, 'Appearance accordion must have a closing details element.');
 const appearanceAccordion = settingsPage.slice(appearanceAccordionStart, appearanceAccordionEnd);
-assert.match(appearanceAccordion, /<details data-settings-category className="settings-accordion/);
+assert.match(appearanceAccordion, /<details(?:\s+id="[^"]+")? data-settings-category className="settings-accordion/);
 assert.match(appearanceAccordion, /id="settings-appearance"/);
 assert.doesNotMatch(settingsPage, /data-settings-subcategory|settings-subaccordion/);
 assert.ok(appearanceAccordion.includes('Barbershop identity') && appearanceAccordion.includes('Identidade da barbearia'));

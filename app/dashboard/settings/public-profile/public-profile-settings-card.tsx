@@ -36,7 +36,7 @@ import {
 } from '@/lib/barbershops/amenities';
 
 const inputClass =
-  'min-h-11 rounded-xl border-white/10 bg-white/[0.04] text-zinc-100 placeholder:text-zinc-600';
+  'min-h-11 rounded-xl border-white/10 bg-white/[0.04] text-zinc-100 placeholder:text-zinc-400';
 
 export type PublicProfileSettingsDraft = {
   publicProfileEnabled: boolean;
@@ -483,11 +483,11 @@ export function PublicProfileSettingsCard({
             <h2 className="mt-1 text-lg font-semibold tracking-tight">
               {copy.pageTitle}
             </h2>
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-zinc-500">
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-zinc-400">
               {copy.pageDescription}
             </p>
           </div>
-          <span className="text-xs font-medium uppercase tracking-wide text-zinc-500">
+          <span className="text-xs font-medium uppercase tracking-wide text-zinc-400">
             {copy.plan[profile.plan]}
           </span>
         </header>
@@ -501,7 +501,7 @@ export function PublicProfileSettingsCard({
               <h2 id="public-page-visibility-title" className="text-sm font-semibold">
                 {copy.publicPageVisibility}
               </h2>
-              <p className="mt-1 text-xs leading-5 text-zinc-500">
+              <p className="mt-1 text-xs leading-5 text-zinc-400">
                 {copy.publicPageVisibilityDescription}
               </p>
               {!publicProfileEnabled && (
@@ -531,7 +531,7 @@ export function PublicProfileSettingsCard({
                 </h2>
                 <FeaturePlanBadge feature="directory_visibility" />
               </div>
-              <p className="mt-1 text-xs leading-5 text-zinc-500">
+              <p className="mt-1 text-xs leading-5 text-zinc-400">
                 {canDirectory
                   ? english
                     ? 'Choose whether customers can discover your barbershop in the public directory.'
@@ -539,7 +539,7 @@ export function PublicProfileSettingsCard({
                   : english
                     ? 'Your barbershop remains visible on the Free plan. Pro lets you hide it from directory results.'
                     : 'No plano Free, a tua barbearia aparece sempre no diretório. Com o Pro, podes ocultá-la dos resultados.'}
-                <span className="mt-1 block text-zinc-600">
+                <span className="mt-1 block text-zinc-400">
                   {english
                     ? 'This option is saved using the button at the top of Settings.'
                     : 'Esta opção é guardada pelo botão no topo das definições.'}
@@ -563,7 +563,7 @@ export function PublicProfileSettingsCard({
             <h2 id="public-basics-title" className="font-semibold">
               {copy.publicBasics}
             </h2>
-            <p className="mt-2 text-sm leading-6 text-zinc-500">
+            <p className="mt-2 text-sm leading-6 text-zinc-400">
               {copy.publicBasicsDescription}
             </p>
           </div>
@@ -609,7 +609,7 @@ export function PublicProfileSettingsCard({
                 placeholder="Corte, Barba, Degradê"
                 className={inputClass}
               />
-              <span className="text-xs text-zinc-600">{copy.tagsHint}</span>
+              <span className="text-xs text-zinc-400">{copy.tagsHint}</span>
             </label>
           </div>
         </section>
@@ -629,11 +629,11 @@ export function PublicProfileSettingsCard({
                   {copy.establishmentInfo}
                 </h2>
               </div>
-              <p className="mt-2 text-sm text-zinc-500">
+              <p className="mt-2 text-sm text-zinc-400">
                 {copy.amenitiesDescription}
               </p>
             </div>
-            <span className="text-xs text-zinc-600" aria-live="polite">
+            <span className="text-xs text-zinc-400" aria-live="polite">
               {copy.selectedCount(selectedCount)}
             </span>
           </div>
@@ -647,7 +647,7 @@ export function PublicProfileSettingsCard({
                 />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium">{copy.parking}</p>
-                  <p className="mt-1 text-xs text-zinc-500">
+                  <p className="mt-1 text-xs text-zinc-400">
                     {copy.parkingHint}
                   </p>
                   <select
@@ -682,7 +682,7 @@ export function PublicProfileSettingsCard({
                   className={`group flex min-h-14 min-w-0 items-center gap-3 border-b border-white/[.07] py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${checked ? 'text-emerald-100' : 'text-zinc-300 hover:text-zinc-100'}`}
                 >
                   <span
-                    className={`mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl border ${checked ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-300' : 'border-white/10 bg-white/[0.03] text-zinc-500'}`}
+                    className={`mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl border ${checked ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-300' : 'border-white/10 bg-white/[0.03] text-zinc-400'}`}
                   >
                     <Icon className="size-4" aria-hidden="true" />
                   </span>
@@ -696,7 +696,7 @@ export function PublicProfileSettingsCard({
                         />
                       )}
                     </span>
-                    <span className="mt-1 block text-xs leading-5 text-zinc-500">
+                    <span className="mt-1 block text-xs leading-5 text-zinc-400">
                       {description}
                     </span>
                   </span>
@@ -719,7 +719,7 @@ export function PublicProfileSettingsCard({
           </div>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="flex min-w-0 flex-1 items-center overflow-hidden rounded-lg border-b border-white/[.12] bg-transparent">
-              <span className="hidden shrink-0 px-3 text-xs text-zinc-600 md:inline">
+              <span className="hidden shrink-0 px-3 text-xs text-zinc-400 md:inline">
                 barbers.silentra.me/barbershops/
               </span>
               <Input
@@ -735,7 +735,7 @@ export function PublicProfileSettingsCard({
                 {copy.includedEnterprise}
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 text-xs text-zinc-600">
+              <span className="inline-flex items-center gap-1 text-xs text-zinc-400">
                 <Lock className="size-3" aria-hidden="true" />{' '}
                 {copy.exclusiveEnterprise}
               </span>
@@ -788,7 +788,7 @@ export function PublicProfileSettingsCard({
               </div>
             </div>
           ) : (
-            <div className="mt-4 inline-flex items-center gap-2 text-sm text-zinc-500">
+            <div className="mt-4 inline-flex items-center gap-2 text-sm text-zinc-400">
               <Lock className="size-4" aria-hidden="true" />{' '}
               {copy.advancedSeoEnterprise}
             </div>
@@ -818,10 +818,10 @@ export function PublicProfileSettingsCard({
                 className={inputClass}
                 placeholder="https://.../og-image.webp"
               />
-              <p className="text-xs text-zinc-600">{copy.ogRecommendation}</p>
+              <p className="text-xs text-zinc-400">{copy.ogRecommendation}</p>
             </div>
           ) : (
-            <div className="mt-4 inline-flex items-center gap-2 text-sm text-zinc-500">
+            <div className="mt-4 inline-flex items-center gap-2 text-sm text-zinc-400">
               <Lock className="size-4" aria-hidden="true" />{' '}
               {copy.ogImageEnterprise}
             </div>
@@ -840,7 +840,7 @@ export function PublicProfileSettingsCard({
               {copy.viewPage}
             </Link>
           ) : (
-            <span className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.02] px-4 text-sm text-zinc-500">
+            <span className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.02] px-4 text-sm text-zinc-400">
               <Lock className="size-4" aria-hidden="true" />{' '}
               {copy.publicPageDisabled}
             </span>

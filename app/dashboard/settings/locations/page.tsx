@@ -322,7 +322,7 @@ export default function LocationBookingAvailabilityPage() {
                     }
                   />
                   {availability.services.length === 0 ? (
-                    <p className="text-sm text-zinc-500">
+                    <p className="text-sm text-zinc-400">
                       {isEnglish ? 'No active services found.' : 'Não existem serviços ativos.'}
                     </p>
                   ) : (
@@ -340,7 +340,7 @@ export default function LocationBookingAvailabilityPage() {
                             className="size-4 accent-emerald-400"
                           />
                           <span className="min-w-0 flex-1 truncate">{service.name}</span>
-                          <span className="shrink-0 text-xs tabular-nums text-zinc-500">
+                          <span className="shrink-0 text-xs tabular-nums text-zinc-400">
                             {Number(service.duration ?? 0)} min
                           </span>
                         </label>
@@ -377,7 +377,7 @@ export default function LocationBookingAvailabilityPage() {
                     }
                   />
                   {availability.professionals.length === 0 ? (
-                    <p className="text-sm text-zinc-500">
+                    <p className="text-sm text-zinc-400">
                       {isEnglish ? 'No active professionals found.' : 'Não existem profissionais ativos.'}
                     </p>
                   ) : (
@@ -403,7 +403,7 @@ export default function LocationBookingAvailabilityPage() {
               </Card>
 
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-xs leading-5 text-zinc-500">
+                <p className="text-xs leading-5 text-zinc-400">
                   {isEnglish
                     ? 'Changes affect new public bookings. Existing appointments remain assigned to their saved location.'
                     : 'As alterações afetam novas marcações públicas. As marcações existentes mantêm a localização guardada.'}
