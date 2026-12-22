@@ -21,6 +21,7 @@ import { recordAppointmentActivity, recordAppointmentNotificationDelivery, summa
 
 const RATE_LIMIT = 8;
 const RATE_WINDOW_SECONDS = 10 * 60;
+const AGENDA_DO_VICTOR_BARBERSHOP_ID = 'f9cf1bca-22ec-4782-87ca-c338d51fc30d';
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const BIRTH_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
