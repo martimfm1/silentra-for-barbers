@@ -2067,6 +2067,8 @@ export function BookingDrawerCanonical({
                         </Button>
                       ) : null}
                     </div>
+                    {guestAvailabilityLoading ? <p className="text-xs text-zinc-400" role="status">{locale === 'pt' ? 'A verificar profissionais para os serviços do convidado…' : 'Checking professionals for the guest services…'}</p> : null}
+                    {guestAvailabilityError ? <p className="text-xs text-rose-300" role="alert">{locale === 'pt' ? 'Não encontrámos um profissional que faça todos estes serviços nesta localização.' : 'No professional was found for all these services at this location.'}</p> : null}
                     {guestServices.length > 0 ? (
                       <p className="text-xs text-zinc-400">
                         {locale === 'pt' ? `Convidado: ${guestServices.length} serviço(s) · ${guestServices.reduce((total, item) => total + Number(item.durationMinutes ?? 30), 0)} min · ${new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(guestServices.reduce((total, item) => total + Number(item.price ?? 0), 0))}` : `Guest: ${guestServices.length} service(s) · ${guestServices.reduce((total, item) => total + Number(item.durationMinutes ?? 30), 0)} min · ${new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'EUR' }).format(guestServices.reduce((total, item) => total + Number(item.price ?? 0), 0))}`}
