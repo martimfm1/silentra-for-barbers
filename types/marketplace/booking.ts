@@ -16,6 +16,7 @@ export interface MarketplaceProfessional {
   avatar_url?: string | null;
   role?: string;
   weekly_schedule?: WeeklySchedule;
+  acceptsMultipleServices?: boolean;
 }
 
 export interface MarketplaceBookingLocation {

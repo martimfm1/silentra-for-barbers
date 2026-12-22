@@ -1727,6 +1727,10 @@ export function BookingDrawerCanonical({
                         type="button"
                         aria-pressed={selected}
                         onClick={() => {
+                          if (!selectedServiceIds.includes(item.id) && professional?.acceptsMultipleServices === false && selectedServiceIds.length >= 1) {
+                            toast.error(locale === 'pt' ? 'Este profissional só aceita um serviço por marcação.' : 'This professional accepts only one service per booking.');
+                            return;
+                          }
                           if (!selectedServiceIds.includes(item.id) && selectedServiceIds.length >= 10) {
                             toast.error(locale === 'pt' ? 'Podes selecionar até 10 serviços por marcação.' : 'You can select up to 10 services per booking.');
                             return;
@@ -1743,11 +1747,11 @@ export function BookingDrawerCanonical({
                           setVerifiedDayAvailabilityKey(null);
                           cacheRef.current.clear();
                         }}
-                        className={`flex min-h-[76px] items-center justify-between gap-3 rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selected ? 'border-emerald-300/50 bg-emerald-300/[0.09]' : 'border-white/10 bg-white/[0.025] hover:border-white/20 hover:bg-white/[0.045]'}`}
+                        className={`flex min-h-[76px] items-center justify-between gap-3 rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selected ? 'border-emerald-300 bg-emerald-300/[0.16] shadow-[inset_0_0_0_1px_rgba(110,231,183,0.12)]' : 'border-zinc-700 bg-zinc-900/90 hover:border-zinc-500 hover:bg-zinc-800'}`}
                       >
                         <span className="min-w-0">
                           <span className="block truncate text-sm font-semibold text-zinc-100">{item.name}</span>
-                          <span className="mt-1 block text-xs text-zinc-400">
+                          <span className="mt-1 block text-xs text-zinc-300">
                             {item.durationMinutes} min{Number(item.bufferMinutes ?? 0) > 0 ? ` · + ${Number(item.bufferMinutes)} min ${locale === 'pt' ? 'preparação' : 'buffer'}` : ''}
                           </span>
                         </span>
@@ -1761,7 +1765,7 @@ export function BookingDrawerCanonical({
                     );
                   })}
                 </div>
-                <p className="mt-2 text-xs text-zinc-500">
+                <p className="mt-2 text-xs leading-relaxed text-zinc-300">
                   {locale === 'pt' ? 'Podes selecionar vários serviços. A duração e o preço total são atualizados automaticamente.' : 'You can select multiple services. Total duration and price update automatically.'}
                 </p>
               </div>
@@ -1855,6 +1859,12 @@ export function BookingDrawerCanonical({
                           aria-pressed={professional?.id === item.id}
                           onClick={() => {
                             setProfessional(item);
+                            if (item.acceptsMultipleServices === false && selectedServiceIds.length > 1) {
+                              const firstServiceId = selectedServiceIds[0];
+                              setSelectedServiceIds([firstServiceId]);
+                              setServiceId(firstServiceId);
+                              toast.info(locale === 'pt' ? 'Este profissional aceita apenas um serviço por marcação. Mantivemos o primeiro serviço.' : 'This professional accepts only one service per booking. We kept the first service.');
+                            }
                             setSelectedSlot(null);
                           }}
                           className={`flex min-h-16 items-center justify-between rounded-2xl border p-4 text-left transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${professional?.id === item.id ? (appearance === 'agenda' ? 'border-emerald-500/35 bg-emerald-50 text-[#173d30]' : 'border-emerald-400/40 bg-emerald-400/[0.08]') : appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#292929] hover:border-[#c5c5bb]' : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-white/20'}`}
@@ -2076,12 +2086,12 @@ export function BookingDrawerCanonical({
                   ) : slots.length ? (
                     <div className="space-y-4">
                       {recommendedSlot ? (
-                        <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.045] px-3 py-2.5">
+                        <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-300/40 bg-emerald-300/[0.12] px-3 py-3 shadow-[inset_0_0_0_1px_rgba(110,231,183,0.06)]">
                           <div className="min-w-0">
-                            <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">{locale === 'pt' ? 'Primeira disponibilidade' : 'Next available'}</p>
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-100">{locale === 'pt' ? 'Primeira disponibilidade' : 'Next available'}</p>
                             <p className="mt-0.5 text-sm font-semibold text-zinc-100">{recommendedSlot}</p>
                           </div>
-                          <button type="button" onClick={() => setSelectedSlot(recommendedSlot)} className="min-h-9 shrink-0 rounded-lg bg-emerald-600 px-3 text-xs font-semibold text-white shadow-sm shadow-emerald-900/10 transition hover:bg-emerald-700">
+                          <button type="button" onClick={() => setSelectedSlot(recommendedSlot)} className="min-h-10 shrink-0 rounded-lg bg-emerald-300 px-4 text-xs font-bold text-zinc-950 shadow-sm shadow-emerald-950/20 transition hover:bg-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950">
                             {locale === 'pt' ? 'Escolher' : 'Select'}
                           </button>
                         </div>
