@@ -90,9 +90,9 @@ async function POST__unobserved(request: Request) {
       const serviceIds = Array.isArray(item.serviceIds) ? item.serviceIds.map((id) => typeof id === 'string' ? id : '') : [];
       const professionalId = typeof item.professionalId === 'string' ? item.professionalId : '';
       const slot = typeof item.slot === 'string' ? item.slot.slice(0, 5) : '';
-      const customerName = normalizeText(item.customerName, 120);
-      const customerPhone = normalizeText(item.customerPhone, 30);
-      const customerEmail = normalizeText(item.customerEmail, 254)?.toLowerCase();
+      const customerName = normalizeText(item.customerName, 120) ?? '';
+      const customerPhone = normalizeText(item.customerPhone, 30) ?? '';
+      const customerEmail = normalizeText(item.customerEmail, 254)?.toLowerCase() ?? '';
       const customerBirthDate = typeof item.customerBirthDate === 'string' ? item.customerBirthDate.trim() : '';
       const customerMarketingEmailConsent = item.customerMarketingEmailConsent === true;
       return { serviceIds, professionalId, slot, customerName, customerPhone, customerEmail, customerBirthDate, customerMarketingEmailConsent };
