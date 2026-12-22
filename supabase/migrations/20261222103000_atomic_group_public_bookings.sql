@@ -147,9 +147,9 @@ begin
   select
     p_barbershop_id,
     v_group_id,
-    (member->>'id')::uuid,
+    (member.value->>'id')::uuid,
     member.ordinality::smallint
-  from pg_catalog.jsonb_array_elements(v_appointments) with ordinality as member;
+  from pg_catalog.jsonb_array_elements(v_appointments) with ordinality as member(value, ordinality);
 
   return pg_catalog.jsonb_build_object(
     'groupId', v_group_id,
