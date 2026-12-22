@@ -79,7 +79,8 @@ declare
   v_appointments jsonb := '[]'::jsonb;
 begin
   if p_barbershop_id is null
-    or jsonb_typeof(p_bookings) <> 'array'
+    or p_bookings is null
+    or jsonb_typeof(p_bookings) is distinct from 'array'
     or jsonb_array_length(p_bookings) <> 2 then
     raise exception using errcode = '22023', message = 'GROUP_BOOKING_PAYLOAD_INVALID';
   end if;
@@ -126,9 +127,11 @@ begin
     from pg_catalog.jsonb_array_elements(p_bookings) with ordinality as item(value, ordinality)
     order by item.ordinality
   loop
-    if jsonb_typeof(v_booking->'serviceIds') <> 'array'
-      or jsonb_array_length(v_booking->'serviceIds') < 1
-      or jsonb_array_length(v_booking->'serviceIds') > 10
+    if jsonb_typeof(v_booking) is distinct from 'object'
+      or v_booking->'serviceIds' is null
+      or jsonb_typeof(v_booking->'serviceIds') is distinct from 'array'
+      or coalesce(jsonb_array_length(v_booking->'serviceIds'), 0) < 1
+      or coalesce(jsonb_array_length(v_booking->'serviceIds'), 0) > 10
       or coalesce(v_booking->>'dateHour', '') = ''
       or coalesce(v_booking->>'primaryServiceId', '') = ''
       or coalesce(v_booking->>'customerName', '') = ''
