@@ -1,0 +1,349 @@
+import { createHmac } from 'node:crypto';
+import { NextResponse } from 'next/server';
+import { withApiObservability } from '@/lib/observability/api';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { getClientIp } from '@/lib/security/public-rate-limit';
+import { readJsonObject } from '@/lib/security/request-validation';
+import { getZonedWeekday, toZonedDateTimeUtc } from '@/lib/bookings/time-zone';
+import { isBeforeMinimumBookingNotice } from '@/lib/bookings/minimum-notice';
+import {
+  getDailySchedule,
+  isSlotWithinDailySchedule,
+  normalizeWeeklySchedule,
+} from '@/lib/scheduling/weekly-schedule';
+import { isSafePublicBookingDate, isValidTime, normalizeText, UUID_PATTERN } from '@/lib/validation';
+import { notifyBarbersOfNewBooking } from '@/lib/brevo/barber-booking-notification';
+import { sendBrevoEmail } from '@/lib/email/brevo';
+import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
+import { dispatchAppointmentAutomations } from '@/lib/automations/dispatch-appointment';
+import { recordAppointmentNotificationDelivery, classifyEmailDelivery, summarizeCustomerWebPushDelivery, unknownCustomerWebPushDelivery, noRecipientCustomerWebPushDelivery } from '@/lib/appointments/activity';
+
+const RATE_LIMIT = 8;
+const RATE_WINDOW_SECONDS = 10 * 60;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const BIRTH_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+type GroupMemberInput = {
+  serviceIds: unknown;
+  professionalId: unknown;
+  slot: unknown;
+  customerName: unknown;
+  customerPhone: unknown;
+  customerEmail: unknown;
+  customerBirthDate?: unknown;
+};
+
+function timeToMinutes(value: string) {
+  const [hours, minutes] = value.slice(0, 5).split(':').map(Number);
+  return hours * 60 + minutes;
+}
+
+function isValidBirthDate(value: string) {
+  if (!BIRTH_DATE_PATTERN.test(value)) return false;
+  const date = new Date(`${value}T12:00:00`);
+  return !Number.isNaN(date.getTime()) && date <= new Date() && date.getFullYear() >= 1900;
+}
+
+async function enforceRateLimit(request: Request, shopId: string) {
+  const secret = process.env.RATE_LIMIT_SECRET;
+  if (!secret || secret.length < 32) throw new Error('Public booking rate limiter unavailable.');
+  const key = createHmac('sha256', secret)
+    .update(`public-group-booking:${shopId}:${getClientIp(request)}`)
+    .digest('hex');
+  const admin = createAdminClient();
+  const { data, error } = await admin.rpc('consume_public_rate_limit', {
+    p_key: key,
+    p_limit: RATE_LIMIT,
+    p_window_seconds: RATE_WINDOW_SECONDS,
+  });
+  if (error) throw new Error('Public booking rate limiter unavailable.');
+  return data === true;
+}
+
+async function POST__unobserved(request: Request) {
+  try {
+    const parsed = await readJsonObject(request, {
+      maxBytes: 24 * 1024,
+      allowedKeys: ['shopId', 'locationId', 'date', 'arrangement', 'bookings'],
+    });
+    if (!parsed.ok) return parsed.response;
+    const payload = parsed.value;
+    const shopId = payload.shopId;
+    const locationId = payload.locationId;
+    const bookingDate = payload.date;
+    const arrangement = payload.arrangement;
+    const rawBookings = payload.bookings as GroupMemberInput[] | undefined;
+
+    if (
+      typeof shopId !== 'string' || !UUID_PATTERN.test(shopId) ||
+      (locationId !== undefined && locationId !== null && (typeof locationId !== 'string' || !UUID_PATTERN.test(locationId))) ||
+      typeof bookingDate !== 'string' || !isSafePublicBookingDate(bookingDate) ||
+      !['together', 'sequential'].includes(String(arrangement)) ||
+      !Array.isArray(rawBookings) || rawBookings.length !== 2
+    ) {
+      return NextResponse.json({ success: false, error: 'Os dados da marcação acompanhada são inválidos.' }, { status: 400 });
+    }
+
+    const bookings = rawBookings.map((item) => {
+      const serviceIds = Array.isArray(item.serviceIds) ? item.serviceIds.map((id) => typeof id === 'string' ? id : '') : [];
+      const professionalId = typeof item.professionalId === 'string' ? item.professionalId : '';
+      const slot = typeof item.slot === 'string' ? item.slot.slice(0, 5) : '';
+      const customerName = normalizeText(item.customerName, 120);
+      const customerPhone = normalizeText(item.customerPhone, 30);
+      const customerEmail = normalizeText(item.customerEmail, 254)?.toLowerCase();
+      const customerBirthDate = typeof item.customerBirthDate === 'string' ? item.customerBirthDate.trim() : '';
+      return { serviceIds, professionalId, slot, customerName, customerPhone, customerEmail, customerBirthDate };
+    });
+
+    for (const booking of bookings) {
+      if (
+        booking.serviceIds.length < 1 || booking.serviceIds.length > 10 ||
+        booking.serviceIds.some((id) => !UUID_PATTERN.test(id)) ||
+        new Set(booking.serviceIds).size !== booking.serviceIds.length ||
+        !booking.professionalId || !UUID_PATTERN.test(booking.professionalId) ||
+        !isValidTime(booking.slot) ||
+        !booking.customerName || !booking.customerPhone || !booking.customerEmail ||
+        !EMAIL_PATTERN.test(booking.customerEmail) ||
+        (booking.customerBirthDate && !isValidBirthDate(booking.customerBirthDate))
+      ) {
+        return NextResponse.json({ success: false, error: 'Confirma os serviços e os dados individuais de cada pessoa.' }, { status: 400 });
+      }
+    }
+
+    if (arrangement === 'together' && (
+      bookings[0].slot !== bookings[1].slot ||
+      bookings[0].professionalId === bookings[1].professionalId
+    )) {
+      return NextResponse.json({ success: false, error: 'Para marcações em simultâneo, escolhe a mesma hora e dois profissionais diferentes.' }, { status: 400 });
+    }
+
+    if (!(await enforceRateLimit(request, shopId))) {
+      return NextResponse.json({ success: false, error: 'Demasiadas tentativas de marcação. Tenta novamente dentro de alguns minutos.' }, { status: 429, headers: { 'Retry-After': String(RATE_WINDOW_SECONDS) } });
+    }
+
+    const admin = createAdminClient();
+    const [{ data: shop, error: shopError }, { data: effectivePlan, error: planError }] = await Promise.all([
+      admin.from('shops').select('barbershop_id,is_active,barbershops(name,address,weekly_schedule,opening_time,closing_time,lunch_start,lunch_end,closed_days,minimum_booking_notice_minutes,require_birth_date,phone)').eq('id', shopId).maybeSingle(),
+      admin.rpc('get_effective_billing_plan_for_barbershop', { p_barbershop_id: (await admin.from('shops').select('barbershop_id').eq('id', shopId).maybeSingle()).data?.barbershop_id ?? '' }),
+    ]);
+    if (shopError || !shop?.barbershop_id || !shop.is_active) {
+      return NextResponse.json({ success: false, error: 'Barbearia indisponível.' }, { status: 404 });
+    }
+    if (planError || effectivePlan !== 'pro') {
+      return NextResponse.json({ success: false, code: 'PRO_PLAN_REQUIRED', error: 'As marcações acompanhadas estão disponíveis nas páginas públicas Pro.' }, { status: 403 });
+    }
+    const barbershopId = shop.barbershop_id;
+    const shopRelation = Array.isArray(shop.barbershops) ? shop.barbershops[0] : shop.barbershops;
+
+    const { data: locations, error: locationsError } = await admin.from('locations')
+      .select('id,name,timezone,weekly_schedule,opening_time,closing_time,lunch_start,lunch_end,closed_days,minimum_booking_notice_minutes,public_visibility,booking_enabled,active')
+      .eq('parent_barbershop_id', barbershopId).eq('active', true);
+    if (locationsError) return NextResponse.json({ success: false, error: 'Não foi possível validar a localização.' }, { status: 503 });
+    const location = locationId ? (locations ?? []).find((item: any) => item.id === locationId && item.public_visibility !== false && item.booking_enabled !== false) : null;
+    if (locationId && !location) return NextResponse.json({ success: false, error: 'A localização selecionada não está disponível.' }, { status: 404 });
+    if (!locationId && (locations ?? []).filter((item: any) => item.public_visibility !== false && item.booking_enabled !== false).length > 1) {
+      return NextResponse.json({ success: false, code: 'BOOKING_LOCATION_REQUIRED', error: 'Escolhe primeiro a localização.' }, { status: 409 });
+    }
+    const selectedLocation = location ?? (locations ?? []).find((item: any) => item.public_visibility !== false && item.booking_enabled !== false) ?? null;
+    const timeZone = selectedLocation?.timezone || 'Europe/Lisbon';
+    const bookingRelation = selectedLocation ? { ...shopRelation, ...selectedLocation } : shopRelation;
+    const minimumNotice = Math.max(0, Math.min(43200, Number(bookingRelation?.minimum_booking_notice_minutes ?? 0)));
+    const weekday = getZonedWeekday(bookingDate, timeZone);
+    if (weekday === null) return NextResponse.json({ success: false, error: 'Data inválida.' }, { status: 400 });
+
+    const allServiceIds = [...new Set(bookings.flatMap((item) => item.serviceIds))];
+    const [{ data: serviceRows, error: servicesError }, { data: professionalRows, error: professionalsError }, { data: assignments, error: assignmentsError }, { data: blocks, error: blocksError }] = await Promise.all([
+      admin.from('services').select('id,name,price,duration,buffer_minutes,is_active').eq('barbershop_id', barbershopId).in('id', allServiceIds),
+      admin.from('professionals').select('id,name,active,weekly_schedule,buffer_minutes,accepts_multiple_services').eq('barbershop_id', barbershopId).in('id', bookings.map((item) => item.professionalId)),
+      admin.from('professional_service_assignments').select('professional_id,service_id').eq('barbershop_id', barbershopId).in('professional_id', bookings.map((item) => item.professionalId)),
+      admin.from('schedule_blocks').select('location_id,professional_id,start_time,end_time,reason').eq('barbershop_id', barbershopId).eq('date', bookingDate),
+    ]);
+    if (servicesError || professionalsError || assignmentsError || blocksError) {
+      return NextResponse.json({ success: false, error: 'Não foi possível validar os serviços e profissionais.' }, { status: 503 });
+    }
+    if ((serviceRows ?? []).length !== allServiceIds.length || (serviceRows ?? []).some((item: any) => item.is_active !== true)) {
+      return NextResponse.json({ success: false, error: 'Um dos serviços selecionados já não está disponível.' }, { status: 409 });
+    }
+    const serviceById = new Map((serviceRows ?? []).map((item: any) => [item.id, item]));
+    const professionalById = new Map((professionalRows ?? []).map((item: any) => [item.id, item]));
+    const assignmentsByProfessional = new Map<string, Set<string>>();
+    for (const assignment of assignments ?? []) {
+      const set = assignmentsByProfessional.get(assignment.professional_id) ?? new Set<string>();
+      set.add(assignment.service_id);
+      assignmentsByProfessional.set(assignment.professional_id, set);
+    }
+
+    const groupRpcBookings = [];
+    for (const booking of bookings) {
+      const professional = professionalById.get(booking.professionalId) as any;
+      if (!professional || professional.active !== true) return NextResponse.json({ success: false, error: 'Um dos profissionais já não está disponível.' }, { status: 409 });
+      const assigned = assignmentsByProfessional.get(booking.professionalId);
+      if (assigned?.size && booking.serviceIds.some((id) => !assigned.has(id))) {
+        return NextResponse.json({ success: false, error: 'Um dos profissionais não realiza todos os serviços escolhidos.' }, { status: 409 });
+      }
+      if (selectedLocation) {
+        const [{ data: professionalLocation }, { data: locationServiceRows }] = await Promise.all([
+          admin.from('professional_locations').select('id').eq('barbershop_id', barbershopId).eq('location_id', selectedLocation.id).eq('professional_id', booking.professionalId).eq('active', true).maybeSingle(),
+          admin.from('location_services').select('service_id').eq('barbershop_id', barbershopId).eq('location_id', selectedLocation.id).in('service_id', booking.serviceIds).eq('active', true),
+        ]);
+        if (!professionalLocation || (locationServiceRows ?? []).length !== booking.serviceIds.length) {
+          return NextResponse.json({ success: false, error: 'Um dos serviços ou profissionais não está disponível nesta localização.' }, { status: 409 });
+        }
+      }
+
+      const selectedServices = booking.serviceIds.map((id) => serviceById.get(id) as any);
+      const durationMinutes = Math.min(1440, selectedServices.reduce((total, item) => total + Math.max(1, Number(item.duration ?? 30)), 0));
+      const serviceBufferMinutes = Math.min(120, selectedServices.reduce((total, item) => total + Math.max(0, Number(item.buffer_minutes ?? 0)), 0));
+      const bufferMinutes = professional.buffer_minutes == null ? serviceBufferMinutes : Math.max(0, Math.min(120, Number(professional.buffer_minutes)));
+      const start = timeToMinutes(booking.slot);
+      const end = start + durationMinutes + bufferMinutes;
+      if (isBeforeMinimumBookingNotice(bookingDate, booking.slot, minimumNotice, new Date(), timeZone)) {
+        return NextResponse.json({ success: false, error: 'Um dos horários não respeita a antecedência mínima da barbearia.' }, { status: 409 });
+      }
+      const dateHour = toZonedDateTimeUtc(bookingDate, booking.slot, timeZone);
+      if (!dateHour) return NextResponse.json({ success: false, error: 'Um dos horários não existe neste fuso horário.' }, { status: 400 });
+      const schedule = normalizeWeeklySchedule(professional.weekly_schedule ?? bookingRelation?.weekly_schedule, bookingRelation);
+      const daySchedule = getDailySchedule(schedule, weekday);
+      if (daySchedule.day_off || !isSlotWithinDailySchedule(daySchedule, start, end)) {
+        return NextResponse.json({ success: false, error: 'Um dos horários está fora do horário de trabalho ou coincide com uma pausa.' }, { status: 409 });
+      }
+      const matchingBlock = (blocks ?? []).find((block: any) => {
+        if (block.location_id && selectedLocation && block.location_id !== selectedLocation.id && block.professional_id !== booking.professionalId) return false;
+        if (block.professional_id && block.professional_id !== booking.professionalId) return false;
+        if (!block.start_time || !block.end_time) return true;
+        return start < timeToMinutes(block.end_time) && end > timeToMinutes(block.start_time);
+      });
+      if (matchingBlock) return NextResponse.json({ success: false, error: matchingBlock.reason || 'Um dos horários está bloqueado.' }, { status: 409 });
+      groupRpcBookings.push({
+        serviceIds: booking.serviceIds,
+        primaryServiceId: booking.serviceIds[0],
+        professionalId: booking.professionalId,
+        dateHour: dateHour.toISOString(),
+        durationMinutes,
+        bufferMinutes,
+        customerName: booking.customerName,
+        customerPhone: booking.customerPhone,
+        customerEmail: booking.customerEmail,
+        customerBirthDate: booking.customerBirthDate || null,
+      });
+    }
+
+    if (arrangement === 'sequential' && bookings[0].professionalId === bookings[1].professionalId) {
+      const first = groupRpcBookings[0];
+      const second = groupRpcBookings[1];
+      const firstStart = new Date(first.dateHour).getTime();
+      const firstEnd = firstStart + (first.durationMinutes + first.bufferMinutes) * 60000;
+      if (new Date(second.dateHour).getTime() < firstEnd && new Date(first.dateHour).getTime() < new Date(second.dateHour).getTime() + (second.durationMinutes + second.bufferMinutes) * 60000) {
+        return NextResponse.json({ success: false, error: 'As marcações consecutivas do mesmo profissional não podem sobrepor-se.' }, { status: 409 });
+      }
+    }
+
+    const { data: groupResult, error: groupError } = await (admin as any).rpc('create_group_booking_atomic', {
+      p_barbershop_id: barbershopId,
+      p_location_id: selectedLocation?.id ?? null,
+      p_bookings: groupRpcBookings,
+    });
+    if (groupError || !groupResult?.groupId || !Array.isArray(groupResult?.appointments) || groupResult.appointments.length !== 2) {
+      const message = String(groupError?.message ?? '');
+      console.error('[API_GROUP_BOOKING_CREATE_ERROR]', groupError?.code ?? 'UNKNOWN');
+      const conflict = groupError?.code === '23P01' || groupError?.code === '23505' || message.includes('BOOKING_CONFLICT');
+      return NextResponse.json({ success: false, error: conflict ? 'Um dos horários acabou de ficar indisponível. Escolhe outra combinação.' : 'Não foi possível criar as duas marcações. Tenta novamente.' }, { status: conflict ? 409 : 503 });
+    }
+
+    const appointmentResults = [];
+    for (let index = 0; index < groupResult.appointments.length; index += 1) {
+      const appointment = groupResult.appointments[index];
+      const booking = bookings[index];
+      const selectedServices = booking.serviceIds.map((id) => serviceById.get(id) as any);
+      const serviceName = selectedServices.map((item) => item.name || 'Serviço').join(' + ');
+      const durationMinutes = groupRpcBookings[index].durationMinutes;
+      try {
+        await notifyBarbersOfNewBooking({
+          appointmentId: appointment.id,
+          barbershopId,
+          professionalId: booking.professionalId,
+          customerName: booking.customerName,
+          customerPhone: booking.customerPhone,
+          customerEmail: booking.customerEmail,
+          serviceName,
+          date: bookingDate,
+          time: booking.slot,
+          durationMinutes,
+          status: 'pending',
+        });
+      } catch (error) {
+        console.error('[GROUP_BOOKING_BARBER_NOTIFICATION_ERROR]', error instanceof Error ? error.name : 'UNKNOWN');
+      }
+      let emailStatus: 'accepted' | 'failed' | 'unknown' | 'no_recipient' = 'failed';
+      try {
+        const result = await sendBrevoEmail({
+          to: booking.customerEmail,
+          toName: booking.customerName,
+          senderName: shopRelation?.name || 'Barbearia',
+          subject: `Pedido de marcação recebido — ${shopRelation?.name || 'Barbearia'}`,
+          htmlContent: `<!doctype html><html lang="pt"><body style="font-family:Arial,sans-serif;line-height:1.6;color:#18181b"><h1>Recebemos o teu pedido de marcação</h1><p>Olá ${booking.customerName.replace(/[&<>"']/g, '')},</p><p>Recebemos o teu pedido para <strong>${serviceName.replace(/[&<>"']/g, '')}</strong> no dia <strong>${bookingDate}</strong> às <strong>${booking.slot}</strong>.</p><p>A marcação ainda não está confirmada. A barbearia irá analisar o pedido e receberás a confirmação quando for aceite.</p><p>Obrigado,<br>${(shopRelation?.name || 'Barbearia').replace(/[&<>"']/g, '')}</p></body></html>`,
+        });
+        emailStatus = result.success ? 'accepted' : 'failed';
+      } catch (error) {
+        emailStatus = 'unknown';
+        console.error('[GROUP_BOOKING_CUSTOMER_EMAIL_ERROR]', error instanceof Error ? error.name : 'UNKNOWN');
+      }
+      let pushDelivery = noRecipientCustomerWebPushDelivery();
+      try {
+        const pushResult = await sendWebPushToCustomerEmail(booking.customerEmail, {
+          title: 'Pedido recebido · ' + (shopRelation?.name || 'Barbearia'),
+          body: serviceName + ' · ' + bookingDate + ' às ' + booking.slot,
+          url: '/my-bookings',
+          tag: 'customer-booking-' + appointment.id,
+        });
+        pushDelivery = summarizeCustomerWebPushDelivery(pushResult);
+      } catch (error) {
+        pushDelivery = unknownCustomerWebPushDelivery();
+      }
+      await recordAppointmentNotificationDelivery(admin, {
+        barbershopId,
+        appointmentId: appointment.id,
+        channel: 'email',
+        type: 'booking_request',
+        provider: 'brevo',
+        status: emailStatus,
+        attemptedCount: 1,
+        sentCount: emailStatus === 'accepted' ? 1 : 0,
+        failedCount: emailStatus === 'failed' ? 1 : 0,
+        errorCode: emailStatus === 'failed' ? 'EMAIL_SEND_FAILED' : null,
+      });
+      await recordAppointmentNotificationDelivery(admin, {
+        barbershopId,
+        appointmentId: appointment.id,
+        channel: 'push',
+        type: 'booking_request',
+        provider: 'web_push',
+        status: pushDelivery.status,
+        attemptedCount: pushDelivery.attemptedCount,
+        sentCount: pushDelivery.sentCount,
+        failedCount: pushDelivery.failedCount,
+        subscriptionCount: pushDelivery.subscriptionCount,
+        errorCode: pushDelivery.errorCode,
+      });
+      void dispatchAppointmentAutomations('booking_created', {
+        appointmentId: appointment.id,
+        barbershopId,
+        manualEmail: booking.customerEmail,
+        manualName: booking.customerName,
+        serviceName,
+      });
+      appointmentResults.push({ id: appointment.id, status: 'pending', serviceName, date: bookingDate, time: booking.slot, professionalId: booking.professionalId });
+    }
+
+    return NextResponse.json({
+      success: true,
+      group: { id: groupResult.groupId, appointments: appointmentResults },
+      message: 'As duas marcações foram enviadas à barbearia para confirmação.',
+    });
+  } catch (error) {
+    console.error('[API_GROUP_BOOKING_ERROR]', error instanceof Error ? error.name : 'UNKNOWN');
+    return NextResponse.json({ success: false, error: 'Não foi possível criar as duas marcações. Tenta novamente.' }, { status: 500 });
+  }
+}
+
+export const POST = withApiObservability('/api/bookings/group', POST__unobserved);
