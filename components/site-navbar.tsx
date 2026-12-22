@@ -685,7 +685,7 @@ export function SiteNavbar() {
                 aria-label={
                   locale === 'pt' ? 'Navegação móvel' : 'Mobile navigation'
                 }
-                className="grid flex-1 content-start gap-2 sm:gap-3"
+                className="grid flex-1 content-stretch gap-2 sm:gap-3"
               >
                 {links.map((link, index) => {
                   const active = isActive(link.href);
