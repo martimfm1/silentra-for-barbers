@@ -71,7 +71,7 @@ type BookingReceipt = {
   status: 'pending' | 'scheduled';
   groupId?: string | null;
   appointmentIds?: string[];
-  appointments?: Array<{ id: string; serviceName: string; date: string; time: string }>;
+  appointments?: Array<{ id: string; serviceName: string; date: string; time: string; professionalId: string; durationMinutes: number; bufferMinutes: number }>;
 };
 function normalizeWhatsAppNumber(value: string): string {
   let digits = value.replace(/\D/g, '');
@@ -1589,7 +1589,7 @@ export function BookingDrawerCanonical({
         status: bookingData?.status === 'scheduled' || (groupAppointments.length === 2 && groupAppointments.every((item: any) => item?.status === 'scheduled')) ? 'scheduled' : 'pending',
         groupId: typeof responseData.group?.id === 'string' ? responseData.group.id : null,
         appointmentIds: groupAppointments.map((item: any) => item?.id).filter((id: unknown): id is string => typeof id === 'string'),
-        appointments: groupAppointments.map((item: any) => ({ id: String(item?.id ?? ''), serviceName: String(item?.serviceName ?? ''), date: String(item?.date ?? currentDay.dateStr), time: String(item?.time ?? '') })).filter((item: { id: string }) => item.id),
+        appointments: groupAppointments.map((item: any) => ({ id: String(item?.id ?? ''), serviceName: String(item?.serviceName ?? ''), date: String(item?.date ?? currentDay.dateStr), time: String(item?.time ?? ''), professionalId: String(item?.professionalId ?? ''), durationMinutes: Math.max(1, Number(item?.durationMinutes ?? 30)), bufferMinutes: Math.max(0, Math.min(120, Number(item?.bufferMinutes ?? 0))) })).filter((item: { id: string }) => item.id),
       });
       const paymentMethod = responseData.payment?.method ?? null;
       trackBookingCompleted(appearance, prepaymentActionSelected, paymentMethod);
@@ -1652,32 +1652,56 @@ export function BookingDrawerCanonical({
 
   function addBookingToCalendar() {
     if (!bookingConfirmed || !currentDay || !selectedSlot) return;
-    const start = toZonedDateTimeUtc(currentDay.dateStr, selectedSlot, selectedLocationTimeZone);
-    if (!start) return toast.error(locale === 'pt' ? 'Não foi possível preparar o evento de calendário.' : 'Could not prepare the calendar event.');
-    const end = new Date(start.getTime() + (serviceTotalDuration + effectiveProfessionalBuffer) * 60_000);
     const toIcsDate = (date: Date) => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
     const escapeIcs = (value: string) => value.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
-    const title = escapeIcs(selectedServices.map((item) => item.name).join(' + ') + ' — ' + (shop?.name ?? 'Barbershop'));
-    const description = escapeIcs((locale === 'pt' ? 'Profissional' : 'Professional') + ': ' + (professional?.name ?? '') + '\n' + (locale === 'pt' ? 'Cliente' : 'Customer') + ': ' + name.trim() + '\n' + (locale === 'pt' ? 'Referência' : 'Reference') + ': ' + (bookingReceipt?.id ?? ''));
+    const appointments = bookingReceipt?.appointments?.length
+      ? bookingReceipt.appointments
+      : [{
+          id: bookingReceipt?.id ?? crypto.randomUUID(),
+          serviceName: selectedServices.map((item) => item.name).join(' + '),
+          date: currentDay.dateStr,
+          time: selectedSlot,
+          professionalId: professional?.id ?? '',
+          durationMinutes: serviceTotalDuration,
+          bufferMinutes: effectiveProfessionalBuffer,
+        }];
+    const events = appointments.map((appointment, index) => {
+      const start = toZonedDateTimeUtc(appointment.date, appointment.time, selectedLocationTimeZone);
+      if (!start) return null;
+      const end = new Date(start.getTime() + (appointment.durationMinutes + appointment.bufferMinutes) * 60_000);
+      const assignedProfessional = [...professionals, ...guestProfessionals].find((item) => item.id === appointment.professionalId);
+      const customerName = index === 0 ? name.trim() : guestName.trim();
+      const description = escapeIcs(
+        (locale === 'pt' ? 'Profissional' : 'Professional') + ': ' + (assignedProfessional?.name ?? '') +
+        '\n' + (locale === 'pt' ? 'Cliente' : 'Customer') + ': ' + customerName +
+        '\n' + (locale === 'pt' ? 'Referência' : 'Reference') + ': ' + appointment.id,
+      );
+      return [
+        'BEGIN:VEVENT',
+        `UID:${appointment.id}@silentra.me`,
+        `DTSTAMP:${toIcsDate(new Date())}`,
+        `DTSTART:${toIcsDate(start)}`,
+        `DTEND:${toIcsDate(end)}`,
+        `SUMMARY:${escapeIcs(appointment.serviceName + ' — ' + (shop?.name ?? 'Barbershop'))}`,
+        `DESCRIPTION:${description}`,
+        'END:VEVENT',
+      ].join('\\r\\n');
+    }).filter((event): event is string => Boolean(event));
+    if (events.length !== appointments.length) {
+      return toast.error(locale === 'pt' ? 'Não foi possível preparar todos os eventos de calendário.' : 'Could not prepare every calendar event.');
+    }
     const ics = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
       'PRODID:-//Silentra//Booking//PT',
       'CALSCALE:GREGORIAN',
-      'BEGIN:VEVENT',
-      `UID:${bookingReceipt?.id ?? crypto.randomUUID()}@silentra.me`,
-      `DTSTAMP:${toIcsDate(new Date())}`,
-      `DTSTART:${toIcsDate(start)}`,
-      `DTEND:${toIcsDate(end)}`,
-      `SUMMARY:${title}`,
-      `DESCRIPTION:${description}`,
-      'END:VEVENT',
+      ...events,
       'END:VCALENDAR',
-    ].join('\r\n');
+    ].join('\\r\\n');
     const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = 'silentra-marcacao.ics';
+    anchor.download = 'silentra-marcacoes.ics';
     anchor.click();
     URL.revokeObjectURL(url);
   }
