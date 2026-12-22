@@ -81,7 +81,7 @@ async function POST__unobserved(request: Request) {
       (payload.locationId !== undefined && payload.locationId !== null && (typeof payload.locationId !== 'string' || !UUID_PATTERN.test(payload.locationId))) ||
       typeof bookingDate !== 'string' || !isSafePublicBookingDate(bookingDate) ||
       !['together', 'sequential'].includes(String(arrangement)) ||
-      !Array.isArray(rawBookings) || rawBookings.length !== 2
+      !Array.isArray(rawBookings) || rawBookings.length !== 2 || rawBookings.some((item) => !item || typeof item !== 'object' || Array.isArray(item))
     ) {
       return NextResponse.json({ success: false, error: 'Os dados da marcação acompanhada são inválidos.' }, { status: 400 });
     }
