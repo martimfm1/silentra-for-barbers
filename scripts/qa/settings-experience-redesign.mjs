@@ -124,7 +124,7 @@ assert.match(teamAccess, /data\.canManageRoles/);
 assert.match(teamAccess, /data\.canManageInvites/);
 assert.match(teamAccess, /data\.canViewAudit/);
 assert.match(teamAccess, /\/api\/enterprise\/team\/access/);
-assert.match(teamAccess, /scope=\{scope\}/);
+assert.match(teamAccess, /initialScope=\{scope\?\.scope_type/);
 
 // Destructive account actions still require password, CAPTCHA and email code.
 assert.match(settings, /deleteCaptchaToken/);
