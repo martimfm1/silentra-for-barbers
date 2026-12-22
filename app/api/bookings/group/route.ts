@@ -118,6 +118,18 @@ async function POST__unobserved(request: Request) {
       return NextResponse.json({ success: false, error: 'Para marcações em simultâneo, escolhe a mesma hora e dois profissionais diferentes.' }, { status: 400 });
     }
 
+    const idempotencyKey = request.headers.get('idempotency-key')?.trim() ?? '';
+    if (!UUID_PATTERN.test(idempotencyKey)) {
+      return NextResponse.json({ success: false, code: 'IDEMPOTENCY_KEY_REQUIRED', error: 'Atualiza a página e tenta novamente.' }, { status: 400 });
+    }
+    const idempotencySecret = process.env.RATE_LIMIT_SECRET;
+    if (!idempotencySecret || idempotencySecret.length < 32) {
+      return NextResponse.json({ success: false, error: 'O serviço de marcações está temporariamente indisponível.' }, { status: 503 });
+    }
+    const requestFingerprint = createHmac('sha256', idempotencySecret)
+      .update(JSON.stringify({ shopId, locationId: requestedLocationId, bookingDate, arrangement, bookings }))
+      .digest('hex');
+
     if (!(await enforceRateLimit(request, shopId))) {
       return NextResponse.json({ success: false, error: 'Demasiadas tentativas de marcação. Tenta novamente dentro de alguns minutos.' }, { status: 429, headers: { 'Retry-After': String(RATE_WINDOW_SECONDS) } });
     }
@@ -255,16 +267,19 @@ async function POST__unobserved(request: Request) {
       p_barbershop_id: barbershopId,
       p_location_id: selectedLocation?.id ?? null,
       p_bookings: groupRpcBookings,
+      p_idempotency_key: idempotencyKey,
+      p_request_hash: requestFingerprint,
     });
     if (groupError || !groupResult?.groupId || !Array.isArray(groupResult?.appointments) || groupResult.appointments.length !== 2) {
       const message = String(groupError?.message ?? '');
       console.error('[API_GROUP_BOOKING_CREATE_ERROR]', groupError?.code ?? 'UNKNOWN');
-      const conflict = groupError?.code === '23P01' || groupError?.code === '23505' || message.includes('BOOKING_CONFLICT');
-      return NextResponse.json({ success: false, error: conflict ? 'Um dos horários acabou de ficar indisponível. Escolhe outra combinação.' : 'Não foi possível criar as duas marcações. Tenta novamente.' }, { status: conflict ? 409 : 503 });
+      const idempotencyConflict = message.includes('GROUP_BOOKING_IDEMPOTENCY_CONFLICT');
+      const conflict = idempotencyConflict || groupError?.code === '23P01' || groupError?.code === '23505' || message.includes('BOOKING_CONFLICT');
+      return NextResponse.json({ success: false, code: idempotencyConflict ? 'IDEMPOTENCY_KEY_CONFLICT' : undefined, error: idempotencyConflict ? 'Esta tentativa já foi utilizada com dados diferentes. Atualiza a página e tenta novamente.' : conflict ? 'Um dos horários acabou de ficar indisponível. Escolhe outra combinação.' : 'Não foi possível criar as duas marcações. Tenta novamente.' }, { status: conflict ? 409 : 503 });
     }
 
     const appointmentResults = [];
-    for (let index = 0; index < groupResult.appointments.length; index += 1) {
+    if (groupResult.replayed !== true) for (let index = 0; index < groupResult.appointments.length; index += 1) {
       const appointment = groupResult.appointments[index];
       const booking = bookings[index];
       const selectedServices = booking.serviceIds.map((id) => serviceById.get(id) as any);
