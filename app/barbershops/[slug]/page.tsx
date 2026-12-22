@@ -470,6 +470,7 @@ export default async function BarbershopPage({
           preselectedLocationId={preselectedLocationId}
           embedMode={embedMode}
           embedAppearance={embedAppearance}
+          agendaHeroLayout={profile.plan === 'pro'}
         />
       </>
     );

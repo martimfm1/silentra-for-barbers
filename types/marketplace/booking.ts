@@ -17,6 +17,8 @@ export interface MarketplaceProfessional {
   role?: string;
   weekly_schedule?: WeeklySchedule;
   acceptsMultipleServices?: boolean;
+  /** Optional per-professional capacity buffer, in minutes. */
+  bufferMinutes?: number | null;
 }
 
 export interface MarketplaceBookingLocation {
@@ -63,6 +65,8 @@ export interface BookingDrawerProps {
   /** Location selected by a direct public location URL. */
   preselectedLocationId?: string | null;
   appearance?: 'default' | 'agenda';
+  /** Independent light/dark color scheme for Pro public booking pages. */
+  colorScheme?: 'light' | 'dark';
   /** Hide configured weekly days off from the selectable calendar. */
   hideClosedDays?: boolean;
   /** Whether public booking requires the customer's date of birth. */

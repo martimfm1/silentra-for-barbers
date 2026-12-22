@@ -1198,36 +1198,35 @@ const checks = [
       source.includes('requireBirthDate={false}'),
   },
   {
-    name: 'Agenda do Victor desktop hero darkens the uploaded banner and places services beside the title without a booking badge',
+    name: 'Agenda do Victor desktop hero uses the uploaded banner, dark overlay and service selection layout',
     file: 'app/barbershops/[slug]/pro-booking-page.tsx',
     test: (source) =>
       source.includes('agendaHeroLayout?: boolean') &&
-      source.includes('agendaHeroLayout = false') &&
+      source.includes('agendaHeroLayout = true') &&
       source.includes('hidden min-h-dvh') &&
       source.includes('bg-cover bg-center') &&
       source.includes('rgba(0,0,0,.84)') &&
       source.includes('grid-cols-[minmax(0,.88fr)_minmax(520px,1.12fr)]') &&
       source.includes('Escolhe o teu serviço') &&
       source.includes('Choose your service') &&
-      !source.includes('Agendamento online') &&
-      !source.includes('Online booking') &&
       source.includes('onClick={() => openBooking(service.id)}') &&
       source.includes('<BookingDrawer'),
   },
   {
-    name: 'Agenda do Victor mobile restores the centered banner and light overlapping services card',
+    name: 'Agenda do Victor mobile uses a centered banner and overlapping light service card with theme support',
     file: 'app/barbershops/[slug]/pro-booking-page.tsx',
     test: (source) =>
-      source.includes('lg:bg-[#09090b]') &&
+      source.includes('data-pro-booking-theme={agendaHeroLayout ? pageTheme : undefined}') &&
+      source.includes('data-pro-booking-theme="light"') &&
+      source.includes('data-pro-booking-theme="dark"') &&
       source.includes('lg:hidden') &&
       source.includes('min-h-[250px]') &&
       source.includes('items-center justify-center') &&
       source.includes('text-center') &&
       source.includes('max-w-3xl') &&
       source.includes('-mt-7') &&
-      source.includes('bg-white') &&
+      source.includes('pro-booking-card') &&
       source.includes("t('proBookingPage.eyebrow')") &&
-      source.includes("t('proBookingPage.title')") &&
       source.includes("t('proBookingPage.services')"),
   },
   {
@@ -1529,24 +1528,22 @@ const checks = [
       source.includes('SILENTRA'),
   },
   {
-    name: 'Shared Silentra loading uses the responsive scissors animation and reduced-motion support',
+    name: 'Shared Silentra loading provides accessible reusable skeleton placeholders',
     file: 'components/ui/silentra-loading.tsx',
     test: (source) =>
-      source.includes('sl-scissors') &&
-      source.includes('sl-cut-a') &&
-      source.includes('sl-compact') &&
-      source.includes('prefers-reduced-motion: reduce') &&
-      source.includes('SILENTRA') &&
-      source.includes('FOR BARBERS') &&
-      source.includes('aria-busy="true"'),
+      source.includes('silentra-skeleton-shimmer') &&
+      source.includes('function Placeholder') &&
+      source.includes('role="status"') &&
+      source.includes('aria-busy="true"') &&
+      source.includes("variant==='compact'") &&
+      source.includes('min-h-[65vh]'),
   },
   {
-    name: 'Global route loading uses the shared Silentra scissors animation',
+    name: 'Global route loading renders the route-specific responsive page skeleton',
     file: 'app/loading.tsx',
     test: (source) =>
-      source.includes(
-        "import { SilentraLoading } from '@/components/ui/silentra-loading'",
-      ) && source.includes('<SilentraLoading />'),
+      source.includes("import { RouteSkeleton } from '@/components/ui/route-skeleton'") &&
+      source.includes('<RouteSkeleton />'),
   },
   {
     name: 'Dashboard loading skeletons reuse the compact Silentra scissors animation',
@@ -1559,12 +1556,11 @@ const checks = [
       source.includes('<HeaderSkeleton />'),
   },
   {
-    name: 'Dashboard route loading uses the full-screen Silentra animation',
+    name: 'Dashboard route loading renders the dashboard home skeleton',
     file: 'app/dashboard/loading.tsx',
     test: (source) =>
-      source.includes(
-        "import { SilentraLoading } from '@/components/ui/silentra-loading'",
-      ) && source.includes('<SilentraLoading variant="dashboard" />'),
+      source.includes("import { DashboardHomeSkeleton } from '@/app/dashboard/_components/dashboard-skeleton'") &&
+      source.includes('<DashboardHomeSkeleton />'),
   },
   {
     name: 'Onboarding route loading uses the shared Silentra scissors loader',
@@ -1685,14 +1681,14 @@ const checks = [
       source.includes('Esta conta já está associada a uma barbearia.'),
   },
   {
-    name: 'Public booking time-slot lookup distinguishes loading, empty and retryable errors',
+    name: 'Public booking time-slot lookup distinguishes loading, available, empty and retryable states',
     file: 'app/barbershops/components/booking-drawer-canonical.tsx',
     test: (source) => {
       const normalized = source.replace(/\s+/g, ' ');
       return (
         normalized.includes('loadingAvailability ? (') &&
         normalized.includes('role="status" aria-live="polite"') &&
-        normalized.includes(') : slots.length ? (') &&
+        normalized.includes(') : slotsForSelection.length ? (') &&
         normalized.includes('selectedDayClosed') &&
         normalized.includes("t('bookingDrawer.noSlots')") &&
         normalized.includes(".catch((reason) => {") &&
@@ -1700,8 +1696,8 @@ const checks = [
         normalized.includes('setError(') &&
         normalized.includes('setLoadingAvailability(false)') &&
         normalized.includes('role="alert"') &&
-        normalized.includes('onClick={() => { setError(\'\'); if (step < 5) setRetryKey((value) => value + 1); else setStep(4); }}') &&
-        normalized.includes("t('bookingDrawer.retry')")
+        normalized.includes("t('bookingDrawer.retry')") &&
+        normalized.includes('setRetryKey((value) => value + 1)')
       );
     },
   },
@@ -1782,6 +1778,41 @@ const checks = [
         normalized.includes('aria-busy=\"true\"')
       );
     },
+  },
+
+  {
+    name: 'Pro companion booking keeps each customer separate and offers smart service suggestions',
+    file: 'app/barbershops/components/booking-drawer-canonical.tsx',
+    test: (source) =>
+      source.includes('Estás acompanhado?') &&
+      source.includes('Serviços do convidado') &&
+      source.includes('Sugestão:') &&
+      source.includes('Dados do convidado') &&
+      source.includes("bookingArrangement === 'together'") &&
+      source.includes("bookingArrangement === 'sequential'") &&
+      source.includes("'/api/bookings/group'"),
+  },
+  {
+    name: 'Companion booking validates both customers and creates both appointments through an idempotent atomic API',
+    file: 'app/api/bookings/group/route.ts',
+    test: (source) =>
+      source.includes("get_effective_billing_plan_for_barbershop") &&
+      source.includes("create_group_booking_atomic") &&
+      source.includes("idempotency-key") &&
+      source.includes("isBeforeMinimumBookingNotice") &&
+      source.includes('notifyBarbersOfNewBooking') &&
+      source.includes('recordAppointmentActivity'),
+  },
+  {
+    name: 'Atomic companion booking migration groups appointments with tenant-scoped RLS and replay protection',
+    file: 'supabase/migrations/20261222103000_atomic_group_public_bookings.sql',
+    test: (source) =>
+      source.includes('create table if not exists public.appointment_groups') &&
+      source.includes('create table if not exists public.appointment_group_members') &&
+      source.includes('create or replace function public.create_group_booking_atomic') &&
+      source.includes('pg_advisory_xact_lock') &&
+      source.includes('GROUP_BOOKING_IDEMPOTENCY_CONFLICT') &&
+      source.includes('private.has_barbershop_permission'),
   },
 ];
 let failed = 0;

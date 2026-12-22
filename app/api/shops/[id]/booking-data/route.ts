@@ -555,6 +555,7 @@ async function GET__unobserved(
         ? normalizeWeeklySchedule(professional.weekly_schedule)
         : shopSchedule,
       acceptsMultipleServices: professional.accepts_multiple_services !== false,
+      bufferMinutes: professional.buffer_minutes == null ? null : Math.max(0, Math.min(120, Number(professional.buffer_minutes))),
     }));
     const professionalSchedules = new Map<string, ReturnType<typeof normalizeWeeklySchedule>>();
     for (const professional of professionalsData) {
