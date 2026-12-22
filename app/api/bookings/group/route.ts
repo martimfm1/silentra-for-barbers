@@ -323,7 +323,8 @@ async function POST__unobserved(request: Request) {
       const durationMinutes = groupRpcBookings[index].durationMinutes;
       if (groupResult.replayed !== true) {
         try {
-          await notifyBarbersOfNewBooking({
+          try {
+            await notifyBarbersOfNewBooking({
             appointmentId: appointment.id,
             barbershopId,
             professionalId: booking.professionalId,
@@ -433,6 +434,9 @@ async function POST__unobserved(request: Request) {
           manualName: booking.customerName,
           serviceName,
         });
+          } catch (error) {
+            console.error('[GROUP_BOOKING_SIDE_EFFECTS_ERROR]', error instanceof Error ? error.name : 'UNKNOWN');
+          }
       }
       appointmentResults.push({ id: appointment.id, status: appointment.status ?? 'pending', serviceName, date: bookingDate, time: booking.slot, professionalId: booking.professionalId, durationMinutes, bufferMinutes: groupRpcBookings[index].bufferMinutes });
     }
