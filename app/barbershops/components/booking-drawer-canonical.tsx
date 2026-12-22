@@ -2048,7 +2048,14 @@ export function BookingDrawerCanonical({
                       {services.map((item) => {
                         const selected = guestServiceIds.includes(item.id);
                         return (
-                          <button key={item.id} type="button" aria-pressed={selected} onClick={() => setGuestServiceIds((current) => selected ? current.filter((id) => id !== item.id) : current.length < 10 ? [...current, item.id] : current)} className={`flex min-h-14 items-center justify-between gap-3 rounded-xl border px-3 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selected ? 'border-emerald-300/50 bg-emerald-300/[0.09]' : 'border-white/10 bg-white/[0.025] hover:border-white/20'}`}>
+                          <button key={item.id} type="button" aria-pressed={selected} onClick={() => setGuestServiceIds((current) => {
+                            if (selected) return current.filter((id) => id !== item.id);
+                            if (current.length >= 10) {
+                              toast.error(locale === 'pt' ? 'Podes selecionar até 10 serviços para o convidado.' : 'You can select up to 10 services for the guest.');
+                              return current;
+                            }
+                            return [...current, item.id];
+                          })} className={`flex min-h-14 items-center justify-between gap-3 rounded-xl border px-3 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selected ? 'border-emerald-300/50 bg-emerald-300/[0.09]' : 'border-white/10 bg-white/[0.025] hover:border-white/20'}`}>
                             <span className="min-w-0">
                               <span className="block truncate text-sm font-medium text-zinc-100">{item.name}</span>
                               <span className="text-xs text-zinc-500">{item.durationMinutes} min</span>
@@ -2066,7 +2073,14 @@ export function BookingDrawerCanonical({
                         {locale === 'pt' ? 'Repetir os meus serviços' : 'Repeat my services'}
                       </Button>
                       {suggestedGuestService ? (
-                        <Button type="button" size="sm" variant="outline" onClick={() => setGuestServiceIds((current) => current.includes(suggestedGuestService.id) ? current : [...current, suggestedGuestService.id])}>
+                        <Button type="button" size="sm" variant="outline" onClick={() => setGuestServiceIds((current) => {
+                          if (current.includes(suggestedGuestService.id)) return current;
+                          if (current.length >= 10) {
+                            toast.error(locale === 'pt' ? 'Podes selecionar até 10 serviços para o convidado.' : 'You can select up to 10 services for the guest.');
+                            return current;
+                          }
+                          return [...current, suggestedGuestService.id];
+                        })}>
                           {locale === 'pt' ? `Sugestão: ${suggestedGuestService.name}` : `Suggested: ${suggestedGuestService.name}`}
                         </Button>
                       ) : null}
