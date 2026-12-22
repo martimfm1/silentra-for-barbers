@@ -268,7 +268,6 @@ async function POST__unobserved(request: Request) {
       const firstStart = new Date(first.dateHour).getTime();
       const firstEnd = firstStart + (first.durationMinutes + first.bufferMinutes) * 60000;
       const secondStart = new Date(second.dateHour).getTime();
-      const secondEnd = secondStart + (second.durationMinutes + second.bufferMinutes) * 60000;
       if (secondStart < firstEnd) {
         return NextResponse.json({ success: false, error: 'A segunda marcação tem de começar depois de terminar a primeira e o intervalo do profissional.' }, { status: 409 });
       }
