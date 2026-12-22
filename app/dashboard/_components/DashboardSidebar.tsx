@@ -823,7 +823,7 @@ export function DashboardSidebar() {
       <AnimatePresence>
         {moreOpen ? (
           <motion.div
-            className="fixed inset-0 z-[60] pointer-events-none"
+            className="pointer-events-auto fixed inset-0 z-[60] bg-zinc-950/96 backdrop-blur-2xl"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.15 } }}
@@ -831,15 +831,16 @@ export function DashboardSidebar() {
             <motion.div
               id="dashboard-more-panel"
               ref={moreDialogRef}
-              role="region"
+              role="dialog"
+              aria-modal="true"
               aria-label={locale === 'en' ? 'Dashboard sections' : 'Secções da dashboard'}
               initial={motionEnabled ? { opacity: 0, y: 18, scale: 0.98 } : false}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={motionEnabled ? { opacity: 0, y: 10, scale: 0.985 } : undefined}
               transition={motionEnabled ? { duration: 0.3, ease: [0.16, 1, 0.3, 1] } : { duration: 0 }}
-              className="pointer-events-auto absolute inset-x-2 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] mx-auto flex max-h-[min(68vh,38rem)] max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-zinc-950/95 shadow-[0_18px_60px_rgba(0,0,0,0.52)] backdrop-blur-xl sm:inset-x-4"
+              className="pointer-events-auto absolute inset-0 flex h-[100dvh] min-h-[100svh] w-full max-w-none flex-col overflow-hidden bg-zinc-950 text-white"
             >
-              <div className="flex shrink-0 items-center justify-between border-b border-white/8 px-4 py-3">
+              <div className="flex shrink-0 items-center justify-between border-b border-white/[0.08] px-5 pb-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-8 lg:px-12">
                 <div className="min-w-0">
                   <h2 className="text-sm font-semibold text-white">
                     {locale === 'en' ? 'Dashboard sections' : 'Secções da dashboard'}
@@ -857,8 +858,8 @@ export function DashboardSidebar() {
                   <X className="size-5" aria-hidden="true" />
                 </button>
               </div>
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 sm:p-4">
-                <div className="grid gap-3 sm:grid-cols-2">
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-8 sm:py-7 lg:px-12">
+                <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                   {morePrimaryItems.length > 0 ? (
                     <section className="min-w-0">
                       {sectionTitle('Principal', 'Main')}
