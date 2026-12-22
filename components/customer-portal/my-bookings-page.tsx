@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
   Calendar,
@@ -196,6 +197,7 @@ export function MyBookingsPage({
 }: {
   initialEmail?: string;
 }) {
+  const router = useRouter();
   const [email, setEmail] = useState(initialEmail);
   const [code, setCode] = useState('');
   const [step, setStep] = useState<'email' | 'code'>('email');
@@ -306,11 +308,16 @@ export function MyBookingsPage({
           cache: 'no-store',
         });
         const sessionData = await sessionResponse.json().catch(() => ({}));
+<<<<<<< HEAD
         if (
           sessionResponse.status === 403 &&
           sessionData.code === 'MFA_REQUIRED'
         ) {
           window.location.assign('/auth/mfa?next=%2Fmy-bookings');
+=======
+        if (sessionResponse.status === 403 && sessionData.code === 'MFA_REQUIRED') {
+          router.push('/auth/mfa?next=%2Fmy-bookings');
+>>>>>>> 23b837156f895534ca2ff6844c142ce3ae38f7ce
           return true;
         }
         if (sessionResponse.ok) {
@@ -390,7 +397,7 @@ export function MyBookingsPage({
       if (!response.ok) throw new Error(data.error || copy('invalidCode'));
       setCode('');
       if (data.mfaRequired) {
-        window.location.assign('/auth/mfa?next=%2Fmy-bookings');
+        router.push('/auth/mfa?next=%2Fmy-bookings');
         return;
       }
       const sessionResponse = await fetch('/api/customer-portal/session', {
@@ -398,11 +405,16 @@ export function MyBookingsPage({
         cache: 'no-store',
       });
       const sessionData = await sessionResponse.json().catch(() => ({}));
+<<<<<<< HEAD
       if (
         sessionResponse.status === 403 &&
         sessionData.code === 'MFA_REQUIRED'
       ) {
         window.location.assign('/auth/mfa?next=%2Fmy-bookings');
+=======
+      if (sessionResponse.status === 403 && sessionData.code === 'MFA_REQUIRED') {
+        router.push('/auth/mfa?next=%2Fmy-bookings');
+>>>>>>> 23b837156f895534ca2ff6844c142ce3ae38f7ce
         return;
       }
       if (!sessionResponse.ok)

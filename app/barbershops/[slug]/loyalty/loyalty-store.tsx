@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+<<<<<<< HEAD
 import {
   FormEvent,
   useCallback,
@@ -9,6 +10,10 @@ import {
   useRef,
   useState,
 } from 'react';
+=======
+import { useRouter } from 'next/navigation';
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+>>>>>>> 23b837156f895534ca2ff6844c142ce3ae38f7ce
 import QRCode from 'qrcode';
 import {
   Copy,
@@ -71,9 +76,11 @@ function formatRemaining(expiresAt: string): string {
 }
 
 export default function LoyaltyStore({ slug, shopName }: Props) {
+  const router = useRouter();
+
   function redirectToMfa() {
     const nextPath = window.location.pathname + window.location.search;
-    window.location.assign('/auth/mfa?next=' + encodeURIComponent(nextPath));
+    router.push('/auth/mfa?next=' + encodeURIComponent(nextPath));
   }
 
   const [authenticated, setAuthenticated] = useState(false);
