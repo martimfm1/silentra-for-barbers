@@ -90,7 +90,7 @@ export default function ProBookingPage({
   embedMode = false,
   embedAppearance,
   hideClosedDays = false,
-  agendaHeroLayout = false,
+  agendaHeroLayout = true,
 }: ProBookingPageProps) {
   const { t, locale } = useLanguage();
   const [pageTheme, setPageTheme] = useState<'light' | 'dark'>('light');
@@ -275,11 +275,9 @@ export default function ProBookingPage({
     <main
       data-pro-booking-theme={pageTheme}
       className={
-        agendaHeroLayout
-          ? 'relative min-h-dvh overflow-x-clip bg-[#f7f7f5] text-[#171717] lg:bg-[#09090b] lg:text-white'
-          : pageTheme === 'light'
-            ? 'relative silentra-page-shell min-h-screen overflow-x-clip bg-[#f7f7f5] text-[#171717]'
-            : 'relative silentra-page-shell min-h-screen overflow-x-clip bg-[#09090b] text-zinc-50'
+        pageTheme === 'light'
+          ? 'relative silentra-page-shell min-h-screen overflow-x-clip bg-[#f7f7f5] text-[#171717]'
+          : 'relative silentra-page-shell min-h-screen overflow-x-clip bg-[#09090b] text-zinc-50'
       }
     >
       <style jsx global>{`
@@ -297,25 +295,19 @@ export default function ProBookingPage({
         [data-pro-booking-theme="light"] .pro-booking-card .text-zinc-500 { color: #777770 !important; }
         [data-pro-booking-theme="light"] .pro-booking-card button { background: #171717 !important; color: #fff !important; border-color: #171717 !important; }
         [data-pro-booking-theme="light"] .pro-booking-card button:hover { background: #333 !important; }
+        [data-pro-booking-theme="dark"] .pro-booking-card { background: #101013 !important; border-color: #29292e !important; color: #f4f4f5 !important; }
+        [data-pro-booking-theme="dark"] .pro-booking-card [class*="border-[#ededeb]"],
+        [data-pro-booking-theme="dark"] .pro-booking-card [class*="border-[#e8e7e2]"] { border-color: #29292e !important; }
+        [data-pro-booking-theme="dark"] .pro-booking-card [class*="text-[#222]"],
+        [data-pro-booking-theme="dark"] .pro-booking-card [class*="text-[#171717]"] { color: #f4f4f5 !important; }
+        [data-pro-booking-theme="dark"] .pro-booking-card [class*="text-[#777"],
+        [data-pro-booking-theme="dark"] .pro-booking-card [class*="text-[#8a8a"],
+        [data-pro-booking-theme="dark"] .pro-booking-card [class*="text-[#9696"],
+        [data-pro-booking-theme="dark"] .pro-booking-card [class*="text-[#8585"] { color: #a1a1aa !important; }
+        [data-pro-booking-theme="dark"] .pro-booking-card [class*="bg-white"] { background-color: #101013 !important; }
+        [data-pro-booking-theme="dark"] .pro-booking-card button { background: #f4f4f5 !important; color: #18181b !important; border-color: #f4f4f5 !important; }
+        [data-pro-booking-theme="dark"] .pro-booking-card button:hover { background: #d4d4d8 !important; }
       `}</style>
-      <div className="absolute right-4 top-4 z-30 inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/55 p-1 shadow-lg backdrop-blur-xl" role="group" aria-label={locale === 'en' ? 'Page appearance' : 'Aparência da página'}>
-        <button
-          type="button"
-          aria-pressed={pageTheme === 'light'}
-          onClick={() => changePageTheme('light')}
-          className={`inline-flex min-h-9 items-center gap-2 rounded-full px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${pageTheme === 'light' ? 'bg-white text-zinc-900 shadow-sm' : 'text-white/75 hover:bg-white/10'}`}
-        >
-          <span aria-hidden="true">☀</span>{locale === 'en' ? 'Light' : 'Claro'}
-        </button>
-        <button
-          type="button"
-          aria-pressed={pageTheme === 'dark'}
-          onClick={() => changePageTheme('dark')}
-          className={`inline-flex min-h-9 items-center gap-2 rounded-full px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${pageTheme === 'dark' ? 'bg-white text-zinc-900 shadow-sm' : 'text-white/75 hover:bg-white/10'}`}
-        >
-          <span aria-hidden="true">◐</span>{locale === 'en' ? 'Dark' : 'Escuro'}
-        </button>
-      </div>
       {agendaHeroLayout ? (
         <>
           {/* Desktop: full-screen split layout inspired by the OG image. */}
@@ -652,6 +644,37 @@ export default function ProBookingPage({
         </>
       )}
 
+      <div className="mx-auto flex w-full justify-center px-4 pb-8 pt-2">
+        <div
+          role="group"
+          aria-label={locale === 'en' ? 'Page appearance' : 'Aparência da página'}
+          className={`inline-flex items-center gap-0.5 rounded-full border p-0.5 shadow-sm transition-colors ${pageTheme === 'light' ? 'border-black/10 bg-white/80' : 'border-white/10 bg-zinc-900/80'}`}
+        >
+          <button
+            type="button"
+            aria-label={locale === 'en' ? 'Use light theme' : 'Usar tema claro'}
+            aria-pressed={pageTheme === 'light'}
+            onClick={() => changePageTheme('light')}
+            className={`flex size-8 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 ${pageTheme === 'light' ? 'bg-zinc-900 text-white' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-white'}`}
+          >
+            <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            aria-label={locale === 'en' ? 'Use dark theme' : 'Usar tema escuro'}
+            aria-pressed={pageTheme === 'dark'}
+            onClick={() => changePageTheme('dark')}
+            className={`flex size-8 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 ${pageTheme === 'dark' ? 'bg-white text-zinc-900' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-white'}`}
+          >
+            <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z" />
+            </svg>
+          </button>
+        </div>
+      </div>
       <BookingDrawer
         shop={bookingShop}
         isOpen={bookingOpen && embedSessionReady}
