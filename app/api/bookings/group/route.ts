@@ -81,7 +81,8 @@ async function POST__unobserved(request: Request) {
       (payload.locationId !== undefined && payload.locationId !== null && (typeof payload.locationId !== 'string' || !UUID_PATTERN.test(payload.locationId))) ||
       typeof bookingDate !== 'string' || !isSafePublicBookingDate(bookingDate) ||
       !['together', 'sequential'].includes(String(arrangement)) ||
-      !Array.isArray(rawBookings) || rawBookings.length !== 2 || rawBookings.some((item) => !item || typeof item !== 'object' || Array.isArray(item))
+      !Array.isArray(rawBookings) || rawBookings.length !== 2 ||
+      rawBookings.some((item) => !item || typeof item !== 'object' || Array.isArray(item)) || rawBookings.some((item) => !item || typeof item !== 'object' || Array.isArray(item))
     ) {
       return NextResponse.json({ success: false, error: 'Os dados da marcação acompanhada são inválidos.' }, { status: 400 });
     }
@@ -89,7 +90,7 @@ async function POST__unobserved(request: Request) {
     const bookings = rawBookings.map((item) => {
       const serviceIds = Array.isArray(item.serviceIds) ? item.serviceIds.map((id) => typeof id === 'string' ? id : '') : [];
       const professionalId = typeof item.professionalId === 'string' ? item.professionalId : '';
-      const slot = typeof item.slot === 'string' ? item.slot.slice(0, 5) : '';
+      const slot = typeof item.slot === 'string' ? item.slot.trim() : '';
       const customerName = normalizeText(item.customerName, 120) ?? '';
       const customerPhone = normalizeText(item.customerPhone, 30) ?? '';
       const customerEmail = normalizeText(item.customerEmail, 254)?.toLowerCase() ?? '';
@@ -110,7 +111,9 @@ async function POST__unobserved(request: Request) {
         new Set(booking.serviceIds).size !== booking.serviceIds.length ||
         !booking.professionalId || !UUID_PATTERN.test(booking.professionalId) ||
         !isValidTime(booking.slot) ||
-        !booking.customerName || !booking.customerPhone || !booking.customerEmail ||
+        booking.customerName.trim().length < 2 ||
+        booking.customerPhone.replace(/\D/g, '').length < 7 ||
+        !booking.customerEmail ||
         !EMAIL_PATTERN.test(booking.customerEmail) ||
         (booking.customerBirthDate && !isValidBirthDate(booking.customerBirthDate))
       ) {
