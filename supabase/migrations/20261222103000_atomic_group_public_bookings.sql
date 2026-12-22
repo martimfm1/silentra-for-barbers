@@ -7,7 +7,10 @@ create table if not exists public.appointment_groups (
   id uuid primary key default gen_random_uuid(),
   barbershop_id uuid not null references public.barbershops(id) on delete cascade,
   created_at timestamptz not null default now(),
-  constraint appointment_groups_tenant_id_unique unique (barbershop_id, id)
+  idempotency_key uuid,
+  request_hash text,
+  constraint appointment_groups_tenant_id_unique unique (barbershop_id, id),
+  constraint appointment_groups_idempotency_unique unique (barbershop_id, idempotency_key)
 );
 
 create table if not exists public.appointment_group_members (
@@ -52,7 +55,9 @@ create policy "Tenant members can read appointment group members"
 create or replace function public.create_group_booking_atomic(
   p_barbershop_id uuid,
   p_location_id uuid,
-  p_bookings jsonb
+  p_bookings jsonb,
+  p_idempotency_key uuid,
+  p_request_hash text
 ) returns jsonb
 language plpgsql
 volatile
@@ -70,6 +75,7 @@ declare
   v_buffer_minutes integer;
   v_appointment public.appointments;
   v_group_id uuid;
+  v_existing_hash text;
   v_appointments jsonb := '[]'::jsonb;
 begin
   if p_barbershop_id is null
@@ -78,9 +84,42 @@ begin
     raise exception using errcode = '22023', message = 'GROUP_BOOKING_PAYLOAD_INVALID';
   end if;
 
+  if p_idempotency_key is null or p_request_hash is null or length(p_request_hash) <> 64 then
+    raise exception using errcode = '22023', message = 'GROUP_BOOKING_IDEMPOTENCY_REQUIRED';
+  end if;
+
   perform pg_catalog.pg_advisory_xact_lock(
     pg_catalog.hashtextextended(p_barbershop_id::text, 0)
   );
+
+  select id, request_hash into v_group_id, v_existing_hash
+  from public.appointment_groups
+  where barbershop_id = p_barbershop_id
+    and idempotency_key = p_idempotency_key;
+  if v_group_id is not null then
+    if v_existing_hash is distinct from p_request_hash then
+      raise exception using errcode = '23505', message = 'GROUP_BOOKING_IDEMPOTENCY_CONFLICT';
+    end if;
+    select pg_catalog.coalesce(
+      pg_catalog.jsonb_agg(
+        pg_catalog.jsonb_build_object(
+          'id', appointment.id,
+          'status', appointment.status,
+          'date_hour', appointment.date_hour,
+          'professional_id', appointment.professional_id,
+          'service_id', appointment.service_id,
+          'service_price', appointment.service_price
+        ) order by member.member_order
+      ), '[]'::jsonb
+    ) into v_appointments
+    from public.appointment_group_members member
+    join public.appointments appointment
+      on appointment.id = member.appointment_id
+     and appointment.barbershop_id = member.barbershop_id
+    where member.barbershop_id = p_barbershop_id
+      and member.group_id = v_group_id;
+    return pg_catalog.jsonb_build_object('groupId', v_group_id, 'appointments', v_appointments, 'replayed', true);
+  end if;
 
   for v_booking, v_order in
     select item.value, item.ordinality::integer
@@ -137,8 +176,8 @@ begin
     );
   end loop;
 
-  insert into public.appointment_groups(barbershop_id)
-  values (p_barbershop_id)
+  insert into public.appointment_groups(barbershop_id, idempotency_key, request_hash)
+  values (p_barbershop_id, p_idempotency_key, p_request_hash)
   returning id into v_group_id;
 
   insert into public.appointment_group_members(
@@ -153,14 +192,15 @@ begin
 
   return pg_catalog.jsonb_build_object(
     'groupId', v_group_id,
-    'appointments', v_appointments
+    'appointments', v_appointments,
+    'replayed', false
   );
 end;
 $$;
 
-revoke all on function public.create_group_booking_atomic(uuid, uuid, jsonb)
+revoke all on function public.create_group_booking_atomic(uuid, uuid, jsonb, uuid, text)
   from public, anon, authenticated;
-grant execute on function public.create_group_booking_atomic(uuid, uuid, jsonb)
+grant execute on function public.create_group_booking_atomic(uuid, uuid, jsonb, uuid, text)
   to service_role;
 
 notify pgrst, 'reload schema';
