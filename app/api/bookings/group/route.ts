@@ -307,7 +307,7 @@ async function POST__unobserved(request: Request) {
             date: bookingDate,
             time: booking.slot,
             durationMinutes,
-            status: 'pending',
+            status: appointment.status === 'scheduled' ? 'confirmed' : 'pending',
           });
         } catch (error) {
           console.error('[GROUP_BOOKING_BARBER_NOTIFICATION_ERROR]', error instanceof Error ? error.name : 'UNKNOWN');
@@ -319,7 +319,7 @@ async function POST__unobserved(request: Request) {
             toName: booking.customerName,
             senderName: shopRelation?.name || 'Barbearia',
             subject: appointment.status === 'scheduled' ? `Marcação confirmada — ${shopRelation?.name || 'Barbearia'}` : `Pedido de marcação recebido — ${shopRelation?.name || 'Barbearia'}`,
-            htmlContent: `<!doctype html><html lang="pt"><body style="font-family:Arial,sans-serif;line-height:1.6;color:#18181b"><h1>${appointment.status === 'scheduled' ? 'A tua marcação está confirmada' : 'Recebemos o teu pedido de marcação'}</h1><p>Olá ${booking.customerName.replace(/[&<>"']/g, '')},</p><p>Recebemos o teu pedido para <strong>${serviceName.replace(/[&<>"']/g, '')}</strong> no dia <strong>${bookingDate}</strong> às <strong>${booking.slot}</strong>.</p><p>A marcação ainda não está confirmada. A barbearia irá analisar o pedido e receberás a confirmação quando for aceite.</p><p>Obrigado,<br>${(shopRelation?.name || 'Barbearia').replace(/[&<>"']/g, '')}</p></body></html>`,
+            htmlContent: `<!doctype html><html lang="pt"><body style="font-family:Arial,sans-serif;line-height:1.6;color:#18181b"><h1>${appointment.status === 'scheduled' ? 'A tua marcação está confirmada' : 'Recebemos o teu pedido de marcação'}</h1><p>Olá ${booking.customerName.replace(/[&<>"']/g, '')},</p><p>Recebemos o teu pedido para <strong>${serviceName.replace(/[&<>"']/g, '')}</strong> no dia <strong>${bookingDate}</strong> às <strong>${booking.slot}</strong>.</p><p>${appointment.status === 'scheduled' ? 'A tua marcação está confirmada.' : 'A marcação ainda não está confirmada. A barbearia irá analisar o pedido e receberás a confirmação quando for aceite.'}</p><p>Obrigado,<br>${(shopRelation?.name || 'Barbearia').replace(/[&<>"']/g, '')}</p></body></html>`,
           });
           emailStatus = result.success ? 'accepted' : 'failed';
         } catch (error) {
@@ -337,6 +337,28 @@ async function POST__unobserved(request: Request) {
           pushDelivery = summarizeCustomerWebPushDelivery(pushResult);
         } catch {
           pushDelivery = unknownCustomerWebPushDelivery();
+        }
+        await recordAppointmentActivity(admin, {
+          barbershopId,
+          appointmentId: appointment.id,
+          event: 'created',
+          actorType: 'customer',
+          actorId: null,
+          actorName: booking.customerName,
+          metadata: { newStatus: appointment.status ?? 'pending', groupId: groupResult.groupId },
+        });
+        if (booking.customerMarketingEmailConsent && booking.customerEmail) {
+          const { error: consentError } = await admin.from('marketing_contact_preferences').upsert({
+            barbershop_id: barbershopId,
+            client_id: null,
+            email: booking.customerEmail.toLowerCase(),
+            email_consent_at: new Date().toISOString(),
+            email_consent_source: 'public_booking',
+            email_unsubscribed_at: null,
+            email_preference_updated_by: null,
+            updated_at: new Date().toISOString(),
+          }, { onConflict: 'barbershop_id,email' });
+          if (consentError) console.error('[GROUP_BOOKING_MARKETING_CONSENT_ERROR]', consentError.code ?? 'UNKNOWN');
         }
         await recordAppointmentNotificationDelivery(admin, {
           barbershopId,
