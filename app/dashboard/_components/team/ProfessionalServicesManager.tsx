@@ -16,6 +16,7 @@ function ProfessionalServiceCard({ professional }: { professional: Professional 
   const [services, setServices] = useState<ServiceOption[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [restricted, setRestricted] = useState(false);
+  const [acceptsMultipleServices, setAcceptsMultipleServices] = useState(true);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -32,6 +33,7 @@ function ProfessionalServiceCard({ professional }: { professional: Professional 
       const nextIds = Array.isArray(data?.serviceIds) ? data.serviceIds : [];
       setServices(nextServices);
       setRestricted(data.restricted === true);
+      setAcceptsMultipleServices(data.acceptsMultipleServices !== false);
       setSelectedIds(data.restricted === true ? nextIds : nextServices.map((service: ServiceOption) => service.id));
       setLoaded(true);
     } catch (error) {
@@ -56,11 +58,12 @@ function ProfessionalServiceCard({ professional }: { professional: Professional 
       const response = await fetch(`/api/professionals/${encodeURIComponent(professional.id)}/services`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ serviceIds: restricted ? activeSelectedIds : [] }),
+        body: JSON.stringify({ serviceIds: restricted ? activeSelectedIds : [], acceptsMultipleServices }),
       });
       const data = await response.json().catch(() => null);
       if (!response.ok) throw new Error(data?.error || 'Não foi possível guardar.');
       setRestricted(data.restricted === true);
+      setAcceptsMultipleServices(data.acceptsMultipleServices !== false);
       setSelectedIds(Array.isArray(data.serviceIds) ? data.serviceIds : []);
       toast.success(isEnglish ? 'Services updated.' : 'Serviços atualizados.');
     } catch (error) {
@@ -88,6 +91,13 @@ function ProfessionalServiceCard({ professional }: { professional: Professional 
             <p role="status" className="rounded-xl border border-dashed border-white/10 px-3 py-4 text-sm leading-5 text-zinc-400">{isEnglish ? 'No services are available yet. Add an active service before configuring this professional.' : 'Ainda não existem serviços disponíveis. Adiciona um serviço ativo antes de configurar este profissional.'}</p>
           ) : (
             <>
+              <label className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-white/[0.07] px-3 text-sm text-zinc-200">
+                <span className="min-w-0">
+                  <span className="block font-medium">{isEnglish ? 'Accept multiple services per booking' : 'Aceitar vários serviços na mesma marcação'}</span>
+                  <span className="mt-0.5 block text-xs text-zinc-500">{isEnglish ? 'Allow customers to combine services when booking this professional.' : 'Permite que os clientes combinem serviços ao marcar com este profissional.'}</span>
+                </span>
+                <input type="checkbox" checked={acceptsMultipleServices} onChange={(event) => setAcceptsMultipleServices(event.target.checked)} className="size-4 shrink-0 accent-emerald-400" />
+              </label>
               <label className="flex min-h-11 items-center gap-3 rounded-xl border border-white/[0.07] px-3 text-sm text-zinc-200">
                 <input type="checkbox" checked={restricted} onChange={(event) => {
                   const next = event.target.checked;
