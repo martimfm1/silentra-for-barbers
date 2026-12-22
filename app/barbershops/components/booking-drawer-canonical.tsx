@@ -370,7 +370,9 @@ export function BookingDrawerCanonical({
   const serviceTotalPrice = selectedServices.reduce((total, item) => total + Number(item.price ?? 0), 0);
   const formattedServicePrice = new Intl.NumberFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', { style: 'currency', currency: 'EUR' }).format(serviceTotalPrice);
   const serviceTotalDuration = selectedServices.reduce((total, item) => total + Math.max(1, Number(item.durationMinutes ?? 30)), 0);
-  const serviceTotalBuffer = selectedServices.reduce((total, item) => total + Math.max(0, Math.min(120, Number(item.bufferMinutes ?? 0))), 0);
+  const serviceTotalBuffer = professional?.bufferMinutes == null
+    ? Math.min(120, selectedServices.reduce((total, item) => total + Math.max(0, Number(item.bufferMinutes ?? 0)), 0))
+    : Math.max(0, Math.min(120, Number(professional.bufferMinutes)));
   const effectiveProfessionalBuffer = professional?.bufferMinutes == null
     ? serviceTotalBuffer
     : Math.max(0, Math.min(120, Number(professional.bufferMinutes)));
