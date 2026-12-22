@@ -1175,6 +1175,11 @@ export function BookingDrawerCanonical({
         locale === 'pt' ? 'Escolhe primeiro a localização.' : 'Choose a location first.',
       );
     if (selectedServices.length === 0) return toast.error(t('bookingDrawer.chooseService'));
+    if (professionals.length === 1) {
+      setProfessional(professionals[0] ?? null);
+      setStep(3);
+      return;
+    }
     setStep(2);
   }
 
