@@ -234,6 +234,7 @@ export default function ProBookingPage({
           integrationKey={integrationKey}
           integrationToken={integrationToken}
           appearance="agenda"
+          colorScheme={pageTheme}
           hideClosedDays={hideClosedDays}
           requireBirthDate={requireBirthDate}
           cancellationWindowHours={cancellationWindowHours}
