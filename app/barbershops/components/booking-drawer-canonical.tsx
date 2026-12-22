@@ -2995,6 +2995,21 @@ export function BookingDrawerCanonical({
                   <div className="min-w-0"><p className="text-xs text-zinc-500">{locale === 'pt' ? 'Serviços' : 'Services'}</p><div className="mt-1 space-y-1">{selectedServices.map((item) => <p key={item.id} className="truncate text-sm font-semibold text-zinc-100">{item.name} · {Number(item.price ?? 0).toFixed(2)} €</p>)}</div><p className="mt-1 text-xs text-zinc-400">{serviceTotalDuration} min{effectiveProfessionalBuffer > 0 ? ` · + ${effectiveProfessionalBuffer} min preparação` : ''}</p></div>
                   <Button type="button" size="sm" variant="ghost" onClick={() => setStep(1)}>{locale === 'pt' ? 'Editar' : 'Edit'}</Button>
                 </div>
+                {isAccompanied === true ? (
+                  <div className="space-y-2 border-b border-white/10 p-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-xs text-zinc-500">{locale === 'pt' ? 'Convidado' : 'Guest'}</p>
+                        <p className="mt-1 truncate text-sm font-semibold text-zinc-100">{guestName}</p>
+                        <p className="mt-1 break-all text-xs text-zinc-400">{guestEmail} · {guestPhone}</p>
+                        <p className="mt-2 text-sm font-medium text-zinc-200">{guestServices.map((item) => item.name).join(' + ')}</p>
+                        <p className="mt-1 text-xs text-zinc-400">{guestProfessionals.find((item) => item.id === guestProfessionalId)?.name ?? ''} · {currentDay?.fullDateFormatted} · {bookingArrangement === 'together' ? selectedSlot : guestSlot}</p>
+                        <p className="mt-1 text-xs font-semibold tabular-nums text-zinc-200">{new Intl.NumberFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', { style: 'currency', currency: 'EUR' }).format(guestServices.reduce((total, item) => total + Number(item.price ?? 0), 0))}</p>
+                      </div>
+                      <Button type="button" size="sm" variant="ghost" onClick={() => setStep(4)}>{locale === 'pt' ? 'Editar' : 'Edit'}</Button>
+                    </div>
+                  </div>
+                ) : null}
                 <div className="flex items-center justify-between gap-3 border-b border-white/10 p-4">
                   <div className="min-w-0"><p className="text-xs text-zinc-500">{locale === 'pt' ? 'Profissional' : 'Professional'}</p><p className="mt-1 truncate text-sm font-semibold text-zinc-100">{waitlistOnly && waitlistAnyProfessional ? (locale === 'pt' ? 'Qualquer profissional' : 'Any professional') : professional?.name}</p><p className="mt-1 text-xs text-zinc-400">{professional?.role || t('bookingDrawer.professionalDefault')}</p></div>
                   <Button type="button" size="sm" variant="ghost" onClick={() => setStep(2)}>{locale === 'pt' ? 'Editar' : 'Edit'}</Button>
@@ -3007,7 +3022,7 @@ export function BookingDrawerCanonical({
                   <div className="min-w-0"><p className="text-xs text-zinc-500">{locale === 'pt' ? 'Cliente' : 'Customer'}</p><p className="mt-1 truncate text-sm font-semibold text-zinc-100">{name}</p><p className="mt-1 break-all text-xs text-zinc-400">{email} · {phone}</p></div>
                   <Button type="button" size="sm" variant="ghost" onClick={() => setStep(4)}>{locale === 'pt' ? 'Editar' : 'Edit'}</Button>
                 </div>
-                {!waitlistOnly ? <div className="flex items-center justify-between gap-3 p-4"><div><p className="text-xs text-zinc-500">{locale === 'pt' ? 'Total do serviço' : 'Service total'}</p><p className="mt-1 text-xs text-zinc-400">{prepaymentActionSelected ? (locale === 'pt' ? 'Pré-pagamento selecionado' : 'Prepayment selected') : (locale === 'pt' ? 'Pagamento conforme as condições da barbearia' : 'Payment according to shop policy')}</p></div><strong className="text-base tabular-nums text-zinc-100">{serviceTotalPrice.toFixed(2)} €</strong></div> : null}
+                {!waitlistOnly ? <div className="flex items-center justify-between gap-3 p-4"><div><p className="text-xs text-zinc-500">{isAccompanied === true ? (locale === 'pt' ? 'Total das duas marcações' : 'Combined booking total') : (locale === 'pt' ? 'Total do serviço' : 'Service total')}</p><p className="mt-1 text-xs text-zinc-400">{prepaymentActionSelected ? (locale === 'pt' ? 'Pré-pagamento selecionado' : 'Prepayment selected') : (locale === 'pt' ? 'Pagamento conforme as condições da barbearia' : 'Payment according to shop policy')}</p></div><strong className="text-base tabular-nums text-zinc-100">{(serviceTotalPrice + (isAccompanied === true ? guestServices.reduce((total, item) => total + Number(item.price ?? 0), 0) : 0)).toFixed(2)} €</strong></div> : null}
               </div>
               {waitlistOnly ? <p className="rounded-xl border border-emerald-400/20 bg-emerald-400/[0.05] p-3 text-xs leading-5 text-emerald-100">{locale === 'pt' ? 'O pedido de lista de espera não reserva um horário. A barbearia contacta-te se surgir uma vaga compatível.' : 'A waitlist request does not reserve a time. The barbershop will contact you if a suitable opening appears.'}</p> : null}
               <div className="flex flex-col-reverse gap-2 sm:flex-row">
