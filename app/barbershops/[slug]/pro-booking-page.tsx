@@ -698,7 +698,8 @@ export default function ProBookingPage({
         integrationKey={integrationKey}
         integrationToken={integrationToken}
         preselectedLocationId={preselectedLocationId}
-        appearance={pageTheme === 'light' ? 'agenda' : 'default'}
+        appearance={agendaHeroLayout ? 'agenda' : 'default'}
+        colorScheme={agendaHeroLayout ? pageTheme : 'light'}
         hideClosedDays={hideClosedDays}
         requireBirthDate={requireBirthDate}
         cancellationWindowHours={cancellationWindowHours}
