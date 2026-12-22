@@ -113,7 +113,7 @@ assert.match(accountSecurity, /requireCurrentPassword|current password/i);
 
 // Destructive account actions still require password, CAPTCHA and email code.
 assert.match(settings, /deleteCaptchaToken/);
-assert.match(settings, /!\/^\\d\{6\}\$\//);
+assert.ok(settings.includes('!/^\\d{6}$/.test(deleteCode)'));
 assert.match(settings, /autoComplete="current-password"/);
 assert.match(settings, /AlertDialog/);
 
