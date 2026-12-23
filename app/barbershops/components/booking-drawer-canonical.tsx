@@ -3170,7 +3170,8 @@ export function BookingDrawerCanonical({
                       </div>
                     )}
 
-                  <div className="space-y-2">
+                  {!waitlistOnly ? (
+                    <div className="space-y-2">
                     <label htmlFor="public-booking-customer-note" className={appearance === 'agenda' ? 'text-sm font-medium text-[#292929]' : 'text-sm font-medium text-zinc-100'}>
                       {locale === 'pt' ? 'Nota sobre o serviço (opcional)' : 'Note about the service (optional)'}
                     </label>
@@ -3184,7 +3185,8 @@ export function BookingDrawerCanonical({
                       className={`min-h-24 w-full resize-y rounded-xl border px-3 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#292929] placeholder:text-[#8b8b83]' : 'border-white/10 bg-white/[0.025] text-zinc-100 placeholder:text-zinc-500'}`}
                     />
                     <p className="text-right text-xs text-zinc-500">{customerNote.length}/500</p>
-                  </div>
+                    </div>
+                  ) : null}
 
                   {accountAutofilled ? (
                     <p
