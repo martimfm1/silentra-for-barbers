@@ -542,7 +542,7 @@ export function BookingDrawerCanonical({
       selectedServiceIds.length &&
       !dayAvailabilityReady &&
       !loadingDayAvailability &&
-      !dayAvailabilityError &&
+      !dayAvailabilityError,
     );
     const verificationFailed = Boolean(
       selectedServiceIds.length && dayAvailabilityError,
@@ -1416,8 +1416,6 @@ export function BookingDrawerCanonical({
       return;
     if (!name.trim() || !phone.trim() || !email.trim())
       return toast.error(t('bookingDrawer.requiredFields'));
-    if (
-      );
     if (!waitlistOnly && prepaymentPolicyPending)
       return toast.error(
         locale === 'pt'
@@ -2439,7 +2437,6 @@ export function BookingDrawerCanonical({
                                   if (dayStatus.disabled) return;
                                   setDayIndex(index);
                                   setSelectedSlot(null);
-                                  setGuestSlot(null);
                                 }}
                                 disabled={dayStatus.disabled}
                                 className={`min-w-0 min-h-[88px] w-full rounded-xl border px-1.5 py-2 text-center transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:min-w-[76px] sm:min-h-0 sm:w-auto sm:shrink-0 sm:snap-start sm:px-2 sm:py-3 ${
@@ -2690,7 +2687,6 @@ export function BookingDrawerCanonical({
                               type="button"
                               onClick={() => {
                                 setSelectedSlot(recommendedSlot);
-                                setGuestSlot(null);
                               }}
                               className="min-h-9 shrink-0 rounded-lg bg-emerald-600 px-3 text-xs font-semibold text-white shadow-sm shadow-emerald-900/10 transition hover:bg-emerald-700"
                             >
@@ -2727,7 +2723,6 @@ export function BookingDrawerCanonical({
                                   aria-pressed={selectedSlot === slot}
                                   onClick={() => {
                                     setSelectedSlot(slot);
-                                    setGuestSlot(null);
                                   }}
                                   className={`min-h-11 rounded-xl border px-2 text-sm font-semibold tabular-nums transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selectedSlot === slot ? 'border-emerald-300 bg-emerald-300 text-zinc-950 shadow-[0_6px_20px_rgba(52,211,153,0.12)]' : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-emerald-300/35 hover:bg-emerald-300/[0.05]'}`}
                                 >
