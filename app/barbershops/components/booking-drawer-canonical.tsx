@@ -1845,7 +1845,7 @@ export function BookingDrawerCanonical({
                   {t('bookingDrawer.bookingTitle')}
                 </p>
                 <h2 className="mt-1 truncate text-lg font-semibold">
-                  {step === 6
+                  {step === 5
                     ? paymentInstructions
                       ? t('bookingDrawer.prepaymentPendingTitle')
                       : waitlistOnly
