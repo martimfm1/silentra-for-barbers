@@ -1883,11 +1883,30 @@ const checks = [
   },
 
   {
-    name: 'Public Pro booking is single-customer and uses the standard booking API',
+    name: 'Public Pro booking uses four clear steps, one multi-service appointment and an optional customer note',
     file: 'app/barbershops/components/booking-drawer-canonical.tsx',
     test: (source) =>
       source.includes("'/api/bookings'") &&
+      source.includes('Passo 2 de 4') &&
+      source.includes('Passo 3 de 4') &&
+      source.includes('customerNote: customerNote.trim()') &&
+      source.includes('public-booking-customer-note') &&
       !/guest|accompanied|companion|groupBooking|group_booking/i.test(source),
+  },
+  {
+    name: 'Public booking customer note is length-limited and stored on the appointment',
+    file: 'app/api/bookings/route.ts',
+    test: (source) =>
+      source.includes("'customerNote'") &&
+      source.includes('normalizeText(customerNote, 500)') &&
+      source.includes(".update({ customer_note: normalizedCustomerNote })"),
+  },
+  {
+    name: 'Appointment customer note migration enforces the public input limit',
+    file: 'supabase/migrations/20261223140000_public_booking_customer_note.sql',
+    test: (source) =>
+      source.includes('add column if not exists customer_note text') &&
+      source.includes('char_length(customer_note) <= 500'),
   },
   {
     name: 'Legacy group-booking migration remains intact for existing database installations',
