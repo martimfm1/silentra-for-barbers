@@ -1062,6 +1062,7 @@ async function POST__unobserved(request: Request) {
       p_manual_email: email,
       p_manual_birth_date: birthDate,
       p_status: bookingStatus,
+      p_customer_note: normalizedCustomerNote || null,
       p_prepayment_amount:
         isPrepayment && expectedPrepaymentAmountCents !== null
           ? expectedPrepaymentAmountCents / 100
@@ -1247,26 +1248,6 @@ async function POST__unobserved(request: Request) {
         },
         { status: 500 },
       );
-    }
-    if (normalizedCustomerNote) {
-      const { error: customerNoteError } = await admin
-        .from('appointments')
-        .update({ customer_note: normalizedCustomerNote })
-        .eq('id', appointment.id)
-        .eq('barbershop_id', barbershopId);
-      if (customerNoteError) {
-        console.error('[API_BOOKING_CUSTOMER_NOTE_ERROR]', {
-          code: customerNoteError.code ?? 'UNKNOWN',
-        });
-        return NextResponse.json(
-          {
-            success: false,
-            code: 'BOOKING_NOTE_SAVE_FAILED',
-            error: 'Não foi possível guardar a nota. Tenta novamente.',
-          },
-          { status: 503 },
-        );
-      }
     }
     if (replayed) {
       const replayPaymentExpiresAt = isPrepayment
