@@ -338,15 +338,15 @@ export default function ProBookingPage({
       className={
         agendaHeroLayout
           ? pageTheme === 'light'
-            ? 'relative silentra-page-shell min-h-screen overflow-x-clip bg-[#f7f7f5] text-[#171717]'
-            : 'relative silentra-page-shell min-h-screen overflow-x-clip bg-[#09090b] text-zinc-50'
+            ? 'relative silentra-page-shell min-h-screen overflow-x-clip bg-white text-[#171717]'
+            : 'relative silentra-page-shell min-h-screen overflow-x-clip bg-[#242426] text-zinc-50'
           : 'relative silentra-page-shell min-h-screen overflow-x-clip bg-zinc-950 text-zinc-100'
       }
     >
       <style jsx global>{`
         [data-pro-booking-theme='light'] {
           color-scheme: light;
-          background-color: #f7f7f5 !important;
+          background-color: #ffffff !important;
           color: #18181b !important;
         }
         [data-pro-booking-theme='light'] .pro-booking-card {
@@ -397,11 +397,11 @@ export default function ProBookingPage({
 
         [data-pro-booking-theme='dark'] {
           color-scheme: dark;
-          background-color: #09090b !important;
+          background-color: #242426 !important;
           color: #f4f4f5 !important;
         }
         [data-pro-booking-theme='dark'] .pro-booking-card {
-          background: #111114 !important;
+          background: #2d2d31 !important;
           border-color: #35353d !important;
           color: #f4f4f5 !important;
         }
