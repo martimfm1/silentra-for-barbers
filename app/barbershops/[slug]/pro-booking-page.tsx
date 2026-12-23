@@ -388,6 +388,9 @@ export default function ProBookingPage({
           color: #ffffff !important;
           border-color: #18181b !important;
         }
+        [data-pro-booking-theme='light'] .pro-booking-card button[class] {
+          color: #ffffff !important;
+        }
         [data-pro-booking-theme='light'] .pro-booking-card button:hover {
           background: #303036 !important;
         }
@@ -435,6 +438,9 @@ export default function ProBookingPage({
           background: #f4f4f5 !important;
           color: #18181b !important;
           border-color: #f4f4f5 !important;
+        }
+        [data-pro-booking-theme='dark'] .pro-booking-card button[class] {
+          color: #18181b !important;
         }
         [data-pro-booking-theme='dark'] .pro-booking-card button:hover {
           background: #d4d4d8 !important;
