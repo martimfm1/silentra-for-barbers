@@ -50,6 +50,7 @@ type BookingRequestBody = {
   customerEmail?: unknown;
   customerBirthDate?: unknown;
   customerMarketingEmailConsent?: unknown;
+  customerNote?: unknown;
   prepayment?: unknown;
 };
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -125,6 +126,7 @@ async function POST__unobserved(request: Request) {
         'customerEmail',
         'customerBirthDate',
         'customerMarketingEmailConsent',
+        'customerNote',
         'prepayment',
       ],
     });
@@ -144,6 +146,7 @@ async function POST__unobserved(request: Request) {
       customerEmail,
       customerBirthDate,
       customerMarketingEmailConsent,
+      customerNote,
       prepayment,
     } = payload as BookingRequestBody;
     const normalizedServiceIds: string[] = (
@@ -163,6 +166,12 @@ async function POST__unobserved(request: Request) {
         { status: 400 },
       );
     const marketingEmailConsent = customerMarketingEmailConsent === true;
+    if (customerNote !== undefined && typeof customerNote !== 'string')
+      return NextResponse.json(
+        { success: false, error: 'A nota da marcação é inválida.' },
+        { status: 400 },
+      );
+    const normalizedCustomerNote = normalizeText(customerNote, 500);
     if (prepayment !== undefined && typeof prepayment !== 'boolean')
       return NextResponse.json(
         { success: false, error: 'Opção de pré-pagamento inválida.' },
@@ -1237,6 +1246,26 @@ async function POST__unobserved(request: Request) {
         },
         { status: 500 },
       );
+    }
+    if (normalizedCustomerNote) {
+      const { error: customerNoteError } = await admin
+        .from('appointments')
+        .update({ customer_note: normalizedCustomerNote })
+        .eq('id', appointment.id)
+        .eq('barbershop_id', barbershopId);
+      if (customerNoteError) {
+        console.error('[API_BOOKING_CUSTOMER_NOTE_ERROR]', {
+          code: customerNoteError.code ?? 'UNKNOWN',
+        });
+        return NextResponse.json(
+          {
+            success: false,
+            code: 'BOOKING_NOTE_SAVE_FAILED',
+            error: 'Não foi possível guardar a nota. Tenta novamente.',
+          },
+          { status: 503 },
+        );
+      }
     }
     if (replayed) {
       const replayPaymentExpiresAt = isPrepayment
