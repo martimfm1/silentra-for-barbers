@@ -1883,30 +1883,14 @@ const checks = [
   },
 
   {
-    name: 'Pro companion booking keeps each customer separate and offers smart service suggestions',
+    name: 'Public Pro booking is single-customer and uses the standard booking API',
     file: 'app/barbershops/components/booking-drawer-canonical.tsx',
     test: (source) =>
-      source.includes('Estás acompanhado?') &&
-      source.includes('Serviços do convidado') &&
-      source.includes('Sugestão:') &&
-      source.includes('Dados do convidado') &&
-      source.includes("bookingArrangement === 'together'") &&
-      source.includes("bookingArrangement === 'sequential'") &&
-      source.includes("'/api/bookings/group'"),
+      source.includes("'/api/bookings'") &&
+      !/guest|accompanied|companion|groupBooking|group_booking/i.test(source),
   },
   {
-    name: 'Companion booking validates both customers and creates both appointments through an idempotent atomic API',
-    file: 'app/api/bookings/group/route.ts',
-    test: (source) =>
-      source.includes('get_effective_billing_plan_for_barbershop') &&
-      source.includes('create_group_booking_atomic') &&
-      source.includes('idempotency-key') &&
-      source.includes('isBeforeMinimumBookingNotice') &&
-      source.includes('notifyBarbersOfNewBooking') &&
-      source.includes('recordAppointmentActivity'),
-  },
-  {
-    name: 'Atomic companion booking migration groups appointments with tenant-scoped RLS and replay protection',
+    name: 'Legacy group-booking migration remains intact for existing database installations',
     file: 'supabase/migrations/20261222103000_atomic_group_public_bookings.sql',
     test: (source) =>
       source.includes('create table if not exists public.appointment_groups') &&
