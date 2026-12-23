@@ -1899,7 +1899,19 @@ const checks = [
     test: (source) =>
       source.includes("'customerNote'") &&
       source.includes('normalizeText(customerNote, 500)') &&
-      source.includes(".update({ customer_note: normalizedCustomerNote })"),
+      source.includes('p_customer_note: normalizedCustomerNote || null') &&
+      !source.includes(".update({ customer_note: normalizedCustomerNote })"),
+  },
+  {
+    name: 'Customer booking notes are persisted in the atomic RPC transaction',
+    file: 'supabase/migrations/20261223150000_atomic_booking_customer_note.sql',
+    test: (source) =>
+      source.includes('create_multi_service_booking_atomic(') &&
+      source.includes('create_multi_service_booking_for_integration_atomic(') &&
+      source.includes('p_customer_note text') &&
+      source.includes('set customer_note = nullif(btrim(p_customer_note), \'\')') &&
+      source.includes('grant execute') &&
+      source.includes('to service_role'),
   },
   {
     name: 'Appointment customer note migration enforces the public input limit',
