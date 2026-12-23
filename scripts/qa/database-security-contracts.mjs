@@ -422,7 +422,7 @@ assert.match(
 
 assert.match(
   atomicBookingCustomerNoteMigration,
-  /create_multi_service_booking_atomic[\\s\\S]*p_customer_note text[\\s\\S]*set customer_note = nullif\\(btrim\\(p_customer_note\\), ''\\)/i,
+  /create_multi_service_booking_atomic[\s\S]*p_customer_note text[\s\S]*set customer_note = nullif\(btrim\(p_customer_note\), ''\)/i,
   'Public booking notes must be written in the same transaction as the appointment.',
 );
 assert.match(
