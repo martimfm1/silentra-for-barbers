@@ -1319,7 +1319,7 @@ export function BookingDrawerCanonical({
     !currentDayUnavailable &&
     !loadingDayAvailability &&
     dayAvailabilityReady &&
-    !dayAvailabilityError &&
+    !dayAvailabilityError,
   );
 
   function continueOne() {
