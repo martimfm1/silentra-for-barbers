@@ -2149,10 +2149,10 @@ export function BookingDrawerCanonical({
                     {locale === 'pt' ? 'Adiciona os serviços que pretendes incluir nesta mesma marcação.' : 'Add the services you want included in this same booking.'}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
+                <div className={`rounded-2xl border p-4 ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white' : 'border-white/10 bg-white/[0.025]'}`}>
                   <div className="mb-3 flex items-center justify-between gap-3">
-                    <span className="text-sm font-semibold text-zinc-100">{locale === 'pt' ? 'Serviços selecionados' : 'Selected services'}</span>
-                    <span className="rounded-full bg-emerald-400/10 px-2.5 py-1 text-xs font-semibold text-emerald-200">{selectedServices.length}/10</span>
+                    <span className={`text-sm font-semibold ${appearance === 'agenda' ? 'text-[#292929]' : 'text-zinc-100'}`}>{locale === 'pt' ? 'Serviços selecionados' : 'Selected services'}</span>
+                    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${appearance === 'agenda' ? 'bg-emerald-50 text-emerald-800' : 'bg-emerald-400/10 text-emerald-200'}`}>{selectedServices.length}/10</span>
                   </div>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {services.map((item) => {
@@ -2181,31 +2181,31 @@ export function BookingDrawerCanonical({
                             setVerifiedDayAvailabilityKey(null);
                             cacheRef.current.clear();
                           }}
-                          className={`flex min-h-[72px] items-center justify-between gap-3 rounded-xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selected ? 'border-emerald-300/50 bg-emerald-300/[0.09]' : 'border-white/10 bg-white/[0.025] hover:border-white/20'}`}
+                          className={`flex min-h-[72px] items-center justify-between gap-3 rounded-xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${appearance === 'agenda' ? (selected ? 'border-emerald-500/35 bg-emerald-50' : 'border-[#e8e7e2] bg-white hover:border-[#c5c5bb]') : (selected ? 'border-emerald-300/50 bg-emerald-300/[0.09]' : 'border-white/10 bg-white/[0.025] hover:border-white/20')}`}
                         >
                           <span className="min-w-0">
-                            <span className="block truncate text-sm font-semibold text-zinc-100">{item.name}</span>
-                            <span className="mt-1 block text-xs text-zinc-400">{item.durationMinutes} min</span>
+                            <span className={`block truncate text-sm font-semibold ${appearance === 'agenda' ? 'text-[#292929]' : 'text-zinc-100'}`}>{item.name}</span>
+                            <span className={`mt-1 block text-xs ${appearance === 'agenda' ? 'text-[#73736c]' : 'text-zinc-400'}`}>{item.durationMinutes} min</span>
                           </span>
                           <span className="flex shrink-0 items-center gap-2">
-                            <span className="text-sm font-semibold tabular-nums text-zinc-100">
+                            <span className={`text-sm font-semibold tabular-nums ${appearance === 'agenda' ? 'text-[#292929]' : 'text-zinc-100'}`}>
                               {new Intl.NumberFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', { style: 'currency', currency: 'EUR' }).format(Number(item.price))}
                             </span>
-                            {selected ? <CheckCircle2 className="size-5 text-emerald-300" aria-hidden="true" /> : <span className="text-xs text-zinc-500">{locale === 'pt' ? 'Adicionar' : 'Add'}</span>}
+                            {selected ? <CheckCircle2 className="size-5 text-emerald-600" aria-hidden="true" /> : <span className={`text-xs ${appearance === 'agenda' ? 'text-[#73736c]' : 'text-zinc-500'}`}>{locale === 'pt' ? 'Adicionar' : 'Add'}</span>}
                           </span>
                         </button>
                       );
                     })}
                   </div>
                 </div>
-                <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.025] p-4">
+                <div className={`flex items-center justify-between gap-3 rounded-2xl border p-4 ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white' : 'border-white/10 bg-white/[0.025]'}`}>
                   <div className="min-w-0">
-                    <p className="text-xs text-zinc-400">{locale === 'pt' ? 'Total da marcação' : 'Booking total'}</p>
-                    <p className="mt-1 text-sm font-semibold text-zinc-100">{selectedServices.map((item) => item.name).join(' + ')}</p>
+                    <p className={`text-xs ${appearance === 'agenda' ? 'text-[#73736c]' : 'text-zinc-400'}`}>{locale === 'pt' ? 'Total da marcação' : 'Booking total'}</p>
+                    <p className={`mt-1 text-sm font-semibold ${appearance === 'agenda' ? 'text-[#292929]' : 'text-zinc-100'}`}>{selectedServices.map((item) => item.name).join(' + ')}</p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="text-sm font-semibold tabular-nums text-emerald-200">{formattedServicePrice}</p>
-                    <p className="text-xs text-zinc-400">{serviceTotalDuration} min</p>
+                    <p className={`text-sm font-semibold tabular-nums ${appearance === 'agenda' ? 'text-emerald-800' : 'text-emerald-200'}`}>{formattedServicePrice}</p>
+                    <p className={`text-xs ${appearance === 'agenda' ? 'text-[#73736c]' : 'text-zinc-400'}`}>{serviceTotalDuration} min</p>
                   </div>
                 </div>
                 <div className="sticky bottom-0 z-10 -mx-4 mt-5 border-t border-transparent bg-transparent px-4 py-4 sm:-mx-5 sm:px-5">
@@ -2249,10 +2249,10 @@ export function BookingDrawerCanonical({
                     {locale === 'pt' ? 'Voltar' : 'Back'}
                   </Button>
                 </div>
-                <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
+                <div className={`rounded-2xl border p-4 ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white' : 'border-white/10 bg-white/[0.025]'}`}>
                   <div className="mb-3 flex items-center gap-2">
-                    <UserRound className="size-4 text-emerald-300" aria-hidden="true" />
-                    <h3 className="text-sm font-semibold">{locale === 'pt' ? 'Escolhe o profissional' : 'Choose your professional'}</h3>
+                    <UserRound className="size-4 text-emerald-500" aria-hidden="true" />
+                    <h3 className={`text-sm font-semibold ${appearance === 'agenda' ? 'text-[#292929]' : 'text-zinc-100'}`}>{locale === 'pt' ? 'Escolhe o profissional' : 'Choose your professional'}</h3>
                   </div>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {professionals.filter((item) => item.acceptsMultipleServices !== false || selectedServiceIds.length === 1).map((item) => (
@@ -2260,7 +2260,7 @@ export function BookingDrawerCanonical({
                         onClick={() => { setProfessional(item); setSelectedSlot(null); setSlots([]); setDayAvailability({}); setVerifiedDayAvailabilityKey(null); cacheRef.current.clear(); }}
                         className={`flex min-h-14 items-center justify-between rounded-xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${professional?.id === item.id ? (appearance === 'agenda' ? 'border-emerald-500/35 bg-emerald-50 text-[#173d30]' : 'border-emerald-300/50 bg-emerald-300/[0.09]') : (appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#292929] hover:border-[#c5c5bb]' : 'border-white/10 bg-white/[0.025] hover:border-white/20')}`}
                       >
-                        <span className="min-w-0"><span className="block truncate text-sm font-semibold text-zinc-100">{item.name}</span><span className="mt-0.5 block text-xs text-zinc-400">{item.role || t('bookingDrawer.professionalDefault')}</span></span>
+                        <span className="min-w-0"><span className={`block truncate text-sm font-semibold ${appearance === 'agenda' ? 'text-[#292929]' : 'text-zinc-100'}`}>{item.name}</span><span className={`mt-0.5 block text-xs ${appearance === 'agenda' ? 'text-[#73736c]' : 'text-zinc-400'}`}>{item.role || t('bookingDrawer.professionalDefault')}</span></span>
                         {professional?.id === item.id ? <CheckCircle2 className="size-5 text-emerald-300" aria-hidden="true" /> : null}
                       </button>
                     ))}
