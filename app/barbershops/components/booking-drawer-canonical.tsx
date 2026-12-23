@@ -2352,6 +2352,9 @@ export function BookingDrawerCanonical({
             [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[aria-pressed="true"] svg { color: #6ee7b7 !important; }
             [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[class~="bg-emerald-600"] { background-color: #34d399 !important; color: #052e24 !important; border-color: #34d399 !important; }
             [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[class~="bg-emerald-600"]:hover { background-color: #6ee7b7 !important; border-color: #6ee7b7 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .recommended-slot-banner { background-color: #12372f !important; border-color: #34d399 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .recommended-slot-label { color: #6ee7b7 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .recommended-slot-banner p:not(.recommended-slot-label) { color: #f4f4f5 !important; }
             [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[aria-pressed="true"] .text-zinc-950 { color: #ecfdf5 !important; }
           `}</style>
           ) : null}
@@ -3571,9 +3574,9 @@ export function BookingDrawerCanonical({
                     ) : slotsForSelection.length ? (
                       <div className="space-y-4">
                         {recommendedSlot ? (
-                          <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.045] px-3 py-2.5">
+                          <div className="recommended-slot-banner flex items-center justify-between gap-3 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.045] px-3 py-2.5">
                             <div className="min-w-0">
-                              <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+                              <p className="recommended-slot-label text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
                                 {locale === 'pt'
                                   ? 'Primeira disponibilidade'
                                   : 'Next available'}
