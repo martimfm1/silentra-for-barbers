@@ -2133,7 +2133,7 @@ export function BookingDrawerCanonical({
                     </div>
 
 
-                    <div className="sticky bottom-0 z-10 -mx-4 mt-5 border-t border-white/10 bg-zinc-950/95 px-4 py-4 backdrop-blur-xl sm:-mx-5 sm:px-5">
+                    <div className="sticky bottom-0 z-10 -mx-4 mt-5 border-t border-transparent bg-transparent px-4 py-4 sm:-mx-5 sm:px-5">
                       <Button
                         type="button"
                         disabled={!canContinueOne || loadingBookingData}
@@ -2160,6 +2160,16 @@ export function BookingDrawerCanonical({
             ) : step === 2 ? (
               <section className="space-y-5" aria-labelledby="booking-step-two">
                 <div className="space-y-2">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setStep(1)}
+                    className="-ml-2 min-h-9 px-2"
+                  >
+                    <ArrowLeft className="mr-1 size-4" aria-hidden="true" />
+                    {locale === 'pt' ? 'Voltar' : 'Back'}
+                  </Button>
                   <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-300">
                     {locale === 'pt' ? 'Passo 2 de 5' : 'Step 2 of 5'}
                   </p>
@@ -2296,7 +2306,7 @@ export function BookingDrawerCanonical({
                     )}
                   </div>
                 )}
-                <div className="sticky bottom-0 z-10 -mx-4 mt-5 border-t border-white/10 bg-zinc-950/95 px-4 py-4 backdrop-blur-xl sm:-mx-5 sm:px-5">
+                <div className="sticky bottom-0 z-10 -mx-4 mt-5 border-t border-transparent bg-transparent px-4 py-4 sm:-mx-5 sm:px-5">
                   <Button
                     type="button"
                     disabled={!professional || loadingBookingData}
@@ -2780,7 +2790,7 @@ export function BookingDrawerCanonical({
                     )}
                   </div>
                 </section>
-                <div className="sticky bottom-0 z-10 -mx-4 mt-5 space-y-3 border-t border-white/10 bg-zinc-950/95 px-4 py-3 backdrop-blur-xl sm:-mx-5 sm:px-5">
+                <div className="sticky bottom-0 z-10 -mx-4 mt-5 space-y-3 border-t border-transparent bg-transparent px-4 py-3 sm:-mx-5 sm:px-5">
                   <div className="flex items-center justify-between gap-3 text-xs">
                     <div className="min-w-0">
                       <p className="truncate font-semibold text-emerald-700">
@@ -3291,18 +3301,19 @@ export function BookingDrawerCanonical({
                     )}
                   </div>
 
-                  <Button
-                    type="button"
-                    disabled={
-                      submitting ||
-                      (!waitlistOnly &&
-                        (prepaymentPolicyPending ||
-                          (prepaymentIsMandatory &&
-                            !manualPrepayment?.enabled)))
-                    }
-                    onClick={continueToReview}
-                    className="w-full"
-                  >
+                  <div className="sticky bottom-0 z-10 -mx-4 mt-5 border-t border-transparent bg-transparent px-4 py-3 sm:-mx-5 sm:px-5">
+                    <Button
+                      type="button"
+                      disabled={
+                        submitting ||
+                        (!waitlistOnly &&
+                          (prepaymentPolicyPending ||
+                            (prepaymentIsMandatory &&
+                              !manualPrepayment?.enabled)))
+                      }
+                      onClick={continueToReview}
+                      className="min-h-12 w-full rounded-xl text-sm font-semibold"
+                    >
                     {submitting ? (
                       <Loader2
                         className="mr-2 size-4 animate-spin"
@@ -3311,10 +3322,11 @@ export function BookingDrawerCanonical({
                     ) : null}
                     {submitting
                       ? t('bookingDrawer.reserving')
-                      : locale === 'pt'
-                        ? 'Rever marcação'
-                        : 'Review booking'}
-                  </Button>
+                        : locale === 'pt'
+                          ? 'Rever marcação'
+                          : 'Review booking'}
+                    </Button>
+                  </div>
                 </div>
               </section>
             ) : step === 5 ? (
@@ -3472,7 +3484,7 @@ export function BookingDrawerCanonical({
                       : 'A waitlist request does not reserve a time. The barbershop will contact you if a suitable opening appears.'}
                   </p>
                 ) : null}
-                <div className="flex flex-col-reverse gap-2 sm:flex-row">
+                <div className="sticky bottom-0 z-10 -mx-4 mt-5 flex flex-col-reverse gap-2 border-t border-transparent bg-transparent px-4 py-3 sm:-mx-5 sm:flex-row sm:px-5">
                   <Button
                     type="button"
                     variant="outline"
