@@ -50,7 +50,7 @@ import type {
 } from '@/types/marketplace/booking';
 import type { MarketplaceService } from '@/types/marketplace/shops';
 
-type Step = 1 | 2 | 3 | 4 | 5 | 6;
+type Step = 1 | 2 | 3 | 4 | 5;
 type CustomerState =
   'idle' | 'checking' | 'suggestion' | 'matched' | 'new' | 'error';
 type CustomerLookupField = 'email' | 'phone';
@@ -1533,7 +1533,7 @@ export function BookingDrawerCanonical({
             ? 'You are on the waitlist.'
             : 'Ficaste na lista de espera.',
         );
-        setStep(6);
+        setStep(5);
         return;
       }
       const bookingData =
@@ -1571,7 +1571,7 @@ export function BookingDrawerCanonical({
           );
         }
       }
-      setStep(6);
+      setStep(5);
     } catch (reason) {
       const message =
         reason instanceof Error
@@ -2035,6 +2035,7 @@ export function BookingDrawerCanonical({
                           className="size-4 text-zinc-400"
                           aria-hidden="true"
                         />
+                        <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-300">{locale === 'pt' ? 'Passo 1 de 4' : 'Step 1 of 4'}</p>
                         <h3
                           id="booking-step-one"
                           className="text-sm font-semibold"
@@ -2271,6 +2272,26 @@ export function BookingDrawerCanonical({
                       </button>
                     ))}
                   </div>
+                </div>
+                <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
+                  <div className="mb-3 flex items-center gap-2">
+                    <UserRound className="size-4 text-emerald-300" aria-hidden="true" />
+                    <h3 className="text-sm font-semibold">{locale === 'pt' ? 'Escolhe o profissional' : 'Choose your professional'}</h3>
+                  </div>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {professionals.filter((item) => item.acceptsMultipleServices !== false || selectedServiceIds.length === 1).map((item) => (
+                      <button key={item.id} type="button" aria-pressed={professional?.id === item.id}
+                        onClick={() => { setProfessional(item); setSelectedSlot(null); setSlots([]); setDayAvailability({}); setVerifiedDayAvailabilityKey(null); cacheRef.current.clear(); }}
+                        className={\`flex min-h-14 items-center justify-between rounded-xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 \${professional?.id === item.id ? 'border-emerald-300/50 bg-emerald-300/[0.09]' : 'border-white/10 bg-white/[0.025] hover:border-white/20'}\`}
+                      >
+                        <span className="min-w-0"><span className="block truncate text-sm font-semibold text-zinc-100">{item.name}</span><span className="mt-0.5 block text-xs text-zinc-400">{item.role || t('bookingDrawer.professionalDefault')}</span></span>
+                        {professional?.id === item.id ? <CheckCircle2 className="size-5 text-emerald-300" aria-hidden="true" /> : null}
+                      </button>
+                    ))}
+                  </div>
+                  {professionals.length > 0 && !professionals.some((item) => item.acceptsMultipleServices !== false || selectedServiceIds.length === 1) ? (
+                    <p className="text-xs text-amber-300">{locale === 'pt' ? 'Nenhum profissional disponível realiza todos os serviços selecionados.' : 'No available professional can perform all selected services.'}</p>
+                  ) : null}
                 </div>
                 {selectedServices.length ? (
                   <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.025] p-4">
@@ -2752,6 +2773,7 @@ export function BookingDrawerCanonical({
               <section aria-labelledby="booking-step-four">
                 <div className="mb-5 flex items-center justify-between gap-3">
                   <div>
+                    <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-300">{locale === 'pt' ? 'Passo 4 de 4' : 'Step 4 of 4'}</p>
                     <h3
                       id="booking-step-four"
                       className="text-sm font-semibold"
@@ -2760,7 +2782,7 @@ export function BookingDrawerCanonical({
                         ? locale === 'en'
                           ? 'Join the waitlist'
                           : 'Entrar na lista de espera'
-                        : t('bookingDrawer.stepThreeDetails')}
+                        : (locale === 'pt' ? 'Dados e conclusão' : 'Your details & confirmation')}
                     </h3>
                     <p className="mt-1 text-xs text-zinc-500">
                       {selectedServices.map((item) => item.name).join(' + ')} ·{' '}
@@ -3170,7 +3192,7 @@ export function BookingDrawerCanonical({
                     )}
 
                   <div className="space-y-2">
-                    <label htmlFor="public-booking-customer-note" className="text-sm font-medium text-zinc-100">
+                    <label htmlFor="public-booking-customer-note" className={appearance === 'agenda' ? 'text-sm font-medium text-[#292929]' : 'text-sm font-medium text-zinc-100'}>
                       {locale === 'pt' ? 'Nota sobre o serviço (opcional)' : 'Note about the service (optional)'}
                     </label>
                     <textarea
@@ -3180,7 +3202,7 @@ export function BookingDrawerCanonical({
                       maxLength={500}
                       rows={3}
                       placeholder={locale === 'pt' ? 'Ex.: preferência de corte, detalhes ou algum pedido especial…' : 'E.g. haircut preference, details or a special request…'}
-                      className="min-h-24 w-full resize-y rounded-xl border border-white/10 bg-white/[0.025] px-3 py-3 text-sm text-zinc-100 outline-none placeholder:text-zinc-500 focus-visible:ring-2 focus-visible:ring-emerald-400"
+                      className={\`min-h-24 w-full resize-y rounded-xl border px-3 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 \${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#292929] placeholder:text-[#8b8b83]' : 'border-white/10 bg-white/[0.025] text-zinc-100 placeholder:text-zinc-500'}\`}
                     />
                     <p className="text-right text-xs text-zinc-500">{customerNote.length}/500</p>
                   </div>
@@ -3263,188 +3285,7 @@ export function BookingDrawerCanonical({
                   </div>
                 </div>
               </section>
-            ) : step === 5 ? (
-              <section
-                className="space-y-5"
-                aria-labelledby="booking-review-title"
-              >
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-300">
-                    {locale === 'pt' ? 'Passo 5 de 5' : 'Step 5 of 5'}
-                  </p>
-                  <h3
-                    id="booking-review-title"
-                    className="mt-1 text-lg font-semibold"
-                  >
-                    {locale === 'pt'
-                      ? 'Confirma os detalhes'
-                      : 'Review your booking'}
-                  </h3>
-                  <p className="mt-1 text-sm text-zinc-400">
-                    {locale === 'pt'
-                      ? 'Confirma que está tudo certo antes de enviar o pedido.'
-                      : 'Make sure everything is correct before submitting.'}
-                  </p>
-                </div>
-                <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.025]">
-                  <div className="flex items-center justify-between gap-3 border-b border-white/10 p-4">
-                    <div className="min-w-0">
-                      <p className="text-xs text-zinc-500">
-                        {locale === 'pt' ? 'Serviços' : 'Services'}
-                      </p>
-                      <div className="mt-1 space-y-1">
-                        {selectedServices.map((item) => (
-                          <p
-                            key={item.id}
-                            className="truncate text-sm font-semibold text-zinc-100"
-                          >
-                            {item.name} · {Number(item.price ?? 0).toFixed(2)} €
-                          </p>
-                        ))}
-                      </div>
-                      <p className="mt-1 text-xs text-zinc-400">
-                        {serviceTotalDuration} min
-                        {effectiveProfessionalBuffer > 0
-                          ? ` · + ${effectiveProfessionalBuffer} min preparação`
-                          : ''}
-                      </p>
-                    </div>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => setStep(1)}
-                    >
-                      {locale === 'pt' ? 'Editar' : 'Edit'}
-                    </Button>
-                  </div>
-                  <div className="flex items-center justify-between gap-3 border-b border-white/10 p-4">
-                    <div className="min-w-0">
-                      <p className="text-xs text-zinc-500">
-                        {locale === 'pt' ? 'Profissional' : 'Professional'}
-                      </p>
-                      <p className="mt-1 truncate text-sm font-semibold text-zinc-100">
-                        {waitlistOnly && waitlistAnyProfessional
-                          ? locale === 'pt'
-                            ? 'Qualquer profissional'
-                            : 'Any professional'
-                          : professional?.name}
-                      </p>
-                      <p className="mt-1 text-xs text-zinc-400">
-                        {professional?.role ||
-                          t('bookingDrawer.professionalDefault')}
-                      </p>
-                    </div>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => setStep(2)}
-                    >
-                      {locale === 'pt' ? 'Editar' : 'Edit'}
-                    </Button>
-                  </div>
-                  <div className="flex items-center justify-between gap-3 border-b border-white/10 p-4">
-                    <div>
-                      <p className="text-xs text-zinc-500">
-                        {locale === 'pt' ? 'Data e hora' : 'Date & time'}
-                      </p>
-                      <p className="mt-1 text-sm font-semibold text-zinc-100">
-                        {currentDay?.fullDateFormatted} ·{' '}
-                        {waitlistOnly
-                          ? locale === 'pt'
-                            ? 'Lista de espera'
-                            : 'Waitlist'
-                          : selectedSlot}
-                      </p>
-                    </div>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => setStep(3)}
-                    >
-                      {locale === 'pt' ? 'Editar' : 'Edit'}
-                    </Button>
-                  </div>
-                  <div className="flex items-center justify-between gap-3 border-b border-white/10 p-4">
-                    <div className="min-w-0">
-                      <p className="text-xs text-zinc-500">
-                        {locale === 'pt' ? 'Cliente' : 'Customer'}
-                      </p>
-                      <p className="mt-1 truncate text-sm font-semibold text-zinc-100">
-                        {name}
-                      </p>
-                      <p className="mt-1 break-all text-xs text-zinc-400">
-                        {email} · {phone}
-                      </p>
-                    </div>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => setStep(4)}
-                    >
-                      {locale === 'pt' ? 'Editar' : 'Edit'}
-                    </Button>
-                  </div>
-                  {!waitlistOnly ? (
-                    <div className="flex items-center justify-between gap-3 p-4">
-                      <div>
-                        <p className="text-xs text-zinc-500">
-                          {locale === 'pt' ? 'Total do serviço' : 'Service total'}
-                        </p>
-                        <p className="mt-1 text-xs text-zinc-400">
-                          {prepaymentActionSelected
-                            ? locale === 'pt'
-                              ? 'Pré-pagamento selecionado'
-                              : 'Prepayment selected'
-                            : locale === 'pt'
-                              ? 'Pagamento conforme as condições da barbearia'
-                              : 'Payment according to shop policy'}
-                        </p>
-                      </div>
-                      <strong className="text-base tabular-nums text-zinc-100">
-                        {serviceTotalPrice.toFixed(2)}{' '}
-                        €
-                      </strong>
-                    </div>
-                  ) : null}
-                </div>
-                {waitlistOnly ? (
-                  <p className="rounded-xl border border-emerald-400/20 bg-emerald-400/[0.05] p-3 text-xs leading-5 text-emerald-100">
-                    {locale === 'pt'
-                      ? 'O pedido de lista de espera não reserva um horário. A barbearia contacta-te se surgir uma vaga compatível.'
-                      : 'A waitlist request does not reserve a time. The barbershop will contact you if a suitable opening appears.'}
-                  </p>
-                ) : null}
-                <div className="sticky bottom-0 z-10 -mx-4 mt-5 flex flex-col-reverse gap-2 border-t border-transparent bg-transparent px-4 py-3 sm:-mx-5 sm:flex-row sm:px-5">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="min-h-12 flex-1"
-                    onClick={() => setStep(4)}
-                  >
-                    {locale === 'pt' ? 'Voltar aos dados' : 'Back to details'}
-                  </Button>
-                  <Button
-                    type="button"
-                    disabled={
-                      submitting ||
-                      (!waitlistOnly &&
-                        (prepaymentPolicyPending ||
-                          (prepaymentIsMandatory &&
-                            !manualPrepayment?.enabled)))
-                    }
-                    className="min-h-12 flex-1"
-                    onClick={() => void submit()}
-                  >
-                    {submitting ? (
-                      <Loader2
-                        className="mr-2 size-4 animate-spin"
-                        aria-hidden="true"
-                      />
-                    ) : (
+            ) : (
                       <CheckCircle2
                         className="mr-2 size-4"
                         aria-hidden="true"
