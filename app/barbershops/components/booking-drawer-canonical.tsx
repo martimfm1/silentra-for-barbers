@@ -3267,24 +3267,6 @@ export function BookingDrawerCanonical({
                 </div>
               </section>
             ) : (
-                      <CheckCircle2
-                        className="mr-2 size-4"
-                        aria-hidden="true"
-                      />
-                    )}
-                    {submitting
-                      ? t('bookingDrawer.reserving')
-                      : waitlistOnly
-                        ? locale === 'pt'
-                          ? 'Confirmar pedido'
-                          : 'Confirm request'
-                        : prepaymentSelected
-                          ? t('bookingDrawer.requestPrepayment')
-                          : t('bookingDrawer.confirmBooking')}
-                  </Button>
-                </div>
-              </section>
-            ) : (
               <section
                 className="flex min-h-80 flex-col items-center justify-center text-center"
                 aria-labelledby="booking-success-title"
