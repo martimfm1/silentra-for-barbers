@@ -204,7 +204,7 @@ export function BookingDrawerCanonical({
   const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>(
     initialServiceSelection,
   );
-  const [isAccompanied, setIsAccompanied] = useState<boolean | null>(null);
+  const [isAccompanied, setIsAccompanied] = useState<boolean | null>(false);
   const [guestServiceIds, setGuestServiceIds] = useState<string[]>([]);
   const [bookingArrangement, setBookingArrangement] = useState<
     'together' | 'sequential'
@@ -308,7 +308,7 @@ export function BookingDrawerCanonical({
   }, [isOpen]);
   useEffect(() => {
     if (isOpen) return;
-    setIsAccompanied(null);
+    setIsAccompanied(false);
     setGuestServiceIds([]);
     setGuestName('');
     setGuestPhone('');
@@ -2657,7 +2657,7 @@ export function BookingDrawerCanonical({
                       </p>
                     </div>
 
-                    {shopPlan === 'pro' && !integrationKey ? (
+                    {false && shopPlan === 'pro' && !integrationKey ? (
                       <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-3 sm:p-4">
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                           <div className="min-w-0">
