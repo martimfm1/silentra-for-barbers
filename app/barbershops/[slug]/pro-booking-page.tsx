@@ -345,81 +345,91 @@ export default function ProBookingPage({
     >
       <style jsx global>{`
         [data-pro-booking-theme='light'] {
+          color-scheme: light;
           background-color: #f7f7f5 !important;
-          color: #171717 !important;
+          color: #18181b !important;
         }
         [data-pro-booking-theme='light'] .pro-booking-card {
-          background: #fff !important;
-          border-color: #e8e7e2 !important;
-          color: #171717 !important;
+          background: #ffffff !important;
+          border-color: #deded8 !important;
+          color: #18181b !important;
         }
-        [data-pro-booking-theme='light']
-          .pro-booking-card
-          [class*='border-white'] {
-          border-color: #e8e7e2 !important;
+        [data-pro-booking-theme='light'] .pro-booking-card [class*='border-white'],
+        [data-pro-booking-theme='light'] .pro-booking-card [class*='border-[#ededeb]'],
+        [data-pro-booking-theme='light'] .pro-booking-card [class*='border-[#e8e7e2]'] {
+          border-color: #deded8 !important;
         }
-        [data-pro-booking-theme='light']
-          .pro-booking-card
-          [class*='bg-white/'] {
-          background-color: #f8f8f6 !important;
+        [data-pro-booking-theme='light'] .pro-booking-card [class*='bg-white/'] {
+          background-color: #f4f4f2 !important;
         }
         [data-pro-booking-theme='light'] .pro-booking-card .text-white,
+        [data-pro-booking-theme='light'] .pro-booking-card [class*='text-white/'],
         [data-pro-booking-theme='light'] .pro-booking-card .text-zinc-50,
         [data-pro-booking-theme='light'] .pro-booking-card .text-zinc-100,
-        [data-pro-booking-theme='light'] .pro-booking-card .text-zinc-200 {
-          color: #171717 !important;
+        [data-pro-booking-theme='light'] .pro-booking-card .text-zinc-200,
+        [data-pro-booking-theme='light'] .pro-booking-card [class*='text-[#222]'],
+        [data-pro-booking-theme='light'] .pro-booking-card [class*='text-[#171717]'] {
+          color: #18181b !important;
         }
         [data-pro-booking-theme='light'] .pro-booking-card .text-emerald-300 {
-          color: #8a8a84 !important;
+          color: #047857 !important;
         }
         [data-pro-booking-theme='light'] .pro-booking-card .text-zinc-300,
         [data-pro-booking-theme='light'] .pro-booking-card .text-zinc-400,
-        [data-pro-booking-theme='light'] .pro-booking-card .text-zinc-500 {
-          color: #777770 !important;
+        [data-pro-booking-theme='light'] .pro-booking-card .text-zinc-500,
+        [data-pro-booking-theme='light'] .pro-booking-card [class*='text-[#777'],
+        [data-pro-booking-theme='light'] .pro-booking-card [class*='text-[#8585'],
+        [data-pro-booking-theme='light'] .pro-booking-card [class*='text-[#8a8a'],
+        [data-pro-booking-theme='light'] .pro-booking-card [class*='text-[#9696'] {
+          color: #52525b !important;
         }
         [data-pro-booking-theme='light'] .pro-booking-card button {
-          background: #171717 !important;
-          color: #fff !important;
-          border-color: #171717 !important;
+          background: #18181b !important;
+          color: #ffffff !important;
+          border-color: #18181b !important;
         }
         [data-pro-booking-theme='light'] .pro-booking-card button:hover {
-          background: #333 !important;
+          background: #303036 !important;
+        }
+
+        [data-pro-booking-theme='dark'] {
+          color-scheme: dark;
+          background-color: #09090b !important;
+          color: #f4f4f5 !important;
         }
         [data-pro-booking-theme='dark'] .pro-booking-card {
-          background: #101013 !important;
-          border-color: #29292e !important;
+          background: #111114 !important;
+          border-color: #35353d !important;
           color: #f4f4f5 !important;
         }
-        [data-pro-booking-theme='dark']
-          .pro-booking-card
-          [class*='border-[#ededeb]'],
-        [data-pro-booking-theme='dark']
-          .pro-booking-card
-          [class*='border-[#e8e7e2]'] {
-          border-color: #29292e !important;
-        }
-        [data-pro-booking-theme='dark']
-          .pro-booking-card
-          [class*='text-[#222]'],
-        [data-pro-booking-theme='dark']
-          .pro-booking-card
-          [class*='text-[#171717]'] {
-          color: #f4f4f5 !important;
-        }
-        [data-pro-booking-theme='dark'] .pro-booking-card [class*='text-[#777'],
-        [data-pro-booking-theme='dark']
-          .pro-booking-card
-          [class*='text-[#8a8a'],
-        [data-pro-booking-theme='dark']
-          .pro-booking-card
-          [class*='text-[#9696'],
-        [data-pro-booking-theme='dark']
-          .pro-booking-card
-          [class*='text-[#8585'] {
-          color: #a1a1aa !important;
+        [data-pro-booking-theme='dark'] .pro-booking-card [class*='border-white'],
+        [data-pro-booking-theme='dark'] .pro-booking-card [class*='border-[#ededeb]'],
+        [data-pro-booking-theme='dark'] .pro-booking-card [class*='border-[#e8e7e2]'] {
+          border-color: #35353d !important;
         }
         [data-pro-booking-theme='dark'] .pro-booking-card [class*='bg-white'] {
-          background-color: #101013 !important;
+          background-color: #1c1c22 !important;
+        }
+        [data-pro-booking-theme='dark'] .pro-booking-card .text-white,
+        [data-pro-booking-theme='dark'] .pro-booking-card .text-zinc-50,
+        [data-pro-booking-theme='dark'] .pro-booking-card .text-zinc-100,
+        [data-pro-booking-theme='dark'] .pro-booking-card .text-zinc-200,
+        [data-pro-booking-theme='dark'] .pro-booking-card [class*='text-[#222]'],
+        [data-pro-booking-theme='dark'] .pro-booking-card [class*='text-[#171717]'],
+        [data-pro-booking-theme='dark'] .pro-booking-card [class*='text-[#555]'] {
+          color: #f4f4f5 !important;
+        }
+        [data-pro-booking-theme='dark'] .pro-booking-card .text-emerald-300 {
+          color: #6ee7b7 !important;
+        }
+        [data-pro-booking-theme='dark'] .pro-booking-card .text-zinc-300,
+        [data-pro-booking-theme='dark'] .pro-booking-card .text-zinc-400,
+        [data-pro-booking-theme='dark'] .pro-booking-card .text-zinc-500,
+        [data-pro-booking-theme='dark'] .pro-booking-card [class*='text-[#777'],
+        [data-pro-booking-theme='dark'] .pro-booking-card [class*='text-[#8585'],
+        [data-pro-booking-theme='dark'] .pro-booking-card [class*='text-[#8a8a'],
+        [data-pro-booking-theme='dark'] .pro-booking-card [class*='text-[#9696'] {
+          color: #a1a1aa !important;
         }
         [data-pro-booking-theme='dark'] .pro-booking-card button {
           background: #f4f4f5 !important;
