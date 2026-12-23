@@ -308,16 +308,8 @@ export function MyBookingsPage({
           cache: 'no-store',
         });
         const sessionData = await sessionResponse.json().catch(() => ({}));
-<<<<<<< HEAD
-        if (
-          sessionResponse.status === 403 &&
-          sessionData.code === 'MFA_REQUIRED'
-        ) {
-          window.location.assign('/auth/mfa?next=%2Fmy-bookings');
-=======
         if (sessionResponse.status === 403 && sessionData.code === 'MFA_REQUIRED') {
           router.push('/auth/mfa?next=%2Fmy-bookings');
->>>>>>> 23b837156f895534ca2ff6844c142ce3ae38f7ce
           return true;
         }
         if (sessionResponse.ok) {
@@ -405,16 +397,8 @@ export function MyBookingsPage({
         cache: 'no-store',
       });
       const sessionData = await sessionResponse.json().catch(() => ({}));
-<<<<<<< HEAD
-      if (
-        sessionResponse.status === 403 &&
-        sessionData.code === 'MFA_REQUIRED'
-      ) {
-        window.location.assign('/auth/mfa?next=%2Fmy-bookings');
-=======
       if (sessionResponse.status === 403 && sessionData.code === 'MFA_REQUIRED') {
         router.push('/auth/mfa?next=%2Fmy-bookings');
->>>>>>> 23b837156f895534ca2ff6844c142ce3ae38f7ce
         return;
       }
       if (!sessionResponse.ok)
