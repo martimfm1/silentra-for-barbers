@@ -2602,15 +2602,29 @@ export function AppointmentDetailDialog({
                   </ol>
                 )}
               </Section>
-              {appointment.users?.style_notes ? (
+              {appointment.customer_note || appointment.users?.style_notes ? (
                 <Section title="Notas">
-                  <div className="rounded-2xl border border-white/8 bg-white/[0.025] p-4">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
-                      Preferências / notas do cliente
-                    </p>
-                    <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-zinc-300">
-                      {appointment.users.style_notes}
-                    </p>
+                  <div className="space-y-3">
+                    {appointment.customer_note ? (
+                      <div className="rounded-2xl border border-emerald-400/15 bg-emerald-400/[0.035] p-4">
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-300">
+                          Nota desta marcação
+                        </p>
+                        <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-zinc-100">
+                          {appointment.customer_note}
+                        </p>
+                      </div>
+                    ) : null}
+                    {appointment.users?.style_notes ? (
+                      <div className="rounded-2xl border border-white/8 bg-white/[0.025] p-4">
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
+                          Preferências / notas do cliente
+                        </p>
+                        <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-zinc-300">
+                          {appointment.users.style_notes}
+                        </p>
+                      </div>
+                    ) : null}
                   </div>
                 </Section>
               ) : null}
