@@ -1041,6 +1041,7 @@ async function POST__unobserved(request: Request) {
                 customerPhone: phone,
                 customerEmail: email,
                 customerBirthDate: birthDate,
+                customerNote: normalizedCustomerNote,
                 marketingEmailConsent,
                 prepayment: isPrepayment,
               }),
