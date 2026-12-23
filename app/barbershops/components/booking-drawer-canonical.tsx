@@ -1440,7 +1440,6 @@ export function BookingDrawerCanonical({
     setSubmitting(true);
     setError('');
     try {
-      }
       const bookingPayload = waitlistOnly
         ? {
             serviceId: service.id,
@@ -1486,6 +1485,7 @@ export function BookingDrawerCanonical({
             customerMarketingEmailConsent: marketingEmailConsent,
             prepayment: prepaymentActionSelected,
           };
+      const serializedBookingPayload = JSON.stringify(bookingPayload);
       const bookingHeaders: Record<string, string> = {
         'Content-Type': 'application/json',
       };
@@ -1633,7 +1633,7 @@ export function BookingDrawerCanonical({
       },
     ];
     const events = appointments
-      .map((appointment, index) => {
+      .map((appointment) => {
         const start = toZonedDateTimeUtc(
           appointment.date,
           appointment.time,
