@@ -808,15 +808,21 @@ export function BookingDrawerCanonical({
             )
           : null;
         setProfessional((current) => {
-          if (requestedProfessional) return requestedProfessional;
+          const canPerformSelectedServices = (item: MarketplaceProfessional) =>
+            item.acceptsMultipleServices !== false || selectedServiceIds.length === 1;
+          if (requestedProfessional && canPerformSelectedServices(requestedProfessional))
+            return requestedProfessional;
           if (
             current &&
-            loadedProfessionals.some((item) => item.id === current.id)
+            loadedProfessionals.some(
+              (item) => item.id === current.id && canPerformSelectedServices(item),
+            )
           ) {
             return current;
           }
-          return loadedProfessionals.length === 1
-            ? loadedProfessionals[0]
+          const eligibleProfessionals = loadedProfessionals.filter(canPerformSelectedServices);
+          return eligibleProfessionals.length === 1
+            ? eligibleProfessionals[0]
             : null;
         });
         if (
