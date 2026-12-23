@@ -2255,40 +2255,10 @@ export function BookingDrawerCanonical({
                     <h3 className="text-sm font-semibold">{locale === 'pt' ? 'Escolhe o profissional' : 'Choose your professional'}</h3>
                   </div>
                   <div className="grid gap-2 sm:grid-cols-2">
-                    {professionals.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        aria-pressed={professional?.id === item.id}
-                        onClick={() => {
-                          setProfessional(item);
-                          setSelectedSlot(null);
-                          setSlots([]);
-                          setDayAvailability({});
-                          setVerifiedDayAvailabilityKey(null);
-                          cacheRef.current.clear();
-                        }}
-                        className={`flex min-h-14 items-center justify-between rounded-xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${professional?.id === item.id ? 'border-emerald-300/50 bg-emerald-300/[0.09]' : 'border-white/10 bg-white/[0.025] hover:border-white/20'}`}
-                      >
-                        <span className="min-w-0">
-                          <span className="block truncate text-sm font-semibold text-zinc-100">{item.name}</span>
-                          <span className="mt-0.5 block text-xs text-zinc-400">{item.role || t('bookingDrawer.professionalDefault')}</span>
-                        </span>
-                        {professional?.id === item.id ? <CheckCircle2 className="size-5 text-emerald-300" aria-hidden="true" /> : null}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
-                  <div className="mb-3 flex items-center gap-2">
-                    <UserRound className="size-4 text-emerald-300" aria-hidden="true" />
-                    <h3 className="text-sm font-semibold">{locale === 'pt' ? 'Escolhe o profissional' : 'Choose your professional'}</h3>
-                  </div>
-                  <div className="grid gap-2 sm:grid-cols-2">
                     {professionals.filter((item) => item.acceptsMultipleServices !== false || selectedServiceIds.length === 1).map((item) => (
                       <button key={item.id} type="button" aria-pressed={professional?.id === item.id}
                         onClick={() => { setProfessional(item); setSelectedSlot(null); setSlots([]); setDayAvailability({}); setVerifiedDayAvailabilityKey(null); cacheRef.current.clear(); }}
-                        className={\`flex min-h-14 items-center justify-between rounded-xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 \${professional?.id === item.id ? 'border-emerald-300/50 bg-emerald-300/[0.09]' : 'border-white/10 bg-white/[0.025] hover:border-white/20'}\`}
+                        className={`flex min-h-14 items-center justify-between rounded-xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${professional?.id === item.id ? (appearance === 'agenda' ? 'border-emerald-500/35 bg-emerald-50 text-[#173d30]' : 'border-emerald-300/50 bg-emerald-300/[0.09]') : (appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#292929] hover:border-[#c5c5bb]' : 'border-white/10 bg-white/[0.025] hover:border-white/20')}`}
                       >
                         <span className="min-w-0"><span className="block truncate text-sm font-semibold text-zinc-100">{item.name}</span><span className="mt-0.5 block text-xs text-zinc-400">{item.role || t('bookingDrawer.professionalDefault')}</span></span>
                         {professional?.id === item.id ? <CheckCircle2 className="size-5 text-emerald-300" aria-hidden="true" /> : null}
@@ -3208,7 +3178,7 @@ export function BookingDrawerCanonical({
                       maxLength={500}
                       rows={3}
                       placeholder={locale === 'pt' ? 'Ex.: preferência de corte, detalhes ou algum pedido especial…' : 'E.g. haircut preference, details or a special request…'}
-                      className={\`min-h-24 w-full resize-y rounded-xl border px-3 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 \${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#292929] placeholder:text-[#8b8b83]' : 'border-white/10 bg-white/[0.025] text-zinc-100 placeholder:text-zinc-500'}\`}
+                      className={`min-h-24 w-full resize-y rounded-xl border px-3 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#292929] placeholder:text-[#8b8b83]' : 'border-white/10 bg-white/[0.025] text-zinc-100 placeholder:text-zinc-500'}`}
                     />
                     <p className="text-right text-xs text-zinc-500">{customerNote.length}/500</p>
                   </div>
