@@ -74,17 +74,6 @@ type ManualPrepaymentInstructions = {
 type BookingReceipt = {
   id: string | null;
   status: 'pending' | 'scheduled';
-  groupId?: string | null;
-  appointmentIds?: string[];
-  appointments?: Array<{
-    id: string;
-    serviceName: string;
-    date: string;
-    time: string;
-    professionalId: string;
-    durationMinutes: number;
-    bufferMinutes: number;
-  }>;
 };
 function normalizeWhatsAppNumber(value: string): string {
   let digits = value.replace(/\D/g, '');
@@ -204,31 +193,6 @@ export function BookingDrawerCanonical({
   const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>(
     initialServiceSelection,
   );
-  const [isAccompanied, setIsAccompanied] = useState<boolean | null>(false);
-  const [guestServiceIds, setGuestServiceIds] = useState<string[]>([]);
-  const [bookingArrangement, setBookingArrangement] = useState<
-    'together' | 'sequential'
-  >('together');
-  const [guestName, setGuestName] = useState('');
-  const [guestPhone, setGuestPhone] = useState('');
-  const [guestEmail, setGuestEmail] = useState('');
-  const [guestBirthDate, setGuestBirthDate] = useState('');
-  const [guestProfessionals, setGuestProfessionals] = useState<
-    MarketplaceProfessional[]
-  >([]);
-  const [guestProfessionalId, setGuestProfessionalId] = useState<string | null>(
-    null,
-  );
-  const [guestSlots, setGuestSlots] = useState<string[]>([]);
-  const [guestProfessionalsLoading, setGuestProfessionalsLoading] =
-    useState(false);
-  const [guestSlotsLoading, setGuestSlotsLoading] = useState(false);
-  const guestAvailabilityLoading =
-    guestProfessionalsLoading || guestSlotsLoading;
-  const [guestProfessionalsError, setGuestProfessionalsError] = useState(false);
-  const [guestSlotsError, setGuestSlotsError] = useState(false);
-  const guestAvailabilityError = guestProfessionalsError || guestSlotsError;
-  const [guestSlot, setGuestSlot] = useState<string | null>(null);
   const [prepaymentSelected, setPrepaymentSelected] = useState(false);
 
   const [professional, setProfessional] =
@@ -296,33 +260,13 @@ export function BookingDrawerCanonical({
     fingerprint: string;
     key: string;
   } | null>(null);
-  const groupBookingIdempotencyRef = useRef<{
-    fingerprint: string;
-    key: string;
-  } | null>(null);
   useEffect(() => {
     if (!isOpen) {
       bookingIdempotencyRef.current = null;
-      groupBookingIdempotencyRef.current = null;
     }
   }, [isOpen]);
   useEffect(() => {
     if (isOpen) return;
-    setIsAccompanied(false);
-    setGuestServiceIds([]);
-    setGuestName('');
-    setGuestPhone('');
-    setGuestEmail('');
-    setGuestBirthDate('');
-    setGuestProfessionalId(null);
-    setGuestProfessionals([]);
-    setGuestSlots([]);
-    setGuestProfessionalsLoading(false);
-    setGuestSlotsLoading(false);
-    setGuestProfessionalsError(false);
-    setGuestSlotsError(false);
-    setGuestSlot(null);
-    setBookingArrangement('together');
     setPrepaymentSelected(false);
   }, [isOpen]);
 
@@ -422,32 +366,6 @@ export function BookingDrawerCanonical({
   const selectedServices = selectedServiceIds
     .map((id) => services.find((item) => item.id === id))
     .filter((item): item is MarketplaceService => Boolean(item));
-  const guestServices = guestServiceIds
-    .map((id) => services.find((item) => item.id === id))
-    .filter((item): item is MarketplaceService => Boolean(item));
-  const canBookCompanionTogether = Boolean(
-    professional?.id &&
-    guestProfessionals.some((item) => item.id !== professional.id),
-  );
-  const hasSingleSharedProfessional = Boolean(
-    professional?.id &&
-    guestProfessionals.length === 1 &&
-    guestProfessionals[0]?.id === professional.id,
-  );
-  const suggestedGuestService =
-    services
-      .filter((item) => !guestServiceIds.includes(item.id))
-      .filter((item) => !selectedServiceIds.includes(item.id))
-      .sort((a, b) => {
-        const targetDuration = selectedServices.reduce(
-          (total, item) => total + Number(item.durationMinutes ?? 30),
-          0,
-        );
-        return (
-          Math.abs(Number(a.durationMinutes ?? 30) - targetDuration) -
-          Math.abs(Number(b.durationMinutes ?? 30) - targetDuration)
-        );
-      })[0] ?? null;
 
   const service =
     selectedServices[0] ??
@@ -480,60 +398,16 @@ export function BookingDrawerCanonical({
     professional?.bufferMinutes == null
       ? serviceTotalBuffer
       : Math.max(0, Math.min(120, Number(professional.bufferMinutes)));
-  const sequentialBuffer =
-    guestProfessionalId === professional?.id ? effectiveProfessionalBuffer : 0;
-  const guestSequentialSlots = selectedSlot
-    ? guestSlots.filter((slot) => {
-        const [hour, minute] = slot.slice(0, 5).split(':').map(Number);
-        const [startHour, startMinute] = selectedSlot
-          .slice(0, 5)
-          .split(':')
-          .map(Number);
-        return (
-          hour * 60 + minute >=
-          startHour * 60 + startMinute + serviceTotalDuration + sequentialBuffer
-        );
-      })
-    : [];
-  const sequentialPairs =
-    isAccompanied === true &&
-    bookingArrangement === 'sequential' &&
-    !guestAvailabilityLoading &&
-    !guestAvailabilityError
-      ? slots.flatMap((primarySlot) => {
-          const [hour, minute] = primarySlot.slice(0, 5).split(':').map(Number);
-          const earliestGuestStart =
-            hour * 60 + minute + serviceTotalDuration + sequentialBuffer;
-          const guestSlot = guestSlots.find((slot) => {
-            const [guestHour, guestMinute] = slot
-              .slice(0, 5)
-              .split(':')
-              .map(Number);
-            return guestHour * 60 + guestMinute >= earliestGuestStart;
-          });
-          return guestSlot ? [{ primarySlot, guestSlot }] : [];
-        })
-      : [];
-  const recommendedSequentialPair = sequentialPairs[0] ?? null;
-  const slotsForSelection =
-    isAccompanied === true && bookingArrangement === 'together'
-      ? slots.filter((slot) => guestSlots.includes(slot))
-      : isAccompanied === true &&
-          bookingArrangement === 'sequential' &&
-          !guestAvailabilityLoading &&
-          !guestAvailabilityError
-        ? sequentialPairs.map((pair) => pair.primarySlot)
-        : slots;
   const slotPeriods = [
     {
       key: 'morning',
       label: locale === 'pt' ? 'Manhã' : 'Morning',
-      slots: slotsForSelection.filter((slot) => Number(slot.slice(0, 2)) < 12),
+      slots: slots.filter((slot) => Number(slot.slice(0, 2)) < 12),
     },
     {
       key: 'afternoon',
       label: locale === 'pt' ? 'Tarde' : 'Afternoon',
-      slots: slotsForSelection.filter(
+      slots: slots.filter(
         (slot) =>
           Number(slot.slice(0, 2)) >= 12 && Number(slot.slice(0, 2)) < 18,
       ),
@@ -541,10 +415,10 @@ export function BookingDrawerCanonical({
     {
       key: 'evening',
       label: locale === 'pt' ? 'Final do dia' : 'Evening',
-      slots: slotsForSelection.filter((slot) => Number(slot.slice(0, 2)) >= 18),
+      slots: slots.filter((slot) => Number(slot.slice(0, 2)) >= 18),
     },
   ].filter((period) => period.slots.length > 0);
-  const recommendedSlot = slotsForSelection[0] ?? null;
+  const recommendedSlot = slots[0] ?? null;
 
   const prepaymentLookupKey = [
     shop?.id ?? '',
@@ -624,165 +498,6 @@ export function BookingDrawerCanonical({
   const availableDays = days;
   const firstOpenDayIndex = 0;
   const currentDay = availableDays[dayIndex] ?? null;
-  // Load a second, independent availability pool for the guest's own services.
-  useEffect(() => {
-    if (
-      !isOpen ||
-      integrationKey ||
-      shopPlan !== 'pro' ||
-      isAccompanied !== true ||
-      !shop ||
-      !currentDay ||
-      guestServiceIds.length === 0
-    ) {
-      setGuestProfessionals([]);
-      setGuestProfessionalId(null);
-      setGuestSlots([]);
-      setGuestSlot(null);
-      setGuestProfessionalsLoading(false);
-      return;
-    }
-    const controller = new AbortController();
-    const query = new URLSearchParams({
-      date: currentDay.dateStr,
-      serviceId: guestServiceIds[0],
-      serviceIds: guestServiceIds.join(','),
-    });
-    if (selectedLocationId) query.set('locationId', selectedLocationId);
-    setGuestProfessionalsLoading(true);
-    setGuestProfessionalsError(false);
-    void fetch(`/api/shops/${shop.id}/booking-data?${query.toString()}`, {
-      signal: controller.signal,
-      cache: 'no-store',
-    })
-      .then(async (response) => {
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok)
-          throw new Error(
-            data?.error || 'Não foi possível validar os serviços do convidado.',
-          );
-        return data as MarketplaceBookingResponse;
-      })
-      .then((data) => {
-        if (controller.signal.aborted) return;
-        const nextProfessionals = data.professionals ?? [];
-        setGuestProfessionals(nextProfessionals);
-        setGuestProfessionalId((current) => {
-          if (current && nextProfessionals.some((item) => item.id === current))
-            return current;
-          const differentFromPrimary = professional?.id
-            ? (nextProfessionals.find((item) => item.id !== professional.id)
-                ?.id ?? null)
-            : null;
-          const sameAsPrimary =
-            professional?.id &&
-            nextProfessionals.some((item) => item.id === professional.id)
-              ? professional.id
-              : null;
-          return (
-            differentFromPrimary ??
-            sameAsPrimary ??
-            nextProfessionals[0]?.id ??
-            null
-          );
-        });
-        setBookingArrangement(
-          professional?.id &&
-            nextProfessionals.some((item) => item.id !== professional.id)
-            ? 'together'
-            : 'sequential',
-        );
-        setGuestProfessionalsError(nextProfessionals.length === 0);
-      })
-      .catch((error) => {
-        if (error?.name !== 'AbortError') {
-          setGuestProfessionals([]);
-          setGuestProfessionalId(null);
-          setGuestProfessionalsError(true);
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setGuestProfessionalsLoading(false);
-      });
-    return () => controller.abort();
-  }, [
-    currentDay?.dateStr,
-    guestServiceIds.join(','),
-    integrationKey,
-    isAccompanied,
-    isOpen,
-    professional?.id,
-    selectedLocationId,
-    shop?.id,
-    shopPlan,
-  ]);
-
-  useEffect(() => {
-    if (
-      !isOpen ||
-      integrationKey ||
-      isAccompanied !== true ||
-      !shop ||
-      !currentDay ||
-      !guestProfessionalId ||
-      guestServiceIds.length === 0
-    ) {
-      setGuestSlots([]);
-      setGuestSlot(null);
-      return;
-    }
-    const controller = new AbortController();
-    const query = new URLSearchParams({
-      date: currentDay.dateStr,
-      serviceId: guestServiceIds[0],
-      serviceIds: guestServiceIds.join(','),
-      professionalId: guestProfessionalId,
-    });
-    if (selectedLocationId) query.set('locationId', selectedLocationId);
-    setGuestSlotsLoading(true);
-    setGuestSlotsError(false);
-    void fetch(`/api/shops/${shop.id}/booking-data?${query.toString()}`, {
-      signal: controller.signal,
-      cache: 'no-store',
-    })
-      .then(async (response) => {
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok)
-          throw new Error(
-            data?.error || 'Não foi possível validar os horários do convidado.',
-          );
-        return data as MarketplaceBookingResponse;
-      })
-      .then((data) => {
-        if (controller.signal.aborted) return;
-        const nextSlots = data.availableSlots ?? [];
-        setGuestSlots(nextSlots);
-        setGuestSlot((current) =>
-          current && nextSlots.includes(current) ? current : null,
-        );
-        setGuestSlotsError(false);
-      })
-      .catch((error) => {
-        if (error?.name !== 'AbortError') {
-          setGuestSlots([]);
-          setGuestSlot(null);
-          setGuestSlotsError(true);
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setGuestSlotsLoading(false);
-      });
-    return () => controller.abort();
-  }, [
-    currentDay?.dateStr,
-    guestProfessionalId,
-    guestServiceIds.join(','),
-    integrationKey,
-    isAccompanied,
-    isOpen,
-    selectedLocationId,
-    shop?.id,
-  ]);
 
   const dayAvailabilityRequestKey = [
     shop?.id ?? '',
@@ -828,14 +543,6 @@ export function BookingDrawerCanonical({
       !dayAvailabilityReady &&
       !loadingDayAvailability &&
       !dayAvailabilityError &&
-      (isAccompanied !== true ||
-        (guestAvailabilityLoading === false &&
-          !guestAvailabilityError &&
-          Boolean(guestProfessionalId) &&
-          (bookingArrangement === 'together'
-            ? guestSlots.includes(selectedSlot ?? '') &&
-              guestProfessionalId !== professional?.id
-            : guestSequentialSlots.includes(guestSlot ?? '')))),
     );
     const verificationFailed = Boolean(
       selectedServiceIds.length && dayAvailabilityError,
@@ -1092,9 +799,6 @@ export function BookingDrawerCanonical({
           );
           return next.length === current.length ? current : next;
         });
-        setGuestServiceIds((current) =>
-          current.filter((id) => loadedServices.some((item) => item.id === id)),
-        );
         setProfessionals(loadedProfessionals);
         const requestedProfessional = selectedProfessionalId
           ? loadedProfessionals.find(
@@ -1606,13 +1310,6 @@ export function BookingDrawerCanonical({
   const canContinueOne = Boolean(
     (!requiresLocationSelection || Boolean(selectedLocationId)) &&
     selectedServices.length > 0 &&
-    (shopPlan !== 'pro' || Boolean(integrationKey) || isAccompanied !== null) &&
-    (isAccompanied !== true ||
-      (guestServiceIds.length > 0 &&
-        !guestAvailabilityLoading &&
-        !guestAvailabilityError &&
-        guestProfessionals.length > 0 &&
-        Boolean(guestProfessionalId))) &&
     (locations.length === 0 || Boolean(selectedLocationId)) &&
     !loadingBookingData,
   );
@@ -1623,18 +1320,6 @@ export function BookingDrawerCanonical({
     !loadingDayAvailability &&
     dayAvailabilityReady &&
     !dayAvailabilityError &&
-    (isAccompanied !== true ||
-      (guestServiceIds.length > 0 &&
-        !guestAvailabilityLoading &&
-        !guestAvailabilityError &&
-        Boolean(guestProfessionalId) &&
-        (bookingArrangement === 'together'
-          ? Boolean(
-              selectedSlot &&
-              guestSlots.includes(selectedSlot) &&
-              guestProfessionalId !== professional?.id,
-            )
-          : Boolean(guestSlot && guestSequentialSlots.includes(guestSlot))))),
   );
 
   function continueOne() {
@@ -1678,41 +1363,6 @@ export function BookingDrawerCanonical({
       );
     if (!selectedSlot)
       return toast.error(t('bookingDrawer.chooseAvailableTime'));
-    if (isAccompanied === true) {
-      if (
-        !guestServiceIds.length ||
-        guestAvailabilityLoading ||
-        guestAvailabilityError ||
-        !guestProfessionalId
-      ) {
-        return toast.error(
-          locale === 'pt'
-            ? 'Confirma primeiro os serviços e a disponibilidade do convidado.'
-            : 'Confirm the guest services and availability first.',
-        );
-      }
-      if (
-        bookingArrangement === 'together' &&
-        (!guestSlots.includes(selectedSlot) ||
-          guestProfessionalId === professional?.id)
-      ) {
-        return toast.error(
-          locale === 'pt'
-            ? 'Escolhe dois profissionais disponíveis para o mesmo horário.'
-            : 'Choose two available professionals for the same time.',
-        );
-      }
-      if (
-        bookingArrangement === 'sequential' &&
-        (!guestSlot || !guestSequentialSlots.includes(guestSlot))
-      ) {
-        return toast.error(
-          locale === 'pt'
-            ? 'Escolhe um horário válido para o convidado, depois da tua marcação.'
-            : 'Choose a valid time for the guest after your appointment.',
-        );
-      }
-    }
     setStep(4);
   }
 
@@ -1737,52 +1387,9 @@ export function BookingDrawerCanonical({
           ? 'Please accept the waitlist contact notice.'
           : 'Aceita o aviso de contacto para entrares na lista de espera.',
       );
-    if (isAccompanied === true) {
-      if (!guestServiceIds.length)
-        return toast.error(
-          locale === 'pt'
-            ? 'Seleciona os serviços do convidado.'
-            : 'Choose the guest services.',
-        );
-      if (!guestName.trim() || !guestPhone.trim() || !guestEmail.trim())
-        return toast.error(
-          locale === 'pt'
-            ? 'Preenche os dados do convidado.'
-            : 'Complete the guest details.',
-        );
-      if (!EMAIL_PATTERN.test(guestEmail.trim().toLowerCase()))
-        return toast.error(
-          locale === 'pt'
-            ? 'O email do convidado não é válido.'
-            : 'The guest email is invalid.',
-        );
-      if (guestPhone.replace(/\D/g, '').length < 7)
-        return toast.error(
-          locale === 'pt'
-            ? 'O telefone do convidado não é válido.'
-            : 'The guest phone number is invalid.',
-        );
-      if (requireBirthDate && !birthDateToIso(guestBirthDate))
-        return toast.error(
-          locale === 'pt'
-            ? 'Introduz a data de nascimento do convidado.'
-            : 'Enter the guest date of birth.',
-        );
-    }
     const birthDateIso = birthDateToIso(birthDate);
     if (!waitlistOnly && requireBirthDate && !birthDateIso)
       return toast.error(t('bookingDrawer.validBirthDate'));
-    if (
-      isAccompanied === true &&
-      [...selectedServices, ...guestServices].some(
-        (item) => item.prepaymentEnabled === true,
-      )
-    )
-      return toast.error(
-        locale === 'pt'
-          ? 'Um dos serviços tem condições de pré-pagamento que ainda não podem ser processadas em conjunto. Faz estas duas marcações separadamente para respeitar a política da barbearia.'
-          : 'One of the services has prepayment terms that cannot yet be processed together. Please book these separately to respect the shop policy.',
-      );
     if (!waitlistOnly && prepaymentPolicyPending)
       return toast.error(
         locale === 'pt'
@@ -1803,17 +1410,6 @@ export function BookingDrawerCanonical({
       !shop ||
       (!professional && !(waitlistOnly && waitlistAnyProfessional)) ||
       selectedServices.length === 0 ||
-      (isAccompanied === true &&
-        (!guestServiceIds.length ||
-          !guestName.trim() ||
-          !guestPhone.trim() ||
-          !guestEmail.trim() ||
-          !guestProfessionalId ||
-          (bookingArrangement === 'together'
-            ? !selectedSlot ||
-              !guestSlots.includes(selectedSlot) ||
-              guestProfessionalId === professional?.id
-            : !guestSlot || !guestSequentialSlots.includes(guestSlot)))) ||
       !currentDay ||
       (!waitlistOnly && !selectedSlot)
     )
@@ -1821,15 +1417,6 @@ export function BookingDrawerCanonical({
     if (!name.trim() || !phone.trim() || !email.trim())
       return toast.error(t('bookingDrawer.requiredFields'));
     if (
-      isAccompanied === true &&
-      [...selectedServices, ...guestServices].some(
-        (item) => item.prepaymentEnabled === true,
-      )
-    )
-      return toast.error(
-        locale === 'pt'
-          ? 'Um dos serviços tem condições de pré-pagamento que ainda não podem ser processadas em conjunto. Faz estas duas marcações separadamente.'
-          : 'One of the services has prepayment terms that cannot yet be processed together. Please book these separately.',
       );
     if (!waitlistOnly && prepaymentPolicyPending)
       return toast.error(
@@ -1855,12 +1442,6 @@ export function BookingDrawerCanonical({
     setSubmitting(true);
     setError('');
     try {
-      if (isAccompanied === true && waitlistOnly) {
-        throw new Error(
-          locale === 'pt'
-            ? 'Para marcar duas pessoas, escolhe uma combinação de horários disponíveis em vez da lista de espera.'
-            : 'For two people, choose an available time combination instead of the waitlist.',
-        );
       }
       const bookingPayload = waitlistOnly
         ? {
@@ -1907,63 +1488,9 @@ export function BookingDrawerCanonical({
             customerMarketingEmailConsent: marketingEmailConsent,
             prepayment: prepaymentActionSelected,
           };
-      const companionBookingPayload =
-        isAccompanied === true
-          ? {
-              shopId: shop.id,
-              ...(selectedLocationId ? { locationId: selectedLocationId } : {}),
-              date: currentDay.dateStr,
-              arrangement: bookingArrangement,
-              prepayment: prepaymentActionSelected,
-              bookings: [
-                {
-                  serviceIds: selectedServiceIds,
-                  professionalId: professional?.id ?? null,
-                  slot: selectedSlot,
-                  customerName: name.trim(),
-                  customerPhone: phone.trim(),
-                  customerEmail: email.trim(),
-                  ...(birthDateIso ? { customerBirthDate: birthDateIso } : {}),
-                  customerMarketingEmailConsent: marketingEmailConsent,
-                },
-                {
-                  serviceIds: guestServiceIds,
-                  professionalId: guestProfessionalId,
-                  slot:
-                    bookingArrangement === 'together'
-                      ? selectedSlot
-                      : guestSlot,
-                  customerName: guestName.trim(),
-                  customerPhone: guestPhone.trim(),
-                  customerEmail: guestEmail.trim(),
-                  ...(birthDateToIso(guestBirthDate)
-                    ? { customerBirthDate: birthDateToIso(guestBirthDate) }
-                    : {}),
-                },
-              ],
-            }
-          : null;
-      const finalBookingPayload = companionBookingPayload ?? bookingPayload;
-      const serializedBookingPayload = JSON.stringify(finalBookingPayload);
       const bookingHeaders: Record<string, string> = {
         'Content-Type': 'application/json',
       };
-      if (isAccompanied === true) {
-        // Keep the request fingerprint only in memory. Customer phone numbers and
-        // birth dates must never be persisted in browser storage, even as a digest.
-        const fingerprint = serializedBookingPayload;
-        if (
-          !groupBookingIdempotencyRef.current ||
-          groupBookingIdempotencyRef.current.fingerprint !== fingerprint
-        ) {
-          groupBookingIdempotencyRef.current = {
-            fingerprint,
-            key: crypto.randomUUID(),
-          };
-        }
-        bookingHeaders['Idempotency-Key'] =
-          groupBookingIdempotencyRef.current.key;
-      }
       if (integrationToken)
         bookingHeaders['X-Silentra-Embed-Session'] = integrationToken;
       if (integrationKey) {
@@ -1986,9 +1513,7 @@ export function BookingDrawerCanonical({
           ? `/api/v1/booking-integrations/${encodeURIComponent(integrationKey)}/${waitlistOnly ? 'waitlist' : 'bookings'}`
           : waitlistOnly
             ? `/api/shops/${shop.id}/waitlist`
-            : isAccompanied === true
-              ? '/api/bookings/group'
-              : '/api/bookings',
+            : '/api/bookings',
         {
           method: 'POST',
           headers: bookingHeaders,
@@ -1998,9 +1523,6 @@ export function BookingDrawerCanonical({
       const responseData = await response.json().catch(() => ({}));
       if (!response.ok || !responseData.success)
         throw new Error(responseData?.error || t('bookingDrawer.bookingError'));
-      if (isAccompanied === true) {
-        groupBookingIdempotencyRef.current = null;
-      }
       cacheRef.current.clear();
       if (integrationKey) {
         bookingIdempotencyRef.current = null;
@@ -2021,45 +1543,9 @@ export function BookingDrawerCanonical({
         responseData.booking && typeof responseData.booking === 'object'
           ? responseData.booking
           : null;
-      const groupAppointments = Array.isArray(responseData.group?.appointments)
-        ? responseData.group.appointments
-        : [];
       setBookingReceipt({
-        id:
-          typeof bookingData?.id === 'string'
-            ? bookingData.id
-            : typeof groupAppointments[0]?.id === 'string'
-              ? groupAppointments[0].id
-              : null,
-        status:
-          bookingData?.status === 'scheduled' ||
-          (groupAppointments.length === 2 &&
-            groupAppointments.every(
-              (item: any) => item?.status === 'scheduled',
-            ))
-            ? 'scheduled'
-            : 'pending',
-        groupId:
-          typeof responseData.group?.id === 'string'
-            ? responseData.group.id
-            : null,
-        appointmentIds: groupAppointments
-          .map((item: any) => item?.id)
-          .filter((id: unknown): id is string => typeof id === 'string'),
-        appointments: groupAppointments
-          .map((item: any) => ({
-            id: String(item?.id ?? ''),
-            serviceName: String(item?.serviceName ?? ''),
-            date: String(item?.date ?? currentDay.dateStr),
-            time: String(item?.time ?? ''),
-            professionalId: String(item?.professionalId ?? ''),
-            durationMinutes: Math.max(1, Number(item?.durationMinutes ?? 30)),
-            bufferMinutes: Math.max(
-              0,
-              Math.min(120, Number(item?.bufferMinutes ?? 0)),
-            ),
-          }))
-          .filter((item: { id: string }) => item.id),
+        id: typeof bookingData?.id === 'string' ? bookingData.id : null,
+        status: bookingData?.status === 'scheduled' ? 'scheduled' : 'pending',
       });
       const paymentMethod = responseData.payment?.method ?? null;
       trackBookingCompleted(
@@ -2078,13 +1564,7 @@ export function BookingDrawerCanonical({
         toast.success(t('bookingDrawer.prepaymentSubmitted'));
       } else {
         setPaymentInstructions(null);
-        if (
-          bookingData?.status === 'scheduled' ||
-          (groupAppointments.length === 2 &&
-            groupAppointments.every(
-              (item: any) => item?.status === 'scheduled',
-            ))
-        ) {
+        if (bookingData?.status === 'scheduled') {
           toast.success(t('bookingDrawer.bookingSuccess'));
         } else {
           toast.success(
@@ -2143,19 +1623,17 @@ export function BookingDrawerCanonical({
         .replace(/\n/g, '\\n')
         .replace(/,/g, '\\,')
         .replace(/;/g, '\\;');
-    const appointments = bookingReceipt?.appointments?.length
-      ? bookingReceipt.appointments
-      : [
-          {
-            id: bookingReceipt?.id ?? crypto.randomUUID(),
-            serviceName: selectedServices.map((item) => item.name).join(' + '),
-            date: currentDay.dateStr,
-            time: selectedSlot,
-            professionalId: professional?.id ?? '',
-            durationMinutes: serviceTotalDuration,
-            bufferMinutes: effectiveProfessionalBuffer,
-          },
-        ];
+    const appointments = [
+      {
+        id: bookingReceipt?.id ?? crypto.randomUUID(),
+        serviceName: selectedServices.map((item) => item.name).join(' + '),
+        date: currentDay.dateStr,
+        time: selectedSlot,
+        professionalId: professional?.id ?? '',
+        durationMinutes: serviceTotalDuration,
+        bufferMinutes: effectiveProfessionalBuffer,
+      },
+    ];
     const events = appointments
       .map((appointment, index) => {
         const start = toZonedDateTimeUtc(
@@ -2168,11 +1646,10 @@ export function BookingDrawerCanonical({
           start.getTime() +
             (appointment.durationMinutes + appointment.bufferMinutes) * 60_000,
         );
-        const assignedProfessional = [
-          ...professionals,
-          ...guestProfessionals,
-        ].find((item) => item.id === appointment.professionalId);
-        const customerName = index === 0 ? name.trim() : guestName.trim();
+        const assignedProfessional = professionals.find(
+          (item) => item.id === appointment.professionalId,
+        );
+        const customerName = name.trim();
         const description = escapeIcs(
           (locale === 'pt' ? 'Profissional' : 'Professional') +
             ': ' +
@@ -2657,215 +2134,6 @@ export function BookingDrawerCanonical({
                       </p>
                     </div>
 
-                    {false && shopPlan === 'pro' && !integrationKey ? (
-                      <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-3 sm:p-4">
-                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                          <div className="min-w-0">
-                            <p className="text-sm font-semibold text-zinc-100">
-                              {locale === 'pt'
-                                ? 'Estás acompanhado?'
-                                : 'Are you bringing someone?'}
-                            </p>
-                            <p className="mt-1 text-xs text-zinc-400">
-                              {locale === 'pt'
-                                ? 'Podes também marcar os serviços de outra pessoa.'
-                                : 'You can also book services for another person.'}
-                            </p>
-                          </div>
-                          <div className="flex shrink-0 gap-2">
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant={
-                                isAccompanied === false ? 'default' : 'outline'
-                              }
-                              aria-pressed={isAccompanied === false}
-                              onClick={() => {
-                                setIsAccompanied(false);
-                                setGuestServiceIds([]);
-                                setGuestName('');
-                                setGuestPhone('');
-                                setGuestEmail('');
-                                setGuestBirthDate('');
-                                setBookingArrangement('together');
-                              }}
-                            >
-                              {locale === 'pt' ? 'Não' : 'No'}
-                            </Button>
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant={
-                                isAccompanied === true ? 'default' : 'outline'
-                              }
-                              aria-pressed={isAccompanied === true}
-                              onClick={() => {
-                                setIsAccompanied(true);
-                                setPrepaymentSelected(false);
-                                if (professionals.length === 1)
-                                  setBookingArrangement('sequential');
-                              }}
-                            >
-                              {locale === 'pt' ? 'Sim' : 'Yes'}
-                            </Button>
-                          </div>
-                        </div>
-                        {isAccompanied === true ? (
-                          <div className="mt-4 space-y-3 border-t border-white/10 pt-4">
-                            <div className="flex items-center justify-between gap-2">
-                              <div>
-                                <p className="text-sm font-semibold text-zinc-100">
-                                  {locale === 'pt'
-                                    ? 'Serviços do convidado'
-                                    : 'Guest services'}
-                                </p>
-                                <p className="mt-1 text-xs text-zinc-400">
-                                  {locale === 'pt'
-                                    ? 'Seleciona o que a outra pessoa pretende fazer.'
-                                    : 'Choose what the other person would like.'}
-                                </p>
-                              </div>
-                              <span className="text-xs tabular-nums text-zinc-500">
-                                {guestServices.length}{' '}
-                                {locale === 'pt' ? 'selecionados' : 'selected'}
-                              </span>
-                            </div>
-                            <div className="grid gap-2 sm:grid-cols-2">
-                              {services.map((item) => {
-                                const selected = guestServiceIds.includes(
-                                  item.id,
-                                );
-                                return (
-                                  <button
-                                    key={item.id}
-                                    type="button"
-                                    aria-pressed={selected}
-                                    onClick={() =>
-                                      setGuestServiceIds((current) => {
-                                        if (selected)
-                                          return current.filter(
-                                            (id) => id !== item.id,
-                                          );
-                                        if (current.length >= 10) {
-                                          toast.error(
-                                            locale === 'pt'
-                                              ? 'Podes selecionar até 10 serviços para o convidado.'
-                                              : 'You can select up to 10 services for the guest.',
-                                          );
-                                          return current;
-                                        }
-                                        return [...current, item.id];
-                                      })
-                                    }
-                                    className={`flex min-h-14 items-center justify-between gap-3 rounded-xl border px-3 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selected ? 'border-emerald-300/50 bg-emerald-300/[0.09]' : 'border-white/10 bg-white/[0.025] hover:border-white/20'}`}
-                                  >
-                                    <span className="min-w-0">
-                                      <span className="block truncate text-sm font-medium text-zinc-100">
-                                        {item.name}
-                                      </span>
-                                      <span className="text-xs text-zinc-500">
-                                        {item.durationMinutes} min
-                                      </span>
-                                    </span>
-                                    <span className="flex items-center gap-2 text-sm font-semibold tabular-nums text-zinc-200">
-                                      {new Intl.NumberFormat(
-                                        locale === 'pt' ? 'pt-PT' : 'en-GB',
-                                        { style: 'currency', currency: 'EUR' },
-                                      ).format(Number(item.price))}
-                                      {selected ? (
-                                        <CheckCircle2
-                                          className="size-4 text-emerald-300"
-                                          aria-hidden="true"
-                                        />
-                                      ) : null}
-                                    </span>
-                                  </button>
-                                );
-                              })}
-                            </div>
-                            <div className="flex flex-wrap gap-2">
-                              <Button
-                                type="button"
-                                size="sm"
-                                variant="outline"
-                                onClick={() =>
-                                  setGuestServiceIds([...selectedServiceIds])
-                                }
-                                disabled={selectedServiceIds.length === 0}
-                              >
-                                {locale === 'pt'
-                                  ? 'Repetir os meus serviços'
-                                  : 'Repeat my services'}
-                              </Button>
-                              {suggestedGuestService ? (
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() =>
-                                    setGuestServiceIds((current) => {
-                                      if (
-                                        current.includes(
-                                          suggestedGuestService.id,
-                                        )
-                                      )
-                                        return current;
-                                      if (current.length >= 10) {
-                                        toast.error(
-                                          locale === 'pt'
-                                            ? 'Podes selecionar até 10 serviços para o convidado.'
-                                            : 'You can select up to 10 services for the guest.',
-                                        );
-                                        return current;
-                                      }
-                                      return [
-                                        ...current,
-                                        suggestedGuestService.id,
-                                      ];
-                                    })
-                                  }
-                                >
-                                  {locale === 'pt'
-                                    ? `Sugestão: ${suggestedGuestService.name}`
-                                    : `Suggested: ${suggestedGuestService.name}`}
-                                </Button>
-                              ) : null}
-                              {suggestedGuestService ? (
-                                <p className="w-full text-[11px] text-zinc-500">
-                                  {locale === 'pt'
-                                    ? 'Sugestão baseada na duração para aproximar os horários e reduzir a espera.'
-                                    : 'Suggested based on duration to align both appointments and reduce waiting.'}
-                                </p>
-                              ) : null}
-                            </div>
-                            {guestAvailabilityLoading ? (
-                              <p
-                                className="text-xs text-zinc-400"
-                                role="status"
-                              >
-                                {locale === 'pt'
-                                  ? 'A verificar profissionais para os serviços do convidado…'
-                                  : 'Checking professionals for the guest services…'}
-                              </p>
-                            ) : null}
-                            {guestAvailabilityError ? (
-                              <p className="text-xs text-rose-300" role="alert">
-                                {locale === 'pt'
-                                  ? 'Não encontrámos um profissional que faça todos estes serviços nesta localização.'
-                                  : 'No professional was found for all these services at this location.'}
-                              </p>
-                            ) : null}
-                            {guestServices.length > 0 ? (
-                              <p className="text-xs text-zinc-400">
-                                {locale === 'pt'
-                                  ? `Convidado: ${guestServices.length} serviço(s) · ${guestServices.reduce((total, item) => total + Number(item.durationMinutes ?? 30), 0)} min · ${new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(guestServices.reduce((total, item) => total + Number(item.price ?? 0), 0))}`
-                                  : `Guest: ${guestServices.length} service(s) · ${guestServices.reduce((total, item) => total + Number(item.durationMinutes ?? 30), 0)} min · ${new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'EUR' }).format(guestServices.reduce((total, item) => total + Number(item.price ?? 0), 0))}`}
-                              </p>
-                            ) : null}
-                          </div>
-                        ) : null}
-                      </div>
-                    ) : null}
 
                     <div className="sticky bottom-0 z-10 -mx-4 mt-5 border-t border-white/10 bg-zinc-950/95 px-4 py-4 backdrop-blur-xl sm:-mx-5 sm:px-5">
                       <Button
@@ -3104,173 +2372,6 @@ export function BookingDrawerCanonical({
                         { style: 'currency', currency: 'EUR' },
                       ).format(serviceTotalPrice)}
                     </p>
-                  </div>
-                ) : null}
-                {isAccompanied === true &&
-                shopPlan === 'pro' &&
-                !integrationKey ? (
-                  <section
-                    className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.025] p-4"
-                    aria-labelledby="companion-arrangement-heading"
-                  >
-                    <div>
-                      <h4
-                        id="companion-arrangement-heading"
-                        className="text-sm font-semibold text-zinc-100"
-                      >
-                        {hasSingleSharedProfessional
-                          ? locale === 'pt'
-                            ? 'Em que horários preferem ser atendidos?'
-                            : 'What times would you prefer to be seen?'
-                          : locale === 'pt'
-                            ? 'Como preferem fazer as marcações?'
-                            : 'How would you like the appointments?'}
-                      </h4>
-                      <p className="mt-1 text-xs text-zinc-400">
-                        {hasSingleSharedProfessional
-                          ? locale === 'pt'
-                            ? 'Como só existe um profissional elegível para os serviços de ambos, vamos sugerir horários consecutivos, respeitando a duração dos serviços e o intervalo de preparação.'
-                            : 'Only one professional is eligible for both service selections, so we will suggest consecutive times based on service duration and the professional’s buffer.'
-                          : locale === 'pt'
-                            ? 'Vamos procurar uma combinação que respeite a disponibilidade de cada profissional.'
-                            : 'We will find a combination that respects each professional’s availability.'}
-                      </p>
-                    </div>
-                    {guestAvailabilityLoading ? (
-                      <p className="text-xs text-zinc-400" role="status">
-                        {locale === 'pt'
-                          ? 'A verificar profissionais e horários do convidado…'
-                          : 'Checking guest professionals and times…'}
-                      </p>
-                    ) : null}
-                    {guestAvailabilityError ? (
-                      <p className="text-xs text-rose-300" role="alert">
-                        {locale === 'pt'
-                          ? 'Não encontrámos disponibilidade para os serviços do convidado nesta localização e data.'
-                          : 'No availability was found for the guest services at this location and date.'}
-                      </p>
-                    ) : null}
-                    {canBookCompanionTogether ? (
-                      <div className="grid grid-cols-2 gap-2">
-                        <button
-                          type="button"
-                          aria-pressed={bookingArrangement === 'together'}
-                          onClick={() => {
-                            setBookingArrangement('together');
-                            if (
-                              professional &&
-                              guestProfessionalId === professional.id
-                            )
-                              setGuestProfessionalId(
-                                guestProfessionals.find(
-                                  (item) => item.id !== professional.id,
-                                )?.id ?? null,
-                              );
-                            setGuestSlot(null);
-                          }}
-                          className={`min-h-11 rounded-xl border px-3 text-xs font-semibold ${bookingArrangement === 'together' ? 'border-emerald-300 bg-emerald-300 text-zinc-950' : 'border-white/10 bg-white/[0.03] text-zinc-300'}`}
-                        >
-                          {locale === 'pt'
-                            ? 'Ao mesmo tempo'
-                            : 'At the same time'}
-                        </button>
-                        <button
-                          type="button"
-                          aria-pressed={bookingArrangement === 'sequential'}
-                          onClick={() => {
-                            setBookingArrangement('sequential');
-                            setGuestSlot(null);
-                          }}
-                          className={`min-h-11 rounded-xl border px-3 text-xs font-semibold ${bookingArrangement === 'sequential' ? 'border-emerald-300 bg-emerald-300 text-zinc-950' : 'border-white/10 bg-white/[0.03] text-zinc-300'}`}
-                        >
-                          {locale === 'pt'
-                            ? 'Uma depois da outra'
-                            : 'One after another'}
-                        </button>
-                      </div>
-                    ) : hasSingleSharedProfessional ? (
-                      <p className="rounded-xl border border-emerald-300/15 bg-emerald-300/[0.04] p-3 text-xs text-zinc-300">
-                        {locale === 'pt'
-                          ? 'A disponibilidade permite fazer as duas marcações uma depois da outra.'
-                          : 'Availability supports booking the two appointments one after another.'}
-                      </p>
-                    ) : null}
-                    {guestProfessionals.length > 1 ? (
-                      <div className="space-y-2">
-                        <p className="text-xs font-semibold text-zinc-300">
-                          {locale === 'pt'
-                            ? 'Profissional do convidado'
-                            : 'Guest professional'}
-                        </p>
-                        <div className="grid gap-2 sm:grid-cols-2">
-                          {guestProfessionals
-                            .filter(
-                              (item) =>
-                                bookingArrangement !== 'together' ||
-                                item.id !== professional?.id,
-                            )
-                            .map((item) => (
-                              <button
-                                key={item.id}
-                                type="button"
-                                aria-pressed={guestProfessionalId === item.id}
-                                onClick={() => {
-                                  setGuestProfessionalId(item.id);
-                                  setGuestSlot(null);
-                                }}
-                                className={`min-h-11 rounded-xl border px-3 text-left text-xs font-semibold ${guestProfessionalId === item.id ? 'border-emerald-300 bg-emerald-300/[0.10] text-emerald-100' : 'border-white/10 bg-white/[0.025] text-zinc-300'}`}
-                              >
-                                {item.name}
-                                {item.id === professional?.id
-                                  ? locale === 'pt'
-                                    ? ' · mesmo profissional'
-                                    : ' · same professional'
-                                  : ''}
-                              </button>
-                            ))}
-                        </div>
-                      </div>
-                    ) : guestProfessionals.length === 1 ? (
-                      <p className="rounded-xl border border-emerald-300/15 bg-emerald-300/[0.04] p-3 text-xs text-zinc-300">
-                        {locale === 'pt'
-                          ? `O convidado será atendido automaticamente por ${guestProfessionals[0].name}.`
-                          : `Your guest will automatically be assigned to ${guestProfessionals[0].name}.`}
-                      </p>
-                    ) : null}
-                  </section>
-                ) : null}
-                {isAccompanied === true &&
-                bookingArrangement === 'sequential' &&
-                recommendedSequentialPair ? (
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-300/20 bg-emerald-300/[0.045] p-4">
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold text-emerald-200">
-                        {locale === 'pt'
-                          ? 'Combinação sugerida'
-                          : 'Suggested combination'}
-                      </p>
-                      <p className="mt-1 text-sm font-semibold text-zinc-100">
-                        {locale === 'pt'
-                          ? `Tu · ${recommendedSequentialPair.primarySlot}  →  Convidado · ${recommendedSequentialPair.guestSlot}`
-                          : `You · ${recommendedSequentialPair.primarySlot}  →  Guest · ${recommendedSequentialPair.guestSlot}`}
-                      </p>
-                      <p className="mt-1 text-[11px] text-zinc-400">
-                        {locale === 'pt'
-                          ? 'Dois horários compatíveis, já com o intervalo do profissional.'
-                          : 'Two compatible times, including the professional’s buffer.'}
-                      </p>
-                    </div>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={() => {
-                        setSelectedSlot(recommendedSequentialPair.primarySlot);
-                        setGuestSlot(recommendedSequentialPair.guestSlot);
-                      }}
-                    >
-                      {locale === 'pt' ? 'Usar sugestão' : 'Use suggestion'}
-                    </Button>
                   </div>
                 ) : null}
                 <section
@@ -3571,7 +2672,7 @@ export function BookingDrawerCanonical({
                           ))}
                         </div>
                       </div>
-                    ) : slotsForSelection.length ? (
+                    ) : slots.length ? (
                       <div className="space-y-4">
                         {recommendedSlot ? (
                           <div className="recommended-slot-banner flex items-center justify-between gap-3 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.045] px-3 py-2.5">
@@ -3684,55 +2785,6 @@ export function BookingDrawerCanonical({
                     )}
                   </div>
                 </section>
-                {isAccompanied === true &&
-                bookingArrangement === 'sequential' &&
-                guestProfessionals.length > 0 ? (
-                  <section
-                    className="space-y-2 rounded-2xl border border-white/10 bg-white/[0.025] p-4"
-                    aria-labelledby="guest-time-heading"
-                  >
-                    <div>
-                      <h4
-                        id="guest-time-heading"
-                        className="text-sm font-semibold text-zinc-100"
-                      >
-                        {locale === 'pt'
-                          ? 'Horário do convidado'
-                          : 'Guest time'}
-                      </h4>
-                      <p className="mt-1 text-xs text-zinc-400">
-                        {locale === 'pt'
-                          ? 'Mostramos apenas horários que começam depois de terminar a tua marcação e o intervalo do profissional.'
-                          : 'Only times after your appointment and the professional’s buffer are shown.'}
-                      </p>
-                    </div>
-                    {guestAvailabilityLoading ? (
-                      <p className="text-xs text-zinc-400">
-                        {locale === 'pt' ? 'A verificar…' : 'Checking…'}
-                      </p>
-                    ) : guestSequentialSlots.length ? (
-                      <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-                        {guestSequentialSlots.map((slot) => (
-                          <button
-                            key={slot}
-                            type="button"
-                            aria-pressed={guestSlot === slot}
-                            onClick={() => setGuestSlot(slot)}
-                            className={`min-h-10 rounded-xl border text-sm font-semibold tabular-nums ${guestSlot === slot ? 'border-emerald-300 bg-emerald-300 text-zinc-950' : 'border-white/10 bg-white/[0.025] text-zinc-300'}`}
-                          >
-                            {slot}
-                          </button>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="text-xs text-amber-300">
-                        {locale === 'pt'
-                          ? 'Não há horários consecutivos depois desta hora. Experimenta outra hora ou outro profissional.'
-                          : 'There are no consecutive times after this one. Try another time or professional.'}
-                      </p>
-                    )}
-                  </section>
-                ) : null}
                 <div className="sticky bottom-0 z-10 -mx-4 mt-5 space-y-3 border-t border-white/10 bg-zinc-950/95 px-4 py-3 backdrop-blur-xl sm:-mx-5 sm:px-5">
                   <div className="flex items-center justify-between gap-3 text-xs">
                     <div className="min-w-0">
@@ -3963,134 +3015,6 @@ export function BookingDrawerCanonical({
                       </span>
                     </label>
                   )}
-                  {isAccompanied === true ? (
-                    <div className="mb-4 rounded-2xl border border-emerald-400/15 bg-emerald-400/[0.035] p-4">
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-300">
-                        {locale === 'pt'
-                          ? 'Resumo do convidado'
-                          : 'Guest summary'}
-                      </p>
-                      <p className="mt-1 text-sm font-semibold text-zinc-100">
-                        {guestServices.map((item) => item.name).join(' + ')}
-                      </p>
-                      <p className="mt-1 text-xs text-zinc-400">
-                        {guestProfessionalId
-                          ? guestProfessionals.find(
-                              (item) => item.id === guestProfessionalId,
-                            )?.name
-                          : ''}{' '}
-                        ·{' '}
-                        {bookingArrangement === 'together'
-                          ? locale === 'pt'
-                            ? 'Ao mesmo tempo'
-                            : 'At the same time'
-                          : `${locale === 'pt' ? 'Depois de ti' : 'After you'} · ${guestSlot ?? ''}`}
-                      </p>
-                      <p className="mt-1 text-sm font-semibold tabular-nums text-emerald-200">
-                        {new Intl.NumberFormat(
-                          locale === 'pt' ? 'pt-PT' : 'en-GB',
-                          { style: 'currency', currency: 'EUR' },
-                        ).format(
-                          guestServices.reduce(
-                            (total, item) => total + Number(item.price ?? 0),
-                            0,
-                          ),
-                        )}
-                      </p>
-                    </div>
-                  ) : null}
-                  {isAccompanied === true && (
-                    <section
-                      className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.025] p-4"
-                      aria-labelledby="guest-details-heading"
-                    >
-                      <div>
-                        <h3
-                          id="guest-details-heading"
-                          className="text-sm font-semibold text-zinc-100"
-                        >
-                          {locale === 'pt'
-                            ? 'Dados do convidado'
-                            : 'Guest details'}
-                        </h3>
-                        <p className="mt-1 text-xs text-zinc-400">
-                          {locale === 'pt'
-                            ? 'Cada pessoa recebe a sua própria marcação e confirmação.'
-                            : 'Each person receives their own booking and confirmation.'}
-                        </p>
-                      </div>
-                      <label className="grid gap-1.5 text-xs text-zinc-400">
-                        <span>
-                          {locale === 'pt' ? 'Nome do convidado' : 'Guest name'}{' '}
-                          *
-                        </span>
-                        <Input
-                          value={guestName}
-                          onChange={(event) => setGuestName(event.target.value)}
-                          autoComplete="off"
-                          placeholder={
-                            locale === 'pt' ? 'Nome completo' : 'Full name'
-                          }
-                        />
-                      </label>
-                      <label className="grid gap-1.5 text-xs text-zinc-400">
-                        <span>
-                          {locale === 'pt'
-                            ? 'Telemóvel do convidado'
-                            : 'Guest phone'}{' '}
-                          *
-                        </span>
-                        <Input
-                          value={guestPhone}
-                          onChange={(event) =>
-                            setGuestPhone(event.target.value)
-                          }
-                          inputMode="tel"
-                          autoComplete="off"
-                          placeholder="912 345 678"
-                        />
-                      </label>
-                      <label className="grid gap-1.5 text-xs text-zinc-400">
-                        <span>
-                          {locale === 'pt'
-                            ? 'Email do convidado'
-                            : 'Guest email'}{' '}
-                          *
-                        </span>
-                        <Input
-                          type="email"
-                          value={guestEmail}
-                          onChange={(event) =>
-                            setGuestEmail(event.target.value)
-                          }
-                          autoComplete="off"
-                          placeholder="nome@email.com"
-                        />
-                      </label>
-                      {!waitlistOnly && requireBirthDate ? (
-                        <label className="grid gap-1.5 text-xs text-zinc-400">
-                          <span>
-                            {locale === 'pt'
-                              ? 'Data de nascimento do convidado'
-                              : 'Guest date of birth'}{' '}
-                            *
-                          </span>
-                          <Input
-                            value={guestBirthDate}
-                            onChange={(event) =>
-                              setGuestBirthDate(
-                                formatBirthDate(event.target.value),
-                              )
-                            }
-                            inputMode="numeric"
-                            maxLength={10}
-                            placeholder="DD/MM/AAAA"
-                            autoComplete="off"
-                          />
-                        </label>
-                      ) : null}
-                    </section>
-                  )}
                   {!waitlistOnly && requireBirthDate && (
                     <label className="grid gap-1.5 text-xs text-zinc-400">
                       <span>{t('bookingDrawer.birthDate')} *</span>
@@ -4180,7 +3104,6 @@ export function BookingDrawerCanonical({
                   )}
 
                   {!waitlistOnly &&
-                    isAccompanied !== true &&
                     prepaymentPolicyPending &&
                     !manualPrepayment?.enabled && (
                       <div className="rounded-2xl border border-amber-400/20 bg-amber-400/[.05] p-4 text-xs leading-5 text-amber-100">
@@ -4209,7 +3132,6 @@ export function BookingDrawerCanonical({
                     )}
 
                   {!waitlistOnly &&
-                    isAccompanied !== true &&
                     manualPrepayment?.enabled && (
                       <div className="overflow-hidden rounded-2xl border border-emerald-400/20 bg-emerald-400/[.035]">
                         {prepaymentPolicyPending ? (
@@ -4312,7 +3234,6 @@ export function BookingDrawerCanonical({
                       </div>
                     )}
                   {!waitlistOnly &&
-                    isAccompanied !== true &&
                     prepaymentIsMandatory &&
                     !manualPrepayment?.enabled && (
                       <div
@@ -4380,7 +3301,6 @@ export function BookingDrawerCanonical({
                     disabled={
                       submitting ||
                       (!waitlistOnly &&
-                        isAccompanied !== true &&
                         (prepaymentPolicyPending ||
                           (prepaymentIsMandatory &&
                             !manualPrepayment?.enabled)))
@@ -4457,55 +3377,6 @@ export function BookingDrawerCanonical({
                       {locale === 'pt' ? 'Editar' : 'Edit'}
                     </Button>
                   </div>
-                  {isAccompanied === true ? (
-                    <div className="space-y-2 border-b border-white/10 p-4">
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="text-xs text-zinc-500">
-                            {locale === 'pt' ? 'Convidado' : 'Guest'}
-                          </p>
-                          <p className="mt-1 truncate text-sm font-semibold text-zinc-100">
-                            {guestName}
-                          </p>
-                          <p className="mt-1 break-all text-xs text-zinc-400">
-                            {guestEmail} · {guestPhone}
-                          </p>
-                          <p className="mt-2 text-sm font-medium text-zinc-200">
-                            {guestServices.map((item) => item.name).join(' + ')}
-                          </p>
-                          <p className="mt-1 text-xs text-zinc-400">
-                            {guestProfessionals.find(
-                              (item) => item.id === guestProfessionalId,
-                            )?.name ?? ''}{' '}
-                            · {currentDay?.fullDateFormatted} ·{' '}
-                            {bookingArrangement === 'together'
-                              ? selectedSlot
-                              : guestSlot}
-                          </p>
-                          <p className="mt-1 text-xs font-semibold tabular-nums text-zinc-200">
-                            {new Intl.NumberFormat(
-                              locale === 'pt' ? 'pt-PT' : 'en-GB',
-                              { style: 'currency', currency: 'EUR' },
-                            ).format(
-                              guestServices.reduce(
-                                (total, item) =>
-                                  total + Number(item.price ?? 0),
-                                0,
-                              ),
-                            )}
-                          </p>
-                        </div>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => setStep(4)}
-                        >
-                          {locale === 'pt' ? 'Editar' : 'Edit'}
-                        </Button>
-                      </div>
-                    </div>
-                  ) : null}
                   <div className="flex items-center justify-between gap-3 border-b border-white/10 p-4">
                     <div className="min-w-0">
                       <p className="text-xs text-zinc-500">
@@ -4580,13 +3451,7 @@ export function BookingDrawerCanonical({
                     <div className="flex items-center justify-between gap-3 p-4">
                       <div>
                         <p className="text-xs text-zinc-500">
-                          {isAccompanied === true
-                            ? locale === 'pt'
-                              ? 'Total das duas marcações'
-                              : 'Combined booking total'
-                            : locale === 'pt'
-                              ? 'Total do serviço'
-                              : 'Service total'}
+                          {locale === 'pt' ? 'Total do serviço' : 'Service total'}
                         </p>
                         <p className="mt-1 text-xs text-zinc-400">
                           {prepaymentActionSelected
@@ -4599,16 +3464,7 @@ export function BookingDrawerCanonical({
                         </p>
                       </div>
                       <strong className="text-base tabular-nums text-zinc-100">
-                        {(
-                          serviceTotalPrice +
-                          (isAccompanied === true
-                            ? guestServices.reduce(
-                                (total, item) =>
-                                  total + Number(item.price ?? 0),
-                                0,
-                              )
-                            : 0)
-                        ).toFixed(2)}{' '}
+                        {serviceTotalPrice.toFixed(2)}{' '}
                         €
                       </strong>
                     </div>
@@ -4763,44 +3619,6 @@ export function BookingDrawerCanonical({
                               {bookingReceipt.id}
                             </span>
                           </p>
-                          {bookingReceipt.appointmentIds &&
-                          bookingReceipt.appointmentIds.length > 1 ? (
-                            <p>
-                              {locale === 'en'
-                                ? 'Guest reference'
-                                : 'Referência do convidado'}
-                              :{' '}
-                              <span className="font-mono text-zinc-300">
-                                {bookingReceipt.appointmentIds[1]}
-                              </span>
-                            </p>
-                          ) : null}
-                          {bookingReceipt.groupId ? (
-                            <p>
-                              {locale === 'en'
-                                ? 'Group reference'
-                                : 'Referência do grupo'}
-                              :{' '}
-                              <span className="font-mono text-zinc-300">
-                                {bookingReceipt.groupId}
-                              </span>
-                            </p>
-                          ) : null}
-                          {bookingReceipt.appointments?.map(
-                            (appointment, index) => (
-                              <p key={appointment.id} className="text-zinc-400">
-                                {index === 0
-                                  ? locale === 'pt'
-                                    ? 'Tu'
-                                    : 'You'
-                                  : locale === 'pt'
-                                    ? 'Convidado'
-                                    : 'Guest'}
-                                : {appointment.serviceName} · {appointment.date}{' '}
-                                · {appointment.time}
-                              </p>
-                            ),
-                          )}
                         </div>
                       ) : null}
                     </div>
