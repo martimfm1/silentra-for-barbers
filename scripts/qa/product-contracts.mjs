@@ -1909,6 +1909,21 @@ const checks = [
       source.includes('char_length(customer_note) <= 500'),
   },
   {
+    name: 'Staff agenda exposes customer notes for the selected appointment',
+    file: 'app/api/appointments/route.ts',
+    test: (source) =>
+      source.includes('customer_note') &&
+      source.includes('customer_note: appointment.customer_note ?? null'),
+  },
+  {
+    name: 'Appointment detail separates booking-specific notes from saved client preferences',
+    file: 'components/dashboard/appointment-detail-dialog.tsx',
+    test: (source) =>
+      source.includes('appointment.customer_note') &&
+      source.includes('Nota desta marcação') &&
+      source.includes('Preferências / notas do cliente'),
+  },
+  {
     name: 'Legacy group-booking migration remains intact for existing database installations',
     file: 'supabase/migrations/20261222103000_atomic_group_public_bookings.sql',
     test: (source) =>
