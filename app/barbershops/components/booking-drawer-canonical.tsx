@@ -183,7 +183,7 @@ export function BookingDrawerCanonical({
   const [dayIndex, setDayIndex] = useState(0);
   const [showAllBookingDays, setShowAllBookingDays] = useState(false);
   const initialServiceSelection = initialSelectedServiceIds?.length
-    ? initialSelectedServiceIds.slice(0, 10)
+    ? [initialSelectedServiceIds[0]]
     : selectedServiceId
       ? [selectedServiceId]
       : [];
@@ -241,7 +241,7 @@ export function BookingDrawerCanonical({
     setSelectedLocationId(preselectedLocationId);
     setDayIndex(0);
     const nextInitialServiceIds = initialSelectedServiceIds?.length
-      ? initialSelectedServiceIds.slice(0, 10)
+      ? [initialSelectedServiceIds[0]]
       : selectedServiceId
         ? [selectedServiceId]
         : [];
@@ -632,7 +632,7 @@ export function BookingDrawerCanonical({
           : 0,
     );
     const nextInitialServiceIds = initialSelectedServiceIds?.length
-      ? initialSelectedServiceIds.slice(0, 10)
+      ? [initialSelectedServiceIds[0]]
       : selectedServiceId
         ? [selectedServiceId]
         : [];
@@ -2267,6 +2267,9 @@ export function BookingDrawerCanonical({
                   </div>
                   {professionals.length > 0 && !professionals.some((item) => item.acceptsMultipleServices !== false || selectedServiceIds.length === 1) ? (
                     <p className="text-xs text-amber-300">{locale === 'pt' ? 'Nenhum profissional disponível realiza todos os serviços selecionados.' : 'No available professional can perform all selected services.'}</p>
+                  ) : null}
+                  {!loadingBookingData && professionals.length === 0 ? (
+                    <p className="text-xs text-amber-300">{t('bookingDrawer.noBarbers')}</p>
                   ) : null}
                 </div>
                 {selectedServices.length ? (
