@@ -1466,7 +1466,6 @@ export function BookingDrawerCanonical({
             customerName: name.trim(),
             customerPhone: phone.trim(),
             customerEmail: email.trim(),
-            customerNote: customerNote.trim(),
             consent: true,
           }
         : {
