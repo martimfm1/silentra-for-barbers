@@ -928,6 +928,8 @@ const checks = [
       source.includes('v_quantity_total > 10') &&
       source.includes('v_bundle_count') &&
       source.includes('least(3, min(') &&
+      source.includes('p_duration_minutes + greatest(0, least(p_buffer_minutes, 120))') &&
+      source.includes('BOOKING_DURATION_INVALID') &&
       source.includes('private.apply_public_booking_quantities_atomic') &&
       source.includes('create_multi_service_booking_with_quantities_atomic') &&
       source.includes('create_multi_service_booking_for_integration_with_quantities_atomic') &&
