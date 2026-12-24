@@ -175,7 +175,7 @@ begin
       raise exception using errcode = '22023', message = 'SERVICE_BUNDLE_CHANGED';
     end if;
 
-    select min((p_service_quantities ->> bundle_service.service_id::text)::integer),
+    select least(3, min((p_service_quantities ->> bundle_service.service_id::text)::integer)), 
            coalesce(sum(item.unit_price), 0)::numeric(10,2)
       into v_bundle_count, v_bundle_regular_total
     from pg_catalog.unnest(v_bundle.service_ids) bundle_service(service_id)
