@@ -790,7 +790,7 @@ function normalizeCodeWhitespace(value) {
       while (nextIndex < value.length && /\s/.test(value[nextIndex])) {
         nextIndex += 1;
       }
-      if (/[)\]}]/.test(value[nextIndex] ?? '')) {
+      if (nextIndex >= value.length || /[)\]}]/.test(value[nextIndex] ?? '')) {
         index = nextIndex - 1;
         continue;
       }
