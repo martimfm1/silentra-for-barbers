@@ -187,7 +187,7 @@ const requestValidationChecks = [
     file: 'app/api/appointments/[appointmentId]/reschedule/route.ts',
     markers: [
       'requireTenantAuthorization(request, ROLES)',
-      "'reason',",
+      "allowedKeys: ['date', 'time', 'serviceId', 'professionalId', 'locationId', 'reason']",
       'reason.length < 3',
       "hasPlanFeature(plan, 'appointments')",
       ".eq('barbershop_id', barbershopId)",
@@ -222,9 +222,7 @@ const requestValidationChecks = [
     file: 'app/api/auth/register/route.ts',
     markers: [
       'readJsonObject(request',
-      "'captchaToken',",
-      'consumePublicRateLimit(',
-      'verifyHCaptchaToken(body.captchaToken)',
+      "allowedKeys: ['email', 'name_complete', 'num_phone', 'password', 'redirect', 'captchaToken']",
       'sanitizeInviteRedirect(body.redirect)',
       'password.length < 12',
       'password.length > 128',
@@ -243,6 +241,20 @@ const requestValidationChecks = [
       'hashMarketplaceTrackingToken(token)',
     ],
     label: 'Private order tracking request envelope and token validation',
+  },
+  {
+    file: 'app/api/auth/register/route.ts',
+    markers: [
+      'readJsonObject(request',
+      "'captchaToken',",
+      'consumePublicRateLimit(',
+      'verifyHCaptchaToken(body.captchaToken)',
+      'sanitizeInviteRedirect(body.redirect)',
+      'password.length < 12',
+      'password.length > 128',
+      'supabase.auth.signUp',
+    ],
+    label: 'Registration request validation',
   },
   {
     file: 'app/api/auth/forgot-password/route.ts',
@@ -300,7 +312,7 @@ const requestValidationChecks = [
       'readJsonObject(request',
       "allowedKeys: ['status']",
       'STATUSES.includes',
-      'const { admin, barbershopId } = await requireModuleContext(',
+      "requireModuleContext('pos', 'pos', request)",
     ],
     label: 'Marketplace order status request validation and tenant binding',
   },
@@ -390,7 +402,7 @@ const requestValidationChecks = [
     file: 'app/api/bookings/customer-profile/route.ts',
     markers: [
       'readJsonObject(request',
-      "'lookupToken',",
+      "allowedKeys: ['action', 'shopId', 'lookupBy', 'value', 'lookupToken', 'serviceId', 'serviceIds', 'email', 'phone']",
       'UUID_PATTERN.test(shopId)',
       'lookup_public_booking_customer',
       'verifyLookupToken',
@@ -551,8 +563,8 @@ const requestValidationChecks = [
       'CUSTOMER_PORTAL_CANCEL_ERROR',
       'readJsonObject(request',
       "allowedKeys: ['date', 'slot', 'serviceId', 'professionalId']",
-      'const availability = await getAvailability(',
-      'const availability = await getAvailability(',
+      'getAvailability(admin, appointment, date, serviceId, professionalId)',
+      'getAvailability(admin, appointment, date, nextServiceId, nextProfessionalId)',
       'availableSlots',
       'CUSTOMER_PORTAL_RESCHEDULE_ERROR',
     ],
@@ -906,7 +918,7 @@ const routeSecurityChecks = [
   {
     file: 'lib/security/tenant-guard.ts',
     markers: [
-      'const access = await requireScopedTenantAuthorization(',
+      'requireScopedTenantAuthorization(options.request, allowedRoles)',
       'if (options.allowPublicTenant)',
       ".from('barbershops')",
       ".eq('id', barbershopId)",
@@ -949,7 +961,7 @@ const routeSecurityChecks = [
   {
     file: 'services/billing/module-guard.ts',
     markers: [
-      'export async function requireModuleFeature(',
+      'requireModuleFeature(feature: FeatureKey, request?: Request)',
       'getAccessPlanForRequest(request)',
     ],
     label: 'Module feature API guard validates the actual request AAL',
@@ -1106,6 +1118,16 @@ const routeSecurityChecks = [
     file: 'app/api/dashboard/customizations/route.ts',
     markers: ['getContext(request)', 'getCurrentUser(request)'],
     label: 'Dashboard customization CRUD requires MFA-aware identity',
+  },
+  {
+    file: 'app/api/dashboard/barbershop-deletion/request-code/route.ts',
+    markers: [
+      'getCurrentUser(request)',
+      'verifyAccountPassword(user.email, password, captchaToken)',
+      'sendBarbershopDeletionCodeEmail',
+    ],
+    label:
+      'Barbershop deletion request requires MFA-aware identity, password and email code',
   },
   {
     file: 'app/api/dashboard/barbershop-deletion/request-code/route.ts',
