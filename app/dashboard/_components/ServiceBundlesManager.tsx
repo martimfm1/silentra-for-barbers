@@ -65,7 +65,7 @@ export function ServiceBundlesManager({ services }: { services: Service[] }) {
 
   const selectedTotal = serviceIds.reduce((total, id) => total + Number(services.find((item) => item.id === id)?.price ?? 0), 0);
   const parsedPrice = Number(price);
-  const valid = name.trim().length > 0 && name.trim().length <= 80 && price.trim().length > 0 && serviceIds.length >= 2 && serviceIds.length <= 10 && Number.isFinite(parsedPrice) && parsedPrice >= 0 && parsedPrice <= selectedTotal;
+  const valid = name.trim().length > 0 && name.trim().length <= 80 && price.trim().length > 0 && serviceIds.length >= 2 && serviceIds.length <= 10 && Number.isFinite(parsedPrice) && parsedPrice >= 0 && parsedPrice < selectedTotal;
 
   const save = async () => {
     if (!barbershopId || !valid) return;
