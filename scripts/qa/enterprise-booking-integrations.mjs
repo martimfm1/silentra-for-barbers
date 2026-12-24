@@ -188,7 +188,7 @@ assert.match(
 assert.match(bookingCreate, /idempotency-key/i);
 assert.match(
   bookingCreate,
-  /create_multi_service_booking_for_integration_atomic/,
+  /create_multi_service_booking_for_integration_with_quantities_atomic/,
 );
 assert.match(bookingCreate, /Idempotency-Replayed/);
 assert.match(bookingCreate, /requestFingerprint/);
