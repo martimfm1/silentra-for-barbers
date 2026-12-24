@@ -1243,7 +1243,7 @@ export const enCopy = {
   bookingDrawer: {
     stepOneBarber: '1. Barber',
     stepTwoDay: '2. Day',
-    stepThreeService: '3. Service',
+    stepThreeService: 'Available services',
     stepThreeDetails: '3. Your details',
     bookingTitle: 'Booking',
     nextChooseTime: 'Now choose an available time.',
