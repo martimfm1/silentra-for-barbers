@@ -57,13 +57,15 @@ function PostHogUserIdentification() {
       if (consent?.analytics === true) {
         identifiedUserId.current = null;
         syncCurrentUser();
-      }
-      else if (consent?.analytics === false) {
+      } else if (consent?.analytics === false) {
         resetProductUser();
         identifiedUserId.current = null;
       }
     };
-    window.addEventListener('silentra:analytics-consent-changed', handleConsentChange);
+    window.addEventListener(
+      'silentra:analytics-consent-changed',
+      handleConsentChange,
+    );
 
     const {
       data: { subscription },
@@ -79,7 +81,10 @@ function PostHogUserIdentification() {
     );
 
     return () => {
-      window.removeEventListener('silentra:analytics-consent-changed', handleConsentChange);
+      window.removeEventListener(
+        'silentra:analytics-consent-changed',
+        handleConsentChange,
+      );
       subscription.unsubscribe();
     };
   }, []);
@@ -89,7 +94,7 @@ function PostHogUserIdentification() {
 
 export function ClientShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  // Consent must remain available even when a visitor lands directly on the homepage or dashboard.
+  // Consent must remain available on every route, including direct homepage/dashboard visits.
   const showCookieConsent = true;
 
   return (
