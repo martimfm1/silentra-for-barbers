@@ -23,9 +23,24 @@ const marketingCron = read('app/api/cron/marketing/route.ts');
 assert.match(marketingCron, /hasValidCronSecret\(request, cronSecret\)/);
 assert.match(marketingCron, /timingSafeEqual\(supplied, expected\)/);
 
+const registration = read('app/api/auth/register/route.ts');
+assert.match(registration, /readJsonObject\(request/);
+assert.match(registration, /consumePublicRateLimit\(/);
+assert.match(registration, /'barber-register-email'/);
+assert.match(registration, /'barber-register-ip'/);
+assert.match(registration, /verifyHCaptchaToken\(body\.captchaToken\)/);
+
+const passwordRecovery = read('app/api/auth/forgot-password/route.ts');
+assert.match(passwordRecovery, /readJsonObject\(request/);
+assert.match(passwordRecovery, /allowedKeys: \['email', 'captchaToken'\]/);
+assert.match(passwordRecovery, /'auth-recovery-ip'/);
+assert.match(passwordRecovery, /'auth-recovery-email'/);
+assert.match(passwordRecovery, /verifyHCaptchaToken\(body\.captchaToken\)/);
+assert.match(passwordRecovery, /genericSuccessResponse\(\)/);
+
 const brevoWebhook = read('lib/marketing/brevo-webhook.ts');
-assert.match(brevoWebhook, /constantTimeSecretMatch\(authorization/);
-assert.match(brevoWebhook, /constantTimeSecretMatch\(headerSecret/);
+assert.match(brevoWebhook, /constantTimeSecretMatch\(\s*authorization/);
+assert.match(brevoWebhook, /constantTimeSecretMatch\(\s*headerSecret/);
 
 const documentProxy = read('proxy.ts');
 const embedDocument = read('app/embed/booking/[publicKey]/route.ts');

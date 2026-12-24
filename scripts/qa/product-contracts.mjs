@@ -1883,11 +1883,57 @@ const checks = [
   },
 
   {
-    name: 'Public Pro booking is single-customer and uses the standard booking API',
+    name: 'Public Pro booking uses four clear steps, one multi-service appointment and an optional customer note',
     file: 'app/barbershops/components/booking-drawer-canonical.tsx',
     test: (source) =>
       source.includes("'/api/bookings'") &&
+      source.includes('Passo 2 de 4') &&
+      source.includes('Passo 3 de 4') &&
+      source.includes('customerNote: customerNote.trim()') &&
+      source.includes('public-booking-customer-note') &&
       !/guest|accompanied|companion|groupBooking|group_booking/i.test(source),
+  },
+  {
+    name: 'Public booking customer note is length-limited and stored on the appointment',
+    file: 'app/api/bookings/route.ts',
+    test: (source) =>
+      source.includes("'customerNote'") &&
+      source.includes('normalizeText(customerNote, 500)') &&
+      source.includes('p_customer_note: normalizedCustomerNote || null') &&
+      !source.includes(".update({ customer_note: normalizedCustomerNote })"),
+  },
+  {
+    name: 'Customer booking notes are persisted in the atomic RPC transaction',
+    file: 'supabase/migrations/20261223150000_atomic_booking_customer_note.sql',
+    test: (source) =>
+      source.includes('create_multi_service_booking_atomic(') &&
+      source.includes('create_multi_service_booking_for_integration_atomic(') &&
+      source.includes('p_customer_note text') &&
+      source.includes('set customer_note = nullif(btrim(p_customer_note), \'\')') &&
+      source.includes('grant execute') &&
+      source.includes('to service_role'),
+  },
+  {
+    name: 'Appointment customer note migration enforces the public input limit',
+    file: 'supabase/migrations/20261223140000_public_booking_customer_note.sql',
+    test: (source) =>
+      source.includes('add column if not exists customer_note text') &&
+      source.includes('char_length(customer_note) <= 500'),
+  },
+  {
+    name: 'Staff agenda exposes customer notes for the selected appointment',
+    file: 'app/api/appointments/route.ts',
+    test: (source) =>
+      source.includes('customer_note') &&
+      source.includes('customer_note: appointment.customer_note ?? null'),
+  },
+  {
+    name: 'Appointment detail separates booking-specific notes from saved client preferences',
+    file: 'components/dashboard/appointment-detail-dialog.tsx',
+    test: (source) =>
+      source.includes('appointment.customer_note') &&
+      source.includes('Nota desta marcação') &&
+      source.includes('Preferências / notas do cliente'),
   },
   {
     name: 'Legacy group-booking migration remains intact for existing database installations',

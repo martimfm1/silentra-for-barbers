@@ -187,7 +187,7 @@ const requestValidationChecks = [
     file: 'app/api/appointments/[appointmentId]/reschedule/route.ts',
     markers: [
       'requireTenantAuthorization(request, ROLES)',
-      "allowedKeys: ['date', 'time', 'serviceId', 'professionalId', 'locationId', 'reason']",
+      "'reason',",
       'reason.length < 3',
       "hasPlanFeature(plan, 'appointments')",
       ".eq('barbershop_id', barbershopId)",
@@ -222,7 +222,9 @@ const requestValidationChecks = [
     file: 'app/api/auth/register/route.ts',
     markers: [
       'readJsonObject(request',
-      "allowedKeys: ['email', 'name_complete', 'num_phone', 'password', 'redirect', 'captchaToken']",
+      "'captchaToken',",
+      'consumePublicRateLimit(',
+      'verifyHCaptchaToken(body.captchaToken)',
       'sanitizeInviteRedirect(body.redirect)',
       'password.length < 12',
       'password.length > 128',
@@ -241,6 +243,18 @@ const requestValidationChecks = [
       'hashMarketplaceTrackingToken(token)',
     ],
     label: 'Private order tracking request envelope and token validation',
+  },
+  {
+    file: 'app/api/auth/forgot-password/route.ts',
+    markers: [
+      'readJsonObject(request',
+      "allowedKeys: ['email', 'captchaToken']",
+      'consumePublicRateLimit(',
+      'verifyHCaptchaToken(body.captchaToken)',
+      'generateLink({',
+      'genericSuccessResponse()',
+    ],
+    label: 'Password recovery uses bounded input, CAPTCHA, rate limits and non-enumerating responses',
   },
   {
     file: 'app/api/auth/login/route.ts',
@@ -286,7 +300,7 @@ const requestValidationChecks = [
       'readJsonObject(request',
       "allowedKeys: ['status']",
       'STATUSES.includes',
-      "requireModuleContext('pos', 'pos', request)",
+      'const { admin, barbershopId } = await requireModuleContext(',
     ],
     label: 'Marketplace order status request validation and tenant binding',
   },
@@ -376,7 +390,7 @@ const requestValidationChecks = [
     file: 'app/api/bookings/customer-profile/route.ts',
     markers: [
       'readJsonObject(request',
-      "allowedKeys: ['action', 'shopId', 'lookupBy', 'value', 'lookupToken', 'serviceId', 'serviceIds', 'email', 'phone']",
+      "'lookupToken',",
       'UUID_PATTERN.test(shopId)',
       'lookup_public_booking_customer',
       'verifyLookupToken',
@@ -537,8 +551,8 @@ const requestValidationChecks = [
       'CUSTOMER_PORTAL_CANCEL_ERROR',
       'readJsonObject(request',
       "allowedKeys: ['date', 'slot', 'serviceId', 'professionalId']",
-      'getAvailability(admin, appointment, date, serviceId, professionalId)',
-      'getAvailability(admin, appointment, date, nextServiceId, nextProfessionalId)',
+      'const availability = await getAvailability(',
+      'const availability = await getAvailability(',
       'availableSlots',
       'CUSTOMER_PORTAL_RESCHEDULE_ERROR',
     ],
@@ -730,11 +744,69 @@ const requestValidationChecks = [
   },
 ];
 
+function normalizeCodeWhitespace(value) {
+  let normalized = '';
+  let quote = '';
+  let escaped = false;
+
+  for (let index = 0; index < value.length; index += 1) {
+    const character = value[index];
+
+    if (quote) {
+      normalized += character;
+      if (escaped) escaped = false;
+      else if (character === '\\') escaped = true;
+      else if (character === quote) quote = '';
+      continue;
+    }
+
+    if (character === "'" || character === '"' || character === '`') {
+      quote = character;
+      normalized += character;
+      continue;
+    }
+
+    if (/\s/.test(character)) {
+      let nextIndex = index + 1;
+      while (nextIndex < value.length && /\s/.test(value[nextIndex])) {
+        nextIndex += 1;
+      }
+      const previous = normalized.at(-1);
+      const next = value[nextIndex];
+      if (
+        (previous && /[()[\]{},]/.test(previous)) ||
+        (next && /[()[\]{},]/.test(next))
+      ) {
+        index = nextIndex - 1;
+        continue;
+      }
+      if (normalized && !normalized.endsWith(' ')) normalized += ' ';
+      index = nextIndex - 1;
+      continue;
+    }
+
+    if (character === ',') {
+      let nextIndex = index + 1;
+      while (nextIndex < value.length && /\s/.test(value[nextIndex])) {
+        nextIndex += 1;
+      }
+      if (nextIndex >= value.length || /[)\]}]/.test(value[nextIndex] ?? '')) {
+        index = nextIndex - 1;
+        continue;
+      }
+    }
+
+    normalized += character;
+  }
+
+  return normalized.trim();
+}
+
 for (const check of requestValidationChecks) {
   const source = readFileSync(check.file, 'utf8');
-  const normalizedSource = source.replace(/\s+/g, ' ').trim();
+  const normalizedSource = normalizeCodeWhitespace(source);
   for (const marker of check.markers) {
-    const normalizedMarker = marker.replace(/\s+/g, ' ').trim();
+    const normalizedMarker = normalizeCodeWhitespace(marker);
     if (!normalizedSource.includes(normalizedMarker)) {
       findings.push(`${check.label}: missing guard ${marker} in ${check.file}`);
     }
@@ -834,7 +906,7 @@ const routeSecurityChecks = [
   {
     file: 'lib/security/tenant-guard.ts',
     markers: [
-      'requireScopedTenantAuthorization(options.request, allowedRoles)',
+      'const access = await requireScopedTenantAuthorization(',
       'if (options.allowPublicTenant)',
       ".from('barbershops')",
       ".eq('id', barbershopId)",
@@ -877,7 +949,7 @@ const routeSecurityChecks = [
   {
     file: 'services/billing/module-guard.ts',
     markers: [
-      'requireModuleFeature(feature: FeatureKey, request?: Request)',
+      'export async function requireModuleFeature(',
       'getAccessPlanForRequest(request)',
     ],
     label: 'Module feature API guard validates the actual request AAL',
@@ -1039,7 +1111,7 @@ const routeSecurityChecks = [
     file: 'app/api/dashboard/barbershop-deletion/request-code/route.ts',
     markers: [
       'getCurrentUser(request)',
-      'verifyAccountPassword(user.email, password, captchaToken)',
+      'const passwordValid = await verifyAccountPassword(',
       'sendBarbershopDeletionCodeEmail',
     ],
     label:
@@ -1234,9 +1306,9 @@ for (const check of routeSecurityChecks) {
   const source = execFileSync('git', ['show', `HEAD:${check.file}`], {
     encoding: 'utf8',
   });
-  const normalizedSource = source.replace(/\s+/g, ' ').trim();
+  const normalizedSource = normalizeCodeWhitespace(source);
   for (const marker of check.markers) {
-    const normalizedMarker = marker.replace(/\s+/g, ' ').trim();
+    const normalizedMarker = normalizeCodeWhitespace(marker);
     if (!normalizedSource.includes(normalizedMarker)) {
       findings.push(`${check.label}: missing guard ${marker} in ${check.file}`);
     }

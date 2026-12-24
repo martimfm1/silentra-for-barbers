@@ -141,6 +141,12 @@ const bookingApi = await read('app/api/bookings/route.ts');
 const multiServiceBookingMigration = await read(
   'supabase/migrations/20261221123000_multi_service_public_bookings.sql',
 );
+const publicBookingCustomerNoteMigration = await read(
+  'supabase/migrations/20261223140000_public_booking_customer_note.sql',
+);
+const atomicBookingCustomerNoteMigration = await read(
+  'supabase/migrations/20261223150000_atomic_booking_customer_note.sql',
+);
 
 assert.match(
   initialHardening,
@@ -406,6 +412,23 @@ assert.match(
   rlsPolicyPerformance,
   /create policy marketing_campaigns_staff_read[\s\S]*select public\.get_my_barbershop_id\(\)/i,
   'Marketing tenant policies must cache the tenant helper per statement.',
+);
+
+assert.match(
+  publicBookingCustomerNoteMigration,
+  /add column if not exists customer_note text[\s\S]*char_length\(customer_note\) <= 500/i,
+  'Public booking notes must be stored in a bounded appointment column.',
+);
+
+assert.match(
+  atomicBookingCustomerNoteMigration,
+  /create_multi_service_booking_atomic[\s\S]*p_customer_note text[\s\S]*set customer_note = nullif\(btrim\(p_customer_note\), ''\)/i,
+  'Public booking notes must be written in the same transaction as the appointment.',
+);
+assert.match(
+  atomicBookingCustomerNoteMigration,
+  /create_multi_service_booking_for_integration_atomic[\\s\\S]*p_customer_note text[\\s\\S]*to service_role/i,
+  'Integration booking notes must use a service-role-only atomic RPC.',
 );
 
 assert.match(

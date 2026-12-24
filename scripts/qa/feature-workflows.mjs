@@ -180,6 +180,10 @@ assert.match(marketingCronWorkflow, /workflow_dispatch:/);
 assert.doesNotMatch(marketingCronWorkflow, /schedule:/);
 
 assert.match(bookingApi, /create_multi_service_booking_atomic/);
+assert.match(mbwayBookingDrawer, /Passo 2 de 4|Step 2 of 4/);
+assert.match(mbwayBookingDrawer, /Passo 3 de 4|Step 3 of 4/);
+assert.match(mbwayBookingDrawer, /customerNote: customerNote\.trim\(\)/);
+assert.match(mbwayBookingDrawer, /public-booking-customer-note/);
 assert.doesNotMatch(
   mbwayBookingDrawer,
   /guest|accompanied|companion|groupBooking|group_booking/i,

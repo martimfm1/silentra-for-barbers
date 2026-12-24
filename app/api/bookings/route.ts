@@ -50,6 +50,7 @@ type BookingRequestBody = {
   customerEmail?: unknown;
   customerBirthDate?: unknown;
   customerMarketingEmailConsent?: unknown;
+  customerNote?: unknown;
   prepayment?: unknown;
 };
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -125,6 +126,7 @@ async function POST__unobserved(request: Request) {
         'customerEmail',
         'customerBirthDate',
         'customerMarketingEmailConsent',
+        'customerNote',
         'prepayment',
       ],
     });
@@ -144,6 +146,7 @@ async function POST__unobserved(request: Request) {
       customerEmail,
       customerBirthDate,
       customerMarketingEmailConsent,
+      customerNote,
       prepayment,
     } = payload as BookingRequestBody;
     const normalizedServiceIds: string[] = (
@@ -163,6 +166,12 @@ async function POST__unobserved(request: Request) {
         { status: 400 },
       );
     const marketingEmailConsent = customerMarketingEmailConsent === true;
+    if (customerNote !== undefined && typeof customerNote !== 'string')
+      return NextResponse.json(
+        { success: false, error: 'A nota da marcação é inválida.' },
+        { status: 400 },
+      );
+    const normalizedCustomerNote = normalizeText(customerNote, 500);
     if (prepayment !== undefined && typeof prepayment !== 'boolean')
       return NextResponse.json(
         { success: false, error: 'Opção de pré-pagamento inválida.' },
@@ -1032,6 +1041,7 @@ async function POST__unobserved(request: Request) {
                 customerPhone: phone,
                 customerEmail: email,
                 customerBirthDate: birthDate,
+                customerNote: normalizedCustomerNote,
                 marketingEmailConsent,
                 prepayment: isPrepayment,
               }),
@@ -1052,6 +1062,7 @@ async function POST__unobserved(request: Request) {
       p_manual_email: email,
       p_manual_birth_date: birthDate,
       p_status: bookingStatus,
+      p_customer_note: normalizedCustomerNote || null,
       p_prepayment_amount:
         isPrepayment && expectedPrepaymentAmountCents !== null
           ? expectedPrepaymentAmountCents / 100
