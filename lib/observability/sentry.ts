@@ -151,7 +151,6 @@ export function initializeSentry(dsn: string | undefined) {
       /extension:\/\//i,
     ],
     beforeSend(event) {
-      if (typeof window !== 'undefined' && !sentryAnalyticsConsent) return null;
       if (isIrrelevantBrowserError(event)) return null;
       return removeSensitiveRequestData(event);
     },
