@@ -135,6 +135,8 @@ export default function OnboardingPage() {
   const draftSaveTimerRef = useRef<number | null>(null);
   const draftSequenceRef = useRef(0);
   const draftCompletedRef = useRef(false);
+  const onboardingStartedRef = useRef(false);
+  const lastOnboardingStepRef = useRef<string | null>(null);
   const weekdayLabels: Record<WeekdayKey, string> =
     locale === 'pt'
       ? {
@@ -190,6 +192,22 @@ export default function OnboardingPage() {
       },
     }));
   };
+
+  useEffect(() => {
+    if (!draftReady) return;
+    if (!onboardingStartedRef.current) {
+      onboardingStartedRef.current = true;
+      captureProductEvent('onboarding_started');
+    }
+
+    const stepKey = step === 'create' ? `create_${createStep}` : step;
+    if (lastOnboardingStepRef.current === stepKey) return;
+    lastOnboardingStepRef.current = stepKey;
+    captureProductEvent('onboarding_step_viewed', {
+      step: stepKey,
+      business_mode: businessMode,
+    });
+  }, [businessMode, createStep, draftReady, step]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
