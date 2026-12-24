@@ -270,7 +270,7 @@ begin
   v_result := public.create_multi_service_booking_for_integration_atomic(
     p_integration_id, p_idempotency_key, p_request_hash, p_barbershop_id,
     p_shop_id, p_location_id, p_service_ids, p_primary_service_id,
-    p_professional_id, p_date_hour, p_buffer_minutes + p_date_hour::date::integer * 0,
+    p_professional_id, p_date_hour, p_duration_minutes, p_buffer_minutes,
     p_manual_name, p_manual_phone, p_manual_email, p_manual_birth_date,
     p_status, p_customer_note, p_prepayment_amount
   );
