@@ -709,6 +709,35 @@ async function GET__unobserved(
       prepaymentAmount: Number(service.prepayment_amount ?? 0),
     }));
 
+    const { data: bundleRows, error: bundleError } = await admin
+      .from('service_bundles')
+      .select('id,name,service_ids,price,is_active')
+      .eq('barbershop_id', barbershopId)
+      .eq('is_active', true);
+    // Keep existing public booking pages available during a staggered deploy:
+    // the Supabase migration may land moments after the application release.
+    if (bundleError && !['42P01', 'PGRST205'].includes(bundleError.code ?? '')) {
+      throw bundleError;
+    }
+    const activeBundleRows = bundleError ? [] : bundleRows ?? [];
+    const activeServicePrices = new Map<string, number>(
+      services.map((service: any) => [String(service.id), Number(service.price ?? 0)] as [string, number]),
+    );
+    const bundles = activeBundleRows
+      .filter((bundle: any) => {
+        const ids: string[] = bundle.service_ids ?? [];
+        if (ids.length < 2 || !ids.every((id) => activeServicePrices.has(id))) return false;
+        const regularTotal = ids.reduce((sum, id) => sum + (activeServicePrices.get(id) ?? 0), 0);
+        return Number(bundle.price ?? 0) < regularTotal;
+      })
+      .map((bundle: any) => ({
+        id: bundle.id,
+        name: bundle.name,
+        serviceIds: bundle.service_ids ?? [],
+        price: Number(bundle.price ?? 0),
+        isActive: bundle.is_active === true,
+      }));
+
     // Read only professional columns that exist in the tenant-scoped schema.
     // The nullable buffer override inherits the selected service when absent.
     const professionals = professionalsData.map((professional: any) => ({
@@ -1226,6 +1255,7 @@ async function GET__unobserved(
         selectedLocationId: selectedLocation?.id ?? null,
         requiresLocationSelection: false,
         services,
+        bundles,
         professionals,
         availableSlots,
         professionalAvailability,

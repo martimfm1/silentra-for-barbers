@@ -51,6 +51,8 @@ type BookingRequestBody = {
   customerBirthDate?: unknown;
   customerMarketingEmailConsent?: unknown;
   prepayment?: unknown;
+  bundleId?: unknown;
+  bundlePrice?: unknown;
 };
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const BIRTH_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -126,6 +128,8 @@ async function POST__unobserved(request: Request) {
         'customerBirthDate',
         'customerMarketingEmailConsent',
         'prepayment',
+        'bundleId',
+        'bundlePrice',
       ],
     });
     if (!payloadResult.ok) return payloadResult.response;
@@ -145,6 +149,8 @@ async function POST__unobserved(request: Request) {
       customerBirthDate,
       customerMarketingEmailConsent,
       prepayment,
+      bundleId,
+      bundlePrice,
     } = payload as BookingRequestBody;
     const normalizedServiceIds: string[] = (
       Array.isArray(serviceIds)
@@ -192,6 +198,9 @@ async function POST__unobserved(request: Request) {
         locationId !== null &&
         locationId !== '' &&
         (typeof locationId !== 'string' || !UUID_PATTERN.test(locationId))) ||
+      (bundleId !== undefined && bundleId !== null && bundleId !== '' && (typeof bundleId !== 'string' || !UUID_PATTERN.test(bundleId))) ||
+      (bundlePrice !== undefined && (typeof bundlePrice !== 'number' || !Number.isFinite(bundlePrice) || bundlePrice < 0 || Math.round(bundlePrice * 100) / 100 !== bundlePrice)) ||
+      ((typeof bundleId === 'string' && bundleId.length > 0) !== (bundlePrice !== undefined)) ||
       (integrationKey !== undefined &&
         integrationKey !== null &&
         integrationKey !== '' &&
@@ -658,6 +667,40 @@ async function POST__unobserved(request: Request) {
       )
       .filter(Boolean) as any[];
     const selectedService = selectedServices[0] ?? null;
+    let selectedBundle: { id: string; price: number } | null = null;
+    if (typeof bundleId === 'string' && bundleId) {
+      if (integrationId && integrationIdempotencyKey) {
+        // The atomic integration RPC checks the idempotency record first. Keep
+        // the submitted price snapshot so retries still return the original
+        // booking even if the bundle was later edited, disabled or deleted.
+        selectedBundle = { id: bundleId, price: bundlePrice as number };
+      } else {
+        const { data: bundle, error: bundleLookupError } = await admin
+          .from('service_bundles')
+          .select('id,service_ids,price,is_active')
+          .eq('id', bundleId)
+          .eq('barbershop_id', barbershopId)
+          .eq('is_active', true)
+          .maybeSingle();
+        const expectedIds = [...normalizedServiceIds].sort();
+        const configuredIds = [...((bundle as any)?.service_ids ?? [])].sort();
+        const regularBundleTotal = selectedServices.reduce((sum, item) => sum + Number(item.price ?? 0), 0);
+        if (
+          bundleLookupError ||
+          !bundle ||
+          expectedIds.length !== configuredIds.length ||
+          !expectedIds.every((id, index) => id === configuredIds[index]) ||
+          Number(bundle.price) !== bundlePrice ||
+          Number(bundle.price) >= regularBundleTotal
+        ) {
+          return NextResponse.json(
+            { success: false, error: 'Este bundle foi atualizado ou já não está disponível. Atualiza a página e tenta novamente.' },
+            { status: 409 },
+          );
+        }
+        selectedBundle = { id: bundle.id, price: Number(bundle.price) };
+      }
+    }
     if (
       selectedProfessional?.accepts_multiple_services === false &&
       selectedServices.length > 1
@@ -741,10 +784,13 @@ async function POST__unobserved(request: Request) {
       hasCompletedVisit = Boolean(previousVisit);
     }
 
-    const totalServicePriceCents = selectedServices.reduce(
+    const regularServicePriceCents = selectedServices.reduce(
       (total, item) => total + Math.round(Number(item.price ?? 0) * 100),
       0,
     );
+    const totalServicePriceCents = selectedBundle
+      ? Math.round(Number(selectedBundle.price) * 100)
+      : regularServicePriceCents;
     const requiredPrepaymentServices = selectedServices.filter((item) => {
       const scope = item.prepayment_scope ?? 'all';
       return (
@@ -836,6 +882,11 @@ async function POST__unobserved(request: Request) {
             { status: 409 },
           );
         expectedPrepaymentAmountCents += itemPrepaymentCents;
+      }
+      if (selectedBundle && regularServicePriceCents > 0) {
+        expectedPrepaymentAmountCents = Math.round(
+          expectedPrepaymentAmountCents * totalServicePriceCents / regularServicePriceCents,
+        );
       }
     }
 
@@ -1025,6 +1076,8 @@ async function POST__unobserved(request: Request) {
                 shopId,
                 locationId: bookingLocation?.id ?? null,
                 serviceIds: normalizedServiceIds,
+                bundleId: selectedBundle?.id ?? null,
+                bundlePrice: selectedBundle?.price ?? null,
                 date: bookingDate,
                 slot: bookingTime,
                 professionalId: normalizedProfessionalId,
@@ -1060,19 +1113,27 @@ async function POST__unobserved(request: Request) {
     const bookingRpcResult =
       integrationId && integrationIdempotencyKey && requestFingerprint
         ? await (admin as any).rpc(
-            'create_multi_service_booking_for_integration_atomic',
+            selectedBundle
+              ? 'create_multi_service_booking_for_integration_with_bundle_atomic'
+              : 'create_multi_service_booking_for_integration_atomic',
             {
               ...multiServiceBookingArgs,
+              ...(selectedBundle ? { p_bundle_price: selectedBundle.price, p_bundle_id: selectedBundle.id } : {}),
               p_integration_id: integrationId,
               p_idempotency_key: integrationIdempotencyKey,
               p_request_hash: requestFingerprint,
               p_shop_id: shopId,
             },
           )
-        : await (admin as any).rpc(
-            'create_multi_service_booking_atomic',
-            multiServiceBookingArgs,
-          );
+        : selectedBundle
+          ? await (admin as any).rpc(
+              'create_multi_service_booking_with_bundle_atomic',
+              { ...multiServiceBookingArgs, p_bundle_price: selectedBundle.price, p_bundle_id: selectedBundle.id },
+            )
+          : await (admin as any).rpc(
+              'create_multi_service_booking_atomic',
+              multiServiceBookingArgs,
+            );
     const rpcData = bookingRpcResult.data as any;
     const appointment = integrationId ? rpcData?.appointment : rpcData;
     const replayed = integrationId && rpcData?.replayed === true;
@@ -1110,6 +1171,20 @@ async function POST__unobserved(request: Request) {
             code: 'IDEMPOTENCY_KEY_CONFLICT',
             error:
               'Esta tentativa de marcação já foi utilizada com dados diferentes. Atualiza o formulário e tenta novamente.',
+          },
+          { status: 409 },
+        );
+      }
+      if (
+        createError?.message?.includes('SERVICE_BUNDLE_CHANGED') ||
+        createError?.message?.includes('SERVICE_BUNDLE_NOT_AVAILABLE') ||
+        createError?.message?.includes('SERVICE_BUNDLE_PRICE_NOT_DISCOUNTED')
+      ) {
+        return NextResponse.json(
+          {
+            success: false,
+            code: 'BUNDLE_UNAVAILABLE',
+            error: 'Este bundle foi atualizado ou já não está disponível. Atualiza a página e tenta novamente.',
           },
           { status: 409 },
         );
@@ -1251,9 +1326,9 @@ async function POST__unobserved(request: Request) {
           appointment.payment_status !== 'awaiting_review' ||
           !replayPaymentExpiresAt ||
           replayPaymentAmount <= 0 ||
-          expectedPrepaymentAmountCents === null ||
-          Math.round(replayPaymentAmount * 100) !==
-            expectedPrepaymentAmountCents ||
+          (!selectedBundle &&
+            (expectedPrepaymentAmountCents === null ||
+              Math.round(replayPaymentAmount * 100) !== expectedPrepaymentAmountCents)) ||
           appointment.payment_method !== 'mbway');
       if (replayPaymentInvalid) {
         return NextResponse.json(
@@ -1298,7 +1373,7 @@ async function POST__unobserved(request: Request) {
             serviceNames: selectedServices.map(
               (item) => item.name || 'Serviço',
             ),
-            totalPrice: totalServicePrice,
+            totalPrice: selectedBundle ? Number(appointment.service_price ?? totalServicePrice) : totalServicePrice,
             durationMinutes,
             dateHour: appointment.date_hour,
             status: appointment.status,
@@ -1626,7 +1701,7 @@ async function POST__unobserved(request: Request) {
           serviceId: appointment.service_id,
           serviceIds: normalizedServiceIds,
           serviceNames: selectedServices.map((item) => item.name || 'Serviço'),
-          totalPrice: totalServicePrice,
+          totalPrice: selectedBundle ? Number(appointment.service_price ?? totalServicePrice) : totalServicePrice,
           durationMinutes,
           dateHour: appointment.date_hour,
           status: appointment.status,

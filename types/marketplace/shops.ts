@@ -74,6 +74,14 @@ export interface MarketplaceShop {
   public_profile_enabled?: boolean | null;
 }
 
+export interface MarketplaceServiceBundle {
+  id: string;
+  name: string;
+  serviceIds: string[];
+  price: number;
+  isActive: boolean;
+}
+
 export interface MarketplaceService {
   id: string;
   barbershopId: string;
