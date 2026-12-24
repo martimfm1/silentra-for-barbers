@@ -157,8 +157,7 @@ export function initializeSentry(dsn: string | undefined) {
       queues: false,
       graphQL: { document: false, variables: false },
     },
-    // Browser tracing is consent-gated; server requests are sampled separately by request consent.
-    tracesSampleRate: typeof window === 'undefined' ? 0 : 0.1,
+    tracesSampleRate: 0.1,
     replaysSessionSampleRate: 0.1,
     replaysOnErrorSampleRate: 1.0,
     maxBreadcrumbs: 50,
@@ -176,6 +175,11 @@ export function initializeSentry(dsn: string | undefined) {
       if (typeof window === 'undefined' && !eventHasAnalyticsConsent(event)) return null;
       if (isIrrelevantBrowserError(event)) return null;
       return removeSensitiveRequestData(event);
+    },
+    beforeSendTransaction(event) {
+      if (typeof window !== 'undefined' && !sentryAnalyticsConsent) return null;
+      if (typeof window === 'undefined' && !eventHasAnalyticsConsent(event)) return null;
+      return event;
     },
     beforeSendSpan(span) {
       span.name = redactSensitiveText(span.name);
