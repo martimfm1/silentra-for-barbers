@@ -859,21 +859,20 @@ async function GET__unobserved(
         },
         { status: 409, headers: { 'Cache-Control': 'no-store' } },
       );
-    const serviceDuration = Math.min(
-      1440,
-      selectedServiceItems.reduce(
-        (total, item) =>
-          total + Math.max(Number(item?.durationMinutes ?? 30), 1),
-        0,
-      ),
+    const serviceDuration = selectedServiceItems.reduce(
+      (total, item) =>
+        total + Math.max(Number(item?.durationMinutes ?? 30), 1) * (requestedServiceQuantities[item!.id] ?? 1),
+      0,
     );
+    if (serviceDuration > 1440)
+      return NextResponse.json({ error: 'A duração total da marcação não pode ultrapassar 24 horas.' }, { status: 400 });
     const serviceBuffer =
       selectedProfessionalBuffer == null
         ? Math.min(
             120,
             selectedServiceItems.reduce(
               (total, item) =>
-                total + Math.max(0, Number(item?.bufferMinutes ?? 0)),
+                total + Math.max(0, Number(item?.bufferMinutes ?? 0)) * (requestedServiceQuantities[item!.id] ?? 1),
               0,
             ),
           )
