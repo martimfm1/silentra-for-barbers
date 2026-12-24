@@ -117,7 +117,7 @@ const requestValidationChecks = [
       "'shopId'",
       "'professionalId'",
       'payloadResult.value',
-      'create_multi_service_booking_atomic',
+      'create_multi_service_booking_with_quantities_atomic',
       ".eq('barbershop_id', barbershopId)",
     ],
     label: 'Booking request validation and server-side source-of-truth checks',
