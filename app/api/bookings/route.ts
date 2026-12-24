@@ -172,6 +172,8 @@ async function POST__unobserved(request: Request) {
       serviceQuantities && typeof serviceQuantities === 'object' && !Array.isArray(serviceQuantities)
         ? (serviceQuantities as Record<string, unknown>)
         : null;
+    if (serviceQuantities !== undefined && rawServiceQuantities === null)
+      return NextResponse.json({ success: false, error: 'As quantidades dos serviços são inválidas.' }, { status: 400 });
     const normalizedServiceQuantities: Record<string, number> = {};
     for (const id of normalizedServiceIds) {
       const quantity = rawServiceQuantities?.[id] ?? 1;
@@ -1108,7 +1110,7 @@ async function POST__unobserved(request: Request) {
         : null) ??
       selectedService.id;
     const bookingServiceNames = selectedServices
-      .map((item) => item.name || 'Serviço')
+      .map((item) => `${item.name || 'Serviço'}${normalizedServiceQuantities[item.id] > 1 ? ` × ${normalizedServiceQuantities[item.id]}` : ''}`)
       .join(' + ');
     const totalServicePrice = totalServicePriceCents / 100;
     const rateLimitSecret = process.env.RATE_LIMIT_SECRET;
