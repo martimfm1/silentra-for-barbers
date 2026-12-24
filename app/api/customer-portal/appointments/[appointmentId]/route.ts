@@ -206,7 +206,7 @@ async function getAvailability(
   const bundleBufferMinutes = isMultiService
     ? serviceItems.reduce(
         (total: number, item: any) =>
-          total + Math.max(0, Number(item.buffer_minutes ?? 0)),
+          total + Math.max(0, Number(item.buffer_minutes ?? 0)) * Number(item.quantity ?? 1),
         0,
       )
     : Number(service.buffer_minutes ?? 0);
