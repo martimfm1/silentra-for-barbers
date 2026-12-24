@@ -936,6 +936,7 @@ export function BookingDrawerCanonical({
     selectedLocationId,
     selectedProfessionalId,
     selectedServiceIds,
+    serviceQuantities,
     shop,
   ]);
 
@@ -1044,6 +1045,7 @@ export function BookingDrawerCanonical({
     professionals.length,
     retryKey,
     selectedServiceIds,
+    serviceQuantities,
     selectedLocationId,
     shop?.id,
     step,
@@ -1150,6 +1152,7 @@ export function BookingDrawerCanonical({
     selectedTime,
     service,
     selectedServiceIds,
+    serviceQuantities,
     selectedLocationId,
     shop,
     step,
@@ -2204,14 +2207,14 @@ export function BookingDrawerCanonical({
                         disabled={!canContinueOne || loadingBookingData}
                         aria-label={
                           locale === 'pt'
-                            ? `Continuar com ${selectedServices.length} serviço(s), total ${serviceTotalPrice.toFixed(2)} euros`
-                            : `Continue with ${selectedServices.length} service(s), total €${serviceTotalPrice.toFixed(2)}`
+                            ? `Continuar com ${serviceQuantityTotal} unidade(s), total ${serviceTotalPrice.toFixed(2)} euros`
+                            : `Continue with ${serviceQuantityTotal} service unit(s), total €${serviceTotalPrice.toFixed(2)}`
                         }
                         onClick={continueOne}
                         className="min-h-12 w-full rounded-xl text-sm font-semibold"
                       >
                         {locale === 'pt'
-                          ? `Continuar · ${selectedServices.length} serviço${selectedServices.length === 1 ? '' : 's'} · ${serviceTotalPrice.toFixed(2)} €`
+                          ? `Continuar · ${serviceQuantityTotal} unidade${serviceQuantityTotal === 1 ? '' : 's'} · ${serviceTotalPrice.toFixed(2)} €`
                           : `Continue · ${selectedServices.length} service${selectedServices.length === 1 ? '' : 's'} · €${serviceTotalPrice.toFixed(2)}`}
                         <ArrowRight
                           className="ml-2 size-4"
@@ -2326,7 +2329,7 @@ export function BookingDrawerCanonical({
                         : 'Choose date & time'}
                     </h3>
                     <p className="mt-1 text-sm text-zinc-400">
-                      {selectedServices.map((item) => item.name).join(' + ')} ·{' '}
+                      {selectedServices.map((item) => `${serviceQuantities[item.id] ?? 1}× ${item.name}`).join(' + ')} ·{' '}
                       {professional?.name}
                     </p>
                   </div>
