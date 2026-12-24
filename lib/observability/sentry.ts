@@ -151,11 +151,11 @@ export function initializeSentry(dsn: string | undefined) {
       /extension:\/\//i,
     ],
     beforeSend(event) {
+      if (typeof window !== 'undefined' && !sentryAnalyticsConsent) return null;
       if (isIrrelevantBrowserError(event)) return null;
       return removeSensitiveRequestData(event);
     },
     beforeSendSpan(span) {
-      if (typeof window !== 'undefined' && !sentryAnalyticsConsent) return null;
       span.name = redactSensitiveText(span.name);
 
       for (const [key, value] of Object.entries(span.attributes)) {
