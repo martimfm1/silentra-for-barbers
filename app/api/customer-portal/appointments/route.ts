@@ -41,7 +41,7 @@ async function GET__unobserved(request: Request) {
         client_id,
         services ( name, duration, price ),
         professionals ( name ),
-        appointment_service_items ( service_id, service_name, service_price, duration_minutes, position ),
+        appointment_service_items ( service_id, service_name, service_price, quantity, duration_minutes, position ),
         barbershops ( name, address, time_limit_cancellation_hours, customer_reschedule_limit )
       `,
         )
@@ -113,7 +113,7 @@ async function GET__unobserved(request: Request) {
         client_id,
         services ( name, duration, price ),
         professionals ( name ),
-        appointment_service_items ( service_id, service_name, service_price, duration_minutes, position ),
+        appointment_service_items ( service_id, service_name, service_price, quantity, duration_minutes, position ),
         barbershops ( name, address, time_limit_cancellation_hours, customer_reschedule_limit )
       `,
       )
@@ -164,11 +164,11 @@ async function GET__unobserved(request: Request) {
         .map((item: any) => item.service_id),
       serviceNames: (appointment.appointment_service_items ?? [])
         .sort((a: any, b: any) => a.position - b.position)
-        .map((item: any) => item.service_name),
+        .map((item: any) => `${item.service_name}${Number(item.quantity ?? 1) > 1 ? ` × ${item.quantity}` : ''}`),
       serviceName:
         (appointment.appointment_service_items ?? [])
           .sort((a: any, b: any) => a.position - b.position)
-          .map((item: any) => item.service_name)
+           .map((item: any) => `${item.service_name}${Number(item.quantity ?? 1) > 1 ? ` × ${item.quantity}` : ''}`)
           .join(' + ') ||
         appointment.services?.name ||
         'Serviço',
