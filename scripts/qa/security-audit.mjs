@@ -730,16 +730,17 @@ const requestValidationChecks = [
   },
 ];
 
-function normalizeCodeWhitespace(value) {
-  let normalized = '';
+function markerMatchesSource(source, marker) {
+  let pattern = '';
   let quote = '';
   let escaped = false;
+  const escape = (character) => character.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-  for (let index = 0; index < value.length; index += 1) {
-    const character = value[index];
+  for (let index = 0; index < marker.length; index += 1) {
+    const character = marker[index];
 
     if (quote) {
-      normalized += character;
+      pattern += escape(character);
       if (escaped) escaped = false;
       else if (character === '\\') escaped = true;
       else if (character === quote) quote = '';
@@ -748,48 +749,49 @@ function normalizeCodeWhitespace(value) {
 
     if (character === "'" || character === '"' || character === '`') {
       quote = character;
-      normalized += character;
+      pattern += escape(character);
       continue;
     }
 
-    if (/\s/.test(character)) {
+    if (/\\s/.test(character)) {
       let nextIndex = index + 1;
-      while (nextIndex < value.length && /\s/.test(value[nextIndex])) nextIndex += 1;
-      const previous = normalized.at(-1);
-      const next = value[nextIndex];
-      if (
-        (previous && /[()[\]{},]/.test(previous)) ||
-        (next && /[()[\]{},]/.test(next))
-      ) {
-        index = nextIndex - 1;
-        continue;
+      while (nextIndex < marker.length && /\\s/.test(marker[nextIndex])) {
+        nextIndex += 1;
       }
-      if (normalized && !normalized.endsWith(' ')) normalized += ' ';
+      const previous = marker[index - 1];
+      const next = marker[nextIndex];
+      pattern +=
+        (previous && /[()[\\]{},.:]/.test(previous)) ||
+        (next && /[()[\\]{},.:]/.test(next))
+          ? '\\s*'
+          : '\\s+';
       index = nextIndex - 1;
       continue;
     }
 
     if (character === ',') {
       let nextIndex = index + 1;
-      while (nextIndex < value.length && /\s/.test(value[nextIndex])) nextIndex += 1;
-      if (nextIndex >= value.length || /[)\]}]/.test(value[nextIndex] ?? '')) {
+      while (nextIndex < marker.length && /\\s/.test(marker[nextIndex])) {
+        nextIndex += 1;
+      }
+      if (nextIndex >= marker.length || /[)\\]}]/.test(marker[nextIndex] ?? '')) {
+        pattern += ',?';
         index = nextIndex - 1;
         continue;
       }
     }
 
-    normalized += character;
+    pattern += escape(character);
   }
 
-  return normalized.trim();
+  return new RegExp(pattern).test(source);
 }
+
 
 for (const check of requestValidationChecks) {
   const source = readFileSync(check.file, 'utf8');
-  const normalizedSource = normalizeCodeWhitespace(source);
   for (const marker of check.markers) {
-    const normalizedMarker = normalizeCodeWhitespace(marker);
-    if (!normalizedSource.includes(normalizedMarker)) {
+    if (!markerMatchesSource(source, marker)) {
       findings.push(`${check.label}: missing guard ${marker} in ${check.file}`);
     }
   }
@@ -1288,10 +1290,8 @@ for (const check of routeSecurityChecks) {
   const source = execFileSync('git', ['show', `HEAD:${check.file}`], {
     encoding: 'utf8',
   });
-  const normalizedSource = normalizeCodeWhitespace(source);
   for (const marker of check.markers) {
-    const normalizedMarker = normalizeCodeWhitespace(marker);
-    if (!normalizedSource.includes(normalizedMarker)) {
+    if (!markerMatchesSource(source, marker)) {
       findings.push(`${check.label}: missing guard ${marker} in ${check.file}`);
     }
   }
