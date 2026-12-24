@@ -29,8 +29,8 @@ begin
   if v_count <> cardinality(v_ids) then
     raise exception using errcode = '23503', message = 'SERVICE_BUNDLE_SERVICE_UNAVAILABLE';
   end if;
-  if new.price > v_total then
-    raise exception using errcode = '23514', message = 'SERVICE_BUNDLE_PRICE_ABOVE_REGULAR_TOTAL';
+  if new.price >= v_total then
+    raise exception using errcode = '23514', message = 'SERVICE_BUNDLE_PRICE_NOT_DISCOUNTED';
   end if;
   new.service_ids := v_ids; new.updated_at := now(); return new;
 end; $$;
