@@ -489,8 +489,8 @@ export function DashboardSidebar() {
     const className = cn(
       'flex min-h-11 min-w-0 items-center gap-2.5 rounded-xl border px-3 text-left text-sm font-medium transition-[background-color,border-color,color,transform] duration-100 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500',
       active
-        ? 'border-white/10 bg-white/[0.09] text-white'
-        : 'border-transparent bg-white/[0.025] text-zinc-300 hover:border-white/8 hover:bg-white/[0.06] hover:text-white',
+        ? 'border-emerald-300/15 bg-emerald-400/[0.09] text-white'
+        : 'border-transparent bg-transparent text-zinc-400 hover:border-white/[0.06] hover:bg-white/[0.045] hover:text-zinc-100',
       locked && 'text-zinc-500 hover:text-zinc-300',
     );
 
@@ -558,8 +558,8 @@ export function DashboardSidebar() {
     const itemClass = cn(
       'dashboard-dock-item group relative flex min-h-12 min-w-0 touch-manipulation flex-col items-center justify-center gap-1 overflow-hidden rounded-xl px-1 text-[10px] font-medium transition-[background-color,color,transform] duration-100 ease-out active:scale-[0.96] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:text-xs lg:size-[3.35rem] lg:min-h-0 lg:flex-none lg:gap-0 lg:overflow-visible lg:px-0',
       active
-        ? 'bg-white/[0.09] text-white'
-        : 'text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-100',
+        ? 'bg-emerald-400/[0.09] text-white'
+        : 'text-zinc-500 hover:bg-white/[0.045] hover:text-zinc-100',
       locked && 'text-zinc-500 hover:text-zinc-300',
     );
     const icon = (
@@ -643,7 +643,7 @@ export function DashboardSidebar() {
           duration: motionEnabled ? 0.4 : 0,
           ease: [0.16, 1, 0.3, 1],
         }}
-        className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-white/[0.07] bg-zinc-950/80 shadow-[12px_0_48px_rgba(0,0,0,0.18)] backdrop-blur-2xl lg:flex"
+        className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-white/[0.07] bg-[rgba(18,18,21,0.88)] shadow-[12px_0_48px_rgba(0,0,0,0.2)] backdrop-blur-2xl lg:flex"
       >
         <div className="flex h-16 shrink-0 items-center gap-3 border-b border-white/[0.07] px-5">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-emerald-300/20 bg-emerald-400/10 text-emerald-300">
@@ -659,7 +659,7 @@ export function DashboardSidebar() {
           </div>
         </div>
 
-        <div className="mx-3 mt-4 flex shrink-0 items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.025] px-3 py-3">
+        <div className="mx-3 mt-4 flex shrink-0 items-center gap-3 rounded-2xl border border-white/[0.075] bg-white/[0.035] px-3 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.025)]">
           <BrandAvatar avatarUrl={barbershopAvatarUrl} />
           <div className="min-w-0">
             <p className="truncate text-xs font-medium text-zinc-200">
@@ -720,7 +720,7 @@ export function DashboardSidebar() {
           </nav>
         </div>
 
-        <div className="shrink-0 border-t border-white/[0.07] bg-zinc-950/35 p-3">
+        <div className="shrink-0 border-t border-white/[0.07] bg-black/[0.12] p-3">
           <p className="mb-2 px-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-600">
             {locale === 'en' ? 'Account & support' : 'Conta e ajuda'}
           </p>
@@ -735,34 +735,7 @@ export function DashboardSidebar() {
             locale === 'en' ? 'Dashboard navigation' : 'Navegação da dashboard'
           }
           initial={false}
-          layout
-          animate={{
-            width: isCompact ? '100vw' : 'min(28rem, calc(100vw - 1.5rem))',
-            backgroundColor: isCompact
-              ? 'rgba(9, 9, 11, 0)'
-              : 'rgba(9, 9, 11, 0.95)',
-            borderColor: isCompact
-              ? 'rgba(255, 255, 255, 0)'
-              : 'rgba(255, 255, 255, 0.1)',
-            borderRadius: isCompact ? '0px' : '21.6px',
-            padding: isCompact ? '0px' : '8px',
-            boxShadow: isCompact
-              ? '0 0 0 rgba(0, 0, 0, 0)'
-              : '0 10px 34px rgba(0, 0, 0, 0.38)',
-          }}
-          transition={
-            motionEnabled
-              ? {
-                  duration: SILENTRA_MOTION.duration.screen / 1000,
-                  ease: [0.16, 1, 0.3, 1],
-                  layout: {
-                    duration: SILENTRA_MOTION.duration.screen / 1000,
-                    ease: [0.16, 1, 0.3, 1],
-                  },
-                }
-              : { duration: 0, layout: { duration: 0 } }
-          }
-          className="fixed left-1/2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 -translate-x-1/2 transform-gpu border lg:hidden"
+          className="pointer-events-none fixed inset-x-0 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 flex justify-center lg:hidden"
         >
           <AnimatePresence mode="popLayout" initial={false}>
             {isCompact ? (
@@ -783,7 +756,7 @@ export function DashboardSidebar() {
                       }
                     : { duration: 0 }
                 }
-                className="flex w-full items-center justify-between px-3"
+                className="pointer-events-auto flex w-full items-center justify-between px-3"
               >
                 <button
                   type="button"
@@ -833,7 +806,7 @@ export function DashboardSidebar() {
                       }
                     : { duration: 0 }
                 }
-                className="mx-auto grid max-w-xl grid-cols-5 gap-1 lg:flex lg:max-w-none lg:items-end lg:gap-1"
+                className="pointer-events-auto mx-auto grid w-[min(28rem,calc(100vw-1.5rem))] max-w-xl grid-cols-5 gap-1 rounded-[1.35rem] border border-white/[0.09] bg-[rgba(18,18,21,0.9)] p-2 shadow-[0_16px_48px_rgba(0,0,0,0.34)] backdrop-blur-2xl lg:flex lg:max-w-none lg:items-end lg:gap-1"
               >
                 {mobileNavigationSlots.map((item, index) =>
                   item ? (
@@ -913,10 +886,11 @@ export function DashboardSidebar() {
       <AnimatePresence>
         {moreOpen ? (
           <motion.div
-            className="pointer-events-auto fixed inset-0 z-[60] bg-zinc-950/96 backdrop-blur-2xl"
-            initial={{ opacity: 0 }}
+            className="pointer-events-auto fixed inset-0 z-[60] bg-[rgba(9,9,11,0.84)] backdrop-blur-2xl"
+            initial={motionEnabled ? { opacity: 0 } : false}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.15 } }}
+            exit={motionEnabled ? { opacity: 0, transition: { duration: 0.22, ease: [0.7, 0, 0.84, 0] } } : undefined}
+            transition={motionEnabled ? { duration: 0.24, ease: [0.16, 1, 0.3, 1] } : { duration: 0 }}
           >
             <motion.div
               id="dashboard-more-panel"
@@ -935,10 +909,10 @@ export function DashboardSidebar() {
               }
               transition={
                 motionEnabled
-                  ? { duration: 0.3, ease: [0.16, 1, 0.3, 1] }
+                  ? { duration: 0.34, ease: [0.16, 1, 0.3, 1] }
                   : { duration: 0 }
               }
-              className="pointer-events-auto absolute inset-0 flex h-[100dvh] min-h-[100svh] w-full max-w-none flex-col overflow-hidden bg-zinc-950 text-white"
+              className="pointer-events-auto absolute inset-0 flex h-[100dvh] min-h-[100svh] w-full max-w-none flex-col overflow-hidden bg-[color:var(--background)] text-white"
             >
               <div className="flex shrink-0 items-center justify-between border-b border-white/[0.08] px-5 pb-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-8 lg:px-12">
                 <div className="min-w-0">
