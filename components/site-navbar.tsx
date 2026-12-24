@@ -411,10 +411,10 @@ export function SiteNavbar() {
       >
         <motion.div
           className={cn(
-            'glassmorphism mx-auto flex h-[4.25rem] w-full max-w-7xl items-center rounded-2xl border px-2 shadow-2xl backdrop-blur-2xl',
+            'glassmorphism mx-auto flex h-[4.5rem] w-full max-w-7xl items-center rounded-[1.65rem] border border-white/[0.09] bg-zinc-950/75 px-2 shadow-[0_24px_80px_rgba(0,0,0,0.34)] backdrop-blur-2xl supports-[backdrop-filter]:bg-zinc-950/65 sm:px-3',
             isScrolled
-              ? 'border-white/15 bg-zinc-950/82 shadow-black/30'
-              : 'border-white/10 bg-zinc-950/62 shadow-black/20',
+              ? 'border-white/[0.14] bg-zinc-950/90 shadow-black/35'
+              : 'border-white/[0.08] bg-zinc-950/68 shadow-black/20',
           )}
           animate={{
             borderRadius: isScrolled ? 18 : 22,
@@ -469,10 +469,10 @@ export function SiteNavbar() {
                       onClick={() => setOpen(false)}
                       aria-current={active ? 'page' : undefined}
                       className={cn(
-                        'relative flex min-h-10 items-center rounded-xl px-3 text-[13px] font-medium transition-[background-color,color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/25',
+                        'relative flex min-h-10 items-center rounded-xl px-3.5 text-[13px] font-medium tracking-[-0.01em] transition-[background-color,color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/40',
                         active
-                          ? 'bg-white/[0.09] text-white'
-                          : 'text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-100',
+                          ? 'bg-white/[0.09] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.035)]'
+                          : 'text-zinc-400 hover:bg-white/[0.055] hover:text-zinc-100',
                       )}
                     >
                       <motion.span
@@ -656,7 +656,7 @@ export function SiteNavbar() {
                 aria-expanded={open}
                 aria-controls="site-navigation-overlay"
                 onClick={() => setOpen((current) => !current)}
-                className="size-11 rounded-xl border-emerald-400/20 bg-zinc-900 text-emerald-300 shadow-sm shadow-black/20 hover:border-emerald-400/40 hover:bg-emerald-400/10 hover:text-emerald-200 focus-visible:ring-emerald-400/50 active:scale-[0.98]"
+                className="size-11 rounded-[1.1rem] border-white/[0.11] bg-white/[0.045] text-zinc-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-[background,border-color,color] duration-200 hover:border-emerald-400/35 hover:bg-emerald-400/[0.09] hover:text-emerald-200 focus-visible:ring-emerald-400/50 active:scale-[0.97]"
               >
                 <MenuIcon open={open} className="size-5" />
               </Button>
@@ -668,113 +668,143 @@ export function SiteNavbar() {
       <AnimatePresence>
         {open ? (
           <motion.div
-            id="site-navigation-overlay"
+            className="fixed inset-0 z-[250] flex h-[100dvh] min-h-0 w-full items-stretch justify-center overflow-hidden bg-zinc-950/70 p-0 text-zinc-50 backdrop-blur-xl"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{
-              opacity: 0,
-              transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] },
-            }}
-            transition={NAVBAR_TRANSITION}
-            className="fixed inset-0 z-[250] flex h-[100dvh] min-h-0 w-full flex-col overflow-hidden bg-zinc-950 px-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-[calc(env(safe-area-inset-top)+1.25rem)] text-zinc-50 sm:px-8"
-            role="dialog"
-            aria-modal="true"
-            aria-label={t('dashboard.mainNavigation', {
-              defaultValue: 'Menu de navegação',
-            })}
+            exit={{ opacity: 0, transition: { duration: isMotionEnabled ? 0.22 : 0 } }}
+            transition={{ duration: isMotionEnabled ? 0.24 : 0, ease: [0.22, 1, 0.36, 1] }}
+            role="presentation"
           >
-            <div className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto overscroll-contain touch-pan-y [-webkit-overflow-scrolling:touch]">
-              <div className="mb-5 flex shrink-0 items-center justify-between gap-4 border-b border-white/10 pb-5 sm:mb-8">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
-                    Silentra
-                  </p>
-                  <p className="mt-1 text-sm text-zinc-400">
-                    {user
-                      ? `${firstName} · ${roleLabel}`
-                      : locale === 'pt'
-                        ? 'Navegação'
-                        : 'Navigation'}
-                  </p>
-                </div>
+            <motion.section
+              id="site-navigation-overlay"
+              role="dialog"
+              aria-modal="true"
+              aria-label={t('dashboard.mainNavigation', { defaultValue: 'Menu de navegação' })}
+              initial={isMotionEnabled ? { opacity: 0, y: 22, scale: 0.985, filter: 'blur(8px)' } : false}
+              animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+              exit={isMotionEnabled ? { opacity: 0, y: 14, scale: 0.99, filter: 'blur(5px)' } : undefined}
+              transition={{ duration: isMotionEnabled ? 0.38 : 0, ease: [0.16, 1, 0.3, 1] }}
+              className="relative flex h-full w-full max-w-3xl flex-col overflow-y-auto overscroll-contain border-x border-white/[0.07] bg-[#09090b] px-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-[calc(env(safe-area-inset-top)+1.1rem)] shadow-2xl shadow-black/50 sm:px-8"
+            >
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_at_50%_-20%,rgba(16,185,129,0.16),transparent_68%)]" />
+              <div className="relative mb-8 flex shrink-0 items-center justify-between border-b border-white/[0.08] pb-5">
+                <Link
+                  href="/"
+                  onClick={() => setOpen(false)}
+                  className="group flex items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
+                >
+                  <span className="flex size-10 items-center justify-center rounded-2xl border border-white/[0.09] bg-white/[0.045] text-white shadow-inner">
+                    <BarberIcon className="size-7" />
+                  </span>
+                  <span>
+                    <span className="block font-heading text-base font-semibold tracking-tight text-white">Silentra</span>
+                    <span className="mt-0.5 block text-[10px] font-medium uppercase tracking-[0.2em] text-zinc-500">
+                      {user ? roleLabel : locale === 'pt' ? 'Explorar plataforma' : 'Explore platform'}
+                    </span>
+                  </span>
+                </Link>
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  aria-label={t('dashboard.closeMenu', {
-                    defaultValue: 'Fechar menu',
-                  })}
-                  className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-emerald-400/20 bg-zinc-900 text-emerald-300 transition-colors hover:border-emerald-400/40 hover:bg-emerald-400/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
+                  aria-label={t('dashboard.closeMenu', { defaultValue: 'Fechar menu' })}
+                  className="group flex size-11 shrink-0 items-center justify-center rounded-2xl border border-white/[0.1] bg-white/[0.045] text-zinc-300 transition-all duration-200 hover:border-emerald-400/30 hover:bg-emerald-400/[0.08] hover:text-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
                 >
-                  <MenuIcon open className="size-5" />
+                  <MenuIcon open className="size-5 transition-transform duration-300 group-hover:rotate-90" />
                 </button>
               </div>
+
+              <div className="relative mb-5 flex items-end justify-between gap-4">
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-400/80">
+                    {locale === 'pt' ? 'Navegação' : 'Navigation'}
+                  </p>
+                  <h2 className="mt-2 font-heading text-3xl font-semibold tracking-[-0.055em] text-white sm:text-4xl">
+                    {locale === 'pt' ? 'Tudo no seu lugar.' : 'Everything in place.'}
+                  </h2>
+                </div>
+                {user ? (
+                  <div className="mb-1 hidden max-w-[42%] text-right sm:block">
+                    <p className="truncate text-sm font-medium text-zinc-200">{firstName}</p>
+                    <p className="truncate text-xs text-zinc-500">{user.email}</p>
+                  </div>
+                ) : null}
+              </div>
+
               <nav
-                aria-label={
-                  locale === 'pt' ? 'Navegação móvel' : 'Mobile navigation'
-                }
-                className="grid flex-1 content-stretch gap-2 sm:gap-3"
+                aria-label={locale === 'pt' ? 'Navegação móvel' : 'Mobile navigation'}
+                className="relative grid gap-2"
               >
                 {links.map((link, index) => {
                   const active = isActive(link.href);
                   return (
-                    <Link
+                    <motion.div
                       key={link.href}
-                      href={link.href}
-                      onClick={() => setOpen(false)}
-                      aria-current={
-                        active && !link.href.startsWith('/#')
-                          ? 'page'
-                          : undefined
-                      }
-                      className={cn(
-                        'group flex min-h-[clamp(3.75rem,10dvh,5.5rem)] w-full items-center rounded-2xl border px-4 font-heading text-xl font-semibold tracking-tight transition-[background-color,border-color,color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/25 sm:px-5 sm:text-2xl',
-                        active
-                          ? 'border-white/12 bg-white/[0.07] text-white'
-                          : 'border-transparent text-zinc-300 hover:border-white/8 hover:bg-white/[0.04] hover:text-white',
-                      )}
+                      initial={isMotionEnabled ? { opacity: 0, y: 12 } : false}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={isMotionEnabled ? { delay: 0.055 + index * 0.045, duration: 0.28, ease: [0.16, 1, 0.3, 1] } : { duration: 0 }}
                     >
-                      <span className="mr-4 flex size-7 shrink-0 items-center justify-center rounded-lg border border-white/8 bg-white/[0.03] text-xs font-medium text-zinc-500 transition-colors group-hover:text-zinc-300 sm:size-8">
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
-                      <span className="min-w-0 truncate">{link.label}</span>
-                      {active ? (
-                        <span
-                          aria-hidden="true"
-                          className="ml-auto size-2 rounded-full bg-white/80"
-                        />
-                      ) : null}
-                    </Link>
+                      <Link
+                        href={link.href}
+                        onClick={() => setOpen(false)}
+                        aria-current={active && !link.href.startsWith('/#') ? 'page' : undefined}
+                        className={cn(
+                          'group relative flex min-h-[4.15rem] w-full items-center gap-4 overflow-hidden rounded-2xl border px-4 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 sm:min-h-[4.5rem] sm:px-5',
+                          active
+                            ? 'border-emerald-400/20 bg-emerald-400/[0.075] text-white shadow-[inset_0_0_0_1px_rgba(16,185,129,0.035)]'
+                            : 'border-white/[0.065] bg-white/[0.018] text-zinc-300 hover:border-white/[0.13] hover:bg-white/[0.045] hover:text-white',
+                        )}
+                      >
+                        <span className={cn(
+                          'flex size-9 shrink-0 items-center justify-center rounded-xl border text-[11px] font-semibold tabular-nums transition-colors',
+                          active ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300' : 'border-white/[0.07] bg-white/[0.035] text-zinc-500 group-hover:text-zinc-300',
+                        )}>
+                          {String(index + 1).padStart(2, '0')}
+                        </span>
+                        <span className="min-w-0 flex-1 truncate text-[15px] font-medium tracking-[-0.015em] sm:text-base">{link.label}</span>
+                        <span className={cn(
+                          'flex size-8 shrink-0 items-center justify-center rounded-full transition-all duration-200',
+                          active ? 'bg-emerald-400/10 text-emerald-300' : 'text-zinc-600 group-hover:translate-x-0.5 group-hover:text-zinc-300',
+                        )} aria-hidden="true">
+                          <svg viewBox="0 0 20 20" fill="none" className="size-4">
+                            <path d="M4.5 10h10.75M10 4.75 15.25 10 10 15.25" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        </span>
+                        {active ? <span aria-hidden="true" className="absolute inset-y-3 left-0 w-[2px] rounded-full bg-emerald-400" /> : null}
+                      </Link>
+                    </motion.div>
                   );
                 })}
               </nav>
-              <div className="my-4 flex shrink-0 justify-start">
-                <PwaInstallButton locale={locale === 'en' ? 'en' : 'pt'} />
-              </div>
-              {!loading && !user ? (
-                <div className="mt-auto grid shrink-0 gap-2 border-t border-white/10 pt-5 sm:flex sm:items-center sm:justify-end">
-                  <Button
-                    asChild
-                    variant="ghost"
-                    className="min-h-12 rounded-xl justify-center text-zinc-300 hover:bg-white/[0.06] hover:text-white sm:min-w-40"
-                  >
-                    <Link href="/my-bookings" onClick={() => setOpen(false)}>
-                      {t('nav.manageBookings', {
-                        defaultValue: 'As minhas marcações',
-                      })}
-                    </Link>
-                  </Button>
-                  <Button
-                    asChild
-                    variant="outline"
-                    className="min-h-12 rounded-xl border-white/15 bg-white/[0.05] text-white hover:border-white/25 hover:bg-white/[0.09] sm:min-w-40"
-                  >
-                    <Link href="/login" onClick={() => setOpen(false)}>
-                      {t('nav.signIn', { defaultValue: 'Entrar' })}
-                    </Link>
-                  </Button>
+
+              <div className="relative mt-6 flex flex-col gap-3 border-t border-white/[0.08] pt-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-xs text-zinc-500">
+                    <span className="size-1.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.6)]" />
+                    {locale === 'pt' ? 'A tua barbearia, sem complicações.' : 'Your barbershop, without the friction.'}
+                  </div>
+                  <LanguageSwitcher />
                 </div>
-              ) : null}
-            </div>
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <div className="flex-1">
+                    <PwaInstallButton locale={locale === 'en' ? 'en' : 'pt'} />
+                  </div>
+                  {!loading && !user ? (
+                    <>
+                      <Button asChild variant="ghost" className="min-h-12 rounded-xl text-zinc-300 hover:bg-white/[0.06] hover:text-white sm:min-w-36">
+                        <Link href="/my-bookings" onClick={() => setOpen(false)}>
+                          {t('nav.manageBookings', { defaultValue: 'As minhas marcações' })}
+                        </Link>
+                      </Button>
+                      <Button asChild className="min-h-12 rounded-xl border border-emerald-300/20 bg-emerald-400 text-zinc-950 shadow-[0_8px_28px_rgba(16,185,129,0.16)] hover:bg-emerald-300 sm:min-w-32">
+                        <Link href="/login" onClick={() => setOpen(false)}>
+                          {t('nav.signIn', { defaultValue: 'Entrar' })}
+                        </Link>
+                      </Button>
+                    </>
+                  ) : null}
+                </div>
+              </div>
+            </motion.section>
           </motion.div>
         ) : null}
       </AnimatePresence>
