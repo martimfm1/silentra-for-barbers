@@ -292,7 +292,6 @@ export function ProfessionalsListCard({
                   >
                     <Pencil className="size-4" />
                   </Button>
-                  {!isFreePlan && (
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
                       <Button
@@ -330,7 +329,6 @@ export function ProfessionalsListCard({
                       </AlertDialogFooter>
                     </AlertDialogContent>
                   </AlertDialog>
-                  )}
                 </div>
               </article>
             ))}
