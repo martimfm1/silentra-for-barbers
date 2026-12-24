@@ -2215,7 +2215,7 @@ export function BookingDrawerCanonical({
                       >
                         {locale === 'pt'
                           ? `Continuar · ${serviceQuantityTotal} unidade${serviceQuantityTotal === 1 ? '' : 's'} · ${serviceTotalPrice.toFixed(2)} €`
-                          : `Continue · ${selectedServices.length} service${selectedServices.length === 1 ? '' : 's'} · €${serviceTotalPrice.toFixed(2)}`}
+                          : `Continue · ${serviceQuantityTotal} unit${serviceQuantityTotal === 1 ? '' : 's'} · €${serviceTotalPrice.toFixed(2)}`}
                         <ArrowRight
                           className="ml-2 size-4"
                           aria-hidden="true"
@@ -3406,7 +3406,7 @@ export function BookingDrawerCanonical({
                     )
                   ) : (
                     <>
-                      {selectedServices.map((item) => item.name).join(' + ')}{' '}
+                      {selectedServices.map((item) => `${serviceQuantities[item.id] ?? 1}× ${item.name}`).join(' + ')}{' '}
                       {t('bookingDrawer.with')} {professional?.name},{' '}
                       {currentDay?.fullDateFormatted}, {t('bookingDrawer.at')}{' '}
                       {selectedSlot}.
