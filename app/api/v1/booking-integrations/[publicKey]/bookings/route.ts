@@ -28,6 +28,8 @@ export async function POST(
       'locationId',
       'service',
       'serviceIds',
+      'serviceQuantities',
+      'bundleServiceIds',
       'date',
       'slot',
       'professionalId',
