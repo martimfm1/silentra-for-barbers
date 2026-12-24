@@ -1,0 +1,52 @@
+begin;
+create table if not exists public.service_bundles (
+  id uuid primary key default gen_random_uuid(),
+  barbershop_id uuid not null references public.barbershops(id) on delete cascade,
+  name varchar(80) not null,
+  service_ids uuid[] not null,
+  price numeric(10,2) not null check (price >= 0),
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint service_bundles_name_check check (char_length(btrim(name)) between 1 and 80),
+  constraint service_bundles_services_count_check check (cardinality(service_ids) between 2 and 10)
+);
+create index if not exists service_bundles_tenant_active_idx on public.service_bundles (barbershop_id, is_active);
+create or replace function private.normalize_and_validate_service_bundle()
+returns trigger language plpgsql security definer set search_path = '' as $$
+declare v_ids uuid[]; v_count integer; v_total numeric(10,2);
+begin
+  if cardinality(new.service_ids) <> (select count(distinct item) from unnest(new.service_ids) item) then
+    raise exception using errcode = '22023', message = 'SERVICE_BUNDLE_SERVICES_INVALID';
+  end if;
+  select array_agg(item order by item) into v_ids from unnest(new.service_ids) item;
+  select count(*)::integer, coalesce(sum(service.price), 0)::numeric(10,2)
+    into v_count, v_total
+  from public.services service
+  where service.barbershop_id = new.barbershop_id and service.id = any(v_ids) and service.is_active = true;
+  if v_count <> cardinality(v_ids) then
+    raise exception using errcode = '23503', message = 'SERVICE_BUNDLE_SERVICE_UNAVAILABLE';
+  end if;
+  if new.price > v_total then
+    raise exception using errcode = '23514', message = 'SERVICE_BUNDLE_PRICE_ABOVE_REGULAR_TOTAL';
+  end if;
+  new.service_ids := v_ids; new.updated_at := now(); return new;
+end; $$;
+drop trigger if exists service_bundles_validate on public.service_bundles;
+create trigger service_bundles_validate before insert or update on public.service_bundles
+for each row execute function private.normalize_and_validate_service_bundle();
+alter table public.service_bundles enable row level security;
+revoke all on table public.service_bundles from public, anon, authenticated;
+grant select, insert, update, delete on table public.service_bundles to authenticated;
+grant select on table public.service_bundles to anon;
+drop policy if exists service_bundles_public_active_read on public.service_bundles;
+create policy service_bundles_public_active_read on public.service_bundles for select to anon using (is_active = true);
+drop policy if exists service_bundles_tenant_read on public.service_bundles;
+create policy service_bundles_tenant_read on public.service_bundles for select to authenticated using (barbershop_id = public.current_barbershop_id());
+drop policy if exists service_bundles_tenant_insert on public.service_bundles;
+create policy service_bundles_tenant_insert on public.service_bundles for insert to authenticated with check (barbershop_id = public.current_barbershop_id());
+drop policy if exists service_bundles_tenant_update on public.service_bundles;
+create policy service_bundles_tenant_update on public.service_bundles for update to authenticated using (barbershop_id = public.current_barbershop_id()) with check (barbershop_id = public.current_barbershop_id());
+drop policy if exists service_bundles_tenant_delete on public.service_bundles;
+create policy service_bundles_tenant_delete on public.service_bundles for delete to authenticated using (barbershop_id = public.current_barbershop_id());
+commit;

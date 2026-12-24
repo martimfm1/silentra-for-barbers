@@ -8,6 +8,7 @@ import { Service } from '@/types';
 import { servicesService } from '@/app/dashboard/_services/services.service';
 import { useServices } from '@/app/state/_hooks/dashboard/useServices';
 import { ServicesListCard } from '@/app/dashboard/_components/cards/ServicesListCard';
+import { ServiceBundlesManager } from '@/app/dashboard/_components/ServiceBundlesManager';
 import { ManagementPageHeader } from '@/app/dashboard/_components/shared/ManagementPageHeader';
 import { Spinner } from '@/components/ui/spinner';
 import { Input } from '@/components/ui/input';
@@ -130,6 +131,7 @@ export default function ServicosPage() {
                 </Button>
               </div>
             )}
+            <ServiceBundlesManager services={services} />
             <ServicesListCard
               servicesCount={services.length}
               services={services}
