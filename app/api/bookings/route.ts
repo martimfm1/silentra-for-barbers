@@ -742,7 +742,7 @@ async function POST__unobserved(request: Request) {
         return sum + Number(item?.price ?? 0);
       }, 0);
       const bundleCount = configuredIds.length
-        ? Math.min(...configuredIds.map((id) => normalizedServiceQuantities[id] ?? 0))
+        ? Math.min(3, ...configuredIds.map((id) => normalizedServiceQuantities[id] ?? 0))
         : 0;
       if (
         configuredIds.length < 2 || configuredIds.some((id) => !normalizedServiceIds.includes(id)) ||
