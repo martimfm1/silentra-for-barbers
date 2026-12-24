@@ -528,7 +528,7 @@ export function BookingDrawerCanonical({
           : item.prepaymentAmountType === 'fixed'
             ? Math.round(Number(item.prepaymentAmount ?? 0) * 100)
             : priceCents;
-      return total + amount;
+      return total + amount * (serviceQuantities[item.id] ?? 1);
     },
     0,
   );
@@ -577,6 +577,7 @@ export function BookingDrawerCanonical({
     shop?.id ?? '',
     selectedLocationId ?? 'default-location',
     selectedServiceIds.join(','),
+    JSON.stringify(serviceQuantities),
     professional?.id ?? 'all-professionals',
     days[0]?.dateStr ?? '',
     days[days.length - 1]?.dateStr ?? '',
@@ -1067,7 +1068,7 @@ export function BookingDrawerCanonical({
     controllerRef.current?.abort();
     const controller = new AbortController();
     controllerRef.current = controller;
-    const key = `${shop.id}|${selectedLocationId ?? 'default-location'}|${professional.id}|${selectedServiceIds.join(',')}|${currentDay.dateStr}`;
+    const key = `${shop.id}|${selectedLocationId ?? 'default-location'}|${professional.id}|${selectedServiceIds.join(',')}|${JSON.stringify(serviceQuantities)}|${currentDay.dateStr}`;
     const cached = cacheRef.current.get(key);
     if (cached && Date.now() - cached.timestamp < 8000) {
       const cachedSlots = cached.data.availableSlots ?? [];
@@ -2782,7 +2783,7 @@ export function BookingDrawerCanonical({
                             : 'Choose another day to see the next available times.'}
                         </p>
                         {shopPlan === 'enterprise' &&
-                        selectedServiceIds.length === 1 ? (
+                        serviceQuantityTotal === 1 ? (
                           <Button
                             type="button"
                             variant="outline"
