@@ -158,7 +158,6 @@ async function getAvailability(
     .slice()
     .sort((a: any, b: any) => a.position - b.position);
   const isMultiService = serviceItems.length > 1;
-  const hasMultipleServiceUnits = isMultiService || serviceItems.some((item: any) => Number(item.quantity ?? 1) > 1);
   const serviceIds = serviceItems.map((item: any) => item.service_id);
   if (professionalId && isMultiService) {
     const { data: assignments, error: assignmentsError } = await admin
