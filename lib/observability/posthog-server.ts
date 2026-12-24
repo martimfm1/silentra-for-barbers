@@ -18,7 +18,7 @@ function redactText(value: string) {
   return SENSITIVE_TEXT_PATTERNS.reduce(
     (safe, pattern) => safe.replace(pattern, '[redacted]'),
     value,
-  ).replace(/https?:\\/\\/[^\\s]+/gi, '[redacted-url]').slice(0, 1000);
+  ).replace(/https?:\/\/[^\s]+/gi, '[redacted-url]').slice(0, 1000);
 }
 
 function safePath(value: string | undefined) {
