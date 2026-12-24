@@ -94,20 +94,6 @@ declare
   v_appointment public.appointments;
   v_appointment_id uuid;
 begin
-  perform 1
-  from public.service_bundles bundle
-  where bundle.id = p_bundle_id
-    and bundle.barbershop_id = p_barbershop_id
-    and bundle.is_active = true
-    and bundle.price = p_bundle_price
-    and bundle.service_ids = (
-      select array_agg(item order by item) from unnest(p_service_ids) item
-    )
-  for share;
-  if not found then
-    raise exception using errcode = '22023', message = 'SERVICE_BUNDLE_CHANGED';
-  end if;
-
   v_result := public.create_multi_service_booking_for_integration_atomic(
     p_integration_id, p_idempotency_key, p_request_hash, p_barbershop_id,
     p_shop_id, p_location_id, p_service_ids, p_primary_service_id,
@@ -117,6 +103,20 @@ begin
   );
 
   if coalesce((v_result ->> 'replayed')::boolean, false) = false then
+    perform 1
+    from public.service_bundles bundle
+    where bundle.id = p_bundle_id
+      and bundle.barbershop_id = p_barbershop_id
+      and bundle.is_active = true
+      and bundle.price = p_bundle_price
+      and bundle.service_ids = (
+        select array_agg(item order by item) from unnest(p_service_ids) item
+      )
+    for share;
+    if not found then
+      raise exception using errcode = '22023', message = 'SERVICE_BUNDLE_CHANGED';
+    end if;
+
     v_appointment_id := (v_result -> 'appointment' ->> 'id')::uuid;
     perform public.apply_service_bundle_to_appointment_atomic(
       p_barbershop_id, v_appointment_id, p_bundle_id, p_service_ids
