@@ -59,6 +59,7 @@ assert.match(serverInstrumentation, /parseCookieConsent/);
 assert.match(read('next.config.ts'), /skipTrailingSlashRedirect: true/);
 assert.match(read('next.config.ts'), /eu-assets\.i\.posthog\.com/);
 assert.match(read('next.config.ts'), /eu\.i\.posthog\.com/);
+assert.match(read('proxy.ts'), /_ph\//);
 assert.match(read('components/client-shell.tsx'), /silentra:analytics-consent-changed/);
 assert.match(read('components/providers/query-provider.tsx'), /queryClient\.clear\(\)/);
 assert.match(clientInstrumentation, /initializePostHog\(\)/);
