@@ -128,7 +128,7 @@ function buildContentSecurityPolicy(nonce: string, pathname: string) {
     allowLocalSupabase
       ? "media-src 'self' data: blob: https: http:"
       : "media-src 'self' data: blob: https:",
-    "worker-src 'self' blob:",
+    "worker-src 'self' blob: data:",
     "frame-src 'self' https:",
     "object-src 'none'",
     "base-uri 'self'",
