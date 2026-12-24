@@ -1102,7 +1102,7 @@ async function POST__unobserved(request: Request) {
     const replayed = integrationId && rpcData?.replayed === true;
     const createError = bookingRpcResult.error;
     if (!createError && appointment && selectedBundle) {
-      const { error: bundleApplyError } = await admin.rpc('apply_service_bundle_to_appointment_atomic', {
+      const { error: bundleApplyError } = await (admin as any).rpc('apply_service_bundle_to_appointment_atomic', {
         p_barbershop_id: barbershopId,
         p_appointment_id: appointment.id,
         p_bundle_id: selectedBundle.id,
