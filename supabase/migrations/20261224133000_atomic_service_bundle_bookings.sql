@@ -82,6 +82,7 @@ create or replace function public.create_multi_service_booking_for_integration_w
   p_manual_birth_date date,
   p_status text,
   p_prepayment_amount numeric,
+  p_bundle_price numeric,
   p_bundle_id uuid
 ) returns jsonb
 language plpgsql
