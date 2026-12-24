@@ -19,9 +19,7 @@ const checks = [
     name: 'Customer portal availability uses linked service capacity for legacy appointments',
     file: 'app/api/customer-portal/appointments/[appointmentId]/route.ts',
     test: (source) =>
-      source.includes(
-        'Math.max(Number(appointment.duration_minutes ?? 0), Number(service.duration ?? 30))',
-      ) &&
+      /Math\.max\(\s*Number\(appointment\.duration_minutes \?\? 0\),\s*Number\(service\.duration \?\? 30\),?\s*\)/.test(source) &&
       source.includes('professionalSchedule?.buffer_minutes == null') &&
       source.includes('getReservedAppointmentMinutes(item)'),
   },
@@ -64,9 +62,7 @@ const checks = [
     file: 'app/api/customer-portal/appointments/[appointmentId]/route.ts',
     test: (source) =>
       source.includes(".select('weekly_schedule,active,buffer_minutes')") &&
-      source.includes(
-        'const bufferMinutes = professionalSchedule?.buffer_minutes == null',
-      ) &&
+      /const bufferMinutes =\s*professionalSchedule\?\.buffer_minutes == null/.test(source) &&
       source.includes(
         'slotStart + availability.durationMinutes + availability.bufferMinutes',
       ),
@@ -619,9 +615,7 @@ const checks = [
       source.includes(': null,') &&
       source.includes('product.name.length >= 1') &&
       source.includes('product.unit_price >= 0') &&
-      source.includes(
-        'Math.abs(product.stock_quantity * 1000 - Math.round(product.stock_quantity * 1000)) < 0.000001',
-      ),
+      /Math\.abs\(\s*product\.stock_quantity \* 1000 - Math\.round\(product\.stock_quantity \* 1000\),?\s*\)\s*< 0\.000001/.test(source),
   },
   {
     name: 'Marketplace product update enforces the original three-day publication window',
@@ -892,9 +886,7 @@ const checks = [
     file: 'app/api/shops/[id]/booking-data/route.ts',
     test: (source) =>
       source.includes('requestedServiceIds') &&
-      source.includes(
-        'requestedServiceIds.every((id) => canProfessionalPerformService',
-      ) &&
+      /requestedServiceIds\.every\(\(id\) =>\s*canProfessionalPerformService/.test(source) &&
       source.includes('selectedServiceItems.reduce') &&
       source.includes('serviceDuration + effectiveBuffer'),
   },
@@ -1260,8 +1252,8 @@ const checks = [
       source.includes(
         'data-pro-booking-theme={agendaHeroLayout ? pageTheme : undefined}',
       ) &&
-      source.includes('data-pro-booking-theme="light"') &&
-      source.includes('data-pro-booking-theme="dark"') &&
+      source.includes("[data-pro-booking-theme='light']") &&
+      source.includes("[data-pro-booking-theme='dark']") &&
       source.includes('lg:hidden') &&
       source.includes('min-h-[250px]') &&
       source.includes('items-center justify-center') &&
@@ -1293,9 +1285,7 @@ const checks = [
     name: 'Agenda do Victor passes barbershop closed weekdays to the booking drawer',
     file: 'app/agendadovictor/page.tsx',
     test: (source) =>
-      source.includes(
-        ".select('opening_time,closing_time,closed_days,time_limit_cancellation_hours,minimum_booking_notice_minutes')",
-      ) &&
+      /\.select\(\s*'opening_time,closing_time,closed_days,time_limit_cancellation_hours,minimum_booking_notice_minutes'\s*\)/.test(source) &&
       source.includes('closed_days: hours.closed_days') &&
       source.includes(
         'time_limit_cancellation_hours: hours.time_limit_cancellation_hours',
@@ -1322,9 +1312,7 @@ const checks = [
         normalized.includes(
           'currentDayClosed = currentDay ? isDayOffForBookingDay(currentDay) || dayAvailability[currentDay.dateStr]?.closedDay === true : false',
         ) &&
-        normalized.includes(
-          'const [verifiedDayAvailabilityKey, setVerifiedDayAvailabilityKey] = useState<string | null>(null)',
-        ) &&
+        /const \[verifiedDayAvailabilityKey, setVerifiedDayAvailabilityKey\] = useState<\s*string \| null\s*>\(null\)/.test(source) &&
         normalized.includes(
           'dayAvailabilityReady = verifiedDayAvailabilityKey === dayAvailabilityRequestKey',
         ) &&
@@ -1604,7 +1592,7 @@ const checks = [
       source.includes('function Placeholder') &&
       source.includes('role="status"') &&
       source.includes('aria-busy="true"') &&
-      source.includes("variant==='compact'") &&
+      /variant\s*===\s*'compact'/.test(source) &&
       source.includes('min-h-[65vh]'),
   },
   {
@@ -1679,9 +1667,7 @@ const checks = [
     file: 'app/api/dashboard/barbershop-deletion/request-code/route.ts',
     test: (source) =>
       source.includes('getCurrentUser(request)') &&
-      source.includes(
-        'verifyAccountPassword(user.email, password, captchaToken)',
-      ) &&
+      /verifyAccountPassword\(\s*user\.email,\s*password,\s*captchaToken\s*\)/.test(source) &&
       source.includes('consumePublicRateLimit') &&
       source.includes('sendBarbershopDeletionCodeEmail') &&
       source.includes('expiresInSeconds: 600'),
@@ -1770,7 +1756,7 @@ const checks = [
       return (
         normalized.includes('loadingAvailability ? (') &&
         normalized.includes('role="status" aria-live="polite"') &&
-        normalized.includes(') : slotsForSelection.length ? (') &&
+        normalized.includes(') : slots.length ? (') &&
         normalized.includes('selectedDayClosed') &&
         normalized.includes("t('bookingDrawer.noSlots')") &&
         normalized.includes('.catch((reason) => {') &&
