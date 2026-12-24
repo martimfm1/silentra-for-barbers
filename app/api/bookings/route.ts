@@ -763,10 +763,13 @@ async function POST__unobserved(request: Request) {
       hasCompletedVisit = Boolean(previousVisit);
     }
 
-    const totalServicePriceCents = selectedServices.reduce(
+    const regularServicePriceCents = selectedServices.reduce(
       (total, item) => total + Math.round(Number(item.price ?? 0) * 100),
       0,
     );
+    const totalServicePriceCents = selectedBundle
+      ? Math.round(Number(selectedBundle.price) * 100)
+      : regularServicePriceCents;
     const requiredPrepaymentServices = selectedServices.filter((item) => {
       const scope = item.prepayment_scope ?? 'all';
       return (
@@ -858,6 +861,11 @@ async function POST__unobserved(request: Request) {
             { status: 409 },
           );
         expectedPrepaymentAmountCents += itemPrepaymentCents;
+      }
+      if (selectedBundle && regularServicePriceCents > 0) {
+        expectedPrepaymentAmountCents = Math.round(
+          expectedPrepaymentAmountCents * totalServicePriceCents / regularServicePriceCents,
+        );
       }
     }
 
@@ -1061,10 +1069,6 @@ async function POST__unobserved(request: Request) {
             )
             .digest('hex')
         : null;
-    if (selectedBundle && isPrepayment && expectedPrepaymentAmountCents !== null && totalServicePriceCents > 0) {
-      expectedPrepaymentAmountCents = Math.round(expectedPrepaymentAmountCents * (Math.round(Number(selectedBundle.price) * 100) / totalServicePriceCents));
-    }
-
     const multiServiceBookingArgs = {
       p_barbershop_id: barbershopId,
       p_location_id: bookingLocation?.id ?? null,
@@ -1087,39 +1091,31 @@ async function POST__unobserved(request: Request) {
     const bookingRpcResult =
       integrationId && integrationIdempotencyKey && requestFingerprint
         ? await (admin as any).rpc(
-            'create_multi_service_booking_for_integration_atomic',
+            selectedBundle
+              ? 'create_multi_service_booking_for_integration_with_bundle_atomic'
+              : 'create_multi_service_booking_for_integration_atomic',
             {
               ...multiServiceBookingArgs,
+              ...(selectedBundle ? { p_bundle_id: selectedBundle.id } : {}),
               p_integration_id: integrationId,
               p_idempotency_key: integrationIdempotencyKey,
               p_request_hash: requestFingerprint,
               p_shop_id: shopId,
             },
           )
-        : await (admin as any).rpc(
-            'create_multi_service_booking_atomic',
-            multiServiceBookingArgs,
-          );
+        : selectedBundle
+          ? await (admin as any).rpc(
+              'create_multi_service_booking_with_bundle_atomic',
+              { ...multiServiceBookingArgs, p_bundle_id: selectedBundle.id },
+            )
+          : await (admin as any).rpc(
+              'create_multi_service_booking_atomic',
+              multiServiceBookingArgs,
+            );
     const rpcData = bookingRpcResult.data as any;
     const appointment = integrationId ? rpcData?.appointment : rpcData;
     const replayed = integrationId && rpcData?.replayed === true;
     const createError = bookingRpcResult.error;
-    if (!createError && appointment && selectedBundle) {
-      const { error: bundleApplyError } = await (admin as any).rpc('apply_service_bundle_to_appointment_atomic', {
-        p_barbershop_id: barbershopId,
-        p_appointment_id: appointment.id,
-        p_bundle_id: selectedBundle.id,
-        p_service_ids: normalizedServiceIds,
-      });
-      if (bundleApplyError) {
-        console.error('[API_BOOKING_BUNDLE_APPLY_ERROR]', bundleApplyError.code ?? 'UNKNOWN');
-        if (!replayed) {
-          await admin.from('appointments').delete().eq('id', appointment.id).eq('barbershop_id', barbershopId);
-        }
-        return NextResponse.json({ success: false, error: 'Não foi possível aplicar o preço do bundle. A marcação não foi concluída.' }, { status: 503 });
-      }
-      appointment.service_price = Number(selectedBundle.price);
-    }
     if (createError || !appointment) {
       if (integrationId) {
         const errorMessage = String(createError?.message ?? '');
