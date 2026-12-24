@@ -402,7 +402,11 @@ const requestValidationChecks = [
     file: 'app/api/bookings/customer-profile/route.ts',
     markers: [
       'readJsonObject(request',
-      "allowedKeys: ['action', 'shopId', 'lookupBy', 'value', 'lookupToken', 'serviceId', 'serviceIds', 'email', 'phone']",
+      'allowedKeys:',
+      "'serviceQuantities'",
+      "'bundleId'",
+      "'bundlePrice'",
+      "'bundleServiceIds'",
       'UUID_PATTERN.test(shopId)',
       'lookup_public_booking_customer',
       'verifyLookupToken',
