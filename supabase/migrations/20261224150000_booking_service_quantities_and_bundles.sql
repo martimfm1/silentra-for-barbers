@@ -62,6 +62,34 @@ begin
   from public.appointment_service_items item
   where item.barbershop_id = p_barbershop_id
     and item.appointment_id = p_appointment_id;
+
+  -- The legacy atomic RPC intentionally leaves a single-service booking without
+  -- snapshot rows. Create the row here so quantities use one persistence path.
+  if v_item_count = 0 and (select count(*) from pg_catalog.jsonb_object_keys(p_service_quantities)) = 1 then
+    insert into public.appointment_service_items (
+      barbershop_id, appointment_id, service_id, position,
+      service_name, service_price, duration_minutes, buffer_minutes
+    )
+    select
+      p_barbershop_id,
+      appointment.id,
+      service.id,
+      1,
+      coalesce(service.name, 'Serviço'),
+      coalesce(service.price, 0),
+      greatest(1, least(coalesce(service.duration, 30), 1440)),
+      greatest(0, least(coalesce(service.buffer_minutes, 0), 120))
+    from public.appointments appointment
+    join public.services service
+      on service.id = appointment.service_id
+     and service.barbershop_id = p_barbershop_id
+     and service.is_active = true
+    where appointment.id = p_appointment_id
+      and appointment.barbershop_id = p_barbershop_id
+      and p_service_quantities ? appointment.service_id::text;
+    get diagnostics v_item_count = row_count;
+  end if;
+
   if v_item_count <> (select count(*) from pg_catalog.jsonb_object_keys(p_service_quantities))
     or exists (
       select 1
