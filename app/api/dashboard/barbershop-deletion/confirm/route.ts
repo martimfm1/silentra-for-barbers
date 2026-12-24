@@ -65,11 +65,7 @@ async function POST__unobserved(request: Request) {
       );
     }
 
-    const passwordValid = await verifyAccountPassword(
-      user.email,
-      password,
-      captchaToken,
-    );
+    const passwordValid = await verifyAccountPassword(user.email, password, captchaToken);
     if (!passwordValid) {
       return NextResponse.json(
         { error: 'A palavra-passe está incorreta.' },
