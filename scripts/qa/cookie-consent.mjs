@@ -130,7 +130,7 @@ assert.match(
   /<ConsentedAnalytics/,
   'Optional analytics must be mounted only through the consent-aware dynamic loader.',
 );
-assert.match(consentManager, /updateGoogleConsent\\(choices\\)/);
+assert.match(consentManager, /updateGoogleConsent\(choices\)/);
 assert.match(consentManager, /setPostHogAnalyticsConsent\(choices\.analytics\)/);
 assert.match(consentManager, /setSentryAnalyticsConsent\(choices\.analytics\)/);
 assert.match(consentManager, /silentra:analytics-consent-changed/);
