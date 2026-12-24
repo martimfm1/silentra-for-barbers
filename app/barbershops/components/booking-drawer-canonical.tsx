@@ -179,6 +179,12 @@ export function BookingDrawerCanonical({
   minimumBookingNoticeMinutes = 0,
 }: BookingDrawerProps) {
   const { t, locale } = useLanguage();
+  const stickyActionBarClass =
+    appearance === 'agenda'
+      ? colorScheme === 'dark'
+        ? 'border-[#303036] bg-[#101013]/95 shadow-[0_-12px_32px_rgba(0,0,0,0.42)]'
+        : 'border-[#e8e7e2] bg-white/95 shadow-[0_-12px_32px_rgba(23,23,23,0.10)]'
+      : 'border-white/10 bg-[#0b1210]/96 shadow-[0_-12px_32px_rgba(0,0,0,0.38)]';
   const [step, setStep] = useState<Step>(1);
   const [dayIndex, setDayIndex] = useState(0);
   const [showAllBookingDays, setShowAllBookingDays] = useState(false);
@@ -2108,7 +2114,7 @@ export function BookingDrawerCanonical({
                     </div>
 
 
-                    <div className="sticky bottom-0 z-10 -mx-4 mt-5 border-t border-transparent bg-transparent px-4 py-4 sm:-mx-5 sm:px-5">
+                    <div className={`sticky bottom-0 z-10 -mx-4 mt-5 border-t px-4 py-4 backdrop-blur-xl sm:-mx-5 sm:px-5 ${stickyActionBarClass}`}>
                       <Button
                         type="button"
                         disabled={!canContinueOne || loadingBookingData}
@@ -2208,7 +2214,7 @@ export function BookingDrawerCanonical({
                     <p className={`text-xs ${appearance === 'agenda' ? 'text-[#73736c]' : 'text-zinc-400'}`}>{serviceTotalDuration} min</p>
                   </div>
                 </div>
-                <div className="sticky bottom-0 z-10 -mx-4 mt-5 border-t border-transparent bg-transparent px-4 py-4 sm:-mx-5 sm:px-5">
+                <div className={`sticky bottom-0 z-10 -mx-4 mt-5 border-t px-4 py-4 backdrop-blur-xl sm:-mx-5 sm:px-5 ${stickyActionBarClass}`}>
                   <Button type="button" disabled={selectedServices.length === 0 || loadingBookingData} onClick={continueProfessional} className="min-h-12 w-full rounded-xl text-sm font-semibold">
                     {locale === 'pt' ? 'Continuar para data e hora' : 'Continue to date & time'}
                     <ArrowRight className="ml-2 size-4" aria-hidden="true" />
@@ -2708,7 +2714,7 @@ export function BookingDrawerCanonical({
                     )}
                   </div>
                 </section>
-                <div className="sticky bottom-0 z-10 -mx-4 mt-5 space-y-3 border-t border-transparent bg-transparent px-4 py-3 sm:-mx-5 sm:px-5">
+                <div className={`sticky bottom-0 z-10 -mx-4 mt-5 space-y-3 border-t px-4 py-3 backdrop-blur-xl sm:-mx-5 sm:px-5 ${stickyActionBarClass}`}>
                   <div className="flex items-center justify-between gap-3 text-xs">
                     <div className="min-w-0">
                       <p className="truncate font-semibold text-emerald-700">
@@ -3238,7 +3244,7 @@ export function BookingDrawerCanonical({
                     )}
                   </div>
 
-                  <div className="sticky bottom-0 z-10 -mx-4 mt-5 border-t border-transparent bg-transparent px-4 py-3 sm:-mx-5 sm:px-5">
+                  <div className={`sticky bottom-0 z-10 -mx-4 mt-5 border-t px-4 py-3 backdrop-blur-xl sm:-mx-5 sm:px-5 ${stickyActionBarClass}`}>
                     <Button
                       type="button"
                       disabled={
