@@ -70,7 +70,7 @@ assert.match(nextConfig, /worker-src 'self' blob: data:/);
 assert.match(clientInstrumentation, /isSentryEnabled\(\)/);
 assert.match(clientInstrumentation, /hasAnalyticsConsent\(\)/);
 assert.match(sentry, /NEXT_PUBLIC_SENTRY_ENABLE_IN_DEV/);
-assert.match(sentry, /tracesSampleRate: 0\.1/);
+assert.match(sentry, /tracesSampleRate: typeof window === 'undefined' \? 0 : 0\.1/);
 assert.match(sentry, /dataCollection: \{/);
 assert.match(sentry, /userInfo: false/);
 assert.match(sentry, /httpBodies: \[\]/);
