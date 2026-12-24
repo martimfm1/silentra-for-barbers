@@ -360,7 +360,7 @@ async function POST__unobserved(request: Request) {
           .maybeSingle();
         const configuredIds = (bundle as any)?.service_ids ?? [];
         const bundleCount = configuredIds.length
-          ? Math.min(...configuredIds.map((id: string) => quantities[id] ?? 0))
+          ? Math.min(3, ...configuredIds.map((id: string) => quantities[id] ?? 0))
           : 0;
         const regularBundleCents = configuredIds.reduce((sum: number, id: string) => {
           const item = (services ?? []).find((service: any) => service.id === id);
