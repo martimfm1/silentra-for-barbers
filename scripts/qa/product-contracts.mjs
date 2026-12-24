@@ -1285,7 +1285,7 @@ const checks = [
     name: 'Agenda do Victor passes barbershop closed weekdays to the booking drawer',
     file: 'app/agendadovictor/page.tsx',
     test: (source) =>
-      /\.select\(\s*'opening_time,closing_time,closed_days,time_limit_cancellation_hours,minimum_booking_notice_minutes'\s*\)/.test(source) &&
+      /\.select\(\s*'opening_time,closing_time,closed_days,time_limit_cancellation_hours,minimum_booking_notice_minutes'\s*,?\s*\)/.test(source) &&
       source.includes('closed_days: hours.closed_days') &&
       source.includes(
         'time_limit_cancellation_hours: hours.time_limit_cancellation_hours',
@@ -1667,7 +1667,7 @@ const checks = [
     file: 'app/api/dashboard/barbershop-deletion/request-code/route.ts',
     test: (source) =>
       source.includes('getCurrentUser(request)') &&
-      /verifyAccountPassword\(\s*user\.email,\s*password,\s*captchaToken\s*\)/.test(source) &&
+      /verifyAccountPassword\(\s*user\.email,\s*password,\s*captchaToken,?\s*\)/.test(source) &&
       source.includes('consumePublicRateLimit') &&
       source.includes('sendBarbershopDeletionCodeEmail') &&
       source.includes('expiresInSeconds: 600'),
