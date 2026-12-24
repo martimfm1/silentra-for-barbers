@@ -36,6 +36,7 @@ export async function POST(
       'customerEmail',
       'customerBirthDate',
       'customerMarketingEmailConsent',
+      'customerNote',
       'prepayment',
       'bundleId',
       'bundlePrice',

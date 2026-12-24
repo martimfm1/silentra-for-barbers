@@ -243,6 +243,32 @@ const requestValidationChecks = [
     label: 'Private order tracking request envelope and token validation',
   },
   {
+    file: 'app/api/auth/register/route.ts',
+    markers: [
+      'readJsonObject(request',
+      "'captchaToken',",
+      'consumePublicRateLimit(',
+      'verifyHCaptchaToken(body.captchaToken)',
+      'sanitizeInviteRedirect(body.redirect)',
+      'password.length < 12',
+      'password.length > 128',
+      'supabase.auth.signUp',
+    ],
+    label: 'Registration request validation',
+  },
+  {
+    file: 'app/api/auth/forgot-password/route.ts',
+    markers: [
+      'readJsonObject(request',
+      "allowedKeys: ['email', 'captchaToken']",
+      'consumePublicRateLimit(',
+      'verifyHCaptchaToken(body.captchaToken)',
+      'generateLink({',
+      'genericSuccessResponse()',
+    ],
+    label: 'Password recovery uses bounded input, CAPTCHA, rate limits and non-enumerating responses',
+  },
+  {
     file: 'app/api/auth/login/route.ts',
     markers: [
       'readJsonObject(request',
@@ -1098,6 +1124,16 @@ const routeSecurityChecks = [
     markers: [
       'getCurrentUser(request)',
       'verifyAccountPassword(user.email, password, captchaToken)',
+      'sendBarbershopDeletionCodeEmail',
+    ],
+    label:
+      'Barbershop deletion request requires MFA-aware identity, password and email code',
+  },
+  {
+    file: 'app/api/dashboard/barbershop-deletion/request-code/route.ts',
+    markers: [
+      'getCurrentUser(request)',
+      'const passwordValid = await verifyAccountPassword(',
       'sendBarbershopDeletionCodeEmail',
     ],
     label:

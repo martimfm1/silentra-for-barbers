@@ -9,6 +9,8 @@ import {
 } from '@/lib/auth/email-confirmation';
 import { normalizeText } from '@/lib/validation';
 import { readJsonObject } from '@/lib/security/request-validation';
+import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
+import { verifyHCaptchaToken } from '@/lib/security/hcaptcha';
 import {
   isStrongPassword,
   PASSWORD_POLICY_MESSAGE,
@@ -52,6 +54,39 @@ async function POST__unobserved(request: Request) {
         { status: 400 },
       );
     }
+
+    const [emailAllowed, ipAllowed] = await Promise.all([
+      consumePublicRateLimit(
+        request,
+        'barber-register-email',
+        email,
+        5,
+        15 * 60,
+        false,
+      ),
+      consumePublicRateLimit(
+        request,
+        'barber-register-ip',
+        'all',
+        20,
+        15 * 60,
+      ),
+    ]);
+    if (!emailAllowed || !ipAllowed) {
+      return NextResponse.json(
+        { error: 'Demasiadas tentativas de registo. Tenta novamente mais tarde.' },
+        {
+          status: 429,
+          headers: {
+            'Cache-Control': 'no-store',
+            'Retry-After': String(15 * 60),
+          },
+        },
+      );
+    }
+
+    const captchaFailure = await verifyHCaptchaToken(body.captchaToken);
+    if (captchaFailure) return captchaFailure;
 
     // Enforce the same password policy before forwarding credentials to Auth.
     if (!isStrongPassword(password)) {
