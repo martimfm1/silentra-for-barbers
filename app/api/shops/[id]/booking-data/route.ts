@@ -144,7 +144,7 @@ async function GET__unobserved(
     const requestedServiceQuantityTotal = Object.values(requestedServiceQuantities).reduce((sum, quantity) => sum + quantity, 0);
     if (
       Object.keys(requestedServiceQuantities).some((id) => !requestedServiceIds.includes(id)) ||
-      requestedServiceQuantityTotal < 1 || requestedServiceQuantityTotal > 10
+      (requestedServiceIds.length > 0 && (requestedServiceQuantityTotal < 1 || requestedServiceQuantityTotal > 10))
     ) return NextResponse.json({ error: 'Podes incluir até 10 unidades por marcação.' }, { status: 400 });
     const requestedProfessionalId = searchParams.get('professionalId');
     const requestedLocationId = searchParams.get('locationId');
