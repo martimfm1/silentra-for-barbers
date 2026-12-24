@@ -155,7 +155,7 @@ assert.ok(
 const mediaUploadRoute = read('app/api/barbershops/media-upload/route.ts');
 assert.match(
   mediaUploadRoute,
-  /requireTenantAuthorization\(request, \['owner', 'admin', 'barber'\]\)/,
+  /requireTenantAuthorization\(request,\s*\[\s*'owner',\s*'admin',\s*'barber',?\s*\]\s*\)/,
 );
 assert.match(
   mediaUploadRoute,
