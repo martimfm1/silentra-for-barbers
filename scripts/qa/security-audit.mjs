@@ -730,16 +730,66 @@ const requestValidationChecks = [
   },
 ];
 
+function normalizeCodeWhitespace(value) {
+  let normalized = '';
+  let quote = '';
+  let escaped = false;
+
+  for (let index = 0; index < value.length; index += 1) {
+    const character = value[index];
+
+    if (quote) {
+      normalized += character;
+      if (escaped) escaped = false;
+      else if (character === '\\') escaped = true;
+      else if (character === quote) quote = '';
+      continue;
+    }
+
+    if (character === "'" || character === '"' || character === '`') {
+      quote = character;
+      normalized += character;
+      continue;
+    }
+
+    if (/\s/.test(character)) {
+      let nextIndex = index + 1;
+      while (nextIndex < value.length && /\s/.test(value[nextIndex])) {
+        nextIndex += 1;
+      }
+      const previous = normalized.at(-1);
+      const next = value[nextIndex];
+      if (
+        (previous && /[()[\]{},]/.test(previous)) ||
+        (next && /[()[\]{},]/.test(next))
+      ) {
+        index = nextIndex - 1;
+        continue;
+      }
+      if (normalized && !normalized.endsWith(' ')) normalized += ' ';
+      index = nextIndex - 1;
+      continue;
+    }
+
+    if (character === ',') {
+      let nextIndex = index + 1;
+      while (nextIndex < value.length && /\s/.test(value[nextIndex])) {
+        nextIndex += 1;
+      }
+      if (/[)\]}]/.test(value[nextIndex] ?? '')) {
+        index = nextIndex - 1;
+        continue;
+      }
+    }
+
+    normalized += character;
+  }
+
+  return normalized.trim();
+}
+
 for (const check of requestValidationChecks) {
   const source = readFileSync(check.file, 'utf8');
-  // Prettier can place whitespace inside calls and collections. Normalize
-  // delimiter spacing and trailing commas while preserving marker contents.
-  const normalizeCodeWhitespace = (value) =>
-    value
-      .replace(/\s*([()[\]{},])\s*/g, '$1')
-      .replace(/,([)\]}])/g, '$1')
-      .replace(/\s+/g, ' ')
-      .trim();
   const normalizedSource = normalizeCodeWhitespace(source);
   for (const marker of check.markers) {
     const normalizedMarker = normalizeCodeWhitespace(marker);
@@ -1242,13 +1292,6 @@ for (const check of routeSecurityChecks) {
   const source = execFileSync('git', ['show', `HEAD:${check.file}`], {
     encoding: 'utf8',
   });
-  // Keep route-security contracts stable across harmless formatter changes.
-  const normalizeCodeWhitespace = (value) =>
-    value
-      .replace(/\s*([()[\]{},])\s*/g, '$1')
-      .replace(/,([)\]}])/g, '$1')
-      .replace(/\s+/g, ' ')
-      .trim();
   const normalizedSource = normalizeCodeWhitespace(source);
   for (const marker of check.markers) {
     const normalizedMarker = normalizeCodeWhitespace(marker);
