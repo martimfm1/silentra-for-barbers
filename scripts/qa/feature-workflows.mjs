@@ -179,7 +179,7 @@ assert.match(marketingScheduleMigration, /x-marketing-signature/);
 assert.match(marketingCronWorkflow, /workflow_dispatch:/);
 assert.doesNotMatch(marketingCronWorkflow, /schedule:/);
 
-assert.match(bookingApi, /create_multi_service_booking_atomic/);
+assert.match(bookingApi, /create_multi_service_booking_with_quantities_atomic/);
 assert.match(mbwayBookingDrawer, /Passo 2 de 4|Step 2 of 4/);
 assert.match(mbwayBookingDrawer, /Passo 3 de 4|Step 3 of 4/);
 assert.match(mbwayBookingDrawer, /customerNote: customerNote\.trim\(\)/);
@@ -205,7 +205,7 @@ assert.match(
   /colorScheme=\{agendaHeroLayout \? pageTheme : 'light'\}/,
 );
 assert.match(proBookingPage, /colorScheme="light"/);
-assert.match(bookingApi, /create_multi_service_booking_for_integration_atomic/);
+assert.match(bookingApi, /create_multi_service_booking_for_integration_with_quantities_atomic/);
 assert.match(
   locationBookingMigration,
   /v_appointment := public\.create_booking_atomic\(/,
