@@ -116,7 +116,7 @@ assert.equal(
 );
 assert.match(
   professionalsRouteSource,
-  /access\.plan === 'free'[\s\S]*?count[\s\S]*?Number\(count \?\? 0\) > 0/,
+  /const limit = getPlanLimit\(access\.plan, 'barbers'\)[\s\S]*?Number\(count \?\? 0\) >= limit/,
   'O plano Free só pode criar o perfil inicial, nunca profissionais adicionais.',
 );
 assert.match(
