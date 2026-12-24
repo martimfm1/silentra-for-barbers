@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import {
   ArrowRight,
-  Check,
   CheckCircle2,
   Download,
   EllipsisVertical,
