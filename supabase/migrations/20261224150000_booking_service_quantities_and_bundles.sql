@@ -17,6 +17,7 @@ create or replace function private.apply_public_booking_quantities_atomic(
   p_appointment_id uuid,
   p_service_quantities jsonb,
   p_buffer_minutes integer,
+  p_bundle_service_ids uuid[] default null,
   p_bundle_id uuid default null,
   p_bundle_price numeric default null
 ) returns public.appointments
@@ -63,7 +64,7 @@ begin
   -- keeps existing single-service rescheduling behavior unchanged.
   if (select count(*) from pg_catalog.jsonb_object_keys(p_service_quantities)) = 1
     and v_quantity_total = 1 then
-    if p_bundle_id is not null or p_bundle_price is not null then
+    if p_bundle_id is not null or p_bundle_price is not null or p_bundle_service_ids is not null then
       raise exception using errcode = '22023', message = 'SERVICE_BUNDLE_NOT_APPLICABLE';
     end if;
     select * into v_appointment
@@ -158,6 +159,13 @@ begin
       raise exception using errcode = '22023', message = 'SERVICE_BUNDLE_CHANGED';
     end if;
 
+    if p_bundle_service_ids is null
+      or pg_catalog.cardinality(p_bundle_service_ids) <> pg_catalog.cardinality(v_bundle.service_ids)
+      or (select array_agg(item order by item) from pg_catalog.unnest(p_bundle_service_ids) item)
+        is distinct from (select array_agg(item order by item) from pg_catalog.unnest(v_bundle.service_ids) item) then
+      raise exception using errcode = '22023', message = 'SERVICE_BUNDLE_CHANGED';
+    end if;
+
     if exists (
       select 1 from pg_catalog.unnest(v_bundle.service_ids) bundle_service(service_id)
       where not (p_service_quantities ? bundle_service.service_id::text)
@@ -212,7 +220,7 @@ begin
     where item.barbershop_id = p_barbershop_id
       and item.appointment_id = p_appointment_id
       and item.service_id = any(v_bundle.service_ids);
-  elsif p_bundle_price is not null then
+  elsif p_bundle_price is not null or p_bundle_service_ids is not null then
     raise exception using errcode = '22023', message = 'SERVICE_BUNDLE_REQUEST_INVALID';
   end if;
 
@@ -258,6 +266,7 @@ create or replace function public.create_multi_service_booking_with_quantities_a
   p_customer_note text,
   p_prepayment_amount numeric,
   p_service_quantities jsonb,
+  p_bundle_service_ids uuid[],
   p_bundle_price numeric,
   p_bundle_id uuid
 ) returns public.appointments
@@ -278,7 +287,7 @@ begin
 
   return private.apply_public_booking_quantities_atomic(
     p_barbershop_id, v_appointment.id, p_service_quantities,
-    p_buffer_minutes, p_bundle_id, p_bundle_price
+    p_buffer_minutes, p_bundle_service_ids, p_bundle_id, p_bundle_price
   );
 end;
 $$;
@@ -304,6 +313,7 @@ create or replace function public.create_multi_service_booking_for_integration_w
   p_customer_note text,
   p_prepayment_amount numeric,
   p_service_quantities jsonb,
+  p_bundle_service_ids uuid[],
   p_bundle_price numeric,
   p_bundle_id uuid
 ) returns jsonb
@@ -329,7 +339,7 @@ begin
   if coalesce((v_result ->> 'replayed')::boolean, false) = false then
     v_appointment := private.apply_public_booking_quantities_atomic(
       p_barbershop_id, v_appointment_id, p_service_quantities,
-      p_buffer_minutes, p_bundle_id, p_bundle_price
+      p_buffer_minutes, p_bundle_service_ids, p_bundle_id, p_bundle_price
     );
   else
     select * into v_appointment
@@ -345,23 +355,23 @@ begin
 end;
 $$;
 
-revoke all on function private.apply_public_booking_quantities_atomic(uuid,uuid,jsonb,integer,uuid,numeric)
+revoke all on function private.apply_public_booking_quantities_atomic(uuid,uuid,jsonb,integer,uuid[],uuid,numeric)
   from public, anon, authenticated;
-grant execute on function private.apply_public_booking_quantities_atomic(uuid,uuid,jsonb,integer,uuid,numeric)
+grant execute on function private.apply_public_booking_quantities_atomic(uuid,uuid,jsonb,integer,uuid[],uuid,numeric)
   to service_role;
 
 revoke all on function public.create_multi_service_booking_with_quantities_atomic(
-  uuid,uuid,uuid[],uuid,uuid,timestamptz,integer,integer,text,text,text,date,text,text,numeric,jsonb,numeric,uuid
+  uuid,uuid,uuid[],uuid,uuid,timestamptz,integer,integer,text,text,text,date,text,text,numeric,jsonb,uuid[],numeric,uuid
 ) from public, anon, authenticated;
 grant execute on function public.create_multi_service_booking_with_quantities_atomic(
-  uuid,uuid,uuid[],uuid,uuid,timestamptz,integer,integer,text,text,text,date,text,text,numeric,jsonb,numeric,uuid
+  uuid,uuid,uuid[],uuid,uuid,timestamptz,integer,integer,text,text,text,date,text,text,numeric,jsonb,uuid[],numeric,uuid
 ) to service_role;
 
 revoke all on function public.create_multi_service_booking_for_integration_with_quantities_atomic(
-  uuid,uuid,text,uuid,uuid,uuid,uuid[],uuid,uuid,timestamptz,integer,integer,text,text,text,date,text,text,numeric,jsonb,numeric,uuid
+  uuid,uuid,text,uuid,uuid,uuid,uuid[],uuid,uuid,timestamptz,integer,integer,text,text,text,date,text,text,numeric,jsonb,uuid[],numeric,uuid
 ) from public, anon, authenticated;
 grant execute on function public.create_multi_service_booking_for_integration_with_quantities_atomic(
-  uuid,uuid,text,uuid,uuid,uuid,uuid[],uuid,uuid,timestamptz,integer,integer,text,text,text,date,text,text,numeric,jsonb,numeric,uuid
+  uuid,uuid,text,uuid,uuid,uuid,uuid[],uuid,uuid,timestamptz,integer,integer,text,text,text,date,text,text,numeric,jsonb,uuid[],numeric,uuid
 ) to service_role;
 
 notify pgrst, 'reload schema';
@@ -457,6 +467,13 @@ commit;
       raise exception using errcode = '22023', message = 'SERVICE_BUNDLE_CHANGED';
     end if;
 
+    if p_bundle_service_ids is null
+      or pg_catalog.cardinality(p_bundle_service_ids) <> pg_catalog.cardinality(v_bundle.service_ids)
+      or (select array_agg(item order by item) from pg_catalog.unnest(p_bundle_service_ids) item)
+        is distinct from (select array_agg(item order by item) from pg_catalog.unnest(v_bundle.service_ids) item) then
+      raise exception using errcode = '22023', message = 'SERVICE_BUNDLE_CHANGED';
+    end if;
+
     if exists (
       select 1 from pg_catalog.unnest(v_bundle.service_ids) bundle_service(service_id)
       where not (p_service_quantities ? bundle_service.service_id::text)
@@ -511,7 +528,7 @@ commit;
     where item.barbershop_id = p_barbershop_id
       and item.appointment_id = p_appointment_id
       and item.service_id = any(v_bundle.service_ids);
-  elsif p_bundle_price is not null then
+  elsif p_bundle_price is not null or p_bundle_service_ids is not null then
     raise exception using errcode = '22023', message = 'SERVICE_BUNDLE_REQUEST_INVALID';
   end if;
 
@@ -557,6 +574,7 @@ create or replace function public.create_multi_service_booking_with_quantities_a
   p_customer_note text,
   p_prepayment_amount numeric,
   p_service_quantities jsonb,
+  p_bundle_service_ids uuid[],
   p_bundle_price numeric,
   p_bundle_id uuid
 ) returns public.appointments
@@ -577,7 +595,7 @@ begin
 
   return private.apply_public_booking_quantities_atomic(
     p_barbershop_id, v_appointment.id, p_service_quantities,
-    p_buffer_minutes, p_bundle_id, p_bundle_price
+    p_buffer_minutes, p_bundle_service_ids, p_bundle_id, p_bundle_price
   );
 end;
 $$;
@@ -603,6 +621,7 @@ create or replace function public.create_multi_service_booking_for_integration_w
   p_customer_note text,
   p_prepayment_amount numeric,
   p_service_quantities jsonb,
+  p_bundle_service_ids uuid[],
   p_bundle_price numeric,
   p_bundle_id uuid
 ) returns jsonb
@@ -628,7 +647,7 @@ begin
   if coalesce((v_result ->> 'replayed')::boolean, false) = false then
     v_appointment := private.apply_public_booking_quantities_atomic(
       p_barbershop_id, v_appointment_id, p_service_quantities,
-      p_buffer_minutes, p_bundle_id, p_bundle_price
+      p_buffer_minutes, p_bundle_service_ids, p_bundle_id, p_bundle_price
     );
   else
     select * into v_appointment
@@ -644,23 +663,23 @@ begin
 end;
 $$;
 
-revoke all on function private.apply_public_booking_quantities_atomic(uuid,uuid,jsonb,integer,uuid,numeric)
+revoke all on function private.apply_public_booking_quantities_atomic(uuid,uuid,jsonb,integer,uuid[],uuid,numeric)
   from public, anon, authenticated;
-grant execute on function private.apply_public_booking_quantities_atomic(uuid,uuid,jsonb,integer,uuid,numeric)
+grant execute on function private.apply_public_booking_quantities_atomic(uuid,uuid,jsonb,integer,uuid[],uuid,numeric)
   to service_role;
 
 revoke all on function public.create_multi_service_booking_with_quantities_atomic(
-  uuid,uuid,uuid[],uuid,uuid,timestamptz,integer,integer,text,text,text,date,text,text,numeric,jsonb,numeric,uuid
+  uuid,uuid,uuid[],uuid,uuid,timestamptz,integer,integer,text,text,text,date,text,text,numeric,jsonb,uuid[],numeric,uuid
 ) from public, anon, authenticated;
 grant execute on function public.create_multi_service_booking_with_quantities_atomic(
-  uuid,uuid,uuid[],uuid,uuid,timestamptz,integer,integer,text,text,text,date,text,text,numeric,jsonb,numeric,uuid
+  uuid,uuid,uuid[],uuid,uuid,timestamptz,integer,integer,text,text,text,date,text,text,numeric,jsonb,uuid[],numeric,uuid
 ) to service_role;
 
 revoke all on function public.create_multi_service_booking_for_integration_with_quantities_atomic(
-  uuid,uuid,text,uuid,uuid,uuid,uuid[],uuid,uuid,timestamptz,integer,integer,text,text,text,date,text,text,numeric,jsonb,numeric,uuid
+  uuid,uuid,text,uuid,uuid,uuid,uuid[],uuid,uuid,timestamptz,integer,integer,text,text,text,date,text,text,numeric,jsonb,uuid[],numeric,uuid
 ) from public, anon, authenticated;
 grant execute on function public.create_multi_service_booking_for_integration_with_quantities_atomic(
-  uuid,uuid,text,uuid,uuid,uuid,uuid[],uuid,uuid,timestamptz,integer,integer,text,text,text,date,text,text,numeric,jsonb,numeric,uuid
+  uuid,uuid,text,uuid,uuid,uuid,uuid[],uuid,uuid,timestamptz,integer,integer,text,text,text,date,text,text,numeric,jsonb,uuid[],numeric,uuid
 ) to service_role;
 
 notify pgrst, 'reload schema';
@@ -755,6 +774,13 @@ commit;
       raise exception using errcode = '22023', message = 'SERVICE_BUNDLE_CHANGED';
     end if;
 
+    if p_bundle_service_ids is null
+      or pg_catalog.cardinality(p_bundle_service_ids) <> pg_catalog.cardinality(v_bundle.service_ids)
+      or (select array_agg(item order by item) from pg_catalog.unnest(p_bundle_service_ids) item)
+        is distinct from (select array_agg(item order by item) from pg_catalog.unnest(v_bundle.service_ids) item) then
+      raise exception using errcode = '22023', message = 'SERVICE_BUNDLE_CHANGED';
+    end if;
+
     if exists (
       select 1 from pg_catalog.unnest(v_bundle.service_ids) bundle_service(service_id)
       where not (p_service_quantities ? bundle_service.service_id::text)
@@ -809,7 +835,7 @@ commit;
     where item.barbershop_id = p_barbershop_id
       and item.appointment_id = p_appointment_id
       and item.service_id = any(v_bundle.service_ids);
-  elsif p_bundle_price is not null then
+  elsif p_bundle_price is not null or p_bundle_service_ids is not null then
     raise exception using errcode = '22023', message = 'SERVICE_BUNDLE_REQUEST_INVALID';
   end if;
 
@@ -855,6 +881,7 @@ create or replace function public.create_multi_service_booking_with_quantities_a
   p_customer_note text,
   p_prepayment_amount numeric,
   p_service_quantities jsonb,
+  p_bundle_service_ids uuid[],
   p_bundle_price numeric,
   p_bundle_id uuid
 ) returns public.appointments
@@ -875,7 +902,7 @@ begin
 
   return private.apply_public_booking_quantities_atomic(
     p_barbershop_id, v_appointment.id, p_service_quantities,
-    p_buffer_minutes, p_bundle_id, p_bundle_price
+    p_buffer_minutes, p_bundle_service_ids, p_bundle_id, p_bundle_price
   );
 end;
 $$;
@@ -901,6 +928,7 @@ create or replace function public.create_multi_service_booking_for_integration_w
   p_customer_note text,
   p_prepayment_amount numeric,
   p_service_quantities jsonb,
+  p_bundle_service_ids uuid[],
   p_bundle_price numeric,
   p_bundle_id uuid
 ) returns jsonb
@@ -926,7 +954,7 @@ begin
   if coalesce((v_result ->> 'replayed')::boolean, false) = false then
     v_appointment := private.apply_public_booking_quantities_atomic(
       p_barbershop_id, v_appointment_id, p_service_quantities,
-      p_buffer_minutes, p_bundle_id, p_bundle_price
+      p_buffer_minutes, p_bundle_service_ids, p_bundle_id, p_bundle_price
     );
   else
     select * into v_appointment
@@ -942,23 +970,23 @@ begin
 end;
 $$;
 
-revoke all on function private.apply_public_booking_quantities_atomic(uuid,uuid,jsonb,integer,uuid,numeric)
+revoke all on function private.apply_public_booking_quantities_atomic(uuid,uuid,jsonb,integer,uuid[],uuid,numeric)
   from public, anon, authenticated;
-grant execute on function private.apply_public_booking_quantities_atomic(uuid,uuid,jsonb,integer,uuid,numeric)
+grant execute on function private.apply_public_booking_quantities_atomic(uuid,uuid,jsonb,integer,uuid[],uuid,numeric)
   to service_role;
 
 revoke all on function public.create_multi_service_booking_with_quantities_atomic(
-  uuid,uuid,uuid[],uuid,uuid,timestamptz,integer,integer,text,text,text,date,text,text,numeric,jsonb,numeric,uuid
+  uuid,uuid,uuid[],uuid,uuid,timestamptz,integer,integer,text,text,text,date,text,text,numeric,jsonb,uuid[],numeric,uuid
 ) from public, anon, authenticated;
 grant execute on function public.create_multi_service_booking_with_quantities_atomic(
-  uuid,uuid,uuid[],uuid,uuid,timestamptz,integer,integer,text,text,text,date,text,text,numeric,jsonb,numeric,uuid
+  uuid,uuid,uuid[],uuid,uuid,timestamptz,integer,integer,text,text,text,date,text,text,numeric,jsonb,uuid[],numeric,uuid
 ) to service_role;
 
 revoke all on function public.create_multi_service_booking_for_integration_with_quantities_atomic(
-  uuid,uuid,text,uuid,uuid,uuid,uuid[],uuid,uuid,timestamptz,integer,integer,text,text,text,date,text,text,numeric,jsonb,numeric,uuid
+  uuid,uuid,text,uuid,uuid,uuid,uuid[],uuid,uuid,timestamptz,integer,integer,text,text,text,date,text,text,numeric,jsonb,uuid[],numeric,uuid
 ) from public, anon, authenticated;
 grant execute on function public.create_multi_service_booking_for_integration_with_quantities_atomic(
-  uuid,uuid,text,uuid,uuid,uuid,uuid[],uuid,uuid,timestamptz,integer,integer,text,text,text,date,text,text,numeric,jsonb,numeric,uuid
+  uuid,uuid,text,uuid,uuid,uuid,uuid[],uuid,uuid,timestamptz,integer,integer,text,text,text,date,text,text,numeric,jsonb,uuid[],numeric,uuid
 ) to service_role;
 
 notify pgrst, 'reload schema';
