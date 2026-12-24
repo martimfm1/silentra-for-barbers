@@ -11,7 +11,8 @@ export type FreeFeatureKey =
   | 'basic_dashboard'
   | 'basic_revenue'
   | 'basic_client_history'
-  | 'basic_notifications';
+  | 'basic_notifications'
+  | 'team_management';
 
 export type ProFeatureKey =
   | 'advanced_crm'
@@ -24,8 +25,7 @@ export type ProFeatureKey =
   | 'advanced_reports'
   | 'advanced_notifications'
   | 'directory_visibility'
-  | 'manual_mbway_prepayment'
-  | 'team_management';
+  | 'manual_mbway_prepayment';
 
 export type EnterpriseFeatureKey =
   | 'multi_location'
@@ -57,13 +57,13 @@ const FREE_FEATURES: readonly (
   'basic_revenue',
   'basic_client_history',
   'basic_notifications',
+  'team_management',
 ];
 
 const PRO_FEATURES: readonly (
   FreeFeatureKey | ProFeatureKey | EnterpriseFeatureKey
 )[] = [
   ...FREE_FEATURES,
-  'team_management',
   'advanced_crm',
   'advanced_analytics',
   'automated_reminders',
