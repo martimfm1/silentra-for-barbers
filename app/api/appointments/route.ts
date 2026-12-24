@@ -194,7 +194,7 @@ async function GET__unobserved(request: Request) {
     let query = tenant.admin
       .from('appointments')
       .select(
-        'id,date_hour,duration_minutes,buffer_minutes,status,manual_name,manual_phone,manual_email,customer_note,client_id,professional_id,service_id,service_price,users!fk_appointments_user(name_complete,num_phone,email),services(name,price,duration),appointment_service_items(service_id,service_name,service_price,position),professionals(name)',
+        'id,date_hour,duration_minutes,buffer_minutes,status,manual_name,manual_phone,manual_email,customer_note,client_id,professional_id,service_id,service_price,users!fk_appointments_user(name_complete,num_phone,email),services(name,price,duration),appointment_service_items(service_id,service_name,service_price,quantity,position),professionals(name)',
         { count: 'exact' },
       )
       .eq('barbershop_id', tenant.barbershopId)
@@ -253,9 +253,9 @@ async function GET__unobserved(request: Request) {
         serviceId: appointment.service_id,
         appointment_service_items: serviceItems,
         serviceIds: serviceItems.map((item: any) => item.service_id),
-        serviceNames: serviceItems.map((item: any) => item.service_name),
+        serviceNames: serviceItems.map((item: any) => `${item.service_name}${Number(item.quantity ?? 1) > 1 ? ` × ${item.quantity}` : ''}`),
         serviceName:
-          serviceItems.map((item: any) => item.service_name).join(' + ') ||
+          serviceItems.map((item: any) => `${item.service_name}${Number(item.quantity ?? 1) > 1 ? ` × ${item.quantity}` : ''}`).join(' + ') ||
           service?.name ||
           'Serviço',
         servicePrice: Number(appointment.service_price ?? service?.price ?? 0),
