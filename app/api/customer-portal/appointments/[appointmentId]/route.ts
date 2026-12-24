@@ -512,7 +512,7 @@ async function GET__unobserved(
           success: true,
           services,
           professionals,
-          multiService: hasMultipleServiceUnits,
+          multiService: serviceItems.length > 1 || serviceItems.some((item: any) => Number(item.quantity ?? 1) > 1),
           serviceIds: serviceItems.map((item: any) => item.service_id),
           serviceNames: serviceItems .map((item: any) => `${item.service_name}${Number(item.quantity ?? 1) > 1 ? ` × ${item.quantity}` : ''}`),
         },
