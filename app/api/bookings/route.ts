@@ -1326,9 +1326,9 @@ async function POST__unobserved(request: Request) {
           appointment.payment_status !== 'awaiting_review' ||
           !replayPaymentExpiresAt ||
           replayPaymentAmount <= 0 ||
-          expectedPrepaymentAmountCents === null ||
-          Math.round(replayPaymentAmount * 100) !==
-            expectedPrepaymentAmountCents ||
+          (!selectedBundle &&
+            (expectedPrepaymentAmountCents === null ||
+              Math.round(replayPaymentAmount * 100) !== expectedPrepaymentAmountCents)) ||
           appointment.payment_method !== 'mbway');
       if (replayPaymentInvalid) {
         return NextResponse.json(
