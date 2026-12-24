@@ -1238,7 +1238,9 @@ async function POST__unobserved(request: Request) {
       if (
         createError?.message?.includes('SERVICE_BUNDLE_CHANGED') ||
         createError?.message?.includes('SERVICE_BUNDLE_NOT_AVAILABLE') ||
-        createError?.message?.includes('SERVICE_BUNDLE_PRICE_NOT_DISCOUNTED')
+        createError?.message?.includes('SERVICE_BUNDLE_PRICE_NOT_DISCOUNTED') ||
+        createError?.message?.includes('SERVICE_BUNDLE_NOT_APPLICABLE') ||
+        createError?.message?.includes('SERVICE_BUNDLE_REQUEST_INVALID')
       ) {
         return NextResponse.json(
           {
@@ -1262,6 +1264,10 @@ async function POST__unobserved(request: Request) {
           { status: 409 },
         );
       }
+      if (createError?.message?.includes('BOOKING_SERVICE_QUANTITIES_INVALID'))
+        return NextResponse.json({ success: false, error: 'A quantidade de serviços é inválida.' }, { status: 400 });
+      if (createError?.message?.includes('BOOKING_SERVICE_QUANTITIES_MISMATCH'))
+        return NextResponse.json({ success: false, error: 'As quantidades já não correspondem aos serviços selecionados. Atualiza e tenta novamente.' }, { status: 409 });
       if (
         createError?.code === '23P01' ||
         createError?.code === '23505' ||
