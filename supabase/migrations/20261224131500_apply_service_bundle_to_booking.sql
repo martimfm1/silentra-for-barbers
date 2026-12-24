@@ -65,10 +65,13 @@ begin
     raise exception using errcode = '23514', message = 'SERVICE_BUNDLE_PRICE_ABOVE_REGULAR_TOTAL';
   end if;
 
+  -- Floor every non-anchor allocation to cents. The highest-priced item
+  -- receives the exact remainder, preventing negative prices from rounding
+  -- when a bundle contains many low-priced services.
   update public.appointment_service_items item
   set service_price = case
-    when v_regular_total = 0 then 0
-    else round(item.service_price * v_bundle.price / v_regular_total, 2)
+    when item.id = v_anchor_id or v_regular_total = 0 then 0
+    else floor((item.service_price * v_bundle.price / v_regular_total) * 100) / 100
   end
   where item.barbershop_id = p_barbershop_id
     and item.appointment_id = p_appointment_id;
@@ -77,10 +80,11 @@ begin
     into v_allocated_total
   from public.appointment_service_items item
   where item.barbershop_id = p_barbershop_id
-    and item.appointment_id = p_appointment_id;
+    and item.appointment_id = p_appointment_id
+    and item.id <> v_anchor_id;
 
   update public.appointment_service_items
-  set service_price = service_price + (v_bundle.price - v_allocated_total)
+  set service_price = v_bundle.price - v_allocated_total
   where id = v_anchor_id
     and barbershop_id = p_barbershop_id
     and appointment_id = p_appointment_id;
