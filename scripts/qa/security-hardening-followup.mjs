@@ -24,8 +24,8 @@ assert.match(marketingCron, /hasValidCronSecret\(request, cronSecret\)/);
 assert.match(marketingCron, /timingSafeEqual\(supplied, expected\)/);
 
 const brevoWebhook = read('lib/marketing/brevo-webhook.ts');
-assert.match(brevoWebhook, /constantTimeSecretMatch\(authorization/);
-assert.match(brevoWebhook, /constantTimeSecretMatch\(headerSecret/);
+assert.match(brevoWebhook, /constantTimeSecretMatch\(\s*authorization/);
+assert.match(brevoWebhook, /constantTimeSecretMatch\(\s*headerSecret/);
 
 const documentProxy = read('proxy.ts');
 const embedDocument = read('app/embed/booking/[publicKey]/route.ts');
