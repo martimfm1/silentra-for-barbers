@@ -54,7 +54,10 @@ function PostHogUserIdentification() {
     syncCurrentUser();
     const handleConsentChange = (event: Event) => {
       const consent = (event as CustomEvent<{ analytics?: boolean }>).detail;
-      if (consent?.analytics === true) syncCurrentUser();
+      if (consent?.analytics === true) {
+        identifiedUserId.current = null;
+        syncCurrentUser();
+      }
       else if (consent?.analytics === false) {
         resetProductUser();
         identifiedUserId.current = null;
