@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
+import { getAccessPlanForRequest } from '@/services/billing/plan-access.guard';
 
 const INVITE_METHODS = ['code', 'link', 'qr'] as const;
 const INVITE_EXPIRY_HOURS = [24, 72, 168] as const;
@@ -29,6 +30,15 @@ async function createRequestClient(request: Request) {
 }
 
 function inviteErrorResponse(error: { code?: string; message?: string }) {
+  if (error.message === 'TEAM_INVITES_REQUIRE_PAID_PLAN') {
+    return NextResponse.json(
+      {
+        error: 'A gestão de convites está disponível nos planos pagos.',
+        code: 'PLAN_RESTRICTED',
+      },
+      { status: 403 },
+    );
+  }
   if (error.code === '42501') {
     return NextResponse.json(
       { error: 'Apenas o proprietário ou administrador pode gerir convites.' },
@@ -74,6 +84,14 @@ async function POST__unobserved(request: Request) {
     if (!user) {
       return NextResponse.json({ error: 'Não autorizado.' }, { status: 401 });
     }
+    const access = await getAccessPlanForRequest(request);
+    if (!access.ok || access.userId !== user.id)
+      return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 });
+    if (access.plan === 'free')
+      return NextResponse.json(
+        { error: 'A gestão de convites está disponível nos planos pagos.', code: 'PLAN_RESTRICTED' },
+        { status: 403 },
+      );
 
     const body: unknown = await request.json().catch(() => ({}));
     const candidate =
@@ -155,6 +173,14 @@ async function GET__unobserved(request: Request) {
       { status: tenant.status },
     );
   }
+  const access = await getAccessPlanForRequest(request);
+  if (!access.ok || access.userId !== tenant.userId)
+    return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 });
+  if (access.plan === 'free')
+    return NextResponse.json(
+      { error: 'A gestão de convites está disponível nos planos pagos.', code: 'PLAN_RESTRICTED' },
+      { status: 403 },
+    );
 
   const { data, error } = await tenant.admin
     .from('barbershop_invite_codes')
@@ -188,6 +214,14 @@ async function DELETE__unobserved(request: Request) {
     if (!user) {
       return NextResponse.json({ error: 'Não autorizado.' }, { status: 401 });
     }
+    const access = await getAccessPlanForRequest(request);
+    if (!access.ok || access.userId !== user.id)
+      return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 });
+    if (access.plan === 'free')
+      return NextResponse.json(
+        { error: 'A gestão de convites está disponível nos planos pagos.', code: 'PLAN_RESTRICTED' },
+        { status: 403 },
+      );
 
     const body: unknown = await request.json().catch(() => ({}));
     const inviteId =

@@ -58,15 +58,16 @@ test('getRequiredPlanForResource resolves the cheapest plan for locations', () =
   assert.equal(getRequiredPlanForResource('locations', 2), PLANS.ENTERPRISE);
 });
 
-test('Free plan does not include Pro/Enterprise features', () => {
+test('Free plan includes basic team access but not Pro/Enterprise features', () => {
   assert.equal(hasPlanFeature(PLANS.FREE, 'agenda'), true);
   assert.equal(hasPlanFeature(PLANS.FREE, 'appointments'), true);
   assert.equal(hasPlanFeature(PLANS.FREE, 'clients'), true);
   assert.equal(hasPlanFeature(PLANS.FREE, 'services'), true);
   assert.equal(hasPlanFeature(PLANS.FREE, 'online_booking'), true);
   assert.equal(hasPlanFeature(PLANS.FREE, 'basic_dashboard'), true);
+  assert.equal(hasPlanFeature(PLANS.FREE, 'team_management'), true);
+  assert.equal(getPlanLimit(PLANS.FREE, 'barbers'), 1);
   assert.equal(hasPlanFeature(PLANS.FREE, 'advanced_crm'), false);
-  assert.equal(hasPlanFeature(PLANS.FREE, 'team_management'), false);
   assert.equal(hasPlanFeature(PLANS.FREE, 'commissions'), false);
   assert.equal(hasPlanFeature(PLANS.FREE, 'multi_location'), false);
   assert.equal(hasPlanFeature(PLANS.FREE, 'waitlist'), false);
@@ -74,7 +75,7 @@ test('Free plan does not include Pro/Enterprise features', () => {
 
 test('getMinimumPlanForFeature resolves the actual required tier', () => {
   assert.equal(getMinimumPlanForFeature('appointments'), null);
-  assert.equal(getMinimumPlanForFeature('team_management'), 'pro');
+  assert.equal(getMinimumPlanForFeature('team_management'), null);
   assert.equal(getMinimumPlanForFeature('loyalty'), 'pro');
   assert.equal(getMinimumPlanForFeature('advanced_crm'), 'pro');
   assert.equal(getMinimumPlanForFeature('advanced_analytics'), 'pro');
@@ -82,7 +83,7 @@ test('getMinimumPlanForFeature resolves the actual required tier', () => {
   assert.equal(getMinimumPlanForFeature('multi_location'), 'enterprise');
   assert.equal(getMinimumPlanForFeature('enterprise_reports'), 'enterprise');
   assert.equal(getMinimumPlanForFeature('waitlist'), 'enterprise');
-  assert.equal(getMinimumPlanForFeature('professionals'), 'pro');
+  assert.equal(getMinimumPlanForFeature('professionals'), null);
   assert.equal(getMinimumPlanForFeature('analytics'), 'pro');
 });
 
@@ -119,7 +120,7 @@ test('Enterprise inherits all Pro features plus its own', () => {
 test('Legacy keys still resolve on their original plans', () => {
   assert.equal(hasPlanFeature(PLANS.PRO, 'professionals'), true);
   assert.equal(hasPlanFeature(PLANS.PRO, 'analytics'), true);
-  assert.equal(hasPlanFeature(PLANS.FREE, 'professionals'), false);
+  assert.equal(hasPlanFeature(PLANS.FREE, 'professionals'), true);
   assert.equal(hasPlanFeature(PLANS.FREE, 'analytics'), false);
 });
 

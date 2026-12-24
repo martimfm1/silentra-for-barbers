@@ -24,7 +24,7 @@ assert.match(marketingCron, /hasValidCronSecret\(request, cronSecret\)/);
 assert.match(marketingCron, /timingSafeEqual\(supplied, expected\)/);
 
 const brevoWebhook = read('lib/marketing/brevo-webhook.ts');
-assert.match(brevoWebhook, /constantTimeSecretMatch\(authorization/);
+assert.match(brevoWebhook, /constantTimeSecretMatch\(\s*authorization/);
 assert.match(brevoWebhook, /constantTimeSecretMatch\(headerSecret/);
 
 const documentProxy = read('proxy.ts');
@@ -155,7 +155,7 @@ assert.ok(
 const mediaUploadRoute = read('app/api/barbershops/media-upload/route.ts');
 assert.match(
   mediaUploadRoute,
-  /requireTenantAuthorization\(request, \['owner', 'admin', 'barber'\]\)/,
+  /requireTenantAuthorization\(request,\s*\[\s*'owner',\s*'admin',\s*'barber',?\s*\]\s*\)/,
 );
 assert.match(
   mediaUploadRoute,

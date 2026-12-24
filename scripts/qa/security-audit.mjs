@@ -730,12 +730,70 @@ const requestValidationChecks = [
   },
 ];
 
+function markerMatchesSource(source, marker) {
+  let pattern = '';
+  let quote = '';
+  let escaped = false;
+  const escape = (character) =>
+    '\\.^$*+?()[]{}|'.includes(character) ? '\\' + character : character;
+
+  for (let index = 0; index < marker.length; index += 1) {
+    const character = marker[index];
+
+    if (quote) {
+      pattern += escape(character);
+      if (escaped) escaped = false;
+      else if (character === '\\') escaped = true;
+      else if (character === quote) quote = '';
+      continue;
+    }
+
+    if (character === "'" || character === '"' || character === '\`') {
+      quote = character;
+      pattern += escape(character);
+      continue;
+    }
+
+    if (/\s/.test(character)) {
+      let nextIndex = index + 1;
+      while (nextIndex < marker.length && /\s/.test(marker[nextIndex])) {
+        nextIndex += 1;
+      }
+      const previous = marker[index - 1];
+      const next = marker[nextIndex];
+      pattern +=
+        (previous && /[()[\]{},.:]/.test(previous)) ||
+        (next && /[()[\]{},.:]/.test(next))
+          ? '\\s*'
+          : '\\s+';
+      index = nextIndex - 1;
+      continue;
+    }
+
+    if (character === ',') {
+      let nextIndex = index + 1;
+      while (nextIndex < marker.length && /\s/.test(marker[nextIndex])) {
+        nextIndex += 1;
+      }
+      if (nextIndex >= marker.length || /[)\]}]/.test(marker[nextIndex] ?? '')) {
+        pattern += ',?';
+        index = nextIndex - 1;
+        continue;
+      }
+    }
+
+    if (')]}'.includes(character)) pattern += ',?\\s*';
+    pattern += escape(character);
+    if ('[({:'.includes(character)) pattern += '\\s*';
+  }
+
+  return new RegExp(pattern).test(source);
+}
+
 for (const check of requestValidationChecks) {
   const source = readFileSync(check.file, 'utf8');
-  const normalizedSource = source.replace(/\s+/g, ' ').trim();
   for (const marker of check.markers) {
-    const normalizedMarker = marker.replace(/\s+/g, ' ').trim();
-    if (!normalizedSource.includes(normalizedMarker)) {
+    if (!markerMatchesSource(source, marker)) {
       findings.push(`${check.label}: missing guard ${marker} in ${check.file}`);
     }
   }
@@ -1234,10 +1292,8 @@ for (const check of routeSecurityChecks) {
   const source = execFileSync('git', ['show', `HEAD:${check.file}`], {
     encoding: 'utf8',
   });
-  const normalizedSource = source.replace(/\s+/g, ' ').trim();
   for (const marker of check.markers) {
-    const normalizedMarker = marker.replace(/\s+/g, ' ').trim();
-    if (!normalizedSource.includes(normalizedMarker)) {
+    if (!markerMatchesSource(source, marker)) {
       findings.push(`${check.label}: missing guard ${marker} in ${check.file}`);
     }
   }
