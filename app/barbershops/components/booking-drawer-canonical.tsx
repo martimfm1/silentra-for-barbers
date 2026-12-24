@@ -2305,7 +2305,7 @@ export function BookingDrawerCanonical({
                       <span className="text-xs font-semibold text-emerald-300">×{selectedBundle.bundleCount}</span>
                     </div>
                     <p className="mt-1 text-xs text-zinc-400">
-                      {locale === 'pt' ? 'Aplicado automaticamente (máx. 3 vezes)' : 'Applied automatically (up to 3 times)'} · {locale === 'pt' ? 'Poupas' : 'You save'} {formattedBundleSavings}
+                      {locale === 'pt' ? 'Aplicado automaticamente (máx. 3 vezes)' : 'Applied automatically (up to 3 times)'} · {locale === 'pt' ? 'Unidades restantes ao preço normal' : 'Remaining units at regular price'} · {locale === 'pt' ? 'Poupas' : 'You save'} {formattedBundleSavings}
                     </p>
                   </div>
                 ) : null}
