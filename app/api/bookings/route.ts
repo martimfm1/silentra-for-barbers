@@ -1266,6 +1266,8 @@ async function POST__unobserved(request: Request) {
           { status: 409 },
         );
       }
+      if (createError?.message?.includes('BOOKING_DURATION_INVALID'))
+        return NextResponse.json({ success: false, error: 'A duração da marcação é inválida.' }, { status: 400 });
       if (createError?.message?.includes('BOOKING_SERVICE_QUANTITIES_INVALID'))
         return NextResponse.json({ success: false, error: 'A quantidade de serviços é inválida.' }, { status: 400 });
       if (createError?.message?.includes('BOOKING_SERVICE_QUANTITIES_MISMATCH'))
