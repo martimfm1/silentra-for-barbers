@@ -1714,7 +1714,7 @@ export function BookingDrawerCanonical({
     const appointments = [
       {
         id: bookingReceipt?.id ?? crypto.randomUUID(),
-        serviceName: selectedServices.map((item) => item.name).join(' + '),
+        serviceName: selectedServices.map((item) => `${serviceQuantities[item.id] ?? 1}× ${item.name}`).join(' + '),
         date: currentDay.dateStr,
         time: selectedSlot,
         professionalId: professional?.id ?? '',
@@ -2807,12 +2807,12 @@ export function BookingDrawerCanonical({
                   <div className="flex items-center justify-between gap-3 text-xs">
                     <div className="min-w-0">
                       <p className="truncate font-semibold text-emerald-700">
-                        {selectedServices.length}{' '}
+                        {serviceQuantityTotal}{' '}
                         {locale === 'pt'
-                          ? selectedServices.length === 1
+                          ? serviceQuantityTotal === 1
                             ? 'serviço'
                             : 'serviços'
-                          : selectedServices.length === 1
+                          : serviceQuantityTotal === 1
                             ? 'service'
                             : 'services'}{' '}
                         · {serviceTotalDuration} min
@@ -2859,7 +2859,7 @@ export function BookingDrawerCanonical({
                         : (locale === 'pt' ? 'Dados e conclusão' : 'Your details & confirmation')}
                     </h3>
                     <p className="mt-1 text-xs text-zinc-500">
-                      {selectedServices.map((item) => item.name).join(' + ')} ·{' '}
+                      {selectedServices.map((item) => `${serviceQuantities[item.id] ?? 1}× ${item.name}`).join(' + ')} ·{' '}
                       {currentDay?.fullDateFormatted} ·{' '}
                       {waitlistOnly
                         ? locale === 'en'
