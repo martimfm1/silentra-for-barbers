@@ -156,6 +156,7 @@ export function initializeSentry(dsn: string | undefined) {
       return removeSensitiveRequestData(event);
     },
     beforeSendSpan(span) {
+      if (typeof window !== 'undefined' && !sentryAnalyticsConsent) return null;
       span.name = redactSensitiveText(span.name);
 
       for (const [key, value] of Object.entries(span.attributes)) {
@@ -190,7 +191,7 @@ export function setSentryAnalyticsConsent(consented: boolean) {
   }
 
   const replay = Sentry.getReplay();
-  if (replay) void replay.stop({ flush: false });
+  if (replay) void replay.stop({ flush: false }).catch(() => undefined);
 
   if (sentryInitialized) {
     // Detach the client immediately so no new events are sent after withdrawal.
