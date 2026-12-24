@@ -46,17 +46,17 @@ drop policy if exists service_bundles_tenant_read on public.service_bundles;
 create policy service_bundles_tenant_read on public.service_bundles
   for select to authenticated
   using (
-    barbershop_id = (select public.get_my_barbershop_id())
+    barbershop_id = (select public.get_my_barbershop_id())::uuid
     and private.has_barbershop_permission(barbershop_id, array['services']::text[])
   );
 drop policy if exists service_bundles_tenant_insert on public.service_bundles;
-create policy service_bundles_tenant_insert on public.service_bundles for insert to authenticated with check (barbershop_id = (select public.get_my_barbershop_id()));
+create policy service_bundles_tenant_insert on public.service_bundles for insert to authenticated with check (barbershop_id = (select public.get_my_barbershop_id())::uuid);
 drop policy if exists service_bundles_tenant_update on public.service_bundles;
-create policy service_bundles_tenant_update on public.service_bundles for update to authenticated using (barbershop_id = (select public.get_my_barbershop_id())) with check (barbershop_id = (select public.get_my_barbershop_id()));
+create policy service_bundles_tenant_update on public.service_bundles for update to authenticated using (barbershop_id = (select public.get_my_barbershop_id())::uuid) with check (barbershop_id = (select public.get_my_barbershop_id())::uuid);
 drop policy if exists service_bundles_tenant_delete on public.service_bundles;
 create policy service_bundles_tenant_delete on public.service_bundles for delete to authenticated
   using (
-    barbershop_id = (select public.get_my_barbershop_id())
+    barbershop_id = (select public.get_my_barbershop_id())::uuid
     and private.has_barbershop_permission(barbershop_id, array['services']::text[])
   );
 
