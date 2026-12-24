@@ -13,6 +13,7 @@ import { Spotlight } from '@/components/aceternity/spotlight';
 import { DashboardTabMotionEnhancer } from '@/components/dashboard/dashboard-tab-motion-enhancer';
 import { DashboardConfirmProvider } from '@/components/dashboard/dashboard-confirm-provider';
 import { useLanguage } from '@/context/LanguageContext';
+import { captureProductEvent } from '@/lib/observability/posthog';
 import { DashboardPageTransition } from '@/components/dashboard/dashboard-page-transition';
 import {
   DashboardCustomizationProvider,
@@ -419,6 +420,21 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
   const accentColor = dashboardConfig.accentColor;
   const isSettingsPage = pathname.startsWith('/dashboard/settings');
   const isAgendaPage = pathname === '/dashboard/agenda';
+
+  useEffect(() => {
+    const segments = pathname.split('/').filter(Boolean);
+    if (segments[0] !== 'dashboard') return;
+
+    const allowedSections = new Set([
+      'agenda', 'clientes', 'servicos', 'equipa', 'reviews', 'avaliacoes',
+      'relatorios', 'pos', 'inventario', 'comissoes', 'settings', 'crm',
+      'mensagens', 'waitlist', 'integracoes', 'locations', 'localizacoes',
+    ]);
+    const section = segments[1] ?? 'overview';
+    if (section !== 'overview' && !allowedSections.has(section)) return;
+
+    captureProductEvent('dashboard_section_viewed', { section });
+  }, [pathname]);
 
   useEffect(() => {
     const root = document.documentElement;
