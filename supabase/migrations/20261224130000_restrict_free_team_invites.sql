@@ -18,7 +18,7 @@ returns table(
 )
 language plpgsql
 security definer
-set search_path = public, extensions
+set search_path = ''
 as $function$
 declare
   v_user uuid := auth.uid();
@@ -105,7 +105,7 @@ begin
     if p_method = 'code' then
       v_suffix := '';
       for v_index in 1..12 loop
-        v_random_byte := get_byte(gen_random_bytes(1), 0);
+        v_random_byte := get_byte(extensions.gen_random_bytes(1), 0);
         v_suffix := v_suffix || substr(
           v_alphabet,
           (v_random_byte % length(v_alphabet)) + 1,
@@ -117,10 +117,10 @@ begin
         substr(v_suffix, 5, 4) || '-' ||
         substr(v_suffix, 9, 4);
     else
-      v_value := 'SIL-' || upper(encode(gen_random_bytes(16), 'hex'));
+      v_value := 'SIL-' || upper(encode(extensions.gen_random_bytes(16), 'hex'));
     end if;
 
-    v_hash := encode(digest(v_value, 'sha256'), 'hex');
+    v_hash := encode(extensions.digest(v_value, 'sha256'), 'hex');
     exit when not exists (
       select 1
       from public.barbershop_invite_codes as existing_invite
