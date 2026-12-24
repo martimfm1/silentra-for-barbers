@@ -22,7 +22,7 @@ const workflow = read('.github/workflows/ci.yml');
 assert.match(posthog, /if \(!posthogInitialized\) return/);
 assert.match(posthog, /sampleRate: 0\.2/);
 assert.match(posthog, /maskAllInputs: true/);
-assert.match(posthog, /maskTextSelector: '\\*'/);
+assert.match(posthog, /maskTextSelector: '\*'/);
 assert.match(posthog, /maskTextSelector:/);
 assert.match(posthog, /blockSelector:/);
 assert.match(posthog, /autocapture: false/);
