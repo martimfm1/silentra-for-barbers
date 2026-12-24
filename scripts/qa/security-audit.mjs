@@ -746,9 +746,17 @@ const requestValidationChecks = [
 
 for (const check of requestValidationChecks) {
   const source = readFileSync(check.file, 'utf8');
-  const normalizedSource = source.replace(/\s+/g, ' ').trim();
+  // Prettier can place whitespace inside calls and collections. Normalize
+  // delimiter spacing and trailing commas while preserving marker contents.
+  const normalizeCodeWhitespace = (value) =>
+    value
+      .replace(/\s*([()[\]{},])\s*/g, '$1')
+      .replace(/,([)\]}])/g, '$1')
+      .replace(/\s+/g, ' ')
+      .trim();
+  const normalizedSource = normalizeCodeWhitespace(source);
   for (const marker of check.markers) {
-    const normalizedMarker = marker.replace(/\s+/g, ' ').trim();
+    const normalizedMarker = normalizeCodeWhitespace(marker);
     if (!normalizedSource.includes(normalizedMarker)) {
       findings.push(`${check.label}: missing guard ${marker} in ${check.file}`);
     }
