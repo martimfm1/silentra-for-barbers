@@ -117,7 +117,7 @@ export default function LoginPage() {
         <div className="flex min-h-dvh flex-col">
           <SiteNavbar />
 
-          <section className="mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 items-center gap-8 px-4 pb-8 pt-5 sm:px-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-20 lg:px-8 lg:py-12">
+          <section className="mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 items-center gap-8 px-4 pb-8 pt-24 sm:px-6 sm:pt-28 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-20 lg:px-8 lg:pb-12 lg:pt-32">
             <div className="order-1 w-full max-w-[500px] justify-self-center lg:justify-self-start">
               <Card className="w-full gap-0 rounded-2xl border-[#36363C] bg-[#202023] py-0 text-[#F5F5F5] shadow-[0_24px_70px_rgba(0,0,0,0.28)] backdrop-blur-none transition-none hover:translate-y-0 hover:border-[#36363C] hover:bg-[#202023] hover:shadow-[0_24px_70px_rgba(0,0,0,0.28)]">
                 <CardHeader className="space-y-5 p-5 sm:p-7">
