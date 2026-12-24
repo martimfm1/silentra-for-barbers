@@ -443,6 +443,20 @@ export function BookingDrawerCanonical({
     const currentQuantity = serviceQuantities[targetServiceId] ?? 0;
     const nextQuantity = Math.max(0, Math.min(5, Math.floor(requestedQuantity)));
     const nextTotal = serviceQuantityTotal - currentQuantity + nextQuantity;
+    const nextIdsForDuration = nextQuantity === 0
+      ? selectedServiceIds.filter((id) => id !== targetServiceId)
+      : selectedServiceIds.includes(targetServiceId)
+        ? selectedServiceIds
+        : [...selectedServiceIds, targetServiceId];
+    const nextDuration = nextIdsForDuration.reduce((total, id) => {
+      const serviceItem = services.find((item) => item.id === id);
+      const quantity = id === targetServiceId ? nextQuantity : (serviceQuantities[id] ?? 1);
+      return total + Math.max(1, Number(serviceItem?.durationMinutes ?? 30)) * quantity;
+    }, 0);
+    if (nextDuration > 1440) {
+      toast.error(locale === 'pt' ? 'A duração total não pode ultrapassar 24 horas.' : 'The total duration cannot exceed 24 hours.');
+      return;
+    }
     if (nextTotal > 10) {
       toast.error(locale === 'pt' ? 'Podes incluir até 10 unidades por marcação.' : 'You can include up to 10 service units per booking.');
       return;
@@ -1434,6 +1448,7 @@ export function BookingDrawerCanonical({
 
   function continueProfessional() {
     if (selectedServices.length === 0) return toast.error(t('bookingDrawer.chooseService'));
+    if (serviceTotalDuration > 1440) return toast.error(locale === 'pt' ? 'A duração total não pode ultrapassar 24 horas.' : 'The total duration cannot exceed 24 hours.');
     setStep(3);
   }
 
@@ -2278,7 +2293,7 @@ export function BookingDrawerCanonical({
                             <button
                               type="button"
                               aria-label={locale === 'pt' ? `Adicionar uma unidade de ${item.name}` : `Add one ${item.name}`}
-                              disabled={quantity >= 5 || serviceQuantityTotal >= 10}
+                              disabled={quantity >= 5 || serviceQuantityTotal >= 10 || serviceTotalDuration + Math.max(1, Number(item.durationMinutes ?? 30)) > 1440}
                               onClick={() => updateServiceQuantity(item.id, quantity + 1)}
                               className={`flex size-9 items-center justify-center rounded-lg border text-base font-semibold transition disabled:cursor-not-allowed disabled:opacity-30 ${appearance === 'agenda' ? 'border-emerald-700/25 bg-emerald-700/10 text-emerald-800 hover:bg-emerald-700/15' : 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200 hover:bg-emerald-400/20'}`}
                             >+</button>
@@ -2310,7 +2325,7 @@ export function BookingDrawerCanonical({
                   </div>
                 ) : null}
                 <div className={`sticky bottom-0 z-10 -mx-4 mt-5 border-t px-4 py-4 backdrop-blur-xl sm:-mx-5 sm:px-5 ${stickyActionBarClass}`}>
-                  <Button type="button" disabled={selectedServices.length === 0 || loadingBookingData} onClick={continueProfessional} className="min-h-12 w-full rounded-xl text-sm font-semibold">
+                  <Button type="button" disabled={selectedServices.length === 0 || serviceTotalDuration > 1440 || loadingBookingData} onClick={continueProfessional} className="min-h-12 w-full rounded-xl text-sm font-semibold">
                     {locale === 'pt' ? 'Continuar para data e hora' : 'Continue to date & time'}
                     <ArrowRight className="ml-2 size-4" aria-hidden="true" />
                   </Button>
