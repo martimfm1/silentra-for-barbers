@@ -6,6 +6,8 @@ import { Cookie, Settings2, ShieldCheck, X } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAccessibleDialog } from '@/hooks/useAccessibleDialog';
 import { updateGoogleConsent } from '@/lib/privacy/google-consent';
+import { setPostHogAnalyticsConsent } from '@/lib/observability/posthog';
+import { setSentryAnalyticsConsent } from '@/lib/observability/sentry';
 import {
   COOKIE_CONSENT_COOKIE,
   COOKIE_CONSENT_MAX_AGE_SECONDS,
@@ -42,7 +44,7 @@ const copy = {
     footer: 'Consulta a',
     policy: 'Política de Cookies',
     settingsSaved:
-      'As preferências são aplicadas após recarregar a página. Podes alterá-las na página da Política de Cookies.',
+      'As preferências são aplicadas imediatamente. Podes alterá-las na página da Política de Cookies.',
   },
   en: {
     bannerTitle: 'Your privacy matters',
@@ -160,6 +162,13 @@ export function CookieConsentManager() {
   const saveChoices = (choices: OptionalChoices) => {
     const consent = persistConsent(choices);
     updateGoogleConsent(choices);
+    setPostHogAnalyticsConsent(choices.analytics);
+    setSentryAnalyticsConsent(choices.analytics);
+    window.dispatchEvent(
+      new CustomEvent('silentra:analytics-consent-changed', {
+        detail: { analytics: choices.analytics },
+      }),
+    );
     setSaved(consent);
     setPreferencesOpen(false);
   };
