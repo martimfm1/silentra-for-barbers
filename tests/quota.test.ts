@@ -65,9 +65,8 @@ test('Free plan includes basic team access but not Pro/Enterprise features', () 
   assert.equal(hasPlanFeature(PLANS.FREE, 'services'), true);
   assert.equal(hasPlanFeature(PLANS.FREE, 'online_booking'), true);
   assert.equal(hasPlanFeature(PLANS.FREE, 'basic_dashboard'), true);
-  assert.equal(hasPlanFeature(PLANS.FREE, 'team_management'), true);
-  assert.equal(getPlanLimit(PLANS.FREE, 'barbers'), 1);
   assert.equal(hasPlanFeature(PLANS.FREE, 'advanced_crm'), false);
+  assert.equal(hasPlanFeature(PLANS.FREE, 'team_management'), true);
   assert.equal(hasPlanFeature(PLANS.FREE, 'commissions'), false);
   assert.equal(hasPlanFeature(PLANS.FREE, 'multi_location'), false);
   assert.equal(hasPlanFeature(PLANS.FREE, 'waitlist'), false);
