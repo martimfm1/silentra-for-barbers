@@ -714,11 +714,16 @@ async function GET__unobserved(
       .select('id,name,service_ids,price,is_active')
       .eq('barbershop_id', barbershopId)
       .eq('is_active', true);
-    if (bundleError) throw bundleError;
+    // Keep existing public booking pages available during a staggered deploy:
+    // the Supabase migration may land moments after the application release.
+    if (bundleError && !['42P01', 'PGRST205'].includes(bundleError.code ?? '')) {
+      throw bundleError;
+    }
+    const activeBundleRows = bundleError ? [] : bundleRows ?? [];
     const activeServicePrices = new Map<string, number>(
       services.map((service: any) => [String(service.id), Number(service.price ?? 0)] as [string, number]),
     );
-    const bundles = (bundleRows ?? [])
+    const bundles = activeBundleRows
       .filter((bundle: any) => {
         const ids: string[] = bundle.service_ids ?? [];
         if (ids.length < 2 || !ids.every((id) => activeServicePrices.has(id))) return false;
