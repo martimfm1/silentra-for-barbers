@@ -312,7 +312,7 @@ export default function LoginPage() {
                                     ? 'Email information'
                                     : 'Informação sobre o email'
                                 }
-                                className="absolute right-1 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-lg text-[#A1A1AA] transition-colors hover:text-[#F5F5F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]"
+                                className="absolute right-1 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-lg text-[#A1A1AA] transition-colors hover:text-[#F5F5F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]"
                               >
                                 <Info className="size-4" aria-hidden="true" />
                               </button>
@@ -355,7 +355,7 @@ export default function LoginPage() {
                                 : t('auth.showPassword')
                             }
                             aria-pressed={showLoginPassword}
-                            className="absolute right-1 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-lg text-[#A1A1AA] transition-colors hover:text-[#F5F5F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]"
+                            className="absolute right-1 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-lg text-[#A1A1AA] transition-colors hover:text-[#F5F5F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]"
                           >
                             {showLoginPassword ? (
                               <EyeOff className="size-4" aria-hidden="true" />
@@ -579,7 +579,7 @@ export default function LoginPage() {
                                 : t('auth.showPassword')
                             }
                             aria-pressed={showRegisterPassword}
-                            className="absolute right-1 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-lg text-[#A1A1AA] transition-colors hover:text-[#F5F5F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]"
+                            className="absolute right-1 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-lg text-[#A1A1AA] transition-colors hover:text-[#F5F5F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]"
                           >
                             {showRegisterPassword ? (
                               <EyeOff className="size-4" aria-hidden="true" />
