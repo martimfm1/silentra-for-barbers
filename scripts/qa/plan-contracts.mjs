@@ -89,7 +89,7 @@ expect(
   'Gestão de equipa deve permanecer disponível no sistema de features.',
 );
 assert.equal(
-  (teamInviteRouteSource.match(/access\\.plan === 'free'/g) ?? []).length,
+  (teamInviteRouteSource.match(/access\.plan === 'free'/g) ?? []).length,
   3,
   'O plano Free não pode consultar, criar ou revogar convites através da API.',
 );
