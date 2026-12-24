@@ -329,7 +329,12 @@ begin
       raise exception using errcode = '22023', message = 'BOOKING_NOT_FOUND';
     end if;
     if v_appointment.service_id is null
-      or not (p_service_quantities ? v_appointment.service_id::text) then
+      or not (p_service_quantities ? v_appointment.service_id::text)
+      or exists (
+        select 1 from public.appointment_service_items item
+        where item.barbershop_id = p_barbershop_id
+          and item.appointment_id = p_appointment_id
+      ) then
       raise exception using errcode = '22023', message = 'BOOKING_SERVICE_QUANTITIES_MISMATCH';
     end if;
     return v_appointment;
