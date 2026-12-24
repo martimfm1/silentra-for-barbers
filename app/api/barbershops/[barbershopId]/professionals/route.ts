@@ -20,7 +20,6 @@ async function canManageProfessionals(
   admin: ReturnType<typeof createAdminClient>,
   userId: string,
   barbershopId: string,
-  allowSelfProfile = false,
 ) {
   const { data: profile, error: profileError } = await admin
     .from('users')
@@ -59,37 +58,12 @@ async function canManageProfessionals(
       reason: 'PROFESSIONAL_MANAGEMENT_DENIED' as const,
     };
   }
-  if (grant?.allowed)
-    return { allowed: true as const, role, permission: grant.permission };
-
-  if (allowSelfProfile) {
-    const { data: ownProfessional, error: ownProfessionalError } = await admin
-      .from('professionals')
-      .select('id')
-      .eq('barbershop_id', barbershopId)
-      .eq('user_id', userId)
-      .limit(1)
-      .maybeSingle();
-
-    if (ownProfessionalError) {
-      console.error(
-        '[PROFESSIONAL_SELF_LOOKUP]',
-        ownProfessionalError.code ?? 'UNKNOWN',
-      );
-      return {
+  return grant?.allowed
+    ? { allowed: true as const, role, permission: grant.permission }
+    : {
         allowed: false as const,
         reason: 'PROFESSIONAL_MANAGEMENT_DENIED' as const,
       };
-    }
-
-    if (ownProfessional)
-      return { allowed: true as const, role, selfProfile: true as const };
-  }
-
-  return {
-    allowed: false as const,
-    reason: 'PROFESSIONAL_MANAGEMENT_DENIED' as const,
-  };
 }
 
 async function POST__unobserved(
@@ -165,29 +139,6 @@ async function POST__unobserved(
         { status: 403 },
       );
 
-    const access = await getAccessPlanForRequest(request);
-    if (!access.ok || access.userId !== user.id)
-      return NextResponse.json(
-        { error: 'Não autenticado.', code: 'UNAUTHORIZED' },
-        { status: 401 },
-      );
-    if (access.plan === 'free') {
-      const { count, error: countError } = await admin
-        .from('professionals')
-        .select('id', { count: 'exact', head: true })
-        .eq('barbershop_id', barbershopId);
-      if (countError)
-        return NextResponse.json(
-          { error: 'Não foi possível verificar o perfil profissional.', code: 'QUOTA_CHECK_FAILED' },
-          { status: 503 },
-        );
-      if (Number(count ?? 0) > 0)
-        return NextResponse.json(
-          { error: 'No plano Free só podes manter o teu perfil profissional.', code: 'PLAN_RESTRICTED' },
-          { status: 403 },
-        );
-    }
-
     const { data, error } = await admin.rpc(
       'create_professional_with_plan_quota',
       {
@@ -243,6 +194,12 @@ async function POST__unobserved(
         );
     }
 
+    const access = await getAccessPlanForRequest();
+    if (!access.ok || access.userId !== user.id)
+      return NextResponse.json(
+        { error: 'Não autenticado.', code: 'UNAUTHORIZED' },
+        { status: 401 },
+      );
     const limit = getPlanLimit(access.plan, 'barbers');
     const { count, error: countError } = await admin
       .from('professionals')
@@ -367,56 +324,20 @@ async function PATCH__unobserved(
       admin,
       user.id,
       barbershopId,
-      true,
     );
     if (!authorization.allowed)
       return NextResponse.json(
         { error: 'Não tens permissão para gerir profissionais.' },
         { status: 403 },
       );
-
-    const access = await getAccessPlanForRequest(request);
-    if (!access.ok || access.userId !== user.id)
-      return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 });
-
-    if (access.plan === 'free') {
-      const [{ data: target }, { count: activeProfiles }] = await Promise.all([
-        admin
-          .from('professionals')
-          .select('id, user_id')
-          .eq('id', professionalId)
-          .eq('barbershop_id', barbershopId)
-          .maybeSingle(),
-        admin
-          .from('professionals')
-          .select('id', { count: 'exact', head: true })
-          .eq('barbershop_id', barbershopId)
-          .eq('active', true),
-      ]);
-      const isLinkedSelf = target?.user_id === user.id;
-      const isLegacyOwnerSelf =
-        user.id === barbershopId &&
-        target?.user_id == null &&
-        activeProfiles === 1;
-      if (!target || (!isLinkedSelf && !isLegacyOwnerSelf))
-        return NextResponse.json(
-          { error: 'No plano Free só podes editar o teu próprio perfil.', code: 'SELF_PROFILE_ONLY' },
-          { status: 403 },
-        );
-    }
-
     const { data, error } = await admin
       .from('professionals')
       .update({
         name,
-        ...(access.plan === 'free'
-          ? { commission_percentage: 100 }
-          : commission !== undefined
-            ? { commission_percentage: commission }
-            : {}),
-        ...(access.plan !== 'free' && body.active !== undefined
-          ? { active: body.active }
+        ...(commission !== undefined
+          ? { commission_percentage: commission }
           : {}),
+        ...(body.active !== undefined ? { active: body.active } : {}),
         ...(body.buffer_minutes !== undefined
           ? { buffer_minutes: body.buffer_minutes }
           : {}),
@@ -455,14 +376,6 @@ async function DELETE__unobserved(
     if (!user)
       return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 });
     const { barbershopId } = await params;
-    const access = await getAccessPlanForRequest(request);
-    if (!access.ok || access.userId !== user.id)
-      return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 });
-    if (access.plan === 'free')
-      return NextResponse.json(
-        { error: 'No plano Free, o perfil principal não pode ser removido.', code: 'PLAN_RESTRICTED' },
-        { status: 403 },
-      );
     if (!UUID_PATTERN.test(barbershopId))
       return NextResponse.json(
         { error: 'Identificador inválido.' },
