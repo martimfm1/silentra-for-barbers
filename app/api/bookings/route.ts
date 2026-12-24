@@ -1373,7 +1373,7 @@ async function POST__unobserved(request: Request) {
             serviceNames: selectedServices.map(
               (item) => item.name || 'Serviço',
             ),
-            totalPrice: totalServicePrice,
+            totalPrice: selectedBundle ? Number(appointment.service_price ?? totalServicePrice) : totalServicePrice,
             durationMinutes,
             dateHour: appointment.date_hour,
             status: appointment.status,
