@@ -2,6 +2,10 @@ import * as Sentry from '@sentry/nextjs';
 import { productionLogger } from '@/lib/observability/logger';
 import { isSentryEnabled } from '@/lib/observability/sentry';
 import { capturePostHogServerException } from '@/lib/observability/posthog-server';
+import {
+  COOKIE_CONSENT_COOKIE,
+  parseCookieConsent,
+} from '@/lib/privacy/cookie-consent';
 
 let handlersRegistered = false;
 
@@ -93,15 +97,28 @@ export async function register() {
   }
 }
 
+function requestHasAnalyticsConsent(request: Request | undefined) {
+  if (!request) return false;
+  const stored = request.headers
+    .get('cookie')
+    ?.split(';')
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${COOKIE_CONSENT_COOKIE}=`));
+  return (
+    parseCookieConsent(stored?.slice(COOKIE_CONSENT_COOKIE.length + 1))
+      ?.analytics === true
+  );
+}
+
 // Next.js 15+ surfaces caught request errors through this instrumentation hook.
 export function onRequestError(
   ...args: Parameters<typeof Sentry.captureRequestError>
 ) {
-  if (isSentryEnabled()) {
+  const request = args[1] instanceof Request ? args[1] : undefined;
+  if (isSentryEnabled() && requestHasAnalyticsConsent(request)) {
     Sentry.captureRequestError(...args);
   }
 
-  const request = args[1] instanceof Request ? args[1] : undefined;
   const context = args[2] as
     | { routerKind?: string; routePath?: string; routeType?: string }
     | undefined;

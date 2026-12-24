@@ -1,7 +1,31 @@
 import * as Sentry from '@sentry/nextjs';
+import {
+  COOKIE_CONSENT_COOKIE,
+  parseCookieConsent,
+} from '@/lib/privacy/cookie-consent';
+
+let sentryInitialized = false;
+let sentryAnalyticsConsent = false;
 
 const IGNORED_ERROR_PATTERN =
   /ResizeObserver loop limit exceeded|ResizeObserver loop completed with undelivered notifications|ERR_BLOCKED_BY_CLIENT|chrome-extension:\/\/|moz-extension:\/\/|safari-web-extension:\/\/|extension:\/\//i;
+
+function eventHasAnalyticsConsent(event: Sentry.Event) {
+  const cookieHeader = Object.entries(event.request?.headers ?? {}).find(
+    ([key, value]) => key.toLowerCase() === 'cookie' && typeof value === 'string',
+  )?.[1];
+  if (typeof cookieHeader !== 'string') return false;
+
+  const consentCookie = cookieHeader
+    .split(';')
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${COOKIE_CONSENT_COOKIE}=`));
+
+  return (
+    parseCookieConsent(consentCookie?.slice(COOKIE_CONSENT_COOKIE.length + 1))
+      ?.analytics === true
+  );
+}
 
 function isIrrelevantBrowserError(event: Sentry.Event) {
   const exceptionText = (event.exception?.values ?? [])
@@ -94,6 +118,8 @@ export function isSentryEnabled() {
 /** Initialize Sentry for a specific runtime when enabled and a DSN exists. */
 export function initializeSentry(dsn: string | undefined) {
   if (!isSentryEnabled() || !dsn) return;
+  if (typeof window !== 'undefined' && sentryInitialized) return;
+  if (typeof window !== 'undefined') sentryAnalyticsConsent = true;
 
   const integrations =
     typeof window !== 'undefined'
@@ -145,8 +171,15 @@ export function initializeSentry(dsn: string | undefined) {
       /extension:\/\//i,
     ],
     beforeSend(event) {
+      if (typeof window !== 'undefined' && !sentryAnalyticsConsent) return null;
+      if (typeof window === 'undefined' && !eventHasAnalyticsConsent(event)) return null;
       if (isIrrelevantBrowserError(event)) return null;
       return removeSensitiveRequestData(event);
+    },
+    beforeSendTransaction(event) {
+      if (typeof window !== 'undefined' && !sentryAnalyticsConsent) return null;
+      if (typeof window === 'undefined' && !eventHasAnalyticsConsent(event)) return null;
+      return event;
     },
     beforeSendSpan(span) {
       span.name = redactSensitiveText(span.name);
@@ -166,6 +199,30 @@ export function initializeSentry(dsn: string | undefined) {
       return span;
     },
   });
+
+  if (typeof window !== 'undefined') sentryInitialized = true;
+}
+
+/** Start or stop browser diagnostics when the visitor changes analytics consent. */
+export function setSentryAnalyticsConsent(consented: boolean) {
+  if (typeof window === 'undefined') return;
+
+  sentryAnalyticsConsent = consented;
+  if (consented) {
+    if (!sentryInitialized) {
+      initializeSentry(process.env.NEXT_PUBLIC_SENTRY_DSN);
+    }
+    return;
+  }
+
+  const replay = Sentry.getReplay();
+  if (replay) void replay.stop({ flush: false }).catch(() => undefined);
+
+  if (sentryInitialized) {
+    // Detach the client immediately so no new events are sent after withdrawal.
+    Sentry.getCurrentScope().setClient(undefined);
+    sentryInitialized = false;
+  }
 }
 
 /** Manually report a caught exception from an API/action without attaching PII. */
@@ -174,6 +231,7 @@ export function captureException(
   context: { area: string; action: string },
 ) {
   if (!isSentryEnabled() || !Sentry.getClient()) return;
+  if (typeof window !== 'undefined' && !sentryAnalyticsConsent) return;
 
   Sentry.captureException(error, {
     tags: {

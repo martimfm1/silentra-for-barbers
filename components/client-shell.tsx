@@ -45,9 +45,27 @@ function PostHogUserIdentification() {
       identifiedUserId.current = user.id;
     };
 
-    void supabase.auth
-      .getUser()
-      .then(({ data: { user } }) => identifyUser(user));
+    const syncCurrentUser = () => {
+      void supabase.auth
+        .getUser()
+        .then(({ data: { user } }) => identifyUser(user));
+    };
+
+    syncCurrentUser();
+    const handleConsentChange = (event: Event) => {
+      const consent = (event as CustomEvent<{ analytics?: boolean }>).detail;
+      if (consent?.analytics === true) {
+        identifiedUserId.current = null;
+        syncCurrentUser();
+      } else if (consent?.analytics === false) {
+        resetProductUser();
+        identifiedUserId.current = null;
+      }
+    };
+    window.addEventListener(
+      'silentra:analytics-consent-changed',
+      handleConsentChange,
+    );
 
     const {
       data: { subscription },
@@ -62,7 +80,13 @@ function PostHogUserIdentification() {
       },
     );
 
-    return () => subscription.unsubscribe();
+    return () => {
+      window.removeEventListener(
+        'silentra:analytics-consent-changed',
+        handleConsentChange,
+      );
+      subscription.unsubscribe();
+    };
   }, []);
 
   return null;
@@ -70,8 +94,8 @@ function PostHogUserIdentification() {
 
 export function ClientShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  // Keep the landing page visually clean; consent is presented on the deeper public pages.
-  const showCookieConsent = !isDashboardRoute(pathname) && pathname !== '/';
+  // Consent must remain available on every route, including direct homepage/dashboard visits.
+  const showCookieConsent = true;
 
   return (
     <HapticsProvider>

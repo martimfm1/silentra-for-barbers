@@ -67,7 +67,7 @@ export function initializePostHog() {
   if (!projectToken || !host) return;
 
   posthog.init(projectToken, {
-    api_host: host,
+    api_host: '/_ph',
     defaults: '2026-08-30',
     autocapture: false,
     capture_pageview: 'history_change',
@@ -110,6 +110,26 @@ export function initializePostHog() {
   // The caller gates initialization on consent; opt in only after that check.
   posthog.opt_in_capturing({ captureEventName: false });
   posthogInitialized = true;
+}
+
+/** Apply analytics consent immediately, without requiring a page reload. */
+export function setPostHogAnalyticsConsent(consented: boolean) {
+  if (process.env.NODE_ENV !== 'production') return;
+
+  if (!consented) {
+    if (posthogInitialized) {
+      posthog.opt_out_capturing();
+      posthog.reset();
+    }
+    return;
+  }
+
+  if (!posthogInitialized) {
+    initializePostHog();
+    return;
+  }
+
+  posthog.opt_in_capturing({ captureEventName: false });
 }
 
 /** Capture a product event without collecting customer or appointment PII. */

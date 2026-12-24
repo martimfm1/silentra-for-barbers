@@ -153,6 +153,15 @@ function buildContentSecurityPolicy(nonce: string, pathname: string) {
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // Next.js trailing-slash redirects are disabled so PostHog can preserve its
+  // ingestion endpoint paths. Keep the platform's existing canonical URL behavior
+  // for normal document routes.
+  if (pathname.length > 1 && pathname.endsWith('/')) {
+    const canonicalUrl = request.nextUrl.clone();
+    canonicalUrl.pathname = pathname.replace(/\/+$/, '');
+    return NextResponse.redirect(canonicalUrl, 308);
+  }
+
   // The embed route emits a per-integration frame-ancestors policy itself.
   // Do not replace it with the generic document CSP in this proxy.
   if (/^\/embed\/booking\/[0-9a-f-]+$/i.test(pathname)) {
@@ -254,7 +263,7 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     {
-      source: '/((?!api/|_next/static|_next/image|favicon.ico|.*\\.).*)',
+      source: '/((?!api/|_ph/|_next/static|_next/image|favicon.ico|.*\\.).*)',
       missing: [
         { type: 'header', key: 'next-router-prefetch' },
         { type: 'header', key: 'purpose', value: 'prefetch' },
