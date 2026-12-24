@@ -1957,8 +1957,8 @@ export function BookingDrawerCanonical({
                       : 'Choose a service'
                     : step === 2
                       ? locale === 'pt'
-                        ? 'Escolhe o profissional'
-                        : 'Choose a professional'
+                        ? 'Define as quantidades e adiciona serviços'
+                        : 'Set quantities and add services'
                       : step === 3
                         ? locale === 'pt'
                           ? 'Escolhe uma data e hora disponíveis'
