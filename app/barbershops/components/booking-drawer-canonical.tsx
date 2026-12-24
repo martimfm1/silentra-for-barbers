@@ -383,10 +383,13 @@ export function BookingDrawerCanonical({
   }) ?? null;
   const serviceTotalPrice = selectedBundle ? Number(selectedBundle.price) : regularServiceTotalPrice;
   const bundleSavings = Math.max(0, regularServiceTotalPrice - serviceTotalPrice);
-  const formattedServicePrice = new Intl.NumberFormat(
+  const currencyFormatter = new Intl.NumberFormat(
     locale === 'pt' ? 'pt-PT' : 'en-GB',
     { style: 'currency', currency: 'EUR' },
-  ).format(serviceTotalPrice);
+  );
+  const formattedRegularServicePrice = currencyFormatter.format(regularServiceTotalPrice);
+  const formattedBundleSavings = currencyFormatter.format(bundleSavings);
+  const formattedServicePrice = currencyFormatter.format(serviceTotalPrice);
   const serviceTotalDuration = selectedServices.reduce(
     (total, item) => total + Math.max(1, Number(item.durationMinutes ?? 30)),
     0,
@@ -2143,7 +2146,7 @@ export function BookingDrawerCanonical({
                       {selectedBundle ? (
                         <div className="mt-3 rounded-xl border border-emerald-400/25 bg-emerald-400/[0.07] p-3">
                           <div className="flex items-center justify-between gap-3"><p className="text-sm font-semibold text-emerald-200">{selectedBundle.name}</p><span className="text-xs font-medium text-emerald-300">{locale === 'pt' ? 'Bundle aplicado' : 'Bundle applied'}</span></div>
-                          <p className="mt-1 text-xs text-zinc-400">{locale === 'pt' ? 'Preço normal' : 'Regular price'}: <span className="line-through">{regularServiceTotalPrice.toFixed(2)} €</span> · <span className="font-semibold text-emerald-200">{locale === 'pt' ? 'Poupa' : 'Save'} {bundleSavings.toFixed(2)} €</span></p>
+                          <p className="mt-1 text-xs text-zinc-400">{locale === 'pt' ? 'Preço normal' : 'Regular price'}: <span className="line-through">{formattedRegularServicePrice}</span> · <span className="font-semibold text-emerald-200">{locale === 'pt' ? 'Poupa' : 'Save'} {formattedBundleSavings}</span></p>
                         </div>
                       ) : null}
                     </div>
