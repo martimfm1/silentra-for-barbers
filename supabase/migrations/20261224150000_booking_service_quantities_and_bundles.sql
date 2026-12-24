@@ -37,8 +37,8 @@ declare
 begin
   if p_barbershop_id is null or p_appointment_id is null
     or pg_catalog.jsonb_typeof(p_service_quantities) <> 'object'
-    or pg_catalog.jsonb_object_length(p_service_quantities) < 1
-    or pg_catalog.jsonb_object_length(p_service_quantities) > 10 then
+    or (select count(*) from pg_catalog.jsonb_object_keys(p_service_quantities)) < 1
+    or (select count(*) from pg_catalog.jsonb_object_keys(p_service_quantities)) > 10 then
     raise exception using errcode = '22023', message = 'BOOKING_SERVICE_QUANTITIES_INVALID';
   end if;
 
@@ -62,7 +62,7 @@ begin
   from public.appointment_service_items item
   where item.barbershop_id = p_barbershop_id
     and item.appointment_id = p_appointment_id;
-  if v_item_count <> pg_catalog.jsonb_object_length(p_service_quantities)
+  if v_item_count <> (select count(*) from pg_catalog.jsonb_object_keys(p_service_quantities))
     or exists (
       select 1
       from public.appointment_service_items item
