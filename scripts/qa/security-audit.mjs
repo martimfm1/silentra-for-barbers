@@ -409,8 +409,8 @@ const requestValidationChecks = [
   {
     file: 'app/api/loyalty/rewards/route.ts',
     markers: [
-      "allowedKeys: [ 'name', 'description', 'points_cost', 'pointsCost', 'reward_type', 'reward_value', 'active',",
-      "allowedKeys: [ 'id', 'name', 'description', 'points_cost', 'pointsCost', 'reward_type', 'reward_value', 'active',",
+      "allowedKeys: [ 'name', 'description', 'points_cost', 'pointsCost', 'reward_type', 'reward_value', 'active' ]",
+      "allowedKeys: [ 'id', 'name', 'description', 'points_cost', 'pointsCost', 'reward_type', 'reward_value', 'active' ]",
       ".eq('barbershop_id', barbershopId)",
       'REWARD_TYPES.has',
     ],
@@ -722,7 +722,7 @@ const requestValidationChecks = [
     markers: [
       'readJsonObject(request',
       "'points_per_euro',",
-      "'referralPoints',",
+      "'referralPoints']",
       "typeof body.enabled !== 'boolean'",
       ".eq('barbershop_id', barbershopId)",
     ],
@@ -1068,7 +1068,7 @@ const routeSecurityChecks = [
   },
   {
     file: 'app/api/messages/birthdays/route.ts',
-    markers: ['requireModuleContext(', "'marketing',", 'request,'],
+    markers: ['requireModuleContext(', "'marketing',", 'request)'],
     label:
       'Birthday campaign management passes request identity to the MFA-aware module guard',
   },
