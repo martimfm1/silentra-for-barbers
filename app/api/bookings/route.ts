@@ -1139,6 +1139,7 @@ async function POST__unobserved(request: Request) {
                 serviceQuantities: normalizedServiceQuantities,
                 bundleId: selectedBundle?.id ?? null,
                 bundlePrice: selectedBundle?.price ?? null,
+                bundleServiceIds: selectedBundle?.serviceIds ?? null,
                 date: bookingDate,
                 slot: bookingTime,
                 professionalId: normalizedProfessionalId,
@@ -1169,6 +1170,7 @@ async function POST__unobserved(request: Request) {
       p_status: bookingStatus,
       p_customer_note: normalizedCustomerNote || null,
       p_service_quantities: normalizedServiceQuantities,
+      p_bundle_service_ids: selectedBundle?.serviceIds ?? null,
       p_bundle_price: selectedBundle?.price ?? null,
       p_bundle_id: selectedBundle?.id ?? null,
       p_prepayment_amount:
