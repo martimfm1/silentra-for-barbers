@@ -411,10 +411,10 @@ export function SiteNavbar() {
       >
         <motion.div
           className={cn(
-            'glassmorphism mx-auto flex h-[4.25rem] w-full max-w-7xl items-center rounded-2xl border px-2 shadow-2xl backdrop-blur-2xl',
+            'glassmorphism mx-auto flex h-[4.5rem] w-full max-w-7xl items-center rounded-[1.35rem] border border-white/[0.09] bg-zinc-950/75 px-2 shadow-[0_16px_48px_rgba(0,0,0,0.28)] backdrop-blur-2xl',
             isScrolled
-              ? 'border-white/15 bg-zinc-950/82 shadow-black/30'
-              : 'border-white/10 bg-zinc-950/62 shadow-black/20',
+              ? 'border-emerald-400/15 bg-zinc-950/90 shadow-black/35'
+              : 'border-white/[0.08] bg-zinc-950/78 shadow-black/25',
           )}
           animate={{
             borderRadius: isScrolled ? 18 : 22,
@@ -676,7 +676,7 @@ export function SiteNavbar() {
               transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] },
             }}
             transition={NAVBAR_TRANSITION}
-            className="fixed inset-0 z-[250] flex h-[100dvh] min-h-0 w-full flex-col overflow-hidden bg-zinc-950 px-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-[calc(env(safe-area-inset-top)+1.25rem)] text-zinc-50 sm:px-8"
+            className="fixed inset-0 z-[250] flex h-[100dvh] min-h-0 w-screen flex-col overflow-hidden bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.13),transparent_46%),linear-gradient(180deg,#09090b_0%,#101113_100%)] px-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-[calc(env(safe-area-inset-top)+1.25rem)] text-zinc-50 backdrop-blur-2xl sm:px-8"
             role="dialog"
             aria-modal="true"
             aria-label={t('dashboard.mainNavigation', {
@@ -684,12 +684,12 @@ export function SiteNavbar() {
             })}
           >
             <div className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto overscroll-contain touch-pan-y [-webkit-overflow-scrolling:touch]">
-              <div className="mb-5 flex shrink-0 items-center justify-between gap-4 border-b border-white/10 pb-5 sm:mb-8">
+              <div className="mb-6 flex shrink-0 items-center justify-between gap-4 border-b border-white/[0.08] pb-6 sm:mb-9">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-emerald-400/80">
                     Silentra
                   </p>
-                  <p className="mt-1 text-sm text-zinc-400">
+                  <p className="mt-1.5 text-sm text-zinc-400">
                     {user
                       ? `${firstName} · ${roleLabel}`
                       : locale === 'pt'
@@ -712,7 +712,7 @@ export function SiteNavbar() {
                 aria-label={
                   locale === 'pt' ? 'Navegação móvel' : 'Mobile navigation'
                 }
-                className="grid flex-1 content-stretch gap-2 sm:gap-3"
+                className="mx-auto grid w-full max-w-2xl content-start gap-2.5 sm:gap-3"
               >
                 {links.map((link, index) => {
                   const active = isActive(link.href);
@@ -727,35 +727,35 @@ export function SiteNavbar() {
                           : undefined
                       }
                       className={cn(
-                        'group flex min-h-[clamp(3.75rem,10dvh,5.5rem)] w-full items-center rounded-2xl border px-4 font-heading text-xl font-semibold tracking-tight transition-[background-color,border-color,color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/25 sm:px-5 sm:text-2xl',
+                        'group flex min-h-[clamp(4rem,9dvh,5.25rem)] w-full items-center rounded-2xl border px-4 font-heading text-lg font-semibold tracking-tight transition-[background-color,border-color,color,transform] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 sm:px-5 sm:text-xl',
                         active
-                          ? 'border-white/12 bg-white/[0.07] text-white'
-                          : 'border-transparent text-zinc-300 hover:border-white/8 hover:bg-white/[0.04] hover:text-white',
+                          ? 'border-emerald-400/25 bg-emerald-400/[0.09] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]'
+                          : 'border-white/[0.055] bg-white/[0.018] text-zinc-300 hover:border-white/[0.12] hover:bg-white/[0.045] hover:text-white',
                       )}
                     >
-                      <span className="mr-4 flex size-7 shrink-0 items-center justify-center rounded-lg border border-white/8 bg-white/[0.03] text-xs font-medium text-zinc-500 transition-colors group-hover:text-zinc-300 sm:size-8">
+                      <span className="mr-4 flex size-8 shrink-0 items-center justify-center rounded-xl border border-white/[0.07] bg-white/[0.025] text-[10px] font-semibold tracking-wide text-zinc-500 transition-colors group-hover:text-zinc-300 sm:size-9">
                         {String(index + 1).padStart(2, '0')}
                       </span>
                       <span className="min-w-0 truncate">{link.label}</span>
                       {active ? (
                         <span
                           aria-hidden="true"
-                          className="ml-auto size-2 rounded-full bg-white/80"
+                          className="ml-auto size-2 rounded-full bg-emerald-300 shadow-[0_0_12px_rgba(110,231,183,0.65)]"
                         />
                       ) : null}
                     </Link>
                   );
                 })}
               </nav>
-              <div className="my-4 flex shrink-0 justify-start">
+              <div className="my-5 flex shrink-0 justify-start border-t border-white/[0.07] pt-4">
                 <PwaInstallButton locale={locale === 'en' ? 'en' : 'pt'} />
               </div>
               {!loading && !user ? (
-                <div className="mt-auto grid shrink-0 gap-2 border-t border-white/10 pt-5 sm:flex sm:items-center sm:justify-end">
+                <div className="mt-auto grid shrink-0 gap-2 border-t border-white/[0.08] pt-5 sm:flex sm:items-center sm:justify-end">
                   <Button
                     asChild
                     variant="ghost"
-                    className="min-h-12 rounded-xl justify-center text-zinc-300 hover:bg-white/[0.06] hover:text-white sm:min-w-40"
+                    className="min-h-12 justify-center rounded-xl text-zinc-300 transition-colors hover:bg-white/[0.06] hover:text-white sm:min-w-40"
                   >
                     <Link href="/my-bookings" onClick={() => setOpen(false)}>
                       {t('nav.manageBookings', {
@@ -766,7 +766,7 @@ export function SiteNavbar() {
                   <Button
                     asChild
                     variant="outline"
-                    className="min-h-12 rounded-xl border-white/15 bg-white/[0.05] text-white hover:border-white/25 hover:bg-white/[0.09] sm:min-w-40"
+                    className="min-h-12 rounded-xl border-emerald-400/25 bg-emerald-400 text-zinc-950 shadow-[0_8px_24px_rgba(16,185,129,0.18)] hover:border-emerald-300 hover:bg-emerald-300 sm:min-w-40"
                   >
                     <Link href="/login" onClick={() => setOpen(false)}>
                       {t('nav.signIn', { defaultValue: 'Entrar' })}
