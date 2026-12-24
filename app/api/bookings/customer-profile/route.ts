@@ -146,6 +146,10 @@ async function POST__unobserved(request: Request) {
         'lookupToken',
         'serviceId',
         'serviceIds',
+        'serviceQuantities',
+        'bundleId',
+        'bundlePrice',
+        'bundleServiceIds',
         'email',
         'phone',
       ],
@@ -203,6 +207,20 @@ async function POST__unobserved(request: Request) {
           serviceIds.filter((id): id is string => typeof id === 'string'),
         ),
       ];
+      const rawQuantities = payload.serviceQuantities && typeof payload.serviceQuantities === 'object' && !Array.isArray(payload.serviceQuantities)
+        ? payload.serviceQuantities as Record<string, unknown>
+        : {};
+      const quantities: Record<string, number> = {};
+      for (const id of normalizedServiceIds) {
+        const quantity = rawQuantities[id] ?? 1;
+        if (!Number.isInteger(quantity) || Number(quantity) < 1 || Number(quantity) > 5)
+          return NextResponse.json({ success: false, error: 'Quantidade de serviço inválida.' }, { status: 400 });
+        quantities[id] = Number(quantity);
+      }
+      const totalQuantity = Object.values(quantities).reduce((sum, quantity) => sum + quantity, 0);
+      const bundleId = typeof payload.bundleId === 'string' ? payload.bundleId : null;
+      const bundlePrice = typeof payload.bundlePrice === 'number' ? payload.bundlePrice : null;
+      const submittedBundleServiceIds = Array.isArray(payload.bundleServiceIds) ? payload.bundleServiceIds.filter((id): id is string => typeof id === 'string') : [];
       const email = normalizeText(payload.email, 254)?.toLowerCase() ?? '';
       const phone = normalizeText(payload.phone, 30) ?? '';
       if (
@@ -210,6 +228,9 @@ async function POST__unobserved(request: Request) {
         normalizedServiceIds.length > 10 ||
         normalizedServiceIds.some((id) => !UUID_PATTERN.test(id)) ||
         normalizedServiceIds.length !== serviceIds.length ||
+        totalQuantity < 1 || totalQuantity > 10 ||
+        Object.keys(rawQuantities).some((id) => !normalizedServiceIds.includes(id)) ||
+        (bundleId && (!UUID_PATTERN.test(bundleId) || !Number.isFinite(bundlePrice) || !submittedBundleServiceIds.length || submittedBundleServiceIds.some((id) => !normalizedServiceIds.includes(id)))) ||
         !EMAIL_PATTERN.test(email) ||
         phone.replace(/\D/g, '').length < 7
       ) {
@@ -324,9 +345,33 @@ async function POST__unobserved(request: Request) {
               { status: 409 },
             );
         }
-        amountCents += serviceAmountCents;
+        amountCents += serviceAmountCents * quantities[service.id];
       }
 
+      if (bundleId) {
+        const { data: bundle, error: bundleError } = await admin
+          .from('service_bundles')
+          .select('id,service_ids,price,is_active')
+          .eq('id', bundleId)
+          .eq('barbershop_id', shop.barbershop_id)
+          .eq('is_active', true)
+          .maybeSingle();
+        const configuredIds = (bundle as any)?.service_ids ?? [];
+        const bundleCount = configuredIds.length
+          ? Math.min(...configuredIds.map((id: string) => quantities[id] ?? 0))
+          : 0;
+        const regularBundleCents = configuredIds.reduce((sum: number, id: string) => {
+          const item = (services ?? []).find((service: any) => service.id === id);
+          return sum + Math.round(Number(item?.price ?? 0) * 100);
+        }, 0);
+        const regularTotalCents = (services ?? []).reduce((sum: number, item: any) => sum + Math.round(Number(item.price ?? 0) * 100) * quantities[item.id], 0);
+        if (bundleError || !bundle || Number(bundle.price) !== bundlePrice ||
+          configuredIds.length < 2 || configuredIds.some((id: string) => !submittedBundleServiceIds.includes(id)) ||
+          bundleCount < 1 || regularBundleCents <= Math.round(Number(bundle.price) * 100))
+          return NextResponse.json({ success: false, error: 'Bundle indisponível.' }, { status: 409 });
+        const discountedTotalCents = regularTotalCents - bundleCount * (regularBundleCents - Math.round(Number(bundle.price) * 100));
+        amountCents = regularTotalCents > 0 ? Math.round(amountCents * discountedTotalCents / regularTotalCents) : amountCents;
+      }
       return NextResponse.json(
         {
           success: true,
