@@ -782,7 +782,7 @@ function markerMatchesSource(source, marker) {
       }
     }
 
-    if (/[)\\]}]/.test(character)) pattern += '\\s*,?';
+    if (/[)\\]}]/.test(character)) pattern += ',?\\s*';
     pattern += escape(character);
   }
 
