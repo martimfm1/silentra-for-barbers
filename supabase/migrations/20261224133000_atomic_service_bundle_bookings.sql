@@ -103,7 +103,24 @@ begin
     p_status, p_prepayment_amount
   );
 
-  if coalesce((v_result ->> 'replayed')::boolean, false) = false then
+  if coalesce((v_result ->> 'replayed')::boolean, false) = true then
+    -- The base idempotency RPC caches its response before this wrapper applies
+    -- the bundle discount. On replay, return the persisted appointment row so
+    -- the response reflects the discounted total rather than the stale cache.
+    v_appointment_id := (v_result -> 'appointment' ->> 'id')::uuid;
+    select * into v_appointment
+    from public.appointments appointment
+    where appointment.id = v_appointment_id
+      and appointment.barbershop_id = p_barbershop_id;
+    if not found then
+      raise exception using errcode = '22023', message = 'IDEMPOTENT_BOOKING_NO_LONGER_AVAILABLE';
+    end if;
+    v_result := pg_catalog.jsonb_set(
+      v_result,
+      '{appointment}',
+      pg_catalog.to_jsonb(v_appointment)
+    );
+  else
     perform 1
     from public.service_bundles bundle
     where bundle.id = p_bundle_id
