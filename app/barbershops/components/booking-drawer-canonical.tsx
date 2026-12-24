@@ -1269,6 +1269,8 @@ export function BookingDrawerCanonical({
       selectedServiceIds.join(','),
       JSON.stringify(serviceQuantities),
       selectedBundle?.id ?? '',
+      selectedBundle?.price ?? '',
+      selectedBundle?.serviceIds.join(',') ?? '',
       normalizedEmail,
       normalizedPhone.replace(/\D/g, ''),
     ].join('|');
