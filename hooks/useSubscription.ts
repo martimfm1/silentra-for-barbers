@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { hasActivePaidSubscription } from '@/lib/billing/plan-access';
+import { captureProductEvent } from '@/lib/observability/posthog';
 
 export interface SubscriptionData {
   id: string;
@@ -223,6 +224,7 @@ export function useSubscription() {
       priceId: string;
       plan?: 'pro' | 'enterprise';
     }) => {
+      captureProductEvent('checkout_started', { plan_name: requestedPlan });
       router.push(
         `/checkout?priceId=${encodeURIComponent(priceId)}&plan=${requestedPlan}`,
       );
