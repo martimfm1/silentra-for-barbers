@@ -30,6 +30,15 @@ async function createRequestClient(request: Request) {
 }
 
 function inviteErrorResponse(error: { code?: string; message?: string }) {
+  if (error.message === 'TEAM_INVITES_REQUIRE_PAID_PLAN') {
+    return NextResponse.json(
+      {
+        error: 'A gestão de convites está disponível nos planos pagos.',
+        code: 'PLAN_RESTRICTED',
+      },
+      { status: 403 },
+    );
+  }
   if (error.code === '42501') {
     return NextResponse.json(
       { error: 'Apenas o proprietário ou administrador pode gerir convites.' },
