@@ -43,11 +43,36 @@ revoke all on table public.service_bundles from public, anon, authenticated;
 grant select, insert, update, delete on table public.service_bundles to authenticated;
 grant all on table public.service_bundles to service_role;
 drop policy if exists service_bundles_tenant_read on public.service_bundles;
-create policy service_bundles_tenant_read on public.service_bundles for select to authenticated using (barbershop_id = public.current_barbershop_id());
+create policy service_bundles_tenant_read on public.service_bundles
+  for select to authenticated
+  using (
+    barbershop_id = public.current_barbershop_id()
+    and private.has_barbershop_permission(barbershop_id, array['services']::text[])
+  );
 drop policy if exists service_bundles_tenant_insert on public.service_bundles;
 create policy service_bundles_tenant_insert on public.service_bundles for insert to authenticated with check (barbershop_id = public.current_barbershop_id());
 drop policy if exists service_bundles_tenant_update on public.service_bundles;
 create policy service_bundles_tenant_update on public.service_bundles for update to authenticated using (barbershop_id = public.current_barbershop_id()) with check (barbershop_id = public.current_barbershop_id());
 drop policy if exists service_bundles_tenant_delete on public.service_bundles;
-create policy service_bundles_tenant_delete on public.service_bundles for delete to authenticated using (barbershop_id = public.current_barbershop_id());
+create policy service_bundles_tenant_delete on public.service_bundles for delete to authenticated
+  using (
+    barbershop_id = public.current_barbershop_id()
+    and private.has_barbershop_permission(barbershop_id, array['services']::text[])
+  );
+
+-- Restrictive policies prevent a permissive tenant policy from bypassing the
+-- existing module-level write authorization model.
+drop policy if exists service_bundles_member_insert_guard on public.service_bundles;
+create policy service_bundles_member_insert_guard on public.service_bundles
+  as restrictive for insert to authenticated
+  with check (private.has_barbershop_permission(barbershop_id, array['services']::text[]));
+drop policy if exists service_bundles_member_update_guard on public.service_bundles;
+create policy service_bundles_member_update_guard on public.service_bundles
+  as restrictive for update to authenticated
+  using (private.has_barbershop_permission(barbershop_id, array['services']::text[]))
+  with check (private.has_barbershop_permission(barbershop_id, array['services']::text[]));
+drop policy if exists service_bundles_member_delete_guard on public.service_bundles;
+create policy service_bundles_member_delete_guard on public.service_bundles
+  as restrictive for delete to authenticated
+  using (private.has_barbershop_permission(barbershop_id, array['services']::text[]));
 commit;
