@@ -1096,7 +1096,7 @@ async function POST__unobserved(request: Request) {
               : 'create_multi_service_booking_for_integration_atomic',
             {
               ...multiServiceBookingArgs,
-              ...(selectedBundle ? { p_bundle_id: selectedBundle.id } : {}),
+              ...(selectedBundle ? { p_bundle_price: selectedBundle.price, p_bundle_id: selectedBundle.id } : {}),
               p_integration_id: integrationId,
               p_idempotency_key: integrationIdempotencyKey,
               p_request_hash: requestFingerprint,
@@ -1106,7 +1106,7 @@ async function POST__unobserved(request: Request) {
         : selectedBundle
           ? await (admin as any).rpc(
               'create_multi_service_booking_with_bundle_atomic',
-              { ...multiServiceBookingArgs, p_bundle_id: selectedBundle.id },
+              { ...multiServiceBookingArgs, p_bundle_price: selectedBundle.price, p_bundle_id: selectedBundle.id },
             )
           : await (admin as any).rpc(
               'create_multi_service_booking_atomic',
