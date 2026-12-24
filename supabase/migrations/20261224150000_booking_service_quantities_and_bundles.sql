@@ -312,9 +312,6 @@ revoke all on function public.create_multi_service_booking_for_integration_with_
 ) from public, anon, authenticated;
 grant execute on function public.create_multi_service_booking_for_integration_with_quantities_atomic(
   uuid,uuid,text,uuid,uuid,uuid,uuid[],uuid,uuid,timestamptz,integer,integer,text,text,text,date,text,text,numeric,jsonb,numeric,uuid
-) from public, anon, authenticated;
-grant execute on function public.create_multi_service_booking_for_integration_with_quantities_atomic(
-  uuid,uuid,text,uuid,uuid,uuid,uuid[],uuid,uuid,timestamptz,integer,integer,text,text,text,date,text,text,numeric,jsonb,numeric,uuid
 ) to service_role;
 
 notify pgrst, 'reload schema';
