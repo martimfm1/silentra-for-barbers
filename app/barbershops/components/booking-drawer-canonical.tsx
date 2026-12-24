@@ -1266,6 +1266,8 @@ export function BookingDrawerCanonical({
     const lookupKey = [
       shop.id,
       selectedServiceIds.join(','),
+      JSON.stringify(serviceQuantities),
+      selectedBundle?.id ?? '',
       normalizedEmail,
       normalizedPhone.replace(/\D/g, ''),
     ].join('|');
@@ -1282,6 +1284,7 @@ export function BookingDrawerCanonical({
           shopId: shop.id,
           serviceIds: selectedServiceIds,
           serviceQuantities,
+          ...(selectedBundle ? { bundleId: selectedBundle.id, bundlePrice: selectedBundle.price, bundleServiceIds: selectedBundle.serviceIds } : {}),
           email: normalizedEmail,
           phone: normalizedPhone,
         }),
