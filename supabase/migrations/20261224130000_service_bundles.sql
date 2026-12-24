@@ -37,6 +37,7 @@ end; $$;
 drop trigger if exists service_bundles_validate on public.service_bundles;
 create trigger service_bundles_validate before insert or update on public.service_bundles
 for each row execute function private.normalize_and_validate_service_bundle();
+revoke all on function private.normalize_and_validate_service_bundle() from public, anon, authenticated;
 alter table public.service_bundles enable row level security;
 revoke all on table public.service_bundles from public, anon, authenticated;
 grant select, insert, update, delete on table public.service_bundles to authenticated;
