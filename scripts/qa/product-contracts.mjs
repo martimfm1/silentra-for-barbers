@@ -1936,6 +1936,13 @@ const checks = [
       source.includes('GROUP_BOOKING_IDEMPOTENCY_CONFLICT') &&
       source.includes('private.has_barbershop_permission'),
   },
+  {
+    name: 'Public Pro booking is single-customer and uses the standard booking API',
+    file: 'app/barbershops/components/booking-drawer-canonical.tsx',
+    test: (source) =>
+      source.includes("'/api/bookings'") &&
+      !/guest|accompanied|companion|groupBooking|group_booking/i.test(source),
+  },
 ];
 let failed = 0;
 for (const check of checks) {
