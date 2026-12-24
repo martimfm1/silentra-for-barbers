@@ -2272,15 +2272,15 @@ export function BookingDrawerCanonical({
                               aria-label={locale === 'pt' ? `Remover uma unidade de ${item.name}` : `Remove one ${item.name}`}
                               disabled={quantity === 0 || (serviceQuantityTotal === 1 && quantity === 1)}
                               onClick={() => updateServiceQuantity(item.id, quantity - 1)}
-                              className="flex size-9 items-center justify-center rounded-lg border border-white/15 bg-black/10 text-base font-semibold text-current transition hover:bg-black/20 disabled:cursor-not-allowed disabled:opacity-30"
+                              className={`flex size-9 items-center justify-center rounded-lg border text-base font-semibold transition disabled:cursor-not-allowed disabled:opacity-30 ${appearance === 'agenda' ? 'border-[#d7d7d1] bg-white text-[#292929] hover:bg-[#f4f4f0]' : 'border-white/15 bg-black/10 text-current hover:bg-black/20'}`}
                             >−</button>
-                            <span className="min-w-5 text-center text-sm font-semibold tabular-nums">{quantity}</span>
+                            <span className={`min-w-5 text-center text-sm font-semibold tabular-nums ${appearance === 'agenda' ? 'text-[#292929]' : 'text-zinc-100'}`}>{quantity}</span>
                             <button
                               type="button"
                               aria-label={locale === 'pt' ? `Adicionar uma unidade de ${item.name}` : `Add one ${item.name}`}
                               disabled={quantity >= 5 || serviceQuantityTotal >= 10}
                               onClick={() => updateServiceQuantity(item.id, quantity + 1)}
-                              className="flex size-9 items-center justify-center rounded-lg border border-emerald-400/30 bg-emerald-400/10 text-base font-semibold text-emerald-200 transition hover:bg-emerald-400/20 disabled:cursor-not-allowed disabled:opacity-30"
+                              className={`flex size-9 items-center justify-center rounded-lg border text-base font-semibold transition disabled:cursor-not-allowed disabled:opacity-30 ${appearance === 'agenda' ? 'border-emerald-700/25 bg-emerald-700/10 text-emerald-800 hover:bg-emerald-700/15' : 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200 hover:bg-emerald-400/20'}`}
                             >+</button>
                           </div>
                         </div>
