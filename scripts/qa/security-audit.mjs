@@ -532,7 +532,7 @@ const requestValidationChecks = [
       'async function getAuthorizedAppointment( request: Request, appointmentId: string, )',
       'getPortalSession(request)',
       'ownsAppointment',
-      'getAuthorizedAppointment( request, appointmentId,',
+      'getAuthorizedAppointment(request, appointmentId)',
       ".eq('id', appointment.id)",
       'CUSTOMER_PORTAL_CANCEL_ERROR',
       'readJsonObject(request',
@@ -750,7 +750,7 @@ const routeSecurityChecks = [
       'getAccessPlanForRequest(',
       'getCurrentUser(request)',
       'SubscriptionService.getAccessContextForUser(',
-      'permissionKeys,',
+      'permissionKeys)',
     ],
     label:
       'Request-aware plan guard supports mobile Bearer tokens without changing cookie callers',
@@ -849,7 +849,7 @@ const routeSecurityChecks = [
     file: 'app/api/notifications/email/route.ts',
     markers: [
       'getCurrentUser(request)',
-      'request,',
+      'request)',
       'requireTenantAuthorization({',
     ],
     label:
