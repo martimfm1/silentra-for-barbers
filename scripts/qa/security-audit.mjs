@@ -732,9 +732,11 @@ const requestValidationChecks = [
 
 for (const check of requestValidationChecks) {
   const source = readFileSync(check.file, 'utf8');
-  const normalizedSource = source.replace(/\s+/g, ' ').trim();
+  // Compare structural markers independent of formatting (multiline arrays,
+  // wrapped calls and trailing commas must not produce false security failures).
+  const normalizedSource = source.replace(/\s+/g, '').replace(/,\)/g, ')');
   for (const marker of check.markers) {
-    const normalizedMarker = marker.replace(/\s+/g, ' ').trim();
+    const normalizedMarker = marker.replace(/\s+/g, '').replace(/,\)/g, ')');
     if (!normalizedSource.includes(normalizedMarker)) {
       findings.push(`${check.label}: missing guard ${marker} in ${check.file}`);
     }
