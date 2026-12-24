@@ -73,6 +73,8 @@ export function initializePostHog() {
     capture_pageview: 'history_change',
     capture_pageleave: 'if_capture_pageview',
     capture_exceptions: true,
+    // Propagate PostHog session context only to same-origin backend requests.
+    tracing_headers: [window.location.hostname],
     disable_capture_url_hashes: true,
     before_send(event) {
       event.properties = sanitizeAnalyticsValue(
@@ -96,7 +98,9 @@ export function initializePostHog() {
       sampleRate: 0.2,
       maskAllInputs: true,
       maskTextClass: 'ph-mask',
-      maskTextSelector: '.ph-mask, [data-ph-mask], [data-sensitive]',
+      // Barbershop dashboards can contain customer and appointment details.
+      // Mask all rendered text by default; inputs are masked independently.
+      maskTextSelector: '*',
       blockClass: 'ph-no-capture',
       blockSelector:
         '.ph-no-capture, [data-ph-no-capture], [data-private-data]',

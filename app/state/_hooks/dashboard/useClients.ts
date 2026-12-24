@@ -7,6 +7,7 @@ import {
 import { getErrorMessage } from '@/app/dashboard/_lib/error-utils';
 import { Client } from '@/types';
 import { useLanguage } from '@/context/LanguageContext';
+import { captureProductEvent } from '@/lib/observability/posthog';
 import { useHaptics } from '@/lib/haptics';
 
 export function useClients(
@@ -48,6 +49,7 @@ export function useClients(
       };
       const { error } = await clientsService.createClient(payload);
       if (error) throw error;
+      captureProductEvent('client_created');
       haptic('success');
       toast.success('Cliente adicionado com sucesso!');
       setNewClientData({ name_complete: '', num_phone: '', email: '' });

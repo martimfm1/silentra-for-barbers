@@ -33,6 +33,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   trackBookingCompleted,
+  trackBookingStarted,
+  trackBookingStepViewed,
   trackWaitlistJoined,
 } from '@/lib/observability/booking-events';
 import { getDailySchedule } from '@/lib/scheduling/weekly-schedule';
@@ -186,6 +188,8 @@ export function BookingDrawerCanonical({
         : 'border-[#e8e7e2] bg-white/95 shadow-[0_-12px_32px_rgba(23,23,23,0.10)]'
       : 'border-white/10 bg-[#0b1210]/96 shadow-[0_-12px_32px_rgba(0,0,0,0.38)]';
   const [step, setStep] = useState<Step>(1);
+  const bookingStartedRef = useRef(false);
+  const lastTrackedStepRef = useRef<number | null>(null);
   const [dayIndex, setDayIndex] = useState(0);
   const [showAllBookingDays, setShowAllBookingDays] = useState(false);
   const initialServiceSelection = initialSelectedServiceIds?.length
@@ -368,6 +372,24 @@ export function BookingDrawerCanonical({
       void subscription.unsubscribe();
     };
   }, [isOpen, shop?.barbershop_id]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      bookingStartedRef.current = false;
+      lastTrackedStepRef.current = null;
+      return;
+    }
+
+    if (!bookingStartedRef.current) {
+      bookingStartedRef.current = true;
+      trackBookingStarted(appearance);
+    }
+
+    if (step >= 1 && step <= 4 && lastTrackedStepRef.current !== step) {
+      lastTrackedStepRef.current = step;
+      trackBookingStepViewed(appearance, step as 1 | 2 | 3 | 4);
+    }
+  }, [appearance, isOpen, step]);
 
   useEffect(() => {
     if (!isOpen) return;

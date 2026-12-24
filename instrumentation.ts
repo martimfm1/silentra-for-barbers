@@ -1,6 +1,7 @@
 import * as Sentry from '@sentry/nextjs';
 import { productionLogger } from '@/lib/observability/logger';
 import { isSentryEnabled } from '@/lib/observability/sentry';
+import { capturePostHogServerException } from '@/lib/observability/posthog-server';
 
 let handlersRegistered = false;
 
@@ -99,4 +100,10 @@ export function onRequestError(
   if (isSentryEnabled()) {
     Sentry.captureRequestError(...args);
   }
+
+  const request = args[1] instanceof Request ? args[1] : undefined;
+  const context = args[2] as
+    | { routerKind?: string; routePath?: string; routeType?: string }
+    | undefined;
+  void capturePostHogServerException(args[0], request, context);
 }
