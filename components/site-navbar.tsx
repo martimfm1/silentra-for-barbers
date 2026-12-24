@@ -656,7 +656,7 @@ export function SiteNavbar() {
                 aria-expanded={open}
                 aria-controls="site-navigation-overlay"
                 onClick={() => setOpen((current) => !current)}
-                className="size-10 rounded-xl border-white/10 bg-white/[0.04] text-zinc-100 hover:border-white/20 hover:bg-white/[0.08] active:scale-[0.98]"
+                className="size-11 rounded-xl border-emerald-400/20 bg-zinc-900 text-emerald-300 shadow-sm shadow-black/20 hover:border-emerald-400/40 hover:bg-emerald-400/10 hover:text-emerald-200 focus-visible:ring-emerald-400/50 active:scale-[0.98]"
               >
                 <MenuIcon open={open} className="size-5" />
               </Button>
@@ -676,7 +676,7 @@ export function SiteNavbar() {
               transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] },
             }}
             transition={NAVBAR_TRANSITION}
-            className="fixed inset-0 z-[250] flex h-[100dvh] min-h-0 w-screen flex-col overflow-hidden bg-[#09090b] px-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-[calc(env(safe-area-inset-top)+1.25rem)] text-zinc-50 sm:px-8"
+            className="fixed inset-0 z-[250] flex h-[100dvh] min-h-0 w-full flex-col overflow-hidden bg-zinc-950 px-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-[calc(env(safe-area-inset-top)+1.25rem)] text-zinc-50 sm:px-8"
             role="dialog"
             aria-modal="true"
             aria-label={t('dashboard.mainNavigation', {
@@ -703,7 +703,7 @@ export function SiteNavbar() {
                   aria-label={t('dashboard.closeMenu', {
                     defaultValue: 'Fechar menu',
                   })}
-                  className="flex size-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-zinc-100 transition-colors hover:bg-white/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                  className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-emerald-400/20 bg-zinc-900 text-emerald-300 transition-colors hover:border-emerald-400/40 hover:bg-emerald-400/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
                 >
                   <MenuIcon open className="size-5" />
                 </button>
