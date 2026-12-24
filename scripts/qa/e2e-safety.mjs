@@ -324,18 +324,18 @@ assert.ok(
   'E2E must cover booking conflicts and recurring-series cancellation.',
 );
 assert.ok(
-  runner.includes("page.locator('#shop-name').fill") &&
-    runner.includes(
-      "page.locator('form').filter({ has: page.locator('#first-service-name') })",
+  /page\.locator\('#shop-name'\)\.fill/.test(runner) &&
+    /page\s*\.locator\('form'\)\s*\.filter\(\{\s*has:\s*page\.locator\('#first-service-name'\)\s*\}\)/.test(
+      runner,
     ) &&
-    runner.includes("serviceForm.locator('input#first-service-name')") &&
-    runner.includes(
-      "serviceNameInput.evaluate((input) => input.type), 'text'",
+    /serviceForm\.locator\('input#first-service-name'\)/.test(runner) &&
+    /serviceNameInput\.evaluate\(\(input\)\s*=>\s*input\.type\),\s*'text'/.test(
+      runner,
     ) &&
-    runner.includes('serviceForm.locator(\'input[type="number"]\')') &&
-    runner.includes('serviceNumericInputs.nth(0)') &&
-    runner.includes('serviceNumericInputs.nth(1)') &&
-    runner.includes("page.locator('#tags').fill"),
+    /serviceForm\.locator\('input\[type="number"\]'\)/.test(runner) &&
+    /serviceNumericInputs\.nth\(0\)/.test(runner) &&
+    /serviceNumericInputs\.nth\(1\)/.test(runner) &&
+    /page\.locator\('#tags'\)\.fill/.test(runner),
   'E2E must complete the actual multi-step onboarding UI in the browser using explicitly scoped service fields.',
 );
 assert.ok(
@@ -451,7 +451,7 @@ assert.match(
 );
 assert.match(
   loginPage,
-  /disabled=\{isSubmitting \|\| !isClientReady \|\| !captchaToken\}/,
+  /disabled=\{\s*isSubmitting\s*\|\|\s*!isClientReady\s*\|\|\s*!captchaToken\s*\}/,
   'Login submission must remain disabled until client hydration and CAPTCHA verification are complete.',
 );
 assert.match(
