@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { PublicSiteNavbar } from '@/components/public-site-navbar';
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
@@ -396,6 +397,8 @@ export function SiteNavbar() {
     setPermissions([]);
     router.push('/');
   };
+
+  if (!loading && !user) return <PublicSiteNavbar />;
 
   return (
     <>
