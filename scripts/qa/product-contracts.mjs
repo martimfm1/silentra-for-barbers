@@ -874,9 +874,8 @@ const checks = [
     file: 'app/barbershops/components/booking-drawer-canonical.tsx',
     test: (source) =>
       source.includes('selectedServiceIds') &&
-      source.includes(
-        "selectedServices.map((item) => item.name).join(' + ')",
-      ) &&
+      source.includes('serviceQuantities[item.id]') &&
+      source.includes('serviceQuantityTotal') &&
       source.includes('serviceTotalDuration') &&
       source.includes('serviceTotalPrice') &&
       source.includes('serviceIds: selectedServiceIds'),
@@ -896,8 +895,8 @@ const checks = [
     test: (source) =>
       source.includes('normalizedServiceIds') &&
       source.includes('requiredPrepaymentServices') &&
-      source.includes('create_multi_service_booking_atomic') &&
-      source.includes('create_multi_service_booking_for_integration_atomic') &&
+      source.includes('create_multi_service_booking_with_quantities_atomic') &&
+      source.includes('create_multi_service_booking_for_integration_with_quantities_atomic') &&
       source.includes('p_prepayment_amount'),
   },
   {
@@ -924,10 +923,10 @@ const checks = [
     file: 'app/api/appointments/route.ts',
     test: (source) =>
       source.includes(
-        'appointment_service_items(service_id,service_name,service_price,position)',
+        'appointment_service_items(service_id,service_name,service_price,quantity,position)',
       ) &&
       source.includes(
-        "serviceItems.map((item: any) => item.service_name).join(' + ')",
+        'serviceItems.map((item: any) => item.service_name'),
       ) &&
       source.includes('appointment.service_price'),
   },
@@ -936,7 +935,7 @@ const checks = [
     file: 'app/api/customer-portal/appointments/route.ts',
     test: (source) =>
       source.includes(
-        'appointment_service_items ( service_id, service_name, service_price, duration_minutes, position )',
+        'appointment_service_items ( service_id, service_name, service_price, quantity, duration_minutes, position )',
       ) &&
       source.includes("query.set('services', item.serviceIds.join(','))") &&
       source.includes('serviceNames:'),
