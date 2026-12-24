@@ -426,9 +426,11 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
     if (segments[0] !== 'dashboard') return;
 
     const allowedSections = new Set([
-      'agenda', 'clientes', 'servicos', 'equipa', 'reviews', 'avaliacoes',
-      'relatorios', 'pos', 'inventario', 'comissoes', 'settings', 'crm',
-      'mensagens', 'waitlist', 'integracoes', 'locations', 'localizacoes',
+      'agenda', 'clients', 'clientes', 'services', 'servicos', 'team', 'equipa',
+      'reviews', 'avaliacoes', 'reports', 'relatorios', 'analytics', 'pos',
+      'inventory', 'inventario', 'commissions', 'comissoes', 'settings', 'crm',
+      'messages', 'mensagens', 'waitlist', 'integrations', 'integracoes',
+      'locations', 'localizacoes', 'enterprise',
     ]);
     const section = segments[1] ?? 'overview';
     if (section !== 'overview' && !allowedSections.has(section)) return;
