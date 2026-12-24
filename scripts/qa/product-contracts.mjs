@@ -922,7 +922,7 @@ const checks = [
   },
   {
     name: 'Public booking quantities enforce safe caps and atomic bundle allocation',
-    file: 'supabase/migrations/20261224150000_booking_service_quantities_and_bundles.sql',
+    file: 'supabase/migrations/20261224145559_booking_service_quantities_and_bundles.sql',
     test: (source) =>
       source.includes('quantity between 1 and 5') &&
       source.includes('v_quantity_total > 10') &&
