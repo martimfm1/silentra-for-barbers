@@ -158,7 +158,7 @@ export async function proxy(request: NextRequest) {
   // for normal document routes.
   if (pathname.length > 1 && pathname.endsWith('/')) {
     const canonicalUrl = request.nextUrl.clone();
-    canonicalUrl.pathname = pathname.replace(/\\/+$/, '');
+    canonicalUrl.pathname = pathname.replace(/\/+$/, '');
     return NextResponse.redirect(canonicalUrl, 308);
   }
 
