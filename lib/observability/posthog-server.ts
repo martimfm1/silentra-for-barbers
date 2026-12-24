@@ -18,7 +18,7 @@ function redactText(value: string) {
   return SENSITIVE_TEXT_PATTERNS.reduce(
     (safe, pattern) => safe.replace(pattern, '[redacted]'),
     value,
-  ).slice(0, 1000);
+  ).replace(/https?:\\/\\/[^\\s]+/gi, '[redacted-url]').slice(0, 1000);
 }
 
 function safePath(value: string | undefined) {
@@ -41,9 +41,7 @@ function hasAnalyticsConsent(request: Request) {
 
   try {
     return (
-      parseCookieConsent(
-        decodeURIComponent(stored.slice(COOKIE_CONSENT_COOKIE.length + 1)),
-      )?.analytics === true
+      parseCookieConsent(stored.slice(COOKIE_CONSENT_COOKIE.length + 1))?.analytics === true
     );
   } catch {
     return false;
@@ -62,7 +60,7 @@ function toException(error: unknown) {
         platform: 'custom',
         lang: 'javascript',
         function: (match[1] || '<anonymous>').slice(0, 160),
-        filename: match[2].replace(/^file:\/\//, '').slice(0, 300),
+        filename: redactText(match[2].replace(/^file:\/\//, '')).slice(0, 300),
         lineno: Number(match[3]),
         colno: Number(match[4]),
         in_app: match[2].includes('/app/') || match[2].includes('/lib/'),
