@@ -65,7 +65,7 @@ async function GET__unobserved(request: Request) {
   const appointmentQuery = admin
     .from('appointments')
     .select(
-      'id,barbershop_id,professional_id,service_id,date_hour,status,service_price,services(name),professionals(name),appointment_service_items(service_name,position)',
+      'id,barbershop_id,professional_id,service_id,date_hour,status,service_price,services(name),professionals(name),appointment_service_items(service_name,quantity,position)',
     )
     .order('date_hour', { ascending: false })
     .limit(500);
@@ -77,7 +77,7 @@ async function GET__unobserved(request: Request) {
           admin
             .from('appointments')
             .select(
-              'id,barbershop_id,professional_id,service_id,date_hour,status,service_price,services(name),professionals(name),appointment_service_items(service_name,position)',
+              'id,barbershop_id,professional_id,service_id,date_hour,status,service_price,services(name),professionals(name),appointment_service_items(service_name,quantity,position)',
             )
             .in('client_id', clientIds)
             .order('date_hour', { ascending: false })
@@ -157,7 +157,7 @@ async function GET__unobserved(request: Request) {
   const serviceCounts = new Map<string, number>();
   for (const appointment of completed) {
     const names = (appointment.appointment_service_items ?? [])
-      .map((item: any) => item.service_name)
+       .map((item: any) => `${item.service_name}${Number(item.quantity ?? 1) > 1 ? ` × ${item.quantity}` : ''}`)
       .filter(Boolean);
     const serviceNames = names.length
       ? names
