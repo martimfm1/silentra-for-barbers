@@ -889,10 +889,14 @@ export function BookingDrawerCanonical({
             : null,
         );
         const availableServiceIds = new Set(loadedServices.map((item) => item.id));
-        setSelectedServiceIds((current) => current.filter((id) => availableServiceIds.has(id)));
-        setServiceQuantities((current) => Object.fromEntries(
-          Object.entries(current).filter(([id]) => availableServiceIds.has(id)),
-        ));
+        setSelectedServiceIds((current) => {
+          const next = current.filter((id) => availableServiceIds.has(id));
+          return next.length === current.length ? current : next;
+        });
+        setServiceQuantities((current) => {
+          const nextEntries = Object.entries(current).filter(([id]) => availableServiceIds.has(id));
+          return nextEntries.length === Object.keys(current).length ? current : Object.fromEntries(nextEntries);
+        });
         setProfessionals(loadedProfessionals);
         const requestedProfessional = selectedProfessionalId
           ? loadedProfessionals.find(
