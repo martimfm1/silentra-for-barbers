@@ -420,8 +420,13 @@ begin
 
     if p_bundle_service_ids is null
       or pg_catalog.cardinality(p_bundle_service_ids) <> pg_catalog.cardinality(v_bundle.service_ids)
-      or (select array_agg(item order by item) from pg_catalog.unnest(p_bundle_service_ids) item)
-        is distinct from (select array_agg(item order by item) from pg_catalog.unnest(v_bundle.service_ids) item) then
+      or (
+        select array_agg(supplied.service_id order by supplied.service_id)
+        from pg_catalog.unnest(p_bundle_service_ids) as supplied(service_id)
+      ) is distinct from (
+        select array_agg(configured.service_id order by configured.service_id)
+        from pg_catalog.unnest(v_bundle.service_ids) as configured(service_id)
+      ) then
       raise exception using errcode = '22023', message = 'SERVICE_BUNDLE_CHANGED';
     end if;
 
