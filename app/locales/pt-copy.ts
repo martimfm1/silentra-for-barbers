@@ -1005,9 +1005,9 @@ export const ptCopy = {
     namePlaceholder: 'Ex.: João Silva',
     commission: 'Comissão',
     add: 'Adicionar',
-    freeBarberConfigured: 'O teu perfil profissional já está configurado.',
+    freeBarberConfigured: 'O teu barbeiro gratuito já está configurado.',
     upgradeHint:
-      'Podes editar o teu perfil. Para adicionar outros profissionais ou alterar a comissão, escolhe um plano superior.',
+      'Para adicionar mais profissionais ou alterar a comissão, escolhe um plano superior.',
     viewPlans: 'Ver planos',
     emptyTitle: 'A equipa ainda está vazia.',
     emptyDescription:
