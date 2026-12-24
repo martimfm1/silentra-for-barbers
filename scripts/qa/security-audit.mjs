@@ -738,6 +738,7 @@ for (const check of requestValidationChecks) {
   const normalizeCodeWhitespace = (value) =>
     value
       .replace(/\s*([()[\]{},])\s*/g, '$1')
+      .replace(/,([)\]}])/g, '$1')
       .replace(/\s+/g, ' ')
       .trim();
   const normalizedSource = normalizeCodeWhitespace(source);
