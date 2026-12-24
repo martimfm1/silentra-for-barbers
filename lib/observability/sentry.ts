@@ -1,10 +1,31 @@
 import * as Sentry from '@sentry/nextjs';
+import {
+  COOKIE_CONSENT_COOKIE,
+  parseCookieConsent,
+} from '@/lib/privacy/cookie-consent';
 
 let sentryInitialized = false;
 let sentryAnalyticsConsent = false;
 
 const IGNORED_ERROR_PATTERN =
   /ResizeObserver loop limit exceeded|ResizeObserver loop completed with undelivered notifications|ERR_BLOCKED_BY_CLIENT|chrome-extension:\/\/|moz-extension:\/\/|safari-web-extension:\/\/|extension:\/\//i;
+
+function eventHasAnalyticsConsent(event: Sentry.Event) {
+  const cookieHeader = Object.entries(event.request?.headers ?? {}).find(
+    ([key, value]) => key.toLowerCase() === 'cookie' && typeof value === 'string',
+  )?.[1];
+  if (typeof cookieHeader !== 'string') return false;
+
+  const consentCookie = cookieHeader
+    .split(';')
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${COOKIE_CONSENT_COOKIE}=`));
+
+  return (
+    parseCookieConsent(consentCookie?.slice(COOKIE_CONSENT_COOKIE.length + 1))
+      ?.analytics === true
+  );
+}
 
 function isIrrelevantBrowserError(event: Sentry.Event) {
   const exceptionText = (event.exception?.values ?? [])
@@ -152,6 +173,7 @@ export function initializeSentry(dsn: string | undefined) {
     ],
     beforeSend(event) {
       if (typeof window !== 'undefined' && !sentryAnalyticsConsent) return null;
+      if (typeof window === 'undefined' && !eventHasAnalyticsConsent(event)) return null;
       if (isIrrelevantBrowserError(event)) return null;
       return removeSensitiveRequestData(event);
     },
