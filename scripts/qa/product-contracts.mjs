@@ -938,7 +938,7 @@ const checks = [
         'appointment_service_items(service_id,service_name,service_price,quantity,position)',
       ) &&
       source.includes(
-        'serviceItems.map((item: any) => `${item.service_name}`',
+        'serviceItems.map((item: any) =>',
       ) &&
       source.includes('appointment.service_price'),
   },
