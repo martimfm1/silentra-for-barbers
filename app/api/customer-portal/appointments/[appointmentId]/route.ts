@@ -157,7 +157,8 @@ async function getAvailability(
   const serviceItems = (appointment.appointment_service_items ?? [])
     .slice()
     .sort((a: any, b: any) => a.position - b.position);
-  const isMultiService = serviceItems.length > 1 || serviceItems.some((item: any) => Number(item.quantity ?? 1) > 1);
+  const isMultiService = serviceItems.length > 1;
+  const hasMultipleServiceUnits = isMultiService || serviceItems.some((item: any) => Number(item.quantity ?? 1) > 1);
   const serviceIds = serviceItems.map((item: any) => item.service_id);
   if (professionalId && isMultiService) {
     const { data: assignments, error: assignmentsError } = await admin
@@ -203,7 +204,7 @@ async function getAvailability(
           ),
         )
       : Math.max(1, Math.min(1440, Number(service.duration ?? 30)));
-  const bundleBufferMinutes = isMultiService
+  const bundleBufferMinutes = serviceItems.length > 0
     ? serviceItems.reduce(
         (total: number, item: any) =>
           total + Math.max(0, Number(item.buffer_minutes ?? 0)) * Number(item.quantity ?? 1),
@@ -511,7 +512,7 @@ async function GET__unobserved(
           success: true,
           services,
           professionals,
-          multiService: serviceItems.length > 1,
+          multiService: hasMultipleServiceUnits,
           serviceIds: serviceItems.map((item: any) => item.service_id),
           serviceNames: serviceItems .map((item: any) => `${item.service_name}${Number(item.quantity ?? 1) > 1 ? ` × ${item.quantity}` : ''}`),
         },
@@ -749,7 +750,7 @@ async function PATCH__unobserved(
         : requestedProfessionalId || null;
     if (!nextServiceId) return jsonError('Seleciona um serviço válido.');
     if (
-      (appointment.appointment_service_items ?? []).length > 1 &&
+      ((appointment.appointment_service_items ?? []).length > 1 || (appointment.appointment_service_items ?? []).some((item: any) => Number(item.quantity ?? 1) > 1)) &&
       nextServiceId !== appointment.service_id
     )
       return jsonError(
