@@ -1110,7 +1110,9 @@ async function POST__unobserved(request: Request) {
       });
       if (bundleApplyError) {
         console.error('[API_BOOKING_BUNDLE_APPLY_ERROR]', bundleApplyError.code ?? 'UNKNOWN');
-        await admin.from('appointments').delete().eq('id', appointment.id).eq('barbershop_id', barbershopId);
+        if (!replayed) {
+          await admin.from('appointments').delete().eq('id', appointment.id).eq('barbershop_id', barbershopId);
+        }
         return NextResponse.json({ success: false, error: 'Não foi possível aplicar o preço do bundle. A marcação não foi concluída.' }, { status: 503 });
       }
       appointment.service_price = Number(selectedBundle.price);
