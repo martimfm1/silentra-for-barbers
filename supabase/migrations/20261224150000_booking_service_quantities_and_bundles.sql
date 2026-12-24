@@ -1,3 +1,255 @@
+-- Make the reservation guard use the server-calculated total duration, including
+-- repeated units, before the appointment is inserted.
+create or replace function public.create_multi_service_booking_atomic(
+  p_barbershop_id uuid,
+  p_location_id uuid,
+  p_service_ids uuid[],
+  p_primary_service_id uuid,
+  p_professional_id uuid,
+  p_date_hour timestamptz,
+  p_duration_minutes integer,
+  p_buffer_minutes integer,
+  p_manual_name text,
+  p_manual_phone text,
+  p_manual_email text,
+  p_manual_birth_date date,
+  p_status text,
+  p_prepayment_amount numeric default null
+) returns public.appointments
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_appointment public.appointments;
+  v_service_count integer;
+  v_total_duration integer;
+  v_primary_buffer integer := 0;
+  v_rpc_duration integer;
+begin
+  if p_barbershop_id is null or p_primary_service_id is null
+    or p_date_hour is null or cardinality(p_service_ids) < 1
+    or cardinality(p_service_ids) > 10
+    or not (p_primary_service_id = any(p_service_ids)) then
+    raise exception using errcode = '22023', message = 'BOOKING_SERVICE_LIST_INVALID';
+  end if;
+  if cardinality(p_service_ids) <> (
+    select count(distinct selected.service_id)
+    from unnest(p_service_ids) as selected(service_id)
+  ) then
+    raise exception using errcode = '22023', message = 'BOOKING_SERVICE_LIST_INVALID';
+  end if;
+
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(p_barbershop_id::text, 0)
+  );
+
+  select count(*)::integer,
+         coalesce(sum(greatest(1, least(coalesce(service.duration, 30), 1440))), 0)::integer
+    into v_service_count, v_total_duration
+  from public.services service
+  where service.barbershop_id = p_barbershop_id
+    and service.id = any(p_service_ids)
+    and service.is_active = true;
+  if v_service_count <> cardinality(p_service_ids) then
+    raise exception using errcode = '22023', message = 'BOOKING_SERVICE_NOT_AVAILABLE';
+  end if;
+
+  if p_duration_minutes is null or p_duration_minutes < v_total_duration
+    or p_duration_minutes > 1440 then
+    raise exception using errcode = '22023', message = 'BOOKING_DURATION_INVALID';
+  end if;
+
+  select greatest(0, least(coalesce(professional.buffer_minutes, service.buffer_minutes, 0), 120))
+    into v_primary_buffer
+  from public.services service
+  left join public.professionals professional
+    on professional.id = p_professional_id
+   and professional.barbershop_id = p_barbershop_id
+  where service.id = p_primary_service_id
+    and service.barbershop_id = p_barbershop_id;
+
+  if p_professional_id is not null and exists (
+    select 1 from public.professional_service_assignments assignment
+    where assignment.barbershop_id = p_barbershop_id
+      and assignment.professional_id = p_professional_id
+  ) and exists (
+    select 1 from unnest(p_service_ids) selected(service_id)
+    where not exists (
+      select 1 from public.professional_service_assignments assignment
+      where assignment.barbershop_id = p_barbershop_id
+        and assignment.professional_id = p_professional_id
+        and assignment.service_id = selected.service_id
+    )
+  ) then
+    raise exception using errcode = '23514', message = 'PROFESSIONAL_SERVICE_NOT_ASSIGNED';
+  end if;
+
+  if p_location_id is not null and exists (
+    select 1 from unnest(p_service_ids) selected(service_id)
+    where not exists (
+      select 1 from public.location_services assignment
+      where assignment.barbershop_id = p_barbershop_id
+        and assignment.location_id = p_location_id
+        and assignment.service_id = selected.service_id
+        and assignment.active = true
+    )
+  ) then
+    raise exception using errcode = '23514', message = 'BOOKING_SERVICE_NOT_AVAILABLE_AT_LOCATION';
+  end if;
+
+  v_rpc_duration := greatest(1, least(
+    p_duration_minutes + greatest(0, least(p_buffer_minutes, 120)) - v_primary_buffer,
+    1440
+  ));
+
+  if p_location_id is not null then
+    v_appointment := public.create_booking_for_location_atomic(
+      p_barbershop_id, p_location_id, p_primary_service_id, p_professional_id,
+      p_date_hour, v_rpc_duration, p_manual_name, p_manual_phone,
+      p_manual_email, p_manual_birth_date, p_status
+    );
+  else
+    v_appointment := public.create_booking_atomic(
+      p_barbershop_id, p_primary_service_id, p_professional_id,
+      p_date_hour, v_rpc_duration, p_manual_name, p_manual_phone,
+      p_manual_email, p_manual_birth_date, p_status
+    );
+  end if;
+
+  return private.attach_appointment_service_items(
+    p_barbershop_id, v_appointment.id, p_service_ids,
+    v_total_duration, p_buffer_minutes, p_prepayment_amount
+  );
+end;
+$$;
+
+create or replace function public.create_multi_service_booking_for_integration_atomic(
+  p_integration_id uuid,
+  p_idempotency_key uuid,
+  p_request_hash text,
+  p_barbershop_id uuid,
+  p_shop_id uuid,
+  p_location_id uuid,
+  p_service_ids uuid[],
+  p_primary_service_id uuid,
+  p_professional_id uuid,
+  p_date_hour timestamptz,
+  p_duration_minutes integer,
+  p_buffer_minutes integer,
+  p_manual_name text,
+  p_manual_phone text,
+  p_manual_email text,
+  p_manual_birth_date date,
+  p_status text,
+  p_prepayment_amount numeric default null
+) returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_result jsonb;
+  v_appointment public.appointments;
+  v_service_count integer;
+  v_total_duration integer;
+  v_primary_buffer integer := 0;
+  v_rpc_duration integer;
+begin
+  if cardinality(p_service_ids) < 1 or cardinality(p_service_ids) > 10
+    or not (p_primary_service_id = any(p_service_ids))
+    or cardinality(p_service_ids) <> (
+      select count(distinct selected.service_id)
+      from unnest(p_service_ids) as selected(service_id)
+    ) then
+    raise exception using errcode = '22023', message = 'BOOKING_SERVICE_LIST_INVALID';
+  end if;
+
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(p_barbershop_id::text, 0)
+  );
+  select count(*)::integer,
+         coalesce(sum(greatest(1, least(coalesce(service.duration, 30), 1440))), 0)::integer
+    into v_service_count, v_total_duration
+  from public.services service
+  where service.barbershop_id = p_barbershop_id
+    and service.id = any(p_service_ids)
+    and service.is_active = true;
+  if v_service_count <> cardinality(p_service_ids) then
+    raise exception using errcode = '22023', message = 'BOOKING_SERVICE_NOT_AVAILABLE';
+  end if;
+
+  if p_duration_minutes is null or p_duration_minutes < v_total_duration
+    or p_duration_minutes > 1440 then
+    raise exception using errcode = '22023', message = 'BOOKING_DURATION_INVALID';
+  end if;
+
+  select greatest(0, least(coalesce(professional.buffer_minutes, service.buffer_minutes, 0), 120))
+    into v_primary_buffer
+  from public.services service
+  left join public.professionals professional
+    on professional.id = p_professional_id
+   and professional.barbershop_id = p_barbershop_id
+  where service.id = p_primary_service_id
+    and service.barbershop_id = p_barbershop_id;
+
+  if p_professional_id is not null and exists (
+    select 1 from public.professional_service_assignments assignment
+    where assignment.barbershop_id = p_barbershop_id
+      and assignment.professional_id = p_professional_id
+  ) and exists (
+    select 1 from unnest(p_service_ids) selected(service_id)
+    where not exists (
+      select 1 from public.professional_service_assignments assignment
+      where assignment.barbershop_id = p_barbershop_id
+        and assignment.professional_id = p_professional_id
+        and assignment.service_id = selected.service_id
+    )
+  ) then
+    raise exception using errcode = '23514', message = 'PROFESSIONAL_SERVICE_NOT_ASSIGNED';
+  end if;
+
+  if p_location_id is not null and exists (
+    select 1 from unnest(p_service_ids) selected(service_id)
+    where not exists (
+      select 1 from public.location_services assignment
+      where assignment.barbershop_id = p_barbershop_id
+        and assignment.location_id = p_location_id
+        and assignment.service_id = selected.service_id
+        and assignment.active = true
+    )
+  ) then
+    raise exception using errcode = '23514', message = 'BOOKING_SERVICE_NOT_AVAILABLE_AT_LOCATION';
+  end if;
+
+  v_rpc_duration := greatest(1, least(
+    p_duration_minutes + greatest(0, least(p_buffer_minutes, 120)) - v_primary_buffer,
+    1440
+  ));
+
+  v_result := public.create_booking_for_integration_idempotent_atomic(
+    p_integration_id, p_idempotency_key, p_request_hash,
+    p_barbershop_id, p_shop_id, p_location_id,
+    p_primary_service_id, p_professional_id, p_date_hour, v_rpc_duration,
+    p_manual_name, p_manual_phone, p_manual_email, p_manual_birth_date, p_status
+  );
+
+  v_appointment := pg_catalog.jsonb_populate_record(
+    null::public.appointments, v_result -> 'appointment'
+  );
+  if coalesce((v_result ->> 'replayed')::boolean, false) = false then
+    v_appointment := private.attach_appointment_service_items(
+      p_barbershop_id, v_appointment.id, p_service_ids,
+      v_total_duration, p_buffer_minutes, p_prepayment_amount
+    );
+    v_result := pg_catalog.jsonb_set(v_result, '{appointment}', pg_catalog.to_jsonb(v_appointment));
+  end if;
+  return v_result;
+end;
+$$;
+
 begin;
 
 alter table public.appointment_service_items
