@@ -36,8 +36,11 @@ declare
   v_anchor_service_id uuid;
 begin
   if p_barbershop_id is null or p_appointment_id is null
-    or pg_catalog.jsonb_typeof(p_service_quantities) <> 'object'
-    or (select count(*) from pg_catalog.jsonb_object_keys(p_service_quantities)) < 1
+    or p_service_quantities is null
+    or pg_catalog.jsonb_typeof(p_service_quantities) is distinct from 'object' then
+    raise exception using errcode = '22023', message = 'BOOKING_SERVICE_QUANTITIES_INVALID';
+  end if;
+  if (select count(*) from pg_catalog.jsonb_object_keys(p_service_quantities)) < 1
     or (select count(*) from pg_catalog.jsonb_object_keys(p_service_quantities)) > 10 then
     raise exception using errcode = '22023', message = 'BOOKING_SERVICE_QUANTITIES_INVALID';
   end if;
