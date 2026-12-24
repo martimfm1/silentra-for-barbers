@@ -36,7 +36,7 @@ async function canManageProfessionals(
       reason: 'BARBERSHOP_ACCESS_DENIED' as const,
     };
   const role = String(profile.role ?? '').toLowerCase();
-  if (['admin', 'owner'].includes(role))
+  if (['admin', 'owner'].includes(role) || userId === barbershopId)
     return { allowed: true as const, role };
 
   const { data: grant, error: permissionError } = await admin
@@ -330,14 +330,49 @@ async function PATCH__unobserved(
         { error: 'Não tens permissão para gerir profissionais.' },
         { status: 403 },
       );
+
+    const access = await getAccessPlanForRequest();
+    if (!access.ok || access.userId !== user.id)
+      return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 });
+
+    if (access.plan === 'free') {
+      const [{ data: target }, { count: activeProfiles }] = await Promise.all([
+        admin
+          .from('professionals')
+          .select('id, user_id')
+          .eq('id', professionalId)
+          .eq('barbershop_id', barbershopId)
+          .maybeSingle(),
+        admin
+          .from('professionals')
+          .select('id', { count: 'exact', head: true })
+          .eq('barbershop_id', barbershopId)
+          .eq('active', true),
+      ]);
+      const isLinkedSelf = target?.user_id === user.id;
+      const isLegacyOwnerSelf =
+        user.id === barbershopId &&
+        target?.user_id == null &&
+        activeProfiles === 1;
+      if (!target || (!isLinkedSelf && !isLegacyOwnerSelf))
+        return NextResponse.json(
+          { error: 'No plano Free só podes editar o teu próprio perfil.', code: 'SELF_PROFILE_ONLY' },
+          { status: 403 },
+        );
+    }
+
     const { data, error } = await admin
       .from('professionals')
       .update({
         name,
-        ...(commission !== undefined
-          ? { commission_percentage: commission }
+        ...(access.plan === 'free'
+          ? { commission_percentage: 100 }
+          : commission !== undefined
+            ? { commission_percentage: commission }
+            : {}),
+        ...(access.plan !== 'free' && body.active !== undefined
+          ? { active: body.active }
           : {}),
-        ...(body.active !== undefined ? { active: body.active } : {}),
         ...(body.buffer_minutes !== undefined
           ? { buffer_minutes: body.buffer_minutes }
           : {}),
@@ -376,6 +411,14 @@ async function DELETE__unobserved(
     if (!user)
       return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 });
     const { barbershopId } = await params;
+    const access = await getAccessPlanForRequest();
+    if (!access.ok || access.userId !== user.id)
+      return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 });
+    if (access.plan === 'free')
+      return NextResponse.json(
+        { error: 'No plano Free, o perfil principal não pode ser removido.', code: 'PLAN_RESTRICTED' },
+        { status: 403 },
+      );
     if (!UUID_PATTERN.test(barbershopId))
       return NextResponse.json(
         { error: 'Identificador inválido.' },
