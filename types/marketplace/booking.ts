@@ -1,4 +1,4 @@
-import type { MarketplaceService, MarketplaceShop } from './shops';
+import type { MarketplaceService, MarketplaceServiceBundle, MarketplaceShop } from './shops';
 import type { WeeklySchedule } from '@/lib/scheduling/weekly-schedule';
 
 /** A selectable day in the booking flow. */
@@ -91,6 +91,7 @@ export interface MarketplaceBookingResponse {
   selectedLocationId?: string | null;
   requiresLocationSelection?: boolean;
   services: MarketplaceService[];
+  bundles?: MarketplaceServiceBundle[];
   availableSlots: string[];
   dayAvailability?: Record<string, { available: boolean; closedDay: boolean }>;
   isClosed: boolean;

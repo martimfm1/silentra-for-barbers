@@ -51,6 +51,7 @@ type BookingRequestBody = {
   customerBirthDate?: unknown;
   customerMarketingEmailConsent?: unknown;
   prepayment?: unknown;
+  bundleId?: unknown;
 };
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const BIRTH_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -126,6 +127,7 @@ async function POST__unobserved(request: Request) {
         'customerBirthDate',
         'customerMarketingEmailConsent',
         'prepayment',
+        'bundleId',
       ],
     });
     if (!payloadResult.ok) return payloadResult.response;
@@ -145,6 +147,7 @@ async function POST__unobserved(request: Request) {
       customerBirthDate,
       customerMarketingEmailConsent,
       prepayment,
+      bundleId,
     } = payload as BookingRequestBody;
     const normalizedServiceIds: string[] = (
       Array.isArray(serviceIds)
@@ -192,6 +195,7 @@ async function POST__unobserved(request: Request) {
         locationId !== null &&
         locationId !== '' &&
         (typeof locationId !== 'string' || !UUID_PATTERN.test(locationId))) ||
+      (bundleId !== undefined && bundleId !== null && bundleId !== '' && (typeof bundleId !== 'string' || !UUID_PATTERN.test(bundleId))) ||
       (integrationKey !== undefined &&
         integrationKey !== null &&
         integrationKey !== '' &&
@@ -658,6 +662,21 @@ async function POST__unobserved(request: Request) {
       )
       .filter(Boolean) as any[];
     const selectedService = selectedServices[0] ?? null;
+    let selectedBundle: any = null;
+    if (typeof bundleId === 'string' && bundleId) {
+      const { data: bundle, error: bundleLookupError } = await admin
+        .from('service_bundles')
+        .select('id,name,service_ids,price,is_active')
+        .eq('id', bundleId)
+        .eq('barbershop_id', barbershopId)
+        .eq('is_active', true)
+        .maybeSingle();
+      const expectedIds = [...normalizedServiceIds].sort();
+      const configuredIds = [...((bundle as any)?.service_ids ?? [])].sort();
+      if (bundleLookupError || !bundle || expectedIds.length !== configuredIds.length || !expectedIds.every((id, index) => id === configuredIds[index]))
+        return NextResponse.json({ success: false, error: 'Este bundle já não está disponível para os serviços selecionados.' }, { status: 409 });
+      selectedBundle = bundle;
+    }
     if (
       selectedProfessional?.accepts_multiple_services === false &&
       selectedServices.length > 1
@@ -1025,6 +1044,7 @@ async function POST__unobserved(request: Request) {
                 shopId,
                 locationId: bookingLocation?.id ?? null,
                 serviceIds: normalizedServiceIds,
+                bundleId: selectedBundle?.id ?? null,
                 date: bookingDate,
                 slot: bookingTime,
                 professionalId: normalizedProfessionalId,
@@ -1038,6 +1058,10 @@ async function POST__unobserved(request: Request) {
             )
             .digest('hex')
         : null;
+    if (selectedBundle && isPrepayment && expectedPrepaymentAmountCents !== null && totalServicePriceCents > 0) {
+      expectedPrepaymentAmountCents = Math.round(expectedPrepaymentAmountCents * (Math.round(Number(selectedBundle.price) * 100) / totalServicePriceCents));
+    }
+
     const multiServiceBookingArgs = {
       p_barbershop_id: barbershopId,
       p_location_id: bookingLocation?.id ?? null,
@@ -1077,6 +1101,20 @@ async function POST__unobserved(request: Request) {
     const appointment = integrationId ? rpcData?.appointment : rpcData;
     const replayed = integrationId && rpcData?.replayed === true;
     const createError = bookingRpcResult.error;
+    if (!createError && appointment && selectedBundle) {
+      const { error: bundleApplyError } = await admin.rpc('apply_service_bundle_to_appointment_atomic', {
+        p_barbershop_id: barbershopId,
+        p_appointment_id: appointment.id,
+        p_bundle_id: selectedBundle.id,
+        p_service_ids: normalizedServiceIds,
+      });
+      if (bundleApplyError) {
+        console.error('[API_BOOKING_BUNDLE_APPLY_ERROR]', bundleApplyError.code ?? 'UNKNOWN');
+        await admin.from('appointments').delete().eq('id', appointment.id).eq('barbershop_id', barbershopId);
+        return NextResponse.json({ success: false, error: 'Não foi possível aplicar o preço do bundle. A marcação não foi concluída.' }, { status: 503 });
+      }
+      appointment.service_price = Number(selectedBundle.price);
+    }
     if (createError || !appointment) {
       if (integrationId) {
         const errorMessage = String(createError?.message ?? '');

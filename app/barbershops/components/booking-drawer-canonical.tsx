@@ -48,7 +48,7 @@ import type {
   BookingLocation,
   MarketplaceProfessional,
 } from '@/types/marketplace/booking';
-import type { MarketplaceService } from '@/types/marketplace/shops';
+import type { MarketplaceService, MarketplaceServiceBundle } from '@/types/marketplace/shops';
 
 type Step = 1 | 2 | 3 | 4 | 5 | 6;
 type CustomerState =
@@ -198,6 +198,7 @@ export function BookingDrawerCanonical({
   const [professional, setProfessional] =
     useState<MarketplaceProfessional | null>(null);
   const [services, setServices] = useState<MarketplaceService[]>([]);
+  const [serviceBundles, setServiceBundles] = useState<MarketplaceServiceBundle[]>([]);
   const [professionals, setProfessionals] = useState<MarketplaceProfessional[]>(
     [],
   );
@@ -371,10 +372,17 @@ export function BookingDrawerCanonical({
     selectedServices[0] ??
     services.find((item) => item.id === serviceId) ??
     null;
-  const serviceTotalPrice = selectedServices.reduce(
+  const regularServiceTotalPrice = selectedServices.reduce(
     (total, item) => total + Number(item.price ?? 0),
     0,
   );
+  const selectedBundle = serviceBundles.find((bundle) => {
+    const selected = [...selectedServiceIds].sort();
+    const configured = [...bundle.serviceIds].sort();
+    return bundle.isActive && selected.length === configured.length && selected.every((id, index) => id === configured[index]);
+  }) ?? null;
+  const serviceTotalPrice = selectedBundle ? Number(selectedBundle.price) : regularServiceTotalPrice;
+  const bundleSavings = Math.max(0, regularServiceTotalPrice - serviceTotalPrice);
   const formattedServicePrice = new Intl.NumberFormat(
     locale === 'pt' ? 'pt-PT' : 'en-GB',
     { style: 'currency', currency: 'EUR' },
@@ -775,6 +783,7 @@ export function BookingDrawerCanonical({
         }
 
         const loadedServices = responseData.services ?? [];
+        setServiceBundles(responseData.bundles ?? []);
         const loadedProfessionals = responseData.professionals ?? [];
         setLocations(responseData.locations ?? []);
         setRequiresLocationSelection(
@@ -1475,6 +1484,7 @@ export function BookingDrawerCanonical({
             ...(selectedLocationId ? { locationId: selectedLocationId } : {}),
             service: service.id,
             serviceIds: selectedServiceIds,
+            ...(selectedBundle ? { bundleId: selectedBundle.id } : {}),
             date: currentDay.dateStr,
             slot: selectedSlot,
             professionalId: professional?.id ?? null,
@@ -2130,6 +2140,12 @@ export function BookingDrawerCanonical({
                           ? 'Podes selecionar vários serviços. A duração e o preço total são atualizados automaticamente.'
                           : 'You can select multiple services. Total duration and price update automatically.'}
                       </p>
+                      {selectedBundle ? (
+                        <div className="mt-3 rounded-xl border border-emerald-400/25 bg-emerald-400/[0.07] p-3">
+                          <div className="flex items-center justify-between gap-3"><p className="text-sm font-semibold text-emerald-200">{selectedBundle.name}</p><span className="text-xs font-medium text-emerald-300">{locale === 'pt' ? 'Bundle aplicado' : 'Bundle applied'}</span></div>
+                          <p className="mt-1 text-xs text-zinc-400">{locale === 'pt' ? 'Preço normal' : 'Regular price'}: <span className="line-through">{regularServiceTotalPrice.toFixed(2)} €</span> · <span className="font-semibold text-emerald-200">{locale === 'pt' ? 'Poupa' : 'Save'} {bundleSavings.toFixed(2)} €</span></p>
+                        </div>
+                      ) : null}
                     </div>
 
 

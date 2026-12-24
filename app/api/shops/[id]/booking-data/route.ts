@@ -709,6 +709,20 @@ async function GET__unobserved(
       prepaymentAmount: Number(service.prepayment_amount ?? 0),
     }));
 
+    const { data: bundleRows, error: bundleError } = await admin
+      .from('service_bundles')
+      .select('id,name,service_ids,price,is_active')
+      .eq('barbershop_id', barbershopId)
+      .eq('is_active', true);
+    if (bundleError) throw bundleError;
+    const bundles = (bundleRows ?? []).map((bundle: any) => ({
+      id: bundle.id,
+      name: bundle.name,
+      serviceIds: bundle.service_ids ?? [],
+      price: Number(bundle.price ?? 0),
+      isActive: bundle.is_active === true,
+    }));
+
     // Read only professional columns that exist in the tenant-scoped schema.
     // The nullable buffer override inherits the selected service when absent.
     const professionals = professionalsData.map((professional: any) => ({
@@ -1226,6 +1240,7 @@ async function GET__unobserved(
         selectedLocationId: selectedLocation?.id ?? null,
         requiresLocationSelection: false,
         services,
+        bundles,
         professionals,
         availableSlots,
         professionalAvailability,
