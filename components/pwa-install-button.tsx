@@ -298,251 +298,195 @@ export function PwaInstallButton({
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="flex max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-5xl flex-col gap-0 overflow-hidden overscroll-contain rounded-[1.75rem] border-white/10 bg-zinc-950/95 p-0 text-zinc-50 shadow-[0_32px_120px_rgba(0,0,0,0.7)] sm:max-h-[min(88dvh,52rem)] sm:w-[calc(100%-2rem)] sm:max-w-5xl">
-          <div className="relative isolate flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-20 -top-28 -z-10 size-72 rounded-full bg-emerald-300/[0.12] blur-[90px]"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -left-20 top-20 -z-10 size-56 rounded-full bg-sky-300/[0.06] blur-[90px]"
-            />
+        <DialogContent className="flex max-h-[calc(100dvh-1rem)] w-[calc(100vw-1rem)] max-w-[min(56rem,calc(100vw-1rem))] flex-col gap-0 overflow-x-clip overflow-y-hidden rounded-[1.5rem] border-white/10 bg-zinc-950/95 p-0 text-zinc-50 shadow-[0_32px_120px_rgba(0,0,0,0.7)] sm:max-h-[min(88dvh,52rem)] sm:w-[calc(100vw-2rem)] sm:max-w-[min(56rem,calc(100vw-2rem))]">
+          <div className="relative isolate flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-x-clip overflow-y-auto overscroll-contain">
+            <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 -z-10 size-56 max-w-full rounded-full bg-emerald-300/[0.12] blur-[80px]" />
+            <div aria-hidden="true" className="pointer-events-none absolute -left-16 top-32 -z-10 size-48 max-w-full rounded-full bg-sky-300/[0.05] blur-[80px]" />
 
-            <DialogHeader className="relative shrink-0 px-5 pb-5 pr-14 pt-6 sm:px-8 sm:pb-6 sm:pt-8">
-              <div className="mb-4 flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/20 bg-emerald-300/[0.08] px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-100 sm:text-[11px]">
-                  <Sparkles className="size-3.5" aria-hidden="true" />
-                  {isEnglish ? 'Silentra web app' : 'Aplicação Web Silentra'}
+            <DialogHeader className="relative w-full min-w-0 shrink-0 px-5 pb-5 pr-14 pt-6 sm:px-8 sm:pb-6 sm:pt-8">
+              <div className="mb-4 flex min-w-0 flex-wrap items-center gap-2">
+                <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-emerald-300/20 bg-emerald-300/[0.08] px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-100 sm:text-[11px]">
+                  <Sparkles className="size-3.5 shrink-0" aria-hidden="true" />
+                  <span>{isEnglish ? 'Silentra web app' : 'Aplicação Web Silentra'}</span>
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.035] px-2.5 py-1.5 text-[10px] font-medium text-zinc-400 sm:text-[11px]">
-                  <ShieldCheck
-                    className="size-3.5 text-emerald-200"
-                    aria-hidden="true"
-                  />
-                  {isEnglish
-                    ? 'Free · No store needed'
-                    : 'Gratuita · Sem loja de apps'}
+                <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.035] px-2.5 py-1.5 text-[10px] font-medium text-zinc-400 sm:text-[11px]">
+                  <ShieldCheck className="size-3.5 shrink-0 text-emerald-200" aria-hidden="true" />
+                  <span>{isEnglish ? 'Free · No app store' : 'Gratuita · Sem loja de apps'}</span>
                 </span>
               </div>
-              <DialogTitle className="max-w-3xl text-2xl font-semibold tracking-tight text-white sm:text-3xl lg:text-4xl">
-                {isEnglish
-                  ? 'Silentra, one tap away.'
-                  : 'A Silentra, a um toque de distância.'}
+              <DialogTitle className="max-w-3xl text-[1.65rem] font-semibold leading-tight tracking-tight text-white sm:text-3xl">
+                {isEnglish ? 'Your workspace. One tap away.' : 'O teu espaço de trabalho. A um toque.'}
               </DialogTitle>
               <DialogDescription className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400 sm:text-base sm:leading-7">
                 {isEnglish
-                  ? 'Choose your device and follow the quick steps to add Silentra to your home screen or desktop.'
-                  : 'Escolhe o teu dispositivo e segue os passos para adicionares a Silentra ao ecrã principal ou ao computador.'}
+                  ? 'Install Silentra on your device for a quicker, more focused way to access your workspace.'
+                  : 'Instala a Silentra no teu dispositivo para acederes ao teu espaço de trabalho de forma mais rápida e prática.'}
               </DialogDescription>
             </DialogHeader>
 
-            <div className="relative min-w-0 px-5 pb-5 sm:px-8 sm:pb-8">
-              <div
-                role="tablist"
-                aria-label={
-                  isEnglish ? 'Choose your device' : 'Escolhe o teu dispositivo'
-                }
-                className="grid grid-cols-3 gap-1.5 rounded-2xl border border-white/[0.07] bg-black/25 p-1.5 sm:gap-2"
-              >
-                {devices.map(({ id, label, Icon }) => {
-                  const selected = guide === id;
-                  return (
-                    <button
-                      key={id}
-                      id={`install-guide-tab-${id}`}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      aria-controls="install-guide-panel"
-                      onClick={() => {
-                        setGuide(id);
-                        setInstallFeedback(null);
-                      }}
-                      className={
-                        selected
-                          ? 'flex min-h-12 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-emerald-200/20 bg-emerald-300/[0.12] px-1.5 text-[11px] font-semibold text-emerald-50 shadow-[0_4px_20px_rgba(16,185,129,0.07)] transition-colors sm:gap-2 sm:px-3 sm:text-sm'
-                          : 'flex min-h-12 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-transparent px-1.5 text-[11px] font-medium text-zinc-400 transition-colors hover:bg-white/[0.045] hover:text-zinc-100 sm:gap-2 sm:px-3 sm:text-sm'
-                      }
-                    >
-                      <Icon className="size-4 shrink-0" aria-hidden="true" />
-                      <span className="truncate">{label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div
-                id="install-guide-panel"
-                role="tabpanel"
-                aria-labelledby={`install-guide-tab-${guide}`}
-                className="mt-4 grid min-w-0 gap-4 lg:grid-cols-[0.78fr_1.22fr] lg:items-stretch lg:gap-5"
-              >
-                <section className="flex min-w-0 flex-col rounded-2xl border border-emerald-200/12 bg-gradient-to-br from-emerald-300/[0.075] via-white/[0.025] to-white/[0.015] p-4 sm:p-5">
-                  <div className="flex items-center gap-3">
-                    <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-emerald-200/15 bg-emerald-300/[0.09] text-emerald-100">
-                      {guide === 'desktop' ? (
-                        <Monitor className="size-5" aria-hidden="true" />
-                      ) : (
-                        <Smartphone className="size-5" aria-hidden="true" />
-                      )}
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="text-sm font-semibold text-white sm:text-base">
-                        {isEnglish
-                          ? 'Made for everyday use'
-                          : 'Feita para o dia a dia'}
-                      </h3>
-                      <p className="mt-0.5 text-xs leading-5 text-zinc-400">
-                        {isEnglish
-                          ? 'Keep your workspace within reach.'
-                          : 'Tem o teu espaço de trabalho sempre à mão.'}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="mt-5 space-y-3">
-                    <div className="flex items-start gap-2.5">
-                      <Check
-                        className="mt-0.5 size-4 shrink-0 text-emerald-200"
-                        aria-hidden="true"
-                      />
-                      <p className="text-sm leading-5 text-zinc-300">
-                        {isEnglish
-                          ? 'Quick access from your home screen or taskbar.'
-                          : 'Acesso rápido pelo ecrã principal ou pela barra de tarefas.'}
-                      </p>
-                    </div>
-                    <div className="flex items-start gap-2.5">
-                      <Check
-                        className="mt-0.5 size-4 shrink-0 text-emerald-200"
-                        aria-hidden="true"
-                      />
-                      <p className="text-sm leading-5 text-zinc-300">
-                        {isEnglish
-                          ? 'Uses your existing Silentra account and dashboard.'
-                          : 'Usa a tua conta e a dashboard Silentra que já tens.'}
-                      </p>
-                    </div>
-                    <div className="flex items-start gap-2.5">
-                      <Check
-                        className="mt-0.5 size-4 shrink-0 text-emerald-200"
-                        aria-hidden="true"
-                      />
-                      <p className="text-sm leading-5 text-zinc-300">
-                        {isEnglish
-                          ? 'No App Store download or separate account required.'
-                          : 'Sem descarregar pela App Store ou criar outra conta.'}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="mt-5 rounded-xl border border-white/[0.07] bg-black/20 p-3.5">
-                    <div className="flex items-start gap-2.5">
-                      <ShieldCheck
-                        className="mt-0.5 size-4 shrink-0 text-zinc-400"
-                        aria-hidden="true"
-                      />
-                      <p className="text-xs leading-5 text-zinc-400">
-                        {isEnglish
-                          ? 'The install option depends on your browser. If it is unavailable, Silentra still works normally in the browser.'
-                          : 'A opção de instalação depende do navegador. Se não estiver disponível, podes continuar a usar a Silentra normalmente no navegador.'}
-                      </p>
-                    </div>
-                  </div>
-
-                  {isDashboardPage ? (
-                    <button
-                      type="button"
-                      onClick={() => void handleInstallClick(true)}
-                      className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-emerald-300/20 bg-emerald-300/[0.1] px-4 py-2.5 text-sm font-semibold text-emerald-50 transition-colors hover:border-emerald-200/35 hover:bg-emerald-300/[0.16] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 lg:mt-auto"
-                    >
-                      <Download className="size-4" aria-hidden="true" />
-                      {isEnglish ? 'Install app' : 'Instalar aplicação'}
-                    </button>
-                  ) : (
-                    <Link
-                      href="/dashboard"
-                      onClick={() => setOpen(false)}
-                      className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.045] px-4 py-2.5 text-sm font-semibold text-zinc-100 transition-colors hover:border-white/20 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 lg:mt-auto"
-                    >
-                      {isEnglish ? 'Open dashboard' : 'Abrir dashboard'}
-                      <ArrowRight className="size-4" aria-hidden="true" />
-                    </Link>
-                  )}
-                  {installFeedback ? (
-                    <p
-                      role="status"
-                      aria-live="polite"
-                      className="mt-3 rounded-xl border border-amber-200/10 bg-amber-200/[0.045] px-3 py-2.5 text-xs leading-5 text-amber-100/85"
-                    >
-                      {installFeedback}
+            <div className="relative w-full min-w-0 space-y-5 px-4 pb-5 sm:space-y-6 sm:px-8 sm:pb-8">
+              <section className="min-w-0 rounded-2xl border border-emerald-200/12 bg-gradient-to-br from-emerald-300/[0.075] via-white/[0.025] to-white/[0.015] p-4 sm:p-5">
+                <div className="mb-4 flex min-w-0 items-center gap-3">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200/15 bg-emerald-300/[0.09] text-emerald-100">
+                    <Sparkles className="size-5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-semibold text-white sm:text-base">
+                      {isEnglish ? 'Why install Silentra?' : 'Porque instalar a Silentra?'}
+                    </h3>
+                    <p className="mt-0.5 text-xs leading-5 text-zinc-400">
+                      {isEnglish ? 'A few useful advantages, every day.' : 'Pequenas vantagens que fazem diferença no dia a dia.'}
                     </p>
-                  ) : null}
-                </section>
+                  </div>
+                </div>
+                <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
+                  {[
+                    {
+                      title: isEnglish ? 'Faster access' : 'Acesso mais rápido',
+                      description: isEnglish ? 'Open Silentra directly from your home screen, Dock or taskbar.' : 'Abre a Silentra diretamente pelo ecrã principal, Dock ou barra de tarefas.',
+                      Icon: Download,
+                    },
+                    {
+                      title: isEnglish ? 'A focused app window' : 'Uma janela dedicada',
+                      description: isEnglish ? 'On supported devices, use Silentra in its own window, without the usual browser tabs.' : 'Nos dispositivos compatíveis, utiliza a Silentra numa janela própria, sem os separadores habituais do navegador.',
+                      Icon: Monitor,
+                    },
+                    {
+                      title: isEnglish ? 'Your account stays the same' : 'A tua conta mantém-se',
+                      description: isEnglish ? 'Your existing login, workspace and data remain exactly the same.' : 'Manténs o mesmo início de sessão, espaço de trabalho e dados.',
+                      Icon: ShieldCheck,
+                    },
+                    {
+                      title: isEnglish ? 'No store or extra cost' : 'Sem loja nem custos extra',
+                      description: isEnglish ? 'Install from your browser for free. No separate app-store download or account.' : 'Instala gratuitamente a partir do navegador. Não precisas de outra loja ou conta.',
+                      Icon: CheckCircle2,
+                    },
+                  ].map(({ title, description, Icon }) => (
+                    <div key={title} className="flex min-w-0 items-start gap-3 rounded-xl border border-white/[0.06] bg-black/15 p-3">
+                      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-emerald-300/[0.08] text-emerald-200">
+                        <Icon className="size-4" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <h4 className="text-sm font-semibold leading-5 text-zinc-100">{title}</h4>
+                        <p className="mt-1 break-words text-xs leading-5 text-zinc-400">{description}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
 
-                <section className="min-w-0 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4 sm:p-5">
-                  <div className="mb-4 flex items-center justify-between gap-3">
-                    <div>
-                      <h3 className="text-sm font-semibold text-white sm:text-base">
-                        {isEnglish
-                          ? 'Installation steps'
-                          : 'Passos de instalação'}
-                      </h3>
+              <section className="min-w-0 space-y-3">
+                <div className="min-w-0">
+                  <h3 className="text-sm font-semibold text-white sm:text-base">
+                    {isEnglish ? 'Install on your device' : 'Instalar no teu dispositivo'}
+                  </h3>
+                  <p className="mt-1 text-xs leading-5 text-zinc-500">
+                    {isEnglish ? 'Select your device to see the right instructions.' : 'Seleciona o teu dispositivo para veres as instruções certas.'}
+                  </p>
+                </div>
+                <div
+                  role="tablist"
+                  aria-label={isEnglish ? 'Choose your device' : 'Escolhe o teu dispositivo'}
+                  className="grid min-w-0 grid-cols-3 gap-1 rounded-xl border border-white/[0.07] bg-black/25 p-1 sm:gap-1.5 sm:p-1.5"
+                >
+                  {devices.map(({ id, label, Icon }) => {
+                    const selected = guide === id;
+                    return (
+                      <button
+                        key={id}
+                        id={`install-guide-tab-${id}`}
+                        type="button"
+                        role="tab"
+                        aria-selected={selected}
+                        aria-controls="install-guide-panel"
+                        onClick={() => {
+                          setGuide(id);
+                          setInstallFeedback(null);
+                        }}
+                        className={selected
+                          ? 'flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg border border-emerald-200/20 bg-emerald-300/[0.12] px-1 text-[10px] font-semibold text-emerald-50 transition-colors sm:gap-2 sm:px-3 sm:text-sm'
+                          : 'flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg border border-transparent px-1 text-[10px] font-medium text-zinc-400 transition-colors hover:bg-white/[0.045] hover:text-zinc-100 sm:gap-2 sm:px-3 sm:text-sm'}
+                      >
+                        <Icon className="size-4 shrink-0" aria-hidden="true" />
+                        <span className="min-w-0 truncate">{label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div
+                  id="install-guide-panel"
+                  role="tabpanel"
+                  aria-labelledby={`install-guide-tab-${guide}`}
+                  className="min-w-0 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-3.5 sm:p-5"
+                >
+                  <div className="mb-4 flex min-w-0 items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <h4 className="text-sm font-semibold text-white sm:text-base">
+                        {isEnglish ? 'Installation steps' : 'Passos de instalação'}
+                      </h4>
                       <p className="mt-1 text-xs text-zinc-500">
-                        {isEnglish
-                          ? `${installSteps.length} simple steps`
-                          : `${installSteps.length} passos simples`}
+                        {isEnglish ? `${installSteps.length} simple steps` : `${installSteps.length} passos simples`}
                       </p>
                     </div>
-                    <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.035] text-zinc-300">
-                      <Download className="size-4" aria-hidden="true" />
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.035] text-zinc-300">
+                      {guide === 'desktop' ? <Monitor className="size-4" aria-hidden="true" /> : <Smartphone className="size-4" aria-hidden="true" />}
                     </span>
                   </div>
-
-                  <ol className="space-y-2.5">
+                  <ol className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
                     {installSteps.map((step, index) => {
                       const StepIcon = step.Icon;
                       return (
-                        <li
-                          key={step.title}
-                          className="flex min-w-0 items-start gap-3 rounded-xl border border-white/[0.06] bg-black/15 p-3 sm:gap-3.5 sm:p-3.5"
-                        >
-                          <span className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-emerald-200/15 bg-emerald-300/[0.07] text-xs font-semibold tabular-nums text-emerald-100">
+                        <li key={step.title} className="flex min-w-0 items-start gap-3 rounded-xl border border-white/[0.06] bg-black/15 p-3">
+                          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-emerald-200/15 bg-emerald-300/[0.07] text-xs font-semibold tabular-nums text-emerald-100">
                             {String(index + 1).padStart(2, '0')}
                           </span>
                           <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-2">
-                              <StepIcon
-                                className="size-4 shrink-0 text-zinc-300"
-                                aria-hidden="true"
-                              />
-                              <h4 className="text-sm font-semibold leading-5 text-zinc-100">
-                                {step.title}
-                              </h4>
+                            <div className="flex min-w-0 items-center gap-2">
+                              <StepIcon className="size-4 shrink-0 text-zinc-300" aria-hidden="true" />
+                              <h5 className="min-w-0 break-words text-sm font-semibold leading-5 text-zinc-100">{step.title}</h5>
                             </div>
-                            <p className="mt-1.5 text-xs leading-5 text-zinc-400 sm:text-sm sm:leading-6">
-                              {step.description}
-                            </p>
+                            <p className="mt-1.5 break-words text-xs leading-5 text-zinc-400">{step.description}</p>
                           </div>
                         </li>
                       );
                     })}
                   </ol>
-                </section>
-              </div>
+                </div>
 
-              <p className="mt-4 flex items-start justify-center gap-2 px-1 text-center text-[11px] leading-5 text-zinc-500 sm:text-xs">
-                <ShieldCheck
-                  className="mt-0.5 size-3.5 shrink-0"
-                  aria-hidden="true"
-                />
-                <span>
-                  {isEnglish
-                    ? 'Installing creates a shortcut to the web app; you can keep using Silentra in your browser.'
-                    : 'A instalação cria um atalho para a aplicação Web; podes continuar a usar a Silentra no navegador.'}
-                </span>
-              </p>
+                {isDashboardPage ? (
+                  <button
+                    type="button"
+                    onClick={() => void handleInstallClick(true)}
+                    className="inline-flex min-h-11 w-full min-w-0 items-center justify-center gap-2 rounded-xl border border-emerald-300/25 bg-emerald-300 px-4 py-2.5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                  >
+                    <Download className="size-4 shrink-0" aria-hidden="true" />
+                    <span>{isEnglish ? 'Install Silentra' : 'Instalar a Silentra'}</span>
+                  </button>
+                ) : (
+                  <Link
+                    href="/dashboard"
+                    onClick={() => setOpen(false)}
+                    className="inline-flex min-h-11 w-full min-w-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.045] px-4 py-2.5 text-sm font-semibold text-zinc-100 transition-colors hover:border-white/20 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                  >
+                    <span>{isEnglish ? 'Open dashboard' : 'Abrir dashboard'}</span>
+                    <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+                  </Link>
+                )}
+                {installFeedback ? (
+                  <p role="status" aria-live="polite" className="min-w-0 break-words rounded-xl border border-amber-200/10 bg-amber-200/[0.045] px-3 py-2.5 text-xs leading-5 text-amber-100/85">
+                    {installFeedback}
+                  </p>
+                ) : null}
+                <p className="flex min-w-0 items-start justify-center gap-2 px-1 text-center text-[11px] leading-5 text-zinc-500 sm:text-xs">
+                  <ShieldCheck className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+                  <span className="min-w-0 break-words">
+                    {isEnglish
+                      ? 'Installing adds a shortcut to the web app. You can still use Silentra in your browser, and availability may vary by browser.'
+                      : 'A instalação adiciona um atalho para a aplicação Web. Podes continuar a usar a Silentra no navegador e a disponibilidade depende do navegador.'}
+                  </span>
+                </p>
+              </section>
             </div>
           </div>
         </DialogContent>
