@@ -366,7 +366,7 @@ async function POST__unobserved(request: Request) {
         }, 0);
         const regularTotalCents = (services ?? []).reduce((sum: number, item: any) => sum + Math.round(Number(item.price ?? 0) * 100) * quantities[item.id], 0);
         if (bundleError || !bundle || Number(bundle.price) !== bundlePrice ||
-          configuredIds.length < 2 || configuredIds.some((id: string) => !submittedBundleServiceIds.includes(id)) ||
+          configuredIds.length < 2 || configuredIds.length !== submittedBundleServiceIds.length || configuredIds.some((id: string) => !submittedBundleServiceIds.includes(id)) ||
           bundleCount < 1 || regularBundleCents <= Math.round(Number(bundle.price) * 100))
           return NextResponse.json({ success: false, error: 'Bundle indisponível.' }, { status: 409 });
         const discountedTotalCents = regularTotalCents - bundleCount * (regularBundleCents - Math.round(Number(bundle.price) * 100));
