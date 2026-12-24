@@ -115,6 +115,7 @@ export interface Appointment {
   appointment_service_items?: Array<{
     service_id: string;
     service_name: string;
+    quantity?: number;
     service_price: number;
     duration_minutes: number;
     buffer_minutes: number;

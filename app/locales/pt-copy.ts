@@ -1253,7 +1253,7 @@ export const ptCopy = {
   bookingDrawer: {
     stepOneBarber: '1. Barbeiro',
     stepTwoDay: '2. Dia',
-    stepThreeService: '3. Serviço',
+    stepThreeService: 'Serviços disponíveis',
     stepThreeDetails: '3. Os teus dados',
     bookingTitle: 'Marcação',
     nextChooseTime: 'Agora escolhe um horário disponível.',

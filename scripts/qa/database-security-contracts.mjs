@@ -433,13 +433,13 @@ assert.match(
 
 assert.match(
   bookingApi,
-  /create_multi_service_booking_atomic/,
-  'Public booking must use the current atomic multi-service booking RPC.',
+  /create_multi_service_booking_with_quantities_atomic/,
+  'Public booking must use the quantity-aware atomic booking RPC.',
 );
 assert.match(
   bookingApi,
-  /create_multi_service_booking_for_integration_atomic/,
-  'Integrated public booking must use the idempotent atomic multi-service RPC.',
+  /create_multi_service_booking_for_integration_with_quantities_atomic/,
+  'Integrated public booking must use the idempotent quantity-aware atomic RPC.',
 );
 assert.match(
   multiServiceBookingMigration,

@@ -65,7 +65,7 @@ async function GET__unobserved(request: Request) {
   const appointmentQuery = admin
     .from('appointments')
     .select(
-      'id,barbershop_id,professional_id,service_id,date_hour,status,service_price,services(name),professionals(name),appointment_service_items(service_name,position)',
+      'id,barbershop_id,professional_id,service_id,date_hour,status,service_price,services(name),professionals(name),appointment_service_items(service_name,quantity,position)',
     )
     .order('date_hour', { ascending: false })
     .limit(500);
@@ -77,7 +77,7 @@ async function GET__unobserved(request: Request) {
           admin
             .from('appointments')
             .select(
-              'id,barbershop_id,professional_id,service_id,date_hour,status,service_price,services(name),professionals(name),appointment_service_items(service_name,position)',
+              'id,barbershop_id,professional_id,service_id,date_hour,status,service_price,services(name),professionals(name),appointment_service_items(service_name,quantity,position)',
             )
             .in('client_id', clientIds)
             .order('date_hour', { ascending: false })
@@ -156,14 +156,16 @@ async function GET__unobserved(request: Request) {
   );
   const serviceCounts = new Map<string, number>();
   for (const appointment of completed) {
-    const names = (appointment.appointment_service_items ?? [])
-      .map((item: any) => item.service_name)
-      .filter(Boolean);
-    const serviceNames = names.length
-      ? names
-      : [appointment.services?.name].filter(Boolean);
-    for (const name of serviceNames)
+    const serviceItems = (appointment.appointment_service_items ?? []).filter((item: any) => item.service_name);
+    if (serviceItems.length) {
+      for (const item of serviceItems) {
+        const name = item.service_name as string;
+        serviceCounts.set(name, (serviceCounts.get(name) ?? 0) + Math.max(1, Number(item.quantity ?? 1)));
+      }
+    } else if (appointment.services?.name) {
+      const name = appointment.services.name;
       serviceCounts.set(name, (serviceCounts.get(name) ?? 0) + 1);
+    }
   }
   const favoriteService =
     [...serviceCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;

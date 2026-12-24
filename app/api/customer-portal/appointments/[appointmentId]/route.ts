@@ -60,7 +60,7 @@ async function getAuthorizedAppointment(
   const { data: appointment, error } = await admin
     .from('appointments')
     .select(
-      `id,barbershop_id,location_id,date_hour,duration_minutes,buffer_minutes,customer_reschedule_count,status,manual_email,manual_name,client_id,professional_id,service_id,service_price,payment_status,payment_amount,barbershops(name,default_language,opening_time,closing_time,lunch_start,lunch_end,closed_days,weekly_schedule,time_limit_cancellation_hours,customer_reschedule_limit,minimum_booking_notice_minutes),services(id,name,price,duration,buffer_minutes,is_active),appointment_service_items(service_id,service_name,service_price,duration_minutes,buffer_minutes,position),professionals(id,name,active,weekly_schedule,buffer_minutes)`,
+      `id,barbershop_id,location_id,date_hour,duration_minutes,buffer_minutes,customer_reschedule_count,status,manual_email,manual_name,client_id,professional_id,service_id,service_price,payment_status,payment_amount,barbershops(name,default_language,opening_time,closing_time,lunch_start,lunch_end,closed_days,weekly_schedule,time_limit_cancellation_hours,customer_reschedule_limit,minimum_booking_notice_minutes),services(id,name,price,duration,buffer_minutes,is_active),appointment_service_items(service_id,service_name,service_price,quantity,duration_minutes,buffer_minutes,position),professionals(id,name,active,weekly_schedule,buffer_minutes)`,
     )
     .eq('id', appointmentId)
     .maybeSingle();
@@ -203,10 +203,10 @@ async function getAvailability(
           ),
         )
       : Math.max(1, Math.min(1440, Number(service.duration ?? 30)));
-  const bundleBufferMinutes = isMultiService
+  const bundleBufferMinutes = serviceItems.length > 0
     ? serviceItems.reduce(
         (total: number, item: any) =>
-          total + Math.max(0, Number(item.buffer_minutes ?? 0)),
+          total + Math.max(0, Number(item.buffer_minutes ?? 0)) * Number(item.quantity ?? 1),
         0,
       )
     : Number(service.buffer_minutes ?? 0);
@@ -511,9 +511,9 @@ async function GET__unobserved(
           success: true,
           services,
           professionals,
-          multiService: serviceItems.length > 1,
+          multiService: serviceItems.length > 1 || serviceItems.some((item: any) => Number(item.quantity ?? 1) > 1),
           serviceIds: serviceItems.map((item: any) => item.service_id),
-          serviceNames: serviceItems.map((item: any) => item.service_name),
+          serviceNames: serviceItems .map((item: any) => `${item.service_name}${Number(item.quantity ?? 1) > 1 ? ` × ${item.quantity}` : ''}`),
         },
         { headers: { 'Cache-Control': 'no-store' } },
       );
@@ -749,7 +749,7 @@ async function PATCH__unobserved(
         : requestedProfessionalId || null;
     if (!nextServiceId) return jsonError('Seleciona um serviço válido.');
     if (
-      (appointment.appointment_service_items ?? []).length > 1 &&
+      ((appointment.appointment_service_items ?? []).length > 1 || (appointment.appointment_service_items ?? []).some((item: any) => Number(item.quantity ?? 1) > 1)) &&
       nextServiceId !== appointment.service_id
     )
       return jsonError(
@@ -1161,7 +1161,7 @@ async function PATCH__unobserved(
         (appointment.appointment_service_items ?? [])
           .slice()
           .sort((a: any, b: any) => a.position - b.position)
-          .map((item: any) => item.service_name)
+           .map((item: any) => `${item.service_name}${Number(item.quantity ?? 1) > 1 ? ` × ${item.quantity}` : ''}`)
           .join(' + ') || nextService.name,
       servicePrice: Number(
         updated.service_price ??

@@ -874,9 +874,8 @@ const checks = [
     file: 'app/barbershops/components/booking-drawer-canonical.tsx',
     test: (source) =>
       source.includes('selectedServiceIds') &&
-      source.includes(
-        "selectedServices.map((item) => item.name).join(' + ')",
-      ) &&
+      source.includes('serviceQuantities[item.id]') &&
+      source.includes('serviceQuantityTotal') &&
       source.includes('serviceTotalDuration') &&
       source.includes('serviceTotalPrice') &&
       source.includes('serviceIds: selectedServiceIds'),
@@ -896,8 +895,8 @@ const checks = [
     test: (source) =>
       source.includes('normalizedServiceIds') &&
       source.includes('requiredPrepaymentServices') &&
-      source.includes('create_multi_service_booking_atomic') &&
-      source.includes('create_multi_service_booking_for_integration_atomic') &&
+      source.includes('create_multi_service_booking_with_quantities_atomic') &&
+      source.includes('create_multi_service_booking_for_integration_with_quantities_atomic') &&
       source.includes('p_prepayment_amount'),
   },
   {
@@ -905,6 +904,8 @@ const checks = [
     file: 'app/api/v1/booking-integrations/[publicKey]/bookings/route.ts',
     test: (source) =>
       source.includes("'serviceIds'") &&
+      source.includes("'serviceQuantities'") &&
+      source.includes("'bundleServiceIds'") &&
       source.includes('createSharedBooking') &&
       source.includes('integrationKey: publicKey'),
   },
@@ -920,14 +921,29 @@ const checks = [
       source.includes('service_price = ('),
   },
   {
+    name: 'Public booking quantities enforce safe caps and atomic bundle allocation',
+    file: 'supabase/migrations/20261224145559_booking_service_quantities_and_bundles.sql',
+    test: (source) =>
+      source.includes('quantity between 1 and 5') &&
+      source.includes('v_quantity_total > 10') &&
+      source.includes('v_bundle_count') &&
+      source.includes('least(3, min(') &&
+      source.includes('p_duration_minutes + greatest(0, least(p_buffer_minutes, 120))') &&
+      source.includes('BOOKING_DURATION_INVALID') &&
+      source.includes('private.apply_public_booking_quantities_atomic') &&
+      source.includes('create_multi_service_booking_with_quantities_atomic') &&
+      source.includes('create_multi_service_booking_for_integration_with_quantities_atomic') &&
+      source.includes('to service_role'),
+  },
+  {
     name: 'Agenda API returns all services and the aggregated appointment price',
     file: 'app/api/appointments/route.ts',
     test: (source) =>
       source.includes(
-        'appointment_service_items(service_id,service_name,service_price,position)',
+        'appointment_service_items(service_id,service_name,service_price,quantity,position)',
       ) &&
       source.includes(
-        "serviceItems.map((item: any) => item.service_name).join(' + ')",
+        'serviceItems.map((item: any) =>',
       ) &&
       source.includes('appointment.service_price'),
   },
@@ -936,7 +952,7 @@ const checks = [
     file: 'app/api/customer-portal/appointments/route.ts',
     test: (source) =>
       source.includes(
-        'appointment_service_items ( service_id, service_name, service_price, duration_minutes, position )',
+        'appointment_service_items ( service_id, service_name, service_price, quantity, duration_minutes, position )',
       ) &&
       source.includes("query.set('services', item.serviceIds.join(','))") &&
       source.includes('serviceNames:'),

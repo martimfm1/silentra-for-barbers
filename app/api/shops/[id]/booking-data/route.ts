@@ -124,6 +124,28 @@ async function GET__unobserved(
           .filter(Boolean),
       ),
     ];
+    let requestedServiceQuantities: Record<string, number> = {};
+    const rawServiceQuantities = searchParams.get('serviceQuantities');
+    if (rawServiceQuantities) {
+      try {
+        const parsed = JSON.parse(rawServiceQuantities);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('invalid');
+        requestedServiceQuantities = parsed as Record<string, number>;
+      } catch {
+        return NextResponse.json({ error: 'As quantidades dos serviços são inválidas.' }, { status: 400 });
+      }
+    }
+    for (const id of requestedServiceIds) {
+      const quantity = requestedServiceQuantities[id] ?? 1;
+      if (!Number.isInteger(quantity) || quantity < 1 || quantity > 5)
+        return NextResponse.json({ error: 'Cada serviço pode ter entre 1 e 5 unidades.' }, { status: 400 });
+      requestedServiceQuantities[id] = quantity;
+    }
+    const requestedServiceQuantityTotal = Object.values(requestedServiceQuantities).reduce((sum, quantity) => sum + quantity, 0);
+    if (
+      Object.keys(requestedServiceQuantities).some((id) => !requestedServiceIds.includes(id)) ||
+      (requestedServiceIds.length > 0 && (requestedServiceQuantityTotal < 1 || requestedServiceQuantityTotal > 10))
+    ) return NextResponse.json({ error: 'Podes incluir até 10 unidades por marcação.' }, { status: 400 });
     const requestedProfessionalId = searchParams.get('professionalId');
     const requestedLocationId = searchParams.get('locationId');
     const integrationKey = searchParams.get('integrationKey');
@@ -837,21 +859,20 @@ async function GET__unobserved(
         },
         { status: 409, headers: { 'Cache-Control': 'no-store' } },
       );
-    const serviceDuration = Math.min(
-      1440,
-      selectedServiceItems.reduce(
-        (total, item) =>
-          total + Math.max(Number(item?.durationMinutes ?? 30), 1),
-        0,
-      ),
+    const serviceDuration = selectedServiceItems.reduce(
+      (total, item) =>
+        total + Math.max(Number(item?.durationMinutes ?? 30), 1) * (requestedServiceQuantities[item!.id] ?? 1),
+      0,
     );
+    if (serviceDuration > 1440)
+      return NextResponse.json({ error: 'A duração total da marcação não pode ultrapassar 24 horas.' }, { status: 400 });
     const serviceBuffer =
       selectedProfessionalBuffer == null
         ? Math.min(
             120,
             selectedServiceItems.reduce(
               (total, item) =>
-                total + Math.max(0, Number(item?.bufferMinutes ?? 0)),
+                total + Math.max(0, Number(item?.bufferMinutes ?? 0)) * (requestedServiceQuantities[item!.id] ?? 1),
               0,
             ),
           )

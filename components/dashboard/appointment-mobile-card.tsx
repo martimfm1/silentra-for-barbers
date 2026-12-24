@@ -36,7 +36,7 @@ export function AppointmentMobileCard({
       ? appointment.appointment_service_items
           .slice()
           .sort((a, b) => a.position - b.position)
-          .map((item) => item.service_name)
+          .map((item) => `${item.service_name}${Number(item.quantity ?? 1) > 1 ? ` × ${item.quantity}` : ''}`)
           .join(' + ')
       : appointment.services?.name) || (isEnglish ? 'Service' : 'Serviço');
   const professional =

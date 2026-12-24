@@ -249,7 +249,7 @@ export const appointmentService = {
       { barbershop_id: barbershopId },
       {
         select:
-          '*, locations(id,name,address,timezone), users (name_complete, num_phone, email, birth_date, style_notes), services (name, price, duration, buffer_minutes), appointment_service_items (service_id, service_name, service_price, duration_minutes, buffer_minutes, position), professionals (name)',
+          '*, locations(id,name,address,timezone), users (name_complete, num_phone, email, birth_date, style_notes), services (name, price, duration, buffer_minutes), appointment_service_items (service_id, service_name, service_price, quantity, duration_minutes, buffer_minutes, position), professionals (name)',
         orderBy: { column: 'date_hour', ascending: false },
       },
     );

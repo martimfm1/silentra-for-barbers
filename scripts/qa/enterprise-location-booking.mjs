@@ -222,10 +222,10 @@ assert.match(
 // One location is inferred, and shops with no locations retain null/legacy behavior.
 assert.match(bookingRoute, /locationId\?: unknown/);
 assert.match(bookingRoute, /'locationId'/);
-assert.match(bookingRoute, /create_multi_service_booking_atomic/);
+assert.match(bookingRoute, /create_multi_service_booking_with_quantities_atomic/);
 assert.match(
   bookingRoute,
-  /create_multi_service_booking_for_integration_atomic/,
+  /create_multi_service_booking_for_integration_with_quantities_atomic/,
 );
 assert.match(bookingRoute, /p_location_id: bookingLocation\?\.id \?\? null/);
 assert.match(bookingRoute, /eligibleLocations\.length === 1/);
