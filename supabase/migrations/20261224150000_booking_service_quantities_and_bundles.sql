@@ -59,6 +59,23 @@ begin
     raise exception using errcode = '22023', message = 'BOOKING_SERVICE_QUANTITIES_INVALID';
   end if;
 
+  -- Preserve the legacy no-snapshot representation for a single unit. This
+  -- keeps existing single-service rescheduling behavior unchanged.
+  if (select count(*) from pg_catalog.jsonb_object_keys(p_service_quantities)) = 1
+    and v_quantity_total = 1 then
+    if p_bundle_id is not null or p_bundle_price is not null then
+      raise exception using errcode = '22023', message = 'SERVICE_BUNDLE_NOT_APPLICABLE';
+    end if;
+    select * into v_appointment
+    from public.appointments appointment
+    where appointment.id = p_appointment_id
+      and appointment.barbershop_id = p_barbershop_id;
+    if not found then
+      raise exception using errcode = '22023', message = 'BOOKING_NOT_FOUND';
+    end if;
+    return v_appointment;
+  end if;
+
   select count(*)::integer into v_item_count
   from public.appointment_service_items item
   where item.barbershop_id = p_barbershop_id
