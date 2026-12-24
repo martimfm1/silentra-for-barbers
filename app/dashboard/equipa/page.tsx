@@ -308,9 +308,11 @@ export default function EquipaPage() {
   const canCreateProfile = Boolean(
     currentTeamSeats &&
     hasCurrentProfessionals &&
-    (currentTeamSeats.unlimited ||
-      currentTeamSeats.used < currentTeamSeats.limit ||
-      noProfileYet),
+    (isFreePlan
+      ? noProfileYet
+      : currentTeamSeats.unlimited ||
+        currentTeamSeats.used < currentTeamSeats.limit ||
+        noProfileYet),
   );
   const teamLimitReached = Boolean(
     currentTeamSeats &&
