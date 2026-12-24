@@ -675,6 +675,9 @@ async function POST__unobserved(request: Request) {
       const configuredIds = [...((bundle as any)?.service_ids ?? [])].sort();
       if (bundleLookupError || !bundle || expectedIds.length !== configuredIds.length || !expectedIds.every((id, index) => id === configuredIds[index]))
         return NextResponse.json({ success: false, error: 'Este bundle já não está disponível para os serviços selecionados.' }, { status: 409 });
+      const regularBundleTotal = selectedServices.reduce((sum, item) => sum + Number(item.price ?? 0), 0);
+      if (Number(bundle.price) > regularBundleTotal)
+        return NextResponse.json({ success: false, error: 'O preço deste bundle precisa de ser atualizado pela barbearia.' }, { status: 409 });
       selectedBundle = bundle;
     }
     if (

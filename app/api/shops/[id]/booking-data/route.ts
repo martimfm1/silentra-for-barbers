@@ -715,13 +715,21 @@ async function GET__unobserved(
       .eq('barbershop_id', barbershopId)
       .eq('is_active', true);
     if (bundleError) throw bundleError;
-    const bundles = (bundleRows ?? []).map((bundle: any) => ({
-      id: bundle.id,
-      name: bundle.name,
-      serviceIds: bundle.service_ids ?? [],
-      price: Number(bundle.price ?? 0),
-      isActive: bundle.is_active === true,
-    }));
+    const activeServicePrices = new Map(services.map((service: any) => [service.id, Number(service.price ?? 0)]));
+    const bundles = (bundleRows ?? [])
+      .filter((bundle: any) => {
+        const ids: string[] = bundle.service_ids ?? [];
+        if (ids.length < 2 || !ids.every((id) => activeServicePrices.has(id))) return false;
+        const regularTotal = ids.reduce((sum, id) => sum + (activeServicePrices.get(id) ?? 0), 0);
+        return Number(bundle.price ?? 0) <= regularTotal;
+      })
+      .map((bundle: any) => ({
+        id: bundle.id,
+        name: bundle.name,
+        serviceIds: bundle.service_ids ?? [],
+        price: Number(bundle.price ?? 0),
+        isActive: bundle.is_active === true,
+      }));
 
     // Read only professional columns that exist in the tenant-scoped schema.
     // The nullable buffer override inherits the selected service when absent.

@@ -12,6 +12,8 @@ create table if not exists public.service_bundles (
   constraint service_bundles_services_count_check check (cardinality(service_ids) between 2 and 10)
 );
 create index if not exists service_bundles_tenant_active_idx on public.service_bundles (barbershop_id, is_active);
+create unique index if not exists service_bundles_tenant_services_unique_idx
+  on public.service_bundles (barbershop_id, service_ids);
 create or replace function private.normalize_and_validate_service_bundle()
 returns trigger language plpgsql security definer set search_path = '' as $$
 declare v_ids uuid[]; v_count integer; v_total numeric(10,2);
@@ -39,6 +41,7 @@ alter table public.service_bundles enable row level security;
 revoke all on table public.service_bundles from public, anon, authenticated;
 grant select, insert, update, delete on table public.service_bundles to authenticated;
 grant select on table public.service_bundles to anon;
+grant all on table public.service_bundles to service_role;
 drop policy if exists service_bundles_public_active_read on public.service_bundles;
 create policy service_bundles_public_active_read on public.service_bundles for select to anon using (is_active = true);
 drop policy if exists service_bundles_tenant_read on public.service_bundles;
