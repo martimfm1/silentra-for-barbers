@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-<<<<<<< HEAD
+import { useRouter } from 'next/navigation';
 import {
   FormEvent,
   useCallback,
@@ -10,10 +10,6 @@ import {
   useRef,
   useState,
 } from 'react';
-=======
-import { useRouter } from 'next/navigation';
-import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
->>>>>>> 23b837156f895534ca2ff6844c142ce3ae38f7ce
 import QRCode from 'qrcode';
 import {
   Copy,
