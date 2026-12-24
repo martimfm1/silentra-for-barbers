@@ -331,7 +331,7 @@ export function PwaInstallButton({
                   </span>
                   <div className="min-w-0">
                     <h3 className="text-sm font-semibold text-white sm:text-base">
-                      {isEnglish ? 'Why install Silentra?' : 'Porque instalar a Silentra?'}
+                      {isEnglish ? 'Why install Silentra?' : 'Porquê instalar a Silentra?'}
                     </h3>
                     <p className="mt-0.5 text-xs leading-5 text-zinc-400">
                       {isEnglish ? 'A few useful advantages, every day.' : 'Pequenas vantagens que fazem diferença no dia a dia.'}
