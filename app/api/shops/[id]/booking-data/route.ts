@@ -728,7 +728,7 @@ async function GET__unobserved(
         const ids: string[] = bundle.service_ids ?? [];
         if (ids.length < 2 || !ids.every((id) => activeServicePrices.has(id))) return false;
         const regularTotal = ids.reduce((sum, id) => sum + (activeServicePrices.get(id) ?? 0), 0);
-        return Number(bundle.price ?? 0) <= regularTotal;
+        return Number(bundle.price ?? 0) < regularTotal;
       })
       .map((bundle: any) => ({
         id: bundle.id,
