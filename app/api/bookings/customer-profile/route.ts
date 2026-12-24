@@ -210,6 +210,8 @@ async function POST__unobserved(request: Request) {
       const rawQuantities = payload.serviceQuantities && typeof payload.serviceQuantities === 'object' && !Array.isArray(payload.serviceQuantities)
         ? payload.serviceQuantities as Record<string, unknown>
         : {};
+      if (payload.serviceQuantities !== undefined && (!payload.serviceQuantities || typeof payload.serviceQuantities !== 'object' || Array.isArray(payload.serviceQuantities)))
+        return NextResponse.json({ success: false, error: 'Quantidade de serviço inválida.' }, { status: 400 });
       const quantities: Record<string, number> = {};
       for (const id of normalizedServiceIds) {
         const quantity = rawQuantities[id] ?? 1;
