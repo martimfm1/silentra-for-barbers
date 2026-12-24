@@ -61,8 +61,8 @@ begin
   if v_item_count <> cardinality(v_requested_ids) or v_item_ids is distinct from v_requested_ids then
     raise exception using errcode = '22023', message = 'SERVICE_BUNDLE_APPOINTMENT_MISMATCH';
   end if;
-  if v_bundle.price > v_regular_total then
-    raise exception using errcode = '23514', message = 'SERVICE_BUNDLE_PRICE_ABOVE_REGULAR_TOTAL';
+  if v_bundle.price >= v_regular_total then
+    raise exception using errcode = '23514', message = 'SERVICE_BUNDLE_PRICE_NOT_DISCOUNTED';
   end if;
 
   -- Floor every non-anchor allocation to cents. The highest-priced item
