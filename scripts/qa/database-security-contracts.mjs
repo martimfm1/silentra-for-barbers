@@ -427,7 +427,7 @@ assert.match(
 );
 assert.match(
   atomicBookingCustomerNoteMigration,
-  /create_multi_service_booking_for_integration_atomic[\\s\\S]*p_customer_note text[\\s\\S]*to service_role/i,
+  /create_multi_service_booking_for_integration_atomic[\s\S]*p_customer_note text[\s\S]*to service_role/i,
   'Integration booking notes must use a service-role-only atomic RPC.',
 );
 
