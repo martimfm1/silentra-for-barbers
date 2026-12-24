@@ -715,7 +715,9 @@ async function GET__unobserved(
       .eq('barbershop_id', barbershopId)
       .eq('is_active', true);
     if (bundleError) throw bundleError;
-    const activeServicePrices = new Map(services.map((service: any) => [service.id, Number(service.price ?? 0)]));
+    const activeServicePrices = new Map<string, number>(
+      services.map((service: any) => [String(service.id), Number(service.price ?? 0)] as [string, number]),
+    );
     const bundles = (bundleRows ?? [])
       .filter((bundle: any) => {
         const ids: string[] = bundle.service_ids ?? [];
