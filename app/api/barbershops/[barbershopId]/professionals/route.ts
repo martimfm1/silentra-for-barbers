@@ -20,6 +20,7 @@ async function canManageProfessionals(
   admin: ReturnType<typeof createAdminClient>,
   userId: string,
   barbershopId: string,
+  allowSelfProfile = false,
 ) {
   const { data: profile, error: profileError } = await admin
     .from('users')
@@ -36,7 +37,7 @@ async function canManageProfessionals(
       reason: 'BARBERSHOP_ACCESS_DENIED' as const,
     };
   const role = String(profile.role ?? '').toLowerCase();
-  if (['admin', 'owner'].includes(role) || userId === barbershopId)
+  if (['admin', 'owner'].includes(role))
     return { allowed: true as const, role };
 
   const { data: grant, error: permissionError } = await admin
@@ -58,12 +59,37 @@ async function canManageProfessionals(
       reason: 'PROFESSIONAL_MANAGEMENT_DENIED' as const,
     };
   }
-  return grant?.allowed
-    ? { allowed: true as const, role, permission: grant.permission }
-    : {
+  if (grant?.allowed)
+    return { allowed: true as const, role, permission: grant.permission };
+
+  if (allowSelfProfile) {
+    const { data: ownProfessional, error: ownProfessionalError } = await admin
+      .from('professionals')
+      .select('id')
+      .eq('barbershop_id', barbershopId)
+      .eq('user_id', userId)
+      .limit(1)
+      .maybeSingle();
+
+    if (ownProfessionalError) {
+      console.error(
+        '[PROFESSIONAL_SELF_LOOKUP]',
+        ownProfessionalError.code ?? 'UNKNOWN',
+      );
+      return {
         allowed: false as const,
         reason: 'PROFESSIONAL_MANAGEMENT_DENIED' as const,
       };
+    }
+
+    if (ownProfessional)
+      return { allowed: true as const, role, selfProfile: true as const };
+  }
+
+  return {
+    allowed: false as const,
+    reason: 'PROFESSIONAL_MANAGEMENT_DENIED' as const,
+  };
 }
 
 async function POST__unobserved(
@@ -341,6 +367,7 @@ async function PATCH__unobserved(
       admin,
       user.id,
       barbershopId,
+      true,
     );
     if (!authorization.allowed)
       return NextResponse.json(
