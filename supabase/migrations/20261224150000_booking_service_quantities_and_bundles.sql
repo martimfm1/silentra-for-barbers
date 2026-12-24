@@ -73,6 +73,10 @@ begin
     if not found then
       raise exception using errcode = '22023', message = 'BOOKING_NOT_FOUND';
     end if;
+    if v_appointment.service_id is null
+      or not (p_service_quantities ? v_appointment.service_id::text) then
+      raise exception using errcode = '22023', message = 'BOOKING_SERVICE_QUANTITIES_MISMATCH';
+    end if;
     return v_appointment;
   end if;
 
