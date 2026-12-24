@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { PublicSiteNavbar } from '@/components/public-site-navbar';
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
@@ -397,6 +398,8 @@ export function SiteNavbar() {
     router.push('/');
   };
 
+  if (!loading && !user) return <PublicSiteNavbar />;
+
   return (
     <>
       <motion.header
@@ -723,9 +726,9 @@ export function SiteNavbar() {
                   </h2>
                 </div>
                 {user ? (
-                  <div className="mb-1 hidden max-w-[42%] text-right sm:block">
-                    <p className="truncate text-sm font-medium text-zinc-200">{firstName}</p>
-                    <p className="truncate text-xs text-zinc-500">{user.email}</p>
+                  <div className="mb-1 min-w-0 max-w-[48%] text-right">
+                    <p className="truncate text-sm font-semibold text-zinc-100">{firstName}</p>
+                    <p className="mt-1 text-xs font-medium text-zinc-400">{roleLabel}</p>
                   </div>
                 ) : null}
               </div>
