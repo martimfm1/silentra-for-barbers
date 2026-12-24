@@ -96,7 +96,9 @@ export function initializePostHog() {
       sampleRate: 0.2,
       maskAllInputs: true,
       maskTextClass: 'ph-mask',
-      maskTextSelector: '.ph-mask, [data-ph-mask], [data-sensitive]',
+      // Barbershop dashboards can contain customer and appointment details.
+      // Mask all rendered text by default; inputs are masked independently.
+      maskTextSelector: '*',
       blockClass: 'ph-no-capture',
       blockSelector:
         '.ph-no-capture, [data-ph-no-capture], [data-private-data]',
