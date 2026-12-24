@@ -927,6 +927,7 @@ const checks = [
       source.includes('quantity between 1 and 5') &&
       source.includes('v_quantity_total > 10') &&
       source.includes('v_bundle_count') &&
+      source.includes('least(3, min(') &&
       source.includes('private.apply_public_booking_quantities_atomic') &&
       source.includes('create_multi_service_booking_with_quantities_atomic') &&
       source.includes('create_multi_service_booking_for_integration_with_quantities_atomic') &&
