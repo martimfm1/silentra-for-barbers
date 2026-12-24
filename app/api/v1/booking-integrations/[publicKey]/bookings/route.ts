@@ -38,6 +38,7 @@ export async function POST(
       'customerMarketingEmailConsent',
       'prepayment',
       'bundleId',
+      'bundlePrice',
     ],
   });
   if (!parsed.ok) return normalizeVersionedBookingResponse(parsed.response);
