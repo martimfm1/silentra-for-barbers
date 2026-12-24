@@ -1393,17 +1393,17 @@ export default function OnboardingPage() {
                             return (
                               <div
                                 key={dayKey}
-                                className="grid gap-3 rounded-xl border border-white/8 bg-white/[0.025] p-3 sm:grid-cols-[minmax(150px,0.8fr)_minmax(0,1.2fr)] sm:items-center"
+                                className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.35fr)] items-center gap-2 rounded-xl border border-white/8 bg-white/[0.025] p-2 sm:gap-3 sm:p-3"
                               >
-                                <div className="flex items-center justify-between gap-3">
-                                  <span className="text-sm font-medium text-zinc-200">
+                                <div className="flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+                                  <span className="text-xs font-medium leading-tight text-zinc-200 sm:text-sm">
                                     {weekdayLabels[dayKey]}
                                   </span>
                                   <label
                                     htmlFor={
                                       'onboarding-' + dayKey + '-day-off'
                                     }
-                                    className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg px-2 text-xs text-zinc-400 hover:bg-white/[0.04]"
+                                    className="inline-flex min-h-7 cursor-pointer items-center gap-1.5 rounded-md px-1 text-[10px] text-zinc-400 hover:bg-white/[0.04] sm:min-h-8 sm:gap-2 sm:px-2 sm:text-xs"
                                   >
                                     <input
                                       id={'onboarding-' + dayKey + '-day-off'}
@@ -1427,7 +1427,7 @@ export default function OnboardingPage() {
                                       : 'Closed all day'}
                                   </p>
                                 ) : (
-                                  <div className="grid grid-cols-2 gap-3">
+                                  <div className="grid min-w-0 grid-cols-2 gap-1.5 sm:gap-3">
                                     <div className="grid gap-1.5">
                                       <Label
                                         htmlFor={
@@ -1448,7 +1448,7 @@ export default function OnboardingPage() {
                                             event.target.value,
                                           )
                                         }
-                                        className={inputClass + ' min-h-10'}
+                                        className={inputClass + ' h-9 min-h-9 w-full min-w-0 px-2 text-xs sm:min-h-10 sm:px-3 sm:text-sm'}
                                       />
                                     </div>
                                     <div className="grid gap-1.5">
