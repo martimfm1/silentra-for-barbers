@@ -31,6 +31,8 @@ const nextConfig = {
       ? ['192.168.56.1', 'localhost:3000', '192.168.1.6']
       : [],
   poweredByHeader: false,
+  // PostHog ingestion endpoints require trailing slashes; preserve them through the proxy.
+  skipTrailingSlashRedirect: true,
   // Run TypeScript as a separate process before Next.js (see the build script).
   // This avoids overlapping the checker with webpack on Vercel's memory-limited builder.
   typescript: {
@@ -53,6 +55,16 @@ const nextConfig = {
   },
   async rewrites() {
     return [
+      // First-party PostHog reverse proxy: keep browser events and replay assets reliable
+      // while the server-side SDK continues to use the EU ingestion host directly.
+      {
+        source: '/_ph/static/:path*',
+        destination: 'https://eu-assets.i.posthog.com/static/:path*',
+      },
+      {
+        source: '/_ph/:path*',
+        destination: 'https://eu.i.posthog.com/:path*',
+      },
       // Next.js treats app folders starting with '_' as private folders and
       // excludes them from the route tree. Keep the intentionally obscure
       // public URL while routing internally to normal route segments.
