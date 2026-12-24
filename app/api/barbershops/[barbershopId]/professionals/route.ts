@@ -139,6 +139,29 @@ async function POST__unobserved(
         { status: 403 },
       );
 
+    const access = await getAccessPlanForRequest(request);
+    if (!access.ok || access.userId !== user.id)
+      return NextResponse.json(
+        { error: 'Não autenticado.', code: 'UNAUTHORIZED' },
+        { status: 401 },
+      );
+    if (access.plan === 'free') {
+      const { count, error: countError } = await admin
+        .from('professionals')
+        .select('id', { count: 'exact', head: true })
+        .eq('barbershop_id', barbershopId);
+      if (countError)
+        return NextResponse.json(
+          { error: 'Não foi possível verificar o perfil profissional.', code: 'QUOTA_CHECK_FAILED' },
+          { status: 503 },
+        );
+      if (Number(count ?? 0) > 0)
+        return NextResponse.json(
+          { error: 'No plano Free só podes manter o teu perfil profissional.', code: 'PLAN_RESTRICTED' },
+          { status: 403 },
+        );
+    }
+
     const { data, error } = await admin.rpc(
       'create_professional_with_plan_quota',
       {
@@ -194,12 +217,6 @@ async function POST__unobserved(
         );
     }
 
-    const access = await getAccessPlanForRequest();
-    if (!access.ok || access.userId !== user.id)
-      return NextResponse.json(
-        { error: 'Não autenticado.', code: 'UNAUTHORIZED' },
-        { status: 401 },
-      );
     const limit = getPlanLimit(access.plan, 'barbers');
     const { count, error: countError } = await admin
       .from('professionals')
@@ -331,7 +348,7 @@ async function PATCH__unobserved(
         { status: 403 },
       );
 
-    const access = await getAccessPlanForRequest();
+    const access = await getAccessPlanForRequest(request);
     if (!access.ok || access.userId !== user.id)
       return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 });
 
@@ -411,7 +428,7 @@ async function DELETE__unobserved(
     if (!user)
       return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 });
     const { barbershopId } = await params;
-    const access = await getAccessPlanForRequest();
+    const access = await getAccessPlanForRequest(request);
     if (!access.ok || access.userId !== user.id)
       return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 });
     if (access.plan === 'free')
