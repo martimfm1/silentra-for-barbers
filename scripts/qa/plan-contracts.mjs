@@ -63,6 +63,10 @@ const subscriptionHookSource = fs.readFileSync(
   path.join(root, 'hooks', 'useSubscription.ts'),
   'utf8',
 );
+const teamInviteRouteSource = fs.readFileSync(
+  path.join(root, 'app', 'api', 'team', 'invite', 'route.ts'),
+  'utf8',
+);
 
 function expect(pattern, message) {
   assert.match(source, pattern, message);
@@ -83,6 +87,11 @@ expect(
 expect(
   /team_management/,
   'Gestão de equipa deve permanecer disponível no sistema de features.',
+);
+assert.equal(
+  (teamInviteRouteSource.match(/access\\.plan === 'free'/g) ?? []).length,
+  3,
+  'O plano Free não pode consultar, criar ou revogar convites através da API.',
 );
 expect(
   /directory_visibility/,
