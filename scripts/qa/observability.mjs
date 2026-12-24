@@ -14,6 +14,9 @@ const appointments = read('app/state/_hooks/dashboard/useAppointments.ts');
 const appointmentsTable = read(
   'app/dashboard/_components/AppointmentsTable.tsx',
 );
+const bookingEvents = read('lib/observability/booking-events.ts');
+const bookingDrawer = read('app/barbershops/components/booking-drawer-canonical.tsx');
+const onboarding = read('app/onboarding/page.tsx');
 const globalError = read('app/global-error.tsx');
 const envExample = read('.env.example');
 const packageJson = JSON.parse(read('package.json'));
@@ -68,6 +71,12 @@ assert.match(appointments, /captureProductEvent\('agendamento_criado'/);
 assert.match(appointments, /captureException\(error/);
 assert.match(appointments, /recorrente: recurrence !== 'none'/);
 assert.match(appointmentsTable, /ph-no-capture/);
+assert.match(bookingEvents, /captureProductEvent\('booking_started'/);
+assert.match(bookingEvents, /captureProductEvent\('booking_step_viewed'/);
+assert.match(bookingEvents, /captureProductEvent\('booking_completed'/);
+assert.match(bookingDrawer, /trackBookingStarted\(appearance\)/);
+assert.match(bookingDrawer, /trackBookingStepViewed\(appearance, step/);
+assert.match(onboarding, /captureProductEvent\('onboarding_shop_created'/);
 assert.match(globalError, /captureException/);
 assert.match(globalError, /capturePostHogException/);
 assert.match(envExample, /NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN=/);
