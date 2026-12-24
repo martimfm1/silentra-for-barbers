@@ -409,8 +409,8 @@ const requestValidationChecks = [
   {
     file: 'app/api/loyalty/rewards/route.ts',
     markers: [
-      "allowedKeys: [ 'name', 'description', 'points_cost', 'pointsCost', 'reward_type', 'reward_value', 'active' ]",
-      "allowedKeys: [ 'id', 'name', 'description', 'points_cost', 'pointsCost', 'reward_type', 'reward_value', 'active' ]",
+      "allowedKeys: [ 'name', 'description', 'points_cost', 'pointsCost', 'reward_type', 'reward_value', 'active',",
+      "allowedKeys: [ 'id', 'name', 'description', 'points_cost', 'pointsCost', 'reward_type', 'reward_value', 'active',",
       ".eq('barbershop_id', barbershopId)",
       'REWARD_TYPES.has',
     ],
@@ -532,7 +532,7 @@ const requestValidationChecks = [
       'async function getAuthorizedAppointment( request: Request, appointmentId: string, )',
       'getPortalSession(request)',
       'ownsAppointment',
-      'getAuthorizedAppointment(request, appointmentId)',
+      'getAuthorizedAppointment( request, appointmentId,',
       ".eq('id', appointment.id)",
       'CUSTOMER_PORTAL_CANCEL_ERROR',
       'readJsonObject(request',
@@ -722,7 +722,7 @@ const requestValidationChecks = [
     markers: [
       'readJsonObject(request',
       "'points_per_euro',",
-      "'referralPoints']",
+      "'referralPoints',",
       "typeof body.enabled !== 'boolean'",
       ".eq('barbershop_id', barbershopId)",
     ],
@@ -730,14 +730,70 @@ const requestValidationChecks = [
   },
 ];
 
+function markerMatchesSource(source, marker) {
+  let pattern = '';
+  let quote = '';
+  let escaped = false;
+  const escape = (character) =>
+    '\\.^$*+?()[]{}|'.includes(character) ? '\\' + character : character;
+
+  for (let index = 0; index < marker.length; index += 1) {
+    const character = marker[index];
+
+    if (quote) {
+      pattern += escape(character);
+      if (escaped) escaped = false;
+      else if (character === '\\') escaped = true;
+      else if (character === quote) quote = '';
+      continue;
+    }
+
+    if (character === "'" || character === '"' || character === '\`') {
+      quote = character;
+      pattern += escape(character);
+      continue;
+    }
+
+    if (/\s/.test(character)) {
+      let nextIndex = index + 1;
+      while (nextIndex < marker.length && /\s/.test(marker[nextIndex])) {
+        nextIndex += 1;
+      }
+      const previous = marker[index - 1];
+      const next = marker[nextIndex];
+      pattern +=
+        (previous && /[()[\]{},.:]/.test(previous)) ||
+        (next && /[()[\]{},.:]/.test(next))
+          ? '\\s*'
+          : '\\s+';
+      index = nextIndex - 1;
+      continue;
+    }
+
+    if (character === ',') {
+      let nextIndex = index + 1;
+      while (nextIndex < marker.length && /\s/.test(marker[nextIndex])) {
+        nextIndex += 1;
+      }
+      if (nextIndex >= marker.length || /[)\]}]/.test(marker[nextIndex] ?? '')) {
+        pattern += ',?';
+        index = nextIndex - 1;
+        continue;
+      }
+    }
+
+    if (')]}'.includes(character)) pattern += ',?\\s*';
+    pattern += escape(character);
+    if ('[({:'.includes(character)) pattern += '\\s*';
+  }
+
+  return new RegExp(pattern).test(source);
+}
+
 for (const check of requestValidationChecks) {
   const source = readFileSync(check.file, 'utf8');
-  // Compare structural markers independent of formatting (multiline arrays,
-  // wrapped calls and trailing commas must not produce false security failures).
-  const normalizedSource = source.replace(/\s+/g, '').replace(/,([)\]])/g, '$1');
   for (const marker of check.markers) {
-    const normalizedMarker = marker.replace(/\s+/g, '').replace(/,([)\]])/g, '$1');
-    if (!normalizedSource.includes(normalizedMarker)) {
+    if (!markerMatchesSource(source, marker)) {
       findings.push(`${check.label}: missing guard ${marker} in ${check.file}`);
     }
   }
@@ -750,7 +806,7 @@ const routeSecurityChecks = [
       'getAccessPlanForRequest(',
       'getCurrentUser(request)',
       'SubscriptionService.getAccessContextForUser(',
-      'permissionKeys)',
+      'permissionKeys,',
     ],
     label:
       'Request-aware plan guard supports mobile Bearer tokens without changing cookie callers',
@@ -849,7 +905,7 @@ const routeSecurityChecks = [
     file: 'app/api/notifications/email/route.ts',
     markers: [
       'getCurrentUser(request)',
-      'request)',
+      'request,',
       'requireTenantAuthorization({',
     ],
     label:
@@ -1068,7 +1124,7 @@ const routeSecurityChecks = [
   },
   {
     file: 'app/api/messages/birthdays/route.ts',
-    markers: ['requireModuleContext(', "'marketing',", 'request)'],
+    markers: ['requireModuleContext(', "'marketing',", 'request,'],
     label:
       'Birthday campaign management passes request identity to the MFA-aware module guard',
   },
@@ -1236,12 +1292,8 @@ for (const check of routeSecurityChecks) {
   const source = execFileSync('git', ['show', `HEAD:${check.file}`], {
     encoding: 'utf8',
   });
-  // Compare structural markers independent of formatting (multiline arrays,
-  // wrapped calls and trailing commas must not produce false security failures).
-  const normalizedSource = source.replace(/\s+/g, '').replace(/,([)\]])/g, '$1');
   for (const marker of check.markers) {
-    const normalizedMarker = marker.replace(/\s+/g, '').replace(/,([)\]])/g, '$1');
-    if (!normalizedSource.includes(normalizedMarker)) {
+    if (!markerMatchesSource(source, marker)) {
       findings.push(`${check.label}: missing guard ${marker} in ${check.file}`);
     }
   }
