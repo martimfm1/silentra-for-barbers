@@ -1,3 +1,5 @@
+begin;
+
 -- Make the reservation guard use the server-calculated total duration, including
 -- repeated units, before the appointment is inserted.
 create or replace function public.create_multi_service_booking_atomic(
@@ -249,8 +251,6 @@ begin
   return v_result;
 end;
 $$;
-
-begin;
 
 alter table public.appointment_service_items
   add column if not exists quantity smallint not null default 1
