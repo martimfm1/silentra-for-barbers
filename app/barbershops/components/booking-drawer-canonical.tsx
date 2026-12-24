@@ -438,6 +438,39 @@ export function BookingDrawerCanonical({
     professional?.bufferMinutes == null
       ? serviceTotalBuffer
       : Math.max(0, Math.min(120, Number(professional.bufferMinutes)));
+
+  function updateServiceQuantity(targetServiceId: string, requestedQuantity: number) {
+    const currentQuantity = serviceQuantities[targetServiceId] ?? 0;
+    const nextQuantity = Math.max(0, Math.min(5, Math.floor(requestedQuantity)));
+    const nextTotal = serviceQuantityTotal - currentQuantity + nextQuantity;
+    if (nextTotal > 10) {
+      toast.error(locale === 'pt' ? 'Podes incluir até 10 unidades por marcação.' : 'You can include up to 10 service units per booking.');
+      return;
+    }
+    const nextIds = nextQuantity === 0
+      ? selectedServiceIds.filter((id) => id !== targetServiceId)
+      : selectedServiceIds.includes(targetServiceId)
+        ? selectedServiceIds
+        : [...selectedServiceIds, targetServiceId];
+    if (nextIds.length === 0) {
+      toast.error(locale === 'pt' ? 'Mantém pelo menos um serviço na marcação.' : 'Keep at least one service in the booking.');
+      return;
+    }
+    setServiceQuantities((current) => {
+      const next = { ...current };
+      if (nextQuantity === 0) delete next[targetServiceId];
+      else next[targetServiceId] = nextQuantity;
+      return next;
+    });
+    setSelectedServiceIds(nextIds);
+    setServiceId((current) => current && nextIds.includes(current) ? current : nextIds[0]);
+    setProfessional(null);
+    setSelectedSlot(null);
+    setSlots([]);
+    setDayAvailability({});
+    setVerifiedDayAvailabilityKey(null);
+    cacheRef.current.clear();
+  }
   const slotPeriods = [
     {
       key: 'morning',
@@ -463,6 +496,7 @@ export function BookingDrawerCanonical({
   const prepaymentLookupKey = [
     shop?.id ?? '',
     selectedServiceIds.join(','),
+    JSON.stringify(serviceQuantities),
     email.trim().toLowerCase(),
     phone.replace(/\D/g, ''),
   ].join('|');
@@ -773,8 +807,10 @@ export function BookingDrawerCanonical({
     const controller = new AbortController();
     const bookingQuery = new URLSearchParams({ date: days[0].dateStr });
     if (selectedLocationId) bookingQuery.set('locationId', selectedLocationId);
-    if (selectedServiceIds.length)
+    if (selectedServiceIds.length) {
       bookingQuery.set('serviceIds', selectedServiceIds.join(','));
+      bookingQuery.set('serviceQuantities', JSON.stringify(serviceQuantities));
+    }
     if (integrationKey) bookingQuery.set('integrationKey', integrationKey);
     setLoadingBookingData(true);
     setError('');
@@ -837,12 +873,11 @@ export function BookingDrawerCanonical({
             ? current
             : null,
         );
-        setSelectedServiceIds((current) => {
-          const next = current.filter((id) =>
-            loadedServices.some((item) => item.id === id),
-          );
-          return next.length === current.length ? current : next;
-        });
+        const availableServiceIds = new Set(loadedServices.map((item) => item.id));
+        setSelectedServiceIds((current) => current.filter((id) => availableServiceIds.has(id)));
+        setServiceQuantities((current) => Object.fromEntries(
+          Object.entries(current).filter(([id]) => availableServiceIds.has(id)),
+        ));
         setProfessionals(loadedProfessionals);
         const requestedProfessional = selectedProfessionalId
           ? loadedProfessionals.find(
@@ -925,6 +960,7 @@ export function BookingDrawerCanonical({
       date: days[0].dateStr,
       serviceId: selectedServiceIds[0] ?? '',
       serviceIds: selectedServiceIds.join(','),
+      serviceQuantities: JSON.stringify(serviceQuantities),
       availabilityOverview: '1',
     });
     if (selectedLocationId) query.set('locationId', selectedLocationId);
@@ -1053,6 +1089,7 @@ export function BookingDrawerCanonical({
       professionalId: professional.id,
       serviceId: service.id,
       serviceIds: selectedServiceIds.join(','),
+      serviceQuantities: JSON.stringify(serviceQuantities),
     });
     if (selectedLocationId) slotQuery.set('locationId', selectedLocationId);
     if (integrationKey) slotQuery.set('integrationKey', integrationKey);
@@ -1241,6 +1278,7 @@ export function BookingDrawerCanonical({
           action: 'prepayment-preview',
           shopId: shop.id,
           serviceIds: selectedServiceIds,
+          serviceQuantities,
           email: normalizedEmail,
           phone: normalizedPhone,
         }),
@@ -2035,6 +2073,7 @@ export function BookingDrawerCanonical({
                         setProfessional(null);
                         setServiceId(null);
                         setSelectedServiceIds([]);
+                        setServiceQuantities({});
                         setSelectedSlot(null);
                         setSlots([]);
                         setDayIndex(0);
@@ -2207,44 +2246,35 @@ export function BookingDrawerCanonical({
                   </div>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {services.map((item) => {
-                      const selected = selectedServiceIds.includes(item.id);
+                      const quantity = serviceQuantities[item.id] ?? 0;
+                      const selected = quantity > 0;
                       return (
-                        <button
+                        <div
                           key={item.id}
-                          type="button"
-                          aria-pressed={selected}
-                          onClick={() => {
-                            if (selected && selectedServiceIds.length === 1) {
-                              toast.error(locale === 'pt' ? 'Mantém pelo menos um serviço na marcação.' : 'Keep at least one service in the booking.');
-                              return;
-                            }
-                            if (!selected && selectedServiceIds.length >= 10) {
-                              toast.error(locale === 'pt' ? 'Podes adicionar até 10 serviços por marcação.' : 'You can add up to 10 services per booking.');
-                              return;
-                            }
-                            const next = selected ? selectedServiceIds.filter((id) => id !== item.id) : [...selectedServiceIds, item.id];
-                            setSelectedServiceIds(next);
-                            setServiceId(next[0] ?? null);
-                            setProfessional(null);
-                            setSelectedSlot(null);
-                            setSlots([]);
-                            setDayAvailability({});
-                            setVerifiedDayAvailabilityKey(null);
-                            cacheRef.current.clear();
-                          }}
-                          className={`flex min-h-[72px] items-center justify-between gap-3 rounded-xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${appearance === 'agenda' ? (selected ? 'border-emerald-500/35 bg-emerald-50' : 'border-[#e8e7e2] bg-white hover:border-[#c5c5bb]') : (selected ? 'border-emerald-300/50 bg-emerald-300/[0.09]' : 'border-white/10 bg-white/[0.025] hover:border-white/20')}`}
+                          className={`flex min-h-[76px] items-center justify-between gap-3 rounded-xl border p-3 transition ${appearance === 'agenda' ? (selected ? 'border-emerald-500/35 bg-emerald-50' : 'border-[#e8e7e2] bg-white') : (selected ? 'border-emerald-300/50 bg-emerald-300/[0.09]' : 'border-white/10 bg-white/[0.025]')}`}
                         >
-                          <span className="min-w-0">
-                            <span className={`block truncate text-sm font-semibold ${appearance === 'agenda' ? 'text-[#292929]' : 'text-zinc-100'}`}>{item.name}</span>
-                            <span className={`mt-1 block text-xs ${appearance === 'agenda' ? 'text-[#73736c]' : 'text-zinc-400'}`}>{item.durationMinutes} min</span>
-                          </span>
-                          <span className="flex shrink-0 items-center gap-2">
-                            <span className={`text-sm font-semibold tabular-nums ${appearance === 'agenda' ? 'text-[#292929]' : 'text-zinc-100'}`}>
-                              {new Intl.NumberFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', { style: 'currency', currency: 'EUR' }).format(Number(item.price))}
-                            </span>
-                            {selected ? <CheckCircle2 className="size-5 text-emerald-600" aria-hidden="true" /> : <span className={`text-xs ${appearance === 'agenda' ? 'text-[#73736c]' : 'text-zinc-500'}`}>{locale === 'pt' ? 'Adicionar' : 'Add'}</span>}
-                          </span>
-                        </button>
+                          <div className="min-w-0">
+                            <p className={`truncate text-sm font-semibold ${appearance === 'agenda' ? 'text-[#292929]' : 'text-zinc-100'}`}>{item.name}</p>
+                            <p className={`mt-1 text-xs ${appearance === 'agenda' ? 'text-[#73736c]' : 'text-zinc-400'}`}>{item.durationMinutes} min · {new Intl.NumberFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', { style: 'currency', currency: 'EUR' }).format(Number(item.price))}</p>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-2">
+                            <button
+                              type="button"
+                              aria-label={locale === 'pt' ? `Remover uma unidade de ${item.name}` : `Remove one ${item.name}`}
+                              disabled={quantity === 0 || (serviceQuantityTotal === 1 && quantity === 1)}
+                              onClick={() => updateServiceQuantity(item.id, quantity - 1)}
+                              className="flex size-9 items-center justify-center rounded-lg border border-white/15 bg-black/10 text-base font-semibold text-current transition hover:bg-black/20 disabled:cursor-not-allowed disabled:opacity-30"
+                            >−</button>
+                            <span className="min-w-5 text-center text-sm font-semibold tabular-nums">{quantity}</span>
+                            <button
+                              type="button"
+                              aria-label={locale === 'pt' ? `Adicionar uma unidade de ${item.name}` : `Add one ${item.name}`}
+                              disabled={quantity >= 5 || serviceQuantityTotal >= 10}
+                              onClick={() => updateServiceQuantity(item.id, quantity + 1)}
+                              className="flex size-9 items-center justify-center rounded-lg border border-emerald-400/30 bg-emerald-400/10 text-base font-semibold text-emerald-200 transition hover:bg-emerald-400/20 disabled:cursor-not-allowed disabled:opacity-30"
+                            >+</button>
+                          </div>
+                        </div>
                       );
                     })}
                   </div>
@@ -2259,6 +2289,17 @@ export function BookingDrawerCanonical({
                     <p className={`text-xs ${appearance === 'agenda' ? 'text-[#73736c]' : 'text-zinc-400'}`}>{serviceTotalDuration} min</p>
                   </div>
                 </div>
+                {selectedBundle ? (
+                  <div className="rounded-2xl border border-emerald-400/25 bg-emerald-400/[0.06] p-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="text-sm font-semibold text-emerald-200">{selectedBundle.name}</p>
+                      <span className="text-xs font-semibold text-emerald-300">×{selectedBundle.bundleCount}</span>
+                    </div>
+                    <p className="mt-1 text-xs text-zinc-400">
+                      {locale === 'pt' ? 'Bundle aplicado automaticamente' : 'Bundle applied automatically'} · {locale === 'pt' ? 'Poupas' : 'You save'} {formattedBundleSavings}
+                    </p>
+                  </div>
+                ) : null}
                 <div className={`sticky bottom-0 z-10 -mx-4 mt-5 border-t px-4 py-4 backdrop-blur-xl sm:-mx-5 sm:px-5 ${stickyActionBarClass}`}>
                   <Button type="button" disabled={selectedServices.length === 0 || loadingBookingData} onClick={continueProfessional} className="min-h-12 w-full rounded-xl text-sm font-semibold">
                     {locale === 'pt' ? 'Continuar para data e hora' : 'Continue to date & time'}
