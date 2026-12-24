@@ -41,25 +41,31 @@ type TeamTab = 'professionals' | 'members' | 'invite';
 
 export default function EquipaPage() {
   const { t } = useLanguage();
+
+  const { barbershopId, loading: isLoadingBarbershop } = useBarbershop();
+  const { plan, loading: isLoadingPlan } = useFeatureAccess();
+  const isFreePlan = plan === 'free';
   const teamTabs = [
     {
       value: 'professionals',
       label: t('teamPage.barbers'),
       icon: <Briefcase className="size-4" aria-hidden="true" />,
     },
-    {
-      value: 'members',
-      label: t('teamPage.membersPermissions'),
-      icon: <UsersRound className="size-4" aria-hidden="true" />,
-    },
-    {
-      value: 'invite',
-      label: t('teamPage.invite'),
-      icon: <KeyRound className="size-4" aria-hidden="true" />,
-    },
+    ...(!isFreePlan
+      ? [
+          {
+            value: 'members' as const,
+            label: t('teamPage.membersPermissions'),
+            icon: <UsersRound className="size-4" aria-hidden="true" />,
+          },
+          {
+            value: 'invite' as const,
+            label: t('teamPage.invite'),
+            icon: <KeyRound className="size-4" aria-hidden="true" />,
+          },
+        ]
+      : []),
   ] satisfies Array<{ value: TeamTab; label: string; icon: React.ReactNode }>;
-  const { barbershopId, loading: isLoadingBarbershop } = useBarbershop();
-  const { plan, loading: isLoadingPlan } = useFeatureAccess();
   const [professionals, setProfessionals] = useState<Professional[]>([]);
   const [professionalsBarbershopId, setProfessionalsBarbershopId] = useState<
     string | null
@@ -78,6 +84,10 @@ export default function EquipaPage() {
   const [activeTab, setActiveTab] = useState<TeamTab>('professionals');
 
   useEffect(() => {
+    if (isFreePlan) {
+      setActiveTab('professionals');
+      return;
+    }
     const requestedTab = new URLSearchParams(window.location.search).get('tab');
     if (
       requestedTab === 'professionals' ||
@@ -86,9 +96,10 @@ export default function EquipaPage() {
     ) {
       setActiveTab(requestedTab);
     }
-  }, []);
+  }, [isFreePlan]);
 
   const selectTab = useCallback((nextTab: TeamTab) => {
+    if (isFreePlan && nextTab !== 'professionals') return;
     setActiveTab(nextTab);
     const url = new URL(window.location.href);
     if (nextTab === 'professionals') {
@@ -101,7 +112,7 @@ export default function EquipaPage() {
       '',
       `${url.pathname}${url.search}${url.hash}`,
     );
-  }, []);
+  }, [isFreePlan]);
   const [teamSeats, setTeamSeats] = useState<TeamSeatState | null>(null);
   const [teamSeatsBarbershopId, setTeamSeatsBarbershopId] = useState<
     string | null
@@ -115,8 +126,6 @@ export default function EquipaPage() {
   const [teamLoading, setTeamLoading] = useState(true);
   const teamSeatsRequestRef = useRef<AbortController | null>(null);
   const lastTeamBarbershopIdRef = useRef<string | null>(null);
-  const isFreePlan = plan === 'free';
-
   const fetchTeamState = useCallback(async () => {
     if (!barbershopId) return;
     teamSeatsRequestRef.current?.abort();
