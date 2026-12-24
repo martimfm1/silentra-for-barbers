@@ -394,7 +394,7 @@ export function BookingDrawerCanonical({
   const selectedBundle = serviceBundles
     .map((bundle) => {
       const bundleCount = bundle.serviceIds.length
-        ? Math.min(...bundle.serviceIds.map((id) => serviceQuantities[id] ?? 0))
+        ? Math.min(3, ...bundle.serviceIds.map((id) => serviceQuantities[id] ?? 0))
         : 0;
       const regularPrice = bundle.serviceIds.reduce((total, id) => {
         const item = selectedServices.find((serviceItem) => serviceItem.id === id);
