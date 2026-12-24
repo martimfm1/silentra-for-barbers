@@ -904,6 +904,8 @@ const checks = [
     file: 'app/api/v1/booking-integrations/[publicKey]/bookings/route.ts',
     test: (source) =>
       source.includes("'serviceIds'") &&
+      source.includes("'serviceQuantities'") &&
+      source.includes("'bundleServiceIds'") &&
       source.includes('createSharedBooking') &&
       source.includes('integrationKey: publicKey'),
   },
