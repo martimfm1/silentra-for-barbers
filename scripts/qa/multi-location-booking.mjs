@@ -358,10 +358,10 @@ assert.doesNotMatch(minimumNotice, /LISBON_DATETIME_FORMATTER/);
 // Public booking and availability carry location context end to end.
 assert.match(createBooking, /locationId\?: unknown/);
 assert.match(createBooking, /BOOKING_LOCATION_REQUIRED/);
-assert.match(createBooking, /create_multi_service_booking_atomic/);
+assert.match(createBooking, /create_multi_service_booking_with_quantities_atomic/);
 assert.match(
   createBooking,
-  /create_multi_service_booking_for_integration_atomic/,
+  /create_multi_service_booking_for_integration_with_quantities_atomic/,
 );
 assert.match(createBooking, /professional_locations/);
 assert.match(createBooking, /location_services/);
