@@ -42,6 +42,8 @@ type BookingRequestBody = {
   integrationKey?: unknown;
   service?: unknown;
   serviceIds?: unknown;
+  serviceQuantities?: unknown;
+  bundleServiceIds?: unknown;
   date?: unknown;
   slot?: unknown;
   professionalId?: unknown;
@@ -120,6 +122,8 @@ async function POST__unobserved(request: Request) {
         'integrationKey',
         'service',
         'serviceIds',
+        'serviceQuantities',
+        'bundleServiceIds',
         'date',
         'slot',
         'professionalId',
@@ -142,6 +146,8 @@ async function POST__unobserved(request: Request) {
       integrationKey,
       service,
       serviceIds,
+      serviceQuantities,
+      bundleServiceIds,
       date,
       slot,
       professionalId,
@@ -162,6 +168,30 @@ async function POST__unobserved(request: Request) {
           ? [service]
           : []
     ).map((id) => (typeof id === 'string' ? id : ''));
+    const rawServiceQuantities =
+      serviceQuantities && typeof serviceQuantities === 'object' && !Array.isArray(serviceQuantities)
+        ? (serviceQuantities as Record<string, unknown>)
+        : null;
+    const normalizedServiceQuantities: Record<string, number> = {};
+    for (const id of normalizedServiceIds) {
+      const quantity = rawServiceQuantities?.[id] ?? 1;
+      if (!Number.isInteger(quantity) || Number(quantity) < 1 || Number(quantity) > 5)
+        return NextResponse.json({ success: false, error: 'Cada serviço pode ter entre 1 e 5 unidades.' }, { status: 400 });
+      normalizedServiceQuantities[id] = Number(quantity);
+    }
+    const totalServiceQuantity = Object.values(normalizedServiceQuantities).reduce((sum, quantity) => sum + quantity, 0);
+    const submittedBundleServiceIds = Array.isArray(bundleServiceIds)
+      ? bundleServiceIds.filter((id): id is string => typeof id === 'string')
+      : [];
+    if (
+      (rawServiceQuantities && Object.keys(rawServiceQuantities).some((id) => !normalizedServiceIds.includes(id))) ||
+      totalServiceQuantity < 1 || totalServiceQuantity > 10 ||
+      (bundleServiceIds !== undefined && (
+        submittedBundleServiceIds.length < 2 || submittedBundleServiceIds.length > 10 ||
+        new Set(submittedBundleServiceIds).size !== submittedBundleServiceIds.length ||
+        submittedBundleServiceIds.some((id) => !normalizedServiceIds.includes(id))
+      ))
+    ) return NextResponse.json({ success: false, error: 'A quantidade de serviços ou o bundle é inválido.' }, { status: 400 });
     let isPrepayment = prepayment === true;
     if (
       customerMarketingEmailConsent !== undefined &&
@@ -676,14 +706,11 @@ async function POST__unobserved(request: Request) {
       )
       .filter(Boolean) as any[];
     const selectedService = selectedServices[0] ?? null;
-    let selectedBundle: { id: string; price: number } | null = null;
+    let selectedBundle: { id: string; price: number; serviceIds: string[]; bundleCount: number } | null = null;
     if (typeof bundleId === 'string' && bundleId) {
-      if (integrationId && integrationIdempotencyKey) {
-        // The atomic integration RPC checks the idempotency record first. Keep
-        // the submitted price snapshot so retries still return the original
-        // booking even if the bundle was later edited, disabled or deleted.
-        selectedBundle = { id: bundleId, price: bundlePrice as number };
-      } else {
+      let configuredIds: string[] = submittedBundleServiceIds;
+      let verifiedBundle: any = null;
+      if (!(integrationId && integrationIdempotencyKey)) {
         const { data: bundle, error: bundleLookupError } = await admin
           .from('service_bundles')
           .select('id,service_ids,price,is_active')
@@ -691,24 +718,41 @@ async function POST__unobserved(request: Request) {
           .eq('barbershop_id', barbershopId)
           .eq('is_active', true)
           .maybeSingle();
-        const expectedIds = [...normalizedServiceIds].sort();
-        const configuredIds = [...((bundle as any)?.service_ids ?? [])].sort();
-        const regularBundleTotal = selectedServices.reduce((sum, item) => sum + Number(item.price ?? 0), 0);
+        verifiedBundle = bundle;
+        configuredIds = [...((bundle as any)?.service_ids ?? [])];
+        const regularBundleTotal = configuredIds.reduce((sum, id) => {
+          const item = selectedServices.find((serviceItem) => serviceItem.id === id);
+          return sum + Number(item?.price ?? 0);
+        }, 0);
         if (
-          bundleLookupError ||
-          !bundle ||
-          expectedIds.length !== configuredIds.length ||
-          !expectedIds.every((id, index) => id === configuredIds[index]) ||
-          Number(bundle.price) !== bundlePrice ||
-          Number(bundle.price) >= regularBundleTotal
+          bundleLookupError || !bundle || configuredIds.length < 2 ||
+          configuredIds.some((id) => !normalizedServiceIds.includes(id)) ||
+          Number(bundle.price) !== bundlePrice || Number(bundle.price) >= regularBundleTotal
         ) {
           return NextResponse.json(
             { success: false, error: 'Este bundle foi atualizado ou já não está disponível. Atualiza a página e tenta novamente.' },
             { status: 409 },
           );
         }
-        selectedBundle = { id: bundle.id, price: Number(bundle.price) };
       }
+      const bundleRegularTotal = configuredIds.reduce((sum, id) => {
+        const item = selectedServices.find((serviceItem) => serviceItem.id === id);
+        return sum + Number(item?.price ?? 0);
+      }, 0);
+      const bundleCount = configuredIds.length
+        ? Math.min(...configuredIds.map((id) => normalizedServiceQuantities[id] ?? 0))
+        : 0;
+      if (
+        configuredIds.length < 2 || configuredIds.some((id) => !normalizedServiceIds.includes(id)) ||
+        !Number.isInteger(bundleCount) || bundleCount < 1 ||
+        !Number.isFinite(bundleRegularTotal) || bundleRegularTotal <= Number(bundlePrice)
+      ) return NextResponse.json({ success: false, error: 'O bundle não corresponde às quantidades selecionadas.' }, { status: 409 });
+      selectedBundle = {
+        id: bundleId,
+        price: Number(verifiedBundle?.price ?? bundlePrice),
+        serviceIds: configuredIds,
+        bundleCount,
+      };
     }
     if (
       selectedProfessional?.accepts_multiple_services === false &&
@@ -794,11 +838,17 @@ async function POST__unobserved(request: Request) {
     }
 
     const regularServicePriceCents = selectedServices.reduce(
-      (total, item) => total + Math.round(Number(item.price ?? 0) * 100),
+      (total, item) => total + Math.round(Number(item.price ?? 0) * 100) * normalizedServiceQuantities[item.id],
       0,
     );
+    const bundleRegularPriceCents = selectedBundle
+      ? selectedBundle.serviceIds.reduce((total, id) => {
+          const item = selectedServices.find((serviceItem) => serviceItem.id === id);
+          return total + Math.round(Number(item?.price ?? 0) * 100);
+        }, 0)
+      : 0;
     const totalServicePriceCents = selectedBundle
-      ? Math.round(Number(selectedBundle.price) * 100)
+      ? regularServicePriceCents - selectedBundle.bundleCount * (bundleRegularPriceCents - Math.round(selectedBundle.price * 100))
       : regularServicePriceCents;
     const requiredPrepaymentServices = selectedServices.filter((item) => {
       const scope = item.prepayment_scope ?? 'all';
@@ -890,7 +940,7 @@ async function POST__unobserved(request: Request) {
             },
             { status: 409 },
           );
-        expectedPrepaymentAmountCents += itemPrepaymentCents;
+        expectedPrepaymentAmountCents += itemPrepaymentCents * normalizedServiceQuantities[item.id];
       }
       if (selectedBundle && regularServicePriceCents > 0) {
         expectedPrepaymentAmountCents = Math.round(
@@ -956,17 +1006,16 @@ async function POST__unobserved(request: Request) {
         },
         { status: 409 },
       );
-    const durationMinutes = Math.min(
-      1440,
-      selectedServices.reduce(
-        (total, item) => total + Math.max(1, Number(item.duration ?? 30)),
-        0,
-      ),
+    const durationMinutes = selectedServices.reduce(
+      (total, item) => total + Math.max(1, Number(item.duration ?? 30)) * normalizedServiceQuantities[item.id],
+      0,
     );
+    if (durationMinutes > 1440)
+      return NextResponse.json({ success: false, error: 'A duração total da marcação não pode ultrapassar 24 horas.' }, { status: 400 });
     const serviceBufferMinutes = Math.min(
       120,
       selectedServices.reduce(
-        (total, item) => total + Math.max(0, Number(item.buffer_minutes ?? 0)),
+        (total, item) => total + Math.max(0, Number(item.buffer_minutes ?? 0)) * normalizedServiceQuantities[item.id],
         0,
       ),
     );
@@ -1085,6 +1134,7 @@ async function POST__unobserved(request: Request) {
                 shopId,
                 locationId: bookingLocation?.id ?? null,
                 serviceIds: normalizedServiceIds,
+                serviceQuantities: normalizedServiceQuantities,
                 bundleId: selectedBundle?.id ?? null,
                 bundlePrice: selectedBundle?.price ?? null,
                 date: bookingDate,
@@ -1116,6 +1166,9 @@ async function POST__unobserved(request: Request) {
       p_manual_birth_date: birthDate,
       p_status: bookingStatus,
       p_customer_note: normalizedCustomerNote || null,
+      p_service_quantities: normalizedServiceQuantities,
+      p_bundle_price: selectedBundle?.price ?? null,
+      p_bundle_id: selectedBundle?.id ?? null,
       p_prepayment_amount:
         isPrepayment && expectedPrepaymentAmountCents !== null
           ? expectedPrepaymentAmountCents / 100
@@ -1125,26 +1178,20 @@ async function POST__unobserved(request: Request) {
       integrationId && integrationIdempotencyKey && requestFingerprint
         ? await (admin as any).rpc(
             selectedBundle
-              ? 'create_multi_service_booking_for_integration_with_bundle_atomic'
-              : 'create_multi_service_booking_for_integration_atomic',
+              ? 'create_multi_service_booking_for_integration_with_quantities_atomic'
+              : 'create_multi_service_booking_for_integration_with_quantities_atomic',
             {
               ...multiServiceBookingArgs,
-              ...(selectedBundle ? { p_bundle_price: selectedBundle.price, p_bundle_id: selectedBundle.id } : {}),
               p_integration_id: integrationId,
               p_idempotency_key: integrationIdempotencyKey,
               p_request_hash: requestFingerprint,
               p_shop_id: shopId,
             },
           )
-        : selectedBundle
-          ? await (admin as any).rpc(
-              'create_multi_service_booking_with_bundle_atomic',
-              { ...multiServiceBookingArgs, p_bundle_price: selectedBundle.price, p_bundle_id: selectedBundle.id },
-            )
-          : await (admin as any).rpc(
-              'create_multi_service_booking_atomic',
-              multiServiceBookingArgs,
-            );
+        : await (admin as any).rpc(
+            'create_multi_service_booking_with_quantities_atomic',
+            multiServiceBookingArgs,
+          );
     const rpcData = bookingRpcResult.data as any;
     const appointment = integrationId ? rpcData?.appointment : rpcData;
     const replayed = integrationId && rpcData?.replayed === true;
@@ -1382,9 +1429,9 @@ async function POST__unobserved(request: Request) {
             serviceId: appointment.service_id,
             serviceIds: normalizedServiceIds,
             serviceNames: selectedServices.map(
-              (item) => item.name || 'Serviço',
+              (item) => `${item.name || 'Serviço'}${normalizedServiceQuantities[item.id] > 1 ? ` × ${normalizedServiceQuantities[item.id]}` : ''}`,
             ),
-            totalPrice: selectedBundle ? Number(appointment.service_price ?? totalServicePrice) : totalServicePrice,
+            totalPrice: Number(appointment.service_price ?? totalServicePrice),
             durationMinutes,
             dateHour: appointment.date_hour,
             status: appointment.status,
@@ -1711,7 +1758,7 @@ async function POST__unobserved(request: Request) {
           barbershopId: appointment.barbershop_id,
           serviceId: appointment.service_id,
           serviceIds: normalizedServiceIds,
-          serviceNames: selectedServices.map((item) => item.name || 'Serviço'),
+          serviceNames: selectedServices.map((item) => `${item.name || 'Serviço'}${normalizedServiceQuantities[item.id] > 1 ? ` × ${normalizedServiceQuantities[item.id]}` : ''}`),
           totalPrice: selectedBundle ? Number(appointment.service_price ?? totalServicePrice) : totalServicePrice,
           durationMinutes,
           dateHour: appointment.date_hour,
