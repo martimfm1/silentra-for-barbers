@@ -52,6 +52,7 @@ type BookingRequestBody = {
   customerMarketingEmailConsent?: unknown;
   prepayment?: unknown;
   bundleId?: unknown;
+  bundlePrice?: unknown;
 };
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const BIRTH_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -128,6 +129,7 @@ async function POST__unobserved(request: Request) {
         'customerMarketingEmailConsent',
         'prepayment',
         'bundleId',
+        'bundlePrice',
       ],
     });
     if (!payloadResult.ok) return payloadResult.response;
@@ -148,6 +150,7 @@ async function POST__unobserved(request: Request) {
       customerMarketingEmailConsent,
       prepayment,
       bundleId,
+      bundlePrice,
     } = payload as BookingRequestBody;
     const normalizedServiceIds: string[] = (
       Array.isArray(serviceIds)
@@ -196,6 +199,8 @@ async function POST__unobserved(request: Request) {
         locationId !== '' &&
         (typeof locationId !== 'string' || !UUID_PATTERN.test(locationId))) ||
       (bundleId !== undefined && bundleId !== null && bundleId !== '' && (typeof bundleId !== 'string' || !UUID_PATTERN.test(bundleId))) ||
+      (bundlePrice !== undefined && (typeof bundlePrice !== 'number' || !Number.isFinite(bundlePrice) || bundlePrice < 0 || Math.round(bundlePrice * 100) / 100 !== bundlePrice)) ||
+      ((typeof bundleId === 'string' && bundleId.length > 0) !== (bundlePrice !== undefined)) ||
       (integrationKey !== undefined &&
         integrationKey !== null &&
         integrationKey !== '' &&
@@ -662,23 +667,39 @@ async function POST__unobserved(request: Request) {
       )
       .filter(Boolean) as any[];
     const selectedService = selectedServices[0] ?? null;
-    let selectedBundle: any = null;
+    let selectedBundle: { id: string; price: number } | null = null;
     if (typeof bundleId === 'string' && bundleId) {
-      const { data: bundle, error: bundleLookupError } = await admin
-        .from('service_bundles')
-        .select('id,name,service_ids,price,is_active')
-        .eq('id', bundleId)
-        .eq('barbershop_id', barbershopId)
-        .eq('is_active', true)
-        .maybeSingle();
-      const expectedIds = [...normalizedServiceIds].sort();
-      const configuredIds = [...((bundle as any)?.service_ids ?? [])].sort();
-      if (bundleLookupError || !bundle || expectedIds.length !== configuredIds.length || !expectedIds.every((id, index) => id === configuredIds[index]))
-        return NextResponse.json({ success: false, error: 'Este bundle já não está disponível para os serviços selecionados.' }, { status: 409 });
-      const regularBundleTotal = selectedServices.reduce((sum, item) => sum + Number(item.price ?? 0), 0);
-      if (Number(bundle.price) >= regularBundleTotal)
-        return NextResponse.json({ success: false, error: 'O preço deste bundle precisa de ser atualizado pela barbearia.' }, { status: 409 });
-      selectedBundle = bundle;
+      if (integrationId && integrationIdempotencyKey) {
+        // The atomic integration RPC checks the idempotency record first. Keep
+        // the submitted price snapshot so retries still return the original
+        // booking even if the bundle was later edited, disabled or deleted.
+        selectedBundle = { id: bundleId, price: bundlePrice as number };
+      } else {
+        const { data: bundle, error: bundleLookupError } = await admin
+          .from('service_bundles')
+          .select('id,service_ids,price,is_active')
+          .eq('id', bundleId)
+          .eq('barbershop_id', barbershopId)
+          .eq('is_active', true)
+          .maybeSingle();
+        const expectedIds = [...normalizedServiceIds].sort();
+        const configuredIds = [...((bundle as any)?.service_ids ?? [])].sort();
+        const regularBundleTotal = selectedServices.reduce((sum, item) => sum + Number(item.price ?? 0), 0);
+        if (
+          bundleLookupError ||
+          !bundle ||
+          expectedIds.length !== configuredIds.length ||
+          !expectedIds.every((id, index) => id === configuredIds[index]) ||
+          Number(bundle.price) !== bundlePrice ||
+          Number(bundle.price) >= regularBundleTotal
+        ) {
+          return NextResponse.json(
+            { success: false, error: 'Este bundle foi atualizado ou já não está disponível. Atualiza a página e tenta novamente.' },
+            { status: 409 },
+          );
+        }
+        selectedBundle = { id: bundle.id, price: Number(bundle.price) };
+      }
     }
     if (
       selectedProfessional?.accepts_multiple_services === false &&
@@ -1056,6 +1077,7 @@ async function POST__unobserved(request: Request) {
                 locationId: bookingLocation?.id ?? null,
                 serviceIds: normalizedServiceIds,
                 bundleId: selectedBundle?.id ?? null,
+                bundlePrice: selectedBundle?.price ?? null,
                 date: bookingDate,
                 slot: bookingTime,
                 professionalId: normalizedProfessionalId,
@@ -1149,6 +1171,20 @@ async function POST__unobserved(request: Request) {
             code: 'IDEMPOTENCY_KEY_CONFLICT',
             error:
               'Esta tentativa de marcação já foi utilizada com dados diferentes. Atualiza o formulário e tenta novamente.',
+          },
+          { status: 409 },
+        );
+      }
+      if (
+        createError?.message?.includes('SERVICE_BUNDLE_CHANGED') ||
+        createError?.message?.includes('SERVICE_BUNDLE_NOT_AVAILABLE') ||
+        createError?.message?.includes('SERVICE_BUNDLE_PRICE_NOT_DISCOUNTED')
+      ) {
+        return NextResponse.json(
+          {
+            success: false,
+            code: 'BUNDLE_UNAVAILABLE',
+            error: 'Este bundle foi atualizado ou já não está disponível. Atualiza a página e tenta novamente.',
           },
           { status: 409 },
         );
@@ -1665,7 +1701,7 @@ async function POST__unobserved(request: Request) {
           serviceId: appointment.service_id,
           serviceIds: normalizedServiceIds,
           serviceNames: selectedServices.map((item) => item.name || 'Serviço'),
-          totalPrice: totalServicePrice,
+          totalPrice: selectedBundle ? Number(appointment.service_price ?? totalServicePrice) : totalServicePrice,
           durationMinutes,
           dateHour: appointment.date_hour,
           status: appointment.status,
