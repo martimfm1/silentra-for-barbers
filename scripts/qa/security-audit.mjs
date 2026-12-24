@@ -741,7 +741,8 @@ function markerMatchesSource(source, marker) {
     const character = marker[index];
 
     if (quote) {
-      pattern += escape(character);
+      if (/[)\\]}]/.test(character)) pattern += ',?';
+    pattern += escape(character);
       if (escaped) escaped = false;
       else if (character === '\\') escaped = true;
       else if (character === quote) quote = '';
