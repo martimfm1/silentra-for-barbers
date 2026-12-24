@@ -1487,7 +1487,7 @@ export function BookingDrawerCanonical({
             ...(selectedLocationId ? { locationId: selectedLocationId } : {}),
             service: service.id,
             serviceIds: selectedServiceIds,
-            ...(selectedBundle ? { bundleId: selectedBundle.id } : {}),
+            ...(selectedBundle ? { bundleId: selectedBundle.id, bundlePrice: selectedBundle.price } : {}),
             date: currentDay.dateStr,
             slot: selectedSlot,
             professionalId: professional?.id ?? null,
