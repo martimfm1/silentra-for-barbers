@@ -451,7 +451,7 @@ assert.match(
 );
 assert.match(
   loginPage,
-  /disabled=\{isSubmitting \|\| !isClientReady \|\| !captchaToken\}/,
+  /disabled=\{\s*isSubmitting\s*\|\|\s*!isClientReady\s*\|\|\s*!captchaToken\s*\}/,
   'Login submission must remain disabled until client hydration and CAPTCHA verification are complete.',
 );
 assert.match(
