@@ -997,9 +997,9 @@ export const enCopy = {
     namePlaceholder: 'e.g. John Smith',
     commission: 'Commission',
     add: 'Add',
-    freeBarberConfigured: 'Your free barber is already set up.',
+    freeBarberConfigured: 'Your professional profile is already set up.',
     upgradeHint:
-      'To add more professionals or change the commission, choose a higher plan.',
+      'You can edit your own profile. To add other professionals or change the commission, choose a higher plan.',
     viewPlans: 'View plans',
     emptyTitle: 'Your team is empty.',
     emptyDescription:
