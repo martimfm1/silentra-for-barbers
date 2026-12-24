@@ -1,5 +1,8 @@
 import * as Sentry from '@sentry/nextjs';
 
+let sentryInitialized = false;
+let sentryAnalyticsConsent = false;
+
 const IGNORED_ERROR_PATTERN =
   /ResizeObserver loop limit exceeded|ResizeObserver loop completed with undelivered notifications|ERR_BLOCKED_BY_CLIENT|chrome-extension:\/\/|moz-extension:\/\/|safari-web-extension:\/\/|extension:\/\//i;
 
@@ -94,6 +97,8 @@ export function isSentryEnabled() {
 /** Initialize Sentry for a specific runtime when enabled and a DSN exists. */
 export function initializeSentry(dsn: string | undefined) {
   if (!isSentryEnabled() || !dsn) return;
+  if (typeof window !== 'undefined' && sentryInitialized) return;
+  if (typeof window !== 'undefined') sentryAnalyticsConsent = true;
 
   const integrations =
     typeof window !== 'undefined'
@@ -131,7 +136,8 @@ export function initializeSentry(dsn: string | undefined) {
       queues: false,
       graphQL: { document: false, variables: false },
     },
-    tracesSampleRate: 0.1,
+    // Browser tracing is consent-gated; server requests are sampled separately by request consent.
+    tracesSampleRate: typeof window === 'undefined' ? 0 : 0.1,
     replaysSessionSampleRate: 0.1,
     replaysOnErrorSampleRate: 1.0,
     maxBreadcrumbs: 50,
@@ -145,6 +151,7 @@ export function initializeSentry(dsn: string | undefined) {
       /extension:\/\//i,
     ],
     beforeSend(event) {
+      if (typeof window !== 'undefined' && !sentryAnalyticsConsent) return null;
       if (isIrrelevantBrowserError(event)) return null;
       return removeSensitiveRequestData(event);
     },
@@ -166,6 +173,30 @@ export function initializeSentry(dsn: string | undefined) {
       return span;
     },
   });
+
+  if (typeof window !== 'undefined') sentryInitialized = true;
+}
+
+/** Start or stop browser diagnostics when the visitor changes analytics consent. */
+export function setSentryAnalyticsConsent(consented: boolean) {
+  if (typeof window === 'undefined') return;
+
+  sentryAnalyticsConsent = consented;
+  if (consented) {
+    if (!sentryInitialized) {
+      initializeSentry(process.env.NEXT_PUBLIC_SENTRY_DSN);
+    }
+    return;
+  }
+
+  const replay = Sentry.getReplay();
+  if (replay) void replay.stop({ flush: false });
+
+  if (sentryInitialized) {
+    // Detach the client immediately so no new events are sent after withdrawal.
+    Sentry.getCurrentScope().setClient(undefined);
+    sentryInitialized = false;
+  }
 }
 
 /** Manually report a caught exception from an API/action without attaching PII. */
@@ -174,6 +205,7 @@ export function captureException(
   context: { area: string; action: string },
 ) {
   if (!isSentryEnabled() || !Sentry.getClient()) return;
+  if (typeof window !== 'undefined' && !sentryAnalyticsConsent) return;
 
   Sentry.captureException(error, {
     tags: {
