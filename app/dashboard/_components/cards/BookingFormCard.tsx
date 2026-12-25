@@ -618,7 +618,7 @@ export function BookingForm({
                       ? 'booking-client-results-status'
                       : undefined
                   }
-                  className="min-h-12 w-full rounded-xl border border-white/10 bg-zinc-900/80 pl-10 pr-11 text-base text-white outline-none transition focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08] placeholder:text-zinc-600"
+                  className="min-h-12 w-full rounded-xl border border-white/10 bg-[#202020] pl-10 pr-11 text-base text-white outline-none transition focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08] placeholder:text-zinc-600"
                 />
                 {selectedClient ? (
                   <button
@@ -661,7 +661,7 @@ export function BookingForm({
                         ? 'Matching customers'
                         : 'Clientes encontrados'
                     }
-                    className="absolute inset-x-0 top-full z-30 mt-1 max-h-56 overflow-y-auto rounded-xl border border-white/10 bg-zinc-900 p-1.5 shadow-2xl shadow-black/50"
+                    className="absolute inset-x-0 top-full z-30 mt-1 max-h-56 overflow-y-auto rounded-xl border border-white/10 bg-[#202020] p-1.5"
                   >
                     {matchingClients.map((client, index) => (
                       <button
