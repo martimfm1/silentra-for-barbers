@@ -190,7 +190,10 @@ async function GET__unobserved(request: Request) {
   try {
     const { admin } = await requirePlatformAdmin();
     const url = new URL(request.url);
-    const query = url.searchParams.get('q')?.trim() || '';
+    const rawQuery = url.searchParams.get('q')?.trim() || '';
+    const query = rawQuery
+      .replace(/[^\\p{L}\\p{N}\\s@+._-]/gu, '')
+      .slice(0, 80);
     const now = new Date().toISOString();
 
     const [
@@ -255,7 +258,6 @@ async function GET__unobserved(request: Request) {
           ? admin
               .from('barbershops')
               .select('id,name,slug,created_at')
-              .or(`name.ilike.%${query}%,slug.ilike.%${query}%`)
               .eq('id', query)
               .limit(30)
           : admin
