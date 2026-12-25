@@ -6,15 +6,16 @@
 - Renovado o centro de controlo interno: operações, catálogo de planos, provisionamento assistido, comunicações, changelog, zona de alto risco, relatórios, suporte, Enterprise, fidelização e manutenção passam a usar superfícies charcoal e texto auxiliar mais legível.
 - Corrigida a validação de email no provisionamento assistido, partilhando o mesmo padrão entre o formulário e a API.
 
-### Provisionamento assistido
-
-- O formulário administrativo permite definir e validar o horário semanal da barbearia antes da entrega do acesso ao cliente.
-- O horário é persistido atomicamente com a associação do proprietário, o plano e o primeiro serviço; o provisionamento rejeita horários inválidos ou sem dias de funcionamento.
 - Melhorada a hierarquia visual de cartões, formulários, estados vazios, carregamentos, mensagens de erro e texto secundário, com especial atenção à legibilidade em ecrãs pequenos.
 - Simplificada a navegação mobile do site: o acesso profissional fica num único CTA no fundo do menu, sem repetição na lista principal.
 - Corrigido o espaçamento superior do login/registo para que o conteúdo não fique por baixo da navbar fixa em mobile e desktop.
 - Revistas as páginas públicas de serviços/preços, fidelização, check-in presencial, avaliações e confirmação de email.
 - Preservados os contextos que precisam de tratamento próprio, incluindo o tema claro selecionável das marcações, o canvas branco do QR e os websites personalizados das barbearias.
+
+### Provisionamento assistido
+
+- O formulário administrativo permite definir e validar o horário semanal da barbearia antes da entrega do acesso ao cliente.
+- O horário é persistido atomicamente com a associação do proprietário, o plano e o primeiro serviço; o provisionamento rejeita horários inválidos ou sem dias de funcionamento.
 
 ### Qualidade, acessibilidade e fiabilidade da interface
 
