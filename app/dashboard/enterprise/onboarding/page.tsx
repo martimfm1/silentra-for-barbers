@@ -46,7 +46,7 @@ type StepId =
   | 'test_booking'
   | 'final_review';
 
-type Location = { id: string; name: string; slug: string; active: boolean };
+type Location = { id: string; name: string; slug: string; active: boolean; address?: string | null };
 type Integration = { id: string; active: boolean };
 
 type Draft = {
@@ -730,7 +730,7 @@ export default function EnterpriseOnboardingPage() {
   if (plan !== 'enterprise' || !barbershopId) {
     return (
       <div className="mx-auto max-w-2xl p-6">
-        <Card className="border-white/10 bg-zinc-950/60">
+        <Card className="border-white/10 bg-[#191919]">
           <CardContent className="space-y-4 p-6">
             <Building2 className="size-8 text-emerald-400" />
             <h1 className="text-xl font-semibold text-white">{t.title}</h1>
@@ -767,7 +767,7 @@ export default function EnterpriseOnboardingPage() {
         </div>
         <Button
           variant="outline"
-          className="border-white/10 bg-white/[0.03]"
+          className="border-white/10 bg-[#202020]"
           onClick={() => void load()}
           disabled={saving}
         >
@@ -776,7 +776,7 @@ export default function EnterpriseOnboardingPage() {
         </Button>
       </div>
 
-      <Card className="overflow-hidden border-white/[0.08] bg-[#111111]">
+      <Card className="overflow-hidden border-white/[0.08] bg-[#191919]">
         <CardContent className="space-y-3 p-5 sm:p-6">
           <div className="flex items-center justify-between gap-4">
             <div>
@@ -791,7 +791,7 @@ export default function EnterpriseOnboardingPage() {
               {completedCount}/{requiredCount} {t.completed}
             </div>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-white/10">
+          <div className="h-2 overflow-hidden rounded-full bg-[#292929]" role="progressbar" aria-label={t.progress} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
             <div
               className="h-full rounded-full bg-emerald-400 transition-[width] duration-300"
               style={{ width: progress + '%' }}
@@ -813,7 +813,7 @@ export default function EnterpriseOnboardingPage() {
       </Card>
 
       <div className="grid items-start gap-5 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[260px_minmax(0,1fr)_320px]">
-        <Card className="border-white/[0.08] bg-[#111111] xl:sticky xl:top-6 xl:max-h-[calc(100dvh-3rem)] xl:overflow-y-auto">
+        <Card className="border-white/[0.08] bg-[#191919] xl:sticky xl:top-6 xl:max-h-[calc(100dvh-3rem)] xl:overflow-y-auto">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm text-white">{t.steps}</CardTitle>
           </CardHeader>
@@ -833,10 +833,10 @@ export default function EnterpriseOnboardingPage() {
                       completedSteps,
                     );
                   }}
-                  className={`flex min-h-12 w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition ${active ? 'bg-emerald-400/10 text-white ring-1 ring-emerald-400/20' : 'text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200'}`}
+                  className={`flex min-h-12 w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition ${active ? 'bg-[#202020] text-white ring-1 ring-emerald-400/20' : 'text-zinc-400 hover:bg-[#202020] hover:text-zinc-200'}`}
                 >
                   <span
-                    className={`flex size-7 shrink-0 items-center justify-center rounded-full ${done ? 'bg-emerald-400/15 text-emerald-300' : 'bg-white/[0.05] text-zinc-500'}`}
+                    className={`flex size-7 shrink-0 items-center justify-center rounded-full ${done ? 'bg-emerald-400/15 text-emerald-300' : 'bg-[#202020] text-zinc-500'}`}
                   >
                     {done ? (
                       <Check className="size-4" />
@@ -864,7 +864,7 @@ export default function EnterpriseOnboardingPage() {
           </CardContent>
         </Card>
 
-        <Card className="min-w-0 border-white/[0.08] bg-zinc-950/55">
+        <Card className="min-w-0 border-white/[0.08] bg-[#191919]">
           <CardHeader className="space-y-2 border-b border-white/[0.06] pb-5">
             <div className="flex items-center justify-between gap-3">
               <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-emerald-300">
@@ -888,7 +888,7 @@ export default function EnterpriseOnboardingPage() {
           </CardHeader>
           <CardContent className="space-y-5 p-5 sm:p-6">
             {activeStep === 'organization' && (
-              <div className="rounded-xl border border-emerald-400/15 bg-emerald-400/[0.05] p-4">
+              <div className="rounded-xl border border-emerald-400/15 bg-[#202020] p-4">
                 <div className="flex items-center gap-2 text-sm font-medium text-emerald-200">
                   <CheckCircle2 className="size-4" />
                   {t.existingOrg}
@@ -901,7 +901,7 @@ export default function EnterpriseOnboardingPage() {
 
             {activeStep === 'business_profile' && (
               <div className="space-y-4">
-                <div className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-4">
+                <div className="rounded-xl border border-white/[0.08] bg-[#191919] p-4">
                   <p className="text-sm font-medium text-zinc-200">
                     {pt
                       ? 'Atualiza os dados oficiais da organização nas definições do perfil público.'
@@ -925,7 +925,7 @@ export default function EnterpriseOnboardingPage() {
             {activeStep === 'first_location' && (
               <div className="space-y-4">
                 {locations.length > 0 ? (
-                  <div className="rounded-xl border border-emerald-400/15 bg-emerald-400/[0.05] p-4 text-sm text-emerald-200">
+                  <div className="rounded-xl border border-emerald-400/15 bg-[#202020] p-4 text-sm text-emerald-200">
                     <CheckCircle2 className="mr-2 inline size-4" />
                     {t.firstExists} {locations[0].name}
                   </div>
@@ -965,7 +965,7 @@ export default function EnterpriseOnboardingPage() {
                               }));
                             }
                           }}
-                          className="border-white/10 bg-white/[0.04] text-white"
+                          className="border-white/10 bg-[#202020] text-white"
                           placeholder={
                             pt ? 'Ex.: Loja de Braga' : 'e.g. Braga store'
                           }
@@ -990,7 +990,7 @@ export default function EnterpriseOnboardingPage() {
                               },
                             }));
                           }}
-                          className="border-white/10 bg-white/[0.04] text-white"
+                          className="border-white/10 bg-[#202020] text-white"
                           placeholder="loja-braga"
                         />
                       </div>
@@ -1011,7 +1011,7 @@ export default function EnterpriseOnboardingPage() {
                               },
                             }));
                           }}
-                          className="border-white/10 bg-white/[0.04] text-white"
+                          className="border-white/10 bg-[#202020] text-white"
                         />
                       </div>
                       <div className="space-y-2">
@@ -1031,7 +1031,7 @@ export default function EnterpriseOnboardingPage() {
                               },
                             }));
                           }}
-                          className="border-white/10 bg-white/[0.04] text-white"
+                          className="border-white/10 bg-[#202020] text-white"
                         />
                       </div>
                       <div className="space-y-2">
@@ -1051,7 +1051,7 @@ export default function EnterpriseOnboardingPage() {
                               },
                             }));
                           }}
-                          className="border-white/10 bg-white/[0.04] text-white"
+                          className="border-white/10 bg-[#202020] text-white"
                         />
                       </div>
                     </div>
@@ -1069,7 +1069,7 @@ export default function EnterpriseOnboardingPage() {
                               selectedTemplate: 'standard',
                             }));
                           }}
-                          className={`rounded-xl border p-3 text-left text-sm ${template === 'standard' ? 'border-emerald-400/40 bg-emerald-400/[0.08] text-white' : 'border-white/10 bg-white/[0.02] text-zinc-400'}`}
+                          className={`rounded-xl border p-3 text-left text-sm ${template === 'standard' ? 'border-emerald-400/40 bg-emerald-400/[0.08] text-white' : 'border-white/10 bg-[#191919] text-zinc-400'}`}
                         >
                           {t.standard}
                         </button>
@@ -1082,7 +1082,7 @@ export default function EnterpriseOnboardingPage() {
                               selectedTemplate: 'extended',
                             }));
                           }}
-                          className={`rounded-xl border p-3 text-left text-sm ${template === 'extended' ? 'border-emerald-400/40 bg-emerald-400/[0.08] text-white' : 'border-white/10 bg-white/[0.02] text-zinc-400'}`}
+                          className={`rounded-xl border p-3 text-left text-sm ${template === 'extended' ? 'border-emerald-400/40 bg-emerald-400/[0.08] text-white' : 'border-white/10 bg-[#191919] text-zinc-400'}`}
                         >
                           {t.extended}
                         </button>
@@ -1119,7 +1119,7 @@ export default function EnterpriseOnboardingPage() {
                   </Link>
                 </Button>
                 {locations.length > 0 && (
-                  <div className="space-y-3 rounded-xl border border-white/[0.08] bg-white/[0.025] p-4">
+                  <div className="space-y-3 rounded-xl border border-white/[0.08] bg-[#191919] p-4">
                     <div>
                       <p className="text-sm font-medium text-white">
                         {t.copyLocation}
@@ -1140,7 +1140,7 @@ export default function EnterpriseOnboardingPage() {
                           onChange={(event) =>
                             setCopySourceId(event.target.value)
                           }
-                          className="h-11 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white"
+                          className="h-11 w-full rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-white"
                         >
                           {locations.map((item) => (
                             <option key={item.id} value={item.id}>
@@ -1168,7 +1168,7 @@ export default function EnterpriseOnboardingPage() {
                                   .replace(/^-|-$/g, ''),
                               );
                           }}
-                          className="border-white/10 bg-white/[0.04] text-white"
+                          className="border-white/10 bg-[#202020] text-white"
                         />
                       </div>
                       <div className="space-y-2">
@@ -1184,7 +1184,7 @@ export default function EnterpriseOnboardingPage() {
                                 .replace(/[^a-z0-9-]/g, '-'),
                             )
                           }
-                          className="border-white/10 bg-white/[0.04] text-white"
+                          className="border-white/10 bg-[#202020] text-white"
                         />
                       </div>
                     </div>
@@ -1227,7 +1227,7 @@ export default function EnterpriseOnboardingPage() {
                     <ExternalLink className="ml-2 size-4" />
                   </Link>
                 </Button>
-                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm text-zinc-200">
+                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-[#202020] p-4 text-sm text-zinc-200">
                   <input
                     type="checkbox"
                     checked={completedSteps.includes('test_booking')}
@@ -1305,7 +1305,7 @@ export default function EnterpriseOnboardingPage() {
               'final_review',
             ].includes(activeStep) && (
               <div className="space-y-4">
-                <div className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-4">
+                <div className="rounded-xl border border-white/[0.08] bg-[#191919] p-4">
                   <p className="text-xs font-medium text-zinc-200">
                     {t.suggestions}
                   </p>
@@ -1389,7 +1389,7 @@ export default function EnterpriseOnboardingPage() {
             </span>
           </div>
 
-          <Card className="overflow-hidden border-white/[0.08] bg-[#171717]">
+          <Card className="overflow-hidden border-white/[0.08] bg-[#191919]">
             <CardHeader className="border-b border-white/[0.07] p-5">
               <div className="flex items-center gap-3">
                 <div className="flex size-11 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#242424] text-zinc-300">
@@ -1448,9 +1448,7 @@ export default function EnterpriseOnboardingPage() {
                       {locations[0]?.name || locationName || (pt ? 'Por configurar' : 'Not configured')}
                     </p>
                     <p className="mt-1 line-clamp-2 text-xs leading-5 text-zinc-500">
-                      {locations.length > 0
-                        ? locations[0].slug
-                        : locationAddress || (pt ? 'A morada será apresentada aqui.' : 'The address will appear here.')}
+                      {locations[0]?.address?.trim() || locationAddress || (locations[0]?.slug ? `/${locations[0].slug}` : (pt ? 'A morada será apresentada aqui.' : 'The address will appear here.'))}
                     </p>
                   </div>
                 </div>
@@ -1468,7 +1466,7 @@ export default function EnterpriseOnboardingPage() {
                 <p className="mt-1.5 text-sm font-medium text-white">
                   {activeMeta.title}
                 </p>
-                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
+                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#292929]">
                   <div
                     className="h-full rounded-full bg-emerald-400 transition-[width] duration-300"
                     style={{ width: progress + '%' }}
@@ -1481,7 +1479,7 @@ export default function EnterpriseOnboardingPage() {
             </CardContent>
           </Card>
 
-          <Card className="border-white/[0.08] bg-[#111111]">
+          <Card className="border-white/[0.08] bg-[#191919]">
             <CardHeader className="pb-3">
               <CardTitle className="text-sm text-white">
                 {pt ? 'Resumo da configuração' : 'Setup summary'}
