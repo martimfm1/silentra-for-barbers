@@ -520,6 +520,9 @@ export default function SilentraAdminCommandCenter({
   const [details, setDetails] = useState<ShopDetails | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [savingProfessionalId, setSavingProfessionalId] = useState<string | null>(null);
+  const [editingProfessionalId, setEditingProfessionalId] = useState<string | null>(null);
+  const [professionalNameDraft, setProfessionalNameDraft] = useState('');
+  const [savingProfessionalNameId, setSavingProfessionalNameId] = useState<string | null>(null);
   const [memberToRemoveId, setMemberToRemoveId] = useState<string | null>(null);
   const [removingMemberId, setRemovingMemberId] = useState<string | null>(null);
   const [reason, setReason] = useState('');
@@ -689,6 +692,8 @@ export default function SilentraAdminCommandCenter({
     setPlanExpiry('');
     setSelectedPlanOfferId('');
     setMemberToRemoveId(null);
+    setEditingProfessionalId(null);
+    setProfessionalNameDraft('');
     setFeedback(null);
     try {
       const response = await fetch(
@@ -859,6 +864,62 @@ export default function SilentraAdminCommandCenter({
       }
     },
     [selectedShop],
+  );
+
+  const saveProfessionalName = useCallback(
+    async (professionalId: string) => {
+      if (!selectedShop) return;
+      const name = professionalNameDraft.trim();
+      if (name.length < 2 || name.length > 120) {
+        setFeedback('O nome deve ter entre 2 e 120 caracteres.');
+        return;
+      }
+      setSavingProfessionalNameId(professionalId);
+      setFeedback(null);
+      try {
+        const response = await fetch('/api/silentra-admin/professionals', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            barbershopId: selectedShop.id,
+            professionalId,
+            name,
+          }),
+        });
+        const payload = (await response.json()) as {
+          ok?: boolean;
+          professional?: ShopDetails['professionals'][number];
+          error?: string;
+        };
+        if (!response.ok || !payload.ok || !payload.professional) {
+          throw new Error(payload.error || 'Não foi possível atualizar o nome do profissional.');
+        }
+        setDetails((current) =>
+          current
+            ? {
+                ...current,
+                professionals: current.professionals.map((professional) =>
+                  professional.id === professionalId
+                    ? payload.professional!
+                    : professional,
+                ),
+              }
+            : current,
+        );
+        setEditingProfessionalId(null);
+        setProfessionalNameDraft('');
+        setFeedback('Nome do profissional atualizado e registado na auditoria.');
+      } catch (saveError) {
+        setFeedback(
+          saveError instanceof Error
+            ? saveError.message
+            : 'Erro ao atualizar o nome do profissional.',
+        );
+      } finally {
+        setSavingProfessionalNameId(null);
+      }
+    },
+    [professionalNameDraft, selectedShop],
   );
 
   const moderate = useCallback(
@@ -2367,39 +2428,105 @@ export default function SilentraAdminCommandCenter({
                       </div>
                       {details.professionals.length ? (
                         <div className="mt-3 divide-y divide-white/[0.06]">
-                          {details.professionals.map((professional) => (
-                            <div
-                              key={professional.id}
-                              className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"
-                            >
-                              <div className="min-w-0">
-                                <p className="truncate text-xs font-medium text-zinc-200">
-                                  {professional.name}
-                                </p>
-                                <p className="mt-1 text-[10px] text-zinc-400">
-                                  Comissão: {professional.commission_percentage ?? 100}%
-                                  <span className="mx-1.5">·</span>
-                                  <span className={professional.active ? 'text-emerald-200' : 'text-zinc-400'}>
-                                    {professional.active ? 'Ativo' : 'Inativo'}
-                                  </span>
-                                </p>
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  void updateProfessional(professional.id, !professional.active)
-                                }
-                                disabled={Boolean(savingProfessionalId)}
-                                className="min-h-9 shrink-0 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-200 hover:bg-[#202020] disabled:cursor-not-allowed disabled:opacity-40"
+                          {details.professionals.map((professional) => {
+                            const editingName = editingProfessionalId === professional.id;
+                            const savingName = savingProfessionalNameId === professional.id;
+                            return (
+                              <div
+                                key={professional.id}
+                                className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"
                               >
-                                {savingProfessionalId === professional.id
-                                  ? 'A guardar…'
-                                  : professional.active
-                                    ? 'Desativar'
-                                    : 'Reativar'}
-                              </button>
-                            </div>
-                          ))}
+                                <div className="min-w-0 flex-1">
+                                  {editingName ? (
+                                    <label className="block min-w-0 space-y-1">
+                                      <span className="text-[10px] font-medium text-zinc-400">
+                                        Nome do profissional
+                                      </span>
+                                      <input
+                                        autoFocus
+                                        value={professionalNameDraft}
+                                        onChange={(event) => setProfessionalNameDraft(event.target.value)}
+                                        maxLength={120}
+                                        onKeyDown={(event) => {
+                                          if (event.key === 'Enter') {
+                                            event.preventDefault();
+                                            void saveProfessionalName(professional.id);
+                                          }
+                                          if (event.key === 'Escape') {
+                                            setEditingProfessionalId(null);
+                                            setProfessionalNameDraft('');
+                                          }
+                                        }}
+                                        className="min-h-10 w-full max-w-sm rounded-lg border border-white/10 bg-[#101010] px-3 text-xs text-zinc-100 outline-none focus:border-emerald-300/35"
+                                      />
+                                    </label>
+                                  ) : (
+                                    <p className="truncate text-xs font-medium text-zinc-200">
+                                      {professional.name}
+                                    </p>
+                                  )}
+                                  <p className="mt-1 text-[10px] text-zinc-400">
+                                    Comissão: {professional.commission_percentage ?? 100}%
+                                    <span className="mx-1.5">·</span>
+                                    <span className={professional.active ? 'text-emerald-200' : 'text-zinc-400'}>
+                                      {professional.active ? 'Ativo' : 'Inativo'}
+                                    </span>
+                                  </p>
+                                </div>
+                                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                                  {editingName ? (
+                                    <>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setEditingProfessionalId(null);
+                                          setProfessionalNameDraft('');
+                                        }}
+                                        disabled={savingName}
+                                        className="min-h-9 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-300 disabled:opacity-40"
+                                      >
+                                        Cancelar
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => void saveProfessionalName(professional.id)}
+                                        disabled={savingName || professionalNameDraft.trim().length < 2}
+                                        className="min-h-9 rounded-xl bg-emerald-300 px-3 text-[10px] font-bold text-[#07120d] disabled:opacity-40"
+                                      >
+                                        {savingName ? 'A guardar…' : 'Guardar nome'}
+                                      </button>
+                                    </>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setEditingProfessionalId(professional.id);
+                                        setProfessionalNameDraft(professional.name);
+                                      }}
+                                      disabled={Boolean(savingProfessionalNameId)}
+                                      className="min-h-9 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-300 hover:bg-[#202020] disabled:opacity-40"
+                                    >
+                                      Editar nome
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      void updateProfessional(professional.id, !professional.active)
+                                    }
+                                    disabled={Boolean(savingProfessionalId) || Boolean(savingProfessionalNameId) || editingName}
+                                    className="min-h-9 shrink-0 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-200 hover:bg-[#202020] disabled:cursor-not-allowed disabled:opacity-40"
+                                  >
+                                    {savingProfessionalId === professional.id
+                                      ? 'A guardar…'
+                                      : professional.active
+                                        ? 'Desativar'
+                                        : 'Reativar'}
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
                         </div>
                       ) : (
                         <p className="mt-3 text-xs text-zinc-400">
