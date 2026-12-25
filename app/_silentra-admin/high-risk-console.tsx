@@ -210,7 +210,7 @@ export default function HighRiskConsole() {
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/silentra-admin"
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.035] px-3 text-xs font-semibold text-zinc-300 transition hover:bg-white/[0.07]"
+            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-[#191919] px-3 text-xs font-semibold text-zinc-300 transition hover:bg-[#292929]"
           >
             <ArrowLeft className="size-3.5" />
             Voltar ao centro de controlo
@@ -224,7 +224,7 @@ export default function HighRiskConsole() {
         <section className="overflow-hidden rounded-[28px] border border-rose-400/20 bg-[linear-gradient(120deg,rgba(74,19,29,0.42),rgba(17,21,20,0.96)_55%,rgba(17,21,20,0.9))] p-5 sm:p-7">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-rose-300/20 bg-black/20 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-rose-100/80">
+              <div className="inline-flex items-center gap-2 rounded-full border border-rose-300/20 bg-[#101010] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-rose-200">
                 <AlertOctagon className="size-3.5" />
                 Zona de alto risco
               </div>
@@ -237,7 +237,7 @@ export default function HighRiskConsole() {
                 escrita e motivo auditável.
               </p>
             </div>
-            <div className="flex items-center gap-2 rounded-2xl border border-rose-300/15 bg-black/20 p-3 text-[11px] leading-5 text-rose-100/70">
+            <div className="flex items-center gap-2 rounded-2xl border border-rose-300/15 bg-[#101010] p-3 text-[11px] leading-5 text-rose-200">
               <ShieldAlert className="size-4 shrink-0 text-rose-200" />
               <span>
                 Não existe botão de anular. Confirma sempre o registo antes de
@@ -250,7 +250,7 @@ export default function HighRiskConsole() {
         <div className="mt-5 grid gap-4 xl:grid-cols-[minmax(0,0.9fr)_minmax(440px,1.1fr)]">
           <section className="rounded-[24px] border border-white/[0.075] bg-[#111715]/90 p-4 sm:p-5">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
                 1 · Seleção do alvo
               </p>
               <h2 className="mt-1 text-base font-semibold text-white">
@@ -266,7 +266,7 @@ export default function HighRiskConsole() {
                   'flex min-h-12 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-colors ' +
                   (recordType === 'barbershop'
                     ? 'border-rose-300/25 bg-rose-300/[0.08] text-rose-100'
-                    : 'border-white/[0.07] bg-black/15 text-zinc-500 hover:bg-white/[0.04]')
+                    : 'border-white/[0.07] bg-[#101010] text-zinc-400 hover:bg-[#202020]')
                 }
               >
                 <Building2 className="size-4" />
@@ -280,7 +280,7 @@ export default function HighRiskConsole() {
                   'flex min-h-12 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-colors ' +
                   (recordType === 'account'
                     ? 'border-rose-300/25 bg-rose-300/[0.08] text-rose-100'
-                    : 'border-white/[0.07] bg-black/15 text-zinc-500 hover:bg-white/[0.04]')
+                    : 'border-white/[0.07] bg-[#101010] text-zinc-400 hover:bg-[#202020]')
                 }
               >
                 <CircleUserRound className="size-4" />
@@ -295,7 +295,7 @@ export default function HighRiskConsole() {
               className="mt-4 flex gap-2"
             >
               <div className="relative min-w-0 flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
                 <input
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
@@ -304,13 +304,13 @@ export default function HighRiskConsole() {
                       ? 'Nome, slug ou ID da barbearia'
                       : 'Nome, email ou ID da conta'
                   }
-                  className="h-11 w-full rounded-xl border border-white/10 bg-black/25 pl-10 pr-3 text-xs text-zinc-200 outline-none transition focus:border-rose-300/30"
+                  className="h-11 w-full rounded-xl border border-white/10 bg-[#101010] pl-10 pr-3 text-xs text-zinc-200 outline-none transition focus:border-rose-300/30"
                 />
               </div>
               <button
                 type="submit"
                 disabled={loading}
-                className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-3 text-xs font-semibold text-zinc-200 transition hover:bg-white/[0.1] disabled:opacity-40"
+                className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-xs font-semibold text-zinc-200 transition hover:bg-[#292929] disabled:opacity-40"
               >
                 {loading ? (
                   <LoaderCircle className="size-3.5 animate-spin" />
@@ -322,10 +322,10 @@ export default function HighRiskConsole() {
             </form>
 
             <div className="mt-4 flex items-center justify-between gap-3">
-              <p className="text-[10px] text-zinc-600">
+              <p className="text-[10px] text-zinc-400">
                 {records.length} registos encontrados
               </p>
-              <p className="text-[10px] text-zinc-700">
+              <p className="text-[10px] text-zinc-500">
                 Pesquisa limitada aos registos necessários
               </p>
             </div>
@@ -341,10 +341,10 @@ export default function HighRiskConsole() {
                       'flex w-full items-start gap-3 rounded-2xl border p-3 text-left transition-colors ' +
                       (active
                         ? 'border-rose-300/25 bg-rose-300/[0.07]'
-                        : 'border-white/[0.06] bg-black/15 hover:border-white/10 hover:bg-white/[0.035]')
+                        : 'border-white/[0.06] bg-[#101010] hover:border-white/10 hover:bg-[#191919]')
                     }
                   >
-                    <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.05] text-zinc-400">
+                    <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#202020] text-zinc-400">
                       {record.type === 'barbershop' ? (
                         <Building2 className="size-4" />
                       ) : (
@@ -355,14 +355,14 @@ export default function HighRiskConsole() {
                       <span className="block truncate text-xs font-semibold text-zinc-200">
                         {record.name}
                       </span>
-                      <span className="mt-1 block truncate text-[10px] text-zinc-600">
+                      <span className="mt-1 block truncate text-[10px] text-zinc-400">
                         {record.type === 'barbershop'
                           ? record.slug
                             ? '/' + record.slug
                             : record.id
                           : (record.email ?? record.id)}
                       </span>
-                      <span className="mt-1 block text-[9px] text-zinc-700">
+                      <span className="mt-1 block text-[9px] text-zinc-500">
                         Criado em {date(record.createdAt)}
                         {record.profileCount
                           ? ' · ' + record.profileCount + ' perfis CRM'
@@ -379,7 +379,7 @@ export default function HighRiskConsole() {
                       {active ? (
                         <CheckCircle2 className="size-4 text-rose-200" />
                       ) : (
-                        <ChevronRight className="size-4 text-zinc-700" />
+                        <ChevronRight className="size-4 text-zinc-500" />
                       )}
                     </span>
                   </button>
@@ -387,8 +387,8 @@ export default function HighRiskConsole() {
               })}
               {!loading && records.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-white/10 p-8 text-center">
-                  <Search className="mx-auto size-5 text-zinc-700" />
-                  <p className="mt-3 text-xs text-zinc-500">
+                  <Search className="mx-auto size-5 text-zinc-500" />
+                  <p className="mt-3 text-xs text-zinc-400">
                     Não foram encontrados registos.
                   </p>
                 </div>
@@ -404,7 +404,7 @@ export default function HighRiskConsole() {
               <h2 className="mt-1 text-base font-semibold text-white">
                 Rever antes de apagar
               </h2>
-              <p className="mt-1 text-xs leading-5 text-zinc-600">
+              <p className="mt-1 text-xs leading-5 text-zinc-400">
                 Seleciona primeiro o alvo. A operação só fica ativa depois de
                 preencheres todas as confirmações.
               </p>
@@ -412,11 +412,11 @@ export default function HighRiskConsole() {
 
             {!selected ? (
               <div className="mt-5 flex min-h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 px-6 text-center">
-                <KeyRound className="size-6 text-zinc-700" />
+                <KeyRound className="size-6 text-zinc-500" />
                 <p className="mt-3 text-sm font-medium text-zinc-400">
                   Nenhum registo selecionado
                 </p>
-                <p className="mt-1 max-w-xs text-[11px] leading-5 text-zinc-600">
+                <p className="mt-1 max-w-xs text-[11px] leading-5 text-zinc-400">
                   Escolhe uma barbearia ou conta na lista para rever as
                   consequências.
                 </p>
@@ -441,7 +441,7 @@ export default function HighRiskConsole() {
                       <p className="mt-1 break-words text-sm font-semibold text-white">
                         {selected.name}
                       </p>
-                      <p className="mt-1 break-all font-mono text-[10px] text-zinc-600">
+                      <p className="mt-1 break-all font-mono text-[10px] text-zinc-400">
                         {selected.type === 'barbershop'
                           ? selected.id
                           : (selected.email ?? selected.id)}
@@ -451,7 +451,7 @@ export default function HighRiskConsole() {
                 </div>
 
                 {selected.type === 'barbershop' ? (
-                  <div className="space-y-2 rounded-2xl border border-white/[0.06] bg-black/15 p-4">
+                  <div className="space-y-2 rounded-2xl border border-white/[0.06] bg-[#101010] p-4">
                     <p className="text-xs font-semibold text-zinc-200">
                       Consequências da eliminação
                     </p>
@@ -464,7 +464,7 @@ export default function HighRiskConsole() {
                     ].map((item) => (
                       <p
                         key={item}
-                        className="flex gap-2 text-[10px] leading-5 text-zinc-500"
+                        className="flex gap-2 text-[10px] leading-5 text-zinc-400"
                       >
                         <span className="mt-1 size-1 shrink-0 rounded-full bg-rose-300/70" />
                         {item}
@@ -472,7 +472,7 @@ export default function HighRiskConsole() {
                     ))}
                   </div>
                 ) : (
-                  <div className="space-y-2 rounded-2xl border border-white/[0.06] bg-black/15 p-4">
+                  <div className="space-y-2 rounded-2xl border border-white/[0.06] bg-[#101010] p-4">
                     <p className="text-xs font-semibold text-zinc-200">
                       Consequências da eliminação
                     </p>
@@ -484,7 +484,7 @@ export default function HighRiskConsole() {
                     ].map((item) => (
                       <p
                         key={item}
-                        className="flex gap-2 text-[10px] leading-5 text-zinc-500"
+                        className="flex gap-2 text-[10px] leading-5 text-zinc-400"
                       >
                         <span className="mt-1 size-1 shrink-0 rounded-full bg-rose-300/70" />
                         {item}
@@ -517,7 +517,7 @@ export default function HighRiskConsole() {
                       onChange={(event) => setConfirmName(event.target.value)}
                       autoComplete="off"
                       placeholder={expectedValue}
-                      className="mt-1.5 h-11 w-full rounded-xl border border-white/10 bg-black/25 px-3 text-xs text-white outline-none focus:border-rose-300/30"
+                      className="mt-1.5 h-11 w-full rounded-xl border border-white/10 bg-[#101010] px-3 text-xs text-white outline-none focus:border-rose-300/30"
                     />
                   </label>
                   <label className="block">
@@ -533,7 +533,7 @@ export default function HighRiskConsole() {
                       autoComplete="off"
                       spellCheck={false}
                       placeholder={DELETION_PHRASE}
-                      className="mt-1.5 h-11 w-full rounded-xl border border-white/10 bg-black/25 px-3 font-mono text-xs text-white outline-none focus:border-rose-300/30"
+                      className="mt-1.5 h-11 w-full rounded-xl border border-white/10 bg-[#101010] px-3 font-mono text-xs text-white outline-none focus:border-rose-300/30"
                     />
                   </label>
                   <label className="block">
@@ -546,7 +546,7 @@ export default function HighRiskConsole() {
                       rows={3}
                       maxLength={1000}
                       placeholder="Descreve por que motivo esta eliminação é necessária…"
-                      className="mt-1.5 w-full resize-y rounded-xl border border-white/10 bg-black/25 px-3 py-2.5 text-xs text-white outline-none focus:border-rose-300/30"
+                      className="mt-1.5 w-full resize-y rounded-xl border border-white/10 bg-[#101010] px-3 py-2.5 text-xs text-white outline-none focus:border-rose-300/30"
                     />
                   </label>
                 </div>
@@ -566,7 +566,7 @@ export default function HighRiskConsole() {
                     ? 'A executar operação…'
                     : 'Eliminar permanentemente'}
                 </button>
-                <p className="text-center text-[9px] leading-5 text-zinc-700">
+                <p className="text-center text-[9px] leading-5 text-zinc-500">
                   A operação é validada novamente no servidor. As permissões e
                   dependências do alvo não são confiadas ao browser.
                 </p>
@@ -593,7 +593,7 @@ export default function HighRiskConsole() {
           </section>
         </div>
 
-        <footer className="mt-6 flex items-start gap-2 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4 text-[10px] leading-5 text-zinc-600">
+        <footer className="mt-6 flex items-start gap-2 rounded-2xl border border-white/[0.06] bg-[#191919] p-4 text-[10px] leading-5 text-zinc-400">
           <ShieldAlert className="mt-0.5 size-4 shrink-0 text-rose-200/60" />
           <span>
             As operações são limitadas por utilizador administrativo e

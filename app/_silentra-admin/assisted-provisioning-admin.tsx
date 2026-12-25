@@ -28,7 +28,7 @@ type ProvisionResult = {
 };
 
 const field = 'min-h-11 w-full rounded-xl border border-white/10 bg-[#101010] px-3 text-sm text-zinc-100 outline-none transition focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/15';
-const muted = 'text-xs leading-5 text-zinc-500';
+const muted = 'text-xs leading-5 text-zinc-400';
 const surface = 'rounded-2xl border border-white/[.08] bg-[#191919]';
 const tierName: Record<Tier,string> = { free:'Free', pro:'Pro', enterprise:'Enterprise' };
 
@@ -177,7 +177,7 @@ export default function AssistedProvisioningAdmin() {
           <h2 className="mt-1 text-2xl font-semibold tracking-tight text-white">Criar cliente e barbearia</h2>
           <p className={muted + ' mt-2 max-w-3xl'}>Recolhe os dados essenciais, escolhe a oferta e deixa a Silentra criar a conta, a barbearia e o primeiro serviço. O cliente só precisa de ativar o acesso.</p>
         </div>
-        <div className="rounded-xl border border-white/[.08] bg-[#191919] px-3 py-2 text-[10px] text-zinc-500">
+        <div className="rounded-xl border border-white/[.08] bg-[#191919] px-3 py-2 text-[10px] text-zinc-400">
           <span className="font-semibold text-zinc-300">Sem passwords partilhadas</span>
           <span className="mt-1 block">O cliente define a sua própria palavra-passe.</span>
         </div>
@@ -196,9 +196,9 @@ export default function AssistedProvisioningAdmin() {
           </div>
           <div className="grid gap-3 p-5 sm:grid-cols-2">
             <div className="rounded-xl border border-white/[.07] bg-[#101010] p-3"><p className={muted}>Endereço público</p><p className="mt-1 break-all text-sm font-medium text-zinc-100">/barbershops/{result.slug}</p><a href={'/barbershops/' + result.slug} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-9 items-center gap-2 text-xs font-semibold text-emerald-300 hover:text-emerald-200">Abrir perfil <ExternalLink className="size-3.5"/></a></div>
-            <div className="rounded-xl border border-white/[.07] bg-[#101010] p-3"><p className={muted}>Acesso do proprietário</p><p className="mt-1 text-sm font-medium text-zinc-100">{email}</p><p className="mt-2 text-xs text-zinc-500">{result.invitationSent ? 'Convite de ativação enviado por email.' : result.accountEmailConfirmed ? 'Conta existente associada. O cliente pode entrar com as credenciais atuais.' : 'Conta recuperada e associada. O email ainda precisa de ser confirmado pelo cliente.'}</p></div>
+            <div className="rounded-xl border border-white/[.07] bg-[#101010] p-3"><p className={muted}>Acesso do proprietário</p><p className="mt-1 text-sm font-medium text-zinc-100">{email}</p><p className="mt-2 text-xs text-zinc-400">{result.invitationSent ? 'Convite de ativação enviado por email.' : result.accountEmailConfirmed ? 'Conta existente associada. O cliente pode entrar com as credenciais atuais.' : 'Conta recuperada e associada. O email ainda precisa de ser confirmado pelo cliente.'}</p></div>
             <div className="rounded-xl border border-white/[.07] bg-[#101010] p-3"><p className={muted}>Perfil de acesso</p><p className="mt-1 text-sm font-medium text-zinc-100">{tierName[result.plan]}</p></div>
-            <div className="rounded-xl border border-white/[.07] bg-[#101010] p-3"><p className={muted}>Identificadores internos</p><p className="mt-1 break-all text-[10px] text-zinc-500">Barbearia: {result.barbershopId}</p><p className="mt-1 break-all text-[10px] text-zinc-500">Proprietário: {result.ownerUserId}</p></div>
+            <div className="rounded-xl border border-white/[.07] bg-[#101010] p-3"><p className={muted}>Identificadores internos</p><p className="mt-1 break-all text-[10px] text-zinc-400">Barbearia: {result.barbershopId}</p><p className="mt-1 break-all text-[10px] text-zinc-400">Proprietário: {result.ownerUserId}</p></div>
           </div>
           <div className="flex flex-col gap-2 border-t border-white/[.07] p-4 sm:flex-row sm:justify-end">
             <button type="button" onClick={resetForm} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#36E6A0] px-4 text-xs font-semibold text-[#101010] hover:bg-[#9AF2C7]"><Plus className="size-4"/>Criar outro cliente</button>
@@ -210,14 +210,14 @@ export default function AssistedProvisioningAdmin() {
             <section className={surface + ' p-4 sm:p-5'}>
               <div className="flex items-center justify-between gap-3">
                 <div><h3 className="text-sm font-semibold text-zinc-100">1. Conta do proprietário</h3><p className={muted + ' mt-1'}>Criar um acesso novo ou associar alguém que já tenha conta Silentra.</p></div>
-                <UserRoundPlus className="size-5 text-zinc-500"/>
+                <UserRoundPlus className="size-5 text-zinc-400"/>
               </div>
               <div className="mt-4 grid gap-2 sm:grid-cols-2">
                 <button type="button" onClick={() => setAccountMode('create')} className={'min-h-12 rounded-xl border px-3 text-left text-xs ' + (accountMode === 'create' ? 'border-emerald-400/30 bg-emerald-400/[.06] text-emerald-100' : 'border-white/[.08] bg-[#101010] text-zinc-400')}>
-                  <span className="block font-semibold">Criar conta e enviar convite</span><span className="mt-1 block text-[10px] text-zinc-500">Recomendado para novos clientes.</span>
+                  <span className="block font-semibold">Criar conta e enviar convite</span><span className="mt-1 block text-[10px] text-zinc-400">Recomendado para novos clientes.</span>
                 </button>
                 <button type="button" onClick={() => setAccountMode('existing')} className={'min-h-12 rounded-xl border px-3 text-left text-xs ' + (accountMode === 'existing' ? 'border-emerald-400/30 bg-emerald-400/[.06] text-emerald-100' : 'border-white/[.08] bg-[#101010] text-zinc-400')}>
-                  <span className="block font-semibold">Associar conta existente</span><span className="mt-1 block text-[10px] text-zinc-500">Para um utilizador sem barbearia associada.</span>
+                  <span className="block font-semibold">Associar conta existente</span><span className="mt-1 block text-[10px] text-zinc-400">Para um utilizador sem barbearia associada.</span>
                 </button>
               </div>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -256,7 +256,7 @@ export default function AssistedProvisioningAdmin() {
               <h3 className="text-sm font-semibold text-zinc-100">3. Oferta e acesso</h3>
               <p className={muted + ' mt-1'}>A oferta escolhida é registada na barbearia e determina o perfil técnico associado.</p>
               <label className="mt-4 block space-y-1.5"><span className={muted}>Plano / oferta *</span><select required className={field} disabled={loadingPlans || !plans.length} value={planId} onChange={(e) => setPlanId(e.target.value)}><option value="">Escolher oferta</option>{plans.map((plan) => <option key={plan.id} value={plan.id}>{plan.name} · {tierName[plan.tier]}{plan.pricing_mode === 'quote' ? ' · Sob orçamento' : plan.pricing_mode === 'free' ? ' · Gratuito' : plan.monthly_price_eur !== null ? ' · ' + plan.monthly_price_eur.toLocaleString('pt-PT',{style:'currency',currency:'EUR'}) + '/mês' : ''}</option>)}</select></label>
-              {selectedPlan ? <p className="mt-2 rounded-lg bg-[#101010] p-3 text-[11px] leading-5 text-zinc-500">Perfil de permissões: <strong className="text-zinc-300">{tierName[selectedPlan.tier]}</strong>. As características técnicas desse perfil são as que a plataforma aplica.</p> : null}
+              {selectedPlan ? <p className="mt-2 rounded-lg bg-[#101010] p-3 text-[11px] leading-5 text-zinc-400">Perfil de permissões: <strong className="text-zinc-300">{tierName[selectedPlan.tier]}</strong>. As características técnicas desse perfil são as que a plataforma aplica.</p> : null}
               <div className="mt-4 border-t border-white/[.07] pt-4">
                 <label className="flex min-h-11 items-center gap-2 text-xs font-medium text-zinc-300"><input type="checkbox" checked={addService} onChange={(e) => setAddService(e.target.checked)} className="size-4 accent-emerald-400"/>Adicionar o primeiro serviço agora</label>
                 {addService ? <div className="mt-3 grid gap-3 sm:grid-cols-2">

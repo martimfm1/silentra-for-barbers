@@ -323,7 +323,7 @@ const nav: NavItem[] = navGroups.flatMap((group) => group.items);
 const activeNav =
   'border border-white/[0.08] bg-[#202020] text-white shadow-[inset_2px_0_0_rgba(110,231,183,0.8)]';
 const idleNav =
-  'border border-transparent text-zinc-500 hover:bg-[#202020] hover:text-zinc-200';
+  'border border-transparent text-zinc-400 hover:bg-[#202020] hover:text-zinc-200';
 const n = (value: number | undefined) =>
   (Number.isFinite(value) ? Number(value) : 0).toLocaleString('pt-PT');
 const eur = (value: number | undefined) =>
@@ -386,16 +386,16 @@ function Metric({
         ? 'bg-amber-300/10 text-amber-300'
         : tone === 'danger'
           ? 'bg-rose-300/10 text-rose-300'
-          : 'bg-white/[0.06] text-zinc-300';
+          : 'bg-[#202020] text-zinc-300';
   return (
     <Panel className="p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-medium text-zinc-500">{label}</p>
+          <p className="text-xs font-medium text-zinc-400">{label}</p>
           <p className="mt-3 text-2xl font-semibold tracking-tight text-white tabular-nums sm:text-[30px]">
             {value}
           </p>
-          <p className="mt-1.5 text-[11px] leading-5 text-zinc-600">{note}</p>
+          <p className="mt-1.5 text-[11px] leading-5 text-zinc-400">{note}</p>
         </div>
         <span
           className={
@@ -460,7 +460,7 @@ function Heading({
         <h2 className="mt-1 text-xl font-semibold tracking-tight text-white sm:text-2xl">
           {title}
         </h2>
-        <p className="mt-1 max-w-2xl text-sm leading-6 text-zinc-500">
+        <p className="mt-1 max-w-2xl text-sm leading-6 text-zinc-400">
           {description}
         </p>
       </div>
@@ -776,7 +776,7 @@ export default function SilentraAdminCommandCenter({
               <p className="text-sm font-semibold tracking-tight text-white">
                 Silentra
               </p>
-              <p className="mt-0.5 text-[9px] font-semibold uppercase tracking-[0.2em] text-zinc-600">
+              <p className="mt-0.5 text-[9px] font-semibold uppercase tracking-[0.2em] text-zinc-400">
                 Control plane
               </p>
             </div>
@@ -784,14 +784,14 @@ export default function SilentraAdminCommandCenter({
               Admin
             </span>
           </div>
-          <div className="my-3 h-px bg-white/[0.06]" />
+          <div className="my-3 h-px bg-[#202020]" />
           <nav
             aria-label="Navegação da Silentra Admin"
             className="grid max-h-[min(68vh,720px)] grid-cols-1 gap-1.5 overflow-y-auto pr-1"
           >
             {navGroups.map((group) => (
               <div key={group.id} className="mb-3 last:mb-0">
-                <p className="px-3 pb-1.5 pt-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-zinc-600">
+                <p className="px-3 pb-1.5 pt-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
                   {group.label}
                 </p>
                 <div className="grid grid-cols-2 gap-1 lg:grid-cols-1">
@@ -814,7 +814,7 @@ export default function SilentraAdminCommandCenter({
                             'size-4 shrink-0 ' +
                             (selected
                               ? 'text-emerald-200'
-                              : 'text-zinc-600 group-hover:text-zinc-300')
+                              : 'text-zinc-400 group-hover:text-zinc-300')
                           }
                         />
                         <span className="min-w-0 flex-1 truncate text-[11px] font-medium sm:text-xs">
@@ -831,19 +831,19 @@ export default function SilentraAdminCommandCenter({
             ))}
 
           </nav>
-          <div className="my-4 h-px bg-white/[0.06]" />
+          <div className="my-4 h-px bg-[#202020]" />
           <div className="mt-5 rounded-2xl border border-white/[0.06] bg-[#101010] p-3">
             <div className="flex items-center gap-2 text-[10px] font-semibold text-zinc-400">
               <ShieldCheck className="size-3.5 text-emerald-300" />
               Sessão administrativa
             </div>
             <p
-              className="mt-2 truncate text-[11px] text-zinc-500"
+              className="mt-2 truncate text-[11px] text-zinc-400"
               title={adminEmail ?? undefined}
             >
               {adminEmail ?? 'Identidade verificada'}
             </p>
-            <p className="mt-1 text-[9px] text-zinc-700">
+            <p className="mt-1 text-[9px] text-zinc-500">
               Acesso restrito à identidade autorizada.
             </p>
           </div>
@@ -858,7 +858,7 @@ export default function SilentraAdminCommandCenter({
               <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-[28px]">
                 {nav.find((item) => item.id === section)?.label}
               </h1>
-              <p className="mt-1 text-xs leading-5 text-zinc-500">
+              <p className="mt-1 text-xs leading-5 text-zinc-400">
                 {nav.find((item) => item.id === section)?.detail}
               </p>
             </div>
@@ -866,7 +866,7 @@ export default function SilentraAdminCommandCenter({
               {health ? (
                 <Status value={health.overall} />
               ) : (
-                <span className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[11px] text-zinc-500">
+                <span className="rounded-full border border-white/10 bg-[#191919] px-3 py-1.5 text-[11px] text-zinc-400">
                   A verificar estado
                 </span>
               )}
@@ -874,7 +874,7 @@ export default function SilentraAdminCommandCenter({
                 type="button"
                 onClick={() => void load(search)}
                 disabled={refreshing}
-                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-xs font-semibold text-zinc-200 transition-colors hover:bg-white/[0.08] disabled:opacity-50"
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-xs font-semibold text-zinc-200 transition-colors hover:bg-[#292929] disabled:opacity-50"
               >
                 <RefreshCw
                   className={'size-3.5 ' + (refreshing ? 'animate-spin' : '')}
@@ -895,16 +895,16 @@ export default function SilentraAdminCommandCenter({
           ) : null}
           {loading && !overview ? (
             <div className="space-y-4">
-              <div className="h-36 animate-pulse rounded-[26px] border border-white/[0.06] bg-white/[0.025]" />
+              <div className="h-36 animate-pulse rounded-[26px] border border-white/[0.06] bg-[#191919]" />
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 {[0, 1, 2, 3].map((item) => (
                   <div
                     key={item}
-                    className="h-32 animate-pulse rounded-[24px] border border-white/[0.06] bg-white/[0.025]"
+                    className="h-32 animate-pulse rounded-[24px] border border-white/[0.06] bg-[#191919]"
                   />
                 ))}
               </div>
-              <div className="h-72 animate-pulse rounded-[26px] border border-white/[0.06] bg-white/[0.025]" />
+              <div className="h-72 animate-pulse rounded-[26px] border border-white/[0.06] bg-[#191919]" />
             </div>
           ) : null}
 
@@ -914,7 +914,7 @@ export default function SilentraAdminCommandCenter({
                 
                 <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
                   <div className="max-w-2xl">
-                    <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200/15 bg-black/15 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-300">
+                    <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200/15 bg-[#101010] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-300">
                       <Zap className="size-3.5" />
                       Centro de operações
                     </div>
@@ -923,7 +923,7 @@ export default function SilentraAdminCommandCenter({
                       <br className="hidden sm:block" /> Uma plataforma, uma
                       visão.
                     </h2>
-                    <p className="mt-2 max-w-xl text-sm leading-6 text-emerald-50/55">
+                    <p className="mt-2 max-w-xl text-sm leading-6 text-zinc-300">
                       Acompanha as operações, resolve pendências e gere clientes, planos
                       e a plataforma num só lugar.
                     </p>
@@ -1043,14 +1043,14 @@ export default function SilentraAdminCommandCenter({
                 <Panel className="p-4 sm:p-5">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
                         Atividade recente
                       </p>
                       <h3 className="mt-1 text-base font-semibold text-white">
                         Evolução da plataforma
                       </h3>
                     </div>
-                    <span className="rounded-full border border-white/[0.07] px-2.5 py-1 text-[10px] text-zinc-500">
+                    <span className="rounded-full border border-white/[0.07] px-2.5 py-1 text-[10px] text-zinc-400">
                       Últimos 14 dias
                     </span>
                   </div>
@@ -1073,18 +1073,18 @@ export default function SilentraAdminCommandCenter({
                               }}
                               title={n(day.appointments) + ' marcações'}
                             />
-                            <span className="text-[9px] text-zinc-700">
+                            <span className="text-[9px] text-zinc-500">
                               {day.date.slice(8, 10)}
                             </span>
                           </div>
                         ))}
                       </div>
                       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3">
-                        <span className="flex items-center gap-2 text-[10px] text-zinc-500">
+                        <span className="flex items-center gap-2 text-[10px] text-zinc-400">
                           <span className="size-2 rounded-sm bg-emerald-300/70" />
                           Marcações por dia
                         </span>
-                        <span className="text-[10px] text-zinc-600">
+                        <span className="text-[10px] text-zinc-400">
                           {n(
                             chartDays.reduce(
                               (sum, day) => sum + day.appointments,
@@ -1096,7 +1096,7 @@ export default function SilentraAdminCommandCenter({
                       </div>
                     </>
                   ) : (
-                    <div className="mt-5 rounded-2xl border border-dashed border-white/10 p-8 text-center text-xs text-zinc-600">
+                    <div className="mt-5 rounded-2xl border border-dashed border-white/10 p-8 text-center text-xs text-zinc-400">
                       Os dados de evolução ainda não estão disponíveis.
                     </div>
                   )}
@@ -1104,14 +1104,14 @@ export default function SilentraAdminCommandCenter({
                 <Panel className="p-4 sm:p-5">
                   <div className="flex items-center justify-between gap-3">
                     <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
                         Fila de atenção
                       </p>
                       <h3 className="mt-1 text-base font-semibold text-white">
                         Prioridades operacionais
                       </h3>
                     </div>
-                    <Bell className="size-4 text-zinc-600" />
+                    <Bell className="size-4 text-zinc-400" />
                   </div>
                   <div className="mt-4 space-y-2.5">
                     {priorities.map((item, index) => (
@@ -1119,7 +1119,7 @@ export default function SilentraAdminCommandCenter({
                         key={item.title + index}
                         type="button"
                         onClick={() => setSection(item.target)}
-                        className="flex w-full items-start gap-3 rounded-2xl border border-white/[0.06] bg-black/15 p-3 text-left transition-colors hover:border-white/10 hover:bg-[#202020]"
+                        className="flex w-full items-start gap-3 rounded-2xl border border-white/[0.06] bg-[#101010] p-3 text-left transition-colors hover:border-white/10 hover:bg-[#202020]"
                       >
                         <span
                           className={
@@ -1128,7 +1128,7 @@ export default function SilentraAdminCommandCenter({
                               ? 'bg-rose-300/10 text-rose-200'
                               : item.tone === 'warning'
                                 ? 'bg-amber-300/10 text-amber-200'
-                                : 'bg-white/[0.05] text-zinc-400')
+                                : 'bg-[#202020] text-zinc-400')
                           }
                         >
                           {item.tone === 'danger' ? (
@@ -1143,11 +1143,11 @@ export default function SilentraAdminCommandCenter({
                           <span className="block text-xs font-semibold text-zinc-200">
                             {item.title}
                           </span>
-                          <span className="mt-1 block text-[11px] leading-5 text-zinc-600">
+                          <span className="mt-1 block text-[11px] leading-5 text-zinc-400">
                             {item.detail}
                           </span>
                         </span>
-                        <ChevronRight className="mt-2 size-3.5 shrink-0 text-zinc-700" />
+                        <ChevronRight className="mt-2 size-3.5 shrink-0 text-zinc-500" />
                       </button>
                     ))}
                   </div>
@@ -1157,7 +1157,7 @@ export default function SilentraAdminCommandCenter({
                 <Panel className="p-4 sm:p-5">
                   <div className="flex items-center justify-between gap-3">
                     <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
                         Negócio
                       </p>
                       <h3 className="mt-1 text-base font-semibold text-white">
@@ -1173,30 +1173,30 @@ export default function SilentraAdminCommandCenter({
                     </Link>
                   </div>
                   <div className="mt-5 grid gap-3 sm:grid-cols-3">
-                    <div className="rounded-2xl border border-white/[0.06] bg-black/15 p-4">
-                      <p className="text-[10px] text-zinc-600">
+                    <div className="rounded-2xl border border-white/[0.06] bg-[#101010] p-4">
+                      <p className="text-[10px] text-zinc-400">
                         Receita registada
                       </p>
                       <p className="mt-2 text-xl font-semibold text-white tabular-nums">
                         {eur(report?.period?.subscriptionRevenue)}
                       </p>
-                      <p className="mt-1 text-[10px] text-zinc-700">
+                      <p className="mt-1 text-[10px] text-zinc-500">
                         Subscrições confirmadas
                       </p>
                     </div>
-                    <div className="rounded-2xl border border-white/[0.06] bg-black/15 p-4">
-                      <p className="text-[10px] text-zinc-600">
+                    <div className="rounded-2xl border border-white/[0.06] bg-[#101010] p-4">
+                      <p className="text-[10px] text-zinc-400">
                         Novas organizações
                       </p>
                       <p className="mt-2 text-xl font-semibold text-white tabular-nums">
                         {n(report?.period?.newBarbershops)}
                       </p>
-                      <p className="mt-1 text-[10px] text-zinc-700">
+                      <p className="mt-1 text-[10px] text-zinc-500">
                         No período selecionado
                       </p>
                     </div>
-                    <div className="rounded-2xl border border-white/[0.06] bg-black/15 p-4">
-                      <p className="text-[10px] text-zinc-600">
+                    <div className="rounded-2xl border border-white/[0.06] bg-[#101010] p-4">
+                      <p className="text-[10px] text-zinc-400">
                         Conversas por resolver
                       </p>
                       <p className="mt-2 text-xl font-semibold text-white tabular-nums">
@@ -1216,14 +1216,14 @@ export default function SilentraAdminCommandCenter({
                 <Panel className="p-4 sm:p-5">
                   <div className="flex items-center justify-between gap-3">
                     <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
                         Atividade
                       </p>
                       <h3 className="mt-1 text-base font-semibold text-white">
                         Últimas ações
                       </h3>
                     </div>
-                    <FileText className="size-4 text-zinc-600" />
+                    <FileText className="size-4 text-zinc-400" />
                   </div>
                   <div className="mt-4 space-y-3">
                     {overview.activity.slice(0, 5).map((event, index) => (
@@ -1231,25 +1231,25 @@ export default function SilentraAdminCommandCenter({
                         key={event.action + event.createdAt + index}
                         className="flex gap-3"
                       >
-                        <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-lg bg-white/[0.05]">
-                          <Activity className="size-3 text-zinc-500" />
+                        <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-lg bg-[#202020]">
+                          <Activity className="size-3 text-zinc-400" />
                         </span>
                         <div className="min-w-0 flex-1 border-b border-white/[0.05] pb-3 last:border-0 last:pb-0">
                           <p className="text-xs font-medium text-zinc-300">
                             {event.label}
                           </p>
-                          <p className="mt-0.5 truncate text-[10px] text-zinc-600">
+                          <p className="mt-0.5 truncate text-[10px] text-zinc-400">
                             {event.entityLabel}
                             {event.detail ? ' · ' + event.detail : ''}
                           </p>
-                          <p className="mt-1 text-[9px] text-zinc-700">
+                          <p className="mt-1 text-[9px] text-zinc-500">
                             {dateTime(event.createdAt)}
                           </p>
                         </div>
                       </div>
                     ))}
                     {overview.activity.length === 0 ? (
-                      <p className="py-5 text-center text-xs text-zinc-600">
+                      <p className="py-5 text-center text-xs text-zinc-400">
                         Ainda não há atividade registada.
                       </p>
                     ) : null}
@@ -1260,7 +1260,7 @@ export default function SilentraAdminCommandCenter({
                 <Panel className="p-4 sm:p-5">
                   <div className="flex items-center justify-between gap-3">
                     <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">Clientes</p>
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400">Clientes</p>
                       <h3 className="mt-1 text-base font-semibold text-white">Organizações recentes</h3>
                     </div>
                     <button type="button" onClick={() => setSection('organizations')} className="inline-flex min-h-9 items-center gap-1 text-[11px] font-semibold text-emerald-200">
@@ -1270,12 +1270,12 @@ export default function SilentraAdminCommandCenter({
                   <div className="mt-3 divide-y divide-white/[.055]">
                     {overview.recentShops.slice(0, 5).map((shop) => (
                       <div key={shop.id} className="flex min-w-0 items-center gap-3 py-3">
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/[.07] bg-[#202020] text-zinc-500">
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/[.07] bg-[#202020] text-zinc-400">
                           <Building2 className="size-4" />
                         </span>
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-xs font-semibold text-zinc-200">{shop.name}</p>
-                          <p className="mt-1 truncate text-[10px] text-zinc-600">
+                          <p className="mt-1 truncate text-[10px] text-zinc-400">
                             {shop.slug ? '/' + shop.slug : shop.id.slice(0, 8)} · {shortDate(shop.created_at)}
                           </p>
                         </div>
@@ -1288,13 +1288,13 @@ export default function SilentraAdminCommandCenter({
                       </div>
                     ))}
                     {overview.recentShops.length === 0 ? (
-                      <p className="py-8 text-center text-xs text-zinc-600">Ainda não existem barbearias registadas.</p>
+                      <p className="py-8 text-center text-xs text-zinc-400">Ainda não existem barbearias registadas.</p>
                     ) : null}
                   </div>
                 </Panel>
                 <Panel className="p-4 sm:p-5">
                   <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">Ações diretas</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400">Ações diretas</p>
                     <h3 className="mt-1 text-base font-semibold text-white">O que precisas de fazer?</h3>
                   </div>
                   <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
@@ -1312,16 +1312,16 @@ export default function SilentraAdminCommandCenter({
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="block text-xs font-semibold text-zinc-200">{item.title}</span>
-                            <span className="mt-1 block text-[10px] text-zinc-600">{item.description}</span>
+                            <span className="mt-1 block text-[10px] text-zinc-400">{item.description}</span>
                           </span>
-                          <ChevronRight className="size-3.5 text-zinc-700 group-hover:text-zinc-300" />
+                          <ChevronRight className="size-3.5 text-zinc-500 group-hover:text-zinc-300" />
                         </button>
                       );
                     })}
                   </div>
                 </Panel>
               </div>
-              <p className="text-right text-[10px] text-zinc-700">
+              <p className="text-right text-[10px] text-zinc-500">
                 Atualizado {dateTime(overview.generatedAt)} · Totais obtidos dos
                 serviços de produção disponíveis.
               </p>
@@ -1354,7 +1354,7 @@ export default function SilentraAdminCommandCenter({
                   className="flex flex-col gap-2 sm:flex-row"
                 >
                   <div className="relative min-w-0 flex-1">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600" />
+                    <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
                     <input
                       value={search}
                       onChange={(event) => setSearch(event.target.value)}
@@ -1370,10 +1370,10 @@ export default function SilentraAdminCommandCenter({
                   </button>
                 </form>
                 <div className="mt-5 flex items-center justify-between gap-3">
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-xs text-zinc-400">
                     {overview.recentShops.length} resultados apresentados
                   </p>
-                  <p className="text-[10px] text-zinc-700">
+                  <p className="text-[10px] text-zinc-500">
                     Até 30 resultados por pesquisa
                   </p>
                 </div>
@@ -1391,10 +1391,10 @@ export default function SilentraAdminCommandCenter({
                           <p className="truncate text-sm font-semibold text-zinc-200">
                             {shop.name}
                           </p>
-                          <p className="mt-1 truncate font-mono text-[10px] text-zinc-600">
+                          <p className="mt-1 truncate font-mono text-[10px] text-zinc-400">
                             {shop.slug ? '/' + shop.slug : shop.id}
                           </p>
-                          <p className="mt-1 text-[10px] text-zinc-700">
+                          <p className="mt-1 text-[10px] text-zinc-500">
                             Criada em {shortDate(shop.created_at)}
                           </p>
                         </div>
@@ -1404,7 +1404,7 @@ export default function SilentraAdminCommandCenter({
                           {planName(shop.plan)}
                         </span>
                         {shop.assigned ? (
-                          <span className="text-[10px] text-zinc-600">
+                          <span className="text-[10px] text-zinc-400">
                             Atribuído
                           </span>
                         ) : null}
@@ -1420,7 +1420,7 @@ export default function SilentraAdminCommandCenter({
                     </div>
                   ))}
                   {overview.recentShops.length === 0 ? (
-                    <div className="py-12 text-center text-xs text-zinc-600">
+                    <div className="py-12 text-center text-xs text-zinc-400">
                       Não foram encontradas organizações.
                     </div>
                   ) : null}
@@ -1457,7 +1457,7 @@ export default function SilentraAdminCommandCenter({
                     <h3 className="text-sm font-semibold text-white">
                       Seleciona uma organização
                     </h3>
-                    <p className="mt-1 text-xs text-zinc-600">
+                    <p className="mt-1 text-xs text-zinc-400">
                       Abre a ficha para rever o estado atual antes de aplicar
                       uma restrição.
                     </p>
@@ -1477,25 +1477,25 @@ export default function SilentraAdminCommandCenter({
                       key={shop.id}
                       type="button"
                       onClick={() => void openShop(shop)}
-                      className="flex min-w-0 items-center gap-3 rounded-2xl border border-white/[0.06] bg-black/15 p-3 text-left transition-colors hover:border-white/[0.08] hover:bg-[#202020]"
+                      className="flex min-w-0 items-center gap-3 rounded-2xl border border-white/[0.06] bg-[#101010] p-3 text-left transition-colors hover:border-white/[0.08] hover:bg-[#202020]"
                     >
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.05] text-zinc-500">
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#202020] text-zinc-400">
                         <Building2 className="size-4" />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-xs font-semibold text-zinc-200">
                           {shop.name}
                         </span>
-                        <span className="mt-1 block text-[10px] text-zinc-600">
+                        <span className="mt-1 block text-[10px] text-zinc-400">
                           {planName(shop.plan)} ·{' '}
                           {shop.slug ?? shop.id.slice(0, 8)}
                         </span>
                       </span>
-                      <ChevronRight className="size-3.5 text-zinc-700" />
+                      <ChevronRight className="size-3.5 text-zinc-500" />
                     </button>
                   ))}
                   {overview.recentShops.length === 0 ? (
-                    <p className="col-span-full py-8 text-center text-xs text-zinc-600">
+                    <p className="col-span-full py-8 text-center text-xs text-zinc-400">
                       Sem organizações para moderar.
                     </p>
                   ) : null}
@@ -1515,7 +1515,7 @@ export default function SilentraAdminCommandCenter({
                     type="button"
                     onClick={() => void load(search)}
                     disabled={refreshing}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-xs font-semibold text-zinc-300 hover:bg-white/[0.05] disabled:opacity-50"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-xs font-semibold text-zinc-300 hover:bg-[#202020] disabled:opacity-50"
                   >
                     <RefreshCw className={'size-3.5 ' + (refreshing ? 'animate-spin' : '')} />
                     Atualizar diagnóstico
@@ -1567,7 +1567,7 @@ export default function SilentraAdminCommandCenter({
                         <h3 className="text-sm font-semibold text-white">
                           Verificações de serviços
                         </h3>
-                        <p className="mt-1 text-xs text-zinc-600">
+                        <p className="mt-1 text-xs text-zinc-400">
                           Estado de dependências e tabelas essenciais.
                         </p>
                       </div>
@@ -1577,7 +1577,7 @@ export default function SilentraAdminCommandCenter({
                       {health.checks.map((check) => (
                         <div
                           key={check.id}
-                          className="rounded-2xl border border-white/[0.06] bg-black/15 p-3"
+                          className="rounded-2xl border border-white/[0.06] bg-[#101010] p-3"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <p className="text-xs font-medium text-zinc-300">
@@ -1600,10 +1600,10 @@ export default function SilentraAdminCommandCenter({
                                   : 'Falha'}
                             </span>
                           </div>
-                          <p className="mt-2 text-[10px] leading-5 text-zinc-600">
+                          <p className="mt-2 text-[10px] leading-5 text-zinc-400">
                             {check.detail ?? 'Ligação verificada.'}
                           </p>
-                          <p className="mt-1 font-mono text-[9px] text-zinc-700">
+                          <p className="mt-1 font-mono text-[9px] text-zinc-500">
                             {check.durationMs} ms
                           </p>
                         </div>
@@ -1616,11 +1616,11 @@ export default function SilentraAdminCommandCenter({
                         <h3 className="text-sm font-semibold text-white">
                           Erros HTTP recentes
                         </h3>
-                        <p className="mt-1 text-xs text-zinc-600">
+                        <p className="mt-1 text-xs text-zinc-400">
                           Registos sem corpos de pedido nem dados pessoais.
                         </p>
                       </div>
-                      <span className="text-[10px] text-zinc-600">
+                      <span className="text-[10px] text-zinc-400">
                         {
                           health.logs.filter((log) => log.statusCode >= 500)
                             .length
@@ -1635,21 +1635,21 @@ export default function SilentraAdminCommandCenter({
                         .map((log) => (
                           <div
                             key={log.id}
-                            className="flex flex-col gap-2 rounded-xl border border-white/[0.06] bg-black/15 p-3 sm:flex-row sm:items-center sm:justify-between"
+                            className="flex flex-col gap-2 rounded-xl border border-white/[0.06] bg-[#101010] p-3 sm:flex-row sm:items-center sm:justify-between"
                           >
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-2">
                                 <span className="rounded-md bg-rose-300/10 px-2 py-1 font-mono text-[10px] text-rose-200">
                                   {log.statusCode}
                                 </span>
-                                <span className="font-mono text-[10px] text-zinc-500">
+                                <span className="font-mono text-[10px] text-zinc-400">
                                   {log.method}
                                 </span>
                                 <code className="break-all text-[11px] text-zinc-300">
                                   {log.route}
                                 </code>
                               </div>
-                              <p className="mt-1 break-all font-mono text-[9px] text-zinc-700">
+                              <p className="mt-1 break-all font-mono text-[9px] text-zinc-500">
                                 {log.requestId}
                                 {log.errorCode ? ' · ' + log.errorCode : ''}
                               </p>
@@ -1658,14 +1658,14 @@ export default function SilentraAdminCommandCenter({
                               <p className="text-[10px] text-zinc-400">
                                 {log.durationMs} ms
                               </p>
-                              <p className="mt-1 text-[9px] text-zinc-700">
+                              <p className="mt-1 text-[9px] text-zinc-500">
                                 {dateTime(log.createdAt)}
                               </p>
                             </div>
                           </div>
                         ))}
                       {!health.logs.some((log) => log.statusCode >= 500) ? (
-                        <div className="rounded-2xl border border-dashed border-white/10 p-8 text-center text-xs text-zinc-600">
+                        <div className="rounded-2xl border border-dashed border-white/10 p-8 text-center text-xs text-zinc-400">
                           Não foram encontrados erros 5xx nos registos
                           carregados.
                         </div>
@@ -1675,11 +1675,11 @@ export default function SilentraAdminCommandCenter({
                 </>
               ) : (
                 <Panel className="p-8 text-center">
-                  <Server className="mx-auto size-6 text-zinc-600" />
+                  <Server className="mx-auto size-6 text-zinc-400" />
                   <p className="mt-3 text-sm font-semibold text-zinc-300">
                     Telemetria indisponível
                   </p>
-                  <p className="mt-1 text-xs text-zinc-600">
+                  <p className="mt-1 text-xs text-zinc-400">
                     A API de observabilidade não devolveu dados. Abre o
                     diagnóstico para verificar o serviço e as migrações.
                   </p>
@@ -1708,7 +1708,7 @@ export default function SilentraAdminCommandCenter({
           {section === 'changelog' ? <ChangelogConsole /> : null}
           {section === 'high_risk' ? <HighRiskConsole /> : null}
 
-          <footer className="mt-8 flex flex-col gap-2 border-t border-white/[0.05] py-4 text-[10px] text-zinc-700 sm:flex-row sm:items-center sm:justify-between">
+          <footer className="mt-8 flex flex-col gap-2 border-t border-white/[0.05] py-4 text-[10px] text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
             <span>Silentra Admin · Control plane</span>
             <span>Dados operacionais privados · Acesso restrito</span>
           </footer>
@@ -1735,7 +1735,7 @@ export default function SilentraAdminCommandCenter({
                   <Building2 className="size-4" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
                     Ficha da organização
                   </p>
                   <h2
@@ -1750,7 +1750,7 @@ export default function SilentraAdminCommandCenter({
                 type="button"
                 onClick={() => setSelectedShop(null)}
                 aria-label="Fechar ficha"
-                className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/10 text-zinc-500 hover:bg-white/[0.05] hover:text-white"
+                className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/10 text-zinc-400 hover:bg-[#202020] hover:text-white"
               >
                 <X className="size-4" />
               </button>
@@ -1771,7 +1771,7 @@ export default function SilentraAdminCommandCenter({
                       'min-h-10 rounded-xl border text-xs font-semibold ' +
                       (shopTab === 'profile'
                         ? 'border-emerald-300/25 bg-[#292929] text-emerald-100'
-                        : 'border-white/[0.07] text-zinc-500')
+                        : 'border-white/[0.07] text-zinc-400')
                     }
                   >
                     Geral
@@ -1783,7 +1783,7 @@ export default function SilentraAdminCommandCenter({
                       'min-h-10 rounded-xl border text-xs font-semibold ' +
                       (shopTab === 'commercial'
                         ? 'border-emerald-300/25 bg-[#292929] text-emerald-100'
-                        : 'border-white/[0.07] text-zinc-500')
+                        : 'border-white/[0.07] text-zinc-400')
                     }
                   >
                     Comercial
@@ -1802,9 +1802,9 @@ export default function SilentraAdminCommandCenter({
                       ].map(([label, value]) => (
                         <div
                           key={label}
-                          className="rounded-2xl border border-white/[0.06] bg-black/15 p-3"
+                          className="rounded-2xl border border-white/[0.06] bg-[#101010] p-3"
                         >
-                          <p className="text-[10px] text-zinc-600">{label}</p>
+                          <p className="text-[10px] text-zinc-400">{label}</p>
                           <p className="mt-1 text-base font-semibold text-white">
                             {value}
                           </p>
@@ -1812,24 +1812,24 @@ export default function SilentraAdminCommandCenter({
                       ))}
                     </div>
                     <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                      <div className="rounded-2xl border border-white/[0.06] bg-black/15 p-3">
-                        <p className="text-[10px] text-zinc-600">
+                      <div className="rounded-2xl border border-white/[0.06] bg-[#101010] p-3">
+                        <p className="text-[10px] text-zinc-400">
                           Proprietário
                         </p>
                         <p className="mt-1 text-xs font-medium text-zinc-200">
                           {details.owner?.name_complete ?? 'Não identificado'}
                         </p>
-                        <p className="mt-1 break-all text-[10px] text-zinc-600">
+                        <p className="mt-1 break-all text-[10px] text-zinc-400">
                           {details.owner?.email ?? 'Sem email disponível'}
                         </p>
                       </div>
-                      <div className="rounded-2xl border border-white/[0.06] bg-black/15 p-3">
-                        <p className="text-[10px] text-zinc-600">Subscrição</p>
+                      <div className="rounded-2xl border border-white/[0.06] bg-[#101010] p-3">
+                        <p className="text-[10px] text-zinc-400">Subscrição</p>
                         <p className="mt-1 text-xs font-medium text-zinc-200">
                           {details.plan.subscription?.status ??
                             'Sem subscrição ativa'}
                         </p>
-                        <p className="mt-1 text-[10px] text-zinc-600">
+                        <p className="mt-1 text-[10px] text-zinc-400">
                           Expira:{' '}
                           {shortDate(
                             details.plan.subscription?.current_period_end,
@@ -1844,7 +1844,7 @@ export default function SilentraAdminCommandCenter({
                           Moderação reversível
                         </h3>
                       </div>
-                      <p className="mt-1 text-[10px] leading-5 text-zinc-500">
+                      <p className="mt-1 text-[10px] leading-5 text-zinc-400">
                         Estas ações não apagam dados nem cancelam subscrições.
                         Podem ser revertidas na mesma ficha.
                       </p>
@@ -1861,7 +1861,7 @@ export default function SilentraAdminCommandCenter({
                         rows={2}
                         maxLength={300}
                         placeholder="Descreve o motivo operacional desta alteração…"
-                        className="mt-1 w-full resize-y rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-xs text-white outline-none focus:border-amber-300/30"
+                        className="mt-1 w-full resize-y rounded-xl border border-white/10 bg-[#101010] px-3 py-2 text-xs text-white outline-none focus:border-amber-300/30"
                       />
                       <div className="mt-3 space-y-2">
                         <div className="flex flex-col gap-2 rounded-xl border border-white/[0.06] bg-[#101010] p-3 sm:flex-row sm:items-center sm:justify-between">
@@ -1869,7 +1869,7 @@ export default function SilentraAdminCommandCenter({
                             <p className="text-xs font-medium text-zinc-200">
                               Visibilidade no diretório
                             </p>
-                            <p className="mt-0.5 text-[10px] text-zinc-600">
+                            <p className="mt-0.5 text-[10px] text-zinc-400">
                               {details.shop.is_public_in_directory
                                 ? 'Visível publicamente'
                                 : 'Oculta do diretório'}
@@ -1884,7 +1884,7 @@ export default function SilentraAdminCommandCenter({
                               )
                             }
                             disabled={Boolean(savingAction)}
-                            className="min-h-9 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-200 hover:bg-white/[0.05] disabled:opacity-40"
+                            className="min-h-9 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-200 hover:bg-[#202020] disabled:opacity-40"
                           >
                             {savingAction ===
                             'directory_visibility:' +
@@ -1900,7 +1900,7 @@ export default function SilentraAdminCommandCenter({
                             <p className="text-xs font-medium text-zinc-200">
                               Novas marcações online
                             </p>
-                            <p className="mt-0.5 text-[10px] text-zinc-600">
+                            <p className="mt-0.5 text-[10px] text-zinc-400">
                               {details.shop.allow_online_bookings
                                 ? 'Reservas online ativas'
                                 : 'Reservas online suspensas'}
@@ -1915,7 +1915,7 @@ export default function SilentraAdminCommandCenter({
                               )
                             }
                             disabled={Boolean(savingAction)}
-                            className="min-h-9 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-200 hover:bg-white/[0.05] disabled:opacity-40"
+                            className="min-h-9 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-200 hover:bg-[#202020] disabled:opacity-40"
                           >
                             {savingAction ===
                             'online_bookings:' +
@@ -1936,15 +1936,15 @@ export default function SilentraAdminCommandCenter({
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <h3 className="text-sm font-semibold text-zinc-100">Atribuição de plano</h3>
-                          <p className="mt-1 text-[11px] leading-5 text-zinc-500">
+                          <p className="mt-1 text-[11px] leading-5 text-zinc-400">
                             Altera a oferta comercial e o perfil técnico desta barbearia. As alterações respeitam a faturação existente e ficam registadas na auditoria.
                           </p>
                         </div>
-                        <Layers className="size-4 shrink-0 text-zinc-500" />
+                        <Layers className="size-4 shrink-0 text-zinc-400" />
                       </div>
                       <div className="mt-3 grid gap-3 sm:grid-cols-2">
                         <label className="space-y-1.5 sm:col-span-2">
-                          <span className="text-[10px] font-medium text-zinc-500">Oferta</span>
+                          <span className="text-[10px] font-medium text-zinc-400">Oferta</span>
                           <select
                             value={selectedPlanOfferId}
                             onChange={(event) => setSelectedPlanOfferId(event.target.value)}
@@ -1960,7 +1960,7 @@ export default function SilentraAdminCommandCenter({
                           </select>
                         </label>
                         <label className="space-y-1.5">
-                          <span className="text-[10px] font-medium text-zinc-500">Expira em (opcional)</span>
+                          <span className="text-[10px] font-medium text-zinc-400">Expira em (opcional)</span>
                           <input
                             type="datetime-local"
                             value={planExpiry}
@@ -1969,7 +1969,7 @@ export default function SilentraAdminCommandCenter({
                           />
                         </label>
                         <label className="space-y-1.5">
-                          <span className="text-[10px] font-medium text-zinc-500">Motivo (opcional)</span>
+                          <span className="text-[10px] font-medium text-zinc-400">Motivo (opcional)</span>
                           <input
                             value={planReason}
                             onChange={(event) => setPlanReason(event.target.value)}
@@ -1980,7 +1980,7 @@ export default function SilentraAdminCommandCenter({
                         </label>
                       </div>
                       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                        <p className="text-[10px] text-zinc-600">
+                        <p className="text-[10px] text-zinc-400">
                           Atual: {planName(details.plan.effective)} · {details.plan.source}
                         </p>
                         <button
@@ -1993,7 +1993,7 @@ export default function SilentraAdminCommandCenter({
                         </button>
                       </div>
                       {!planOffers.length ? (
-                        <p className="mt-2 text-[10px] text-zinc-600">O catálogo ainda não está disponível. Confirma a migração de planos no ambiente de preview.</p>
+                        <p className="mt-2 text-[10px] text-zinc-400">O catálogo ainda não está disponível. Confirma a migração de planos no ambiente de preview.</p>
                       ) : null}
                     </div>
                     {!details.commercial?.available ? (
@@ -2005,31 +2005,31 @@ export default function SilentraAdminCommandCenter({
                     ) : (
                       <>
                         <div className="grid gap-2 sm:grid-cols-2">
-                          <div className="rounded-2xl border border-white/[0.06] bg-black/15 p-3">
-                            <p className="text-[10px] text-zinc-600">
+                          <div className="rounded-2xl border border-white/[0.06] bg-[#101010] p-3">
+                            <p className="text-[10px] text-zinc-400">
                               Plano efetivo
                             </p>
                             <p className="mt-1 text-sm font-semibold text-white">
                               {planName(details.plan.effective)}
                             </p>
-                            <p className="mt-1 text-[10px] text-zinc-500">
+                            <p className="mt-1 text-[10px] text-zinc-400">
                               Origem: {details.plan.source}
                             </p>
                           </div>
-                          <div className="rounded-2xl border border-white/[0.06] bg-black/15 p-3">
-                            <p className="text-[10px] text-zinc-600">
+                          <div className="rounded-2xl border border-white/[0.06] bg-[#101010] p-3">
+                            <p className="text-[10px] text-zinc-400">
                               Subscrição Stripe
                             </p>
                             <p className="mt-1 text-sm font-semibold text-white">
                               {details.commercial.stripe?.status ??
                                 'Sem registo Stripe'}
                             </p>
-                            <p className="mt-1 break-all text-[10px] text-zinc-500">
+                            <p className="mt-1 break-all text-[10px] text-zinc-400">
                               {details.commercial.stripe?.priceId ?? '—'}
                             </p>
                           </div>
                         </div>
-                        <div className="rounded-2xl border border-white/[0.06] bg-black/15 p-4">
+                        <div className="rounded-2xl border border-white/[0.06] bg-[#101010] p-4">
                           <div className="flex items-center justify-between gap-2">
                             <h3 className="text-xs font-semibold text-zinc-200">
                               Contrato atual
@@ -2045,7 +2045,7 @@ export default function SilentraAdminCommandCenter({
                             <>
                               <div className="mt-3 grid gap-2 sm:grid-cols-3">
                                 <div>
-                                  <p className="text-[10px] text-zinc-600">
+                                  <p className="text-[10px] text-zinc-400">
                                     Contrato
                                   </p>
                                   <p className="text-sm font-semibold">
@@ -2057,7 +2057,7 @@ export default function SilentraAdminCommandCenter({
                                   </p>
                                 </div>
                                 <div>
-                                  <p className="text-[10px] text-zinc-600">
+                                  <p className="text-[10px] text-zinc-400">
                                     Estado
                                   </p>
                                   <p className="text-sm font-semibold">
@@ -2065,7 +2065,7 @@ export default function SilentraAdminCommandCenter({
                                   </p>
                                 </div>
                                 <div>
-                                  <p className="text-[10px] text-zinc-600">
+                                  <p className="text-[10px] text-zinc-400">
                                     Preço atual
                                   </p>
                                   <p className="text-sm font-semibold">
@@ -2081,7 +2081,7 @@ export default function SilentraAdminCommandCenter({
                                   </p>
                                 </div>
                                 <div>
-                                  <p className="text-[10px] text-zinc-600">
+                                  <p className="text-[10px] text-zinc-400">
                                     Profissionais faturáveis
                                   </p>
                                   <p className="text-sm font-semibold">
@@ -2092,7 +2092,7 @@ export default function SilentraAdminCommandCenter({
                                   </p>
                                 </div>
                                 <div>
-                                  <p className="text-[10px] text-zinc-600">
+                                  <p className="text-[10px] text-zinc-400">
                                     Localizações faturáveis
                                   </p>
                                   <p className="text-sm font-semibold">
@@ -2103,7 +2103,7 @@ export default function SilentraAdminCommandCenter({
                                   </p>
                                 </div>
                                 <div>
-                                  <p className="text-[10px] text-zinc-600">
+                                  <p className="text-[10px] text-zinc-400">
                                     Descontos
                                   </p>
                                   <p className="text-sm font-semibold">
@@ -2116,7 +2116,7 @@ export default function SilentraAdminCommandCenter({
                               </div>
                               <div className="mt-3 grid gap-2 sm:grid-cols-2">
                                 <div>
-                                  <p className="text-[10px] text-zinc-600">
+                                  <p className="text-[10px] text-zinc-400">
                                     Extras contratados
                                   </p>
                                   {(
@@ -2151,13 +2151,13 @@ export default function SilentraAdminCommandCenter({
                                         'professionals',
                                       ].includes(line.category),
                                   ) && (
-                                    <p className="mt-1 text-[10px] text-zinc-500">
+                                    <p className="mt-1 text-[10px] text-zinc-400">
                                       Sem extras.
                                     </p>
                                   )}
                                 </div>
                                 <div>
-                                  <p className="text-[10px] text-zinc-600">
+                                  <p className="text-[10px] text-zinc-400">
                                     Descontos aplicados
                                   </p>
                                   {(
@@ -2176,13 +2176,13 @@ export default function SilentraAdminCommandCenter({
                                     details.commercial.currentVersion
                                       ?.pricing_result.discounts ?? []
                                   ).length && (
-                                    <p className="mt-1 text-[10px] text-zinc-500">
+                                    <p className="mt-1 text-[10px] text-zinc-400">
                                       Sem descontos aplicados.
                                     </p>
                                   )}
                                 </div>
                               </div>
-                              <p className="mt-3 text-[10px] text-zinc-500">
+                              <p className="mt-3 text-[10px] text-zinc-400">
                                 Renovação:{' '}
                                 {shortDate(
                                   details.commercial.contract.renews_at,
@@ -2195,12 +2195,12 @@ export default function SilentraAdminCommandCenter({
                               </p>
                             </>
                           ) : (
-                            <p className="mt-3 text-xs text-zinc-500">
+                            <p className="mt-3 text-xs text-zinc-400">
                               Sem contrato Enterprise registado.
                             </p>
                           )}
                         </div>
-                        <div className="rounded-2xl border border-white/[0.06] bg-black/15 p-4">
+                        <div className="rounded-2xl border border-white/[0.06] bg-[#101010] p-4">
                           <h3 className="text-xs font-semibold text-zinc-200">
                             Catálogo e propostas
                           </h3>
@@ -2228,7 +2228,7 @@ export default function SilentraAdminCommandCenter({
                                 </p>
                               ))
                           ) : (
-                            <p className="mt-2 text-xs text-zinc-500">
+                            <p className="mt-2 text-xs text-zinc-400">
                               Sem propostas registadas.
                             </p>
                           )}
@@ -2240,7 +2240,7 @@ export default function SilentraAdminCommandCenter({
                             <ArrowUpRight className="ml-1 size-3" />
                           </Link>
                         </div>
-                        <div className="rounded-2xl border border-white/[0.06] bg-black/15 p-4">
+                        <div className="rounded-2xl border border-white/[0.06] bg-[#101010] p-4">
                           <h3 className="text-xs font-semibold text-zinc-200">
                             Histórico comercial
                           </h3>
@@ -2256,18 +2256,18 @@ export default function SilentraAdminCommandCenter({
                                     {event.label}
                                   </span>{' '}
                                   · {event.type} · {shortDate(event.created_at)}
-                                  <span className="mt-1 block truncate text-zinc-600">
+                                  <span className="mt-1 block truncate text-zinc-400">
                                     {event.detail}
                                   </span>
                                 </p>
                               ))
                           ) : (
-                            <p className="mt-2 text-xs text-zinc-500">
+                            <p className="mt-2 text-xs text-zinc-400">
                               Sem atividade comercial registada.
                             </p>
                           )}
                         </div>
-                        <div className="rounded-2xl border border-white/[0.06] bg-black/15 p-4">
+                        <div className="rounded-2xl border border-white/[0.06] bg-[#101010] p-4">
                           <h3 className="text-xs font-semibold text-zinc-200">
                             Faturação e recebimentos
                           </h3>
@@ -2291,7 +2291,7 @@ export default function SilentraAdminCommandCenter({
                                 </p>
                               ))
                           ) : (
-                            <p className="mt-2 text-xs text-zinc-500">
+                            <p className="mt-2 text-xs text-zinc-400">
                               Sem faturas registadas.
                             </p>
                           )}
@@ -2319,7 +2319,7 @@ export default function SilentraAdminCommandCenter({
             {feedback ? (
               <p
                 role="status"
-                className="mt-3 rounded-xl border border-white/[0.07] bg-white/[0.03] p-3 text-xs text-zinc-300"
+                className="mt-3 rounded-xl border border-white/[0.07] bg-[#191919] p-3 text-xs text-zinc-300"
               >
                 {feedback}
               </p>
@@ -2335,7 +2335,7 @@ export default function SilentraAdminCommandCenter({
               <button
                 type="button"
                 onClick={() => setSelectedShop(null)}
-                className="min-h-10 rounded-xl bg-white/[0.07] px-4 text-xs font-semibold text-zinc-200 hover:bg-white/[0.1]"
+                className="min-h-10 rounded-xl bg-[#292929] px-4 text-xs font-semibold text-zinc-200 hover:bg-[#292929]"
               >
                 Concluído
               </button>

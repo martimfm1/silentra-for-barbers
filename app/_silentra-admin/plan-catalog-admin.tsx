@@ -50,7 +50,7 @@ const tiers: Tier[] = ['free', 'pro', 'enterprise'];
 const tierLabel: Record<Tier, string> = { free: 'Free', pro: 'Pro', enterprise: 'Enterprise' };
 const surface = 'rounded-2xl border border-white/[.08] bg-[#191919]';
 const field = 'min-h-11 w-full rounded-xl border border-white/10 bg-[#101010] px-3 text-sm text-zinc-100 outline-none transition focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/15';
-const muted = 'text-xs leading-5 text-zinc-500';
+const muted = 'text-xs leading-5 text-zinc-400';
 
 function emptyMatrix(): Matrix {
   return {
@@ -349,7 +349,7 @@ export default function PlanCatalogAdmin() {
                     <span className="shrink-0 rounded-full bg-[#292929] px-2 py-1 text-[10px] text-zinc-400">{tierLabel[plan.tier]}</span>
                   </div>
                   <p className="mt-1 text-xs text-zinc-400">{plan.pricing_mode === 'quote' ? 'Sob orçamento' : plan.pricing_mode === 'free' ? 'Gratuito' : priceLabel(plan.monthly_price_eur, plan.pricing_mode) + ' / mês'}</p>
-                  <div className="mt-2 flex items-center gap-2 text-[10px] text-zinc-500">
+                  <div className="mt-2 flex items-center gap-2 text-[10px] text-zinc-400">
                     {plan.is_system ? 'Perfil base' : 'Oferta personalizada'}
                     <span>·</span>
                     {plan.is_public ? 'Pública' : 'Privada'}
@@ -360,7 +360,7 @@ export default function PlanCatalogAdmin() {
             </div>
             <div className="mt-4 rounded-xl border border-amber-300/10 bg-amber-300/[.04] p-3">
               <p className="text-[11px] font-semibold text-amber-200">Limite comercial</p>
-              <p className="mt-1 text-[11px] leading-5 text-zinc-500">As ofertas personalizadas usam um dos perfis técnicos Free, Pro ou Enterprise. Criar uma oferta não cria por si só um novo produto Stripe nem uma nova categoria de subscrição.</p>
+              <p className="mt-1 text-[11px] leading-5 text-zinc-400">As ofertas personalizadas usam um dos perfis técnicos Free, Pro ou Enterprise. Criar uma oferta não cria por si só um novo produto Stripe nem uma nova categoria de subscrição.</p>
             </div>
           </section>
 
@@ -399,7 +399,7 @@ export default function PlanCatalogAdmin() {
 
             <section className={surface + ' p-4 sm:p-5'}>
               <div className="flex items-center justify-between gap-3">
-                <div><h3 className="text-sm font-semibold text-zinc-100">Características comerciais da oferta</h3><p className={muted + ' mt-1'}>{selectedPlan ? 'A editar “' + selectedPlan.name + '”.' : 'Escolhe uma oferta para gerir as características.'}</p><p className="mt-1 text-[10px] text-zinc-600">{characteristics.length}/40 características · podes adicionar, editar e remover antes de guardar.</p></div>
+                <div><h3 className="text-sm font-semibold text-zinc-100">Características comerciais da oferta</h3><p className={muted + ' mt-1'}>{selectedPlan ? 'A editar “' + selectedPlan.name + '”.' : 'Escolhe uma oferta para gerir as características.'}</p><p className="mt-1 text-[10px] text-zinc-400">{characteristics.length}/40 características · podes adicionar, editar e remover antes de guardar.</p></div>
                 <button type="button" disabled={!selectedPlan || characteristics.length >= 40} onClick={() => setCharacteristics((items) => [...items, { label: '', description: '', feature_key: null, included: true, display_order: items.length * 10 }])} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/10 px-3 text-xs font-semibold text-zinc-300 disabled:opacity-40"><Plus className="size-3.5"/>Adicionar característica</button>
               </div>
               <div className="mt-4 space-y-3">
@@ -416,7 +416,7 @@ export default function PlanCatalogAdmin() {
                       </select>
                       <label className="inline-flex min-h-9 items-center gap-2 text-xs text-zinc-400"><input type="checkbox" checked={item.included} onChange={(e) => setCharacteristics((items) => items.map((row, i) => i === index ? { ...row, included: e.target.checked } : row))} className="size-4 accent-emerald-400"/>Incluída na oferta</label>
                     </div>
-                    <button type="button" aria-label="Remover característica" onClick={() => setCharacteristics((items) => items.filter((_, i) => i !== index))} className="flex size-10 items-center justify-center rounded-xl border border-white/[.07] text-zinc-500 hover:border-rose-400/20 hover:text-rose-200"><X className="size-4"/></button>
+                    <button type="button" aria-label="Remover característica" onClick={() => setCharacteristics((items) => items.filter((_, i) => i !== index))} className="flex size-10 items-center justify-center rounded-xl border border-white/[.07] text-zinc-400 hover:border-rose-400/20 hover:text-rose-200"><X className="size-4"/></button>
                   </div>
                 ))}
                 {!characteristics.length ? <p className={muted + ' rounded-xl border border-dashed border-white/10 p-4 text-center'}>Ainda não há características nesta oferta.</p> : null}
@@ -441,7 +441,7 @@ export default function PlanCatalogAdmin() {
                     <label className="space-y-1"><span className={muted}>Profissionais</span><input type="number" min="0" className={field} placeholder="Ilimitado" value={matrix[tier].limits.barbers ?? ''} onChange={(e) => updateProfileLimit(tier,'barbers',e.target.value)}/></label>
                     <label className="space-y-1"><span className={muted}>Localizações</span><input type="number" min="0" className={field} placeholder="Ilimitado" value={matrix[tier].limits.locations ?? ''} onChange={(e) => updateProfileLimit(tier,'locations',e.target.value)}/></label>
                   </div>
-                  <p className="mt-2 text-[10px] text-zinc-600">Campo vazio = ilimitado.</p>
+                  <p className="mt-2 text-[10px] text-zinc-400">Campo vazio = ilimitado.</p>
                 </div>
               ))}
             </div>
@@ -454,10 +454,10 @@ export default function PlanCatalogAdmin() {
                   <div key={feature.feature_key} className="grid grid-cols-[minmax(0,1fr)_repeat(3,4.5rem)] items-center gap-2 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_repeat(3,6rem)]">
                     <div className="min-w-0">
                       <p className="truncate text-xs font-medium text-zinc-200">{feature.label}</p>
-                      <p className="truncate text-[10px] text-zinc-600">{feature.feature_key}</p>
+                      <p className="truncate text-[10px] text-zinc-400">{feature.feature_key}</p>
                     </div>
                     {tiers.map((tier) => (
-                      <label key={tier} className="flex min-h-10 items-center justify-center gap-1.5 text-[10px] text-zinc-500">
+                      <label key={tier} className="flex min-h-10 items-center justify-center gap-1.5 text-[10px] text-zinc-400">
                         <input type="checkbox" aria-label={feature.label + ' — ' + tierLabel[tier]} checked={matrix[tier].features[feature.feature_key] ?? false} onChange={(e) => updateProfileFeature(tier,feature.feature_key,e.target.checked)} className="size-4 accent-emerald-400"/>
                         <span className="hidden sm:inline">{tierLabel[tier]}</span>
                       </label>

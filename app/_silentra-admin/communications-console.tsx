@@ -231,7 +231,7 @@ export default function CommunicationsConsole() {
 
   return (
     <section className="space-y-5">
-      <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-sky-400/[0.08] via-white/[0.025] to-transparent p-5">
+      <div className="rounded-2xl border border-white/10 bg-[#191919] p-5">
         <div className="flex items-start gap-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-sky-400/20 bg-sky-400/[0.08] text-sky-300">
             <Megaphone className="size-5" />
@@ -248,7 +248,7 @@ export default function CommunicationsConsole() {
           <button
             type="button"
             onClick={() => void load()}
-            className="ml-auto inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-zinc-300 hover:bg-white/[0.08]"
+            className="ml-auto inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#202020] text-zinc-300 hover:bg-[#292929]"
             aria-label="Atualizar"
           >
             <RefreshCw className="size-4" />
@@ -256,7 +256,7 @@ export default function CommunicationsConsole() {
         </div>
       </div>
 
-      <div className="inline-flex max-w-full rounded-xl border border-white/10 bg-white/[0.025] p-1">
+      <div className="inline-flex max-w-full rounded-xl border border-white/10 bg-[#191919] p-1">
         <button
           type="button"
           onClick={() => {
@@ -264,7 +264,7 @@ export default function CommunicationsConsole() {
             setError(null);
             setNotice(null);
           }}
-          className={`inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-xs font-semibold transition ${mode === 'announcements' ? 'bg-white/[0.09] text-white' : 'text-zinc-500 hover:text-zinc-200'}`}
+          className={`inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-xs font-semibold transition ${mode === 'announcements' ? 'bg-[#292929] text-white' : 'text-zinc-400 hover:text-zinc-200'}`}
         >
           <BellRing className="size-4" /> Comunicados
         </button>
@@ -275,7 +275,7 @@ export default function CommunicationsConsole() {
             setError(null);
             setNotice(null);
           }}
-          className={`inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-xs font-semibold transition ${mode === 'emails' ? 'bg-white/[0.09] text-white' : 'text-zinc-500 hover:text-zinc-200'}`}
+          className={`inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-xs font-semibold transition ${mode === 'emails' ? 'bg-[#292929] text-white' : 'text-zinc-400 hover:text-zinc-200'}`}
         >
           <Mail className="size-4" /> Testar emails
         </button>
@@ -301,10 +301,10 @@ export default function CommunicationsConsole() {
 
       {mode === 'announcements' ? (
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
-          <div className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+          <div className="space-y-4 rounded-2xl border border-white/10 bg-[#191919] p-4 sm:p-5">
             <div>
               <h3 className="font-semibold text-white">Novo comunicado</h3>
-              <p className="mt-1 text-xs text-zinc-500">
+              <p className="mt-1 text-xs text-zinc-400">
                 A notificação aparece no centro de notificações da dashboard.
                 Não envia emails.
               </p>
@@ -316,7 +316,7 @@ export default function CommunicationsConsole() {
                 onChange={(event) => setTitle(event.target.value)}
                 maxLength={100}
                 placeholder="Ex.: Novidades na Silentra"
-                className="h-11 w-full rounded-xl border border-white/10 bg-black/20 px-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-sky-400/40"
+                className="h-11 w-full rounded-xl border border-white/10 bg-[#101010] px-3 text-sm text-white outline-none placeholder:text-zinc-400 focus:border-sky-400/40"
               />
             </label>
             <label className="block space-y-1.5">
@@ -329,9 +329,9 @@ export default function CommunicationsConsole() {
                 maxLength={1200}
                 rows={5}
                 placeholder="Escreve a mensagem que as barbearias vão receber…"
-                className="w-full resize-y rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm leading-6 text-white outline-none placeholder:text-zinc-600 focus:border-sky-400/40"
+                className="w-full resize-y rounded-xl border border-white/10 bg-[#101010] px-3 py-3 text-sm leading-6 text-white outline-none placeholder:text-zinc-400 focus:border-sky-400/40"
               />
-              <span className="block text-right text-[10px] text-zinc-600">
+              <span className="block text-right text-[10px] text-zinc-400">
                 {message.length}/1200
               </span>
             </label>
@@ -343,9 +343,9 @@ export default function CommunicationsConsole() {
                 value={href}
                 onChange={(event) => setHref(event.target.value)}
                 placeholder="/dashboard"
-                className="h-11 w-full rounded-xl border border-white/10 bg-black/20 px-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-sky-400/40"
+                className="h-11 w-full rounded-xl border border-white/10 bg-[#101010] px-3 text-sm text-white outline-none placeholder:text-zinc-400 focus:border-sky-400/40"
               />
-              <span className="block text-[10px] text-zinc-600">
+              <span className="block text-[10px] text-zinc-400">
                 Só são aceites links internos da dashboard, por exemplo
                 /dashboard/billing.
               </span>
@@ -366,10 +366,10 @@ export default function CommunicationsConsole() {
             </button>
           </div>
 
-          <div className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+          <div className="space-y-4 rounded-2xl border border-white/10 bg-[#191919] p-4 sm:p-5">
             <div>
               <h3 className="font-semibold text-white">Destinatários</h3>
-              <p className="mt-1 text-xs text-zinc-500">
+              <p className="mt-1 text-xs text-zinc-400">
                 Seleciona todas as barbearias ou escolhe manualmente.
               </p>
             </div>
@@ -397,9 +397,9 @@ export default function CommunicationsConsole() {
                   value={shopSearch}
                   onChange={(event) => setShopSearch(event.target.value)}
                   placeholder="Pesquisar barbearias…"
-                  className="h-10 w-full rounded-xl border border-white/10 bg-black/20 px-3 text-xs text-white outline-none placeholder:text-zinc-600"
+                  className="h-10 w-full rounded-xl border border-white/10 bg-[#101010] px-3 text-xs text-white outline-none placeholder:text-zinc-400"
                 />
-                <div className="flex items-center justify-between text-[11px] text-zinc-500">
+                <div className="flex items-center justify-between text-[11px] text-zinc-400">
                   <span>{selectedShopIds.length}/200 selecionadas</span>
                   <button
                     type="button"
@@ -417,7 +417,7 @@ export default function CommunicationsConsole() {
                   {filteredShops.map((shop) => (
                     <label
                       key={shop.id}
-                      className="flex cursor-pointer items-center gap-3 rounded-xl border border-white/[0.06] px-3 py-2.5 hover:bg-white/[0.035]"
+                      className="flex cursor-pointer items-center gap-3 rounded-xl border border-white/[0.06] px-3 py-2.5 hover:bg-[#191919]"
                     >
                       <input
                         type="checkbox"
@@ -429,14 +429,14 @@ export default function CommunicationsConsole() {
                         <span className="block truncate text-xs font-medium text-zinc-200">
                           {shop.name}
                         </span>
-                        <span className="block truncate text-[10px] text-zinc-600">
+                        <span className="block truncate text-[10px] text-zinc-400">
                           {shop.slug || shop.id}
                         </span>
                       </span>
                     </label>
                   ))}
                   {!filteredShops.length ? (
-                    <p className="py-8 text-center text-xs text-zinc-600">
+                    <p className="py-8 text-center text-xs text-zinc-400">
                       Nenhuma barbearia encontrada.
                     </p>
                   ) : null}
@@ -444,7 +444,7 @@ export default function CommunicationsConsole() {
                 <button
                   type="button"
                   onClick={() => setSelectedShopIds([])}
-                  className="text-xs text-zinc-500 hover:text-white"
+                  className="text-xs text-zinc-400 hover:text-white"
                 >
                   Limpar seleção
                 </button>
@@ -460,10 +460,10 @@ export default function CommunicationsConsole() {
         </div>
       ) : (
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
-          <div className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+          <div className="space-y-4 rounded-2xl border border-white/10 bg-[#191919] p-4 sm:p-5">
             <div>
               <h3 className="font-semibold text-white">Catálogo de emails</h3>
-              <p className="mt-1 text-xs text-zinc-500">
+              <p className="mt-1 text-xs text-zinc-400">
                 Escolhe um modelo e envia uma cópia de teste para um endereço à
                 tua escolha.
               </p>
@@ -471,7 +471,7 @@ export default function CommunicationsConsole() {
             <div className="space-y-4">
               {groupedTemplates.map(([group, items]) => (
                 <div key={group}>
-                  <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500">
+                  <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-400">
                     {group}
                   </p>
                   <div className="grid gap-2 sm:grid-cols-2">
@@ -481,7 +481,7 @@ export default function CommunicationsConsole() {
                         type="button"
                         onClick={() => setTemplateId(item.id)}
                         aria-pressed={templateId === item.id}
-                        className={`flex min-h-12 items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left text-xs transition ${templateId === item.id ? 'border-emerald-400/30 bg-emerald-400/[0.07] text-emerald-100' : 'border-white/[0.07] bg-black/10 text-zinc-400 hover:bg-white/[0.04]'}`}
+                        className={`flex min-h-12 items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left text-xs transition ${templateId === item.id ? 'border-emerald-400/30 bg-emerald-400/[0.07] text-emerald-100' : 'border-white/[0.07] bg-[#101010] text-zinc-400 hover:bg-[#202020]'}`}
                       >
                         <span>{item.label}</span>
                         {templateId === item.id ? (
@@ -494,7 +494,7 @@ export default function CommunicationsConsole() {
               ))}
             </div>
           </div>
-          <div className="h-fit space-y-4 rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+          <div className="h-fit space-y-4 rounded-2xl border border-white/10 bg-[#191919] p-4 sm:p-5">
             <div className="flex items-center gap-2">
               <ShieldCheck className="size-5 text-emerald-300" />
               <h3 className="font-semibold text-white">Enviar teste</h3>
@@ -514,11 +514,11 @@ export default function CommunicationsConsole() {
                 value={recipient}
                 onChange={(event) => setRecipient(event.target.value)}
                 placeholder="teu@email.com"
-                className="h-11 w-full rounded-xl border border-white/10 bg-black/20 px-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-emerald-400/40"
+                className="h-11 w-full rounded-xl border border-white/10 bg-[#101010] px-3 text-sm text-white outline-none placeholder:text-zinc-400 focus:border-emerald-400/40"
               />
             </label>
-            <div className="rounded-xl border border-white/[0.07] bg-black/15 p-3">
-              <p className="text-[10px] uppercase tracking-wider text-zinc-600">
+            <div className="rounded-xl border border-white/[0.07] bg-[#101010] p-3">
+              <p className="text-[10px] uppercase tracking-wider text-zinc-400">
                 Modelo selecionado
               </p>
               <p className="mt-1 text-sm font-medium text-zinc-200">

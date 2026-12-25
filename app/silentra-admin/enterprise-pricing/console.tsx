@@ -193,11 +193,11 @@ function Metric({
     <section className={card}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs text-zinc-500">{label}</p>
+          <p className="text-xs text-zinc-400">{label}</p>
           <p className="mt-3 text-2xl font-semibold tracking-tight text-white tabular-nums">
             {value}
           </p>
-          <p className="mt-1 text-[11px] text-zinc-600">{note}</p>
+          <p className="mt-1 text-[11px] text-zinc-400">{note}</p>
         </div>
         <Icon className="size-4 shrink-0 text-emerald-300" />
       </div>
@@ -208,7 +208,7 @@ function Empty({ title, detail }: { title: string; detail: string }) {
   return (
     <div className="rounded-2xl border border-dashed border-white/10 px-5 py-12 text-center">
       <p className="text-sm font-medium text-zinc-300">{title}</p>
-      <p className="mx-auto mt-1 max-w-md text-xs leading-5 text-zinc-600">
+      <p className="mx-auto mt-1 max-w-md text-xs leading-5 text-zinc-400">
         {detail}
       </p>
     </div>
@@ -233,7 +233,7 @@ function DataTable({
   return (
     <div className="overflow-x-auto rounded-2xl border border-white/[0.08]">
       <table className="w-full min-w-[720px] text-left text-sm">
-        <thead className="bg-white/[0.035] text-[11px] uppercase tracking-wider text-zinc-500">
+        <thead className="bg-[#191919] text-[11px] uppercase tracking-wider text-zinc-400">
           <tr>
             {headers.map((header) => (
               <th key={header} className="px-4 py-3 font-medium">
@@ -792,7 +792,7 @@ export default function EnterprisePricingConsole() {
           <div className="flex items-center gap-3">
             <Link
               href="/silentra-admin"
-              className="flex size-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-zinc-300"
+              className="flex size-10 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-300"
               aria-label="Voltar à Silentra Admin"
             >
               <ArrowLeft className="size-4" />
@@ -804,7 +804,7 @@ export default function EnterprisePricingConsole() {
               <h1 className="mt-1 text-2xl font-semibold tracking-tight">
                 Enterprise Pricing
               </h1>
-              <p className="mt-1 text-sm text-zinc-500">
+              <p className="mt-1 text-sm text-zinc-400">
                 Catálogo, propostas, contratos e faturação num único espaço.
               </p>
             </div>
@@ -826,8 +826,8 @@ export default function EnterprisePricingConsole() {
           </div>
         </header>
 
-        <section className="grid gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-3 sm:grid-cols-[minmax(180px,1fr)_170px_170px_auto] sm:items-end">
-          <label className="grid gap-1.5 text-xs text-zinc-500">
+        <section className="grid gap-3 rounded-2xl border border-white/[0.08] bg-[#191919] p-3 sm:grid-cols-[minmax(180px,1fr)_170px_170px_auto] sm:items-end">
+          <label className="grid gap-1.5 text-xs text-zinc-400">
             Organização
             <select
               className={field}
@@ -842,7 +842,7 @@ export default function EnterprisePricingConsole() {
               ))}
             </select>
           </label>
-          <label className="grid gap-1.5 text-xs text-zinc-500">
+          <label className="grid gap-1.5 text-xs text-zinc-400">
             Desde
             <input
               className={field}
@@ -851,7 +851,7 @@ export default function EnterprisePricingConsole() {
               onChange={(e) => setFrom(e.target.value)}
             />
           </label>
-          <label className="grid gap-1.5 text-xs text-zinc-500">
+          <label className="grid gap-1.5 text-xs text-zinc-400">
             Até
             <input
               className={field}
@@ -861,7 +861,7 @@ export default function EnterprisePricingConsole() {
             />
           </label>
           <button
-            className="h-10 rounded-xl border border-white/10 px-4 text-sm text-zinc-300 hover:bg-white/[0.05]"
+            className="h-10 rounded-xl border border-white/10 px-4 text-sm text-zinc-300 hover:bg-[#202020]"
             onClick={() => {
               setOrganizationId('');
               setFrom('');
@@ -886,7 +886,7 @@ export default function EnterprisePricingConsole() {
                   'flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-medium transition ' +
                   (tab === item.id
                     ? 'border-emerald-300/25 bg-emerald-300/[0.08] text-emerald-100'
-                    : 'border-white/[0.07] bg-white/[0.02] text-zinc-500 hover:text-zinc-200')
+                    : 'border-white/[0.07] bg-[#191919] text-zinc-400 hover:text-zinc-200')
                 }
               >
                 <Icon className="size-4" />
@@ -909,7 +909,7 @@ export default function EnterprisePricingConsole() {
             {Array.from({ length: 8 }).map((_, i) => (
               <div
                 key={i}
-                className={card + ' h-28 animate-pulse bg-white/[0.025]'}
+                className={card + ' h-28 animate-pulse bg-[#191919]'}
               />
             ))}
           </div>
@@ -1000,7 +1000,7 @@ export default function EnterprisePricingConsole() {
             <div className="grid gap-3 md:grid-cols-2">
               <section className={card}>
                 <h2 className="font-semibold">Separação financeira</h2>
-                <p className="mt-2 text-sm leading-6 text-zinc-500">
+                <p className="mt-2 text-sm leading-6 text-zinc-400">
                   O valor contratado representa a obrigação recorrente dos
                   contratos ativos. O valor faturado vem das faturas externas
                   registadas. O valor recebido considera apenas pagamentos
@@ -1013,10 +1013,10 @@ export default function EnterprisePricingConsole() {
                   <span className="rounded-full bg-amber-300/10 px-3 py-2 text-amber-200">
                     {metrics!.overdueInvoices} faturas vencidas
                   </span>
-                  <span className="rounded-full bg-white/[0.05] px-3 py-2 text-zinc-300">
+                  <span className="rounded-full bg-[#202020] px-3 py-2 text-zinc-300">
                     {metrics!.upcomingRenewals} renovações em 30 dias
                   </span>
-                  <span className="rounded-full bg-white/[0.05] px-3 py-2 text-zinc-300">
+                  <span className="rounded-full bg-[#202020] px-3 py-2 text-zinc-300">
                     {metrics!.failedPayments} pagamentos falhados
                   </span>
                 </div>
@@ -1029,12 +1029,12 @@ export default function EnterprisePricingConsole() {
           <section className="space-y-4">
             <div>
               <h2 className="text-lg font-semibold">Gestão do catálogo</h2>
-              <p className="text-sm text-zinc-500">
+              <p className="text-sm text-zinc-400">
                 Cria catálogos, gere rascunhos e publica versões comerciais.
               </p>
             </div>
             <div className={card + ' grid gap-3 sm:grid-cols-3 sm:items-end'}>
-              <label className="grid gap-1 text-xs text-zinc-500">
+              <label className="grid gap-1 text-xs text-zinc-400">
                 Organização
                 <select
                   className={field}
@@ -1048,7 +1048,7 @@ export default function EnterprisePricingConsole() {
                   ))}
                 </select>
               </label>
-              <label className="grid gap-1 text-xs text-zinc-500">
+              <label className="grid gap-1 text-xs text-zinc-400">
                 Nome do catálogo
                 <input
                   className={field}
@@ -1082,7 +1082,7 @@ export default function EnterprisePricingConsole() {
               )}
               {orgCatalog && (
                 <div className="sm:col-span-3 flex flex-wrap items-center gap-2">
-                  <span className="text-xs text-zinc-500">
+                  <span className="text-xs text-zinc-400">
                     Catálogo: {orgCatalog.status}
                   </span>
                   <button
@@ -1111,7 +1111,7 @@ export default function EnterprisePricingConsole() {
                     <h3 className="font-semibold">
                       Componentes · v{activeVersion.version_number}
                     </h3>
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-zinc-400">
                       {activeVersion.status === 'draft'
                         ? 'Rascunho editável'
                         : 'Versão publicada e imutável'}
@@ -1135,7 +1135,7 @@ export default function EnterprisePricingConsole() {
                   )}
                 </div>
                 <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-                  <label className="grid gap-1 text-xs text-zinc-500">
+                  <label className="grid gap-1 text-xs text-zinc-400">
                     Chave
                     <input
                       className={field}
@@ -1144,7 +1144,7 @@ export default function EnterprisePricingConsole() {
                       disabled={activeVersion.status !== 'draft'}
                     />
                   </label>
-                  <label className="grid gap-1 text-xs text-zinc-500">
+                  <label className="grid gap-1 text-xs text-zinc-400">
                     Nome
                     <input
                       className={field}
@@ -1153,7 +1153,7 @@ export default function EnterprisePricingConsole() {
                       disabled={activeVersion.status !== 'draft'}
                     />
                   </label>
-                  <label className="grid gap-1 text-xs text-zinc-500">
+                  <label className="grid gap-1 text-xs text-zinc-400">
                     Categoria
                     <select
                       className={field}
@@ -1175,7 +1175,7 @@ export default function EnterprisePricingConsole() {
                       ))}
                     </select>
                   </label>
-                  <label className="grid gap-1 text-xs text-zinc-500">
+                  <label className="grid gap-1 text-xs text-zinc-400">
                     Periodicidade
                     <select
                       className={field}
@@ -1188,7 +1188,7 @@ export default function EnterprisePricingConsole() {
                       ))}
                     </select>
                   </label>
-                  <label className="grid gap-1 text-xs text-zinc-500">
+                  <label className="grid gap-1 text-xs text-zinc-400">
                     Preço (€)
                     <input
                       className={field}
@@ -1200,7 +1200,7 @@ export default function EnterprisePricingConsole() {
                       disabled={activeVersion.status !== 'draft'}
                     />
                   </label>
-                  <label className="grid gap-1 text-xs text-zinc-500">
+                  <label className="grid gap-1 text-xs text-zinc-400">
                     Quantidade incluída
                     <input
                       className={field}
@@ -1212,7 +1212,7 @@ export default function EnterprisePricingConsole() {
                       disabled={activeVersion.status !== 'draft'}
                     />
                   </label>
-                  <label className="grid gap-1 text-xs text-zinc-500">
+                  <label className="grid gap-1 text-xs text-zinc-400">
                     Mínimo faturável
                     <input
                       className={field}
@@ -1224,7 +1224,7 @@ export default function EnterprisePricingConsole() {
                       disabled={activeVersion.status !== 'draft'}
                     />
                   </label>
-                  <label className="grid gap-1 text-xs text-zinc-500">
+                  <label className="grid gap-1 text-xs text-zinc-400">
                     Máximo (opcional)
                     <input
                       className={field}
@@ -1236,7 +1236,7 @@ export default function EnterprisePricingConsole() {
                       disabled={activeVersion.status !== 'draft'}
                     />
                   </label>
-                  <label className="grid gap-1 text-xs text-zinc-500">
+                  <label className="grid gap-1 text-xs text-zinc-400">
                     Taxa IVA (bps)
                     <input
                       className={field}
@@ -1281,7 +1281,7 @@ export default function EnterprisePricingConsole() {
                     <h4 className="text-sm font-semibold">
                       Desconto / promoção
                     </h4>
-                    <label className="grid gap-1 text-xs text-zinc-500">
+                    <label className="grid gap-1 text-xs text-zinc-400">
                       Nome
                       <input
                         className={field}
@@ -1290,7 +1290,7 @@ export default function EnterprisePricingConsole() {
                         disabled={activeVersion.status !== 'draft'}
                       />
                     </label>
-                    <label className="grid gap-1 text-xs text-zinc-500">
+                    <label className="grid gap-1 text-xs text-zinc-400">
                       Código opcional
                       <input
                         className={field}
@@ -1358,7 +1358,7 @@ export default function EnterprisePricingConsole() {
                     <h4 className="text-sm font-semibold">
                       Regras e periodicidade
                     </h4>
-                    <label className="grid gap-1 text-xs text-zinc-500">
+                    <label className="grid gap-1 text-xs text-zinc-400">
                       Desconto anual (bps)
                       <input
                         className={field}
@@ -1370,7 +1370,7 @@ export default function EnterprisePricingConsole() {
                         disabled={activeVersion.status !== 'draft'}
                       />
                     </label>
-                    <label className="grid gap-1 text-xs text-zinc-500">
+                    <label className="grid gap-1 text-xs text-zinc-400">
                       Mínimo recorrente (€)
                       <input
                         className={field}
@@ -1398,7 +1398,7 @@ export default function EnterprisePricingConsole() {
                         Guardar condições
                       </button>
                     )}
-                    <label className="grid gap-1 text-xs text-zinc-500">
+                    <label className="grid gap-1 text-xs text-zinc-400">
                       Chave da regra
                       <input
                         className={field}
@@ -1407,7 +1407,7 @@ export default function EnterprisePricingConsole() {
                         disabled={activeVersion.status !== 'draft'}
                       />
                     </label>
-                    <label className="grid gap-1 text-xs text-zinc-500">
+                    <label className="grid gap-1 text-xs text-zinc-400">
                       Valor JSON
                       <textarea
                         className="min-h-20 rounded-xl border border-white/10 bg-[#0b110e] p-3 text-xs text-zinc-100"
@@ -1450,11 +1450,11 @@ export default function EnterprisePricingConsole() {
                         <div>
                           <p className="text-sm font-medium">
                             {item.name}{' '}
-                            <span className="text-xs text-zinc-600">
+                            <span className="text-xs text-zinc-400">
                               {item.component_key}
                             </span>
                           </p>
-                          <p className="text-xs text-zinc-500">
+                          <p className="text-xs text-zinc-400">
                             {item.category} · {item.interval} ·{' '}
                             {item.active ? 'Ativo' : 'Arquivado'}
                           </p>
@@ -1488,7 +1488,7 @@ export default function EnterprisePricingConsole() {
                   )}
                 </div>
                 {activeVersion.status === 'draft' && latestPublishedVersion && (
-                  <div className="rounded-xl border border-white/[0.07] bg-black/10 p-3">
+                  <div className="rounded-xl border border-white/[0.07] bg-[#101010] p-3">
                     <h4 className="text-sm font-semibold">
                       Comparação com a versão publicada v
                       {latestPublishedVersion.version_number}
@@ -1505,7 +1505,7 @@ export default function EnterprisePricingConsole() {
                             className="flex flex-wrap justify-between gap-2 border-t border-white/[0.05] pt-2 text-xs"
                           >
                             <span className="text-zinc-300">{item.name}</span>
-                            <span className="text-zinc-500">
+                            <span className="text-zinc-400">
                               {previous
                                 ? money(previous.unit_amount_cents)
                                 : 'Novo'}{' '}
@@ -1525,7 +1525,7 @@ export default function EnterprisePricingConsole() {
                         .map((item) => (
                           <div
                             key={item.id}
-                            className="flex justify-between gap-2 border-t border-white/[0.05] pt-2 text-xs text-zinc-500"
+                            className="flex justify-between gap-2 border-t border-white/[0.05] pt-2 text-xs text-zinc-400"
                           >
                             <span>{item.name}</span>
                             <span>
@@ -1559,23 +1559,23 @@ export default function EnterprisePricingConsole() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg font-semibold">Propostas Enterprise</h2>
-                <p className="text-sm text-zinc-500">
+                <p className="text-sm text-zinc-400">
                   Estados, destinatários e validade das propostas.
                 </p>
               </div>
-              <span className="text-xs text-zinc-500">
+              <span className="text-xs text-zinc-400">
                 {data.quotes.length} propostas
               </span>
             </div>
             <div className={card + ' grid gap-3 sm:grid-cols-2 lg:grid-cols-4'}>
               <div className="sm:col-span-2 lg:col-span-4">
                 <h3 className="font-semibold">Nova proposta</h3>
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-zinc-400">
                   O preço é recalculado no servidor com a versão publicada do
                   catálogo da organização.
                 </p>
               </div>
-              <label className="grid gap-1 text-xs text-zinc-500">
+              <label className="grid gap-1 text-xs text-zinc-400">
                 Organização
                 <select
                   className={field}
@@ -1594,7 +1594,7 @@ export default function EnterprisePricingConsole() {
                   ))}
                 </select>
               </label>
-              <label className="grid gap-1 text-xs text-zinc-500">
+              <label className="grid gap-1 text-xs text-zinc-400">
                 Nome do destinatário
                 <input
                   className={field}
@@ -1602,7 +1602,7 @@ export default function EnterprisePricingConsole() {
                   onChange={(e) => setQuoteRecipient(e.target.value)}
                 />
               </label>
-              <label className="grid gap-1 text-xs text-zinc-500">
+              <label className="grid gap-1 text-xs text-zinc-400">
                 Email
                 <input
                   className={field}
@@ -1611,7 +1611,7 @@ export default function EnterprisePricingConsole() {
                   onChange={(e) => setQuoteEmail(e.target.value)}
                 />
               </label>
-              <label className="grid gap-1 text-xs text-zinc-500">
+              <label className="grid gap-1 text-xs text-zinc-400">
                 Validade
                 <input
                   className={field}
@@ -1620,7 +1620,7 @@ export default function EnterprisePricingConsole() {
                   onChange={(e) => setQuoteValidUntil(e.target.value)}
                 />
               </label>
-              <label className="grid gap-1 text-xs text-zinc-500">
+              <label className="grid gap-1 text-xs text-zinc-400">
                 Duração (meses, opcional)
                 <input
                   className={field}
@@ -1631,7 +1631,7 @@ export default function EnterprisePricingConsole() {
                   onChange={(e) => setQuoteDuration(e.target.value)}
                 />
               </label>
-              <label className="grid gap-1 text-xs text-zinc-500">
+              <label className="grid gap-1 text-xs text-zinc-400">
                 Localizações
                 <input
                   className={field}
@@ -1642,7 +1642,7 @@ export default function EnterprisePricingConsole() {
                   onChange={(e) => setQuoteLocations(e.target.value)}
                 />
               </label>
-              <label className="grid gap-1 text-xs text-zinc-500">
+              <label className="grid gap-1 text-xs text-zinc-400">
                 Profissionais
                 <input
                   className={field}
@@ -1653,7 +1653,7 @@ export default function EnterprisePricingConsole() {
                   onChange={(e) => setQuoteProfessionals(e.target.value)}
                 />
               </label>
-              <label className="grid gap-1 text-xs text-zinc-500">
+              <label className="grid gap-1 text-xs text-zinc-400">
                 Periodicidade
                 <select
                   className={field}
@@ -1665,7 +1665,7 @@ export default function EnterprisePricingConsole() {
                 </select>
               </label>
               <div className="sm:col-span-2 lg:col-span-4 grid gap-2 sm:grid-cols-[minmax(0,1fr)_100px_auto]">
-                <label className="grid gap-1 text-xs text-zinc-500">
+                <label className="grid gap-1 text-xs text-zinc-400">
                   Extras do catálogo
                   <select
                     className={field}
@@ -1680,7 +1680,7 @@ export default function EnterprisePricingConsole() {
                     ))}
                   </select>
                 </label>
-                <label className="grid gap-1 text-xs text-zinc-500">
+                <label className="grid gap-1 text-xs text-zinc-400">
                   Quantidade
                   <input
                     className={field}
@@ -1739,7 +1739,7 @@ export default function EnterprisePricingConsole() {
                   ))}
                 </div>
               )}
-              <label className="grid gap-1 text-xs text-zinc-500 sm:col-span-2 lg:col-span-4">
+              <label className="grid gap-1 text-xs text-zinc-400 sm:col-span-2 lg:col-span-4">
                 Códigos promocionais (separados por vírgula)
                 <input
                   className={field}
@@ -1748,7 +1748,7 @@ export default function EnterprisePricingConsole() {
                   placeholder="FUNDADOR, PARCEIRO…"
                 />
               </label>
-              <label className="grid gap-1 text-xs text-zinc-500 sm:col-span-2 lg:col-span-3">
+              <label className="grid gap-1 text-xs text-zinc-400 sm:col-span-2 lg:col-span-3">
                 Condições comerciais
                 <textarea
                   className="min-h-10 rounded-xl border border-white/10 bg-[#0b110e] p-3 text-xs text-zinc-100"
@@ -1790,7 +1790,7 @@ export default function EnterprisePricingConsole() {
               <div className={card + ' space-y-3'}>
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <div>
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-zinc-400">
                       Pré-visualização · cálculo server-side
                     </p>
                     <p className="mt-1 text-2xl font-semibold text-white">
@@ -1819,7 +1819,7 @@ export default function EnterprisePricingConsole() {
               </div>
             )}
             <div className="flex items-center gap-2">
-              <Search className="size-4 text-zinc-600" />
+              <Search className="size-4 text-zinc-400" />
               <input
                 className={field + ' w-full max-w-sm'}
                 placeholder="Pesquisar propostas…"
@@ -1837,7 +1837,7 @@ export default function EnterprisePricingConsole() {
                     <h3 className="text-lg font-semibold">
                       Proposta #{quoteDetails.quote.quote_number}
                     </h3>
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-zinc-400">
                       {quoteDetails.quote.recipient_name} ·{' '}
                       {quoteDetails.quote.recipient_email} ·{' '}
                       {quoteDetails.quote.status}
@@ -1857,14 +1857,14 @@ export default function EnterprisePricingConsole() {
                   'viewed',
                   'negotiating',
                 ].includes(String(quoteDetails.quote.status)) && (
-                  <div className="rounded-xl border border-white/[0.07] bg-black/10 p-3">
+                  <div className="rounded-xl border border-white/[0.07] bg-[#101010] p-3">
                     <h4 className="text-sm font-semibold">Criar nova versão</h4>
-                    <p className="mt-1 text-xs text-zinc-500">
+                    <p className="mt-1 text-xs text-zinc-400">
                       A versão atual fica preservada. Os preços são recalculados
                       com o catálogo publicado mais recente.
                     </p>
                     <div className="mt-3 grid gap-2 sm:grid-cols-3">
-                      <label className="grid gap-1 text-xs text-zinc-500">
+                      <label className="grid gap-1 text-xs text-zinc-400">
                         Localizações
                         <input
                           className={field}
@@ -1875,7 +1875,7 @@ export default function EnterprisePricingConsole() {
                           onChange={(e) => setRevisionLocations(e.target.value)}
                         />
                       </label>
-                      <label className="grid gap-1 text-xs text-zinc-500">
+                      <label className="grid gap-1 text-xs text-zinc-400">
                         Profissionais
                         <input
                           className={field}
@@ -1888,7 +1888,7 @@ export default function EnterprisePricingConsole() {
                           }
                         />
                       </label>
-                      <label className="grid gap-1 text-xs text-zinc-500">
+                      <label className="grid gap-1 text-xs text-zinc-400">
                         Periodicidade
                         <select
                           className={field}
@@ -1900,7 +1900,7 @@ export default function EnterprisePricingConsole() {
                         </select>
                       </label>
                     </div>
-                    <label className="mt-2 grid gap-1 text-xs text-zinc-500">
+                    <label className="mt-2 grid gap-1 text-xs text-zinc-400">
                       Condições comerciais
                       <textarea
                         className="min-h-16 rounded-xl border border-white/10 bg-[#0b110e] p-3 text-xs text-zinc-100"
@@ -1913,7 +1913,7 @@ export default function EnterprisePricingConsole() {
                       <h5 className="text-xs font-semibold text-zinc-300">
                         Preços personalizados por componente
                       </h5>
-                      <p className="mt-1 text-[11px] leading-5 text-zinc-500">
+                      <p className="mt-1 text-[11px] leading-5 text-zinc-400">
                         Define um preço unitário especial para esta proposta.
                         Deixa vazio para manter o preço do catálogo publicado. A
                         nova versão será recalculada no servidor.
@@ -1989,7 +1989,7 @@ export default function EnterprisePricingConsole() {
                                       });
                                     }}
                                   />
-                                  <span className="pointer-events-none absolute right-3 top-2.5 text-[10px] text-zinc-600">
+                                  <span className="pointer-events-none absolute right-3 top-2.5 text-[10px] text-zinc-400">
                                     EUR
                                   </span>
                                 </span>
@@ -1998,7 +1998,7 @@ export default function EnterprisePricingConsole() {
                           })}
                         </div>
                       ) : (
-                        <p className="mt-2 text-xs text-zinc-600">
+                        <p className="mt-2 text-xs text-zinc-400">
                           Não foram encontrados componentes na versão de origem
                           desta proposta.
                         </p>
@@ -2028,13 +2028,13 @@ export default function EnterprisePricingConsole() {
                 )}
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                    <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">
                       Versões
                     </h4>
                     {quoteDetails.versions.map((v) => (
                       <p
                         key={v.id}
-                        className="mb-1 rounded-lg bg-white/[0.03] p-2 text-xs text-zinc-300"
+                        className="mb-1 rounded-lg bg-[#191919] p-2 text-xs text-zinc-300"
                       >
                         v{v.version_number} · {money(v.total_cents)} ·{' '}
                         {v.interval}
@@ -2042,14 +2042,14 @@ export default function EnterprisePricingConsole() {
                     ))}
                   </div>
                   <div>
-                    <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                    <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">
                       Aprovações
                     </h4>
                     {quoteDetails.approvals.length ? (
                       quoteDetails.approvals.map((approval) => (
                         <div
                           key={approval.id}
-                          className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white/[0.03] p-2"
+                          className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#191919] p-2"
                         >
                           <span className="text-xs text-zinc-300">
                             {approval.rule_key} · {approval.actual_value} /{' '}
@@ -2083,7 +2083,7 @@ export default function EnterprisePricingConsole() {
                         </div>
                       ))
                     ) : (
-                      <p className="text-xs text-zinc-600">
+                      <p className="text-xs text-zinc-400">
                         Sem aprovações pendentes.
                       </p>
                     )}
@@ -2159,20 +2159,20 @@ export default function EnterprisePricingConsole() {
                     >
                       {quoteShareUrl}
                     </a>
-                    <p className="mt-1 text-[10px] text-zinc-500">
+                    <p className="mt-1 text-[10px] text-zinc-400">
                       Partilha apenas com o destinatário indicado. O link expira
                       automaticamente.
                     </p>
                   </div>
                 )}
                 <div>
-                  <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                  <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">
                     Histórico
                   </h4>
                   {quoteDetails.events.slice(0, 8).map((event) => (
                     <p
                       key={event.id}
-                      className="border-t border-white/[0.05] py-2 text-xs text-zinc-500"
+                      className="border-t border-white/[0.05] py-2 text-xs text-zinc-400"
                     >
                       {event.event_type} · {date(event.created_at)}
                     </p>
@@ -2207,15 +2207,15 @@ export default function EnterprisePricingConsole() {
                     </td>
                     <td className="px-4 py-3 text-zinc-400">
                       {row.recipient_name}
-                      <span className="block text-xs text-zinc-600">
+                      <span className="block text-xs text-zinc-400">
                         {row.recipient_email}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-zinc-400">{row.status}</td>
-                    <td className="px-4 py-3 text-zinc-500">
+                    <td className="px-4 py-3 text-zinc-400">
                       {date(row.valid_until)}
                     </td>
-                    <td className="px-4 py-3 text-zinc-500">
+                    <td className="px-4 py-3 text-zinc-400">
                       {date(row.created_at)}
                     </td>
                   </tr>
@@ -2231,11 +2231,11 @@ export default function EnterprisePricingConsole() {
               <div>
                 <h2 className="text-lg font-semibold">Contratos</h2>
                 {contractBusy && (
-                  <span className="text-xs text-zinc-500">
+                  <span className="text-xs text-zinc-400">
                     A carregar detalhe…
                   </span>
                 )}
-                <p className="text-sm text-zinc-500">
+                <p className="text-sm text-zinc-400">
                   Termos atuais e recursos faturáveis.
                 </p>
               </div>
@@ -2253,7 +2253,7 @@ export default function EnterprisePricingConsole() {
                     <h3 className="text-lg font-semibold">
                       Contrato #{contractDetails.contract.contract_number}
                     </h3>
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-zinc-400">
                       {contractDetails.contract.status} ·{' '}
                       {date(contractDetails.contract.starts_at)} —{' '}
                       {date(contractDetails.contract.ends_at)}
@@ -2272,8 +2272,8 @@ export default function EnterprisePricingConsole() {
                   </div>
                 </div>
                 <div className="grid gap-2 sm:grid-cols-4">
-                  <div className="rounded-xl bg-white/[0.03] p-3">
-                    <p className="text-[10px] text-zinc-500">Recorrência</p>
+                  <div className="rounded-xl bg-[#191919] p-3">
+                    <p className="text-[10px] text-zinc-400">Recorrência</p>
                     <p className="mt-1 text-sm font-semibold">
                       {money(contractDetails.contract.recurring_amount_cents)} /{' '}
                       {contractDetails.contract.billing_interval === 'year'
@@ -2281,22 +2281,22 @@ export default function EnterprisePricingConsole() {
                         : 'mês'}
                     </p>
                   </div>
-                  <div className="rounded-xl bg-white/[0.03] p-3">
-                    <p className="text-[10px] text-zinc-500">
+                  <div className="rounded-xl bg-[#191919] p-3">
+                    <p className="text-[10px] text-zinc-400">
                       Equivalente mensal
                     </p>
                     <p className="mt-1 text-sm font-semibold">
                       {money(contractDetails.contract.monthly_equivalent_cents)}
                     </p>
                   </div>
-                  <div className="rounded-xl bg-white/[0.03] p-3">
-                    <p className="text-[10px] text-zinc-500">Desconto</p>
+                  <div className="rounded-xl bg-[#191919] p-3">
+                    <p className="text-[10px] text-zinc-400">Desconto</p>
                     <p className="mt-1 text-sm font-semibold">
                       {money(contractDetails.contract.discount_amount_cents)}
                     </p>
                   </div>
-                  <div className="rounded-xl bg-white/[0.03] p-3">
-                    <p className="text-[10px] text-zinc-500">
+                  <div className="rounded-xl bg-[#191919] p-3">
+                    <p className="text-[10px] text-zinc-400">
                       Último pagamento
                     </p>
                     <p className="mt-1 text-sm font-semibold">
@@ -2309,14 +2309,14 @@ export default function EnterprisePricingConsole() {
                     <h4 className="text-sm font-semibold">
                       Gestão individual de recursos
                     </h4>
-                    <p className="mt-1 text-xs text-zinc-500">
+                    <p className="mt-1 text-xs text-zinc-400">
                       Associa profissionais e localizações reais da organização
                       ao contrato, altera o estado e define se são faturáveis ou
                       incluídos no mínimo contratado.
                     </p>
                   </div>
                   <div className="grid gap-2 sm:grid-cols-4">
-                    <label className="grid gap-1 text-xs text-zinc-500">
+                    <label className="grid gap-1 text-xs text-zinc-400">
                       Tipo
                       <select
                         className={field}
@@ -2333,7 +2333,7 @@ export default function EnterprisePricingConsole() {
                         <option value="location">Localização</option>
                       </select>
                     </label>
-                    <label className="grid gap-1 text-xs text-zinc-500 sm:col-span-2">
+                    <label className="grid gap-1 text-xs text-zinc-400 sm:col-span-2">
                       Recurso
                       <select
                         className={field}
@@ -2411,7 +2411,7 @@ export default function EnterprisePricingConsole() {
                             <p className="truncate text-xs font-medium text-zinc-200">
                               {name}
                             </p>
-                            <p className="mt-1 text-[10px] text-zinc-500">
+                            <p className="mt-1 text-[10px] text-zinc-400">
                               {type === 'professional'
                                 ? 'Profissional'
                                 : 'Localização'}{' '}
@@ -2487,7 +2487,7 @@ export default function EnterprisePricingConsole() {
                         </p>
                       ))
                     ) : (
-                      <p className="mt-2 text-xs text-zinc-600">
+                      <p className="mt-2 text-xs text-zinc-400">
                         Sem recursos individuais associados.
                       </p>
                     )}
@@ -2539,7 +2539,7 @@ export default function EnterprisePricingConsole() {
                         </p>
                       ))
                     ) : (
-                      <p className="mt-2 text-xs text-zinc-600">Sem faturas.</p>
+                      <p className="mt-2 text-xs text-zinc-400">Sem faturas.</p>
                     )}
                   </div>
                   <div className="rounded-xl border border-white/[0.06] p-3">
@@ -2576,12 +2576,12 @@ export default function EnterprisePricingConsole() {
                     <h4 className="text-sm font-semibold">
                       Operações contratuais
                     </h4>
-                    <p className="mt-1 text-xs text-zinc-500">
+                    <p className="mt-1 text-xs text-zinc-400">
                       Alterações com validação server-side e chave de
                       idempotência.
                     </p>
                   </div>
-                  <label className="grid gap-1 text-xs text-zinc-500">
+                  <label className="grid gap-1 text-xs text-zinc-400">
                     Motivo da alteração
                     <textarea
                       className="min-h-16 rounded-xl border border-white/10 bg-[#0b110e] p-3 text-xs text-zinc-100"
@@ -2634,7 +2634,7 @@ export default function EnterprisePricingConsole() {
                     )}
                   </div>
                   <div className="grid gap-2 sm:grid-cols-3">
-                    <label className="grid gap-1 text-xs text-zinc-500">
+                    <label className="grid gap-1 text-xs text-zinc-400">
                       Localizações
                       <input
                         className={field}
@@ -2645,7 +2645,7 @@ export default function EnterprisePricingConsole() {
                         onChange={(e) => setContractLocations(e.target.value)}
                       />
                     </label>
-                    <label className="grid gap-1 text-xs text-zinc-500">
+                    <label className="grid gap-1 text-xs text-zinc-400">
                       Profissionais
                       <input
                         className={field}
@@ -2683,7 +2683,7 @@ export default function EnterprisePricingConsole() {
                       <h5 className="text-xs font-semibold text-zinc-300">
                         Registar fatura manual
                       </h5>
-                      <label className="grid gap-1 text-xs text-zinc-500">
+                      <label className="grid gap-1 text-xs text-zinc-400">
                         Referência
                         <input
                           className={field}
@@ -2692,7 +2692,7 @@ export default function EnterprisePricingConsole() {
                         />
                       </label>
                       <div className="grid grid-cols-2 gap-2">
-                        <label className="grid gap-1 text-xs text-zinc-500">
+                        <label className="grid gap-1 text-xs text-zinc-400">
                           Subtotal (€)
                           <input
                             className={field}
@@ -2703,7 +2703,7 @@ export default function EnterprisePricingConsole() {
                             onChange={(e) => setInvoiceSubtotal(e.target.value)}
                           />
                         </label>
-                        <label className="grid gap-1 text-xs text-zinc-500">
+                        <label className="grid gap-1 text-xs text-zinc-400">
                           Desconto (€)
                           <input
                             className={field}
@@ -2714,7 +2714,7 @@ export default function EnterprisePricingConsole() {
                             onChange={(e) => setInvoiceDiscount(e.target.value)}
                           />
                         </label>
-                        <label className="grid gap-1 text-xs text-zinc-500">
+                        <label className="grid gap-1 text-xs text-zinc-400">
                           IVA (€)
                           <input
                             className={field}
@@ -2725,7 +2725,7 @@ export default function EnterprisePricingConsole() {
                             onChange={(e) => setInvoiceTax(e.target.value)}
                           />
                         </label>
-                        <label className="grid gap-1 text-xs text-zinc-500">
+                        <label className="grid gap-1 text-xs text-zinc-400">
                           Recebido (€)
                           <input
                             className={field}
@@ -2777,7 +2777,7 @@ export default function EnterprisePricingConsole() {
                       <h5 className="text-xs font-semibold text-zinc-300">
                         Registar pagamento manual
                       </h5>
-                      <label className="grid gap-1 text-xs text-zinc-500">
+                      <label className="grid gap-1 text-xs text-zinc-400">
                         Valor (€)
                         <input
                           className={field}
@@ -2788,7 +2788,7 @@ export default function EnterprisePricingConsole() {
                           onChange={(e) => setPaymentAmount(e.target.value)}
                         />
                       </label>
-                      <label className="grid gap-1 text-xs text-zinc-500">
+                      <label className="grid gap-1 text-xs text-zinc-400">
                         Referência
                         <input
                           className={field}
@@ -2796,7 +2796,7 @@ export default function EnterprisePricingConsole() {
                           onChange={(e) => setPaymentReference(e.target.value)}
                         />
                       </label>
-                      <label className="grid gap-1 text-xs text-zinc-500">
+                      <label className="grid gap-1 text-xs text-zinc-400">
                         Estado
                         <select
                           className={field}
@@ -2837,7 +2837,7 @@ export default function EnterprisePricingConsole() {
                         Ajuste financeiro
                       </h5>
                       <div className="grid gap-2 sm:grid-cols-3">
-                        <label className="grid gap-1 text-xs text-zinc-500">
+                        <label className="grid gap-1 text-xs text-zinc-400">
                           Tipo
                           <select
                             className={field}
@@ -2855,7 +2855,7 @@ export default function EnterprisePricingConsole() {
                             </option>
                           </select>
                         </label>
-                        <label className="grid gap-1 text-xs text-zinc-500">
+                        <label className="grid gap-1 text-xs text-zinc-400">
                           Valor (€)
                           <input
                             className={field}
@@ -2868,7 +2868,7 @@ export default function EnterprisePricingConsole() {
                             }
                           />
                         </label>
-                        <label className="grid gap-1 text-xs text-zinc-500">
+                        <label className="grid gap-1 text-xs text-zinc-400">
                           Referência
                           <input
                             className={field}
@@ -2879,7 +2879,7 @@ export default function EnterprisePricingConsole() {
                           />
                         </label>
                       </div>
-                      <label className="grid gap-1 text-xs text-zinc-500">
+                      <label className="grid gap-1 text-xs text-zinc-400">
                         Motivo
                         <input
                           className={field}
@@ -2923,7 +2923,7 @@ export default function EnterprisePricingConsole() {
                   {contractDetails.events.slice(0, 8).map((event) => (
                     <p
                       key={event.id}
-                      className="mt-2 border-t border-white/[0.05] pt-2 text-xs text-zinc-500"
+                      className="mt-2 border-t border-white/[0.05] pt-2 text-xs text-zinc-400"
                     >
                       {event.event_type} · {date(event.created_at)}
                     </p>
@@ -2968,7 +2968,7 @@ export default function EnterprisePricingConsole() {
                       {money(row.recurring_amount_cents)} /{' '}
                       {row.billing_interval === 'year' ? 'ano' : 'mês'}
                     </td>
-                    <td className="px-4 py-3 text-zinc-500">
+                    <td className="px-4 py-3 text-zinc-400">
                       {date(row.renews_at)}
                     </td>
                   </tr>
@@ -3025,7 +3025,7 @@ export default function EnterprisePricingConsole() {
                           ).length
                         }
                       </td>
-                      <td className="px-4 py-3 text-zinc-500">
+                      <td className="px-4 py-3 text-zinc-400">
                         {data.contracts.find(
                           (row) =>
                             row.barbershop_id === org.id &&
@@ -3045,7 +3045,7 @@ export default function EnterprisePricingConsole() {
           <section className="space-y-5">
             <div>
               <h2 className="text-lg font-semibold">Faturação manual</h2>
-              <p className="text-sm text-zinc-500">
+              <p className="text-sm text-zinc-400">
                 Faturas e movimentos de recebimento. Não existe sincronização
                 Stripe nesta área.
               </p>
@@ -3083,7 +3083,7 @@ export default function EnterprisePricingConsole() {
                       <td className="px-4 py-3 text-amber-200">
                         {money(row.amount_remaining_cents)}
                       </td>
-                      <td className="px-4 py-3 text-zinc-500">
+                      <td className="px-4 py-3 text-zinc-400">
                         {date(row.due_at)}
                       </td>
                     </tr>
@@ -3119,10 +3119,10 @@ export default function EnterprisePricingConsole() {
                       <td className="px-4 py-3 text-zinc-400">
                         {money(row.amount_refunded_cents)}
                       </td>
-                      <td className="px-4 py-3 text-zinc-500">
+                      <td className="px-4 py-3 text-zinc-400">
                         {row.reference || '—'}
                       </td>
-                      <td className="px-4 py-3 text-zinc-500">
+                      <td className="px-4 py-3 text-zinc-400">
                         {date(row.paid_at || row.created_at)}
                       </td>
                     </tr>
@@ -3157,11 +3157,11 @@ export default function EnterprisePricingConsole() {
                       <td className="px-4 py-3 text-zinc-300">
                         {money(row.amount_cents)}
                       </td>
-                      <td className="px-4 py-3 text-zinc-500">{row.reason}</td>
-                      <td className="px-4 py-3 text-zinc-500">
+                      <td className="px-4 py-3 text-zinc-400">{row.reason}</td>
+                      <td className="px-4 py-3 text-zinc-400">
                         {row.reference || '—'}
                       </td>
-                      <td className="px-4 py-3 text-zinc-500">
+                      <td className="px-4 py-3 text-zinc-400">
                         {date(row.created_at)}
                       </td>
                     </tr>
@@ -3175,7 +3175,7 @@ export default function EnterprisePricingConsole() {
         {data && tab === 'audit' && (
           <section className="space-y-3">
             <h2 className="text-lg font-semibold">Auditoria comercial</h2>
-            <p className="text-sm text-zinc-500">
+            <p className="text-sm text-zinc-400">
               Eventos contratuais, propostas, adendas e ajustes financeiros, por
               ordem cronológica.
             </p>
@@ -3193,10 +3193,10 @@ export default function EnterprisePricingConsole() {
                     <td className="px-4 py-3 text-zinc-400">
                       {row.organization?.name ?? '—'}
                     </td>
-                    <td className="max-w-[360px] truncate px-4 py-3 text-zinc-500">
+                    <td className="max-w-[360px] truncate px-4 py-3 text-zinc-400">
                       {row.reason || row.message || row.event_type || '—'}
                     </td>
-                    <td className="px-4 py-3 text-zinc-500">
+                    <td className="px-4 py-3 text-zinc-400">
                       {date(row.created_at)}
                     </td>
                   </tr>
@@ -3206,7 +3206,7 @@ export default function EnterprisePricingConsole() {
           </section>
         )}
 
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-4 text-[11px] text-zinc-600">
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-4 text-[11px] text-zinc-400">
           <span>Dados carregados em {date(data?.generatedAt)}</span>
           <span>Valores em EUR · sem dados demonstrativos</span>
         </footer>

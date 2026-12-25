@@ -80,6 +80,20 @@ const emailConfirmedPage = read('app/email-confirmed/page.tsx');
 const platformStatusPage = read('app/status/page.tsx');
 const publicSalesPage = read('app/barbershops/[slug]/vendas/page.tsx');
 const publicLoyaltyLandingPage = read('app/barbershops/[slug]/loyalty/page.tsx');
+const adminCommandCenter = read('app/_silentra-admin/command-center.tsx');
+const adminLegacyConsole = read('app/_silentra-admin/platform-admin-console.tsx');
+const adminPlanCatalog = read('app/_silentra-admin/plan-catalog-admin.tsx');
+const adminProvisioning = read('app/_silentra-admin/assisted-provisioning-admin.tsx');
+const adminCommunications = read('app/_silentra-admin/communications-console.tsx');
+const adminChangelog = read('app/_silentra-admin/changelog-console.tsx');
+const adminHighRisk = read('app/_silentra-admin/high-risk-console.tsx');
+const adminReports = read('app/_silentra-admin/reports-page.tsx');
+const adminSupport = read('app/_silentra-admin/support-inbox.tsx');
+const adminEnterprisePricing = read('app/silentra-admin/enterprise-pricing/console.tsx');
+const adminEnterpriseContracts = read('app/silentra-admin/enterprise/contracts-console.tsx');
+const adminLoyalty = read('app/silentra-admin/loyalty/points-console.tsx');
+const adminMaintenance = read('app/silentra-admin/manutencao/maintenance-admin.tsx');
+const adminWebsites = read('app/silentra-admin/websites/custom-websites-admin.tsx');
 const customerBookingPreferences = read('components/customer-portal/booking-preferences.tsx');
 const customerCommunicationPreferences = read('components/customer-portal/communication-preferences.tsx');
 const customerExperiencePanel = read('components/customer-portal/customer-experience-panel.tsx');
@@ -389,4 +403,33 @@ assert.doesNotMatch(
   'Explicit 150ms and 200ms transitions must retain their declared timing.',
 );
 
+// Internal admin workspaces use the same solid charcoal surfaces and readable
+// secondary text; the command-centre modal scrim is intentionally preserved.
+const adminVisualSources = [
+  ['admin command centre', adminCommandCenter],
+  ['legacy admin workspace', adminLegacyConsole],
+  ['admin plan catalogue', adminPlanCatalog],
+  ['admin assisted provisioning', adminProvisioning],
+  ['admin communications', adminCommunications],
+  ['admin changelog', adminChangelog],
+  ['admin high-risk tools', adminHighRisk],
+  ['admin reports', adminReports],
+  ['admin support inbox', adminSupport],
+  ['admin Enterprise pricing', adminEnterprisePricing],
+  ['admin Enterprise contracts', adminEnterpriseContracts],
+  ['admin loyalty tools', adminLoyalty],
+  ['admin maintenance', adminMaintenance],
+  ['admin custom websites', adminWebsites],
+];
+for (const [name, source] of adminVisualSources) {
+  const contentSurface = source.replace(
+    'bg-black/70 p-0 backdrop-blur-sm',
+    '',
+  );
+  assert.doesNotMatch(
+    contentSurface,
+    /glassmorphism|backdrop-blur|bg-gradient-to-br from-(?:sky|emerald)-|bg-white\/|bg-black\/(?:10|15|20|25)|text-zinc-500|text-zinc-600|text-zinc-700/,
+    `${name} must use solid charcoal content surfaces and accessible secondary text`,
+  );
+}
 console.log('Silentra 10-point design-system contracts passed.');
