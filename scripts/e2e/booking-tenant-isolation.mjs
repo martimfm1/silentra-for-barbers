@@ -925,6 +925,28 @@ async function createBarbershop(page, owner, suffix) {
   assert.equal(savedServiceDraft.draft?.price, 25);
   assert.equal(savedServiceDraft.draft?.firstServiceDuration, '30');
 
+  // Simulate leaving onboarding after saving the service step, then resuming.
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('#address').waitFor({ state: 'visible', timeout: 15_000 });
+  assert.equal(await page.locator('#address').inputValue(), expectedAddress);
+  assert.equal(await cityField.inputValue(), 'Porto');
+  await page
+    .locator('form')
+    .getByRole('button', { name: 'Continuar', exact: true })
+    .click();
+  await serviceForm.waitFor({ state: 'visible', timeout: 15_000 });
+  const restoredServiceDraft = {
+    name: await serviceNameInput.inputValue(),
+    price: await servicePriceInput.inputValue(),
+    duration: await serviceDurationInput.inputValue(),
+  };
+  assert.deepEqual(restoredServiceDraft, {
+    name: expectedServiceName,
+    price: '25',
+    duration: '30',
+  });
+  console.log('E2E_ONBOARDING_SERVICE_DRAFT_RESTORED ' + JSON.stringify(restoredServiceDraft));
+
   const formState = await serviceForm.evaluate((form) => {
     const invalidFields = Array.from(form.elements)
       .filter(
@@ -971,6 +993,29 @@ async function createBarbershop(page, owner, suffix) {
         currentScreen.slice(-1_000),
     );
   }
+  for (const dayKey of [
+    'monday',
+    'tuesday',
+    'wednesday',
+    'thursday',
+    'friday',
+    'saturday',
+    'sunday',
+  ]) {
+    const dayOffControl = page.locator('#onboarding-' + dayKey + '-day-off');
+    if (!(await dayOffControl.isChecked())) await dayOffControl.check();
+  }
+  await page
+    .locator('form')
+    .getByRole('button', { name: 'Continuar', exact: true })
+    .click();
+  const closedScheduleToast = page
+    .locator('[data-sonner-toast]')
+    .filter({ hasText: 'Define pelo menos um dia de funcionamento.' });
+  await closedScheduleToast.waitFor({ state: 'visible', timeout: 10_000 });
+  assert.equal(await mondayDayOff.isChecked(), true);
+  console.log('E2E_ONBOARDING_CLOSED_SCHEDULE_REJECTED');
+
   if (await mondayDayOff.isChecked()) await mondayDayOff.uncheck();
   await page.locator('#onboarding-monday-start').fill('09:00');
   await page.locator('#onboarding-monday-end').fill('19:00');
