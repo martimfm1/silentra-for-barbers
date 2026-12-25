@@ -13,7 +13,6 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { getClientAuthCallbackUrl } from '@/lib/auth/email-confirmation';
-import { StarfieldBackground } from '@/components/ui/starfield';
 import { Button } from '@/components/ui/button';
 import { SiteNavbar } from '@/components/site-navbar';
 import { useLanguage } from '@/context/LanguageContext';
@@ -72,8 +71,7 @@ export default function ConfirmEmailPage() {
 
   return (
     <main className="min-h-dvh w-full bg-[#101010] text-[#F1F7F3] flex flex-col antialiased selection:bg-[#36E6A0] selection:text-[#101010]">
-      <StarfieldBackground>
-        <div className="flex flex-col min-h-dvh w-full">
+      <div className="flex flex-col min-h-dvh w-full">
           <SiteNavbar />
 
           <section className="flex-1 w-full flex items-center justify-center px-4 py-12 sm:px-8">
@@ -170,7 +168,6 @@ export default function ConfirmEmailPage() {
             </motion.div>
           </section>
         </div>
-      </StarfieldBackground>
     </main>
   );
 }
