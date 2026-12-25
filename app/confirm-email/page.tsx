@@ -99,7 +99,7 @@ export default function ConfirmEmailPage() {
                 </div>
               )}
 
-              <p className="mt-4 text-xs text-[#F1F7F3]0 leading-relaxed">
+              <p className="mt-4 text-xs text-[#A8B9AF] leading-relaxed">
                 Abre o email e clica no link de confirmação para ativares a tua
                 conta. Se não o encontrares, verifica também a pasta de spam.
               </p>
