@@ -244,7 +244,7 @@ export default function WaitlistPage() {
       <div className="silentra-page-shell dashboard-page">
         <div className="silentra-page-grid" aria-hidden="true" />
         <div className="relative z-10 mx-auto flex min-h-[65vh] w-full max-w-3xl items-center justify-center px-3 py-10 sm:px-5">
-          <section className="w-full rounded-3xl border border-white/10 bg-zinc-950/75 p-7 text-center shadow-2xl backdrop-blur-xl sm:p-10">
+          <section className="w-full rounded-3xl border border-white/10 bg-[#191919] p-7 text-center shadow-none  sm:p-10">
             <div className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-violet-400/20 bg-violet-400/10 text-violet-200">
               <Lock className="size-6" aria-hidden="true" />
             </div>
@@ -279,7 +279,7 @@ export default function WaitlistPage() {
     <div className="silentra-page-shell dashboard-page">
       <div className="silentra-page-grid" aria-hidden="true" />
       <div className="relative z-10 mx-auto w-full max-w-[100rem] px-3 py-5 sm:px-5 sm:py-8 lg:px-8 lg:py-10">
-        <header className="mb-5 flex flex-col gap-4 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4 sm:flex-row sm:items-end sm:justify-between sm:p-6">
+        <header className="mb-5 flex flex-col gap-4 rounded-2xl border border-white/[0.07] bg-[#191919] p-4 sm:flex-row sm:items-end sm:justify-between sm:p-6">
           <div className="min-w-0">
             <p className="silentra-eyebrow mb-1">
               {en ? 'CUSTOMER RETENTION' : 'RETENÇÃO DE CLIENTES'}
@@ -334,7 +334,7 @@ export default function WaitlistPage() {
             ].map(([label, value]) => (
               <div
                 key={label}
-                className="rounded-xl border border-white/[0.07] bg-white/[0.025] px-4 py-3"
+                className="rounded-xl border border-white/[0.07] bg-[#191919] px-4 py-3"
               >
                 <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
                   {label}
@@ -346,7 +346,7 @@ export default function WaitlistPage() {
             ))}
           </div>
         )}
-        <section className="rounded-2xl border border-white/[0.075] bg-black/20 p-3 backdrop-blur-xl sm:p-4">
+        <section className="rounded-2xl border border-white/[0.075] bg-[#202020] p-3  sm:p-4">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             {locations.length > 1 && (
               <label className="min-w-0 lg:w-56">
@@ -387,7 +387,7 @@ export default function WaitlistPage() {
                     ? 'Search by customer, email or phone'
                     : 'Pesquisar por cliente, email ou telefone'
                 }
-                className="min-h-11 w-full rounded-xl border border-white/10 bg-white/[0.03] pl-9 pr-3 text-sm text-zinc-100 outline-none placeholder:text-zinc-600 focus:border-emerald-400/30"
+                className="min-h-11 w-full rounded-xl border border-white/10 bg-[#191919] pl-9 pr-3 text-sm text-zinc-100 outline-none placeholder:text-zinc-600 focus:border-emerald-400/30"
               />
             </label>
             <div
@@ -452,13 +452,13 @@ export default function WaitlistPage() {
               {[0, 1, 2].map((item) => (
                 <div
                   key={item}
-                  className="h-36 animate-pulse rounded-2xl border border-white/10 bg-white/[0.025]"
+                  className="h-36 animate-pulse rounded-2xl border border-white/10 bg-[#191919]"
                 />
               ))}
             </div>
           ) : !hasLoadedEntries ? null : visibleEntries.length === 0 ? (
             <div className="flex min-h-64 flex-col items-center justify-center px-5 py-10 text-center">
-              <div className="flex size-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.035] text-zinc-400">
+              <div className="flex size-12 items-center justify-center rounded-2xl border border-white/10 bg-[#202020] text-zinc-400">
                 <Clock3 className="size-5" aria-hidden="true" />
               </div>
               <h2 className="mt-4 text-base font-semibold text-zinc-100">
@@ -481,7 +481,7 @@ export default function WaitlistPage() {
               {visibleEntries.map((entry) => (
                 <article
                   key={entry.id}
-                  className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5"
+                  className="rounded-2xl border border-white/10 bg-[#191919] p-4 sm:p-5"
                 >
                   <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                     <div className="min-w-0 flex-1">
