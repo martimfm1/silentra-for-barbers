@@ -94,6 +94,8 @@ async function PATCH__unobserved(request: Request, context: { params: Promise<{ 
       return json({ error: 'O perfil de acesso dos planos base não pode ser alterado.' }, 409);
     if (current.is_system && body.isPublic === false)
       return json({ error: 'Os três perfis base são a referência do motor de acessos e não podem ser ocultados. Cria ou arquiva ofertas adicionais.' }, 409);
+    if (current.is_system && body.isActive === false)
+      return json({ error: 'Os três perfis base não podem ser desativados.' }, 409);
     if (nextMode === 'free') {
       if (nextTier !== 'free')
         return json({ error: 'Uma oferta gratuita tem de usar o perfil Free.' }, 400);

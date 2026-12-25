@@ -8,7 +8,33 @@ stable
 security definer
 set search_path = 'public'
 as $function$
-  select coalesce(public.platform_plan_get_limit(p_barbershop_id, 'barbers'), 2147483647);
+  select case
+    when exists (
+      select 1
+      from public.platform_plan_profile_limits configured
+      where configured.tier = coalesce(
+        public.get_effective_billing_plan_for_barbershop(p_barbershop_id),
+        'free'::text
+      )::public.subscription_plan
+        and configured.limit_key = 'barbers'
+    ) then coalesce((
+      select configured.limit_value
+      from public.platform_plan_profile_limits configured
+      where configured.tier = coalesce(
+        public.get_effective_billing_plan_for_barbershop(p_barbershop_id),
+        'free'::text
+      )::public.subscription_plan
+        and configured.limit_key = 'barbers'
+    ), 2147483647)
+    else case coalesce(
+      public.get_effective_billing_plan_for_barbershop(p_barbershop_id),
+      'free'::text
+    )
+      when 'free' then 1
+      when 'pro' then 5
+      else 2147483647
+    end
+  end;
 $function$;
 
 -- Atomically assign a built-in entitlement tier and, optionally, the matching

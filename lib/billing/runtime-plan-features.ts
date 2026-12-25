@@ -57,13 +57,16 @@ export async function getBarbershopPlanLimit(
   limit: PlanLimitKey,
 ): Promise<number> {
   if (!barbershopId) return getPlanLimit(plan, limit);
-  const { data, error } = await createAdminClient().rpc(
-    'platform_plan_get_limit',
-    { p_barbershop_id: barbershopId, p_limit_key: limit },
-  );
+  const { data, error } = await createAdminClient()
+    .from('platform_plan_profile_limits')
+    .select('limit_value')
+    .eq('tier', plan)
+    .eq('limit_key', limit)
+    .maybeSingle();
   if (error) {
     console.error('[PLAN_LIMIT_PROFILE_LOOKUP]', error.code ?? 'UNKNOWN');
     return getPlanLimit(plan, limit);
   }
-  return data === null || data === undefined ? Number.POSITIVE_INFINITY : Number(data);
+  if (!data) return getPlanLimit(plan, limit);
+  return data.limit_value === null ? Number.POSITIVE_INFINITY : Number(data.limit_value);
 }
