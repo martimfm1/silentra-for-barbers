@@ -23,6 +23,7 @@ const [
   migrationOffer,
   publicPlanCatalogRoute,
   pricingSection,
+  planComparison,
 ] = await Promise.all([
   readFile('app/_silentra-admin/command-center.tsx', 'utf8'),
   readFile('app/_silentra-admin/plan-catalog-admin.tsx', 'utf8'),
@@ -57,6 +58,10 @@ assert.match(publicPlanCatalogRoute, /eq\('is_public', true\)/);
 assert.match(publicPlanCatalogRoute, /characteristics_configured/);
 assert.match(pricingSection, /api\/public\/plan-catalog/);
 assert.match(pricingSection, /additionalOffers\.map/);
+assert.match(pricingSection, /featureList\(tier\)/);
+assert.match(pricingSection, /characteristicsConfigured/);
+assert.match(planComparison, /isFeatureIncluded/);
+assert.match(planComparison, /getLimit\(item, 'barbers'\)/);
 assert.match(pricingSection, /characteristicsConfigured/);
 assert.match(pricingSection, /!english \? systemOffer/);
 assert.match(commandCenter, /bg-\[#191919\]/);

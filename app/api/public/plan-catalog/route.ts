@@ -18,6 +18,17 @@ async function GET__unobserved() {
       .order('created_at', { ascending: true });
     if (error) throw error;
 
+    const [profileFeaturesResult, limitsResult] = await Promise.all([
+      admin
+        .from('platform_plan_profile_features')
+        .select('tier,feature_key,enabled'),
+      admin
+        .from('platform_plan_profile_limits')
+        .select('tier,limit_key,limit_value'),
+    ]);
+    if (profileFeaturesResult.error) throw profileFeaturesResult.error;
+    if (limitsResult.error) throw limitsResult.error;
+
     const planIds = (plans ?? []).map((plan) => plan.id);
     const characteristicsResult = planIds.length
       ? await admin
@@ -41,7 +52,13 @@ async function GET__unobserved() {
     });
 
     return NextResponse.json(
-      { ok: true, offers },
+      {
+        ok: true,
+        offers,
+        capabilitiesConfigured: (profileFeaturesResult.data?.length ?? 0) > 0,
+        profileFeatures: profileFeaturesResult.data ?? [],
+        limits: limitsResult.data ?? [],
+      },
       { headers: { 'Cache-Control': 'public, max-age=60, stale-while-revalidate=300' } },
     );
   } catch (error) {
