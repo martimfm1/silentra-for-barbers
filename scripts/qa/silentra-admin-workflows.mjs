@@ -126,6 +126,10 @@ assert.match(planAdmin, /não cria por si só um novo produto Stripe/);
 
 assert.match(provisioningAdmin, /Criar conta e enviar convite/);
 assert.match(provisioningAdmin, /Associar conta existente/);
+assert.match(provisioningAdmin, /initialEmail/);
+assert.match(provisioningAdmin, /normalizedInitialEmail/);
+assert.match(commandCenter, /openProvisioning\(client\.email \?\? ''\)/);
+assert.match(commandCenter, /AssistedProvisioningAdmin initialEmail=\{provisioningPrefillEmail\}/);
 assert.match(provisioningAdmin, /planCatalogId/);
 assert.match(provisioningAdmin, /EMAIL_PATTERN\.test\(normalizedEmail\)/);
 assert.ok(validation.includes('export const EMAIL_PATTERN = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;'));
