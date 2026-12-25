@@ -443,6 +443,7 @@ async function GET__unobserved(request: Request) {
           ? 'stripe'
           : 'free';
 
+    const features = await getBarbershopPlanFeatures(barbershopId, plan);
     const publicSubscription = subscription
       ? { ...subscription, stripe_price_id: null }
       : null;
@@ -451,6 +452,7 @@ async function GET__unobserved(request: Request) {
       {
         subscription: publicSubscription,
         plan,
+        features,
         planSource,
         barbershopId,
         isBillingOwner,

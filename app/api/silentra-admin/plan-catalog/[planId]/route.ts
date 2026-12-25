@@ -82,11 +82,28 @@ async function PATCH__unobserved(request: Request, context: { params: Promise<{ 
       return json({ error: 'Uma oferta manual precisa de preços mensal e anual.' }, 400);
 
     const { data: current, error: currentError } = await admin
-      .from('platform_plan_catalog').select('id,slug,is_system').eq('id', planId).is('archived_at', null).maybeSingle();
+      .from('platform_plan_catalog').select('id,slug,is_system,tier,pricing_mode,monthly_price_eur,yearly_price_eur').eq('id', planId).is('archived_at', null).maybeSingle();
     if (currentError) throw currentError;
     if (!current) return json({ error: 'Plano não encontrado.' }, 404);
-    if (current.is_system && body.tier !== undefined && body.tier !== (updates.tier ?? current.tier))
+    const nextTier = String(updates.tier ?? current.tier);
+    const nextMode = String(updates.pricing_mode ?? current.pricing_mode);
+    const nextMonthly = updates.monthly_price_eur !== undefined
+      ? updates.monthly_price_eur
+      : current.monthly_price_eur;
+    const nextYearly = updates.yearly_price_eur !== undefined
+      ? updates.yearly_price_eur
+      : current.yearly_price_eur;
+
+    if (current.is_system && body.tier !== undefined && body.tier !== current.tier)
       return json({ error: 'O perfil de acesso dos planos base não pode ser alterado.' }, 409);
+    if (nextMode === 'free') {
+      if (nextTier !== 'free')
+        return json({ error: 'Uma oferta gratuita tem de usar o perfil Free.' }, 400);
+      updates.monthly_price_eur = 0;
+      updates.yearly_price_eur = 0;
+    }
+    if (nextMode === 'manual' && (nextMonthly === null || nextMonthly === undefined || nextYearly === null || nextYearly === undefined))
+      return json({ error: 'Uma oferta manual precisa de preços mensal e anual.' }, 400);
 
     const { data, error } = await admin
       .from('platform_plan_catalog')
