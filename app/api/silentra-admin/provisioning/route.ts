@@ -58,6 +58,21 @@ async function POST__unobserved(request: Request) {
       return json({ error: 'Indica também o nome do serviço ou deixa os campos em branco.' }, 400);
     }
 
+    let selectedOfferId: string | null = null;
+    if (planCatalogId) {
+      const { data: offer, error: offerError } = await admin
+        .from('platform_plan_catalog')
+        .select('id,tier')
+        .eq('id', planCatalogId)
+        .eq('tier', plan)
+        .eq('is_active', true)
+        .is('archived_at', null)
+        .maybeSingle();
+      if (offerError) throw offerError;
+      if (!offer) return json({ error: 'A oferta selecionada não corresponde ao perfil de acesso.' }, 400);
+      selectedOfferId = offer.id;
+    }
+
     let ownerUserId: string;
     let invitationSent = false;
 
@@ -118,21 +133,6 @@ async function POST__unobserved(request: Request) {
       invitedUserId = ownerUserId;
       didCreateAuthUser = true;
       invitationSent = true;
-    }
-
-    let selectedOfferId: string | null = null;
-    if (planCatalogId) {
-      const { data: offer, error: offerError } = await admin
-        .from('platform_plan_catalog')
-        .select('id,tier')
-        .eq('id', planCatalogId)
-        .eq('tier', plan)
-        .eq('is_active', true)
-        .is('archived_at', null)
-        .maybeSingle();
-      if (offerError) throw offerError;
-      if (!offer) return json({ error: 'A oferta selecionada não corresponde ao perfil de acesso.' }, 400);
-      selectedOfferId = offer.id;
     }
 
     const { data: provisioned, error: provisionError } = await admin.rpc(

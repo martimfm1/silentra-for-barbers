@@ -103,6 +103,10 @@ assert.match(provisioningAdmin, /type FormEvent/);
 assert.match(provisioningAdmin, /Não criamos nem definimos uma palavra-passe/);
 assert.match(provisioningRoute, /inviteUserByEmail/);
 assert.match(provisioningRoute, /platform_admin_create_barbershop_for_owner_with_catalog/);
+assert.ok(
+  provisioningRoute.indexOf('const { data: offer') < provisioningRoute.indexOf('inviteUserByEmail'),
+  'Validate selected commercial offer before creating an auth account or sending an invitation.',
+);
 assert.match(provisioningRoute, /p_owner_name: ownerName/);
 assert.match(provisioningRoute, /admin\.deleteUser/);
 assert.match(provisioningRoute, /ACCOUNT_ALREADY_LINKED/);
