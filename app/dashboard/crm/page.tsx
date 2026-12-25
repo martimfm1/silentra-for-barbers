@@ -363,7 +363,7 @@ export default function CRMPage() {
                     type="button"
                     onClick={() => setSearch('')}
                     aria-label={t('crm.clearSearch')}
-                    className="absolute right-1 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-white/10 hover:text-foreground"
+                    className="absolute right-1 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-[#242424] hover:text-foreground"
                   >
                     <X className="size-5" aria-hidden="true" />
                   </button>
@@ -373,9 +373,9 @@ export default function CRMPage() {
             <CardContent>
               {loading ? (
                 <div className="space-y-3 py-6">
-                  <div className="h-14 animate-pulse rounded-xl bg-white/[0.04]" />
-                  <div className="h-14 animate-pulse rounded-xl bg-white/[0.04]" />
-                  <div className="h-14 animate-pulse rounded-xl bg-white/[0.04]" />
+                  <div className="h-14 animate-pulse rounded-xl bg-[#191919]" />
+                  <div className="h-14 animate-pulse rounded-xl bg-[#191919]" />
+                  <div className="h-14 animate-pulse rounded-xl bg-[#191919]" />
                 </div>
               ) : clients.length === 0 ? (
                 <div className="py-12 text-center">
@@ -400,7 +400,7 @@ export default function CRMPage() {
                     <Link
                       key={client.id}
                       href={`/dashboard/crm/${client.id}`}
-                      className="group flex min-h-[72px] items-center justify-between gap-4 py-4 transition hover:bg-white/[0.03] md:px-3"
+                      className="group flex min-h-[72px] items-center justify-between gap-4 py-4 transition hover:bg-[#242424] md:px-3"
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
