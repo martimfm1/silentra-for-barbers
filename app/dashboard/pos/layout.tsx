@@ -36,7 +36,7 @@ export default function SalesLayout({
     <div className="min-w-0 mt-12">
       <nav
         aria-label="Área de vendas"
-        className="sticky top-2 z-30 mb-5 rounded-2xl bg-zinc-950/10 p-1.5 shadow-[0_14px_50px_rgba(0,0,0,0.18)] backdrop-blur-xl"
+        className="silentra-glass sticky top-2 z-30 mb-5 rounded-2xl p-1.5 shadow-[0_14px_50px_rgba(0,0,0,0.18)]"
       >
         <div className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-6">
           {tabs.map((tab) => {
