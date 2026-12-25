@@ -76,7 +76,7 @@ function RatingStars({
           key={value}
           className={cn(
             size,
-            value <= rating ? 'fill-amber-400 text-amber-400' : 'text-zinc-700',
+            value <= rating ? 'fill-amber-400 text-amber-400' : 'text-zinc-400',
           )}
         />
       ))}
@@ -321,7 +321,7 @@ export default function ReviewsDashboardPage() {
                   <span className="text-5xl font-semibold tracking-[-0.06em] text-zinc-50 tabular-nums">
                     {stats.average.toFixed(1)}
                   </span>
-                  <span className="text-base text-zinc-500">/ 5</span>
+                  <span className="text-base text-zinc-400">/ 5</span>
                 </div>
                 <div className="mt-2 flex items-center gap-2">
                   <RatingStars
@@ -335,7 +335,7 @@ export default function ReviewsDashboardPage() {
                 </div>
               </div>
               <div className="rounded-xl border border-white/[0.07] bg-[#202020] px-3 py-2 text-right">
-                <p className="text-[11px] uppercase tracking-[0.12em] text-zinc-500">
+                <p className="text-[11px] uppercase tracking-[0.12em] text-zinc-400">
                   {copy.total}
                 </p>
                 <p className="mt-1 text-xl font-semibold text-zinc-100 tabular-nums">
@@ -353,7 +353,7 @@ export default function ReviewsDashboardPage() {
                 <h2 className="text-sm font-semibold text-zinc-100">
                   {copy.distribution}
                 </h2>
-                <p className="mt-1 text-xs text-zinc-500">
+                <p className="mt-1 text-xs text-zinc-400">
                   {copy.distributionHint}
                 </p>
               </div>
@@ -386,11 +386,11 @@ export default function ReviewsDashboardPage() {
                   <Star className="size-3.5 shrink-0 fill-amber-400 text-amber-400" />
                   <span className="h-2 flex-1 overflow-hidden rounded-full bg-[#202020]">
                     <span
-                      className="block h-full rounded-full bg-gradient-to-r from-emerald-500 to-emerald-300 transition-[width] duration-300"
+                      className="block h-full rounded-full bg-emerald-400 transition-[width] duration-300"
                       style={{ width: (item.count / maxCount) * 100 + '%' }}
                     />
                   </span>
-                  <span className="w-8 text-right text-xs tabular-nums text-zinc-500">
+                  <span className="w-8 text-right text-xs tabular-nums text-zinc-400">
                     {item.count}
                   </span>
                 </button>
@@ -406,14 +406,14 @@ export default function ReviewsDashboardPage() {
             <h2 className="text-lg font-semibold tracking-tight text-zinc-100">
               {copy.latest}
             </h2>
-            <p className="mt-1 text-sm text-zinc-500">{copy.latestHint}</p>
+            <p className="mt-1 text-sm text-zinc-400">{copy.latestHint}</p>
           </div>
-          <div className="flex items-center gap-2 text-xs text-zinc-500">
+          <div className="flex items-center gap-2 text-xs text-zinc-400">
             <span className="inline-flex items-center gap-1.5">
               <Reply className="size-3.5 text-emerald-300" />
               {repliedCount}/{reviews.length}
             </span>
-            <span className="text-zinc-700">·</span>
+            <span className="text-zinc-400">·</span>
             <span className="tabular-nums">
               {total.toLocaleString(en ? 'en-GB' : 'pt-PT')} {copy.results}
             </span>
@@ -423,7 +423,7 @@ export default function ReviewsDashboardPage() {
         <Card className="dashboard-card">
           <CardContent className="flex flex-col gap-3 p-3 sm:flex-row sm:p-4">
             <div className="relative min-w-0 flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
               <Input
                 value={search}
                 onChange={(event) => {
@@ -432,7 +432,7 @@ export default function ReviewsDashboardPage() {
                 }}
                 placeholder={copy.search}
                 aria-label={copy.search}
-                className="h-11 border-white/[0.08] bg-[#191919] pl-9 text-sm placeholder:text-zinc-600"
+                className="h-11 border-white/[0.08] bg-[#191919] pl-9 text-sm placeholder:text-zinc-400"
               />
             </div>
             <div className="flex flex-wrap gap-2">
@@ -513,7 +513,7 @@ export default function ReviewsDashboardPage() {
                             {review.client_name ||
                               (en ? 'Customer' : 'Cliente')}
                           </p>
-                          <p className="mt-1 text-xs text-zinc-500">
+                          <p className="mt-1 text-xs text-zinc-400">
                             {dateLabel(review.created_at, locale)}
                             {review.professionals?.name
                               ? ' · ' +
@@ -555,12 +555,12 @@ export default function ReviewsDashboardPage() {
                           'whitespace-pre-wrap break-words text-sm leading-6',
                           review.comment?.trim()
                             ? 'text-zinc-300'
-                            : 'italic text-zinc-500',
+                            : 'italic text-zinc-400',
                         )}
                       >
                         {review.comment?.trim() || copy.noComment}
                       </p>
-                      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/[0.06] pt-3 text-[11px] text-zinc-500">
+                      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/[0.06] pt-3 text-[11px] text-zinc-400">
                         <span className="inline-flex items-center gap-1.5">
                           <ShieldCheck className="size-3.5 text-emerald-300" />
                           {copy.verified}
@@ -571,7 +571,7 @@ export default function ReviewsDashboardPage() {
                               'size-3.5',
                               review.owner_reply
                                 ? 'text-emerald-300'
-                                : 'text-zinc-600',
+                                : 'text-zinc-400',
                             )}
                           />
                           {review.owner_reply ? copy.replied : copy.notReplied}
@@ -608,7 +608,7 @@ export default function ReviewsDashboardPage() {
                           placeholder={copy.replyPlaceholder}
                           maxLength={1500}
                           rows={2}
-                          className="min-h-20 w-full resize-y rounded-lg border border-white/[0.08] bg-[#202020] px-3 py-2.5 text-sm leading-5 text-zinc-200 outline-none transition placeholder:text-zinc-600 focus:border-emerald-400/35 focus:ring-2 focus:ring-emerald-400/10"
+                          className="min-h-20 w-full resize-y rounded-lg border border-white/[0.08] bg-[#202020] px-3 py-2.5 text-sm leading-5 text-zinc-200 outline-none transition placeholder:text-zinc-400 focus:border-emerald-400/35 focus:ring-2 focus:ring-emerald-400/10"
                         />
                         <div className="mt-3 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
                           <Button
@@ -626,7 +626,7 @@ export default function ReviewsDashboardPage() {
                               'justify-start px-2 text-xs',
                               isHidden
                                 ? 'text-emerald-300 hover:bg-emerald-400/[0.07] hover:text-emerald-200'
-                                : 'text-zinc-500 hover:bg-amber-400/[0.06] hover:text-amber-200',
+                                : 'text-zinc-400 hover:bg-amber-400/[0.06] hover:text-amber-200',
                             )}
                           >
                             {isHidden ? (
@@ -637,7 +637,7 @@ export default function ReviewsDashboardPage() {
                             {isHidden ? copy.publish : copy.hide}
                           </Button>
                           <div className="flex items-center justify-between gap-3 sm:justify-end">
-                            <span className="text-[10px] tabular-nums text-zinc-600">
+                            <span className="text-[10px] tabular-nums text-zinc-400">
                               {draft.length}/1500
                             </span>
                             <Button
@@ -685,7 +685,7 @@ export default function ReviewsDashboardPage() {
               <h3 className="mt-4 text-base font-semibold text-zinc-100">
                 {search || rating ? copy.noResults : copy.noReviews}
               </h3>
-              <p className="mt-1 max-w-sm text-sm leading-6 text-zinc-500">
+              <p className="mt-1 max-w-sm text-sm leading-6 text-zinc-400">
                 {search || rating ? copy.noResultsHint : copy.noReviewsHint}
               </p>
               {(search || rating) && (
@@ -708,7 +708,7 @@ export default function ReviewsDashboardPage() {
 
         {pages > 1 && (
           <div className="flex flex-col gap-3 border-t border-white/[0.06] pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-zinc-400">
               {copy.page}{' '}
               <span className="font-medium text-zinc-300">{page + 1}</span>{' '}
               {copy.of} {pages}
@@ -746,7 +746,7 @@ export default function ReviewsDashboardPage() {
             <p className="text-sm font-semibold text-zinc-200">
               {copy.management}
             </p>
-            <p className="mt-1 text-sm leading-6 text-zinc-500">
+            <p className="mt-1 text-sm leading-6 text-zinc-400">
               {copy.managementHint}
             </p>
           </div>

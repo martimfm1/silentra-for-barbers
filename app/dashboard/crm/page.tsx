@@ -337,7 +337,7 @@ export default function CRMPage() {
                   id="crm-tag-filter"
                   value={selectedTagId}
                   onChange={(event) => setSelectedTagId(event.target.value)}
-                  className="min-h-11 w-full rounded-lg border border-white/10 bg-zinc-950 px-3 text-sm text-zinc-200"
+                  className="min-h-11 w-full rounded-lg border border-white/10 bg-[#202020] px-3 text-sm text-zinc-200"
                 >
                   <option value="">
                     {locale === 'pt' ? 'Todas as etiquetas' : 'All tags'}
@@ -453,7 +453,7 @@ export default function CRMPage() {
                     aria-label={
                       locale === 'pt' ? 'Cor da nova etiqueta' : 'New tag color'
                     }
-                    className="h-11 w-11 shrink-0 cursor-pointer rounded-lg border border-white/10 bg-zinc-950 p-1"
+                    className="h-11 w-11 shrink-0 cursor-pointer rounded-lg border border-white/10 bg-[#202020] p-1"
                   />
                   <Button
                     type="submit"
@@ -496,7 +496,7 @@ export default function CRMPage() {
                             aria-label={
                               locale === 'pt' ? 'Cor da etiqueta' : 'Tag color'
                             }
-                            className="h-11 w-11 cursor-pointer rounded-lg border border-white/10 bg-zinc-950 p-1"
+                            className="h-11 w-11 cursor-pointer rounded-lg border border-white/10 bg-[#202020] p-1"
                           />
                           <Button
                             type="submit"

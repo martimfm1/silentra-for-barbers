@@ -197,7 +197,7 @@ function ToolCard({
                   className="flex min-h-11 min-w-0 items-center gap-2 rounded-xl border border-white/[.07] bg-[#202020] px-3 py-2 text-xs font-medium text-zinc-400 transition-colors hover:border-white/15 hover:bg-[#292929] hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                 >
                   <SubIcon
-                    className="size-3.5 shrink-0 text-zinc-500"
+                    className="size-3.5 shrink-0 text-zinc-400"
                     aria-hidden="true"
                   />
                   <span className="min-w-0 truncate">
@@ -216,7 +216,7 @@ function ToolCard({
           className={
             locked
               ? 'min-h-11 w-full border-white/10 bg-transparent text-zinc-300'
-              : 'min-h-11 w-full justify-between bg-[#202020] text-zinc-100 hover:bg-white/[.09]'
+              : 'min-h-11 w-full justify-between bg-[#202020] text-zinc-100 hover:bg-[#292929]'
           }
         >
           <Link href={locked ? '/dashboard/billing' : tool.href}>
@@ -419,7 +419,7 @@ export default function ToolsGrowthPage() {
                     <h3 className="mt-3 text-sm font-semibold text-zinc-100">
                       {english ? item.titleEn : item.title}
                     </h3>
-                    <p className="mt-1 text-xs leading-5 text-zinc-500">
+                    <p className="mt-1 text-xs leading-5 text-zinc-400">
                       {english ? item.descriptionEn : item.description}
                     </p>
                   </Link>
@@ -458,11 +458,11 @@ export default function ToolsGrowthPage() {
               >
                 {copy.customerTitle}
               </h2>
-              <p className="mt-1 text-sm leading-5 text-zinc-500">
+              <p className="mt-1 text-sm leading-5 text-zinc-400">
                 {copy.customerDescription}
               </p>
             </div>
-            <span className="text-xs text-zinc-600">{copy.customerCount}</span>
+            <span className="text-xs text-zinc-400">{copy.customerCount}</span>
           </div>
           <div className="grid gap-3 lg:grid-cols-3">
             {customerTools.map((tool) => (
@@ -490,11 +490,11 @@ export default function ToolsGrowthPage() {
               >
                 {copy.growthTitle}
               </h2>
-              <p className="mt-1 text-sm leading-5 text-zinc-500">
+              <p className="mt-1 text-sm leading-5 text-zinc-400">
                 {copy.growthDescription}
               </p>
             </div>
-            <span className="text-xs text-zinc-600">{copy.growthCount}</span>
+            <span className="text-xs text-zinc-400">{copy.growthCount}</span>
           </div>
           <div className="grid gap-3 lg:grid-cols-2">
             {growthTools.map((tool) => (
@@ -526,7 +526,7 @@ export default function ToolsGrowthPage() {
                 ? 'Small details that make customers come back'
                 : 'Pequenos detalhes que fazem os clientes regressar'}
             </h2>
-            <p className="mt-1 text-sm leading-6 text-zinc-500">
+            <p className="mt-1 text-sm leading-6 text-zinc-400">
               {english
                 ? 'A practical setup inspired by real conversations between barbers and customers: less back-and-forth, clearer expectations and fewer empty slots.'
                 : 'Uma configuração prática inspirada em conversas reais entre barbeiros e clientes: menos mensagens, expectativas claras e menos horários por preencher.'}
@@ -622,7 +622,7 @@ export default function ToolsGrowthPage() {
                   className="flex min-w-0 flex-col rounded-2xl border border-white/[.08] bg-[#191919] p-4 transition-colors hover:border-amber-300/20 hover:bg-[#202020]"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-semibold tracking-[.16em] text-zinc-600">
+                    <span className="text-[10px] font-semibold tracking-[.16em] text-zinc-400">
                       {item.step}
                     </span>
                     <span className="flex size-9 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-300">
@@ -632,7 +632,7 @@ export default function ToolsGrowthPage() {
                   <h3 className="mt-4 text-sm font-semibold text-zinc-100">
                     {item.title}
                   </h3>
-                  <p className="mt-2 flex-1 text-xs leading-5 text-zinc-500">
+                  <p className="mt-2 flex-1 text-xs leading-5 text-zinc-400">
                     {item.description}
                   </p>
                   <Link
@@ -649,7 +649,7 @@ export default function ToolsGrowthPage() {
         </section>
 
         <footer className="flex flex-col gap-3 border-t border-white/[.07] pt-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="flex items-center gap-2 text-xs leading-5 text-zinc-600">
+          <p className="flex items-center gap-2 text-xs leading-5 text-zinc-400">
             <Users
               className="size-3.5 shrink-0 text-emerald-300"
               aria-hidden="true"

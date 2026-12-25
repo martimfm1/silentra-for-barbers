@@ -105,7 +105,7 @@ export default function CRMClientPage({ params }: Props) {
   if (!allowed)
     return (
       <div className="min-h-screen bg-background px-4 py-24">
-        <Card className="mx-auto max-w-2xl border-white/10 bg-white/[0.03]">
+        <Card className="mx-auto max-w-2xl border-white/10 bg-[#191919]">
           <CardContent className="flex flex-col items-center gap-5 py-16 text-center">
             <Lock className="h-8 w-8 text-primary" />
             <h1 className="text-2xl font-semibold">{t('crmDetail.title')}</h1>
@@ -150,7 +150,7 @@ export default function CRMClientPage({ params }: Props) {
               item.client_tags?.name ? (
                 <span
                   key={item.tag_id}
-                  className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs"
+                  className="rounded-full border border-white/10 bg-[#202020] px-3 py-1 text-xs"
                 >
                   <Tag className="mr-1 inline h-3 w-3" />
                   {item.client_tags.name}
@@ -161,7 +161,7 @@ export default function CRMClientPage({ params }: Props) {
         </header>
         <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
           <div className="space-y-6">
-            <Card className="border-white/10 bg-white/[0.03]">
+            <Card className="border-white/10 bg-[#191919]">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <CalendarDays className="h-5 w-5" />
@@ -210,7 +210,7 @@ export default function CRMClientPage({ params }: Props) {
             />
             <ClientReferencePhotos clientId={client.id} />
           </div>
-          <Card className="h-fit border-white/10 bg-white/[0.03]">
+          <Card className="h-fit border-white/10 bg-[#191919]">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <UserRound className="h-5 w-5" />

@@ -375,7 +375,7 @@ export default function CustomWebsiteDashboardPage() {
             <Mail className="size-4" />
             {pt ? 'Adquirir site próprio' : 'Purchase custom website'}
           </a>
-          <p className="mt-4 text-xs leading-5 text-zinc-500">
+          <p className="mt-4 text-xs leading-5 text-zinc-400">
             {pt
               ? 'Após a confirmação do pagamento, a administração pode conceder acesso a esta área sem alterar o teu plano de subscrição.'
               : 'After payment is confirmed, an administrator can grant access without changing your subscription plan.'}
@@ -395,7 +395,7 @@ export default function CustomWebsiteDashboardPage() {
           <div className="min-w-0">
             <p className="text-sm font-medium text-zinc-100">{loadError}</p>
             {hasLoadedRequests && (
-              <p className="mt-1 text-xs leading-5 text-zinc-500">
+              <p className="mt-1 text-xs leading-5 text-zinc-400">
                 {pt
                   ? 'Os últimos pedidos confirmados continuam visíveis.'
                   : 'The last successfully loaded requests are still shown.'}
@@ -420,7 +420,7 @@ export default function CustomWebsiteDashboardPage() {
         </section>
       )}
       {refreshing && !loadError && (
-        <p role="status" aria-live="polite" className="text-xs text-zinc-500">
+        <p role="status" aria-live="polite" className="text-xs text-zinc-400">
           {pt ? 'A atualizar os pedidos…' : 'Refreshing requests…'}
         </p>
       )}
@@ -428,7 +428,7 @@ export default function CustomWebsiteDashboardPage() {
         <div>
           <Link
             href="/dashboard"
-            className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-zinc-500 hover:text-zinc-200"
+            className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-zinc-400 hover:text-zinc-200"
           >
             <ArrowLeft className="size-4" />
             {pt ? 'Painel' : 'Dashboard'}
@@ -497,7 +497,7 @@ export default function CustomWebsiteDashboardPage() {
         <section className="rounded-2xl border border-white/10 bg-[#191919] p-5 sm:p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <p className="text-xs uppercase tracking-wider text-zinc-500">
+              <p className="text-xs uppercase tracking-wider text-zinc-400">
                 {pt ? 'Estado do pedido mais recente' : 'Latest request status'}
               </p>
               <h2 className="mt-2 text-lg font-semibold text-white">
@@ -534,7 +534,7 @@ export default function CustomWebsiteDashboardPage() {
             <h2 className="text-xl font-semibold text-white">
               {pt ? 'Pedir um site personalizado' : 'Request a custom website'}
             </h2>
-            <p className="mt-1 text-sm leading-6 text-zinc-500">
+            <p className="mt-1 text-sm leading-6 text-zinc-400">
               {pt
                 ? 'Conta-nos o que pretendes. O pedido serve para iniciar a conversa, não é uma compra nem uma publicação automática.'
                 : 'Tell us what you need. This request starts a conversation; it is not a purchase or automatic publication.'}
@@ -545,7 +545,7 @@ export default function CustomWebsiteDashboardPage() {
               ? 'Nome pretendido para o endereço'
               : 'Preferred website address'}
             <div className="flex min-w-0 items-center rounded-xl border border-white/10 bg-[#202020] focus-within:border-emerald-400/40">
-              <span className="min-w-0 shrink pl-3 text-[10px] text-zinc-500 sm:text-xs">
+              <span className="min-w-0 shrink pl-3 text-[10px] text-zinc-400 sm:text-xs">
                 barbers.silentra.me/
               </span>
               <input
@@ -556,10 +556,10 @@ export default function CustomWebsiteDashboardPage() {
                 maxLength={50}
                 pattern="[A-Za-z0-9À-ÿ -]+"
                 placeholder="a-tua-barbearia"
-                className="min-h-12 min-w-0 flex-1 bg-transparent px-2 text-sm text-white outline-none placeholder:text-zinc-600"
+                className="min-h-12 min-w-0 flex-1 bg-transparent px-2 text-sm text-white outline-none placeholder:text-zinc-400"
               />
             </div>
-            <span className="text-xs text-zinc-500">
+            <span className="text-xs text-zinc-400">
               {pt
                 ? 'O endereço fica em barbers.silentra.me. A equipa confirma a disponibilidade do nome antes da publicação.'
                 : 'Your address will use barbers.silentra.me. The team confirms the name is available before publication.'}
@@ -581,9 +581,9 @@ export default function CustomWebsiteDashboardPage() {
                   ? 'Estilo visual, cores, páginas, serviços, referências, funcionalidades e outras necessidades…'
                   : 'Visual style, colours, pages, references, features and other requirements…'
               }
-              className="min-h-32 w-full resize-y rounded-xl border border-white/10 bg-[#202020] p-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-emerald-400/40"
+              className="min-h-32 w-full resize-y rounded-xl border border-white/10 bg-[#202020] p-3 text-sm text-white outline-none placeholder:text-zinc-400 focus:border-emerald-400/40"
             />
-            <span className="text-right text-xs text-zinc-600">
+            <span className="text-right text-xs text-zinc-400">
               {brief.length}/4000
             </span>
           </label>
@@ -622,7 +622,7 @@ export default function CustomWebsiteDashboardPage() {
                   <p className="font-medium text-zinc-100">
                     {item.desired_slug}
                   </p>
-                  <p className="mt-1 text-xs text-zinc-500">
+                  <p className="mt-1 text-xs text-zinc-400">
                     {new Date(item.created_at).toLocaleDateString(
                       locale === 'en' ? 'en-GB' : 'pt-PT',
                     )}

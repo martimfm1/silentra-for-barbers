@@ -382,14 +382,14 @@ export default function NotificationsPage() {
                   ? 'Definições de notificações'
                   : 'Notification settings'}
               </span>
-              <span className="mt-0.5 block text-xs text-zinc-500">
+              <span className="mt-0.5 block text-xs text-zinc-400">
                 {language === 'pt'
                   ? 'Controla os avisos rápidos que aparecem no ecrã'
                   : 'Control which quick alerts appear on screen'}
               </span>
             </span>
           </span>
-          <span className="text-xs text-zinc-500 transition-transform group-open:rotate-180">
+          <span className="text-xs text-zinc-400 transition-transform group-open:rotate-180">
             ⌄
           </span>
         </summary>
@@ -470,7 +470,7 @@ export default function NotificationsPage() {
                 <span className="block text-sm font-medium text-zinc-200">
                   {title}
                 </span>
-                <span className="mt-0.5 block text-xs leading-5 text-zinc-500">
+                <span className="mt-0.5 block text-xs leading-5 text-zinc-400">
                   {description}
                 </span>
               </span>
@@ -490,7 +490,7 @@ export default function NotificationsPage() {
               className={`min-h-11 rounded-lg px-3 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                 filter === value
                   ? 'bg-[#292929] text-white'
-                  : 'text-zinc-500 hover:text-zinc-200'
+                  : 'text-zinc-400 hover:text-zinc-200'
               }`}
             >
               {value === 'all' ? copy.all : copy.unread}
@@ -502,7 +502,7 @@ export default function NotificationsPage() {
             </button>
           ))}
         </div>
-        <span className="text-xs tabular-nums text-zinc-500">
+        <span className="text-xs tabular-nums text-zinc-400">
           {visibleNotifications.length} / {notifications.length}
         </span>
       </div>
@@ -536,7 +536,7 @@ export default function NotificationsPage() {
                   className={`mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl border ${
                     unread
                       ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300'
-                      : 'border-white/[0.08] bg-[#202020] text-zinc-500'
+                      : 'border-white/[0.08] bg-[#202020] text-zinc-400'
                   }`}
                 >
                   <NotificationIcon notification={notification} />
@@ -555,7 +555,7 @@ export default function NotificationsPage() {
                   <p className="mt-1 text-sm leading-6 text-zinc-400">
                     {item.description}
                   </p>
-                  <p className="mt-2 text-xs text-zinc-600">
+                  <p className="mt-2 text-xs text-zinc-400">
                     {formatDate(notification.created_at)}
                   </p>
                   <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -572,7 +572,7 @@ export default function NotificationsPage() {
                       <button
                         type="button"
                         onClick={() => void markAsRead(notification.id)}
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs text-zinc-500 transition hover:text-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs text-zinc-400 transition hover:text-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                       >
                         <Check className="size-3.5" aria-hidden="true" />
                         {language === 'pt'
