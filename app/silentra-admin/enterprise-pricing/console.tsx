@@ -174,9 +174,9 @@ const date = (value?: string | null) =>
 const card =
   'rounded-2xl border border-white/[0.08] bg-[#111815]/90 p-4 sm:p-5';
 const field =
-  'h-10 min-w-0 rounded-xl border border-white/10 bg-[#0b110e] px-3 text-sm text-zinc-100 outline-none focus:border-emerald-300/40';
+  'h-11 min-w-0 rounded-xl border border-white/10 bg-[#0b110e] px-3 text-sm text-zinc-100 outline-none focus:border-emerald-300/40';
 const primary =
-  'inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 text-sm font-semibold text-[#07110c] transition hover:bg-emerald-200 disabled:opacity-50';
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 text-sm font-semibold text-[#07110c] transition hover:bg-emerald-200 disabled:opacity-50';
 
 function Metric({
   label,
@@ -861,7 +861,7 @@ export default function EnterprisePricingConsole() {
             />
           </label>
           <button
-            className="h-10 rounded-xl border border-white/10 px-4 text-sm text-zinc-300 hover:bg-[#202020]"
+            className="h-11 rounded-xl border border-white/10 px-4 text-sm text-zinc-300 hover:bg-[#202020]"
             onClick={() => {
               setOrganizationId('');
               setFrom('');
@@ -1751,7 +1751,7 @@ export default function EnterprisePricingConsole() {
               <label className="grid gap-1 text-xs text-zinc-400 sm:col-span-2 lg:col-span-3">
                 Condições comerciais
                 <textarea
-                  className="min-h-10 rounded-xl border border-white/10 bg-[#0b110e] p-3 text-xs text-zinc-100"
+                  className="min-h-11 rounded-xl border border-white/10 bg-[#0b110e] p-3 text-xs text-zinc-100"
                   value={quoteTerms}
                   onChange={(e) => setQuoteTerms(e.target.value)}
                   maxLength={10000}
