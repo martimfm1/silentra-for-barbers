@@ -25,19 +25,6 @@ insert into public.platform_changelog_entries (
   'draft',
   false
 )
-on conflict (slug) do update
-set
-  title_pt = excluded.title_pt,
-  title_en = excluded.title_en,
-  excerpt_pt = excluded.excerpt_pt,
-  excerpt_en = excluded.excerpt_en,
-  content_pt = excluded.content_pt,
-  content_en = excluded.content_en,
-  category = excluded.category,
-  status = 'draft',
-  featured = false,
-  published_at = null,
-  scheduled_at = null,
-  updated_at = now();
+on conflict (slug) do nothing;
 
 commit;
