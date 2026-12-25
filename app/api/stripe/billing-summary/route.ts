@@ -124,6 +124,7 @@ async function GET__unobserved(request: Request) {
           billingInterval: null,
           paymentMode,
           manualRequest: null,
+          features: [],
         },
         {
           headers: {
@@ -336,10 +337,13 @@ async function GET__unobserved(request: Request) {
             ? 'stripe'
             : 'free';
 
+    const features = await getBarbershopPlanFeatures(barbershopId, plan);
+
     return NextResponse.json(
       {
         subscription,
         plan,
+        features,
         planSource,
         cancellation,
         isAuthenticated: true,
