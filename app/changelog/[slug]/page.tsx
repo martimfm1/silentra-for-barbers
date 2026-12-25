@@ -364,7 +364,7 @@ export default async function ChangelogEntryPage({
       <SiteNavbar />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[34rem] bg-[radial-gradient(ellipse_at_50%_0%,rgba(16,185,129,0.095),transparent_65%)]"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[34rem] bg-transparent"
       />
       <script
         type="application/ld+json"
