@@ -52,7 +52,12 @@ assert.ok(card.includes('bg-card'));
 assert.ok(!card.includes('backdrop-blur'));
 assert.ok(button.includes('text-[#101010]'));
 assert.ok(design.includes('.silentra-glass'));
-assert.ok(!/backdrop-filter:\s*(?!none)[^;]+/.test(design), 'Visual system must not rely on decorative glass blur');
+const backdropFilterValues = [...design.matchAll(/(?:^|[;{}])\s*(?:-webkit-)?backdrop-filter\s*:\s*([^;]+);/g)]
+  .map((match) => match[1].trim().replace(/\s*!important$/, ''));
+assert.ok(
+  backdropFilterValues.every((value) => value === 'none'),
+  'Visual system must not rely on decorative glass blur',
+);
 assert.ok(design.includes("[data-slot='sheet-content']"));
 assert.ok(design.includes("[data-slot='popover-content']"));
 
