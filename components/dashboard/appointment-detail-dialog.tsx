@@ -389,7 +389,7 @@ function PaymentSummary({
         <Wallet className="size-4 text-emerald-300" aria-hidden="true" />
         Resumo financeiro
       </div>
-      <div className="mt-4 overflow-hidden rounded-xl border border-white/8 bg-black/15">
+      <div className="mt-4 overflow-hidden rounded-xl border border-white/8 bg-[#202020]">
         <div className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
           <span className="text-zinc-500">Serviço</span>
           <span className="font-medium tabular-nums text-zinc-200">
@@ -1827,7 +1827,7 @@ export function AppointmentDetailDialog({
                               setEditReason('');
                               setIsEditingSchedule(false);
                             }}
-                            className="min-h-11 w-full border-white/10 bg-[#191919] text-zinc-300 hover:border-white/20 hover:bg-[#292929] hover:text-white active:bg-white/10 focus-visible:ring-4 focus-visible:ring-white/10 sm:w-auto"
+                            className="min-h-11 w-full border-white/10 bg-[#191919] text-zinc-300 hover:border-white/20 hover:bg-[#292929] hover:text-white active:bg-[#292929] focus-visible:ring-4 focus-visible:ring-white/10 sm:w-auto"
                           >
                             {isEnglish ? 'Cancel' : 'Cancelar'}
                           </Button>
@@ -2243,7 +2243,7 @@ export function AppointmentDetailDialog({
                       <Button
                         type="button"
                         variant="outline"
-                        className="mt-4 min-h-11 border-white/10 bg-transparent text-zinc-200 hover:bg-white/[0.05]"
+                        className="mt-4 min-h-11 border-white/10 bg-transparent text-zinc-200 hover:bg-[#292929]"
                         onClick={() => {
                           setAttendanceAction('remove');
                           setAttendanceNote('');
@@ -2442,7 +2442,7 @@ export function AppointmentDetailDialog({
                     className="space-y-3 rounded-2xl border border-white/8 bg-[#191919] p-4"
                     aria-live="polite"
                   >
-                    <div className="h-3 w-2/5 animate-pulse rounded bg-white/10" />
+                    <div className="h-3 w-2/5 animate-pulse rounded bg-[#292929]" />
                     <div className="h-3 w-3/5 animate-pulse rounded bg-white/10" />
                     <div className="h-3 w-1/2 animate-pulse rounded bg-white/10" />
                   </div>
