@@ -1071,7 +1071,7 @@ export default function DashboardPage() {
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href="/dashboard/billing"
-                className="glassmorphism inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-zinc-200 transition-colors hover:border-white/20 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dashboard-accent)]"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-[#191919] px-4 py-2.5 text-sm font-medium text-zinc-200 transition-colors hover:border-white/20 hover:bg-[#222222] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dashboard-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010]"
               >
                 <Crown
                   className="size-4"
@@ -1122,7 +1122,7 @@ export default function DashboardPage() {
             nextSetupStep &&
             !setupDismissed && (
               <section
-                className="mb-6 overflow-hidden rounded-3xl border border-emerald-500/20 bg-emerald-500/[0.05] p-5 backdrop-blur-xl sm:p-6"
+                className="mb-6 overflow-hidden rounded-2xl border border-emerald-500/20 bg-[#191919] p-5 sm:p-6"
                 aria-labelledby="setup-title"
               >
                 <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
@@ -1375,7 +1375,7 @@ export default function DashboardPage() {
                     </>
                   );
                   const className =
-                    'glassmorphism group flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3 text-left transition-all duration-200 hover:border-white/20 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 md:p-4';
+                    'group flex min-h-12 items-center gap-3 rounded-xl border border-white/10 bg-[#191919] p-3 text-left transition-colors duration-150 hover:border-white/20 hover:bg-[#222222] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010] motion-reduce:transition-none md:p-4';
                   return action.id === 'new-booking' ? (
                     <button
                       key={action.id}
@@ -1408,7 +1408,7 @@ export default function DashboardPage() {
             !loadingInitial &&
             hasLoadedAppointments && (
               <section
-                className="glassmorphism mb-5 rounded-3xl border border-white/10 bg-zinc-900/60 p-4 shadow-xl backdrop-blur-xl sm:p-5"
+                className="mb-5 rounded-2xl border border-white/10 bg-[#191919] p-4 shadow-sm sm:p-5"
                 aria-labelledby="next-appointment-title"
               >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -1542,7 +1542,7 @@ export default function DashboardPage() {
             customization.config.sections.upcomingAppointments) && (
             <section className="grid gap-3 pt-5 md:gap-4 lg:grid-cols-[1fr_360px]">
               {customization.config.sections.activityChart && (
-                <Card className="glassmorphism border border-white/10 bg-zinc-900/60 shadow-xl backdrop-blur-xl">
+                <Card className="border border-white/10 bg-[#191919] shadow-sm">
                   <CardHeader className="pb-2">
                     <div className="flex items-start justify-between gap-3">
                       <div>
@@ -1691,7 +1691,7 @@ export default function DashboardPage() {
               )}
 
               {customization.config.sections.upcomingAppointments && (
-                <Card className="glassmorphism border border-white/10 bg-zinc-900/60 shadow-xl backdrop-blur-xl">
+                <Card className="border border-white/10 bg-[#191919] shadow-sm">
                   <CardHeader className="pb-2">
                     <CardTitle className="flex items-center gap-2 text-lg font-medium text-zinc-100">
                       <CalendarDays
@@ -1743,7 +1743,7 @@ export default function DashboardPage() {
                             <Link
                               key={appointment.id}
                               href="/dashboard/agenda"
-                              className="glassmorphism group flex min-w-0 items-start gap-3 rounded-2xl border border-white/5 bg-white/[0.025] p-3 transition hover:border-white/10 hover:bg-white/[0.05]"
+                              className="group flex min-w-0 items-start gap-3 rounded-xl border border-white/10 bg-[#191919] p-3 transition-colors hover:border-white/20 hover:bg-[#222222] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010]"
                             >
                               <div className="flex size-11 shrink-0 flex-col items-center justify-center rounded-xl border border-white/10 bg-white/[0.035]">
                                 <span className="text-xs font-semibold text-zinc-200">
