@@ -13,6 +13,19 @@ const runId = randomUUID().replaceAll('-', '').slice(0, 12);
 const ownerEmail = 'admin-owner-' + runId + '@e2e.invalid';
 const adminPassword = 'E2E-' + randomUUID() + '-Aa9!';
 const ownerPassword = 'E2E-' + randomUUID() + '-Aa9!';
+const weeklySchedule = {
+  monday: {
+    day_off: false,
+    work_intervals: [{ start: '09:00', end: '17:00' }],
+    break_intervals: [{ start: '12:00', end: '13:00' }],
+  },
+  tuesday: { day_off: true, work_intervals: [], break_intervals: [] },
+  wednesday: { day_off: true, work_intervals: [], break_intervals: [] },
+  thursday: { day_off: true, work_intervals: [], break_intervals: [] },
+  friday: { day_off: true, work_intervals: [], break_intervals: [] },
+  saturday: { day_off: true, work_intervals: [], break_intervals: [] },
+  sunday: { day_off: true, work_intervals: [], break_intervals: [] },
+};
 
 function assertLoopbackUrl(value, label) {
   const parsed = new URL(value);
@@ -355,6 +368,7 @@ async function main() {
       barbershopName: 'E2E Barbearia Admin ' + runId,
       address: 'Rua de Teste E2E, 1',
       city: 'Porto',
+      weeklySchedule,
       plan: 'pro',
       planCatalogId: planId,
       serviceName: 'Serviço E2E Admin',
@@ -368,14 +382,18 @@ async function main() {
     ownerBarbershopId = provisioned.barbershopId;
     report('Admin associated an existing client with a new barbershop and first service.');
 
-    const [ownerProfile, assignment, firstService] = await Promise.all([
+    const [ownerProfile, assignment, firstService, savedSchedule] = await Promise.all([
       admin.from('users').select('id,role,barbershop_id').eq('id', ownerUserId).single(),
       admin.from('barbershop_plan_assignments').select('plan,plan_catalog_id').eq('barbershop_id', ownerBarbershopId).single(),
       admin.from('services').select('id,name,price,duration').eq('barbershop_id', ownerBarbershopId).eq('name', 'Serviço E2E Admin').single(),
+      admin.from('barbershops').select('weekly_schedule').eq('id', ownerBarbershopId).single(),
     ]);
     assert.ifError(ownerProfile.error);
     assert.ifError(assignment.error);
     assert.ifError(firstService.error);
+    assert.ifError(savedSchedule.error);
+    assert.deepEqual(savedSchedule.data.weekly_schedule, weeklySchedule);
+    report('Provisioning atomically persisted the weekly opening hours before access handoff.');
     assert.equal(ownerProfile.data.role, 'owner');
     assert.equal(ownerProfile.data.barbershop_id, ownerBarbershopId);
     assert.equal(assignment.data.plan, 'pro');
