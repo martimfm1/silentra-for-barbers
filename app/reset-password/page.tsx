@@ -57,7 +57,7 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <main className="min-h-dvh bg-background text-foreground flex flex-col antialiased selection:bg-zinc-50 selection:text-zinc-950">
+    <main className="min-h-dvh bg-[#0E1110] text-[#F1F7F3] flex flex-col antialiased selection:bg-[#36E6A0] selection:text-[#0E1110]">
       <StarfieldBackground>
         <div className="flex min-h-dvh w-full flex-col">
           <SiteNavbar />
@@ -65,16 +65,16 @@ export default function ResetPasswordPage() {
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              className="w-full border border-white/10 bg-zinc-950/60 shadow-2xl backdrop-blur-xl rounded-2xl overflow-hidden"
+              className="w-full border border-[#9AF2C7]/15 bg-[#151D18] shadow-2xl backdrop-blur-none rounded-2xl overflow-hidden"
             >
               <CardHeader className="gap-2 pb-2 px-6 pt-6">
-                <Badge className="w-fit rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[10px] text-zinc-300">
+                <Badge className="w-fit rounded-full border border-[#9AF2C7]/15 bg-white/[0.04] px-3 py-1 text-[10px] text-[#A8B9AF]">
                   {t('auth.resetPasswordNewTitle')}
                 </Badge>
-                <CardTitle className="font-heading text-xl text-zinc-50 tracking-tight">
+                <CardTitle className="font-heading text-xl text-[#F1F7F3] tracking-tight">
                   {t('auth.resetPasswordNewTitle')}
                 </CardTitle>
-                <CardDescription className="text-xs text-zinc-400">
+                <CardDescription className="text-xs text-[#A8B9AF]">
                   {t('auth.resetPasswordNewSubtitle')}
                 </CardDescription>
               </CardHeader>
@@ -100,14 +100,14 @@ export default function ResetPasswordPage() {
                       <FieldLabel>
                         <Label
                           htmlFor="new-password"
-                          className="text-xs font-medium text-zinc-300"
+                          className="text-xs font-medium text-[#A8B9AF]"
                         >
                           {t('auth.newPassword')}
                         </Label>
                       </FieldLabel>
                       <FieldContent>
                         <div className="relative group">
-                          <LockKeyhole className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
+                          <LockKeyhole className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#A8B9AF]" />
                           <Input
                             id="new-password"
                             name="password"
@@ -117,7 +117,7 @@ export default function ResetPasswordPage() {
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             placeholder="••••••••••••"
-                            className="h-12 text-base sm:text-xs border-white/10 bg-white/5 pl-10 pr-12 text-zinc-50 focus-visible:ring-white/20 rounded-xl"
+                            className="h-12 text-base sm:text-xs border-[#9AF2C7]/15 bg-white/[0.04] pl-10 pr-12 text-[#F1F7F3] focus-visible:ring-[#36E6A0]/25 rounded-xl"
                           />
                           <button
                             type="button"
@@ -127,7 +127,7 @@ export default function ResetPasswordPage() {
                                 ? t('auth.hidePassword')
                                 : t('auth.showPassword')
                             }
-                            className="absolute right-2 top-1/2 -translate-y-1/2 h-10 w-10 flex items-center justify-center text-zinc-400 hover:text-zinc-100"
+                            className="absolute right-2 top-1/2 -translate-y-1/2 h-10 w-10 flex items-center justify-center text-[#A8B9AF] hover:text-[#F1F7F3]"
                           >
                             {showPassword ? (
                               <EyeOff className="size-4" />
@@ -148,10 +148,10 @@ export default function ResetPasswordPage() {
                     }
                     type="submit"
                     disabled={isSubmitting || password.length < 12}
-                    className="h-12 w-full rounded-full bg-zinc-50 text-xs font-bold text-zinc-950 hover:bg-white transition-all shadow-md mt-1"
+                    className="h-12 w-full rounded-full bg-[#36E6A0] text-xs font-bold text-[#0E1110] hover:bg-[#9AF2C7] transition-all shadow-md mt-1"
                   >
                     {isSubmitting ? (
-                      <Spinner className="size-4 text-zinc-950" />
+                      <Spinner className="size-4 text-[#0E1110]" />
                     ) : (
                       <span className="flex items-center justify-center gap-2">
                         {t('auth.savePassword')}{' '}
