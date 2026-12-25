@@ -117,10 +117,10 @@ export default function MarketplaceProductPage() {
           <div className="mt-8 grid gap-8 md:grid-cols-2">
             <div className="aspect-square rounded-3xl bg-[#202020]" />
             <div className="space-y-4 py-4">
-              <div className="h-4 w-24 rounded bg-white/10" />
-              <div className="h-10 w-3/4 rounded bg-white/10" />
+              <div className="h-4 w-24 rounded bg-[#292929]" />
+              <div className="h-10 w-3/4 rounded bg-[#292929]" />
               <div className="h-20 rounded bg-[#202020]" />
-              <div className="h-12 w-48 rounded bg-white/10" />
+              <div className="h-12 w-48 rounded bg-[#292929]" />
             </div>
           </div>
         </div>
@@ -130,13 +130,13 @@ export default function MarketplaceProductPage() {
 
   if (error || !product) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-zinc-950 px-4 py-16 text-zinc-100">
+      <main className="flex min-h-screen items-center justify-center bg-[#101010] px-4 py-16 text-zinc-100">
         <div className="w-full max-w-lg rounded-3xl border border-white/10 bg-[#191919] p-8 text-center">
-          <ShoppingBag className="mx-auto size-9 text-zinc-500" />
+          <ShoppingBag className="mx-auto size-9 text-zinc-400" />
           <h1 className="mt-4 text-2xl font-semibold">
             {t('storefront.unavailable')}
           </h1>
-          <p className="mt-2 text-sm leading-6 text-zinc-500">
+          <p className="mt-2 text-sm leading-6 text-zinc-400">
             {error || t('storefront.unavailableDescription')}
           </p>
           <Link
@@ -152,7 +152,7 @@ export default function MarketplaceProductPage() {
   }
 
   return (
-    <main className="min-h-screen bg-zinc-950 text-zinc-100">
+    <main className="min-h-screen bg-[#101010] text-zinc-100">
       <header className="border-b border-white/10 bg-[#101010]">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
           <Link
@@ -173,7 +173,7 @@ export default function MarketplaceProductPage() {
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-12">
         <nav
           aria-label={t('storefront.marketplace')}
-          className="mb-7 text-xs text-zinc-600"
+          className="mb-7 text-xs text-zinc-400"
         >
           <Link href="/marketplace" className="transition hover:text-zinc-300">
             {t('storefront.marketplace')}
@@ -196,7 +196,7 @@ export default function MarketplaceProductPage() {
             ) : (
               <div className="absolute inset-0 flex items-center justify-center">
                 <span className="flex size-24 items-center justify-center rounded-3xl border border-white/10 bg-[#202020]">
-                  <ShoppingBag className="size-10 text-zinc-700" />
+                  <ShoppingBag className="size-10 text-zinc-400" />
                 </span>
               </div>
             )}
@@ -216,7 +216,7 @@ export default function MarketplaceProductPage() {
               {product.name}
             </h1>
             {shop && (
-              <p className="mt-3 flex items-center gap-2 text-sm text-zinc-500">
+              <p className="mt-3 flex items-center gap-2 text-sm text-zinc-400">
                 <Store className="size-4" />
                 {t('storefront.soldBy')}{' '}
                 <span className="font-medium text-zinc-300">{shop.name}</span>
@@ -229,7 +229,7 @@ export default function MarketplaceProductPage() {
               </span>
               {discounted && (
                 <>
-                  <span className="text-base text-zinc-500 line-through">
+                  <span className="text-base text-zinc-400 line-through">
                     {money(product.compare_at_price!, formatLocale)}
                   </span>
                   <span className="rounded-full bg-rose-400/15 px-2.5 py-1 text-xs font-semibold text-rose-200">
@@ -244,7 +244,7 @@ export default function MarketplaceProductPage() {
               )}
             </div>
 
-            <div className="mt-6 h-px bg-white/10" />
+            <div className="mt-6 h-px bg-[#292929]" />
             <h2 className="mt-6 text-sm font-semibold text-white">
               {t('storefront.description')}
             </h2>
@@ -259,7 +259,7 @@ export default function MarketplaceProductPage() {
                   <p className="text-sm font-semibold text-zinc-200">
                     {t('storefront.stockAvailable')}
                   </p>
-                  <p className="mt-1 text-xs text-zinc-500">
+                  <p className="mt-1 text-xs text-zinc-400">
                     {product.stock_status === 'available'
                       ? t('storefront.availabilityMessage')
                       : t('storefront.soldOutTemporarily')}
@@ -272,7 +272,7 @@ export default function MarketplaceProductPage() {
                   <p className="text-sm font-semibold text-zinc-200">
                     {t('storefront.shopDelivery')}
                   </p>
-                  <p className="mt-1 text-xs text-zinc-500">
+                  <p className="mt-1 text-xs text-zinc-400">
                     {t('storefront.deliveryOptions')}
                   </p>
                 </div>
@@ -286,7 +286,7 @@ export default function MarketplaceProductPage() {
                     <p className="text-sm font-semibold text-white">
                       {t('storefront.quantity')}
                     </p>
-                    <p className="mt-1 text-xs text-zinc-500">
+                    <p className="mt-1 text-xs text-zinc-400">
                       {t('storefront.maxUnits', {
                         count: MAX_PUBLIC_ORDER_QUANTITY,
                       })}
@@ -333,7 +333,7 @@ export default function MarketplaceProductPage() {
                 </button>
               </div>
             ) : (
-              <div className="mt-7 rounded-2xl border border-white/10 bg-[#191919] p-4 text-sm text-zinc-500">
+              <div className="mt-7 rounded-2xl border border-white/10 bg-[#191919] p-4 text-sm text-zinc-400">
                 {t('storefront.outOfStock')}
               </div>
             )}
@@ -348,7 +348,7 @@ export default function MarketplaceProductPage() {
           </div>
         </section>
 
-        <footer className="mt-14 border-t border-white/10 pt-6 text-xs text-zinc-600">
+        <footer className="mt-14 border-t border-white/10 pt-6 text-xs text-zinc-400">
           {t('storefront.sellerFulfillmentNotice')}
         </footer>
       </div>
