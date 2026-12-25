@@ -111,7 +111,17 @@ async function archivePlan() {
 }
 
 async function purgeSyntheticBarbershop() {
-  if (!ownerBarbershopId || !ownerUserId) return;
+  if (!ownerUserId) return;
+  if (!ownerBarbershopId) {
+    const { data: profile, error: profileError } = await admin
+      .from('users')
+      .select('barbershop_id')
+      .eq('id', ownerUserId)
+      .maybeSingle();
+    assert.ifError(profileError);
+    ownerBarbershopId = profile?.barbershop_id ?? null;
+  }
+  if (!ownerBarbershopId) return;
   const { data: shop, error: shopError } = await admin
     .from('barbershops')
     .select('created_by')
@@ -290,6 +300,20 @@ async function main() {
       (item) => item.plan_id === planId && item.label === 'Característica E2E ' + runId,
     );
     assert.ok(savedCharacteristic, 'Saved characteristic must be returned by the admin catalogue.');
+
+    const prospectiveOwnerEmail = 'admin-new-' + runId + '@e2e.invalid';
+    const newAccountLookup = assertStatus(
+      await adminRequest(
+        'GET',
+        '/api/silentra-admin/provisioning?email=' + encodeURIComponent(prospectiveOwnerEmail),
+      ),
+      200,
+      'Check a prospective new customer account',
+    );
+    assert.equal(newAccountLookup.status, 'new_account');
+    assert.equal(newAccountLookup.recommendedMode, 'create');
+    assert.equal(newAccountLookup.canProvision, true);
+    report('Admin recognizes a new email as eligible for invitation-based account creation.');
 
     ownerUserId = await createSyntheticAuthUser(
       ownerEmail,
