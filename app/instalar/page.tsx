@@ -64,7 +64,7 @@ export default async function InstallAppPage() {
       <SiteNavbar />
 
       <main className="mx-auto w-full max-w-7xl px-4 pb-16 pt-28 sm:px-6 sm:pb-24 sm:pt-32 lg:px-8">
-        <section className="relative isolate overflow-hidden rounded-[2rem] border border-white/10 bg-zinc-900/55 px-5 py-8 shadow-[0_32px_100px_rgba(0,0,0,0.3)] backdrop-blur-xl sm:px-8 sm:py-12 lg:px-12 lg:py-14">
+        <section className="relative isolate overflow-hidden rounded-[2rem] border border-white/10 bg-[#191919] px-5 py-8 sm:px-8 sm:py-12 lg:px-12 lg:py-14">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-24 -top-32 -z-10 size-[26rem] rounded-full bg-emerald-400/[0.09] blur-[100px]"
@@ -111,7 +111,7 @@ export default async function InstallAppPage() {
                 <PwaInstallButton locale={locale} />
                 <Link
                   href="/dashboard"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.035] px-4 py-2.5 text-sm font-semibold text-zinc-100 transition-colors hover:border-white/20 hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 py-2.5 text-sm font-semibold text-zinc-100 transition-colors hover:border-white/20 hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
                 >
                   {english ? 'Open dashboard' : 'Abrir dashboard'}
                   <ArrowRight className="size-4" aria-hidden="true" />
@@ -130,7 +130,7 @@ export default async function InstallAppPage() {
             </div>
 
             <div className="mx-auto w-full max-w-sm lg:max-w-md">
-              <div className="relative mx-auto max-w-[19rem] rounded-[2.7rem] border border-white/15 bg-black/80 p-2.5 shadow-[0_35px_100px_rgba(0,0,0,0.55)]">
+              <div className="relative mx-auto max-w-[19rem] rounded-[2.7rem] border border-white/15 bg-black/80 p-2.5">
                 <div className="relative min-h-[25rem] overflow-hidden rounded-[2.1rem] border border-white/8 bg-[#191919] p-4 sm:min-h-[27rem] sm:p-5">
                   <div className="mx-auto mb-6 h-1.5 w-16 rounded-full bg-white/15" />
                   <div className="flex items-center justify-between gap-3">
@@ -148,7 +148,7 @@ export default async function InstallAppPage() {
                   </div>
 
                   <div className="mt-5 grid grid-cols-2 gap-3">
-                    <div className="rounded-2xl border border-white/8 bg-white/[0.035] p-3">
+                    <div className="rounded-2xl border border-white/8 bg-[#202020] p-3">
                       <div className="flex size-8 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-200">
                         <CalendarDays className="size-4" aria-hidden="true" />
                       </div>
@@ -159,7 +159,7 @@ export default async function InstallAppPage() {
                         12
                       </p>
                     </div>
-                    <div className="rounded-2xl border border-white/8 bg-white/[0.035] p-3">
+                    <div className="rounded-2xl border border-white/8 bg-[#202020] p-3">
                       <div className="flex size-8 items-center justify-center rounded-xl bg-sky-400/10 text-sky-200">
                         <Users className="size-4" aria-hidden="true" />
                       </div>
@@ -172,7 +172,7 @@ export default async function InstallAppPage() {
                     </div>
                   </div>
 
-                  <div className="mt-4 rounded-2xl border border-white/8 bg-white/[0.025] p-4">
+                  <div className="mt-4 rounded-2xl border border-white/8 bg-[#202020] p-4">
                     <div className="flex items-center justify-between gap-3">
                       <p className="text-sm font-medium text-zinc-100">
                         {english ? 'Today' : 'Hoje'}
@@ -214,8 +214,8 @@ export default async function InstallAppPage() {
                     </div>
                   </div>
 
-                  <div className="mt-4 flex items-center gap-2 rounded-xl border border-white/8 bg-white/[0.025] p-3">
-                    <div className="flex size-8 items-center justify-center rounded-xl bg-white/[0.05] text-zinc-300">
+                  <div className="mt-4 flex items-center gap-2 rounded-xl border border-white/8 bg-[#202020] p-3">
+                    <div className="flex size-8 items-center justify-center rounded-xl bg-[#202020] text-zinc-300">
                       <Smartphone className="size-4" aria-hidden="true" />
                     </div>
                     <div>
@@ -246,9 +246,9 @@ export default async function InstallAppPage() {
             return (
               <article
                 key={feature.title.pt}
-                className="rounded-2xl border border-white/8 bg-white/[0.025] p-5 sm:p-6"
+                className="rounded-2xl border border-white/8 bg-[#202020] p-5 sm:p-6"
               >
-                <div className="flex size-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-zinc-100">
+                <div className="flex size-10 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-100">
                   <Icon className="size-5" aria-hidden="true" />
                 </div>
                 <h2 className="mt-4 text-base font-semibold tracking-tight text-white">
@@ -262,7 +262,7 @@ export default async function InstallAppPage() {
           })}
         </section>
 
-        <section className="mt-8 rounded-2xl border border-white/8 bg-white/[0.02] p-5 sm:mt-10 sm:p-7">
+        <section className="mt-8 rounded-2xl border border-white/8 bg-[#202020] p-5 sm:mt-10 sm:p-7">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-lg font-semibold text-white">

@@ -165,18 +165,18 @@ export function LegalDocumentPage({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/legal"
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm text-zinc-300 transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-zinc-300 transition hover:bg-[#292929] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
             {backLabel[activeLocale]}
           </Link>
-          <span className="inline-flex min-h-9 items-center gap-2 rounded-full border border-violet-400/20 bg-violet-400/[0.07] px-3 text-xs font-medium text-violet-200">
+          <span className="inline-flex min-h-11 items-center gap-2 rounded-full border border-violet-400/20 bg-violet-400/[0.07] px-3 text-xs font-medium text-violet-200">
             <ShieldCheck className="size-3.5" aria-hidden="true" />
             {pageLabel[activeLocale]}
           </span>
         </div>
 
-        <header className="rounded-3xl border border-white/10 bg-zinc-900/75 p-5 shadow-2xl shadow-black/20 sm:p-8">
+        <header className="rounded-3xl border border-white/10 bg-[#191919] p-5 shadow-black/20 sm:p-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-violet-300">
@@ -201,7 +201,7 @@ export function LegalDocumentPage({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-4 text-sm font-medium text-zinc-200 transition hover:bg-white/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 print:hidden"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-medium text-zinc-200 transition hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 print:hidden"
             >
               <Printer className="size-4" aria-hidden="true" />
               {copy.print}
@@ -216,7 +216,7 @@ export function LegalDocumentPage({
           {highlights.map((highlight) => (
             <div
               key={highlight.label.pt}
-              className="rounded-2xl border border-white/10 bg-zinc-900/60 p-4"
+              className="rounded-2xl border border-white/10 bg-[#191919] p-4"
             >
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-zinc-500">
                 {highlight.icon ? (
@@ -234,7 +234,7 @@ export function LegalDocumentPage({
         </section>
 
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_17rem]">
-          <article className="min-w-0 rounded-3xl border border-white/10 bg-zinc-900/60 p-5 sm:p-7">
+          <article className="min-w-0 rounded-3xl border border-white/10 bg-[#191919] p-5 sm:p-7">
             <div className="border-b border-white/10 pb-5">
               <p className="text-sm leading-7 text-zinc-300">
                 {document.intro}
@@ -296,7 +296,7 @@ export function LegalDocumentPage({
           <aside className="space-y-4 lg:sticky lg:top-5 print:hidden">
             <nav
               aria-label={copy.contents}
-              className="rounded-2xl border border-white/10 bg-zinc-900/60 p-4"
+              className="rounded-2xl border border-white/10 bg-[#191919] p-4"
             >
               <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
                 <FileText
@@ -314,7 +314,7 @@ export function LegalDocumentPage({
                     <li key={section.title}>
                       <a
                         href={`#${sectionId(index)}`}
-                        className="block rounded-lg px-2 py-2 text-xs leading-5 text-zinc-400 hover:bg-white/[0.05] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                        className="block rounded-lg px-2 py-2 text-xs leading-5 text-zinc-400 hover:bg-[#202020] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
                       >
                         {section.title}
                       </a>
@@ -327,7 +327,7 @@ export function LegalDocumentPage({
                   <li key={section.title}>
                     <a
                       href={`#${sectionId(index)}`}
-                      className="block rounded-lg px-2 py-2 text-xs leading-5 text-zinc-400 transition hover:bg-white/[0.05] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                      className="block rounded-lg px-2 py-2 text-xs leading-5 text-zinc-400 transition hover:bg-[#202020] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
                     >
                       {section.title}
                     </a>
@@ -336,7 +336,7 @@ export function LegalDocumentPage({
               </ol>
             </nav>
 
-            <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-4">
+            <div className="rounded-2xl border border-white/10 bg-[#191919] p-4">
               <h2 className="text-sm font-semibold text-white">
                 {copy.contact}
               </h2>
@@ -345,7 +345,7 @@ export function LegalDocumentPage({
               </p>
               <a
                 href={`mailto:${supportValue}`}
-                className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-3 text-sm text-zinc-100 hover:bg-white/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-zinc-100 hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
               >
                 <Mail className="size-4" aria-hidden="true" />
                 {supportValue}
@@ -355,7 +355,7 @@ export function LegalDocumentPage({
               </p>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-4">
+            <div className="rounded-2xl border border-white/10 bg-[#191919] p-4">
               <h2 className="text-sm font-semibold text-white">
                 {copy.entity}
               </h2>
@@ -409,7 +409,7 @@ export function LegalDocumentPage({
             <Link
               key={link.href}
               href={link.href}
-              className="rounded-lg border border-white/10 px-3 py-2 transition hover:border-white/20 hover:bg-white/[0.05] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+              className="rounded-lg border border-white/10 px-3 py-2 transition hover:border-white/20 hover:bg-[#202020] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
             >
               {link[activeLocale]}
             </Link>

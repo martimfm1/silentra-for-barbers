@@ -416,7 +416,7 @@ export function BillingHub() {
             {!isCanceled && (
               <Link
                 href="/plans"
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 text-sm font-semibold text-zinc-100 transition hover:bg-white/[0.07]"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-100 transition hover:bg-[#292929]"
               >
                 {t('billingHub.comparePlans')} <ArrowRight className="size-4" />
               </Link>
@@ -479,7 +479,7 @@ export function BillingHub() {
                 type="button"
                 onClick={() => void handleOpenCustomerPortal()}
                 disabled={openingPortal || loading}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 text-sm font-semibold text-zinc-200 transition hover:bg-white/[0.08] disabled:cursor-wait disabled:opacity-60"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-200 transition hover:bg-[#292929] disabled:cursor-wait disabled:opacity-60"
               >
                 {openingPortal ? (
                   <Loader2 className="size-4 animate-spin" />
@@ -569,7 +569,7 @@ export function BillingHub() {
                   >
                     {t('billingHub.payNow')}
                   </a>
-                  <span className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] px-4 text-xs text-zinc-500">
+                  <span className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/10 bg-[#202020] px-4 text-xs text-zinc-500">
                     {manualRequest.plan === 'enterprise' ? 'Enterprise' : 'Pro'}{' '}
                     ·{' '}
                     {manualRequest.billingInterval === 'year'
@@ -697,7 +697,7 @@ export function BillingHub() {
                     }
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 text-xs font-semibold text-zinc-200 transition hover:bg-white/[0.08]"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3.5 text-xs font-semibold text-zinc-200 transition hover:bg-[#292929]"
                   >
                     <Download className="size-3.5" />
                     {invoice.source === 'MANUAL'
