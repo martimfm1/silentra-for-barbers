@@ -192,6 +192,14 @@ type ShopDetails = {
     name: string;
     active: boolean;
     commission_percentage: number | null;
+    user_id?: string | null;
+  }>;
+  members: Array<{
+    id: string;
+    name_complete: string | null;
+    email: string | null;
+    num_phone: string | null;
+    role: string;
   }>;
   plan: {
     effective: 'free' | 'pro' | 'enterprise';
@@ -492,6 +500,8 @@ export default function SilentraAdminCommandCenter({
   const [details, setDetails] = useState<ShopDetails | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [savingProfessionalId, setSavingProfessionalId] = useState<string | null>(null);
+  const [memberToRemoveId, setMemberToRemoveId] = useState<string | null>(null);
+  const [removingMemberId, setRemovingMemberId] = useState<string | null>(null);
   const [reason, setReason] = useState('');
   const [savingAction, setSavingAction] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -588,6 +598,7 @@ export default function SilentraAdminCommandCenter({
         shop?: ShopDetails['shop'];
         owner?: ShopDetails['owner'];
         professionals?: ShopDetails['professionals'];
+        members?: ShopDetails['members'];
         plan?: ShopDetails['plan'];
         metrics?: ShopDetails['metrics'];
         commercial: ShopDetails['commercial'];
@@ -601,6 +612,7 @@ export default function SilentraAdminCommandCenter({
         shop: payload.shop,
         owner: payload.owner ?? null,
         professionals: payload.professionals ?? [],
+        members: payload.members ?? [],
         plan: payload.plan,
         metrics: payload.metrics,
         commercial: payload.commercial,
@@ -653,6 +665,51 @@ export default function SilentraAdminCommandCenter({
       setSavingPlanAssignment(false);
     }
   }, [load, openShop, planExpiry, planOffers, planReason, search, selectedPlanOfferId, selectedShop]);
+
+  const removeMemberAccess = useCallback(
+    async (memberId: string) => {
+      if (!selectedShop) return;
+      setRemovingMemberId(memberId);
+      setFeedback(null);
+      try {
+        const response = await fetch('/api/silentra-admin/members', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            barbershopId: selectedShop.id,
+            userId: memberId,
+          }),
+        });
+        const payload = (await response.json()) as {
+          ok?: boolean;
+          error?: string;
+        };
+        if (!response.ok || !payload.ok) {
+          throw new Error(payload.error || 'Não foi possível revogar o acesso.');
+        }
+        setDetails((current) =>
+          current
+            ? {
+                ...current,
+                members: current.members.filter((member) => member.id !== memberId),
+              }
+            : current,
+        );
+        setMemberToRemoveId(null);
+        setFeedback('Acesso revogado. A conta mantém-se ativa como cliente e o histórico foi preservado.');
+        await load(search);
+      } catch (removeError) {
+        setFeedback(
+          removeError instanceof Error
+            ? removeError.message
+            : 'Erro ao revogar o acesso.',
+        );
+      } finally {
+        setRemovingMemberId(null);
+      }
+    },
+    [load, search, selectedShop],
+  );
 
   const updateProfessional = useCallback(
     async (professionalId: string, active: boolean) => {
@@ -1894,6 +1951,86 @@ export default function SilentraAdminCommandCenter({
                           )}
                         </p>
                       </div>
+                    </div>
+                    <div className="mt-4 rounded-2xl border border-white/[0.06] bg-[#101010] p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <h3 className="text-xs font-semibold text-zinc-200">Acessos à barbearia</h3>
+                          <p className="mt-1 text-[10px] leading-5 text-zinc-400">
+                            Consulta os membros existentes e revoga apenas o acesso a esta organização. As contas e o histórico mantêm-se.
+                          </p>
+                        </div>
+                        <span className="rounded-full border border-white/10 px-2 py-1 text-[10px] text-zinc-300">
+                          {details.members.length}
+                        </span>
+                      </div>
+                      {details.members.length ? (
+                        <div className="mt-3 divide-y divide-white/[0.06]">
+                          {details.members.map((member) => {
+                            const roleLabel =
+                              member.role === 'owner' ? 'Proprietário' :
+                              member.role === 'admin' ? 'Administrador' :
+                              member.role === 'manager' ? 'Gestor' :
+                              member.role === 'barber' ? 'Barbeiro' :
+                              member.role === 'receptionist' ? 'Receção' : 'Equipa';
+                            return (
+                              <div key={member.id} className="py-3">
+                                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                                  <div className="min-w-0">
+                                    <p className="truncate text-xs font-medium text-zinc-200">
+                                      {member.name_complete || member.email || 'Membro sem nome'}
+                                    </p>
+                                    <p className="mt-1 break-all text-[10px] text-zinc-400">
+                                      {member.email || 'Sem email'} <span className="mx-1.5">·</span>{roleLabel}
+                                    </p>
+                                  </div>
+                                  {member.role === 'owner' ? (
+                                    <span className="min-h-8 shrink-0 self-start rounded-lg border border-emerald-300/15 px-3 py-2 text-[10px] font-medium text-emerald-200 sm:self-center">
+                                      Acesso protegido
+                                    </span>
+                                  ) : memberToRemoveId === member.id ? (
+                                    <div className="flex shrink-0 flex-wrap items-center gap-2">
+                                      <span className="text-[10px] text-zinc-400">Revogar acesso?</span>
+                                      <button
+                                        type="button"
+                                        onClick={() => setMemberToRemoveId(null)}
+                                        disabled={removingMemberId === member.id}
+                                        className="min-h-9 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-300 disabled:opacity-40"
+                                      >
+                                        Cancelar
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => void removeMemberAccess(member.id)}
+                                        disabled={Boolean(removingMemberId)}
+                                        className="min-h-9 rounded-xl border border-rose-400/20 bg-rose-400/[.08] px-3 text-[10px] font-semibold text-rose-200 disabled:opacity-40"
+                                      >
+                                        {removingMemberId === member.id ? 'A revogar…' : 'Confirmar'}
+                                      </button>
+                                    </div>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() => setMemberToRemoveId(member.id)}
+                                      disabled={Boolean(removingMemberId)}
+                                      className="min-h-9 shrink-0 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-300 hover:bg-[#202020] disabled:opacity-40"
+                                    >
+                                      Revogar acesso
+                                    </button>
+                                  )}
+                                </div>
+                                {memberToRemoveId === member.id && member.role !== 'owner' ? (
+                                  <p className="mt-2 text-[10px] leading-5 text-rose-200/80">
+                                    A conta continuará ativa, mas passará a cliente e perderá os acessos e permissões desta barbearia.
+                                  </p>
+                                ) : null}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <p className="mt-3 text-xs text-zinc-400">Ainda não existem membros com acesso a esta barbearia.</p>
+                      )}
                     </div>
                     <div className="mt-4 rounded-2xl border border-white/[0.06] bg-[#101010] p-4">
                       <div className="flex items-start justify-between gap-3">
