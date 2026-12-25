@@ -111,7 +111,7 @@ export default async function InstallAppPage() {
                 </Link>
               </div>
 
-              <p className="mt-4 flex items-start gap-2 text-xs leading-5 text-zinc-500">
+              <p className="mt-4 flex items-start gap-2 text-xs leading-5 text-zinc-400">
                 <ShieldCheck
                   className="mt-0.5 size-4 shrink-0 text-emerald-200/70"
                   aria-hidden="true"
@@ -125,10 +125,10 @@ export default async function InstallAppPage() {
             <div className="mx-auto w-full max-w-sm lg:max-w-md">
               <div className="relative mx-auto max-w-[19rem] rounded-[2.7rem] border border-white/15 bg-black/80 p-2.5">
                 <div className="relative min-h-[25rem] overflow-hidden rounded-[2.1rem] border border-white/8 bg-[#191919] p-4 sm:min-h-[27rem] sm:p-5">
-                  <div className="mx-auto mb-6 h-1.5 w-16 rounded-full bg-white/15" />
+                  <div className="mx-auto mb-6 h-1.5 w-16 rounded-full bg-[#333333]" />
                   <div className="flex items-center justify-between gap-3">
                     <div>
-                      <p className="text-[10px] uppercase tracking-[0.22em] text-zinc-500">
+                      <p className="text-[10px] uppercase tracking-[0.22em] text-zinc-400">
                         SILENTRA / BARBERS
                       </p>
                       <p className="mt-1 text-lg font-semibold tracking-tight text-white">
@@ -145,7 +145,7 @@ export default async function InstallAppPage() {
                       <div className="flex size-8 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-200">
                         <CalendarDays className="size-4" aria-hidden="true" />
                       </div>
-                      <p className="mt-4 text-[10px] text-zinc-500">
+                      <p className="mt-4 text-[10px] text-zinc-400">
                         {english ? 'Appointments' : 'Marcações'}
                       </p>
                       <p className="mt-1 text-2xl font-semibold text-white">
@@ -156,7 +156,7 @@ export default async function InstallAppPage() {
                       <div className="flex size-8 items-center justify-center rounded-xl bg-sky-400/10 text-sky-200">
                         <Users className="size-4" aria-hidden="true" />
                       </div>
-                      <p className="mt-4 text-[10px] text-zinc-500">
+                      <p className="mt-4 text-[10px] text-zinc-400">
                         {english ? 'Clients' : 'Clientes'}
                       </p>
                       <p className="mt-1 text-2xl font-semibold text-white">
@@ -184,14 +184,14 @@ export default async function InstallAppPage() {
                         ],
                       ].map(([time, service], index) => (
                         <div key={time} className="flex items-center gap-3">
-                          <span className="w-10 text-[10px] tabular-nums text-zinc-500">
+                          <span className="w-10 text-[10px] tabular-nums text-zinc-400">
                             {time}
                           </span>
                           <span
                             className={
                               index === 0
                                 ? 'h-8 w-0.5 rounded-full bg-emerald-300/70'
-                                : 'h-8 w-0.5 rounded-full bg-white/15'
+                                : 'h-8 w-0.5 rounded-full bg-[#333333]'
                             }
                             aria-hidden="true"
                           />
@@ -215,7 +215,7 @@ export default async function InstallAppPage() {
                       <p className="text-xs font-medium text-zinc-100">
                         {english ? 'On your home screen' : 'No ecrã principal'}
                       </p>
-                      <p className="mt-0.5 text-[10px] text-zinc-500">
+                      <p className="mt-0.5 text-[10px] text-zinc-400">
                         {english
                           ? 'Tap to launch Silentra'
                           : 'Toca para abrir a Silentra'}
@@ -224,7 +224,7 @@ export default async function InstallAppPage() {
                   </div>
                 </div>
               </div>
-              <p className="mt-4 text-center text-[10px] leading-5 text-zinc-600">
+              <p className="mt-4 text-center text-[10px] leading-5 text-zinc-400">
                 {english
                   ? 'Illustrative preview. Your actual dashboard data is loaded after signing in.'
                   : 'Pré-visualização ilustrativa. Os dados reais da dashboard são carregados depois de iniciares sessão.'}
@@ -271,7 +271,7 @@ export default async function InstallAppPage() {
             </div>
             <Link
               href="/login"
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#36E6A0] px-4 py-2.5 text-sm font-semibold text-[#101010] transition-colors hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
             >
               {english ? 'Sign in' : 'Iniciar sessão'}
               <ArrowRight className="size-4" aria-hidden="true" />
