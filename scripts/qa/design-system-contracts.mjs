@@ -123,7 +123,7 @@ assert.ok(
 
 // 9: page shells and overlays use dynamic viewport sizing and safe areas.
 assert.ok(design.includes('min-height: 100dvh'));
-assert.ok(design.includes('max-height: calc(100dvh'));
+assert.match(design.replace(/\s+/g, ' '), /max-height:\s*calc\(\s*100dvh/);
 assert.ok(dialog.includes('100dvh'));
 assert.ok(drawer.includes('100dvh'));
 
