@@ -113,13 +113,13 @@ export default function LoginPage() {
 
   return (
     <TooltipProvider delayDuration={300}>
-      <main className="min-h-dvh bg-[#0E1110] text-[#F1F7F3] antialiased">
+      <main className="min-h-dvh bg-[#101010] text-[#F1F7F3] antialiased">
         <div className="flex min-h-dvh flex-col">
           <SiteNavbar />
 
           <section className="mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 items-center gap-8 px-4 pb-8 pt-5 sm:px-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-20 lg:px-8 lg:py-12">
             <div className="order-1 w-full max-w-[500px] justify-self-center lg:justify-self-start">
-              <Card className="w-full gap-0 rounded-2xl border-[rgba(154,242,199,0.14)] bg-[#151D18] py-0 text-[#F1F7F3] shadow-[0_24px_70px_rgba(0,0,0,0.28)] backdrop-blur-none transition-none hover:translate-y-0 hover:border-[rgba(154,242,199,0.14)] hover:bg-[#151D18] hover:shadow-[0_24px_70px_rgba(0,0,0,0.28)]">
+              <Card className="w-full gap-0 rounded-2xl border-[rgba(154,242,199,0.14)] bg-[#191919] py-0 text-[#F1F7F3] shadow-[0_24px_70px_rgba(0,0,0,0.28)] backdrop-blur-none transition-none hover:translate-y-0 hover:border-[rgba(154,242,199,0.14)] hover:bg-[#191919] hover:shadow-[0_24px_70px_rgba(0,0,0,0.28)]">
                 <CardHeader className="space-y-5 p-5 sm:p-7">
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#36E6A0]">
@@ -137,7 +137,7 @@ export default function LoginPage() {
                   <div
                     role="group"
                     aria-label={locale === 'en' ? 'Account access' : 'Tipo de acesso'}
-                    className="grid grid-cols-2 gap-1 rounded-xl border border-[rgba(154,242,199,0.14)] bg-[#0E1110] p-1"
+                    className="grid grid-cols-2 gap-1 rounded-xl border border-[rgba(154,242,199,0.14)] bg-[#101010] p-1"
                   >
                     <button
                       id="login-tab"
@@ -146,7 +146,7 @@ export default function LoginPage() {
                       onClick={() => switchTab('login')}
                       className={
                         activeTab === 'login'
-                          ? 'min-h-12 rounded-[10px] bg-[#36E6A0] px-4 text-base font-semibold text-[#0E1110] shadow-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#36E6A0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0E1110]'
+                          ? 'min-h-12 rounded-[10px] bg-[#36E6A0] px-4 text-base font-semibold text-[#101010] shadow-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#36E6A0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010]'
                           : 'min-h-12 rounded-[10px] px-4 text-base font-semibold text-[#A8B9AF] outline-none transition-colors hover:bg-white/[0.06] hover:text-[#F1F7F3] focus-visible:ring-2 focus-visible:ring-[#36E6A0]'
                       }
                     >
@@ -159,7 +159,7 @@ export default function LoginPage() {
                       onClick={() => switchTab('register')}
                       className={
                         activeTab === 'register'
-                          ? 'min-h-12 rounded-[10px] bg-[#36E6A0] px-4 text-base font-semibold text-[#0E1110] shadow-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#36E6A0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0E1110]'
+                          ? 'min-h-12 rounded-[10px] bg-[#36E6A0] px-4 text-base font-semibold text-[#101010] shadow-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#36E6A0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010]'
                           : 'min-h-12 rounded-[10px] px-4 text-base font-semibold text-[#A8B9AF] outline-none transition-colors hover:bg-white/[0.06] hover:text-[#F1F7F3] focus-visible:ring-2 focus-visible:ring-[#36E6A0]'
                       }
                     >
@@ -301,7 +301,7 @@ export default function LoginPage() {
                             }
                             placeholder="admin@barbearia.pt"
                             aria-describedby={loginEmailHintId}
-                            className="!min-h-12 !h-12 !rounded-[10px] !border-[rgba(154,242,199,0.14)] !bg-[#0E1110] !px-11 !text-base !text-[#F1F7F3] placeholder:!text-[#A8B9AF] hover:!border-[#9AF2C7] focus-visible:!border-[#36E6A0] focus-visible:!ring-[#36E6A0]/20"
+                            className="!min-h-12 !h-12 !rounded-[10px] !border-[rgba(154,242,199,0.14)] !bg-[#101010] !px-11 !text-base !text-[#F1F7F3] placeholder:!text-[#A8B9AF] hover:!border-[#9AF2C7] focus-visible:!border-[#36E6A0] focus-visible:!ring-[#36E6A0]/20"
                           />
                           <Tooltip>
                             <TooltipTrigger asChild>
@@ -342,7 +342,7 @@ export default function LoginPage() {
                             type={showLoginPassword ? 'text' : 'password'}
                             required
                             autoComplete="current-password"
-                            className="!min-h-12 !h-12 !rounded-[10px] !border-[rgba(154,242,199,0.14)] !bg-[#0E1110] !px-11 !pr-14 !text-base !text-[#F1F7F3] placeholder:!text-[#A8B9AF] hover:!border-[#9AF2C7] focus-visible:!border-[#36E6A0] focus-visible:!ring-[#36E6A0]/20"
+                            className="!min-h-12 !h-12 !rounded-[10px] !border-[rgba(154,242,199,0.14)] !bg-[#101010] !px-11 !pr-14 !text-base !text-[#F1F7F3] placeholder:!text-[#A8B9AF] hover:!border-[#9AF2C7] focus-visible:!border-[#36E6A0] focus-visible:!ring-[#36E6A0]/20"
                           />
                           <button
                             type="button"
@@ -393,7 +393,7 @@ export default function LoginPage() {
                         disabled={
                           isSubmitting || !isClientReady || !captchaToken
                         }
-                        className="!h-12 !min-h-12 w-full rounded-[10px] bg-[#36E6A0] text-base font-semibold text-[#0E1110] shadow-none transition-colors hover:translate-y-0 hover:bg-[#9AF2C7] hover:text-[#0E1110] hover:shadow-none focus-visible:ring-4 focus-visible:ring-[#36E6A0]/25 disabled:translate-y-0 disabled:bg-[#36E6A0]/40 disabled:text-[#0E1110]/60"
+                        className="!h-12 !min-h-12 w-full rounded-[10px] bg-[#36E6A0] text-base font-semibold text-[#101010] shadow-none transition-colors hover:translate-y-0 hover:bg-[#9AF2C7] hover:text-[#101010] hover:shadow-none focus-visible:ring-4 focus-visible:ring-[#36E6A0]/25 disabled:translate-y-0 disabled:bg-[#36E6A0]/40 disabled:text-[#101010]/60"
                       >
                         {isSubmitting ? (
                           <Spinner className="size-4" />
@@ -410,7 +410,7 @@ export default function LoginPage() {
                           className="absolute inset-x-0 top-1/2 border-t border-[rgba(154,242,199,0.14)]"
                           aria-hidden="true"
                         />
-                        <span className="relative bg-[#151D18] px-3 text-xs font-medium uppercase tracking-[0.14em] text-[#A8B9AF]">
+                        <span className="relative bg-[#191919] px-3 text-xs font-medium uppercase tracking-[0.14em] text-[#A8B9AF]">
                           {locale === 'en' ? 'or' : 'ou'}
                         </span>
                       </div>
@@ -493,7 +493,7 @@ export default function LoginPage() {
                             required
                             autoComplete="name"
                             placeholder={t('auth.fullNamePlaceholder')}
-                            className="!min-h-12 !h-12 !rounded-[10px] !border-[rgba(154,242,199,0.14)] !bg-[#0E1110] !px-11 !text-base !text-[#F1F7F3] placeholder:!text-[#A8B9AF] hover:!border-[#9AF2C7] focus-visible:!border-[#36E6A0] focus-visible:!ring-[#36E6A0]/20"
+                            className="!min-h-12 !h-12 !rounded-[10px] !border-[rgba(154,242,199,0.14)] !bg-[#101010] !px-11 !text-base !text-[#F1F7F3] placeholder:!text-[#A8B9AF] hover:!border-[#9AF2C7] focus-visible:!border-[#36E6A0] focus-visible:!ring-[#36E6A0]/20"
                           />
                         </div>
                       </div>
@@ -517,7 +517,7 @@ export default function LoginPage() {
                             required
                             autoComplete="email"
                             placeholder="admin@barbearia.pt"
-                            className="!min-h-12 !h-12 !rounded-[10px] !border-[rgba(154,242,199,0.14)] !bg-[#0E1110] !px-11 !text-base !text-[#F1F7F3] placeholder:!text-[#A8B9AF] hover:!border-[#9AF2C7] focus-visible:!border-[#36E6A0] focus-visible:!ring-[#36E6A0]/20"
+                            className="!min-h-12 !h-12 !rounded-[10px] !border-[rgba(154,242,199,0.14)] !bg-[#101010] !px-11 !text-base !text-[#F1F7F3] placeholder:!text-[#A8B9AF] hover:!border-[#9AF2C7] focus-visible:!border-[#36E6A0] focus-visible:!ring-[#36E6A0]/20"
                           />
                         </div>
                       </div>
@@ -542,7 +542,7 @@ export default function LoginPage() {
                             required
                             autoComplete="tel"
                             defaultValue="+351"
-                            className="!min-h-12 !h-12 !rounded-[10px] !border-[rgba(154,242,199,0.14)] !bg-[#0E1110] !px-11 !text-base !text-[#F1F7F3] placeholder:!text-[#A8B9AF] hover:!border-[#9AF2C7] focus-visible:!border-[#36E6A0] focus-visible:!ring-[#36E6A0]/20"
+                            className="!min-h-12 !h-12 !rounded-[10px] !border-[rgba(154,242,199,0.14)] !bg-[#101010] !px-11 !text-base !text-[#F1F7F3] placeholder:!text-[#A8B9AF] hover:!border-[#9AF2C7] focus-visible:!border-[#36E6A0] focus-visible:!ring-[#36E6A0]/20"
                           />
                         </div>
                       </div>
@@ -566,7 +566,7 @@ export default function LoginPage() {
                             required
                             minLength={12}
                             autoComplete="new-password"
-                            className="!min-h-12 !h-12 !rounded-[10px] !border-[rgba(154,242,199,0.14)] !bg-[#0E1110] !px-11 !pr-14 !text-base !text-[#F1F7F3] placeholder:!text-[#A8B9AF] hover:!border-[#9AF2C7] focus-visible:!border-[#36E6A0] focus-visible:!ring-[#36E6A0]/20"
+                            className="!min-h-12 !h-12 !rounded-[10px] !border-[rgba(154,242,199,0.14)] !bg-[#101010] !px-11 !pr-14 !text-base !text-[#F1F7F3] placeholder:!text-[#A8B9AF] hover:!border-[#9AF2C7] focus-visible:!border-[#36E6A0] focus-visible:!ring-[#36E6A0]/20"
                           />
                           <button
                             type="button"
@@ -637,7 +637,7 @@ export default function LoginPage() {
                         }
                         type="submit"
                         disabled={isSubmitting || !captchaToken}
-                        className="!h-12 !min-h-12 w-full rounded-[10px] bg-[#36E6A0] text-base font-semibold text-[#0E1110] shadow-none transition-colors hover:translate-y-0 hover:bg-[#9AF2C7] hover:text-[#0E1110] hover:shadow-none focus-visible:ring-4 focus-visible:ring-[#36E6A0]/25 disabled:translate-y-0 disabled:bg-[#36E6A0]/40 disabled:text-[#0E1110]/60"
+                        className="!h-12 !min-h-12 w-full rounded-[10px] bg-[#36E6A0] text-base font-semibold text-[#101010] shadow-none transition-colors hover:translate-y-0 hover:bg-[#9AF2C7] hover:text-[#101010] hover:shadow-none focus-visible:ring-4 focus-visible:ring-[#36E6A0]/25 disabled:translate-y-0 disabled:bg-[#36E6A0]/40 disabled:text-[#101010]/60"
                       >
                         {isSubmitting ? (
                           <Spinner className="size-4" />
@@ -678,7 +678,7 @@ export default function LoginPage() {
 
               <ul className="max-w-lg space-y-4">
                 <li className="flex items-center gap-4">
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-[rgba(154,242,199,0.14)] bg-[#151D18] text-[#36E6A0]">
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-[rgba(154,242,199,0.14)] bg-[#191919] text-[#36E6A0]">
                     <CalendarDays className="size-5" aria-hidden="true" />
                   </span>
                   <span className="text-base font-medium text-[#F1F7F3]">
@@ -686,7 +686,7 @@ export default function LoginPage() {
                   </span>
                 </li>
                 <li className="flex items-center gap-4">
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-[rgba(154,242,199,0.14)] bg-[#151D18] text-[#36E6A0]">
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-[rgba(154,242,199,0.14)] bg-[#191919] text-[#36E6A0]">
                     <BellRing className="size-5" aria-hidden="true" />
                   </span>
                   <span className="text-base font-medium text-[#F1F7F3]">
@@ -696,7 +696,7 @@ export default function LoginPage() {
                   </span>
                 </li>
                 <li className="flex items-center gap-4">
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-[rgba(154,242,199,0.14)] bg-[#151D18] text-[#36E6A0]">
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-[rgba(154,242,199,0.14)] bg-[#191919] text-[#36E6A0]">
                     <LayoutDashboard className="size-5" aria-hidden="true" />
                   </span>
                   <span className="text-base font-medium text-[#F1F7F3]">
@@ -711,7 +711,7 @@ export default function LoginPage() {
             <aside
               role="note"
               aria-label="Silentra · Área do cliente"
-              className="order-3 col-span-full flex flex-col gap-4 rounded-2xl border border-[rgba(154,242,199,0.14)] bg-[#151D18] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+              className="order-3 col-span-full flex flex-col gap-4 rounded-2xl border border-[rgba(154,242,199,0.14)] bg-[#191919] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
             >
               <div className="min-w-0">
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#36E6A0]">
