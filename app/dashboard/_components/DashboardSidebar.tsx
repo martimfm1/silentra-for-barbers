@@ -643,7 +643,7 @@ export function DashboardSidebar() {
           duration: motionEnabled ? 0.4 : 0,
           ease: [0.16, 1, 0.3, 1],
         }}
-        className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-white/[0.07] bg-zinc-950/80 shadow-[12px_0_48px_rgba(0,0,0,0.18)] backdrop-blur-2xl lg:flex"
+        className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-white/[0.07] bg-[#101010] shadow-[12px_0_48px_rgba(0,0,0,0.18)] lg:flex"
       >
         <div className="flex h-16 shrink-0 items-center gap-3 border-b border-white/[0.07] px-5">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-emerald-300/20 bg-emerald-400/10 text-emerald-300">
@@ -720,7 +720,7 @@ export function DashboardSidebar() {
           </nav>
         </div>
 
-        <div className="shrink-0 border-t border-white/[0.07] bg-zinc-950/35 p-3">
+        <div className="shrink-0 border-t border-white/[0.07] bg-[#101010] p-3">
           <p className="mb-2 px-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-600">
             {locale === 'en' ? 'Account & support' : 'Conta e ajuda'}
           </p>
@@ -913,7 +913,7 @@ export function DashboardSidebar() {
       <AnimatePresence>
         {moreOpen ? (
           <motion.div
-            className="pointer-events-auto fixed inset-0 z-[60] bg-zinc-950/96 backdrop-blur-2xl"
+            className="pointer-events-auto fixed inset-0 z-[60] bg-[#101010]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.15 } }}
@@ -938,7 +938,7 @@ export function DashboardSidebar() {
                   ? { duration: 0.3, ease: [0.16, 1, 0.3, 1] }
                   : { duration: 0 }
               }
-              className="pointer-events-auto absolute inset-0 flex h-[100dvh] min-h-[100svh] w-full max-w-none flex-col overflow-hidden bg-zinc-950 text-white"
+              className="pointer-events-auto absolute inset-0 flex h-[100dvh] min-h-[100svh] w-full max-w-none flex-col overflow-hidden bg-[#101010] text-white"
             >
               <div className="flex shrink-0 items-center justify-between border-b border-white/[0.08] px-5 pb-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-8 lg:px-12">
                 <div className="min-w-0">
