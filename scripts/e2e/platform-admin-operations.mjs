@@ -506,15 +506,31 @@ async function main() {
       'Reactivate a professional from the platform admin',
     );
     assert.equal(reactivateProfessional.professional?.active, true);
-    const professionalAudit = await admin
-      .from('audit_logs')
-      .select('id', { count: 'exact', head: true })
-      .eq('barbershop_id', ownerBarbershopId)
-      .eq('entity_id', firstProfessional.data.id)
-      .eq('action', 'platform.professional.updated');
+    const renameProfessional = assertStatus(
+      await adminRequest('PATCH', '/api/silentra-admin/professionals', {
+        barbershopId: ownerBarbershopId,
+        professionalId: firstProfessional.data.id,
+        name: 'Profissional E2E Renomeado ' + runId,
+      }),
+      200,
+      'Rename a professional from the platform admin',
+    );
+    assert.equal(renameProfessional.professional?.name, 'Profissional E2E Renomeado ' + runId);
+    const [renamedProfessional, professionalAudit] = await Promise.all([
+      admin.from('professionals').select('name,active').eq('id', firstProfessional.data.id).single(),
+      admin
+        .from('audit_logs')
+        .select('id', { count: 'exact', head: true })
+        .eq('barbershop_id', ownerBarbershopId)
+        .eq('entity_id', firstProfessional.data.id)
+        .eq('action', 'platform.professional.updated'),
+    ]);
+    assert.ifError(renamedProfessional.error);
     assert.ifError(professionalAudit.error);
-    assert.ok(Number(professionalAudit.count ?? 0) >= 2);
-    report('Admin deactivated and reactivated a professional with an audit trail.');
+    assert.equal(renamedProfessional.data.name, 'Profissional E2E Renomeado ' + runId);
+    assert.equal(renamedProfessional.data.active, true);
+    assert.ok(Number(professionalAudit.count ?? 0) >= 3);
+    report('Admin can rename a professional and the updated value is persisted and audited.');
 
     staffUserId = await createSyntheticAuthUser(
       staffEmail,
