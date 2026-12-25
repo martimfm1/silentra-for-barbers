@@ -406,7 +406,7 @@ export default function WaitlistPage() {
                   type="button"
                   aria-pressed={statusFilter === value}
                   onClick={() => setStatusFilter(value)}
-                  className={`min-h-10 shrink-0 rounded-xl border px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${statusFilter === value ? 'border-emerald-400/30 bg-emerald-400/[0.1] text-emerald-200' : 'border-white/10 bg-white/[0.02] text-zinc-500 hover:bg-white/[0.05] hover:text-zinc-300'}`}
+                  className={`min-h-11 shrink-0 rounded-xl border px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${statusFilter === value ? 'border-emerald-400/30 bg-emerald-400/[0.1] text-emerald-200' : 'border-white/10 bg-[#202020] text-zinc-500 hover:bg-[#202020] hover:text-zinc-300'}`}
                 >
                   {label}
                 </button>
@@ -490,7 +490,7 @@ export default function WaitlistPage() {
                           {entry.customer_name}
                         </h2>
                         <span
-                          className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold ${entry.status === 'waiting' ? 'border-amber-300/20 bg-amber-300/[0.06] text-amber-200' : entry.status === 'booked' ? 'border-emerald-300/20 bg-emerald-300/[0.06] text-emerald-200' : 'border-white/10 bg-white/[0.04] text-zinc-400'}`}
+                          className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold ${entry.status === 'waiting' ? 'border-amber-300/20 bg-amber-300/[0.06] text-amber-200' : entry.status === 'booked' ? 'border-emerald-300/20 bg-emerald-300/[0.06] text-emerald-200' : 'border-white/10 bg-[#202020] text-zinc-400'}`}
                         >
                           {statusLabel(entry.status)}
                         </span>

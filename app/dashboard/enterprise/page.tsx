@@ -193,7 +193,7 @@ type Filters = {
 const DATE_TODAY = getTodayInTimeZone('Europe/Lisbon');
 const DATE_START = addDateOnlyDays(DATE_TODAY, -29);
 const SURFACE =
-  'border-white/[0.08] bg-zinc-950/55 shadow-[0_12px_40px_rgba(0,0,0,0.12)]';
+  'border-white/[0.08] bg-[#202020]';
 
 function money(value: number, locale: string) {
   return new Intl.NumberFormat(locale === 'en' ? 'en-GB' : 'pt-PT', {
@@ -667,7 +667,7 @@ export default function EnterpriseDashboardPage() {
             </p>
             <Link
               href="/dashboard/billing"
-              className="inline-flex min-h-10 items-center rounded-xl bg-emerald-300 px-4 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-200"
+              className="inline-flex min-h-11 items-center rounded-xl bg-emerald-300 px-4 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-200"
             >
               {text('Ver plano', 'View plan')}
             </Link>
@@ -698,14 +698,14 @@ export default function EnterpriseDashboardPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/dashboard/enterprise/onboarding"
-            className="inline-flex h-9 items-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-xs font-medium text-zinc-200 transition hover:bg-[#202020]"
+            className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-xs font-medium text-zinc-200 transition hover:bg-[#202020]"
           >
             <MapPin className="size-3.5" />
             {text('Configurar organização', 'Set up organization')}
           </Link>
           <Link
             href="/dashboard/enterprise/commissions"
-            className="inline-flex h-9 items-center gap-2 rounded-xl border border-emerald-300/20 bg-emerald-300/[0.08] px-3 text-xs font-medium text-emerald-100 transition hover:bg-emerald-300/[0.14]"
+            className="inline-flex h-11 items-center gap-2 rounded-xl border border-emerald-300/20 bg-emerald-300/[0.08] px-3 text-xs font-medium text-emerald-100 transition hover:bg-emerald-300/[0.14]"
           >
             <Wallet className="size-3.5" />
             {text('Comissões', 'Commissions')}
@@ -724,7 +724,7 @@ export default function EnterpriseDashboardPage() {
                   'Exportar relatório em ' + format.toUpperCase(),
                   'Export report as ' + format.toUpperCase(),
                 )}
-                className="inline-flex h-9 items-center rounded-xl border border-white/10 bg-[#202020] px-2.5 text-[11px] font-medium text-zinc-300 transition hover:bg-[#202020] hover:text-white"
+                className="inline-flex h-11 items-center rounded-xl border border-white/10 bg-[#202020] px-2.5 text-[11px] font-medium text-zinc-300 transition hover:bg-[#202020] hover:text-white"
               >
                 {format.toUpperCase()}
               </a>
@@ -736,7 +736,7 @@ export default function EnterpriseDashboardPage() {
             size="sm"
             disabled={loading}
             onClick={() => void load()}
-            className="h-9 border-white/10 bg-[#202020] text-zinc-300 hover:bg-[#202020] hover:text-white"
+            className="h-11 border-white/10 bg-[#202020] text-zinc-300 hover:bg-[#202020] hover:text-white"
           >
             <RefreshCw
               className={cn('mr-2 size-3.5', loading && 'animate-spin')}
@@ -773,7 +773,7 @@ export default function EnterpriseDashboardPage() {
                 value={draftFrom}
                 max={draftTo}
                 onChange={(event) => setDraftFrom(event.target.value)}
-                className="h-10 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none ring-emerald-300/30 focus:ring-2"
+                className="h-11 w-full rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none ring-emerald-300/30 focus:ring-2"
               />
             </label>
             <label className="min-w-0 space-y-1.5 text-xs text-zinc-400">
@@ -784,7 +784,7 @@ export default function EnterpriseDashboardPage() {
                 min={draftFrom}
                 max={DATE_TODAY}
                 onChange={(event) => setDraftTo(event.target.value)}
-                className="h-10 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none ring-emerald-300/30 focus:ring-2"
+                className="h-11 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none ring-emerald-300/30 focus:ring-2"
               />
             </label>
             <div className="flex items-end">
@@ -794,7 +794,7 @@ export default function EnterpriseDashboardPage() {
                   !rangeValid ||
                   (draftFrom === filters.from && draftTo === filters.to)
                 }
-                className="h-10 w-full bg-emerald-300 font-semibold text-zinc-950 hover:bg-emerald-200 disabled:bg-[#202020] disabled:text-zinc-500 lg:w-auto"
+                className="h-11 w-full bg-emerald-300 font-semibold text-zinc-950 hover:bg-emerald-200 disabled:bg-[#202020] disabled:text-zinc-500 lg:w-auto"
               >
                 {text('Aplicar período', 'Apply period')}
               </Button>
@@ -868,7 +868,7 @@ export default function EnterpriseDashboardPage() {
                 onChange={(event) =>
                   updateFilters({ professionalId: event.target.value })
                 }
-                className="h-10 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none ring-emerald-300/30 focus:ring-2"
+                className="h-11 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none ring-emerald-300/30 focus:ring-2"
               >
                 <option value="">
                   {text('Toda a equipa', 'All professionals')}
@@ -899,7 +899,7 @@ export default function EnterpriseDashboardPage() {
                 onChange={(event) =>
                   updateFilters({ serviceId: event.target.value })
                 }
-                className="h-10 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none ring-emerald-300/30 focus:ring-2"
+                className="h-11 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none ring-emerald-300/30 focus:ring-2"
               >
                 <option value="">
                   {text('Todos os serviços', 'All services')}

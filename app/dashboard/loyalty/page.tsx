@@ -478,7 +478,7 @@ export default function LoyaltyPage() {
             variant="outline"
             onClick={() => void load()}
             disabled={loading}
-            className="min-h-10 shrink-0"
+            className="min-h-11 shrink-0"
             aria-label={t('loyaltyPage.refresh')}
           >
             <RefreshCw
@@ -521,7 +521,7 @@ export default function LoyaltyPage() {
           </Link>
           <Link
             href="/dashboard/loyalty/points"
-            className="group flex min-h-24 items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.025] p-4 transition hover:border-white/20 hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="group flex min-h-24 items-center gap-4 rounded-2xl border border-white/10 bg-[#202020] p-4 transition hover:border-white/20 hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <Sparkles className="size-5" aria-hidden="true" />
@@ -565,7 +565,7 @@ export default function LoyaltyPage() {
               </span>
             </CardHeader>
             <CardContent className="space-y-5">
-              <div className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.025] p-4">
+              <div className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-[#202020] p-4">
                 <div className="min-w-0">
                   <p className="text-sm font-medium">
                     {t('loyaltyPage.active')}
@@ -669,7 +669,7 @@ export default function LoyaltyPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="grid grid-cols-2 gap-3">
-              <div className="rounded-xl border border-white/10 bg-white/[0.025] p-4">
+              <div className="rounded-xl border border-white/10 bg-[#202020] p-4">
                 <p className="text-xs text-muted-foreground">
                   {t('loyaltyPage.baseConversion')}
                 </p>
@@ -680,7 +680,7 @@ export default function LoyaltyPage() {
                   </span>
                 </p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-white/[0.025] p-4">
+              <div className="rounded-xl border border-white/10 bg-[#202020] p-4">
                 <p className="text-xs text-muted-foreground">
                   {t('loyaltyPage.activeRewardsLabel')}
                 </p>
@@ -688,7 +688,7 @@ export default function LoyaltyPage() {
                   {activeRewards.length}
                 </p>
               </div>
-              <div className="col-span-2 rounded-xl border border-white/10 bg-white/[0.025] p-4">
+              <div className="col-span-2 rounded-xl border border-white/10 bg-[#202020] p-4">
                 <p className="text-xs text-muted-foreground">
                   {t('loyaltyPage.welcomePointsLabel')}
                 </p>

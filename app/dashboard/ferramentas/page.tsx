@@ -194,7 +194,7 @@ function ToolCard({
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="flex min-h-10 min-w-0 items-center gap-2 rounded-xl border border-white/[.07] bg-[#202020] px-3 py-2 text-xs font-medium text-zinc-400 transition-colors hover:border-sky-300/20 hover:bg-sky-300/[.05] hover:text-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                  className="flex min-h-11 min-w-0 items-center gap-2 rounded-xl border border-white/[.07] bg-[#202020] px-3 py-2 text-xs font-medium text-zinc-400 transition-colors hover:border-white/15 hover:bg-[#292929] hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                 >
                   <SubIcon
                     className="size-3.5 shrink-0 text-zinc-500"
@@ -625,7 +625,7 @@ export default function ToolsGrowthPage() {
                     <span className="text-[10px] font-semibold tracking-[.16em] text-zinc-600">
                       {item.step}
                     </span>
-                    <span className="flex size-9 items-center justify-center rounded-xl border border-amber-300/15 bg-amber-300/[.06] text-amber-200">
+                    <span className="flex size-9 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-300">
                       <Icon className="size-4" aria-hidden="true" />
                     </span>
                   </div>
@@ -637,7 +637,7 @@ export default function ToolsGrowthPage() {
                   </p>
                   <Link
                     href={item.href}
-                    className="mt-4 inline-flex min-h-10 items-center gap-2 border-t border-white/[.07] pt-3 text-xs font-semibold text-zinc-300 transition-colors hover:text-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                    className="mt-4 inline-flex min-h-11 items-center gap-2 border-t border-white/[.07] pt-3 text-xs font-semibold text-zinc-300 transition-colors hover:text-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                   >
                     {item.action}
                     <ArrowRight className="size-3.5" aria-hidden="true" />
