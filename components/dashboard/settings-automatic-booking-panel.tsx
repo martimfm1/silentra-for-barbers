@@ -88,7 +88,7 @@ export function SettingsAutomaticBookingPanel({
   if (planLoading || loading) {
     return (
       <div
-        className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.02] p-5"
+        className="space-y-4 rounded-2xl border border-white/10 bg-[#191919] p-5"
         role="status"
         aria-busy="true"
       >
@@ -102,7 +102,7 @@ export function SettingsAutomaticBookingPanel({
 
   return (
     <div className="space-y-3">
-      <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+      <div className="rounded-2xl border border-white/10 bg-[#191919] p-4">
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
@@ -111,7 +111,7 @@ export function SettingsAutomaticBookingPanel({
               </p>
               <FeaturePlanBadge feature="automated_reminders" />
             </div>
-            <p className="mt-1 text-xs leading-5 text-zinc-500">
+            <p className="mt-1 text-xs leading-5 text-zinc-400">
               {t('automaticBookingSettings.autoRemindersDescription')}
             </p>
           </div>
@@ -124,7 +124,7 @@ export function SettingsAutomaticBookingPanel({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+      <div className="rounded-2xl border border-white/10 bg-[#191919] p-4">
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
@@ -133,7 +133,7 @@ export function SettingsAutomaticBookingPanel({
               </p>
               <FeaturePlanBadge feature="automated_reminders" />
             </div>
-            <p className="mt-1 text-xs leading-5 text-zinc-500">
+            <p className="mt-1 text-xs leading-5 text-zinc-400">
               {t('automaticBookingSettings.autoConfirmDescription')}
             </p>
           </div>
@@ -146,7 +146,7 @@ export function SettingsAutomaticBookingPanel({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+      <div className="rounded-2xl border border-white/10 bg-[#191919] p-4">
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
@@ -155,7 +155,7 @@ export function SettingsAutomaticBookingPanel({
               </p>
               <FeaturePlanBadge feature="automated_reminders" />
             </div>
-            <p className="mt-1 text-xs leading-5 text-zinc-500">
+            <p className="mt-1 text-xs leading-5 text-zinc-400">
               {t('automaticBookingSettings.autoCompleteDescription')}
             </p>
           </div>
@@ -169,7 +169,7 @@ export function SettingsAutomaticBookingPanel({
       </div>
 
       {!eligible && (
-        <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
           <FeaturePlanBadge feature="automated_reminders" />
           <p>{t('automaticBookingSettings.upgradeHint')}</p>
         </div>
