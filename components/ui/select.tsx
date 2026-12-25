@@ -51,10 +51,10 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "group/select flex w-full min-w-0 max-w-full items-center justify-between gap-2 border border-white/10 bg-white/[0.035] font-medium text-foreground shadow-sm transition-[color,background-color,border-color,box-shadow] duration-100 ease-out outline-none hover:border-white/15 hover:bg-white/[0.055] focus-visible:border-emerald-300/60 focus-visible:ring-4 focus-visible:ring-emerald-300/10 data-[state=open]:border-emerald-300/50 data-[state=open]:bg-white/[0.06] data-[state=open]:shadow-[0_0_0_3px_rgba(52,211,153,0.08)] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:flex-1 *:data-[slot=select-value]:truncate *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "group/select flex w-full min-w-0 max-w-full items-center justify-between gap-2 border border-border bg-input font-medium text-foreground shadow-sm transition-[color,background-color,border-color,box-shadow] duration-100 ease-out outline-none hover:border-[var(--border-strong)] hover:bg-white/[0.045] focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 data-[state=open]:border-primary/60 data-[state=open]:bg-white/[0.05] data-[state=open]:shadow-[0_0_0_3px_rgba(92,214,168,0.12)] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:flex-1 *:data-[slot=select-value]:truncate *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         size === 'sm'
-          ? 'h-10 min-h-10 rounded-lg px-3 text-sm'
-          : 'h-11 min-h-11 rounded-xl px-3.5 text-sm',
+          ? 'h-11 min-h-11 rounded-[var(--silentra-radius-control)] px-3 text-sm'
+          : 'h-11 min-h-11 rounded-[var(--silentra-radius-control)] px-3.5 text-sm',
         className,
       )}
       {...props}
@@ -130,14 +130,14 @@ function SelectItem({
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "relative flex min-h-10 w-full cursor-default items-center gap-2 rounded-xl py-2 pr-9 pl-3 text-[13px] leading-5 font-medium outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+        "relative flex min-h-11 w-full cursor-default items-center gap-2 rounded-xl py-2 pr-9 pl-3 text-[13px] leading-5 font-medium outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
         className,
       )}
       {...props}
     >
       <span className="pointer-events-none absolute right-2 top-1/2 flex size-4 -translate-y-1/2 items-center justify-center">
         <SelectPrimitive.ItemIndicator>
-          <IconCheck className="pointer-events-none size-4 text-emerald-300" />
+          <IconCheck className="pointer-events-none size-4 text-primary" />
         </SelectPrimitive.ItemIndicator>
       </span>
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
