@@ -21,6 +21,7 @@ const [
   migrationCatalog,
   migrationHardening,
   migrationOffer,
+  migrationAuthLookup,
   publicPlanCatalogRoute,
   pricingSection,
   planComparison,
@@ -44,6 +45,7 @@ const [
   readFile('supabase/migrations/20261225180000_silentra_admin_plan_catalog_and_assisted_provisioning.sql', 'utf8'),
   readFile('supabase/migrations/20261225183000_silentra_admin_provisioning_and_plan_assignment_hardening.sql', 'utf8'),
   readFile('supabase/migrations/20261225184000_admin_provisioning_catalog_offer_wrapper.sql', 'utf8'),
+  readFile('supabase/migrations/20261225190000_platform_admin_auth_user_lookup.sql', 'utf8'),
 ]);
 
 assert.match(commandCenter, /PlanCatalogAdmin/);
@@ -118,6 +120,16 @@ assert.match(provisioningRoute, /existingRole/);
 assert.match(migrationHardening, /OWNER_ROLE_NOT_ELIGIBLE/);
 assert.match(migrationHardening, /lower\(coalesce\(v_owner\.role,'client'\)\) not in \('client','owner'\)/);
 assert.match(provisioningRoute, /accountMode/);
+assert.match(provisioningRoute, /platform_admin_find_auth_user_by_email/);
+assert.match(provisioningRoute, /accountRecoveredFromAuth/);
+assert.match(provisioningRoute, /export const GET/);
+assert.match(provisioningRoute, /getAuthCallbackUrl\(request\)/);
+assert.match(provisioningAdmin, /Verificar/);
+assert.match(provisioningAdmin, /auth_without_profile/);
+assert.match(migrationAuthLookup, /auth\.users/);
+assert.match(migrationAuthLookup, /SECURITY DEFINER/);
+assert.match(migrationAuthLookup, /REVOKE ALL/);
+assert.match(migrationAuthLookup, /GRANT EXECUTE/);
 assert.match(planAssignmentRoute, /set_barbershop_plan_catalog_assignment/);
 assert.match(planAssignmentRoute, /actor_id: user\.id/);
 assert.match(planAssignmentRoute, /actor_type: 'admin'/);
@@ -147,6 +159,7 @@ for (const requirement of [
   'platform_plan_get_limit',
   'barbershop_plan_assignments',
   'plan_catalog_id',
+  'platform_admin_find_auth_user_by_email',
 ]) {
   assert.ok(migrationCatalog.includes(requirement), 'Missing admin catalogue schema: ' + requirement);
 }

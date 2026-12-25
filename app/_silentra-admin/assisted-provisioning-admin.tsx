@@ -21,6 +21,8 @@ type ProvisionResult = {
   plan: Tier;
   serviceId: string | null;
   invitationSent: boolean;
+  accountEmailConfirmed: boolean;
+  accountRecoveredFromAuth: boolean;
   message: string;
 };
 
@@ -43,6 +45,14 @@ export default function AssistedProvisioningAdmin() {
   const [plans, setPlans] = useState<Plan[]>([]);
   const [loadingPlans, setLoadingPlans] = useState(true);
   const [accountMode, setAccountMode] = useState<'create'|'existing'>('create');
+  const [accountLookup, setAccountLookup] = useState<{
+    status: 'new_account' | 'existing_profile' | 'auth_without_profile' | 'already_linked' | 'not_eligible' | 'ambiguous';
+    recommendedMode: 'create' | 'existing' | null;
+    canProvision: boolean;
+    emailConfirmed?: boolean;
+    message: string;
+  } | null>(null);
+  const [checkingAccount, setCheckingAccount] = useState(false);
   const [ownerName, setOwnerName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -92,6 +102,33 @@ export default function AssistedProvisioningAdmin() {
     setServiceDuration('30');
     setResult(null);
     setError(null);
+    setAccountLookup(null);
+  }
+
+  async function checkAccount() {
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalizedEmail)) {
+      setError('Indica primeiro um email válido.');
+      return;
+    }
+    setCheckingAccount(true);
+    setError(null);
+    setAccountLookup(null);
+    try {
+      const response = await fetch(
+        '/api/silentra-admin/provisioning?email=' + encodeURIComponent(normalizedEmail),
+        { cache: 'no-store' },
+      );
+      const data = await parseResponse(response) as typeof accountLookup;
+      if (!data) throw new Error('Não foi possível verificar esta conta.');
+      setAccountLookup(data);
+      if (data.recommendedMode) setAccountMode(data.recommendedMode);
+      if (!data.canProvision) setError(data.message);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Não foi possível verificar esta conta.');
+    } finally {
+      setCheckingAccount(false);
+    }
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -133,10 +170,16 @@ export default function AssistedProvisioningAdmin() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-emerald-300">Onboarding assistido</p>
-        <h2 className="mt-1 text-2xl font-semibold tracking-tight text-white">Criar cliente e barbearia</h2>
-        <p className={muted + ' mt-2 max-w-3xl'}>Tu recolhes apenas os dados essenciais, a Silentra cria a estrutura e envia o convite para o cliente definir a palavra-passe e entrar diretamente na plataforma.</p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-emerald-300">Onboarding assistido</p>
+          <h2 className="mt-1 text-2xl font-semibold tracking-tight text-white">Criar cliente e barbearia</h2>
+          <p className={muted + ' mt-2 max-w-3xl'}>Recolhe os dados essenciais, escolhe a oferta e deixa a Silentra criar a conta, a barbearia e o primeiro serviço. O cliente só precisa de ativar o acesso.</p>
+        </div>
+        <div className="rounded-xl border border-white/[.08] bg-[#191919] px-3 py-2 text-[10px] text-zinc-500">
+          <span className="font-semibold text-zinc-300">Sem passwords partilhadas</span>
+          <span className="mt-1 block">O cliente define a sua própria palavra-passe.</span>
+        </div>
       </div>
 
       {result ? (
@@ -152,7 +195,7 @@ export default function AssistedProvisioningAdmin() {
           </div>
           <div className="grid gap-3 p-5 sm:grid-cols-2">
             <div className="rounded-xl border border-white/[.07] bg-[#101010] p-3"><p className={muted}>Endereço público</p><p className="mt-1 break-all text-sm font-medium text-zinc-100">/barbershops/{result.slug}</p><a href={'/barbershops/' + result.slug} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-9 items-center gap-2 text-xs font-semibold text-emerald-300 hover:text-emerald-200">Abrir perfil <ExternalLink className="size-3.5"/></a></div>
-            <div className="rounded-xl border border-white/[.07] bg-[#101010] p-3"><p className={muted}>Acesso do proprietário</p><p className="mt-1 text-sm font-medium text-zinc-100">{email}</p><p className="mt-2 text-xs text-zinc-500">{result.invitationSent ? 'Convite de ativação enviado por email.' : 'Conta existente associada. O cliente pode entrar com as credenciais atuais.'}</p></div>
+            <div className="rounded-xl border border-white/[.07] bg-[#101010] p-3"><p className={muted}>Acesso do proprietário</p><p className="mt-1 text-sm font-medium text-zinc-100">{email}</p><p className="mt-2 text-xs text-zinc-500">{result.invitationSent ? 'Convite de ativação enviado por email.' : result.accountEmailConfirmed ? 'Conta existente associada. O cliente pode entrar com as credenciais atuais.' : 'Conta recuperada e associada. O email ainda precisa de ser confirmado pelo cliente.'}</p></div>
             <div className="rounded-xl border border-white/[.07] bg-[#101010] p-3"><p className={muted}>Perfil de acesso</p><p className="mt-1 text-sm font-medium text-zinc-100">{tierName[result.plan]}</p></div>
             <div className="rounded-xl border border-white/[.07] bg-[#101010] p-3"><p className={muted}>Identificadores internos</p><p className="mt-1 break-all text-[10px] text-zinc-500">Barbearia: {result.barbershopId}</p><p className="mt-1 break-all text-[10px] text-zinc-500">Proprietário: {result.ownerUserId}</p></div>
           </div>
@@ -178,7 +221,21 @@ export default function AssistedProvisioningAdmin() {
               </div>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <label className="space-y-1.5"><span className={muted}>Nome do proprietário *</span><input required maxLength={120} className={field} value={ownerName} onChange={(e) => setOwnerName(e.target.value)} placeholder="Nome completo"/></label>
-                <label className="space-y-1.5"><span className={muted}>Email de acesso *</span><input required type="email" maxLength={254} className={field} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="cliente@email.pt"/></label>
+                <div className="space-y-1.5">
+                  <span className={muted}>Email de acesso *</span>
+                  <div className="flex gap-2">
+                    <input required type="email" maxLength={254} className={field} value={email} onChange={(e) => { setEmail(e.target.value); setAccountLookup(null); }} placeholder="cliente@email.pt"/>
+                    <button type="button" onClick={() => void checkAccount()} disabled={checkingAccount || !email.trim()} className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#202020] px-3 text-xs font-semibold text-zinc-200 hover:bg-[#292929] disabled:opacity-50">
+                      {checkingAccount ? 'A verificar…' : 'Verificar'}
+                    </button>
+                  </div>
+                  {accountLookup ? (
+                    <p role="status" className={'rounded-lg border px-3 py-2 text-[11px] leading-5 ' + (accountLookup.canProvision ? 'border-emerald-400/15 bg-emerald-400/[.04] text-emerald-100' : 'border-amber-400/20 bg-amber-400/[.04] text-amber-100')}>
+                      {accountLookup.message}
+                      {accountLookup.recommendedMode === 'existing' ? ' A opção “Associar conta existente” foi selecionada.' : accountLookup.recommendedMode === 'create' ? ' A opção “Criar conta” foi selecionada.' : ''}
+                    </p>
+                  ) : null}
+                </div>
                 <label className="space-y-1.5 sm:col-span-2"><span className={muted}>Telefone de contacto</span><input maxLength={40} className={field} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+351…"/></label>
               </div>
             </section>
@@ -209,7 +266,7 @@ export default function AssistedProvisioningAdmin() {
               </div>
             </section>
             <section className={surface + ' p-4 sm:p-5'}>
-              <div className="flex items-start gap-2"><Mail className="mt-0.5 size-4 text-emerald-300"/><div><h3 className="text-sm font-semibold text-zinc-100">O que acontece a seguir?</h3><p className={muted + ' mt-1'}>Ao confirmar, a Silentra cria a barbearia, associa o proprietário como responsável e envia-lhe um convite de acesso. Não criamos nem definimos uma palavra-passe em nome do cliente.</p></div></div>
+              <div className="flex items-start gap-2"><Mail className="mt-0.5 size-4 text-emerald-300"/><div><h3 className="text-sm font-semibold text-zinc-100">O que acontece a seguir?</h3><p className={muted + ' mt-1'}>{accountMode === 'create' ? 'A Silentra cria a conta e a barbearia, associa o proprietário e envia o convite de ativação. O cliente define a própria palavra-passe.' : 'A Silentra associa a conta existente e cria a barbearia. As credenciais e a confirmação de email existentes são preservadas.'}</p></div></div>
             </section>
             {error ? <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/[.06] p-3 text-xs text-rose-200">{error}</p> : null}
             <button type="submit" disabled={saving || loadingPlans || !selectedPlan} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010] hover:bg-[#9AF2C7] disabled:cursor-not-allowed disabled:opacity-50">{saving ? 'A criar conta e barbearia…' : 'Criar cliente e enviar convite'}</button>

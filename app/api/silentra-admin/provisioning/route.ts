@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
 import { requirePlatformAdmin } from '@/lib/internal/platform-admin';
 import { assertSameOrigin } from '@/services/billing/http';
+import { getAuthCallbackUrl } from '@/lib/auth/email-confirmation';
 
 export const runtime = 'nodejs';
 
@@ -13,6 +14,89 @@ function json(body: unknown, status = 200) {
 }
 function text(value: unknown, max: number) {
   return typeof value === 'string' ? value.trim().slice(0, max) : '';
+}
+
+async function GET__unobserved(request: Request) {
+  try {
+    const { admin } = await requirePlatformAdmin();
+    const email = new URL(request.url).searchParams.get('email')?.trim().toLowerCase() ?? '';
+    if (!EMAIL_RE.test(email) || email.length > 254)
+      return json({ error: 'Indica um email válido.' }, 400);
+
+    const [profileResult, authResult] = await Promise.all([
+      admin
+        .from('users')
+        .select('id,barbershop_id,role')
+        .ilike('email', email)
+        .maybeSingle(),
+      admin.rpc('platform_admin_find_auth_user_by_email', {
+        p_email: email,
+      }),
+    ]);
+    if (profileResult.error) throw profileResult.error;
+    if (authResult.error) throw authResult.error;
+
+    const authMatches = Array.isArray(authResult.data) ? authResult.data : [];
+    if (authMatches.length > 1)
+      return json({
+        status: 'ambiguous',
+        recommendedMode: null,
+        canProvision: false,
+        message: 'Foram encontradas várias contas de autenticação para este email. É necessária uma revisão manual.',
+      });
+
+    const authAccount = authMatches[0] as {
+      user_id: string;
+      email_confirmed_at: string | null;
+    } | undefined;
+    const profile = profileResult.data;
+
+    if (profile?.barbershop_id)
+      return json({
+        status: 'already_linked',
+        recommendedMode: null,
+        canProvision: false,
+        message: 'Esta conta já está associada a uma barbearia.',
+      });
+    if (profile && !['client', 'owner'].includes(String(profile.role ?? '').toLowerCase()))
+      return json({
+        status: 'not_eligible',
+        recommendedMode: null,
+        canProvision: false,
+        message: 'A conta existe, mas tem uma função de equipa ou administração e não pode ser convertida num proprietário.',
+      });
+    if (profile)
+      return json({
+        status: 'existing_profile',
+        recommendedMode: 'existing',
+        canProvision: true,
+        emailConfirmed: Boolean(authAccount?.email_confirmed_at),
+        message: 'Conta Silentra encontrada e sem barbearia associada. Podes ligá-la à nova organização.',
+      });
+    if (authAccount)
+      return json({
+        status: 'auth_without_profile',
+        recommendedMode: 'existing',
+        canProvision: true,
+        emailConfirmed: Boolean(authAccount.email_confirmed_at),
+        message: authAccount.email_confirmed_at
+          ? 'Conta de autenticação encontrada sem perfil Silentra. A criação vai recuperar o perfil e associá-lo à barbearia.'
+          : 'Foi encontrada uma conta por confirmar sem perfil Silentra. A criação vai recuperar o perfil; o cliente terá de concluir a confirmação do email.',
+      });
+
+    return json({
+      status: 'new_account',
+      recommendedMode: 'create',
+      canProvision: true,
+      emailConfirmed: false,
+      message: 'Não existe conta com este email. Será criada e receberá um convite para ativar o acesso.',
+    });
+  } catch (error) {
+    if (error instanceof Error && error.name === 'PlatformAdminError')
+      return json({ error: 'Not found' }, 404);
+    console.error('[SILENTRA_ADMIN_PROVISIONING_LOOKUP]', error);
+    return json({ error: 'Não foi possível verificar a conta.' }, 500);
+  }
 }
 
 async function POST__unobserved(request: Request) {
@@ -76,12 +160,29 @@ async function POST__unobserved(request: Request) {
     let ownerUserId: string;
     let invitationSent = false;
 
-    const { data: existingProfile, error: profileError } = await admin
-      .from('users')
-      .select('id,barbershop_id,email,role')
-      .ilike('email', email)
-      .maybeSingle();
-    if (profileError) throw profileError;
+    const [profileResult, authResult] = await Promise.all([
+      admin
+        .from('users')
+        .select('id,barbershop_id,email,role')
+        .ilike('email', email)
+        .maybeSingle(),
+      admin.rpc('platform_admin_find_auth_user_by_email', {
+        p_email: email,
+      }),
+    ]);
+    if (profileResult.error) throw profileResult.error;
+    if (authResult.error) throw authResult.error;
+    const existingProfile = profileResult.data;
+    const authMatches = Array.isArray(authResult.data) ? authResult.data : [];
+    if (authMatches.length > 1)
+      return json({ error: 'Foram encontradas várias contas de autenticação para este email. É necessária uma revisão manual.', code: 'ACCOUNT_LOOKUP_AMBIGUOUS' }, 409);
+    const authAccount = authMatches[0] as {
+      user_id: string;
+      email_confirmed_at: string | null;
+    } | undefined;
+
+    let accountEmailConfirmed = Boolean(authAccount?.email_confirmed_at);
+    let accountRecoveredFromAuth = false;
 
     if (existingProfile) {
       if (accountMode !== 'existing') {
@@ -104,6 +205,15 @@ async function POST__unobserved(request: Request) {
         }, 409);
       }
       ownerUserId = existingProfile.id;
+    } else if (authAccount) {
+      if (accountMode !== 'existing') {
+        return json({
+          error: 'Já existe uma conta de autenticação com este email, mas o perfil Silentra ainda não foi criado. Verifica o email e escolhe “Associar conta existente” para recuperar a conta.',
+          code: 'AUTH_ACCOUNT_WITHOUT_PROFILE',
+        }, 409);
+      }
+      ownerUserId = authAccount.user_id;
+      accountRecoveredFromAuth = true;
     } else {
       if (accountMode === 'existing') {
         return json({
@@ -117,6 +227,7 @@ async function POST__unobserved(request: Request) {
           name_complete: ownerName,
           num_phone: phone || '',
         },
+        redirectTo: getAuthCallbackUrl(request),
       });
       if (inviteError || !invite.user) {
         const message = inviteError?.message ?? 'Não foi possível criar a conta.';
@@ -133,6 +244,7 @@ async function POST__unobserved(request: Request) {
       invitedUserId = ownerUserId;
       didCreateAuthUser = true;
       invitationSent = true;
+      accountEmailConfirmed = false;
     }
 
     const { data: provisioned, error: provisionError } = await admin.rpc(
@@ -179,9 +291,13 @@ async function POST__unobserved(request: Request) {
       plan: provisioned.plan,
       serviceId: provisioned.service_id ?? null,
       invitationSent,
+      accountEmailConfirmed,
+      accountRecoveredFromAuth,
       message: invitationSent
         ? 'Barbearia criada e convite enviado ao proprietário.'
-        : 'A conta existente foi associada à nova barbearia.',
+        : accountRecoveredFromAuth
+          ? 'A conta de autenticação existente foi recuperada e associada à barbearia.'
+          : 'A conta existente foi associada à nova barbearia.',
     }, 201);
   } catch (error) {
     if (invitedUserId && didCreateAuthUser) {
@@ -200,4 +316,5 @@ async function POST__unobserved(request: Request) {
   }
 }
 
+export const GET = withApiObservability('/api/silentra-admin/provisioning', GET__unobserved);
 export const POST = withApiObservability('/api/silentra-admin/provisioning', POST__unobserved);
