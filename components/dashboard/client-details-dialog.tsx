@@ -833,7 +833,7 @@ export function ClientDetailsDialog({
                                   ? `Remover etiqueta ${tag.name}`
                                   : `Remove tag ${tag.name}`
                               }
-                              className="rounded-full p-0.5 text-blue-200/70 hover:bg-[#292929] hover:text-white"
+                              className="grid size-11 shrink-0 -mr-2 place-items-center rounded-full text-zinc-400 hover:bg-[#292929] hover:text-white"
                             >
                               ×
                             </button>
