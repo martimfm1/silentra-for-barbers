@@ -199,7 +199,7 @@ export function CustomerBookingPreferences() {
         </label>
       </div>
 
-      <div className="rounded-xl border border-white/10 bg-black/20 p-3">
+      <div className="rounded-xl border border-white/10 bg-[#151515] p-3">
         <p className="text-sm font-semibold text-zinc-300">Email da conta</p>
         <p className="mt-1 break-all text-base text-zinc-100">
           {preferences.email || 'Não disponível'}

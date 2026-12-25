@@ -788,7 +788,7 @@ function CustomerInspirationBoard({ en }: { en: boolean }) {
           {photos.map((photo) => (
             <article
               key={photo.id}
-              className="group relative overflow-hidden rounded-xl border border-white/10 bg-black/20"
+              className="group relative overflow-hidden rounded-xl border border-white/10 bg-[#151515]"
             >
               <div className="relative aspect-[4/5]">
                 <Image

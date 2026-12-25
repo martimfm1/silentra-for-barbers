@@ -572,7 +572,7 @@ export function CustomerExperiencePanel() {
         className={`min-w-0 rounded-2xl border border-white/10 bg-[#202020] p-4 shadow-none  sm:p-5 ${appInstalled ? 'lg:col-span-2' : ''}`}
       >
         <div className="flex items-start gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-sky-300/[0.08] text-sky-100">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-emerald-200">
             {subscribed ? (
               <BellRing className="size-5" aria-hidden="true" />
             ) : (

@@ -193,8 +193,10 @@ for (const [name, source] of [
   ['customer loyalty summary', customerLoyaltySummary],
   ['customer bookings', customerBookingsPage],
 ]) {
+  // A black translucent layer is allowed only as the functional modal scrim.
+  const sourceWithoutModalScrim = source.replaceAll('bg-black/70', '');
   assert.doesNotMatch(
-    source,
+    sourceWithoutModalScrim,
     /glassmorphism|backdrop-blur|bg-gradient|bg-zinc-950|bg-zinc-900\/|bg-white\/|bg-black\/|text-zinc-500|text-zinc-600|text-zinc-700/,
     `${name} must use solid surfaces and readable secondary text`,
   );

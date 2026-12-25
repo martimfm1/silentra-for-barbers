@@ -163,11 +163,11 @@ function CustomerBookingTabButton({
   const activeClasses =
     tone === 'emerald'
       ? 'bg-emerald-200 text-zinc-950 shadow'
-      : 'bg-sky-200 text-zinc-950 shadow';
+      : 'bg-[#36E6A0] text-[#101010] shadow-none';
   const focusClasses =
     tone === 'emerald'
       ? 'focus-visible:ring-emerald-200/40'
-      : 'focus-visible:ring-sky-200/40';
+      : 'focus-visible:ring-emerald-400/40';
 
   return (
     <button
