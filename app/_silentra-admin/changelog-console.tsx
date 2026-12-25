@@ -284,7 +284,7 @@ export default function ChangelogConsole() {
             type="button"
             onClick={() => void importGithub()}
             disabled={importing}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-xs font-semibold text-zinc-200 hover:bg-[#292929] disabled:opacity-50"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-xs font-semibold text-zinc-200 hover:bg-[#292929] disabled:opacity-50"
           >
             <GitBranch className="size-4" />
             {importing ? 'A importar…' : 'Importar do GitHub'}
@@ -344,7 +344,7 @@ export default function ChangelogConsole() {
             <button
               type="button"
               onClick={newEntry}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-white px-3 text-xs font-semibold text-zinc-950"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-white px-3 text-xs font-semibold text-zinc-950"
             >
               <Plus className="size-3.5" /> Nova
             </button>
@@ -352,7 +352,7 @@ export default function ChangelogConsole() {
           <button
             type="button"
             onClick={() => void load()}
-            className="mt-3 inline-flex min-h-9 items-center gap-2 text-xs text-zinc-400 hover:text-white"
+            className="mt-3 inline-flex min-h-11 items-center gap-2 text-xs text-zinc-400 hover:text-white"
           >
             <RefreshCw
               className={`size-3.5 ${loading ? 'animate-spin' : ''}`}
@@ -428,7 +428,7 @@ export default function ChangelogConsole() {
                 value={draft.title_pt}
                 onChange={(e) => set('title_pt', e.target.value)}
                 maxLength={140}
-                className="h-10 w-full rounded-lg border border-white/10 bg-[#101010] px-3 text-xs text-white outline-none focus:border-emerald-400/30"
+                className="h-11 w-full rounded-lg border border-white/10 bg-[#101010] px-3 text-xs text-white outline-none focus:border-emerald-400/30"
               />
             </label>
             <label className="space-y-1.5">
@@ -437,7 +437,7 @@ export default function ChangelogConsole() {
                 value={draft.title_en ?? ''}
                 onChange={(e) => set('title_en', e.target.value)}
                 maxLength={140}
-                className="h-10 w-full rounded-lg border border-white/10 bg-[#101010] px-3 text-xs text-white outline-none focus:border-emerald-400/30"
+                className="h-11 w-full rounded-lg border border-white/10 bg-[#101010] px-3 text-xs text-white outline-none focus:border-emerald-400/30"
               />
             </label>
             <label className="space-y-1.5 sm:col-span-2">
@@ -489,7 +489,7 @@ export default function ChangelogConsole() {
               <select
                 value={draft.category}
                 onChange={(e) => set('category', e.target.value as Category)}
-                className="h-10 w-full rounded-lg border border-white/10 bg-[#151519] px-3 text-xs text-white"
+                className="h-11 w-full rounded-lg border border-white/10 bg-[#151519] px-3 text-xs text-white"
               >
                 {Object.entries(categoryLabels).map(([key, label]) => (
                   <option key={key} value={key}>
@@ -506,7 +506,7 @@ export default function ChangelogConsole() {
                 value={draft.slug}
                 onChange={(e) => set('slug', e.target.value)}
                 placeholder="gerado-a-partir-do-titulo"
-                className="h-10 w-full rounded-lg border border-white/10 bg-[#101010] px-3 text-xs text-white outline-none focus:border-emerald-400/30"
+                className="h-11 w-full rounded-lg border border-white/10 bg-[#101010] px-3 text-xs text-white outline-none focus:border-emerald-400/30"
               />
             </label>
             <p className="text-[10px] leading-5 text-zinc-400 sm:col-span-2">
@@ -539,11 +539,11 @@ export default function ChangelogConsole() {
                       : null,
                   )
                 }
-                className="h-10 w-full rounded-lg border border-white/10 bg-[#101010] px-3 text-xs text-white outline-none focus:border-emerald-400/30"
+                className="h-11 w-full rounded-lg border border-white/10 bg-[#101010] px-3 text-xs text-white outline-none focus:border-emerald-400/30"
               />
             </label>
           </div>
-          <label className="flex min-h-10 items-center gap-2 text-xs text-zinc-400">
+          <label className="flex min-h-11 items-center gap-2 text-xs text-zinc-400">
             <input
               type="checkbox"
               checked={draft.featured}
@@ -567,7 +567,7 @@ export default function ChangelogConsole() {
               type="button"
               disabled={saving}
               onClick={() => void save('draft')}
-              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/10 px-4 text-xs font-semibold text-zinc-200 disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 px-4 text-xs font-semibold text-zinc-200 disabled:opacity-50"
             >
               {saving ? <Loader2 className="size-3.5 animate-spin" /> : null}{' '}
               Guardar rascunho
@@ -576,7 +576,7 @@ export default function ChangelogConsole() {
               type="button"
               disabled={saving}
               onClick={() => void save('scheduled')}
-              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-sky-400/20 bg-sky-400/[0.07] px-4 text-xs font-semibold text-sky-200 disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-sky-400/20 bg-sky-400/[0.07] px-4 text-xs font-semibold text-sky-200 disabled:opacity-50"
             >
               <CalendarClock className="size-3.5" /> Agendar
             </button>
@@ -584,7 +584,7 @@ export default function ChangelogConsole() {
               type="button"
               disabled={saving}
               onClick={() => void save('published')}
-              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-emerald-400 px-4 text-xs font-semibold text-zinc-950 disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-400 px-4 text-xs font-semibold text-zinc-950 disabled:opacity-50"
             >
               <Send className="size-3.5" /> Publicar agora
             </button>
@@ -593,7 +593,7 @@ export default function ChangelogConsole() {
                 type="button"
                 disabled={saving}
                 onClick={() => void archive()}
-                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-red-400/15 px-4 text-xs text-red-200 disabled:opacity-50"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-400/15 px-4 text-xs text-red-200 disabled:opacity-50"
               >
                 <Archive className="size-3.5" /> Arquivar
               </button>
