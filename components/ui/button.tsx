@@ -11,11 +11,11 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          'bg-primary text-zinc-950 shadow-[0_8px_24px_rgba(16,185,129,0.10)] hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-[0_12px_30px_rgba(16,185,129,0.14)]',
+          'bg-primary text-[#0E1110] shadow-[0_4px_14px_rgba(92,214,168,0.12)] hover:bg-primary/90 hover:shadow-[0_6px_20px_rgba(92,214,168,0.18)]',
         outline:
-          'border-white/10 bg-white/[0.025] backdrop-blur-sm hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.055] hover:text-foreground aria-expanded:bg-white/[0.06] aria-expanded:text-foreground dark:bg-transparent',
+          'border-border bg-transparent hover:border-[var(--border-strong)] hover:bg-white/[0.045] hover:text-foreground aria-expanded:bg-white/[0.06] aria-expanded:text-foreground dark:bg-transparent',
         secondary:
-          'bg-secondary/85 text-secondary-foreground hover:-translate-y-0.5 hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_6%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground',
+          'bg-secondary text-secondary-foreground hover:bg-[color-mix(in_srgb,var(--secondary),var(--foreground)_6%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground',
         ghost:
           'bg-transparent hover:bg-white/[0.045] hover:text-foreground aria-expanded:bg-white/[0.055] aria-expanded:text-foreground dark:hover:bg-muted/45',
         destructive:
@@ -25,12 +25,12 @@ const buttonVariants = cva(
       size: {
         default:
           'h-11 gap-1.5 has-data-[icon=inline-end]:pr-2.5 has-data-[icon=inline-start]:pl-2.5',
-        xs: "h-9 min-h-9 gap-1 px-2.5 text-xs has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-3",
-        sm: 'h-10 min-h-10 gap-1 px-3 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
+        xs: "h-11 min-h-11 gap-1 px-2.5 text-xs has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-3",
+        sm: 'h-11 min-h-11 gap-1 px-3 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
         lg: 'h-12 gap-1.5 px-4.5 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3',
         icon: 'size-11',
-        'icon-xs': "size-7 min-h-7 [&_svg:not([class*='size-'])]:size-3",
-        'icon-sm': 'size-10 min-h-10',
+        'icon-xs': "size-11 min-h-11 [&_svg:not([class*='size-'])]:size-3",
+        'icon-sm': 'size-11 min-h-11',
         'icon-lg': 'size-12',
       },
     },
