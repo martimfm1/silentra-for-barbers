@@ -61,6 +61,13 @@ const posOrders = read('app/dashboard/pos/pedidos/page.tsx');
 const posTransfers = read('app/dashboard/pos/transfers/page.tsx');
 const posShop = read('app/dashboard/pos/loja/page.tsx');
 const posMain = read('app/dashboard/pos/page.tsx');
+const crmPage = read('app/dashboard/crm/page.tsx');
+const crmClientPage = read('app/dashboard/crm/[clientId]/page.tsx');
+const notificationsPage = read('app/dashboard/notificacoes/page.tsx');
+const dashboardReviewsPage = read('app/dashboard/reviews/page.tsx');
+const websiteSettingsPage = read('app/dashboard/website/page.tsx');
+const dashboardToolsPage = read('app/dashboard/ferramentas/page.tsx');
+const dashboardLoyaltyPage = read('app/dashboard/loyalty/page.tsx');
 
 // Approved brand palette and system typography are the sole foundation.
 for (const token of [
@@ -160,6 +167,22 @@ for (const [name, source] of [
     `${name} must use charcoal surfaces and readable secondary text`,
   );
 }
+for (const [name, source] of [
+  ['CRM', crmPage],
+  ['CRM client detail', crmClientPage],
+  ['notifications', notificationsPage],
+  ['dashboard reviews', dashboardReviewsPage],
+  ['website settings', websiteSettingsPage],
+  ['dashboard tools', dashboardToolsPage],
+  ['dashboard loyalty', dashboardLoyaltyPage],
+]) {
+  assert.doesNotMatch(
+    source,
+    /glassmorphism|backdrop-blur|bg-zinc-950|bg-zinc-900/|bg-white\/|text-zinc-500|text-zinc-600|text-zinc-700|bg-gradient/iu,
+    `${name} must use the charcoal UI system and readable secondary text`,
+  );
+}
+
 
 
 
