@@ -38,7 +38,7 @@ async function GET__unobserved(request: Request) {
       cancelledResult,
       assignmentResult,
       professionalsResult,
-      membersResult,
+      teamMembersResult,
     ] = await Promise.all([
       admin
         .from('barbershops')
@@ -113,7 +113,7 @@ async function GET__unobserved(request: Request) {
       cancelledResult,
       assignmentResult,
       professionalsResult,
-      membersResult,
+      teamMembersResult,
     ]) {
       if (result.error) throw result.error;
     }
@@ -318,7 +318,7 @@ async function GET__unobserved(request: Request) {
         },
         owner,
         professionals: professionalsResult.data ?? [],
-        members: membersResult.data ?? [],
+        members: teamMembersResult.data ?? [],
         plan: {
           effective: effectivePlan,
           source,
