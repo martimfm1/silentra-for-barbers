@@ -74,7 +74,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <TooltipProvider delayDuration={300}>
-      <main className="min-h-dvh w-full bg-background text-foreground flex flex-col antialiased selection:bg-zinc-50 selection:text-zinc-950">
+      <main className="min-h-dvh w-full bg-[#0E1110] text-[#F1F7F3] flex flex-col antialiased selection:bg-[#36E6A0] selection:text-[#0E1110]">
         <StarfieldBackground>
           <div className="flex flex-col min-h-dvh w-full">
             <SiteNavbar />
@@ -83,20 +83,20 @@ export default function ForgotPasswordPage() {
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                className="glassmorphism w-full border border-white/10 bg-zinc-950/85 shadow-2xl shadow-black/80 backdrop-blur-xl rounded-2xl focus-within:border-white/20 transition-colors"
+                className="w-full border border-[#9AF2C7]/15 bg-[#151D18] shadow-2xl shadow-black/80 backdrop-blur-none rounded-2xl focus-within:border-[#9AF2C7]/25 transition-colors"
               >
                 <CardHeader className="gap-2 pb-2 px-5 sm:px-6 pt-6 sm:pt-7">
                   <div className="flex justify-start">
-                    <Badge className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[10px] text-zinc-300 select-none">
+                    <Badge className="rounded-full border border-[#9AF2C7]/15 bg-white/[0.04] px-3 py-1 text-[10px] text-[#A8B9AF] select-none">
                       {t('auth.accountSecurity')}
                     </Badge>
                   </div>
-                  <CardTitle className="font-heading text-xl sm:text-2xl text-zinc-50 tracking-tight mt-1">
+                  <CardTitle className="font-heading text-xl sm:text-2xl text-[#F1F7F3] tracking-tight mt-1">
                     {isSent
                       ? 'Verifica o teu email'
                       : 'Redefinir palavra-passe'}
                   </CardTitle>
-                  <CardDescription className="text-xs text-zinc-400 leading-relaxed">
+                  <CardDescription className="text-xs text-[#A8B9AF] leading-relaxed">
                     {isSent
                       ? t('auth.resetEmailSent')
                       : t('auth.resetPasswordSubtitle')}
@@ -142,14 +142,14 @@ export default function ForgotPasswordPage() {
                             <FieldLabel>
                               <Label
                                 htmlFor="reset-email"
-                                className="text-xs font-medium text-zinc-300"
+                                className="text-xs font-medium text-[#A8B9AF]"
                               >
                                 {t('auth.email')}
                               </Label>
                             </FieldLabel>
                             <FieldContent>
                               <div className="relative group">
-                                <Mail className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-400 group-focus-within:text-zinc-100 transition-colors" />
+                                <Mail className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#A8B9AF] group-focus-within:text-[#F1F7F3] transition-colors" />
                                 <Input
                                   id="reset-email"
                                   name="email"
@@ -160,7 +160,7 @@ export default function ForgotPasswordPage() {
                                   aria-describedby={emailHintId}
                                   onChange={(e) => setEmail(e.target.value)}
                                   placeholder="ola@barbearia.pt"
-                                  className="h-11 text-base sm:text-xs border-white/10 bg-white/5 pl-10 pr-10 text-zinc-50 placeholder:text-zinc-500 focus-visible:border-white/40 focus-visible:ring-2 focus-visible:ring-white/20 transition-all rounded-xl"
+                                  className="h-11 text-base sm:text-xs border-[#9AF2C7]/15 bg-white/[0.04] pl-10 pr-10 text-[#F1F7F3] placeholder:text-[#F1F7F3]0 focus-visible:border-[#36E6A0] focus-visible:ring-2 focus-visible:ring-[#36E6A0]/25 transition-all rounded-xl"
                                 />
                                 <Tooltip>
                                   <TooltipTrigger asChild>
@@ -168,7 +168,7 @@ export default function ForgotPasswordPage() {
                                       type="button"
                                       tabIndex={-1}
                                       aria-label={t('auth.emailAddress')}
-                                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 p-1"
+                                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#F1F7F3]0 hover:text-[#A8B9AF] p-1"
                                     >
                                       <Info className="size-3.5" />
                                     </button>
@@ -198,10 +198,10 @@ export default function ForgotPasswordPage() {
                           disabled={
                             isSubmitting || !email.trim() || !captchaToken
                           }
-                          className="h-11 w-full rounded-full bg-zinc-50 text-xs font-bold text-zinc-950 hover:bg-white active:scale-[0.98] transition-all shadow-md mt-1 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 disabled:opacity-30 disabled:pointer-events-none"
+                          className="h-11 w-full rounded-full bg-[#36E6A0] text-xs font-bold text-[#0E1110] hover:bg-[#9AF2C7] active:scale-[0.98] transition-all shadow-md mt-1 focus-visible:ring-2 focus-visible:ring-[#36E6A0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0E1110] disabled:opacity-30 disabled:pointer-events-none"
                         >
                           {isSubmitting ? (
-                            <Spinner className="size-4 text-zinc-950" />
+                            <Spinner className="size-4 text-[#0E1110]" />
                           ) : (
                             <span className="flex items-center justify-center gap-2">
                               {t('auth.sendResetLink')}{' '}
@@ -213,7 +213,7 @@ export default function ForgotPasswordPage() {
                         <div className="pt-2 text-center">
                           <Link
                             href="/login"
-                            className="inline-flex items-center justify-center gap-2 text-xs font-medium text-zinc-400 hover:text-zinc-100 transition-colors min-h-[44px] px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-md"
+                            className="inline-flex items-center justify-center gap-2 text-xs font-medium text-[#A8B9AF] hover:text-[#F1F7F3] transition-colors min-h-[44px] px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36E6A0] rounded-md"
                           >
                             <ArrowLeft className="size-3.5" />{' '}
                             {t('auth.backToLogin')}
@@ -228,10 +228,10 @@ export default function ForgotPasswordPage() {
                         transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                         className="flex flex-col items-center text-center py-4 space-y-5"
                       >
-                        <div className="size-12 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+                        <div className="size-12 rounded-full bg-[#36E6A0]/10 border border-[#36E6A0]/20 flex items-center justify-center text-[#36E6A0]">
                           <CheckCircle2 className="size-6" />
                         </div>
-                        <p className="text-xs text-zinc-300">
+                        <p className="text-xs text-[#A8B9AF]">
                           {t('auth.resendNotReceived')}
                         </p>
                         <div className="w-full space-y-3 pt-2">
@@ -239,13 +239,13 @@ export default function ForgotPasswordPage() {
                             type="button"
                             onClick={() => setIsSent(false)}
                             variant="outline"
-                            className="h-11 w-full rounded-full border-white/10 bg-white/5 text-xs font-semibold text-zinc-200 hover:bg-white/10 hover:text-white transition-all"
+                            className="h-11 w-full rounded-full border-[#9AF2C7]/15 bg-white/[0.04] text-xs font-semibold text-[#F1F7F3] hover:bg-[#9AF2C7]/[0.08] hover:text-[#0E1110] transition-all"
                           >
                             Tentar novamente
                           </Button>
                           <Link
                             href="/login"
-                            className="inline-flex items-center justify-center gap-2 w-full text-xs font-medium text-zinc-400 hover:text-zinc-100 transition-colors min-h-[44px] px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-md"
+                            className="inline-flex items-center justify-center gap-2 w-full text-xs font-medium text-[#A8B9AF] hover:text-[#F1F7F3] transition-colors min-h-[44px] px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36E6A0] rounded-md"
                           >
                             <ArrowLeft className="size-3.5" /> Voltar ao login
                           </Link>
