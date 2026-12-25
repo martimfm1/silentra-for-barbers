@@ -80,7 +80,7 @@ for (const id of [
     `Missing settings category: ${id}`,
   );
 }
-assert.match(settings, /aria-label=\{locale === 'en' \? 'Settings navigation'/);
+assert.match(settings, /aria-label=\{\s*locale === 'en'\s*\?\s*'Settings navigation'/);
 assert.match(
   settings,
   /aria-current=\{activeSettingsSection === item\.id \? 'location'/,
