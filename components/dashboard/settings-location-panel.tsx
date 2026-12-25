@@ -143,7 +143,7 @@ export function SettingsLocationPanel({
     (!isCurrentBarbershopLoaded && !hasCurrentBarbershopLoadError)
   ) {
     return (
-      <Card className="border-white/10 bg-black/40" aria-busy="true">
+      <Card className="border-white/10 bg-[#191919]" aria-busy="true">
         <CardContent className="space-y-3 p-5" aria-busy="true">
           <Skeleton className="h-5 w-40" />
           <Skeleton className="h-4 w-full max-w-sm" />
@@ -178,7 +178,7 @@ export function SettingsLocationPanel({
   }
 
   return (
-    <Card className="border-emerald-500/20 bg-emerald-500/[0.04] backdrop-blur-md">
+    <Card className="border-white/10 bg-[#191919]">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg text-zinc-100">
           <MapPin className="size-4 text-emerald-400" /> Morada e localização
@@ -217,7 +217,7 @@ export function SettingsLocationPanel({
           onSelect={handleSelect}
           inputId="settings-location-address"
           placeholder="Pesquise a rua, número ou código postal…"
-          className="border-white/10 bg-white/5"
+          className="border-white/10 bg-[#202020]"
         />
 
         {selected ? (
@@ -227,17 +227,17 @@ export function SettingsLocationPanel({
               <p className="text-xs font-medium text-zinc-100">
                 Morada confirmada
               </p>
-              <p className="mt-1 text-xs leading-5 text-zinc-500">
+              <p className="mt-1 text-xs leading-5 text-zinc-400">
                 {selected.fullAddress}
               </p>
-              <p className="mt-1 text-[11px] text-zinc-600">
+              <p className="mt-1 text-[11px] text-zinc-400">
                 Coordenadas: {selected.lat.toFixed(5)},{' '}
                 {selected.lng.toFixed(5)}
               </p>
             </div>
           </div>
         ) : (
-          <p className="flex items-center gap-2 text-xs text-zinc-500">
+          <p className="flex items-center gap-2 text-xs text-zinc-400">
             <Search className="size-3.5" /> Comece a escrever e escolha uma
             sugestão para obter uma posição precisa.
           </p>
@@ -247,7 +247,7 @@ export function SettingsLocationPanel({
           type="button"
           onClick={save}
           disabled={saving || !selected}
-          className="min-h-11 rounded-xl bg-zinc-50 text-zinc-950 hover:bg-white disabled:opacity-50"
+          className="min-h-11 rounded-xl bg-[#36E6A0] text-[#101010] hover:bg-[#9AF2C7] disabled:opacity-50"
         >
           {saving ? (
             <Spinner className="mr-2 size-4" />
