@@ -407,7 +407,7 @@ export default function MarketplacePage() {
   }
 
   return (
-    <main className="min-h-screen bg-zinc-950 text-zinc-50">
+    <main className="min-h-screen bg-[#101010] text-zinc-50">
       <header className="silentra-glass sticky top-0 z-40 border-b border-white/10">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
           <a
@@ -430,7 +430,7 @@ export default function MarketplacePage() {
                 onChange={(event) => setQ(event.target.value)}
                 aria-label={t('storefront.searchProductsLabel')}
                 placeholder={t('storefront.searchProductsShopsPlaceholder')}
-                className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] pl-9 pr-3 text-sm outline-none transition focus:border-emerald-400/40 focus:bg-white/[0.06]"
+                className="h-11 w-full rounded-xl border border-white/10 bg-[#202020] pl-9 pr-3 text-sm outline-none transition focus:border-emerald-400/40 focus:bg-[#242424]"
               />
             </label>
           </div>
@@ -438,7 +438,7 @@ export default function MarketplacePage() {
           <button
             type="button"
             onClick={() => setCartOpen(true)}
-            className="relative inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm font-semibold transition hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+            className="relative inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-sm font-semibold transition hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
           >
             <ShoppingBag className="size-4" />
             <span className="hidden sm:inline">{t('storefront.cart')}</span>
@@ -460,16 +460,16 @@ export default function MarketplacePage() {
               onChange={(event) => setQ(event.target.value)}
               aria-label={t('storefront.searchProductsLabel')}
               placeholder={t('storefront.searchProductsShopsPlaceholder')}
-              className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] pl-9 pr-3 text-sm outline-none transition focus:border-emerald-400/40 focus:bg-white/[0.06]"
+              className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] pl-9 pr-3 text-sm outline-none transition focus:border-emerald-400/40 focus:bg-[#292929]"
             />
           </label>
         </div>
       </header>
       <section className="relative overflow-hidden border-b border-white/10">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.16),transparent_46%)]" />
+        
         <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
           <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-xs font-semibold text-emerald-300">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#202020] px-3 py-1.5 text-xs font-semibold text-zinc-300">
               <Store className="size-3.5" />
               {t('storefront.catalogTitle')}
             </span>
@@ -477,12 +477,12 @@ export default function MarketplacePage() {
               {locale === 'pt' ? (
                 <>
                   Leva o teu estilo{' '}
-                  <span className="text-emerald-300">para casa.</span>
+                  <span className="text-white">para casa.</span>
                 </>
               ) : (
                 <>
                   Bring your style{' '}
-                  <span className="text-emerald-300">home.</span>
+                  <span className="text-white">home.</span>
                 </>
               )}
             </h1>
@@ -509,9 +509,9 @@ export default function MarketplacePage() {
               ].map((item) => (
                 <div
                   key={item.title}
-                  className="rounded-2xl border border-white/10 bg-white/[0.03] p-4"
+                  className="rounded-2xl border border-white/10 bg-[#191919] p-4"
                 >
-                  <item.icon className="size-4 text-emerald-300" />
+                  <item.icon className="size-4 text-zinc-400" />
                   <p className="mt-3 text-sm font-semibold">{item.title}</p>
                   <p className="mt-1 text-xs leading-5 text-zinc-500">
                     {item.text}
@@ -610,7 +610,7 @@ export default function MarketplacePage() {
                     '/marketplace/track#token=' +
                     encodeURIComponent(trackingToken)
                   }
-                  className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl border border-emerald-400/25 bg-emerald-400/10 px-3 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-400/15"
+                  className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl border border-emerald-400/25 bg-emerald-400/10 px-3 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-400/15"
                 >
                   {t('storefront.trackOrder')} <ArrowRight className="size-4" />
                 </a>
@@ -622,7 +622,7 @@ export default function MarketplacePage() {
                 setSubmitted(null);
                 setTrackingToken(null);
               }}
-              className="ml-auto flex size-10 shrink-0 items-center justify-center rounded-xl text-zinc-600 hover:bg-white/5 hover:text-white"
+              className="ml-auto flex size-10 shrink-0 items-center justify-center rounded-xl text-zinc-600 hover:bg-[#292929] hover:text-white"
               aria-label={t('storefront.closeConfirmation')}
             >
               <X className="size-5" aria-hidden="true" />
@@ -671,10 +671,10 @@ export default function MarketplacePage() {
                 <motion.article
                   key={product.id}
                   layout
-                  whileHover={{ y: -3 }}
-                  className="group overflow-hidden rounded-3xl border border-white/10 bg-white/[0.025] transition hover:border-emerald-400/20"
+                  
+                  className="group overflow-hidden rounded-3xl border border-white/10 bg-[#191919] transition-colors hover:border-emerald-400/20"
                 >
-                  <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-white/[0.08] to-white/[0.02]">
+                  <div className="relative aspect-square overflow-hidden bg-[#202020]">
                     {product.image_url ? (
                       <div
                         className="absolute inset-0 bg-cover bg-center transition duration-300 ease-out group-hover:scale-105"
@@ -684,14 +684,14 @@ export default function MarketplacePage() {
                       />
                     ) : (
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <span className="flex size-16 items-center justify-center rounded-3xl border border-white/10 bg-white/[0.03]">
+                        <span className="flex size-16 items-center justify-center rounded-3xl border border-white/10 bg-[#202020]">
                           <ShoppingBag className="size-7 text-zinc-700" />
                         </span>
                       </div>
                     )}
                     <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
                       {product.marketplace_featured && (
-                        <span className="rounded-full border border-amber-300/20 bg-zinc-950/75 px-2.5 py-1 text-[10px] font-semibold text-amber-200 backdrop-blur">
+                        <span className="rounded-full border border-amber-300/20 bg-[#101010] px-2.5 py-1 text-[10px] font-semibold text-amber-200 ">
                           {t('storefront.featuredProducts')}
                         </span>
                       )}
@@ -707,7 +707,7 @@ export default function MarketplacePage() {
                         </span>
                       )}
                     </div>
-                    <div className="absolute bottom-3 left-3 rounded-full border border-white/10 bg-zinc-950/75 px-2.5 py-1 text-[10px] font-medium text-zinc-300 backdrop-blur">
+                    <div className="absolute bottom-3 left-3 rounded-full border border-white/10 bg-zinc-950/75 px-2.5 py-1 text-[10px] font-medium text-zinc-300 ">
                       {t('storefront.inStockBadge')}
                     </div>
                   </div>
@@ -731,10 +731,9 @@ export default function MarketplacePage() {
                     </p>
                     <Link
                       href={`/marketplace/${product.id}`}
-                      className="mt-3 inline-flex min-h-8 items-center gap-1 text-xs font-semibold text-emerald-300 transition hover:text-emerald-200"
+                      className="mt-3 inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-emerald-300 transition hover:text-emerald-200"
                     >
-                      {t('storefront.details')}{' '}
-                      <ArrowRight className="size-3.5" />
+                      {t('storefront.details')}
                     </Link>
                     <p className="mt-1 text-[11px] text-zinc-600">
                       {productShop?.name || t('storefront.barbershop')}
@@ -781,7 +780,7 @@ export default function MarketplacePage() {
           >
             <button
               type="button"
-              className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+              className="absolute inset-0 bg-black/70 "
               onClick={() => setCartOpen(false)}
               aria-label={t('storefront.cart')}
             />
@@ -790,7 +789,7 @@ export default function MarketplacePage() {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', stiffness: 380, damping: 35 }}
-              className="absolute inset-y-0 right-0 flex w-full max-w-lg flex-col border-l border-white/10 bg-zinc-950 shadow-2xl"
+              className="absolute inset-y-0 right-0 flex w-full max-w-lg flex-col border-l border-white/10 bg-[#101010]"
             >
               <div className="flex items-center justify-between border-b border-white/10 p-5">
                 <div>
@@ -804,7 +803,7 @@ export default function MarketplacePage() {
                 <button
                   type="button"
                   onClick={() => setCartOpen(false)}
-                  className="flex size-10 items-center justify-center rounded-xl text-zinc-400 hover:bg-white/5 hover:text-white"
+                  className="flex size-11 items-center justify-center rounded-xl text-zinc-400 hover:bg-white/5 hover:text-white"
                   aria-label={t('storefront.cart')}
                 >
                   <X className="size-5" />
@@ -825,11 +824,11 @@ export default function MarketplacePage() {
                         {cart.map((item) => (
                           <div
                             key={item.id}
-                            className="rounded-2xl border border-white/10 bg-white/[0.02] p-3"
+                            className="rounded-2xl border border-white/10 bg-[#191919] p-3"
                           >
                             <div className="flex gap-3">
                               <div
-                                className="size-16 shrink-0 rounded-xl bg-white/[0.04] bg-cover bg-center"
+                                className="size-16 shrink-0 rounded-xl bg-[#202020] bg-cover bg-center"
                                 style={
                                   item.image_url
                                     ? {
@@ -850,7 +849,7 @@ export default function MarketplacePage() {
                                   <button
                                     type="button"
                                     onClick={() => change(item.id, -1)}
-                                    className="flex size-8 items-center justify-center rounded-lg border border-white/10 hover:bg-white/5"
+                                    className="flex size-11 items-center justify-center rounded-lg border border-white/10 hover:bg-[#292929]"
                                     aria-label={
                                       locale === 'pt'
                                         ? `Diminuir quantidade de ${item.name}`
