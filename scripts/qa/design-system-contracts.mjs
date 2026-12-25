@@ -53,6 +53,7 @@ const publicBarbershopPage = read('app/barbershops/[slug]/public-barbershop-page
 const publicReviewsPage = read('app/barbershops/[slug]/reviews/public-reviews-page.tsx');
 const publicReviewForm = read('app/barbershops/[slug]/review/ReviewForm.tsx');
 const loyaltyStore = read('app/barbershops/[slug]/loyalty/loyalty-store.tsx');
+const proBookingPage = read('app/barbershops/[slug]/pro-booking-page.tsx');
 
 // Approved brand palette and system typography are the sole foundation.
 for (const token of [
@@ -132,6 +133,12 @@ assert.doesNotMatch(publicBarbershopPage, /glassmorphism|bg-white\/|bg-black\/|t
 assert.doesNotMatch(publicReviewsPage, /glassmorphism|backdrop-blur|bg-white\/|text-zinc-500|text-zinc-600|text-zinc-700/);
 assert.doesNotMatch(publicReviewForm, /bg-gradient|bg-black\//);
 assert.doesNotMatch(loyaltyStore, /bg-gradient|glassmorphism|backdrop-blur/);
+assert.ok(proBookingPage.includes("bg-white text-[#171717]"), 'The explicitly selectable light booking theme must remain available.');
+assert.ok(proBookingPage.includes("bg-[#101010]"), 'The dark booking theme must use the charcoal canvas.');
+assert.ok(proBookingPage.includes("background: #191919 !important;"));
+assert.ok(proBookingPage.includes("background: #36e6a0 !important;"));
+assert.doesNotMatch(proBookingPage, /backdrop-blur-2xl|bg-\[#242426\]|bg-\[#111113\]/);
+
 
 for (const [name, source] of [
   ['Stripe checkout', checkoutRoute],
