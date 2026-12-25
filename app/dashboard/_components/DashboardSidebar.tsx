@@ -22,6 +22,7 @@ import {
   QrCode,
   Globe2,
   MoreHorizontal,
+  ChevronDown,
   Plus,
   Sparkles,
   ScanLine,
@@ -712,10 +713,17 @@ export function DashboardSidebar() {
               </div>
             </section>
             {navigationGroups.map((group) => (
-              <section key={group.id}>
-                {sectionTitle(group.titlePt, group.titleEn)}
-                <div className="grid gap-1">{group.items.map(renderItem)}</div>
-              </section>
+              <details
+                key={group.id}
+                className="group/nav-section"
+                open={group.items.some(isActive)}
+              >
+                <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500 outline-none transition-colors hover:text-zinc-300 focus-visible:ring-2 focus-visible:ring-emerald-300 [&::-webkit-details-marker]:hidden">
+                  <span>{locale === 'en' ? group.titleEn : group.titlePt}</span>
+                  <ChevronDown className="size-3.5 shrink-0 transition-transform duration-150 group-open/nav-section:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
+                </summary>
+                <div className="grid gap-1 pt-1">{group.items.map(renderItem)}</div>
+              </details>
             ))}
           </nav>
         </div>
@@ -973,12 +981,19 @@ export function DashboardSidebar() {
                     </section>
                   ) : null}
                   {moreNavigationGroups.map((group) => (
-                    <section key={group.id} className="min-w-0">
-                      {sectionTitle(group.titlePt, group.titleEn)}
-                      <div className="grid gap-1.5">
+                    <details
+                      key={group.id}
+                      className="group/mobile-section min-w-0 rounded-xl border border-white/[0.07] bg-white/[0.02] p-2"
+                      open={group.items.some(isActive)}
+                    >
+                      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-2 text-xs font-semibold text-zinc-300 outline-none transition-colors hover:bg-white/[0.04] focus-visible:ring-2 focus-visible:ring-emerald-300 [&::-webkit-details-marker]:hidden">
+                        <span>{locale === 'en' ? group.titleEn : group.titlePt}</span>
+                        <ChevronDown className="size-4 shrink-0 text-zinc-500 transition-transform duration-150 group-open/mobile-section:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
+                      </summary>
+                      <div className="grid gap-1.5 px-1 pb-1 pt-2">
                         {group.items.map(renderItem)}
                       </div>
-                    </section>
+                    </details>
                   ))}
                   {moreSecondaryItems.length > 0 ? (
                     <section className="min-w-0">
