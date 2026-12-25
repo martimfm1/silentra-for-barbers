@@ -192,7 +192,7 @@ export default function PlanCatalogAdmin() {
       setSelectedPlanId(saved.id);
       setDraft({ ...saved });
       await load();
-      setFeedback({ type: 'success', text: 'Oferta guardada. A oferta foi guardada. O perfil técnico continua associado a ' + tierLabel[saved.tier] + '.' });
+      setFeedback({ type: 'success', text: 'Oferta guardada. O perfil técnico continua associado a ' + tierLabel[saved.tier] + '.' });
     } catch (error) {
       setFeedback({ type: 'error', text: error instanceof Error ? error.message : 'Não foi possível guardar a oferta.' });
     } finally {
@@ -205,7 +205,7 @@ export default function PlanCatalogAdmin() {
       setFeedback({ type: 'error', text: 'Os três perfis base não podem ser removidos. Podes ocultá-los da página pública.' });
       return;
     }
-    if (!window.confirm('Arquivar a oferta “' + plan.name + '”? O histórico e as atribuições existentes serão preservados.')) return;
+    if (!window.confirm('Deixar de vender a oferta “' + plan.name + '”? A oferta será arquivada e retirada de novas atribuições; o histórico e as barbearias já associadas mantêm-se.')) return;
     setSaving(true);
     try {
       const response = await fetch('/api/silentra-admin/plan-catalog/' + plan.id, { method: 'DELETE' });
@@ -391,7 +391,7 @@ export default function PlanCatalogAdmin() {
                   </div>
                 </div>
                 <div className="mt-4 flex flex-wrap justify-end gap-2">
-                  {draft.id && !draft.is_system ? <button type="button" onClick={() => { const p = catalog?.plans.find((item) => item.id === draft.id); if (p) void archivePlan(p); }} disabled={saving} className="mr-auto inline-flex min-h-10 items-center gap-2 rounded-xl border border-rose-400/20 px-3 text-xs font-semibold text-rose-200 hover:bg-rose-400/[.06]"><Archive className="size-3.5"/>Arquivar oferta</button> : null}
+                  {draft.id && !draft.is_system ? <button type="button" onClick={() => { const p = catalog?.plans.find((item) => item.id === draft.id); if (p) void archivePlan(p); }} disabled={saving} className="mr-auto inline-flex min-h-10 items-center gap-2 rounded-xl border border-rose-400/20 px-3 text-xs font-semibold text-rose-200 hover:bg-rose-400/[.06]"><Archive className="size-3.5"/>Deixar de vender</button> : null}
                   <button type="button" onClick={() => void savePlan()} disabled={saving || !draft.name?.trim() || !draft.slug?.trim()} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#36E6A0] px-4 text-xs font-semibold text-[#101010] disabled:opacity-50"><Save className="size-4"/>{saving ? 'A guardar…' : 'Guardar oferta'}</button>
                 </div>
               </section>
@@ -399,8 +399,8 @@ export default function PlanCatalogAdmin() {
 
             <section className={surface + ' p-4 sm:p-5'}>
               <div className="flex items-center justify-between gap-3">
-                <div><h3 className="text-sm font-semibold text-zinc-100">Características da oferta</h3><p className={muted + ' mt-1'}>{selectedPlan ? 'A editar “' + selectedPlan.name + '”.' : 'Escolhe uma oferta para gerir as características.'}</p></div>
-                <button type="button" disabled={!selectedPlan} onClick={() => setCharacteristics((items) => [...items, { label: '', description: '', feature_key: null, included: true, display_order: items.length * 10 }])} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/10 px-3 text-xs font-semibold text-zinc-300 disabled:opacity-40"><Plus className="size-3.5"/>Adicionar</button>
+                <div><h3 className="text-sm font-semibold text-zinc-100">Características comerciais da oferta</h3><p className={muted + ' mt-1'}>{selectedPlan ? 'A editar “' + selectedPlan.name + '”.' : 'Escolhe uma oferta para gerir as características.'}</p><p className="mt-1 text-[10px] text-zinc-600">{characteristics.length}/40 características · podes adicionar, editar e remover antes de guardar.</p></div>
+                <button type="button" disabled={!selectedPlan || characteristics.length >= 40} onClick={() => setCharacteristics((items) => [...items, { label: '', description: '', feature_key: null, included: true, display_order: items.length * 10 }])} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/10 px-3 text-xs font-semibold text-zinc-300 disabled:opacity-40"><Plus className="size-3.5"/>Adicionar característica</button>
               </div>
               <div className="mt-4 space-y-3">
                 {characteristics.map((item, index) => (
@@ -422,7 +422,7 @@ export default function PlanCatalogAdmin() {
                 {!characteristics.length ? <p className={muted + ' rounded-xl border border-dashed border-white/10 p-4 text-center'}>Ainda não há características nesta oferta.</p> : null}
               </div>
               <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <p className={muted}>As ofertas herdam todas as permissões do perfil técnico escolhido (Free, Pro ou Enterprise). Esta associação é apenas informativa; para alterar acessos, usa a matriz de capacidades técnicas. As características comerciais não alteram permissões por oferta.</p>
+                <p className={muted}>Estas características aparecem na apresentação comercial do plano e podem ser removidas ou reordenadas. Não ativam funcionalidades automaticamente: o acesso real continua a ser determinado pela matriz técnica Free, Pro ou Enterprise e pelo código da plataforma.</p>
                 <button type="button" disabled={!selectedPlan || saving} onClick={() => void saveCharacteristics()} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#36E6A0] px-4 text-xs font-semibold text-[#101010] disabled:opacity-50"><Save className="size-4"/>Guardar características</button>
               </div>
             </section>
