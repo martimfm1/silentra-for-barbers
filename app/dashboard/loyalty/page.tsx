@@ -1036,7 +1036,7 @@ function RewardCard({
             size="sm"
             variant="outline"
             onClick={onEdit}
-            className="min-h-9 flex-1"
+            className="min-h-11 flex-1"
           >
             <Pencil className="size-3.5" aria-hidden="true" />
             {t('loyaltyPage.editReward')}
@@ -1048,7 +1048,7 @@ function RewardCard({
               variant="ghost"
               onClick={onDeactivate}
               disabled={busy}
-              className="min-h-9"
+              className="min-h-11"
               aria-label={t('loyaltyPage.disableRewardAria', {
                 name: reward.name,
               })}
@@ -1069,7 +1069,7 @@ function RewardCard({
               variant="outline"
               onClick={onReactivate}
               disabled={busy}
-              className="min-h-9"
+              className="min-h-11"
             >
               {busy ? (
                 <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
