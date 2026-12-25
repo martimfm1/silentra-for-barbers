@@ -161,7 +161,7 @@
     border: 1px solid rgb(255 255 255 / 0.1);
     background: rgb(255 255 255 / 0.035);
     padding-inline: 0.875rem;
-    color: rgb(244 244 245);
+    color: var(--text-primary);
     font-size: 0.875rem;
     outline: none;
     transition:
@@ -225,8 +225,8 @@
   z-index: 9999;
   transform: translateY(-180%);
   border-radius: 0.75rem;
-  background: #f8fafc;
-  color: #09090b;
+  background: var(--text-primary);
+  color: var(--bg-canvas);
   padding: 0.75rem 1rem;
   font-size: 0.875rem;
   font-weight: 700;
@@ -364,7 +364,7 @@ input[type='datetime-local']::-webkit-calendar-picker-indicator {
 }
 .silentra-eyebrow {
   margin: 0 0 0.7rem;
-  color: rgb(110 231 183 / 0.84);
+  color: rgb(128 207 177 / 0.84);
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.22em;
@@ -383,7 +383,7 @@ input[type='datetime-local']::-webkit-calendar-picker-indicator {
 .silentra-page-title {
   margin: 0;
   max-width: 48rem;
-  color: rgb(250 250 250);
+  color: var(--text-primary);
   font-size: clamp(1.7rem, 3vw, 2.6rem);
   font-weight: 650;
   line-height: 1.04;
@@ -393,7 +393,7 @@ input[type='datetime-local']::-webkit-calendar-picker-indicator {
 .silentra-page-description {
   max-width: 48rem;
   margin: 0.75rem 0 0;
-  color: rgb(161 161 170);
+  color: var(--text-secondary);
   font-size: 0.95rem;
   line-height: 1.65;
 }
@@ -429,7 +429,7 @@ input[type='datetime-local']::-webkit-calendar-picker-indicator {
   background:
     radial-gradient(
       circle at 74% 0%,
-      rgb(16 185 129 / 0.035),
+      rgb(92 214 168 / 0.035),
       transparent 20rem
     ),
     radial-gradient(
@@ -480,8 +480,8 @@ input[type='datetime-local']::-webkit-calendar-picker-indicator {
 [data-slot='input']:focus-visible,
 [data-slot='textarea']:focus-visible,
 [data-slot='select-trigger']:focus-visible {
-  border-color: rgb(52 211 153 / 0.48);
-  box-shadow: 0 0 0 4px rgb(52 211 153 / 0.08);
+  border-color: rgb(92 214 168 / 0.48);
+  box-shadow: 0 0 0 4px rgb(92 214 168 / 0.08);
 }
 [data-slot='dialog-content'],
 [data-slot='sheet-content'],
@@ -489,8 +489,8 @@ input[type='datetime-local']::-webkit-calendar-picker-indicator {
   border-color: rgb(255 255 255 / 0.09);
   background: linear-gradient(
     180deg,
-    rgb(24 24 27 / 0.97),
-    rgb(15 15 18 / 0.98)
+    rgb(22 27 25 / 0.97),
+    rgb(14 17 16 / 0.98)
   );
   box-shadow: 0 30px 90px rgb(0 0 0 / 0.5);
   backdrop-filter: blur(18px);
@@ -498,7 +498,7 @@ input[type='datetime-local']::-webkit-calendar-picker-indicator {
 [data-slot='popover-content'],
 [data-slot='dropdown-menu-content'] {
   border-color: rgb(255 255 255 / 0.09);
-  background: rgb(18 18 21 / 0.97);
+  background: rgb(22 27 25 / 0.97);
   box-shadow: 0 24px 70px rgb(0 0 0 / 0.38);
   backdrop-filter: blur(18px);
 }
@@ -541,7 +541,7 @@ input[type='datetime-local']::-webkit-calendar-picker-indicator {
   width: 100%;
 }
 .dashboard-page table thead th {
-  color: rgb(161 161 170);
+  color: var(--text-secondary);
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -591,7 +591,7 @@ input[type='datetime-local']::-webkit-calendar-picker-indicator {
   min-height: 44px;
   border-radius: 0.75rem;
   font-weight: 600;
-  box-shadow: 0 8px 24px rgb(16 185 129 / 0.1);
+  box-shadow: 0 8px 24px rgb(92 214 168 / 0.1);
 }
 .silentra-action-secondary {
   min-height: 44px;
@@ -601,8 +601,8 @@ input[type='datetime-local']::-webkit-calendar-picker-indicator {
   border-radius: 9999px;
 }
 .silentra-focus:focus-visible {
-  border-color: rgb(52 211 153 / 0.55);
-  box-shadow: 0 0 0 3px rgb(52 211 153 / 0.16);
+  border-color: rgb(92 214 168 / 0.55);
+  box-shadow: 0 0 0 3px rgb(92 214 168 / 0.16);
 }
 .silentra-empty {
   border: 1px dashed rgb(255 255 255 / 0.13);
@@ -620,7 +620,7 @@ input[type='datetime-local']::-webkit-calendar-picker-indicator {
   gap: 0.5rem;
 }
 .silentra-form-field > label {
-  color: rgb(228 228 231);
+  color: var(--text-primary);
   font-size: 0.875rem;
   font-weight: 500;
 }
@@ -1684,8 +1684,8 @@ body[data-dashboard-theme='true']
       var(--toast-tint, rgb(255 255 255 / 0.07)),
       transparent 58%
     ),
-    linear-gradient(145deg, rgb(29 29 34 / 0.97), rgb(15 15 18 / 0.96)) !important;
-  color: rgb(250 250 250) !important;
+    linear-gradient(145deg, rgb(22 27 25 / 0.97), rgb(14 17 16 / 0.96)) !important;
+  color: var(--text-primary) !important;
   box-shadow:
     0 18px 55px rgb(0 0 0 / 0.34),
     inset 0 1px 0 rgb(255 255 255 / 0.055) !important;
@@ -1699,7 +1699,7 @@ body[data-dashboard-theme='true']
   inset: 0 auto 0 0;
   width: 3px;
   border-radius: 1rem 0 0 1rem;
-  background: var(--toast-accent, rgb(161 161 170));
+  background: var(--toast-accent, var(--text-secondary));
   content: '';
   opacity: 0.95;
   pointer-events: none;
@@ -1715,7 +1715,7 @@ body[data-dashboard-theme='true']
   border: 1px solid var(--toast-border, rgb(255 255 255 / 0.12));
   border-radius: 0.75rem;
   background: var(--toast-icon-bg, rgb(255 255 255 / 0.06));
-  color: var(--toast-accent, rgb(228 228 231));
+  color: var(--toast-accent, var(--text-primary));
 }
 
 [data-sonner-toast].silentra-toast [data-content] {
@@ -1730,7 +1730,7 @@ body[data-dashboard-theme='true']
   min-width: 0;
   max-width: 100%;
   margin: 0;
-  color: rgb(250 250 250) !important;
+  color: var(--text-primary) !important;
   font-size: 0.875rem !important;
   font-weight: 650 !important;
   line-height: 1.35 !important;
@@ -1743,17 +1743,17 @@ body[data-dashboard-theme='true']
   min-width: 0;
   max-width: 100%;
   margin-top: 0.22rem !important;
-  color: rgb(161 161 170) !important;
+  color: var(--text-secondary) !important;
   font-size: 0.78rem !important;
   line-height: 1.5 !important;
   overflow-wrap: anywhere;
 }
 
 .silentra-toast-success {
-  --toast-accent: #34d399;
-  --toast-tint: rgb(52 211 153 / 0.13);
-  --toast-icon-bg: rgb(52 211 153 / 0.11);
-  --toast-border: rgb(52 211 153 / 0.22);
+  --toast-accent: #5CD6A8;
+  --toast-tint: rgb(92 214 168 / 0.13);
+  --toast-icon-bg: rgb(92 214 168 / 0.11);
+  --toast-border: rgb(92 214 168 / 0.22);
 }
 
 .silentra-toast-error {
@@ -1809,7 +1809,7 @@ body[data-dashboard-theme='true']
   border: 1px solid rgb(255 255 255 / 0.09) !important;
   border-radius: 0.6rem !important;
   background: rgb(255 255 255 / 0.045) !important;
-  color: rgb(161 161 170) !important;
+  color: var(--text-secondary) !important;
   line-height: 1 !important;
   transition:
     background var(--motion-duration-small) var(--motion-ease-out),
@@ -1845,13 +1845,13 @@ body[data-dashboard-theme='true']
 
 .silentra-toast-action {
   background: rgb(255 255 255 / 0.92) !important;
-  color: rgb(24 24 27) !important;
+  color: rgb(22 27 25) !important;
 }
 
 .silentra-toast-cancel {
   border: 1px solid rgb(255 255 255 / 0.12) !important;
   background: rgb(255 255 255 / 0.05) !important;
-  color: rgb(228 228 231) !important;
+  color: var(--text-primary) !important;
 }
 
 @media (max-width: 639px) {
