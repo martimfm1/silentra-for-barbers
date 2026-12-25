@@ -79,7 +79,7 @@ export function ClientsListCard({
               <CardTitle className="text-lg font-semibold text-zinc-50">
                 {t('clientsListCard.title')}
               </CardTitle>
-              <p className="mt-1 text-sm text-zinc-500">
+              <p className="mt-1 text-sm text-zinc-400">
                 {clientsCount === 0
                   ? t('clientsListCard.emptyDescription')
                   : `${clientsCount} ${clientsCount === 1 ? t('clientsListCard.countSingular') : t('clientsListCard.countPlural')} ${t('clientsListCard.countSuffix')}`}
@@ -90,7 +90,7 @@ export function ClientsListCard({
           {/* Controls: Search + Add Button */}
           <div className="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
             <div className="relative min-w-0 flex-1 sm:min-w-[280px]">
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
               <Input
                 value={searchClientQuery}
                 onChange={(e) => setSearchClientQuery(e.target.value)}
@@ -103,7 +103,7 @@ export function ClientsListCard({
                   type="button"
                   onClick={() => setSearchClientQuery('')}
                   aria-label={t('clientsListCard.clearSearch')}
-                  className="absolute right-1 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-lg text-zinc-500 hover:bg-white/10 hover:text-white"
+                  className="absolute right-1 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-lg text-zinc-400 hover:bg-[#292929] hover:text-white"
                 >
                   <X className="size-5" aria-hidden="true" />
                 </button>
@@ -132,7 +132,7 @@ export function ClientsListCard({
             </select>
             <Button
               onClick={() => setShowAddClientForm(true)}
-              className="min-h-11 rounded-lg bg-zinc-50 text-zinc-950 hover:bg-white"
+              className="min-h-11 rounded-lg bg-[#36E6A0] text-[#101010] hover:bg-[#9AF2C7]"
             >
               <UserPlus className="mr-2 size-4" />
               {t('clientsListCard.addClient')}
@@ -191,7 +191,7 @@ export function ClientsListCard({
         )}
         {totalPages > 1 ? (
           <div className="mt-6 flex flex-col gap-3 border-t border-white/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-zinc-500 tabular-nums">
+            <p className="text-xs text-zinc-400 tabular-nums">
               {currentPage} / {totalPages}
             </p>
             <div className="flex gap-2">
@@ -412,10 +412,10 @@ function ClientItemCard({
             <h3 className="truncate text-sm font-semibold text-zinc-100">
               {client.name_complete}
             </h3>
-            <p className="mt-1 text-xs text-zinc-500">
+            <p className="mt-1 text-xs text-zinc-400">
               {t('clientsListCard.client')}
             </p>
-            <p className="mt-1 text-[11px] text-zinc-500">
+            <p className="mt-1 text-[11px] text-zinc-400">
               {Number(client.appointment_count ?? 0)}{' '}
               {locale === 'pt' ? 'visitas' : 'visits'} ·{' '}
               {new Intl.NumberFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', {
@@ -423,7 +423,7 @@ function ClientItemCard({
                 currency: 'EUR',
               }).format(Number(client.total_spent ?? 0))}
             </p>
-            <p className="mt-1 text-[11px] text-zinc-500">
+            <p className="mt-1 text-[11px] text-zinc-400">
               {locale === 'pt' ? 'Última visita:' : 'Last visit:'}{' '}
               {client.last_visit
                 ? new Date(client.last_visit).toLocaleDateString(
@@ -437,19 +437,19 @@ function ClientItemCard({
         <div className="mt-4 space-y-2">
           {client.num_phone && (
             <p className="flex items-center gap-2 text-xs text-zinc-400">
-              <Phone className="size-3.5 text-zinc-600" />
+              <Phone className="size-3.5 text-zinc-400" />
               {client.num_phone}
             </p>
           )}
           {client.email && (
-            <p className="flex items-center gap-2 truncate text-xs text-zinc-500">
-              <Mail className="size-3.5 text-zinc-600" />
+            <p className="flex items-center gap-2 truncate text-xs text-zinc-400">
+              <Mail className="size-3.5 text-zinc-400" />
               {client.email}
             </p>
           )}
           {client.birth_date && (
-            <p className="flex items-center gap-2 text-xs text-zinc-500">
-              <Cake className="size-3.5 text-zinc-600" />
+            <p className="flex items-center gap-2 text-xs text-zinc-400">
+              <Cake className="size-3.5 text-zinc-400" />
               {new Date(`${client.birth_date}T12:00:00`).toLocaleDateString(
                 locale === 'pt' ? 'pt-PT' : 'en-GB',
               )}

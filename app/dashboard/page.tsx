@@ -936,7 +936,7 @@ export default function DashboardPage() {
     blue: 'bg-blue-500/20 text-blue-400',
     amber: 'bg-amber-500/20 text-amber-400',
     purple: 'bg-purple-500/20 text-purple-400',
-    default: 'bg-white/5 text-zinc-300',
+    default: 'bg-[#202020] text-zinc-300',
   } as const;
   const cardHoverVariants = {
     emerald: 'hover:border-emerald-500/40 hover:bg-emerald-500/10',
@@ -1080,7 +1080,7 @@ export default function DashboardPage() {
                 />
                 {t('dashboard.currentPlan')} {PLAN_NAMES[plan]}
                 <ChevronRight
-                  className="size-4 text-zinc-500"
+                  className="size-4 text-zinc-400"
                   aria-hidden="true"
                 />
               </Link>
@@ -1098,7 +1098,7 @@ export default function DashboardPage() {
                   {t('dashboard.updateError')}
                 </p>
                 {hasLoadedDashboardData && (
-                  <p className="mt-1 text-xs leading-5 text-zinc-500">
+                  <p className="mt-1 text-xs leading-5 text-zinc-400">
                     {locale === 'en'
                       ? 'The last successfully loaded dashboard data is still shown.'
                       : 'Os últimos dados carregados com sucesso continuam visíveis.'}
@@ -1109,7 +1109,7 @@ export default function DashboardPage() {
                 type="button"
                 onClick={() => void fetchInitialData()}
                 disabled={loadingInitial}
-                className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#292929] px-4 py-2 text-sm font-medium text-zinc-100 transition hover:bg-white/[0.1] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#292929] px-4 py-2 text-sm font-medium text-zinc-100 transition hover:bg-[#292929] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {t('common.retry')}
               </button>
@@ -1239,7 +1239,7 @@ export default function DashboardPage() {
             >
               <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-500">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
                     {t('dashboard.growthEyebrow')}
                   </p>
                   <h2
@@ -1254,7 +1254,7 @@ export default function DashboardPage() {
                     })}
                   </p>
                 </div>
-                <span className="text-xs font-medium text-zinc-500">
+                <span className="text-xs font-medium text-zinc-400">
                   {growthRecommendations.length}{' '}
                   {t('dashboard.growthOpportunities')}
                 </span>
@@ -1289,7 +1289,7 @@ export default function DashboardPage() {
                             <button
                               type="button"
                               onClick={() => void handleCopyPublicPageLink()}
-                              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#36E6A0] px-3 py-2 text-xs font-semibold text-[#101010] transition hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                             >
                               {recommendation.action}
                             </button>
@@ -1344,7 +1344,7 @@ export default function DashboardPage() {
                 </h2>
                 <Link
                   href="/dashboard/agenda"
-                  className="text-xs font-medium text-zinc-500 transition hover:text-zinc-200"
+                  className="text-xs font-medium text-zinc-400 transition hover:text-zinc-200"
                 >
                   {t('dashboard.openAgenda')} <span aria-hidden="true">→</span>
                 </Link>
@@ -1422,7 +1422,7 @@ export default function DashboardPage() {
                       </span>
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-medium uppercase tracking-[0.18em] text-zinc-500">
+                      <p className="text-xs font-medium uppercase tracking-[0.18em] text-zinc-400">
                         {t('dashboard.nextAppointment')}
                       </p>
                       <h2
@@ -1471,7 +1471,7 @@ export default function DashboardPage() {
                     {t('dashboard.businessSummary')}
                   </h2>
                   {!loadingInitial && hasLoadedDashboardData && (
-                    <span className="text-xs text-zinc-500">
+                    <span className="text-xs text-zinc-400">
                       {services.length} {t('dashboard.services')} ·{' '}
                       {professionals.length} {t('dashboard.professionals')}
                     </span>
@@ -1552,7 +1552,7 @@ export default function DashboardPage() {
                       </div>
                       <Link
                         href="/dashboard/analytics"
-                        className="text-xs font-medium text-zinc-500 hover:text-zinc-200"
+                        className="text-xs font-medium text-zinc-400 hover:text-zinc-200"
                       >
                         {t('dashboard.viewAnalytics')}
                       </Link>
@@ -1571,13 +1571,13 @@ export default function DashboardPage() {
                     ) : !loadingInitial && !hasChartActivity ? (
                       <div className="flex h-full min-h-[240px] min-w-0 flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#202020] px-4 text-center">
                         <CalendarDays
-                          className="size-6 text-zinc-500"
+                          className="size-6 text-zinc-400"
                           aria-hidden="true"
                         />
                         <p className="mt-3 text-sm font-medium text-zinc-200">
                           {t('dashboard.noBookingsToChart')}
                         </p>
-                        <p className="mt-1 max-w-sm text-xs leading-5 text-zinc-500">
+                        <p className="mt-1 max-w-sm text-xs leading-5 text-zinc-400">
                           {locale === 'en'
                             ? 'Bookings and completed service revenue will appear here when the barbershop has appointments.'
                             : 'As marcações e a receita dos serviços concluídos aparecerão aqui quando existirem marcações.'}
@@ -1599,7 +1599,7 @@ export default function DashboardPage() {
                         >
                           <div
                             aria-hidden="true"
-                            className="flex w-8 shrink-0 flex-col justify-between pb-8 text-right text-[10px] tabular-nums text-zinc-500"
+                            className="flex w-8 shrink-0 flex-col justify-between pb-8 text-right text-[10px] tabular-nums text-zinc-400"
                           >
                             {bookingAxisTicks.map((tick, index) => (
                               <span key={index}>
@@ -1723,13 +1723,13 @@ export default function DashboardPage() {
                     ) : upcomingAppointments.length === 0 ? (
                       <div className="rounded-2xl border border-dashed border-white/10 bg-[#202020] px-4 py-8 text-center">
                         <CheckCircle2
-                          className="mx-auto size-6 text-zinc-600"
+                          className="mx-auto size-6 text-zinc-400"
                           aria-hidden="true"
                         />
                         <p className="mt-3 text-sm font-medium text-zinc-300">
                           {t('dashboard.allQuiet')}
                         </p>
-                        <p className="mt-1 text-xs text-zinc-500">
+                        <p className="mt-1 text-xs text-zinc-400">
                           {t('dashboard.upcomingAppointmentsEmpty')}
                         </p>
                       </div>
@@ -1754,7 +1754,7 @@ export default function DashboardPage() {
                                     { hour: '2-digit', minute: '2-digit' },
                                   )}
                                 </span>
-                                <span className="text-[10px] text-zinc-500">
+                                <span className="text-[10px] text-zinc-400">
                                   {new Date(
                                     appointment.date_hour,
                                   ).toLocaleDateString(
@@ -1776,7 +1776,7 @@ export default function DashboardPage() {
                                   {appointment.services?.name ||
                                     t('dashboard.service')}
                                 </p>
-                                <p className="mt-1 truncate text-xs text-zinc-500">
+                                <p className="mt-1 truncate text-xs text-zinc-400">
                                   {t(
                                     'dashboard.upcomingAppointmentProfessional',
                                   )}
@@ -1786,7 +1786,7 @@ export default function DashboardPage() {
                                 </p>
                                 {clientNotes ? (
                                   <div className="mt-2 rounded-xl border border-white/8 bg-[#202020] px-3 py-2">
-                                    <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
+                                    <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-400">
                                       {t('dashboard.upcomingAppointmentNotes')}
                                     </p>
                                     <p className="mt-1 line-clamp-2 whitespace-pre-wrap break-words text-xs leading-5 text-zinc-300">
@@ -1795,7 +1795,7 @@ export default function DashboardPage() {
                                   </div>
                                 ) : null}
                               </div>
-                              <ChevronRight className="mt-3 size-4 shrink-0 text-zinc-600 transition group-hover:translate-x-0.5 group-hover:text-zinc-300" />
+                              <ChevronRight className="mt-3 size-4 shrink-0 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:text-zinc-300" />
                             </Link>
                           );
                         })}

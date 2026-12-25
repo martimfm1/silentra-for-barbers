@@ -47,7 +47,7 @@ const shell =
 const item =
   'rounded-xl border border-white/10 bg-[#202020] transition-colors duration-200 hover:border-white/20 hover:bg-[#202020]';
 const iconButton =
-  'size-11 rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60';
+  'size-11 rounded-lg text-zinc-400 hover:bg-[#292929] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60';
 
 export function ProfessionalsListCard({
   professionalsCount,
@@ -77,7 +77,7 @@ export function ProfessionalsListCard({
               <CardTitle className="text-lg font-semibold text-zinc-50">
                 {t('professionalsListCard.title')}
               </CardTitle>
-              <p className="mt-1 text-sm text-zinc-500">
+              <p className="mt-1 text-sm text-zinc-400">
                 {professionalsCount === 0
                   ? t('professionalsListCard.addFirstHint')
                   : `${professionalsCount} ${professionalsCount === 1 ? t('professionalsListCard.barberSingular') : t('professionalsListCard.barberPlural')} ${t('professionalsListCard.teamSuffix')}`}
@@ -112,7 +112,7 @@ export function ProfessionalsListCard({
               <DialogTitle className="text-lg font-semibold text-zinc-100">
                 {t('professionalsListCard.formIntro')}
               </DialogTitle>
-              <DialogDescription className="text-sm text-zinc-500">
+              <DialogDescription className="text-sm text-zinc-400">
                 Define os dados do profissional e a comissão antes de o
                 adicionares à equipa.
               </DialogDescription>
@@ -122,12 +122,12 @@ export function ProfessionalsListCard({
               className="grid gap-4 pt-2"
             >
               <div className="mb-4 flex items-start gap-3">
-                <Sparkles className="mt-0.5 size-4 shrink-0 text-violet-500" />
+                <Sparkles className="mt-0.5 size-4 shrink-0 text-emerald-300" />
                 <div>
-                  <p className="text-sm font-semibold text-zinc-900">
+                  <p className="text-sm font-semibold text-zinc-100">
                     {t('professionalsListCard.formIntro')}
                   </p>
-                  <p className="mt-1 text-xs leading-5 text-zinc-500">
+                  <p className="mt-1 text-xs leading-5 text-zinc-400">
                     {t('professionalsListCard.freePlanHint')} 100%.
                   </p>
                 </div>
@@ -136,7 +136,7 @@ export function ProfessionalsListCard({
                 <div className="grid gap-1.5">
                   <label
                     htmlFor="new-professional-name"
-                    className="text-xs font-medium text-zinc-600"
+                    className="text-xs font-medium text-zinc-400"
                   >
                     {t('professionalsListCard.name')}
                   </label>
@@ -145,7 +145,7 @@ export function ProfessionalsListCard({
                     required
                     autoFocus
                     placeholder={t('professionalsListCard.namePlaceholder')}
-                    className="min-h-11 rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15"
+                    className="min-h-11 rounded-lg border border-white/10 bg-[#202020] px-3 text-sm text-zinc-100 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
                     value={newProfessionalData.name}
                     onChange={(e) =>
                       setNewProfessionalData({
@@ -165,10 +165,10 @@ export function ProfessionalsListCard({
                   {isFreePlan ? (
                     <div
                       id="new-professional-commission"
-                      className="flex min-h-11 items-center rounded-lg border border-zinc-200 bg-zinc-50 px-3 text-sm font-semibold text-zinc-700"
+                      className="flex min-h-11 items-center rounded-lg border border-white/10 bg-[#202020] px-3 text-sm font-semibold text-zinc-200"
                     >
                       100%{' '}
-                      <span className="ml-2 text-xs font-normal text-zinc-600">
+                      <span className="ml-2 text-xs font-normal text-zinc-400">
                         {t('professionalsListCard.fixed')}
                       </span>
                     </div>
@@ -180,7 +180,7 @@ export function ProfessionalsListCard({
                       min="0"
                       max="100"
                       placeholder="100"
-                      className="min-h-11 rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-zinc-400"
+                      className="min-h-11 rounded-lg border border-white/10 bg-[#202020] px-3 text-sm text-zinc-100 outline-none focus:border-emerald-400"
                       value={newProfessionalData.commission_percentage}
                       onChange={(e) =>
                         setNewProfessionalData({
@@ -218,7 +218,7 @@ export function ProfessionalsListCard({
               <p className="text-sm font-semibold text-zinc-200">
                 {t('professionalsListCard.freeBarberConfigured')}
               </p>
-              <p className="mt-1 text-xs leading-5 text-zinc-500">
+              <p className="mt-1 text-xs leading-5 text-zinc-400">
                 {t('professionalsListCard.upgradeHint')}
               </p>
             </div>
@@ -266,13 +266,13 @@ export function ProfessionalsListCard({
                       <h3 className="truncate text-sm font-semibold text-zinc-100">
                         {professional.name}
                       </h3>
-                      <p className="mt-1 text-xs text-zinc-500">
+                      <p className="mt-1 text-xs text-zinc-400">
                         {t('professionalsListCard.barber')}
                       </p>
                     </div>
                   </div>
                   <div className="mt-4 rounded-lg border border-white/5 bg-black/20 px-3 py-2">
-                    <p className="text-[11px] uppercase tracking-wider text-zinc-600">
+                    <p className="text-[11px] uppercase tracking-wider text-zinc-400">
                       {t('professionalsListCard.commission')}
                     </p>
                     <p className="mt-0.5 text-sm font-semibold text-purple-300">
@@ -297,7 +297,7 @@ export function ProfessionalsListCard({
                       <Button
                         variant="ghost"
                         size="icon"
-                        className={`${iconButton} text-zinc-500 hover:bg-red-500/10 hover:text-red-400`}
+                        className={`${iconButton} text-zinc-400 hover:bg-red-500/10 hover:text-red-400`}
                         aria-label={t('professionalsListCard.delete', {
                           name: professional.name,
                         })}

@@ -129,13 +129,13 @@ export function ServicesListCard({
               <CardTitle className="text-lg font-semibold text-zinc-50">
                 {t('servicesListCard.title')}
               </CardTitle>
-              <p className="mt-1 text-sm text-zinc-500">
+              <p className="mt-1 text-sm text-zinc-400">
                 {servicesCount === 0
                   ? t('servicesListCard.emptyDescription')
                   : `${servicesCount} ${servicesCount === 1 ? t('servicesListCard.configuredSingular') : t('servicesListCard.configuredPlural')}.`}
               </p>{' '}
               {servicesCount > 0 ? (
-                <p className="mt-1 text-xs text-zinc-500">
+                <p className="mt-1 text-xs text-zinc-400">
                   {activeServices.length}{' '}
                   {locale === 'pt' ? 'ativos' : 'active'} ·{' '}
                   {locale === 'pt' ? 'média' : 'avg.'}{' '}
@@ -202,7 +202,7 @@ export function ServicesListCard({
             <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
               <div className="relative min-w-0">
                 <Search
-                  className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500"
+                  className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400"
                   aria-hidden="true"
                 />
                 <Input
@@ -417,7 +417,7 @@ function AddServiceForm({
                 ? 'Explica brevemente o que inclui este serviço.'
                 : 'Briefly describe what this service includes.'
             }
-            className="min-h-20 w-full resize-y rounded-lg border border-white/10 bg-[#202020] px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+            className="min-h-20 w-full resize-y rounded-lg border border-white/10 bg-[#202020] px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
           />
         </div>
       </div>
@@ -455,7 +455,7 @@ function AddServiceForm({
             {t('servicesListCard.price')}
           </label>
           <div className="relative">
-            <Euro className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600" />
+            <Euro className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
             <Input
               id="new-service-price"
               required
@@ -484,7 +484,7 @@ function AddServiceForm({
             {t('servicesListCard.duration')}
           </label>
           <div className="relative">
-            <Clock3 className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600" />
+            <Clock3 className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
             <Input
               id="new-service-duration"
               required
@@ -501,7 +501,7 @@ function AddServiceForm({
                 })
               }
             />
-            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-600">
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400">
               min
             </span>
           </div>
@@ -515,7 +515,7 @@ function AddServiceForm({
             {locale === 'pt' ? 'Buffer após o serviço' : 'Buffer after service'}
           </label>
           <div className="relative">
-            <Clock3 className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600" />
+            <Clock3 className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
             <Input
               id="new-service-buffer"
               disabled={loading}
@@ -534,11 +534,11 @@ function AddServiceForm({
                 })
               }
             />
-            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-600">
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400">
               min
             </span>
           </div>
-          <p className="text-[11px] text-zinc-500">
+          <p className="text-[11px] text-zinc-400">
             {locale === 'pt'
               ? 'Tempo adicional reservado depois da marcação.'
               : 'Extra time reserved after the appointment.'}
@@ -606,7 +606,7 @@ function ServiceItemCard({
           </span>
         ) : null}
         {service.description ? (
-          <p className="mt-2 line-clamp-2 text-xs leading-5 text-zinc-500">
+          <p className="mt-2 line-clamp-2 text-xs leading-5 text-zinc-400">
             {service.description}
           </p>
         ) : null}
@@ -621,7 +621,7 @@ function ServiceItemCard({
               ? 'Ativo'
               : 'Active'}
         </span>
-        <div className="mt-4 flex items-center gap-2 text-xs text-zinc-500">
+        <div className="mt-4 flex items-center gap-2 text-xs text-zinc-400">
           <Clock3 className="size-3.5" />
           {service.duration ?? (service as any).min_duration ?? '—'} min
           {Number(service.buffer_minutes ?? 0) > 0 ? (
@@ -637,7 +637,7 @@ function ServiceItemCard({
         <Button
           variant="ghost"
           onClick={() => setEditingService(service)}
-          className="min-h-11 rounded-lg px-3 text-zinc-200 hover:bg-white/10 hover:text-white"
+          className="min-h-11 rounded-lg px-3 text-zinc-200 hover:bg-[#292929] hover:text-white"
           aria-label={t('servicesListCard.edit', { name: service.name })}
         >
           <Pencil className="mr-2 size-4" />
@@ -647,7 +647,7 @@ function ServiceItemCard({
           disabled={loading}
           variant="ghost"
           onClick={() => handleToggleServiceActive(service)}
-          className="min-h-11 rounded-lg px-3 text-zinc-400 hover:bg-white/10 hover:text-white"
+          className="min-h-11 rounded-lg px-3 text-zinc-400 hover:bg-[#292929] hover:text-white"
           aria-label={
             service.is_active === false
               ? locale === 'pt'
@@ -670,7 +670,7 @@ function ServiceItemCard({
         <Button
           variant="ghost"
           onClick={() => onDuplicate(service)}
-          className="min-h-11 rounded-lg px-3 text-zinc-400 hover:bg-white/10 hover:text-white"
+          className="min-h-11 rounded-lg px-3 text-zinc-400 hover:bg-[#292929] hover:text-white"
           aria-label={
             locale === 'pt'
               ? `Duplicar ${service.name}`

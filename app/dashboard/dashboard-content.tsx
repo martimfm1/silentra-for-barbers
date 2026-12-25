@@ -273,14 +273,14 @@ const dashboardSurfaceStyles = `
     min-width: 0;
     border: 1px solid rgb(255 255 255 / 0.075);
     border-radius: 1rem;
-    background: linear-gradient(135deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.012));
+    background: #191919;
     padding: 1rem;
     transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
   }
 
   .silentra-dashboard-shell .dashboard-page .settings-account-security-panel:hover {
     border-color: color-mix(in srgb, var(--dashboard-accent, #34d399) 24%, rgb(255 255 255 / 0.075));
-    background: linear-gradient(135deg, color-mix(in srgb, var(--dashboard-accent, #34d399) 5%, rgb(255 255 255 / 0.025)), rgb(255 255 255 / 0.012));
+    background: #202020;
   }
 
   .silentra-dashboard-shell .dashboard-page .account-security-panel-icon {
@@ -291,7 +291,7 @@ const dashboardSurfaceStyles = `
     place-items: center;
     border: 1px solid rgb(255 255 255 / 0.08);
     border-radius: 0.85rem;
-    background: rgb(255 255 255 / 0.045);
+    background: #202020;
     color: var(--dashboard-accent, #34d399);
   }
 
@@ -307,12 +307,12 @@ const dashboardSurfaceStyles = `
 
   .silentra-dashboard-shell .dashboard-page .settings-account-security-panel--danger {
     border-color: rgb(244 63 94 / 0.18);
-    background: linear-gradient(135deg, rgb(244 63 94 / 0.055), rgb(255 255 255 / 0.01));
+    background: #191919;
   }
 
   .silentra-dashboard-shell .dashboard-page .settings-account-security-panel--danger:hover {
     border-color: rgb(244 63 94 / 0.32);
-    background: linear-gradient(135deg, rgb(244 63 94 / 0.085), rgb(255 255 255 / 0.015));
+    background: #202020;
   }
 
   @media (max-width: 639px) {

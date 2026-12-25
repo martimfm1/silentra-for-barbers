@@ -17,6 +17,7 @@ const marketplace = read('app/marketplace/page.tsx');
 const layout = read('app/layout.tsx');
 const home = read('app/page.tsx');
 const dashboardContent = read('app/dashboard/dashboard-content.tsx');
+const professionalsCard = read('app/dashboard/_components/cards/ProfessionalsListCard.tsx');
 const settingsPage = read('app/dashboard/settings/settings-page.tsx');
 const onboarding = read('app/onboarding/page.tsx');
 const enterpriseOnboarding = read('app/dashboard/enterprise/onboarding/page.tsx');
@@ -46,6 +47,8 @@ assert.ok(!settingsPage.includes('shadow-[0_0_0_1px_rgba(110,231,183'));
 
 assert.ok(!home.includes('backgroundImage:'), 'Homepage canvas must not add colored background glows');
 assert.ok(dashboardContent.includes('background: var(--bg-surface) !important;'));
+assert.doesNotMatch(dashboardContent, /background:\s*linear-gradient/);
+assert.doesNotMatch(professionalsCard, /text-zinc-900|text-zinc-600|text-zinc-700|bg-white|border-zinc-200/);
 assert.ok(!dashboardContent.includes('backdrop-filter: blur'), 'Dashboard surfaces must remain solid, not glassy');
 assert.ok(globalCss.includes('-apple-system'));
 assert.ok(globalCss.includes('BlinkMacSystemFont'));
