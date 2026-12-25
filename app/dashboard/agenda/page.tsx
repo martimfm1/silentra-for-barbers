@@ -867,7 +867,7 @@ export default function AgendaPage() {
               variant="outline"
               disabled={loadingInitial}
               onClick={() => void fetchInitialData()}
-              className="min-h-10 w-full shrink-0 border-rose-300/20 text-rose-100 hover:bg-rose-400/[0.08] sm:w-auto"
+              className="min-h-11 w-full shrink-0 border-rose-300/20 text-rose-100 hover:bg-rose-400/[0.08] sm:w-auto"
             >
               {loadingInitial
                 ? locale === 'en'
@@ -1039,7 +1039,7 @@ export default function AgendaPage() {
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                     placeholder={t('agenda.searchPlaceholder')}
-                    className="min-h-11 w-full rounded-xl border border-white/10 bg-white/[0.03] pl-9 text-sm text-zinc-100 outline-none focus:border-emerald-400/30"
+                    className="min-h-11 w-full rounded-xl border border-white/10 bg-[#202020] pl-9 text-sm text-zinc-100 outline-none focus:border-emerald-400/30"
                     aria-label={
                       locale === 'en'
                         ? 'Search bookings'
@@ -1059,7 +1059,7 @@ export default function AgendaPage() {
                       role="tab"
                       aria-selected={statusFilter === filter.id}
                       onClick={() => setStatusFilter(filter.id)}
-                      className={`min-h-10 shrink-0 rounded-xl border px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${statusFilter === filter.id ? 'border-emerald-400/30 bg-emerald-400/[0.1] text-emerald-200' : 'border-white/10 bg-white/[0.02] text-zinc-500 hover:bg-white/[0.05] hover:text-zinc-300'}`}
+                      className={`min-h-11 shrink-0 rounded-xl border px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${statusFilter === filter.id ? 'border-emerald-400/30 bg-emerald-400/[0.1] text-emerald-200' : 'border-white/10 bg-[#202020] text-zinc-500 hover:bg-[#202020] hover:text-zinc-300'}`}
                     >
                       <span>{t(filter.label)}</span>
                       <span className="rounded-md bg-black/15 px-1.5 py-0.5 text-[10px] tabular-nums opacity-75">
@@ -1074,7 +1074,7 @@ export default function AgendaPage() {
                   type="button"
                   onClick={() => setTodayOnly((value) => !value)}
                   aria-pressed={todayOnly}
-                  className={`min-h-10 shrink-0 rounded-xl border px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${todayOnly ? 'border-sky-400/30 bg-sky-400/[0.08] text-sky-200' : 'border-white/10 bg-white/[0.02] text-zinc-500 hover:bg-white/[0.05]'}`}
+                  className={`min-h-11 shrink-0 rounded-xl border px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${todayOnly ? 'border-sky-400/30 bg-sky-400/[0.08] text-sky-200' : 'border-white/10 bg-[#202020] text-zinc-500 hover:bg-[#202020]'}`}
                 >
                   {locale === 'en' ? 'Today only' : 'Apenas hoje'}
                 </button>
@@ -1266,7 +1266,7 @@ export default function AgendaPage() {
         onCreated={fetchInitialData}
       />
       <Dialog open={blockDialogOpen} onOpenChange={setBlockDialogOpen}>
-        <DialogContent className="w-[calc(100%-1rem)] max-h-[calc(100dvh-1rem)] max-w-xl overflow-y-auto border-white/10 bg-[#101010] p-2 shadow-[0_24px_100px_rgba(0,0,0,0.65)] sm:w-[calc(100%-2rem)] sm:max-h-[min(92dvh,760px)] sm:p-3">
+        <DialogContent className="w-[calc(100%-1rem)] max-h-[calc(100dvh-1rem)] max-w-xl overflow-y-auto border-white/10 bg-[#101010] p-2 sm:w-[calc(100%-2rem)] sm:max-h-[min(92dvh,760px)] sm:p-3">
           <DialogTitle className="sr-only">
             {editingScheduleBlockId
               ? t('agenda.editBlock')

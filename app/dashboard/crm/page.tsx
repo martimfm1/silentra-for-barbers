@@ -363,7 +363,7 @@ export default function CRMPage() {
                     type="button"
                     onClick={() => setSearch('')}
                     aria-label={t('crm.clearSearch')}
-                    className="absolute right-1 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-[#242424] hover:text-foreground"
+                    className="absolute right-1 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-[#242424] hover:text-foreground"
                   >
                     <X className="size-5" aria-hidden="true" />
                   </button>
@@ -485,7 +485,7 @@ export default function CRMPage() {
                             aria-label={
                               locale === 'pt' ? 'Nome da etiqueta' : 'Tag name'
                             }
-                            className="min-h-10 min-w-0 flex-1"
+                            className="min-h-11 min-w-0 flex-1"
                           />
                           <input
                             type="color"
@@ -496,7 +496,7 @@ export default function CRMPage() {
                             aria-label={
                               locale === 'pt' ? 'Cor da etiqueta' : 'Tag color'
                             }
-                            className="h-10 w-10 cursor-pointer rounded-lg border border-white/10 bg-zinc-950 p-1"
+                            className="h-11 w-11 cursor-pointer rounded-lg border border-white/10 bg-zinc-950 p-1"
                           />
                           <Button
                             type="submit"

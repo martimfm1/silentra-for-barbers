@@ -902,7 +902,7 @@ export function AgendaCalendarView({
             ))}
           </div>
 
-          <div className="grid grid-cols-7 gap-px overflow-hidden rounded-2xl bg-white/[0.055] sm:rounded-3xl">
+          <div className="grid grid-cols-7 gap-px overflow-hidden rounded-2xl bg-[#202020] sm:rounded-3xl">
             {calendarDays.map((date) => {
               const key = dayKey(date);
               const dayAppointments = (appointmentsByDay.get(key) ?? []).filter(
@@ -964,7 +964,7 @@ export function AgendaCalendarView({
                         className={cn(
                           'flex size-7 items-center justify-center rounded-lg text-xs font-semibold tabular-nums',
                           key === todayKey
-                            ? 'bg-emerald-300 text-zinc-950 shadow-[0_0_18px_rgba(110,231,183,0.18)]'
+                            ? 'bg-emerald-300 text-zinc-950'
                             : selected
                               ? 'bg-white/10 text-white'
                               : 'text-zinc-300',
@@ -991,7 +991,7 @@ export function AgendaCalendarView({
                       </div>
                     </div>
 
-                    <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/[0.05] sm:mt-3 sm:h-1.5">
+                    <div className="mt-2 h-1 overflow-hidden rounded-full bg-[#202020] sm:mt-3 sm:h-1.5">
                       <div
                         className={cn(
                           'h-full rounded-full transition-[width]',
@@ -1480,7 +1480,7 @@ export function AgendaCalendarView({
                                     onClick={() =>
                                       onAppointmentClick(appointment)
                                     }
-                                    className="min-h-8 rounded-lg border border-white/10 px-2 text-[10px] text-zinc-300 hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/60"
+                                    className="min-h-11 rounded-lg border border-white/10 px-2 text-[10px] text-zinc-300 hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/60"
                                   >
                                     {locale === 'en' ? 'Open' : 'Abrir'} ·{' '}
                                     {formatAppointmentTime(
