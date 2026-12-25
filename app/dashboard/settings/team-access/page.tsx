@@ -677,7 +677,7 @@ export default function EnterpriseTeamAccessPage() {
                 {data.audit.map((item) => (
                   <div
                     key={item.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-zinc-950/50 p-3"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#191919] p-3"
                   >
                     <div className="flex items-center gap-2">
                       <History className="size-4 text-emerald-300" />
@@ -697,7 +697,7 @@ export default function EnterpriseTeamAccessPage() {
               </div>
             )}
           </div>
-          <Card className="border-white/10 bg-zinc-950/50">
+          <Card className="border-white/10 bg-[#191919]">
             <CardHeader>
               <CardTitle className="text-base text-white">
                 Matriz de permissões por papel
@@ -773,7 +773,7 @@ export default function EnterpriseTeamAccessPage() {
             </CardContent>
           </Card>
           {data.canManageRoles && (
-            <Card className="border-white/10 bg-zinc-950/50">
+            <Card className="border-white/10 bg-[#191919]">
               <CardHeader>
                 <CardTitle className="text-base text-white">
                   Criar papel personalizado
@@ -864,7 +864,7 @@ function MemberOverrides({
       : item.location_id === locationId,
   );
   return (
-    <details className="rounded-xl border border-white/10 bg-black/10 p-3">
+    <details className="rounded-xl border border-white/10 bg-[#151515] p-3">
       <summary className="cursor-pointer text-xs font-medium text-zinc-300">
         Exceções individuais e por localização
       </summary>
