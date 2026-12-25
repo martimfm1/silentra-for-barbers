@@ -355,6 +355,20 @@ assert.ok(
   'E2E must verify onboarding draft writes and persistence across reloads.',
 );
 assert.ok(
+  runner.includes('desktopColumnCount') &&
+    runner.includes('mobileColumnCount') &&
+    runner.includes('aside[aria-label="Pré-visualização"]') &&
+    runner.includes("getByText('AO VIVO', { exact: true })") &&
+    runner.includes('servicePreviewText.includes(expectedServiceName)') &&
+    runner.includes('previewAfterResume.includes(expectedServiceName)'),
+  'E2E must verify the live split preview on desktop and mobile, field updates and restoration.',
+);
+assert.ok(
+  runner.includes('An empty barbershop name must be rejected') &&
+    runner.includes('Onboarding must not overflow horizontally on mobile.'),
+  'E2E must verify native onboarding validation and mobile overflow safety.',
+);
+assert.ok(
   runner.includes('staff-tenant-b') &&
     runner.includes('staffBCrossTenantActivity') &&
     runner.includes('staffACrossTenantActivity'),
