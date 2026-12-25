@@ -510,9 +510,15 @@ async function main() {
 
     const { data: enterpriseRole, error: enterpriseRoleError } = await admin
       .from('enterprise_roles')
+      .insert({
+        barbershop_id: ownerBarbershopId,
+        role_key: 'e2e_staff',
+        name: 'E2E Staff Role',
+        description: 'Role for isolated member revocation coverage.',
+        permissions: { 'appointments.read': true },
+        is_system: false,
+      })
       .select('id')
-      .eq('barbershop_id', ownerBarbershopId)
-      .eq('role_key', 'professional')
       .single();
     assert.ifError(enterpriseRoleError);
     const { data: memberScope, error: memberScopeError } = await admin
@@ -551,6 +557,14 @@ async function main() {
       'Existing staff must be listed in organization details.',
     );
     report('Admin can inspect current team members and roles on an existing organization.');
+
+    const ownerRevocationAttempt = await adminRequest(
+      'DELETE',
+      '/api/silentra-admin/members',
+      { barbershopId: ownerBarbershopId, userId: ownerUserId },
+    );
+    assertStatus(ownerRevocationAttempt, 403, 'Protect the organization owner from access revocation');
+    assert.match(ownerRevocationAttempt.data.error, /proprietário/i);
 
     const revokeResult = assertStatus(
       await adminRequest('DELETE', '/api/silentra-admin/members', {
