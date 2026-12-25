@@ -350,7 +350,7 @@ export function StatusPageClient({ locale }: { locale: Locale }) {
         <section
           aria-live="polite"
           aria-atomic="true"
-          className="relative overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.09),transparent_42%),rgba(24,24,27,0.72)] p-5 shadow-[0_24px_70px_rgba(0,0,0,0.2)] sm:p-7 lg:p-8"
+          className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#191919] p-5 shadow-[0_24px_70px_rgba(0,0,0,0.2)] sm:p-7 lg:p-8"
         >
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 items-start gap-4">
