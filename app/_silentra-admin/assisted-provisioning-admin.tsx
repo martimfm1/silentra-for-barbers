@@ -66,10 +66,17 @@ async function parseResponse(response: Response) {
   return data;
 }
 
-export default function AssistedProvisioningAdmin() {
+export default function AssistedProvisioningAdmin({
+  initialEmail = '',
+}: {
+  initialEmail?: string;
+}) {
+  const normalizedInitialEmail = initialEmail.trim().toLowerCase();
   const [plans, setPlans] = useState<Plan[]>([]);
   const [loadingPlans, setLoadingPlans] = useState(true);
-  const [accountMode, setAccountMode] = useState<'create'|'existing'>('create');
+  const [accountMode, setAccountMode] = useState<'create'|'existing'>(
+    normalizedInitialEmail ? 'existing' : 'create',
+  );
   const [accountLookup, setAccountLookup] = useState<{
     status: 'new_account' | 'existing_profile' | 'auth_without_profile' | 'already_linked' | 'not_eligible' | 'ambiguous';
     recommendedMode: 'create' | 'existing' | null;
@@ -79,7 +86,7 @@ export default function AssistedProvisioningAdmin() {
   } | null>(null);
   const [checkingAccount, setCheckingAccount] = useState(false);
   const [ownerName, setOwnerName] = useState('');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(normalizedInitialEmail);
   const [phone, setPhone] = useState('');
   const [barbershopName, setBarbershopName] = useState('');
   const [address, setAddress] = useState('');
