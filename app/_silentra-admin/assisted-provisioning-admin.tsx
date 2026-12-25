@@ -286,7 +286,7 @@ export default function AssistedProvisioningAdmin({
             </div>
           </div>
           <div className="grid gap-3 p-5 sm:grid-cols-2">
-            <div className="rounded-xl border border-white/[.07] bg-[#101010] p-3"><p className={muted}>Endereço público</p><p className="mt-1 break-all text-sm font-medium text-zinc-100">/barbershops/{result.slug}</p><a href={'/barbershops/' + result.slug} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-9 items-center gap-2 text-xs font-semibold text-emerald-300 hover:text-emerald-200">Abrir perfil <ExternalLink className="size-3.5"/></a></div>
+            <div className="rounded-xl border border-white/[.07] bg-[#101010] p-3"><p className={muted}>Endereço público</p><p className="mt-1 break-all text-sm font-medium text-zinc-100">/barbershops/{result.slug}</p><a href={'/barbershops/' + result.slug} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-emerald-300 hover:text-emerald-200">Abrir perfil <ExternalLink className="size-3.5"/></a></div>
             <div className="rounded-xl border border-white/[.07] bg-[#101010] p-3"><p className={muted}>Acesso do proprietário</p><p className="mt-1 text-sm font-medium text-zinc-100">{email}</p><p className="mt-2 text-xs text-zinc-400">{result.invitationSent ? 'Convite de ativação enviado por email.' : result.accountEmailConfirmed ? 'Conta existente associada. O cliente pode entrar com as credenciais atuais.' : 'Conta recuperada e associada. O email ainda precisa de ser confirmado pelo cliente.'}</p></div>
             <div className="rounded-xl border border-white/[.07] bg-[#101010] p-3"><p className={muted}>Perfil de acesso</p><p className="mt-1 text-sm font-medium text-zinc-100">{tierName[result.plan]}</p></div>
             <div className="rounded-xl border border-white/[.07] bg-[#101010] p-3"><p className={muted}>Identificadores internos</p><p className="mt-1 break-all text-[10px] text-zinc-400">Barbearia: {result.barbershopId}</p><p className="mt-1 break-all text-[10px] text-zinc-400">Proprietário: {result.ownerUserId}</p></div>
@@ -365,7 +365,7 @@ export default function AssistedProvisioningAdmin({
                         <span className="text-xs font-medium text-zinc-200">
                           {weekdayLabels[day]}
                         </span>
-                        <label className="inline-flex min-h-8 shrink-0 items-center gap-2 text-[11px] text-zinc-400">
+                        <label className="inline-flex min-h-11 shrink-0 items-center gap-2 text-[11px] text-zinc-400">
                           <input
                             type="checkbox"
                             checked={schedule.day_off}
