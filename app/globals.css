@@ -50,10 +50,10 @@
   --color-accent: #FF895D;
   --color-light: #9AF2C7;
   --color-dark: #174B37;
-  --bg-canvas: #0E1110;
-  --bg-surface: #151D18;
-  --text-primary: #F1F7F3;
-  --text-secondary: #A8B9AF;
+  --bg-canvas: #101010;
+  --bg-surface: #191919;
+  --text-primary: #F5F5F5;
+  --text-secondary: #A3A3A3;
 
   /* Semantic aliases consumed by Tailwind and shadcn primitives. */
   --background: var(--bg-canvas);
@@ -431,18 +431,7 @@ input[type='datetime-local']::-webkit-calendar-picker-indicator {
 } */
 .silentra-dashboard-shell {
   min-height: 100dvh;
-  background:
-    radial-gradient(
-      circle at 74% 0%,
-      rgb(92 214 168 / 0.035),
-      transparent 20rem
-    ),
-    radial-gradient(
-      circle at 15% 35%,
-      rgb(255 255 255 / 0.018),
-      transparent 26rem
-    ),
-    var(--background);
+  background: var(--bg-canvas);
 }
 .silentra-dashboard-main {
   width: min(100%, 100rem);
@@ -494,8 +483,8 @@ input[type='datetime-local']::-webkit-calendar-picker-indicator {
   border-color: rgb(255 255 255 / 0.09);
   background: linear-gradient(
     180deg,
-    rgb(22 27 25 / 0.97),
-    rgb(14 17 16 / 0.98)
+    rgb(25 25 25 / 0.97),
+    rgb(16 16 16 / 0.98)
   );
   box-shadow: 0 30px 90px rgb(0 0 0 / 0.5);
   backdrop-filter: blur(18px);
@@ -1690,7 +1679,7 @@ body[data-dashboard-theme='true']
       var(--toast-tint, rgb(255 255 255 / 0.07)),
       transparent 58%
     ),
-    linear-gradient(145deg, rgb(22 27 25 / 0.97), rgb(14 17 16 / 0.96)) !important;
+    linear-gradient(145deg, rgb(25 25 25 / 0.97), rgb(14 17 16 / 0.96)) !important;
   color: var(--text-primary) !important;
   box-shadow:
     0 18px 55px rgb(0 0 0 / 0.34),
