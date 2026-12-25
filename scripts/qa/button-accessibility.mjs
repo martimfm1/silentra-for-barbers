@@ -83,9 +83,9 @@ const sharedButton = readFileSync(
   'utf8',
 );
 const primaryVariant = sharedButton.match(/default:\s*'([^']*)'/)?.[1] ?? '';
-if (!primaryVariant.split(/\s+/).includes('text-[#0E1110]')) {
+if (!primaryVariant.split(/\s+/).includes('text-[#101010]')) {
   violations.push(
-    'components/ui/button.tsx: primary buttons must use the approved #0E1110 foreground on green brand surfaces',
+    'components/ui/button.tsx: primary buttons must use the approved #101010 foreground on green brand surfaces',
   );
 }
 for (const file of files) {
