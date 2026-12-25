@@ -54,26 +54,7 @@ export function AppointmentMobileCard({
 
   return (
     <article
-      className="relative min-w-0 cursor-pointer rounded-2xl border border-white/[0.07] bg-[#191919] p-4 transition-colors duration-200 hover:border-white/[0.12] hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
-      onClick={onDetails}
-      onKeyDown={(event) => {
-        if ((event.key === 'Enter' || event.key === ' ') && onDetails) {
-          event.preventDefault();
-          onDetails();
-        }
-      }}
-      tabIndex={onDetails ? 0 : undefined}
-      role={onDetails ? 'button' : undefined}
-      data-cursor-label={
-        onDetails ? (isEnglish ? 'Open booking' : 'Ver marcação') : undefined
-      }
-      aria-label={
-        onDetails
-          ? isEnglish
-            ? `View booking details for ${name}`
-            : `Ver detalhes da marcação de ${name}`
-          : undefined
-      }
+      className="relative min-w-0 rounded-2xl border border-white/[0.07] bg-[#191919] p-4 transition-colors duration-200 hover:border-white/[0.12] hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
     >
       <span
         className={`absolute inset-y-4 left-0 w-0.5 rounded-full ${statusRail[appointment.status]}`}
@@ -124,7 +105,7 @@ export function AppointmentMobileCard({
             {service}
           </p>
         </div>
-        <div className="min-w-0 rounded-xl border border-white/[0.055] bg-black/10 p-3">
+        <div className="min-w-0 rounded-xl border border-white/[0.07] bg-[#202020] p-3">
           <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-600">
             {isEnglish ? 'Barber' : 'Barbeiro'}
           </span>
