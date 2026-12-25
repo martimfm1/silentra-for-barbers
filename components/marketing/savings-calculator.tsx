@@ -96,7 +96,7 @@ export function SavingsCalculator() {
               value={currentMonthlyCost}
               onChange={(event) => setCurrentMonthlyCost(event.target.value)}
               placeholder={pt ? 'Ex.: 39,90' : 'e.g. 39.90'}
-              className="min-h-12 w-full bg-transparent px-3 text-lg font-semibold text-[var(--text-primary)] outline-none placeholder:text-zinc-600"
+              className="min-h-12 w-full bg-transparent px-3 text-lg font-semibold text-[var(--text-primary)] outline-none placeholder:text-[var(--text-secondary)]"
             />
             <span className="text-xs text-[var(--text-primary)]0">
               {pt ? '/ mês' : '/ month'}
