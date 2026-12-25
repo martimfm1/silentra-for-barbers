@@ -42,6 +42,7 @@ const forgotPasswordPage = read('app/forgot-password/page.tsx');
 const confirmEmailPage = read('app/confirm-email/page.tsx');
 const loginPage = read('app/login/page.tsx');
 const registrationRoute = read('app/registo/page.tsx');
+const publicNavbar = read('components/public-site-navbar.tsx');
 const checkoutRoute = read('app/checkout/page.tsx');
 const manualCheckoutRoute = read('app/checkout/manual/page.tsx');
 const checkoutSuccessPage = read('app/checkout/success/page.tsx');
@@ -153,6 +154,9 @@ assert.doesNotMatch(emailConfirmationError, /StarfieldBackground|glassmorphism|b
 assert.ok(emailConfirmationError.includes('href="/registo"'));
 assert.doesNotMatch(emailConfirmationError, /href="\/register"/);
 assert.ok(registrationRoute.includes("redirect('/login?tab=register')"));
+assert.ok(publicNavbar.includes("navLinks.filter((item) => item.href !== '/login')"));
+assert.ok(publicNavbar.includes("href=\"/login\""));
+assert.match(loginPage, /pb-8 pt-28 sm:px-6 sm:pt-32[\s\S]*lg:pb-12 lg:pt-32/);
 for (const [name, source] of [
   ['public barbershop profile', publicBarbershopPage],
   ['public reviews', publicReviewsPage],

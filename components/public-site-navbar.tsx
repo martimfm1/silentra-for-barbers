@@ -87,7 +87,9 @@ export function PublicSiteNavbar({
       : pathname === href || pathname.startsWith(href + '/');
 
   const groups = useMemo(() => {
-    const ids = [...new Set(navLinks.map((item) => item.group ?? 'client'))];
+    // Professional access is provided in the mobile menu footer, not twice.
+    const mobileLinks = navLinks.filter((item) => item.href !== '/login');
+    const ids = [...new Set(mobileLinks.map((item) => item.group ?? 'client'))];
     return ids.map((id) => ({
       id,
       label:
@@ -110,7 +112,7 @@ export function PublicSiteNavbar({
               : pt
                 ? 'Navegação'
                 : 'Navigation',
-      items: navLinks.filter((item) => (item.group ?? 'client') === id),
+      items: mobileLinks.filter((item) => (item.group ?? 'client') === id),
     }));
   }, [navLinks, pt, account]);
 
