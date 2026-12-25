@@ -69,6 +69,17 @@ type Section =
   | 'communications'
   | 'changelog'
   | 'high_risk';
+type NavItem = {
+  id: Section;
+  label: string;
+  detail: string;
+  icon: typeof Activity;
+};
+type NavGroup = {
+  id: string;
+  label: string;
+  items: NavItem[];
+};
 type Shop = {
   id: string;
   name: string;
@@ -272,7 +283,7 @@ type ShopDetails = {
   };
 };
 
-const navGroups = [
+const navGroups: NavGroup[] = [
   {
     id: 'operations',
     label: 'Operação',
@@ -306,8 +317,8 @@ const navGroups = [
       { id: 'high_risk', label: 'Zona de alto risco', detail: 'Operações sensíveis com validações adicionais.', icon: ShieldAlert },
     ],
   },
-] as const;
-const nav = navGroups.flatMap((group) => group.items);
+];
+const nav: NavItem[] = navGroups.flatMap((group) => group.items);
 
 const activeNav =
   'border border-white/[0.08] bg-[#202020] text-white shadow-[inset_2px_0_0_rgba(110,231,183,0.8)]';
