@@ -29,6 +29,19 @@ const marketplacePage = read('app/marketplace/page.tsx');
 const settingsPage = read('app/dashboard/settings/settings-page.tsx');
 const onboarding = read('app/onboarding/page.tsx');
 const enterpriseOnboarding = read('app/dashboard/enterprise/onboarding/page.tsx');
+const softwareLanding = read('app/software-gestao-barbearia/page.tsx');
+const installPage = read('app/instalar/page.tsx');
+const directorySearchDesktop = read('app/barbershops/components/search-filter-bar.tsx');
+const directorySearchMobile = read('app/barbershops/components/mobile-search-filter-bar.tsx');
+const directoryLocation = read('components/location/location-request.tsx');
+const directoryMap = read('app/barbershops/components/map-preview.tsx');
+const directoryShopCard = read('app/barbershops/components/shop-card.tsx');
+const pwaInstallDialog = read('components/pwa-install-button.tsx');
+const emailConfirmationError = read('app/email-confirmation-error/page.tsx');
+const forgotPasswordPage = read('app/forgot-password/page.tsx');
+const confirmEmailPage = read('app/confirm-email/page.tsx');
+const loginPage = read('app/login/page.tsx');
+const registrationRoute = read('app/registo/page.tsx');
 
 // Approved brand palette and system typography are the sole foundation.
 for (const token of [
@@ -66,6 +79,33 @@ for (const [name, source] of [['plans', plansPage], ['enterprise', enterprisePag
   assert.doesNotMatch(source, /text-zinc-500|text-zinc-600|text-zinc-700/, `${name} still contains low-contrast secondary text`);
 }
 assert.doesNotMatch(plansPage, /bg-emerald-300\/\[0\.035\]/);
+assert.ok(softwareLanding.includes('bg-[#101010]'));
+assert.ok(directory.includes('bg-[#101010]'));
+for (const [name, source] of [
+  ['software landing', softwareLanding],
+  ['barbershop directory', directory],
+  ['directory desktop filters', directorySearchDesktop],
+  ['directory mobile filters', directorySearchMobile],
+  ['directory location request', directoryLocation],
+  ['directory map', directoryMap],
+  ['directory shop card', directoryShopCard],
+  ['install page', installPage],
+  ['PWA install dialog', pwaInstallDialog],
+]) {
+  assert.doesNotMatch(
+    source,
+    /bg-white\\/|bg-black\\/|bg-zinc-950\\/|glassmorphism|backdrop-blur|bg-gradient|radial-gradient/iu,
+    `${name} must use solid charcoal surfaces outside semantic accent states`,
+  );
+}
+assert.doesNotMatch(loginPage, /\]0|hover:bg-white/);
+assert.doesNotMatch(forgotPasswordPage, /\]0/);
+assert.doesNotMatch(confirmEmailPage, /\]0/);
+assert.doesNotMatch(emailConfirmationError, /StarfieldBackground|glassmorphism|bg-white\b/);
+assert.ok(emailConfirmationError.includes('href="/registo"'));
+assert.doesNotMatch(emailConfirmationError, /href="\/register"/);
+assert.ok(registrationRoute.includes("redirect('/login?tab=register')"));
+
 assert.ok(!dashboardContent.includes('backdrop-filter: blur'), 'Dashboard surfaces must remain solid, not glassy');
 assert.ok(globalCss.includes('-apple-system'));
 assert.ok(globalCss.includes('BlinkMacSystemFont'));
