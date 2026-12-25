@@ -158,7 +158,7 @@ export default function ForgotPasswordPage() {
                                   aria-describedby={emailHintId}
                                   onChange={(e) => setEmail(e.target.value)}
                                   placeholder="ola@barbearia.pt"
-                                  className="h-11 text-base sm:text-xs border-[#9AF2C7]/15 bg-[#202020] pl-10 pr-10 text-[#F1F7F3] placeholder:text-[#F1F7F3]0 focus-visible:border-[#36E6A0] focus-visible:ring-2 focus-visible:ring-[#36E6A0]/25 transition-all rounded-xl"
+                                  className="h-11 text-base sm:text-xs border-[#9AF2C7]/15 bg-[#202020] pl-10 pr-10 text-[#F1F7F3] placeholder:text-[#A8B9AF] focus-visible:border-[#36E6A0] focus-visible:ring-2 focus-visible:ring-[#36E6A0]/25 transition-all rounded-xl"
                                 />
                                 <Tooltip>
                                   <TooltipTrigger asChild>
@@ -166,7 +166,7 @@ export default function ForgotPasswordPage() {
                                       type="button"
                                       tabIndex={-1}
                                       aria-label={t('auth.emailAddress')}
-                                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#F1F7F3]0 hover:text-[#A8B9AF] p-1"
+                                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#A8B9AF] hover:text-[#F1F7F3] p-1"
                                     >
                                       <Info className="size-3.5" />
                                     </button>
