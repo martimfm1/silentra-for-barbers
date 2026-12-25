@@ -169,7 +169,7 @@ assert.match(
 );
 assert.match(
   platformAdminRunner,
-  /platform_admin_create_barbershop_for_owner_with_catalog/,
+  /api\\/silentra-admin\\/provisioning/,
   'The Admin E2E runner must exercise assisted tenant provisioning through the real API and RPC.',
 );
 assert.match(
