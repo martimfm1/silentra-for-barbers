@@ -12,7 +12,7 @@ function Card({
       data-slot="card"
       data-size={size}
       className={cn(
-        'group/card flex flex-col gap-5 overflow-hidden rounded-[var(--silentra-radius-card)] border border-[var(--border-subtle)] bg-card py-6 text-sm text-card-foreground shadow-[var(--silentra-shadow-rest)] ring-0 transition-[border-color,background-color,box-shadow] duration-200 motion-reduce:transition-none hover:border-[var(--border-strong)] hover:shadow-[var(--silentra-shadow-raised)] data-[size=sm]:gap-4 data-[size=sm]:py-4 *:[img:first-child]:rounded-t-[var(--silentra-radius-card)] *:[img:last-child]:rounded-b-[var(--silentra-radius-card)]',
+        'group/card flex flex-col gap-5 overflow-hidden rounded-[var(--silentra-radius-card)] border border-[var(--border-subtle)] bg-card py-6 text-sm text-card-foreground  ring-0 transition-[border-color,background-color] duration-200 motion-reduce:transition-none hover:border-[var(--border-strong)]  data-[size=sm]:gap-4 data-[size=sm]:py-4 *:[img:first-child]:rounded-t-[var(--silentra-radius-card)] *:[img:last-child]:rounded-b-[var(--silentra-radius-card)]',
         className,
       )}
       {...props}

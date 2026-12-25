@@ -13,11 +13,11 @@ const buttonVariants = cva(
         default:
           'bg-primary text-[#101010] hover:bg-primary/90',
         outline:
-          'border-border bg-transparent hover:border-[var(--border-strong)] hover:bg-white/[0.045] hover:text-foreground aria-expanded:bg-white/[0.06] aria-expanded:text-foreground dark:bg-transparent',
+          'border-border bg-transparent hover:border-[var(--border-strong)] hover:bg-[#242424] hover:text-foreground aria-expanded:bg-white/[0.06] aria-expanded:text-foreground dark:bg-transparent',
         secondary:
           'bg-secondary text-secondary-foreground hover:bg-[color-mix(in_srgb,var(--secondary),var(--foreground)_6%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground',
         ghost:
-          'bg-transparent hover:bg-white/[0.045] hover:text-foreground aria-expanded:bg-white/[0.055] aria-expanded:text-foreground dark:hover:bg-muted/45',
+          'bg-transparent hover:bg-[#242424] hover:text-foreground aria-expanded:bg-white/[0.055] aria-expanded:text-foreground dark:hover:bg-muted/45',
         destructive:
           'bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40',
         link: 'text-primary underline-offset-4 hover:underline',
