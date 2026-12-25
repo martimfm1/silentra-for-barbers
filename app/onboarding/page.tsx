@@ -99,7 +99,7 @@ function normalizeInviteCode(value: string): string {
 }
 
 const inputClass =
-  'min-h-11 rounded-xl border-white/10 bg-white/[0.04] text-sm text-zinc-50 placeholder:text-zinc-600 focus-visible:ring-2 focus-visible:ring-emerald-500/50';
+  'min-h-11 rounded-xl border-white/10 bg-[#202020] text-sm text-zinc-50 placeholder:text-zinc-400 focus-visible:ring-2 focus-visible:ring-emerald-500/50';
 
 export default function OnboardingPage() {
   const { t, locale } = useLanguage();
@@ -853,7 +853,7 @@ export default function OnboardingPage() {
     <main
       data-draft-ready={draftReady ? 'true' : 'false'}
       aria-busy={!draftReady}
-      className="min-h-dvh overflow-x-hidden bg-[#09090b] text-foreground antialiased"
+      className="min-h-dvh overflow-x-hidden bg-[#101010] text-foreground antialiased"
     >
       <section className="mx-auto grid min-h-dvh w-full max-w-[1440px] grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(380px,0.95fr)]">
         <div className="flex min-w-0 flex-col justify-center px-4 py-8 sm:px-7 lg:px-10 xl:px-16">
@@ -863,7 +863,7 @@ export default function OnboardingPage() {
                 <p className="font-semibold text-zinc-200">
                   {t('onboarding.prepareSpace')}
                 </p>
-                <p className="mt-0.5 text-zinc-500">
+                <p className="mt-0.5 text-zinc-400">
                   {t('onboarding.editLater')}
                 </p>
               </div>
@@ -895,7 +895,7 @@ export default function OnboardingPage() {
             </div>
             {step === 'create' && draftReady && (
               <p
-                className="mb-3 flex items-center gap-2 px-1 text-xs text-zinc-500"
+                className="mb-3 flex items-center gap-2 px-1 text-xs text-zinc-400"
                 role="status"
                 aria-live="polite"
               >
@@ -932,7 +932,7 @@ export default function OnboardingPage() {
                 ) : (
                   <>
                     <CheckCircle2
-                      className="size-3.5 text-zinc-500"
+                      className="size-3.5 text-zinc-400"
                       aria-hidden="true"
                     />
                     {locale === 'pt'
@@ -944,7 +944,7 @@ export default function OnboardingPage() {
             )}
             {step !== 'selection' && (
               <div
-                className="mb-6 h-1.5 overflow-hidden rounded-full bg-white/10"
+                className="mb-6 h-1.5 overflow-hidden rounded-full bg-[#292929]"
                 aria-label={`Progresso: ${progressDescription}`}
                 role="progressbar"
                 aria-valuemin={0}
@@ -962,7 +962,7 @@ export default function OnboardingPage() {
             <motion.div
               layout
               transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              className="overflow-hidden rounded-3xl border border-white/10 bg-zinc-950/5 backdrop-blur-xl p-5 shadow-2xl shadow-black/30 sm:p-7"
+              className="overflow-hidden rounded-3xl border border-white/10 bg-[#191919]  p-5 shadow-none  sm:p-7"
             >
               <AnimatePresence mode="wait">
                 {step === 'selection' && (
@@ -1002,7 +1002,7 @@ export default function OnboardingPage() {
                             <PlusCircle className="size-5" aria-hidden="true" />
                           </span>
                           <ArrowRight
-                            className="size-5 text-zinc-500 transition group-hover:translate-x-0.5 group-hover:text-zinc-200"
+                            className="size-5 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:text-zinc-200"
                             aria-hidden="true"
                           />
                         </div>
@@ -1021,14 +1021,14 @@ export default function OnboardingPage() {
                         type="button"
                         disabled={!draftReady}
                         onClick={() => selectStep('join')}
-                        className="group min-h-40 rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-left transition hover:border-white/20 hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                        className="group min-h-40 rounded-2xl border border-white/10 bg-[#202020] p-5 text-left transition hover:border-white/20 hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-zinc-900 text-zinc-300">
+                          <span className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-[#191919] text-zinc-300">
                             <UserPlus className="size-5" aria-hidden="true" />
                           </span>
                           <ArrowRight
-                            className="size-5 text-zinc-500 transition group-hover:translate-x-0.5 group-hover:text-zinc-200"
+                            className="size-5 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:text-zinc-200"
                             aria-hidden="true"
                           />
                         </div>
@@ -1038,13 +1038,13 @@ export default function OnboardingPage() {
                         <p className="mt-1 text-sm leading-5 text-zinc-400">
                           {t('onboarding.joinShopDescription')}
                         </p>
-                        <span className="mt-4 inline-flex text-xs font-medium text-zinc-500">
+                        <span className="mt-4 inline-flex text-xs font-medium text-zinc-400">
                           {t('onboarding.quickAccess')}
                         </span>
                       </button>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/10 pt-4 text-xs text-zinc-500">
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/10 pt-4 text-xs text-zinc-400">
                       <span className="inline-flex items-center gap-1.5">
                         <CheckCircle2
                           className="size-3.5 text-emerald-400"
@@ -1079,7 +1079,7 @@ export default function OnboardingPage() {
                     <button
                       type="button"
                       onClick={handleCreateBack}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-zinc-400 hover:bg-[#202020] hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                     >
                       <ArrowLeft className="size-4" aria-hidden="true" />
                       {t('onboarding.back')}
@@ -1116,7 +1116,7 @@ export default function OnboardingPage() {
                             <h2 className="font-semibold text-zinc-100">
                               {t('onboarding.workModeTitle')}
                             </h2>
-                            <p className="mt-1 text-xs leading-5 text-zinc-500">
+                            <p className="mt-1 text-xs leading-5 text-zinc-400">
                               {t('onboarding.workModeDescription')}
                             </p>
                           </div>
@@ -1129,7 +1129,7 @@ export default function OnboardingPage() {
                                 'min-h-24 rounded-xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ' +
                                 (businessMode === 'solo'
                                   ? 'border-emerald-400/40 bg-emerald-400/[.08]'
-                                  : 'border-white/10 bg-white/[.02] hover:bg-white/[.04]')
+                                  : 'border-white/10 bg-[#202020] hover:bg-[#202020]')
                               }
                             >
                               <span className="flex items-center gap-2 text-sm font-semibold text-zinc-100">
@@ -1139,7 +1139,7 @@ export default function OnboardingPage() {
                                 />
                                 {t('onboarding.soloMode')}
                               </span>
-                              <span className="mt-2 block text-xs leading-5 text-zinc-500">
+                              <span className="mt-2 block text-xs leading-5 text-zinc-400">
                                 {t('onboarding.soloModeDescription')}
                               </span>
                             </button>
@@ -1151,7 +1151,7 @@ export default function OnboardingPage() {
                                 'min-h-24 rounded-xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ' +
                                 (businessMode === 'team'
                                   ? 'border-emerald-400/40 bg-emerald-400/[.08]'
-                                  : 'border-white/10 bg-white/[.02] hover:bg-white/[.04]')
+                                  : 'border-white/10 bg-[#202020] hover:bg-[#202020]')
                               }
                             >
                               <span className="flex items-center gap-2 text-sm font-semibold text-zinc-100">
@@ -1161,13 +1161,13 @@ export default function OnboardingPage() {
                                 />
                                 {t('onboarding.teamMode')}
                               </span>
-                              <span className="mt-2 block text-xs leading-5 text-zinc-500">
+                              <span className="mt-2 block text-xs leading-5 text-zinc-400">
                                 {t('onboarding.teamModeDescription')}
                               </span>
                             </button>
                           </div>
                         </div>
-                        <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+                        <div className="rounded-2xl border border-white/10 bg-[#202020] p-4 sm:p-5">
                           <div className="mb-4 flex items-start gap-3">
                             <Building2
                               className="mt-0.5 size-5 text-emerald-400"
@@ -1177,7 +1177,7 @@ export default function OnboardingPage() {
                               <h2 className="font-semibold text-zinc-100">
                                 {t('onboarding.identity')}
                               </h2>
-                              <p className="text-xs text-zinc-500">
+                              <p className="text-xs text-zinc-400">
                                 {t('onboarding.identityDescription')}
                               </p>
                             </div>
@@ -1203,7 +1203,7 @@ export default function OnboardingPage() {
                     )}
 
                     {createStep === 2 && (
-                      <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+                      <div className="rounded-2xl border border-white/10 bg-[#202020] p-4 sm:p-5">
                         <div className="mb-4 flex items-start gap-3">
                           <MapPin
                             className="mt-0.5 size-5 text-emerald-400"
@@ -1213,7 +1213,7 @@ export default function OnboardingPage() {
                             <h2 className="font-semibold text-zinc-100">
                               {t('onboarding.stepLocationTitle')}
                             </h2>
-                            <p className="text-xs text-zinc-500">
+                            <p className="text-xs text-zinc-400">
                               {t('onboarding.createStepLocationDescription')}
                             </p>
                           </div>
@@ -1239,7 +1239,7 @@ export default function OnboardingPage() {
                             </div>
                             <div className="relative">
                               <MapPin
-                                className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-500"
+                                className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-400"
                                 aria-hidden="true"
                               />
                               <Input
@@ -1257,14 +1257,14 @@ export default function OnboardingPage() {
                               />
                               {searchingAddress && (
                                 <Loader2
-                                  className="absolute right-3.5 top-1/2 size-4 -translate-y-1/2 animate-spin text-zinc-500"
+                                  className="absolute right-3.5 top-1/2 size-4 -translate-y-1/2 animate-spin text-zinc-400"
                                   aria-label={t('onboarding.searchingAddress')}
                                 />
                               )}
                             </div>
                             {suggestions.length > 0 && (
-                              <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-56 overflow-y-auto rounded-xl border border-white/15 bg-zinc-900 p-1 shadow-2xl">
-                                <div className="px-3 py-2 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+                              <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-56 overflow-y-auto rounded-xl border border-white/15 bg-[#191919] p-1 shadow-none">
+                                <div className="px-3 py-2 text-[11px] font-medium uppercase tracking-wider text-zinc-400">
                                   {t('onboarding.chooseAddress')}
                                 </div>
                                 {suggestions.map((item) => (
@@ -1272,13 +1272,13 @@ export default function OnboardingPage() {
                                     key={item.id}
                                     type="button"
                                     onClick={() => handleSelectAddress(item)}
-                                    className="flex min-h-11 w-full flex-col items-start rounded-lg px-3 py-2 text-left hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                                    className="flex min-h-11 w-full flex-col items-start rounded-lg px-3 py-2 text-left hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                                   >
                                     <span className="w-full truncate text-sm font-medium text-zinc-100">
                                       {item.streetWithNumber ||
                                         item.fullAddress}
                                     </span>
-                                    <span className="w-full truncate text-xs text-zinc-500">
+                                    <span className="w-full truncate text-xs text-zinc-400">
                                       {item.fullAddress}
                                     </span>
                                   </button>
@@ -1305,13 +1305,13 @@ export default function OnboardingPage() {
                             <div className="grid gap-2">
                               <Label htmlFor="door-number">
                                 {t('onboarding.doorNumber')}{' '}
-                                <span className="font-normal text-zinc-600">
+                                <span className="font-normal text-zinc-400">
                                   ({t('onboarding.optional')})
                                 </span>
                               </Label>
                               <div className="relative">
                                 <Hash
-                                  className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-500"
+                                  className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-400"
                                   aria-hidden="true"
                                 />
                                 <Input
@@ -1332,7 +1332,7 @@ export default function OnboardingPage() {
                     )}
 
                     {createStep === 3 && (
-                      <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+                      <div className="rounded-2xl border border-white/10 bg-[#202020] p-4 sm:p-5">
                         <div className="mb-4 flex items-start gap-3">
                           <PlusCircle
                             className="mt-0.5 size-5 text-emerald-400"
@@ -1342,7 +1342,7 @@ export default function OnboardingPage() {
                             <h2 className="font-semibold text-zinc-100">
                               {t('onboarding.initialSetup')}
                             </h2>
-                            <p className="text-xs text-zinc-500">
+                            <p className="text-xs text-zinc-400">
                               {t('onboarding.createStepServiceDescription')}
                             </p>
                           </div>
@@ -1375,7 +1375,7 @@ export default function OnboardingPage() {
                               </Label>
                               <div className="relative">
                                 <Euro
-                                  className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-500"
+                                  className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-400"
                                   aria-hidden="true"
                                 />
                                 <Input
@@ -1395,7 +1395,7 @@ export default function OnboardingPage() {
                                   className={inputClass + ' pl-10'}
                                 />
                               </div>
-                              <p className="text-[11px] text-zinc-600">
+                              <p className="text-[11px] text-zinc-400">
                                 {t('onboarding.priceHint')}
                               </p>
                             </div>
@@ -1420,7 +1420,7 @@ export default function OnboardingPage() {
                             </div>
                           </div>
                         </div>
-                        <p className="mt-3 text-xs leading-5 text-zinc-500">
+                        <p className="mt-3 text-xs leading-5 text-zinc-400">
                           {locale === 'pt'
                             ? 'Este primeiro serviço fica guardado no catálogo e disponível para receber marcações. Podes acrescentar os restantes depois.'
                             : 'This first service is saved to your catalogue and made available for bookings. You can add the rest later.'}
@@ -1429,7 +1429,7 @@ export default function OnboardingPage() {
                     )}
 
                     {createStep === 4 && (
-                      <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+                      <div className="rounded-2xl border border-white/10 bg-[#202020] p-4 sm:p-5">
                         <div className="mb-4 flex items-start gap-3">
                           <Clock3
                             className="mt-0.5 size-5 text-blue-400"
@@ -1439,18 +1439,18 @@ export default function OnboardingPage() {
                             <h2 className="font-semibold text-zinc-100">
                               {t('onboarding.stepHoursTitle')}
                             </h2>
-                            <p className="text-xs text-zinc-500">
+                            <p className="text-xs text-zinc-400">
                               {t('onboarding.createStepHoursDescription')}
                             </p>
                           </div>
                         </div>
                         <div className="mb-3 flex items-center justify-between gap-2">
-                          <span className="text-[11px] text-zinc-500">
+                          <span className="text-[11px] text-zinc-400">
                             {locale === 'pt'
                               ? 'Hora local da barbearia'
                               : 'Barbershop local time'}
                           </span>
-                          <span className="text-[11px] text-zinc-500">
+                          <span className="text-[11px] text-zinc-400">
                             {locale === 'pt'
                               ? 'Podes alterar mais tarde'
                               : 'You can change this later'}
@@ -1466,7 +1466,7 @@ export default function OnboardingPage() {
                             return (
                               <div
                                 key={dayKey}
-                                className="grid gap-3 rounded-xl border border-white/8 bg-white/[0.025] p-3 sm:grid-cols-[minmax(150px,0.8fr)_minmax(0,1.2fr)] sm:items-center"
+                                className="grid gap-3 rounded-xl border border-white/8 bg-[#202020] p-3 sm:grid-cols-[minmax(150px,0.8fr)_minmax(0,1.2fr)] sm:items-center"
                               >
                                 <div className="flex items-center justify-between gap-3">
                                   <span className="text-sm font-medium text-zinc-200">
@@ -1476,7 +1476,7 @@ export default function OnboardingPage() {
                                     htmlFor={
                                       'onboarding-' + dayKey + '-day-off'
                                     }
-                                    className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg px-2 text-xs text-zinc-400 hover:bg-white/[0.04]"
+                                    className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg px-2 text-xs text-zinc-400 hover:bg-[#202020]"
                                   >
                                     <input
                                       id={'onboarding-' + dayKey + '-day-off'}
@@ -1488,13 +1488,13 @@ export default function OnboardingPage() {
                                           event.target.checked,
                                         )
                                       }
-                                      className="size-4 rounded border-white/20 bg-zinc-900 accent-emerald-400"
+                                      className="size-4 rounded border-white/20 bg-[#191919] accent-emerald-400"
                                     />
                                     {locale === 'pt' ? 'Folga' : 'Closed'}
                                   </label>
                                 </div>
                                 {day.day_off ? (
-                                  <p className="text-xs text-zinc-600 sm:text-right">
+                                  <p className="text-xs text-zinc-400 sm:text-right">
                                     {locale === 'pt'
                                       ? 'Sem atendimento'
                                       : 'Closed all day'}
@@ -1506,7 +1506,7 @@ export default function OnboardingPage() {
                                         htmlFor={
                                           'onboarding-' + dayKey + '-start'
                                         }
-                                        className="text-[11px] text-zinc-500"
+                                        className="text-[11px] text-zinc-400"
                                       >
                                         {locale === 'pt' ? 'Abre' : 'Opens'}
                                       </Label>
@@ -1529,7 +1529,7 @@ export default function OnboardingPage() {
                                         htmlFor={
                                           'onboarding-' + dayKey + '-end'
                                         }
-                                        className="text-[11px] text-zinc-500"
+                                        className="text-[11px] text-zinc-400"
                                       >
                                         {locale === 'pt' ? 'Fecha' : 'Closes'}
                                       </Label>
@@ -1557,7 +1557,7 @@ export default function OnboardingPage() {
                     )}
 
                     {createStep === 5 && (
-                      <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+                      <div className="rounded-2xl border border-white/10 bg-[#202020] p-4 sm:p-5">
                         <div className="mb-4 flex items-start gap-3">
                           <Tag
                             className="mt-0.5 size-5 text-amber-400"
@@ -1567,7 +1567,7 @@ export default function OnboardingPage() {
                             <h2 className="font-semibold text-zinc-100">
                               {t('onboarding.visibility')}
                             </h2>
-                            <p className="text-xs text-zinc-500">
+                            <p className="text-xs text-zinc-400">
                               {t('onboarding.tagsHint')}
                             </p>
                           </div>
@@ -1586,20 +1586,20 @@ export default function OnboardingPage() {
                           {parsedTags.slice(0, 8).map((tag, index) => (
                             <span
                               key={tag + '-' + index}
-                              className="rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-1 text-xs text-zinc-300"
+                              className="rounded-full border border-white/10 bg-[#202020] px-2.5 py-1 text-xs text-zinc-300"
                             >
                               #{tag}
                             </span>
                           ))}
                         </div>
-                        <p className="mt-3 rounded-xl border border-white/8 bg-white/[0.02] p-3 text-xs leading-5 text-zinc-500">
+                        <p className="mt-3 rounded-xl border border-white/8 bg-[#202020] p-3 text-xs leading-5 text-zinc-400">
                           {t('onboarding.publicTagsOptionalHint')}
                         </p>
                       </div>
                     )}
 
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                      <p className="text-xs leading-5 text-zinc-500">
+                      <p className="text-xs leading-5 text-zinc-400">
                         {t('onboarding.stepSaveHint')}
                       </p>
                       <Button
@@ -1652,7 +1652,7 @@ export default function OnboardingPage() {
                     <button
                       type="button"
                       onClick={goBack}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-zinc-400 hover:bg-[#202020] hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                     >
                       <ArrowLeft className="size-4" aria-hidden="true" />
                       Voltar
@@ -1668,7 +1668,7 @@ export default function OnboardingPage() {
                         {t('onboarding.enterInvite')}
                       </CardDescription>
                     </CardHeader>
-                    <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
+                    <div className="rounded-2xl border border-white/10 bg-[#202020] p-5">
                       <Label htmlFor="invite-code">
                         {t('onboarding.inviteCode')}
                       </Label>
@@ -1686,7 +1686,7 @@ export default function OnboardingPage() {
                         className="mt-2 min-h-12 text-center font-mono text-lg tracking-[0.25em]"
                       />
                     </div>
-                    <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4 text-xs leading-5 text-zinc-500">
+                    <div className="rounded-xl border border-white/10 bg-[#202020] p-4 text-xs leading-5 text-zinc-400">
                       <span className="font-medium text-zinc-300">
                         {t('onboarding.noInvite')}
                       </span>{' '}
@@ -1721,7 +1721,7 @@ export default function OnboardingPage() {
         </div>
         <aside
           aria-label={locale === 'pt' ? 'Pré-visualização' : 'Preview'}
-          className="relative flex min-h-[420px] flex-col justify-center border-t border-white/[0.06] bg-[#141414] px-5 py-10 sm:px-8 lg:sticky lg:top-0 lg:h-dvh lg:justify-start lg:overflow-y-auto lg:border-l lg:border-t-0 lg:px-10 lg:py-10 xl:px-16"
+          className="relative flex min-h-[420px] flex-col justify-center border-t border-white/[0.06] bg-[#191919] px-5 py-10 sm:px-8 lg:sticky lg:top-0 lg:h-dvh lg:justify-start lg:overflow-y-auto lg:border-l lg:border-t-0 lg:px-10 lg:py-10 xl:px-16"
         >
           <div className="mx-auto w-full max-w-md">
             <div className="mb-5 flex items-center justify-between gap-3">
@@ -1747,18 +1747,18 @@ export default function OnboardingPage() {
                       <p className="text-xs font-medium text-zinc-200">
                         {locale === 'pt' ? 'Estado da barbearia' : 'Barbershop status'}
                       </p>
-                      <p className="mt-0.5 text-[10px] text-zinc-500">
+                      <p className="mt-0.5 text-[10px] text-zinc-400">
                         {locale === 'pt' ? 'Atualizado em tempo real' : 'Updated in real time'}
                       </p>
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.09] bg-white/[0.03] px-2.5 py-1 text-[10px] font-medium text-zinc-300">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.09] bg-[#202020] px-2.5 py-1 text-[10px] font-medium text-zinc-300">
                     <span className="size-1.5 rounded-full bg-zinc-400" />
                     {locale === 'pt' ? 'RASCUNHO' : 'DRAFT'}
                   </span>
                 </div>
 
-                <div className="overflow-hidden rounded-2xl border border-white/[0.09] bg-[#191919] shadow-2xl shadow-black/20">
+                <div className="overflow-hidden rounded-2xl border border-white/[0.09] bg-[#191919] shadow-none ">
                   <div className="p-5 sm:p-6">
                     <div className="flex items-start gap-3.5">
                       <div className="flex size-14 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#242424] text-sm font-semibold tracking-wide text-zinc-200">
@@ -1783,9 +1783,9 @@ export default function OnboardingPage() {
 
                     <div className="mt-5 border-t border-white/[0.07] pt-4">
                       <div className="flex items-start gap-2.5">
-                        <MapPin className="mt-0.5 size-4 shrink-0 text-zinc-500" aria-hidden="true" />
+                        <MapPin className="mt-0.5 size-4 shrink-0 text-zinc-400" aria-hidden="true" />
                         <div className="min-w-0">
-                          <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-500">
+                          <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-400">
                             {locale === 'pt' ? 'Morada' : 'Address'}
                           </p>
                           <p className="mt-1 break-words text-sm text-zinc-200">
@@ -1798,7 +1798,7 @@ export default function OnboardingPage() {
                             </span>
                           )}
                           {!isAddressSelected && address.trim() && (
-                            <span className="mt-1.5 inline-flex items-center gap-1 text-[10px] text-zinc-500">
+                            <span className="mt-1.5 inline-flex items-center gap-1 text-[10px] text-zinc-400">
                               <MapPin className="size-3" aria-hidden="true" />
                               {locale === 'pt' ? 'Morada indicada' : 'Address entered'}
                             </span>
@@ -1810,17 +1810,17 @@ export default function OnboardingPage() {
                     <div className="mt-4 rounded-xl border border-white/[0.07] bg-[#202020] p-4">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex min-w-0 items-start gap-2.5">
-                          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white/[0.05] text-zinc-300">
+                          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#202020] text-zinc-300">
                             <PlusCircle className="size-4" aria-hidden="true" />
                           </span>
                           <div className="min-w-0">
-                            <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-zinc-500">
+                            <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-zinc-400">
                               {locale === 'pt' ? 'Serviço principal' : 'Main service'}
                             </p>
                             <p className="mt-1 truncate text-sm font-medium text-zinc-100">
                               {firstServiceName.trim() || (locale === 'pt' ? 'Nome do serviço' : 'Service name')}
                             </p>
-                            <p className="mt-1 text-xs text-zinc-500">
+                            <p className="mt-1 text-xs text-zinc-400">
                               {firstServiceDuration || '—'} {locale === 'pt' ? 'minutos' : 'minutes'}
                             </p>
                           </div>
@@ -1839,7 +1839,7 @@ export default function OnboardingPage() {
 
                     <div className="mt-5 border-t border-white/[0.07] pt-4">
                       <div className="flex items-center justify-between gap-3">
-                        <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-500">
+                        <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-400">
                           {locale === 'pt' ? 'Horário de funcionamento' : 'Opening hours'}
                         </p>
                         <span className="text-[10px] tabular-nums text-zinc-400">
@@ -1865,7 +1865,7 @@ export default function OnboardingPage() {
                               </span>
                               <span className="min-w-0 text-right">
                                 {day.day_off ? (
-                                  <span className="text-zinc-600">
+                                  <span className="text-zinc-400">
                                     {locale === 'pt' ? 'Encerrado' : 'Closed'}
                                   </span>
                                 ) : workHours ? (
@@ -1874,7 +1874,7 @@ export default function OnboardingPage() {
                                       {workHours}
                                     </span>
                                     {breakHours && (
-                                      <span className="mt-0.5 block text-[10px] text-zinc-500">
+                                      <span className="mt-0.5 block text-[10px] text-zinc-400">
                                         {locale === 'pt' ? 'Pausa' : 'Break'}: {breakHours}
                                       </span>
                                     )}
@@ -1893,10 +1893,10 @@ export default function OnboardingPage() {
 
                     <div className="mt-5 border-t border-white/[0.07] pt-4">
                       <div className="flex items-center justify-between gap-3">
-                        <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-500">
+                        <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-400">
                           {locale === 'pt' ? 'Etiquetas públicas' : 'Public tags'}
                         </p>
-                        <span className="text-[10px] text-zinc-600">
+                        <span className="text-[10px] text-zinc-400">
                           {locale === 'pt' ? 'Opcional' : 'Optional'}
                         </span>
                       </div>
@@ -1905,14 +1905,14 @@ export default function OnboardingPage() {
                           {parsedTags.slice(0, 8).map((tag, index) => (
                             <span
                               key={tag + '-' + index}
-                              className="rounded-full border border-white/[0.08] bg-white/[0.025] px-2.5 py-1 text-[11px] text-zinc-400"
+                              className="rounded-full border border-white/[0.08] bg-[#202020] px-2.5 py-1 text-[11px] text-zinc-400"
                             >
                               #{tag}
                             </span>
                           ))}
                         </div>
                       ) : (
-                        <p className="mt-2 text-xs text-zinc-600">
+                        <p className="mt-2 text-xs text-zinc-400">
                           {locale === 'pt' ? 'Ainda não foram adicionadas etiquetas.' : 'No public tags added yet.'}
                         </p>
                       )}
@@ -1921,10 +1921,10 @@ export default function OnboardingPage() {
 
                   <div className="flex flex-col gap-1.5 border-t border-white/[0.07] bg-[#161616] px-5 py-4">
                     <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-200">
-                      <Clock3 className="size-3.5 text-zinc-500" aria-hidden="true" />
+                      <Clock3 className="size-3.5 text-zinc-400" aria-hidden="true" />
                       {locale === 'pt' ? 'Página pública ainda não publicada' : 'Public page not published yet'}
                     </span>
-                    <span className="text-[11px] leading-5 text-zinc-500">
+                    <span className="text-[11px] leading-5 text-zinc-400">
                       {locale === 'pt'
                         ? 'Este é um preview privado. A barbearia só fica disponível no diretório depois de concluíres a criação.'
                         : 'This is a private preview. Your barbershop appears in the directory only after creation is complete.'}
@@ -1938,7 +1938,7 @@ export default function OnboardingPage() {
                       <p className="text-sm font-medium text-white">
                         {locale === 'pt' ? 'Preparação da barbearia' : 'Barbershop readiness'}
                       </p>
-                      <p className="mt-1 text-xs leading-5 text-zinc-500">
+                      <p className="mt-1 text-xs leading-5 text-zinc-400">
                         {previewReady
                           ? locale === 'pt'
                             ? 'Os dados obrigatórios estão preenchidos. Já podes concluir a configuração.'
@@ -1953,7 +1953,7 @@ export default function OnboardingPage() {
                     </span>
                   </div>
                   <div
-                    className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10"
+                    className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#292929]"
                     role="progressbar"
                     aria-label={locale === 'pt' ? 'Preparação da barbearia' : 'Barbershop readiness'}
                     aria-valuemin={0}
@@ -1971,12 +1971,12 @@ export default function OnboardingPage() {
                         {item.complete ? (
                           <CheckCircle2 className="size-4 shrink-0 text-emerald-300" aria-hidden="true" />
                         ) : (
-                          <AlertCircle className="size-4 shrink-0 text-zinc-600" aria-hidden="true" />
+                          <AlertCircle className="size-4 shrink-0 text-zinc-400" aria-hidden="true" />
                         )}
                         <span className="min-w-0 flex-1 text-xs text-zinc-300">
                           {item.label}
                         </span>
-                        <span className={item.complete ? 'text-[10px] font-medium text-emerald-300' : 'text-[10px] text-zinc-500'}>
+                        <span className={item.complete ? 'text-[10px] font-medium text-emerald-300' : 'text-[10px] text-zinc-400'}>
                           {item.complete
                             ? locale === 'pt' ? 'Concluído' : 'Complete'
                             : locale === 'pt' ? 'Por preencher' : 'To complete'}
@@ -1985,7 +1985,7 @@ export default function OnboardingPage() {
                     ))}
                   </div>
                   <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/[0.07] pt-3">
-                    <span className="text-xs text-zinc-500">
+                    <span className="text-xs text-zinc-400">
                       {locale === 'pt' ? 'Modo de funcionamento' : 'Business setup'}
                     </span>
                     <span className="text-xs font-medium text-zinc-200">
@@ -1995,7 +1995,7 @@ export default function OnboardingPage() {
                     </span>
                   </div>
                   <div className="mt-2 flex items-center justify-between gap-3">
-                    <span className="text-xs text-zinc-500">
+                    <span className="text-xs text-zinc-400">
                       {locale === 'pt' ? 'Etiquetas públicas' : 'Public tags'}
                     </span>
                     <span className="text-xs text-zinc-400">
@@ -2016,7 +2016,7 @@ export default function OnboardingPage() {
             )}
 
             {step === 'join' && (
-              <div className="rounded-2xl border border-white/[0.09] bg-[#191919] p-5 shadow-2xl shadow-black/20 sm:p-6">
+              <div className="rounded-2xl border border-white/[0.09] bg-[#191919] p-5 shadow-none  sm:p-6">
                 <div className="flex size-12 items-center justify-center rounded-xl border border-white/10 bg-[#242424] text-zinc-200">
                   <Users className="size-5" aria-hidden="true" />
                 </div>
@@ -2029,7 +2029,7 @@ export default function OnboardingPage() {
                     : 'Enter the code you received to connect your account to a barbershop.'}
                 </p>
                 <div className="mt-5 rounded-xl border border-white/[0.08] bg-[#202020] p-4">
-                  <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-500">
+                  <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-400">
                     {locale === 'pt' ? 'Código de convite' : 'Invite code'}
                   </p>
                   <p className="mt-2 break-all font-mono text-sm tracking-[0.12em] text-zinc-100">
@@ -2040,7 +2040,7 @@ export default function OnboardingPage() {
             )}
 
             {step === 'selection' && (
-              <div className="rounded-2xl border border-white/[0.09] bg-[#191919] p-5 shadow-2xl shadow-black/20 sm:p-6">
+              <div className="rounded-2xl border border-white/[0.09] bg-[#191919] p-5 shadow-none  sm:p-6">
                 <p className="text-base font-medium text-white">
                   {locale === 'pt' ? 'O teu espaço, passo a passo' : 'Your workspace, step by step'}
                 </p>
@@ -2068,7 +2068,7 @@ export default function OnboardingPage() {
               </div>
             )}
 
-            <p className="mt-5 text-xs leading-5 text-zinc-500">
+            <p className="mt-5 text-xs leading-5 text-zinc-400">
               {locale === 'pt'
                 ? 'A pré-visualização acompanha os dados que estás a preencher. Podes alterar tudo mais tarde nas definições.'
                 : 'This preview follows the details you enter. You can change everything later in settings.'}
