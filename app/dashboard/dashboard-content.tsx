@@ -9,7 +9,6 @@ import { DashboardNotificationsProvider } from '@/app/dashboard/_components/Dash
 import { DashboardSidebar } from '@/app/dashboard/_components/DashboardSidebar';
 import { DashboardCreateBookingDialog } from '@/app/dashboard/_components/DashboardCreateBookingDialog';
 import { SubscriptionExpiryBanner } from '@/components/billing/subscription-expiry-banner';
-import { Spotlight } from '@/components/aceternity/spotlight';
 import { DashboardTabMotionEnhancer } from '@/components/dashboard/dashboard-tab-motion-enhancer';
 import { DashboardConfirmProvider } from '@/components/dashboard/dashboard-confirm-provider';
 import { useLanguage } from '@/context/LanguageContext';
@@ -122,19 +121,15 @@ const dashboardSurfaceStyles = `
     border-color: transparent !important;
   }
 
-  /* Keep dashboard surfaces airy and consistent with the platform backdrop. */
+  /* Dashboard panels use opaque charcoal surfaces, not glass overlays. */
   .silentra-dashboard-shell .dashboard-page [data-slot="card"] {
     border-color: rgb(255 255 255 / 0.055) !important;
-    background: linear-gradient(
-      180deg,
-      rgb(255 255 255 / 0.028),
-      rgb(255 255 255 / 0.010)
-    ) !important;
+    background: var(--bg-surface) !important;
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.025),
       0 18px 55px rgb(0 0 0 / 0.12) !important;
-    backdrop-filter: blur(22px) saturate(125%);
-    -webkit-backdrop-filter: blur(22px) saturate(125%);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .silentra-dashboard-shell .dashboard-page [data-slot="card"] [data-slot="card-header"] {
@@ -145,9 +140,9 @@ const dashboardSurfaceStyles = `
   .silentra-dashboard-shell .dashboard-page [class*="bg-card"],
   .silentra-dashboard-shell .dashboard-page [class*="bg-background"],
   .silentra-dashboard-shell .dashboard-page [class*="bg-muted/"] {
-    background-color: rgb(255 255 255 / 0.018) !important;
-    backdrop-filter: blur(18px) saturate(120%);
-    -webkit-backdrop-filter: blur(18px) saturate(120%);
+    background-color: var(--bg-surface) !important;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .silentra-dashboard-shell .dashboard-page [class*="border-border"],
@@ -162,8 +157,8 @@ const dashboardSurfaceStyles = `
   /* Common hand-built dashboard panels. */
   .silentra-dashboard-shell .dashboard-page [class*="bg-zinc-950/"],
   .silentra-dashboard-shell .dashboard-page [class*="bg-black/"] {
-    backdrop-filter: blur(20px) saturate(120%);
-    -webkit-backdrop-filter: blur(20px) saturate(120%);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   /* Avoid heavy framing; depth should come from translucency and shadow. */
@@ -509,7 +504,6 @@ export default function DashboardContentLayout({
     <DashboardCustomizationProvider>
       <BarbershopProvider>
         <DashboardConfirmProvider>
-          <Spotlight className="opacity-80" />
           <DashboardContent>{children}</DashboardContent>
         </DashboardConfirmProvider>
       </BarbershopProvider>
