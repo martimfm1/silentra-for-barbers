@@ -884,9 +884,9 @@ export default function SettingsPageOrganized() {
               </nav>
             </aside>
 
-            <main className="min-w-0 space-y-4">
+            <section aria-labelledby="settings-active-tab-heading" className="min-w-0 space-y-4">
               <header className="space-y-1 px-1">
-                <h2 className="text-lg font-semibold tracking-tight text-zinc-100">
+                <h2 id="settings-active-tab-heading" className="text-lg font-semibold tracking-tight text-zinc-100">
                   {activeSettingsTab === 'workspace'
                     ? locale === 'en' ? 'Workspace' : 'Espaço de trabalho'
                     : activeSettingsTab === 'billing'
@@ -2382,7 +2382,7 @@ export default function SettingsPageOrganized() {
                   </details>
                 </div>
               </details>
-            </main>
+            </section>
           </div>
         </div>
       </div>
