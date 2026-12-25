@@ -122,6 +122,11 @@ assert.match(provisioningRoute, /validateWeeklySchedule\(weeklyScheduleValue, 'p
 assert.match(migrationScheduleProvisioning, /public\.is_valid_weekly_schedule\(p_weekly_schedule\)/);
 assert.match(migrationScheduleProvisioning, /update public\.barbershops[\s\S]*weekly_schedule = p_weekly_schedule/);
 assert.match(migrationScheduleProvisioning, /to service_role/);
+assert.ok(
+  provisioningRoute.indexOf("validateWeeklySchedule(weeklyScheduleValue, 'pt')") <
+    provisioningRoute.indexOf('inviteUserByEmail('),
+  'Reject an invalid opening-hours setup before creating an auth identity or sending an invitation.',
+);
 assert.equal((provisioningAdmin.match(/setPhone\(e\.target\.value\)/g) ?? []).length, 1, 'O telefone deve ter um único campo no formulário.');
 assert.match(provisioningAdmin, /type FormEvent/);
 assert.match(provisioningAdmin, /Não criamos nem definimos uma palavra-passe/);
