@@ -830,7 +830,7 @@ export default function SettingsPageOrganized() {
     );
 
   return (
-    <div className="settings-v2 min-h-screen bg-[#090a0c] text-zinc-100">
+    <div className="settings-v2 min-h-screen bg-[#101010] text-zinc-100">
       <div className="mx-auto w-full max-w-[1560px] min-w-0 px-4 pb-28 pt-5 sm:px-6 sm:pt-7 lg:px-10">
         {loadError && initial && (
           <div
@@ -851,7 +851,7 @@ export default function SettingsPageOrganized() {
             </Button>
           </div>
         )}
-        <header className="relative z-20 -mx-4 border-b border-white/[.07] bg-[#090a0c] px-4 py-4 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
+        <header className="relative z-20 -mx-4 border-b border-white/[.07] bg-[#101010] px-4 py-4 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
           <div className="flex items-center justify-between gap-2 sm:gap-3">
             <div className="flex min-w-0 items-center gap-3">
               <Link
@@ -964,7 +964,7 @@ export default function SettingsPageOrganized() {
                   ? 'Settings navigation'
                   : 'Navegação das definições'
               }
-              className="settings-v2-nav grid min-w-0 grid-cols-2 gap-2 rounded-2xl border border-white/[.08] bg-[#101114] p-2 sm:grid-cols-4 lg:sticky lg:top-28 lg:grid-cols-1 lg:gap-1.5 lg:p-3"
+              className="settings-v2-nav grid min-w-0 grid-cols-2 gap-2 rounded-2xl border border-white/[.08] bg-[#191919] p-2 sm:grid-cols-4 lg:sticky lg:top-28 lg:grid-cols-1 lg:gap-1.5 lg:p-3"
             >
               <p className="col-span-full hidden px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-[.18em] text-zinc-500 lg:block">
                 {locale === 'en' ? 'Workspace' : 'Espaço de trabalho'}
@@ -1129,7 +1129,7 @@ export default function SettingsPageOrganized() {
                 id="settings-business-category"
                 open
                 data-settings-category
-                className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#111215] shadow-[0_8px_32px_rgba(0,0,0,.16)] transition-colors duration-200"
+                className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] shadow-[0_8px_32px_rgba(0,0,0,.16)] transition-colors duration-200"
               >
                 <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 marker:hidden transition-colors duration-200 hover:bg-[#191919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
                   <span className="flex min-w-0 items-center gap-3">
@@ -1345,7 +1345,7 @@ export default function SettingsPageOrganized() {
               <details
                 id="settings-appearance-category"
                 data-settings-category
-                className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#111215] shadow-[0_8px_32px_rgba(0,0,0,.16)] transition-colors duration-200"
+                className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] shadow-[0_8px_32px_rgba(0,0,0,.16)] transition-colors duration-200"
               >
                 <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 marker:hidden transition-colors duration-200 hover:bg-[#191919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
                   <span className="flex min-w-0 items-center gap-3">
@@ -1460,7 +1460,7 @@ export default function SettingsPageOrganized() {
                           variant="outline"
                           onClick={() => bannerRef.current?.click()}
                           disabled={saving}
-                          className="h-auto min-h-[4.25rem] w-full justify-start gap-3 whitespace-normal rounded-xl border-white/10 bg-[#191919] px-3 py-3 text-left text-zinc-200 shadow-none transition-colors hover:border-white/15 hover:bg-white/[.06]"
+                          className="h-auto min-h-[4.25rem] w-full justify-start gap-3 whitespace-normal rounded-xl border-white/10 bg-[#191919] px-3 py-3 text-left text-zinc-200 shadow-none transition-colors hover:border-white/15 hover:bg-[#242424]"
                         >
                           <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-white/[.08] bg-[#202020] text-zinc-300">
                             <ImageIcon className="size-4" />
@@ -1484,7 +1484,7 @@ export default function SettingsPageOrganized() {
                           variant="outline"
                           onClick={() => avatarRef.current?.click()}
                           disabled={saving}
-                          className="h-auto min-h-[4.25rem] w-full justify-start gap-3 whitespace-normal rounded-xl border-white/10 bg-[#191919] px-3 py-3 text-left text-zinc-200 shadow-none transition-colors hover:border-white/15 hover:bg-white/[.06]"
+                          className="h-auto min-h-[4.25rem] w-full justify-start gap-3 whitespace-normal rounded-xl border-white/10 bg-[#191919] px-3 py-3 text-left text-zinc-200 shadow-none transition-colors hover:border-white/15 hover:bg-[#242424]"
                         >
                           <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-white/[.08] bg-[#202020] text-zinc-300">
                             <Camera className="size-4" />
@@ -1556,7 +1556,7 @@ export default function SettingsPageOrganized() {
                         </p>
                       </div>
                     </div>
-                    <div className="mt-4 rounded-xl border border-white/[.06] bg-zinc-950/20 p-3 sm:p-4">
+                    <div className="mt-4 rounded-xl border border-white/[.06] bg-[#202020] p-3 sm:p-4">
                       <DashboardCustomizationDialog
                         config={dashboardConfig}
                         setConfig={setDashboardConfig}
@@ -1607,7 +1607,7 @@ export default function SettingsPageOrganized() {
                         </p>
                       </div>
                     </div>
-                    <div className="mt-4 rounded-xl border border-white/[.06] bg-zinc-950/20 p-3 sm:p-4">
+                    <div className="mt-4 rounded-xl border border-white/[.06] bg-[#202020] p-3 sm:p-4">
                       <AgendaViewSettings
                         view={agendaView}
                         onChange={setAgendaView}
@@ -1642,7 +1642,7 @@ export default function SettingsPageOrganized() {
                         </div>
                         <FeaturePlanBadge feature="landing_page" />
                       </div>
-                      <div className="mt-4 rounded-xl border border-white/[.06] bg-zinc-950/20 p-3 sm:p-4">
+                      <div className="mt-4 rounded-xl border border-white/[.06] bg-[#202020] p-3 sm:p-4">
                         <EnterpriseLandingPageSettingsCard
                           onDraftChange={handleEnterpriseLandingDraftChange}
                           saveVersion={enterpriseLandingSaveVersion}
@@ -1657,7 +1657,7 @@ export default function SettingsPageOrganized() {
               <details
                 id="settings-hours"
                 data-settings-category
-                className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#111215] shadow-[0_8px_32px_rgba(0,0,0,.16)] transition-colors duration-200"
+                className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] shadow-[0_8px_32px_rgba(0,0,0,.16)] transition-colors duration-200"
               >
                 <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 marker:hidden transition-colors duration-200 hover:bg-[#191919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
                   <span className="flex min-w-0 items-center gap-3">
@@ -1691,7 +1691,7 @@ export default function SettingsPageOrganized() {
               <details
                 id="settings-rules-category"
                 data-settings-category
-                className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#111215] shadow-[0_8px_32px_rgba(0,0,0,.16)] transition-colors duration-200"
+                className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] shadow-[0_8px_32px_rgba(0,0,0,.16)] transition-colors duration-200"
               >
                 <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 marker:hidden transition-colors duration-200 hover:bg-[#191919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
                   <span className="flex min-w-0 items-center gap-3">
@@ -2143,7 +2143,7 @@ export default function SettingsPageOrganized() {
               <details
                 id="settings-periodic-reports"
                 data-settings-category
-                className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#111215] shadow-[0_8px_32px_rgba(0,0,0,.16)] transition-colors duration-200"
+                className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] shadow-[0_8px_32px_rgba(0,0,0,.16)] transition-colors duration-200"
               >
                 <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 marker:hidden transition-colors duration-200 hover:bg-[#191919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
                   <span className="flex min-w-0 items-center gap-3">
@@ -2250,7 +2250,7 @@ export default function SettingsPageOrganized() {
               <details
                 id="public-profile"
                 data-settings-category
-                className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#111215] shadow-[0_8px_32px_rgba(0,0,0,.16)] transition-colors duration-200"
+                className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] shadow-[0_8px_32px_rgba(0,0,0,.16)] transition-colors duration-200"
               >
                 <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 marker:hidden transition-colors duration-200 hover:bg-[#191919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
                   <span className="flex min-w-0 items-center gap-3">
@@ -2293,7 +2293,7 @@ export default function SettingsPageOrganized() {
               <details
                 id="settings-notifications-category"
                 data-settings-category
-                className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#111215] shadow-[0_8px_32px_rgba(0,0,0,.16)] transition-colors duration-200"
+                className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] shadow-[0_8px_32px_rgba(0,0,0,.16)] transition-colors duration-200"
               >
                 <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 marker:hidden transition-colors duration-200 hover:bg-[#191919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
                   <span className="flex min-w-0 items-center gap-3">
@@ -2341,7 +2341,7 @@ export default function SettingsPageOrganized() {
               <details
                 id="settings-account-category"
                 data-settings-category
-                className="settings-v2-panel settings-account-security group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#111215] shadow-[0_8px_32px_rgba(0,0,0,.16)] transition-colors duration-200"
+                className="settings-v2-panel settings-account-security group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] shadow-[0_8px_32px_rgba(0,0,0,.16)] transition-colors duration-200"
               >
                 <summary className="flex min-h-[5.25rem] cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 marker:hidden transition-colors duration-200 hover:bg-[#191919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden sm:px-5">
                   <span className="flex min-w-0 items-center gap-3">
@@ -2443,7 +2443,7 @@ export default function SettingsPageOrganized() {
                               variant="outline"
                               onClick={() => void logout()}
                               disabled={logoutLoading}
-                              className="min-h-10 w-full shrink-0 rounded-xl border-white/10 bg-[#202020] sm:w-auto"
+                              className="min-h-11 w-full shrink-0 rounded-xl border-white/10 bg-[#202020] sm:w-auto"
                             >
                               <LogOut className="mr-2 size-4" />
                               {logoutLoading
@@ -2511,7 +2511,7 @@ export default function SettingsPageOrganized() {
                             </div>
                             <Button
                               asChild
-                              className="min-h-10 w-full shrink-0 rounded-xl sm:w-auto"
+                              className="min-h-11 w-full shrink-0 rounded-xl sm:w-auto"
                             >
                               <Link href="/dashboard/billing">
                                 {t('settingsPage.openBilling')}
@@ -2580,7 +2580,7 @@ export default function SettingsPageOrganized() {
                               type="button"
                               variant="destructive"
                               onClick={() => setDeleteDialogOpen(true)}
-                              className="min-h-10 w-full shrink-0 rounded-xl sm:w-auto"
+                              className="min-h-11 w-full shrink-0 rounded-xl sm:w-auto"
                             >
                               <Trash2 className="mr-2 size-4" />
                               {t('barbershopDeletion.openButton')}
