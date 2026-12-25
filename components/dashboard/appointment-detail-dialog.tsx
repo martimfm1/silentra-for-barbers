@@ -413,7 +413,7 @@ function PaymentSummary({
           </div>
         </div>
       </div>
-      <div className="mt-3 rounded-xl border border-white/8 bg-black/15 p-4">
+      <div className="mt-3 rounded-xl border border-white/8 bg-[#202020] p-4">
         <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
           Pagamento
         </p>
@@ -2443,7 +2443,7 @@ export function AppointmentDetailDialog({
                     aria-live="polite"
                   >
                     <div className="h-3 w-2/5 animate-pulse rounded bg-[#292929]" />
-                    <div className="h-3 w-3/5 animate-pulse rounded bg-white/10" />
+                    <div className="h-3 w-3/5 animate-pulse rounded bg-[#292929]" />
                     <div className="h-3 w-1/2 animate-pulse rounded bg-white/10" />
                   </div>
                 ) : activityError ? (
