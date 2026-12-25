@@ -12,9 +12,11 @@ const expectedAdminEmail = 'e2e-platform-admin@e2e.invalid';
 const runId = randomUUID().replaceAll('-', '').slice(0, 12);
 const ownerEmail = 'admin-owner-' + runId + '@e2e.invalid';
 const staffEmail = 'admin-staff-' + runId + '@e2e.invalid';
+const globalClientEmail = 'admin-client-' + runId + '@e2e.invalid';
 const adminPassword = 'E2E-' + randomUUID() + '-Aa9!';
 const ownerPassword = 'E2E-' + randomUUID() + '-Aa9!';
 const staffPassword = 'E2E-' + randomUUID() + '-Aa9!';
+const globalClientPassword = 'E2E-' + randomUUID() + '-Aa9!';
 const weeklySchedule = {
   monday: {
     day_off: false,
@@ -61,6 +63,7 @@ let adminUserId = null;
 let ownerUserId = null;
 let staffUserId = null;
 let staffProfessionalId = null;
+let globalClientUserId = null;
 let ownerBarbershopId = null;
 let planId = null;
 let adminAccessToken = null;
@@ -196,7 +199,7 @@ async function cleanup() {
     errors.push(error);
   }
 
-  for (const userId of [ownerUserId, staffUserId, adminUserId].filter(Boolean)) {
+  for (const userId of [ownerUserId, staffUserId, globalClientUserId, adminUserId].filter(Boolean)) {
     const { error } = await admin.auth.admin.deleteUser(userId);
     if (error && error.code !== 'user_not_found') errors.push(error);
   }
@@ -240,6 +243,61 @@ async function main() {
     assert.ok(adminSession.session?.access_token, 'Synthetic admin login must return a session.');
     adminAccessToken = adminSession.session.access_token;
     report('Synthetic platform-admin identity authenticated through Supabase Auth.');
+
+    globalClientUserId = await createSyntheticAuthUser(
+      globalClientEmail,
+      globalClientPassword,
+      'E2E Cliente Global ' + runId,
+    );
+    const { error: globalClientProfileError } = await admin.from('users').upsert(
+      {
+        id: globalClientUserId,
+        name_complete: 'E2E Cliente Global ' + runId,
+        name: 'E2E Cliente Global ' + runId,
+        email: globalClientEmail,
+        num_phone: '+351 910 000 111',
+        role: 'client',
+        barbershop_id: null,
+      },
+      { onConflict: 'id' },
+    );
+    assert.ifError(globalClientProfileError);
+
+    const globalClientList = assertStatus(
+      await adminRequest('GET', '/api/silentra-admin/clients?q=' + encodeURIComponent(globalClientEmail)),
+      200,
+      'Search the global client directory',
+    );
+    const listedGlobalClient = globalClientList.clients?.find(
+      (client) => client.id === globalClientUserId,
+    );
+    assert.ok(listedGlobalClient, 'Global client search must return the synthetic client account.');
+    assert.equal(listedGlobalClient.barbershop_id, null);
+    report('Admin can find customer accounts globally, including customers without a barbershop.');
+
+    const clientUpdate = assertStatus(
+      await adminRequest('PATCH', '/api/silentra-admin/clients', {
+        userId: globalClientUserId,
+        nameComplete: 'E2E Cliente Corrigido ' + runId,
+        phone: '+351 910 000 222',
+      }),
+      200,
+      'Edit a global customer contact profile',
+    );
+    assert.equal(clientUpdate.client?.name_complete, 'E2E Cliente Corrigido ' + runId);
+    assert.equal(clientUpdate.client?.num_phone, '+351 910 000 222');
+    const [savedGlobalClient, globalClientAudit] = await Promise.all([
+      admin.from('users').select('name_complete,num_phone,email,role,barbershop_id').eq('id', globalClientUserId).single(),
+      admin.from('audit_logs').select('id').eq('entity_type', 'client').eq('entity_id', globalClientUserId).eq('action', 'platform.client.profile.updated'),
+    ]);
+    assert.ifError(savedGlobalClient.error);
+    assert.ifError(globalClientAudit.error);
+    assert.equal(savedGlobalClient.data.name_complete, 'E2E Cliente Corrigido ' + runId);
+    assert.equal(savedGlobalClient.data.email, globalClientEmail);
+    assert.equal(savedGlobalClient.data.role, 'client');
+    assert.equal(savedGlobalClient.data.barbershop_id, null);
+    assert.ok(globalClientAudit.data.length >= 1);
+    report('Admin can correct client contact details without changing login credentials and records an audit event.');
 
     const unauthenticatedCatalog = await fetch(new URL('/api/silentra-admin/plan-catalog', baseUrl), {
       headers: { Origin: baseUrl, Referer: baseUrl + '/' },
@@ -543,6 +601,23 @@ async function main() {
         allowed: true,
       });
     assert.ifError(permissionOverrideError);
+    const { data: pendingInvite, error: pendingInviteError } = await admin
+      .from('enterprise_team_invites')
+      .insert({
+        barbershop_id: ownerBarbershopId,
+        email: staffEmail,
+        token_hash: createHmac('sha256', rateLimitSecret)
+          .update('pending-team-invite-' + runId)
+          .digest('hex'),
+        role_id: enterpriseRole.id,
+        scope_type: 'global',
+        location_ids: [],
+        invited_by: ownerUserId,
+        expires_at: new Date(Date.now() + 7 * 86400000).toISOString(),
+      })
+      .select('id')
+      .single();
+    assert.ifError(pendingInviteError);
 
     const beforeRevokeDetails = assertStatus(
       await adminRequest(
@@ -578,14 +653,15 @@ async function main() {
     assert.equal(revokeResult.member?.access_revoked, true);
 
     const [staffProfileAfterRevoke, professionalAfterRevoke, legacyPermissionAfterRevoke,
-      legacyStaffPermissionAfterRevoke, enterpriseScopeAfterRevoke, enterpriseOverrideAfterRevoke, globalAuditAfterRevoke,
-      enterpriseAuditAfterRevoke, retainedAuthUser] = await Promise.all([
+      legacyStaffPermissionAfterRevoke, enterpriseScopeAfterRevoke, enterpriseOverrideAfterRevoke,
+      pendingInviteAfterRevoke, globalAuditAfterRevoke, enterpriseAuditAfterRevoke, retainedAuthUser] = await Promise.all([
       admin.from('users').select('id,role,barbershop_id').eq('id', staffUserId).single(),
       admin.from('professionals').select('id,active').eq('id', staffProfessionalId).single(),
       admin.from('barbershop_member_permissions').select('user_id').eq('barbershop_id', ownerBarbershopId).eq('user_id', staffUserId).maybeSingle(),
       admin.from('staff_permissions').select('id').eq('barbershop_id', ownerBarbershopId).eq('user_id', staffUserId),
       admin.from('enterprise_member_scopes').select('id').eq('barbershop_id', ownerBarbershopId).eq('user_id', staffUserId).maybeSingle(),
       admin.from('enterprise_permission_overrides').select('id').eq('barbershop_id', ownerBarbershopId).eq('user_id', staffUserId),
+      admin.from('enterprise_team_invites').select('id,revoked_at,accepted_at').eq('id', pendingInvite.id).single(),
       admin.from('audit_logs').select('id').eq('barbershop_id', ownerBarbershopId).eq('entity_id', staffUserId).eq('action', 'platform.team_member.access_revoked'),
       admin.from('enterprise_team_audit').select('id').eq('barbershop_id', ownerBarbershopId).eq('target_user_id', staffUserId).eq('operation', 'platform_access_revoked'),
       admin.auth.admin.getUserById(staffUserId),
@@ -596,6 +672,7 @@ async function main() {
     assert.ifError(legacyStaffPermissionAfterRevoke.error);
     assert.ifError(enterpriseScopeAfterRevoke.error);
     assert.ifError(enterpriseOverrideAfterRevoke.error);
+    assert.ifError(pendingInviteAfterRevoke.error);
     assert.ifError(globalAuditAfterRevoke.error);
     assert.ifError(enterpriseAuditAfterRevoke.error);
     assert.ifError(retainedAuthUser.error);
@@ -606,6 +683,8 @@ async function main() {
     assert.equal(legacyStaffPermissionAfterRevoke.data.length, 0);
     assert.equal(enterpriseScopeAfterRevoke.data, null);
     assert.equal(enterpriseOverrideAfterRevoke.data.length, 0);
+    assert.equal(pendingInviteAfterRevoke.data.accepted_at, null);
+    assert.ok(pendingInviteAfterRevoke.data.revoked_at);
     assert.ok(globalAuditAfterRevoke.data.length >= 1);
     assert.ok(enterpriseAuditAfterRevoke.data.length >= 1);
     assert.equal(retainedAuthUser.data.user.id, staffUserId);
