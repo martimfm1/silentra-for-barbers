@@ -160,7 +160,7 @@ export function LegalDocumentPage({
 
   return (
     <main className="min-h-screen bg-[#09090b] text-zinc-100 antialiased">
-      <div className="pointer-events-none fixed inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_at_top,rgba(139,92,246,0.13),transparent_65%)]" />
+      <div className="pointer-events-none fixed inset-x-0 top-0 h-80 bg-transparent" />
       <div className="relative mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 pb-16 pt-5 sm:px-6 sm:pt-8 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
