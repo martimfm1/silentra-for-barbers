@@ -206,8 +206,8 @@ export default function CheckoutSuccessPage() {
 
   if (!payload?.success) {
     return (
-      <main className="grid min-h-screen place-items-center bg-zinc-950 px-4 text-white">
-        <div className="w-full max-w-lg rounded-3xl border border-red-400/20 bg-zinc-900/80 p-7 text-center">
+      <main className="grid min-h-screen place-items-center bg-[#101010] px-4 text-white">
+        <div className="w-full max-w-lg rounded-3xl border border-red-400/20 bg-[#191919] p-7 text-center">
           <h1 className="text-2xl font-semibold">
             {english
               ? 'Could not confirm your subscription'
@@ -220,7 +220,7 @@ export default function CheckoutSuccessPage() {
           </p>
           <Link
             href="/dashboard/billing"
-            className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-zinc-950"
+            className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#36E6A0] px-5 text-sm font-semibold text-[#101010]"
           >
             {english ? 'Go to billing' : 'Ir para billing'}{' '}
             <ArrowRight className="size-4" />
@@ -258,9 +258,9 @@ export default function CheckoutSuccessPage() {
           : 'Desconto aplicado';
 
   return (
-    <main className="min-h-screen bg-zinc-950 px-4 py-12 text-white sm:px-6">
+    <main className="min-h-screen bg-[#101010] px-4 py-12 text-white sm:px-6">
       <div className="mx-auto max-w-3xl">
-        <div className="rounded-[2rem] border border-emerald-400/15 bg-zinc-900/80 p-7 shadow-[0_30px_100px_rgba(0,0,0,0.3)] sm:p-10">
+        <div className="rounded-[2rem] border border-emerald-400/15 bg-[#191919] p-7 shadow-none sm:p-10">
           <div className="flex size-14 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-200">
             <CheckCircle2 className="size-7" />
           </div>
@@ -279,8 +279,8 @@ export default function CheckoutSuccessPage() {
           </p>
 
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl border border-white/8 bg-black/20 p-4">
-              <div className="flex items-center gap-2 text-zinc-500">
+            <div className="rounded-2xl border border-white/8 bg-[#151515] p-4">
+              <div className="flex items-center gap-2 text-zinc-400">
                 <ShieldCheck className="size-4 text-emerald-300" />
                 <span className="text-xs uppercase tracking-[0.12em]">
                   {english ? 'Plan' : 'Plano'}
@@ -290,8 +290,8 @@ export default function CheckoutSuccessPage() {
                 {planName}
               </p>
             </div>
-            <div className="rounded-2xl border border-white/8 bg-black/20 p-4">
-              <div className="flex items-center gap-2 text-zinc-500">
+            <div className="rounded-2xl border border-white/8 bg-[#151515] p-4">
+              <div className="flex items-center gap-2 text-zinc-400">
                 <Building2 className="size-4 text-emerald-300" />
                 <span className="text-xs uppercase tracking-[0.12em]">
                   {english ? 'Barbershop' : 'Barbearia'}
@@ -340,7 +340,7 @@ export default function CheckoutSuccessPage() {
             </div>
           ) : null}
           {periodEnd && !trialEnd ? (
-            <p className="mt-4 text-xs text-zinc-500">
+            <p className="mt-4 text-xs text-zinc-400">
               {english ? 'Current period ends' : 'Período atual até'}{' '}
               {periodEnd}.
             </p>
@@ -356,7 +356,7 @@ export default function CheckoutSuccessPage() {
             </Link>
             <Link
               href="/dashboard/billing"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-5 text-sm font-semibold text-zinc-100"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-5 text-sm font-semibold text-zinc-100"
             >
               {english ? 'View billing' : 'Ver faturação'}
             </Link>
