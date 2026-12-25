@@ -962,7 +962,7 @@ export default function OnboardingPage() {
             <motion.div
               layout
               transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              className="overflow-hidden rounded-3xl border border-white/10 bg-[#191919]  p-5 shadow-none  sm:p-7"
+              className="overflow-hidden rounded-3xl border border-white/10 bg-[#191919] p-5 shadow-none sm:p-7"
             >
               <AnimatePresence mode="wait">
                 {step === 'selection' && (
@@ -1021,7 +1021,7 @@ export default function OnboardingPage() {
                         type="button"
                         disabled={!draftReady}
                         onClick={() => selectStep('join')}
-                        className="group min-h-40 rounded-2xl border border-white/10 bg-[#202020] p-5 text-left transition hover:border-white/20 hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                        className="group min-h-40 rounded-2xl border border-white/10 bg-[#202020] p-5 text-left transition hover:border-white/20 hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                       >
                         <div className="flex items-center justify-between">
                           <span className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-[#191919] text-zinc-300">
@@ -1079,7 +1079,7 @@ export default function OnboardingPage() {
                     <button
                       type="button"
                       onClick={handleCreateBack}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-zinc-400 hover:bg-[#202020] hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-zinc-400 hover:bg-[#292929] hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                     >
                       <ArrowLeft className="size-4" aria-hidden="true" />
                       {t('onboarding.back')}
@@ -1129,7 +1129,7 @@ export default function OnboardingPage() {
                                 'min-h-24 rounded-xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ' +
                                 (businessMode === 'solo'
                                   ? 'border-emerald-400/40 bg-emerald-400/[.08]'
-                                  : 'border-white/10 bg-[#202020] hover:bg-[#202020]')
+                                  : 'border-white/10 bg-[#202020] hover:bg-[#292929]')
                               }
                             >
                               <span className="flex items-center gap-2 text-sm font-semibold text-zinc-100">
@@ -1151,7 +1151,7 @@ export default function OnboardingPage() {
                                 'min-h-24 rounded-xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ' +
                                 (businessMode === 'team'
                                   ? 'border-emerald-400/40 bg-emerald-400/[.08]'
-                                  : 'border-white/10 bg-[#202020] hover:bg-[#202020]')
+                                  : 'border-white/10 bg-[#202020] hover:bg-[#292929]')
                               }
                             >
                               <span className="flex items-center gap-2 text-sm font-semibold text-zinc-100">
@@ -1272,7 +1272,7 @@ export default function OnboardingPage() {
                                     key={item.id}
                                     type="button"
                                     onClick={() => handleSelectAddress(item)}
-                                    className="flex min-h-11 w-full flex-col items-start rounded-lg px-3 py-2 text-left hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                                    className="flex min-h-11 w-full flex-col items-start rounded-lg px-3 py-2 text-left hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                                   >
                                     <span className="w-full truncate text-sm font-medium text-zinc-100">
                                       {item.streetWithNumber ||
@@ -1476,7 +1476,7 @@ export default function OnboardingPage() {
                                     htmlFor={
                                       'onboarding-' + dayKey + '-day-off'
                                     }
-                                    className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg px-2 text-xs text-zinc-400 hover:bg-[#202020]"
+                                    className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 text-xs text-zinc-400 hover:bg-[#292929]"
                                   >
                                     <input
                                       id={'onboarding-' + dayKey + '-day-off'}
@@ -1652,7 +1652,7 @@ export default function OnboardingPage() {
                     <button
                       type="button"
                       onClick={goBack}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-zinc-400 hover:bg-[#202020] hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-zinc-400 hover:bg-[#292929] hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                     >
                       <ArrowLeft className="size-4" aria-hidden="true" />
                       Voltar
@@ -1758,7 +1758,7 @@ export default function OnboardingPage() {
                   </span>
                 </div>
 
-                <div className="overflow-hidden rounded-2xl border border-white/[0.09] bg-[#191919] shadow-none ">
+                <div className="overflow-hidden rounded-2xl border border-white/[0.09] bg-[#191919] shadow-none">
                   <div className="p-5 sm:p-6">
                     <div className="flex items-start gap-3.5">
                       <div className="flex size-14 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#242424] text-sm font-semibold tracking-wide text-zinc-200">
