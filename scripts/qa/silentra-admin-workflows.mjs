@@ -46,6 +46,9 @@ const [
   readFile('supabase/migrations/20261225183000_silentra_admin_provisioning_and_plan_assignment_hardening.sql', 'utf8'),
   readFile('supabase/migrations/20261225184000_admin_provisioning_catalog_offer_wrapper.sql', 'utf8'),
   readFile('supabase/migrations/20261225190000_platform_admin_auth_user_lookup.sql', 'utf8'),
+  readFile('app/api/public/plan-catalog/route.ts', 'utf8'),
+  readFile('components/hero/pricing-section.tsx', 'utf8'),
+  readFile('components/billing/plan-comparison.tsx', 'utf8'),
 ]);
 
 assert.match(commandCenter, /PlanCatalogAdmin/);

@@ -68,6 +68,8 @@ for (const destination of [
   );
 }
 
+assert.doesNotMatch(consoleSource, /\/silentra-admin\/growth|Growth Intelligence/);
+
 // Responsive navigation, clear active state and section-specific guidance.
 assert.match(consoleSource, /lg:grid-cols-\[248px_minmax\(0,1fr\)\]/);
 assert.match(consoleSource, /aria-label="Navegação de administração"/);
