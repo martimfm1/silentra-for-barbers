@@ -201,7 +201,7 @@
   box-shadow: var(--silentra-shadow-floating);
 }
 .dark
-  :where([data-slot='popover-content'], [data-slot='dropdown-menu-content']) {
+  :where([data-slot='popover-content'], [data-slot='dropdown-menu-content'], [data-slot='select-content']) {
   box-shadow: var(--silentra-shadow-raised);
 }
 
@@ -287,7 +287,7 @@
 }
 
 /* Liquid Glass is intentionally limited to transient navigation surfaces. */
-:where([data-slot='sheet-content'], [data-slot='drawer-content'], [data-slot='popover-content'], [data-slot='dropdown-menu-content']) {
+:where([data-slot='sheet-content'], [data-slot='drawer-content'], [data-slot='popover-content'], [data-slot='dropdown-menu-content'], [data-slot='select-content']) {
   color: var(--text-primary);
   border-color: rgb(232 239 236 / 0.14);
   background: var(--bg-surface);
@@ -295,7 +295,7 @@
 }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :where([data-slot='sheet-content'], [data-slot='drawer-content'], [data-slot='popover-content'], [data-slot='dropdown-menu-content']) {
+  :where([data-slot='sheet-content'], [data-slot='drawer-content'], [data-slot='popover-content'], [data-slot='dropdown-menu-content'], [data-slot='select-content']) {
     background: rgb(22 27 25 / 0.84);
     -webkit-backdrop-filter: saturate(145%) blur(24px);
     backdrop-filter: saturate(145%) blur(24px);
@@ -338,7 +338,15 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :where([data-slot='button'], [data-slot='input'], [data-slot='select-trigger'], [data-slot='popover-content'], [data-slot='dropdown-menu-content'], [data-slot='sheet-content']) {
+  :where([data-slot='button'], [data-slot='input'], [data-slot='select-trigger'], [data-slot='popover-content'], [data-slot='dropdown-menu-content'], [data-slot='select-content'], [data-slot='sheet-content']) {
     transition-timing-function: var(--motion-spring);
   }
+}
+
+:where([data-slot='dropdown-menu-item'], [data-slot='dropdown-menu-checkbox-item'], [data-slot='dropdown-menu-radio-item'], [data-slot='dropdown-menu-sub-trigger']) {
+  min-height: 44px;
+}
+
+:where([data-slot='select-item']) {
+  min-height: 44px;
 }
