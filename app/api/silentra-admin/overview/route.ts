@@ -192,7 +192,7 @@ async function GET__unobserved(request: Request) {
     const url = new URL(request.url);
     const rawQuery = url.searchParams.get('q')?.trim() || '';
     const query = rawQuery
-      .replace(/[^\\p{L}\\p{N}\\s@+._-]/gu, '')
+      .replace(/[^\p{L}\p{N}\s@+._-]/gu, '')
       .slice(0, 80);
     const now = new Date().toISOString();
 
