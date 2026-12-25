@@ -489,7 +489,7 @@ export default function BookingIntegrationsPage() {
               value={name}
               onChange={(event) => setName(event.target.value)}
               placeholder={isEnglish ? 'Main website' : 'Website principal'}
-              className="min-h-11 border-white/10 bg-white/5"
+              className="min-h-11 border-white/10 bg-[#202020]"
             />
           </div>
           <div>
@@ -505,7 +505,7 @@ export default function BookingIntegrationsPage() {
               onChange={(event) => setOriginsText(event.target.value)}
               rows={3}
               placeholder={'https://barbearia.pt\nhttps://www.barbearia.pt'}
-              className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+              className="w-full rounded-xl border border-white/10 bg-[#202020] px-3 py-2.5 text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
             />
             <p className="mt-1 text-xs leading-5 text-zinc-400">
               {isEnglish
@@ -527,7 +527,7 @@ export default function BookingIntegrationsPage() {
               {locations.map((location) => (
                 <label
                   key={location.id}
-                  className="flex min-h-11 items-center gap-3 rounded-xl border border-white/10 bg-white/[.02] px-3 text-sm text-zinc-200"
+                  className="flex min-h-11 items-center gap-3 rounded-xl border border-white/10 bg-[#191919] px-3 text-sm text-zinc-200"
                 >
                   <input
                     type="checkbox"
@@ -547,7 +547,7 @@ export default function BookingIntegrationsPage() {
               </p>
             )}
           </div>
-          <div className="grid gap-3 rounded-xl border border-white/10 bg-white/[.02] p-3 sm:grid-cols-3">
+          <div className="grid gap-3 rounded-xl border border-white/10 bg-[#191919] p-3 sm:grid-cols-3">
             <label className="space-y-1.5 text-xs text-zinc-400">
               {isEnglish ? 'Theme' : 'Tema'}
               <select
@@ -557,7 +557,7 @@ export default function BookingIntegrationsPage() {
                     event.target.value as 'auto' | 'light' | 'dark',
                   )
                 }
-                className="min-h-11 w-full rounded-lg border border-white/10 bg-zinc-900 px-2 text-sm text-white"
+                className="min-h-11 w-full rounded-lg border border-white/10 bg-[#202020] px-2 text-sm text-white"
               >
                 <option value="auto">
                   {isEnglish ? 'System' : 'Automático'}
@@ -572,7 +572,7 @@ export default function BookingIntegrationsPage() {
                 type="color"
                 value={accentColor}
                 onChange={(event) => setAccentColor(event.target.value)}
-                className="h-11 w-full cursor-pointer rounded-lg border border-white/10 bg-zinc-900 p-1"
+                className="h-11 w-full cursor-pointer rounded-lg border border-white/10 bg-[#202020] p-1"
               />
             </label>
             <label className="space-y-1.5 text-xs text-zinc-400">
@@ -580,7 +580,7 @@ export default function BookingIntegrationsPage() {
               <select
                 value={borderRadius}
                 onChange={(event) => setBorderRadius(event.target.value)}
-                className="min-h-11 w-full rounded-lg border border-white/10 bg-zinc-900 px-2 text-sm text-white"
+                className="min-h-11 w-full rounded-lg border border-white/10 bg-[#202020] px-2 text-sm text-white"
               >
                 <option value="4px">4 px</option>
                 <option value="8px">8 px</option>
@@ -642,7 +642,7 @@ export default function BookingIntegrationsPage() {
                         {integration.name}
                       </h3>
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${integration.active ? 'bg-emerald-400/10 text-emerald-300' : 'bg-white/10 text-zinc-400'}`}
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${integration.active ? 'bg-emerald-400/10 text-emerald-300' : 'bg-[#292929] text-zinc-400'}`}
                       >
                         {integration.active
                           ? isEnglish
@@ -713,7 +713,7 @@ export default function BookingIntegrationsPage() {
                           setDraftOrigins(event.target.value)
                         }
                         rows={3}
-                        className="w-full rounded-lg border border-white/10 bg-zinc-900 px-3 py-2 text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                        className="w-full rounded-lg border border-white/10 bg-[#202020] px-3 py-2 text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                       />
                     </label>
                     <div>
@@ -761,7 +761,7 @@ export default function BookingIntegrationsPage() {
                     </Button>
                   </div>
                 )}
-                <div className="grid gap-2 rounded-xl border border-white/10 bg-white/[.02] p-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
+                <div className="grid gap-2 rounded-xl border border-white/10 bg-[#191919] p-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
                   <label className="space-y-1 text-xs text-zinc-400">
                     {isEnglish ? 'Theme' : 'Tema'}
                     <select
@@ -772,7 +772,7 @@ export default function BookingIntegrationsPage() {
                           mode: event.target.value as 'auto' | 'light' | 'dark',
                         })
                       }
-                      className="min-h-11 w-full rounded-lg border border-white/10 bg-zinc-900 px-2 text-sm text-white"
+                      className="min-h-11 w-full rounded-lg border border-white/10 bg-[#202020] px-2 text-sm text-white"
                     >
                       <option value="auto">
                         {isEnglish ? 'System' : 'Automático'}
@@ -799,7 +799,7 @@ export default function BookingIntegrationsPage() {
                           accentColor: event.target.value,
                         })
                       }
-                      className="h-11 w-full cursor-pointer rounded-lg border border-white/10 bg-zinc-900 p-1"
+                      className="h-11 w-full cursor-pointer rounded-lg border border-white/10 bg-[#202020] p-1"
                     />
                   </label>
                   <label className="space-y-1 text-xs text-zinc-400">
@@ -812,7 +812,7 @@ export default function BookingIntegrationsPage() {
                           borderRadius: event.target.value,
                         })
                       }
-                      className="min-h-11 w-full rounded-lg border border-white/10 bg-zinc-900 px-2 text-sm text-white"
+                      className="min-h-11 w-full rounded-lg border border-white/10 bg-[#202020] px-2 text-sm text-white"
                     >
                       <option value="4px">4 px</option>
                       <option value="8px">8 px</option>
