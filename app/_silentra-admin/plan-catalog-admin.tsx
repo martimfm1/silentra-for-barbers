@@ -192,7 +192,7 @@ export default function PlanCatalogAdmin() {
       setSelectedPlanId(saved.id);
       setDraft({ ...saved });
       await load();
-      setFeedback({ type: 'success', text: 'Oferta guardada. O perfil técnico continua associado a ' + tierLabel[saved.tier] + '.' });
+      setFeedback({ type: 'success', text: 'Oferta guardada. A oferta foi guardada. O perfil técnico continua associado a ' + tierLabel[saved.tier] + '.' });
     } catch (error) {
       setFeedback({ type: 'error', text: error instanceof Error ? error.message : 'Não foi possível guardar a oferta.' });
     } finally {
@@ -411,7 +411,7 @@ export default function PlanCatalogAdmin() {
                     </div>
                     <div className="space-y-2">
                       <select className={field} value={item.feature_key ?? ''} onChange={(e) => setCharacteristics((items) => items.map((row, i) => i === index ? { ...row, feature_key: e.target.value || null } : row))}>
-                        <option value="">Só descrição comercial</option>
+                        <option value="">Sem capacidade técnica associada</option>
                         {(catalog?.features ?? []).map((feature) => <option key={feature.feature_key} value={feature.feature_key}>{feature.label}</option>)}
                       </select>
                       <label className="inline-flex min-h-9 items-center gap-2 text-xs text-zinc-400"><input type="checkbox" checked={item.included} onChange={(e) => setCharacteristics((items) => items.map((row, i) => i === index ? { ...row, included: e.target.checked } : row))} className="size-4 accent-emerald-400"/>Incluída na oferta</label>
@@ -422,7 +422,7 @@ export default function PlanCatalogAdmin() {
                 {!characteristics.length ? <p className={muted + ' rounded-xl border border-dashed border-white/10 p-4 text-center'}>Ainda não há características nesta oferta.</p> : null}
               </div>
               <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <p className={muted}>Uma característica ligada a uma capacidade técnica descreve uma permissão existente. As descrições sem ligação não concedem acessos.</p>
+                <p className={muted}>As ofertas herdam todas as permissões do perfil técnico escolhido (Free, Pro ou Enterprise). Esta associação é apenas informativa; para alterar acessos, usa a matriz de capacidades técnicas. As características comerciais não alteram permissões por oferta.</p>
                 <button type="button" disabled={!selectedPlan || saving} onClick={() => void saveCharacteristics()} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#36E6A0] px-4 text-xs font-semibold text-[#101010] disabled:opacity-50"><Save className="size-4"/>Guardar características</button>
               </div>
             </section>

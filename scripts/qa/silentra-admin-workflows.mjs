@@ -91,7 +91,9 @@ assert.match(capabilityRoute, /platform_plan_profile_limits/);
 assert.match(planAdmin, /Guardar matriz/);
 assert.match(planAdmin, /Guardar características/);
 assert.match(planAdmin, /Arquivar oferta/);
-assert.match(planAdmin, /Só descrição comercial/);
+assert.match(planAdmin, /Sem capacidade técnica associada/);
+assert.match(planAdmin, /As ofertas herdam todas as permissões/);
+assert.match(planAdmin, /matriz de capacidades técnicas/);
 assert.match(planAdmin, /não cria por si só um novo produto Stripe/);
 
 assert.match(provisioningAdmin, /Criar conta e enviar convite/);
@@ -117,6 +119,8 @@ assert.match(migrationHardening, /OWNER_ROLE_NOT_ELIGIBLE/);
 assert.match(migrationHardening, /lower\(coalesce\(v_owner\.role,'client'\)\) not in \('client','owner'\)/);
 assert.match(provisioningRoute, /accountMode/);
 assert.match(planAssignmentRoute, /set_barbershop_plan_catalog_assignment/);
+assert.match(planAssignmentRoute, /actor_id: user\.id/);
+assert.match(planAssignmentRoute, /actor_type: 'admin'/);
 
 assert.match(runtimeFeatures, /platform_plan_has_feature/);
 assert.match(runtimeFeatures, /platform_plan_profile_limits/);

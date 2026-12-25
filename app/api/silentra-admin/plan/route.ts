@@ -105,7 +105,16 @@ async function PATCH__unobserved(request: Request) {
       action: 'platform.plan_assignment.updated',
       entity_type: 'barbershop',
       entity_id: barbershopId,
-      metadata: { plan, reason, expires_at: expiresAt, shop_name: shop.name },
+      metadata: {
+        plan,
+        plan_catalog_id: catalogueOffer.id,
+        reason,
+        expires_at: expiresAt,
+        shop_name: shop.name,
+      },
+      actor_id: user.id,
+      actor_type: 'admin',
+      actor_name: user.email ?? null,
       created_at: new Date().toISOString(),
     });
     if (auditError) console.error('[SILENTRA_ADMIN_PLAN_AUDIT]', auditError);
@@ -157,6 +166,9 @@ async function DELETE__unobserved(request: Request) {
       entity_type: 'barbershop',
       entity_id: barbershopId,
       metadata: { actor_user_id: user.id, shop_name: shop.name },
+      actor_id: user.id,
+      actor_type: 'admin',
+      actor_name: user.email ?? null,
       created_at: new Date().toISOString(),
     });
     if (auditError) console.error('[SILENTRA_ADMIN_PLAN_AUDIT]', auditError);
