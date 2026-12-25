@@ -8,6 +8,15 @@ import {
 } from '@/lib/billing/plan-features';
 import type { BillingPlan } from '@/types/stripe';
 
+const LEGACY_FEATURE_KEYS: Record<string, FeatureKey> = {
+  professionals: 'team_management',
+  analytics: 'advanced_analytics',
+};
+
+function canonicalFeature(feature: FeatureKey): FeatureKey {
+  return LEGACY_FEATURE_KEYS[feature] ?? feature;
+}
+
 export async function hasBarbershopPlanFeature(
   barbershopId: string | null,
   plan: BillingPlan,
@@ -16,7 +25,7 @@ export async function hasBarbershopPlanFeature(
   if (!barbershopId) return hasPlanFeature(plan, feature);
   const { data, error } = await createAdminClient().rpc(
     'platform_plan_has_feature',
-    { p_barbershop_id: barbershopId, p_feature_key: feature },
+    { p_barbershop_id: barbershopId, p_feature_key: canonicalFeature(feature) },
   );
   if (error) {
     console.error('[PLAN_FEATURE_PROFILE_LOOKUP]', error.code ?? 'UNKNOWN');
@@ -56,5 +65,5 @@ export async function getBarbershopPlanLimit(
     console.error('[PLAN_LIMIT_PROFILE_LOOKUP]', error.code ?? 'UNKNOWN');
     return getPlanLimit(plan, limit);
   }
-  return data === null ? Number.POSITIVE_INFINITY : Number(data);
+  return data === null || data === undefined ? Number.POSITIVE_INFINITY : Number(data);
 }

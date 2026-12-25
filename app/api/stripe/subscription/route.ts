@@ -453,6 +453,7 @@ async function GET__unobserved(request: Request) {
         subscription: publicSubscription,
         plan,
         features,
+        featuresConfigured: true,
         planSource,
         barbershopId,
         isBillingOwner,

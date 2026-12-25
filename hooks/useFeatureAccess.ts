@@ -13,13 +13,13 @@ import type { BillingPlan } from '@/types/stripe';
  * UI-only — the backend remains the source of truth for enforcement.
  */
 export function useFeatureAccess() {
-  const { plan, isPro, isBusiness, isTrial, loading, isAuthenticated, features: dynamicFeatures } =
+  const { plan, isPro, isBusiness, isTrial, loading, isAuthenticated, features: dynamicFeatures, featuresConfigured } =
     useSubscription();
   const resolvedPlan = plan as BillingPlan;
 
   const features = useMemo(
-    () => dynamicFeatures.length ? dynamicFeatures as FeatureKey[] : PLAN_FEATURES[resolvedPlan],
-    [dynamicFeatures, resolvedPlan],
+    () => featuresConfigured ? dynamicFeatures as FeatureKey[] : PLAN_FEATURES[resolvedPlan],
+    [dynamicFeatures, featuresConfigured, resolvedPlan],
   );
   const featureSet = useMemo(() => new Set(features), [features]);
   const hasFeature = useMemo(

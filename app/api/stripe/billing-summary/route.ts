@@ -125,6 +125,7 @@ async function GET__unobserved(request: Request) {
           paymentMode,
           manualRequest: null,
           features: [],
+          featuresConfigured: false,
         },
         {
           headers: {
@@ -344,6 +345,7 @@ async function GET__unobserved(request: Request) {
         subscription,
         plan,
         features,
+        featuresConfigured: true,
         planSource,
         cancellation,
         isAuthenticated: true,
