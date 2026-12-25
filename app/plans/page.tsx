@@ -137,7 +137,7 @@ export default async function PlansPage() {
   };
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-zinc-950 text-zinc-50 antialiased">
+    <div className="min-h-screen overflow-x-clip bg-[#101010] text-[#F5F5F5] antialiased">
       <script
         type="application/ld+json"
         nonce={nonce}
@@ -166,7 +166,7 @@ export default async function PlansPage() {
                 ? 'Give customers a link to book without an account. Keep your schedule, customer history and loyalty tools organized in one place.'
                 : 'Dá aos clientes um link ou QR code para marcarem sem criar conta. Mantém a agenda, o histórico de clientes e a fidelização organizados num só lugar.'}
             </p>
-            <div className="mt-6 grid gap-2 text-xs text-zinc-500 sm:flex sm:flex-wrap sm:gap-x-5">
+            <div className="mt-6 grid gap-2 text-xs text-zinc-400 sm:flex sm:flex-wrap sm:gap-x-5">
               <span className="inline-flex items-center gap-2">
                 <CheckCircle2 className="size-3.5 text-emerald-300" />
                 {english
@@ -209,14 +209,14 @@ export default async function PlansPage() {
 
         <section id="comparacao" className="mt-10 scroll-mt-24 sm:mt-14">
           <PlanComparison />
-          <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-emerald-300/15 bg-emerald-300/[0.035] p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#202020] p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h3 className="text-base font-semibold text-zinc-100">
                 {english
                   ? 'Enterprise for growing operations'
                   : 'Enterprise para operações em crescimento'}
               </h3>
-              <p className="mt-1 text-xs leading-5 text-zinc-500">
+              <p className="mt-1 text-xs leading-5 text-zinc-400">
                 {english
                   ? 'Custom pricing from the published catalogue, with a detailed proposal for your organization.'
                   : 'Preços personalizados a partir do catálogo publicado, com proposta detalhada para a tua organização.'}

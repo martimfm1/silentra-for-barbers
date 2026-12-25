@@ -422,7 +422,7 @@ export default function MarketplacePage() {
           <div className="mx-auto hidden max-w-xl flex-1 md:block">
             <label className="relative block">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600"
+                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400"
                 aria-hidden="true"
               />
               <input
@@ -452,7 +452,7 @@ export default function MarketplacePage() {
         <div className="px-4 pb-3 md:hidden sm:px-6">
           <label className="relative block">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600"
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400"
               aria-hidden="true"
             />
             <input
@@ -513,7 +513,7 @@ export default function MarketplacePage() {
                 >
                   <item.icon className="size-4 text-zinc-400" />
                   <p className="mt-3 text-sm font-semibold">{item.title}</p>
-                  <p className="mt-1 text-xs leading-5 text-zinc-500">
+                  <p className="mt-1 text-xs leading-5 text-zinc-400">
                     {item.text}
                   </p>
                 </div>
@@ -574,7 +574,7 @@ export default function MarketplacePage() {
                   {t('storefront.priceHighLow')}
                 </option>
               </select>
-              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600" />
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
             </div>
           </div>
         </div>
@@ -622,7 +622,7 @@ export default function MarketplacePage() {
                 setSubmitted(null);
                 setTrackingToken(null);
               }}
-              className="ml-auto flex size-11 shrink-0 items-center justify-center rounded-xl text-zinc-600 hover:bg-[#292929] hover:text-white"
+              className="ml-auto flex size-11 shrink-0 items-center justify-center rounded-xl text-zinc-400 hover:bg-[#292929] hover:text-white"
               aria-label={t('storefront.closeConfirmation')}
             >
               <X className="size-5" aria-hidden="true" />
@@ -638,7 +638,7 @@ export default function MarketplacePage() {
               {t('storefront.availableProducts')}
             </h2>
           </div>
-          <span className="text-xs text-zinc-600">
+          <span className="text-xs text-zinc-400">
             {loading
               ? t('storefront.loading')
               : `${products.length} produto${products.length === 1 ? '' : 's'}`}
@@ -655,8 +655,8 @@ export default function MarketplacePage() {
           </div>
         ) : products.length === 0 ? (
           <div className="mt-6 rounded-3xl border border-dashed border-white/10 p-14 text-center">
-            <Search className="mx-auto size-7 text-zinc-700" />
-            <p className="mt-4 text-sm text-zinc-500">
+            <Search className="mx-auto size-7 text-zinc-400" />
+            <p className="mt-4 text-sm text-zinc-400">
               {t('storefront.noFilteredProducts')}
             </p>
           </div>
@@ -685,7 +685,7 @@ export default function MarketplacePage() {
                     ) : (
                       <div className="absolute inset-0 flex items-center justify-center">
                         <span className="flex size-16 items-center justify-center rounded-3xl border border-white/10 bg-[#202020]">
-                          <ShoppingBag className="size-7 text-zinc-700" />
+                          <ShoppingBag className="size-7 text-zinc-400" />
                         </span>
                       </div>
                     )}
@@ -712,7 +712,7 @@ export default function MarketplacePage() {
                     </div>
                   </div>
                   <div className="p-5">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-600">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-400">
                       {product.category || t('storefront.product')}
                     </p>
                     <h3 className="mt-2 min-h-12 text-base font-semibold text-zinc-100">
@@ -723,7 +723,7 @@ export default function MarketplacePage() {
                         {product.name}
                       </Link>
                     </h3>
-                    <p className="mt-2 min-h-11 line-clamp-2 text-xs leading-5 text-zinc-500">
+                    <p className="mt-2 min-h-11 line-clamp-2 text-xs leading-5 text-zinc-400">
                       {product.description ||
                         (locale === 'pt'
                           ? 'Produto selecionado pela tua barbearia.'
@@ -735,7 +735,7 @@ export default function MarketplacePage() {
                     >
                       {t('storefront.details')}
                     </Link>
-                    <p className="mt-1 text-[11px] text-zinc-600">
+                    <p className="mt-1 text-[11px] text-zinc-400">
                       {productShop?.name || t('storefront.barbershop')}
                     </p>
                     <div className="mt-4 flex items-end justify-between gap-3">
@@ -745,12 +745,12 @@ export default function MarketplacePage() {
                             {money(product.unit_price, formatLocale)}
                           </span>
                           {discounted && (
-                            <span className="text-xs text-zinc-600 line-through">
+                            <span className="text-xs text-zinc-400 line-through">
                               {money(product.compare_at_price!, formatLocale)}
                             </span>
                           )}
                         </div>
-                        <span className="text-[11px] text-zinc-600">
+                        <span className="text-[11px] text-zinc-400">
                           {t('storefront.pickupOrDelivery')}
                         </span>
                       </div>
@@ -814,8 +814,8 @@ export default function MarketplacePage() {
                   <div className="flex-1 overflow-auto p-5">
                     {cart.length === 0 ? (
                       <div className="py-16 text-center">
-                        <ShoppingBag className="mx-auto size-8 text-zinc-700" />
-                        <p className="mt-4 text-sm text-zinc-500">
+                        <ShoppingBag className="mx-auto size-8 text-zinc-400" />
+                        <p className="mt-4 text-sm text-zinc-400">
                           {t('storefront.emptyCart')}
                         </p>
                       </div>
@@ -841,7 +841,7 @@ export default function MarketplacePage() {
                                 <p className="truncate text-sm font-semibold">
                                   {item.name}
                                 </p>
-                                <p className="mt-1 text-xs text-zinc-500">
+                                <p className="mt-1 text-xs text-zinc-400">
                                   {money(item.unit_price, formatLocale)} ·{' '}
                                   {getShop(item)?.name}
                                 </p>
@@ -882,7 +882,7 @@ export default function MarketplacePage() {
                                         ),
                                       )
                                     }
-                                    className="ml-auto flex size-11 items-center justify-center rounded-lg text-zinc-600 hover:bg-rose-400/10 hover:text-rose-300"
+                                    className="ml-auto flex size-11 items-center justify-center rounded-lg text-zinc-400 hover:bg-rose-400/10 hover:text-rose-300"
                                     aria-label={t('storefront.removeProduct', {
                                       product: item.name,
                                     })}
@@ -899,7 +899,7 @@ export default function MarketplacePage() {
                   </div>
                   <div className="border-t border-white/10 p-5">
                     <div className="flex items-end justify-between">
-                      <span className="text-sm text-zinc-500">
+                      <span className="text-sm text-zinc-400">
                         {t('orderTracking.total')}
                       </span>
                       <span className="text-2xl font-semibold">
@@ -907,7 +907,7 @@ export default function MarketplacePage() {
                       </span>
                     </div>
                     {cartShop && (
-                      <div className="mt-3 rounded-2xl border border-white/10 bg-[#202020] p-3 text-xs leading-5 text-zinc-500">
+                      <div className="mt-3 rounded-2xl border border-white/10 bg-[#202020] p-3 text-xs leading-5 text-zinc-400">
                         <div className="flex items-center gap-2 text-zinc-200">
                           <Store className="size-3.5 text-zinc-400" />
                           {cartShop.name}
@@ -936,7 +936,7 @@ export default function MarketplacePage() {
                         <Clock3 className="size-4 text-zinc-400" />
                         {t('storefront.quickOrder')}
                       </div>
-                      <p className="mt-1 text-xs leading-5 text-zinc-500">
+                      <p className="mt-1 text-xs leading-5 text-zinc-400">
                         {t('storefront.quickOrderNotice')}
                       </p>
                     </div>
@@ -1002,7 +1002,7 @@ export default function MarketplacePage() {
                               {t('storefront.pickup')}
                             </span>
                           </div>
-                          <p className="mt-1 text-xs leading-5 text-zinc-500">
+                          <p className="mt-1 text-xs leading-5 text-zinc-400">
                             {t('storefront.pickupDescription')}
                           </p>
                         </label>
@@ -1028,7 +1028,7 @@ export default function MarketplacePage() {
                               {t('storefront.delivery')}
                             </span>
                           </div>
-                          <p className="mt-1 text-xs leading-5 text-zinc-500">
+                          <p className="mt-1 text-xs leading-5 text-zinc-400">
                             {t('storefront.deliveryDescription')}
                           </p>
                         </label>
@@ -1040,7 +1040,7 @@ export default function MarketplacePage() {
                           <p className="text-sm font-semibold">
                             {t('storefront.deliveryAddress')}
                           </p>
-                          <p className="mt-1 text-xs leading-5 text-zinc-500">
+                          <p className="mt-1 text-xs leading-5 text-zinc-400">
                             {t('storefront.shippingNoRates')}
                           </p>
                         </div>
@@ -1102,7 +1102,7 @@ export default function MarketplacePage() {
                     <label className="grid gap-1.5">
                       <span className="text-xs font-medium text-zinc-300">
                         {t('storefront.note')}{' '}
-                        <span className="text-zinc-600">
+                        <span className="text-zinc-400">
                           ({t('storefront.optional')})
                         </span>
                       </span>
@@ -1128,14 +1128,14 @@ export default function MarketplacePage() {
                     )}
                     <div className="rounded-2xl border border-white/10 bg-[#202020] p-4">
                       <div className="flex items-center justify-between">
-                        <span className="text-sm text-zinc-500">
+                        <span className="text-sm text-zinc-400">
                           {t('orderTracking.total')}
                         </span>
                         <strong className="text-xl">
                           {money(total, formatLocale)}
                         </strong>
                       </div>
-                      <div className="mt-2 flex items-center gap-2 text-xs text-zinc-500">
+                      <div className="mt-2 flex items-center gap-2 text-xs text-zinc-400">
                         {customer.fulfillmentMethod === 'delivery' ? (
                           <Truck className="size-3.5" />
                         ) : (
@@ -1159,7 +1159,7 @@ export default function MarketplacePage() {
                     <button
                       type="button"
                       onClick={() => setCheckoutOpen(false)}
-                      className="min-h-11 w-full text-xs font-semibold text-zinc-500 hover:text-white"
+                      className="min-h-11 w-full text-xs font-semibold text-zinc-400 hover:text-white"
                     >
                       {t('storefront.backToCart')}
                     </button>
@@ -1187,7 +1187,7 @@ function FilterPill({
     <button
       type="button"
       onClick={onClick}
-      className={`min-h-11 shrink-0 rounded-full border px-4 text-xs font-semibold transition ${active ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-300' : 'border-white/10 bg-[#202020] text-zinc-500 hover:border-white/20 hover:text-zinc-200'}`}
+      className={`min-h-11 shrink-0 rounded-full border px-4 text-xs font-semibold transition ${active ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-300' : 'border-white/10 bg-[#202020] text-zinc-400 hover:border-white/20 hover:text-zinc-200'}`}
     >
       {children}
     </button>

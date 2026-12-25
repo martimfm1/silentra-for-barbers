@@ -317,7 +317,7 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
                 className="rounded-2xl border border-white/10 bg-[#202020] p-4"
               >
                 <h3 className="text-sm font-semibold text-zinc-100">{title}</h3>
-                <p className="mt-1 text-xs leading-5 text-zinc-500">{body}</p>
+                <p className="mt-1 text-xs leading-5 text-zinc-400">{body}</p>
               </article>
             ))}
           </div>
@@ -344,7 +344,7 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
           </ul>
           <div className="mt-8 border-t border-white/10 pt-5">
             <h3 className="text-sm font-semibold">{copy.faq}</h3>
-            <p className="mt-2 text-xs leading-6 text-zinc-500">
+            <p className="mt-2 text-xs leading-6 text-zinc-400">
               {copy.faqBody}
             </p>
           </div>
@@ -359,7 +359,7 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
           <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
             {copy.formTitle}
           </h2>
-          <p className="mt-3 text-sm leading-6 text-zinc-500">
+          <p className="mt-3 text-sm leading-6 text-zinc-400">
             {copy.formIntro}
           </p>
           <form
@@ -521,7 +521,7 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
             >
               {busy ? copy.sending : copy.send}
             </button>
-            <p className="text-center text-[10px] text-zinc-600">
+            <p className="text-center text-[10px] text-zinc-400">
               <Link
                 href="/privacy"
                 className="underline underline-offset-2 hover:text-zinc-300"

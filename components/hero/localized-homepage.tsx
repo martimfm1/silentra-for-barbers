@@ -310,7 +310,7 @@ export function LocalizedHomepage({
                 <ChevronRight className="size-4" />
               </Link>
             </div>
-            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[var(--text-primary)]0">
+            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[var(--text-secondary)]">
               {[copy.freeNote, copy.noCard, copy.noAccount].map((item) => (
                 <span key={item} className="inline-flex items-center gap-2">
                   <Check className="size-3.5 text-[var(--color-primary)]" />
@@ -331,13 +331,13 @@ export function LocalizedHomepage({
               <div className="rounded-[1.3rem] border border-white/[0.08] bg-[var(--bg-canvas)]/80 p-4 sm:p-6 lg:p-7">
                 <div className="flex items-start justify-between gap-4 border-b border-white/8 pb-5">
                   <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--text-primary)]0">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--text-secondary)]">
                       {copy.demoTitle}
                     </p>
                     <p className="mt-1 text-lg font-semibold text-[var(--text-primary)]">
                       {copy.shop}
                     </p>
-                    <p className="mt-1 text-xs text-[var(--text-primary)]0">
+                    <p className="mt-1 text-xs text-[var(--text-secondary)]">
                       {copy.bookingFlow}
                     </p>
                   </div>
@@ -348,7 +348,7 @@ export function LocalizedHomepage({
                 </div>
                 <div className="mt-5">
                   <div className="flex items-center justify-between">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--text-primary)]0">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--text-secondary)]">
                       {copy.service}
                     </p>
                     <span className="text-[10px] text-[var(--text-secondary)]">
@@ -365,7 +365,7 @@ export function LocalizedHomepage({
                           <p className="text-sm font-medium text-[var(--text-primary)]">
                             {name}
                           </p>
-                          <p className="mt-0.5 text-xs text-[var(--text-primary)]0">
+                          <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
                             {duration}
                           </p>
                         </div>
@@ -377,7 +377,7 @@ export function LocalizedHomepage({
                   </div>
                 </div>
                 <div className="mt-5">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--text-primary)]0">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--text-secondary)]">
                     {copy.time}
                   </p>
                   <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-6">
@@ -393,7 +393,7 @@ export function LocalizedHomepage({
                 </div>
                 <div className="mt-5 flex flex-col gap-3 border-t border-white/8 pt-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <p className="text-xs text-[var(--text-primary)]0">{copy.summary}</p>
+                    <p className="text-xs text-[var(--text-secondary)]">{copy.summary}</p>
                     <p className="mt-1 text-sm text-[var(--text-primary)]">
                       {services[0][0]} · 45 min · 10:00
                     </p>
@@ -445,7 +445,7 @@ export function LocalizedHomepage({
               </span>
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-[var(--text-primary)]">{title}</p>
-                <p className="mt-1 text-xs leading-5 text-[var(--text-primary)]0">{text}</p>
+                <p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">{text}</p>
               </div>
             </article>
           ))}
@@ -574,7 +574,7 @@ export function LocalizedHomepage({
                   <h3 className="mt-5 text-base font-semibold text-[var(--text-primary)]">
                     {title}
                   </h3>
-                  <p className="mt-2 text-sm leading-6 text-[var(--text-primary)]0">{text}</p>
+                  <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">{text}</p>
                 </article>
               );
             })}
@@ -664,7 +664,7 @@ export function LocalizedHomepage({
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-[var(--text-primary)] marker:hidden">
                   {question}
-                  <ChevronRight className="size-4 shrink-0 text-[var(--text-primary)]0 transition-transform group-open:rotate-90" />
+                  <ChevronRight className="size-4 shrink-0 text-[var(--text-secondary)] transition-transform group-open:rotate-90" />
                 </summary>
                 <p className="mt-3 max-w-3xl pr-8 text-sm leading-6 text-[var(--text-secondary)]">
                   {answer}
@@ -712,7 +712,7 @@ export function LocalizedHomepage({
               <MessageCircle className="size-4" />
               {copy.whatsappLabel}
             </a>
-            <p className="text-xs leading-5 text-[var(--text-primary)]0 sm:basis-full lg:text-right">
+            <p className="text-xs leading-5 text-[var(--text-secondary)] sm:basis-full lg:text-right">
               {copy.whatsappText}
             </p>
           </div>

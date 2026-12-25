@@ -22,6 +22,10 @@ const dashboardTeam = read('app/dashboard/equipa/page.tsx');
 const dashboardServices = read('app/dashboard/servicos/page.tsx');
 const dashboardBilling = read('app/dashboard/billing/page.tsx');
 const dashboardTopBar = read('app/dashboard/_components/DashboardTopBar.tsx');
+const marketingHome = read('components/hero/localized-homepage.tsx');
+const plansPage = read('app/plans/page.tsx');
+const enterprisePage = read('app/enterprise/enterprise-landing.tsx');
+const marketplacePage = read('app/marketplace/page.tsx');
 const settingsPage = read('app/dashboard/settings/settings-page.tsx');
 const onboarding = read('app/onboarding/page.tsx');
 const enterpriseOnboarding = read('app/dashboard/enterprise/onboarding/page.tsx');
@@ -56,6 +60,12 @@ assert.doesNotMatch(professionalsCard, /text-zinc-900|text-zinc-600|text-zinc-70
 for (const [name, source] of [['team', dashboardTeam], ['services', dashboardServices], ['billing', dashboardBilling], ['top bar', dashboardTopBar]]) {
   assert.doesNotMatch(source, /text-zinc-500|text-zinc-600/, `${name} still contains low-contrast secondary text`);
 }
+assert.doesNotMatch(marketingHome, /text-\[var\(--text-primary\)\]0/);
+assert.ok(plansPage.includes('bg-[#101010]'));
+for (const [name, source] of [['plans', plansPage], ['enterprise', enterprisePage], ['marketplace', marketplacePage]]) {
+  assert.doesNotMatch(source, /text-zinc-500|text-zinc-600|text-zinc-700/, `${name} still contains low-contrast secondary text`);
+}
+assert.doesNotMatch(plansPage, /bg-emerald-300\/\[0\.035\]/);
 assert.ok(!dashboardContent.includes('backdrop-filter: blur'), 'Dashboard surfaces must remain solid, not glassy');
 assert.ok(globalCss.includes('-apple-system'));
 assert.ok(globalCss.includes('BlinkMacSystemFont'));
