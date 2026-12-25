@@ -414,7 +414,7 @@ export function SiteNavbar() {
       >
         <motion.div
           className={cn(
-            'glassmorphism mx-auto flex h-[4.5rem] w-full max-w-7xl items-center rounded-[1.65rem] border border-white/[0.09] bg-zinc-950/75 px-2 shadow-[0_24px_80px_rgba(0,0,0,0.34)] backdrop-blur-2xl supports-[backdrop-filter]:bg-zinc-950/65 sm:px-3',
+            'silentra-glass mx-auto flex h-[4.5rem] w-full max-w-7xl items-center rounded-[1.65rem] border border-white/[0.09] px-2 shadow-[0_24px_80px_rgba(0,0,0,0.34)] sm:px-3',
             isScrolled
               ? 'border-white/[0.14] bg-zinc-950/90 shadow-black/35'
               : 'border-white/[0.08] bg-zinc-950/68 shadow-black/20',
