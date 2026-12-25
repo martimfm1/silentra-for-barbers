@@ -621,14 +621,52 @@ function createWeeklySchedule() {
 async function createBarbershop(page, owner, suffix) {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(baseUrl + '/onboarding', { waitUntil: 'domcontentloaded' });
-  // Wait for the account's saved draft to finish restoring before editing fields.
+  // Verify the actual split grid at desktop width and the stacked layout on mobile.
   await page.locator('main[data-draft-ready="true"]').waitFor({
     state: 'attached',
     timeout: 15_000,
   });
-  await page.getByRole('button', { name: 'Criar a minha barbearia' }).click();
+  const onboardingGrid = page.locator('main[data-draft-ready="true"] > section');
+  await page.setViewportSize({ width: 1440, height: 960 });
+  const desktopColumnCount = await onboardingGrid.evaluate((element) =>
+    getComputedStyle(element).gridTemplateColumns.split(' ').filter(Boolean).length,
+  );
+  assert.equal(desktopColumnCount, 2, 'Onboarding must show a split view on desktop.');
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileColumnCount = await onboardingGrid.evaluate((element) =>
+    getComputedStyle(element).gridTemplateColumns.split(' ').filter(Boolean).length,
+  );
+  assert.equal(mobileColumnCount, 1, 'Onboarding must stack the form and preview on mobile.');
 
-  await page.locator('#shop-name').fill('E2E ' + suffix + ' ' + runId);
+  await page.getByRole('button', { name: 'Criar a minha barbearia' }).click();
+  const livePreview = page.locator('aside[aria-label="Pré-visualização"]');
+  await livePreview.getByText('AO VIVO', { exact: true }).waitFor({
+    state: 'visible',
+    timeout: 10_000,
+  });
+
+  // Required fields must block navigation without losing the current step.
+  await page.locator('#shop-name').fill('');
+  await page.locator('form').getByRole('button', { name: 'Continuar', exact: true }).click();
+  assert.equal(
+    await page.locator('#shop-name').evaluate((input) => !input.checkValidity()),
+    true,
+    'An empty barbershop name must be rejected by native form validation.',
+  );
+  assert.equal(await page.locator('#shop-name').isVisible(), true);
+  const expectedShopName = 'E2E ' + suffix + ' ' + runId;
+  await page.locator('#shop-name').fill(expectedShopName);
+  await livePreview.getByText(expectedShopName, { exact: true }).waitFor({
+    state: 'visible',
+    timeout: 10_000,
+  });
+  assert.equal(
+    await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
+    true,
+    'Onboarding must not overflow horizontally on mobile.',
+  );
+
+
   await page
     .locator('form')
     .getByRole('button', { name: 'Continuar', exact: true })
@@ -902,6 +940,21 @@ async function createBarbershop(page, owner, suffix) {
   assert.equal(serviceInputState.price, '25');
   assert.equal(serviceInputState.duration, '30');
 
+  const servicePreviewText = await livePreview.innerText();
+  assert.ok(
+    servicePreviewText.includes(expectedServiceName),
+    'The live preview must reflect the edited service name.',
+  );
+  assert.ok(
+    servicePreviewText.includes('25,00') && servicePreviewText.includes('30 minutos'),
+    'The live preview must reflect the edited service price and duration.',
+  );
+  const readiness = livePreview.getByRole('progressbar', { name: 'Preparação da barbearia' });
+  assert.ok(
+    Number(await readiness.getAttribute('aria-valuenow')) > 0,
+    'The preview must expose an accessible readiness value.',
+  );
+
   const serviceSavedResponse = await serviceDraftSavePromise;
   assert.ok(
     serviceSavedResponse,
@@ -924,6 +977,31 @@ async function createBarbershop(page, owner, suffix) {
   );
   assert.equal(savedServiceDraft.draft?.price, 25);
   assert.equal(savedServiceDraft.draft?.firstServiceDuration, '30');
+
+  // Abandon the current page and resume from the server-backed draft.
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('main[data-draft-ready="true"]').waitFor({
+    state: 'attached',
+    timeout: 15_000,
+  });
+  await serviceForm.waitFor({ state: 'visible', timeout: 15_000 });
+  const resumedService = {
+    name: await serviceNameInput.inputValue(),
+    price: await servicePriceInput.inputValue(),
+    duration: await serviceDurationInput.inputValue(),
+  };
+  assert.deepEqual(resumedService, {
+    name: expectedServiceName,
+    price: '25',
+    duration: '30',
+  }, 'Abandoning and resuming onboarding must restore the service form.');
+  const previewAfterResume = await livePreview.innerText();
+  assert.ok(
+    previewAfterResume.includes(expectedServiceName) &&
+      previewAfterResume.includes('25,00') &&
+      previewAfterResume.includes('30 minutos'),
+    'Resuming onboarding must restore the live preview from the saved draft.',
+  );
 
   const formState = await serviceForm.evaluate((form) => {
     const invalidFields = Array.from(form.elements)
