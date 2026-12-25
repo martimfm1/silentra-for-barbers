@@ -559,7 +559,11 @@ function normalizeSearchText(value: string, locale: string) {
     .replace(/[\\u0300-\\u036f]/g, '');
 }
 
-export function SettingsSearch() {
+export function SettingsSearch({
+  onNavigate,
+}: {
+  onNavigate?: (entryId: string) => void;
+} = {}) {
   const { locale } = useLanguage();
   const { plan, hasFeature } = useFeatureAccess();
   const [query, setQuery] = useState('');
@@ -649,6 +653,7 @@ export function SettingsSearch() {
                       href={entry.href ?? `#${entry.id}`}
                       onClick={() => {
                         if (!entry.href) {
+                          onNavigate?.(entry.id);
                           const target = document.getElementById(entry.id);
                           target?.closest('details')?.setAttribute('open', '');
                         }

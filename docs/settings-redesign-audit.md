@@ -171,3 +171,14 @@ No schema changes are planned for the visual/navigation work. Table-level and RL
 - Added `scripts/qa/settings-experience-redesign.mjs` and wired it into the repository QA script.
 - No database migrations, API contracts, server actions, RLS policies or plan permissions were changed.
 - Remaining: runtime/mobile browser validation, WCAG contrast audit with computed rendered colours, and completion of the second CI run. Do not mark the overall task complete until these pass.
+
+
+## Progress update — Settings Form 1 workspace shell (2026-12-25)
+
+- Replaced the previous category rail with a five-section Settings workspace: Workspace, Billing, Notifications, Security and Advanced.
+- Re-grouped existing controls into their relevant areas without introducing new workspace fields or changing persistence models.
+- Added a fixed bottom save bar with explicit cancel/reload and save actions, plus accessible dirty/saved status.
+- Preserved global search and added tab-aware navigation so search results switch to the correct settings area before focusing the matching control.
+- Kept the existing plan gates, billing destination, account-security surface, confirmation/CAPTCHA flow, API calls and settings save orchestration.
+- No React Bits Pro registry dependency was added; the layout uses the repository's existing shadcn primitives and the supplied design reference.
+- Validation still required on the updated commit: QA contract, typecheck, lint, build and preview.

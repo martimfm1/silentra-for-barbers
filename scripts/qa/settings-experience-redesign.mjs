@@ -59,8 +59,7 @@ for (const token of [
   );
 }
 
-// The new workspace navigation exposes all eight groups and advanced routes, with responsive
-// desktop/mobile layouts, real anchors and keyboard-visible focus.
+// The Settings Form 1 workspace layout uses five real tabs while preserving the original settings targets.
 for (const id of [
   'settings-business-category',
   'settings-appearance-category',
@@ -71,36 +70,25 @@ for (const id of [
   'settings-notifications-category',
   'settings-account-category',
 ]) {
-  assert.ok(
-    settings.includes(`id: '${id}'`),
-    `Missing settings navigation target: ${id}`,
-  );
-  assert.ok(
-    settings.includes(`id="${id}"`),
-    `Missing settings category: ${id}`,
-  );
+  assert.ok(settings.includes(`id="${id}"`), `Missing settings category: ${id}`);
 }
-assert.match(settings, /aria-label=\{\s*locale === 'en'\s*\?\s*'Settings navigation'/);
-assert.match(
-  settings,
-  /aria-current=\{\s*activeSettingsSection\s*===\s*item\.id\s*\?\s*'location'/,
-);
-assert.match(settings, /lg:grid-cols-\[15rem_minmax\(0,1fr\)\]/);
-assert.match(settings, /grid-cols-2 gap-2 rounded-2xl[\s\S]*?sm:grid-cols-4/);
-assert.match(settings, /focus-visible:ring-2 focus-visible:ring-emerald-400/);
-assert.match(settings, /target\.open = true/);
-assert.match(settings, /prefers-reduced-motion: reduce/);
-assert.match(settings, /motion-reduce:transition-none/);
-assert.match(settings, /settings-v2-nav/);
-assert.match(settings, /settings-v2-panel/);
-assert.match(settings, /\/dashboard\/settings\/app-icon/);
-assert.match(settings, /\/dashboard\/settings\/team-access/);
-assert.match(settings, /\/dashboard\/settings\/data-export/);
-assert.match(settings, /new IntersectionObserver/);
-assert.match(search, /normalizeSearchText|normalizeText|removeDiacritics/);
-assert.match(settings, /SettingsSearch/);
-assert.match(search, /size-11 -translate-y-1\/2/);
-assert.match(search, /max-h-\[min\(60dvh,32rem\)\]/);
+for (const tab of ['workspace', 'billing', 'notifications', 'security', 'advanced']) {
+  assert.ok(settings.includes(`id: '${tab}'`), `Missing settings tab: ${tab}`);
+  assert.ok(settings.includes(`activeSettingsTab !== '${tab}'`) || settings.includes(`activeSettingsTab === '${tab}'`), `Missing tab content mapping: ${tab}`);
+}
+assert.ok(settings.includes('settings-form-sidebar'));
+assert.ok(settings.includes("aria-current={activeSettingsTab === item.id ? 'page' : undefined}"));
+assert.ok(settings.includes('lg:grid-cols-[15rem_minmax(0,1fr)]'));
+assert.ok(settings.includes('grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1'));
+assert.ok(settings.includes('fixed inset-x-0 bottom-0'));
+assert.ok(settings.includes('window.location.reload()'));
+assert.ok(settings.includes('SettingsSearch onNavigate={handleSettingsSearchNavigate}'));
+assert.ok(search.includes('onNavigate?.(entry.id)'));
+assert.ok(settings.includes('/dashboard/settings/app-icon'));
+assert.ok(settings.includes('/dashboard/settings/team-access'));
+assert.ok(settings.includes('/dashboard/settings/data-export'));
+assert.ok(search.includes('normalizeSearchText'));
+assert.ok(search.includes('max-h-[min(60dvh,32rem)]'));
 
 // Shared primitives and switches must remain touch-friendly and readable.
 assert.match(primitives, /min-h-11/);

@@ -14,12 +14,10 @@ import {
   Camera,
   ChevronDown,
   Clock3,
-  CreditCard,
   Check,
   Globe2,
   ImageIcon,
   LogOut,
-  MapPin,
   Palette,
   RefreshCw,
   Save,
@@ -205,9 +203,9 @@ export default function SettingsPageOrganized() {
   const canDirectory = hasFeature('directory_visibility');
   const canManualMbway = hasFeature('manual_mbway_prepayment');
   const automationAllowed = plan === 'pro' || plan === 'enterprise';
-  const [activeSettingsSection, setActiveSettingsSection] = useState(
-    'settings-business-category',
-  );
+  const [activeSettingsTab, setActiveSettingsTab] = useState<
+    'workspace' | 'billing' | 'notifications' | 'security' | 'advanced'
+  >('workspace');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -337,61 +335,41 @@ export default function SettingsPageOrganized() {
     initialDashboardConfig,
     locale,
   ]);
-  useEffect(() => {
-    const targetId = window.location.hash.slice(1);
-    if (!targetId) return;
-    const target = document.getElementById(targetId);
-    const category = target?.closest(
-      'details[data-settings-category]',
-    ) as HTMLDetailsElement | null;
-    if (category?.id) setActiveSettingsSection(category.id);
-    const accordion = target?.closest(
-      'details[data-settings-category]',
-    ) as HTMLDetailsElement | null;
-    if (!target || !accordion) return;
+  const handleSettingsSearchNavigate = useCallback((targetId: string) => {
+    const nextTab =
+      targetId === 'settings-billing'
+        ? 'billing'
+        : targetId === 'settings-periodic-reports' ||
+            targetId === 'settings-notifications'
+          ? 'notifications'
+          : targetId.startsWith('settings-account') ||
+              targetId === 'settings-auth-passkeys' ||
+              targetId === 'settings-danger'
+            ? 'security'
+            : targetId === 'settings-rules' ||
+                targetId === 'settings-minimum-booking-notice' ||
+                targetId === 'settings-cancellation-notice' ||
+                targetId === 'settings-customer-reschedule-limit'
+              ? 'advanced'
+              : 'workspace';
+    setActiveSettingsTab(nextTab);
 
-    // Open every details ancestor so deep links to account sub-sections work.
-    let ancestor: HTMLElement | null = target;
-    while (ancestor) {
-      if (ancestor instanceof HTMLDetailsElement) ancestor.open = true;
-      ancestor = ancestor.parentElement;
-    }
-    accordion.open = true;
-    requestAnimationFrame(() =>
-      target.scrollIntoView({
+    window.setTimeout(() => {
+      const target = document.getElementById(targetId);
+      let ancestor: HTMLElement | null = target;
+      while (ancestor) {
+        if (ancestor instanceof HTMLDetailsElement) ancestor.open = true;
+        ancestor = ancestor.parentElement;
+      }
+      target?.scrollIntoView({
         behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
           ? 'auto'
           : 'smooth',
         block: 'start',
-      }),
-    );
+      });
+    }, 0);
   }, []);
-  useEffect(() => {
-    if (!('IntersectionObserver' in window)) return;
-    const categories = Array.from(
-      document.querySelectorAll<HTMLDetailsElement>(
-        'details[data-settings-category]',
-      ),
-    );
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort(
-            (a, b) => a.boundingClientRect.top - b.boundingClientRect.top,
-          )[0];
-        if (
-          visible?.target instanceof HTMLDetailsElement &&
-          visible.target.id
-        ) {
-          setActiveSettingsSection(visible.target.id);
-        }
-      },
-      { rootMargin: '-18% 0px -72% 0px', threshold: 0 },
-    );
-    categories.forEach((category) => observer.observe(category));
-    return () => observer.disconnect();
-  }, []);
+
   const dashboardCustomizationDirty =
     initialDashboardConfig !== null &&
     (JSON.stringify(dashboardConfig) !==
@@ -831,7 +809,7 @@ export default function SettingsPageOrganized() {
 
   return (
     <div className="settings-v2 min-h-screen bg-[#101010] text-zinc-100">
-      <div className="mx-auto w-full max-w-[1560px] min-w-0 px-4 pb-28 pt-5 sm:px-6 sm:pt-7 lg:px-10">
+      <div className="mx-auto w-full max-w-[1200px] min-w-0 px-4 pb-36 pt-5 sm:px-6 sm:pt-7 lg:px-10">
         {loadError && initial && (
           <div
             role="alert"
@@ -851,283 +829,141 @@ export default function SettingsPageOrganized() {
             </Button>
           </div>
         )}
-        <header className="relative z-20 -mx-4 border-b border-white/[.07] bg-[#101010] px-4 py-4 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
-          <div className="flex items-center justify-between gap-2 sm:gap-3">
-            <div className="flex min-w-0 items-center gap-3">
-              <Link
-                href="/dashboard"
-                aria-label={t('settingsPage.backToDashboard')}
-                className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#202020]"
-              >
-                <ArrowLeft className="size-4" />
-              </Link>
-              <div className="min-w-0">
-                <h1 className="whitespace-nowrap text-lg font-semibold leading-tight tracking-tight sm:text-2xl">
-                  {t('settingsPage.title')}
+
+        <div className="mt-5">
+          <div className="grid min-w-0 gap-5 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start xl:grid-cols-[16rem_minmax(0,1fr)]">
+            <aside className="settings-form-sidebar min-w-0 rounded-2xl border border-white/[.08] bg-[#191919] p-3 lg:sticky lg:top-24 lg:self-start">
+              <div className="px-3 pb-3 pt-2">
+                <Link
+                  href="/dashboard"
+                  className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-lg text-xs font-medium text-zinc-400 transition-colors hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                >
+                  <ArrowLeft className="size-4" aria-hidden="true" />
+                  {locale === 'en' ? 'Back to dashboard' : 'Voltar à dashboard'}
+                </Link>
+                <h1 className="text-base font-semibold tracking-tight text-zinc-100">
+                  {locale === 'en' ? 'Settings' : 'Definições'}
                 </h1>
-                <p className="mt-1 max-w-xl text-[11px] leading-4 text-zinc-400 sm:text-xs">
-                  {locale === 'en'
-                    ? 'Manage how your barbershop works, looks and accepts bookings.'
-                    : 'Gere como a tua barbearia funciona, se apresenta e recebe marcações.'}
+                <p className="mt-1 truncate text-xs text-zinc-400">
+                  {config.name || (locale === 'en' ? 'Workspace' : 'Espaço de trabalho')}
                 </p>
               </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                onClick={() => void saveAll()}
-                disabled={!dirty || saving}
-                aria-label={
-                  saving
-                    ? t('settingsPage.saving')
-                    : dirty
-                      ? t('settingsPage.saveChanges')
-                      : t('settingsPage.allSaved')
-                }
-                className={cn(
-                  'min-h-11 w-11 shrink-0 rounded-xl px-0 font-semibold transition-all focus-visible:border-emerald-200/70 focus-visible:ring-emerald-300/25 sm:w-auto sm:px-4',
-                  dirty
-                    ? 'border border-emerald-300 bg-[#36E6A0] text-[#101010] hover:bg-[#9AF2C7]'
-                    : 'border border-white/10 bg-[#202020] text-zinc-400 shadow-none hover:border-white/15 hover:bg-[#242424]',
-                )}
+              <nav
+                aria-label={locale === 'en' ? 'Settings navigation' : 'Navegação das definições'}
+                className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1"
               >
-                {saving ? (
-                  <Spinner className="mr-0 size-4 sm:mr-2" />
-                ) : (
-                  <Save className="mr-0 size-4 sm:mr-2" />
-                )}
-                <span className="sr-only sm:not-sr-only">
-                  {saving
-                    ? t('settingsPage.saving')
-                    : dirty
-                      ? t('settingsPage.saveChanges')
-                      : t('settingsPage.allSaved')}
-                </span>
-              </Button>
-            </div>
-          </div>
-          {dirty && (
-            <p className="mt-2 text-right text-[11px] text-amber-300">
-              {t('settingsPage.unsavedChanges')}
-            </p>
-          )}
-        </header>
-        <div className="mt-5">
-          <SettingsSearch />
-          {hasFeature('multi_location') && (
-            <Link
-              href="/dashboard/settings/locations"
-              className="mb-4 flex min-h-14 items-center gap-3 rounded-xl border border-emerald-400/15 bg-emerald-400/[.04] px-4 py-3 transition hover:border-emerald-300/30 hover:bg-emerald-400/[.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-            >
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-emerald-400/15 bg-emerald-400/[.06] text-emerald-300">
-                <MapPin className="size-4" aria-hidden="true" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-zinc-100">
-                  {locale === 'en'
-                    ? 'Booking by location'
-                    : 'Marcações por localização'}
-                </span>
-                <span className="mt-0.5 block text-xs text-zinc-400">
-                  {locale === 'en'
-                    ? 'Choose the services and professionals available at each location.'
-                    : 'Escolhe os serviços e profissionais disponíveis em cada localização.'}
-                </span>
-              </span>
-            </Link>
-          )}
-          {plan === 'enterprise' && (
-            <Link
-              href="/dashboard/settings/booking-integrations"
-              className="mb-4 flex min-h-14 items-center gap-3 rounded-xl border border-sky-400/15 bg-sky-400/[.035] px-4 py-3 transition hover:border-sky-300/30 hover:bg-sky-400/[.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
-            >
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-sky-400/15 bg-sky-400/[.06] text-sky-300">
-                <Globe2 className="size-4" aria-hidden="true" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-zinc-100">
-                  {locale === 'en'
-                    ? 'Website booking integrations'
-                    : 'Integrações em websites'}
-                </span>
-                <span className="mt-0.5 block text-xs text-zinc-400">
-                  {locale === 'en'
-                    ? 'Embed Silentra bookings into your existing website.'
-                    : 'Integra o sistema de marcações Silentra no teu website atual.'}
-                </span>
-              </span>
-            </Link>
-          )}
-          <div className="grid min-w-0 gap-5 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start xl:grid-cols-[16rem_minmax(0,1fr)]">
-            <nav
-              aria-label={
-                locale === 'en'
-                  ? 'Settings navigation'
-                  : 'Navegação das definições'
-              }
-              className="settings-v2-nav grid min-w-0 grid-cols-2 gap-2 rounded-2xl border border-white/[.08] bg-[#191919] p-2 sm:grid-cols-4 lg:sticky lg:top-28 lg:grid-cols-1 lg:gap-1.5 lg:p-3"
-            >
-              <p className="col-span-full hidden px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-[.18em] text-zinc-500 lg:block">
-                {locale === 'en' ? 'Workspace' : 'Espaço de trabalho'}
-              </p>
-              {[
-                {
-                  id: 'settings-business-category',
-                  label: locale === 'en' ? 'Business' : 'Negócio',
-                  icon: Building2,
-                  group: locale === 'en' ? 'MANAGE' : 'GERIR',
-                },
-                {
-                  id: 'settings-hours',
-                  label: locale === 'en' ? 'Working hours' : 'Horários',
-                  icon: Clock3,
-                  group: locale === 'en' ? 'MANAGE' : 'GERIR',
-                },
-                {
-                  id: 'settings-rules-category',
-                  label: locale === 'en' ? 'Bookings' : 'Marcações',
-                  icon: CalendarCheck,
-                  group: locale === 'en' ? 'MANAGE' : 'GERIR',
-                },
-                {
-                  id: 'settings-appearance-category',
-                  label: locale === 'en' ? 'Appearance' : 'Aparência',
-                  icon: Palette,
-                  group: locale === 'en' ? 'CUSTOMIZE' : 'PERSONALIZAR',
-                },
-                {
-                  id: 'public-profile',
-                  label:
-                    locale === 'en' ? 'Online presence' : 'Presença online',
-                  icon: Globe2,
-                  group: locale === 'en' ? 'CUSTOMIZE' : 'PERSONALIZAR',
-                },
-                {
-                  id: 'settings-periodic-reports',
-                  label: locale === 'en' ? 'Reports' : 'Relatórios',
-                  icon: BarChart3,
-                  group: locale === 'en' ? 'COMMUNICATION' : 'COMUNICAÇÃO',
-                },
-                {
-                  id: 'settings-notifications-category',
-                  label: locale === 'en' ? 'Notifications' : 'Notificações',
-                  icon: BellRing,
-                  group: locale === 'en' ? 'COMMUNICATION' : 'COMUNICAÇÃO',
-                },
-                {
-                  id: 'settings-account-category',
-                  label:
-                    locale === 'en'
-                      ? 'Account & security'
-                      : 'Conta e segurança',
-                  icon: ShieldCheck,
-                  group: locale === 'en' ? 'ACCOUNT' : 'CONTA',
-                },
-              ].map((item, index, items) => (
-                <div key={item.id} className="min-w-0">
-                  <span className="mb-1 hidden px-3 pt-2 text-[9px] font-semibold tracking-[.16em] text-zinc-600 lg:block">
-                    {index === 0 || item.group !== items[index - 1].group
-                      ? item.group
-                      : null}
-                  </span>
-                  <a
-                    href={`#${item.id}`}
-                    onClick={() => {
-                      setActiveSettingsSection(item.id);
-                      const target = document.getElementById(item.id);
-                      if (target instanceof HTMLDetailsElement)
-                        target.open = true;
-                    }}
-                    aria-current={
-                      activeSettingsSection === item.id ? 'location' : undefined
-                    }
+                {[
+                  { id: 'workspace', label: locale === 'en' ? 'Workspace' : 'Espaço de trabalho' },
+                  { id: 'billing', label: locale === 'en' ? 'Billing' : 'Faturação' },
+                  { id: 'notifications', label: locale === 'en' ? 'Notifications' : 'Notificações' },
+                  { id: 'security', label: locale === 'en' ? 'Security' : 'Segurança' },
+                  { id: 'advanced', label: locale === 'en' ? 'Advanced' : 'Avançadas' },
+                ].map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveSettingsTab(item.id as typeof activeSettingsTab)}
+                    aria-current={activeSettingsTab === item.id ? 'page' : undefined}
                     className={cn(
-                      'group flex min-h-11 min-w-0 items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 lg:border-transparent',
-                      activeSettingsSection === item.id
-                        ? 'border-emerald-400/20 bg-emerald-400/[.09] text-emerald-100 lg:border-emerald-400/15'
-                        : 'border-transparent bg-transparent text-zinc-400 hover:border-white/[.06] hover:bg-[#202020] hover:text-zinc-100',
+                      'flex min-h-11 min-w-0 items-center rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400',
+                      activeSettingsTab === item.id
+                        ? 'bg-[#292929] text-zinc-50'
+                        : 'text-zinc-400 hover:bg-[#202020] hover:text-zinc-100',
                     )}
                   >
-                    <item.icon
-                      className={cn(
-                        'size-4 shrink-0',
-                        activeSettingsSection === item.id
-                          ? 'text-emerald-300'
-                          : 'text-zinc-500 group-hover:text-zinc-300',
-                      )}
-                      aria-hidden="true"
-                    />
-                    <span className="min-w-0 truncate">{item.label}</span>
-                  </a>
-                </div>
-              ))}
-              <div className="col-span-full mt-2 hidden border-t border-white/[.07] pt-3 lg:block">
-                <p className="px-3 pb-2 text-[9px] font-semibold tracking-[.16em] text-zinc-600">
-                  {locale === 'en' ? 'ADVANCED' : 'AVANÇADAS'}
+                    <span className="truncate">{item.label}</span>
+                  </button>
+                ))}
+              </nav>
+            </aside>
+
+            <main className="min-w-0 space-y-4">
+              <header className="space-y-1 px-1">
+                <h2 className="text-lg font-semibold tracking-tight text-zinc-100">
+                  {activeSettingsTab === 'workspace'
+                    ? locale === 'en' ? 'Workspace' : 'Espaço de trabalho'
+                    : activeSettingsTab === 'billing'
+                      ? locale === 'en' ? 'Billing' : 'Faturação'
+                      : activeSettingsTab === 'notifications'
+                        ? locale === 'en' ? 'Notifications' : 'Notificações'
+                        : activeSettingsTab === 'security'
+                          ? locale === 'en' ? 'Security' : 'Segurança'
+                          : locale === 'en' ? 'Advanced' : 'Definições avançadas'}
+                </h2>
+                <p className="text-sm leading-6 text-zinc-400">
+                  {activeSettingsTab === 'workspace'
+                    ? locale === 'en'
+                      ? 'Details, identity and working preferences for your barbershop.'
+                      : 'Dados, identidade e preferências de funcionamento da tua barbearia.'
+                    : activeSettingsTab === 'billing'
+                      ? locale === 'en'
+                        ? 'Your current plan and billing management.'
+                        : 'O teu plano atual e a gestão da faturação.'
+                      : activeSettingsTab === 'notifications'
+                        ? locale === 'en'
+                          ? 'Choose which alerts and summaries you receive.'
+                          : 'Escolhe os avisos e resumos que pretendes receber.'
+                        : activeSettingsTab === 'security'
+                          ? locale === 'en'
+                            ? 'Protect your account and manage active sessions.'
+                            : 'Protege a tua conta e gere as sessões ativas.'
+                          : locale === 'en'
+                            ? 'Booking rules, integrations, data and other controls.'
+                            : 'Regras de marcação, integrações, dados e outros controlos.'}
                 </p>
-                <div className="space-y-1">
-                  {[
-                    {
-                      href: '/dashboard/settings/locations',
-                      label: locale === 'en' ? 'Locations' : 'Localizações',
-                      icon: MapPin,
-                      visible: hasFeature('multi_location'),
-                    },
-                    {
-                      href: '/dashboard/settings/team-access',
-                      label:
-                        locale === 'en'
-                          ? 'Team & permissions'
-                          : 'Equipa e permissões',
-                      icon: ShieldCheck,
-                      visible: plan === 'enterprise',
-                    },
-                    {
-                      href: '/dashboard/settings/booking-integrations',
-                      label:
-                        locale === 'en'
-                          ? 'Booking integrations'
-                          : 'Integrações de marcação',
-                      icon: Globe2,
-                      visible: plan === 'enterprise',
-                    },
-                    {
-                      href: '/dashboard/settings/data-export',
-                      label:
-                        locale === 'en'
-                          ? 'Data & privacy'
-                          : 'Dados e privacidade',
-                      icon: RefreshCw,
-                      visible: true,
-                    },
-                    {
-                      href: '/dashboard/settings/app-icon',
-                      label:
-                        locale === 'en' ? 'App icon' : 'Ícone da aplicação',
-                      icon: ImageIcon,
-                      visible: true,
-                    },
-                  ]
-                    .filter((item) => item.visible)
-                    .map((item) => (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        className="group flex min-h-11 items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-zinc-500 transition-colors hover:bg-[#202020] hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-                      >
-                        <item.icon
-                          className="size-4 shrink-0 text-zinc-600 group-hover:text-zinc-300"
-                          aria-hidden="true"
-                        />
-                        <span className="min-w-0 truncate">{item.label}</span>
-                      </Link>
-                    ))}
-                </div>
-              </div>
-            </nav>{' '}
-            <div className="min-w-0 space-y-4">
+              </header>
+              <SettingsSearch onNavigate={handleSettingsSearchNavigate} />
+              {activeSettingsTab === 'billing' ? (
+                <section id="settings-billing" className="overflow-hidden rounded-2xl border border-white/[.08] bg-[#191919]">
+                  <div className="border-b border-white/[.07] px-5 py-4">
+                    <h3 className="text-sm font-semibold text-zinc-100">{t('settingsPage.billingTitle')}</h3>
+                    <p className="mt-1 text-xs leading-5 text-zinc-400">
+                      {locale === 'en' ? 'Manage your plan and billing details.' : 'Gere o teu plano e consulta os dados de faturação.'}
+                    </p>
+                  </div>
+                  <div className="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-zinc-100">{t('settingsPage.billing')}</p>
+                      <p className="mt-1 text-xs leading-5 text-zinc-400">
+                        {locale === 'en' ? 'View your subscription and available plan options.' : 'Consulta a tua subscrição e os planos disponíveis.'}
+                      </p>
+                    </div>
+                    <Button asChild className="min-h-11 w-full rounded-xl sm:w-auto">
+                      <Link href="/dashboard/billing">{t('settingsPage.openBilling')}</Link>
+                    </Button>
+                  </div>
+                </section>
+              ) : null}
+              {activeSettingsTab === 'advanced' ? (
+                <section className="rounded-2xl border border-white/[.08] bg-[#191919] p-4 sm:p-5">
+                  <div className="mb-4">
+                    <h3 className="text-sm font-semibold text-zinc-100">{locale === 'en' ? 'More settings' : 'Mais definições'}</h3>
+                    <p className="mt-1 text-xs leading-5 text-zinc-400">
+                      {locale === 'en' ? 'Open the specialised settings for your organisation.' : 'Abre as definições especializadas da tua organização.'}
+                    </p>
+                  </div>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {[
+                      { href: '/dashboard/settings/locations', title: locale === 'en' ? 'Locations' : 'Localizações', description: locale === 'en' ? 'Manage multiple locations.' : 'Gere várias localizações.', visible: hasFeature('multi_location') },
+                      { href: '/dashboard/settings/team-access', title: locale === 'en' ? 'Team and permissions' : 'Equipa e permissões', description: locale === 'en' ? 'Manage roles and invitations.' : 'Gere funções e convites.', visible: plan === 'enterprise' },
+                      { href: '/dashboard/settings/booking-integrations', title: locale === 'en' ? 'Booking integrations' : 'Integrações de marcação', description: locale === 'en' ? 'Connect bookings to your website.' : 'Liga as marcações ao teu website.', visible: plan === 'enterprise' },
+                      { href: '/dashboard/settings/data-export', title: locale === 'en' ? 'Data and privacy' : 'Dados e privacidade', description: locale === 'en' ? 'Export your barbershop data.' : 'Exporta os dados da barbearia.', visible: true },
+                      { href: '/dashboard/settings/app-icon', title: locale === 'en' ? 'App icon' : 'Ícone da aplicação', description: locale === 'en' ? 'Choose your installed app identity.' : 'Escolhe a identidade da aplicação instalada.', visible: true },
+                    ]
+                      .filter((item) => item.visible)
+                      .map((item) => (
+                        <Link key={item.href} href={item.href} className="flex min-h-16 min-w-0 flex-col justify-center rounded-xl border border-white/[.08] bg-[#202020] px-4 py-3 transition-colors hover:border-white/[.14] hover:bg-[#242424] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
+                          <span className="text-sm font-medium text-zinc-100">{item.title}</span>
+                          <span className="mt-1 text-xs leading-5 text-zinc-400">{item.description}</span>
+                        </Link>
+                      ))}
+                  </div>
+                </section>
+              ) : null}
               <details
                 id="settings-business-category"
                 open
+                hidden={activeSettingsTab !== 'workspace'}
                 data-settings-category
                 className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] transition-colors duration-200"
               >
@@ -1344,6 +1180,8 @@ export default function SettingsPageOrganized() {
 
               <details
                 id="settings-appearance-category"
+                open
+                hidden={activeSettingsTab !== 'workspace'}
                 data-settings-category
                 className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] transition-colors duration-200"
               >
@@ -1656,6 +1494,8 @@ export default function SettingsPageOrganized() {
 
               <details
                 id="settings-hours"
+                open
+                hidden={activeSettingsTab !== 'workspace'}
                 data-settings-category
                 className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] transition-colors duration-200"
               >
@@ -1690,6 +1530,8 @@ export default function SettingsPageOrganized() {
               </details>
               <details
                 id="settings-rules-category"
+                open
+                hidden={activeSettingsTab !== 'advanced'}
                 data-settings-category
                 className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] transition-colors duration-200"
               >
@@ -2142,6 +1984,8 @@ export default function SettingsPageOrganized() {
 
               <details
                 id="settings-periodic-reports"
+                open
+                hidden={activeSettingsTab !== 'notifications'}
                 data-settings-category
                 className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] transition-colors duration-200"
               >
@@ -2249,6 +2093,8 @@ export default function SettingsPageOrganized() {
 
               <details
                 id="public-profile"
+                open
+                hidden={activeSettingsTab !== 'workspace'}
                 data-settings-category
                 className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] transition-colors duration-200"
               >
@@ -2292,6 +2138,8 @@ export default function SettingsPageOrganized() {
 
               <details
                 id="settings-notifications-category"
+                open
+                hidden={activeSettingsTab !== 'notifications'}
                 data-settings-category
                 className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] transition-colors duration-200"
               >
@@ -2340,6 +2188,8 @@ export default function SettingsPageOrganized() {
 
               <details
                 id="settings-account-category"
+                open
+                hidden={activeSettingsTab !== 'security'}
                 data-settings-category
                 className="settings-v2-panel settings-account-security group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] transition-colors duration-200"
               >
@@ -2460,73 +2310,6 @@ export default function SettingsPageOrganized() {
                     <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 marker:hidden transition-colors duration-200 hover:bg-[#191919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
                       <span className="flex min-w-0 items-center gap-3">
                         <span
-                          className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-400"
-                          aria-hidden="true"
-                        >
-                          <CreditCard className="size-4" />
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block text-sm font-semibold text-zinc-100">
-                            {t('settingsPage.billingTitle')}
-                          </span>
-                          <span className="mt-0.5 block text-xs leading-5 text-zinc-400">
-                            {locale === 'en'
-                              ? 'Manage your plan and billing details.'
-                              : 'Gere o teu plano e consulta os dados de faturação.'}
-                          </span>
-                        </span>
-                      </span>
-                      <ChevronDown
-                        className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 motion-reduce:transition-none group-open:rotate-180"
-                        aria-hidden="true"
-                      />
-                    </summary>
-                    <div className="border-t border-white/[.07] px-4 py-4 sm:px-5">
-                      <section
-                        id="settings-billing"
-                        className="settings-account-security-panel"
-                      >
-                        <Card className={CARD_CLASS}>
-                          <CardContent className="flex flex-col gap-3 p-0 sm:flex-row sm:items-center sm:justify-between">
-                            <div className="flex min-w-0 items-center gap-3">
-                              <span
-                                className="account-security-panel-icon"
-                                aria-hidden="true"
-                              >
-                                <CreditCard className="size-4" />
-                              </span>
-                              <div className="min-w-0 space-y-1">
-                                <p className="account-security-panel-eyebrow">
-                                  {t('settingsPage.billing')}
-                                </p>
-                                <h2 className="text-sm font-semibold text-zinc-100">
-                                  {t('settingsPage.billingTitle')}
-                                </h2>
-                                <p className="text-xs leading-5 text-zinc-400">
-                                  {locale === 'en'
-                                    ? 'Manage your plan and billing details.'
-                                    : 'Gere o teu plano e consulta os dados de faturação.'}
-                                </p>
-                              </div>
-                            </div>
-                            <Button
-                              asChild
-                              className="min-h-11 w-full shrink-0 rounded-xl sm:w-auto"
-                            >
-                              <Link href="/dashboard/billing">
-                                {t('settingsPage.openBilling')}
-                              </Link>
-                            </Button>
-                          </CardContent>
-                        </Card>
-                      </section>
-                    </div>
-                  </details>
-
-                  <details className="group min-w-0 overflow-hidden rounded-xl border border-white/[.08] bg-[#202020]">
-                    <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 marker:hidden transition-colors duration-200 hover:bg-[#191919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
-                      <span className="flex min-w-0 items-center gap-3">
-                        <span
                           className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-rose-400/20 bg-rose-400/[.05] text-rose-200"
                           aria-hidden="true"
                         >
@@ -2592,7 +2375,29 @@ export default function SettingsPageOrganized() {
                   </details>
                 </div>
               </details>
-            </div>
+            </main>
+          </div>
+        </div>
+      </div>
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[.08] bg-[#191919]">
+        <div className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10">
+          <p role="status" aria-live="polite" className="text-xs text-zinc-400 sm:text-sm">
+            {dirty
+              ? locale === 'en'
+                ? 'Unsaved changes in Settings'
+                : 'Alterações por guardar nas definições'
+              : locale === 'en'
+                ? 'All changes saved'
+                : 'Todas as alterações guardadas'}
+          </p>
+          <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
+            <Button type="button" variant="outline" onClick={() => window.location.reload()} disabled={!dirty || saving} className="min-h-11 rounded-xl border-white/10 bg-[#202020] px-4">
+              {locale === 'en' ? 'Cancel' : 'Cancelar'}
+            </Button>
+            <Button type="button" onClick={() => void saveAll()} disabled={!dirty || saving} className="min-h-11 rounded-xl bg-[#36E6A0] px-4 font-semibold text-[#101010] hover:bg-[#9AF2C7]">
+              {saving ? <Spinner className="mr-2 size-4" /> : <Save className="mr-2 size-4" />}
+              {saving ? t('settingsPage.saving') : locale === 'en' ? 'Save changes' : 'Guardar alterações'}
+            </Button>
           </div>
         </div>
       </div>
