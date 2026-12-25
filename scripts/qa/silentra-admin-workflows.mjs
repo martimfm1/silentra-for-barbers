@@ -139,6 +139,10 @@ assert.match(migrationScheduleProvisioning, /public\.is_valid_weekly_schedule\(p
 assert.match(migrationScheduleProvisioning, /update public\.barbershops[\s\S]*weekly_schedule = p_weekly_schedule/);
 assert.match(migrationScheduleProvisioning, /to service_role/);
 assert.match(commandCenter, /updateProfessional/);
+assert.match(commandCenter, /saveProfessionalName/);
+assert.match(commandCenter, /Editar nome/);
+assert.match(commandCenter, /Guardar nome/);
+assert.match(professionalManagementRoute, /allowedKeys: \['barbershopId', 'professionalId', 'name', 'active'\]/);
 assert.match(commandCenter, /details\.professionals\.map/);
 assert.match(organizationRoute, /from\('professionals'\)/);
 assert.match(organizationRoute, /professionalsResult/);
