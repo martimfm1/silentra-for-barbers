@@ -15,6 +15,8 @@ const waitlist = read('app/dashboard/espera/page.tsx');
 const directory = read('app/barbershops/page.tsx');
 const marketplace = read('app/marketplace/page.tsx');
 const layout = read('app/layout.tsx');
+const home = read('app/page.tsx');
+const dashboardContent = read('app/dashboard/dashboard-content.tsx');
 
 // Approved brand palette and system typography are the sole foundation.
 for (const token of [
@@ -29,6 +31,10 @@ for (const token of [
 ]) {
   assert.ok(globalCss.includes(token), `Missing approved brand token: ${token}`);
 }
+assert.ok(globalCss.includes('background-color: var(--bg-canvas);'));
+assert.ok(!home.includes('backgroundImage:'), 'Homepage canvas must not add colored background glows');
+assert.ok(dashboardContent.includes('background: var(--bg-surface) !important;'));
+assert.ok(!dashboardContent.includes('backdrop-filter: blur'), 'Dashboard surfaces must remain solid, not glassy');
 assert.ok(globalCss.includes('-apple-system'));
 assert.ok(globalCss.includes('BlinkMacSystemFont'));
 assert.ok(!layout.includes('next/font/google'));
