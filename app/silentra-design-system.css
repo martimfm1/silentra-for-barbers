@@ -287,16 +287,7 @@
 }
 
 /* Remove incidental blur from content surfaces; only the allowlisted navigation surfaces below may use Liquid Glass. */
-:where(
-  *:not(.silentra-glass)
-    :not([data-slot='sheet-content'])
-    :not([data-slot='drawer-content'])
-    :not([data-slot='popover-content'])
-    :not([data-slot='dropdown-menu-content'])
-    :not([data-slot='select-content'])
-    :not([role='menu'])
-    :not([role='listbox'])
-) {
+:where(*:not(.silentra-glass):not([data-slot='sheet-content']):not([data-slot='drawer-content']):not([data-slot='popover-content']):not([data-slot='dropdown-menu-content']):not([data-slot='select-content']):not([role='menu']):not([role='listbox'])) {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
@@ -310,7 +301,7 @@
 }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  [data-slot='sheet-content'], [data-slot='drawer-content'], [data-slot='popover-content'], [data-slot='dropdown-menu-content'], [data-slot='select-content'] {
+  [data-slot='sheet-content'], [data-slot='drawer-content'], [data-slot='popover-content'], [data-slot='dropdown-menu-content'], [data-slot='select-content'], [role='menu'], [role='listbox'] {
     background: rgb(22 27 25 / 0.84);
     -webkit-backdrop-filter: saturate(145%) blur(24px);
     backdrop-filter: saturate(145%) blur(24px);
