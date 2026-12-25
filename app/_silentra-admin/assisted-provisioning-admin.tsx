@@ -47,6 +47,15 @@ const weekdayLabels: Record<WeekdayKey, string> = {
   sunday: 'Domingo',
 };
 
+function createUnconfiguredWeeklySchedule(): WeeklySchedule {
+  return Object.fromEntries(
+    WEEKDAY_KEYS.map((day) => [
+      day,
+      { day_off: true, work_intervals: [], break_intervals: [] },
+    ]),
+  ) as unknown as WeeklySchedule;
+}
+
 async function parseResponse(response: Response) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -75,13 +84,8 @@ export default function AssistedProvisioningAdmin() {
   const [barbershopName, setBarbershopName] = useState('');
   const [address, setAddress] = useState('');
   const [city, setCity] = useState('');
-  const [weeklySchedule, setWeeklySchedule] = useState<WeeklySchedule>(() =>
-    Object.fromEntries(
-      WEEKDAY_KEYS.map((day) => [
-        day,
-        { day_off: true, work_intervals: [], break_intervals: [] },
-      ]),
-    ) as unknown as WeeklySchedule,
+  const [weeklySchedule, setWeeklySchedule] = useState<WeeklySchedule>(
+    createUnconfiguredWeeklySchedule,
   );
   const [planId, setPlanId] = useState('');
   const [addService, setAddService] = useState(false);
@@ -160,6 +164,7 @@ export default function AssistedProvisioningAdmin() {
 
   function resetForm() {
     setOwnerName('');
+    setWeeklySchedule(createUnconfiguredWeeklySchedule());
     setEmail('');
     setPhone('');
     setBarbershopName('');
@@ -421,7 +426,7 @@ export default function AssistedProvisioningAdmin() {
               <div className="flex items-start gap-2"><Mail className="mt-0.5 size-4 text-emerald-300"/><div><h3 className="text-sm font-semibold text-zinc-100">O que acontece a seguir?</h3><p className={muted + ' mt-1'}>{accountMode === 'create' ? 'A Silentra cria a conta e a barbearia, associa o proprietário e envia o convite de ativação. O cliente define a própria palavra-passe.' : 'A Silentra associa a conta existente e cria a barbearia. As credenciais e a confirmação de email existentes são preservadas.'}</p></div></div>
             </section>
             {error ? <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/[.06] p-3 text-xs text-rose-200">{error}</p> : null}
-            <button type="submit" disabled={saving || loadingPlans || !selectedPlan} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010] hover:bg-[#9AF2C7] disabled:cursor-not-allowed disabled:opacity-50">{saving ? 'A criar conta e barbearia…' : 'Criar cliente e enviar convite'}</button>
+            <button type="submit" disabled={saving || loadingPlans || !selectedPlan} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010] hover:bg-[#9AF2C7] disabled:cursor-not-allowed disabled:opacity-50">{saving ? 'A criar conta e barbearia…' : accountMode === 'create' ? 'Criar cliente e enviar convite' : 'Criar cliente e associar conta'}</button>
             <p className={muted + ' text-center'}>A operação é registada no audit log administrativo.</p>
           </div>
         </form>
