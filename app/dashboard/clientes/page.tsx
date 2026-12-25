@@ -312,7 +312,7 @@ function ClientsListSkeleton() {
       {[...Array(6)].map((_, i) => (
         <div
           key={i}
-          className="h-36 animate-pulse rounded-2xl border border-white/5 bg-white/[0.04]"
+          className="h-36 animate-pulse rounded-2xl border border-white/5 bg-[#191919]"
         />
       ))}
     </div>
@@ -356,7 +356,7 @@ function EditClientDialog({
                 id="edit-client-name"
                 required
                 disabled={loading}
-                className="min-h-11 rounded-lg border border-white/10 bg-white/5 p-2.5 text-sm outline-none focus:border-blue-500/50"
+                className="min-h-11 rounded-lg border border-white/10 bg-[#202020] p-2.5 text-sm outline-none focus:border-blue-500/50"
                 value={editingClient.name_complete ?? ''}
                 onChange={(e) =>
                   onChange({ ...editingClient, name_complete: e.target.value })
@@ -376,7 +376,7 @@ function EditClientDialog({
                 required
                 disabled={loading}
                 type="tel"
-                className="min-h-11 rounded-lg border border-white/10 bg-white/5 p-2.5 text-sm outline-none focus:border-blue-500/50"
+                className="min-h-11 rounded-lg border border-white/10 bg-[#202020] p-2.5 text-sm outline-none focus:border-blue-500/50"
                 value={editingClient.num_phone ?? ''}
                 onChange={(e) =>
                   onChange({ ...editingClient, num_phone: e.target.value })
@@ -395,7 +395,7 @@ function EditClientDialog({
                 id="edit-client-email"
                 disabled={loading}
                 type="email"
-                className="min-h-11 rounded-lg border border-white/10 bg-white/5 p-2.5 text-sm outline-none focus:border-blue-500/50"
+                className="min-h-11 rounded-lg border border-white/10 bg-[#202020] p-2.5 text-sm outline-none focus:border-blue-500/50"
                 value={editingClient.email ?? ''}
                 onChange={(e) =>
                   onChange({ ...editingClient, email: e.target.value })
@@ -417,7 +417,7 @@ function EditClientDialog({
                 id="edit-client-birth-date"
                 disabled={loading}
                 type="date"
-                className="min-h-11 rounded-lg border border-white/10 bg-white/5 p-2.5 text-sm outline-none focus:border-blue-500/50"
+                className="min-h-11 rounded-lg border border-white/10 bg-[#202020] p-2.5 text-sm outline-none focus:border-blue-500/50"
                 value={editingClient.birth_date ?? ''}
                 onChange={(e) =>
                   onChange({
