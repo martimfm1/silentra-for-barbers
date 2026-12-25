@@ -217,7 +217,7 @@ function EditServiceDialog({
               id="edit-service-name"
               required
               disabled={loadingService}
-              className="min-h-11 bg-zinc-900/80"
+              className="min-h-11 bg-[#191919]"
               value={editingService.name}
               onChange={(e) =>
                 setEditingService({
@@ -240,7 +240,7 @@ function EditServiceDialog({
                 id="edit-service-category"
                 disabled={loadingService}
                 maxLength={80}
-                className="min-h-11 bg-zinc-900/80"
+                className="min-h-11 bg-[#191919]"
                 value={editingService.category ?? ''}
                 onChange={(e) =>
                   setEditingService({
@@ -257,7 +257,7 @@ function EditServiceDialog({
               >
                 {locale === 'pt' ? 'Cor de identificação' : 'Accent colour'}
               </label>
-              <div className="flex min-h-11 items-center gap-3 rounded-lg border border-white/10 bg-zinc-900/80 px-3">
+              <div className="flex min-h-11 items-center gap-3 rounded-lg border border-white/10 bg-[#191919] px-3">
                 <input
                   id="edit-service-color"
                   aria-label={
@@ -298,7 +298,7 @@ function EditServiceDialog({
                     description: e.target.value,
                   })
                 }
-                className="min-h-20 w-full resize-y rounded-lg border border-white/10 bg-zinc-900/80 px-3 py-2 text-sm text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+                className="min-h-20 w-full resize-y rounded-lg border border-white/10 bg-[#191919] px-3 py-2 text-sm text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
               />
             </div>
           </div>
@@ -319,7 +319,7 @@ function EditServiceDialog({
                 type="number"
                 min="0"
                 step="0.01"
-                className="min-h-11 bg-zinc-900/80 pl-9"
+                className="min-h-11 bg-[#191919] pl-9"
                 value={editingService.price}
                 onChange={(e) =>
                   setEditingService({
@@ -346,7 +346,7 @@ function EditServiceDialog({
                 disabled={loadingService}
                 type="number"
                 min="1"
-                className="min-h-11 bg-zinc-900/80 pl-9 pr-12"
+                className="min-h-11 bg-[#191919] pl-9 pr-12"
                 value={editingService.duration ?? ''}
                 onChange={(e) =>
                   setEditingService({
@@ -379,7 +379,7 @@ function EditServiceDialog({
                 min="0"
                 max="120"
                 step="5"
-                className="min-h-11 bg-zinc-900/80 pl-9 pr-12"
+                className="min-h-11 bg-[#191919] pl-9 pr-12"
                 value={editingService.buffer_minutes ?? 0}
                 onChange={(e) =>
                   setEditingService({
@@ -513,7 +513,7 @@ function EditServiceDialog({
                             : Number(editingService.price)
                         }
                         step="0.01"
-                        className="min-h-11 bg-zinc-900/80"
+                        className="min-h-11 bg-[#191919]"
                         value={editingService.prepayment_amount ?? ''}
                         onChange={(e) =>
                           setEditingService({
