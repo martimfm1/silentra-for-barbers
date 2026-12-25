@@ -588,6 +588,7 @@ export default function SilentraAdminCommandCenter({
     setPlanReason('');
     setPlanExpiry('');
     setSelectedPlanOfferId('');
+    setMemberToRemoveId(null);
     setFeedback(null);
     try {
       const response = await fetch(
