@@ -451,18 +451,19 @@ assert.ok(
   accountSecurityAccordion.includes('id="settings-account"'),
   'Current session must stay inside Account and security.',
 );
-assert.doesNotMatch(
-  settingsPage,
-  /id="settings-billing"/,
-  'Billing must remain on its dedicated dashboard route, not inside Account and security.',
-);
-assert.match(billingPage, /ManagementPageHeader/);
-assert.match(billingPage, /BillingHub/);
-assert.match(billingPage, /billingPage\.billingLabel/);
 assert.ok(
   accountSecurityAccordion.includes('id="settings-danger"'),
   'Permanent barbershop deletion must stay inside Account and security.',
 );
+assert.ok(
+  settingsPage.includes('id="settings-billing"') &&
+    settingsPage.indexOf('id="settings-billing"') < accountSecurityDetailsStart,
+  'Billing settings must remain in their own navigation category, outside Account and security.',
+);
+assert.match(settingsPage, /activeSettingsTab === 'billing'/);
+assert.match(billingPage, /ManagementPageHeader/);
+assert.match(billingPage, /BillingHub/);
+assert.match(billingPage, /billingPage\.billingLabel/);
 for (const sectionId of [
   'settings-account',
   'settings-danger',
