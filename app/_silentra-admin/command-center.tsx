@@ -512,6 +512,7 @@ export default function SilentraAdminCommandCenter({
   const [clientsLoading, setClientsLoading] = useState(false);
   const [clientsError, setClientsError] = useState<string | null>(null);
   const [clientSearch, setClientSearch] = useState('');
+  const [provisioningPrefillEmail, setProvisioningPrefillEmail] = useState('');
   const [selectedClient, setSelectedClient] = useState<ClientAccount | null>(null);
   const [clientNameDraft, setClientNameDraft] = useState('');
   const [clientPhoneDraft, setClientPhoneDraft] = useState('');
@@ -633,6 +634,11 @@ export default function SilentraAdminCommandCenter({
   useEffect(() => {
     if (section === 'clients') void loadClients('');
   }, [loadClients, section]);
+
+  const openProvisioning = useCallback((initialEmail = '') => {
+    setProvisioningPrefillEmail(initialEmail.trim().toLowerCase());
+    setSection('provisioning');
+  }, []);
 
   const openClientEditor = useCallback((client: ClientAccount) => {
     setSelectedClient(client);
@@ -1208,7 +1214,7 @@ export default function SilentraAdminCommandCenter({
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
-                      onClick={() => setSection('provisioning')}
+                      onClick={() => openProvisioning()}
                       className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#36E6A0] px-4 text-xs font-bold text-[#07120d] hover:bg-[#9AF2C7]"
                     >
                       <UserPlus className="size-3.5" />
@@ -1614,7 +1620,7 @@ export default function SilentraAdminCommandCenter({
                 action={
                   <button
                     type="button"
-                    onClick={() => setSection('provisioning')}
+                    onClick={() => openProvisioning()}
                     className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#36E6A0] px-3 text-xs font-semibold text-[#101010] hover:bg-[#9AF2C7]"
                   >
                     <UserPlus className="size-3.5" />
@@ -1715,7 +1721,7 @@ export default function SilentraAdminCommandCenter({
                 action={
                   <button
                     type="button"
-                    onClick={() => setSection('provisioning')}
+                    onClick={() => openProvisioning()}
                     className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#36E6A0] px-3 text-xs font-semibold text-[#101010] hover:bg-[#9AF2C7]"
                   >
                     <UserPlus className="size-3.5" />
@@ -1809,11 +1815,10 @@ export default function SilentraAdminCommandCenter({
                         ) : (
                           <button
                             type="button"
-                            onClick={() => {
-                              setSection('provisioning');
-                              setFeedback('Usa o email ' + (client.email ?? '') + ' para associar esta conta existente.');
-                            }}
-                            className="min-h-9 rounded-xl border border-emerald-300/20 px-3 text-[10px] font-semibold text-emerald-200 hover:bg-emerald-300/[.06]"
+                            onClick={() => openProvisioning(client.email ?? '')}
+                            disabled={!client.email}
+                            title={!client.email ? 'Este cliente não tem um email de acesso registado.' : undefined}
+                            className="min-h-9 rounded-xl border border-emerald-300/20 px-3 text-[10px] font-semibold text-emerald-200 hover:bg-emerald-300/[.06] disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             Preparar barbearia
                           </button>
@@ -2115,7 +2120,9 @@ export default function SilentraAdminCommandCenter({
 
           {section === 'enterprise' ? <EnterprisePricingConsole /> : null}
           {section === 'plans' ? <PlanCatalogAdmin /> : null}
-          {section === 'provisioning' ? <AssistedProvisioningAdmin /> : null}
+          {section === 'provisioning' ? (
+            <AssistedProvisioningAdmin initialEmail={provisioningPrefillEmail} />
+          ) : null}
           {section === 'websites' ? <CustomWebsitesAdmin /> : null}
           {section === 'loyalty' ? <LoyaltyPointsConsole /> : null}
           {section === 'maintenance' ? <MaintenanceAdmin /> : null}
