@@ -199,3 +199,13 @@ No schema changes are planned for the visual/navigation work. Table-level and RL
 
 **Still pending for this area:** verify all nested settings pages and every embedded settings panel at runtime across desktop/tablet/mobile; audit error/retry and empty states; inspect contrast using rendered colours; run the new QA contract together with lint, typecheck, production build and regression suites. This pass is a visual consistency tranche, not completion of the Settings audit.
 
+## Progress update — fourth implementation pass (2026-12-25)
+
+- Converted nested settings surfaces to the approved solid charcoal layers across booking integrations, multi-location availability, PWA identity, Enterprise team access, public-profile editing, Enterprise landing-page editing and weekly schedules.
+- Standardized neutral form fields and selection rows on `#202020`, section/card surfaces on `#191919`, and quiet/instructional surfaces on `#151515`.
+- Retained semantic states: emerald remains for selected/active controls and amber remains for warnings or days off.
+- Extended `scripts/qa/settings-experience-redesign.mjs` to reject translucent white/black and near-black token surfaces, backdrop blur and decorative gradients in the nested settings routes/components covered by this pass.
+- No API endpoints, request payloads, database migrations, RLS policies, feature gates, role rules or persistence mechanisms were changed.
+
+**Still pending for the Settings area:** runtime validation of save/load/error/empty states on each nested route; permission/plan-gate and persistence review; contrast checks using rendered colours; desktop/tablet/mobile and keyboard review; full CI and preview verification. This pass only closes the surface consistency tranche, not the full Settings audit.
+
