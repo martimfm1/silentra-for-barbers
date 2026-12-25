@@ -210,7 +210,7 @@ export default function HighRiskConsole() {
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/silentra-admin"
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-[#191919] px-3 text-xs font-semibold text-zinc-300 transition hover:bg-[#292929]"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-[#191919] px-3 text-xs font-semibold text-zinc-300 transition hover:bg-[#292929]"
           >
             <ArrowLeft className="size-3.5" />
             Voltar ao centro de controlo
