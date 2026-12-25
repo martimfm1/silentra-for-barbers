@@ -54,6 +54,13 @@ const publicReviewsPage = read('app/barbershops/[slug]/reviews/public-reviews-pa
 const publicReviewForm = read('app/barbershops/[slug]/review/ReviewForm.tsx');
 const loyaltyStore = read('app/barbershops/[slug]/loyalty/loyalty-store.tsx');
 const proBookingPage = read('app/barbershops/[slug]/pro-booking-page.tsx');
+const posOverview = read('app/dashboard/pos/overview/page.tsx');
+const posProducts = read('app/dashboard/pos/produtos/page.tsx');
+const posInventory = read('app/dashboard/pos/inventario/page.tsx');
+const posOrders = read('app/dashboard/pos/pedidos/page.tsx');
+const posTransfers = read('app/dashboard/pos/transfers/page.tsx');
+const posShop = read('app/dashboard/pos/loja/page.tsx');
+const posMain = read('app/dashboard/pos/page.tsx');
 
 // Approved brand palette and system typography are the sole foundation.
 for (const token of [
@@ -138,6 +145,22 @@ assert.ok(proBookingPage.includes("bg-[#101010]"), 'The dark booking theme must 
 assert.ok(proBookingPage.includes("background: #191919 !important;"));
 assert.ok(proBookingPage.includes("background: #36e6a0 !important;"));
 assert.doesNotMatch(proBookingPage, /backdrop-blur-2xl|bg-\[#242426\]|bg-\[#111113\]/);
+for (const [name, source] of [
+  ['POS overview', posOverview],
+  ['POS products', posProducts],
+  ['POS inventory', posInventory],
+  ['POS orders', posOrders],
+  ['POS transfers', posTransfers],
+  ['POS store', posShop],
+  ['POS main workspace', posMain],
+]) {
+  assert.doesNotMatch(
+    source,
+    /glassmorphism|backdrop-blur|bg-zinc-950|bg-zinc-900/|bg-white\/|text-zinc-500|text-zinc-600|text-zinc-700/iu,
+    `${name} must use charcoal surfaces and readable secondary text`,
+  );
+}
+
 
 
 for (const [name, source] of [
