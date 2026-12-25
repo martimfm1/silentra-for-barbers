@@ -56,6 +56,7 @@ import {
 type Section =
   | 'overview'
   | 'organizations'
+  | 'clients'
   | 'moderation'
   | 'incidents'
   | 'enterprise'
@@ -88,6 +89,15 @@ type Shop = {
   plan: 'free' | 'pro' | 'enterprise';
   assigned: boolean;
   expires_at: string | null;
+};
+type ClientAccount = {
+  id: string;
+  name_complete: string;
+  email: string | null;
+  num_phone: string | null;
+  barbershop_id: string | null;
+  created_at: string | null;
+  barbershop: { id: string; name: string; slug: string | null } | null;
 };
 type PlanOfferOption = {
   id: string;
@@ -303,7 +313,8 @@ const navGroups: NavGroup[] = [
     label: 'Operação',
     items: [
       { id: 'overview', label: 'Visão geral', detail: 'Fila de trabalho e estado da plataforma.', icon: Gauge },
-      { id: 'organizations', label: 'Organizações', detail: 'Clientes, barbearias e respetiva atividade.', icon: Building2 },
+      { id: 'organizations', label: 'Organizações', detail: 'Barbearias, planos e atividade dos tenants.', icon: Building2 },
+      { id: 'clients', label: 'Clientes', detail: 'Contas, contactos e histórico de associação.', icon: Users },
       { id: 'provisioning', label: 'Criar cliente', detail: 'Conta, barbearia e convite assistido.', icon: UserPlus },
       { id: 'moderation', label: 'Moderação', detail: 'Restrições reversíveis por organização.', icon: ShieldCheck },
       { id: 'support', label: 'Suporte', detail: 'Pedidos de ajuda e conversas com clientes.', icon: LifeBuoy },
@@ -496,6 +507,15 @@ export default function SilentraAdminCommandCenter({
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const [clients, setClients] = useState<ClientAccount[]>([]);
+  const [clientsTotal, setClientsTotal] = useState(0);
+  const [clientsLoading, setClientsLoading] = useState(false);
+  const [clientsError, setClientsError] = useState<string | null>(null);
+  const [clientSearch, setClientSearch] = useState('');
+  const [selectedClient, setSelectedClient] = useState<ClientAccount | null>(null);
+  const [clientNameDraft, setClientNameDraft] = useState('');
+  const [clientPhoneDraft, setClientPhoneDraft] = useState('');
+  const [savingClient, setSavingClient] = useState(false);
   const [selectedShop, setSelectedShop] = useState<Shop | null>(null);
   const [details, setDetails] = useState<ShopDetails | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -578,6 +598,86 @@ export default function SilentraAdminCommandCenter({
     const fallback = planOffers.find((offer) => offer.is_active && offer.tier === details.plan.effective && offer.id);
     if (fallback) setSelectedPlanOfferId(fallback.id);
   }, [details, planOffers, selectedPlanOfferId, selectedShop]);
+
+  const loadClients = useCallback(async (query = '') => {
+    setClientsLoading(true);
+    setClientsError(null);
+    try {
+      const response = await fetch(
+        '/api/silentra-admin/clients?q=' + encodeURIComponent(query),
+        { cache: 'no-store' },
+      );
+      const payload = (await response.json()) as {
+        ok?: boolean;
+        total?: number;
+        clients?: ClientAccount[];
+        error?: string;
+      };
+      if (!response.ok || !payload.ok || !Array.isArray(payload.clients)) {
+        throw new Error(payload.error || 'Não foi possível carregar os clientes.');
+      }
+      setClients(payload.clients);
+      setClientsTotal(payload.total ?? payload.clients.length);
+    } catch (loadError) {
+      setClientsError(
+        loadError instanceof Error ? loadError.message : 'Erro ao carregar clientes.',
+      );
+    } finally {
+      setClientsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (section === 'clients') void loadClients('');
+  }, [loadClients, section]);
+
+  const openClientEditor = useCallback((client: ClientAccount) => {
+    setSelectedClient(client);
+    setClientNameDraft(client.name_complete);
+    setClientPhoneDraft(client.num_phone ?? '');
+    setFeedback(null);
+  }, []);
+
+  const saveClientProfile = useCallback(async () => {
+    if (!selectedClient) return;
+    setSavingClient(true);
+    setFeedback(null);
+    try {
+      const response = await fetch('/api/silentra-admin/clients', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: selectedClient.id,
+          nameComplete: clientNameDraft,
+          phone: clientPhoneDraft,
+        }),
+      });
+      const payload = (await response.json()) as {
+        ok?: boolean;
+        client?: { id: string; name_complete: string; num_phone: string | null };
+        error?: string;
+      };
+      if (!response.ok || !payload.ok || !payload.client) {
+        throw new Error(payload.error || 'Não foi possível guardar o perfil.');
+      }
+      const updated = payload.client;
+      setClients((current) =>
+        current.map((client) =>
+          client.id === updated.id
+            ? { ...client, name_complete: updated.name_complete, num_phone: updated.num_phone }
+            : client,
+        ),
+      );
+      setSelectedClient(null);
+      setFeedback('Perfil do cliente atualizado e registado na auditoria.');
+    } catch (saveError) {
+      setFeedback(
+        saveError instanceof Error ? saveError.message : 'Erro ao atualizar o cliente.',
+      );
+    } finally {
+      setSavingClient(false);
+    }
+  }, [clientNameDraft, clientPhoneDraft, selectedClient]);
 
   const openShop = useCallback(async (shop: Shop) => {
     setSelectedShop(shop);
@@ -1545,6 +1645,146 @@ export default function SilentraAdminCommandCenter({
             </div>
           ) : null}
 
+          {overview && section === 'clients' ? (
+            <div className="space-y-5">
+              <Heading
+                eyebrow="Gestão global de contas"
+                title="Clientes"
+                description="Pesquisa contas de cliente em toda a plataforma, consulta a barbearia associada e corrige dados de contacto sem alterar credenciais ou histórico."
+                action={
+                  <button
+                    type="button"
+                    onClick={() => setSection('provisioning')}
+                    className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#36E6A0] px-3 text-xs font-semibold text-[#101010] hover:bg-[#9AF2C7]"
+                  >
+                    <UserPlus className="size-3.5" />
+                    Criar cliente
+                  </button>
+                }
+              />
+              <Panel className="p-4 sm:p-5">
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void loadClients(clientSearch.trim());
+                  }}
+                  className="flex flex-col gap-2 sm:flex-row"
+                >
+                  <div className="relative min-w-0 flex-1">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
+                    <input
+                      value={clientSearch}
+                      onChange={(event) => setClientSearch(event.target.value)}
+                      placeholder="Nome, email, telemóvel ou ID…"
+                      maxLength={80}
+                      className="h-11 w-full rounded-xl border border-white/10 bg-[#101010] pl-10 pr-3 text-sm text-white outline-none focus:border-emerald-300/30"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={clientsLoading}
+                    className="min-h-11 rounded-xl bg-emerald-300 px-5 text-xs font-bold text-[#07120d] hover:bg-emerald-200 disabled:opacity-50"
+                  >
+                    {clientsLoading ? 'A pesquisar…' : 'Pesquisar clientes'}
+                  </button>
+                </form>
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs text-zinc-400">
+                    {n(clientsTotal)} contas de cliente · {clients.length} resultados apresentados
+                  </p>
+                  <p className="text-[10px] text-zinc-400">Até 50 resultados por pesquisa</p>
+                </div>
+                {clientsError ? (
+                  <div className="mt-4 rounded-xl border border-rose-300/15 bg-rose-300/[.06] p-3 text-xs text-rose-200">
+                    {clientsError}
+                  </div>
+                ) : null}
+                <div className="mt-3 divide-y divide-white/[.055]">
+                  {clients.map((client) => (
+                    <div
+                      key={client.id}
+                      className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/[.07] bg-[#202020] text-zinc-400">
+                          <Users className="size-4" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-zinc-200">
+                            {client.name_complete}
+                          </p>
+                          <p className="mt-1 break-all text-[10px] text-zinc-400">
+                            {client.email || 'Sem email'} · {client.num_phone || 'Sem telemóvel'}
+                          </p>
+                          <p className="mt-1 truncate text-[10px] text-zinc-400">
+                            {client.barbershop
+                              ? 'Associado a ' + client.barbershop.name
+                              : 'Sem barbearia associada'}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">
+                        <span className="rounded-full border border-white/10 bg-[#202020] px-2.5 py-1 text-[10px] text-zinc-400">
+                          {shortDate(client.created_at)}
+                        </span>
+                        {client.barbershop ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void openShop({
+                                id: client.barbershop!.id,
+                                name: client.barbershop!.name,
+                                slug: client.barbershop!.slug,
+                                created_at: client.created_at,
+                                plan: 'free',
+                                assigned: false,
+                                expires_at: null,
+                              })
+                            }
+                            className="min-h-9 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-300 hover:bg-[#202020]"
+                          >
+                            Abrir barbearia
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSection('provisioning');
+                              setFeedback('Usa o email ' + (client.email ?? '') + ' para associar esta conta existente.');
+                            }}
+                            className="min-h-9 rounded-xl border border-emerald-300/20 px-3 text-[10px] font-semibold text-emerald-200 hover:bg-emerald-300/[.06]"
+                          >
+                            Preparar barbearia
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => openClientEditor(client)}
+                          className="min-h-9 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-300 hover:bg-[#202020]"
+                        >
+                          Editar contacto
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                  {clientsLoading && clients.length === 0 ? (
+                    <div className="py-12 text-center text-xs text-zinc-400">A carregar clientes…</div>
+                  ) : null}
+                  {!clientsLoading && clients.length === 0 && !clientsError ? (
+                    <div className="py-12 text-center text-xs text-zinc-400">
+                      Não foram encontrados clientes com estes critérios.
+                    </div>
+                  ) : null}
+                </div>
+                {clientsTotal > clients.length ? (
+                  <p className="mt-3 text-[10px] text-zinc-400">
+                    Existem mais contas. Refina a pesquisa para encontrar clientes específicos.
+                  </p>
+                ) : null}
+              </Panel>
+            </div>
+          ) : null}
+
           {overview && section === 'moderation' ? (
             <div className="space-y-5">
               <Heading
@@ -1830,6 +2070,85 @@ export default function SilentraAdminCommandCenter({
           </footer>
         </div>
       </div>
+
+      {selectedClient ? (
+        <div
+          className="fixed inset-0 z-[60] flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-5"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !savingClient) setSelectedClient(null);
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="client-dialog-title"
+            className="w-full max-w-lg rounded-t-[28px] border border-white/10 bg-[#191919] p-5 shadow-2xl sm:rounded-[28px] sm:p-6"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[.18em] text-zinc-400">Conta de cliente</p>
+                <h2 id="client-dialog-title" className="mt-1 text-lg font-semibold text-white">
+                  Editar contacto
+                </h2>
+                <p className="mt-1 break-all text-xs text-zinc-400">{selectedClient.email || selectedClient.id}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedClient(null)}
+                disabled={savingClient}
+                aria-label="Fechar edição de cliente"
+                className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/10 text-zinc-400 disabled:opacity-40"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+            <div className="mt-5 space-y-3">
+              <label className="block space-y-1.5">
+                <span className="text-xs font-medium text-zinc-300">Nome completo</span>
+                <input
+                  value={clientNameDraft}
+                  onChange={(event) => setClientNameDraft(event.target.value)}
+                  maxLength={150}
+                  className="h-11 w-full rounded-xl border border-white/10 bg-[#101010] px-3 text-sm text-white outline-none focus:border-emerald-300/30"
+                />
+              </label>
+              <label className="block space-y-1.5">
+                <span className="text-xs font-medium text-zinc-300">Telemóvel</span>
+                <input
+                  type="tel"
+                  value={clientPhoneDraft}
+                  onChange={(event) => setClientPhoneDraft(event.target.value)}
+                  maxLength={25}
+                  placeholder="+351 9xx xxx xxx"
+                  className="h-11 w-full rounded-xl border border-white/10 bg-[#101010] px-3 text-sm text-white outline-none focus:border-emerald-300/30"
+                />
+              </label>
+              <p className="text-[10px] leading-5 text-zinc-400">
+                O email de autenticação e a palavra-passe não são alterados. A edição fica registada na auditoria.
+              </p>
+            </div>
+            <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setSelectedClient(null)}
+                disabled={savingClient}
+                className="min-h-10 rounded-xl border border-white/10 px-4 text-xs font-semibold text-zinc-300 disabled:opacity-40"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={() => void saveClientProfile()}
+                disabled={savingClient || clientNameDraft.trim().length < 2}
+                className="min-h-10 rounded-xl bg-emerald-300 px-4 text-xs font-bold text-[#07120d] disabled:opacity-40"
+              >
+                {savingClient ? 'A guardar…' : 'Guardar alterações'}
+              </button>
+            </div>
+          </section>
+        </div>
+      ) : null}
 
       {selectedShop ? (
         <div
