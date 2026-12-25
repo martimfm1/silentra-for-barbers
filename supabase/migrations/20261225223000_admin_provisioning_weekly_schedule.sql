@@ -31,6 +31,19 @@ begin
     raise exception using errcode='22023', message='INVALID_WEEKLY_SCHEDULE';
   end if;
 
+  -- Enforce at least one working day inside the database transaction too;
+  -- clients cannot bypass the UI/API validation by calling the RPC directly.
+  if not exists (
+    select 1
+    from jsonb_each(p_weekly_schedule) as schedule_day(day_key, config)
+    where (schedule_day.config ->> 'day_off')::boolean = false
+      and jsonb_array_length(schedule_day.config -> 'work_intervals') > 0
+  ) then
+    raise exception using
+      errcode='22023',
+      message='WEEKLY_SCHEDULE_REQUIRES_OPEN_DAY';
+  end if;
+
   v_result := public.platform_admin_create_barbershop_for_owner_with_catalog(
     p_owner_user_id => p_owner_user_id,
     p_actor_user_id => p_actor_user_id,
