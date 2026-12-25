@@ -453,6 +453,22 @@ async function main() {
     assert.ifError(professionalAudit.error);
     assert.ok(Number(professionalAudit.count ?? 0) >= 2);
     report('Admin deactivated and reactivated a professional with an audit trail.');
+    const organizationDetails = assertStatus(
+      await adminRequest(
+        'GET',
+        '/api/silentra-admin/shop?barbershopId=' + encodeURIComponent(ownerBarbershopId),
+      ),
+      200,
+      'Reload organization details after professional management',
+    );
+    assert.ok(
+      organizationDetails.professionals?.some(
+        (professional) =>
+          professional.id === firstProfessional.data.id &&
+          professional.active === true,
+      ),
+      'The organization detail response must reflect the reactivated professional.',
+    );
     assert.equal(ownerProfile.data.role, 'owner');
     assert.equal(ownerProfile.data.barbershop_id, ownerBarbershopId);
     assert.equal(assignment.data.plan, 'pro');
