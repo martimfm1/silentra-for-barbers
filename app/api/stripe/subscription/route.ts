@@ -6,6 +6,7 @@ import { getStripeClient } from '@/lib/stripe/server';
 import { BarbershopStripeService } from '@/services/billing/barbershop-stripe.service';
 import { BillingError, type SubscriptionRecord } from '@/types/stripe';
 import { billingErrorResponse } from '@/services/billing/http';
+import { getBarbershopPlanFeatures } from '@/lib/billing/runtime-plan-features';
 import { PaymentModeService } from '@/services/billing/payment-mode.service';
 import { assertStripeBillingAvailableForUser } from '@/services/billing/payment-mode.service';
 

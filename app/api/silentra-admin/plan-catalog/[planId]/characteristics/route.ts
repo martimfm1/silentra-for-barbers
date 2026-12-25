@@ -27,7 +27,14 @@ async function PUT__unobserved(
       return json({ error: 'Lista de características inválida.' }, 400);
     if (body.items.length > 40) return json({ error: 'Podes adicionar até 40 características por plano.' }, 400);
 
-    const items = body.items.map((item: unknown, index: number) => {
+    type CharacteristicInput = {
+      label: string;
+      description: string;
+      feature_key: string | null;
+      included: boolean;
+      display_order: number;
+    };
+    const items: Array<CharacteristicInput | null> = body.items.map((item: unknown, index: number): CharacteristicInput | null => {
       if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
       const value = item as Record<string, unknown>;
       return {
@@ -40,7 +47,7 @@ async function PUT__unobserved(
         display_order: Number.isInteger(value.displayOrder) ? Number(value.displayOrder) : index * 10,
       };
     });
-    if (items.some((item) => !item || item.label.length < 2 || item.label.length > 120 || item.description.length > 500 || item.display_order < 0 || item.display_order > 10000))
+    if (items.some((item: CharacteristicInput | null) => !item || item.label.length < 2 || item.label.length > 120 || item.description.length > 500 || item.display_order < 0 || item.display_order > 10000))
       return json({ error: 'Revê os nomes, descrições e ordem das características.' }, 400);
 
     const { data, error } = await admin.rpc('platform_admin_replace_plan_characteristics', {
