@@ -256,30 +256,30 @@ export function LocalizedHomepage({
   const slots = ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30'];
 
   return (
-    <main className="relative mt-24 min-w-0 overflow-hidden">
-      <section className="mx-auto w-full max-w-7xl px-4 pb-16 pt-6 sm:px-6 sm:pb-20 lg:px-8 lg:pb-24 lg:pt-12">
-        <div className="grid min-w-0 items-center gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-14">
+    <main className="relative mt-24 min-w-0 overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <section className="mx-auto w-full max-w-7xl px-4 pb-20 pt-10 sm:px-6 sm:pb-24 lg:px-8 lg:pb-28 lg:pt-16">
+        <div className="grid min-w-0 items-center gap-12 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:gap-16">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-zinc-300">
-              <Sparkles className="size-3.5 text-emerald-300" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--color-primary)_24%,transparent)] bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)] px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--color-light)]">
+              <Sparkles className="size-3.5 text-[var(--color-primary)]" />
               {copy.eyebrow}
             </div>
-            <h1 className="mt-6 max-w-2xl text-[2.75rem] font-semibold leading-[0.98] tracking-[-0.06em] text-white sm:text-6xl lg:text-[4.75rem]">
+            <h1 className="mt-7 max-w-2xl text-[2.7rem] font-semibold leading-[0.99] tracking-[-0.065em] text-[var(--text-primary)] sm:text-6xl lg:text-[4.65rem]">
               {copy.heroTitle}
             </h1>
-            <p className="mt-6 max-w-[34rem] text-[15px] leading-7 text-zinc-400 sm:text-lg">
+            <p className="mt-6 max-w-[34rem] text-[15px] leading-7 text-[var(--text-secondary)] sm:text-lg">
               {copy.heroText}
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-              <span className="font-semibold tabular-nums text-white">
+              <span className="font-semibold tabular-nums text-[var(--text-primary)]">
                 {pt ? 'Pro · 9,90 €/mês' : 'Pro · €9.90/month'}
               </span>
               <span className="text-zinc-600">·</span>
-              <span className="text-zinc-300">
+              <span className="text-[var(--text-secondary)]">
                 {pt ? 'Até 5 barbeiros' : 'Up to 5 barbers'}
               </span>
               <span className="text-zinc-600">·</span>
-              <span className="text-emerald-200">
+              <span className="text-[var(--color-light)]">
                 {pt ? 'Sem comissão por marcação' : 'No booking commission'}
               </span>
             </div>
@@ -288,7 +288,7 @@ export function LocalizedHomepage({
                 href="/registo"
                 ctaId="homepage_start_free_hero"
                 ctaLocation="homepage_hero"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-zinc-950 transition-all duration-100 ease-out hover:-translate-y-0.5 hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 motion-reduce:transform-none motion-reduce:transition-none"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] px-5 text-sm font-semibold text-[var(--bg-canvas)] shadow-[0_8px_24px_color-mix(in_srgb,var(--color-primary)_18%,transparent)] transition-all duration-150 ease-out hover:-translate-y-0.5 hover:bg-[var(--color-light)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] motion-reduce:transform-none motion-reduce:transition-none"
               >
                 {copy.barberCta}
                 <ArrowRight className="size-4" />
@@ -297,14 +297,14 @@ export function LocalizedHomepage({
                 href="https://wa.me/351965671355?text=Ol%C3%A1%2C%20gostava%20de%20saber%20mais%20sobre%20a%20Silentra%20for%20Barbers."
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-emerald-400/25 bg-emerald-400/10 px-5 text-sm font-semibold text-emerald-200 transition-colors duration-100 ease-out hover:bg-emerald-400/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 motion-reduce:transition-none"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[color-mix(in_srgb,var(--color-accent)_38%,transparent)] bg-[color-mix(in_srgb,var(--color-accent)_10%,transparent)] px-5 text-sm font-semibold text-[var(--color-accent)] transition-colors duration-150 ease-out hover:bg-[color-mix(in_srgb,var(--color-accent)_16%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] motion-reduce:transition-none"
               >
                 <MessageCircle className="size-4" />
                 {pt ? 'Falar no WhatsApp' : 'Talk on WhatsApp'}
               </a>
               <Link
                 href="#howitworks"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-5 text-sm font-semibold text-zinc-100 transition-colors duration-100 ease-out hover:border-white/20 hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 motion-reduce:transition-none"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.035] px-5 text-sm font-semibold text-[var(--text-primary)] transition-colors duration-150 ease-out hover:border-white/20 hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] motion-reduce:transition-none"
               >
                 {copy.customerCta}
                 <ChevronRight className="size-4" />
@@ -326,9 +326,9 @@ export function LocalizedHomepage({
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
             className="relative"
           >
-            <div className="absolute -inset-12 bg-emerald-400/[0.035] blur-3xl" />
-            <div className="silentra-gradient-panel relative overflow-hidden rounded-[1.6rem] p-2 backdrop-blur-xl sm:p-3">
-              <div className="rounded-[1.2rem] border border-white/[0.08] bg-black/25 p-4 sm:p-6 lg:p-7">
+            <div className="absolute -inset-10 rounded-full bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)] blur-3xl" aria-hidden="true" />
+            <div className="silentra-gradient-panel relative overflow-hidden rounded-[1.75rem] border border-white/[0.10] bg-[var(--bg-surface)] p-2 shadow-[0_28px_90px_rgb(0_0_0_/_0.32)] sm:p-3">
+              <div className="rounded-[1.3rem] border border-white/[0.08] bg-[var(--bg-canvas)]/80 p-4 sm:p-6 lg:p-7">
                 <div className="flex items-start justify-between gap-4 border-b border-white/8 pb-5">
                   <div>
                     <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-zinc-500">
@@ -400,7 +400,7 @@ export function LocalizedHomepage({
                   </div>
                   <Link
                     href="/registo"
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-zinc-950"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] px-4 text-sm font-semibold text-[var(--bg-canvas)]"
                   >
                     {copy.book}
                     <ArrowRight className="size-4" />
@@ -438,7 +438,7 @@ export function LocalizedHomepage({
           ].map(({ title, text, icon: Icon }) => (
             <article
               key={title}
-              className="silentra-section-block flex h-full items-start gap-4 bg-white/[0.02] p-5 sm:p-6"
+              className="silentra-section-block flex h-full items-start gap-4 bg-[var(--bg-surface)] p-5 sm:p-6"
             >
               <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-300/15 bg-emerald-300/[0.07] text-emerald-200">
                 <Icon className="size-5" />
