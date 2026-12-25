@@ -63,10 +63,10 @@ export default function ResetPasswordPage() {
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              className="w-full border border-[#9AF2C7]/15 bg-[#191919] shadow-2xl backdrop-blur-none rounded-2xl overflow-hidden"
+              className="w-full border border-white/10 bg-[#191919] rounded-2xl overflow-hidden"
             >
               <CardHeader className="gap-2 pb-2 px-6 pt-6">
-                <Badge className="w-fit rounded-full border border-[#9AF2C7]/15 bg-white/[0.04] px-3 py-1 text-[10px] text-[#A8B9AF]">
+                <Badge className="w-fit rounded-full border border-[#9AF2C7]/15 bg-[#202020] px-3 py-1 text-[10px] text-zinc-400">
                   {t('auth.resetPasswordNewTitle')}
                 </Badge>
                 <CardTitle className="font-heading text-xl text-[#F1F7F3] tracking-tight">
@@ -115,7 +115,7 @@ export default function ResetPasswordPage() {
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             placeholder="••••••••••••"
-                            className="h-12 text-base sm:text-xs border-[#9AF2C7]/15 bg-white/[0.04] pl-10 pr-12 text-[#F1F7F3] focus-visible:ring-[#36E6A0]/25 rounded-xl"
+                            className="h-12 text-base sm:text-xs border-[#9AF2C7]/15 bg-[#202020] pl-10 pr-12 text-[#F1F7F3] focus-visible:ring-[#36E6A0]/25 rounded-xl"
                           />
                           <button
                             type="button"
@@ -146,7 +146,7 @@ export default function ResetPasswordPage() {
                     }
                     type="submit"
                     disabled={isSubmitting || password.length < 12}
-                    className="h-12 w-full rounded-full bg-[#36E6A0] text-xs font-bold text-[#101010] hover:bg-[#9AF2C7] transition-all shadow-md mt-1"
+                    className="h-12 w-full rounded-full bg-[#36E6A0] text-xs font-bold text-[#101010] hover:bg-[#9AF2C7] transition-all mt-1"
                   >
                     {isSubmitting ? (
                       <Spinner className="size-4 text-[#101010]" />

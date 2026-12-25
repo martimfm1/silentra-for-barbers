@@ -119,13 +119,13 @@ export default function LoginPage() {
 
           <section className="mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 items-center gap-8 px-4 pb-8 pt-5 sm:px-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-20 lg:px-8 lg:py-12">
             <div className="order-1 w-full max-w-[500px] justify-self-center lg:justify-self-start">
-              <Card className="w-full gap-0 rounded-2xl border-[rgba(154,242,199,0.14)] bg-[#191919] py-0 text-[#F1F7F3] shadow-[0_24px_70px_rgba(0,0,0,0.28)] backdrop-blur-none transition-none hover:translate-y-0 hover:border-[rgba(154,242,199,0.14)] hover:bg-[#191919] hover:shadow-[0_24px_70px_rgba(0,0,0,0.28)]">
+              <Card className="w-full gap-0 rounded-2xl border-[rgba(154,242,199,0.14)] bg-[#191919] py-0 text-[#F1F7F3] transition-none hover:translate-y-0 hover:border-[rgba(154,242,199,0.14)] hover:bg-[#191919] hover:">
                 <CardHeader className="space-y-5 p-5 sm:p-7">
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#36E6A0]">
                       {t('auth.reservedArea')}
                     </p>
-                    <span className="inline-flex items-center gap-2 text-sm text-[#A8B9AF]">
+                    <span className="inline-flex items-center gap-2 text-sm text-zinc-400">
                       <span
                         aria-hidden="true"
                         className="size-2 rounded-full bg-[#36E6A0]"
@@ -146,8 +146,8 @@ export default function LoginPage() {
                       onClick={() => switchTab('login')}
                       className={
                         activeTab === 'login'
-                          ? 'min-h-12 rounded-[10px] bg-[#36E6A0] px-4 text-base font-semibold text-[#101010] shadow-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#36E6A0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010]'
-                          : 'min-h-12 rounded-[10px] px-4 text-base font-semibold text-[#A8B9AF] outline-none transition-colors hover:bg-white/[0.06] hover:text-[#F1F7F3] focus-visible:ring-2 focus-visible:ring-[#36E6A0]'
+                          ? 'min-h-12 rounded-[10px] bg-[#36E6A0] px-4 text-base font-semibold text-[#101010] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#36E6A0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010]'
+                          : 'min-h-12 rounded-[10px] px-4 text-base font-semibold text-[#A8B9AF] outline-none transition-colors hover:bg-[#292929] hover:text-[#F1F7F3] focus-visible:ring-2 focus-visible:ring-[#36E6A0]'
                       }
                     >
                       {t('auth.loginTab')}
@@ -159,8 +159,8 @@ export default function LoginPage() {
                       onClick={() => switchTab('register')}
                       className={
                         activeTab === 'register'
-                          ? 'min-h-12 rounded-[10px] bg-[#36E6A0] px-4 text-base font-semibold text-[#101010] shadow-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#36E6A0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010]'
-                          : 'min-h-12 rounded-[10px] px-4 text-base font-semibold text-[#A8B9AF] outline-none transition-colors hover:bg-white/[0.06] hover:text-[#F1F7F3] focus-visible:ring-2 focus-visible:ring-[#36E6A0]'
+                          ? 'min-h-12 rounded-[10px] bg-[#36E6A0] px-4 text-base font-semibold text-[#101010] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#36E6A0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010]'
+                          : 'min-h-12 rounded-[10px] px-4 text-base font-semibold text-[#A8B9AF] outline-none transition-colors hover:bg-[#292929] hover:text-[#F1F7F3] focus-visible:ring-2 focus-visible:ring-[#36E6A0]'
                       }
                     >
                       {t('auth.registerTab')}
@@ -221,7 +221,7 @@ export default function LoginPage() {
                           <button
                             type="button"
                             onClick={() => switchTab('register')}
-                            className="inline-flex min-h-11 items-center rounded-[10px] border border-white/15 bg-white/[0.06] px-4 text-base font-semibold text-[#F1F7F3] transition-colors hover:bg-white/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36E6A0]"
+                            className="inline-flex min-h-11 items-center rounded-[10px] border border-white/15 bg-[#292929] px-4 text-base font-semibold text-[#F1F7F3] transition-colors hover:bg-white/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36E6A0]"
                           >
                             {t('auth.registerTab')}
                           </button>
@@ -433,7 +433,7 @@ export default function LoginPage() {
                             },
                           })
                         }
-                        className="!h-12 !min-h-12 w-full rounded-[10px] border-[rgba(154,242,199,0.14)] bg-transparent text-base font-semibold text-[#F1F7F3] backdrop-blur-none transition-colors hover:translate-y-0 hover:border-[#9AF2C7] hover:bg-white/[0.05] hover:text-[#F1F7F3] focus-visible:ring-2 focus-visible:ring-[#36E6A0]"
+                        className="!h-12 !min-h-12 w-full rounded-[10px] border-[rgba(154,242,199,0.14)] bg-transparent text-base font-semibold text-[#F1F7F3] transition-colors hover:translate-y-0 hover:border-[#9AF2C7] hover:bg-[#202020] hover:text-[#F1F7F3] focus-visible:ring-2 focus-visible:ring-[#36E6A0]"
                       >
                         {isSubmitting ? (
                           <Spinner className="mr-2 size-4" />

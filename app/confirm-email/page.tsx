@@ -79,9 +79,9 @@ export default function ConfirmEmailPage() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full max-w-[460px] border border-[#9AF2C7]/15 bg-[#191919] p-6 sm:p-8 shadow-2xl shadow-black/80 backdrop-blur-none rounded-2xl text-center"
+              className="w-full max-w-[460px] border border-white/10 bg-[#191919] p-6 sm:p-8 shadow-black/80 rounded-2xl text-center"
             >
-              <div className="mx-auto mb-6 flex size-14 items-center justify-center rounded-2xl border border-[#9AF2C7]/15 bg-white/[0.04] shadow-inner text-[#F1F7F3]">
+              <div className="mx-auto mb-6 flex size-14 items-center justify-center rounded-2xl border border-[#9AF2C7]/15 bg-[#202020] shadow-inner text-[#F1F7F3]">
                 <Mail className="size-7" />
               </div>
 
@@ -89,12 +89,12 @@ export default function ConfirmEmailPage() {
                 {t('auth.confirmEmailTitle')}
               </h1>
 
-              <p className="mt-3 text-sm text-[#A8B9AF] leading-relaxed">
+              <p className="mt-3 text-sm text-zinc-400 leading-relaxed">
                 {t('auth.confirmEmailSubtitle')}
               </p>
 
               {email && (
-                <div className="mt-2 inline-block max-w-full break-all rounded-lg border border-[#9AF2C7]/15 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-[#F1F7F3]">
+                <div className="mt-2 inline-block max-w-full break-all rounded-lg border border-[#9AF2C7]/15 bg-[#202020] px-3 py-1.5 text-xs font-semibold text-[#F1F7F3]">
                   {email}
                 </div>
               )}
@@ -138,7 +138,7 @@ export default function ConfirmEmailPage() {
                   onClick={handleResendEmail}
                   disabled={isResending || !email}
                   variant="outline"
-                  className="h-11 w-full rounded-full border-[#9AF2C7]/15 bg-white/[0.04] text-xs font-semibold text-[#F1F7F3] hover:bg-[#9AF2C7]/[0.08] hover:text-[#101010] transition-all"
+                  className="h-11 w-full rounded-full border-[#9AF2C7]/15 bg-[#202020] text-xs font-semibold text-[#F1F7F3] hover:bg-[#9AF2C7]/[0.08] hover:text-[#101010] transition-all"
                 >
                   {isResending ? (
                     <RefreshCw
@@ -156,7 +156,7 @@ export default function ConfirmEmailPage() {
                 <Link href="/login" className="w-full">
                   <Button
                     type="button"
-                    className="h-11 w-full rounded-full bg-[#36E6A0] text-xs font-bold text-[#101010] hover:bg-[#9AF2C7] transition-all shadow-md"
+                    className="h-11 w-full rounded-full bg-[#36E6A0] text-xs font-bold text-[#101010] hover:bg-[#9AF2C7] transition-all"
                   >
                     <span className="flex items-center justify-center gap-2">
                       <ArrowLeft className="size-4" aria-hidden="true" />{' '}

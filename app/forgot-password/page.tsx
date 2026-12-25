@@ -81,11 +81,11 @@ export default function ForgotPasswordPage() {
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                className="w-full border border-[#9AF2C7]/15 bg-[#191919] shadow-2xl shadow-black/80 backdrop-blur-none rounded-2xl focus-within:border-[#9AF2C7]/25 transition-colors"
+                className="w-full border border-white/10 bg-[#191919] shadow-black/80 rounded-2xl focus-within:border-white/15 transition-colors"
               >
                 <CardHeader className="gap-2 pb-2 px-5 sm:px-6 pt-6 sm:pt-7">
                   <div className="flex justify-start">
-                    <Badge className="rounded-full border border-[#9AF2C7]/15 bg-white/[0.04] px-3 py-1 text-[10px] text-[#A8B9AF] select-none">
+                    <Badge className="rounded-full border border-[#9AF2C7]/15 bg-[#202020] px-3 py-1 text-[10px] text-zinc-400 select-none">
                       {t('auth.accountSecurity')}
                     </Badge>
                   </div>
@@ -158,7 +158,7 @@ export default function ForgotPasswordPage() {
                                   aria-describedby={emailHintId}
                                   onChange={(e) => setEmail(e.target.value)}
                                   placeholder="ola@barbearia.pt"
-                                  className="h-11 text-base sm:text-xs border-[#9AF2C7]/15 bg-white/[0.04] pl-10 pr-10 text-[#F1F7F3] placeholder:text-[#F1F7F3]0 focus-visible:border-[#36E6A0] focus-visible:ring-2 focus-visible:ring-[#36E6A0]/25 transition-all rounded-xl"
+                                  className="h-11 text-base sm:text-xs border-[#9AF2C7]/15 bg-[#202020] pl-10 pr-10 text-[#F1F7F3] placeholder:text-[#F1F7F3]0 focus-visible:border-[#36E6A0] focus-visible:ring-2 focus-visible:ring-[#36E6A0]/25 transition-all rounded-xl"
                                 />
                                 <Tooltip>
                                   <TooltipTrigger asChild>
@@ -196,7 +196,7 @@ export default function ForgotPasswordPage() {
                           disabled={
                             isSubmitting || !email.trim() || !captchaToken
                           }
-                          className="h-11 w-full rounded-full bg-[#36E6A0] text-xs font-bold text-[#101010] hover:bg-[#9AF2C7] active:scale-[0.98] transition-all shadow-md mt-1 focus-visible:ring-2 focus-visible:ring-[#36E6A0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010] disabled:opacity-30 disabled:pointer-events-none"
+                          className="h-11 w-full rounded-full bg-[#36E6A0] text-xs font-bold text-[#101010] hover:bg-[#9AF2C7] active:scale-[0.98] transition-all mt-1 focus-visible:ring-2 focus-visible:ring-[#36E6A0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010] disabled:opacity-30 disabled:pointer-events-none"
                         >
                           {isSubmitting ? (
                             <Spinner className="size-4 text-[#101010]" />
@@ -237,7 +237,7 @@ export default function ForgotPasswordPage() {
                             type="button"
                             onClick={() => setIsSent(false)}
                             variant="outline"
-                            className="h-11 w-full rounded-full border-[#9AF2C7]/15 bg-white/[0.04] text-xs font-semibold text-[#F1F7F3] hover:bg-[#9AF2C7]/[0.08] hover:text-[#101010] transition-all"
+                            className="h-11 w-full rounded-full border-[#9AF2C7]/15 bg-[#202020] text-xs font-semibold text-[#F1F7F3] hover:bg-[#9AF2C7]/[0.08] hover:text-[#101010] transition-all"
                           >
                             Tentar novamente
                           </Button>
