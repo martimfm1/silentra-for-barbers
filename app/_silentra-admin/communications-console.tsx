@@ -248,7 +248,7 @@ export default function CommunicationsConsole() {
           <button
             type="button"
             onClick={() => void load()}
-            className="ml-auto inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#202020] text-zinc-300 hover:bg-[#292929]"
+            className="ml-auto inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#202020] text-zinc-300 hover:bg-[#292929]"
             aria-label="Atualizar"
           >
             <RefreshCw className="size-4" />
@@ -264,7 +264,7 @@ export default function CommunicationsConsole() {
             setError(null);
             setNotice(null);
           }}
-          className={`inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-xs font-semibold transition ${mode === 'announcements' ? 'bg-[#292929] text-white' : 'text-zinc-400 hover:text-zinc-200'}`}
+          className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-xs font-semibold transition ${mode === 'announcements' ? 'bg-[#292929] text-white' : 'text-zinc-400 hover:text-zinc-200'}`}
         >
           <BellRing className="size-4" /> Comunicados
         </button>
@@ -275,7 +275,7 @@ export default function CommunicationsConsole() {
             setError(null);
             setNotice(null);
           }}
-          className={`inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-xs font-semibold transition ${mode === 'emails' ? 'bg-[#292929] text-white' : 'text-zinc-400 hover:text-zinc-200'}`}
+          className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-xs font-semibold transition ${mode === 'emails' ? 'bg-[#292929] text-white' : 'text-zinc-400 hover:text-zinc-200'}`}
         >
           <Mail className="size-4" /> Testar emails
         </button>
@@ -397,7 +397,7 @@ export default function CommunicationsConsole() {
                   value={shopSearch}
                   onChange={(event) => setShopSearch(event.target.value)}
                   placeholder="Pesquisar barbearias…"
-                  className="h-10 w-full rounded-xl border border-white/10 bg-[#101010] px-3 text-xs text-white outline-none placeholder:text-zinc-400"
+                  className="h-11 w-full rounded-xl border border-white/10 bg-[#101010] px-3 text-xs text-white outline-none placeholder:text-zinc-400"
                 />
                 <div className="flex items-center justify-between text-[11px] text-zinc-400">
                   <span>{selectedShopIds.length}/200 selecionadas</span>
