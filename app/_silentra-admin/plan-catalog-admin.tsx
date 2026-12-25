@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { Archive, Check, ChevronDown, Plus, Save, Sparkles, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Archive, Plus, Save, X } from 'lucide-react';
 
 type Tier = 'free' | 'pro' | 'enterprise';
 type PricingMode = 'free' | 'manual' | 'quote';
@@ -93,7 +93,7 @@ export default function PlanCatalogAdmin() {
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
     try {
       const response = await fetch('/api/silentra-admin/plan-catalog', { cache: 'no-store' });
@@ -114,11 +114,14 @@ export default function PlanCatalogAdmin() {
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { void load(); }, [load]);
 
-  const selectedPlan = catalog?.plans.find((plan) => plan.id === selectedPlanId) ?? null;
+  const selectedPlan = useMemo(
+    () => catalog?.plans.find((plan) => plan.id === selectedPlanId) ?? null,
+    [catalog, selectedPlanId],
+  );
 
   useEffect(() => {
     if (!catalog || !selectedPlan) {
