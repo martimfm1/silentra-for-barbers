@@ -387,7 +387,7 @@ export default function EquipaPage() {
 
         <section className="grid gap-3 sm:grid-cols-3">
           <div className="rounded-2xl border border-white/10 bg-[#191919] p-4">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-zinc-500">
+            <p className="text-[11px] uppercase tracking-[0.18em] text-zinc-400">
               {t('teamPage.teamSeats')}
             </p>
             <p className="mt-2 text-2xl font-semibold text-white">
@@ -397,29 +397,29 @@ export default function EquipaPage() {
                   : `${currentTeamSeats.used} / ${currentTeamSeats.limit}`
                 : '—'}
             </p>
-            <p className="mt-1 text-xs text-zinc-500">
+            <p className="mt-1 text-xs text-zinc-400">
               {t('teamPage.seatDescription')}
             </p>
           </div>
           <div className="rounded-2xl border border-white/10 bg-[#191919] p-4">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-zinc-500">
+            <p className="text-[11px] uppercase tracking-[0.18em] text-zinc-400">
               {t('teamPage.barberProfiles')}
             </p>
             <p className="mt-2 text-2xl font-semibold text-white">
               {hasCurrentProfessionals ? professionals.length : '—'}
             </p>
-            <p className="mt-1 text-xs text-zinc-500">
+            <p className="mt-1 text-xs text-zinc-400">
               {t('teamPage.activeProfilesHint')}
             </p>
           </div>
           <div className="rounded-2xl border border-white/10 bg-[#191919] p-4">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-zinc-500">
+            <p className="text-[11px] uppercase tracking-[0.18em] text-zinc-400">
               {t('teamPage.plan')}
             </p>
             <p className="mt-2 text-2xl font-semibold capitalize text-white">
               {plan}
             </p>
-            <p className="mt-1 text-xs text-zinc-500">
+            <p className="mt-1 text-xs text-zinc-400">
               Define o limite de lugares de equipa e perfis de barbeiro.
             </p>
           </div>
@@ -487,7 +487,7 @@ export default function EquipaPage() {
                     <p className="text-sm font-semibold text-zinc-100">
                       {t('teamPage.teamLimitReached')}
                     </p>
-                    <p className="mt-1 text-xs leading-5 text-zinc-500">
+                    <p className="mt-1 text-xs leading-5 text-zinc-400">
                       {t('teamPage.limitReachedDescription')}
                     </p>
                   </div>
@@ -586,7 +586,7 @@ export default function EquipaPage() {
                       <input
                         id="edit-professional-name"
                         required
-                        className="min-h-11 rounded-lg border border-white/10 bg-white/5 p-2.5 text-sm outline-none focus:border-purple-500/50"
+                        className="min-h-11 rounded-lg border border-white/10 bg-[#202020] p-2.5 text-sm outline-none focus:border-emerald-400/50"
                         value={editingProfessional.name}
                         onChange={(e) =>
                           setEditingProfessional({
@@ -615,7 +615,7 @@ export default function EquipaPage() {
                         <div className="min-w-0 flex-1">
                           <label
                             htmlFor="edit-professional-photo"
-                            className={`inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-white/10 bg-white/[0.06] px-3 text-xs font-semibold text-white transition hover:bg-white/[0.1] ${uploadingProfessionalPhoto ? 'pointer-events-none opacity-60' : ''}`}
+                            className={`inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-white/10 bg-[#202020] px-3 text-xs font-semibold text-white transition hover:bg-[#292929] ${uploadingProfessionalPhoto ? 'pointer-events-none opacity-60' : ''}`}
                           >
                             {uploadingProfessionalPhoto
                               ? t('teamPage.uploadingPhoto')
@@ -659,7 +659,7 @@ export default function EquipaPage() {
                               setUploadingProfessionalPhoto(false);
                             }}
                           />
-                          <p className="mt-2 text-[11px] leading-5 text-zinc-500">
+                          <p className="mt-2 text-[11px] leading-5 text-zinc-400">
                             {t('teamPage.photoHint')}
                           </p>
                         </div>
@@ -679,7 +679,7 @@ export default function EquipaPage() {
                         min="0"
                         max="100"
                         readOnly={isFreePlan}
-                        className="min-h-11 rounded-lg border border-white/10 bg-white/5 p-2.5 text-sm outline-none focus:border-purple-500/50 disabled:opacity-60"
+                        className="min-h-11 rounded-lg border border-white/10 bg-[#202020] p-2.5 text-sm outline-none focus:border-emerald-400/50 disabled:opacity-60"
                         value={
                           isFreePlan
                             ? 100
@@ -694,7 +694,7 @@ export default function EquipaPage() {
                         }
                       />
                       {isFreePlan && (
-                        <p className="text-xs text-zinc-500">
+                        <p className="text-xs text-zinc-400">
                           {t('teamPage.freeCommissionHint')}
                         </p>
                       )}
@@ -708,7 +708,7 @@ export default function EquipaPage() {
                       </label>
                       <select
                         id="edit-professional-buffer"
-                        className="min-h-11 rounded-lg border border-white/10 bg-zinc-900 p-2.5 text-sm text-white outline-none focus:border-purple-500/50"
+                        className="min-h-11 rounded-lg border border-white/10 bg-zinc-900 p-2.5 text-sm text-white outline-none focus:border-emerald-400/50"
                         value={
                           editingProfessional.buffer_minutes == null
                             ? ''
@@ -733,7 +733,7 @@ export default function EquipaPage() {
                           ),
                         )}
                       </select>
-                      <p className="text-xs leading-5 text-zinc-500">
+                      <p className="text-xs leading-5 text-zinc-400">
                         {t('teamPage.bufferHint')}
                       </p>
                     </div>

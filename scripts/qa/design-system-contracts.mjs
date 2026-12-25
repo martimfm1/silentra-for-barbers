@@ -18,6 +18,10 @@ const layout = read('app/layout.tsx');
 const home = read('app/page.tsx');
 const dashboardContent = read('app/dashboard/dashboard-content.tsx');
 const professionalsCard = read('app/dashboard/_components/cards/ProfessionalsListCard.tsx');
+const dashboardTeam = read('app/dashboard/equipa/page.tsx');
+const dashboardServices = read('app/dashboard/servicos/page.tsx');
+const dashboardBilling = read('app/dashboard/billing/page.tsx');
+const dashboardTopBar = read('app/dashboard/_components/DashboardTopBar.tsx');
 const settingsPage = read('app/dashboard/settings/settings-page.tsx');
 const onboarding = read('app/onboarding/page.tsx');
 const enterpriseOnboarding = read('app/dashboard/enterprise/onboarding/page.tsx');
@@ -49,6 +53,9 @@ assert.ok(!home.includes('backgroundImage:'), 'Homepage canvas must not add colo
 assert.ok(dashboardContent.includes('background: var(--bg-surface) !important;'));
 assert.doesNotMatch(dashboardContent, /background:\s*linear-gradient/);
 assert.doesNotMatch(professionalsCard, /text-zinc-900|text-zinc-600|text-zinc-700|bg-white|border-zinc-200/);
+for (const [name, source] of [['team', dashboardTeam], ['services', dashboardServices], ['billing', dashboardBilling], ['top bar', dashboardTopBar]]) {
+  assert.doesNotMatch(source, /text-zinc-500|text-zinc-600/, `${name} still contains low-contrast secondary text`);
+}
 assert.ok(!dashboardContent.includes('backdrop-filter: blur'), 'Dashboard surfaces must remain solid, not glassy');
 assert.ok(globalCss.includes('-apple-system'));
 assert.ok(globalCss.includes('BlinkMacSystemFont'));

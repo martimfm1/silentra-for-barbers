@@ -459,7 +459,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
         <style dangerouslySetInnerHTML={{ __html: dashboardSurfaceStyles }} />
         <a
           href="#dashboard-main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-zinc-950 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-[#36E6A0] focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-[#101010] focus:outline-none focus:ring-2 focus:ring-emerald-400"
         >
           {t('common.skipToMain')}
         </a>

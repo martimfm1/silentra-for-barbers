@@ -73,7 +73,7 @@ export function DashboardTopBar() {
                 <Home className="size-4" aria-hidden="true" />
               </Link>
               <ChevronRight
-                className="size-4 shrink-0 text-zinc-600"
+                className="size-4 shrink-0 text-zinc-400"
                 aria-hidden="true"
               />
             </>

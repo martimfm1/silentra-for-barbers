@@ -311,7 +311,7 @@ function EditServiceDialog({
               {t('servicesPage.price')}
             </label>
             <div className="relative">
-              <Euro className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500" />
+              <Euro className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
               <Input
                 id="edit-service-price"
                 required
@@ -339,7 +339,7 @@ function EditServiceDialog({
               {t('servicesPage.duration')}
             </label>
             <div className="relative">
-              <Clock3 className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500" />
+              <Clock3 className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
               <Input
                 id="edit-service-duration"
                 required
@@ -355,7 +355,7 @@ function EditServiceDialog({
                   })
                 }
               />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-500">
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400">
                 min
               </span>
             </div>
@@ -371,7 +371,7 @@ function EditServiceDialog({
                 : 'Buffer after service'}
             </label>
             <div className="relative">
-              <Clock3 className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500" />
+              <Clock3 className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
               <Input
                 id="edit-service-buffer"
                 disabled={loadingService}
@@ -389,11 +389,11 @@ function EditServiceDialog({
                   })
                 }
               />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-500">
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400">
                 min
               </span>
             </div>
-            <p className="text-[11px] text-zinc-500">
+            <p className="text-[11px] text-zinc-400">
               {locale === 'pt'
                 ? 'Tempo adicional reservado depois da marcação.'
                 : 'Extra time reserved after the appointment.'}
@@ -424,7 +424,7 @@ function EditServiceDialog({
                     ? 'Exigir pré-pagamento neste serviço'
                     : 'Require prepayment for this service'}
                 </span>
-                <span className="mt-1 block text-xs leading-5 text-zinc-500">
+                <span className="mt-1 block text-xs leading-5 text-zinc-400">
                   {locale === 'pt'
                     ? 'O cliente terá de enviar o pagamento MB WAY antes de a marcação ser confirmada.'
                     : 'The customer must submit the MB WAY payment before the appointment is confirmed.'}
@@ -528,7 +528,7 @@ function EditServiceDialog({
                     </label>
                   )}
                 </div>
-                <p className="text-[11px] leading-5 text-zinc-500">
+                <p className="text-[11px] leading-5 text-zinc-400">
                   {locale === 'pt'
                     ? 'Clientes recorrentes são clientes com pelo menos uma marcação concluída nesta barbearia. A regra só é aplicada quando o MB WAY está ativo e disponível no plano da barbearia.'
                     : 'Returning customers have at least one completed appointment at this barbershop. The rule only applies when MB WAY is enabled and available on the shop plan.'}

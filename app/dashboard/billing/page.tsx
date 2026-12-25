@@ -73,7 +73,7 @@ export default function BillingPage() {
               />{' '}
               {t('billingPage.receipts')}
             </p>
-            <p className="mt-1 text-xs leading-5 text-zinc-500">
+            <p className="mt-1 text-xs leading-5 text-zinc-400">
               {t('billingPage.receiptsDescription')}
             </p>
           </div>
@@ -85,7 +85,7 @@ export default function BillingPage() {
               />{' '}
               {t('billingPage.simpleManagement')}
             </p>
-            <p className="mt-1 text-xs leading-5 text-zinc-500">
+            <p className="mt-1 text-xs leading-5 text-zinc-400">
               {t('billingPage.managementDescription')}
             </p>
           </div>
