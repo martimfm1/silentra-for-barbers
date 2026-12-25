@@ -74,7 +74,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <TooltipProvider delayDuration={300}>
-      <main className="min-h-dvh w-full bg-[#0E1110] text-[#F1F7F3] flex flex-col antialiased selection:bg-[#36E6A0] selection:text-[#0E1110]">
+      <main className="min-h-dvh w-full bg-[#101010] text-[#F1F7F3] flex flex-col antialiased selection:bg-[#36E6A0] selection:text-[#101010]">
         <StarfieldBackground>
           <div className="flex flex-col min-h-dvh w-full">
             <SiteNavbar />
@@ -83,7 +83,7 @@ export default function ForgotPasswordPage() {
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                className="w-full border border-[#9AF2C7]/15 bg-[#151D18] shadow-2xl shadow-black/80 backdrop-blur-none rounded-2xl focus-within:border-[#9AF2C7]/25 transition-colors"
+                className="w-full border border-[#9AF2C7]/15 bg-[#191919] shadow-2xl shadow-black/80 backdrop-blur-none rounded-2xl focus-within:border-[#9AF2C7]/25 transition-colors"
               >
                 <CardHeader className="gap-2 pb-2 px-5 sm:px-6 pt-6 sm:pt-7">
                   <div className="flex justify-start">
@@ -198,10 +198,10 @@ export default function ForgotPasswordPage() {
                           disabled={
                             isSubmitting || !email.trim() || !captchaToken
                           }
-                          className="h-11 w-full rounded-full bg-[#36E6A0] text-xs font-bold text-[#0E1110] hover:bg-[#9AF2C7] active:scale-[0.98] transition-all shadow-md mt-1 focus-visible:ring-2 focus-visible:ring-[#36E6A0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0E1110] disabled:opacity-30 disabled:pointer-events-none"
+                          className="h-11 w-full rounded-full bg-[#36E6A0] text-xs font-bold text-[#101010] hover:bg-[#9AF2C7] active:scale-[0.98] transition-all shadow-md mt-1 focus-visible:ring-2 focus-visible:ring-[#36E6A0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010] disabled:opacity-30 disabled:pointer-events-none"
                         >
                           {isSubmitting ? (
-                            <Spinner className="size-4 text-[#0E1110]" />
+                            <Spinner className="size-4 text-[#101010]" />
                           ) : (
                             <span className="flex items-center justify-center gap-2">
                               {t('auth.sendResetLink')}{' '}
@@ -239,7 +239,7 @@ export default function ForgotPasswordPage() {
                             type="button"
                             onClick={() => setIsSent(false)}
                             variant="outline"
-                            className="h-11 w-full rounded-full border-[#9AF2C7]/15 bg-white/[0.04] text-xs font-semibold text-[#F1F7F3] hover:bg-[#9AF2C7]/[0.08] hover:text-[#0E1110] transition-all"
+                            className="h-11 w-full rounded-full border-[#9AF2C7]/15 bg-white/[0.04] text-xs font-semibold text-[#F1F7F3] hover:bg-[#9AF2C7]/[0.08] hover:text-[#101010] transition-all"
                           >
                             Tentar novamente
                           </Button>
