@@ -320,7 +320,7 @@ export function PricingCard({
     <>
       <div
         id={tier}
-        className={`relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border p-6 transition-[border-color,background-color,box-shadow,transform] duration-200 sm:p-7 ${isActivePaidPlan ? 'border-emerald-500/60 bg-[#191919] ring-1 ring-emerald-500/30' : popular ? 'border-emerald-500/40 bg-[#191919] ring-1 ring-emerald-500/10' : 'border-white/10 bg-[#191919] hover:border-white/20'}`}
+        className={`relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border p-6 transition-[border-color,background-color] duration-200 sm:p-7 ${isActivePaidPlan ? 'border-emerald-500/60 bg-[#191919] ring-1 ring-emerald-500/30' : popular ? 'border-emerald-500/40 bg-[#191919] ring-1 ring-emerald-500/10' : 'border-white/10 bg-[#191919] hover:border-white/20'}`}
       >
         {popular && (
           <div
@@ -434,7 +434,7 @@ export function PricingCard({
               isChangingPlan ||
               checkoutLoading
             }
-            className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#191919] disabled:cursor-not-allowed disabled:opacity-50 ${buttonConfig.variant === 'primary' ? 'bg-[#36E6A0] text-[#101010] hover:bg-[#48E8AA] hover:shadow-[0_10px_30px_rgba(52,211,153,0.24)]' : buttonConfig.variant === 'secondary' ? 'border border-white/10 bg-[#202020] text-zinc-400' : 'border border-white/15 bg-[#202020] text-zinc-100 hover:border-white/25 hover:bg-[#292929]'}`}
+            className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#191919] disabled:cursor-not-allowed disabled:opacity-50 ${buttonConfig.variant === 'primary' ? 'bg-[#36E6A0] text-[#101010] hover:bg-[#48E8AA] ' : buttonConfig.variant === 'secondary' ? 'border border-white/10 bg-[#202020] text-zinc-400' : 'border border-white/15 bg-[#202020] text-zinc-100 hover:border-white/25 hover:bg-[#292929]'}`}
           >
             {loading || isChangingPlan || checkoutLoading ? (
               <Loader2 className="size-4 animate-spin" />

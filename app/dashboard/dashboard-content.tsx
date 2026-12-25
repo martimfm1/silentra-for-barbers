@@ -161,7 +161,7 @@ const dashboardSurfaceStyles = `
     -webkit-backdrop-filter: none;
   }
 
-  /* Avoid heavy framing; depth should come from translucency and shadow. */
+  /* Keep dashboard panels neutral and rely on clear borders and spacing. */
   .silentra-dashboard-shell .dashboard-page [class*="border-white/10"] {
     border-color: rgb(255 255 255 / 0.055) !important;
   }
@@ -172,21 +172,15 @@ const dashboardSurfaceStyles = `
     min-width: 0;
   }
 
-  /* Keep the open Settings category tied to the user's dashboard accent color. */
+  /* Keep the open Settings category clear without tinting its surface. */
   .silentra-dashboard-shell .dashboard-page .settings-accordion[open] {
     border-color: color-mix(in srgb, var(--dashboard-accent, #34d399) 52%, rgb(255 255 255 / 0.08)) !important;
-    background: color-mix(in srgb, var(--dashboard-accent, #34d399) 5%, rgb(255 255 255 / 0.012)) !important;
-    box-shadow:
-      inset 0 0 0 1px color-mix(in srgb, var(--dashboard-accent, #34d399) 12%, transparent),
-      0 12px 30px color-mix(in srgb, var(--dashboard-accent, #34d399) 5%, transparent) !important;
+    background: #191919 !important;
+    box-shadow: none !important;
   }
 
   .silentra-dashboard-shell .dashboard-page .settings-accordion[open] > summary {
-    background: linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--dashboard-accent, #34d399) 10%, transparent),
-      transparent 72%
-    );
+    background: #202020;
   }
 
   .silentra-dashboard-shell .dashboard-page .settings-accordion[open] > summary > span > span:first-child,
