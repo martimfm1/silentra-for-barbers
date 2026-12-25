@@ -54,7 +54,7 @@ export function AppointmentMobileCard({
 
   return (
     <article
-      className="relative min-w-0 cursor-pointer rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4 shadow-[0_10px_30px_rgba(0,0,0,0.12)] transition-[transform,background,border-color] duration-200 active:scale-[0.99] hover:border-white/[0.12] hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
+      className="relative min-w-0 cursor-pointer rounded-2xl border border-white/[0.07] bg-[#191919] p-4 transition-colors duration-200 hover:border-white/[0.12] hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
       onClick={onDetails}
       onKeyDown={(event) => {
         if ((event.key === 'Enter' || event.key === ' ') && onDetails) {
@@ -104,7 +104,7 @@ export function AppointmentMobileCard({
           )}
         </div>
 
-        <div className="shrink-0 rounded-xl border border-emerald-400/10 bg-emerald-400/[0.05] px-3 py-2 text-right">
+        <div className="shrink-0 rounded-xl border border-white/[0.08] bg-[#202020] px-3 py-2 text-right">
           <p className="text-lg font-semibold tabular-nums leading-none text-zinc-100">
             {time}
           </p>
@@ -116,7 +116,7 @@ export function AppointmentMobileCard({
       </div>
 
       <div className="mt-4 grid min-w-0 gap-2 sm:grid-cols-2">
-        <div className="min-w-0 rounded-xl border border-white/[0.055] bg-black/10 p-3">
+        <div className="min-w-0 rounded-xl border border-white/[0.07] bg-[#202020] p-3">
           <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-600">
             {isEnglish ? 'Service' : 'Serviço'}
           </span>
@@ -139,7 +139,7 @@ export function AppointmentMobileCard({
       </div>
 
       {appointment.locations?.name ? (
-        <p className="mt-3 flex items-center gap-1.5 text-[11px] text-emerald-200/80">
+        <p className="mt-3 flex items-center gap-1.5 text-[11px] text-zinc-400">
           <span aria-hidden="true">⌖</span>
           <span className="truncate">
             {appointment.locations.name}
