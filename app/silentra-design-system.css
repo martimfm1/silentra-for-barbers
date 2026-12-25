@@ -19,7 +19,7 @@
   --silentra-shadow-floating: 0 8px 18px oklch(0 0 0 / 0.3), 0 32px 88px oklch(0 0 0 / 0.42);
   --silentra-gradient-accent: linear-gradient(125deg, var(--color-primary), var(--color-light));
   --silentra-gradient-surface: linear-gradient(145deg, var(--bg-surface), color-mix(in srgb, var(--bg-surface) 92%, var(--bg-canvas) 8%));
-  --silentra-gradient-edge: linear-gradient(135deg, rgb(232 239 236 / 0.16), rgb(232 239 236 / 0.035) 48%, rgb(92 214 168 / 0.13));
+  --silentra-gradient-edge: linear-gradient(135deg, rgb(241 247 243 / 0.16), rgb(241 247 243 / 0.035) 48%, rgb(54 230 160 / 0.13));
 }
 
 /* 1 + 2. Concentric radii and transparent edge treatment. */
@@ -62,7 +62,7 @@
   border-radius: var(--silentra-radius-control);
 }
 
-/* 3 + 4. Perceptually balanced OKLCH palette and accent gradients. */
+/* 3 + 4. High-contrast brand gradients with restrained surface treatment. */
 :where(.silentra-gradient-text, .silentra-gradient-accent) {
   background-image: var(--silentra-gradient-accent);
   background-clip: text;
@@ -244,7 +244,7 @@
 }
 
 
-/* Silentra system layer — neutral surfaces, controlled glass and accessible controls. */
+/* Silentra system layer — solid surfaces, vivid accents and accessible controls. */
 :where([data-slot='card'], .dashboard-card, .silentra-section-block, .silentra-surface) {
   color: var(--text-primary);
   border-color: var(--border-subtle);
@@ -262,7 +262,7 @@
 :where([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger'], select:not([data-slot])) {
   color: var(--text-primary);
   border-color: var(--border);
-  background: rgb(232 239 236 / 0.035);
+  background: rgb(241 247 243 / 0.035);
   border-radius: var(--silentra-radius-control);
 }
 
@@ -273,7 +273,7 @@
 :where([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger'], select:not([data-slot])):focus-visible {
   border-color: var(--color-primary);
   outline-color: var(--color-primary);
-  box-shadow: 0 0 0 4px rgb(92 214 168 / 0.14);
+  box-shadow: 0 0 0 4px rgb(54 230 160 / 0.14);
 }
 
 :where([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger'], select:not([data-slot])):disabled {
@@ -286,7 +286,7 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--destructive) 16%, transparent);
 }
 
-/* Remove incidental blur from content surfaces; only the allowlisted navigation surfaces below may use Liquid Glass. */
+/* Keep every interface surface crisp and opaque; depth comes from borders and shadows. */
 :where(*:not(.silentra-glass):not([data-slot='sheet-content']):not([data-slot='drawer-content']):not([data-slot='popover-content']):not([data-slot='dropdown-menu-content']):not([data-slot='select-content']):not([role='menu']):not([role='listbox'])) {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
@@ -295,17 +295,9 @@
 /* Liquid Glass is intentionally limited to transient navigation surfaces. */
 [data-slot='sheet-content'], [data-slot='drawer-content'], [data-slot='popover-content'], [data-slot='dropdown-menu-content'], [data-slot='select-content'], [role='menu'], [role='listbox'] {
   color: var(--text-primary);
-  border-color: rgb(232 239 236 / 0.14);
+  border-color: rgb(241 247 243 / 0.14);
   background: var(--bg-surface);
   box-shadow: var(--silentra-shadow-floating);
-}
-
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  [data-slot='sheet-content'], [data-slot='drawer-content'], [data-slot='popover-content'], [data-slot='dropdown-menu-content'], [data-slot='select-content'], [role='menu'], [role='listbox'] {
-    background: rgb(22 27 25 / 0.84);
-    -webkit-backdrop-filter: saturate(145%) blur(24px);
-    backdrop-filter: saturate(145%) blur(24px);
-  }
 }
 
 :where([data-slot='dialog-content']) {
@@ -330,17 +322,9 @@
 }
 
 .silentra-glass {
-  border: 1px solid rgb(232 239 236 / 0.14);
+  border: 1px solid rgb(241 247 243 / 0.14);
   background: var(--bg-surface);
   box-shadow: var(--silentra-shadow-floating);
-}
-
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .silentra-glass {
-    background: rgb(22 27 25 / 0.82);
-    -webkit-backdrop-filter: saturate(145%) blur(24px);
-    backdrop-filter: saturate(145%) blur(24px);
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
