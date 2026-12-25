@@ -350,7 +350,7 @@ export default function NotificationsPage() {
           <button
             type="button"
             onClick={() => void refresh()}
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.035] px-3 text-sm text-zinc-300 transition hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-zinc-300 transition hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
           >
             <RefreshCw className="size-4" aria-hidden="true" />
             {copy.refresh}
@@ -370,7 +370,7 @@ export default function NotificationsPage() {
         </div>
       </header>
 
-      <details className="group overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.025]">
+      <details className="group overflow-hidden rounded-2xl border border-white/[0.08] bg-[#191919]">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm text-zinc-200 marker:hidden [&::-webkit-details-marker]:hidden">
           <span className="flex min-w-0 items-center gap-2.5">
             <span className="grid size-8 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-zinc-300">
@@ -453,7 +453,7 @@ export default function NotificationsPage() {
           ).map(([key, title, description]) => (
             <label
               key={key}
-              className="notification-preference-option flex w-full min-w-0 cursor-pointer items-start gap-3 rounded-xl px-3 py-3 transition hover:bg-white/[0.035]"
+              className="notification-preference-option flex w-full min-w-0 cursor-pointer items-start gap-3 rounded-xl px-3 py-3 transition hover:bg-[#202020]"
             >
               <input
                 type="checkbox"
@@ -480,14 +480,14 @@ export default function NotificationsPage() {
       </details>
 
       <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] pb-3">
-        <div className="inline-flex rounded-xl border border-white/[0.08] bg-white/[0.025] p-1">
+        <div className="inline-flex rounded-xl border border-white/[0.08] bg-[#191919] p-1">
           {(['all', 'unread'] as const).map((value) => (
             <button
               key={value}
               type="button"
               onClick={() => setFilter(value)}
               aria-pressed={filter === value}
-              className={`min-h-9 rounded-lg px-3 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+              className={`min-h-11 rounded-lg px-3 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                 filter === value
                   ? 'bg-white/[0.09] text-white shadow-sm'
                   : 'text-zinc-500 hover:text-zinc-200'
@@ -508,12 +508,12 @@ export default function NotificationsPage() {
       </div>
 
       {loading ? (
-        <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02] px-5 py-12 text-center text-sm text-zinc-400">
+        <div className="rounded-2xl border border-white/[0.07] bg-[#191919] px-5 py-12 text-center text-sm text-zinc-400">
           {copy.loading}
         </div>
       ) : visibleNotifications.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.015] px-5 py-14 text-center">
-          <span className="mx-auto grid size-12 place-items-center rounded-2xl border border-white/10 bg-white/[0.035] text-zinc-400">
+        <div className="rounded-2xl border border-dashed border-white/10 bg-[#191919] px-5 py-14 text-center">
+          <span className="mx-auto grid size-12 place-items-center rounded-2xl border border-white/10 bg-[#202020] text-zinc-400">
             <MessageSquareText className="size-5" aria-hidden="true" />
           </span>
           <p className="mt-4 text-sm font-medium text-zinc-200">
@@ -536,7 +536,7 @@ export default function NotificationsPage() {
                   className={`mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl border ${
                     unread
                       ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300'
-                      : 'border-white/[0.08] bg-white/[0.035] text-zinc-500'
+                      : 'border-white/[0.08] bg-[#202020] text-zinc-500'
                   }`}
                 >
                   <NotificationIcon notification={notification} />
@@ -564,7 +564,7 @@ export default function NotificationsPage() {
                       onClick={() => {
                         if (unread) void markAsRead(notification.id);
                       }}
-                      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.035] px-3 text-xs font-medium text-zinc-200 transition hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/10 bg-[#202020] px-3 text-xs font-medium text-zinc-200 transition hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                     >
                       {item.action}
                     </Link>
@@ -572,7 +572,7 @@ export default function NotificationsPage() {
                       <button
                         type="button"
                         onClick={() => void markAsRead(notification.id)}
-                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-xs text-zinc-500 transition hover:text-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs text-zinc-500 transition hover:text-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                       >
                         <Check className="size-3.5" aria-hidden="true" />
                         {language === 'pt'
@@ -599,7 +599,7 @@ export default function NotificationsPage() {
             type="button"
             onClick={() => void loadMore()}
             disabled={loadingMore}
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.035] px-4 text-sm text-zinc-300 transition hover:bg-white/[0.07] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm text-zinc-300 transition hover:bg-white/[0.07] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
           >
             <RefreshCw
               className={`size-4 ${loadingMore ? 'animate-spin' : ''}`}
