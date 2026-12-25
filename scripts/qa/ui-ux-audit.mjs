@@ -390,9 +390,13 @@ assert.doesNotMatch(
   settingsPage,
   /<Dialog|<DialogContent|<DialogFooter|closeSettingsDialog/,
 );
+// Current Settings workspace intentionally uses a compact accessible side index.
+assert.match(settingsPage, /<aside className="settings-form-sidebar/);
+assert.match(settingsPage, /aria-label=\{locale === 'en' \? 'Settings navigation' : 'Navegação das definições'\}/);
+assert.match(settingsPage, /setActiveSettingsTab\(item\.id as typeof activeSettingsTab\)/);
 assert.doesNotMatch(
   settingsPage,
-  /<aside|settingsPage\.navigation|settingsPage\.section/,
+  /settingsPage\.navigation|settingsPage\.section/,
 );
 assert.doesNotMatch(settingsPage, /onClick=\{\(\) => go\(/);
 assert.doesNotMatch(

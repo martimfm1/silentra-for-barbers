@@ -1,3 +1,22 @@
+## Unreleased — 2026-12-25
+
+### Experiência visual e navegação da plataforma
+
+- Uniformizadas as superfícies da dashboard, definições, CRM, POS, portal de clientes e páginas públicas com a paleta charcoal e emerald da Silentra.
+- Melhorada a hierarquia visual de cartões, formulários, estados vazios, carregamentos, mensagens de erro e texto secundário, com especial atenção à legibilidade em ecrãs pequenos.
+- Simplificada a navegação mobile do site: o acesso profissional fica num único CTA no fundo do menu, sem repetição na lista principal.
+- Corrigido o espaçamento superior do login/registo para que o conteúdo não fique por baixo da navbar fixa em mobile e desktop.
+- Revistas as páginas públicas de serviços/preços, fidelização, check-in presencial, avaliações e confirmação de email.
+- Preservados os contextos que precisam de tratamento próprio, incluindo o tema claro selecionável das marcações, o canvas branco do QR e os websites personalizados das barbearias.
+
+### Qualidade, acessibilidade e fiabilidade da interface
+
+- Reforçados os contratos de design system, responsividade, contraste e acessibilidade, incluindo alvos de toque, foco visível e navegação por teclado.
+- Melhorados os estados de erro e repetição de carregamento em definições, evitando apresentar dados predefinidos como se estivessem guardados.
+- Mantidos os indicadores semânticos de estado e os fundos de diálogo necessários à utilização dos modais.
+
+> Esta atualização está em preparação no PR #719. Mantém-se como não publicada até a revisão visual e a validação final da Fase 1 estarem concluídas.
+
 ## Releases — 2026-12-15
 
 - O onboarding Enterprise passa a abrir automaticamente quando o plano fica ativo, guarda o progresso e apresenta uma recomendação permanente na dashboard. Localizações adicionais, integrações externas e marcações de teste passam a ser opcionais para concluir a configuração inicial.

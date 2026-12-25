@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 const read = (path) => readFile(path, 'utf8');
 const [
   migration,
+  latestPlatformUiChangelog,
   integrationChangelog,
   publicFeed,
   publicDetail,
@@ -31,6 +32,7 @@ const [
   pullRequestTemplate,
 ] = await Promise.all([
   read('supabase/migrations/20261212090000_public_platform_changelog.sql'),
+  read('supabase/migrations/20261225201000_platform_ui_ux_refresh_changelog_draft.sql'),
   read(
     'supabase/migrations/20261212120000_enterprise_booking_integrations_changelog.sql',
   ),
@@ -181,6 +183,9 @@ assert.match(articleError, /document\.cookie/);
 
 assert.match(vercel, /\/api\/cron\/publish-changelog/);
 assert.match(vercel, /\/api\/cron\/import-changelog/);
+assert.match(latestPlatformUiChangelog, /'platform-ui-ux-navigation-refresh'/);
+assert.match(latestPlatformUiChangelog, /'draft'/);
+assert.match(latestPlatformUiChangelog, /'Esta atualização está em preparação no PR #719/);
 assert.match(integrationChangelog, /'feature',\s*'published'/);
 assert.match(integrationChangelog, /booking-integrations-on-existing-websites/);
 assert.match(
