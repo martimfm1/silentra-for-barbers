@@ -36,7 +36,7 @@ export default function SalesLayout({
     <div className="min-w-0 mt-12">
       <nav
         aria-label="Área de vendas"
-        className="silentra-glass sticky top-2 z-30 mb-5 rounded-2xl p-1.5 shadow-[0_14px_50px_rgba(0,0,0,0.18)]"
+        className="silentra-glass sticky top-2 z-30 mb-5 rounded-2xl p-1.5"
       >
         <div className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-6">
           {tabs.map((tab) => {
@@ -53,8 +53,8 @@ export default function SalesLayout({
                 className={cn(
                   'inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-xl px-2.5 text-center text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/80',
                   active
-                    ? 'bg-white/[0.09] text-zinc-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
-                    : 'text-zinc-500 hover:bg-white/[0.04] hover:text-zinc-200',
+                    ? 'bg-white/[0.09] text-zinc-100'
+                    : 'text-zinc-500 hover:bg-[#202020] hover:text-zinc-200',
                 )}
               >
                 <Icon

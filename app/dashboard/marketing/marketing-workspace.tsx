@@ -681,7 +681,7 @@ export function MarketingWorkspace({
             </Button>
           </div>
         )}
-        <header className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.07] via-white/[0.025] to-transparent p-5 sm:p-7 lg:p-8">
+        <header className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#191919] p-5 sm:p-7 lg:p-8">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-16 -top-24 size-72 rounded-full bg-amber-300/[0.08] blur-3xl"
@@ -819,7 +819,7 @@ export function MarketingWorkspace({
                   role="tab"
                   aria-selected={view === item}
                   onClick={() => setView(item)}
-                  className={`rounded-xl px-4 py-2.5 text-sm font-medium whitespace-nowrap ${view === item ? 'bg-white/10 text-white' : 'text-zinc-400 hover:bg-white/[0.04]'}`}
+                  className={`rounded-xl px-4 py-2.5 text-sm font-medium whitespace-nowrap ${view === item ? 'bg-[#292929] text-white' : 'text-zinc-400 hover:bg-[#202020]'}`}
                 >
                   {item === 'campaigns'
                     ? 'Campanhas'
@@ -853,7 +853,7 @@ export function MarketingWorkspace({
                   aria-label="Estado"
                   value={statusFilter}
                   onChange={(event) => setStatusFilter(event.target.value)}
-                  className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+                  className="h-11 rounded-md border border-input bg-background px-3 text-sm"
                 >
                   <option value="all">Todos os estados</option>
                   {Object.entries(STATUS_LABELS).map(([key, label]) => (
@@ -866,7 +866,7 @@ export function MarketingWorkspace({
                   aria-label="Canal"
                   value={channelFilter}
                   onChange={(event) => setChannelFilter(event.target.value)}
-                  className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+                  className="h-11 rounded-md border border-input bg-background px-3 text-sm"
                 >
                   <option value="all">Todos os canais</option>
                   <option value="email">Email</option>
@@ -1135,7 +1135,7 @@ export function MarketingWorkspace({
 
         {view === 'automation' && hasLoaded && (
           <>
-            <Card className="relative overflow-hidden border-amber-300/20 bg-gradient-to-br from-[#201b16] via-[#171719] to-[#111318] shadow-lg shadow-black/20">
+            <Card className="relative overflow-hidden border-amber-300/20 bg-[#191919] shadow-black/20">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -right-12 -top-20 size-64 rounded-full bg-amber-300/[0.10] blur-3xl"
@@ -1233,7 +1233,7 @@ export function MarketingWorkspace({
                     <p className="mt-1 text-[11px] text-zinc-500">
                       {item.detail}
                     </p>
-                    <div className="mt-4 h-1 overflow-hidden rounded-full bg-white/[0.06]">
+                    <div className="mt-4 h-1 overflow-hidden rounded-full bg-[#292929]">
                       <div
                         className={
                           index === 4
@@ -1330,7 +1330,7 @@ export function MarketingWorkspace({
                                   .value as AutomationState['mode'],
                               }))
                             }
-                            className="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                            className="mt-1.5 h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
                             disabled={!canManageAutomation(selected)}
                           >
                             <option value="interval">Intervalo</option>
@@ -1379,7 +1379,7 @@ export function MarketingWorkspace({
                                       .value as AutomationState['intervalUnit'],
                                   }))
                                 }
-                                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                                className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
                                 disabled={!canManageAutomation(selected)}
                               >
                                 <option value="hours">Horas</option>
@@ -1405,7 +1405,7 @@ export function MarketingWorkspace({
                                   eventName: event.target.value as EventKey,
                                 }))
                               }
-                              className="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                              className="mt-1.5 h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
                               disabled={!canManageAutomation(selected)}
                             >
                               {events.map((event) => (
@@ -1439,7 +1439,7 @@ export function MarketingWorkspace({
                                   birthdayOffset: event.target.value,
                                 }))
                               }
-                              className="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                              className="mt-1.5 h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
                               disabled={!canManageAutomation(selected)}
                             >
                               <option value="-1">1 dia antes</option>
@@ -1468,7 +1468,7 @@ export function MarketingWorkspace({
                                     .value as AutomationState['birthdayRewardType'],
                                 }))
                               }
-                              className="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                              className="mt-1.5 h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
                               disabled={!canManageAutomation(selected)}
                             >
                               <option value="none">Mensagem apenas</option>
@@ -1494,7 +1494,7 @@ export function MarketingWorkspace({
                                     birthdayRewardServiceId: event.target.value,
                                   }))
                                 }
-                                className="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                                className="mt-1.5 h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
                                 disabled={!canManageAutomation(selected)}
                               >
                                 <option value="">Selecionar serviço</option>
@@ -1607,7 +1607,7 @@ export function MarketingWorkspace({
           <section
             ref={detailsDialogRef}
             tabIndex={-1}
-            className="mx-auto max-w-3xl rounded-3xl border border-white/10 bg-zinc-950 shadow-2xl outline-none"
+            className="mx-auto max-w-3xl rounded-3xl border border-white/10 bg-[#101010] outline-none"
             role="dialog"
             aria-modal="true"
             aria-labelledby="campaign-details-title"
@@ -1713,7 +1713,7 @@ export function MarketingWorkspace({
           <section
             ref={deleteDialogRef}
             tabIndex={-1}
-            className="w-full max-w-md rounded-3xl border border-red-400/20 bg-zinc-950 p-6 shadow-2xl outline-none"
+            className="w-full max-w-md rounded-3xl border border-red-400/20 bg-zinc-950 p-6 outline-none"
             role="dialog"
             aria-modal="true"
             aria-labelledby="delete-campaign-title"
@@ -1820,7 +1820,7 @@ export function MarketingWorkspace({
                     id="marketing-campaign-channel"
                     disabled
                     value="email"
-                    className="mt-1.5 h-10 w-full rounded-md border border-white/10 bg-[#191919] px-3 text-xs text-zinc-100  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+                    className="mt-1.5 h-11 w-full rounded-md border border-white/10 bg-[#191919] px-3 text-xs text-zinc-100  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
                   >
                     <option value="email" className="bg-zinc-900 text-zinc-100">
                       Email
