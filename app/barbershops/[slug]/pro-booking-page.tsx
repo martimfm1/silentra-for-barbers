@@ -460,7 +460,7 @@ export default function ProBookingPage({
               aria-hidden="true"
             />
             <div
-              className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_18%_48%,rgba(255,255,255,.10),transparent_42%)]"
+              className="pointer-events-none absolute inset-0 -z-10 bg-transparent"
               aria-hidden="true"
             />
 
