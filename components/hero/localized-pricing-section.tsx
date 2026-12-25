@@ -147,34 +147,34 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
     <section id="planos" className="scroll-mt-24">
       <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
         <div className="mx-auto max-w-3xl text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-emerald-300/80">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--color-primary)]">
             {eyebrow}
           </p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.05em] text-white sm:text-5xl">
+          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.05em] text-[var(--text-primary)] sm:text-5xl">
             {title}
           </h2>
-          <p className="mt-4 text-sm leading-6 text-zinc-400 sm:text-base">
+          <p className="mt-4 text-sm leading-6 text-[var(--text-secondary)] sm:text-base">
             {subtitle}
           </p>
 
-          <div className="mx-auto mt-5 max-w-2xl rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.06] p-4 text-left shadow-[0_20px_60px_rgba(16,185,129,0.06)]">
+          <div className="mx-auto mt-5 max-w-2xl rounded-2xl border border-[color-mix(in_srgb,var(--color-primary)_24%,transparent)] bg-[color-mix(in_srgb,var(--color-primary)_7%,transparent)] p-4 text-left shadow-[0_20px_60px_rgba(16,185,129,0.06)]">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">
-                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl border border-emerald-300/20 bg-emerald-300/10 text-emerald-200">
+                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl border border-[color-mix(in_srgb,var(--color-primary)_24%,transparent)] bg-[color-mix(in_srgb,var(--color-primary)_10%,transparent)] text-[var(--color-light)]">
                   <Sparkles className="size-4" />
                 </span>
                 <div>
-                  <p className="text-sm font-semibold text-emerald-100">
+                  <p className="text-sm font-semibold text-[var(--color-light)]">
                     {trial}
                   </p>
-                  <p className="mt-1 text-xs leading-5 text-emerald-100/55">
+                  <p className="mt-1 text-xs leading-5 text-[var(--color-light)]/55">
                     {trialDetails}
                   </p>
                 </div>
               </div>
               <Link
                 href="/plans#pro"
-                className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-3.5 text-xs font-semibold text-zinc-950 transition hover:bg-zinc-100"
+                className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] px-3.5 text-xs font-semibold text-[var(--bg-canvas)] transition hover:bg-[var(--color-light)]"
               >
                 {pt ? 'Ver oferta' : 'View offer'}
                 <ArrowRight className="size-3.5" />
@@ -187,20 +187,20 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
           {plans.map((plan) => (
             <article
               key={plan.name}
-              className={`silentra-section-block relative flex h-full min-w-0 flex-col rounded-[1.5rem] p-6 sm:p-7 transition-all duration-300 ease-out ${plan.featured ? 'silentra-section-block--accent bg-emerald-400/[0.055]' : 'bg-white/[0.02] hover:-translate-y-0.5 hover:border-white/15 hover:bg-white/[0.035] motion-reduce:transform-none motion-reduce:transition-none'}`}
+              className={`silentra-section-block relative flex h-full min-w-0 flex-col rounded-[1.5rem] p-6 sm:p-7 transition-all duration-300 ease-out ${plan.featured ? 'silentra-section-block--accent bg-[color-mix(in_srgb,var(--color-primary)_7%,transparent)]' : 'bg-[var(--bg-surface)] hover:-translate-y-0.5 hover:border-white/15 hover:bg-white/[0.035] motion-reduce:transform-none motion-reduce:transition-none'}`}
             >
               {plan.featured && (
-                <div className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-200">
+                <div className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--color-primary)_24%,transparent)] bg-[color-mix(in_srgb,var(--color-primary)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--color-light)]">
                   <Crown className="size-3" />
                   {pt ? 'Mais escolhido' : 'Most popular'}
                 </div>
               )}
               <div>
-                <p className="text-sm font-semibold text-white">{plan.name}</p>
-                <p className="mt-4 text-4xl font-semibold tracking-[-0.05em] text-white tabular-nums">
+                <p className="text-sm font-semibold text-[var(--text-primary)]">{plan.name}</p>
+                <p className="mt-4 text-4xl font-semibold tracking-[-0.05em] text-[var(--text-primary)] tabular-nums">
                   {plan.price}
                 </p>
-                <p className="mt-2 min-h-12 text-sm leading-6 text-zinc-400">
+                <p className="mt-2 min-h-12 text-sm leading-6 text-[var(--text-secondary)]">
                   {plan.description}
                 </p>
               </div>
@@ -211,7 +211,7 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
                     className="flex items-start gap-2.5 text-sm text-zinc-300"
                   >
                     <Check
-                      className={`mt-0.5 size-4 shrink-0 ${index === 0 && plan.featured ? 'text-emerald-300' : 'text-zinc-500'}`}
+                      className={`mt-0.5 size-4 shrink-0 ${index === 0 && plan.featured ? 'text-[var(--color-primary)]' : 'text-[var(--text-primary)]0'}`}
                     />
                     <span>{feature}</span>
                   </li>
@@ -227,11 +227,11 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
         </div>
 
         <div className="mt-10 grid gap-3 md:grid-cols-2">
-          <div className="silentra-section-block rounded-2xl bg-white/[0.015] p-5 sm:p-6">
-            <p className="text-sm font-semibold text-white">
+          <div className="silentra-section-block rounded-2xl bg-[color-mix(in_srgb,var(--bg-surface)_82%,transparent)] p-5 sm:p-6">
+            <p className="text-sm font-semibold text-[var(--text-primary)]">
               {pt ? 'Para começar' : 'Start simple'}
             </p>
-            <p className="mt-2 text-sm leading-6 text-zinc-500">
+            <p className="mt-2 text-sm leading-6 text-[var(--text-primary)]0">
               {pt
                 ? 'O Free cobre a operação essencial sem cartão e sem obrigar a upgrade.'
                 : 'Free covers the essential operation with no card and no forced upgrade.'}
@@ -239,13 +239,13 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
           </div>
           <Link
             href="/plans"
-            className="silentra-section-block group rounded-2xl bg-white/[0.015] p-5 transition-colors duration-100 ease-out hover:border-white/20 hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 motion-reduce:transition-none sm:p-6"
+            className="silentra-section-block group rounded-2xl bg-[color-mix(in_srgb,var(--bg-surface)_82%,transparent)] p-5 transition-colors duration-100 ease-out hover:border-white/20 hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 motion-reduce:transition-none sm:p-6"
           >
-            <p className="flex items-center justify-between text-sm font-semibold text-white">
+            <p className="flex items-center justify-between text-sm font-semibold text-[var(--text-primary)]">
               {compare}
               <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
             </p>
-            <p className="mt-2 text-sm leading-6 text-zinc-500">
+            <p className="mt-2 text-sm leading-6 text-[var(--text-primary)]0">
               {pt
                 ? 'Vê limites, funcionalidades e detalhes de cada nível antes do checkout.'
                 : 'See limits, features and full plan details before checkout.'}
