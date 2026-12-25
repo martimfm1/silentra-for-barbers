@@ -307,7 +307,7 @@ function MetricCard({
                 improving
                   ? 'text-emerald-300'
                   : trend === 0 || trend === null
-                    ? 'text-zinc-500'
+                    ? 'text-zinc-400'
                     : 'text-rose-300',
               )}
             >
@@ -321,7 +321,7 @@ function MetricCard({
               {percentChange(trend ?? null, locale)}
             </span>
           ) : null}
-          <span className="text-[11px] text-zinc-500">{description}</span>
+          <span className="text-[11px] text-zinc-400">{description}</span>
         </div>
       </CardContent>
     </Card>
@@ -344,7 +344,7 @@ function SectionTitle({
           {title}
         </h2>
         {description ? (
-          <p className="mt-1 text-xs text-zinc-500">{description}</p>
+          <p className="mt-1 text-xs text-zinc-400">{description}</p>
         ) : null}
       </div>
       {action}
@@ -755,7 +755,7 @@ export default function EnterpriseDashboardPage() {
               <CalendarDays className="size-4 text-emerald-300" />
               {text('Filtros', 'Filters')}
             </div>
-            <span className="text-[11px] text-zinc-500">
+            <span className="text-[11px] text-zinc-400">
               {text(
                 'Comparação automática com o período imediatamente anterior.',
                 'Automatically compared with the immediately preceding period.',
@@ -794,7 +794,7 @@ export default function EnterpriseDashboardPage() {
                   !rangeValid ||
                   (draftFrom === filters.from && draftTo === filters.to)
                 }
-                className="h-11 w-full bg-emerald-300 font-semibold text-zinc-950 hover:bg-emerald-200 disabled:bg-[#202020] disabled:text-zinc-500 lg:w-auto"
+                className="h-11 w-full bg-emerald-300 font-semibold text-zinc-950 hover:bg-emerald-200 disabled:bg-[#202020] disabled:text-zinc-400 lg:w-auto"
               >
                 {text('Aplicar período', 'Apply period')}
               </Button>
@@ -807,7 +807,7 @@ export default function EnterpriseDashboardPage() {
                 <label className="text-xs font-medium text-zinc-400">
                   {text('Localizações', 'Locations')}
                 </label>
-                <span className="max-w-[55%] truncate text-[11px] text-zinc-500">
+                <span className="max-w-[55%] truncate text-[11px] text-zinc-400">
                   {locationScopeLabel}
                 </span>
               </div>
@@ -819,7 +819,7 @@ export default function EnterpriseDashboardPage() {
                     'inline-flex min-h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs transition',
                     allLocationsSelected
                       ? 'border-emerald-300/30 bg-emerald-300/10 text-emerald-200'
-                      : 'border-white/10 text-zinc-400 hover:bg-white/5',
+                      : 'border-white/10 text-zinc-400 hover:bg-[#292929]',
                   )}
                 >
                   {allLocationsSelected ? <Check className="size-3" /> : null}
@@ -836,7 +836,7 @@ export default function EnterpriseDashboardPage() {
                         'inline-flex min-h-8 cursor-pointer items-center gap-2 rounded-lg border px-2.5 text-xs transition',
                         checked
                           ? 'border-emerald-300/25 bg-emerald-300/[0.08] text-emerald-100'
-                          : 'border-white/10 text-zinc-400 hover:bg-white/5',
+                          : 'border-white/10 text-zinc-400 hover:bg-[#292929]',
                       )}
                     >
                       <input
@@ -852,7 +852,7 @@ export default function EnterpriseDashboardPage() {
                   );
                 })}
                 {!data?.options.locations.length ? (
-                  <span className="px-2 py-1 text-xs text-zinc-500">
+                  <span className="px-2 py-1 text-xs text-zinc-400">
                     {text(
                       'Sem localizações adicionais configuradas.',
                       'No additional locations configured.',
@@ -1032,7 +1032,7 @@ export default function EnterpriseDashboardPage() {
                           'rounded-lg px-2.5 py-1.5 text-[10px] font-medium transition-colors',
                           trendGrouping === grouping
                             ? 'bg-emerald-300 text-zinc-950'
-                            : 'text-zinc-500 hover:bg-[#202020] hover:text-zinc-200',
+                            : 'text-zinc-400 hover:bg-[#202020] hover:text-zinc-200',
                         )}
                       >
                         {label}
@@ -1040,7 +1040,7 @@ export default function EnterpriseDashboardPage() {
                     ))}
                   </div>
                 </div>
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-zinc-400">
                   {dateLabel(filters.from, locale)} –{' '}
                   {dateLabel(filters.to, locale)}
                 </p>
@@ -1072,7 +1072,7 @@ export default function EnterpriseDashboardPage() {
                             style={{ height: height + '%' }}
                           />
                           {trendItems.length <= 14 ? (
-                            <span className="mt-2 truncate text-center text-[9px] text-zinc-600">
+                            <span className="mt-2 truncate text-center text-[9px] text-zinc-400">
                               {label}
                             </span>
                           ) : null}
@@ -1081,7 +1081,7 @@ export default function EnterpriseDashboardPage() {
                     })}
                   </div>
                 ) : (
-                  <div className="flex h-52 items-center justify-center text-sm text-zinc-500">
+                  <div className="flex h-52 items-center justify-center text-sm text-zinc-400">
                     {text(
                       'Sem receita registada neste período.',
                       'No revenue recorded in this period.',
@@ -1089,7 +1089,7 @@ export default function EnterpriseDashboardPage() {
                   </div>
                 )}
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] pt-3 text-xs">
-                  <span className="text-zinc-500">
+                  <span className="text-zinc-400">
                     {text('Período anterior', 'Previous period')}
                   </span>
                   <span className="font-medium tabular-nums text-zinc-300">
@@ -1105,14 +1105,14 @@ export default function EnterpriseDashboardPage() {
                   <CardTitle className="text-sm font-semibold text-white">
                     {text('Evolução da ocupação', 'Occupancy trend')}
                   </CardTitle>
-                  <span className="text-[10px] text-zinc-500">
+                  <span className="text-[10px] text-zinc-400">
                     {text(
                       'Capacidade vs. tempo reservado',
                       'Capacity vs. booked time',
                     )}
                   </span>
                 </div>
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-zinc-400">
                   {dateLabel(filters.from, locale)} –{' '}
                   {dateLabel(filters.to, locale)}
                 </p>
@@ -1156,7 +1156,7 @@ export default function EnterpriseDashboardPage() {
                             style={{ height: height + '%' }}
                           />
                           {occupancyTrendItems.length <= 14 ? (
-                            <span className="mt-2 truncate text-center text-[9px] text-zinc-600">
+                            <span className="mt-2 truncate text-center text-[9px] text-zinc-400">
                               {label}
                             </span>
                           ) : null}
@@ -1165,7 +1165,7 @@ export default function EnterpriseDashboardPage() {
                     })}
                   </div>
                 ) : (
-                  <div className="flex h-52 items-center justify-center text-sm text-zinc-500">
+                  <div className="flex h-52 items-center justify-center text-sm text-zinc-400">
                     {text(
                       'Sem capacidade horária configurada neste período.',
                       'No working-hour capacity configured for this period.',
@@ -1173,7 +1173,7 @@ export default function EnterpriseDashboardPage() {
                   </div>
                 )}
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] pt-3 text-xs">
-                  <span className="text-zinc-500">
+                  <span className="text-zinc-400">
                     {text(
                       'Ocupação observada no período',
                       'Observed occupancy for period',
@@ -1191,7 +1191,7 @@ export default function EnterpriseDashboardPage() {
                 <CardTitle className="text-sm font-semibold text-white">
                   {text('Indicadores de operação', 'Operational indicators')}
                 </CardTitle>
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-zinc-400">
                   {text(
                     'Clientes, cancelamentos e assiduidade',
                     'Clients, cancellations and attendance',
@@ -1201,7 +1201,7 @@ export default function EnterpriseDashboardPage() {
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-3">
                   <div className="rounded-xl border border-white/[0.07] bg-[#191919] p-3">
-                    <p className="text-[11px] text-zinc-500">
+                    <p className="text-[11px] text-zinc-400">
                       {text('Novos clientes', 'New clients')}
                     </p>
                     <p className="mt-1 text-xl font-semibold text-white tabular-nums">
@@ -1209,7 +1209,7 @@ export default function EnterpriseDashboardPage() {
                     </p>
                   </div>
                   <div className="rounded-xl border border-white/[0.07] bg-[#191919] p-3">
-                    <p className="text-[11px] text-zinc-500">
+                    <p className="text-[11px] text-zinc-400">
                       {text('Recorrentes', 'Returning clients')}
                     </p>
                     <p className="mt-1 text-xl font-semibold text-white tabular-nums">
@@ -1217,18 +1217,18 @@ export default function EnterpriseDashboardPage() {
                     </p>
                   </div>
                   <div className="rounded-xl border border-white/[0.07] bg-[#191919] p-3">
-                    <p className="text-[11px] text-zinc-500">
+                    <p className="text-[11px] text-zinc-400">
                       {text('Faltas registadas', 'Recorded no-shows')}
                     </p>
                     <p className="mt-1 text-xl font-semibold text-white tabular-nums">
                       {count(data.overview.noShows, locale)}
                     </p>
-                    <p className="mt-0.5 text-[10px] text-zinc-500">
+                    <p className="mt-0.5 text-[10px] text-zinc-400">
                       {percent(data.overview.noShowRate, locale)}
                     </p>
                   </div>
                   <div className="rounded-xl border border-white/[0.07] bg-[#191919] p-3">
-                    <p className="text-[11px] text-zinc-500">
+                    <p className="text-[11px] text-zinc-400">
                       {text('Concluídas', 'Completed')}
                     </p>
                     <p className="mt-1 text-xl font-semibold text-white tabular-nums">
@@ -1254,7 +1254,7 @@ export default function EnterpriseDashboardPage() {
                       }}
                     />
                   </div>
-                  <p className="mt-2 text-[10px] text-zinc-500">
+                  <p className="mt-2 text-[10px] text-zinc-400">
                     {count(data.overview.bookedMinutes, locale)} /{' '}
                     {count(data.overview.capacityMinutes, locale)}{' '}
                     {text('minutos disponíveis', 'available minutes')}
@@ -1276,12 +1276,12 @@ export default function EnterpriseDashboardPage() {
               )}
               action={
                 <div className="flex flex-wrap items-center justify-end gap-2">
-                  <span className="text-[11px] text-zinc-500">
+                  <span className="text-[11px] text-zinc-400">
                     {locationScopeLabel}
                   </span>
                   {data.locations.length > 12 ? (
                     <div className="flex items-center gap-1">
-                      <span className="mr-1 text-[10px] tabular-nums text-zinc-500">
+                      <span className="mr-1 text-[10px] tabular-nums text-zinc-400">
                         {locationPage * 12 + 1}–
                         {Math.min(
                           (locationPage + 1) * 12,
@@ -1363,7 +1363,7 @@ export default function EnterpriseDashboardPage() {
                                 <h3 className="truncate text-sm font-semibold text-white">
                                   {location.name}
                                 </h3>
-                                <p className="text-[10px] text-zinc-500">
+                                <p className="text-[10px] text-zinc-400">
                                   {count(location.appointments, locale)}{' '}
                                   {text('marcações', 'appointments')}
                                 </p>
@@ -1384,7 +1384,7 @@ export default function EnterpriseDashboardPage() {
                             ) : null}
                           </div>
                           <div>
-                            <p className="text-[11px] text-zinc-500">
+                            <p className="text-[11px] text-zinc-400">
                               {text('Receita', 'Revenue')}
                             </p>
                             <p className="mt-1 text-2xl font-semibold tracking-tight text-white tabular-nums">
@@ -1393,7 +1393,7 @@ export default function EnterpriseDashboardPage() {
                           </div>
                           <div className="grid grid-cols-2 gap-3 border-t border-white/[0.07] pt-3 sm:grid-cols-4">
                             <div>
-                              <p className="text-[10px] text-zinc-500">
+                              <p className="text-[10px] text-zinc-400">
                                 {text('Clientes', 'Clients')}
                               </p>
                               <p className="mt-1 text-sm font-semibold text-zinc-200 tabular-nums">
@@ -1401,7 +1401,7 @@ export default function EnterpriseDashboardPage() {
                               </p>
                             </div>
                             <div>
-                              <p className="text-[10px] text-zinc-500">
+                              <p className="text-[10px] text-zinc-400">
                                 {text('Ocupação', 'Occupancy')}
                               </p>
                               <p className="mt-1 text-sm font-semibold text-zinc-200 tabular-nums">
@@ -1409,7 +1409,7 @@ export default function EnterpriseDashboardPage() {
                               </p>
                             </div>
                             <div>
-                              <p className="text-[10px] text-zinc-500">
+                              <p className="text-[10px] text-zinc-400">
                                 {text('Canceladas', 'Cancelled')}
                               </p>
                               <p className="mt-1 text-sm font-semibold text-zinc-200 tabular-nums">
@@ -1417,7 +1417,7 @@ export default function EnterpriseDashboardPage() {
                               </p>
                             </div>
                             <div>
-                              <p className="text-[10px] text-zinc-500">
+                              <p className="text-[10px] text-zinc-400">
                                 {text('Faltas', 'No-shows')}
                               </p>
                               <p className="mt-1 text-sm font-semibold text-zinc-200 tabular-nums">
@@ -1427,7 +1427,7 @@ export default function EnterpriseDashboardPage() {
                           </div>
                           <div className="grid min-w-0 gap-3 sm:grid-cols-2">
                             <div className="min-w-0 rounded-xl border border-white/[0.06] bg-[#191919] p-3">
-                              <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
+                              <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-zinc-400">
                                 {text('Serviços mais vendidos', 'Top services')}
                               </p>
                               {locationServices.length ? (
@@ -1439,13 +1439,13 @@ export default function EnterpriseDashboardPage() {
                                     <span className="min-w-0 truncate text-[11px] text-zinc-300">
                                       {service.name}
                                     </span>
-                                    <span className="shrink-0 text-[10px] tabular-nums text-zinc-500">
+                                    <span className="shrink-0 text-[10px] tabular-nums text-zinc-400">
                                       {count(service.bookings, locale)}
                                     </span>
                                   </div>
                                 ))
                               ) : (
-                                <p className="text-[11px] text-zinc-600">
+                                <p className="text-[11px] text-zinc-400">
                                   {text(
                                     'Sem serviços concluídos.',
                                     'No completed services.',
@@ -1454,7 +1454,7 @@ export default function EnterpriseDashboardPage() {
                               )}
                             </div>
                             <div className="min-w-0 rounded-xl border border-white/[0.06] bg-[#191919] p-3">
-                              <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
+                              <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-zinc-400">
                                 {text(
                                   'Profissionais em destaque',
                                   'Top professionals',
@@ -1469,14 +1469,14 @@ export default function EnterpriseDashboardPage() {
                                     <span className="min-w-0 truncate text-[11px] text-zinc-300">
                                       {person.name}
                                     </span>
-                                    <span className="shrink-0 text-[10px] tabular-nums text-zinc-500">
+                                    <span className="shrink-0 text-[10px] tabular-nums text-zinc-400">
                                       {count(person.appointments, locale)} ·{' '}
                                       {money(person.revenue, locale)}
                                     </span>
                                   </div>
                                 ))
                               ) : (
-                                <p className="text-[11px] text-zinc-600">
+                                <p className="text-[11px] text-zinc-400">
                                   {text(
                                     'Sem atividade de equipa.',
                                     'No team activity.',
@@ -1487,10 +1487,10 @@ export default function EnterpriseDashboardPage() {
                           </div>
                           <div className="rounded-xl border border-white/[0.06] bg-[#202020] p-3">
                             <div className="mb-2 flex items-center justify-between gap-2">
-                              <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
+                              <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-400">
                                 {text('Evolução semanal', 'Weekly trend')}
                               </p>
-                              <span className="text-[10px] text-zinc-600">
+                              <span className="text-[10px] text-zinc-400">
                                 {text('Receita', 'Revenue')}
                               </span>
                             </div>
@@ -1521,7 +1521,7 @@ export default function EnterpriseDashboardPage() {
                                 ))}
                               </div>
                             ) : (
-                              <p className="text-[11px] text-zinc-600">
+                              <p className="text-[11px] text-zinc-400">
                                 {text(
                                   'Sem histórico para este período.',
                                   'No history for this period.',
@@ -1545,7 +1545,7 @@ export default function EnterpriseDashboardPage() {
               </div>
             ) : (
               <Card className={cn(SURFACE, 'rounded-2xl')}>
-                <CardContent className="p-6 text-sm text-zinc-500">
+                <CardContent className="p-6 text-sm text-zinc-400">
                   {text(
                     'Não existem localizações com dados para estes filtros.',
                     'There are no locations with data for these filters.',
@@ -1569,7 +1569,7 @@ export default function EnterpriseDashboardPage() {
                     <div key={service.serviceId} className="space-y-1.5">
                       <div className="flex items-center justify-between gap-3 text-xs">
                         <span className="min-w-0 truncate text-zinc-300">
-                          <span className="mr-2 text-zinc-600">
+                          <span className="mr-2 text-zinc-400">
                             {index + 1}.
                           </span>
                           {service.name}
@@ -1594,7 +1594,7 @@ export default function EnterpriseDashboardPage() {
                     </div>
                   ))
                 ) : (
-                  <p className="py-8 text-center text-sm text-zinc-500">
+                  <p className="py-8 text-center text-sm text-zinc-400">
                     {text(
                       'Sem serviços concluídos neste período.',
                       'No completed services in this period.',
@@ -1610,7 +1610,7 @@ export default function EnterpriseDashboardPage() {
                   <Package className="size-4 text-emerald-300" />
                   {text('Produtos mais vendidos', 'Top-selling products')}
                 </CardTitle>
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-zinc-400">
                   {text(
                     'Vendas POS líquidas de descontos e devoluções.',
                     'POS sales net of discounts and refunds.',
@@ -1622,7 +1622,7 @@ export default function EnterpriseDashboardPage() {
                   <>
                     <div className="grid grid-cols-2 gap-2">
                       <div className="rounded-xl border border-white/[0.06] bg-[#191919] p-3">
-                        <p className="text-[10px] text-zinc-500">
+                        <p className="text-[10px] text-zinc-400">
                           {text('Receita líquida POS', 'Net POS sales')}
                         </p>
                         <p className="mt-1 text-sm font-semibold tabular-nums text-white">
@@ -1633,7 +1633,7 @@ export default function EnterpriseDashboardPage() {
                         </p>
                       </div>
                       <div className="rounded-xl border border-white/[0.06] bg-[#191919] p-3">
-                        <p className="text-[10px] text-zinc-500">
+                        <p className="text-[10px] text-zinc-400">
                           {text('Unidades líquidas', 'Net units sold')}
                         </p>
                         <p className="mt-1 text-sm font-semibold tabular-nums text-white">
@@ -1676,13 +1676,13 @@ export default function EnterpriseDashboardPage() {
                               }}
                             />
                           </div>
-                          <p className="text-[10px] text-zinc-600">
+                          <p className="text-[10px] text-zinc-400">
                             {product.locationName}
                           </p>
                         </div>
                       ))
                     ) : (
-                      <p className="py-4 text-center text-sm text-zinc-500">
+                      <p className="py-4 text-center text-sm text-zinc-400">
                         {text(
                           'Sem vendas POS de produtos neste período.',
                           'No POS product sales in this period.',
@@ -1691,7 +1691,7 @@ export default function EnterpriseDashboardPage() {
                     )}
                   </>
                 ) : (
-                  <p className="py-8 text-center text-sm text-zinc-500">
+                  <p className="py-8 text-center text-sm text-zinc-400">
                     {text(
                       'Dados de vendas POS indisponíveis para este relatório.',
                       'POS product sales data is unavailable for this report.',
@@ -1722,7 +1722,7 @@ export default function EnterpriseDashboardPage() {
                         <p className="truncate text-xs font-medium text-zinc-200">
                           {person.name}
                         </p>
-                        <p className="mt-1 text-[10px] text-zinc-500">
+                        <p className="mt-1 text-[10px] text-zinc-400">
                           {count(person.appointments, locale)}{' '}
                           {text('marcações', 'appointments')} ·{' '}
                           {percent(person.occupancyRate, locale)}{' '}
@@ -1735,7 +1735,7 @@ export default function EnterpriseDashboardPage() {
                     </div>
                   ))
                 ) : (
-                  <p className="py-8 text-center text-sm text-zinc-500">
+                  <p className="py-8 text-center text-sm text-zinc-400">
                     {text(
                       'Sem profissionais com atividade neste período.',
                       'No professionals with activity in this period.',
@@ -1753,7 +1753,7 @@ export default function EnterpriseDashboardPage() {
                   <Clock3 className="size-4 text-emerald-300" />
                   {text('Procura por hora', 'Demand by hour')}
                 </CardTitle>
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-zinc-400">
                   {text(
                     'Marcações não canceladas agrupadas pela hora local de cada localização.',
                     'Non-cancelled appointments grouped by each location’s local hour.',
@@ -1783,14 +1783,14 @@ export default function EnterpriseDashboardPage() {
                               ) + '%',
                           }}
                         />
-                        <span className="mt-2 text-center text-[9px] text-zinc-600">
+                        <span className="mt-2 text-center text-[9px] text-zinc-400">
                           {item.hour}h
                         </span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="py-8 text-center text-sm text-zinc-500">
+                  <p className="py-8 text-center text-sm text-zinc-400">
                     {text(
                       'Sem horários de trabalho configurados para o período.',
                       'No working hours configured for this period.',
@@ -1806,7 +1806,7 @@ export default function EnterpriseDashboardPage() {
                   <TrendingDown className="size-4 text-emerald-300" />
                   {text('Alertas e oportunidades', 'Alerts and opportunities')}
                 </CardTitle>
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-zinc-400">
                   {text(
                     'Sinais calculados a partir dos dados reais do período.',
                     'Signals calculated from actual period data.',
@@ -1835,7 +1835,7 @@ export default function EnterpriseDashboardPage() {
                       >
                         {alert.title}
                       </p>
-                      <p className="mt-1 text-[11px] leading-5 text-zinc-500">
+                      <p className="mt-1 text-[11px] leading-5 text-zinc-400">
                         {alert.description}
                       </p>
                       {alert.locationId ? (

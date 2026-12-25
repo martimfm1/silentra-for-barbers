@@ -210,7 +210,7 @@ export default function LoyaltyValidationPage() {
   return (
     <div
       id="main-content"
-      className="min-h-screen bg-zinc-950 px-4 py-7 text-zinc-100 sm:px-6 sm:py-10"
+      className="min-h-screen bg-[#101010] px-4 py-7 text-zinc-100 sm:px-6 sm:py-10"
     >
       <a className="skip-link" href="#validation-content">
         {t('loyaltyValidation.skip')}
@@ -262,7 +262,7 @@ export default function LoyaltyValidationPage() {
               </h2>
               <dl className="mt-5 grid gap-3 sm:grid-cols-2">
                 <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-                  <dt className="text-xs text-zinc-500">
+                  <dt className="text-xs text-zinc-400">
                     {t('loyaltyValidation.pointsUsed')}
                   </dt>
                   <dd className="mt-1 text-lg font-semibold tabular-nums">
@@ -270,7 +270,7 @@ export default function LoyaltyValidationPage() {
                   </dd>
                 </div>
                 <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-                  <dt className="text-xs text-zinc-500">
+                  <dt className="text-xs text-zinc-400">
                     {t('loyaltyValidation.client')}
                   </dt>
                   <dd className="mt-1 truncate text-sm font-medium">
@@ -284,7 +284,7 @@ export default function LoyaltyValidationPage() {
                   setResult(null);
                   setStatus(t('loyaltyValidation.readyForNext'));
                 }}
-                className="mt-6 min-h-11 w-full bg-white font-semibold text-zinc-950 hover:bg-zinc-200"
+                className="mt-6 min-h-11 w-full bg-[#36E6A0] font-semibold text-[#101010] hover:bg-[#9AF2C7]"
               >
                 {t('loyaltyValidation.validateAnother')}
               </Button>
@@ -295,7 +295,7 @@ export default function LoyaltyValidationPage() {
             className="mt-8 grid gap-4 lg:grid-cols-2"
             aria-label={t('loyaltyValidation.methods')}
           >
-            <Card className="border-white/10 bg-white/[0.025]">
+            <Card className="border-white/10 bg-[#191919]">
               <CardHeader>
                 <div className="flex size-11 items-center justify-center rounded-2xl border border-emerald-400/15 bg-emerald-400/10 text-emerald-200">
                   <ScanLine className="size-5" aria-hidden="true" />
@@ -338,15 +338,15 @@ export default function LoyaltyValidationPage() {
                     {t('loyaltyValidation.openCamera')}
                   </Button>
                 )}
-                <p className="mt-3 text-xs leading-5 text-zinc-500">
+                <p className="mt-3 text-xs leading-5 text-zinc-400">
                   {t('loyaltyValidation.qrScanHint')}
                 </p>
               </CardContent>
             </Card>
 
-            <Card className="border-white/10 bg-white/[0.025]">
+            <Card className="border-white/10 bg-[#191919]">
               <CardHeader>
-                <div className="flex size-11 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-zinc-300">
+                <div className="flex size-11 items-center justify-center rounded-2xl border border-white/10 bg-[#202020] text-zinc-300">
                   <Gift className="size-5" aria-hidden="true" />
                 </div>
                 <CardTitle className="pt-2">
@@ -393,7 +393,7 @@ export default function LoyaltyValidationPage() {
                   />
                   <p
                     id="loyalty-validation-help"
-                    className="text-xs text-zinc-500"
+                    className="text-xs text-zinc-400"
                   >
                     {t('loyaltyValidation.manualCodeHint')}
                   </p>

@@ -68,6 +68,11 @@ const dashboardReviewsPage = read('app/dashboard/reviews/page.tsx');
 const websiteSettingsPage = read('app/dashboard/website/page.tsx');
 const dashboardToolsPage = read('app/dashboard/ferramentas/page.tsx');
 const dashboardLoyaltyPage = read('app/dashboard/loyalty/page.tsx');
+const enterpriseCommissionsPage = read('app/dashboard/enterprise/commissions/page.tsx');
+const enterpriseDashboardPage = read('app/dashboard/enterprise/page.tsx');
+const enterpriseQuotesPage = read('app/dashboard/enterprise/quotes/page.tsx');
+const waitingListPage = read('app/dashboard/espera/page.tsx');
+const loyaltyValidationPage = read('app/dashboard/loyalty/validate/page.tsx');
 
 // Approved brand palette and system typography are the sole foundation.
 for (const token of [
@@ -175,6 +180,11 @@ for (const [name, source] of [
   ['website settings', websiteSettingsPage],
   ['dashboard tools', dashboardToolsPage],
   ['dashboard loyalty', dashboardLoyaltyPage],
+  ['Enterprise commissions', enterpriseCommissionsPage],
+  ['Enterprise dashboard', enterpriseDashboardPage],
+  ['Enterprise quotes', enterpriseQuotesPage],
+  ['waiting list', waitingListPage],
+  ['loyalty validation', loyaltyValidationPage],
 ]) {
   assert.doesNotMatch(
     source,
