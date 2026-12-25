@@ -187,7 +187,7 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
           {plans.map((plan) => (
             <article
               key={plan.name}
-              className={`silentra-section-block relative flex h-full min-w-0 flex-col rounded-[1.5rem] p-6 sm:p-7 transition-all duration-300 ease-out ${plan.featured ? 'silentra-section-block--accent bg-[color-mix(in_srgb,var(--color-primary)_7%,transparent)]' : 'bg-[var(--bg-surface)] hover:-translate-y-0.5 hover:border-white/15 hover:bg-white/[0.035] motion-reduce:transform-none motion-reduce:transition-none'}`}
+              className={`silentra-section-block relative flex h-full min-w-0 flex-col rounded-[1.5rem] p-6 sm:p-7 transition-all duration-300 ease-out ${plan.featured ? 'silentra-section-block--accent bg-[color-mix(in_srgb,var(--color-primary)_7%,transparent)]' : 'bg-[var(--bg-surface)] hover:-translate-y-0.5 hover:border-white/15 hover:bg-[color-mix(in_srgb,var(--bg-surface)_94%,var(--text-primary)_6%)] motion-reduce:transform-none motion-reduce:transition-none'}`}
             >
               {plan.featured && (
                 <div className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--color-primary)_24%,transparent)] bg-[color-mix(in_srgb,var(--color-primary)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--color-light)]">
@@ -208,7 +208,7 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
                 {plan.features.map((feature, index) => (
                   <li
                     key={feature}
-                    className="flex items-start gap-2.5 text-sm text-zinc-300"
+                    className="flex items-start gap-2.5 text-sm text-[var(--text-secondary)]"
                   >
                     <Check
                       className={`mt-0.5 size-4 shrink-0 ${index === 0 && plan.featured ? 'text-[var(--color-primary)]' : 'text-[var(--text-primary)]0'}`}
@@ -239,7 +239,7 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
           </div>
           <Link
             href="/plans"
-            className="silentra-section-block group rounded-2xl bg-[color-mix(in_srgb,var(--bg-surface)_82%,transparent)] p-5 transition-colors duration-100 ease-out hover:border-white/20 hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 motion-reduce:transition-none sm:p-6"
+            className="silentra-section-block group rounded-2xl bg-[color-mix(in_srgb,var(--bg-surface)_82%,transparent)] p-5 transition-colors duration-100 ease-out hover:border-white/20 hover:bg-[color-mix(in_srgb,var(--bg-surface)_94%,var(--text-primary)_6%)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] motion-reduce:transition-none sm:p-6"
           >
             <p className="flex items-center justify-between text-sm font-semibold text-[var(--text-primary)]">
               {compare}
