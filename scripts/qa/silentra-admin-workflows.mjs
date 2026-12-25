@@ -12,6 +12,7 @@ const [
   capabilityRoute,
   provisioningRoute,
   professionalManagementRoute,
+  memberManagementRoute,
   organizationRoute,
   planAssignmentRoute,
   runtimeFeatures,
@@ -26,6 +27,7 @@ const [
   migrationOffer,
   migrationScheduleProvisioning,
   migrationProfessionalManagement,
+  migrationMemberRevocation,
   migrationAuthLookup,
   publicPlanCatalogRoute,
   pricingSection,
@@ -41,6 +43,7 @@ const [
   readFile('app/api/silentra-admin/plan-catalog/capabilities/route.ts', 'utf8'),
   readFile('app/api/silentra-admin/provisioning/route.ts', 'utf8'),
   readFile('app/api/silentra-admin/professionals/route.ts', 'utf8'),
+  readFile('app/api/silentra-admin/members/route.ts', 'utf8'),
   readFile('app/api/silentra-admin/shop/route.ts', 'utf8'),
   readFile('app/api/silentra-admin/plan/route.ts', 'utf8'),
   readFile('lib/billing/runtime-plan-features.ts', 'utf8'),
@@ -55,6 +58,7 @@ const [
   readFile('supabase/migrations/20261225184000_admin_provisioning_catalog_offer_wrapper.sql', 'utf8'),
   readFile('supabase/migrations/20261225223000_admin_provisioning_weekly_schedule.sql', 'utf8'),
   readFile('supabase/migrations/20261225224500_platform_admin_professional_management.sql', 'utf8'),
+  readFile('supabase/migrations/20261225230000_platform_admin_member_access_revocation.sql', 'utf8'),
   readFile('supabase/migrations/20261225190000_platform_admin_auth_user_lookup.sql', 'utf8'),
   readFile('app/api/public/plan-catalog/route.ts', 'utf8'),
   readFile('components/hero/pricing-section.tsx', 'utf8'),
@@ -139,6 +143,24 @@ assert.match(migrationProfessionalManagement, /platform_admin_update_professiona
 assert.match(migrationProfessionalManagement, /platform\.professional\.updated/);
 assert.match(migrationProfessionalManagement, /for update/);
 assert.match(migrationProfessionalManagement, /to service_role/);
+assert.match(commandCenter, /removeMemberAccess/);
+assert.match(commandCenter, /memberToRemoveId/);
+assert.match(commandCenter, /Revogar acesso/);
+assert.match(organizationRoute, /membersResult/);
+assert.match(organizationRoute, /from\('users'\)/);
+assert.match(memberManagementRoute, /requirePlatformAdmin\(\)/);
+assert.match(memberManagementRoute, /assertSameOrigin\(request\)/);
+assert.match(memberManagementRoute, /platform_admin_remove_barbershop_member/);
+assert.match(migrationMemberRevocation, /platform_admin_remove_barbershop_member/);
+assert.match(migrationMemberRevocation, /OWNER_ACCESS_IMMUTABLE/);
+assert.match(migrationMemberRevocation, /enterprise_member_scopes/);
+assert.match(migrationMemberRevocation, /enterprise_member_scope_locations/);
+assert.match(migrationMemberRevocation, /enterprise_permission_overrides/);
+assert.match(migrationMemberRevocation, /barbershop_member_permissions/);
+assert.match(migrationMemberRevocation, /staff_permissions/);
+assert.match(migrationMemberRevocation, /enterprise_team_invites/);
+assert.match(migrationMemberRevocation, /platform\.team_member\.access_revoked/);
+assert.match(migrationMemberRevocation, /to service_role/);
 assert.ok(
   provisioningRoute.indexOf("validateWeeklySchedule(weeklyScheduleValue, 'pt')") <
     provisioningRoute.indexOf('inviteUserByEmail('),
