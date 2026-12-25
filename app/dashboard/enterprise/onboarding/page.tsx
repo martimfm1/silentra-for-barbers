@@ -750,7 +750,7 @@ export default function EnterpriseOnboardingPage() {
         <div className="min-w-0">
           <Link
             href="/dashboard/enterprise"
-            className="mb-3 inline-flex items-center gap-2 text-xs text-zinc-400 transition hover:text-white"
+            className="mb-3 inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-xs text-zinc-400 transition-colors hover:bg-[#202020] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
           >
             <ArrowLeft className="size-3.5" />
             {pt ? 'Painel Enterprise' : 'Enterprise dashboard'}
@@ -826,6 +826,7 @@ export default function EnterpriseOnboardingPage() {
                 <button
                   key={step.id}
                   type="button"
+                  aria-current={active ? 'step' : undefined}
                   onClick={() => {
                     setActiveStep(step.id);
                     void persist(
