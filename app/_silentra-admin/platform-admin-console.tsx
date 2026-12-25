@@ -886,21 +886,21 @@ export default function PlatformAdminConsole() {
                   className="flex min-h-10 min-w-0 items-center gap-2.5 rounded-xl px-3 text-xs font-medium text-zinc-400 transition hover:bg-[#202020] hover:text-zinc-100"
                 >
                   <BarChart3 className="size-4 text-zinc-400" /> Relatórios
-                  <ArrowUpRight className="ml-auto hidden size-3 text-zinc-500 lg:block" />
+                  <ArrowUpRight className="ml-auto hidden size-3 text-zinc-400 lg:block" />
                 </Link>
                 <Link
                   href="/silentra-admin/websites"
                   className="flex min-h-10 shrink-0 items-center gap-2.5 rounded-xl px-3 text-xs font-medium text-zinc-400 transition hover:bg-[#202020] hover:text-zinc-100"
                 >
                   <Globe2 className="size-4 text-zinc-400" /> Sites Enterprise
-                  <ArrowUpRight className="ml-auto hidden size-3 text-zinc-500 lg:block" />
+                  <ArrowUpRight className="ml-auto hidden size-3 text-zinc-400 lg:block" />
                 </Link>
                 <Link
                   href="/silentra-admin/loyalty"
                   className="flex min-h-10 shrink-0 items-center gap-2.5 rounded-xl px-3 text-xs font-medium text-zinc-400 transition hover:bg-[#202020] hover:text-zinc-100"
                 >
                   <Gift className="size-4 text-zinc-400" /> Programa de pontos
-                  <ArrowUpRight className="ml-auto hidden size-3 text-zinc-500 lg:block" />
+                  <ArrowUpRight className="ml-auto hidden size-3 text-zinc-400 lg:block" />
                 </Link>
               </div>
             </div>
@@ -1235,13 +1235,13 @@ export default function PlatformAdminConsole() {
                               {event.detail ? ` · ${event.detail}` : ''}
                             </p>
                           </div>
-                          <span className="shrink-0 text-[10px] text-zinc-500">
+                          <span className="shrink-0 text-[10px] text-zinc-400">
                             {formatDate(event.createdAt)}
                           </span>
                         </div>
                       ))}
                       {data.activity.length === 0 ? (
-                        <p className="py-6 text-center text-xs text-zinc-500">
+                        <p className="py-6 text-center text-xs text-zinc-400">
                           Ainda não existem eventos.
                         </p>
                       ) : null}
@@ -1361,7 +1361,7 @@ export default function PlatformAdminConsole() {
                     ) : null}
                   </div>
                 </div>
-                <p className="text-right text-[11px] text-zinc-500">
+                <p className="text-right text-[11px] text-zinc-400">
                   Atualizado {formatDate(data.generatedAt)}
                 </p>
               </section>
@@ -1414,7 +1414,7 @@ export default function PlatformAdminConsole() {
                         <p className="mt-1 truncate text-xs text-zinc-400">
                           {shop.slug || shop.id}
                         </p>
-                        <p className="mt-1 text-[11px] text-zinc-500">
+                        <p className="mt-1 text-[11px] text-zinc-400">
                           Criada {formatDate(shop.created_at)}
                         </p>
                       </div>
@@ -1422,7 +1422,7 @@ export default function PlatformAdminConsole() {
                         <span className="rounded-full bg-[#202020] px-2 py-1 text-[10px] uppercase text-zinc-400">
                           {shop.plan}
                         </span>
-                        <ChevronRight className="size-4 text-zinc-500" />
+                        <ChevronRight className="size-4 text-zinc-400" />
                       </div>
                     </button>
                   ))}
@@ -1949,7 +1949,7 @@ export default function PlatformAdminConsole() {
                             autoComplete="off"
                             maxLength={2048}
                             disabled={paymentAction}
-                            className="h-12 w-full rounded-xl border border-white/10 bg-[#101010] px-3 text-sm text-zinc-100 outline-none placeholder:text-zinc-500 focus:border-emerald-400/40 focus:ring-2 focus:ring-emerald-400/10 disabled:opacity-50"
+                            className="h-12 w-full rounded-xl border border-white/10 bg-[#101010] px-3 text-sm text-zinc-100 outline-none placeholder:text-zinc-400 focus:border-emerald-400/40 focus:ring-2 focus:ring-emerald-400/10 disabled:opacity-50"
                           />
                           <p className="text-[11px] leading-5 text-zinc-400">
                             O servidor valida o URL antes de o guardar e enviar.
@@ -1970,7 +1970,7 @@ export default function PlatformAdminConsole() {
                             rows={3}
                             placeholder="Ex.: pagamento não identificado, dados incorretos…"
                             disabled={paymentAction}
-                            className="w-full resize-none rounded-xl border border-white/10 bg-[#101010] px-3 py-2.5 text-sm text-zinc-100 outline-none placeholder:text-zinc-500 focus:border-red-400/30 disabled:opacity-50"
+                            className="w-full resize-none rounded-xl border border-white/10 bg-[#101010] px-3 py-2.5 text-sm text-zinc-100 outline-none placeholder:text-zinc-400 focus:border-red-400/30 disabled:opacity-50"
                           />
                         </label>
 
@@ -2056,7 +2056,7 @@ export default function PlatformAdminConsole() {
                       </div>
                     ) : (
                       <div className="mt-5 rounded-2xl border border-dashed border-white/10 p-12 text-center">
-                        <MailCheck className="mx-auto size-8 text-zinc-500" />
+                        <MailCheck className="mx-auto size-8 text-zinc-400" />
                         <p className="mt-3 text-sm font-medium text-zinc-400">
                           Seleciona um pedido na fila.
                         </p>

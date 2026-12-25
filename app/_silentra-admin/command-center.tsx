@@ -843,7 +843,7 @@ export default function SilentraAdminCommandCenter({
             >
               {adminEmail ?? 'Identidade verificada'}
             </p>
-            <p className="mt-1 text-[9px] text-zinc-500">
+            <p className="mt-1 text-[9px] text-zinc-400">
               Acesso restrito à identidade autorizada.
             </p>
           </div>
@@ -1073,7 +1073,7 @@ export default function SilentraAdminCommandCenter({
                               }}
                               title={n(day.appointments) + ' marcações'}
                             />
-                            <span className="text-[9px] text-zinc-500">
+                            <span className="text-[9px] text-zinc-400">
                               {day.date.slice(8, 10)}
                             </span>
                           </div>
@@ -1147,7 +1147,7 @@ export default function SilentraAdminCommandCenter({
                             {item.detail}
                           </span>
                         </span>
-                        <ChevronRight className="mt-2 size-3.5 shrink-0 text-zinc-500" />
+                        <ChevronRight className="mt-2 size-3.5 shrink-0 text-zinc-400" />
                       </button>
                     ))}
                   </div>
@@ -1180,7 +1180,7 @@ export default function SilentraAdminCommandCenter({
                       <p className="mt-2 text-xl font-semibold text-white tabular-nums">
                         {eur(report?.period?.subscriptionRevenue)}
                       </p>
-                      <p className="mt-1 text-[10px] text-zinc-500">
+                      <p className="mt-1 text-[10px] text-zinc-400">
                         Subscrições confirmadas
                       </p>
                     </div>
@@ -1191,7 +1191,7 @@ export default function SilentraAdminCommandCenter({
                       <p className="mt-2 text-xl font-semibold text-white tabular-nums">
                         {n(report?.period?.newBarbershops)}
                       </p>
-                      <p className="mt-1 text-[10px] text-zinc-500">
+                      <p className="mt-1 text-[10px] text-zinc-400">
                         No período selecionado
                       </p>
                     </div>
@@ -1242,7 +1242,7 @@ export default function SilentraAdminCommandCenter({
                             {event.entityLabel}
                             {event.detail ? ' · ' + event.detail : ''}
                           </p>
-                          <p className="mt-1 text-[9px] text-zinc-500">
+                          <p className="mt-1 text-[9px] text-zinc-400">
                             {dateTime(event.createdAt)}
                           </p>
                         </div>
@@ -1314,14 +1314,14 @@ export default function SilentraAdminCommandCenter({
                             <span className="block text-xs font-semibold text-zinc-200">{item.title}</span>
                             <span className="mt-1 block text-[10px] text-zinc-400">{item.description}</span>
                           </span>
-                          <ChevronRight className="size-3.5 text-zinc-500 group-hover:text-zinc-300" />
+                          <ChevronRight className="size-3.5 text-zinc-400 group-hover:text-zinc-300" />
                         </button>
                       );
                     })}
                   </div>
                 </Panel>
               </div>
-              <p className="text-right text-[10px] text-zinc-500">
+              <p className="text-right text-[10px] text-zinc-400">
                 Atualizado {dateTime(overview.generatedAt)} · Totais obtidos dos
                 serviços de produção disponíveis.
               </p>
@@ -1373,7 +1373,7 @@ export default function SilentraAdminCommandCenter({
                   <p className="text-xs text-zinc-400">
                     {overview.recentShops.length} resultados apresentados
                   </p>
-                  <p className="text-[10px] text-zinc-500">
+                  <p className="text-[10px] text-zinc-400">
                     Até 30 resultados por pesquisa
                   </p>
                 </div>
@@ -1394,7 +1394,7 @@ export default function SilentraAdminCommandCenter({
                           <p className="mt-1 truncate font-mono text-[10px] text-zinc-400">
                             {shop.slug ? '/' + shop.slug : shop.id}
                           </p>
-                          <p className="mt-1 text-[10px] text-zinc-500">
+                          <p className="mt-1 text-[10px] text-zinc-400">
                             Criada em {shortDate(shop.created_at)}
                           </p>
                         </div>
@@ -1491,7 +1491,7 @@ export default function SilentraAdminCommandCenter({
                           {shop.slug ?? shop.id.slice(0, 8)}
                         </span>
                       </span>
-                      <ChevronRight className="size-3.5 text-zinc-500" />
+                      <ChevronRight className="size-3.5 text-zinc-400" />
                     </button>
                   ))}
                   {overview.recentShops.length === 0 ? (
@@ -1603,7 +1603,7 @@ export default function SilentraAdminCommandCenter({
                           <p className="mt-2 text-[10px] leading-5 text-zinc-400">
                             {check.detail ?? 'Ligação verificada.'}
                           </p>
-                          <p className="mt-1 font-mono text-[9px] text-zinc-500">
+                          <p className="mt-1 font-mono text-[9px] text-zinc-400">
                             {check.durationMs} ms
                           </p>
                         </div>
@@ -1649,7 +1649,7 @@ export default function SilentraAdminCommandCenter({
                                   {log.route}
                                 </code>
                               </div>
-                              <p className="mt-1 break-all font-mono text-[9px] text-zinc-500">
+                              <p className="mt-1 break-all font-mono text-[9px] text-zinc-400">
                                 {log.requestId}
                                 {log.errorCode ? ' · ' + log.errorCode : ''}
                               </p>
@@ -1658,7 +1658,7 @@ export default function SilentraAdminCommandCenter({
                               <p className="text-[10px] text-zinc-400">
                                 {log.durationMs} ms
                               </p>
-                              <p className="mt-1 text-[9px] text-zinc-500">
+                              <p className="mt-1 text-[9px] text-zinc-400">
                                 {dateTime(log.createdAt)}
                               </p>
                             </div>
@@ -1708,7 +1708,7 @@ export default function SilentraAdminCommandCenter({
           {section === 'changelog' ? <ChangelogConsole /> : null}
           {section === 'high_risk' ? <HighRiskConsole /> : null}
 
-          <footer className="mt-8 flex flex-col gap-2 border-t border-white/[0.05] py-4 text-[10px] text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
+          <footer className="mt-8 flex flex-col gap-2 border-t border-white/[0.05] py-4 text-[10px] text-zinc-400 sm:flex-row sm:items-center sm:justify-between">
             <span>Silentra Admin · Control plane</span>
             <span>Dados operacionais privados · Acesso restrito</span>
           </footer>

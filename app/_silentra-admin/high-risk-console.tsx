@@ -325,7 +325,7 @@ export default function HighRiskConsole() {
               <p className="text-[10px] text-zinc-400">
                 {records.length} registos encontrados
               </p>
-              <p className="text-[10px] text-zinc-500">
+              <p className="text-[10px] text-zinc-400">
                 Pesquisa limitada aos registos necessários
               </p>
             </div>
@@ -362,7 +362,7 @@ export default function HighRiskConsole() {
                             : record.id
                           : (record.email ?? record.id)}
                       </span>
-                      <span className="mt-1 block text-[9px] text-zinc-500">
+                      <span className="mt-1 block text-[9px] text-zinc-400">
                         Criado em {date(record.createdAt)}
                         {record.profileCount
                           ? ' · ' + record.profileCount + ' perfis CRM'
@@ -379,7 +379,7 @@ export default function HighRiskConsole() {
                       {active ? (
                         <CheckCircle2 className="size-4 text-rose-200" />
                       ) : (
-                        <ChevronRight className="size-4 text-zinc-500" />
+                        <ChevronRight className="size-4 text-zinc-400" />
                       )}
                     </span>
                   </button>
@@ -387,7 +387,7 @@ export default function HighRiskConsole() {
               })}
               {!loading && records.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-white/10 p-8 text-center">
-                  <Search className="mx-auto size-5 text-zinc-500" />
+                  <Search className="mx-auto size-5 text-zinc-400" />
                   <p className="mt-3 text-xs text-zinc-400">
                     Não foram encontrados registos.
                   </p>
@@ -412,7 +412,7 @@ export default function HighRiskConsole() {
 
             {!selected ? (
               <div className="mt-5 flex min-h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 px-6 text-center">
-                <KeyRound className="size-6 text-zinc-500" />
+                <KeyRound className="size-6 text-zinc-400" />
                 <p className="mt-3 text-sm font-medium text-zinc-400">
                   Nenhum registo selecionado
                 </p>
@@ -566,7 +566,7 @@ export default function HighRiskConsole() {
                     ? 'A executar operação…'
                     : 'Eliminar permanentemente'}
                 </button>
-                <p className="text-center text-[9px] leading-5 text-zinc-500">
+                <p className="text-center text-[9px] leading-5 text-zinc-400">
                   A operação é validada novamente no servidor. As permissões e
                   dependências do alvo não são confiadas ao browser.
                 </p>

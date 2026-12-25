@@ -466,7 +466,7 @@ export default function SupportInbox() {
               ))
             ) : (
               <div className="flex flex-col items-center px-5 py-12 text-center">
-                <Inbox className="size-7 text-zinc-500" />
+                <Inbox className="size-7 text-zinc-400" />
                 <p className="mt-3 text-sm font-medium text-zinc-400">
                   Sem tickets a mostrar
                 </p>
@@ -594,7 +594,7 @@ export default function SupportInbox() {
                     })
                   ) : (
                     <div className="flex h-full min-h-[220px] flex-col items-center justify-center text-center">
-                      <MessageCircle className="size-8 text-zinc-500" />
+                      <MessageCircle className="size-8 text-zinc-400" />
                       <p className="mt-3 text-sm text-zinc-400">
                         Conversa sem mensagens
                       </p>
