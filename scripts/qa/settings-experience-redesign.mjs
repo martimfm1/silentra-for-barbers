@@ -191,7 +191,7 @@ for (const [name, source] of [
 ]) {
   assert.doesNotMatch(
     source,
-    /bg-white\\/|bg-black\\/|bg-zinc-950\\/|backdrop-blur|bg-gradient/iu,
+    /bg-white\/|bg-black\/|bg-zinc-950\/|backdrop-blur|bg-gradient/iu,
     `${name} must not use translucent or decorative gradient surfaces`,
   );
 }
