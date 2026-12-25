@@ -83,7 +83,7 @@ const sharedButton = readFileSync(
   'utf8',
 );
 const primaryVariant = sharedButton.match(/default:\s*'([^']*)'/)?.[1] ?? '';
-if (!primaryVariant.split(/\s+/).includes('text-zinc-950')) {
+if (!primaryVariant.split(/\s+/).includes('text-[#0E1110]')) {
   violations.push(
     'components/ui/button.tsx: primary buttons must use the approved #0E1110 foreground on green brand surfaces',
   );
