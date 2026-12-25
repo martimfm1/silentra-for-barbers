@@ -71,7 +71,7 @@ export default function ConfirmEmailPage() {
   };
 
   return (
-    <main className="min-h-dvh w-full bg-[#0E1110] text-[#F1F7F3] flex flex-col antialiased selection:bg-[#36E6A0] selection:text-[#0E1110]">
+    <main className="min-h-dvh w-full bg-[#101010] text-[#F1F7F3] flex flex-col antialiased selection:bg-[#36E6A0] selection:text-[#101010]">
       <StarfieldBackground>
         <div className="flex flex-col min-h-dvh w-full">
           <SiteNavbar />
@@ -81,7 +81,7 @@ export default function ConfirmEmailPage() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full max-w-[460px] border border-[#9AF2C7]/15 bg-[#151D18] p-6 sm:p-8 shadow-2xl shadow-black/80 backdrop-blur-none rounded-2xl text-center"
+              className="w-full max-w-[460px] border border-[#9AF2C7]/15 bg-[#191919] p-6 sm:p-8 shadow-2xl shadow-black/80 backdrop-blur-none rounded-2xl text-center"
             >
               <div className="mx-auto mb-6 flex size-14 items-center justify-center rounded-2xl border border-[#9AF2C7]/15 bg-white/[0.04] shadow-inner text-[#F1F7F3]">
                 <Mail className="size-7" />
@@ -140,7 +140,7 @@ export default function ConfirmEmailPage() {
                   onClick={handleResendEmail}
                   disabled={isResending || !email}
                   variant="outline"
-                  className="h-11 w-full rounded-full border-[#9AF2C7]/15 bg-white/[0.04] text-xs font-semibold text-[#F1F7F3] hover:bg-[#9AF2C7]/[0.08] hover:text-[#0E1110] transition-all"
+                  className="h-11 w-full rounded-full border-[#9AF2C7]/15 bg-white/[0.04] text-xs font-semibold text-[#F1F7F3] hover:bg-[#9AF2C7]/[0.08] hover:text-[#101010] transition-all"
                 >
                   {isResending ? (
                     <RefreshCw
@@ -158,7 +158,7 @@ export default function ConfirmEmailPage() {
                 <Link href="/login" className="w-full">
                   <Button
                     type="button"
-                    className="h-11 w-full rounded-full bg-[#36E6A0] text-xs font-bold text-[#0E1110] hover:bg-[#9AF2C7] transition-all shadow-md"
+                    className="h-11 w-full rounded-full bg-[#36E6A0] text-xs font-bold text-[#101010] hover:bg-[#9AF2C7] transition-all shadow-md"
                   >
                     <span className="flex items-center justify-center gap-2">
                       <ArrowLeft className="size-4" aria-hidden="true" />{' '}
