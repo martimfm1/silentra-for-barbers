@@ -98,7 +98,7 @@ async function GET__unobserved(request: Request) {
         .from('users')
         .select('id,name_complete,email,num_phone,role')
         .eq('barbershop_id', barbershopId)
-        .in('role', ['owner','admin','manager','barber','receptionist','staff'])
+        .neq('role', 'client')
         .order('role', { ascending: true })
         .order('name_complete', { ascending: true }),
     ]);
