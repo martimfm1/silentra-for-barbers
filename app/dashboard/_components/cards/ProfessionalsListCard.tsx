@@ -43,11 +43,11 @@ type EquipaCardProps = ProfessionalsListCardProps & {
 };
 
 const shell =
-  'overflow-hidden rounded-2xl border border-white/10 bg-zinc-900/60 shadow-xl backdrop-blur-xl';
+  'overflow-hidden rounded-2xl border border-white/10 bg-[#191919] shadow-none';
 const item =
-  'rounded-xl border border-white/10 bg-white/[0.025] transition-all duration-200 hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.045]';
+  'rounded-xl border border-white/10 bg-white/[0.025] transition-colors duration-200 hover:border-white/20 hover:bg-white/[0.045]';
 const iconButton =
-  'size-9 rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white';
+  'size-10 rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60';
 
 export function ProfessionalsListCard({
   professionalsCount,
