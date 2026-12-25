@@ -174,7 +174,7 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
               </div>
               <Link
                 href="/plans#pro"
-                className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] px-3.5 text-xs font-semibold text-[var(--bg-canvas)] transition hover:bg-[var(--color-light)]"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] px-3.5 text-xs font-semibold text-[var(--bg-canvas)] transition hover:bg-[var(--color-light)]"
               >
                 {pt ? 'Ver oferta' : 'View offer'}
                 <ArrowRight className="size-3.5" />

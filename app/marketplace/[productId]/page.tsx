@@ -333,7 +333,7 @@ export default function MarketplaceProductPage() {
                 </button>
               </div>
             ) : (
-              <div className="mt-7 rounded-2xl border border-white/10 bg-white/[0.025] p-4 text-sm text-zinc-500">
+              <div className="mt-7 rounded-2xl border border-white/10 bg-[#191919] p-4 text-sm text-zinc-500">
                 {t('storefront.outOfStock')}
               </div>
             )}
