@@ -298,16 +298,9 @@ export function PwaInstallButton({
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="flex max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-5xl flex-col gap-0 overflow-hidden overscroll-contain rounded-[1.75rem] border-white/10 bg-zinc-950/95 p-0 text-zinc-50 shadow-[0_32px_120px_rgba(0,0,0,0.7)] sm:max-h-[min(88dvh,52rem)] sm:w-[calc(100%-2rem)] sm:max-w-5xl">
+        <DialogContent className="flex max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-5xl flex-col gap-0 overflow-hidden overscroll-contain rounded-[1.75rem] border-white/10 bg-[#191919] p-0 text-zinc-50 shadow-none sm:max-h-[min(88dvh,52rem)] sm:w-[calc(100%-2rem)] sm:max-w-5xl">
           <div className="relative isolate flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-20 -top-28 -z-10 size-72 rounded-full bg-emerald-300/[0.12] blur-[90px]"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -left-20 top-20 -z-10 size-56 rounded-full bg-sky-300/[0.06] blur-[90px]"
-            />
+
 
             <DialogHeader className="relative shrink-0 px-5 pb-5 pr-14 pt-6 sm:px-8 sm:pb-6 sm:pt-8">
               <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -315,7 +308,7 @@ export function PwaInstallButton({
                   <Sparkles className="size-3.5" aria-hidden="true" />
                   {isEnglish ? 'Silentra web app' : 'Aplicação Web Silentra'}
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.035] px-2.5 py-1.5 text-[10px] font-medium text-zinc-400 sm:text-[11px]">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#202020] px-2.5 py-1.5 text-[10px] font-medium text-zinc-400 sm:text-[11px]">
                   <ShieldCheck
                     className="size-3.5 text-emerald-200"
                     aria-hidden="true"
@@ -343,7 +336,7 @@ export function PwaInstallButton({
                 aria-label={
                   isEnglish ? 'Choose your device' : 'Escolhe o teu dispositivo'
                 }
-                className="grid grid-cols-3 gap-1.5 rounded-2xl border border-white/[0.07] bg-black/25 p-1.5 sm:gap-2"
+                className="grid grid-cols-3 gap-1.5 rounded-2xl border border-white/[0.07] bg-[#151515] p-1.5 sm:gap-2"
               >
                 {devices.map(({ id, label, Icon }) => {
                   const selected = guide === id;
@@ -361,8 +354,8 @@ export function PwaInstallButton({
                       }}
                       className={
                         selected
-                          ? 'flex min-h-12 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-emerald-200/20 bg-emerald-300/[0.12] px-1.5 text-[11px] font-semibold text-emerald-50 shadow-[0_4px_20px_rgba(16,185,129,0.07)] transition-colors sm:gap-2 sm:px-3 sm:text-sm'
-                          : 'flex min-h-12 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-transparent px-1.5 text-[11px] font-medium text-zinc-400 transition-colors hover:bg-white/[0.045] hover:text-zinc-100 sm:gap-2 sm:px-3 sm:text-sm'
+                          ? 'flex min-h-12 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-emerald-200/20 bg-emerald-300/[0.12] px-1.5 text-[11px] font-semibold text-emerald-50 shadow-none transition-colors sm:gap-2 sm:px-3 sm:text-sm'
+                          : 'flex min-h-12 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-transparent px-1.5 text-[11px] font-medium text-zinc-400 transition-colors hover:bg-[#292929] hover:text-zinc-100 sm:gap-2 sm:px-3 sm:text-sm'
                       }
                     >
                       <Icon className="size-4 shrink-0" aria-hidden="true" />
@@ -378,7 +371,7 @@ export function PwaInstallButton({
                 aria-labelledby={`install-guide-tab-${guide}`}
                 className="mt-4 grid min-w-0 gap-4 lg:grid-cols-[0.78fr_1.22fr] lg:items-stretch lg:gap-5"
               >
-                <section className="flex min-w-0 flex-col rounded-2xl border border-emerald-200/12 bg-gradient-to-br from-emerald-300/[0.075] via-white/[0.025] to-white/[0.015] p-4 sm:p-5">
+                <section className="flex min-w-0 flex-col rounded-2xl border border-emerald-200/12 bg-[#191919] p-4 sm:p-5">
                   <div className="flex items-center gap-3">
                     <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-emerald-200/15 bg-emerald-300/[0.09] text-emerald-100">
                       {guide === 'desktop' ? (
@@ -437,7 +430,7 @@ export function PwaInstallButton({
                     </div>
                   </div>
 
-                  <div className="mt-5 rounded-xl border border-white/[0.07] bg-black/20 p-3.5">
+                  <div className="mt-5 rounded-xl border border-white/[0.07] bg-[#151515] p-3.5">
                     <div className="flex items-start gap-2.5">
                       <ShieldCheck
                         className="mt-0.5 size-4 shrink-0 text-zinc-400"
@@ -464,7 +457,7 @@ export function PwaInstallButton({
                     <Link
                       href="/dashboard"
                       onClick={() => setOpen(false)}
-                      className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.045] px-4 py-2.5 text-sm font-semibold text-zinc-100 transition-colors hover:border-white/20 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 lg:mt-auto"
+                      className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 py-2.5 text-sm font-semibold text-zinc-100 transition-colors hover:border-white/20 hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 lg:mt-auto"
                     >
                       {isEnglish ? 'Open dashboard' : 'Abrir dashboard'}
                       <ArrowRight className="size-4" aria-hidden="true" />
@@ -481,7 +474,7 @@ export function PwaInstallButton({
                   ) : null}
                 </section>
 
-                <section className="min-w-0 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4 sm:p-5">
+                <section className="min-w-0 rounded-2xl border border-white/[0.08] bg-[#191919] p-4 sm:p-5">
                   <div className="mb-4 flex items-center justify-between gap-3">
                     <div>
                       <h3 className="text-sm font-semibold text-white sm:text-base">
@@ -489,13 +482,13 @@ export function PwaInstallButton({
                           ? 'Installation steps'
                           : 'Passos de instalação'}
                       </h3>
-                      <p className="mt-1 text-xs text-zinc-500">
+                      <p className="mt-1 text-xs text-zinc-400">
                         {isEnglish
                           ? `${installSteps.length} simple steps`
                           : `${installSteps.length} passos simples`}
                       </p>
                     </div>
-                    <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.035] text-zinc-300">
+                    <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-[#202020] text-zinc-300">
                       <Download className="size-4" aria-hidden="true" />
                     </span>
                   </div>
@@ -506,7 +499,7 @@ export function PwaInstallButton({
                       return (
                         <li
                           key={step.title}
-                          className="flex min-w-0 items-start gap-3 rounded-xl border border-white/[0.06] bg-black/15 p-3 sm:gap-3.5 sm:p-3.5"
+                          className="flex min-w-0 items-start gap-3 rounded-xl border border-white/[0.06] bg-[#151515] p-3 sm:gap-3.5 sm:p-3.5"
                         >
                           <span className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-emerald-200/15 bg-emerald-300/[0.07] text-xs font-semibold tabular-nums text-emerald-100">
                             {String(index + 1).padStart(2, '0')}
@@ -532,7 +525,7 @@ export function PwaInstallButton({
                 </section>
               </div>
 
-              <p className="mt-4 flex items-start justify-center gap-2 px-1 text-center text-[11px] leading-5 text-zinc-500 sm:text-xs">
+              <p className="mt-4 flex items-start justify-center gap-2 px-1 text-center text-[11px] leading-5 text-zinc-400 sm:text-xs">
                 <ShieldCheck
                   className="mt-0.5 size-3.5 shrink-0"
                   aria-hidden="true"
