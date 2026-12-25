@@ -2378,7 +2378,7 @@ export default function POSPage() {
                 </label>
                 <select
                   id="pos-active-location"
-                  className="h-10 w-full rounded-md border border-white/10 bg-background px-3 text-sm"
+                  className="h-11 w-full rounded-md border border-white/10 bg-background px-3 text-sm"
                   value={locationId}
                   onChange={(event) => void changeLocation(event.target.value)}
                   disabled={
@@ -2427,8 +2427,8 @@ export default function POSPage() {
               onClick={() => setActiveView('sale')}
               className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                 activeView === 'sale'
-                  ? 'border-primary/30 bg-primary/10 text-foreground shadow-sm'
-                  : 'border-transparent text-muted-foreground hover:bg-white/[0.05] hover:text-foreground'
+                  ? 'border-primary/30 bg-primary/10 text-foreground'
+                  : 'border-transparent text-muted-foreground hover:bg-[#202020] hover:text-foreground'
               }`}
             >
               <ShoppingCart className="h-4 w-4" />
@@ -2440,8 +2440,8 @@ export default function POSPage() {
               onClick={() => setActiveView('cash')}
               className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                 activeView === 'cash'
-                  ? 'border-primary/30 bg-primary/10 text-foreground shadow-sm'
-                  : 'border-transparent text-muted-foreground hover:bg-white/[0.05] hover:text-foreground'
+                  ? 'border-primary/30 bg-primary/10 text-foreground'
+                  : 'border-transparent text-muted-foreground hover:bg-[#202020] hover:text-foreground'
               }`}
             >
               <Wallet className="h-4 w-4" />
@@ -2453,8 +2453,8 @@ export default function POSPage() {
               onClick={() => setActiveView('history')}
               className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                 activeView === 'history'
-                  ? 'border-primary/30 bg-primary/10 text-foreground shadow-sm'
-                  : 'border-transparent text-muted-foreground hover:bg-white/[0.05] hover:text-foreground'
+                  ? 'border-primary/30 bg-primary/10 text-foreground'
+                  : 'border-transparent text-muted-foreground hover:bg-[#202020] hover:text-foreground'
               }`}
             >
               <Receipt className="h-4 w-4" />
@@ -2576,7 +2576,7 @@ export default function POSPage() {
                           </label>
                           <select
                             id="pos-cash-movement-type"
-                            className="mt-1 h-10 w-full rounded-md border border-white/10 bg-background px-3 text-sm"
+                            className="mt-1 h-11 w-full rounded-md border border-white/10 bg-background px-3 text-sm"
                             value={cashMovementType}
                             onChange={(event) =>
                               setCashMovementType(
@@ -3348,7 +3348,7 @@ export default function POSPage() {
                                       event.target.value,
                                     )
                                   }
-                                  className="mt-1 h-9 w-full rounded-lg border border-white/10 bg-background px-2 text-xs text-foreground"
+                                  className="mt-1 h-11 w-full rounded-lg border border-white/10 bg-background px-2 text-xs text-foreground"
                                 >
                                   <option value="">
                                     {locale === 'pt'
@@ -3441,7 +3441,7 @@ export default function POSPage() {
                     />
                     <select
                       id="pos-client"
-                      className="mt-2 h-10 w-full rounded-md border border-white/10 bg-background px-3"
+                      className="mt-2 h-11 w-full rounded-md border border-white/10 bg-background px-3"
                       value={clientId}
                       onChange={(e) => setClientId(e.target.value)}
                     >
@@ -3483,7 +3483,7 @@ export default function POSPage() {
                     </label>
                     <select
                       id="pos-payment"
-                      className="mt-1 h-10 w-full rounded-md border border-white/10 bg-background px-3"
+                      className="mt-1 h-11 w-full rounded-md border border-white/10 bg-background px-3"
                       value={paymentMethod}
                       onChange={(e) => setPaymentMethod(e.target.value)}
                     >
@@ -3525,7 +3525,7 @@ export default function POSPage() {
                               </label>
                               <select
                                 id={`pos-split-method-${line.id}`}
-                                className="h-10 w-full min-w-0 rounded-md border border-white/10 bg-background px-2 text-sm"
+                                className="h-11 w-full min-w-0 rounded-md border border-white/10 bg-background px-2 text-sm"
                                 value={line.method}
                                 onChange={(event) =>
                                   setSplitPayments((current) =>
@@ -3567,7 +3567,7 @@ export default function POSPage() {
                               </label>
                               <Input
                                 id={`pos-split-amount-${line.id}`}
-                                className="h-10 tabular-nums"
+                                className="h-11 tabular-nums"
                                 type="number"
                                 min="0"
                                 step="0.01"
@@ -3591,7 +3591,7 @@ export default function POSPage() {
                               type="button"
                               variant="ghost"
                               size="icon"
-                              className="h-10 w-9"
+                              className="h-11 w-11"
                               disabled={splitPayments.length <= 2}
                               aria-label={
                                 locale === 'pt'
@@ -4033,7 +4033,7 @@ export default function POSPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="pos-partial-refund-title"
-            className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/10 bg-background shadow-2xl"
+            className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/10 bg-background"
           >
             <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-white/10 bg-[#101010] px-5 py-4 ">
               <div className="min-w-0">

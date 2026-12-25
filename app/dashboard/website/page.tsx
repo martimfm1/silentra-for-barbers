@@ -296,7 +296,7 @@ export default function CustomWebsiteDashboardPage() {
       <div className="dashboard-page mx-auto w-full max-w-5xl p-4 sm:p-8">
         <Link
           href="/dashboard"
-          className="mb-6 inline-flex min-h-10 items-center gap-2 text-sm text-zinc-400 hover:text-white"
+          className="mb-6 inline-flex min-h-11 items-center gap-2 text-sm text-zinc-400 hover:text-white"
         >
           <ArrowLeft className="size-4" />
           {pt ? 'Painel' : 'Dashboard'}
@@ -337,7 +337,7 @@ export default function CustomWebsiteDashboardPage() {
       <div className="dashboard-page mx-auto w-full max-w-5xl p-4 sm:p-8">
         <Link
           href="/dashboard/billing"
-          className="mb-6 inline-flex min-h-10 items-center gap-2 text-sm text-zinc-400 hover:text-white"
+          className="mb-6 inline-flex min-h-11 items-center gap-2 text-sm text-zinc-400 hover:text-white"
         >
           <ArrowLeft className="size-4" />
           {pt ? 'Plano e pagamentos' : 'Plan and billing'}
@@ -407,7 +407,7 @@ export default function CustomWebsiteDashboardPage() {
             variant="outline"
             onClick={() => void load()}
             disabled={refreshing || loading}
-            className="min-h-10 shrink-0"
+            className="min-h-11 shrink-0"
           >
             {refreshing ? (
               <Loader2
@@ -428,7 +428,7 @@ export default function CustomWebsiteDashboardPage() {
         <div>
           <Link
             href="/dashboard"
-            className="mb-4 inline-flex min-h-10 items-center gap-2 text-sm text-zinc-500 hover:text-zinc-200"
+            className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-zinc-500 hover:text-zinc-200"
           >
             <ArrowLeft className="size-4" />
             {pt ? 'Painel' : 'Dashboard'}
@@ -486,7 +486,7 @@ export default function CustomWebsiteDashboardPage() {
         </div>
         <a
           href={`mailto:support@silentra.me?subject=${encodeURIComponent(pt ? 'Site próprio' : 'Custom website')}`}
-          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-100 hover:bg-white/[0.08]"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-100 hover:bg-[#292929]"
         >
           <Mail className="size-4" />
           {pt ? 'Contactar a Silentra' : 'Contact Silentra'}

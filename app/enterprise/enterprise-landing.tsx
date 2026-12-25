@@ -265,7 +265,7 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
 
   return (
     <main className="mx-auto w-full max-w-7xl px-4 pb-20 pt-24 sm:px-6 sm:pt-28 lg:px-8">
-      <section className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[#191919] p-6 shadow-2xl sm:p-10 lg:p-14">
+      <section className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[#191919] p-6 sm:p-10 lg:p-14">
         <div className="max-w-3xl">
           <span className="inline-flex rounded-full border border-emerald-300/20 bg-emerald-300/[0.07] px-3 py-1.5 text-[10px] font-semibold tracking-[0.2em] text-emerald-200">
             {copy.eyebrow}
@@ -314,7 +314,7 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
             {copy.benefits.map(([title, body]) => (
               <article
                 key={title}
-                className="rounded-2xl border border-white/10 bg-white/[0.025] p-4"
+                className="rounded-2xl border border-white/10 bg-[#202020] p-4"
               >
                 <h3 className="text-sm font-semibold text-zinc-100">{title}</h3>
                 <p className="mt-1 text-xs leading-5 text-zinc-500">{body}</p>
@@ -322,7 +322,7 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
             ))}
           </div>
         </div>
-        <div className="rounded-3xl border border-white/10 bg-zinc-900/50 p-6 sm:p-8">
+        <div className="rounded-3xl border border-white/10 bg-[#191919] p-6 sm:p-8">
           <h2 className="text-2xl font-semibold tracking-tight">
             {copy.featuresTitle}
           </h2>
@@ -364,7 +364,7 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
           </p>
           <form
             onSubmit={submit}
-            className="relative mt-7 space-y-5 rounded-3xl border border-white/10 bg-zinc-900/60 p-5 sm:p-8"
+            className="relative mt-7 space-y-5 rounded-3xl border border-white/10 bg-[#191919] p-5 sm:p-8"
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="grid gap-2 text-xs text-zinc-400">
