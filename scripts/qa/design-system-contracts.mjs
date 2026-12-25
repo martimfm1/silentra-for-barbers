@@ -18,6 +18,8 @@ const layout = read('app/layout.tsx');
 const home = read('app/page.tsx');
 const dashboardContent = read('app/dashboard/dashboard-content.tsx');
 const settingsPage = read('app/dashboard/settings/settings-page.tsx');
+const onboarding = read('app/onboarding/page.tsx');
+const enterpriseOnboarding = read('app/dashboard/enterprise/onboarding/page.tsx');
 
 // Approved brand palette and system typography are the sole foundation.
 for (const token of [
@@ -56,6 +58,20 @@ const raisedSurface = design.match(/:where\(\.silentra-gradient-panel, \[data-si
 assert.match(raisedSurface, /background:\s*#191919;/);
 assert.match(raisedSurface, /box-shadow:\s*none;/);
 assert.doesNotMatch(marketplace, /radial-gradient|bg-gradient-to-br|backdrop-blur|shadow-2xl/);
+assert.ok(onboarding.includes('bg-[#101010]'));
+assert.ok(onboarding.includes('bg-[#191919]'));
+assert.doesNotMatch(
+  onboarding,
+  /bg-\[#(?:09090b|141414)\]|bg-white\/|backdrop-blur|shadow-2xl/,
+  'Initial onboarding must use solid neutral surfaces',
+);
+assert.ok(enterpriseOnboarding.includes('bg-[#191919]'));
+assert.ok(enterpriseOnboarding.includes('role="progressbar"'));
+assert.doesNotMatch(
+  enterpriseOnboarding,
+  /bg-\[#(?:111111|171717)\]|bg-white\/|backdrop-blur/,
+  'Enterprise onboarding must use solid neutral surfaces',
+);
 const backdropFilterValues = [...design.matchAll(/(?:^|[;{}])\s*(?:-webkit-)?backdrop-filter\s*:\s*([^;]+);/g)]
   .map((match) => match[1].trim().replace(/\s*!important$/, ''));
 assert.ok(
