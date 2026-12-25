@@ -147,8 +147,8 @@ export default async function PlansPage() {
       />
       <SiteNavbar />
       <main className="mx-auto w-full max-w-7xl px-4 pb-16 pt-24 sm:px-6 sm:pt-28 lg:px-8 lg:pt-32">
-        <section className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[#191919] p-5 shadow-[0_30px_90px_rgba(0,0,0,0.24)] sm:p-8 lg:p-10">
-          <div className="glassmorphism absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-emerald-400/30 to-transparent" />
+        <section className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[#191919] p-5 sm:p-8 lg:p-10">
+          <div className="glassmorphism absolute inset-x-0 bottom-0 h-px bg-white/10" />
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.07] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-200">
               <ShieldCheck className="size-3.5" aria-hidden="true" />
@@ -196,7 +196,7 @@ export default async function PlansPage() {
             </Link>
             <Link
               href="#comparacao"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/10 px-5 text-sm font-medium text-zinc-200 transition-colors hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/10 px-5 text-sm font-medium text-zinc-200 transition-colors hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
             >
               {english ? 'View all features' : 'Ver todas as funcionalidades'}
             </Link>
