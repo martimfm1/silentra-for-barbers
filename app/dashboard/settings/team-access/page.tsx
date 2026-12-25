@@ -354,7 +354,7 @@ export default function EnterpriseTeamAccessPage() {
         }
       />
       {loading || !data ? (
-        <Card className="border-white/10 bg-zinc-950/60">
+        <Card className="border-white/10 bg-[#191919]">
           <CardContent className="flex min-h-40 items-center justify-center text-zinc-400">
             <Loader2 className="mr-2 size-4 animate-spin" />A carregar acessos…
           </CardContent>
@@ -362,7 +362,7 @@ export default function EnterpriseTeamAccessPage() {
       ) : (
         <>
           <div className="grid gap-3 sm:grid-cols-3">
-            <Card className="border-white/10 bg-zinc-950/60">
+            <Card className="border-white/10 bg-[#191919]">
               <CardContent className="flex items-center gap-3 p-4">
                 <Users className="size-5 text-emerald-300" />
                 <div>
@@ -373,7 +373,7 @@ export default function EnterpriseTeamAccessPage() {
                 </div>
               </CardContent>
             </Card>
-            <Card className="border-white/10 bg-zinc-950/60">
+            <Card className="border-white/10 bg-[#191919]">
               <CardContent className="flex items-center gap-3 p-4">
                 <MapPin className="size-5 text-emerald-300" />
                 <div>
@@ -386,7 +386,7 @@ export default function EnterpriseTeamAccessPage() {
                 </div>
               </CardContent>
             </Card>
-            <Card className="border-white/10 bg-zinc-950/60">
+            <Card className="border-white/10 bg-[#191919]">
               <CardContent className="flex items-center gap-3 p-4">
                 <LockKeyhole className="size-5 text-emerald-300" />
                 <div>
@@ -399,7 +399,7 @@ export default function EnterpriseTeamAccessPage() {
             </Card>
           </div>
           <div className="space-y-4">
-            <div className="grid h-auto w-full grid-cols-3 gap-1 rounded-xl bg-white/[0.04] p-1">
+            <div className="grid h-auto w-full grid-cols-3 gap-1 rounded-xl bg-[#151515] p-1">
               {(['members', 'invites', 'audit'] as const)
                 .filter((tab) => tab !== 'audit' || data.canViewAudit)
                 .map((tab) => (
@@ -436,7 +436,7 @@ export default function EnterpriseTeamAccessPage() {
                   return (
                     <Card
                       key={member.id}
-                      className="border-white/10 bg-zinc-950/60"
+                      className="border-white/10 bg-[#191919]"
                     >
                       <CardContent className="space-y-4 p-4 sm:p-5">
                         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -513,7 +513,7 @@ export default function EnterpriseTeamAccessPage() {
             {activeTab === 'invites' && (
               <div>
                 {data.canManageInvites ? (
-                  <Card className="border-white/10 bg-zinc-950/60">
+                  <Card className="border-white/10 bg-[#191919]">
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2 text-base text-white">
                         <MailPlus className="size-4 text-emerald-300" />
