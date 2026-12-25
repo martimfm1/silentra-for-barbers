@@ -49,6 +49,10 @@ const checkoutErrorPage = read('app/checkout/error/page.tsx');
 const manualCheckoutForm = read('components/billing/manual-checkout.tsx');
 const stripeCheckoutForm = read('components/billing/custom-checkout.tsx');
 const marketplaceProductPage = read('app/marketplace/[productId]/page.tsx');
+const publicBarbershopPage = read('app/barbershops/[slug]/public-barbershop-page-final.tsx');
+const publicReviewsPage = read('app/barbershops/[slug]/reviews/public-reviews-page.tsx');
+const publicReviewForm = read('app/barbershops/[slug]/review/ReviewForm.tsx');
+const loyaltyStore = read('app/barbershops/[slug]/loyalty/loyalty-store.tsx');
 
 // Approved brand palette and system typography are the sole foundation.
 for (const token of [
@@ -112,6 +116,23 @@ assert.doesNotMatch(emailConfirmationError, /StarfieldBackground|glassmorphism|b
 assert.ok(emailConfirmationError.includes('href="/registo"'));
 assert.doesNotMatch(emailConfirmationError, /href="\/register"/);
 assert.ok(registrationRoute.includes("redirect('/login?tab=register')"));
+for (const [name, source] of [
+  ['public barbershop profile', publicBarbershopPage],
+  ['public reviews', publicReviewsPage],
+  ['review form', publicReviewForm],
+  ['loyalty store', loyaltyStore],
+]) {
+  assert.doesNotMatch(
+    source,
+    new RegExp('glassmorphism|backdrop-blur|bg-zinc-950/|bg-zinc-900/|bg-white/|bg-black/|text-zinc-500|text-zinc-600|text-zinc-700', 'iu'),
+    `${name} must use solid surfaces and readable secondary text`,
+  );
+}
+assert.doesNotMatch(publicBarbershopPage, /glassmorphism|bg-white\/|bg-black\/|text-zinc-500|text-zinc-600/);
+assert.doesNotMatch(publicReviewsPage, /glassmorphism|backdrop-blur/);
+assert.doesNotMatch(publicReviewForm, /bg-gradient|bg-black\//);
+assert.doesNotMatch(loyaltyStore, /bg-gradient|glassmorphism/);
+
 for (const [name, source] of [
   ['Stripe checkout', checkoutRoute],
   ['manual checkout route', manualCheckoutRoute],

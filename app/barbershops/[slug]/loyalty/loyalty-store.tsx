@@ -396,7 +396,7 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
 
   if (loading)
     return (
-      <div className="grid min-h-64 place-items-center rounded-3xl border border-white/10 bg-white/[0.025]">
+      <div className="grid min-h-64 place-items-center rounded-3xl border border-white/10 bg-[#191919]">
         <Loader2 className="size-5 animate-spin text-emerald-300" />
       </div>
     );
@@ -409,7 +409,7 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
 
   if (!authenticated) {
     return (
-      <div className="mx-auto max-w-md rounded-3xl border border-white/10 bg-zinc-900/70 p-6 shadow-2xl sm:p-8">
+      <div className="mx-auto max-w-md rounded-3xl border border-white/10 bg-[#191919] p-6 shadow-none sm:p-8">
         <div className="flex size-11 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-200">
           <Star className="size-5" />
         </div>
@@ -417,15 +417,15 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
           <form onSubmit={requestCode} className="mt-6 space-y-4">
             <div>
               <h2 className="text-xl font-semibold">Entrar na fidelização</h2>
-              <p className="mt-1 text-sm leading-6 text-zinc-500">
+              <p className="mt-1 text-sm leading-6 text-zinc-400">
                 Usa o email que costumas dar à {shopName}. Não precisas de
                 password.
               </p>
             </div>
             <label className="block">
               <span className="sr-only">Email</span>
-              <div className="flex items-center rounded-xl border border-white/10 bg-black/20 px-3">
-                <Mail className="size-4 text-zinc-500" />
+              <div className="flex items-center rounded-xl border border-white/10 bg-[#151515] px-3">
+                <Mail className="size-4 text-zinc-400" />
                 <input
                   required
                   autoComplete="email"
@@ -433,7 +433,7 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   placeholder="nome@email.com"
-                  className="h-12 min-w-0 flex-1 bg-transparent px-3 text-sm text-white outline-none placeholder:text-zinc-600"
+                  className="h-12 min-w-0 flex-1 bg-transparent px-3 text-sm text-white outline-none placeholder:text-zinc-400"
                 />
               </div>
             </label>
@@ -455,7 +455,7 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
           <form onSubmit={verifyCode} className="mt-6 space-y-4">
             <div>
               <h2 className="text-xl font-semibold">Confirma o teu email</h2>
-              <p className="mt-1 text-sm leading-6 text-zinc-500">
+              <p className="mt-1 text-sm leading-6 text-zinc-400">
                 Enviámos um código de 6 dígitos para {email}.
               </p>
             </div>
@@ -469,7 +469,7 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
                 setCode(event.target.value.replace(/\D/g, '').slice(0, 6))
               }
               placeholder="000000"
-              className="h-14 w-full rounded-xl border border-white/10 bg-black/20 text-center text-2xl tracking-[0.35em] text-white outline-none"
+              className="h-14 w-full rounded-xl border border-white/10 bg-[#151515] text-center text-2xl tracking-[0.35em] text-white outline-none"
             />
             {error ? (
               <p role="alert" className="text-xs text-red-300">
@@ -491,7 +491,7 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
                 setCode('');
                 setError(null);
               }}
-              className="w-full text-xs text-zinc-500"
+              className="w-full text-xs text-zinc-400"
             >
               Usar outro email
             </button>
@@ -503,7 +503,7 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
 
   if (authenticated && !member) {
     return (
-      <div className="mx-auto max-w-md rounded-3xl border border-white/10 bg-zinc-900/70 p-6 shadow-2xl sm:p-8">
+      <div className="mx-auto max-w-md rounded-3xl border border-white/10 bg-[#191919] p-6 shadow-none sm:p-8">
         <div className="flex size-11 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-200">
           <Star className="size-5" />
         </div>
@@ -534,7 +534,7 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
 
   return (
     <div className="space-y-5">
-      <section className="rounded-3xl border border-emerald-400/15 bg-gradient-to-br from-emerald-400/[0.10] to-white/[0.02] p-5 sm:p-7">
+      <section className="rounded-3xl border border-emerald-400/15 bg-[#191919] p-5 sm:p-7">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">
           {shopName}
         </p>
@@ -548,7 +548,7 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
               </span>
             </p>
           </div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-3 py-2 text-xs text-zinc-400">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#151515] px-3 py-2 text-xs text-zinc-400">
             <Sparkles className="size-3.5 text-emerald-300" /> Programa ativo
           </div>
         </div>
@@ -568,7 +568,7 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
             : 0;
         return (
           <section
-            className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5"
+            className="rounded-2xl border border-white/10 bg-[#191919] p-4 sm:p-5"
             aria-labelledby="loyalty-progress-title"
           >
             <div className="flex items-start justify-between gap-3">
@@ -587,12 +587,12 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
                       : 'A barbearia está a preparar as recompensas'}
                 </h2>
               </div>
-              <span className="shrink-0 rounded-full bg-white/[0.06] px-3 py-1 text-xs font-semibold text-zinc-300">
+              <span className="shrink-0 rounded-full bg-[#292929] px-3 py-1 text-xs font-semibold text-zinc-300">
                 {readyRewards} / {rewards.length}
               </span>
             </div>
             <div
-              className="mt-4 h-2.5 overflow-hidden rounded-full bg-white/10"
+              className="mt-4 h-2.5 overflow-hidden rounded-full bg-[#202020]"
               role="progressbar"
               aria-label="Progresso para a próxima recompensa"
               aria-valuemin={0}
@@ -600,11 +600,11 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
               aria-valuenow={progress}
             >
               <div
-                className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-[width] motion-reduce:transition-none"
+                className="h-full rounded-full bg-emerald-400 transition-[width] motion-reduce:transition-none"
                 style={{ width: `${progress}%` }}
               />
             </div>
-            <p className="mt-2 text-xs leading-5 text-zinc-500">
+            <p className="mt-2 text-xs leading-5 text-zinc-400">
               {nextReward
                 ? `A próxima recompensa é ${nextReward.name}, por ${nextReward.points_cost} pontos.`
                 : rewards.length > 0
@@ -633,12 +633,12 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
       <section>
         <div className="mb-3">
           <h2 className="text-xl font-semibold">Recompensas</h2>
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="mt-1 text-sm text-zinc-400">
             Escolhe uma recompensa que consigas desbloquear agora.
           </p>
         </div>
         {rewards.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-white/10 p-8 text-center text-sm text-zinc-500">
+          <div className="rounded-2xl border border-dashed border-white/10 p-8 text-center text-sm text-zinc-400">
             Ainda não existem recompensas configuradas.
           </div>
         ) : (
@@ -651,7 +651,7 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
               return (
                 <article
                   key={reward.id}
-                  className="rounded-2xl border border-white/10 bg-white/[0.025] p-5 shadow-lg"
+                  className="rounded-2xl border border-white/10 bg-[#191919] p-5 shadow-lg"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex size-10 items-center justify-center rounded-xl border border-emerald-400/15 bg-emerald-400/10 text-emerald-200">
@@ -664,7 +664,7 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
                   <h3 className="mt-4 font-semibold text-white">
                     {reward.name}
                   </h3>
-                  <p className="mt-1 text-sm leading-6 text-zinc-500">
+                  <p className="mt-1 text-sm leading-6 text-zinc-400">
                     {reward.description || 'Recompensa de fidelização.'}
                   </p>
                   <button
@@ -676,7 +676,7 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
                     type="button"
                     disabled={!canRedeem}
                     onClick={() => setSelectedReward(reward)}
-                    className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-white text-sm font-semibold text-zinc-950 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-zinc-600"
+                    className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#36E6A0] text-sm font-semibold text-[#101010] disabled:cursor-not-allowed disabled:bg-[#202020] disabled:text-zinc-400"
                   >
                     {points >= reward.points_cost
                       ? 'Resgatar recompensa'
@@ -708,14 +708,14 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
                       ? 'Voltar a ver o QR e o código desta recompensa'
                       : 'Resgate já utilizado ou expirado'
                   }
-                  className="flex w-full items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.02] p-4 text-left transition hover:bg-white/[0.04] disabled:cursor-default disabled:opacity-70"
+                  className="flex w-full items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#191919] p-4 text-left transition hover:bg-[#292929] disabled:cursor-default disabled:opacity-70"
                 >
                   <div>
                     <p className="text-sm font-medium text-zinc-200">
                       {rewards.find((reward) => reward.id === item.reward_id)
                         ?.name ?? 'Recompensa'}
                     </p>
-                    <p className="mt-1 text-xs text-zinc-500">
+                    <p className="mt-1 text-xs text-zinc-400">
                       {item.points_spent} pontos ·{' '}
                       {item.status === 'fulfilled'
                         ? 'Utilizada'
@@ -730,7 +730,7 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
                       </p>
                     ) : null}
                   </div>
-                  <span className="shrink-0 text-xs text-zinc-600">
+                  <span className="shrink-0 text-xs text-zinc-400">
                     {recoveringId === item.id
                       ? 'A carregar…'
                       : new Date(item.created_at).toLocaleDateString('pt-PT')}
@@ -743,7 +743,7 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
       ) : null}
 
       <section
-        className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5"
+        className="rounded-2xl border border-white/10 bg-[#191919] p-4 sm:p-5"
         aria-labelledby="loyalty-activity-title"
       >
         <div className="flex items-center gap-2">
@@ -755,13 +755,13 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
             >
               Movimentos de pontos
             </h2>
-            <p className="mt-0.5 text-xs text-zinc-500">
+            <p className="mt-0.5 text-xs text-zinc-400">
               Vê quando ganhaste ou utilizaste pontos.
             </p>
           </div>
         </div>
         {transactions.length === 0 ? (
-          <p className="mt-4 rounded-xl border border-dashed border-white/10 p-4 text-sm text-zinc-500">
+          <p className="mt-4 rounded-xl border border-dashed border-white/10 p-4 text-sm text-zinc-400">
             Ainda não existem movimentos. Quando concluíres uma marcação
             elegível, os pontos aparecem aqui.
           </p>
@@ -790,12 +790,12 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
                         'Movimento de pontos'}
                     </p>
                     {transaction.description && labels[transaction.type] ? (
-                      <p className="mt-0.5 truncate text-xs text-zinc-500">
+                      <p className="mt-0.5 truncate text-xs text-zinc-400">
                         {transaction.description}
                       </p>
                     ) : null}
                     <time
-                      className="mt-1 block text-[11px] text-zinc-600"
+                      className="mt-1 block text-[11px] text-zinc-400"
                       dateTime={transaction.created_at}
                     >
                       {new Date(transaction.created_at).toLocaleString(
@@ -831,7 +831,7 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
           aria-labelledby="loyalty-active-voucher-title"
         >
           <div className="mx-auto flex min-h-full w-full max-w-md items-center justify-center py-4">
-            <div className="w-full rounded-3xl border border-emerald-400/20 bg-zinc-950 p-5 shadow-2xl sm:p-6">
+            <div className="w-full rounded-3xl border border-emerald-400/20 bg-zinc-950 p-5 shadow-none sm:p-6">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">
@@ -858,7 +858,7 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
                 <p className="mt-1 text-2xl font-bold tabular-nums text-white">
                   {countdown}
                 </p>
-                <p className="mt-1 text-[11px] text-zinc-500">
+                <p className="mt-1 text-[11px] text-zinc-400">
                   Depois deste tempo o QR e o código deixam de funcionar.
                 </p>
               </div>
@@ -873,7 +873,7 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
                 />
               </div>
               <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-center">
-                <p className="text-xs uppercase tracking-[0.18em] text-zinc-500">
+                <p className="text-xs uppercase tracking-[0.18em] text-zinc-400">
                   Código manual
                 </p>
                 <p className="mt-2 text-2xl font-black tracking-[0.25em] text-white">
@@ -888,7 +888,7 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
                   Copiar código
                 </button>
               </div>
-              <div className="mt-4 flex items-center gap-2 text-xs text-zinc-500">
+              <div className="mt-4 flex items-center gap-2 text-xs text-zinc-400">
                 <Mail className="size-3.5 shrink-0" />
                 Enviámos também o QR e o código para o teu email.
               </div>
@@ -906,7 +906,7 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
           aria-modal="true"
           aria-labelledby="loyalty-reward-confirmation-title"
         >
-          <div className="w-full max-w-md rounded-3xl border border-white/10 bg-zinc-900 p-5 shadow-2xl sm:p-6">
+          <div className="w-full max-w-md rounded-3xl border border-white/10 bg-zinc-900 p-5 shadow-none sm:p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">
@@ -928,13 +928,13 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
                 <X className="size-5" aria-hidden="true" />
               </button>
             </div>
-            <div className="mt-5 rounded-2xl border border-white/10 bg-black/20 p-4">
+            <div className="mt-5 rounded-2xl border border-white/10 bg-[#151515] p-4">
               <div className="flex items-center justify-between text-sm">
-                <span className="text-zinc-500">Custo</span>
+                <span className="text-zinc-400">Custo</span>
                 <strong>{selectedReward.points_cost} pontos</strong>
               </div>
               <div className="mt-2 flex items-center justify-between text-sm">
-                <span className="text-zinc-500">Saldo depois</span>
+                <span className="text-zinc-400">Saldo depois</span>
                 <strong>{points - selectedReward.points_cost} pontos</strong>
               </div>
             </div>
