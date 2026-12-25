@@ -187,6 +187,12 @@ type ShopDetails = {
     email: string | null;
     name_complete: string | null;
   } | null;
+  professionals: Array<{
+    id: string;
+    name: string;
+    active: boolean;
+    commission_percentage: number | null;
+  }>;
   plan: {
     effective: 'free' | 'pro' | 'enterprise';
     source: string;
@@ -485,6 +491,7 @@ export default function SilentraAdminCommandCenter({
   const [selectedShop, setSelectedShop] = useState<Shop | null>(null);
   const [details, setDetails] = useState<ShopDetails | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [savingProfessionalId, setSavingProfessionalId] = useState<string | null>(null);
   const [reason, setReason] = useState('');
   const [savingAction, setSavingAction] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -580,6 +587,7 @@ export default function SilentraAdminCommandCenter({
       const payload = (await response.json()) as {
         shop?: ShopDetails['shop'];
         owner?: ShopDetails['owner'];
+        professionals?: ShopDetails['professionals'];
         plan?: ShopDetails['plan'];
         metrics?: ShopDetails['metrics'];
         commercial: ShopDetails['commercial'];
@@ -592,6 +600,7 @@ export default function SilentraAdminCommandCenter({
       setDetails({
         shop: payload.shop,
         owner: payload.owner ?? null,
+        professionals: payload.professionals ?? [],
         plan: payload.plan,
         metrics: payload.metrics,
         commercial: payload.commercial,
@@ -644,6 +653,55 @@ export default function SilentraAdminCommandCenter({
       setSavingPlanAssignment(false);
     }
   }, [load, openShop, planExpiry, planOffers, planReason, search, selectedPlanOfferId, selectedShop]);
+
+  const updateProfessional = useCallback(
+    async (professionalId: string, active: boolean) => {
+      if (!selectedShop) return;
+      setSavingProfessionalId(professionalId);
+      setFeedback(null);
+      try {
+        const response = await fetch('/api/silentra-admin/professionals', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            barbershopId: selectedShop.id,
+            professionalId,
+            active,
+          }),
+        });
+        const payload = (await response.json()) as {
+          ok?: boolean;
+          professional?: ShopDetails['professionals'][number];
+          error?: string;
+        };
+        if (!response.ok || !payload.ok || !payload.professional) {
+          throw new Error(payload.error || 'Não foi possível atualizar o profissional.');
+        }
+        setDetails((current) =>
+          current
+            ? {
+                ...current,
+                professionals: current.professionals.map((professional) =>
+                  professional.id === professionalId
+                    ? payload.professional!
+                    : professional,
+                ),
+              }
+            : current,
+        );
+        setFeedback('Estado do profissional atualizado e registado na auditoria.');
+      } catch (saveError) {
+        setFeedback(
+          saveError instanceof Error
+            ? saveError.message
+            : 'Erro ao atualizar o profissional.',
+        );
+      } finally {
+        setSavingProfessionalId(null);
+      }
+    },
+    [selectedShop],
+  );
 
   const moderate = useCallback(
     async (
@@ -1836,6 +1894,60 @@ export default function SilentraAdminCommandCenter({
                           )}
                         </p>
                       </div>
+                    </div>
+                    <div className="mt-4 rounded-2xl border border-white/[0.06] bg-[#101010] p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <h3 className="text-xs font-semibold text-zinc-200">Profissionais</h3>
+                          <p className="mt-1 text-[10px] leading-5 text-zinc-400">
+                            Gere o estado dos profissionais sem apagar o respetivo histórico de marcações.
+                          </p>
+                        </div>
+                        <span className="rounded-full border border-white/10 px-2 py-1 text-[10px] text-zinc-300">
+                          {details.professionals.length}
+                        </span>
+                      </div>
+                      {details.professionals.length ? (
+                        <div className="mt-3 divide-y divide-white/[0.06]">
+                          {details.professionals.map((professional) => (
+                            <div
+                              key={professional.id}
+                              className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"
+                            >
+                              <div className="min-w-0">
+                                <p className="truncate text-xs font-medium text-zinc-200">
+                                  {professional.name}
+                                </p>
+                                <p className="mt-1 text-[10px] text-zinc-400">
+                                  Comissão: {professional.commission_percentage ?? 100}%
+                                  <span className="mx-1.5">·</span>
+                                  <span className={professional.active ? 'text-emerald-200' : 'text-zinc-400'}>
+                                    {professional.active ? 'Ativo' : 'Inativo'}
+                                  </span>
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void updateProfessional(professional.id, !professional.active)
+                                }
+                                disabled={Boolean(savingProfessionalId)}
+                                className="min-h-9 shrink-0 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-200 hover:bg-[#202020] disabled:cursor-not-allowed disabled:opacity-40"
+                              >
+                                {savingProfessionalId === professional.id
+                                  ? 'A guardar…'
+                                  : professional.active
+                                    ? 'Desativar'
+                                    : 'Reativar'}
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="mt-3 text-xs text-zinc-400">
+                          Ainda não existem profissionais nesta barbearia.
+                        </p>
+                      )}
                     </div>
                     <div className="mt-5 rounded-2xl border border-amber-300/15 bg-amber-300/[0.04] p-4">
                       <div className="flex items-center gap-2">
