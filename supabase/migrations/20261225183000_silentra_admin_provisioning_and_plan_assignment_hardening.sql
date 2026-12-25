@@ -147,6 +147,10 @@ begin
     );
   end loop;
 
+  update public.platform_plan_catalog
+  set characteristics_configured=true, updated_at=now()
+  where id=p_plan_id;
+
   insert into public.audit_logs (
     action,entity_type,entity_id,metadata,actor_id,actor_type,created_at
   ) values (

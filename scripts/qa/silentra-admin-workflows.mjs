@@ -21,6 +21,8 @@ const [
   migrationCatalog,
   migrationHardening,
   migrationOffer,
+  publicPlanCatalogRoute,
+  pricingSection,
 ] = await Promise.all([
   readFile('app/_silentra-admin/command-center.tsx', 'utf8'),
   readFile('app/_silentra-admin/plan-catalog-admin.tsx', 'utf8'),
@@ -51,6 +53,12 @@ assert.match(commandCenter, /onClick=\{\(\) => setSection\('provisioning'\)\}/);
 assert.match(commandCenter, /onClick=\{\(\) => setSection\('plans'\)\}/);
 assert.doesNotMatch(commandCenter, /GrowthConsole|Growth Intelligence|section === 'growth'/);
 assert.match(commandCenter, /bg-\[#101010\]/);
+assert.match(publicPlanCatalogRoute, /eq\('is_public', true\)/);
+assert.match(publicPlanCatalogRoute, /characteristics_configured/);
+assert.match(pricingSection, /api\/public\/plan-catalog/);
+assert.match(pricingSection, /additionalOffers\.map/);
+assert.match(pricingSection, /characteristicsConfigured/);
+assert.match(pricingSection, /!english \? systemOffer/);
 assert.match(commandCenter, /bg-\[#191919\]/);
 
 for (const source of [planCatalogRoute, planDetailRoute, characteristicRoute, capabilityRoute, provisioningRoute, planAssignmentRoute]) {
@@ -130,6 +138,9 @@ assert.doesNotMatch(migrationHardening, /v_owner_name,100,true/);
 assert.match(migrationHardening, /get_effective_team_limit/);
 assert.match(migrationHardening, /set_barbershop_plan_catalog_assignment/);
 assert.match(migrationHardening, /platform_admin_replace_plan_characteristics/);
+assert.match(migrationCatalog, /characteristics_configured boolean not null default false/);
+assert.match(migrationHardening, /characteristics_configured=true/);
+assert.match(provisioningRoute, /platform_admin_create_barbershop_for_owner_with_catalog/);
 assert.match(migrationOffer, /platform_admin_create_barbershop_for_owner_with_catalog/);
 assert.match(migrationOffer, /p_owner_name/);
 

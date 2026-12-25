@@ -10,7 +10,7 @@ async function GET__unobserved() {
     const admin = createAdminClient();
     const { data: plans, error } = await admin
       .from('platform_plan_catalog')
-      .select('id,slug,name,description,tier,pricing_mode,monthly_price_eur,yearly_price_eur,is_system,display_order')
+      .select('id,slug,name,description,tier,pricing_mode,monthly_price_eur,yearly_price_eur,is_system,characteristics_configured,display_order')
       .eq('is_public', true)
       .eq('is_active', true)
       .is('archived_at', null)
@@ -33,7 +33,7 @@ async function GET__unobserved() {
       const rows = characteristics.filter((item) => item.plan_id === plan.id);
       return {
         ...plan,
-        characteristicsConfigured: rows.length > 0,
+        characteristicsConfigured: plan.characteristics_configured === true,
         characteristics: rows
           .filter((item) => item.included)
           .map(({ label, description }) => ({ label, description })),

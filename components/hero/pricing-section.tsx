@@ -205,9 +205,9 @@ export function PricingSection({
     );
   };
   const displayName = (tier: PublicPlanOffer['tier'], fallback: string) =>
-    systemOffer(tier)?.name || fallback;
+    !english ? systemOffer(tier)?.name || fallback : fallback;
   const displayDescription = (tier: PublicPlanOffer['tier'], fallback: string) =>
-    systemOffer(tier)?.description || fallback;
+    !english ? systemOffer(tier)?.description || fallback : fallback;
   const additionalOffers = catalogOffers.filter((offer) => !offer.is_system);
   const offerTierLabel = (tier: PublicPlanOffer['tier']) =>
     tier === 'free' ? 'Free' : tier === 'pro' ? 'Pro' : 'Enterprise';

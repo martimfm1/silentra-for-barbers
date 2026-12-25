@@ -14,6 +14,7 @@ create table if not exists public.platform_plan_catalog (
   is_public boolean not null default true,
   is_active boolean not null default true,
   is_system boolean not null default false,
+  characteristics_configured boolean not null default false,
   display_order integer not null default 100,
   archived_at timestamptz,
   created_by uuid references auth.users(id) on delete set null,
@@ -182,6 +183,10 @@ join public.platform_plan_profile_features profile
   on profile.tier=plan.tier and profile.feature_key=feature.feature_key
 where plan.is_system=true
 on conflict do nothing;
+
+update public.platform_plan_catalog
+set characteristics_configured=true, updated_at=now()
+where is_system=true;
 
 create or replace function public.platform_plan_has_feature(
   p_barbershop_id uuid,
