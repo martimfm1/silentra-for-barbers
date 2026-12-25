@@ -30,6 +30,12 @@ const weeklySchedule = {
   saturday: { day_off: true, work_intervals: [], break_intervals: [] },
   sunday: { day_off: true, work_intervals: [], break_intervals: [] },
 };
+const closedWeeklySchedule = Object.fromEntries(
+  Object.keys(weeklySchedule).map((day) => [
+    day,
+    { day_off: true, work_intervals: [], break_intervals: [] },
+  ]),
+);
 
 function assertLoopbackUrl(value, label) {
   const parsed = new URL(value);
@@ -434,6 +440,31 @@ async function main() {
       { onConflict: 'id' },
     );
     assert.ifError(ownerProfileError);
+
+    const closedScheduleRpc = await admin.rpc(
+      'platform_admin_create_barbershop_for_owner_with_catalog',
+      {
+        p_owner_user_id: ownerUserId,
+        p_actor_user_id: adminUserId,
+        p_name: 'E2E Todos os Dias Fechados ' + runId,
+        p_address: '',
+        p_city: 'Porto',
+        p_phone: '',
+        p_plan: 'pro',
+        p_weekly_schedule: closedWeeklySchedule,
+        p_service_name: null,
+        p_service_price: null,
+        p_service_duration: 30,
+        p_owner_name: 'E2E Assisted Owner ' + runId,
+        p_plan_catalog_id: planId,
+      },
+    );
+    assert.ok(closedScheduleRpc.error, 'The database RPC must reject a week with every day closed.');
+    assert.match(
+      closedScheduleRpc.error.message,
+      /WEEKLY_SCHEDULE_REQUIRES_OPEN_DAY/,
+    );
+    report('The database provisioning RPC rejects a fully closed week before creating a barbershop.');
 
     const accountLookupResponse = await adminRequest(
       'GET',
