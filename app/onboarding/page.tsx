@@ -23,7 +23,6 @@ import {
   UserPlus,
   Users,
 } from 'lucide-react';
-import { StarfieldBackground } from '@/components/ui/starfield';
 import { Button } from '@/components/ui/button';
 import { CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -395,6 +394,62 @@ export default function OnboardingPage() {
         .filter(Boolean),
     [tagsInput],
   );
+
+  const previewWorkingDays = WEEKDAY_KEYS.filter(
+    (dayKey) => !weeklySchedule[dayKey].day_off,
+  );
+  const previewScheduleError = validateWeeklySchedule(
+    weeklySchedule,
+    locale === 'pt' ? 'pt' : 'en',
+  );
+  const previewServicePrice = price === '' ? 15 : Number(price);
+  const previewServiceDuration = Number(firstServiceDuration);
+  const previewChecks = [
+    {
+      id: 'identity',
+      label: locale === 'pt' ? 'Perfil da barbearia' : 'Barbershop profile',
+      complete: Boolean(shopName.trim()),
+    },
+    {
+      id: 'location',
+      label: locale === 'pt' ? 'Localização' : 'Location',
+      complete: Boolean(address.trim() && city.trim()),
+    },
+    {
+      id: 'service',
+      label: locale === 'pt' ? 'Primeiro serviço' : 'First service',
+      complete: Boolean(
+        firstServiceName.trim() &&
+          Number.isFinite(previewServicePrice) &&
+          previewServicePrice >= 0 &&
+          previewServicePrice <= 10000 &&
+          Number.isInteger(previewServiceDuration) &&
+          previewServiceDuration >= 1 &&
+          previewServiceDuration <= 1440,
+      ),
+    },
+    {
+      id: 'hours',
+      label: locale === 'pt' ? 'Horário semanal' : 'Weekly hours',
+      complete: previewWorkingDays.length > 0 && !previewScheduleError,
+    },
+  ];
+  const previewCompletedCount = previewChecks.filter(
+    (item) => item.complete,
+  ).length;
+  const previewProgress = Math.round(
+    (previewCompletedCount / previewChecks.length) * 100,
+  );
+  const previewReady = previewCompletedCount === previewChecks.length;
+  const previewAddress = [
+    [address.trim(), doorNumber.trim()].filter(Boolean).join(' '),
+    postalCode.trim(),
+  ]
+    .filter(Boolean)
+    .join(', ');
+  const previewFullLocation = [previewAddress, city.trim()]
+    .filter(Boolean)
+    .join(' · ');
 
   const onboardingDraft = useMemo<OnboardingDraft>(
     () => ({
@@ -798,11 +853,11 @@ export default function OnboardingPage() {
     <main
       data-draft-ready={draftReady ? 'true' : 'false'}
       aria-busy={!draftReady}
-      className="min-h-dvh overflow-x-hidden bg-background text-foreground antialiased"
+      className="min-h-dvh overflow-x-hidden bg-[#09090b] text-foreground antialiased"
     >
-      <StarfieldBackground>
-        <section className="mx-auto flex min-h-dvh w-full max-w-3xl items-center px-4 py-6 sm:px-6 sm:py-10">
-          <div className="w-full">
+      <section className="mx-auto grid min-h-dvh w-full max-w-[1440px] grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(380px,0.95fr)]">
+        <div className="flex min-w-0 flex-col justify-center px-4 py-8 sm:px-7 lg:px-10 xl:px-16">
+          <div className="mx-auto w-full max-w-2xl">
             <div className="mb-4 flex items-center justify-between gap-4 px-1 text-xs">
               <div>
                 <p className="font-semibold text-zinc-200">
@@ -1663,8 +1718,364 @@ export default function OnboardingPage() {
               </AnimatePresence>
             </motion.div>
           </div>
-        </section>
-      </StarfieldBackground>
+        </div>
+        <aside
+          aria-label={locale === 'pt' ? 'Pré-visualização' : 'Preview'}
+          className="relative flex min-h-[420px] flex-col justify-center border-t border-white/[0.06] bg-[#141414] px-5 py-10 sm:px-8 lg:sticky lg:top-0 lg:h-dvh lg:justify-start lg:overflow-y-auto lg:border-l lg:border-t-0 lg:px-10 lg:py-10 xl:px-16"
+        >
+          <div className="mx-auto w-full max-w-md">
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <p className="text-xs font-medium text-zinc-400">
+                {locale === 'pt' ? 'Pré-visualização do diretório' : 'Directory preview'}
+              </p>
+              {step === 'create' && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 px-2.5 py-1 text-[10px] font-medium text-emerald-300">
+                  <span className="size-1.5 rounded-full bg-emerald-400" />
+                  {locale === 'pt' ? 'AO VIVO' : 'LIVE'}
+                </span>
+              )}
+            </div>
+
+            {step === 'create' && (
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="flex size-8 items-center justify-center rounded-full border border-white/10 bg-[#202020] text-zinc-300">
+                      <Building2 className="size-4" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <p className="text-xs font-medium text-zinc-200">
+                        {locale === 'pt' ? 'Estado da barbearia' : 'Barbershop status'}
+                      </p>
+                      <p className="mt-0.5 text-[10px] text-zinc-500">
+                        {locale === 'pt' ? 'Atualizado em tempo real' : 'Updated in real time'}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.09] bg-white/[0.03] px-2.5 py-1 text-[10px] font-medium text-zinc-300">
+                    <span className="size-1.5 rounded-full bg-zinc-400" />
+                    {locale === 'pt' ? 'RASCUNHO' : 'DRAFT'}
+                  </span>
+                </div>
+
+                <div className="overflow-hidden rounded-2xl border border-white/[0.09] bg-[#191919] shadow-2xl shadow-black/20">
+                  <div className="p-5 sm:p-6">
+                    <div className="flex items-start gap-3.5">
+                      <div className="flex size-14 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#242424] text-sm font-semibold tracking-wide text-zinc-200">
+                        {(shopName.trim() || (locale === 'pt' ? 'Nova barbearia' : 'New barbershop'))
+                          .split(/\s+/)
+                          .slice(0, 2)
+                          .map((part) => part[0])
+                          .join('')
+                          .toUpperCase()}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-base font-medium text-white">
+                          {shopName.trim() || (locale === 'pt' ? 'Nome da barbearia' : 'Barbershop name')}
+                        </p>
+                        <p className="mt-1 text-xs text-zinc-400">
+                          {businessMode === 'team'
+                            ? locale === 'pt' ? 'Barbearia com equipa' : 'Team barbershop'
+                            : locale === 'pt' ? 'Profissional independente' : 'Independent barber'}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="mt-5 border-t border-white/[0.07] pt-4">
+                      <div className="flex items-start gap-2.5">
+                        <MapPin className="mt-0.5 size-4 shrink-0 text-zinc-500" aria-hidden="true" />
+                        <div className="min-w-0">
+                          <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-500">
+                            {locale === 'pt' ? 'Morada' : 'Address'}
+                          </p>
+                          <p className="mt-1 break-words text-sm text-zinc-200">
+                            {previewFullLocation || (locale === 'pt' ? 'A morada será apresentada aqui' : 'Your address will appear here')}
+                          </p>
+                          {isAddressSelected && (
+                            <span className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-medium text-emerald-300">
+                              <CheckCircle2 className="size-3" aria-hidden="true" />
+                              {locale === 'pt' ? 'Morada confirmada' : 'Address confirmed'}
+                            </span>
+                          )}
+                          {!isAddressSelected && address.trim() && (
+                            <span className="mt-1.5 inline-flex items-center gap-1 text-[10px] text-zinc-500">
+                              <MapPin className="size-3" aria-hidden="true" />
+                              {locale === 'pt' ? 'Morada indicada' : 'Address entered'}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 rounded-xl border border-white/[0.07] bg-[#202020] p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex min-w-0 items-start gap-2.5">
+                          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white/[0.05] text-zinc-300">
+                            <PlusCircle className="size-4" aria-hidden="true" />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-zinc-500">
+                              {locale === 'pt' ? 'Serviço principal' : 'Main service'}
+                            </p>
+                            <p className="mt-1 truncate text-sm font-medium text-zinc-100">
+                              {firstServiceName.trim() || (locale === 'pt' ? 'Nome do serviço' : 'Service name')}
+                            </p>
+                            <p className="mt-1 text-xs text-zinc-500">
+                              {firstServiceDuration || '—'} {locale === 'pt' ? 'minutos' : 'minutes'}
+                            </p>
+                          </div>
+                        </div>
+                        <p className="shrink-0 pt-4 text-sm font-semibold tabular-nums text-white">
+                          {Number.isFinite(previewServicePrice) && previewServicePrice >= 0
+                            ? previewServicePrice.toLocaleString(locale === 'pt' ? 'pt-PT' : 'en-GB', {
+                                style: 'currency',
+                                currency: 'EUR',
+                                maximumFractionDigits: 2,
+                              })
+                            : '—'}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="mt-5 border-t border-white/[0.07] pt-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-500">
+                          {locale === 'pt' ? 'Horário de funcionamento' : 'Opening hours'}
+                        </p>
+                        <span className="text-[10px] tabular-nums text-zinc-400">
+                          {previewWorkingDays.length}/7 {locale === 'pt' ? 'dias abertos' : 'days open'}
+                        </span>
+                      </div>
+                      <div className="mt-3 space-y-2">
+                        {WEEKDAY_KEYS.map((dayKey) => {
+                          const day = weeklySchedule[dayKey];
+                          const workHours = day.work_intervals
+                            .map((interval) => interval.start + '–' + interval.end)
+                            .join(' · ');
+                          const breakHours = day.break_intervals
+                            .map((interval) => interval.start + '–' + interval.end)
+                            .join(' · ');
+                          return (
+                            <div
+                              key={dayKey}
+                              className="flex items-start justify-between gap-3 text-xs"
+                            >
+                              <span className="shrink-0 text-zinc-400">
+                                {weekdayLabels[dayKey]}
+                              </span>
+                              <span className="min-w-0 text-right">
+                                {day.day_off ? (
+                                  <span className="text-zinc-600">
+                                    {locale === 'pt' ? 'Encerrado' : 'Closed'}
+                                  </span>
+                                ) : workHours ? (
+                                  <>
+                                    <span className="font-medium tabular-nums text-zinc-200">
+                                      {workHours}
+                                    </span>
+                                    {breakHours && (
+                                      <span className="mt-0.5 block text-[10px] text-zinc-500">
+                                        {locale === 'pt' ? 'Pausa' : 'Break'}: {breakHours}
+                                      </span>
+                                    )}
+                                  </>
+                                ) : (
+                                  <span className="text-amber-300">
+                                    {locale === 'pt' ? 'Por definir' : 'Not set'}
+                                  </span>
+                                )}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="mt-5 border-t border-white/[0.07] pt-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-500">
+                          {locale === 'pt' ? 'Etiquetas públicas' : 'Public tags'}
+                        </p>
+                        <span className="text-[10px] text-zinc-600">
+                          {locale === 'pt' ? 'Opcional' : 'Optional'}
+                        </span>
+                      </div>
+                      {parsedTags.length > 0 ? (
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {parsedTags.slice(0, 8).map((tag, index) => (
+                            <span
+                              key={tag + '-' + index}
+                              className="rounded-full border border-white/[0.08] bg-white/[0.025] px-2.5 py-1 text-[11px] text-zinc-400"
+                            >
+                              #{tag}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="mt-2 text-xs text-zinc-600">
+                          {locale === 'pt' ? 'Ainda não foram adicionadas etiquetas.' : 'No public tags added yet.'}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-1.5 border-t border-white/[0.07] bg-[#161616] px-5 py-4">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-200">
+                      <Clock3 className="size-3.5 text-zinc-500" aria-hidden="true" />
+                      {locale === 'pt' ? 'Página pública ainda não publicada' : 'Public page not published yet'}
+                    </span>
+                    <span className="text-[11px] leading-5 text-zinc-500">
+                      {locale === 'pt'
+                        ? 'Este é um preview privado. A barbearia só fica disponível no diretório depois de concluíres a criação.'
+                        : 'This is a private preview. Your barbershop appears in the directory only after creation is complete.'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-white/[0.09] bg-[#191919] p-4 sm:p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-medium text-white">
+                        {locale === 'pt' ? 'Preparação da barbearia' : 'Barbershop readiness'}
+                      </p>
+                      <p className="mt-1 text-xs leading-5 text-zinc-500">
+                        {previewReady
+                          ? locale === 'pt'
+                            ? 'Os dados obrigatórios estão preenchidos. Já podes concluir a configuração.'
+                            : 'Required details are complete. You can finish setup.'
+                          : locale === 'pt'
+                            ? 'Confirma os pontos em falta para teres a barbearia pronta.'
+                            : 'Complete the remaining items to get your barbershop ready.'}
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-lg font-semibold tabular-nums text-white">
+                      {previewProgress}%
+                    </span>
+                  </div>
+                  <div
+                    className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10"
+                    role="progressbar"
+                    aria-label={locale === 'pt' ? 'Preparação da barbearia' : 'Barbershop readiness'}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={previewProgress}
+                  >
+                    <div
+                      className="h-full rounded-full bg-emerald-400 transition-[width] duration-300"
+                      style={{ width: previewProgress + '%' }}
+                    />
+                  </div>
+                  <div className="mt-4 space-y-2.5">
+                    {previewChecks.map((item) => (
+                      <div key={item.id} className="flex items-center gap-2.5">
+                        {item.complete ? (
+                          <CheckCircle2 className="size-4 shrink-0 text-emerald-300" aria-hidden="true" />
+                        ) : (
+                          <AlertCircle className="size-4 shrink-0 text-zinc-600" aria-hidden="true" />
+                        )}
+                        <span className="min-w-0 flex-1 text-xs text-zinc-300">
+                          {item.label}
+                        </span>
+                        <span className={item.complete ? 'text-[10px] font-medium text-emerald-300' : 'text-[10px] text-zinc-500'}>
+                          {item.complete
+                            ? locale === 'pt' ? 'Concluído' : 'Complete'
+                            : locale === 'pt' ? 'Por preencher' : 'To complete'}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/[0.07] pt-3">
+                    <span className="text-xs text-zinc-500">
+                      {locale === 'pt' ? 'Modo de funcionamento' : 'Business setup'}
+                    </span>
+                    <span className="text-xs font-medium text-zinc-200">
+                      {businessMode === 'team'
+                        ? locale === 'pt' ? 'Com equipa' : 'With a team'
+                        : locale === 'pt' ? 'A solo' : 'Solo'}
+                    </span>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between gap-3">
+                    <span className="text-xs text-zinc-500">
+                      {locale === 'pt' ? 'Etiquetas públicas' : 'Public tags'}
+                    </span>
+                    <span className="text-xs text-zinc-400">
+                      {parsedTags.length > 0
+                        ? locale === 'pt' ? parsedTags.length + ' adicionadas' : parsedTags.length + ' added'
+                        : locale === 'pt' ? 'Opcional · não configurado' : 'Optional · not set'}
+                    </span>
+                  </div>
+                  {previewReady && (
+                    <div className="mt-4 rounded-xl border border-emerald-400/15 bg-emerald-400/[0.05] px-3 py-2.5 text-xs leading-5 text-emerald-200">
+                      {locale === 'pt'
+                        ? 'A configuração base está completa. A página continua em rascunho até criares a barbearia.'
+                        : 'Core setup is complete. The page remains a draft until you create the barbershop.'}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {step === 'join' && (
+              <div className="rounded-2xl border border-white/[0.09] bg-[#191919] p-5 shadow-2xl shadow-black/20 sm:p-6">
+                <div className="flex size-12 items-center justify-center rounded-xl border border-white/10 bg-[#242424] text-zinc-200">
+                  <Users className="size-5" aria-hidden="true" />
+                </div>
+                <p className="mt-5 text-base font-medium text-white">
+                  {locale === 'pt' ? 'Acesso à equipa' : 'Team access'}
+                </p>
+                <p className="mt-1 text-sm leading-6 text-zinc-400">
+                  {locale === 'pt'
+                    ? 'Introduz o código que recebeste para associares a tua conta a uma barbearia.'
+                    : 'Enter the code you received to connect your account to a barbershop.'}
+                </p>
+                <div className="mt-5 rounded-xl border border-white/[0.08] bg-[#202020] p-4">
+                  <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-500">
+                    {locale === 'pt' ? 'Código de convite' : 'Invite code'}
+                  </p>
+                  <p className="mt-2 break-all font-mono text-sm tracking-[0.12em] text-zinc-100">
+                    {inviteCode || 'BARB-ABCD-EFGH'}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {step === 'selection' && (
+              <div className="rounded-2xl border border-white/[0.09] bg-[#191919] p-5 shadow-2xl shadow-black/20 sm:p-6">
+                <p className="text-base font-medium text-white">
+                  {locale === 'pt' ? 'O teu espaço, passo a passo' : 'Your workspace, step by step'}
+                </p>
+                <p className="mt-1 text-sm leading-6 text-zinc-400">
+                  {locale === 'pt'
+                    ? 'Tudo o que precisas para começares a receber marcações.'
+                    : 'Everything you need to start accepting bookings.'}
+                </p>
+                <div className="mt-5 space-y-4">
+                  {[
+                    locale === 'pt' ? 'Criar o perfil da barbearia' : 'Create your barbershop profile',
+                    locale === 'pt' ? 'Adicionar a localização' : 'Add your location',
+                    locale === 'pt' ? 'Configurar o primeiro serviço' : 'Set up your first service',
+                    locale === 'pt' ? 'Definir os horários' : 'Set your opening hours',
+                    locale === 'pt' ? 'Preparar a página pública' : 'Prepare your public page',
+                  ].map((item, index) => (
+                    <div key={item} className="flex items-center gap-3">
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#242424] text-[11px] tabular-nums text-zinc-400">
+                        {index + 1}
+                      </span>
+                      <span className="text-sm text-zinc-300">{item}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <p className="mt-5 text-xs leading-5 text-zinc-500">
+              {locale === 'pt'
+                ? 'A pré-visualização acompanha os dados que estás a preencher. Podes alterar tudo mais tarde nas definições.'
+                : 'This preview follows the details you enter. You can change everything later in settings.'}
+            </p>
+          </div>
+        </aside>
+      </section>
     </main>
   );
 }
