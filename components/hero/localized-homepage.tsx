@@ -274,11 +274,11 @@ export function LocalizedHomepage({
               <span className="font-semibold tabular-nums text-[var(--text-primary)]">
                 {pt ? 'Pro · 9,90 €/mês' : 'Pro · €9.90/month'}
               </span>
-              <span className="text-zinc-600">·</span>
+              <span className="text-[var(--text-secondary)]">·</span>
               <span className="text-[var(--text-secondary)]">
                 {pt ? 'Até 5 barbeiros' : 'Up to 5 barbers'}
               </span>
-              <span className="text-zinc-600">·</span>
+              <span className="text-[var(--text-secondary)]">·</span>
               <span className="text-[var(--color-light)]">
                 {pt ? 'Sem comissão por marcação' : 'No booking commission'}
               </span>
@@ -351,7 +351,7 @@ export function LocalizedHomepage({
                     <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--text-primary)]0">
                       {copy.service}
                     </p>
-                    <span className="text-[10px] text-zinc-600">
+                    <span className="text-[10px] text-[var(--text-secondary)]">
                       {pt ? 'Preço · duração' : 'Price · duration'}
                     </span>
                   </div>
@@ -369,7 +369,7 @@ export function LocalizedHomepage({
                             {duration}
                           </p>
                         </div>
-                        <span className="text-sm font-semibold text-zinc-200">
+                        <span className="text-sm font-semibold text-[var(--text-primary)]">
                           {price}
                         </span>
                       </div>
@@ -384,7 +384,7 @@ export function LocalizedHomepage({
                     {slots.map((slot, index) => (
                       <div
                         key={slot}
-                        className={`min-h-10 rounded-lg border py-3 text-center text-xs font-medium ${index === 2 ? 'border-emerald-400/30 bg-[color-mix(in_srgb,var(--color-primary)_10%,transparent)] text-[var(--color-light)]' : 'border-white/8 bg-[color-mix(in_srgb,var(--bg-surface)_88%,transparent)] text-zinc-300'}`}
+                        className={`min-h-10 rounded-lg border py-3 text-center text-xs font-medium ${index === 2 ? 'border-[color-mix(in_srgb,var(--color-primary)_35%,transparent)] bg-[color-mix(in_srgb,var(--color-primary)_10%,transparent)] text-[var(--color-light)]' : 'border-white/8 bg-[color-mix(in_srgb,var(--bg-surface)_88%,transparent)] text-[var(--text-secondary)]'}`}
                       >
                         {slot}
                       </div>
@@ -394,7 +394,7 @@ export function LocalizedHomepage({
                 <div className="mt-5 flex flex-col gap-3 border-t border-white/8 pt-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <p className="text-xs text-[var(--text-primary)]0">{copy.summary}</p>
-                    <p className="mt-1 text-sm text-zinc-200">
+                    <p className="mt-1 text-sm text-[var(--text-primary)]">
                       {services[0][0]} · 45 min · 10:00
                     </p>
                   </div>
@@ -440,7 +440,7 @@ export function LocalizedHomepage({
               key={title}
               className="silentra-section-block flex h-full items-start gap-4 bg-[var(--bg-surface)] p-5 sm:p-6"
             >
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-300/15 bg-emerald-300/[0.07] text-[var(--color-light)]">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[color-mix(in_srgb,var(--color-primary)_20%,transparent)] bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)] text-[var(--color-light)]">
                 <Icon className="size-5" />
               </span>
               <div className="min-w-0">
@@ -468,7 +468,7 @@ export function LocalizedHomepage({
             </p>
             <Link
               href="/registo"
-              className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)] hover:text-zinc-300"
+              className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--text-secondary)]"
             >
               {copy.explore}
               <ArrowRight className="size-4" />
@@ -497,7 +497,7 @@ export function LocalizedHomepage({
             </p>
             <Link
               href="/registo"
-              className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)] hover:text-zinc-300"
+              className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--text-secondary)]"
             >
               {copy.start}
               <ArrowRight className="size-4" />
@@ -541,7 +541,7 @@ export function LocalizedHomepage({
               transition={{ delay: index * 0.04 }}
               className="silentra-section-block rounded-2xl bg-[color-mix(in_srgb,var(--bg-surface)_82%,transparent)] p-4 sm:p-5"
             >
-              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--text-secondary)]">
                 0{index + 1}
               </span>
               <p className="mt-7 text-sm font-semibold text-[var(--text-primary)]">{item}</p>
@@ -566,7 +566,7 @@ export function LocalizedHomepage({
               return (
                 <article
                   key={title}
-                  className="silentra-section-block group rounded-2xl bg-[color-mix(in_srgb,var(--bg-surface)_82%,transparent)] p-5 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-white/15 hover:bg-white/[0.035] motion-reduce:transform-none motion-reduce:transition-none"
+                  className="silentra-section-block group rounded-2xl bg-[color-mix(in_srgb,var(--bg-surface)_82%,transparent)] p-5 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-white/15 hover:bg-[color-mix(in_srgb,var(--bg-surface)_94%,var(--text-primary)_6%)] motion-reduce:transform-none motion-reduce:transition-none"
                 >
                   <div className="flex size-10 items-center justify-center rounded-xl border border-white/8 bg-[color-mix(in_srgb,var(--bg-surface)_90%,transparent)] text-[var(--color-primary)]">
                     <Icon className="size-5" />
@@ -690,14 +690,14 @@ export function LocalizedHomepage({
           <div className="grid gap-2 sm:flex sm:flex-wrap lg:max-w-[30rem] lg:justify-end">
             <Link
               href="/registo"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-zinc-950 transition-colors duration-100 ease-out hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 motion-reduce:transition-none"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] px-5 text-sm font-semibold text-[var(--bg-canvas)] transition-colors duration-100 ease-out hover:bg-[var(--color-light)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] motion-reduce:transition-none"
             >
               {copy.finalBarber}
               <ArrowRight className="size-4" />
             </Link>
             <Link
               href="#planos"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-5 text-sm font-semibold text-[var(--text-primary)] transition-colors duration-100 ease-out hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 motion-reduce:transition-none"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[color-mix(in_srgb,var(--bg-surface)_90%,transparent)] px-5 text-sm font-semibold text-[var(--text-primary)] transition-colors duration-100 ease-out hover:bg-[color-mix(in_srgb,var(--bg-surface)_96%,var(--text-primary)_4%)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] motion-reduce:transition-none"
             >
               {copy.finalCustomer}
               <MapPin className="size-4" />
@@ -707,7 +707,7 @@ export function LocalizedHomepage({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={copy.whatsappLabel}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[color-mix(in_srgb,var(--color-primary)_30%,transparent)] bg-[color-mix(in_srgb,var(--color-primary)_10%,transparent)] px-5 text-sm font-semibold text-[var(--color-light)] transition-colors duration-100 ease-out hover:bg-emerald-400/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 motion-reduce:transition-none"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[color-mix(in_srgb,var(--color-primary)_30%,transparent)] bg-[color-mix(in_srgb,var(--color-primary)_10%,transparent)] px-5 text-sm font-semibold text-[var(--color-light)] transition-colors duration-100 ease-out hover:bg-[color-mix(in_srgb,var(--color-primary)_16%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] motion-reduce:transition-none"
             >
               <MessageCircle className="size-4" />
               {copy.whatsappLabel}
