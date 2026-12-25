@@ -1088,7 +1088,7 @@ export default function SilentraAdminCommandCenter({
                         onClick={() => setSection(item.id)}
                         aria-current={selected ? 'page' : undefined}
                         className={
-                          'group flex min-h-10 items-center gap-2 rounded-xl px-2.5 text-left transition-colors duration-150 sm:gap-3 sm:px-3 ' +
+                          'group flex min-h-11 items-center gap-2 rounded-xl px-2.5 text-left transition-colors duration-150 sm:gap-3 sm:px-3 ' +
                           (selected ? activeNav : idleNav)
                         }
                       >
@@ -1157,7 +1157,7 @@ export default function SilentraAdminCommandCenter({
                 type="button"
                 onClick={() => void load(search)}
                 disabled={refreshing}
-                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-xs font-semibold text-zinc-200 transition-colors hover:bg-[#292929] disabled:opacity-50"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-xs font-semibold text-zinc-200 transition-colors hover:bg-[#292929] disabled:opacity-50"
               >
                 <RefreshCw
                   className={'size-3.5 ' + (refreshing ? 'animate-spin' : '')}
@@ -1215,7 +1215,7 @@ export default function SilentraAdminCommandCenter({
                     <button
                       type="button"
                       onClick={() => openProvisioning()}
-                      className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#36E6A0] px-4 text-xs font-bold text-[#07120d] hover:bg-[#9AF2C7]"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#36E6A0] px-4 text-xs font-bold text-[#07120d] hover:bg-[#9AF2C7]"
                     >
                       <UserPlus className="size-3.5" />
                       Criar cliente
@@ -1223,7 +1223,7 @@ export default function SilentraAdminCommandCenter({
                     <button
                       type="button"
                       onClick={() => setSection('plans')}
-                      className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-xs font-semibold text-zinc-200 hover:bg-[#292929]"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-xs font-semibold text-zinc-200 hover:bg-[#292929]"
                     >
                       <Layers className="size-3.5" />
                       Gerir planos
@@ -1231,7 +1231,7 @@ export default function SilentraAdminCommandCenter({
                     <button
                       type="button"
                       onClick={() => setSection('incidents')}
-                      className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-xs font-semibold text-zinc-200 hover:bg-[#292929]"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-xs font-semibold text-zinc-200 hover:bg-[#292929]"
                     >
                       Diagnóstico técnico
                       <ArrowRight className="size-3.5" />
@@ -1488,7 +1488,7 @@ export default function SilentraAdminCommandCenter({
                       <button
                         type="button"
                         onClick={() => setSection('support')}
-                        className="mt-1 inline-flex min-h-8 items-center text-[10px] font-semibold text-emerald-200"
+                        className="mt-1 inline-flex min-h-11 items-center text-[10px] font-semibold text-emerald-200"
                       >
                         Abrir suporte
                         <ArrowUpRight className="ml-1 inline size-3" />
@@ -1546,7 +1546,7 @@ export default function SilentraAdminCommandCenter({
                       <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400">Clientes</p>
                       <h3 className="mt-1 text-base font-semibold text-white">Organizações recentes</h3>
                     </div>
-                    <button type="button" onClick={() => setSection('organizations')} className="inline-flex min-h-9 items-center gap-1 text-[11px] font-semibold text-emerald-200">
+                    <button type="button" onClick={() => setSection('organizations')} className="inline-flex min-h-11 items-center gap-1 text-[11px] font-semibold text-emerald-200">
                       Ver todas <ArrowRight className="size-3.5" />
                     </button>
                   </div>
@@ -1565,7 +1565,7 @@ export default function SilentraAdminCommandCenter({
                         <span className="shrink-0 rounded-full border border-white/[.08] bg-[#202020] px-2 py-1 text-[9px] font-medium text-zinc-400">
                           {planName(shop.plan)}
                         </span>
-                        <button type="button" onClick={() => void openShop(shop)} className="min-h-9 shrink-0 rounded-lg border border-white/[.08] px-2 text-[10px] font-semibold text-zinc-300 hover:bg-[#242424]">
+                        <button type="button" onClick={() => void openShop(shop)} className="min-h-11 shrink-0 rounded-lg border border-white/[.08] px-2 text-[10px] font-semibold text-zinc-300 hover:bg-[#242424]">
                           Abrir
                         </button>
                       </div>
@@ -1621,7 +1621,7 @@ export default function SilentraAdminCommandCenter({
                   <button
                     type="button"
                     onClick={() => openProvisioning()}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#36E6A0] px-3 text-xs font-semibold text-[#101010] hover:bg-[#9AF2C7]"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#36E6A0] px-3 text-xs font-semibold text-[#101010] hover:bg-[#9AF2C7]"
                   >
                     <UserPlus className="size-3.5" />
                     Criar cliente
@@ -1694,7 +1694,7 @@ export default function SilentraAdminCommandCenter({
                         <button
                           type="button"
                           onClick={() => void openShop(shop)}
-                          className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-white/10 px-3 text-[11px] font-semibold text-zinc-300 hover:border-white/[0.08] hover:bg-[#202020]"
+                          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 px-3 text-[11px] font-semibold text-zinc-300 hover:border-white/[0.08] hover:bg-[#202020]"
                         >
                           Abrir ficha
                           <ChevronRight className="size-3" />
@@ -1722,7 +1722,7 @@ export default function SilentraAdminCommandCenter({
                   <button
                     type="button"
                     onClick={() => openProvisioning()}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#36E6A0] px-3 text-xs font-semibold text-[#101010] hover:bg-[#9AF2C7]"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#36E6A0] px-3 text-xs font-semibold text-[#101010] hover:bg-[#9AF2C7]"
                   >
                     <UserPlus className="size-3.5" />
                     Criar cliente
@@ -1808,7 +1808,7 @@ export default function SilentraAdminCommandCenter({
                                 expires_at: null,
                               })
                             }
-                            className="min-h-9 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-300 hover:bg-[#202020]"
+                            className="min-h-11 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-300 hover:bg-[#202020]"
                           >
                             Abrir barbearia
                           </button>
@@ -1818,7 +1818,7 @@ export default function SilentraAdminCommandCenter({
                             onClick={() => openProvisioning(client.email ?? '')}
                             disabled={!client.email}
                             title={!client.email ? 'Este cliente não tem um email de acesso registado.' : undefined}
-                            className="min-h-9 rounded-xl border border-emerald-300/20 px-3 text-[10px] font-semibold text-emerald-200 hover:bg-emerald-300/[.06] disabled:cursor-not-allowed disabled:opacity-40"
+                            className="min-h-11 rounded-xl border border-emerald-300/20 px-3 text-[10px] font-semibold text-emerald-200 hover:bg-emerald-300/[.06] disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             Preparar barbearia
                           </button>
@@ -1826,7 +1826,7 @@ export default function SilentraAdminCommandCenter({
                         <button
                           type="button"
                           onClick={() => openClientEditor(client)}
-                          className="min-h-9 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-300 hover:bg-[#202020]"
+                          className="min-h-11 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-300 hover:bg-[#202020]"
                         >
                           Editar contacto
                         </button>
@@ -1887,7 +1887,7 @@ export default function SilentraAdminCommandCenter({
                   <button
                     type="button"
                     onClick={() => setSection('organizations')}
-                    className="inline-flex min-h-9 items-center gap-2 text-xs font-semibold text-emerald-200"
+                    className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-emerald-200"
                   >
                     Pesquisar todas
                     <ArrowRight className="size-3.5" />
@@ -1937,7 +1937,7 @@ export default function SilentraAdminCommandCenter({
                     type="button"
                     onClick={() => void load(search)}
                     disabled={refreshing}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-xs font-semibold text-zinc-300 hover:bg-[#202020] disabled:opacity-50"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 px-3 text-xs font-semibold text-zinc-300 hover:bg-[#202020] disabled:opacity-50"
                   >
                     <RefreshCw className={'size-3.5 ' + (refreshing ? 'animate-spin' : '')} />
                     Atualizar diagnóstico
@@ -2108,7 +2108,7 @@ export default function SilentraAdminCommandCenter({
                   <button
                     type="button"
                     onClick={() => void load(search)}
-                    className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-xs font-semibold text-zinc-300"
+                    className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 px-3 text-xs font-semibold text-zinc-300"
                   >
                     Tentar novamente
                     <RefreshCw className="size-3" />
@@ -2166,7 +2166,7 @@ export default function SilentraAdminCommandCenter({
                 onClick={() => setSelectedClient(null)}
                 disabled={savingClient}
                 aria-label="Fechar edição de cliente"
-                className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/10 text-zinc-400 disabled:opacity-40"
+                className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-white/10 text-zinc-400 disabled:opacity-40"
               >
                 <X className="size-4" />
               </button>
@@ -2201,7 +2201,7 @@ export default function SilentraAdminCommandCenter({
                 type="button"
                 onClick={() => setSelectedClient(null)}
                 disabled={savingClient}
-                className="min-h-10 rounded-xl border border-white/10 px-4 text-xs font-semibold text-zinc-300 disabled:opacity-40"
+                className="min-h-11 rounded-xl border border-white/10 px-4 text-xs font-semibold text-zinc-300 disabled:opacity-40"
               >
                 Cancelar
               </button>
@@ -2209,7 +2209,7 @@ export default function SilentraAdminCommandCenter({
                 type="button"
                 onClick={() => void saveClientProfile()}
                 disabled={savingClient || clientNameDraft.trim().length < 2}
-                className="min-h-10 rounded-xl bg-emerald-300 px-4 text-xs font-bold text-[#07120d] disabled:opacity-40"
+                className="min-h-11 rounded-xl bg-emerald-300 px-4 text-xs font-bold text-[#07120d] disabled:opacity-40"
               >
                 {savingClient ? 'A guardar…' : 'Guardar alterações'}
               </button>
@@ -2253,7 +2253,7 @@ export default function SilentraAdminCommandCenter({
                 type="button"
                 onClick={() => setSelectedShop(null)}
                 aria-label="Fechar ficha"
-                className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/10 text-zinc-400 hover:bg-[#202020] hover:text-white"
+                className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-white/10 text-zinc-400 hover:bg-[#202020] hover:text-white"
               >
                 <X className="size-4" />
               </button>
@@ -2271,7 +2271,7 @@ export default function SilentraAdminCommandCenter({
                     type="button"
                     onClick={() => setShopTab('profile')}
                     className={
-                      'min-h-10 rounded-xl border text-xs font-semibold ' +
+                      'min-h-11 rounded-xl border text-xs font-semibold ' +
                       (shopTab === 'profile'
                         ? 'border-emerald-300/25 bg-[#292929] text-emerald-100'
                         : 'border-white/[0.07] text-zinc-400')
@@ -2283,7 +2283,7 @@ export default function SilentraAdminCommandCenter({
                     type="button"
                     onClick={() => setShopTab('commercial')}
                     className={
-                      'min-h-10 rounded-xl border text-xs font-semibold ' +
+                      'min-h-11 rounded-xl border text-xs font-semibold ' +
                       (shopTab === 'commercial'
                         ? 'border-emerald-300/25 bg-[#292929] text-emerald-100'
                         : 'border-white/[0.07] text-zinc-400')
@@ -2374,7 +2374,7 @@ export default function SilentraAdminCommandCenter({
                                     </p>
                                   </div>
                                   {member.role === 'owner' ? (
-                                    <span className="min-h-8 shrink-0 self-start rounded-lg border border-emerald-300/15 px-3 py-2 text-[10px] font-medium text-emerald-200 sm:self-center">
+                                    <span className="min-h-11 shrink-0 self-start rounded-lg border border-emerald-300/15 px-3 py-2 text-[10px] font-medium text-emerald-200 sm:self-center">
                                       Acesso protegido
                                     </span>
                                   ) : memberToRemoveId === member.id ? (
@@ -2384,7 +2384,7 @@ export default function SilentraAdminCommandCenter({
                                         type="button"
                                         onClick={() => setMemberToRemoveId(null)}
                                         disabled={removingMemberId === member.id}
-                                        className="min-h-9 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-300 disabled:opacity-40"
+                                        className="min-h-11 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-300 disabled:opacity-40"
                                       >
                                         Cancelar
                                       </button>
@@ -2392,7 +2392,7 @@ export default function SilentraAdminCommandCenter({
                                         type="button"
                                         onClick={() => void removeMemberAccess(member.id)}
                                         disabled={Boolean(removingMemberId)}
-                                        className="min-h-9 rounded-xl border border-rose-400/20 bg-rose-400/[.08] px-3 text-[10px] font-semibold text-rose-200 disabled:opacity-40"
+                                        className="min-h-11 rounded-xl border border-rose-400/20 bg-rose-400/[.08] px-3 text-[10px] font-semibold text-rose-200 disabled:opacity-40"
                                       >
                                         {removingMemberId === member.id ? 'A revogar…' : 'Confirmar'}
                                       </button>
@@ -2402,7 +2402,7 @@ export default function SilentraAdminCommandCenter({
                                       type="button"
                                       onClick={() => setMemberToRemoveId(member.id)}
                                       disabled={Boolean(removingMemberId)}
-                                      className="min-h-9 shrink-0 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-300 hover:bg-[#202020] disabled:opacity-40"
+                                      className="min-h-11 shrink-0 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-300 hover:bg-[#202020] disabled:opacity-40"
                                     >
                                       Revogar acesso
                                     </button>
@@ -2464,7 +2464,7 @@ export default function SilentraAdminCommandCenter({
                                             setProfessionalNameDraft('');
                                           }
                                         }}
-                                        className="min-h-10 w-full max-w-sm rounded-lg border border-white/10 bg-[#101010] px-3 text-xs text-zinc-100 outline-none focus:border-emerald-300/35"
+                                        className="min-h-11 w-full max-w-sm rounded-lg border border-white/10 bg-[#101010] px-3 text-xs text-zinc-100 outline-none focus:border-emerald-300/35"
                                       />
                                     </label>
                                   ) : (
@@ -2490,7 +2490,7 @@ export default function SilentraAdminCommandCenter({
                                           setProfessionalNameDraft('');
                                         }}
                                         disabled={savingName}
-                                        className="min-h-9 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-300 disabled:opacity-40"
+                                        className="min-h-11 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-300 disabled:opacity-40"
                                       >
                                         Cancelar
                                       </button>
@@ -2498,7 +2498,7 @@ export default function SilentraAdminCommandCenter({
                                         type="button"
                                         onClick={() => void saveProfessionalName(professional.id)}
                                         disabled={savingName || professionalNameDraft.trim().length < 2}
-                                        className="min-h-9 rounded-xl bg-emerald-300 px-3 text-[10px] font-bold text-[#07120d] disabled:opacity-40"
+                                        className="min-h-11 rounded-xl bg-emerald-300 px-3 text-[10px] font-bold text-[#07120d] disabled:opacity-40"
                                       >
                                         {savingName ? 'A guardar…' : 'Guardar nome'}
                                       </button>
@@ -2511,7 +2511,7 @@ export default function SilentraAdminCommandCenter({
                                         setProfessionalNameDraft(professional.name);
                                       }}
                                       disabled={Boolean(savingProfessionalNameId)}
-                                      className="min-h-9 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-300 hover:bg-[#202020] disabled:opacity-40"
+                                      className="min-h-11 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-300 hover:bg-[#202020] disabled:opacity-40"
                                     >
                                       Editar nome
                                     </button>
@@ -2522,7 +2522,7 @@ export default function SilentraAdminCommandCenter({
                                       void updateProfessional(professional.id, !professional.active)
                                     }
                                     disabled={Boolean(savingProfessionalId) || Boolean(savingProfessionalNameId) || editingName}
-                                    className="min-h-9 shrink-0 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-200 hover:bg-[#202020] disabled:cursor-not-allowed disabled:opacity-40"
+                                    className="min-h-11 shrink-0 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-200 hover:bg-[#202020] disabled:cursor-not-allowed disabled:opacity-40"
                                   >
                                     {savingProfessionalId === professional.id
                                       ? 'A guardar…'
@@ -2588,7 +2588,7 @@ export default function SilentraAdminCommandCenter({
                               )
                             }
                             disabled={Boolean(savingAction)}
-                            className="min-h-9 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-200 hover:bg-[#202020] disabled:opacity-40"
+                            className="min-h-11 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-200 hover:bg-[#202020] disabled:opacity-40"
                           >
                             {savingAction ===
                             'directory_visibility:' +
@@ -2619,7 +2619,7 @@ export default function SilentraAdminCommandCenter({
                               )
                             }
                             disabled={Boolean(savingAction)}
-                            className="min-h-9 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-200 hover:bg-[#202020] disabled:opacity-40"
+                            className="min-h-11 rounded-xl border border-white/10 px-3 text-[10px] font-semibold text-zinc-200 hover:bg-[#202020] disabled:opacity-40"
                           >
                             {savingAction ===
                             'online_bookings:' +
@@ -2691,7 +2691,7 @@ export default function SilentraAdminCommandCenter({
                           type="button"
                           onClick={() => void assignPlan()}
                           disabled={savingPlanAssignment || !selectedPlanOfferId || !planOffers.length}
-                          className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#36E6A0] px-3.5 text-xs font-semibold text-[#101010] hover:bg-[#9AF2C7] disabled:opacity-40"
+                          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#36E6A0] px-3.5 text-xs font-semibold text-[#101010] hover:bg-[#9AF2C7] disabled:opacity-40"
                         >
                           {savingPlanAssignment ? 'A guardar…' : 'Guardar oferta'}
                         </button>
@@ -3031,7 +3031,7 @@ export default function SilentraAdminCommandCenter({
             <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
               <Link
                 href="/silentra-admin"
-                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-rose-400/15 px-3 text-xs font-semibold text-rose-200 hover:bg-rose-400/[0.06]"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-rose-400/15 px-3 text-xs font-semibold text-rose-200 hover:bg-rose-400/[0.06]"
               >
                 Abrir zona de alto risco
                 <LockKeyhole className="size-3.5" />
@@ -3039,7 +3039,7 @@ export default function SilentraAdminCommandCenter({
               <button
                 type="button"
                 onClick={() => setSelectedShop(null)}
-                className="min-h-10 rounded-xl bg-[#292929] px-4 text-xs font-semibold text-zinc-200 hover:bg-[#292929]"
+                className="min-h-11 rounded-xl bg-[#292929] px-4 text-xs font-semibold text-zinc-200 hover:bg-[#292929]"
               >
                 Concluído
               </button>
