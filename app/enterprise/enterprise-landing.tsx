@@ -265,7 +265,7 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
 
   return (
     <main className="mx-auto w-full max-w-7xl px-4 pb-20 pt-24 sm:px-6 sm:pt-28 lg:px-8">
-      <section className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_82%_10%,rgba(16,185,129,0.16),transparent_35%),linear-gradient(145deg,rgba(24,24,27,0.96),rgba(9,15,13,0.92))] p-6 shadow-2xl sm:p-10 lg:p-14">
+      <section className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[#191919] p-6 shadow-2xl sm:p-10 lg:p-14">
         <div className="max-w-3xl">
           <span className="inline-flex rounded-full border border-emerald-300/20 bg-emerald-300/[0.07] px-3 py-1.5 text-[10px] font-semibold tracking-[0.2em] text-emerald-200">
             {copy.eyebrow}
