@@ -386,7 +386,18 @@ begin
       'plan_catalog_id',v_plan_catalog_id,
       'service_id',v_service_id
     ),
-    v_barbershop_id,p_actor_user_id,'admin',v_owner_name,now()
+    v_barbershop_id,
+    p_actor_user_id,
+    'admin',
+    coalesce(
+      (
+        select coalesce(nullif(btrim(actor.name_complete),''),actor.email)
+        from public.users actor
+        where actor.id=p_actor_user_id
+      ),
+      'Administrador'
+    ),
+    now()
   );
 
   return jsonb_build_object(
