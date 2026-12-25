@@ -498,6 +498,15 @@ async function main() {
         permissions: { dashboard: true, agenda: true, team: false },
       });
     assert.ifError(memberPermissionError);
+    const { error: legacyPermissionError } = await admin
+      .from('staff_permissions')
+      .insert({
+        barbershop_id: ownerBarbershopId,
+        user_id: staffUserId,
+        permission: 'agenda',
+        allowed: true,
+      });
+    assert.ifError(legacyPermissionError);
 
     const { data: enterpriseRole, error: enterpriseRoleError } = await admin
       .from('enterprise_roles')
@@ -517,6 +526,7 @@ async function main() {
       .select('id')
       .single();
     assert.ifError(memberScopeError);
+    assert.ok(memberScope?.id);
     const { error: permissionOverrideError } = await admin
       .from('enterprise_permission_overrides')
       .insert({
@@ -554,11 +564,12 @@ async function main() {
     assert.equal(revokeResult.member?.access_revoked, true);
 
     const [staffProfileAfterRevoke, professionalAfterRevoke, legacyPermissionAfterRevoke,
-      enterpriseScopeAfterRevoke, enterpriseOverrideAfterRevoke, globalAuditAfterRevoke,
+      legacyStaffPermissionAfterRevoke, enterpriseScopeAfterRevoke, enterpriseOverrideAfterRevoke, globalAuditAfterRevoke,
       enterpriseAuditAfterRevoke, retainedAuthUser] = await Promise.all([
       admin.from('users').select('id,role,barbershop_id').eq('id', staffUserId).single(),
       admin.from('professionals').select('id,active').eq('id', staffProfessionalId).single(),
       admin.from('barbershop_member_permissions').select('user_id').eq('barbershop_id', ownerBarbershopId).eq('user_id', staffUserId).maybeSingle(),
+      admin.from('staff_permissions').select('id').eq('barbershop_id', ownerBarbershopId).eq('user_id', staffUserId),
       admin.from('enterprise_member_scopes').select('id').eq('barbershop_id', ownerBarbershopId).eq('user_id', staffUserId).maybeSingle(),
       admin.from('enterprise_permission_overrides').select('id').eq('barbershop_id', ownerBarbershopId).eq('user_id', staffUserId),
       admin.from('audit_logs').select('id').eq('barbershop_id', ownerBarbershopId).eq('entity_id', staffUserId).eq('action', 'platform.team_member.access_revoked'),
@@ -568,6 +579,7 @@ async function main() {
     assert.ifError(staffProfileAfterRevoke.error);
     assert.ifError(professionalAfterRevoke.error);
     assert.ifError(legacyPermissionAfterRevoke.error);
+    assert.ifError(legacyStaffPermissionAfterRevoke.error);
     assert.ifError(enterpriseScopeAfterRevoke.error);
     assert.ifError(enterpriseOverrideAfterRevoke.error);
     assert.ifError(globalAuditAfterRevoke.error);
@@ -577,6 +589,7 @@ async function main() {
     assert.equal(staffProfileAfterRevoke.data.barbershop_id, null);
     assert.equal(professionalAfterRevoke.data.active, false);
     assert.equal(legacyPermissionAfterRevoke.data, null);
+    assert.equal(legacyStaffPermissionAfterRevoke.data.length, 0);
     assert.equal(enterpriseScopeAfterRevoke.data, null);
     assert.equal(enterpriseOverrideAfterRevoke.data.length, 0);
     assert.ok(globalAuditAfterRevoke.data.length >= 1);
