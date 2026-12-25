@@ -4,6 +4,11 @@ import { requirePlatformAdmin } from '@/lib/internal/platform-admin';
 import { assertSameOrigin } from '@/services/billing/http';
 import { getAuthCallbackUrl } from '@/lib/auth/email-confirmation';
 import { EMAIL_PATTERN } from '@/lib/validation';
+import {
+  WEEKDAY_KEYS,
+  validateWeeklySchedule,
+  type WeeklySchedule,
+} from '@/lib/scheduling/weekly-schedule';
 
 export const runtime = 'nodejs';
 
@@ -14,6 +19,32 @@ function json(body: unknown, status = 200) {
 }
 function text(value: unknown, max: number) {
   return typeof value === 'string' ? value.trim().slice(0, max) : '';
+}
+
+function isWeeklySchedule(value: unknown): value is WeeklySchedule {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const schedule = value as Record<string, unknown>;
+  return WEEKDAY_KEYS.every((dayKey) => {
+    const day = schedule[dayKey];
+    if (!day || typeof day !== 'object' || Array.isArray(day)) return false;
+    const candidate = day as Record<string, unknown>;
+    const validIntervals = (intervals: unknown) =>
+      Array.isArray(intervals) &&
+      intervals.every((interval) =>
+        Boolean(
+          interval &&
+          typeof interval === 'object' &&
+          !Array.isArray(interval) &&
+          typeof (interval as Record<string, unknown>).start === 'string' &&
+          typeof (interval as Record<string, unknown>).end === 'string',
+        ),
+      );
+    return (
+      typeof candidate.day_off === 'boolean' &&
+      validIntervals(candidate.work_intervals) &&
+      validIntervals(candidate.break_intervals)
+    );
+  });
 }
 
 async function GET__unobserved(request: Request) {
@@ -117,6 +148,7 @@ async function POST__unobserved(request: Request) {
     const barbershopName = text(data.barbershopName, 120);
     const address = text(data.address, 240);
     const city = text(data.city, 100);
+    const weeklyScheduleValue = data.weeklySchedule;
     const plan = text(data.plan, 20).toLowerCase();
     const planCatalogId = text(data.planCatalogId, 36);
     const serviceName = text(data.serviceName, 100);
@@ -132,6 +164,14 @@ async function POST__unobserved(request: Request) {
       return json({ error: 'Preenche o nome, email, nome da barbearia e cidade.' }, 400);
     }
     if (!TIERS.has(plan)) return json({ error: 'Escolhe um plano válido.' }, 400);
+    if (!isWeeklySchedule(weeklyScheduleValue)) {
+      return json({ error: 'Define o horário semanal completo da barbearia.' }, 400);
+    }
+    if (WEEKDAY_KEYS.every((day) => weeklyScheduleValue[day].day_off)) {
+      return json({ error: 'A barbearia tem de ter pelo menos um dia de funcionamento.' }, 400);
+    }
+    const weeklyScheduleError = validateWeeklySchedule(weeklyScheduleValue, 'pt');
+    if (weeklyScheduleError) return json({ error: weeklyScheduleError }, 400);
     if (serviceName && (
       servicePrice === null || !Number.isFinite(servicePrice) || servicePrice < 0 || servicePrice > 10000 ||
       !Number.isInteger(serviceDuration) || serviceDuration < 1 || serviceDuration > 1440
@@ -257,6 +297,7 @@ async function POST__unobserved(request: Request) {
         p_city: city,
         p_phone: phone || null,
         p_plan: plan,
+        p_weekly_schedule: weeklyScheduleValue,
         p_service_name: serviceName || null,
         p_service_price: servicePrice,
         p_service_duration: serviceDuration,
