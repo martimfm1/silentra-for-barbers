@@ -301,8 +301,8 @@ export default function CustomWebsiteDashboardPage() {
           <ArrowLeft className="size-4" />
           {pt ? 'Painel' : 'Dashboard'}
         </Link>
-        <section className="rounded-3xl border border-white/10 bg-white/[0.025] p-6 sm:p-10">
-          <div className="flex size-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-zinc-300">
+        <section className="rounded-3xl border border-white/10 bg-[#191919] p-6 sm:p-10">
+          <div className="flex size-12 items-center justify-center rounded-2xl border border-white/10 bg-[#202020] text-zinc-300">
             <Globe2 className="size-6" aria-hidden="true" />
           </div>
           <h1 className="mt-5 text-2xl font-semibold text-white">
@@ -342,7 +342,7 @@ export default function CustomWebsiteDashboardPage() {
           <ArrowLeft className="size-4" />
           {pt ? 'Plano e pagamentos' : 'Plan and billing'}
         </Link>
-        <section className="rounded-3xl border border-emerald-400/15 bg-emerald-400/[0.035] p-6 sm:p-10">
+        <section className="rounded-3xl border border-emerald-400/15 bg-[#191919] p-6 sm:p-10">
           <div className="flex size-12 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">
             <ShieldCheck className="size-6" />
           </div>
@@ -486,7 +486,7 @@ export default function CustomWebsiteDashboardPage() {
         </div>
         <a
           href={`mailto:support@silentra.me?subject=${encodeURIComponent(pt ? 'Site próprio' : 'Custom website')}`}
-          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 text-sm font-semibold text-zinc-100 hover:bg-white/[0.08]"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-100 hover:bg-white/[0.08]"
         >
           <Mail className="size-4" />
           {pt ? 'Contactar a Silentra' : 'Contact Silentra'}
@@ -494,7 +494,7 @@ export default function CustomWebsiteDashboardPage() {
       </header>
 
       {latest && (
-        <section className="rounded-2xl border border-white/10 bg-white/[0.025] p-5 sm:p-6">
+        <section className="rounded-2xl border border-white/10 bg-[#191919] p-5 sm:p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <p className="text-xs uppercase tracking-wider text-zinc-500">
@@ -507,7 +507,7 @@ export default function CustomWebsiteDashboardPage() {
                 {statusCopy[latest.status].description}
               </p>
             </div>
-            <span className="w-fit rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs text-zinc-300">
+            <span className="w-fit rounded-full border border-white/10 bg-[#202020] px-3 py-1 text-xs text-zinc-300">
               {new Date(latest.created_at).toLocaleDateString(
                 locale === 'en' ? 'en-GB' : 'pt-PT',
               )}
@@ -528,7 +528,7 @@ export default function CustomWebsiteDashboardPage() {
       {!activeRequest && latest?.status !== 'published' && (
         <form
           onSubmit={submit}
-          className="space-y-5 rounded-3xl border border-white/10 bg-white/[0.02] p-5 sm:p-8"
+          className="space-y-5 rounded-3xl border border-white/10 bg-[#191919] p-5 sm:p-8"
         >
           <div>
             <h2 className="text-xl font-semibold text-white">
@@ -544,7 +544,7 @@ export default function CustomWebsiteDashboardPage() {
             {pt
               ? 'Nome pretendido para o endereço'
               : 'Preferred website address'}
-            <div className="flex min-w-0 items-center rounded-xl border border-white/10 bg-black/20 focus-within:border-emerald-400/40">
+            <div className="flex min-w-0 items-center rounded-xl border border-white/10 bg-[#202020] focus-within:border-emerald-400/40">
               <span className="min-w-0 shrink pl-3 text-[10px] text-zinc-500 sm:text-xs">
                 barbers.silentra.me/
               </span>
@@ -581,7 +581,7 @@ export default function CustomWebsiteDashboardPage() {
                   ? 'Estilo visual, cores, páginas, serviços, referências, funcionalidades e outras necessidades…'
                   : 'Visual style, colours, pages, references, features and other requirements…'
               }
-              className="min-h-32 w-full resize-y rounded-xl border border-white/10 bg-black/20 p-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-emerald-400/40"
+              className="min-h-32 w-full resize-y rounded-xl border border-white/10 bg-[#202020] p-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-emerald-400/40"
             />
             <span className="text-right text-xs text-zinc-600">
               {brief.length}/4000
@@ -615,7 +615,7 @@ export default function CustomWebsiteDashboardPage() {
           {requests.map((item) => (
             <article
               key={item.id}
-              className="rounded-2xl border border-white/10 bg-white/[0.02] p-4"
+              className="rounded-2xl border border-white/10 bg-[#191919] p-4"
             >
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
