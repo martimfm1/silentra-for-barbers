@@ -42,6 +42,13 @@ const forgotPasswordPage = read('app/forgot-password/page.tsx');
 const confirmEmailPage = read('app/confirm-email/page.tsx');
 const loginPage = read('app/login/page.tsx');
 const registrationRoute = read('app/registo/page.tsx');
+const checkoutRoute = read('app/checkout/page.tsx');
+const manualCheckoutRoute = read('app/checkout/manual/page.tsx');
+const checkoutSuccessPage = read('app/checkout/success/page.tsx');
+const checkoutErrorPage = read('app/checkout/error/page.tsx');
+const manualCheckoutForm = read('components/billing/manual-checkout.tsx');
+const stripeCheckoutForm = read('components/billing/custom-checkout.tsx');
+const marketplaceProductPage = read('app/marketplace/[productId]/page.tsx');
 
 // Approved brand palette and system typography are the sole foundation.
 for (const token of [
@@ -105,6 +112,21 @@ assert.doesNotMatch(emailConfirmationError, /StarfieldBackground|glassmorphism|b
 assert.ok(emailConfirmationError.includes('href="/registo"'));
 assert.doesNotMatch(emailConfirmationError, /href="\/register"/);
 assert.ok(registrationRoute.includes("redirect('/login?tab=register')"));
+for (const [name, source] of [
+  ['Stripe checkout', checkoutRoute],
+  ['manual checkout route', manualCheckoutRoute],
+  ['checkout success', checkoutSuccessPage],
+  ['checkout error', checkoutErrorPage],
+  ['manual checkout form', manualCheckoutForm],
+  ['custom checkout form', stripeCheckoutForm],
+  ['marketplace product page', marketplaceProductPage],
+]) {
+  assert.doesNotMatch(
+    source,
+    new RegExp('glassmorphism|backdrop-blur|bg-zinc-950|bg-zinc-900/|bg-white/|bg-black/|text-zinc-500|text-zinc-600|text-zinc-700', 'iu'),
+    `${name} must use the charcoal UI system and readable secondary text`,
+  );
+}
 
 assert.ok(!dashboardContent.includes('backdrop-filter: blur'), 'Dashboard surfaces must remain solid, not glassy');
 assert.ok(globalCss.includes('-apple-system'));
