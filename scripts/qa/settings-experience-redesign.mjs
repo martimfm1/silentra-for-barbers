@@ -83,7 +83,7 @@ for (const id of [
 assert.match(settings, /aria-label=\{\s*locale === 'en'\s*\?\s*'Settings navigation'/);
 assert.match(
   settings,
-  /aria-current=\{activeSettingsSection === item\.id \? 'location'/,
+  /aria-current=\{\s*activeSettingsSection\s*===\s*item\.id\s*\?\s*'location'/,
 );
 assert.match(settings, /lg:grid-cols-\[15rem_minmax\(0,1fr\)\]/);
 assert.match(settings, /grid-cols-2 gap-2 rounded-2xl[\s\S]*?sm:grid-cols-4/);
