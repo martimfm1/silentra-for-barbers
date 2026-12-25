@@ -783,7 +783,7 @@ export default function AgendaPage() {
     <div className="silentra-page-shell dashboard-page dashboard-agenda-page">
       <div className="silentra-page-grid" aria-hidden="true" />
       <div className="relative z-10 mx-auto w-full max-w-[100rem]">
-        <header className="mb-5 flex flex-col gap-4 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4 sm:mb-6 sm:flex-row sm:items-end sm:justify-between sm:p-6">
+        <header className="mb-5 flex flex-col gap-4 rounded-2xl border border-white/[0.07] bg-[#191919] p-4 sm:mb-6 sm:flex-row sm:items-end sm:justify-between sm:p-6">
           <div className="min-w-0">
             <p className="silentra-eyebrow mb-1">
               {locale === 'en' ? 'SCHEDULE' : 'AGENDA'}
@@ -980,11 +980,11 @@ export default function AgendaPage() {
                   return (
                     <div
                       key={label as string}
-                      className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.025] p-3.5 backdrop-blur-md sm:p-4"
+                      className="min-w-0 rounded-2xl border border-white/10 bg-[#191919] p-3.5  sm:p-4"
                     >
                       <div className="flex items-center justify-between gap-3">
                         <span
-                          className={`flex size-9 items-center justify-center rounded-xl bg-white/[0.04] ${iconClass}`}
+                          className={`flex size-9 items-center justify-center rounded-xl bg-[#202020] ${iconClass}`}
                         >
                           <MetricIcon className="size-4" aria-hidden="true" />
                         </span>
@@ -999,7 +999,7 @@ export default function AgendaPage() {
                   );
                 })}
               </section>
-              <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-white/[0.075] bg-black/20 p-3 backdrop-blur-xl lg:flex-row lg:items-center">
+              <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-white/[0.075] bg-[#191919] p-3  lg:flex-row lg:items-center">
                 {locations.length > 1 ? (
                   <label className="flex min-w-0 flex-col gap-1 text-[10px] font-medium text-zinc-500 lg:w-56">
                     {locale === 'en' ? 'Location' : 'Localização'}
@@ -1008,7 +1008,7 @@ export default function AgendaPage() {
                       onChange={(event) =>
                         setLocationFilterId(event.target.value)
                       }
-                      className="min-h-11 w-full rounded-xl border border-white/10 bg-zinc-950 px-3 text-xs font-medium text-zinc-100 outline-none transition focus:border-emerald-300/50"
+                      className="min-h-11 w-full rounded-xl border border-white/10 bg-[#101010] px-3 text-xs font-medium text-zinc-100 outline-none transition focus:border-emerald-300/50"
                       aria-label={
                         locale === 'en'
                           ? 'Filter bookings by location'
@@ -1101,7 +1101,7 @@ export default function AgendaPage() {
                           : 'Pesquisa, filtra e abre rapidamente a marcação que precisa da tua atenção.'}
                       </p>
                     </div>
-                    <span className="silentra-pill w-fit border border-white/10 bg-white/[0.035] px-3 py-1.5 text-xs font-medium text-zinc-400">
+                    <span className="silentra-pill w-fit border border-white/10 bg-[#202020] px-3 py-1.5 text-xs font-medium text-zinc-400">
                       {orderedAppointments.length}{' '}
                       {locale === 'en'
                         ? orderedAppointments.length === 1
@@ -1113,7 +1113,7 @@ export default function AgendaPage() {
                     </span>
                   </div>
                   {orderedAppointments.length === 0 ? (
-                    <div className="m-4 rounded-3xl border border-dashed border-white/10 bg-white/[0.015] px-5 py-12 text-center sm:m-6">
+                    <div className="m-4 rounded-3xl border border-dashed border-white/10 bg-[#191919] px-5 py-12 text-center sm:m-6">
                       <div className="mx-auto flex size-12 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.06] text-emerald-300">
                         <Sparkles className="size-5" aria-hidden="true" />
                       </div>
@@ -1200,7 +1200,7 @@ export default function AgendaPage() {
       <Dialog open={bookingDialogOpen} onOpenChange={setBookingDialogOpen}>
         <DialogContent
           showCloseButton={false}
-          className="flex h-[100dvh] max-h-[100dvh] w-screen max-w-none flex-col gap-0 overflow-hidden rounded-none border-0 bg-zinc-950 p-0 sm:h-auto sm:max-h-[min(92dvh,900px)] sm:w-[calc(100%-2rem)] sm:max-w-4xl sm:rounded-3xl sm:border sm:border-white/10"
+          className="flex h-[100dvh] max-h-[100dvh] w-screen max-w-none flex-col gap-0 overflow-hidden rounded-none border-0 bg-[#101010] p-0 sm:h-auto sm:max-h-[min(92dvh,900px)] sm:w-[calc(100%-2rem)] sm:max-w-4xl sm:rounded-3xl sm:border sm:border-white/10"
         >
           <DialogTitle className="sr-only">
             {t('bookingForm.title')}
@@ -1266,7 +1266,7 @@ export default function AgendaPage() {
         onCreated={fetchInitialData}
       />
       <Dialog open={blockDialogOpen} onOpenChange={setBlockDialogOpen}>
-        <DialogContent className="w-[calc(100%-1rem)] max-h-[calc(100dvh-1rem)] max-w-xl overflow-y-auto border-white/10 bg-zinc-950 p-2 shadow-[0_24px_100px_rgba(0,0,0,0.65)] sm:w-[calc(100%-2rem)] sm:max-h-[min(92dvh,760px)] sm:p-3">
+        <DialogContent className="w-[calc(100%-1rem)] max-h-[calc(100dvh-1rem)] max-w-xl overflow-y-auto border-white/10 bg-[#101010] p-2 shadow-[0_24px_100px_rgba(0,0,0,0.65)] sm:w-[calc(100%-2rem)] sm:max-h-[min(92dvh,760px)] sm:p-3">
           <DialogTitle className="sr-only">
             {editingScheduleBlockId
               ? t('agenda.editBlock')
