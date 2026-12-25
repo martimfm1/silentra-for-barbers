@@ -185,3 +185,17 @@ No schema changes are planned for the visual/navigation work. Table-level and RL
 
 
 - Preserved direct settings deep links by switching to the appropriate tab after the settings data has loaded, then expanding the relevant details and scrolling to the target.
+
+## Progress update — first pass of Phase 1 (2026-12-25)
+
+- Standardized shared settings surfaces on opaque charcoal tokens: page sections use `#191919`, quiet states use `#151515`, and interactive rows use `#202020`.
+- Removed decorative green-tinted glass/blur surfaces from the amenities and location panels.
+- Improved secondary-copy contrast in amenities, location, booking automation and cancellation-policy controls.
+- Aligned primary save actions in amenities and location with the approved emerald action token.
+- Increased cancellation-policy preset targets to at least 44px and aligned selected-state styling with the product accent.
+- Replaced decorative gradients in account-security sections with solid charcoal surfaces, retaining email, password and MFA workflows.
+- Extended `scripts/qa/settings-experience-redesign.mjs` to enforce the charcoal-surface and no-glass contracts for the updated panels.
+- No API routes, payloads, database migrations, plan gates, permission rules or persistence mechanisms were changed.
+
+**Still pending for this area:** verify all nested settings pages and every embedded settings panel at runtime across desktop/tablet/mobile; audit error/retry and empty states; inspect contrast using rendered colours; run the new QA contract together with lint, typecheck, production build and regression suites. This pass is a visual consistency tranche, not completion of the Settings audit.
+
