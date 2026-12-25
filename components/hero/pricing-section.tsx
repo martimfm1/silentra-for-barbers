@@ -209,6 +209,8 @@ export function PricingSection({
   const displayDescription = (tier: PublicPlanOffer['tier'], fallback: string) =>
     systemOffer(tier)?.description || fallback;
   const additionalOffers = catalogOffers.filter((offer) => !offer.is_system);
+  const offerTierLabel = (tier: PublicPlanOffer['tier']) =>
+    tier === 'free' ? 'Free' : tier === 'pro' ? 'Pro' : 'Enterprise';
 
   return (
     <section id="precos" className="space-y-8">
@@ -374,7 +376,7 @@ export function PricingSection({
                 <div className="flex items-start justify-between gap-3">
                   <h4 className="text-base font-semibold text-zinc-100">{offer.name}</h4>
                   <span className="shrink-0 rounded-full border border-white/10 bg-[#202020] px-2.5 py-1 text-[10px] font-semibold text-zinc-400">
-                    {english ? offer.tier : planName(offer.tier)}
+                    {offerTierLabel(offer.tier)}
                   </span>
                 </div>
                 {offer.description ? <p className="mt-2 text-xs leading-5 text-zinc-400">{offer.description}</p> : null}

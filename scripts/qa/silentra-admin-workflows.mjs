@@ -67,6 +67,8 @@ assert.match(planCatalogRoute, /platform_feature_catalog/);
 assert.match(planCatalogRoute, /pricingMode/);
 assert.match(planDetailRoute, /archived_at/);
 assert.match(planDetailRoute, /is_system/);
+assert.match(planDetailRoute, /body\.isPublic === false/);
+assert.match(planAdmin, /disabled=\{Boolean\(draft\.is_system\)\}/);
 assert.match(characteristicRoute, /platform_admin_replace_plan_characteristics/);
 assert.match(capabilityRoute, /platform_plan_profile_features/);
 assert.match(capabilityRoute, /platform_plan_profile_limits/);

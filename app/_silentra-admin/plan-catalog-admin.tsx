@@ -386,7 +386,7 @@ export default function PlanCatalogAdmin() {
                   </> : null}
                   <label className="space-y-1.5"><span className={muted}>Ordem de apresentação</span><input type="number" min="0" max="10000" className={field} value={draft.display_order ?? 100} onChange={(e) => setDraft({ ...draft, display_order: Number(e.target.value) })}/></label>
                   <div className="flex flex-wrap items-end gap-4 pb-2">
-                    <label className="inline-flex min-h-11 items-center gap-2 text-xs text-zinc-300"><input type="checkbox" checked={draft.is_public ?? true} onChange={(e) => setDraft({ ...draft, is_public: e.target.checked })} className="size-4 accent-emerald-400"/>Visível ao público</label>
+                    <label className="inline-flex min-h-11 items-center gap-2 text-xs text-zinc-300"><input type="checkbox" checked={draft.is_public ?? true} disabled={Boolean(draft.is_system)} onChange={(e) => setDraft({ ...draft, is_public: e.target.checked })} className="size-4 accent-emerald-400 disabled:opacity-40"/>Visível ao público</label>
                     <label className="inline-flex min-h-11 items-center gap-2 text-xs text-zinc-300"><input type="checkbox" checked={draft.is_active ?? true} onChange={(e) => setDraft({ ...draft, is_active: e.target.checked })} className="size-4 accent-emerald-400"/>Ativa</label>
                   </div>
                 </div>
