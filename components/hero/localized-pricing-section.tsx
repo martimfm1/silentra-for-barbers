@@ -157,10 +157,10 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
             {subtitle}
           </p>
 
-          <div className="mx-auto mt-5 max-w-2xl rounded-2xl border border-[color-mix(in_srgb,var(--color-primary)_24%,transparent)] bg-[color-mix(in_srgb,var(--color-primary)_7%,transparent)] p-4 text-left shadow-[0_20px_60px_rgba(16,185,129,0.06)]">
+          <div className="mx-auto mt-5 max-w-2xl rounded-2xl border border-white/10 bg-[#191919] p-4 text-left">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">
-                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl border border-[color-mix(in_srgb,var(--color-primary)_24%,transparent)] bg-[color-mix(in_srgb,var(--color-primary)_10%,transparent)] text-[var(--color-light)]">
+                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-[var(--text-secondary)]">
                   <Sparkles className="size-4" />
                 </span>
                 <div>

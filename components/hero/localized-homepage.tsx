@@ -288,7 +288,7 @@ export function LocalizedHomepage({
                 href="/registo"
                 ctaId="homepage_start_free_hero"
                 ctaLocation="homepage_hero"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] px-5 text-sm font-semibold text-[var(--bg-canvas)] shadow-[0_8px_24px_color-mix(in_srgb,var(--color-primary)_18%,transparent)] transition-all duration-150 ease-out hover:-translate-y-0.5 hover:bg-[var(--color-light)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] motion-reduce:transform-none motion-reduce:transition-none"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] px-5 text-sm font-semibold text-[var(--bg-canvas)]  transition-colors duration-150 ease-out hover:bg-[var(--color-light)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] motion-reduce:transform-none motion-reduce:transition-none"
               >
                 {copy.barberCta}
                 <ArrowRight className="size-4" />
@@ -326,8 +326,8 @@ export function LocalizedHomepage({
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
             className="relative"
           >
-            <div className="absolute -inset-10 rounded-full bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)] blur-3xl" aria-hidden="true" />
-            <div className="silentra-gradient-panel relative overflow-hidden rounded-[1.75rem] border border-white/[0.10] bg-[var(--bg-surface)] p-2 shadow-[0_28px_90px_rgb(0_0_0_/_0.32)] sm:p-3">
+            
+            <div className="silentra-gradient-panel relative overflow-hidden rounded-[1.75rem] p-2 sm:p-3">
               <div className="rounded-[1.3rem] border border-white/[0.08] bg-[var(--bg-canvas)]/80 p-4 sm:p-6 lg:p-7">
                 <div className="flex items-start justify-between gap-4 border-b border-white/8 pb-5">
                   <div>

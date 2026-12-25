@@ -62,7 +62,7 @@
   border-radius: var(--silentra-radius-control);
 }
 
-/* 3 + 4. High-contrast brand gradients with restrained surface treatment. */
+/* Raised surfaces stay solid and neutral; gradients remain available for explicit brand accents. */
 :where(.silentra-gradient-text, .silentra-gradient-accent) {
   background-image: var(--silentra-gradient-accent);
   background-clip: text;
@@ -72,26 +72,11 @@
 :where(.silentra-gradient-panel, [data-silentra-depth='raised']) {
   position: relative;
   isolation: isolate;
-  background: var(--silentra-gradient-surface);
-  border: 1px solid transparent;
-  background-clip: padding-box;
-  box-shadow: var(--silentra-shadow-rest);
+  background: #191919;
+  border: 1px solid var(--silentra-border-soft);
+  box-shadow: none;
 }
-:where(.silentra-gradient-panel)::before,
-:where([data-silentra-depth='raised'])::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border-radius: inherit;
-  padding: 1px;
-  background: var(--silentra-gradient-edge);
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-}
+
 
 /* 5. Fine optical stroke keeps small and medium text crisp without fake bolding. */
 :where(h1, h2, h3, [data-slot='card-title']) {

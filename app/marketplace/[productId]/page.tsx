@@ -119,7 +119,7 @@ export default function MarketplaceProductPage() {
             <div className="space-y-4 py-4">
               <div className="h-4 w-24 rounded bg-white/10" />
               <div className="h-10 w-3/4 rounded bg-white/10" />
-              <div className="h-20 rounded bg-white/[0.04]" />
+              <div className="h-20 rounded bg-[#202020]" />
               <div className="h-12 w-48 rounded bg-white/10" />
             </div>
           </div>
@@ -162,7 +162,7 @@ export default function MarketplaceProductPage() {
             <ArrowLeft className="size-4" />
             {t('storefront.marketplace')}
           </Link>
-          <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300">
+          <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-zinc-400">
             <Store className="size-4" />
             Silentra Marketplace
           </span>
@@ -266,8 +266,8 @@ export default function MarketplaceProductPage() {
                   </p>
                 </div>
               </div>
-              <div className="flex gap-3 rounded-2xl border border-white/10 bg-white/[0.025] p-4">
-                <Truck className="mt-0.5 size-5 shrink-0 text-emerald-300" />
+              <div className="flex gap-3 rounded-2xl border border-white/10 bg-[#191919] p-4">
+                <Truck className="mt-0.5 size-5 shrink-0 text-zinc-400" />
                 <div>
                   <p className="text-sm font-semibold text-zinc-200">
                     {t('storefront.shopDelivery')}
@@ -315,7 +315,7 @@ export default function MarketplaceProductPage() {
                         )
                       }
                       disabled={quantity >= MAX_PUBLIC_ORDER_QUANTITY}
-                      className="flex size-9 items-center justify-center rounded-lg text-zinc-300 transition hover:bg-white/10 disabled:opacity-30"
+                      className="flex size-11 items-center justify-center rounded-lg text-zinc-300 transition hover:bg-[#292929] disabled:opacity-30"
                       aria-label={t('storefront.increaseQuantity')}
                     >
                       <Plus className="size-4" />

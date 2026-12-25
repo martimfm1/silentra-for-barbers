@@ -695,7 +695,7 @@ export function MyBookingsPage({
                     <Mail className="size-5 text-emerald-200" />
                   </div>
                   <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-300/80">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-400">
                       {copy('stepOne')}
                     </p>
                     <h2 className="mt-2 text-2xl font-semibold tracking-[-0.035em] text-white sm:text-[1.75rem]">
@@ -730,7 +730,7 @@ export function MyBookingsPage({
               ) : (
                 <form onSubmit={verifyCode} className="space-y-5">
                   <div className="flex size-12 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10">
-                    <ShieldCheck className="size-5 text-emerald-300" />
+                    <ShieldCheck className="size-5 text-zinc-400" />
                   </div>
                   <div>
                     <p className="text-base font-semibold uppercase tracking-[0.2em] text-zinc-300">
@@ -819,7 +819,7 @@ export function MyBookingsPage({
           <section className="space-y-6">
             <div className="flex flex-col gap-4 rounded-2xl border border-white/[0.055] bg-[#191919] p-4   sm:flex-row sm:items-center sm:justify-between sm:px-5">
               <div className="min-w-0">
-                <p className="text-base font-semibold uppercase tracking-[0.2em] text-emerald-300">
+                <p className="text-base font-semibold uppercase tracking-[0.2em] text-zinc-400">
                   {copy('clientArea')}
                 </p>
                 <p className="mt-1 truncate text-base text-zinc-200">
@@ -877,7 +877,7 @@ export function MyBookingsPage({
                 <article className="rounded-2xl border border-white/[0.055] bg-[#191919] p-3.5   sm:p-5">
                   <div className="flex items-center gap-2 text-zinc-400">
                     <CalendarDays
-                      className="size-4 text-emerald-300"
+                      className="size-4 text-zinc-400"
                       aria-hidden="true"
                     />
                     <p className="text-[11px] font-medium sm:text-sm">
@@ -1513,7 +1513,7 @@ export function MyBookingsPage({
                 type="button"
                 onClick={() => setDetails(null)}
                 aria-label={copy('closeDetails')}
-                className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-[#202020] text-zinc-300 transition-colors hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/40"
+                className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-[#202020] text-zinc-300 transition-colors hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/40"
               >
                 <X className="size-5" aria-hidden="true" />
               </button>
@@ -1524,7 +1524,7 @@ export function MyBookingsPage({
             >
               <div className="rounded-2xl border border-white/[0.08] bg-[#191919] p-4">
                 <div className="flex items-center gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#202020] text-zinc-300">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#202020] text-zinc-300">
                     <CalendarDays className="size-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
@@ -1638,7 +1638,7 @@ export function MyBookingsPage({
             <header className="shrink-0 border-b border-white/10 px-4 py-4 sm:px-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-300">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-400">
                     {copy('drawerTitle')}
                   </p>
                   <DrawerTitle
@@ -1681,7 +1681,7 @@ export function MyBookingsPage({
               <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-400">
                 <span className="inline-flex items-center gap-1.5">
                   <CalendarDays
-                    className="size-3.5 text-emerald-300"
+                    className="size-3.5 text-zinc-400"
                     aria-hidden="true"
                   />
                   {copy('currentBookingDate')}{' '}
@@ -1898,7 +1898,7 @@ export function MyBookingsPage({
                         type="button"
                         onClick={() => setCalendarExpanded((value) => !value)}
                         aria-expanded={calendarExpanded}
-                        className="min-h-9 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-xs font-semibold text-emerald-200 hover:bg-[#292929]"
+                        className="min-h-11 rounded-lg border border-white/10 bg-[#202020] px-3 text-xs font-semibold text-emerald-200 hover:bg-[#292929]"
                       >
                         {calendarExpanded ? copy('viewLess') : copy('viewMore')}
                       </button>
@@ -1980,7 +1980,7 @@ export function MyBookingsPage({
                           .replace(/\s+de\s+/gi, ' ')}
                       </p>
                     </div>
-                    <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs text-zinc-300">
+                    <span className="rounded-full border border-white/10 bg-[#202020] px-3 py-1 text-xs text-zinc-300">
                       {availability?.availableSlots.length ?? 0}{' '}
                       {copy('availableSlots')}
                     </span>
