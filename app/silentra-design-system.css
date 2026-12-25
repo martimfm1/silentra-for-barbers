@@ -340,3 +340,57 @@
 :where([data-slot='select-item']) {
   min-height: 44px;
 }
+
+
+/* Phase 3 — booking journey: opaque charcoal surfaces and vivid Silentra accents. */
+[data-booking-theme='default'] {
+  color-scheme: dark;
+}
+[data-booking-theme='default'] .backdrop-blur-xl,
+[data-booking-theme='default'] .backdrop-blur-2xl {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+[data-booking-theme='default'] [class~='bg-white/[0.02]'],
+[data-booking-theme='default'] [class~='bg-white/[0.025]'],
+[data-booking-theme='default'] [class~='bg-white/[0.03]'],
+[data-booking-theme='default'] [class~='bg-white/[0.035]'],
+[data-booking-theme='default'] [class~='bg-white/[0.04]'],
+[data-booking-theme='default'] [class~='bg-white/[0.045]'],
+[data-booking-theme='default'] [class~='bg-white/[0.055]'] {
+  background-color: var(--bg-surface) !important;
+}
+[data-booking-theme='default'] [class~='border-white/10'],
+[data-booking-theme='default'] [class~='border-white/[0.09]'] {
+  border-color: var(--border-subtle) !important;
+}
+[data-booking-theme='default'] [class~='bg-emerald-300/[0.09]'],
+[data-booking-theme='default'] [class~='bg-emerald-400/[0.035]'],
+[data-booking-theme='default'] [class~='bg-emerald-400/[0.06]'],
+[data-booking-theme='default'] [class~='bg-emerald-400/[0.07]'],
+[data-booking-theme='default'] [class~='bg-emerald-400/[.035]'] {
+  background-color: color-mix(in srgb, var(--color-primary) 12%, var(--bg-surface)) !important;
+}
+[data-booking-theme='default'] .text-emerald-100,
+[data-booking-theme='default'] .text-emerald-200 {
+  color: var(--color-light) !important;
+}
+[data-booking-theme='default'] .text-emerald-300,
+[data-booking-theme='default'] .text-emerald-400 {
+  color: var(--color-primary) !important;
+}
+[data-booking-theme='default'] [class~='bg-emerald-300'],
+[data-booking-theme='default'] [class~='bg-emerald-400'] {
+  background-color: var(--color-primary) !important;
+  color: var(--bg-canvas) !important;
+}
+[data-booking-theme='default'] [class~='bg-emerald-300'] *,
+[data-booking-theme='default'] [class~='bg-emerald-400'] * {
+  color: var(--bg-canvas) !important;
+}
+[data-booking-theme='default'] [class~='text-zinc-950'] {
+  color: var(--bg-canvas) !important;
+}
+[data-booking-theme='default'] [class~='focus-visible:ring-emerald-400']:focus-visible {
+  --tw-ring-color: var(--color-primary) !important;
+}
