@@ -740,7 +740,7 @@ export default function AnalyticsPage() {
                 </button>
               ))}
               {preset === 'custom' ? (
-                <span className="inline-flex min-h-9 shrink-0 items-center rounded-lg border border-primary/25 bg-primary/10 px-3 text-xs font-semibold text-primary">
+                <span className="inline-flex min-h-11 shrink-0 items-center rounded-lg border border-primary/25 bg-primary/10 px-3 text-xs font-semibold text-primary">
                   {copy(locale, 'Personalizado', 'Custom')}
                 </span>
               ) : null}
@@ -1443,7 +1443,7 @@ export default function AnalyticsPage() {
                             asChild
                             variant="outline"
                             size="sm"
-                            className="min-h-9 shrink-0"
+                            className="min-h-11 shrink-0"
                           >
                             <Link href="/dashboard/clientes">
                               {copy(locale, 'Ver clientes', 'View customers')}
