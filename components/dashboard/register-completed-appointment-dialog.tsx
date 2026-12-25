@@ -143,7 +143,7 @@ const fieldClass =
   'min-h-11 w-full min-w-0 rounded-xl border border-white/10 bg-white/[0.045] px-3 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-600 focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/10 disabled:cursor-not-allowed disabled:opacity-60 [color-scheme:dark]';
 
 const sectionClass =
-  'space-y-4 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4 shadow-[0_12px_40px_rgba(0,0,0,0.12)] sm:p-5';
+  'space-y-4 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4 shadow-none sm:p-5';
 
 export function RegisterCompletedAppointmentDialog({
   open,
@@ -401,9 +401,9 @@ export function RegisterCompletedAppointmentDialog({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="flex max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-3xl flex-col overflow-hidden border border-white/10 bg-[#090f0e] p-0 text-white shadow-[0_32px_120px_rgba(0,0,0,0.72)] sm:max-h-[min(94dvh,900px)] sm:rounded-[28px]">
-          <div className="relative shrink-0 overflow-hidden border-b border-white/[0.08] bg-gradient-to-br from-emerald-400/[0.13] via-emerald-400/[0.045] to-transparent px-5 pb-5 pt-6 sm:px-7 sm:pb-6 sm:pt-7">
-            <div className="pointer-events-none absolute -right-10 -top-20 size-56 rounded-full bg-emerald-300/[0.09] blur-3xl" />
+        <DialogContent className="flex max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-3xl flex-col overflow-hidden border border-white/10 bg-[#101010] p-0 text-white shadow-none sm:max-h-[min(94dvh,900px)] sm:rounded-[28px]">
+          <div className="relative shrink-0 overflow-hidden border-b border-white/[0.08] bg-[#191919] px-5 pb-5 pt-6 sm:px-7 sm:pb-6 sm:pt-7">
+            <div className="pointer-events-none absolute -right-10 -top-20 size-56 rounded-full bg-transparent" />
             <DialogHeader className="relative pr-8 text-left">
               <div className="mb-3 flex size-12 items-center justify-center rounded-2xl border border-emerald-300/20 bg-emerald-300/[0.09] text-emerald-200 shadow-[0_8px_32px_rgba(16,185,129,0.12)]">
                 <Scissors className="size-5" aria-hidden="true" />
@@ -689,7 +689,7 @@ export function RegisterCompletedAppointmentDialog({
                     type="button"
                     onClick={() => setCalendarExpanded((current) => !current)}
                     aria-expanded={calendarExpanded}
-                    className="min-h-9 rounded-lg border border-white/10 bg-white/[0.035] px-3 text-xs font-semibold text-emerald-200 transition hover:border-emerald-300/25 hover:bg-emerald-300/[0.07]"
+                    className="min-h-11 rounded-lg border border-white/10 bg-white/[0.035] px-3 text-xs font-semibold text-emerald-200 transition hover:border-emerald-300/25 hover:bg-emerald-300/[0.07]"
                   >
                     {calendarExpanded
                       ? isEnglish
@@ -999,7 +999,7 @@ export function RegisterCompletedAppointmentDialog({
                 <Button
                   type="button"
                   onClick={() => selectMatchedClient(client)}
-                  className="min-h-10 shrink-0 rounded-lg bg-emerald-500 px-3 text-xs font-semibold text-emerald-950 hover:bg-emerald-400"
+                  className="min-h-11 shrink-0 rounded-lg bg-emerald-500 px-3 text-xs font-semibold text-emerald-950 hover:bg-emerald-400"
                 >
                   {isEnglish ? 'Use profile' : 'Usar perfil'}
                 </Button>
