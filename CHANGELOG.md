@@ -25,6 +25,7 @@
 - O nome de cada profissional pode ser editado diretamente na ficha da organização; a operação é validada e auditada, sem alterar as credenciais da conta associada.
 
 - Adicionada uma área global de clientes com pesquisa por nome, email, telemóvel ou ID; permite abrir a barbearia associada, iniciar o provisionamento de uma conta existente ou corrigir contactos sem alterar credenciais.
+- O atalho “Preparar barbearia” abre o provisionamento em modo de conta existente, com o email do cliente já preenchido; contas sem email mostram o atalho desativado.
 - As alterações ao perfil do cliente são transacionais e ficam registadas na auditoria; o E2E cobre a pesquisa e edição de uma conta sintética.
 ### Qualidade, acessibilidade e fiabilidade da interface
 
