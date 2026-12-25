@@ -149,16 +149,18 @@ for (const [name, source] of [
   ['amenities', amenitiesPanel],
   ['location', locationPanel],
 ]) {
-  assert.doesNotMatch(source, /backdrop-blur|bg-gradient/iu, `${name} settings must not use glass or decorative gradients`);
+  assert.doesNotMatch(source, /backdrop-blur|bg-gradient|bg-white\//iu, `${name} settings must use solid surfaces`);
   assert.match(source, /bg-\[#191919\]/, `${name} settings must use a charcoal surface`);
 }
 assert.match(amenitiesPanel, /bg-\[#36E6A0\]/);
 assert.match(locationPanel, /bg-\[#36E6A0\]/);
 assert.match(automaticBookingPanel, /bg-\[#191919\]/);
 assert.match(automaticBookingPanel, /text-zinc-400/);
+assert.doesNotMatch(automaticBookingPanel, /bg-white\//u);
 assert.match(cancellationPolicyPanel, /min-h-11/);
+assert.doesNotMatch(cancellationPolicyPanel, /bg-white\//u);
 assert.match(cancellationPolicyPanel, /bg-emerald-400\/10/);
-assert.doesNotMatch(accountSecurity, /bg-gradient-to-br/);
+assert.doesNotMatch(accountSecurity, /bg-gradient-to-br|bg-white\//u);
 
 assert.match(appIcon, /SettingsPageHeader/);
 assert.match(appIcon, /SettingsSection/);
