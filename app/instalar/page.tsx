@@ -131,7 +131,7 @@ export default async function InstallAppPage() {
 
             <div className="mx-auto w-full max-w-sm lg:max-w-md">
               <div className="relative mx-auto max-w-[19rem] rounded-[2.7rem] border border-white/15 bg-black/80 p-2.5 shadow-[0_35px_100px_rgba(0,0,0,0.55)]">
-                <div className="relative min-h-[25rem] overflow-hidden rounded-[2.1rem] border border-white/8 bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.11),transparent_48%),#09090b] p-4 sm:min-h-[27rem] sm:p-5">
+                <div className="relative min-h-[25rem] overflow-hidden rounded-[2.1rem] border border-white/8 bg-[#191919] p-4 sm:min-h-[27rem] sm:p-5">
                   <div className="mx-auto mb-6 h-1.5 w-16 rounded-full bg-white/15" />
                   <div className="flex items-center justify-between gap-3">
                     <div>
