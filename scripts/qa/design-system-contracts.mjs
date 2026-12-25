@@ -68,6 +68,10 @@ const dashboardReviewsPage = read('app/dashboard/reviews/page.tsx');
 const websiteSettingsPage = read('app/dashboard/website/page.tsx');
 const dashboardToolsPage = read('app/dashboard/ferramentas/page.tsx');
 const dashboardLoyaltyPage = read('app/dashboard/loyalty/page.tsx');
+const clientsPage = read('app/dashboard/clientes/page.tsx');
+const servicesPage = read('app/dashboard/servicos/page.tsx');
+const teamInviteAcceptPage = read('app/dashboard/settings/team-access/accept/page.tsx');
+const qrCodePage = read('app/dashboard/qr-code/page.tsx');
 const enterpriseCommissionsPage = read('app/dashboard/enterprise/commissions/page.tsx');
 const enterpriseDashboardPage = read('app/dashboard/enterprise/page.tsx');
 const enterpriseQuotesPage = read('app/dashboard/enterprise/quotes/page.tsx');
@@ -172,6 +176,10 @@ for (const [name, source] of [
     `${name} must use charcoal surfaces and readable secondary text`,
   );
 }
+
+assert.ok(qrCodePage.includes('rounded-2xl bg-white p-4'), 'QR render canvas must remain white for scanners and print.');
+assert.ok(qrCodePage.includes('rounded-2xl bg-white p-5'), 'Printable QR preview must remain white.');
+
 for (const [name, source] of [
   ['CRM', crmPage],
   ['CRM client detail', crmClientPage],
@@ -180,6 +188,9 @@ for (const [name, source] of [
   ['website settings', websiteSettingsPage],
   ['dashboard tools', dashboardToolsPage],
   ['dashboard loyalty', dashboardLoyaltyPage],
+  ['clients', clientsPage],
+  ['services', servicesPage],
+  ['team invitation acceptance', teamInviteAcceptPage],
   ['Enterprise commissions', enterpriseCommissionsPage],
   ['Enterprise dashboard', enterpriseDashboardPage],
   ['Enterprise quotes', enterpriseQuotesPage],

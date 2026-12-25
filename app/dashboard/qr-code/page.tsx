@@ -181,7 +181,7 @@ function WalkInCheckInQrCard() {
               className="aspect-square w-full max-w-48"
             />
           ) : (
-            <div className="text-center text-xs text-zinc-500">
+            <div className="text-center text-xs text-zinc-600">
               QR indisponível
             </div>
           )}
@@ -250,7 +250,7 @@ function WalkInCheckInQrCard() {
             </div>
             <p
               id="walk-in-wait-adjustment-hint"
-              className="text-xs text-zinc-500"
+              className="text-xs text-zinc-400"
             >
               {isEnglish
                 ? 'Adds or subtracts up to 180 minutes from reliable estimates. Estimates stay hidden when queue data is incomplete.'
@@ -574,7 +574,7 @@ export default function QrCodePage() {
                     <p className="mt-4 text-center text-base font-semibold text-zinc-900">
                       {text || defaultText}
                     </p>
-                    <p className="mt-2 break-all text-center text-xs text-zinc-500">
+                    <p className="mt-2 break-all text-center text-xs text-zinc-600">
                       {publicUrl}
                     </p>
                   </div>
@@ -608,7 +608,7 @@ export default function QrCodePage() {
                       {t('qrCodePage.publicSlug')}
                     </label>
                     <div className="flex min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#202020] focus-within:border-emerald-400/30">
-                      <span className="hidden shrink-0 items-center border-r border-white/10 px-3 text-xs text-zinc-500 sm:inline-flex">
+                      <span className="hidden shrink-0 items-center border-r border-white/10 px-3 text-xs text-zinc-400 sm:inline-flex">
                         barbers.silentra.me/barbershops/
                       </span>
                       <Input
@@ -650,7 +650,7 @@ export default function QrCodePage() {
                     </div>
                   </div>
                   {!canCustomize ? (
-                    <p className="rounded-xl border border-white/10 bg-[#191919] px-3 py-2.5 text-xs leading-5 text-zinc-500">
+                    <p className="rounded-xl border border-white/10 bg-[#191919] px-3 py-2.5 text-xs leading-5 text-zinc-400">
                       {t('qrCodePage.proFeatureHint')}
                     </p>
                   ) : null}

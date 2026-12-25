@@ -200,7 +200,7 @@ function EditServiceDialog({
       open={!!editingService}
       onOpenChange={(open) => !open && setEditingService(null)}
     >
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto border-white/10 bg-zinc-950 text-white sm:max-w-[425px]">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto border-white/10 bg-[#191919] text-white sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>{t('servicesPage.editTitle')}</DialogTitle>
         </DialogHeader>
