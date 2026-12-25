@@ -422,7 +422,7 @@ const adminVisualSources = [
   ['admin custom websites', adminWebsites],
 ];
 for (const [name, source] of adminVisualSources) {
-  const contentSurface = source.replace(
+  const contentSurface = source.replaceAll(
     'bg-black/70 p-0 backdrop-blur-sm',
     '',
   );
