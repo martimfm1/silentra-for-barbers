@@ -22,6 +22,7 @@ const [
   migrationCatalog,
   migrationHardening,
   migrationOffer,
+  migrationScheduleProvisioning,
   migrationAuthLookup,
   publicPlanCatalogRoute,
   pricingSection,
@@ -47,6 +48,7 @@ const [
   readFile('supabase/migrations/20261225180000_silentra_admin_plan_catalog_and_assisted_provisioning.sql', 'utf8'),
   readFile('supabase/migrations/20261225183000_silentra_admin_provisioning_and_plan_assignment_hardening.sql', 'utf8'),
   readFile('supabase/migrations/20261225184000_admin_provisioning_catalog_offer_wrapper.sql', 'utf8'),
+  readFile('supabase/migrations/20261225223000_admin_provisioning_weekly_schedule.sql', 'utf8'),
   readFile('supabase/migrations/20261225190000_platform_admin_auth_user_lookup.sql', 'utf8'),
   readFile('app/api/public/plan-catalog/route.ts', 'utf8'),
   readFile('components/hero/pricing-section.tsx', 'utf8'),
@@ -113,6 +115,13 @@ assert.match(provisioningAdmin, /EMAIL_PATTERN\.test\(normalizedEmail\)/);
 assert.ok(validation.includes('export const EMAIL_PATTERN = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;'));
 assert.match(provisioningRoute, /EMAIL_PATTERN\.test\(email\)/);
 assert.match(provisioningAdmin, /Adicionar o primeiro serviço agora/);
+assert.match(provisioningAdmin, /3\. Horário semanal/);
+assert.match(provisioningAdmin, /weeklySchedule/);
+assert.match(provisioningRoute, /p_weekly_schedule: weeklyScheduleValue/);
+assert.match(provisioningRoute, /validateWeeklySchedule\(weeklyScheduleValue, 'pt'\)/);
+assert.match(migrationScheduleProvisioning, /public\.is_valid_weekly_schedule\(p_weekly_schedule\)/);
+assert.match(migrationScheduleProvisioning, /update public\.barbershops[\s\S]*weekly_schedule = p_weekly_schedule/);
+assert.match(migrationScheduleProvisioning, /to service_role/);
 assert.equal((provisioningAdmin.match(/setPhone\(e\.target\.value\)/g) ?? []).length, 1, 'O telefone deve ter um único campo no formulário.');
 assert.match(provisioningAdmin, /type FormEvent/);
 assert.match(provisioningAdmin, /Não criamos nem definimos uma palavra-passe/);
