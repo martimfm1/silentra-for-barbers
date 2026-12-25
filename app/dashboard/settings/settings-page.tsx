@@ -97,7 +97,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 const INPUT_CLASS =
-  'box-border block min-h-11 w-full min-w-0 max-w-full rounded-xl border-white/10 bg-white/5 text-sm';
+  'box-border block min-h-11 w-full min-w-0 max-w-full rounded-xl border-white/10 bg-[#191919] text-sm focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010]';
 const CARD_CLASS = 'border-0 bg-transparent p-0 text-zinc-50 shadow-none';
 
 type Config = {
@@ -2600,7 +2600,7 @@ export default function SettingsPageOrganized() {
         open={deleteDialogOpen}
         onOpenChange={closeBarbershopDeletionDialog}
       >
-        <AlertDialogContent className="max-h-[90dvh] overflow-y-auto border border-rose-500/20 bg-zinc-950 text-zinc-100">
+        <AlertDialogContent className="max-h-[90dvh] overflow-y-auto border border-rose-500/20 bg-[#191919] text-zinc-100">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-rose-200">
               {t('barbershopDeletion.confirmTitle')}
