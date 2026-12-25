@@ -38,6 +38,7 @@ async function GET__unobserved(request: Request) {
       cancelledResult,
       assignmentResult,
       professionalsResult,
+      membersResult,
     ] = await Promise.all([
       admin
         .from('barbershops')
@@ -90,9 +91,16 @@ async function GET__unobserved(request: Request) {
         .maybeSingle(),
       admin
         .from('professionals')
-        .select('id,name,active,commission_percentage')
+        .select('id,name,active,commission_percentage,user_id')
         .eq('barbershop_id', barbershopId)
         .order('name', { ascending: true }),
+      admin
+        .from('users')
+        .select('id,name_complete,email,num_phone,role')
+        .eq('barbershop_id', barbershopId)
+        .in('role', ['owner','admin','manager','barber','receptionist','staff'])
+        .order('role', { ascending: true })
+        .order('name_complete', { ascending: true }),
     ]);
 
     for (const result of [
@@ -105,6 +113,7 @@ async function GET__unobserved(request: Request) {
       cancelledResult,
       assignmentResult,
       professionalsResult,
+      membersResult,
     ]) {
       if (result.error) throw result.error;
     }
@@ -309,6 +318,7 @@ async function GET__unobserved(request: Request) {
         },
         owner,
         professionals: professionalsResult.data ?? [],
+        members: membersResult.data ?? [],
         plan: {
           effective: effectivePlan,
           source,
