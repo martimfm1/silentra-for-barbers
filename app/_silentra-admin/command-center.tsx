@@ -9,7 +9,8 @@ import {
   type ReactNode,
 } from 'react';
 import EnterprisePricingConsole from '@/app/silentra-admin/enterprise-pricing/console';
-import GrowthConsole from '@/app/silentra-admin/growth/growth-console';
+import PlanCatalogAdmin from './plan-catalog-admin';
+import AssistedProvisioningAdmin from './assisted-provisioning-admin';
 import CustomWebsitesAdmin from '@/app/silentra-admin/websites/custom-websites-admin';
 import MaintenanceAdmin from '@/app/silentra-admin/manutencao/maintenance-admin';
 import LoyaltyPointsConsole from '@/app/silentra-admin/loyalty/points-console';
@@ -42,7 +43,8 @@ import {
   Search,
   Server,
   ShieldAlert,
-  TrendingUp,
+  Layers,
+  UserPlus,
   ShieldCheck,
   Sparkles,
   Users,
@@ -57,7 +59,8 @@ type Section =
   | 'moderation'
   | 'incidents'
   | 'enterprise'
-  | 'growth'
+  | 'plans'
+  | 'provisioning'
   | 'websites'
   | 'loyalty'
   | 'maintenance'
@@ -293,10 +296,16 @@ const nav = [
     icon: CircleDollarSign,
   },
   {
-    id: 'growth' as const,
-    label: 'Growth Intelligence',
-    detail: 'Leads, campanhas, custos e aquisição.',
-    icon: TrendingUp,
+    id: 'plans' as const,
+    label: 'Planos e características',
+    detail: 'Ofertas, funcionalidades e limites de acesso.',
+    icon: Layers,
+  },
+  {
+    id: 'provisioning' as const,
+    label: 'Criar cliente',
+    detail: 'Criar acesso e barbearia com convite assistido.',
+    icon: UserPlus,
   },
   {
     id: 'websites' as const,
@@ -348,9 +357,9 @@ const nav = [
   },
 ];
 const activeNav =
-  'border border-emerald-300/15 bg-emerald-300/[0.09] text-white shadow-[inset_2px_0_0_rgba(110,231,183,0.8)]';
+  'border border-white/[0.08] bg-[#202020] text-white shadow-[inset_2px_0_0_rgba(110,231,183,0.8)]';
 const idleNav =
-  'border border-transparent text-zinc-500 hover:bg-white/[0.04] hover:text-zinc-200';
+  'border border-transparent text-zinc-500 hover:bg-[#202020] hover:text-zinc-200';
 const legacy = (_tab: string) => '/silentra-admin';
 const n = (value: number | undefined) =>
   (Number.isFinite(value) ? Number(value) : 0).toLocaleString('pt-PT');
@@ -386,7 +395,7 @@ function Panel({
   return (
     <section
       className={
-        'rounded-[24px] border border-white/[0.075] bg-[#111715]/90 shadow-[0_16px_60px_rgba(0,0,0,0.18)] ' +
+        'rounded-[24px] border border-white/[0.075] bg-[#191919]  ' +
         className
       }
     >
@@ -715,15 +724,11 @@ export default function SilentraAdminCommandCenter({
   );
 
   return (
-    <main className="min-h-screen bg-[#080c0a] text-zinc-100 selection:bg-emerald-300/20">
-      <div className="pointer-events-none fixed inset-0 -z-0 overflow-hidden">
-        <div className="absolute -left-40 -top-40 size-[520px] rounded-full bg-emerald-500/[0.07] blur-[120px]" />
-        <div className="absolute right-0 top-[30%] size-[420px] rounded-full bg-teal-500/[0.035] blur-[120px]" />
-      </div>
-      <div className="relative mx-auto grid min-h-screen w-full max-w-[1740px] gap-4 px-3 py-3 sm:px-5 sm:py-5 lg:grid-cols-[252px_minmax(0,1fr)] lg:gap-6 lg:px-7">
-        <aside className="h-fit rounded-[26px] border border-white/[0.075] bg-[#0f1512]/95 p-3 shadow-[0_24px_70px_rgba(0,0,0,0.28)] lg:sticky lg:top-5">
+    <main className="min-h-screen bg-[#101010] text-zinc-100 selection:bg-emerald-300/20">
+            <div className="relative mx-auto grid min-h-screen w-full max-w-[1740px] gap-4 px-3 py-3 sm:px-5 sm:py-5 lg:grid-cols-[252px_minmax(0,1fr)] lg:gap-6 lg:px-7">
+        <aside className="h-fit rounded-[26px] border border-white/[0.075] bg-[#191919] p-3  lg:sticky lg:top-5">
           <div className="flex items-center gap-3 px-3 py-3">
-            <div className="flex size-10 items-center justify-center rounded-2xl border border-emerald-300/20 bg-emerald-300/[0.09] text-emerald-200">
+            <div className="flex size-10 items-center justify-center rounded-2xl border border-white/[0.08] bg-[#202020] text-emerald-200">
               <Sparkles className="size-[18px]" />
             </div>
             <div className="min-w-0">
@@ -734,7 +739,7 @@ export default function SilentraAdminCommandCenter({
                 Control plane
               </p>
             </div>
-            <span className="ml-auto rounded-full border border-emerald-300/15 bg-emerald-300/[0.06] px-2 py-1 text-[9px] font-semibold uppercase tracking-wider text-emerald-200/80">
+            <span className="ml-auto rounded-full border border-white/[0.08] bg-[#202020] px-2 py-1 text-[9px] font-semibold uppercase tracking-wider text-zinc-300">
               Admin
             </span>
           </div>
@@ -779,7 +784,7 @@ export default function SilentraAdminCommandCenter({
             })}
           </nav>
           <div className="my-4 h-px bg-white/[0.06]" />
-          <div className="mt-5 rounded-2xl border border-white/[0.06] bg-black/20 p-3">
+          <div className="mt-5 rounded-2xl border border-white/[0.06] bg-[#101010] p-3">
             <div className="flex items-center gap-2 text-[10px] font-semibold text-zinc-400">
               <ShieldCheck className="size-3.5 text-emerald-300" />
               Sessão administrativa
@@ -797,7 +802,7 @@ export default function SilentraAdminCommandCenter({
         </aside>
 
         <div className="min-w-0">
-          <header className="mb-5 flex flex-col gap-4 rounded-[26px] border border-white/[0.075] bg-[#0f1512]/90 p-4 shadow-[0_16px_50px_rgba(0,0,0,0.16)] sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <header className="mb-5 flex flex-col gap-4 rounded-[26px] border border-white/[0.075] bg-[#191919] p-4  sm:flex-row sm:items-center sm:justify-between sm:p-5">
             <div className="min-w-0">
               <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-300/70">
                 Silentra · Administração de plataforma
@@ -821,7 +826,7 @@ export default function SilentraAdminCommandCenter({
                 type="button"
                 onClick={() => void load(search)}
                 disabled={refreshing}
-                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.045] px-3 text-xs font-semibold text-zinc-200 transition-colors hover:bg-white/[0.08] disabled:opacity-50"
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-xs font-semibold text-zinc-200 transition-colors hover:bg-white/[0.08] disabled:opacity-50"
               >
                 <RefreshCw
                   className={'size-3.5 ' + (refreshing ? 'animate-spin' : '')}
@@ -857,11 +862,11 @@ export default function SilentraAdminCommandCenter({
 
           {overview && section === 'overview' ? (
             <div className="space-y-5">
-              <section className="relative overflow-hidden rounded-[26px] border border-emerald-300/15 bg-[linear-gradient(115deg,rgba(16,54,39,0.6),rgba(17,23,21,0.94)_55%,rgba(17,23,21,0.85))] p-5 sm:p-7">
-                <div className="pointer-events-none absolute -right-10 -top-24 size-72 rounded-full border border-emerald-200/[0.06] bg-emerald-300/[0.025]" />
+              <section className="relative overflow-hidden rounded-[26px] border border-white/[0.08] bg-[#191919] p-5 sm:p-7">
+                
                 <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
                   <div className="max-w-2xl">
-                    <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200/15 bg-black/15 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-100/80">
+                    <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200/15 bg-black/15 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-300">
                       <Zap className="size-3.5" />
                       Centro de operações
                     </div>
@@ -876,16 +881,25 @@ export default function SilentraAdminCommandCenter({
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <Link
-                      href="/silentra-admin"
-                      className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-emerald-300 px-4 text-xs font-bold text-[#07120d] hover:bg-emerald-200"
+                    <button
+                      type="button"
+                      onClick={() => setSection('provisioning')}
+                      className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#36E6A0] px-4 text-xs font-bold text-[#07120d] hover:bg-[#9AF2C7]"
                     >
-                      Abrir relatórios
-                      <ArrowUpRight className="size-3.5" />
-                    </Link>
+                      <UserPlus className="size-3.5" />
+                      Criar cliente
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSection('plans')}
+                      className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-xs font-semibold text-zinc-200 hover:bg-[#292929]"
+                    >
+                      <Layers className="size-3.5" />
+                      Gerir planos
+                    </button>
                     <Link
                       href={legacy('diagnostics')}
-                      className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-4 text-xs font-semibold text-zinc-200 hover:bg-white/[0.08]"
+                      className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-xs font-semibold text-zinc-200 hover:bg-[#292929]"
                     >
                       Diagnóstico técnico
                       <ArrowRight className="size-3.5" />
@@ -1055,7 +1069,7 @@ export default function SilentraAdminCommandCenter({
                       <Link
                         key={item.title + index}
                         href={item.href}
-                        className="flex items-start gap-3 rounded-2xl border border-white/[0.06] bg-black/15 p-3 transition-colors hover:border-white/10 hover:bg-white/[0.035]"
+                        className="flex items-start gap-3 rounded-2xl border border-white/[0.06] bg-black/15 p-3 transition-colors hover:border-white/10 hover:bg-[#202020]"
                       >
                         <span
                           className={
@@ -1223,7 +1237,7 @@ export default function SilentraAdminCommandCenter({
                     <Link
                       key={item.title}
                       href={item.href}
-                      className="group rounded-2xl border border-white/[0.07] bg-[#111715]/80 p-4 transition-colors hover:border-emerald-300/20 hover:bg-[#141d18]"
+                      className="group rounded-2xl border border-white/[0.07] bg-[#111715]/80 p-4 transition-colors hover:border-white/[0.08] hover:bg-[#141d18]"
                     >
                       <div className="flex items-center justify-between">
                         <Icon className="size-4 text-emerald-200/70" />
@@ -1276,7 +1290,7 @@ export default function SilentraAdminCommandCenter({
                       value={search}
                       onChange={(event) => setSearch(event.target.value)}
                       placeholder="Nome, slug ou ID…"
-                      className="h-11 w-full rounded-xl border border-white/10 bg-black/20 pl-10 pr-3 text-sm text-white outline-none focus:border-emerald-300/30"
+                      className="h-11 w-full rounded-xl border border-white/10 bg-[#101010] pl-10 pr-3 text-sm text-white outline-none focus:border-emerald-300/30"
                     />
                   </div>
                   <button
@@ -1301,7 +1315,7 @@ export default function SilentraAdminCommandCenter({
                       className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-white/[0.07] bg-white/[0.035] text-zinc-400">
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-white/[0.07] bg-[#202020] text-zinc-400">
                           <Building2 className="size-4" />
                         </span>
                         <div className="min-w-0">
@@ -1317,7 +1331,7 @@ export default function SilentraAdminCommandCenter({
                         </div>
                       </div>
                       <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                        <span className="rounded-full border border-white/10 bg-white/[0.035] px-2.5 py-1 text-[10px] font-semibold text-zinc-300">
+                        <span className="rounded-full border border-white/10 bg-[#202020] px-2.5 py-1 text-[10px] font-semibold text-zinc-300">
                           {planName(shop.plan)}
                         </span>
                         {shop.assigned ? (
@@ -1328,7 +1342,7 @@ export default function SilentraAdminCommandCenter({
                         <button
                           type="button"
                           onClick={() => void openShop(shop)}
-                          className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-white/10 px-3 text-[11px] font-semibold text-zinc-300 hover:border-emerald-300/20 hover:bg-white/[0.04]"
+                          className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-white/10 px-3 text-[11px] font-semibold text-zinc-300 hover:border-white/[0.08] hover:bg-[#202020]"
                         >
                           Abrir ficha
                           <ChevronRight className="size-3" />
@@ -1394,7 +1408,7 @@ export default function SilentraAdminCommandCenter({
                       key={shop.id}
                       type="button"
                       onClick={() => void openShop(shop)}
-                      className="flex min-w-0 items-center gap-3 rounded-2xl border border-white/[0.06] bg-black/15 p-3 text-left transition-colors hover:border-emerald-300/20 hover:bg-white/[0.035]"
+                      className="flex min-w-0 items-center gap-3 rounded-2xl border border-white/[0.06] bg-black/15 p-3 text-left transition-colors hover:border-white/[0.08] hover:bg-[#202020]"
                     >
                       <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.05] text-zinc-500">
                         <Building2 className="size-4" />
@@ -1611,7 +1625,8 @@ export default function SilentraAdminCommandCenter({
           ) : null}
 
           {section === 'enterprise' ? <EnterprisePricingConsole /> : null}
-          {section === 'growth' ? <GrowthConsole /> : null}
+          {section === 'plans' ? <PlanCatalogAdmin /> : null}
+          {section === 'provisioning' ? <AssistedProvisioningAdmin /> : null}
           {section === 'websites' ? <CustomWebsitesAdmin /> : null}
           {section === 'loyalty' ? <LoyaltyPointsConsole /> : null}
           {section === 'maintenance' ? <MaintenanceAdmin /> : null}
@@ -1640,11 +1655,11 @@ export default function SilentraAdminCommandCenter({
             role="dialog"
             aria-modal="true"
             aria-labelledby="shop-dialog-title"
-            className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-[28px] border border-white/10 bg-[#101613] p-5 shadow-2xl sm:rounded-[28px] sm:p-6"
+            className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-[28px] border border-white/10 bg-[#191919] p-5 shadow-2xl sm:rounded-[28px] sm:p-6"
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex min-w-0 items-center gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-emerald-300/15 bg-emerald-300/[0.07] text-emerald-200">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-white/[0.08] bg-emerald-300/[0.07] text-emerald-200">
                   <Building2 className="size-4" />
                 </span>
                 <div className="min-w-0">
@@ -1669,7 +1684,7 @@ export default function SilentraAdminCommandCenter({
               </button>
             </div>
             {detailLoading ? (
-              <div className="mt-5 h-44 animate-pulse rounded-2xl bg-white/[0.04]" />
+              <div className="mt-5 h-44 animate-pulse rounded-2xl bg-[#202020]" />
             ) : null}
             {details ? (
               <>
@@ -1683,7 +1698,7 @@ export default function SilentraAdminCommandCenter({
                     className={
                       'min-h-10 rounded-xl border text-xs font-semibold ' +
                       (shopTab === 'profile'
-                        ? 'border-emerald-300/25 bg-emerald-300/[0.08] text-emerald-100'
+                        ? 'border-emerald-300/25 bg-[#292929] text-emerald-100'
                         : 'border-white/[0.07] text-zinc-500')
                     }
                   >
@@ -1695,7 +1710,7 @@ export default function SilentraAdminCommandCenter({
                     className={
                       'min-h-10 rounded-xl border text-xs font-semibold ' +
                       (shopTab === 'commercial'
-                        ? 'border-emerald-300/25 bg-emerald-300/[0.08] text-emerald-100'
+                        ? 'border-emerald-300/25 bg-[#292929] text-emerald-100'
                         : 'border-white/[0.07] text-zinc-500')
                     }
                   >
@@ -1777,7 +1792,7 @@ export default function SilentraAdminCommandCenter({
                         className="mt-1 w-full resize-y rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-xs text-white outline-none focus:border-amber-300/30"
                       />
                       <div className="mt-3 space-y-2">
-                        <div className="flex flex-col gap-2 rounded-xl border border-white/[0.06] bg-black/20 p-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex flex-col gap-2 rounded-xl border border-white/[0.06] bg-[#101010] p-3 sm:flex-row sm:items-center sm:justify-between">
                           <div>
                             <p className="text-xs font-medium text-zinc-200">
                               Visibilidade no diretório
@@ -1808,7 +1823,7 @@ export default function SilentraAdminCommandCenter({
                                 : 'Restaurar visibilidade'}
                           </button>
                         </div>
-                        <div className="flex flex-col gap-2 rounded-xl border border-white/[0.06] bg-black/20 p-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex flex-col gap-2 rounded-xl border border-white/[0.06] bg-[#101010] p-3 sm:flex-row sm:items-center sm:justify-between">
                           <div>
                             <p className="text-xs font-medium text-zinc-200">
                               Novas marcações online
