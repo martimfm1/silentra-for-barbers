@@ -334,7 +334,7 @@ export default function ReviewsDashboardPage() {
                   </span>
                 </div>
               </div>
-              <div className="rounded-xl border border-white/[0.07] bg-black/10 px-3 py-2 text-right">
+              <div className="rounded-xl border border-white/[0.07] bg-[#202020] px-3 py-2 text-right">
                 <p className="text-[11px] uppercase tracking-[0.12em] text-zinc-500">
                   {copy.total}
                 </p>
@@ -357,7 +357,7 @@ export default function ReviewsDashboardPage() {
                   {copy.distributionHint}
                 </p>
               </div>
-              <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-white/[0.06] bg-white/[0.025] text-emerald-300">
+              <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-white/[0.06] bg-[#191919] text-emerald-300">
                 <TrendingUp className="size-4" />
               </span>
             </div>
@@ -375,7 +375,7 @@ export default function ReviewsDashboardPage() {
                   aria-label={item.rating + ' estrelas: ' + item.count}
                   aria-pressed={rating === item.rating}
                   className={cn(
-                    'group flex min-h-8 w-full items-center gap-3 rounded-lg px-2 text-left transition-colors hover:bg-white/[0.035]',
+                    'group flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left transition-colors hover:bg-[#202020]',
                     rating === item.rating &&
                       'bg-emerald-400/[0.08] ring-1 ring-emerald-400/20',
                   )}
@@ -384,7 +384,7 @@ export default function ReviewsDashboardPage() {
                     {item.rating}
                   </span>
                   <Star className="size-3.5 shrink-0 fill-amber-400 text-amber-400" />
-                  <span className="h-2 flex-1 overflow-hidden rounded-full bg-white/[0.07]">
+                  <span className="h-2 flex-1 overflow-hidden rounded-full bg-[#202020]">
                     <span
                       className="block h-full rounded-full bg-gradient-to-r from-emerald-500 to-emerald-300 transition-[width] duration-300"
                       style={{ width: (item.count / maxCount) * 100 + '%' }}
@@ -432,7 +432,7 @@ export default function ReviewsDashboardPage() {
                 }}
                 placeholder={copy.search}
                 aria-label={copy.search}
-                className="h-11 border-white/[0.08] bg-white/[0.025] pl-9 text-sm placeholder:text-zinc-600"
+                className="h-11 border-white/[0.08] bg-[#191919] pl-9 text-sm placeholder:text-zinc-600"
               />
             </div>
             <div className="flex flex-wrap gap-2">
@@ -472,7 +472,7 @@ export default function ReviewsDashboardPage() {
             {[0, 1, 2].map((item) => (
               <div
                 key={item}
-                className="h-48 animate-pulse rounded-2xl border border-white/[0.07] bg-white/[0.018]"
+                className="h-48 animate-pulse rounded-2xl border border-white/[0.07] bg-[#191919]"
               />
             ))}
           </div>
@@ -502,7 +502,7 @@ export default function ReviewsDashboardPage() {
                   <CardContent className="p-4 sm:p-5">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                       <div className="flex min-w-0 items-start gap-3">
-                        <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-white/[0.07] bg-white/[0.035] text-sm font-semibold text-zinc-300">
+                        <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-white/[0.07] bg-[#202020] text-sm font-semibold text-zinc-300">
                           {(review.client_name || (en ? 'C' : 'C'))
                             .trim()
                             .charAt(0)
@@ -578,7 +578,7 @@ export default function ReviewsDashboardPage() {
                         </span>
                       </div>
 
-                      <div className="mt-4 rounded-xl border border-white/[0.07] bg-white/[0.018] p-3 sm:p-4">
+                      <div className="mt-4 rounded-xl border border-white/[0.07] bg-[#191919] p-3 sm:p-4">
                         {review.owner_reply && (
                           <div className="mb-3 rounded-lg border-l-2 border-emerald-400/50 bg-emerald-400/[0.045] px-3 py-2">
                             <p className="text-[11px] font-semibold text-emerald-300">
@@ -608,7 +608,7 @@ export default function ReviewsDashboardPage() {
                           placeholder={copy.replyPlaceholder}
                           maxLength={1500}
                           rows={2}
-                          className="min-h-20 w-full resize-y rounded-lg border border-white/[0.08] bg-black/10 px-3 py-2.5 text-sm leading-5 text-zinc-200 outline-none transition placeholder:text-zinc-600 focus:border-emerald-400/35 focus:ring-2 focus:ring-emerald-400/10"
+                          className="min-h-20 w-full resize-y rounded-lg border border-white/[0.08] bg-[#202020] px-3 py-2.5 text-sm leading-5 text-zinc-200 outline-none transition placeholder:text-zinc-600 focus:border-emerald-400/35 focus:ring-2 focus:ring-emerald-400/10"
                         />
                         <div className="mt-3 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
                           <Button
@@ -677,9 +677,9 @@ export default function ReviewsDashboardPage() {
             })}
           </div>
         ) : (
-          <Card className="border-dashed border-white/[0.12] bg-white/[0.012]">
+          <Card className="border-dashed border-white/[0.12] bg-[#191919]">
             <CardContent className="flex flex-col items-center px-6 py-14 text-center">
-              <span className="grid size-12 place-items-center rounded-2xl border border-white/[0.07] bg-white/[0.035] text-zinc-400">
+              <span className="grid size-12 place-items-center rounded-2xl border border-white/[0.07] bg-[#202020] text-zinc-400">
                 <MessageSquareText className="size-5" />
               </span>
               <h3 className="mt-4 text-base font-semibold text-zinc-100">
