@@ -67,7 +67,7 @@ export function PublicSiteNavbar() {
     <div role="group" aria-label={pt ? 'Idioma' : 'Language'} className="inline-flex items-center gap-1 rounded-xl border border-white/10 p-1">
       {(['pt', 'en'] as const).map(l => (
         <button key={l} type="button" aria-pressed={locale === l} onClick={() => setLocale(l)}
-          className={cn('min-h-11 min-w-11 rounded-lg text-xs font-semibold', focus, locale === l ? 'bg-white/10 text-white' : 'text-zinc-400 hover:text-white')}>
+          className={cn('min-h-11 min-w-11 rounded-lg text-xs font-semibold', focus, locale === l ? 'bg-[#292929] text-white' : 'text-zinc-400 hover:text-white')}>
           {l.toUpperCase()}
         </button>
       ))}
@@ -91,17 +91,17 @@ export function PublicSiteNavbar() {
         {logo()}
         <nav aria-label={pt ? 'Navegação principal' : 'Main navigation'} className="hidden items-center gap-1 xl:flex">
           {links.map(item => <Link key={item.href} href={item.href} aria-current={active(item.href) ? 'page' : undefined}
-            className={cn('relative inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium hover:bg-white/5 hover:text-white', focus, active(item.href) ? 'text-emerald-300' : 'text-zinc-300')}>
+            className={cn('relative inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium hover:bg-[#202020] hover:text-white', focus, active(item.href) ? 'text-emerald-300' : 'text-zinc-300')}>
             {label(item)}
           </Link>)}
         </nav>
         <div className="hidden items-center gap-2 xl:flex">
           {language}
-          <Link href="/login" className={cn(action, focus, 'text-zinc-200 hover:bg-white/5')}>{pt ? 'Acesso profissional' : 'Professional login'}</Link>
+          <Link href="/login" className={cn(action, focus, 'text-zinc-200 hover:bg-[#202020]')}>{pt ? 'Acesso profissional' : 'Professional login'}</Link>
           <Link href="/registo" className={cta}>{pt ? 'Criar barbearia grátis' : 'Create a free barbershop'}</Link>
         </div>
         <button ref={trigger} type="button" aria-label={pt ? 'Abrir menu' : 'Open menu'} aria-expanded={open} aria-controls="public-nav-dialog"
-          onClick={() => setOpen(true)} className={cn('flex size-11 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-white xl:hidden', focus)}>{menuIcon(false)}</button>
+          onClick={() => setOpen(true)} className={cn('flex size-11 items-center justify-center rounded-xl border border-white/15 bg-[#202020] text-white xl:hidden', focus)}>{menuIcon(false)}</button>
       </div>
     </header>
     <dialog id="public-nav-dialog" ref={dialog} onCancel={e => { e.preventDefault(); setOpen(false); }}

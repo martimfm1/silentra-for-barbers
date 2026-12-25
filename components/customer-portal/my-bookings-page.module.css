@@ -2,7 +2,7 @@
   border-color: var(--border-subtle);
   background: var(--card);
   color: var(--foreground);
-  box-shadow: 0 -24px 80px rgb(0 0 0 / 0.38);
+  box-shadow: none;
 }
 .drawer :global(header),
 .drawer :global(footer) {
@@ -51,15 +51,15 @@
   margin-bottom: 1.75rem;
 }
 .root :global(main > header > div:first-child > div:first-child) {
-  border-color: color-mix(in oklab, var(--primary) 22%, transparent);
-  background: color-mix(in oklab, var(--primary) 8%, transparent);
-  color: var(--primary);
+  border-color: var(--bookings-border);
+  background: var(--bookings-surface-raised);
+  color: var(--bookings-muted);
   box-shadow: none;
 }
 .root :global(main > header p:first-child),
 .root :global(main > header p.text-\[10px\]),
 .root :global(main > header p.text-\[11px\]) {
-  color: var(--primary);
+  color: var(--bookings-muted);
   letter-spacing: 0.16em;
 }
 .root :global(main h1) {

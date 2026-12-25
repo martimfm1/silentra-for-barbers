@@ -112,16 +112,16 @@ const statusTone = (value: string) =>
         ? 'border-rose-300/55 bg-rose-300/15 text-rose-100'
         : value === 'completed'
           ? 'border-sky-300/55 bg-sky-300/15 text-sky-100'
-          : 'border-white/20 bg-white/[0.08] text-zinc-100';
+          : 'border-white/20 bg-[#292929] text-zinc-100';
 
 const statusCardTone = (value: string) =>
   value === 'scheduled'
-    ? 'border-l-4 border-l-emerald-400 border-emerald-300/25 bg-gradient-to-r from-emerald-400/[0.11] via-white/[0.035] to-transparent'
+    ? 'border-l-4 border-l-emerald-400 border-white/[0.08] bg-[#191919]'
     : value === 'pending'
-      ? 'border-l-4 border-l-amber-300 border-amber-300/30 bg-gradient-to-r from-amber-300/[0.12] via-white/[0.035] to-transparent'
+      ? 'border-l-4 border-l-amber-300 border-white/[0.08] bg-[#191919]'
       : value === 'cancelled'
-        ? 'border-l-4 border-l-rose-400 border-rose-300/30 bg-gradient-to-r from-rose-400/[0.11] via-white/[0.035] to-transparent'
-        : 'border-l-4 border-l-sky-400 border-sky-300/25 bg-gradient-to-r from-sky-400/[0.10] via-white/[0.035] to-transparent';
+        ? 'border-l-4 border-l-rose-400 border-white/[0.08] bg-[#191919]'
+        : 'border-l-4 border-l-sky-400 border-white/[0.08] bg-[#191919]';
 
 type CustomerBookingArticleProps = {
   className: string;
@@ -177,14 +177,14 @@ function CustomerBookingTabButton({
         setInteraction((current) => current + 1);
         onSelect();
       }}
-      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 text-base font-bold transition focus-visible:outline-none focus-visible:ring-4 ${focusClasses} ${active ? activeClasses : 'text-zinc-200 hover:bg-white/10'}`}
+      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 text-base font-bold transition focus-visible:outline-none focus-visible:ring-4 ${focusClasses} ${active ? activeClasses : 'text-zinc-200 hover:bg-[#292929]'}`}
     >
       <Icon className="size-5" aria-hidden="true" />
       <span ref={labelRef} className="inline-block">
         {label}
       </span>
       <span
-        className={`rounded-full px-2 py-0.5 text-sm ${active ? 'bg-[#191919]/10' : 'bg-white/10'}`}
+        className={`rounded-full px-2 py-0.5 text-sm ${active ? 'bg-[#191919]/10' : 'bg-[#292929]'}`}
       >
         {count}
       </span>
@@ -634,11 +634,11 @@ export function MyBookingsPage({
       <main className="mx-auto w-full max-w-6xl px-4 pb-10 pt-2 sm:px-6 sm:pt-4 lg:px-8 lg:pt-6 [&_button:focus-visible]:outline-none [&_button:focus-visible]:ring-4 [&_button:focus-visible]:ring-emerald-300/50 [&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-4 [&_a:focus-visible]:ring-emerald-300/50 [&_input:focus-visible]:outline-none [&_input:focus-visible]:ring-4 [&_input:focus-visible]:ring-emerald-300/30">
         <header className="mb-8 flex flex-col gap-5 border-b border-white/[0.06] pb-7 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex min-w-0 items-start gap-4">
-            <div className="hidden size-12 shrink-0 items-center justify-center rounded-2xl border border-emerald-300/15 bg-emerald-300/[0.07] text-emerald-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] sm:flex">
+            <div className="hidden size-12 shrink-0 items-center justify-center rounded-2xl border border-white/[0.08] bg-[#202020] text-zinc-300  sm:flex">
               <CalendarDays className="size-5" aria-hidden="true" />
             </div>
             <div className="min-w-0 max-w-3xl">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-emerald-300/80 sm:text-[11px]">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-zinc-400 sm:text-[11px]">
                 {locale === 'en' ? 'CUSTOMER SPACE' : 'ESPAÇO DO CLIENTE'}
               </p>
               <h1
@@ -801,7 +801,7 @@ export function MyBookingsPage({
                   'instructionBookings',
                 ].map((text, index) => (
                   <div key={text} className="flex gap-3">
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-base font-semibold">
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#292929] text-base font-semibold">
                       {index + 1}
                     </span>
                     <p className="text-base leading-6 text-zinc-300">
@@ -830,7 +830,7 @@ export function MyBookingsPage({
                 type="button"
                 onClick={() => void load({ showLoading: false })}
                 disabled={refreshing}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/[0.07] bg-[#202020] px-3 text-sm font-medium text-zinc-300 transition-colors hover:bg-white/[0.07] disabled:opacity-50"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/[0.07] bg-[#202020] px-3 text-sm font-medium text-zinc-300 transition-colors hover:bg-[#202020] disabled:opacity-50"
               >
                 <RefreshCw
                   className={`size-3.5 ${refreshing ? 'animate-spin' : ''}`}
@@ -1009,13 +1009,13 @@ export function MyBookingsPage({
                             className="rounded-2xl border border-white/[0.045] bg-[#191919] p-4 sm:p-5"
                           >
                             <div className="flex items-center gap-3">
-                              <div className="size-14 motion-safe:animate-pulse rounded-2xl bg-white/[0.07]" />
+                              <div className="size-14 motion-safe:animate-pulse rounded-2xl bg-[#202020]" />
                               <div className="min-w-0 flex-1 space-y-2">
-                                <div className="h-3 w-28 animate-pulse rounded-full bg-white/[0.07]" />
-                                <div className="h-5 w-2/3 animate-pulse rounded-lg bg-white/[0.07]" />
-                                <div className="h-3 w-1/2 animate-pulse rounded-full bg-white/[0.05]" />
+                                <div className="h-3 w-28 animate-pulse rounded-full bg-[#202020]" />
+                                <div className="h-5 w-2/3 animate-pulse rounded-lg bg-[#202020]" />
+                                <div className="h-3 w-1/2 animate-pulse rounded-full bg-[#202020]" />
                               </div>
-                              <div className="hidden h-10 w-24 animate-pulse rounded-xl bg-white/[0.06] sm:block" />
+                              <div className="hidden h-10 w-24 animate-pulse rounded-xl bg-[#202020] sm:block" />
                             </div>
                           </div>
                         ))}
@@ -1191,7 +1191,7 @@ export function MyBookingsPage({
                                     type="button"
                                     disabled={actionId === item.id}
                                     onClick={() => setDetails(item)}
-                                    className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-white/[0.07] bg-[#202020] px-3 text-xs font-semibold text-zinc-200 transition-colors hover:bg-white/[0.07] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200/30 sm:flex-none"
+                                    className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-white/[0.07] bg-[#202020] px-3 text-xs font-semibold text-zinc-200 transition-colors hover:bg-[#202020] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200/30 sm:flex-none"
                                   >
                                     <Eye
                                       className="size-3.5"
@@ -1222,7 +1222,7 @@ export function MyBookingsPage({
                     <article className="relative isolate overflow-hidden rounded-2xl border border-white/[0.07] bg-[#202020] p-4  sm:p-5">
                       <div className="flex flex-col gap-4">
                         <div className="flex min-w-0 items-start gap-4">
-                          <div className="flex size-[4.25rem] shrink-0 flex-col items-center justify-center rounded-2xl border border-emerald-200/15 bg-emerald-200/[0.07] text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
+                          <div className="flex size-[4.25rem] shrink-0 flex-col items-center justify-center rounded-2xl border border-white/[0.08] bg-[#202020] text-center ">
                             <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-200">
                               {new Intl.DateTimeFormat(dateLocale, {
                                 month: 'short',
@@ -1238,7 +1238,7 @@ export function MyBookingsPage({
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2">
-                              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-200/85">
+                              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-400">
                                 {copy('nextAppointment')}
                               </p>
                               <span
@@ -1295,7 +1295,7 @@ export function MyBookingsPage({
                             type="button"
                             onClick={() => setDetails(nextAppointment)}
                             disabled={actionId === nextAppointment.id}
-                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/[0.08] bg-[#202020] px-3 text-xs font-semibold text-zinc-100 transition-colors hover:bg-white/[0.07] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/40"
+                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/[0.08] bg-[#202020] px-3 text-xs font-semibold text-zinc-100 transition-colors hover:bg-[#202020] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/40"
                           >
                             <Eye className="size-4" aria-hidden="true" />
                             {copy('viewDetails')}
@@ -1469,7 +1469,7 @@ export function MyBookingsPage({
               <button
                 type="button"
                 onClick={logout}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/15 px-5 text-base font-semibold text-zinc-300 transition hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/20"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/15 px-5 text-base font-semibold text-zinc-300 transition hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/20"
               >
                 <LogOut className="size-5" aria-hidden="true" />
                 {copy('logout')}
@@ -1491,7 +1491,7 @@ export function MyBookingsPage({
           <div className="w-full max-h-[min(92dvh,52rem)] overflow-y-auto rounded-t-3xl border border-white/[0.08] bg-[#191919] p-4 pb-[max(1rem,env(safe-area-inset-bottom))]  sm:max-w-xl sm:rounded-2xl sm:p-6">
             <header className="flex items-start justify-between gap-4 border-b border-white/[0.07] pb-5">
               <div className="min-w-0">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-300">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400">
                   {copy('detailsTitle')}
                 </p>
                 <h2
@@ -1513,7 +1513,7 @@ export function MyBookingsPage({
                 type="button"
                 onClick={() => setDetails(null)}
                 aria-label={copy('closeDetails')}
-                className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-[#202020] text-zinc-300 transition-colors hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/40"
+                className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-[#202020] text-zinc-300 transition-colors hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/40"
               >
                 <X className="size-5" aria-hidden="true" />
               </button>
@@ -1522,9 +1522,9 @@ export function MyBookingsPage({
               className="mt-5 space-y-3"
               aria-label={copy('dateAndTime')}
             >
-              <div className="rounded-2xl border border-emerald-300/15 bg-emerald-300/[0.045] p-4">
+              <div className="rounded-2xl border border-white/[0.08] bg-[#191919] p-4">
                 <div className="flex items-center gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-300/10 text-emerald-200">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#202020] text-zinc-300">
                     <CalendarDays className="size-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
@@ -1538,13 +1538,13 @@ export function MyBookingsPage({
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
+                <div className="rounded-xl border border-white/[0.07] bg-[#202020] p-3">
                   <p className="text-xs text-zinc-500">{copy('duration')}</p>
                   <p className="mt-1 text-sm font-semibold text-zinc-100">
                     {copy('minutes', { count: details.durationMinutes })}
                   </p>
                 </div>
-                <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
+                <div className="rounded-xl border border-white/[0.07] bg-[#202020] p-3">
                   <p className="text-xs text-zinc-500">{copy('price')}</p>
                   <p className="mt-1 text-sm font-semibold tabular-nums text-zinc-100">
                     {details.servicePrice.toLocaleString(dateLocale, {
@@ -1553,7 +1553,7 @@ export function MyBookingsPage({
                     })}
                   </p>
                 </div>
-                <div className="col-span-2 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 sm:col-span-1">
+                <div className="col-span-2 rounded-xl border border-white/[0.07] bg-[#202020] p-3 sm:col-span-1">
                   <p className="text-xs text-zinc-500">{copy('barber')}</p>
                   <p className="mt-1 text-sm font-semibold text-zinc-100">
                     {details.professionalName || copy('anyBarber')}
@@ -1561,7 +1561,7 @@ export function MyBookingsPage({
                 </div>
               </div>
               {details.barbershopAddress ? (
-                <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
+                <div className="rounded-xl border border-white/[0.07] bg-[#202020] p-3">
                   <p className="text-xs text-zinc-500">{copy('address')}</p>
                   <p className="mt-1 text-sm font-medium text-zinc-200">
                     {details.barbershopAddress}
@@ -1582,7 +1582,7 @@ export function MyBookingsPage({
                 </p>
               </div>
               {details.status === 'cancelled' && details.cancellationReason ? (
-                <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
+                <div className="rounded-xl border border-white/[0.07] bg-[#202020] p-3">
                   <p className="text-xs text-zinc-500">
                     {copy('cancellationReason')}
                   </p>
@@ -1592,7 +1592,7 @@ export function MyBookingsPage({
                 </div>
               ) : null}
               {details.status === 'cancelled' && details.cancelledAt ? (
-                <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
+                <div className="rounded-xl border border-white/[0.07] bg-[#202020] p-3">
                   <p className="text-xs text-zinc-500">{copy('cancelledAt')}</p>
                   <p className="mt-1 text-sm text-zinc-200">
                     {formatDate(details.cancelledAt, locale)}
@@ -1662,7 +1662,7 @@ export function MyBookingsPage({
                   type="button"
                   onClick={() => setReschedule(null)}
                   aria-label={copy('closeReschedule')}
-                  className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#202020] hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                  className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#202020] hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                 >
                   <X className="size-5" aria-hidden="true" />
                 </button>
@@ -1674,7 +1674,7 @@ export function MyBookingsPage({
                 {[1, 2].map((item) => (
                   <span
                     key={item}
-                    className={`h-1 rounded-full ${rescheduleStep >= item ? 'bg-emerald-300' : 'bg-white/10'}`}
+                    className={`h-1 rounded-full ${rescheduleStep >= item ? 'bg-emerald-300' : 'bg-[#292929]'}`}
                   />
                 ))}
               </div>
@@ -1819,7 +1819,7 @@ export function MyBookingsPage({
                         {copy('chooseService')}
                       </h3>
                     </div>
-                    <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+                    <div className="rounded-2xl border border-white/10 bg-[#202020] p-4">
                       <select
                         value={editServiceId}
                         onChange={(event) => {
@@ -1898,7 +1898,7 @@ export function MyBookingsPage({
                         type="button"
                         onClick={() => setCalendarExpanded((value) => !value)}
                         aria-expanded={calendarExpanded}
-                        className="min-h-9 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-xs font-semibold text-emerald-200 hover:bg-white/[0.08]"
+                        className="min-h-9 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-xs font-semibold text-emerald-200 hover:bg-[#292929]"
                       >
                         {calendarExpanded ? copy('viewLess') : copy('viewMore')}
                       </button>
@@ -2027,7 +2027,7 @@ export function MyBookingsPage({
                       {copy('noSlotsAvailable')}
                     </div>
                   ) : (
-                    <div className="flex min-h-32 items-center justify-center rounded-2xl border border-dashed border-white/15 bg-white/[0.02] px-4 text-center text-sm text-zinc-400">
+                    <div className="flex min-h-32 items-center justify-center rounded-2xl border border-dashed border-white/15 bg-[#202020] px-4 text-center text-sm text-zinc-400">
                       {copy('failedLoadSlots')}
                     </div>
                   )}
@@ -2057,7 +2057,7 @@ export function MyBookingsPage({
                   <button
                     type="button"
                     onClick={() => setRescheduleStep(1)}
-                    className="min-h-11 w-full rounded-xl border border-white/10 bg-white/[0.035] px-4 text-sm font-semibold text-zinc-200"
+                    className="min-h-11 w-full rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-200"
                   >
                     {copy('backToDetails')}
                   </button>
