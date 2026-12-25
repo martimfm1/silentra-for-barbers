@@ -2034,7 +2034,7 @@ export default function POSPage() {
           </Button>
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-lg border border-white/10 bg-white/[0.025] p-3">
+          <div className="rounded-lg border border-white/10 bg-[#191919] p-3">
             <p className="text-xs text-muted-foreground">
               {locale === 'pt' ? 'Vendas brutas' : 'Gross sales'}
             </p>
@@ -2045,7 +2045,7 @@ export default function POSPage() {
               {audit.sales.count} {locale === 'pt' ? 'vendas' : 'sales'}
             </p>
           </div>
-          <div className="rounded-lg border border-white/10 bg-white/[0.025] p-3">
+          <div className="rounded-lg border border-white/10 bg-[#191919] p-3">
             <p className="text-xs text-muted-foreground">
               {locale === 'pt' ? 'Devoluções e anulações' : 'Refunds and voids'}
             </p>
@@ -2059,7 +2059,7 @@ export default function POSPage() {
               {locale === 'pt' ? 'reversões' : 'reversals'}
             </p>
           </div>
-          <div className="rounded-lg border border-white/10 bg-white/[0.025] p-3">
+          <div className="rounded-lg border border-white/10 bg-[#191919] p-3">
             <p className="text-xs text-muted-foreground">
               {locale === 'pt' ? 'Vendas líquidas' : 'Net sales'}
             </p>
@@ -2411,7 +2411,7 @@ export default function POSPage() {
           </div>
         </header>
 
-        <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.025] p-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#191919] p-2 sm:flex-row sm:items-center sm:justify-between">
           <div
             role="group"
             aria-label={
@@ -2527,7 +2527,7 @@ export default function POSPage() {
                         </span>
                       </div>
                       <div className="grid gap-3 sm:grid-cols-2">
-                        <div className="rounded-xl border border-white/10 bg-white/[0.025] p-3">
+                        <div className="rounded-xl border border-white/10 bg-[#191919] p-3">
                           <p className="text-xs text-muted-foreground">
                             {locale === 'pt'
                               ? 'Fundo inicial'
@@ -2566,7 +2566,7 @@ export default function POSPage() {
                           ? 'recentes apresentados'
                           : 'recently displayed'}
                       </p>
-                      <div className="grid gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-3 sm:grid-cols-[140px_130px_1fr_auto] sm:items-end">
+                      <div className="grid gap-3 rounded-xl border border-white/10 bg-[#191919] p-3 sm:grid-cols-[140px_130px_1fr_auto] sm:items-end">
                         <div>
                           <label
                             htmlFor="pos-cash-movement-type"
@@ -2882,7 +2882,7 @@ export default function POSPage() {
                         return (
                           <article
                             key={session.id}
-                            className="min-w-0 rounded-xl border border-white/10 bg-white/[0.02] p-4"
+                            className="min-w-0 rounded-xl border border-white/10 bg-[#191919] p-4"
                           >
                             <div className="flex items-start justify-between gap-3">
                               <div className="min-w-0">
@@ -3249,7 +3249,7 @@ export default function POSPage() {
                           key={p.id}
                           type="button"
                           onClick={() => addProduct(p)}
-                          className="rounded-xl border border-white/10 p-4 text-left transition hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                          className="rounded-xl border border-white/10 p-4 text-left transition hover:bg-[#242424] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                         >
                           <p className="font-medium">{p.name}</p>
                           {p.sku ? (
@@ -3280,7 +3280,7 @@ export default function POSPage() {
                           key={s.id}
                           type="button"
                           onClick={() => addService(s)}
-                          className="rounded-xl border border-white/10 p-4 text-left transition hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                          className="rounded-xl border border-white/10 p-4 text-left transition hover:bg-[#242424] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         >
                           <p className="font-medium">{s.name}</p>
                           <p className="mt-1 text-sm text-muted-foreground">
@@ -3498,7 +3498,7 @@ export default function POSPage() {
                       </option>
                     </select>
                     {paymentMethod === 'split' ? (
-                      <div className="mt-3 space-y-3 rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                      <div className="mt-3 space-y-3 rounded-xl border border-white/10 bg-[#202020] p-3">
                         <div className="flex items-center justify-between gap-3">
                           <p className="text-sm font-medium">
                             {locale === 'pt'
@@ -3708,7 +3708,7 @@ export default function POSPage() {
                     {visibleTransactions.map((transaction) => (
                       <article
                         key={transaction.id}
-                        className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.025] p-4"
+                        className="min-w-0 rounded-2xl border border-white/10 bg-[#191919] p-4"
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
@@ -3753,7 +3753,7 @@ export default function POSPage() {
                         ) : null}
                         {(transaction.pos_transaction_refunds?.length ?? 0) >
                         0 ? (
-                          <details className="mt-2 rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2">
+                          <details className="mt-2 rounded-lg border border-white/10 bg-[#191919] px-3 py-2">
                             <summary className="cursor-pointer text-xs font-medium text-primary">
                               {locale === 'pt'
                                 ? 'Ver auditoria das devoluções'
@@ -3929,7 +3929,7 @@ export default function POSPage() {
                               ) : null}
                               {(transaction.pos_transaction_refunds?.length ??
                                 0) > 0 ? (
-                                <details className="mt-2 max-w-[340px] rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2">
+                                <details className="mt-2 max-w-[340px] rounded-lg border border-white/10 bg-[#191919] px-3 py-2">
                                   <summary className="cursor-pointer text-xs font-medium text-primary">
                                     {locale === 'pt'
                                       ? 'Ver auditoria'
@@ -4035,7 +4035,7 @@ export default function POSPage() {
             aria-labelledby="pos-partial-refund-title"
             className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/10 bg-background shadow-2xl"
           >
-            <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-white/10 bg-background/95 px-5 py-4 backdrop-blur">
+            <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-white/10 bg-[#101010] px-5 py-4 ">
               <div className="min-w-0">
                 <h2
                   id="pos-partial-refund-title"
