@@ -953,7 +953,7 @@ export function RegisterCompletedAppointmentDialog({
           if (!nextOpen) setPendingClientMatch(null);
         }}
       >
-        <AlertDialogContent className="max-h-[min(82dvh,620px)] w-[calc(100%-2rem)] max-w-md overflow-y-auto border border-white/10 bg-[#0b1210] text-white shadow-[0_28px_100px_rgba(0,0,0,0.7)] sm:rounded-3xl">
+        <AlertDialogContent className="max-h-[min(82dvh,620px)] w-[calc(100%-2rem)] max-w-md overflow-y-auto border border-white/10 bg-[#101010] text-white shadow-[0_28px_100px_rgba(0,0,0,0.7)] sm:rounded-3xl">
           <AlertDialogHeader className="text-left">
             <div className="mb-1 flex size-11 items-center justify-center rounded-2xl border border-emerald-300/20 bg-emerald-300/[0.09] text-emerald-200">
               <UserRound className="size-5" aria-hidden="true" />
