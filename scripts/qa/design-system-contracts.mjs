@@ -17,6 +17,7 @@ const marketplace = read('app/marketplace/page.tsx');
 const layout = read('app/layout.tsx');
 const home = read('app/page.tsx');
 const dashboardContent = read('app/dashboard/dashboard-content.tsx');
+const settingsPage = read('app/dashboard/settings/settings-page.tsx');
 
 // Approved brand palette and system typography are the sole foundation.
 for (const token of [
@@ -32,6 +33,15 @@ for (const token of [
   assert.ok(globalCss.includes(token), `Missing approved brand token: ${token}`);
 }
 assert.ok(globalCss.includes('background-color: var(--bg-canvas);'));
+const sharedCardSurface = globalCss.match(/\\[data-slot='card'\\]\\s*\\{([^}]*)\\}/)?.[1] ?? '';
+assert.ok(sharedCardSurface.includes('background: var(--bg-surface);'));
+assert.ok(!sharedCardSurface.includes('linear-gradient'));
+assert.ok(!sharedCardSurface.includes('box-shadow'));
+assert.ok(settingsPage.includes('bg-[#101010]'));
+assert.ok(settingsPage.includes('bg-[#191919]'));
+assert.ok(!/bg-\\[#(?:090a0c|101114|111215)\\]/.test(settingsPage));
+assert.ok(!settingsPage.includes('shadow-[0_0_0_1px_rgba(110,231,183'));
+
 assert.ok(!home.includes('backgroundImage:'), 'Homepage canvas must not add colored background glows');
 assert.ok(dashboardContent.includes('background: var(--bg-surface) !important;'));
 assert.ok(!dashboardContent.includes('backdrop-filter: blur'), 'Dashboard surfaces must remain solid, not glassy');
