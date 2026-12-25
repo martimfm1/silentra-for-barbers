@@ -319,6 +319,11 @@ assert.ok(onboarding.includes('bg-[#101010]'));
 assert.ok(onboarding.includes('bg-[#191919]'));
 assert.doesNotMatch(
   onboarding,
+  /min-h-9|h-9 cursor-pointer/,
+  'Onboarding interactive controls must keep the 44 px minimum target.',
+);
+assert.doesNotMatch(
+  onboarding,
   /bg-\[#(?:09090b|141414)\]|bg-white\/|backdrop-blur|shadow-2xl/,
   'Initial onboarding must use solid neutral surfaces',
 );
