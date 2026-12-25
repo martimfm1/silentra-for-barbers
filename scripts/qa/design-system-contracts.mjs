@@ -22,10 +22,10 @@ for (const token of [
   '--color-accent: #FF895D',
   '--color-light: #9AF2C7',
   '--color-dark: #174B37',
-  '--bg-canvas: #0E1110',
-  '--bg-surface: #151D18',
-  '--text-primary: #F1F7F3',
-  '--text-secondary: #A8B9AF',
+  '--bg-canvas: #101010',
+  '--bg-surface: #191919',
+  '--text-primary: #F5F5F5',
+  '--text-secondary: #A3A3A3',
 ]) {
   assert.ok(globalCss.includes(token), `Missing approved brand token: ${token}`);
 }
@@ -34,7 +34,7 @@ assert.ok(globalCss.includes('BlinkMacSystemFont'));
 assert.ok(!layout.includes('next/font/google'));
 assert.ok(card.includes('bg-card'));
 assert.ok(!card.includes('backdrop-blur'));
-assert.ok(button.includes('text-[#0E1110]'));
+assert.ok(button.includes('text-[#101010]'));
 assert.ok(design.includes('.silentra-glass'));
 assert.ok(!/backdrop-filter:\s*(?!none)[^;]+/.test(design), 'Visual system must not rely on decorative glass blur');
 assert.ok(design.includes("[data-slot='sheet-content']"));
