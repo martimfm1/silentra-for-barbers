@@ -13,6 +13,7 @@ const [
   provisioningRoute,
   professionalManagementRoute,
   memberManagementRoute,
+  clientManagementRoute,
   organizationRoute,
   planAssignmentRoute,
   runtimeFeatures,
@@ -28,6 +29,7 @@ const [
   migrationScheduleProvisioning,
   migrationProfessionalManagement,
   migrationMemberRevocation,
+  migrationClientProfile,
   migrationAuthLookup,
   publicPlanCatalogRoute,
   pricingSection,
@@ -44,6 +46,7 @@ const [
   readFile('app/api/silentra-admin/provisioning/route.ts', 'utf8'),
   readFile('app/api/silentra-admin/professionals/route.ts', 'utf8'),
   readFile('app/api/silentra-admin/members/route.ts', 'utf8'),
+  readFile('app/api/silentra-admin/clients/route.ts', 'utf8'),
   readFile('app/api/silentra-admin/shop/route.ts', 'utf8'),
   readFile('app/api/silentra-admin/plan/route.ts', 'utf8'),
   readFile('lib/billing/runtime-plan-features.ts', 'utf8'),
@@ -59,6 +62,7 @@ const [
   readFile('supabase/migrations/20261225223000_admin_provisioning_weekly_schedule.sql', 'utf8'),
   readFile('supabase/migrations/20261225224500_platform_admin_professional_management.sql', 'utf8'),
   readFile('supabase/migrations/20261225230000_platform_admin_member_access_revocation.sql', 'utf8'),
+  readFile('supabase/migrations/20261225232000_platform_admin_client_profile_management.sql', 'utf8'),
   readFile('supabase/migrations/20261225190000_platform_admin_auth_user_lookup.sql', 'utf8'),
   readFile('app/api/public/plan-catalog/route.ts', 'utf8'),
   readFile('components/hero/pricing-section.tsx', 'utf8'),
@@ -164,6 +168,21 @@ assert.match(migrationMemberRevocation, /staff_permissions/);
 assert.match(migrationMemberRevocation, /enterprise_team_invites/);
 assert.match(migrationMemberRevocation, /platform\.team_member\.access_revoked/);
 assert.match(migrationMemberRevocation, /to service_role/);
+assert.match(commandCenter, /id: 'clients'/);
+assert.match(commandCenter, /loadClients/);
+assert.match(commandCenter, /saveClientProfile/);
+assert.match(commandCenter, /Editar contacto/);
+assert.match(commandCenter, /Preparar barbearia/);
+assert.match(clientManagementRoute, /requirePlatformAdmin\(\)/);
+assert.match(clientManagementRoute, /assertSameOrigin\(request\)/);
+assert.match(clientManagementRoute, /platform_admin_update_client_profile/);
+assert.match(clientManagementRoute, /role', 'client/);
+assert.match(migrationClientProfile, /platform_admin_update_client_profile/);
+assert.match(migrationClientProfile, /platform\.client\.profile\.updated/);
+assert.match(migrationClientProfile, /for update/);
+assert.match(migrationClientProfile, /to service_role/);
+assert.match(e2e, /global client directory/);
+assert.match(e2e, /pendingInviteAfterRevoke/);
 assert.ok(
   provisioningRoute.indexOf("validateWeeklySchedule(weeklyScheduleValue, 'pt')") <
     provisioningRoute.indexOf('inviteUserByEmail('),
