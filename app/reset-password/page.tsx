@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { LockKeyhole, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { StarfieldBackground } from '@/components/ui/starfield';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -58,8 +57,7 @@ export default function ResetPasswordPage() {
 
   return (
     <main className="min-h-dvh bg-[#101010] text-[#F1F7F3] flex flex-col antialiased selection:bg-[#36E6A0] selection:text-[#101010]">
-      <StarfieldBackground>
-        <div className="flex min-h-dvh w-full flex-col">
+      <div className="flex min-h-dvh w-full flex-col">
           <SiteNavbar />
           <section className="mx-auto flex w-full max-w-lg flex-1 items-center justify-center px-4 pt-24 pb-12">
             <motion.div
@@ -164,7 +162,6 @@ export default function ResetPasswordPage() {
             </motion.div>
           </section>
         </div>
-      </StarfieldBackground>
     </main>
   );
 }
