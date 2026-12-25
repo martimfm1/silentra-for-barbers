@@ -14,6 +14,10 @@ const [
   publicProfile,
   enterpriseLanding,
   accountSecurity,
+  amenitiesPanel,
+  locationPanel,
+  automaticBookingPanel,
+  cancellationPolicyPanel,
   appIcon,
   teamAccess,
 ] = await Promise.all([
@@ -30,6 +34,10 @@ const [
   ),
   read('app/dashboard/settings/enterprise-landing-page-settings-card.tsx'),
   read('components/account/account-security-settings.tsx'),
+  read('components/dashboard/settings-amenities-panel.tsx'),
+  read('components/dashboard/settings-location-panel.tsx'),
+  read('components/dashboard/settings-automatic-booking-panel.tsx'),
+  read('components/dashboard/settings-cancellation-policy-panel.tsx'),
   read('app/dashboard/settings/app-icon/settings.tsx'),
   read('app/dashboard/settings/team-access/page.tsx'),
 ]);
@@ -132,6 +140,26 @@ assert.match(exportPanel, /if \(!confirmed\)/);
 assert.match(publicProfile, /onDraftChange/);
 assert.match(enterpriseLanding, /onDraftChange/);
 assert.match(accountSecurity, /requireCurrentPassword|current password/i);
+
+// Settings surfaces must remain solid charcoal; glass and decorative gradients are not used here.
+assert.match(primitives, /bg-\[#191919\]/);
+assert.match(primitives, /bg-\[#151515\]/);
+assert.match(primitives, /bg-\[#202020\]/);
+for (const [name, source] of [
+  ['amenities', amenitiesPanel],
+  ['location', locationPanel],
+]) {
+  assert.doesNotMatch(source, /backdrop-blur|bg-gradient/iu, `${name} settings must not use glass or decorative gradients`);
+  assert.match(source, /bg-\[#191919\]/, `${name} settings must use a charcoal surface`);
+}
+assert.match(amenitiesPanel, /bg-\[#36E6A0\]/);
+assert.match(locationPanel, /bg-\[#36E6A0\]/);
+assert.match(automaticBookingPanel, /bg-\[#191919\]/);
+assert.match(automaticBookingPanel, /text-zinc-400/);
+assert.match(cancellationPolicyPanel, /min-h-11/);
+assert.match(cancellationPolicyPanel, /bg-emerald-400\/10/);
+assert.doesNotMatch(accountSecurity, /bg-gradient-to-br/);
+
 assert.match(appIcon, /SettingsPageHeader/);
 assert.match(appIcon, /SettingsSection/);
 assert.match(appIcon, /aria-pressed=/);
