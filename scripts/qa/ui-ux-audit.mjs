@@ -414,7 +414,7 @@ for (const category of ['business', 'location', 'hours', 'rules']) {
 }
 assert.match(
   settingsPage,
-  /<WeeklyScheduleSettings barbershopId=\{barbershopId!\} locale=\{locale\} \/>/,
+  /<WeeklyScheduleSettings\s+barbershopId=\{barbershopId!\}\s+locale=\{locale\}\s*\/>/,
 );
 assert.match(settingsPage, /settingsPage\.rulesDialogDescription/);
 assert.match(settingsPage, /data-settings-category/);
@@ -793,7 +793,7 @@ for (const category of ['business', 'location', 'hours', 'rules']) {
 }
 assert.match(
   settingsPage,
-  /<WeeklyScheduleSettings barbershopId=\{barbershopId!\} locale=\{locale\} \/>/,
+  /<WeeklyScheduleSettings\s+barbershopId=\{barbershopId!\}\s+locale=\{locale\}\s*\/>/,
 );
 assert.match(settingsPage, /settingsPage\.rulesDialogDescription/);
 assert.match(agendaCancellationPolicy, /time_limit_cancellation_hours/);
