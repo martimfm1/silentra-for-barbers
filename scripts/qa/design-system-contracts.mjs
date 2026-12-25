@@ -29,8 +29,8 @@ for (const token of [
 ]) {
   assert.ok(globalCss.includes(token), `Missing approved brand token: ${token}`);
 }
-assert.ok(layout.includes('-apple-system'));
-assert.ok(layout.includes('BlinkMacSystemFont') === false);
+assert.ok(globalCss.includes('-apple-system'));
+assert.ok(globalCss.includes('BlinkMacSystemFont'));
 assert.ok(!layout.includes('next/font/google'));
 assert.ok(card.includes('bg-card'));
 assert.ok(!card.includes('backdrop-blur'));
