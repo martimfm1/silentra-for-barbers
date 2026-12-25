@@ -29,7 +29,7 @@ export function MapPreview({
     <motion.aside
       whileHover={{ y: -2 }}
       transition={{ type: 'spring', stiffness: 300, damping: 24 }}
-      className="glassmorphism rounded-3xl border border-white/10 bg-zinc-950/90 p-4 text-zinc-100 shadow-[0_20px_80px_rgba(0,0,0,0.35)] backdrop-blur-xl lg:sticky"
+      className="rounded-3xl border border-white/10 bg-[#191919] p-4 text-zinc-100 shadow-none lg:sticky"
       aria-label="Mapa e resultados de barbearias"
     >
       <div className="flex items-center justify-between gap-3">
@@ -41,7 +41,7 @@ export function MapPreview({
             Barbearias próximas
           </h3>
         </div>
-        <span className="shrink-0 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1.5 text-xs font-medium text-zinc-100">
+        <span className="shrink-0 rounded-full border border-white/15 bg-[#292929] px-3 py-1.5 text-xs font-medium text-zinc-100">
           {view === 'grid' ? 'Sincronizado' : 'Mapa ativo'}
         </span>
       </div>
@@ -60,7 +60,7 @@ export function MapPreview({
             userLocation={userLocation}
           />
 
-          <div className="pointer-events-none absolute left-4 top-4 z-[1000] inline-flex items-center gap-2 rounded-full border border-white/15 bg-zinc-950/95 px-3 py-2 text-xs font-medium text-zinc-100 shadow-lg backdrop-blur-md">
+          <div className="pointer-events-none absolute left-4 top-4 z-[1000] inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#191919] px-3 py-2 text-xs font-medium text-zinc-100 shadow-lg">
             <Navigation
               className="size-3.5 text-emerald-300"
               aria-hidden="true"
@@ -70,7 +70,7 @@ export function MapPreview({
               : 'Localização opcional'}
           </div>
 
-          <div className="pointer-events-none absolute bottom-4 left-4 right-4 z-[1000] rounded-2xl border border-white/15 bg-zinc-950/95 p-4 shadow-lg backdrop-blur-md">
+          <div className="pointer-events-none absolute bottom-4 left-4 right-4 z-[1000] rounded-2xl border border-white/15 bg-[#191919] p-4 shadow-lg">
             <div className="flex items-center justify-between gap-3 text-sm">
               <div>
                 <div className="font-semibold text-zinc-50">
@@ -90,7 +90,7 @@ export function MapPreview({
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-1.5 border-t border-white/10 bg-zinc-950/90 px-4 py-2.5 text-[10px] leading-4 text-zinc-500 sm:text-[11px]">
+        <div className="flex items-center justify-end gap-1.5 border-t border-white/10 bg-[#191919] px-4 py-2.5 text-[10px] leading-4 text-zinc-400 sm:text-[11px]">
           <span>©</span>
           <a
             href="https://www.openstreetmap.org/copyright"
