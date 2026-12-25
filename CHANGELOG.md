@@ -17,6 +17,12 @@
 - O formulário administrativo permite definir e validar o horário semanal da barbearia antes da entrega do acesso ao cliente.
 - O horário é persistido atomicamente com a associação do proprietário, o plano e o primeiro serviço; o provisionamento rejeita horários inválidos ou sem dias de funcionamento.
 
+### Gestão de organizações
+
+- A ficha de cada barbearia passa a apresentar os membros com acesso e os profissionais existentes.
+- O administrador pode revogar o acesso de um membro à organização com confirmação; a conta Auth permanece disponível como cliente, os dados históricos são preservados e as permissões legadas/Enterprise são removidas e auditadas.
+- A ativação e desativação de profissionais é reversível, sem eliminar o perfil nem o histórico de marcações.
+
 ### Qualidade, acessibilidade e fiabilidade da interface
 
 - Reforçados os contratos de design system, responsividade, contraste e acessibilidade, incluindo alvos de toque, foco visível e navegação por teclado.
