@@ -19,20 +19,20 @@ export function ManagementPageHeader({
   actions,
 }: ManagementPageHeaderProps) {
   return (
-    <header className="dashboard-page-header silentra-management-header gap-4 sm:gap-6">
-      <div className="min-w-0">
+    <header className="dashboard-page-header silentra-management-header flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+      <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-start gap-3 sm:gap-4">
           <div
-            className={`silentra-page-icon flex size-11 shrink-0 items-center justify-center rounded-2xl border ${accentClassName}`}
+            className={`silentra-page-icon flex size-10 shrink-0 items-center justify-center rounded-xl border sm:size-11 sm:rounded-2xl ${accentClassName}`}
             aria-hidden="true"
           >
             <Icon className="size-[18px]" />
           </div>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-500 sm:text-[11px]">
               {eyebrow}
             </p>
-            <h1 className="mt-1 text-[1.65rem] font-semibold leading-tight tracking-[-0.035em] text-zinc-50 sm:text-3xl">
+            <h1 className="mt-1 text-[1.55rem] font-semibold leading-[1.12] tracking-[-0.035em] text-zinc-50 [overflow-wrap:anywhere] sm:text-3xl">
               {title}
             </h1>
           </div>
@@ -43,7 +43,7 @@ export function ManagementPageHeader({
       </div>
 
       {actions ? (
-        <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
+        <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto sm:justify-end [&>*]:min-h-11">
           {actions}
         </div>
       ) : null}
