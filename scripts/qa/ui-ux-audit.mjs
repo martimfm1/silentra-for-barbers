@@ -552,7 +552,7 @@ assert.ok(
 );
 assert.ok(
   appearanceAccordion.includes(
-    'rounded-2xl border border-white/[.08] bg-white/[.018]',
+    'rounded-2xl border border-white/[.08] bg-[#191919]',
   ),
   'Appearance sections must share the refreshed surface treatment.',
 );
