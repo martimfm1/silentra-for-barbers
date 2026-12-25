@@ -1713,7 +1713,7 @@ export function MarketingWorkspace({
           <section
             ref={deleteDialogRef}
             tabIndex={-1}
-            className="w-full max-w-md rounded-3xl border border-red-400/20 bg-zinc-950 p-6 outline-none"
+            className="w-full max-w-md rounded-3xl border border-red-400/20 bg-[#101010] p-6 outline-none"
             role="dialog"
             aria-modal="true"
             aria-labelledby="delete-campaign-title"
