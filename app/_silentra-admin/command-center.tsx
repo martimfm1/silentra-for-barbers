@@ -776,7 +776,7 @@ export default function SilentraAdminCommandCenter({
           <div className="my-3 h-px bg-white/[0.06]" />
           <nav
             aria-label="Navegação da Silentra Admin"
-            className="grid max-h-[min(68vh,720px)] grid-cols-2 gap-1.5 overflow-y-auto pr-1 lg:grid-cols-1"
+            className="grid max-h-[min(68vh,720px)] grid-cols-1 gap-1.5 overflow-y-auto pr-1"
           >
             {navGroups.map((group) => (
               <div key={group.id} className="mb-3 last:mb-0">
