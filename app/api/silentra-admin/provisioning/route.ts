@@ -27,7 +27,7 @@ async function GET__unobserved(request: Request) {
       admin
         .from('users')
         .select('id,barbershop_id,role')
-        .ilike('email', email)
+        .eq('email', email)
         .maybeSingle(),
       admin.rpc('platform_admin_find_auth_user_by_email', {
         p_email: email,
@@ -164,7 +164,7 @@ async function POST__unobserved(request: Request) {
       admin
         .from('users')
         .select('id,barbershop_id,email,role')
-        .ilike('email', email)
+        .eq('email', email)
         .maybeSingle(),
       admin.rpc('platform_admin_find_auth_user_by_email', {
         p_email: email,
