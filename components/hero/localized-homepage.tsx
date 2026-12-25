@@ -304,7 +304,7 @@ export function LocalizedHomepage({
               </a>
               <Link
                 href="#howitworks"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.035] px-5 text-sm font-semibold text-[var(--text-primary)] transition-colors duration-150 ease-out hover:border-white/20 hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] motion-reduce:transition-none"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[color-mix(in_srgb,var(--bg-surface)_90%,transparent)] px-5 text-sm font-semibold text-[var(--text-primary)] transition-colors duration-150 ease-out hover:border-white/20 hover:bg-[color-mix(in_srgb,var(--bg-surface)_96%,var(--text-primary)_4%)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] motion-reduce:transition-none"
               >
                 {copy.customerCta}
                 <ChevronRight className="size-4" />
@@ -359,7 +359,7 @@ export function LocalizedHomepage({
                     {services.map(([name, duration, price], index) => (
                       <div
                         key={name}
-                        className={`flex min-h-14 items-center justify-between rounded-xl border px-3.5 ${index === 0 ? 'border-white/20 bg-white/[0.06]' : 'border-white/8 bg-[color-mix(in_srgb,var(--bg-surface)_88%,transparent)]'}`}
+                        className={`flex min-h-14 items-center justify-between rounded-xl border px-3.5 ${index === 0 ? 'border-[color-mix(in_srgb,var(--color-primary)_28%,transparent)] bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)]' : 'border-white/8 bg-[color-mix(in_srgb,var(--bg-surface)_88%,transparent)]'}`}
                       >
                         <div>
                           <p className="text-sm font-medium text-[var(--text-primary)]">
