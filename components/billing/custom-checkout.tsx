@@ -189,7 +189,7 @@ function CheckoutForm({ plan }: CheckoutFormProps) {
 
   if (checkoutState.type === 'loading')
     return (
-      <div className="grid min-h-[540px] place-items-center rounded-2xl border border-white/8 bg-black/20 px-6 text-center">
+      <div className="grid min-h-[540px] place-items-center rounded-2xl border border-white/8 bg-[#151515] px-6 text-center">
         <div>
           <div className="mx-auto flex size-11 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-200">
             <Sparkles className="size-5 animate-pulse" />
@@ -197,7 +197,7 @@ function CheckoutForm({ plan }: CheckoutFormProps) {
           <p className="mt-4 text-sm font-semibold text-white">
             {english ? 'Preparing your checkout' : 'A preparar o teu checkout'}
           </p>
-          <p className="mt-1 text-xs text-zinc-500">
+          <p className="mt-1 text-xs text-zinc-400">
             {english
               ? 'Loading your payment details securely.'
               : 'A carregar os dados de pagamento em segurança.'}
@@ -237,7 +237,7 @@ function CheckoutForm({ plan }: CheckoutFormProps) {
 
   return (
     <form onSubmit={submit} className="space-y-5">
-      <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-500">
+      <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-400">
         <span className="flex size-6 items-center justify-center rounded-full bg-emerald-400 text-[10px] font-bold text-zinc-950">
           1
         </span>
@@ -249,7 +249,7 @@ function CheckoutForm({ plan }: CheckoutFormProps) {
         <ChevronRight className="size-3.5" />
         <span>{english ? 'Confirmation' : 'Confirmação'}</span>
       </div>
-      <div className="rounded-2xl border border-emerald-300/15 bg-[linear-gradient(145deg,rgba(52,211,153,0.08),rgba(255,255,255,0.02))] p-4 sm:p-5">
+      <div className="rounded-2xl border border-emerald-300/15 bg-[#202020] p-4 sm:p-5">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-300/80">
@@ -258,7 +258,7 @@ function CheckoutForm({ plan }: CheckoutFormProps) {
             <p className="mt-1 text-sm font-semibold text-white">
               {english ? 'Due today' : 'A pagar hoje'}
             </p>
-            <p className="mt-1 max-w-xl text-xs leading-5 text-zinc-500">
+            <p className="mt-1 max-w-xl text-xs leading-5 text-zinc-400">
               {isZeroTotal
                 ? english
                   ? 'No payment is due today. Review the recurring price and renewal terms shown in your subscription summary.'
@@ -279,17 +279,17 @@ function CheckoutForm({ plan }: CheckoutFormProps) {
           </div>
         ) : null}
       </div>
-      <section className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.018]">
+      <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#191919]">
         <div className="border-b border-white/8 px-4 py-4 sm:px-5">
           <div className="flex items-center gap-3">
-            <div className="flex size-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-zinc-300">
+            <div className="flex size-9 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-300">
               <ShieldCheck className="size-4" />
             </div>
             <div>
               <h2 className="text-sm font-semibold text-white">
                 {english ? 'Billing details' : 'Dados de faturação'}
               </h2>
-              <p className="mt-0.5 text-xs text-zinc-500">
+              <p className="mt-0.5 text-xs text-zinc-400">
                 {english
                   ? 'Required for subscription billing.'
                   : 'Necessários para a faturação da subscrição.'}
@@ -301,25 +301,25 @@ function CheckoutForm({ plan }: CheckoutFormProps) {
           <BillingAddressElement />
         </div>
       </section>
-      <section className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.018]">
+      <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#191919]">
         <div className="border-b border-white/8 px-4 py-4 sm:px-5">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="flex size-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-zinc-300">
+              <div className="flex size-9 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-300">
                 <CreditCard className="size-4" />
               </div>
               <div>
                 <h2 className="text-sm font-semibold text-white">
                   {english ? 'Payment' : 'Pagamento'}
                 </h2>
-                <p className="mt-0.5 text-xs text-zinc-500">
+                <p className="mt-0.5 text-xs text-zinc-400">
                   {english
                     ? 'Processed directly by Stripe.'
                     : 'Processado diretamente pela Stripe.'}
                 </p>
               </div>
             </div>
-            <span className="hidden items-center gap-1.5 text-[11px] text-zinc-500 sm:inline-flex">
+            <span className="hidden items-center gap-1.5 text-[11px] text-zinc-400 sm:inline-flex">
               <LockKeyhole className="size-3.5 text-emerald-300" />{' '}
               {english ? 'Secure' : 'Seguro'}
             </span>
@@ -329,14 +329,14 @@ function CheckoutForm({ plan }: CheckoutFormProps) {
           <PaymentElement options={{ layout: 'accordion' }} />
         </div>
       </section>
-      <section className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.018]">
+      <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#191919]">
         <div className="px-4 py-4 sm:px-5">
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 className="text-sm font-semibold text-white">
                 {english ? 'Promo code' : 'Código promocional'}
               </h2>
-              <p className="mt-1 text-xs leading-5 text-zinc-500">
+              <p className="mt-1 text-xs leading-5 text-zinc-400">
                 {english
                   ? 'Have a code? Apply it before confirming your subscription.'
                   : 'Tens um código? Aplica-o antes de confirmar a subscrição.'}
@@ -359,7 +359,7 @@ function CheckoutForm({ plan }: CheckoutFormProps) {
               onChange={(event) => setPromotionCode(event.target.value)}
               placeholder={english ? 'e.g. SILENTRA20' : 'Ex.: SILENTRA20'}
               autoComplete="off"
-              className="min-h-11 flex-1 rounded-xl border border-white/10 bg-zinc-950/80 px-3.5 text-sm text-white outline-none placeholder:text-zinc-600 transition focus:border-emerald-300/30 focus:ring-2 focus:ring-emerald-300/10 disabled:opacity-60"
+              className="min-h-11 flex-1 rounded-xl border border-white/10 bg-[#202020] px-3.5 text-sm text-white outline-none placeholder:text-zinc-400 transition focus:border-emerald-300/30 focus:ring-2 focus:ring-emerald-300/10 disabled:opacity-60"
               disabled={promotionApplied || submitting}
             />
             {promotionApplied ? (
@@ -367,7 +367,7 @@ function CheckoutForm({ plan }: CheckoutFormProps) {
                 type="button"
                 onClick={() => void removePromotion()}
                 disabled={submitting}
-                className="min-h-11 rounded-xl border border-white/10 bg-white/[0.03] px-4 text-sm font-semibold text-zinc-200 transition hover:bg-white/[0.06] disabled:opacity-50"
+                className="min-h-11 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-200 transition hover:bg-[#292929] disabled:opacity-50"
               >
                 {english ? 'Remove' : 'Remover'}
               </button>
@@ -376,7 +376,7 @@ function CheckoutForm({ plan }: CheckoutFormProps) {
                 type="button"
                 onClick={() => void applyPromotion()}
                 disabled={submitting || !promotionCode.trim()}
-                className="min-h-11 rounded-xl border border-white/10 bg-white/[0.03] px-4 text-sm font-semibold text-zinc-100 transition hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:opacity-45"
+                className="min-h-11 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-100 transition hover:bg-[#292929] disabled:cursor-not-allowed disabled:opacity-45"
               >
                 {english ? 'Apply' : 'Aplicar'}
               </button>
@@ -389,7 +389,7 @@ function CheckoutForm({ plan }: CheckoutFormProps) {
           ) : null}
         </div>
       </section>
-      <div className="rounded-xl border border-white/8 bg-black/20 p-4 text-xs leading-5 text-zinc-500">
+      <div className="rounded-xl border border-white/8 bg-[#151515] p-4 text-xs leading-5 text-zinc-400">
         <div className="flex gap-3">
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-300" />
           <p>
@@ -399,7 +399,7 @@ function CheckoutForm({ plan }: CheckoutFormProps) {
           </p>
         </div>
       </div>
-      <div className="sticky bottom-0 z-10 -mx-4 border-t border-white/8 bg-zinc-950/95 px-4 py-3 backdrop-blur sm:static sm:m-0 sm:border-0 sm:bg-transparent sm:p-0 sm:pt-1">
+      <div className="sticky bottom-0 z-10 -mx-4 border-t border-white/8 bg-[#101010] px-4 py-3  sm:static sm:m-0 sm:border-0 sm:bg-transparent sm:p-0 sm:pt-1">
         <button
           aria-label={
             submitting
@@ -431,7 +431,7 @@ function CheckoutForm({ plan }: CheckoutFormProps) {
                   ? 'Confirm and subscribe to Enterprise'
                   : 'Confirmar e subscrever Enterprise'}
         </button>
-        <p className="mt-2 text-center text-[11px] leading-5 text-zinc-600">
+        <p className="mt-2 text-center text-[11px] leading-5 text-zinc-400">
           {english
             ? 'By confirming, you agree to the recurring charges applicable to the selected plan.'
             : 'Ao confirmar, aceitas a cobrança recorrente aplicável ao plano selecionado.'}
@@ -541,7 +541,7 @@ export function CustomCheckout({
     );
   if (!clientSecret)
     return (
-      <div className="mx-auto grid min-h-[540px] max-w-6xl place-items-center rounded-2xl border border-white/8 bg-zinc-900/50 px-6 text-center">
+      <div className="mx-auto grid min-h-[540px] max-w-6xl place-items-center rounded-2xl border border-white/8 bg-[#191919] px-6 text-center">
         <div>
           <div className="mx-auto flex size-12 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-200">
             <Sparkles className="size-5 animate-pulse" />
@@ -551,7 +551,7 @@ export function CustomCheckout({
               ? 'Preparing secure checkout…'
               : 'A preparar o checkout seguro…'}
           </p>
-          <p className="mt-1 text-xs text-zinc-500">
+          <p className="mt-1 text-xs text-zinc-400">
             {english
               ? 'We are creating a secure session for your plan.'
               : 'Estamos a criar uma sessão segura para o teu plano.'}
@@ -583,7 +583,7 @@ export function CustomCheckout({
       }}
     >
       <div className="mx-auto grid max-w-6xl gap-5 lg:grid-cols-[0.78fr_1.22fr]">
-        <aside className="rounded-2xl border border-white/10 bg-zinc-900/70 p-5 shadow-[0_24px_90px_rgba(0,0,0,0.28)] sm:p-7 lg:sticky lg:top-6 lg:h-fit">
+        <aside className="rounded-2xl border border-white/10 bg-[#191919] p-5 shadow-[0_24px_90px_rgba(0,0,0,0.28)] sm:p-7 lg:sticky lg:top-6 lg:h-fit">
           <div className="flex size-10 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-200">
             <Sparkles className="size-4" />
           </div>
