@@ -11,6 +11,8 @@ const [
   characteristicRoute,
   capabilityRoute,
   provisioningRoute,
+  professionalManagementRoute,
+  organizationRoute,
   planAssignmentRoute,
   runtimeFeatures,
   featureAccess,
@@ -23,6 +25,7 @@ const [
   migrationHardening,
   migrationOffer,
   migrationScheduleProvisioning,
+  migrationProfessionalManagement,
   migrationAuthLookup,
   publicPlanCatalogRoute,
   pricingSection,
@@ -37,6 +40,8 @@ const [
   readFile('app/api/silentra-admin/plan-catalog/[planId]/characteristics/route.ts', 'utf8'),
   readFile('app/api/silentra-admin/plan-catalog/capabilities/route.ts', 'utf8'),
   readFile('app/api/silentra-admin/provisioning/route.ts', 'utf8'),
+  readFile('app/api/silentra-admin/professionals/route.ts', 'utf8'),
+  readFile('app/api/silentra-admin/shop/route.ts', 'utf8'),
   readFile('app/api/silentra-admin/plan/route.ts', 'utf8'),
   readFile('lib/billing/runtime-plan-features.ts', 'utf8'),
   readFile('services/billing/feature-access.service.ts', 'utf8'),
@@ -49,6 +54,7 @@ const [
   readFile('supabase/migrations/20261225183000_silentra_admin_provisioning_and_plan_assignment_hardening.sql', 'utf8'),
   readFile('supabase/migrations/20261225184000_admin_provisioning_catalog_offer_wrapper.sql', 'utf8'),
   readFile('supabase/migrations/20261225223000_admin_provisioning_weekly_schedule.sql', 'utf8'),
+  readFile('supabase/migrations/20261225224500_platform_admin_professional_management.sql', 'utf8'),
   readFile('supabase/migrations/20261225190000_platform_admin_auth_user_lookup.sql', 'utf8'),
   readFile('app/api/public/plan-catalog/route.ts', 'utf8'),
   readFile('components/hero/pricing-section.tsx', 'utf8'),
@@ -122,6 +128,17 @@ assert.match(provisioningRoute, /validateWeeklySchedule\(weeklyScheduleValue, 'p
 assert.match(migrationScheduleProvisioning, /public\.is_valid_weekly_schedule\(p_weekly_schedule\)/);
 assert.match(migrationScheduleProvisioning, /update public\.barbershops[\s\S]*weekly_schedule = p_weekly_schedule/);
 assert.match(migrationScheduleProvisioning, /to service_role/);
+assert.match(commandCenter, /updateProfessional/);
+assert.match(commandCenter, /details\.professionals\.map/);
+assert.match(organizationRoute, /from\('professionals'\)/);
+assert.match(organizationRoute, /professionalsResult/);
+assert.match(professionalManagementRoute, /requirePlatformAdmin\(\)/);
+assert.match(professionalManagementRoute, /assertSameOrigin\(request\)/);
+assert.match(professionalManagementRoute, /platform_admin_update_professional/);
+assert.match(migrationProfessionalManagement, /platform_admin_update_professional/);
+assert.match(migrationProfessionalManagement, /platform\.professional\.updated/);
+assert.match(migrationProfessionalManagement, /for update/);
+assert.match(migrationProfessionalManagement, /to service_role/);
 assert.ok(
   provisioningRoute.indexOf("validateWeeklySchedule(weeklyScheduleValue, 'pt')") <
     provisioningRoute.indexOf('inviteUserByEmail('),
