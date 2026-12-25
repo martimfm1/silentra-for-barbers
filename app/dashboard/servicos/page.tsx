@@ -172,7 +172,7 @@ function ServicesSkeletonGrid() {
       {Array.from({ length: 6 }).map((_, i) => (
         <div
           key={i}
-          className="h-32 animate-pulse rounded-2xl border border-white/5 bg-white/[0.04]"
+          className="h-32 animate-pulse rounded-2xl border border-white/10 bg-[#202020]"
         />
       ))}
     </div>

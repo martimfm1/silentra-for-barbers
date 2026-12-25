@@ -684,7 +684,7 @@ export function SiteNavbar() {
               transition={{ duration: isMotionEnabled ? 0.38 : 0, ease: [0.16, 1, 0.3, 1] }}
               className="relative flex h-full w-full max-w-3xl flex-col overflow-y-auto overscroll-contain border-x border-white/[0.07] bg-[#09090b] px-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-[calc(env(safe-area-inset-top)+1.1rem)] shadow-black/50 sm:px-8"
             >
-              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_at_50%_-20%,rgba(16,185,129,0.16),transparent_68%)]" />
+              
               <div className="relative mb-8 flex shrink-0 items-center justify-between border-b border-white/[0.08] pb-5">
                 <Link
                   href="/"

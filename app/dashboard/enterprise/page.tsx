@@ -784,7 +784,7 @@ export default function EnterpriseDashboardPage() {
                 min={draftFrom}
                 max={DATE_TODAY}
                 onChange={(event) => setDraftTo(event.target.value)}
-                className="h-11 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none ring-emerald-300/30 focus:ring-2"
+                className="h-11 w-full rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none ring-emerald-300/30 focus:ring-2"
               />
             </label>
             <div className="flex items-end">
@@ -868,7 +868,7 @@ export default function EnterpriseDashboardPage() {
                 onChange={(event) =>
                   updateFilters({ professionalId: event.target.value })
                 }
-                className="h-11 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none ring-emerald-300/30 focus:ring-2"
+                className="h-11 w-full rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none ring-emerald-300/30 focus:ring-2"
               >
                 <option value="">
                   {text('Toda a equipa', 'All professionals')}
@@ -899,7 +899,7 @@ export default function EnterpriseDashboardPage() {
                 onChange={(event) =>
                   updateFilters({ serviceId: event.target.value })
                 }
-                className="h-11 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none ring-emerald-300/30 focus:ring-2"
+                className="h-11 w-full rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none ring-emerald-300/30 focus:ring-2"
               >
                 <option value="">
                   {text('Todos os serviços', 'All services')}
