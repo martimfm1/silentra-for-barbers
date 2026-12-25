@@ -56,11 +56,11 @@ export function AppointmentActions({
     appointment.users?.name_complete ||
     appointment.manual_name ||
     (isEnglish ? 'Customer' : 'Cliente');
-  const buttonSize = compact ? 'h-8 px-3' : 'min-h-[44px] w-full';
+  const buttonSize = compact ? 'h-11 px-3' : 'min-h-[44px] w-full';
 
   return (
     <div
-      className={compact ? 'flex justify-end gap-1.5' : 'space-y-2 pt-1'}
+      className={compact ? 'flex flex-wrap justify-end gap-2' : 'space-y-2 pt-1'}
       onClick={(event) => event.stopPropagation()}
     >
       {onDetails && (
@@ -68,7 +68,7 @@ export function AppointmentActions({
           type="button"
           variant="ghost"
           onClick={onDetails}
-          className={`${compact ? 'h-8 px-3' : 'min-h-[44px] w-full'} border border-white/10 bg-white/[0.03] text-xs font-medium text-zinc-300 hover:bg-white/[0.08]`}
+          className={`${compact ? 'h-11 px-3' : 'min-h-[44px] w-full'} border border-white/10 bg-white/[0.03] text-xs font-medium text-zinc-300 hover:bg-white/[0.08]`}
         >
           {isEnglish ? 'View details' : 'Ver detalhes'}
         </Button>
@@ -138,14 +138,14 @@ export function AppointmentActions({
               }
               className={
                 compact
-                  ? 'h-8 w-8 rounded-lg border border-red-500/20 bg-red-500/10 text-red-400 hover:bg-red-500/20'
+                  ? 'h-11 w-11 rounded-lg border border-red-500/20 bg-red-500/10 text-red-400 hover:bg-red-500/20'
                   : 'min-h-[44px] min-w-[44px] rounded-lg border border-red-500/20 bg-red-500/10 text-red-400 hover:bg-red-500/20'
               }
             >
               <CalendarX2 className="size-4" aria-hidden="true" />
             </Button>
           </AlertDialogTrigger>
-          <AlertDialogContent className="w-[92vw] max-w-[420px] rounded-xl border-white/10 bg-zinc-950">
+          <AlertDialogContent className="w-[92vw] max-w-[420px] rounded-xl border-white/10 bg-[#191919]">
             <AlertDialogHeader>
               <AlertDialogTitle>
                 {appointment.payment_status === 'awaiting_review'
