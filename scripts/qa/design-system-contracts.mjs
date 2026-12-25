@@ -22,7 +22,7 @@ for (const token of [
   '--color-accent: #FF895D',
   '--color-light: #9AF2C7',
   '--color-dark: #174B37',
-  '--bg-canvas: #0B100D',
+  '--bg-canvas: #0E1110',
   '--bg-surface: #151D18',
   '--text-primary: #F1F7F3',
   '--text-secondary: #A8B9AF',
