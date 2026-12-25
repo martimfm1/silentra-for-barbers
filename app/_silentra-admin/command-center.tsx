@@ -1972,8 +1972,9 @@ export default function SilentraAdminCommandCenter({
                               member.role === 'owner' ? 'Proprietário' :
                               member.role === 'admin' ? 'Administrador' :
                               member.role === 'manager' ? 'Gestor' :
-                              member.role === 'barber' ? 'Barbeiro' :
-                              member.role === 'receptionist' ? 'Receção' : 'Equipa';
+                              member.role === 'professional' || member.role === 'barber' ? 'Profissional' :
+                              member.role === 'reception' || member.role === 'receptionist' ? 'Receção' :
+                              member.role === 'staff' ? 'Equipa' : member.role;
                             return (
                               <div key={member.id} className="py-3">
                                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
