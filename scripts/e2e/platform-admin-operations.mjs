@@ -328,6 +328,33 @@ async function main() {
     assert.equal(newAccountLookup.canProvision, true);
     report('Admin recognizes a new email as eligible for invitation-based account creation.');
 
+    const invalidScheduleResponse = await adminRequest(
+      'POST',
+      '/api/silentra-admin/provisioning',
+      {
+        accountMode: 'create',
+        ownerName: 'E2E Invalid Schedule',
+        email: 'invalid-schedule-' + runId + '@e2e.invalid',
+        phone: '',
+        barbershopName: 'E2E Horário Inválido ' + runId,
+        address: '',
+        city: 'Porto',
+        weeklySchedule: {},
+        plan: 'pro',
+        planCatalogId: planId,
+        serviceName: '',
+        servicePrice: '',
+        serviceDuration: '',
+      },
+    );
+    const invalidScheduleData = assertStatus(
+      invalidScheduleResponse,
+      400,
+      'Reject assisted provisioning without a complete weekly schedule',
+    );
+    assert.match(invalidScheduleData.error, /horário semanal completo/i);
+    report('Invalid opening hours are rejected before creating an Auth identity or sending an invitation.');
+
     ownerUserId = await createSyntheticAuthUser(
       ownerEmail,
       ownerPassword,
