@@ -5,6 +5,7 @@ const [
   commandCenter,
   planAdmin,
   provisioningAdmin,
+  validation,
   planCatalogRoute,
   planDetailRoute,
   characteristicRoute,
@@ -29,6 +30,7 @@ const [
   readFile('app/_silentra-admin/command-center.tsx', 'utf8'),
   readFile('app/_silentra-admin/plan-catalog-admin.tsx', 'utf8'),
   readFile('app/_silentra-admin/assisted-provisioning-admin.tsx', 'utf8'),
+  readFile('lib/validation.ts', 'utf8'),
   readFile('app/api/silentra-admin/plan-catalog/route.ts', 'utf8'),
   readFile('app/api/silentra-admin/plan-catalog/[planId]/route.ts', 'utf8'),
   readFile('app/api/silentra-admin/plan-catalog/[planId]/characteristics/route.ts', 'utf8'),
@@ -107,6 +109,9 @@ assert.match(planAdmin, /não cria por si só um novo produto Stripe/);
 assert.match(provisioningAdmin, /Criar conta e enviar convite/);
 assert.match(provisioningAdmin, /Associar conta existente/);
 assert.match(provisioningAdmin, /planCatalogId/);
+assert.match(provisioningAdmin, /EMAIL_PATTERN\.test\(normalizedEmail\)/);
+assert.ok(validation.includes('export const EMAIL_PATTERN = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;'));
+assert.match(provisioningRoute, /EMAIL_PATTERN\.test\(email\)/);
 assert.match(provisioningAdmin, /Adicionar o primeiro serviço agora/);
 assert.equal((provisioningAdmin.match(/setPhone\(e\.target\.value\)/g) ?? []).length, 1, 'O telefone deve ter um único campo no formulário.');
 assert.match(provisioningAdmin, /type FormEvent/);

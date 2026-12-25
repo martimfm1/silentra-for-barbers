@@ -3,11 +3,11 @@ import { withApiObservability } from '@/lib/observability/api';
 import { requirePlatformAdmin } from '@/lib/internal/platform-admin';
 import { assertSameOrigin } from '@/services/billing/http';
 import { getAuthCallbackUrl } from '@/lib/auth/email-confirmation';
+import { EMAIL_PATTERN } from '@/lib/validation';
 
 export const runtime = 'nodejs';
 
 const TIERS = new Set(['free', 'pro', 'enterprise']);
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function json(body: unknown, status = 200) {
   return NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -20,7 +20,7 @@ async function GET__unobserved(request: Request) {
   try {
     const { admin } = await requirePlatformAdmin();
     const email = new URL(request.url).searchParams.get('email')?.trim().toLowerCase() ?? '';
-    if (!EMAIL_RE.test(email) || email.length > 254)
+    if (!EMAIL_PATTERN.test(email) || email.length > 254)
       return json({ error: 'Indica um email válido.' }, 400);
 
     const [profileResult, authResult] = await Promise.all([
@@ -128,7 +128,7 @@ async function POST__unobserved(request: Request) {
       : Number(data.serviceDuration);
     const accountMode = data.accountMode === 'existing' ? 'existing' : 'create';
 
-    if (ownerName.length < 2 || !EMAIL_RE.test(email) || barbershopName.length < 2 || city.length < 2) {
+    if (ownerName.length < 2 || !EMAIL_PATTERN.test(email) || barbershopName.length < 2 || city.length < 2) {
       return json({ error: 'Preenche o nome, email, nome da barbearia e cidade.' }, 400);
     }
     if (!TIERS.has(plan)) return json({ error: 'Escolhe um plano válido.' }, 400);

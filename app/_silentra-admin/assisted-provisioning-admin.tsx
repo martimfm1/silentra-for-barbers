@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { EMAIL_PATTERN } from '@/lib/validation';
 import { CheckCircle2, ExternalLink, Mail, Plus, UserRoundPlus } from 'lucide-react';
 
 type Tier = 'free' | 'pro' | 'enterprise';
@@ -107,7 +108,7 @@ export default function AssistedProvisioningAdmin() {
 
   async function checkAccount() {
     const normalizedEmail = email.trim().toLowerCase();
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalizedEmail)) {
+    if (!EMAIL_PATTERN.test(normalizedEmail)) {
       setError('Indica primeiro um email válido.');
       return;
     }
