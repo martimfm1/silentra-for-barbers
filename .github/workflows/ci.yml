@@ -84,10 +84,11 @@ jobs:
           pnpm qa:deps
           pnpm qa:e2e-safety
 
-      - name: Core product regression checks
+      - name: Core product and Admin regression checks
         run: |
           pnpm qa:plans
           pnpm qa:product
+          pnpm qa:silentra-admin-workflows
 
       - name: Start production server
         run: pnpm start > /tmp/silentra-next.log 2>&1 &
