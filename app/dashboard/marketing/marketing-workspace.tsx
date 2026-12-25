@@ -169,7 +169,7 @@ function statusClass(status: string) {
     return 'border-amber-400/20 bg-amber-400/10 text-amber-300';
   if (status === 'failed')
     return 'border-red-400/20 bg-red-400/10 text-red-300';
-  return 'border-white/10 bg-white/[0.03] text-zinc-300';
+  return 'border-white/10 bg-[#191919] text-zinc-300';
 }
 
 function automationLabel(campaign: Campaign) {
@@ -619,7 +619,7 @@ export function MarketingWorkspace({
   if (!allowed)
     return (
       <div className="min-h-screen px-4 py-20 sm:px-8">
-        <Card className="mx-auto max-w-xl border-white/10 bg-white/[0.02]">
+        <Card className="mx-auto max-w-xl border-white/10 bg-[#191919]">
           <CardContent className="flex flex-col items-center gap-4 py-16 text-center">
             <Sparkles className="size-8 text-primary" aria-hidden="true" />
             <h1 className="text-2xl font-semibold">Automações avançadas</h1>
@@ -728,7 +728,7 @@ export function MarketingWorkspace({
         {!isAutomationOnly && hasLoaded && (
           <>
             {quota && (
-              <Card className="border-white/10 bg-white/[0.025]">
+              <Card className="border-white/10 bg-[#191919]">
                 <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
                   <div>
                     <p className="text-sm font-medium">
@@ -789,7 +789,7 @@ export function MarketingWorkspace({
               aria-label="Resumo de marketing"
             >
               {metrics.map(({ label, value, Icon, tone }) => (
-                <Card key={label} className="border-white/10 bg-white/[0.025]">
+                <Card key={label} className="border-white/10 bg-[#191919]">
                   <CardContent className="flex items-center justify-between p-5">
                     <div>
                       <p className="text-xs text-muted-foreground">{label}</p>
@@ -807,7 +807,7 @@ export function MarketingWorkspace({
 
         {initialView !== 'automation' && (
           <div
-            className="flex items-center gap-1 overflow-x-auto rounded-2xl border border-white/10 bg-white/[0.02] p-1"
+            className="flex items-center gap-1 overflow-x-auto rounded-2xl border border-white/10 bg-[#191919] p-1"
             role="tablist"
             aria-label="Secções de marketing"
           >
@@ -897,7 +897,7 @@ export function MarketingWorkspace({
               </span>
             </div>
             {!hasLoaded && loading ? (
-              <Card className="border-white/10 bg-white/[0.02]">
+              <Card className="border-white/10 bg-[#191919]">
                 <CardContent className="py-6">
                   <div
                     className="grid gap-3 sm:grid-cols-2"
@@ -936,7 +936,7 @@ export function MarketingWorkspace({
                 </CardContent>
               </Card>
             ) : filtered.length === 0 ? (
-              <Card className="border-dashed border-white/10 bg-white/[0.02]">
+              <Card className="border-dashed border-white/10 bg-[#191919]">
                 <CardContent className="flex flex-col items-center py-16 text-center">
                   <Sparkles
                     className="size-7 text-zinc-500"
@@ -956,7 +956,7 @@ export function MarketingWorkspace({
                   return (
                     <article
                       key={campaign.id}
-                      className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 hover:bg-white/[0.035]"
+                      className="rounded-2xl border border-white/10 bg-[#191919] p-5 hover:bg-[#202020]"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -1094,7 +1094,7 @@ export function MarketingWorkspace({
         )}
 
         {view === 'automation' && !hasLoaded && (
-          <Card className="border-white/10 bg-white/[0.02]">
+          <Card className="border-white/10 bg-[#191919]">
             <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
               {loadError ? (
                 <>
@@ -1221,7 +1221,7 @@ export function MarketingWorkspace({
               ].map((item, index) => (
                 <Card
                   key={item.label}
-                  className="border-white/10 bg-white/[0.025]"
+                  className="border-white/10 bg-[#191919]"
                 >
                   <CardContent className="p-4 sm:p-5">
                     <p className="text-xs font-medium text-muted-foreground">
@@ -1291,7 +1291,7 @@ export function MarketingWorkspace({
             )}
             <section className="grid gap-4 xl:grid-cols-[1.1fr_0.9fr]">
               {!selected ? (
-                <Card className="border-white/10 bg-white/[0.02]">
+                <Card className="border-white/10 bg-[#191919]">
                   <CardContent className="py-16 text-center">
                     <p className="font-medium">
                       Ainda não tens automações configuradas.
@@ -1303,7 +1303,7 @@ export function MarketingWorkspace({
                 </Card>
               ) : (
                 <>
-                  <Card className="border-white/10 bg-white/[0.02]">
+                  <Card className="border-white/10 bg-[#191919]">
                     <CardHeader>
                       <CardTitle>Configuração do fluxo</CardTitle>
                       <p className="text-sm text-muted-foreground">
@@ -1603,7 +1603,7 @@ export function MarketingWorkspace({
       </div>
 
       {details && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/70 p-4 backdrop-blur-sm sm:p-8">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/70 p-4  sm:p-8">
           <section
             ref={detailsDialogRef}
             tabIndex={-1}
@@ -1709,7 +1709,7 @@ export function MarketingWorkspace({
       )}
 
       {confirmDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 ">
           <section
             ref={deleteDialogRef}
             tabIndex={-1}
@@ -1766,9 +1766,9 @@ export function MarketingWorkspace({
       )}
 
       <Dialog open={editorOpen} onOpenChange={setEditorOpen}>
-        <DialogContent className="flex max-h-[90vh] sm:min-w-1lg max-w-6xl lg:min-w-4xl flex-col gap-0 overflow-hidden border border-white/15 bg-zinc-950/70 p-0 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8)] backdrop-blur-2xl rounded-2xl">
+        <DialogContent className="flex max-h-[90vh] sm:min-w-1lg max-w-6xl lg:min-w-4xl flex-col gap-0 overflow-hidden border border-white/15 bg-[#191919] p-0 shadow-none  rounded-2xl">
           {/* Header Fixo com Glassmorphism */}
-          <DialogHeader className="shrink-0 border-b border-white/10 bg-zinc-900/30 p-4 text-left backdrop-blur-md sm:p-6">
+          <DialogHeader className="shrink-0 border-b border-white/10 bg-[#191919] p-4 text-left  sm:p-6">
             <DialogTitle className="text-lg font-semibold text-zinc-100 sm:text-xl">
               {editorMode === 'create' ? 'Nova campanha' : 'Editar campanha'}
             </DialogTitle>
@@ -1804,7 +1804,7 @@ export function MarketingWorkspace({
                         name: event.target.value,
                       }))
                     }
-                    className="mt-1.5 border-white/10 bg-white/[0.03] text-zinc-100 backdrop-blur-sm focus-visible:ring-emerald-400/50"
+                    className="mt-1.5 border-white/10 bg-[#191919] text-zinc-100  focus-visible:ring-emerald-400/50"
                     required
                   />
                 </div>
@@ -1820,7 +1820,7 @@ export function MarketingWorkspace({
                     id="marketing-campaign-channel"
                     disabled
                     value="email"
-                    className="mt-1.5 h-10 w-full rounded-md border border-white/10 bg-zinc-900/60 px-3 text-xs text-zinc-100 backdrop-blur-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+                    className="mt-1.5 h-10 w-full rounded-md border border-white/10 bg-[#191919] px-3 text-xs text-zinc-100  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
                   >
                     <option value="email" className="bg-zinc-900 text-zinc-100">
                       Email
@@ -1860,7 +1860,7 @@ export function MarketingWorkspace({
                           subject: event.target.value,
                         }))
                       }
-                      className="mt-1.5 border-white/10 bg-white/[0.03] text-zinc-100 backdrop-blur-sm focus-visible:ring-emerald-400/50"
+                      className="mt-1.5 border-white/10 bg-[#191919] text-zinc-100  focus-visible:ring-emerald-400/50"
                       required
                     />
                   </div>
@@ -1888,7 +1888,7 @@ export function MarketingWorkspace({
                         body: event.target.value,
                       }))
                     }
-                    className="mt-1.5 min-h-[140px] border-white/10 bg-white/[0.03] text-zinc-100 backdrop-blur-sm focus-visible:ring-emerald-400/50 sm:min-h-[180px]"
+                    className="mt-1.5 min-h-[140px] border-white/10 bg-[#191919] text-zinc-100  focus-visible:ring-emerald-400/50 sm:min-h-[180px]"
                     required
                   />
                 </div>
@@ -1911,7 +1911,7 @@ export function MarketingWorkspace({
                         scheduledAt: event.target.value,
                       }))
                     }
-                    className="mt-1.5 border-white/10 bg-white/[0.03] text-zinc-100 backdrop-blur-sm focus-visible:ring-emerald-400/50"
+                    className="mt-1.5 border-white/10 bg-[#191919] text-zinc-100  focus-visible:ring-emerald-400/50"
                   />
                 </div>
               </div>
@@ -1921,7 +1921,7 @@ export function MarketingWorkspace({
                 <p className="text-xs font-medium text-zinc-200 sm:text-sm">
                   Pré-visualização
                 </p>
-                <div className="mt-3 rounded-xl border border-white/10 bg-zinc-900/40 p-4 backdrop-blur-md shadow-inner">
+                <div className="mt-3 rounded-xl border border-white/10 bg-zinc-900/40 p-4  shadow-inner">
                   {form.channel === 'email' && (
                     <>
                       <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
@@ -1944,7 +1944,7 @@ export function MarketingWorkspace({
             </div>
 
             {/* Rodapé Fixo (Sticky) com Glassmorphism */}
-            <div className="shrink-0 flex items-center justify-end gap-2 border-t border-white/10 bg-zinc-900/30 p-4 backdrop-blur-md sm:px-6">
+            <div className="shrink-0 flex items-center justify-end gap-2 border-t border-white/10 bg-[#191919] p-4  sm:px-6">
               <Button
                 type="button"
                 variant="outline"
