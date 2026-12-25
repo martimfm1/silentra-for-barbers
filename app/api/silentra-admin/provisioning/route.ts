@@ -34,6 +34,7 @@ async function POST__unobserved(request: Request) {
     const address = text(data.address, 240);
     const city = text(data.city, 100);
     const plan = text(data.plan, 20).toLowerCase();
+    const planCatalogId = text(data.planCatalogId, 36);
     const serviceName = text(data.serviceName, 100);
     const servicePrice = data.servicePrice === '' || data.servicePrice == null
       ? null
@@ -112,8 +113,23 @@ async function POST__unobserved(request: Request) {
       invitationSent = true;
     }
 
+    let selectedOfferId: string | null = null;
+    if (planCatalogId) {
+      const { data: offer, error: offerError } = await admin
+        .from('platform_plan_catalog')
+        .select('id,tier')
+        .eq('id', planCatalogId)
+        .eq('tier', plan)
+        .eq('is_active', true)
+        .is('archived_at', null)
+        .maybeSingle();
+      if (offerError) throw offerError;
+      if (!offer) return json({ error: 'A oferta selecionada não corresponde ao perfil de acesso.' }, 400);
+      selectedOfferId = offer.id;
+    }
+
     const { data: provisioned, error: provisionError } = await admin.rpc(
-      'platform_admin_create_barbershop_for_owner',
+      'platform_admin_create_barbershop_for_owner_with_catalog',
       {
         p_owner_user_id: ownerUserId,
         p_actor_user_id: actor.id,
@@ -125,6 +141,7 @@ async function POST__unobserved(request: Request) {
         p_service_name: serviceName || null,
         p_service_price: servicePrice,
         p_service_duration: serviceDuration,
+        p_plan_catalog_id: selectedOfferId,
       },
     );
 
