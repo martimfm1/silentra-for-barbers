@@ -693,7 +693,7 @@ export function AgendaCalendarView({
 
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
-      <Card className="overflow-hidden border-white/10 bg-white/[0.02] shadow-[0_20px_60px_rgba(0,0,0,0.18)] backdrop-blur-xl">
+      <Card className="overflow-hidden border-white/10 bg-[#191919] shadow-none">
         <CardHeader className="border-b border-white/[0.075] p-4 sm:p-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
@@ -790,7 +790,7 @@ export function AgendaCalendarView({
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="min-h-9 shrink-0 gap-1.5 rounded-lg px-2 text-[10px] text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100"
+                    className="min-h-11 shrink-0 gap-1.5 rounded-lg px-2 text-[11px] text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100"
                     aria-label={t('agendaCalendar.resetFilters')}
                     onClick={() =>
                       setCalendarFilters({ ...DEFAULT_CALENDAR_FILTERS })
@@ -1140,7 +1140,7 @@ export function AgendaCalendarView({
         </CardContent>
       </Card>
 
-      <Card className="h-fit border-white/10 bg-white/[0.02] backdrop-blur-xl xl:sticky xl:top-24">
+      <Card className="h-fit border-white/10 bg-[#191919] xl:sticky xl:top-24">
         <CardHeader className="border-b border-white/[0.075] p-4 sm:p-5">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
@@ -1330,7 +1330,7 @@ export function AgendaCalendarView({
                             type="button"
                             variant="ghost"
                             size="sm"
-                            className="min-h-9 gap-1.5 rounded-lg px-2 text-[10px] text-zinc-300 hover:bg-white/[0.06] hover:text-white"
+                            className="min-h-11 gap-1.5 rounded-lg px-2 text-[11px] text-zinc-300 hover:bg-white/[0.06] hover:text-white"
                             aria-label={t('agenda.editBlock')}
                             onClick={() => onEditBlock(block)}
                           >
@@ -1343,7 +1343,7 @@ export function AgendaCalendarView({
                             type="button"
                             variant="ghost"
                             size="sm"
-                            className="min-h-9 gap-1.5 rounded-lg px-2 text-[10px] text-rose-300 hover:bg-rose-400/10 hover:text-rose-200"
+                            className="min-h-11 gap-1.5 rounded-lg px-2 text-[11px] text-rose-300 hover:bg-rose-400/10 hover:text-rose-200"
                             aria-label={t('agenda.removeBlock')}
                             onClick={() => {
                               if (
@@ -1691,7 +1691,7 @@ export function AgendaCalendarView({
                                   type="button"
                                   variant="ghost"
                                   size="sm"
-                                  className="min-h-9 shrink-0 gap-1.5 rounded-lg px-2 text-[10px] text-zinc-300 hover:bg-white/[0.06] hover:text-white"
+                                  className="min-h-11 shrink-0 gap-1.5 rounded-lg px-2 text-[11px] text-zinc-300 hover:bg-white/[0.06] hover:text-white"
                                   aria-label={t('agenda.editBlock')}
                                   onClick={() => onEditBlock(block)}
                                 >
@@ -1707,7 +1707,7 @@ export function AgendaCalendarView({
                                   type="button"
                                   variant="ghost"
                                   size="sm"
-                                  className="min-h-9 shrink-0 gap-1.5 rounded-lg px-2 text-[10px] text-rose-300 hover:bg-rose-400/10 hover:text-rose-200"
+                                  className="min-h-11 shrink-0 gap-1.5 rounded-lg px-2 text-[11px] text-rose-300 hover:bg-rose-400/10 hover:text-rose-200"
                                   aria-label={t('agenda.removeBlock')}
                                   onClick={() => {
                                     if (
