@@ -272,103 +272,47 @@ type ShopDetails = {
   };
 };
 
-const nav = [
+const navGroups = [
   {
-    id: 'overview' as const,
-    label: 'Visão geral',
-    detail: 'Resumo executivo e prioridades.',
-    icon: Gauge,
+    id: 'operations',
+    label: 'Operação',
+    items: [
+      { id: 'overview', label: 'Visão geral', detail: 'Fila de trabalho e estado da plataforma.', icon: Gauge },
+      { id: 'organizations', label: 'Organizações', detail: 'Clientes, barbearias e respetiva atividade.', icon: Building2 },
+      { id: 'provisioning', label: 'Criar cliente', detail: 'Conta, barbearia e convite assistido.', icon: UserPlus },
+      { id: 'moderation', label: 'Moderação', detail: 'Restrições reversíveis por organização.', icon: ShieldCheck },
+      { id: 'support', label: 'Suporte', detail: 'Pedidos de ajuda e conversas com clientes.', icon: LifeBuoy },
+    ],
   },
   {
-    id: 'organizations' as const,
-    label: 'Organizações',
-    detail: 'Barbearias e respetiva atividade.',
-    icon: Building2,
+    id: 'commercial',
+    label: 'Comercial',
+    items: [
+      { id: 'plans', label: 'Planos e características', detail: 'Ofertas, características e limites de acesso.', icon: Layers },
+      { id: 'enterprise', label: 'Enterprise', detail: 'Propostas, contratos e faturação.', icon: CircleDollarSign },
+      { id: 'websites', label: 'Sites personalizados', detail: 'Pedidos e projetos de websites.', icon: Globe2 },
+      { id: 'loyalty', label: 'Programa de pontos', detail: 'Membros e ajustes de fidelização.', icon: Gift },
+      { id: 'reports', label: 'Relatórios', detail: 'Indicadores operacionais e comerciais.', icon: BarChart3 },
+    ],
   },
   {
-    id: 'moderation' as const,
-    label: 'Moderação',
-    detail: 'Restrições reversíveis por tenant.',
-    icon: ShieldCheck,
+    id: 'platform',
+    label: 'Plataforma',
+    items: [
+      { id: 'incidents', label: 'Incidentes', detail: 'Erros, integrações e disponibilidade.', icon: Activity },
+      { id: 'maintenance', label: 'Manutenção', detail: 'Modo de manutenção e avisos.', icon: Wrench },
+      { id: 'communications', label: 'Comunicações', detail: 'Comunicados e testes de email.', icon: MessageSquareText },
+      { id: 'changelog', label: 'Changelog', detail: 'Novidades e atualizações da Silentra.', icon: FileText },
+      { id: 'high_risk', label: 'Zona de alto risco', detail: 'Operações sensíveis com validações adicionais.', icon: ShieldAlert },
+    ],
   },
-  {
-    id: 'incidents' as const,
-    label: 'Incidentes',
-    detail: 'Erros, integrações e diagnóstico.',
-    icon: Activity,
-  },
-  {
-    id: 'enterprise' as const,
-    label: 'Enterprise',
-    detail: 'Catálogo privado, propostas, contratos e faturação.',
-    icon: CircleDollarSign,
-  },
-  {
-    id: 'plans' as const,
-    label: 'Planos e características',
-    detail: 'Ofertas, funcionalidades e limites de acesso.',
-    icon: Layers,
-  },
-  {
-    id: 'provisioning' as const,
-    label: 'Criar cliente',
-    detail: 'Criar acesso e barbearia com convite assistido.',
-    icon: UserPlus,
-  },
-  {
-    id: 'websites' as const,
-    label: 'Sites personalizados',
-    detail: 'Pedidos e projetos de websites.',
-    icon: Globe2,
-  },
-  {
-    id: 'loyalty' as const,
-    label: 'Programa de pontos',
-    detail: 'Membros e ajustes de fidelização.',
-    icon: Gift,
-  },
-  {
-    id: 'maintenance' as const,
-    label: 'Manutenção',
-    detail: 'Modo de manutenção e avisos da plataforma.',
-    icon: Wrench,
-  },
-  {
-    id: 'reports' as const,
-    label: 'Relatórios',
-    detail: 'Indicadores operacionais e comerciais.',
-    icon: BarChart3,
-  },
-  {
-    id: 'support' as const,
-    label: 'Suporte',
-    detail: 'Pedidos de ajuda e conversas com clientes.',
-    icon: LifeBuoy,
-  },
-  {
-    id: 'communications' as const,
-    label: 'Comunicações',
-    detail: 'Comunicados e testes de email.',
-    icon: MessageSquareText,
-  },
-  {
-    id: 'changelog' as const,
-    label: 'Changelog',
-    detail: 'Novidades e atualizações da Silentra.',
-    icon: FileText,
-  },
-  {
-    id: 'high_risk' as const,
-    label: 'Zona de alto risco',
-    detail: 'Operações sensíveis com validações adicionais.',
-    icon: ShieldAlert,
-  },
-];
+] as const;
+const nav = navGroups.flatMap((group) => group.items);
+
 const activeNav =
   'border border-white/[0.08] bg-[#202020] text-white shadow-[inset_2px_0_0_rgba(110,231,183,0.8)]';
 const idleNav =
   'border border-transparent text-zinc-500 hover:bg-[#202020] hover:text-zinc-200';
-const legacy = (_tab: string) => '/silentra-admin';
 const n = (value: number | undefined) =>
   (Number.isFinite(value) ? Number(value) : 0).toLocaleString('pt-PT');
 const eur = (value: number | undefined) =>
@@ -751,21 +695,21 @@ export default function SilentraAdminCommandCenter({
       title: string;
       detail: string;
       tone: 'danger' | 'warning' | 'neutral';
-      href: string;
+      target: Section;
     }> = [];
     if (health?.overall === 'unhealthy')
       items.push({
         title: 'API com estado crítico',
         detail: 'Uma dependência essencial ou a base de dados não respondeu.',
         tone: 'danger',
-        href: legacy('api_health'),
+        target: 'incidents',
       });
     else if (health?.overall === 'degraded')
       items.push({
         title: 'Verificações com avisos',
         detail: 'Há componentes ou integrações que precisam de revisão.',
         tone: 'warning',
-        href: legacy('api_health'),
+        target: 'incidents',
       });
     if ((overview?.operations.emailFailures ?? 0) > 0)
       items.push({
@@ -773,7 +717,7 @@ export default function SilentraAdminCommandCenter({
         detail:
           n(overview?.operations.emailFailures) + ' envios apresentam erros.',
         tone: 'warning',
-        href: legacy('diagnostics'),
+        target: 'communications',
       });
     if ((overview?.operations.openPaymentRequests ?? 0) > 0)
       items.push({
@@ -782,14 +726,23 @@ export default function SilentraAdminCommandCenter({
           n(overview?.operations.openPaymentRequests) +
           ' pedidos precisam de decisão.',
         tone: 'neutral',
-        href: legacy('payment_requests'),
+        target: 'enterprise',
+      });
+    if ((overview?.operations.manualExpiring7d ?? 0) > 0)
+      items.push({
+        title: 'Renovações a expirar',
+        detail:
+          n(overview?.operations.manualExpiring7d) +
+          ' subscrições precisam de acompanhamento.',
+        tone: 'warning',
+        target: 'enterprise',
       });
     if (!items.length)
       items.push({
         title: 'Sem alertas prioritários',
         detail: 'Não foram detetados bloqueios nos sinais monitorizados.',
         tone: 'neutral',
-        href: legacy('diagnostics'),
+        target: 'incidents',
       });
     return items;
   }, [health, overview]);
@@ -821,44 +774,51 @@ export default function SilentraAdminCommandCenter({
             </span>
           </div>
           <div className="my-3 h-px bg-white/[0.06]" />
-          <p className="px-3 pb-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-zinc-600">
-            Operação
-          </p>
           <nav
             aria-label="Navegação da Silentra Admin"
             className="grid max-h-[min(68vh,720px)] grid-cols-2 gap-1.5 overflow-y-auto pr-1 lg:grid-cols-1"
           >
-            {nav.map((item) => {
-              const Icon = item.icon;
-              const selected = section === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setSection(item.id)}
-                  aria-current={selected ? 'page' : undefined}
-                  className={
-                    'group flex min-h-10 items-center gap-3 rounded-xl px-3 text-left transition-colors duration-150 ' +
-                    (selected ? activeNav : idleNav)
-                  }
-                >
-                  <Icon
-                    className={
-                      'size-4 shrink-0 ' +
-                      (selected
-                        ? 'text-emerald-200'
-                        : 'text-zinc-600 group-hover:text-zinc-300')
-                    }
-                  />
-                  <span className="min-w-0 flex-1 text-xs font-medium">
-                    {item.label}
-                  </span>
-                  {selected ? (
-                    <ChevronRight className="size-3 text-emerald-300/70" />
-                  ) : null}
-                </button>
-              );
-            })}
+            {navGroups.map((group) => (
+              <div key={group.id} className="mb-3 last:mb-0">
+                <p className="px-3 pb-1.5 pt-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-zinc-600">
+                  {group.label}
+                </p>
+                <div className="grid grid-cols-2 gap-1 lg:grid-cols-1">
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    const selected = section === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setSection(item.id)}
+                        aria-current={selected ? 'page' : undefined}
+                        className={
+                          'group flex min-h-10 items-center gap-2 rounded-xl px-2.5 text-left transition-colors duration-150 sm:gap-3 sm:px-3 ' +
+                          (selected ? activeNav : idleNav)
+                        }
+                      >
+                        <Icon
+                          className={
+                            'size-4 shrink-0 ' +
+                            (selected
+                              ? 'text-emerald-200'
+                              : 'text-zinc-600 group-hover:text-zinc-300')
+                          }
+                        />
+                        <span className="min-w-0 flex-1 truncate text-[11px] font-medium sm:text-xs">
+                          {item.label}
+                        </span>
+                        {selected ? (
+                          <ChevronRight className="size-3 shrink-0 text-emerald-300/70" />
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+
           </nav>
           <div className="my-4 h-px bg-white/[0.06]" />
           <div className="mt-5 rounded-2xl border border-white/[0.06] bg-[#101010] p-3">
@@ -953,8 +913,8 @@ export default function SilentraAdminCommandCenter({
                       visão.
                     </h2>
                     <p className="mt-2 max-w-xl text-sm leading-6 text-emerald-50/55">
-                      Acompanha o crescimento, identifica problemas e gere os
-                      tenants da Silentra sem saltar entre ferramentas.
+                      Acompanha as operações, resolve pendências e gere clientes, planos
+                      e a plataforma num só lugar.
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -974,13 +934,14 @@ export default function SilentraAdminCommandCenter({
                       <Layers className="size-3.5" />
                       Gerir planos
                     </button>
-                    <Link
-                      href={legacy('diagnostics')}
+                    <button
+                      type="button"
+                      onClick={() => setSection('incidents')}
                       className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-xs font-semibold text-zinc-200 hover:bg-[#292929]"
                     >
                       Diagnóstico técnico
                       <ArrowRight className="size-3.5" />
-                    </Link>
+                    </button>
                   </div>
                 </div>
               </section>
@@ -1143,10 +1104,11 @@ export default function SilentraAdminCommandCenter({
                   </div>
                   <div className="mt-4 space-y-2.5">
                     {priorities.map((item, index) => (
-                      <Link
+                      <button
                         key={item.title + index}
-                        href={item.href}
-                        className="flex items-start gap-3 rounded-2xl border border-white/[0.06] bg-black/15 p-3 transition-colors hover:border-white/10 hover:bg-[#202020]"
+                        type="button"
+                        onClick={() => setSection(item.target)}
+                        className="flex w-full items-start gap-3 rounded-2xl border border-white/[0.06] bg-black/15 p-3 text-left transition-colors hover:border-white/10 hover:bg-[#202020]"
                       >
                         <span
                           className={
@@ -1175,7 +1137,7 @@ export default function SilentraAdminCommandCenter({
                           </span>
                         </span>
                         <ChevronRight className="mt-2 size-3.5 shrink-0 text-zinc-700" />
-                      </Link>
+                      </button>
                     ))}
                   </div>
                 </Panel>
@@ -1229,13 +1191,14 @@ export default function SilentraAdminCommandCenter({
                       <p className="mt-2 text-xl font-semibold text-white tabular-nums">
                         {n(report?.period?.openSupportConversations)}
                       </p>
-                      <Link
-                        href={legacy('support')}
-                        className="mt-1 inline-block text-[10px] font-semibold text-emerald-200"
+                      <button
+                        type="button"
+                        onClick={() => setSection('support')}
+                        className="mt-1 inline-flex min-h-8 items-center text-[10px] font-semibold text-emerald-200"
                       >
                         Abrir suporte
                         <ArrowUpRight className="ml-1 inline size-3" />
-                      </Link>
+                      </button>
                     </div>
                   </div>
                 </Panel>
@@ -1282,53 +1245,70 @@ export default function SilentraAdminCommandCenter({
                   </div>
                 </Panel>
               </div>
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                {[
-                  {
-                    title: 'Planos e subscrições',
-                    desc: 'Atribuições, renovações e estados.',
-                    href: legacy('plans'),
-                    icon: LockKeyhole,
-                  },
-                  {
-                    title: 'Pagamentos',
-                    desc: 'Pedidos, confirmações e faturação.',
-                    href: legacy('payment_requests'),
-                    icon: CircleDollarSign,
-                  },
-                  {
-                    title: 'Observabilidade',
-                    desc: 'Tráfego, erros e latência da API.',
-                    href: legacy('api_health'),
-                    icon: Activity,
-                  },
-                  {
-                    title: 'Suporte',
-                    desc: 'Tickets e conversas com clientes.',
-                    href: legacy('support'),
-                    icon: LifeBuoy,
-                  },
-                ].map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <Link
-                      key={item.title}
-                      href={item.href}
-                      className="group rounded-2xl border border-white/[0.07] bg-[#111715]/80 p-4 transition-colors hover:border-white/[0.08] hover:bg-[#141d18]"
-                    >
-                      <div className="flex items-center justify-between">
-                        <Icon className="size-4 text-emerald-200/70" />
-                        <ArrowUpRight className="size-3.5 text-zinc-700 group-hover:text-emerald-200" />
+              <div className="grid gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(18rem,.85fr)]">
+                <Panel className="p-4 sm:p-5">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">Clientes</p>
+                      <h3 className="mt-1 text-base font-semibold text-white">Organizações recentes</h3>
+                    </div>
+                    <button type="button" onClick={() => setSection('organizations')} className="inline-flex min-h-9 items-center gap-1 text-[11px] font-semibold text-emerald-200">
+                      Ver todas <ArrowRight className="size-3.5" />
+                    </button>
+                  </div>
+                  <div className="mt-3 divide-y divide-white/[.055]">
+                    {overview.recentShops.slice(0, 5).map((shop) => (
+                      <div key={shop.id} className="flex min-w-0 items-center gap-3 py-3">
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/[.07] bg-[#202020] text-zinc-500">
+                          <Building2 className="size-4" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-xs font-semibold text-zinc-200">{shop.name}</p>
+                          <p className="mt-1 truncate text-[10px] text-zinc-600">
+                            {shop.slug ? '/' + shop.slug : shop.id.slice(0, 8)} · {shortDate(shop.created_at)}
+                          </p>
+                        </div>
+                        <span className="shrink-0 rounded-full border border-white/[.08] bg-[#202020] px-2 py-1 text-[9px] font-medium text-zinc-400">
+                          {planName(shop.plan)}
+                        </span>
+                        <button type="button" onClick={() => void openShop(shop)} className="min-h-9 shrink-0 rounded-lg border border-white/[.08] px-2 text-[10px] font-semibold text-zinc-300 hover:bg-[#242424]">
+                          Abrir
+                        </button>
                       </div>
-                      <p className="mt-4 text-sm font-semibold text-zinc-200">
-                        {item.title}
-                      </p>
-                      <p className="mt-1 text-[11px] leading-5 text-zinc-600">
-                        {item.desc}
-                      </p>
-                    </Link>
-                  );
-                })}
+                    ))}
+                    {overview.recentShops.length === 0 ? (
+                      <p className="py-8 text-center text-xs text-zinc-600">Ainda não existem barbearias registadas.</p>
+                    ) : null}
+                  </div>
+                </Panel>
+                <Panel className="p-4 sm:p-5">
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">Ações diretas</p>
+                    <h3 className="mt-1 text-base font-semibold text-white">O que precisas de fazer?</h3>
+                  </div>
+                  <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
+                    {[
+                      { title: 'Criar cliente', description: 'Conta, barbearia e convite.', target: 'provisioning' as const, icon: UserPlus },
+                      { title: 'Gerir planos', description: 'Preços e características comerciais.', target: 'plans' as const, icon: Layers },
+                      { title: 'Ver pagamentos', description: 'Propostas e contratos Enterprise.', target: 'enterprise' as const, icon: CircleDollarSign },
+                      { title: 'Abrir suporte', description: 'Conversas e pedidos de ajuda.', target: 'support' as const, icon: LifeBuoy },
+                    ].map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <button key={item.target} type="button" onClick={() => setSection(item.target)} className="group flex min-h-16 items-center gap-3 rounded-xl border border-white/[.07] bg-[#101010] px-3 text-left transition-colors hover:border-white/[.13] hover:bg-[#202020]">
+                          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#202020] text-emerald-200">
+                            <Icon className="size-4" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-xs font-semibold text-zinc-200">{item.title}</span>
+                            <span className="mt-1 block text-[10px] text-zinc-600">{item.description}</span>
+                          </span>
+                          <ChevronRight className="size-3.5 text-zinc-700 group-hover:text-zinc-300" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </Panel>
               </div>
               <p className="text-right text-[10px] text-zinc-700">
                 Atualizado {dateTime(overview.generatedAt)} · Totais obtidos dos
@@ -1344,13 +1324,14 @@ export default function SilentraAdminCommandCenter({
                 title="Organizações"
                 description="Pesquisa e acompanha as barbearias, os planos atribuídos e os indicadores operacionais."
                 action={
-                  <Link
-                    href={legacy('shops')}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-xs font-semibold text-zinc-300 hover:bg-white/[0.05]"
+                  <button
+                    type="button"
+                    onClick={() => setSection('provisioning')}
+                    className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#36E6A0] px-3 text-xs font-semibold text-[#101010] hover:bg-[#9AF2C7]"
                   >
-                    Gestão avançada
-                    <ExternalLink className="size-3.5" />
-                  </Link>
+                    <UserPlus className="size-3.5" />
+                    Criar cliente
+                  </button>
                 }
               />
               <Panel className="p-4 sm:p-5">
@@ -1519,13 +1500,15 @@ export default function SilentraAdminCommandCenter({
                 title="Incidentes e diagnóstico"
                 description="Deteta problemas de disponibilidade, erros HTTP, latência elevada e integrações externas."
                 action={
-                  <Link
-                    href={legacy('diagnostics')}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-xs font-semibold text-zinc-300 hover:bg-white/[0.05]"
+                  <button
+                    type="button"
+                    onClick={() => void load(search)}
+                    disabled={refreshing}
+                    className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-xs font-semibold text-zinc-300 hover:bg-white/[0.05] disabled:opacity-50"
                   >
-                    Diagnóstico completo
-                    <ExternalLink className="size-3.5" />
-                  </Link>
+                    <RefreshCw className={'size-3.5 ' + (refreshing ? 'animate-spin' : '')} />
+                    Atualizar diagnóstico
+                  </button>
                 }
               />
               {health ? (
@@ -1689,13 +1672,14 @@ export default function SilentraAdminCommandCenter({
                     A API de observabilidade não devolveu dados. Abre o
                     diagnóstico para verificar o serviço e as migrações.
                   </p>
-                  <Link
-                    href={legacy('diagnostics')}
+                  <button
+                    type="button"
+                    onClick={() => void load(search)}
                     className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-xs font-semibold text-zinc-300"
                   >
-                    Abrir diagnóstico
-                    <ArrowUpRight className="size-3" />
-                  </Link>
+                    Tentar novamente
+                    <RefreshCw className="size-3" />
+                  </button>
                 </Panel>
               )}
             </div>
