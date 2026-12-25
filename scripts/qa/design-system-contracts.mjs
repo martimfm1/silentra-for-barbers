@@ -94,7 +94,7 @@ for (const [name, source] of [
 ]) {
   assert.doesNotMatch(
     source,
-    /bg-white\\/|bg-black\\/|bg-zinc-950\\/|glassmorphism|backdrop-blur|bg-gradient|radial-gradient/iu,
+    /bg-white\/|bg-black\/|bg-zinc-950\/|glassmorphism|backdrop-blur|bg-gradient|radial-gradient/iu,
     `${name} must use solid charcoal surfaces outside semantic accent states`,
   );
 }
