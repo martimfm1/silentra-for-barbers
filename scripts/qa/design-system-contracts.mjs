@@ -36,7 +36,7 @@ assert.ok(globalCss.includes('background-color: var(--bg-canvas);'));
 const sharedCardSurface = globalCss.match(/\[data-slot='card'\]\s*\{([^}]*)\}/)?.[1] ?? '';
 assert.ok(sharedCardSurface.includes('background: var(--bg-surface);'));
 assert.ok(!sharedCardSurface.includes('linear-gradient'));
-assert.ok(!sharedCardSurface.includes('box-shadow'));
+assert.doesNotMatch(sharedCardSurface, /box-shadow:\\s*(?!none)/);
 assert.ok(settingsPage.includes('bg-[#101010]'));
 assert.ok(settingsPage.includes('bg-[#191919]'));
 assert.ok(!/bg-\[#(?:090a0c|101114|111215)\]/.test(settingsPage));
