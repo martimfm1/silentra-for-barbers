@@ -23,6 +23,8 @@
 - O administrador pode revogar o acesso de um membro à organização com confirmação; a conta Auth permanece disponível como cliente, os dados históricos são preservados e as permissões legadas/Enterprise são removidas e auditadas.
 - A ativação e desativação de profissionais é reversível, sem eliminar o perfil nem o histórico de marcações.
 
+- Adicionada uma área global de clientes com pesquisa por nome, email, telemóvel ou ID; permite abrir a barbearia associada, iniciar o provisionamento de uma conta existente ou corrigir contactos sem alterar credenciais.
+- As alterações ao perfil do cliente são transacionais e ficam registadas na auditoria; o E2E cobre a pesquisa e edição de uma conta sintética.
 ### Qualidade, acessibilidade e fiabilidade da interface
 
 - Reforçados os contratos de design system, responsividade, contraste e acessibilidade, incluindo alvos de toque, foco visível e navegação por teclado.
