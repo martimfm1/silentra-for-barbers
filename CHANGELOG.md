@@ -23,6 +23,7 @@
 - O administrador pode revogar o acesso de um membro à organização com confirmação; a conta Auth permanece disponível como cliente, os dados históricos são preservados e as permissões legadas/Enterprise são removidas e auditadas.
 - A ativação e desativação de profissionais é reversível, sem eliminar o perfil nem o histórico de marcações.
 - O nome de cada profissional pode ser editado diretamente na ficha da organização; a operação é validada e auditada, sem alterar as credenciais da conta associada.
+- As ações, links e controlos interativos da consola e do formulário de provisionamento foram ajustados para uma altura/alvo mínimo de 44 px.
 
 - Adicionada uma área global de clientes com pesquisa por nome, email, telemóvel ou ID; permite abrir a barbearia associada, iniciar o provisionamento de uma conta existente ou corrigir contactos sem alterar credenciais.
 - O atalho “Preparar barbearia” abre o provisionamento em modo de conta existente, com o email do cliente já preenchido; contas sem email mostram o atalho desativado.
