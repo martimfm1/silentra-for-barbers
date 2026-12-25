@@ -186,7 +186,7 @@ export function BookingDrawerCanonical({
       ? colorScheme === 'dark'
         ? 'border-[#303036] bg-[#101013]/95 shadow-[0_-12px_32px_rgba(0,0,0,0.42)]'
         : 'border-[#e8e7e2] bg-white/95 shadow-[0_-12px_32px_rgba(23,23,23,0.10)]'
-      : 'border-white/10 bg-[#0E1110] shadow-[0_-12px_32px_rgba(0,0,0,0.38)]';
+      : 'border-white/10 bg-[#101010] shadow-[0_-12px_32px_rgba(0,0,0,0.38)]';
   const [step, setStep] = useState<Step>(1);
   const bookingStartedRef = useRef(false);
   const lastTrackedStepRef = useRef<number | null>(null);
@@ -1842,7 +1842,7 @@ export function BookingDrawerCanonical({
         <DrawerContent
           data-booking-theme={appearance}
           data-booking-color-scheme={colorScheme}
-          className={`mx-auto flex h-[min(90svh,48rem)] max-h-[90svh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl sm:h-auto sm:max-h-[92dvh] sm:rounded-t-3xl ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#171717]' : 'border-white/10 bg-[#0E1110] text-zinc-100'}`}
+          className={`mx-auto flex h-[min(90svh,48rem)] max-h-[90svh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl sm:h-auto sm:max-h-[92dvh] sm:rounded-t-3xl ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#171717]' : 'border-white/10 bg-[#101010] text-zinc-100'}`}
         >
           {appearance === 'agenda' && (
             <style>{`
@@ -1864,8 +1864,8 @@ export function BookingDrawerCanonical({
             [data-booking-theme="agenda"] [class~="bg-white/[0.055]"] { background-color: #f8f8f6 !important; }
             [data-booking-theme="agenda"] .text-emerald-300,
             [data-booking-theme="agenda"] .text-emerald-100 { color: #33332f !important; }
-            [data-booking-theme="agenda"] [class~="bg-[#0E1110]"] { background-color: #fff !important; }
-            [data-booking-theme="agenda"] [class~="bg-[#0E1110]/95"] { background-color: rgba(255,255,255,.96) !important; }
+            [data-booking-theme="agenda"] [class~="bg-[#101010]"] { background-color: #fff !important; }
+            [data-booking-theme="agenda"] [class~="bg-[#101010]/95"] { background-color: rgba(255,255,255,.96) !important; }
             [data-booking-theme="agenda"] [class~="bg-white/[0.025]"],
             [data-booking-theme="agenda"] [class~="bg-white/[0.02]"],
             [data-booking-theme="agenda"] [class~="bg-white/[0.03]"] { background-color: #f8f8f6 !important; }
@@ -1947,7 +1947,7 @@ export function BookingDrawerCanonical({
             <style>{`
             [data-booking-theme="agenda"][data-booking-color-scheme="dark"] { background: #101013 !important; color: #f4f4f5 !important; border-color: #29292e !important; box-shadow: 0 -18px 60px rgba(0,0,0,.42) !important; }
             [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="bg-white"], [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="bg-[#fff"], [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="bg-[#f"] { background-color: #18181b !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="bg-[#0E1110]"] { background-color: #101013 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="bg-[#101010]"] { background-color: #101013 !important; }
             [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="border-[#"], [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="border-white"] { border-color: #303036 !important; }
             [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-900, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-800, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-700, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-600, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-500, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-400, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="text-[#171"], [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="text-[#292"] { color: #a1a1aa !important; }
             [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-950 { color: #18181b !important; }
@@ -2133,7 +2133,7 @@ export function BookingDrawerCanonical({
                       }}
                       disabled={loadingBookingData || locations.length === 1}
                       required={locations.length > 1}
-                      className="min-h-11 w-full rounded-xl border border-white/10 bg-[#0E1110] px-3 text-sm text-zinc-100 outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:opacity-70"
+                      className="min-h-11 w-full rounded-xl border border-white/10 bg-[#101010] px-3 text-sm text-zinc-100 outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:opacity-70"
                     >
                       {locations.length > 1 && (
                         <option value="">
@@ -3112,7 +3112,7 @@ export function BookingDrawerCanonical({
                               event.target.value as typeof waitlistTimeWindow,
                             )
                           }
-                          className="min-h-10 rounded-lg border border-white/10 bg-[#0E1110] px-3 text-sm text-zinc-100"
+                          className="min-h-10 rounded-lg border border-white/10 bg-[#101010] px-3 text-sm text-zinc-100"
                         >
                           <option value="any">
                             {locale === 'en' ? 'Any time' : 'Qualquer horário'}
@@ -3681,7 +3681,7 @@ export function BookingDrawerCanonical({
         <DialogContent
           showCloseButton={!customerProfileConfirming}
           data-booking-theme={appearance}
-          className={`w-[calc(100%-2rem)] max-w-md gap-5 rounded-3xl border p-5 shadow-[0_30px_100px_rgba(0,0,0,0.28)] sm:p-6 ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#171717]' : 'border-white/10 bg-[#0E1110] text-zinc-100 shadow-[0_30px_100px_rgba(0,0,0,0.72)]'}`}
+          className={`w-[calc(100%-2rem)] max-w-md gap-5 rounded-3xl border p-5 shadow-[0_30px_100px_rgba(0,0,0,0.28)] sm:p-6 ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#171717]' : 'border-white/10 bg-[#101010] text-zinc-100 shadow-[0_30px_100px_rgba(0,0,0,0.72)]'}`}
         >
           <DialogHeader className="pr-7 text-left">
             <div className="mb-1 flex size-12 items-center justify-center rounded-2xl border border-emerald-300/20 bg-emerald-300/[0.09] text-emerald-200">
