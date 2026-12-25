@@ -34,11 +34,11 @@
   --font-sans: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
   --font-heading: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-  --radius-sm: var(--radius-2);
-  --radius-md: var(--radius-3);
-  --radius-lg: var(--radius-4);
-  --radius-xl: var(--radius-5);
-  --radius-2xl: var(--radius-6);
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
   --default-transition-duration: var(--motion-duration-small);
   --default-transition-timing-function: var(--motion-ease-out);
 }
