@@ -408,7 +408,7 @@ export default function MarketplacePage() {
 
   return (
     <main className="min-h-screen bg-zinc-950 text-zinc-50">
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-zinc-950/85 backdrop-blur-2xl">
+      <header className="silentra-glass sticky top-0 z-40 border-b border-white/10">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
           <a
             href="/"
