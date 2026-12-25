@@ -435,7 +435,7 @@ export default function BookingIntegrationsPage() {
 
   if (plan !== 'enterprise') {
     return (
-      <Card className="border-white/10 bg-zinc-950/50">
+      <Card className="border-white/10 bg-[#191919]">
         <CardContent className="p-6 text-sm text-zinc-400">
           {isEnglish
             ? 'External website booking integrations are available on Enterprise.'
@@ -631,7 +631,7 @@ export default function BookingIntegrationsPage() {
           integrations.map((integration) => (
             <Card
               key={integration.id}
-              className="border-white/10 bg-zinc-950/50"
+              className="border-white/10 bg-[#191919]"
             >
               <CardContent className="space-y-3 p-4 sm:p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -870,7 +870,7 @@ export default function BookingIntegrationsPage() {
                   </span>
                 </div>
                 {testResults[integration.id] && (
-                  <div className="rounded-xl border border-white/10 bg-black/20 p-3">
+                  <div className="rounded-xl border border-white/10 bg-[#151515] p-3">
                     <p className="mb-2 text-xs font-semibold text-zinc-200">
                       {isEnglish
                         ? 'Configuration test'
@@ -909,7 +909,7 @@ export default function BookingIntegrationsPage() {
                   </div>
                 )}
                 {eventsFor === integration.id && (
-                  <div className="rounded-xl border border-white/10 bg-black/20 p-3">
+                  <div className="rounded-xl border border-white/10 bg-[#151515] p-3">
                     <h4 className="mb-2 text-xs font-semibold text-zinc-200">
                       {isEnglish ? 'Recent activity' : 'Atividade recente'}
                     </h4>
