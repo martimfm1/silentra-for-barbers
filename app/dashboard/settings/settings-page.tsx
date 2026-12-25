@@ -886,8 +886,8 @@ export default function SettingsPageOrganized() {
                 className={cn(
                   'min-h-11 w-11 shrink-0 rounded-xl px-0 font-semibold transition-all focus-visible:border-emerald-200/70 focus-visible:ring-emerald-300/25 sm:w-auto sm:px-4',
                   dirty
-                    ? 'border border-emerald-200/70 bg-emerald-300 text-zinc-950 shadow-[0_0_0_1px_rgba(110,231,183,0.22),0_10px_28px_rgba(16,185,129,0.20)] hover:-translate-y-0.5 hover:bg-emerald-200 hover:shadow-[0_12px_34px_rgba(16,185,129,0.30)]'
-                    : 'border border-white/10 bg-white/[0.04] text-zinc-400 shadow-none hover:border-white/15 hover:bg-white/[0.06]',
+                    ? 'border border-emerald-300 bg-[#36E6A0] text-[#101010] hover:bg-[#9AF2C7]'
+                    : 'border border-white/10 bg-[#202020] text-zinc-400 shadow-none hover:border-white/15 hover:bg-[#242424]',
                 )}
               >
                 {saving ? (
