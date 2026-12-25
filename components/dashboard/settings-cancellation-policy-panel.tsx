@@ -149,7 +149,7 @@ export function SettingsCancellationPolicyPanel() {
                 key={preset}
                 type="button"
                 onClick={() => updateHours(preset)}
-                className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${active ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-100' : 'border-white/10 bg-white/[0.03] text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-200'}`}
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${active ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-100' : 'border-white/10 bg-[#202020] text-zinc-400 hover:bg-[#292929] hover:text-zinc-200'}`}
                 aria-pressed={active}
               >
                 {active ? (
