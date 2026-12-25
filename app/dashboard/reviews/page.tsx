@@ -307,7 +307,7 @@ export default function ReviewsDashboardPage() {
         aria-label={copy.reputation}
         className="grid gap-4 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.35fr)]"
       >
-        <Card className="dashboard-card relative overflow-hidden border-emerald-400/15 bg-[radial-gradient(ellipse_at_top_right,rgba(16,185,129,0.12),transparent_58%)]">
+        <Card className="dashboard-card relative overflow-hidden border-emerald-400/15 bg-[#191919]">
           <CardContent className="flex h-full flex-col justify-between gap-6 p-5 sm:p-6">
             <div className="flex items-center gap-2 text-sm font-medium text-zinc-300">
               <span className="grid size-9 place-items-center rounded-xl border border-amber-400/15 bg-amber-400/10 text-amber-300">
