@@ -72,6 +72,13 @@ const clientsPage = read('app/dashboard/clientes/page.tsx');
 const servicesPage = read('app/dashboard/servicos/page.tsx');
 const teamInviteAcceptPage = read('app/dashboard/settings/team-access/accept/page.tsx');
 const qrCodePage = read('app/dashboard/qr-code/page.tsx');
+const dashboardHomePage = read('app/dashboard/page.tsx');
+const dashboardTeamPage = read('app/dashboard/equipa/page.tsx');
+const publicCheckinPage = read('app/check-in/[token]/page.tsx');
+const emailConfirmedPage = read('app/email-confirmed/page.tsx');
+const platformStatusPage = read('app/status/page.tsx');
+const publicSalesPage = read('app/barbershops/[slug]/vendas/page.tsx');
+const publicLoyaltyLandingPage = read('app/barbershops/[slug]/loyalty/page.tsx');
 const customerBookingPreferences = read('components/customer-portal/booking-preferences.tsx');
 const customerCommunicationPreferences = read('components/customer-portal/communication-preferences.tsx');
 const customerExperiencePanel = read('components/customer-portal/customer-experience-panel.tsx');
@@ -152,8 +159,10 @@ for (const [name, source] of [
   ['review form', publicReviewForm],
   ['loyalty store', loyaltyStore],
 ]) {
+  // Functional dialog scrims remain dark; they are not content surfaces.
+  const sourceWithoutModalScrims = source.replaceAll('bg-black/70', '').replaceAll('bg-black/80', '');
   assert.doesNotMatch(
-    source,
+    sourceWithoutModalScrims,
     new RegExp('glassmorphism|backdrop-blur|bg-zinc-950/|bg-zinc-900/|bg-white/|bg-black/|text-zinc-500|text-zinc-600|text-zinc-700', 'iu'),
     `${name} must use solid surfaces and readable secondary text`,
   );
@@ -162,6 +171,16 @@ assert.doesNotMatch(publicBarbershopPage, /glassmorphism|bg-white\/|bg-black\/|t
 assert.doesNotMatch(publicReviewsPage, /glassmorphism|backdrop-blur|bg-white\/|text-zinc-500|text-zinc-600|text-zinc-700/);
 assert.doesNotMatch(publicReviewForm, /bg-gradient|bg-black\//);
 assert.doesNotMatch(loyaltyStore, /bg-gradient|glassmorphism|backdrop-blur/);
+assert.doesNotMatch(dashboardHomePage, /glassmorphism/);
+assert.doesNotMatch(dashboardHomePage, /bg-zinc-50 px-5 py-3 text-sm font-semibold text-zinc-950/);
+assert.ok(dashboardHomePage.includes('bg-[#36E6A0]'));
+assert.doesNotMatch(dashboardTeamPage, /bg-zinc-950/);
+assert.doesNotMatch(publicCheckinPage, /bg-zinc-950|bg-white\/|bg-black\/|text-zinc-500|glassmorphism|backdrop-blur/);
+assert.doesNotMatch(emailConfirmedPage, /StarfieldBackground|glassmorphism|bg-white\b/);
+assert.ok(platformStatusPage.includes('bg-[#101010]'));
+assert.doesNotMatch(publicSalesPage, /bg-gradient|radial-gradient|glassmorphism|bg-zinc-950|bg-white\/|bg-white\b|text-zinc-500/);
+assert.doesNotMatch(publicLoyaltyLandingPage, /bg-zinc-950|text-zinc-500/);
+
 assert.ok(proBookingPage.includes("bg-white text-[#171717]"), 'The explicitly selectable light booking theme must remain available.');
 assert.ok(proBookingPage.includes("bg-[#101010]"), 'The dark booking theme must use the charcoal canvas.');
 assert.ok(proBookingPage.includes("background: #191919 !important;"));
@@ -194,7 +213,7 @@ for (const [name, source] of [
   ['customer bookings', customerBookingsPage],
 ]) {
   // A black translucent layer is allowed only as the functional modal scrim.
-  const sourceWithoutModalScrim = source.replaceAll('bg-black/70', '');
+  const sourceWithoutModalScrim = source.replaceAll('bg-black/70', '').replaceAll('bg-black/80', '');
   assert.doesNotMatch(
     sourceWithoutModalScrim,
     /glassmorphism|backdrop-blur|bg-gradient|bg-zinc-950|bg-zinc-900\/|bg-white\/|bg-black\/|text-zinc-500|text-zinc-600|text-zinc-700/,

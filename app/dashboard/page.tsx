@@ -1147,7 +1147,7 @@ export default function DashboardPage() {
                       {t('dashboard.setupNextStep')}
                     </p>
                     <div
-                      className="mt-4 h-1.5 max-w-md overflow-hidden rounded-full bg-white/10"
+                      className="mt-4 h-1.5 max-w-md overflow-hidden rounded-full bg-[#292929]"
                       role="progressbar"
                       aria-valuenow={setupCompleted}
                       aria-valuemin={0}
@@ -1166,7 +1166,7 @@ export default function DashboardPage() {
                   <div className="flex shrink-0 flex-col gap-2 sm:items-end">
                     <Link
                       href={nextSetupStep.href}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-50 px-5 py-3 text-sm font-semibold text-zinc-950 transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#36E6A0] px-5 py-3 text-sm font-semibold text-[#101010] transition-colors hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36E6A0]"
                     >
                       {nextSetupStep.label}
                       <ArrowRight className="size-4" aria-hidden="true" />
@@ -1450,7 +1450,7 @@ export default function DashboardPage() {
                   </div>
                   <Link
                     href="/dashboard/agenda"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 py-2.5 text-sm font-medium text-zinc-200 transition hover:border-white/20 hover:bg-white/10"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 py-2.5 text-sm font-medium text-zinc-200 transition hover:border-white/20 hover:bg-[#292929]"
                   >
                     {t('dashboard.viewAgenda')}{' '}
                     <ChevronRight className="size-4" aria-hidden="true" />
@@ -1486,10 +1486,10 @@ export default function DashboardPage() {
                         >
                           <CardHeader className="flex flex-row items-center justify-between p-4 space-y-0">
                             <div className="space-y-2">
-                              <Skeleton className="h-3 w-24 bg-white/10" />
-                              <Skeleton className="h-7 w-16 bg-white/10" />
+                              <Skeleton className="h-3 w-24 bg-[#292929]" />
+                              <Skeleton className="h-7 w-16 bg-[#292929]" />
                             </div>
-                            <Skeleton className="size-10 rounded-full bg-white/10" />
+                            <Skeleton className="size-10 rounded-full bg-[#292929]" />
                           </CardHeader>
                         </Card>
                       ))
@@ -1501,7 +1501,7 @@ export default function DashboardPage() {
                         >
                           <Card
                             className={cn(
-                              'glassmorphism cursor-pointer border border-white/10 bg-[#202020] transition-all duration-200',
+                              'cursor-pointer border border-white/10 bg-[#202020] transition-colors duration-200',
                               cardHoverVariants[metric.variant],
                             )}
                           >
@@ -1707,7 +1707,7 @@ export default function DashboardPage() {
                         {[...Array(3)].map((_, i) => (
                           <Skeleton
                             key={i}
-                            className="h-16 w-full bg-white/10"
+                            className="h-16 w-full bg-[#292929]"
                           />
                         ))}
                       </div>

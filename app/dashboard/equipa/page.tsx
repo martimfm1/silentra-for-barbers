@@ -567,7 +567,7 @@ export default function EquipaPage() {
               open={!!editingProfessional && hasCurrentProfessionals}
               onOpenChange={(open) => !open && setEditingProfessional(null)}
             >
-              <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto border-white/10 bg-zinc-950 text-white sm:max-w-[425px]">
+              <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto border-white/10 bg-[#191919] text-white sm:max-w-[425px]">
                 <DialogHeader>
                   <DialogTitle>{t('teamPage.editBarber')}</DialogTitle>
                 </DialogHeader>

@@ -148,8 +148,8 @@ export default function WalkInCheckInPage({
   }
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-zinc-950 px-4 py-10 text-zinc-100">
-      <section className="w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.04] p-6 shadow-2xl shadow-black/30 sm:p-8">
+    <main className="flex min-h-dvh items-center justify-center bg-[#101010] px-4 py-10 text-zinc-100">
+      <section className="w-full max-w-md rounded-3xl border border-white/10 bg-[#191919] p-6 shadow-none sm:p-8">
         <div className="mb-6 flex size-12 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">
           <Scissors className="size-5" aria-hidden="true" />
         </div>
@@ -171,8 +171,8 @@ export default function WalkInCheckInPage({
                 {data?.barbershopName}
               </p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-black/20 p-5">
-              <p className="text-xs uppercase tracking-[0.18em] text-zinc-500">
+            <div className="rounded-2xl border border-white/10 bg-[#151515] p-5">
+              <p className="text-xs uppercase tracking-[0.18em] text-zinc-400">
                 {isEnglish ? 'Your reference' : 'A tua referência'}
               </p>
               <p className="mt-2 text-3xl font-semibold tracking-widest">
@@ -331,7 +331,7 @@ export default function WalkInCheckInPage({
                       ? 'Join the queue'
                       : 'Entrar na fila'}
                 </button>
-                <p className="text-center text-xs leading-5 text-zinc-500">
+                <p className="text-center text-xs leading-5 text-zinc-400">
                   {isEnglish
                     ? 'Your details are only used to manage this walk-in visit.'
                     : 'Os teus dados são usados apenas para gerir este atendimento presencial.'}
