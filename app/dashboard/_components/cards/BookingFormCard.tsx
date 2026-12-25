@@ -433,14 +433,10 @@ export function BookingForm({
   };
 
   return (
-    <div className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-2xl bg-zinc-950/95 sm:h-auto">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-[radial-gradient(ellipse_at_top_left,rgba(16,185,129,0.13),transparent_68%)]"
-      />
-      <header className="relative flex shrink-0 items-start justify-between gap-4 border-b border-white/[0.07] bg-white/[0.012] px-4 pb-5 pt-[calc(1rem+env(safe-area-inset-top))] sm:px-6 sm:pb-6 sm:pt-5">
+    <div className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-2xl bg-[#101010] sm:h-auto">
+      <header className="relative flex shrink-0 items-start justify-between gap-4 border-b border-white/[0.07] bg-[#101010] px-4 pb-5 pt-[calc(1rem+env(safe-area-inset-top))] sm:px-6 sm:pb-6 sm:pt-5">
         <div className="flex min-w-0 items-start gap-3">
-          <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.09] text-emerald-300 shadow-[0_8px_30px_rgba(16,185,129,0.08)]">
+          <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.09] text-emerald-300 ">
             <Plus className="size-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
@@ -462,7 +458,7 @@ export function BookingForm({
                 ? 'Close booking form'
                 : 'Fechar formulário de marcação'
             }
-            className="size-11 shrink-0 rounded-xl border border-white/10 bg-white/[0.035] text-zinc-300 hover:bg-white/[0.08] hover:text-white"
+            className="size-11 shrink-0 rounded-xl border border-white/10 bg-[#202020] text-zinc-300 hover:bg-[#292929] hover:text-white"
           >
             <X className="size-5" aria-hidden="true" />
           </Button>
@@ -475,7 +471,7 @@ export function BookingForm({
       >
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4 sm:space-y-5 sm:px-6 sm:py-6">
           <section
-            className="rounded-2xl border border-white/[0.08] bg-gradient-to-br from-white/[0.045] to-white/[0.015] p-3.5 shadow-inner shadow-black/10 sm:p-5"
+            className="rounded-2xl border border-white/[0.08] bg-[#191919] p-3.5  sm:p-5"
             aria-labelledby="booking-client-section"
           >
             <div className="mb-4 flex items-center gap-3 border-b border-white/[0.06] pb-3.5">
@@ -633,7 +629,7 @@ export function BookingForm({
                         ? 'Clear selected customer'
                         : 'Limpar cliente selecionado'
                     }
-                    className="absolute right-2 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-white/[0.07] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                    className="absolute right-2 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-[#292929] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                   >
                     <X className="size-4" aria-hidden="true" />
                   </button>
@@ -681,12 +677,12 @@ export function BookingForm({
                         className={cn(
                           'flex min-h-12 w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400',
                           activeClientIndex === index
-                            ? 'bg-white/[0.09]'
-                            : 'hover:bg-white/[0.06]',
+                            ? 'bg-[#292929]'
+                            : 'hover:bg-[#242424]',
                         )}
                       >
                         <span className="flex min-w-0 items-center gap-2.5">
-                          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-xs font-semibold text-zinc-300">
+                          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#242424] text-xs font-semibold text-zinc-300">
                             {client.name_complete
                               .trim()
                               .slice(0, 1)
@@ -716,7 +712,7 @@ export function BookingForm({
               matchingClients.length === 0 ? (
                 <p
                   role="status"
-                  className="rounded-xl border border-white/[0.07] bg-black/20 px-3 py-2.5 text-xs text-zinc-500"
+                  className="rounded-xl border border-white/[0.07] bg-[#202020] px-3 py-2.5 text-xs text-zinc-500"
                 >
                   {t('bookingForm.noCustomerFound')}{' '}
                   {locale === 'en'
@@ -747,7 +743,7 @@ export function BookingForm({
                   onChange={(event) =>
                     updateCustomer('name_complete', event.target.value)
                   }
-                  className="min-h-12 w-full min-w-0 rounded-xl border border-white/10 bg-white/[0.035] px-3.5 text-base text-white outline-none transition focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08] placeholder:text-zinc-600"
+                  className="min-h-12 w-full min-w-0 rounded-xl border border-white/10 bg-[#202020] px-3.5 text-base text-white outline-none transition focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08] placeholder:text-zinc-600"
                 />
               </div>
               <div className="grid min-w-0 gap-1.5">
@@ -771,7 +767,7 @@ export function BookingForm({
                   onChange={(event) =>
                     updateCustomer('num_phone', event.target.value)
                   }
-                  className="min-h-12 w-full min-w-0 rounded-xl border border-white/10 bg-white/[0.035] px-3.5 text-base text-white outline-none transition focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08] placeholder:text-zinc-600"
+                  className="min-h-12 w-full min-w-0 rounded-xl border border-white/10 bg-[#202020] px-3.5 text-base text-white outline-none transition focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08] placeholder:text-zinc-600"
                 />
               </div>
             </div>
@@ -797,7 +793,7 @@ export function BookingForm({
                 }
                 placeholder={t('bookingForm.emailPlaceholder')}
                 aria-describedby="booking-email-help"
-                className="min-h-12 w-full min-w-0 rounded-xl border border-white/10 bg-white/[0.035] px-3.5 text-base text-white outline-none transition focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08] placeholder:text-zinc-600"
+                className="min-h-12 w-full min-w-0 rounded-xl border border-white/10 bg-[#202020] px-3.5 text-base text-white outline-none transition focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08] placeholder:text-zinc-600"
               />
               <p
                 id="booking-email-help"
@@ -807,8 +803,8 @@ export function BookingForm({
               </p>
             </div>
 
-            <details className="group mt-3 rounded-xl border border-white/[0.06] bg-black/15 px-3.5 py-3">
-              <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-3 text-xs font-medium text-zinc-400 marker:hidden">
+            <details className="group mt-3 rounded-xl border border-white/[0.06] bg-[#202020] px-3.5 py-3">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-xs font-medium text-zinc-400 marker:hidden">
                 <span>
                   {locale === 'en'
                     ? 'Customer details (optional)'
@@ -837,14 +833,14 @@ export function BookingForm({
                   onChange={(event) =>
                     updateCustomer('birth_date', event.target.value)
                   }
-                  className="color-scheme-dark min-h-12 w-full rounded-xl border border-white/10 bg-white/[0.035] px-3.5 text-base text-white outline-none focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08]"
+                  className="color-scheme-dark min-h-12 w-full rounded-xl border border-white/10 bg-[#202020] px-3.5 text-base text-white outline-none focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08]"
                 />
               </div>
             </details>
           </section>
 
           <section
-            className="rounded-2xl border border-white/[0.08] bg-gradient-to-br from-white/[0.045] to-white/[0.015] p-3.5 shadow-inner shadow-black/10 sm:p-5"
+            className="rounded-2xl border border-white/[0.08] bg-[#191919] p-3.5  sm:p-5"
             aria-labelledby="booking-service-section"
           >
             <div className="mb-4 flex items-center gap-3 border-b border-white/[0.06] pb-3.5">
@@ -1072,7 +1068,7 @@ export function BookingForm({
           </section>
 
           <section
-            className="rounded-2xl border border-white/[0.08] bg-gradient-to-br from-white/[0.045] to-white/[0.015] p-3.5 shadow-inner shadow-black/10 sm:p-5"
+            className="rounded-2xl border border-white/[0.08] bg-[#191919] p-3.5  sm:p-5"
             aria-labelledby="booking-time-section"
           >
             <div className="mb-4 flex items-center gap-3 border-b border-white/[0.06] pb-3.5">
@@ -1127,7 +1123,7 @@ export function BookingForm({
                       type="button"
                       onClick={() => setCalendarExpanded((value) => !value)}
                       aria-expanded={calendarExpanded}
-                      className="min-h-9 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-xs font-semibold text-emerald-200 hover:bg-white/[0.08]"
+                      className="min-h-11 rounded-lg border border-white/10 bg-[#202020] px-3 text-xs font-semibold text-emerald-200 hover:bg-[#292929]"
                     >
                       {calendarExpanded
                         ? locale === 'en'
@@ -1184,7 +1180,7 @@ export function BookingForm({
                               ? 'border-emerald-400/40 bg-emerald-400/[0.09] text-white'
                               : isDayOff || isFullyBooked
                                 ? 'border-rose-400/25 bg-rose-400/[0.055] text-rose-200/80 opacity-80'
-                                : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-white/20',
+                                : 'border-white/10 bg-[#202020] text-zinc-200 hover:border-white/20',
                           )}
                         >
                           <span className="block truncate whitespace-nowrap text-[9px] leading-3 font-semibold tracking-tight text-zinc-500">
@@ -1247,7 +1243,7 @@ export function BookingForm({
                         onClick={() =>
                           setAvailabilityRetryKey((current) => current + 1)
                         }
-                        className="min-h-9 shrink-0 rounded-lg border border-rose-300/20 px-3 text-xs font-semibold text-rose-100 hover:bg-rose-300/[0.08]"
+                        className="min-h-11 shrink-0 rounded-lg border border-rose-300/20 px-3 text-xs font-semibold text-rose-100 hover:bg-rose-300/[0.08]"
                       >
                         {locale === 'en' ? 'Try again' : 'Tentar novamente'}
                       </button>
@@ -1255,7 +1251,7 @@ export function BookingForm({
                   ) : null}
 
                   {availabilityLoading ? (
-                    <div className="flex min-h-24 items-center justify-center gap-2 rounded-xl border border-white/[0.07] bg-black/15 text-xs text-zinc-500">
+                    <div className="flex min-h-24 items-center justify-center gap-2 rounded-xl border border-white/[0.07] bg-[#202020] text-xs text-zinc-500">
                       <Spinner className="size-4" />
                       {locale === 'en'
                         ? 'Checking bookings and working hours…'
@@ -1292,7 +1288,7 @@ export function BookingForm({
                         </div>
                       </div>
 
-                      <div className="rounded-xl border border-white/[0.07] bg-black/15 px-3 py-2.5">
+                      <div className="rounded-xl border border-white/[0.07] bg-[#202020] px-3 py-2.5">
                         <p className="text-[11px] leading-5 text-zinc-400">
                           <span className="font-semibold text-zinc-300">
                             {locale === 'en'
@@ -1386,12 +1382,12 @@ export function BookingForm({
                                     isSelected
                                       ? 'border-emerald-400/45 bg-emerald-400/[0.11] text-emerald-100'
                                       : isAvailable
-                                        ? 'border-white/10 bg-white/[0.025] text-zinc-100 hover:border-emerald-400/30 hover:bg-emerald-400/[0.04]'
+                                        ? 'border-white/10 bg-[#202020] text-zinc-100 hover:border-emerald-400/30 hover:bg-[#48E8AA]/[0.04]'
                                         : slot.status === 'booked'
                                           ? 'border-amber-400/20 bg-amber-400/[0.045] text-amber-100/80'
                                           : slot.status === 'blocked'
                                             ? 'border-rose-400/20 bg-rose-400/[0.045] text-rose-100/80'
-                                            : 'border-white/[0.07] bg-white/[0.015] text-zinc-500 opacity-80',
+                                            : 'border-white/[0.07] bg-[#202020] text-zinc-500 opacity-80',
                                   )}
                                 >
                                   <span className="flex items-center justify-between gap-1">
@@ -1419,7 +1415,7 @@ export function BookingForm({
                           </div>
                         </div>
                       ) : (
-                        <div className="rounded-xl border border-white/[0.07] bg-black/15 px-3 py-4 text-center text-xs text-zinc-500">
+                        <div className="rounded-xl border border-white/[0.07] bg-[#202020] px-3 py-4 text-center text-xs text-zinc-500">
                           {locale === 'en'
                             ? 'No selectable times fit this service on this day.'
                             : 'Não existem horários compatíveis com este serviço neste dia.'}
@@ -1446,7 +1442,7 @@ export function BookingForm({
               ) : null}
             </div>
 
-            <div className="mt-4 grid min-w-0 grid-cols-1 gap-3 rounded-xl border border-white/[0.07] bg-black/15 p-3 sm:grid-cols-2">
+            <div className="mt-4 grid min-w-0 grid-cols-1 gap-3 rounded-xl border border-white/[0.07] bg-[#202020] p-3 sm:grid-cols-2">
               <div className="grid min-w-0 gap-1.5">
                 <label
                   htmlFor="booking-recurrence"
@@ -1526,7 +1522,7 @@ export function BookingForm({
           </section>
         </div>
 
-        <footer className="relative z-[1] flex shrink-0 flex-col gap-3 border-t border-white/[0.08] bg-zinc-950/95 px-4 pb-[calc(0.875rem+env(safe-area-inset-bottom))] pt-3.5 backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
+        <footer className="relative z-[1] flex shrink-0 flex-col gap-3 border-t border-white/[0.08] bg-[#101010] px-4 pb-[calc(0.875rem+env(safe-area-inset-bottom))] pt-3.5  sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
           <div
             className="min-w-0 text-xs leading-5 text-zinc-500"
             aria-live="polite"
@@ -1558,7 +1554,7 @@ export function BookingForm({
               availabilityLoading ||
               availabilityError
             }
-            className="silentra-action-primary min-h-12 w-full shrink-0 rounded-xl bg-emerald-500 px-6 text-sm font-semibold text-zinc-950 shadow-[0_10px_28px_rgba(16,185,129,0.18)] transition hover:bg-emerald-400 hover:shadow-[0_12px_32px_rgba(16,185,129,0.24)] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:min-w-48"
+            className="silentra-action-primary min-h-12 w-full shrink-0 rounded-xl bg-[#36E6A0] px-6 text-sm font-semibold text-[#101010]  transition hover:bg-[#48E8AA]  disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:min-w-48"
           >
             {loading ? (
               <Spinner className="mr-2" />
