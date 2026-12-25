@@ -273,7 +273,7 @@ assert.match(sidebar, /directionTolerance = 7/);
 assert.match(sidebar, /window\.requestAnimationFrame/);
 assert.match(
   sidebar,
-  /document\.addEventListener\(\s*'scroll',\s*handleScroll,\s*\{\s*passive:\s*true,\s*capture:\s*true\s*\}\s*\)/,
+  /document\.addEventListener\(\s*'scroll',\s*handleScroll,\s*\{\s*passive:\s*true,\s*capture:\s*true,?\s*\}\s*\)/,
 );
 assert.match(sidebar, /setIsCompact\(false\)/);
 assert.match(sidebar, /moreTriggerRef\.current\?\.focus\(\)/);
