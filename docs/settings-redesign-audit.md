@@ -182,3 +182,6 @@ No schema changes are planned for the visual/navigation work. Table-level and RL
 - Kept the existing plan gates, billing destination, account-security surface, confirmation/CAPTCHA flow, API calls and settings save orchestration.
 - No React Bits Pro registry dependency was added; the layout uses the repository's existing shadcn primitives and the supplied design reference.
 - Validation still required on the updated commit: QA contract, typecheck, lint, build and preview.
+
+
+- Preserved direct settings deep links by switching to the appropriate tab after the settings data has loaded, then expanding the relevant details and scrolling to the target.

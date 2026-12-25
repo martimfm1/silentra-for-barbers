@@ -354,21 +354,28 @@ export default function SettingsPageOrganized() {
               : 'workspace';
     setActiveSettingsTab(nextTab);
 
-    window.setTimeout(() => {
+    window.requestAnimationFrame(() => {
       const target = document.getElementById(targetId);
+      if (!target) return;
       let ancestor: HTMLElement | null = target;
       while (ancestor) {
         if (ancestor instanceof HTMLDetailsElement) ancestor.open = true;
         ancestor = ancestor.parentElement;
       }
-      target?.scrollIntoView({
+      target.scrollIntoView({
         behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
           ? 'auto'
           : 'smooth',
         block: 'start',
       });
-    }, 0);
+    });
   }, []);
+
+  useEffect(() => {
+    if (loading || planLoading) return;
+    const targetId = window.location.hash.slice(1);
+    if (targetId) handleSettingsSearchNavigate(targetId);
+  }, [loading, planLoading, handleSettingsSearchNavigate]);
 
   const dashboardCustomizationDirty =
     initialDashboardConfig !== null &&
