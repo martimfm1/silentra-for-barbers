@@ -567,10 +567,10 @@ input[type='datetime-local']::-webkit-calendar-picker-indicator {
   background: var(--surface-subtle);
 }
 .glassmorphism {
-  border: 1px solid var(--border-subtle) !important;
-  background: rgb(255 255 255 / 0.012) !important;
-  backdrop-filter: blur(18px) !important;
-  -webkit-backdrop-filter: blur(18px) !important;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .silentra-surface-raised {
@@ -582,7 +582,8 @@ input[type='datetime-local']::-webkit-calendar-picker-indicator {
   border: 1px solid var(--border-strong);
   background: var(--surface-floating);
   box-shadow: 0 24px 65px rgb(0 0 0 / 0.28);
-  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .silentra-section {
   border-top: 1px solid rgb(255 255 255 / 0.08);
