@@ -2898,7 +2898,7 @@ export default function POSPage() {
                                   )}
                                 </p>
                               </div>
-                              <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs">
+                              <span className="shrink-0 rounded-full border border-white/10 bg-[#202020] px-2.5 py-1 text-xs">
                                 {locale === 'pt' ? 'Fechada' : 'Closed'}
                               </span>
                             </div>
@@ -3721,7 +3721,7 @@ export default function POSPage() {
                               {money(transaction.total, locale)}
                             </p>
                           </div>
-                          <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs capitalize">
+                          <span className="shrink-0 rounded-full border border-white/10 bg-[#202020] px-2.5 py-1 text-xs capitalize">
                             {transaction.status === 'completed'
                               ? t('posPage.transactionStatus.completed')
                               : transaction.status === 'refunded'
@@ -3901,7 +3901,7 @@ export default function POSPage() {
                               {money(transaction.total, locale)}
                             </td>
                             <td className="px-3 py-4">
-                              <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs capitalize">
+                              <span className="rounded-full border border-white/10 bg-[#202020] px-2.5 py-1 text-xs capitalize">
                                 {transaction.status === 'completed'
                                   ? t('posPage.transactionStatus.completed')
                                   : transaction.status === 'refunded'

@@ -644,7 +644,7 @@ export default function POSStorePage() {
 
   if (!allowed) {
     return (
-      <div className="min-h-screen bg-zinc-950 px-4 py-16 text-zinc-100">
+      <div className="min-h-screen bg-[#101010] px-4 py-16 text-zinc-100">
         <Card>
           <CardContent className="py-16 text-center">
             <Package className="mx-auto size-8 text-emerald-400" />
@@ -655,7 +655,7 @@ export default function POSStorePage() {
                 'Enterprise store',
               )}
             </h1>
-            <p className="mt-2 text-zinc-500">
+            <p className="mt-2 text-zinc-400">
               {localizedText(
                 activeLocale,
                 'A loja e o POS fazem parte do módulo Enterprise.',
@@ -674,13 +674,13 @@ export default function POSStorePage() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950 px-4 py-8 text-zinc-100 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#101010] px-4 py-8 text-zinc-100 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-7">
         <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <Link
               href="/dashboard/pos"
-              className="inline-flex items-center gap-2 text-sm text-zinc-500 hover:text-zinc-100"
+              className="inline-flex items-center gap-2 text-sm text-zinc-400 hover:text-zinc-100"
             >
               <ArrowLeft className="size-4" />
               {localizedText(activeLocale, 'Voltar ao POS', 'Back to POS')}
@@ -702,7 +702,7 @@ export default function POSStorePage() {
                 </h1>
               </div>
             </div>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-500">
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">
               {localizedText(
                 activeLocale,
                 'Gere anúncios, stock e encomendas num fluxo de marketplace. A experiência pública usa o mesmo catálogo e stock do POS.',
@@ -719,7 +719,7 @@ export default function POSStorePage() {
                   onChange={(event) =>
                     setSelectedLocationId(event.target.value)
                   }
-                  className="min-h-11 rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white"
+                  className="min-h-11 rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-white"
                 >
                   <option value="">
                     {localizedText(
@@ -791,16 +791,16 @@ export default function POSStorePage() {
           ].map((metric) => (
             <Card
               key={metric.label}
-              className="border-white/10 bg-white/[0.025]"
+              className="border-white/10 bg-[#191919]"
             >
               <CardContent className="p-5">
-                <p className="text-[11px] uppercase tracking-[0.16em] text-zinc-600">
+                <p className="text-[11px] uppercase tracking-[0.16em] text-zinc-400">
                   {metric.label}
                 </p>
                 <p className="mt-2 text-2xl font-semibold text-white">
                   {metric.value}
                 </p>
-                <p className="mt-1 text-xs text-zinc-500">{metric.note}</p>
+                <p className="mt-1 text-xs text-zinc-400">{metric.note}</p>
               </CardContent>
             </Card>
           ))}
@@ -810,14 +810,14 @@ export default function POSStorePage() {
           <button
             type="button"
             onClick={() => setTab('products')}
-            className={`min-h-11 border-b-2 px-2 text-sm font-semibold ${tab === 'products' ? 'border-emerald-400 text-white' : 'border-transparent text-zinc-500 hover:text-zinc-300'}`}
+            className={`min-h-11 border-b-2 px-2 text-sm font-semibold ${tab === 'products' ? 'border-emerald-400 text-white' : 'border-transparent text-zinc-400 hover:text-zinc-300'}`}
           >
             {localizedText(activeLocale, 'Produtos', 'Products')}
           </button>
           <button
             type="button"
             onClick={() => setTab('orders')}
-            className={`min-h-11 border-b-2 px-2 text-sm font-semibold ${tab === 'orders' ? 'border-emerald-400 text-white' : 'border-transparent text-zinc-500 hover:text-zinc-300'}`}
+            className={`min-h-11 border-b-2 px-2 text-sm font-semibold ${tab === 'orders' ? 'border-emerald-400 text-white' : 'border-transparent text-zinc-400 hover:text-zinc-300'}`}
           >
             {localizedText(activeLocale, 'Encomendas', 'Orders')}
             {pendingOrders > 0 ? ` · ${pendingOrders}` : ''}
@@ -829,7 +829,7 @@ export default function POSStorePage() {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <label className="relative block max-w-xl flex-1">
                 <Search
-                  className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600"
+                  className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400"
                   aria-hidden="true"
                 />
                 <Input
@@ -840,7 +840,7 @@ export default function POSStorePage() {
                     'Pesquisar produto, categoria ou SKU...',
                     'Search product, category or SKU...',
                   )}
-                  className="h-11 border-white/10 bg-white/[0.03] pl-9"
+                  className="h-11 border-white/10 bg-[#202020] pl-9"
                   aria-label={localizedText(
                     activeLocale,
                     'Pesquisar produtos',
@@ -851,7 +851,7 @@ export default function POSStorePage() {
               <button
                 type="button"
                 onClick={() => setShowInactive((value) => !value)}
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 px-3 text-sm text-zinc-400 hover:bg-white/[0.04]"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 px-3 text-sm text-zinc-400 hover:bg-[#202020]"
               >
                 {showInactive ? (
                   <EyeOff className="size-4" />
@@ -874,8 +874,8 @@ export default function POSStorePage() {
             {filteredProducts.length === 0 ? (
               <Card>
                 <CardContent className="py-16 text-center">
-                  <Boxes className="mx-auto size-8 text-zinc-700" />
-                  <p className="mt-4 text-sm text-zinc-500">
+                  <Boxes className="mx-auto size-8 text-zinc-400" />
+                  <p className="mt-4 text-sm text-zinc-400">
                     {localizedText(
                       activeLocale,
                       'Não existem produtos neste filtro.',
@@ -889,9 +889,9 @@ export default function POSStorePage() {
                 {filteredProducts.map((item) => (
                   <Card
                     key={item.id}
-                    className="group overflow-hidden border-white/10 bg-white/[0.025]"
+                    className="group overflow-hidden border-white/10 bg-[#191919]"
                   >
-                    <div className="relative aspect-square overflow-hidden bg-white/[0.02]">
+                    <div className="relative aspect-square overflow-hidden bg-[#202020]">
                       {item.image_url ? (
                         <div
                           className="absolute inset-0 bg-cover bg-center transition duration-300 ease-out group-hover:scale-105"
@@ -901,7 +901,7 @@ export default function POSStorePage() {
                         />
                       ) : (
                         <div className="absolute inset-0 flex items-center justify-center">
-                          <ImagePlus className="size-8 text-zinc-700" />
+                          <ImagePlus className="size-8 text-zinc-400" />
                         </div>
                       )}
                       <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
@@ -928,21 +928,21 @@ export default function POSStorePage() {
                           </span>
                         )}
                       </div>
-                      <div className="absolute bottom-3 left-3 rounded-full border border-white/10 bg-zinc-950/80 px-2.5 py-1 text-[10px] text-zinc-300 backdrop-blur">
+                      <div className="absolute bottom-3 left-3 rounded-full border border-white/10 bg-[#101010]/80 px-2.5 py-1 text-[10px] text-zinc-300 ">
                         {item.stock_quantity}{' '}
                         {localizedText(activeLocale, 'em stock', 'in stock')}
                       </div>
                     </div>
                     <CardContent className="space-y-4 p-4">
                       <div className="min-w-0">
-                        <p className="text-[10px] uppercase tracking-[0.14em] text-zinc-600">
+                        <p className="text-[10px] uppercase tracking-[0.14em] text-zinc-400">
                           {item.category ||
                             localizedText(activeLocale, 'Produto', 'Product')}
                         </p>
                         <h2 className="mt-1 truncate font-semibold text-white">
                           {item.name}
                         </h2>
-                        <p className="mt-1 line-clamp-2 min-h-10 text-xs leading-5 text-zinc-500">
+                        <p className="mt-1 line-clamp-2 min-h-10 text-xs leading-5 text-zinc-400">
                           {item.description ||
                             localizedText(
                               activeLocale,
@@ -957,7 +957,7 @@ export default function POSStorePage() {
                             {money(item.unit_price, activeLocale)}
                           </p>
                           {item.compare_at_price != null && (
-                            <p className="text-[11px] text-zinc-600 line-through">
+                            <p className="text-[11px] text-zinc-400 line-through">
                               {money(item.compare_at_price, activeLocale)}
                             </p>
                           )}
@@ -1008,8 +1008,8 @@ export default function POSStorePage() {
             {orders.length === 0 ? (
               <Card>
                 <CardContent className="py-16 text-center">
-                  <Package className="mx-auto size-8 text-zinc-700" />
-                  <p className="mt-4 text-sm text-zinc-500">
+                  <Package className="mx-auto size-8 text-zinc-400" />
+                  <p className="mt-4 text-sm text-zinc-400">
                     {localizedText(
                       activeLocale,
                       'Ainda não existem encomendas.',
@@ -1025,7 +1025,7 @@ export default function POSStorePage() {
                 return (
                   <Card
                     key={order.id}
-                    className="border-white/10 bg-white/[0.025]"
+                    className="border-white/10 bg-[#191919]"
                   >
                     <CardContent className="p-5 sm:p-6">
                       <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
@@ -1034,17 +1034,17 @@ export default function POSStorePage() {
                             <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-[10px] font-semibold text-emerald-300">
                               {statusLabel(order.status, activeLocale)}
                             </span>
-                            <span className="font-mono text-xs text-zinc-600">
+                            <span className="font-mono text-xs text-zinc-400">
                               #{order.id.slice(0, 8)}
                             </span>
                           </div>
                           <h2 className="mt-2 text-lg font-semibold text-white">
                             {order.customer_name}
                           </h2>
-                          <p className="mt-1 text-xs text-zinc-500">
+                          <p className="mt-1 text-xs text-zinc-400">
                             {order.customer_email} · {order.customer_phone}
                           </p>
-                          <p className="mt-2 text-xs text-zinc-500">
+                          <p className="mt-2 text-xs text-zinc-400">
                             {new Date(order.created_at).toLocaleString(
                               activeLocale === 'en' ? 'en-GB' : 'pt-PT',
                             )}{' '}
@@ -1095,13 +1095,13 @@ export default function POSStorePage() {
                           {order.marketplace_order_items.map((item) => (
                             <div
                               key={item.id}
-                              className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.02] p-3"
+                              className="flex items-center justify-between rounded-xl border border-white/10 bg-[#202020] p-3"
                             >
                               <div>
                                 <p className="text-sm font-medium">
                                   {item.product_name}
                                 </p>
-                                <p className="text-xs text-zinc-500">
+                                <p className="text-xs text-zinc-400">
                                   {item.quantity} ×{' '}
                                   {money(item.unit_price, activeLocale)}
                                 </p>
@@ -1112,14 +1112,14 @@ export default function POSStorePage() {
                             </div>
                           ))}
                         </div>
-                        <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4 lg:min-w-44">
-                          <p className="text-xs text-zinc-500">
+                        <div className="rounded-xl border border-white/10 bg-[#202020] p-4 lg:min-w-44">
+                          <p className="text-xs text-zinc-400">
                             {localizedText(activeLocale, 'Total', 'Total')}
                           </p>
                           <p className="mt-1 text-2xl font-semibold">
                             {money(order.total, activeLocale)}
                           </p>
-                          <div className="mt-3 flex items-center gap-2 text-xs text-zinc-500">
+                          <div className="mt-3 flex items-center gap-2 text-xs text-zinc-400">
                             {order.fulfillment_method === 'delivery' ? (
                               <Truck className="size-4" />
                             ) : (
@@ -1136,7 +1136,7 @@ export default function POSStorePage() {
                         </div>
                       </div>
                       {order.notes && (
-                        <div className="mt-3 rounded-xl border border-white/10 bg-white/[0.02] p-3 text-xs text-zinc-400">
+                        <div className="mt-3 rounded-xl border border-white/10 bg-[#202020] p-3 text-xs text-zinc-400">
                           <strong className="text-zinc-200">
                             {localizedText(activeLocale, 'Nota:', 'Note:')}
                           </strong>{' '}
@@ -1146,7 +1146,7 @@ export default function POSStorePage() {
                       {order.marketplace_order_events &&
                         order.marketplace_order_events.length > 0 && (
                           <div className="mt-5 border-t border-white/10 pt-4">
-                            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-600">
+                            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-400">
                               {localizedText(
                                 activeLocale,
                                 'Histórico',
@@ -1165,7 +1165,7 @@ export default function POSStorePage() {
                                       {event.customer_message ||
                                         `${event.previous_status ? statusLabel(event.previous_status, activeLocale) + ' → ' : ''}${statusLabel(event.new_status, activeLocale)}`}
                                     </span>
-                                    <span className="shrink-0 text-zinc-700">
+                                    <span className="shrink-0 text-zinc-400">
                                       {new Date(
                                         event.created_at,
                                       ).toLocaleString(
@@ -1191,13 +1191,13 @@ export default function POSStorePage() {
           <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
             <button
               type="button"
-              className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+              className="absolute inset-0 bg-black/70"
               onClick={() => !saving && setProductOpen(false)}
               aria-label={localizedText(activeLocale, 'Fechar', 'Close')}
             />
             <form
               onSubmit={saveProduct}
-              className="relative max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-t-3xl border border-white/10 bg-zinc-950 p-5 shadow-2xl sm:rounded-3xl sm:p-7"
+              className="relative max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-t-3xl border border-white/10 bg-[#101010] p-5 shadow-2xl sm:rounded-3xl sm:p-7"
             >
               <div className="flex items-center justify-between gap-3">
                 <div>
@@ -1227,7 +1227,7 @@ export default function POSStorePage() {
                 <button
                   type="button"
                   onClick={() => !saving && setProductOpen(false)}
-                  className="rounded-xl px-3 py-2 text-zinc-500 hover:bg-white/5 hover:text-white"
+                  className="rounded-xl px-3 py-2 text-zinc-400 hover:bg-[#202020] hover:text-white"
                 >
                   {localizedText(activeLocale, 'Fechar', 'Close')}
                 </button>
@@ -1252,7 +1252,7 @@ export default function POSStorePage() {
                         })
                       }
                       disabled={Boolean(editing?.location_id)}
-                      className="min-h-11 rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white disabled:opacity-70"
+                      className="min-h-11 rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-white disabled:opacity-70"
                     >
                       <option value="">
                         {localizedText(
@@ -1268,7 +1268,7 @@ export default function POSStorePage() {
                       ))}
                     </select>
                     {editing?.location_id ? (
-                      <span className="text-xs text-zinc-500">
+                      <span className="text-xs text-zinc-400">
                         {localizedText(
                           activeLocale,
                           'A localização não pode ser alterada numa edição. Transfere o stock entre localizações.',
@@ -1299,7 +1299,7 @@ export default function POSStorePage() {
                     onChange={(e) =>
                       setProduct({ ...product, description: e.target.value })
                     }
-                    className="min-h-24 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm text-white outline-none focus:border-emerald-400/40"
+                    className="min-h-24 rounded-xl border border-white/10 bg-[#202020] p-3 text-sm text-white outline-none focus:border-emerald-400/40"
                   />
                 </label>
                 <label className="grid gap-1.5">
@@ -1433,7 +1433,7 @@ export default function POSStorePage() {
                     }
                   />
                 </label>
-                <label className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.02] p-3 sm:col-span-2">
+                <label className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#202020] p-3 sm:col-span-2">
                   <input
                     type="checkbox"
                     checked={product.marketplaceVisible}
@@ -1455,7 +1455,7 @@ export default function POSStorePage() {
                         'Publish to online store',
                       )}
                     </strong>
-                    <span className="text-xs text-zinc-500">
+                    <span className="text-xs text-zinc-400">
                       {localizedText(
                         activeLocale,
                         'O produto aparece no marketplace quando existe stock.',
@@ -1495,7 +1495,7 @@ export default function POSStorePage() {
                         'Enterprise featured · 3 days',
                       )}
                     </strong>
-                    <span className="mt-1 block text-xs leading-5 text-zinc-500">
+                    <span className="mt-1 block text-xs leading-5 text-zinc-400">
                       {plan !== 'enterprise'
                         ? localizedText(
                             activeLocale,
