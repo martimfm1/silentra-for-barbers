@@ -1799,8 +1799,8 @@ export default function OnboardingPage() {
                           )}
                           {!isAddressSelected && address.trim() && (
                             <span className="mt-1.5 inline-flex items-center gap-1 text-[10px] text-zinc-500">
-                              <AlertCircle className="size-3" aria-hidden="true" />
-                              {locale === 'pt' ? 'Morada por confirmar' : 'Address not confirmed'}
+                              <MapPin className="size-3" aria-hidden="true" />
+                              {locale === 'pt' ? 'Morada indicada' : 'Address entered'}
                             </span>
                           )}
                         </div>
