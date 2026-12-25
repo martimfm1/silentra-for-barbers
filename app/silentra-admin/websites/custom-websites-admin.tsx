@@ -259,7 +259,7 @@ export default function CustomWebsitesAdmin() {
           <div>
             <Link
               href="/silentra-admin"
-              className="mb-4 inline-flex min-h-10 items-center gap-2 text-sm text-zinc-400 hover:text-white"
+              className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-zinc-400 hover:text-white"
             >
               <ArrowLeft className="size-4" />
               Administração
@@ -409,7 +409,7 @@ export default function CustomWebsitesAdmin() {
                       type="button"
                       onClick={() => void saveGrant(false, grant)}
                       disabled={grantBusy}
-                      className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl border border-red-400/20 px-3 text-sm text-red-300 hover:bg-red-400/10 disabled:opacity-50"
+                      className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-red-400/20 px-3 text-sm text-red-300 hover:bg-red-400/10 disabled:opacity-50"
                     >
                       Revogar acesso
                     </button>
@@ -485,7 +485,7 @@ export default function CustomWebsitesAdmin() {
                     </div>
                     <a
                       href={`mailto:${encodeURIComponent(item.contact_email)}?subject=${encodeURIComponent(`Site personalizado — ${item.shop_name}`)}`}
-                      className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 px-3 text-sm hover:bg-[#202020]"
+                      className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 px-3 text-sm hover:bg-[#202020]"
                     >
                       <Mail className="size-4" />
                       {item.contact_email}
@@ -616,7 +616,7 @@ export default function CustomWebsitesAdmin() {
                           <Link
                             href={`/site/${encodeURIComponent(item.public_slug)}`}
                             target="_blank"
-                            className="inline-flex min-h-10 items-center gap-2 text-sm text-emerald-300 hover:text-emerald-200"
+                            className="inline-flex min-h-11 items-center gap-2 text-sm text-emerald-300 hover:text-emerald-200"
                           >
                             Ver site <ExternalLink className="size-4" />
                           </Link>
