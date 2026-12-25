@@ -118,7 +118,7 @@ export function ServicesListCard({
     setShowAddServiceForm(true);
   };
   return (
-    <Card className="overflow-hidden rounded-2xl border border-white/10 bg-zinc-900/60 shadow-xl backdrop-blur-xl">
+    <Card className="overflow-hidden rounded-2xl border border-white/10 bg-[#191919] shadow-none">
       <CardHeader className="border-b border-white/10 p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">
