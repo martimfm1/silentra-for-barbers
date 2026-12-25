@@ -375,7 +375,7 @@ export function PublicReviewsPage({
                 setRatingFilter('all');
                 setWithCommentOnly(false);
               }}
-              className="min-h-9 rounded-lg px-2 font-semibold text-zinc-300 transition hover:bg-white/[0.05] hover:text-white"
+              className="min-h-9 rounded-lg px-2 font-semibold text-zinc-300 transition hover:bg-[#292929] hover:text-white"
             >
               {copy.clear}
             </button>
@@ -476,7 +476,7 @@ export function PublicReviewsPage({
                   setRatingFilter('all');
                   setWithCommentOnly(false);
                 }}
-                className="mt-5 min-h-10 rounded-xl border border-white/10 px-4 text-xs font-semibold text-zinc-200 hover:bg-white/[0.05]"
+                className="mt-5 min-h-10 rounded-xl border border-white/10 px-4 text-xs font-semibold text-zinc-200 hover:bg-[#292929]"
               >
                 {copy.clear}
               </button>

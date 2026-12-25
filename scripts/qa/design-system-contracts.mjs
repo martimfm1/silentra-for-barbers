@@ -129,9 +129,9 @@ for (const [name, source] of [
   );
 }
 assert.doesNotMatch(publicBarbershopPage, /glassmorphism|bg-white\/|bg-black\/|text-zinc-500|text-zinc-600/);
-assert.doesNotMatch(publicReviewsPage, /glassmorphism|backdrop-blur/);
+assert.doesNotMatch(publicReviewsPage, /glassmorphism|backdrop-blur|bg-white\/|text-zinc-500|text-zinc-600|text-zinc-700/);
 assert.doesNotMatch(publicReviewForm, /bg-gradient|bg-black\//);
-assert.doesNotMatch(loyaltyStore, /bg-gradient|glassmorphism/);
+assert.doesNotMatch(loyaltyStore, /bg-gradient|glassmorphism|backdrop-blur/);
 
 for (const [name, source] of [
   ['Stripe checkout', checkoutRoute],

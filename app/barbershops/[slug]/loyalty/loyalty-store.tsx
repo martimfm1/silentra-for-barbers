@@ -825,7 +825,7 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
         <div
           ref={activeRedemptionDialogRef}
           tabIndex={-1}
-          className="fixed inset-0 z-50 overflow-y-auto bg-black/80 p-3 backdrop-blur-sm sm:p-6"
+          className="fixed inset-0 z-50 overflow-y-auto bg-black/80 p-3  sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-labelledby="loyalty-active-voucher-title"
@@ -847,7 +847,7 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
                 <button
                   type="button"
                   onClick={() => setActiveRedemption(null)}
-                  className="flex size-10 items-center justify-center rounded-full bg-white/5 text-zinc-400"
+                  className="flex size-10 items-center justify-center rounded-full bg-[#202020] text-zinc-400"
                   aria-label="Fechar"
                 >
                   <X className="size-5" aria-hidden="true" />
@@ -872,7 +872,7 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
                   className="h-auto w-full max-w-[280px]"
                 />
               </div>
-              <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-center">
+              <div className="mt-4 rounded-2xl border border-white/10 bg-[#202020] p-4 text-center">
                 <p className="text-xs uppercase tracking-[0.18em] text-zinc-400">
                   Código manual
                 </p>
@@ -901,7 +901,7 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
         <div
           ref={selectedRewardDialogRef}
           tabIndex={-1}
-          className="fixed inset-0 z-50 flex items-end bg-black/70 p-3 backdrop-blur-sm sm:items-center sm:justify-center"
+          className="fixed inset-0 z-50 flex items-end bg-black/70 p-3  sm:items-center sm:justify-center"
           role="dialog"
           aria-modal="true"
           aria-labelledby="loyalty-reward-confirmation-title"
@@ -922,7 +922,7 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
               <button
                 type="button"
                 onClick={() => setSelectedReward(null)}
-                className="flex size-10 items-center justify-center rounded-full bg-white/5 text-zinc-400"
+                className="flex size-10 items-center justify-center rounded-full bg-[#202020] text-zinc-400"
                 aria-label="Fechar"
               >
                 <X className="size-5" aria-hidden="true" />

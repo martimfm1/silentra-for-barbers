@@ -314,7 +314,7 @@ export default function BarbershopPublicPageFinal({
               return (
                 <div
                   key={dayKey}
-                  className="min-w-0 rounded-xl border border-white/[.07] bg-white/[.025] px-3 py-3"
+                  className="min-w-0 rounded-xl border border-white/[.07] bg-[#202020] px-3 py-3"
                 >
                   <p className="text-xs font-semibold text-zinc-200">
                     {labels[dayKey][locale === 'en' ? 'en' : 'pt']}
@@ -468,7 +468,7 @@ export default function BarbershopPublicPageFinal({
             </div>
             <Link
               href={`/barbershops/${encodeURIComponent(shop.slug)}/review`}
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-100 transition hover:bg-white/[0.09] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-100 transition hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
             >
               <Star className="size-4 text-amber-300" aria-hidden="true" />
               Deixar avaliação
@@ -540,7 +540,7 @@ export default function BarbershopPublicPageFinal({
         )}
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-zinc-950/90 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-2xl sm:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#101010] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:hidden">
         <Button
           type="button"
           onClick={() => {
