@@ -95,6 +95,9 @@
 
 ## Unreleased — 2026-12-12
 
+### Added
+- A Silentra Admin permite configurar e validar o horário semanal da barbearia durante o provisionamento assistido, antes de entregar o acesso ao cliente.
+
 ### Marcações manuais por localização
 
 - O diálogo global e a Agenda passam a transportar a unidade selecionada até à criação da marcação; organizações com localizações não podem concluir uma marcação sem unidade.
