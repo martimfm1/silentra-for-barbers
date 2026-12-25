@@ -368,7 +368,7 @@ export function ClientDetailsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="isolate max-h-[90dvh] w-[calc(100%-1rem)] gap-5 overflow-y-auto overflow-x-hidden rounded-[1.75rem] border border-white/10 bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.12),transparent_48%),#09090b] text-zinc-100 shadow-[0_24px_100px_-28px_rgba(0,0,0,0.9)] sm:max-w-5xl">
+      <DialogContent className="isolate max-h-[90dvh] w-[calc(100%-1rem)] gap-5 overflow-y-auto overflow-x-hidden rounded-[1.75rem] border border-white/10 bg-[#101010] text-zinc-100 sm:max-w-5xl">
         <DialogHeader className="pr-10">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">
             {t('crmDetail.profile')}
@@ -408,7 +408,7 @@ export function ClientDetailsDialog({
               type="button"
               variant="outline"
               size="sm"
-              className="min-h-10 shrink-0 border-red-400/25 text-red-100 hover:bg-red-500/10"
+              className="min-h-11 shrink-0 border-red-400/25 text-red-100 hover:bg-red-500/10"
               onClick={() => setLoadRetryKey((current) => current + 1)}
             >
               {locale === 'pt' ? 'Tentar novamente' : 'Try again'}
@@ -418,7 +418,7 @@ export function ClientDetailsDialog({
           <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,0.72fr)]">
             <section className="min-w-0 space-y-4">
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                <Card className="border-white/[0.09] bg-gradient-to-br from-white/[0.045] via-white/[0.025] to-transparent shadow-[inset_0_1px_0_rgba(255,255,255,0.035)]">
+                <Card className="border-white/[0.09] bg-[#191919] ">
                   <CardContent className="p-4">
                     <p className="text-xs text-zinc-500">
                       {t('crmDetail.appointmentHistory')}
@@ -428,7 +428,7 @@ export function ClientDetailsDialog({
                     </p>
                   </CardContent>
                 </Card>
-                <Card className="border-white/[0.09] bg-gradient-to-br from-white/[0.045] via-white/[0.025] to-transparent shadow-[inset_0_1px_0_rgba(255,255,255,0.035)]">
+                <Card className="border-white/[0.09] bg-[#191919] ">
                   <CardContent className="p-4">
                     <p className="text-xs text-zinc-500">
                       {t('crmDetail.completedBookings')}
@@ -438,7 +438,7 @@ export function ClientDetailsDialog({
                     </p>
                   </CardContent>
                 </Card>
-                <Card className="border-white/[0.09] bg-gradient-to-br from-white/[0.045] via-white/[0.025] to-transparent shadow-[inset_0_1px_0_rgba(255,255,255,0.035)]">
+                <Card className="border-white/[0.09] bg-[#191919] ">
                   <CardContent className="p-4">
                     <p className="text-xs text-zinc-500">
                       {t('crmDetail.totalSpent')}
@@ -448,7 +448,7 @@ export function ClientDetailsDialog({
                     </p>
                   </CardContent>
                 </Card>
-                <Card className="border-white/[0.09] bg-gradient-to-br from-white/[0.045] via-white/[0.025] to-transparent shadow-[inset_0_1px_0_rgba(255,255,255,0.035)]">
+                <Card className="border-white/[0.09] bg-[#191919] ">
                   <CardContent className="p-4">
                     <p className="text-xs text-zinc-500">
                       {locale === 'pt' ? 'Última visita' : 'Last visit'}
@@ -462,7 +462,7 @@ export function ClientDetailsDialog({
                 </Card>
               </div>
 
-              <Card className="min-w-0 border-white/[0.09] bg-gradient-to-br from-white/[0.045] via-white/[0.025] to-transparent shadow-[inset_0_1px_0_rgba(255,255,255,0.035)]">
+              <Card className="min-w-0 border-white/[0.09] bg-[#191919] ">
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center gap-2 text-base">
                     <CalendarClock className="size-5 text-emerald-300" />
@@ -521,7 +521,7 @@ export function ClientDetailsDialog({
                 </CardContent>
               </Card>
 
-              <Card className="min-w-0 border-white/[0.09] bg-gradient-to-br from-white/[0.045] via-white/[0.025] to-transparent shadow-[inset_0_1px_0_rgba(255,255,255,0.035)]">
+              <Card className="min-w-0 border-white/[0.09] bg-[#191919] ">
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center gap-2 text-base">
                     <CalendarDays className="size-5 text-emerald-300" />
@@ -544,7 +544,7 @@ export function ClientDetailsDialog({
                         return (
                           <article
                             key={appointment.id}
-                            className="flex min-w-0 flex-col gap-2 rounded-xl border border-white/[0.08] bg-black/20 transition-colors duration-200 hover:border-emerald-400/20 hover:bg-white/[0.035] p-3 sm:flex-row sm:items-center sm:justify-between"
+                            className="flex min-w-0 flex-col gap-2 rounded-xl border border-white/[0.08] bg-[#202020] transition-colors duration-200 hover:border-emerald-400/20 hover:bg-[#242424] p-3 sm:flex-row sm:items-center sm:justify-between"
                           >
                             <div className="min-w-0">
                               <p className="font-medium text-zinc-100">
@@ -616,7 +616,7 @@ export function ClientDetailsDialog({
             </section>
 
             <aside className="min-w-0 space-y-4">
-              <Card className="border-white/[0.09] bg-gradient-to-br from-white/[0.045] via-white/[0.025] to-transparent shadow-[inset_0_1px_0_rgba(255,255,255,0.035)]">
+              <Card className="border-white/[0.09] bg-[#191919] ">
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center gap-2 text-base">
                     <UserRound className="size-5 text-emerald-300" />
@@ -668,7 +668,7 @@ export function ClientDetailsDialog({
               </Card>
 
               {marketingPreference ? (
-                <Card className="border-white/[0.09] bg-gradient-to-br from-white/[0.045] via-white/[0.025] to-transparent shadow-[inset_0_1px_0_rgba(255,255,255,0.035)]">
+                <Card className="border-white/[0.09] bg-[#191919] ">
                   <CardHeader className="pb-3">
                     <CardTitle className="flex items-center gap-2 text-base">
                       <Mail className="size-5 text-emerald-300" />
@@ -780,7 +780,7 @@ export function ClientDetailsDialog({
               <ClientPlansManager clientId={client.id} />
 
               {client.style_notes?.trim() ? (
-                <Card className="border-white/[0.09] bg-gradient-to-br from-white/[0.045] via-white/[0.025] to-transparent shadow-[inset_0_1px_0_rgba(255,255,255,0.035)]">
+                <Card className="border-white/[0.09] bg-[#191919] ">
                   <CardHeader className="pb-3">
                     <CardTitle className="flex items-center gap-2 text-base">
                       <Scissors className="size-5 text-emerald-300" />
@@ -795,7 +795,7 @@ export function ClientDetailsDialog({
                 </Card>
               ) : null}
 
-              <Card className="border-white/[0.09] bg-gradient-to-br from-white/[0.045] via-white/[0.025] to-transparent shadow-[inset_0_1px_0_rgba(255,255,255,0.035)]">
+              <Card className="border-white/[0.09] bg-[#191919] ">
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center gap-2 text-base">
                     <Tag className="size-5 text-emerald-300" />
@@ -861,7 +861,7 @@ export function ClientDetailsDialog({
                         aria-label={
                           locale === 'pt' ? 'Escolher etiqueta' : 'Choose tag'
                         }
-                        className="min-h-10 min-w-0 flex-1 rounded-lg border border-white/10 bg-zinc-950 px-3 text-sm text-zinc-200"
+                        className="min-h-11 min-w-0 flex-1 rounded-lg border border-white/10 bg-[#202020] px-3 text-sm text-zinc-200"
                       >
                         <option value="">
                           {locale === 'pt'
@@ -885,7 +885,7 @@ export function ClientDetailsDialog({
                         onClick={() =>
                           void updateClientTag(selectedTagId, 'add')
                         }
-                        className="min-h-10"
+                        className="min-h-11"
                       >
                         {locale === 'pt' ? 'Adicionar etiqueta' : 'Add tag'}
                       </Button>
