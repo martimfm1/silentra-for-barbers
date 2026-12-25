@@ -762,7 +762,7 @@ export function DashboardSidebar() {
                 }
               : { duration: 0, layout: { duration: 0 } }
           }
-          className="fixed left-1/2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 -translate-x-1/2 transform-gpu border lg:hidden"
+          className="silentra-glass fixed left-1/2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 -translate-x-1/2 transform-gpu border lg:hidden"
         >
           <AnimatePresence mode="popLayout" initial={false}>
             {isCompact ? (
