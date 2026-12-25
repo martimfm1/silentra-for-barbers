@@ -127,7 +127,7 @@ export function CustomerBookingPreferences() {
   }
 
   const inputClassName =
-    'mt-2 min-h-14 w-full rounded-xl border-2 border-white/15 bg-zinc-950 px-4 text-base text-white placeholder:text-zinc-500 outline-none transition focus:border-emerald-300 focus:ring-4 focus:ring-emerald-300/15';
+    'mt-2 min-h-14 w-full rounded-xl border-2 border-white/15 bg-[#202020] px-4 text-base text-white placeholder:text-zinc-400 outline-none transition focus:border-emerald-300 focus:ring-4 focus:ring-emerald-300/15';
 
   return (
     <div className="space-y-5">
@@ -178,7 +178,7 @@ export function CustomerBookingPreferences() {
         </label>
       </div>
 
-      <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-4">
+      <div className="rounded-2xl border border-white/10 bg-[#202020] p-4">
         <label className="flex cursor-pointer items-start gap-3">
           <input
             type="checkbox"

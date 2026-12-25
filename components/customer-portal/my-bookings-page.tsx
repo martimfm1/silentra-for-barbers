@@ -665,7 +665,7 @@ export function MyBookingsPage({
 
         {!sessionEmail && loadError ? (
           <section
-            className="glassmorphism rounded-[2rem] border border-rose-400/15 bg-rose-400/[0.035] p-6 sm:p-8"
+            className=" rounded-[2rem] border border-rose-400/15 bg-rose-400/[0.035] p-6 sm:p-8"
             role="alert"
           >
             <p className="text-base font-semibold text-zinc-100">
@@ -678,7 +678,7 @@ export function MyBookingsPage({
               type="button"
               onClick={() => void load({ showLoading: false })}
               disabled={refreshing}
-              className="mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-4 text-base font-semibold text-zinc-950 disabled:opacity-50"
+              className="mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#36E6A0] px-4 text-base font-semibold text-[#101010] disabled:opacity-50"
             >
               <RefreshCw
                 className={`size-4 ${refreshing ? 'animate-spin' : ''}`}
@@ -716,7 +716,7 @@ export function MyBookingsPage({
                       value={email}
                       onChange={(event) => setEmail(event.target.value)}
                       placeholder="nome@email.com"
-                      className="h-12 w-full rounded-xl border border-white/[0.08] bg-[#202020] px-4 text-base text-white placeholder:text-zinc-500 outline-none transition focus:border-emerald-300/40 focus:ring-2 focus:ring-emerald-300/15"
+                      className="h-12 w-full rounded-xl border border-white/[0.08] bg-[#202020] px-4 text-base text-white placeholder:text-zinc-400 outline-none transition focus:border-emerald-300/40 focus:ring-2 focus:ring-emerald-300/15"
                     />
                   </label>
                   <button
@@ -887,7 +887,7 @@ export function MyBookingsPage({
                   <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-white sm:text-3xl">
                     {loading ? '—' : totalCount}
                   </p>
-                  <p className="mt-1 hidden text-xs text-zinc-500 sm:block">
+                  <p className="mt-1 hidden text-xs text-zinc-400 sm:block">
                     {locale === 'en'
                       ? 'All your appointments'
                       : 'Todas as tuas marcações'}
@@ -906,7 +906,7 @@ export function MyBookingsPage({
                   <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-white sm:text-3xl">
                     {loading ? '—' : completedCount}
                   </p>
-                  <p className="mt-1 hidden text-xs text-zinc-500 sm:block">
+                  <p className="mt-1 hidden text-xs text-zinc-400 sm:block">
                     {locale === 'en'
                       ? 'Visits completed'
                       : 'Visitas realizadas'}
@@ -925,7 +925,7 @@ export function MyBookingsPage({
                   <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-white sm:text-3xl">
                     {loading ? '—' : cancelledCount}
                   </p>
-                  <p className="mt-1 hidden text-xs text-zinc-500 sm:block">
+                  <p className="mt-1 hidden text-xs text-zinc-400 sm:block">
                     {locale === 'en'
                       ? 'Appointments cancelled'
                       : 'Marcações canceladas'}
@@ -952,7 +952,7 @@ export function MyBookingsPage({
                             />
                           ) : null}
                         </div>
-                        <p className="text-xs leading-5 text-zinc-500 sm:text-sm">
+                        <p className="text-xs leading-5 text-zinc-400 sm:text-sm">
                           {copy('bookingListDescription')}
                         </p>
                       </div>
@@ -1041,7 +1041,7 @@ export function MyBookingsPage({
                             ? copy('noUpcomingTitle')
                             : copy('noPastTitle')}
                         </h3>
-                        <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-zinc-500">
+                        <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-zinc-400">
                           {bookingTab === 'upcoming' || bookingTab === 'pending'
                             ? copy('noUpcomingDescription')
                             : copy('noPastDescription')}
@@ -1075,7 +1075,7 @@ export function MyBookingsPage({
                             >
                               <div className="grid gap-4 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] sm:items-center">
                                 <div className="flex size-14 shrink-0 flex-col items-center justify-center rounded-2xl border border-emerald-300/15 bg-emerald-300/[0.045]">
-                                  <span className="text-[9px] font-semibold uppercase tracking-wider text-zinc-500">
+                                  <span className="text-[9px] font-semibold uppercase tracking-wider text-zinc-400">
                                     {new Intl.DateTimeFormat(dateLocale, {
                                       month: 'short',
                                     })
@@ -1090,7 +1090,7 @@ export function MyBookingsPage({
                                 </div>
                                 <div className="min-w-0">
                                   <div className="flex flex-wrap items-center gap-2">
-                                    <p className="max-w-full truncate text-[11px] font-medium text-zinc-500">
+                                    <p className="max-w-full truncate text-[11px] font-medium text-zinc-400">
                                       {item.barbershopName}
                                     </p>
                                     <span
@@ -1126,14 +1126,14 @@ export function MyBookingsPage({
                                   <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1.5 text-xs text-zinc-400">
                                     <span className="inline-flex items-center gap-1.5 tabular-nums">
                                       <Clock3
-                                        className="size-3.5 text-zinc-500"
+                                        className="size-3.5 text-zinc-400"
                                         aria-hidden="true"
                                       />
                                       {formatShortDate(item.dateHour, locale)}
                                     </span>
                                     <span className="inline-flex items-center gap-1.5">
                                       <CalendarDays
-                                        className="size-3.5 text-zinc-500"
+                                        className="size-3.5 text-zinc-400"
                                         aria-hidden="true"
                                       />
                                       {copy('minutesShort', {
@@ -1146,7 +1146,7 @@ export function MyBookingsPage({
                                     {item.barbershopAddress ? (
                                       <span className="inline-flex min-w-0 items-center gap-1.5">
                                         <MapPin
-                                          className="size-3.5 shrink-0 text-zinc-500"
+                                          className="size-3.5 shrink-0 text-zinc-400"
                                           aria-hidden="true"
                                         />
                                         <span className="truncate">
@@ -1155,7 +1155,7 @@ export function MyBookingsPage({
                                       </span>
                                     ) : null}
                                   </div>
-                                  <p className="mt-2 text-xs leading-5 text-zinc-500">
+                                  <p className="mt-2 text-xs leading-5 text-zinc-400">
                                     {statusDescription(item.status, copy)}
                                   </p>
                                 </div>
@@ -1317,7 +1317,7 @@ export function MyBookingsPage({
                           </button>
                         </div>
                       </div>
-                      <p className="mt-4 border-t border-white/[0.055] pt-3 text-xs leading-5 text-zinc-500">
+                      <p className="mt-4 border-t border-white/[0.055] pt-3 text-xs leading-5 text-zinc-400">
                         {copy('nextAppointmentHint')}
                       </p>
                     </article>
@@ -1332,7 +1332,7 @@ export function MyBookingsPage({
                     ? 'Account & preferences'
                     : 'Conta e preferências'}
                 </h2>
-                <p className="mt-1 text-xs leading-5 text-zinc-500 sm:text-sm">
+                <p className="mt-1 text-xs leading-5 text-zinc-400 sm:text-sm">
                   {locale === 'en'
                     ? 'Quick access to your details, communication, reminders and security.'
                     : 'Acede rapidamente aos teus dados, comunicações, lembretes e segurança.'}
@@ -1351,12 +1351,12 @@ export function MyBookingsPage({
                       <span className="block">
                         {copy('bookingPreferences')}
                       </span>
-                      <span className="mt-1 block text-xs font-normal leading-5 text-zinc-500">
+                      <span className="mt-1 block text-xs font-normal leading-5 text-zinc-400">
                         {copy('bookingPreferencesDescription')}
                       </span>
                     </span>
                     <ChevronDown
-                      className="size-4 shrink-0 text-zinc-500 transition-transform duration-200 group-open:rotate-180"
+                      className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180"
                       aria-hidden="true"
                     />
                   </summary>
@@ -1373,12 +1373,12 @@ export function MyBookingsPage({
                       <span className="block">
                         {copy('communicationPreferences')}
                       </span>
-                      <span className="mt-1 block text-xs font-normal leading-5 text-zinc-500">
+                      <span className="mt-1 block text-xs font-normal leading-5 text-zinc-400">
                         {copy('communicationPreferencesDescription')}
                       </span>
                     </span>
                     <ChevronDown
-                      className="size-4 shrink-0 text-zinc-500 transition-transform duration-200 group-open:rotate-180"
+                      className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180"
                       aria-hidden="true"
                     />
                   </summary>
@@ -1395,12 +1395,12 @@ export function MyBookingsPage({
                       <span className="block">
                         {copy('remindersPreferences')}
                       </span>
-                      <span className="mt-1 block text-xs font-normal leading-5 text-zinc-500">
+                      <span className="mt-1 block text-xs font-normal leading-5 text-zinc-400">
                         {copy('remindersPreferencesDescription')}
                       </span>
                     </span>
                     <ChevronDown
-                      className="size-4 shrink-0 text-zinc-500 transition-transform duration-200 group-open:rotate-180"
+                      className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180"
                       aria-hidden="true"
                     />
                   </summary>
@@ -1417,12 +1417,12 @@ export function MyBookingsPage({
                       <span className="block">
                         {copy('securityPreferences')}
                       </span>
-                      <span className="mt-1 block text-xs font-normal leading-5 text-zinc-500">
+                      <span className="mt-1 block text-xs font-normal leading-5 text-zinc-400">
                         {copy('securityPreferencesDescription')}
                       </span>
                     </span>
                     <ChevronDown
-                      className="size-4 shrink-0 text-zinc-500 transition-transform duration-200 group-open:rotate-180"
+                      className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180"
                       aria-hidden="true"
                     />
                   </summary>
@@ -1539,13 +1539,13 @@ export function MyBookingsPage({
               </div>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 <div className="rounded-xl border border-white/[0.07] bg-[#202020] p-3">
-                  <p className="text-xs text-zinc-500">{copy('duration')}</p>
+                  <p className="text-xs text-zinc-400">{copy('duration')}</p>
                   <p className="mt-1 text-sm font-semibold text-zinc-100">
                     {copy('minutes', { count: details.durationMinutes })}
                   </p>
                 </div>
                 <div className="rounded-xl border border-white/[0.07] bg-[#202020] p-3">
-                  <p className="text-xs text-zinc-500">{copy('price')}</p>
+                  <p className="text-xs text-zinc-400">{copy('price')}</p>
                   <p className="mt-1 text-sm font-semibold tabular-nums text-zinc-100">
                     {details.servicePrice.toLocaleString(dateLocale, {
                       style: 'currency',
@@ -1554,7 +1554,7 @@ export function MyBookingsPage({
                   </p>
                 </div>
                 <div className="col-span-2 rounded-xl border border-white/[0.07] bg-[#202020] p-3 sm:col-span-1">
-                  <p className="text-xs text-zinc-500">{copy('barber')}</p>
+                  <p className="text-xs text-zinc-400">{copy('barber')}</p>
                   <p className="mt-1 text-sm font-semibold text-zinc-100">
                     {details.professionalName || copy('anyBarber')}
                   </p>
@@ -1562,7 +1562,7 @@ export function MyBookingsPage({
               </div>
               {details.barbershopAddress ? (
                 <div className="rounded-xl border border-white/[0.07] bg-[#202020] p-3">
-                  <p className="text-xs text-zinc-500">{copy('address')}</p>
+                  <p className="text-xs text-zinc-400">{copy('address')}</p>
                   <p className="mt-1 text-sm font-medium text-zinc-200">
                     {details.barbershopAddress}
                   </p>
@@ -1583,7 +1583,7 @@ export function MyBookingsPage({
               </div>
               {details.status === 'cancelled' && details.cancellationReason ? (
                 <div className="rounded-xl border border-white/[0.07] bg-[#202020] p-3">
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-xs text-zinc-400">
                     {copy('cancellationReason')}
                   </p>
                   <p className="mt-1 text-sm leading-6 text-zinc-200">
@@ -1593,7 +1593,7 @@ export function MyBookingsPage({
               ) : null}
               {details.status === 'cancelled' && details.cancelledAt ? (
                 <div className="rounded-xl border border-white/[0.07] bg-[#202020] p-3">
-                  <p className="text-xs text-zinc-500">{copy('cancelledAt')}</p>
+                  <p className="text-xs text-zinc-400">{copy('cancelledAt')}</p>
                   <p className="mt-1 text-sm text-zinc-200">
                     {formatDate(details.cancelledAt, locale)}
                   </p>
@@ -1858,7 +1858,7 @@ export function MyBookingsPage({
                         ))}
                       </select>
                       {(reschedule.serviceIds?.length ?? 0) > 1 ? (
-                        <p className="mt-2 text-xs text-zinc-500">
+                        <p className="mt-2 text-xs text-zinc-400">
                           {locale === 'pt'
                             ? 'Esta marcação inclui vários serviços. Podes alterar o horário e o profissional; para mudar os serviços, contacta a barbearia.'
                             : 'This booking includes multiple services. You can change the time and professional; contact the shop to change the services.'}
@@ -1867,7 +1867,7 @@ export function MyBookingsPage({
                       {serviceOptions.find(
                         (service) => service.id === editServiceId,
                       ) ? (
-                        <p className="mt-2 text-xs text-zinc-500">
+                        <p className="mt-2 text-xs text-zinc-400">
                           {
                             serviceOptions.find(
                               (service) => service.id === editServiceId,
@@ -1930,7 +1930,7 @@ export function MyBookingsPage({
                               }}
                               className={`min-w-0 snap-start rounded-2xl border ${calendarExpanded ? 'w-full px-1' : 'px-2.5'} py-3 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${active ? 'border-emerald-400/40 bg-emerald-400/[0.08]' : 'border-white/10 bg-[#202020] hover:border-white/20'}`}
                             >
-                              <span className="block truncate whitespace-nowrap text-[9px] leading-3 font-semibold tracking-tight text-zinc-500">
+                              <span className="block truncate whitespace-nowrap text-[9px] leading-3 font-semibold tracking-tight text-zinc-400">
                                 {index === 0
                                   ? copy('today')
                                   : day
@@ -1943,7 +1943,7 @@ export function MyBookingsPage({
                               <span className="mt-1 block text-xl font-black">
                                 {day.getDate()}
                               </span>
-                              <span className="mt-1 block text-[10px] text-zinc-500">
+                              <span className="mt-1 block text-[10px] text-zinc-400">
                                 {day
                                   .toLocaleDateString(dateLocale, {
                                     month: 'short',
@@ -1955,7 +1955,7 @@ export function MyBookingsPage({
                         },
                       )}
                     </div>
-                    <p className="mt-2 text-xs text-zinc-500">
+                    <p className="mt-2 text-xs text-zinc-400">
                       {calendarExpanded
                         ? copy('monthViewActive')
                         : copy('calendarHint')}

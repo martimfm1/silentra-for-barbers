@@ -269,7 +269,7 @@ export function CustomerHubPanel() {
 
   return (
     <section className="space-y-4" aria-labelledby="customer-hub-title">
-      <div className="overflow-hidden rounded-3xl border border-emerald-300/15 bg-[linear-gradient(135deg,rgba(52,211,153,0.09),rgba(255,255,255,0.018)_55%,transparent)] p-4 sm:p-6">
+      <div className="overflow-hidden rounded-3xl border border-emerald-300/15 bg-[#191919] p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-200">
@@ -291,7 +291,7 @@ export function CustomerHubPanel() {
         </div>
 
         {data.stats.completedVisits === 0 ? (
-          <p className="mt-5 rounded-2xl border border-white/[0.07] bg-black/10 p-4 text-sm text-zinc-300">
+          <p className="mt-5 rounded-2xl border border-white/[0.07] bg-[#151515] p-4 text-sm text-zinc-300">
             {copy.empty}
           </p>
         ) : (
@@ -336,12 +336,12 @@ export function CustomerHubPanel() {
       </div>
 
       <div className="grid gap-3 lg:grid-cols-2">
-        <div className="rounded-2xl border border-white/[0.07] bg-white/[0.018] p-4">
+        <div className="rounded-2xl border border-white/[0.07] bg-[#191919] p-4">
           <div className="flex items-center gap-2 text-sm font-semibold text-white">
             <Heart className="size-4 text-emerald-200" />
             {copy.favorite}
           </div>
-          <p className="mt-1 text-xs leading-5 text-zinc-500">
+          <p className="mt-1 text-xs leading-5 text-zinc-400">
             {copy.favoriteHint}
           </p>
           <div className="mt-3 flex flex-col gap-2 sm:flex-row">
@@ -349,7 +349,7 @@ export function CustomerHubPanel() {
               aria-label={copy.favorite}
               value={favoriteId}
               onChange={(event) => setFavoriteId(event.target.value)}
-              className="min-h-11 min-w-0 flex-1 rounded-xl border border-white/10 bg-zinc-950 px-3 text-sm text-zinc-100 outline-none focus:border-emerald-300/50 focus:ring-2 focus:ring-emerald-300/15"
+              className="min-h-11 min-w-0 flex-1 rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-zinc-100 outline-none focus:border-emerald-300/50 focus:ring-2 focus:ring-emerald-300/15"
             >
               <option value="">{copy.noFavorite}</option>
               {data.professionals.map((professional) => (
@@ -384,7 +384,7 @@ export function CustomerHubPanel() {
             </button>
           </div>
         </div>
-        <div className="rounded-2xl border border-white/[0.07] bg-white/[0.018] p-4">
+        <div className="rounded-2xl border border-white/[0.07] bg-[#191919] p-4">
           <div className="flex items-center gap-2 text-sm font-semibold text-white">
             <Trophy className="size-4 text-emerald-200" />
             {en ? 'Milestones' : 'Conquistas'}
@@ -397,24 +397,24 @@ export function CustomerHubPanel() {
                   'rounded-xl border p-3 ' +
                   (milestone.unlocked
                     ? 'border-emerald-200/20 bg-emerald-200/[0.055]'
-                    : 'border-white/[0.06] bg-black/10')
+                    : 'border-white/[0.06] bg-[#151515]')
                 }
               >
                 <div className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-100">
                   {milestone.unlocked ? (
                     <Check className="size-3.5 text-emerald-200" />
                   ) : (
-                    <Star className="size-3.5 text-zinc-500" />
+                    <Star className="size-3.5 text-zinc-400" />
                   )}
                   {milestone.title}
                 </div>
-                <p className="mt-1 text-[10px] leading-4 text-zinc-500">
+                <p className="mt-1 text-[10px] leading-4 text-zinc-400">
                   {milestone.description}
                 </p>
                 <p
                   className={
                     'mt-2 text-[9px] font-semibold uppercase tracking-wider ' +
-                    (milestone.unlocked ? 'text-emerald-200' : 'text-zinc-600')
+                    (milestone.unlocked ? 'text-emerald-200' : 'text-zinc-400')
                   }
                 >
                   {milestone.unlocked ? copy.unlocked : copy.locked}
@@ -426,18 +426,18 @@ export function CustomerHubPanel() {
       </div>
 
       <div className="grid gap-3 lg:grid-cols-2">
-        <div className="rounded-2xl border border-white/[0.07] bg-white/[0.018] p-4">
+        <div className="rounded-2xl border border-white/[0.07] bg-[#191919] p-4">
           <div className="flex items-center justify-between gap-2">
             <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
               <Star className="size-4 text-emerald-200" />
               {copy.reviewHistory}
             </h3>
-            <span className="text-[10px] tabular-nums text-zinc-500">
+            <span className="text-[10px] tabular-nums text-zinc-400">
               {data.reviews.length}
             </span>
           </div>
           {data.reviews.length === 0 ? (
-            <p className="mt-3 rounded-xl border border-dashed border-white/10 p-4 text-xs leading-5 text-zinc-500">
+            <p className="mt-3 rounded-xl border border-dashed border-white/10 p-4 text-xs leading-5 text-zinc-400">
               {copy.noReviews}
             </p>
           ) : (
@@ -445,7 +445,7 @@ export function CustomerHubPanel() {
               {data.reviews.map((review) => (
                 <article
                   key={review.id}
-                  className="rounded-xl border border-white/[0.06] bg-black/10 p-3"
+                  className="rounded-xl border border-white/[0.06] bg-[#151515] p-3"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div
@@ -463,12 +463,12 @@ export function CustomerHubPanel() {
                             'size-3 ' +
                             (index < review.rating
                               ? 'fill-emerald-200 text-emerald-200'
-                              : 'text-zinc-700')
+                              : 'text-zinc-400')
                           }
                         />
                       ))}
                     </div>
-                    <time className="text-[10px] text-zinc-500">
+                    <time className="text-[10px] text-zinc-400">
                       {formatDate(review.created_at)}
                     </time>
                   </div>
@@ -486,7 +486,7 @@ export function CustomerHubPanel() {
                       {review.comment}
                     </p>
                   ) : (
-                    <p className="mt-2 text-xs text-zinc-500">
+                    <p className="mt-2 text-xs text-zinc-400">
                       {en ? 'Rating only' : 'Avaliação sem comentário'}
                     </p>
                   )}
@@ -496,18 +496,18 @@ export function CustomerHubPanel() {
           )}
         </div>
 
-        <div className="rounded-2xl border border-white/[0.07] bg-white/[0.018] p-4">
+        <div className="rounded-2xl border border-white/[0.07] bg-[#191919] p-4">
           <div className="flex items-center justify-between gap-2">
             <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
               <CalendarClock className="size-4 text-emerald-200" />
               {copy.waitlist}
             </h3>
-            <span className="text-[10px] tabular-nums text-zinc-500">
+            <span className="text-[10px] tabular-nums text-zinc-400">
               {activeWaitlist.length} {en ? 'active' : 'ativas'}
             </span>
           </div>
           {activeWaitlist.length === 0 ? (
-            <p className="mt-3 rounded-xl border border-dashed border-white/10 p-4 text-xs leading-5 text-zinc-500">
+            <p className="mt-3 rounded-xl border border-dashed border-white/10 p-4 text-xs leading-5 text-zinc-400">
               {copy.noWaitlist}
             </p>
           ) : (
@@ -515,7 +515,7 @@ export function CustomerHubPanel() {
               {activeWaitlist.map((entry) => (
                 <article
                   key={entry.id}
-                  className="rounded-xl border border-white/[0.06] bg-black/10 p-3"
+                  className="rounded-xl border border-white/[0.06] bg-[#151515] p-3"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -538,7 +538,7 @@ export function CustomerHubPanel() {
                           : ''}
                       </p>
                       {entry.professionals?.name ? (
-                        <p className="mt-1 text-[10px] text-zinc-500">
+                        <p className="mt-1 text-[10px] text-zinc-400">
                           {entry.professionals.name}
                         </p>
                       ) : null}
@@ -567,7 +567,7 @@ export function CustomerHubPanel() {
         </div>
       </div>
       <CustomerInspirationBoard en={en} />
-      <p className="flex items-center gap-2 px-1 text-[10px] leading-5 text-zinc-600">
+      <p className="flex items-center gap-2 px-1 text-[10px] leading-5 text-zinc-400">
         <Clock3 className="size-3.5 shrink-0" />
         {en
           ? 'Your statistics are calculated from completed appointments associated with your verified account.'
@@ -587,10 +587,10 @@ function Stat({
   label: string;
 }) {
   return (
-    <div className="min-w-0 rounded-xl border border-white/[0.07] bg-black/10 p-3">
+    <div className="min-w-0 rounded-xl border border-white/[0.07] bg-[#151515] p-3">
       <div className="flex items-center gap-1.5 text-emerald-200">
         {icon}
-        <span className="truncate text-[10px] font-medium text-zinc-500">
+        <span className="truncate text-[10px] font-medium text-zinc-400">
           {label}
         </span>
       </div>
@@ -714,7 +714,7 @@ function CustomerInspirationBoard({ en }: { en: boolean }) {
 
   return (
     <section
-      className="rounded-2xl border border-white/[0.07] bg-white/[0.018] p-4"
+      className="rounded-2xl border border-white/[0.07] bg-[#191919] p-4"
       aria-labelledby="customer-inspiration-title"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -726,11 +726,11 @@ function CustomerInspirationBoard({ en }: { en: boolean }) {
             <Sparkles className="size-4 text-emerald-200" />
             {copy.title}
           </h3>
-          <p className="mt-1 max-w-2xl text-xs leading-5 text-zinc-500">
+          <p className="mt-1 max-w-2xl text-xs leading-5 text-zinc-400">
             {copy.description}
           </p>
         </div>
-        <span className="rounded-full border border-white/10 px-2.5 py-1 text-[10px] tabular-nums text-zinc-500">
+        <span className="rounded-full border border-white/10 px-2.5 py-1 text-[10px] tabular-nums text-zinc-400">
           {photos.length}/30
         </span>
       </div>
@@ -741,7 +741,7 @@ function CustomerInspirationBoard({ en }: { en: boolean }) {
           maxLength={80}
           placeholder={copy.caption}
           aria-label={copy.caption}
-          className="min-h-10 min-w-0 flex-1 rounded-xl border border-white/10 bg-zinc-950 px-3 text-xs text-zinc-100 outline-none focus:border-emerald-300/50"
+          className="min-h-10 min-w-0 flex-1 rounded-xl border border-white/10 bg-[#202020] px-3 text-xs text-zinc-100 outline-none focus:border-emerald-300/50"
         />
         <label
           className={
@@ -770,17 +770,17 @@ function CustomerInspirationBoard({ en }: { en: boolean }) {
           />
         </label>
       </div>
-      <p className="mt-2 text-[10px] text-zinc-600">{copy.size}</p>
+      <p className="mt-2 text-[10px] text-zinc-400">{copy.size}</p>
       {loading ? (
         <div
-          className="mt-4 flex min-h-20 items-center justify-center gap-2 text-xs text-zinc-500"
+          className="mt-4 flex min-h-20 items-center justify-center gap-2 text-xs text-zinc-400"
           role="status"
         >
           <Loader2 className="size-3.5 animate-spin" />
           {en ? 'Loading inspirations…' : 'A carregar inspirações…'}
         </div>
       ) : photos.length === 0 ? (
-        <p className="mt-4 rounded-xl border border-dashed border-white/10 p-4 text-xs leading-5 text-zinc-500">
+        <p className="mt-4 rounded-xl border border-dashed border-white/10 p-4 text-xs leading-5 text-zinc-400">
           {copy.empty}
         </p>
       ) : (
@@ -813,7 +813,7 @@ function CustomerInspirationBoard({ en }: { en: boolean }) {
                   disabled={deleting !== null}
                   aria-label={copy.remove}
                   title={copy.remove}
-                  className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-rose-300/10 hover:text-rose-200 disabled:opacity-40"
+                  className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg text-zinc-400 transition hover:bg-rose-300/10 hover:text-rose-200 disabled:opacity-40"
                 >
                   {deleting === photo.id ? (
                     <Loader2 className="size-3 animate-spin" />

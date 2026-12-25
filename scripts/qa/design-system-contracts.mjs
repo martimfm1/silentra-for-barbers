@@ -72,6 +72,12 @@ const clientsPage = read('app/dashboard/clientes/page.tsx');
 const servicesPage = read('app/dashboard/servicos/page.tsx');
 const teamInviteAcceptPage = read('app/dashboard/settings/team-access/accept/page.tsx');
 const qrCodePage = read('app/dashboard/qr-code/page.tsx');
+const customerBookingPreferences = read('components/customer-portal/booking-preferences.tsx');
+const customerCommunicationPreferences = read('components/customer-portal/communication-preferences.tsx');
+const customerExperiencePanel = read('components/customer-portal/customer-experience-panel.tsx');
+const customerHubPanel = read('components/customer-portal/customer-hub-panel.tsx');
+const customerLoyaltySummary = read('components/customer-portal/loyalty-summary.tsx');
+const customerBookingsPage = read('components/customer-portal/my-bookings-page.tsx');
 const enterpriseCommissionsPage = read('app/dashboard/enterprise/commissions/page.tsx');
 const enterpriseDashboardPage = read('app/dashboard/enterprise/page.tsx');
 const enterpriseQuotesPage = read('app/dashboard/enterprise/quotes/page.tsx');
@@ -179,6 +185,21 @@ for (const [name, source] of [
 
 assert.ok(qrCodePage.includes('rounded-2xl bg-white p-4'), 'QR render canvas must remain white for scanners and print.');
 assert.ok(qrCodePage.includes('rounded-2xl bg-white p-5'), 'Printable QR preview must remain white.');
+for (const [name, source] of [
+  ['customer booking preferences', customerBookingPreferences],
+  ['customer communication preferences', customerCommunicationPreferences],
+  ['customer experience', customerExperiencePanel],
+  ['customer hub', customerHubPanel],
+  ['customer loyalty summary', customerLoyaltySummary],
+  ['customer bookings', customerBookingsPage],
+]) {
+  assert.doesNotMatch(
+    source,
+    /glassmorphism|backdrop-blur|bg-gradient|bg-zinc-950|bg-zinc-900\/|bg-white\/|bg-black\/|text-zinc-500|text-zinc-600|text-zinc-700/,
+    `${name} must use solid surfaces and readable secondary text`,
+  );
+}
+
 
 for (const [name, source] of [
   ['CRM', crmPage],

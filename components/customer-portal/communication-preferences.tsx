@@ -126,7 +126,7 @@ export function CustomerCommunicationPreferences() {
       </div>
 
       {loading ? (
-        <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 text-sm text-zinc-400">
+        <div className="rounded-2xl border border-white/10 bg-[#191919] p-4 text-sm text-zinc-400">
           A carregar preferências…
         </div>
       ) : loadError ? (
@@ -135,14 +135,14 @@ export function CustomerCommunicationPreferences() {
           <button
             type="button"
             onClick={() => void load()}
-            className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-sm text-white hover:bg-white/[0.05]"
+            className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-sm text-white hover:bg-[#202020]"
           >
             <RefreshCw className="size-4" aria-hidden="true" />
             Tentar novamente
           </button>
         </div>
       ) : shops.length === 0 ? (
-        <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 text-sm leading-6 text-zinc-400">
+        <div className="rounded-2xl border border-white/10 bg-[#191919] p-4 text-sm leading-6 text-zinc-400">
           Ainda não existem preferências de comunicação associadas às tuas
           barbearias.
         </div>
@@ -151,7 +151,7 @@ export function CustomerCommunicationPreferences() {
           {shops.map((shop) => (
             <article
               key={shop.barbershopId}
-              className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.025] p-4"
+              className="space-y-4 rounded-2xl border border-white/10 bg-[#191919] p-4"
             >
               <h4 className="text-sm font-semibold text-white">
                 {shop.barbershopName}
@@ -160,7 +160,7 @@ export function CustomerCommunicationPreferences() {
               <div className="space-y-3">
                 <div className="flex items-start gap-3">
                   <Mail
-                    className="mt-1 size-4 shrink-0 text-sky-200"
+                    className="mt-1 size-4 shrink-0 text-emerald-300"
                     aria-hidden="true"
                   />
                   <div className="min-w-0 flex-1">
@@ -168,7 +168,7 @@ export function CustomerCommunicationPreferences() {
                       Campanhas por email
                     </p>
                     {shop.emails.length === 0 ? (
-                      <p className="mt-1 text-xs text-zinc-500">
+                      <p className="mt-1 text-xs text-zinc-400">
                         Não existe um email confirmado associado a esta
                         barbearia.
                       </p>
@@ -180,7 +180,7 @@ export function CustomerCommunicationPreferences() {
                           return (
                             <div
                               key={preference.email}
-                              className="flex items-center justify-between gap-3 rounded-xl border border-white/5 bg-black/10 px-3 py-2"
+                              className="flex items-center justify-between gap-3 rounded-xl border border-white/5 bg-[#151515] px-3 py-2"
                             >
                               <span className="min-w-0 break-all text-xs text-zinc-400">
                                 {preference.email}
@@ -205,7 +205,7 @@ export function CustomerCommunicationPreferences() {
                                   'relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition disabled:cursor-not-allowed disabled:opacity-50 ' +
                                   (preference.enabled
                                     ? 'border-emerald-200/40 bg-emerald-300/30'
-                                    : 'border-white/15 bg-white/10')
+                                    : 'border-white/15 bg-[#202020]')
                                 }
                               >
                                 <span
@@ -239,7 +239,7 @@ export function CustomerCommunicationPreferences() {
                     <p className="text-sm font-medium text-zinc-100">
                       Campanhas por SMS
                     </p>
-                    <p className="mt-1 text-xs leading-5 text-zinc-500">
+                    <p className="mt-1 text-xs leading-5 text-zinc-400">
                       {!smsAvailable
                         ? 'O envio de SMS promocional não está configurado.'
                         : shop.smsPhoneChanged
@@ -270,7 +270,7 @@ export function CustomerCommunicationPreferences() {
                       'relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition disabled:cursor-not-allowed disabled:opacity-35 ' +
                       (shop.smsEnabled
                         ? 'border-emerald-200/40 bg-emerald-300/30'
-                        : 'border-white/15 bg-white/10')
+                        : 'border-white/15 bg-[#202020]')
                     }
                   >
                     <span
@@ -290,12 +290,12 @@ export function CustomerCommunicationPreferences() {
         </div>
       )}
 
-      <div className="flex items-start gap-3 rounded-2xl border border-white/5 bg-black/10 p-4">
+      <div className="flex items-start gap-3 rounded-2xl border border-white/5 bg-[#151515] p-4">
         <BellRing
           className="mt-0.5 size-4 shrink-0 text-zinc-400"
           aria-hidden="true"
         />
-        <p className="text-xs leading-5 text-zinc-500">
+        <p className="text-xs leading-5 text-zinc-400">
           As notificações push de marcações são geridas em “Lembretes e
           calendário”. O WhatsApp ainda não dispõe de um canal de envio ativo.
         </p>
