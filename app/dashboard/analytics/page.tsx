@@ -730,7 +730,7 @@ export default function AnalyticsPage() {
                   aria-pressed={preset === value}
                   onClick={() => applyPreset(value)}
                   className={cn(
-                    'min-h-9 shrink-0 rounded-lg border px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                    'min-h-11 shrink-0 rounded-lg border px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                     preset === value
                       ? 'border-primary bg-primary text-primary-foreground'
                       : 'border-border/70 bg-background/40 text-muted-foreground hover:bg-muted/60 hover:text-foreground',
