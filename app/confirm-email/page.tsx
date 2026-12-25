@@ -71,7 +71,7 @@ export default function ConfirmEmailPage() {
   };
 
   return (
-    <main className="min-h-dvh w-full bg-background text-foreground flex flex-col antialiased selection:bg-zinc-50 selection:text-zinc-950">
+    <main className="min-h-dvh w-full bg-[#0E1110] text-[#F1F7F3] flex flex-col antialiased selection:bg-[#36E6A0] selection:text-[#0E1110]">
       <StarfieldBackground>
         <div className="flex flex-col min-h-dvh w-full">
           <SiteNavbar />
@@ -81,27 +81,27 @@ export default function ConfirmEmailPage() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full max-w-[460px] border border-white/10 bg-zinc-950/85 p-6 sm:p-8 shadow-2xl shadow-black/80 backdrop-blur-xl rounded-2xl text-center"
+              className="w-full max-w-[460px] border border-[#9AF2C7]/15 bg-[#151D18] p-6 sm:p-8 shadow-2xl shadow-black/80 backdrop-blur-none rounded-2xl text-center"
             >
-              <div className="mx-auto mb-6 flex size-14 items-center justify-center rounded-2xl border border-white/10 bg-white/5 shadow-inner text-zinc-100">
+              <div className="mx-auto mb-6 flex size-14 items-center justify-center rounded-2xl border border-[#9AF2C7]/15 bg-white/[0.04] shadow-inner text-[#F1F7F3]">
                 <Mail className="size-7" />
               </div>
 
-              <h1 className="font-heading text-2xl font-bold text-zinc-50 tracking-tight">
+              <h1 className="font-heading text-2xl font-bold text-[#F1F7F3] tracking-tight">
                 {t('auth.confirmEmailTitle')}
               </h1>
 
-              <p className="mt-3 text-sm text-zinc-400 leading-relaxed">
+              <p className="mt-3 text-sm text-[#A8B9AF] leading-relaxed">
                 {t('auth.confirmEmailSubtitle')}
               </p>
 
               {email && (
-                <div className="mt-2 inline-block max-w-full break-all rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-zinc-200">
+                <div className="mt-2 inline-block max-w-full break-all rounded-lg border border-[#9AF2C7]/15 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-[#F1F7F3]">
                   {email}
                 </div>
               )}
 
-              <p className="mt-4 text-xs text-zinc-500 leading-relaxed">
+              <p className="mt-4 text-xs text-[#F1F7F3]0 leading-relaxed">
                 Abre o email e clica no link de confirmação para ativares a tua
                 conta. Se não o encontrares, verifica também a pasta de spam.
               </p>
@@ -110,7 +110,7 @@ export default function ConfirmEmailPage() {
                 <motion.div
                   initial={{ opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="mt-4 flex items-center justify-center gap-2 text-xs font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 p-2.5 rounded-xl"
+                  className="mt-4 flex items-center justify-center gap-2 text-xs font-medium text-[#36E6A0] bg-[#36E6A0]/10 border border-[#36E6A0]/20 p-2.5 rounded-xl"
                   role="status"
                 >
                   <CheckCircle2 className="size-4 shrink-0" />
@@ -140,11 +140,11 @@ export default function ConfirmEmailPage() {
                   onClick={handleResendEmail}
                   disabled={isResending || !email}
                   variant="outline"
-                  className="h-11 w-full rounded-full border-white/10 bg-white/5 text-xs font-semibold text-zinc-200 hover:bg-white/10 hover:text-white transition-all"
+                  className="h-11 w-full rounded-full border-[#9AF2C7]/15 bg-white/[0.04] text-xs font-semibold text-[#F1F7F3] hover:bg-[#9AF2C7]/[0.08] hover:text-[#0E1110] transition-all"
                 >
                   {isResending ? (
                     <RefreshCw
-                      className="size-4 animate-spin text-zinc-300"
+                      className="size-4 animate-spin text-[#A8B9AF]"
                       aria-hidden="true"
                     />
                   ) : (
@@ -158,7 +158,7 @@ export default function ConfirmEmailPage() {
                 <Link href="/login" className="w-full">
                   <Button
                     type="button"
-                    className="h-11 w-full rounded-full bg-zinc-50 text-xs font-bold text-zinc-950 hover:bg-white transition-all shadow-md"
+                    className="h-11 w-full rounded-full bg-[#36E6A0] text-xs font-bold text-[#0E1110] hover:bg-[#9AF2C7] transition-all shadow-md"
                   >
                     <span className="flex items-center justify-center gap-2">
                       <ArrowLeft className="size-4" aria-hidden="true" />{' '}
