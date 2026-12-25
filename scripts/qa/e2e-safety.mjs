@@ -392,7 +392,9 @@ assert.ok(
     runner.includes('serviceDraftSavePromise') &&
     runner.includes("page.reload({ waitUntil: 'domcontentloaded' })") &&
     runner.includes('persistedDraft.draft?.address') &&
-    runner.includes('savedServiceDraft.draft?.firstServiceName'),
+    runner.includes('savedServiceDraft.draft?.firstServiceName') &&
+    runner.includes('E2E_ONBOARDING_SERVICE_DRAFT_RESTORED') &&
+    runner.includes('E2E_ONBOARDING_CLOSED_SCHEDULE_REJECTED'),
   'E2E must verify onboarding draft writes and persistence across reloads.',
 );
 assert.ok(
