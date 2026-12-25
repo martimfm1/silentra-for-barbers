@@ -7,6 +7,10 @@ const mfaRunner = readFileSync(
   'scripts/e2e/customer-mfa-assurance.mjs',
   'utf8',
 );
+const platformAdminRunner = readFileSync(
+  'scripts/e2e/platform-admin-operations.mjs',
+  'utf8',
+);
 const loginPage = readFileSync('app/login/page.tsx', 'utf8');
 const siteNavbar = readFileSync('components/site-navbar.tsx', 'utf8');
 const onboardingPage = readFileSync('app/onboarding/page.tsx', 'utf8');
@@ -142,6 +146,43 @@ assert.match(
   /pnpm exec supabase stop --no-backup/,
   'E2E workflow must discard its local stack.',
 );
+
+assert.match(
+  workflow,
+  /SILENTRA_PLATFORM_ADMIN_EMAIL: e2e-platform-admin@e2e\.invalid/,
+  'Only the disposable E2E workflow may allowlist the synthetic platform admin.',
+);
+assert.match(
+  workflow,
+  /node scripts\/e2e\/platform-admin-operations\.mjs/,
+  'The isolated E2E workflow must execute real platform-admin plan and provisioning journeys.',
+);
+assert.match(
+  platformAdminRunner,
+  /e2e-platform-admin@e2e\.invalid/,
+  'The Admin E2E runner must reject any non-synthetic platform-admin identity.',
+);
+assert.match(
+  platformAdminRunner,
+  /assertLoopbackUrl/,
+  'The Admin E2E runner must reject remote application or Supabase targets.',
+);
+assert.match(
+  platformAdminRunner,
+  /platform_admin_create_barbershop_for_owner_with_catalog/,
+  'The Admin E2E runner must exercise assisted tenant provisioning through the real API and RPC.',
+);
+assert.match(
+  platformAdminRunner,
+  /delete_barbershop_after_verification/,
+  'The Admin E2E runner must clean up through the verified tenant purge path.',
+);
+assert.match(
+  platformAdminRunner,
+  /auth\.admin\.deleteUser/,
+  'The Admin E2E runner must remove its synthetic Auth users.',
+);
+
 assert.match(
   workflow,
   /--exclude studio,mailpit,logflare,supavisor,edge-runtime,vector/,
