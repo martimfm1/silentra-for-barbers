@@ -2,6 +2,12 @@
 
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { EMAIL_PATTERN } from '@/lib/validation';
+import {
+  WEEKDAY_KEYS,
+  validateWeeklySchedule,
+  type WeekdayKey,
+  type WeeklySchedule,
+} from '@/lib/scheduling/weekly-schedule';
 import { CheckCircle2, ExternalLink, Mail, Plus, UserRoundPlus } from 'lucide-react';
 
 type Tier = 'free' | 'pro' | 'enterprise';
@@ -31,6 +37,15 @@ const field = 'min-h-11 w-full rounded-xl border border-white/10 bg-[#101010] px
 const muted = 'text-xs leading-5 text-zinc-400';
 const surface = 'rounded-2xl border border-white/[.08] bg-[#191919]';
 const tierName: Record<Tier,string> = { free:'Free', pro:'Pro', enterprise:'Enterprise' };
+const weekdayLabels: Record<WeekdayKey, string> = {
+  monday: 'Segunda-feira',
+  tuesday: 'Terça-feira',
+  wednesday: 'Quarta-feira',
+  thursday: 'Quinta-feira',
+  friday: 'Sexta-feira',
+  saturday: 'Sábado',
+  sunday: 'Domingo',
+};
 
 async function parseResponse(response: Response) {
   const data = await response.json().catch(() => ({}));
@@ -60,6 +75,14 @@ export default function AssistedProvisioningAdmin() {
   const [barbershopName, setBarbershopName] = useState('');
   const [address, setAddress] = useState('');
   const [city, setCity] = useState('');
+  const [weeklySchedule, setWeeklySchedule] = useState<WeeklySchedule>(() =>
+    Object.fromEntries(
+      WEEKDAY_KEYS.map((day) => [
+        day,
+        { day_off: true, work_intervals: [], break_intervals: [] },
+      ]),
+    ) as unknown as WeeklySchedule,
+  );
   const [planId, setPlanId] = useState('');
   const [addService, setAddService] = useState(false);
   const [serviceName, setServiceName] = useState('');
@@ -88,6 +111,52 @@ export default function AssistedProvisioningAdmin() {
   }, []);
 
   const selectedPlan = useMemo(() => plans.find((plan) => plan.id === planId) ?? null, [plans, planId]);
+
+  function updateScheduleDay(
+    day: WeekdayKey,
+    patch: { day_off?: boolean; start?: string; end?: string },
+  ) {
+    setWeeklySchedule((current) => {
+      const currentDay = current[day];
+      const currentInterval = currentDay.work_intervals[0] ?? {
+        start: '09:00',
+        end: '19:00',
+      };
+
+      if (patch.day_off === true) {
+        return {
+          ...current,
+          [day]: { ...currentDay, day_off: true, work_intervals: [] },
+        };
+      }
+
+      if (patch.day_off === false) {
+        return {
+          ...current,
+          [day]: {
+            ...currentDay,
+            day_off: false,
+            work_intervals: [currentInterval],
+          },
+        };
+      }
+
+      return {
+        ...current,
+        [day]: {
+          ...currentDay,
+          day_off: false,
+          work_intervals: [
+            {
+              ...currentInterval,
+              ...(patch.start ? { start: patch.start } : {}),
+              ...(patch.end ? { end: patch.end } : {}),
+            },
+          ],
+        },
+      };
+    });
+  }
 
   function resetForm() {
     setOwnerName('');
@@ -138,6 +207,15 @@ export default function AssistedProvisioningAdmin() {
       setError('Escolhe primeiro uma oferta válida.');
       return;
     }
+    if (WEEKDAY_KEYS.every((day) => weeklySchedule[day].day_off)) {
+      setError('Define pelo menos um dia de funcionamento antes de criar a barbearia.');
+      return;
+    }
+    const scheduleError = validateWeeklySchedule(weeklySchedule, 'pt');
+    if (scheduleError) {
+      setError(scheduleError);
+      return;
+    }
     setSaving(true);
     setError(null);
     setResult(null);
@@ -153,6 +231,7 @@ export default function AssistedProvisioningAdmin() {
           barbershopName,
           address,
           city,
+          weeklySchedule,
           plan: selectedPlan.tier,
           planCatalogId: selectedPlan.id,
           serviceName: addService ? serviceName : '',
@@ -249,11 +328,83 @@ export default function AssistedProvisioningAdmin() {
                 <label className="space-y-1.5"><span className={muted}>Cidade *</span><input required maxLength={100} className={field} value={city} onChange={(e) => setCity(e.target.value)} placeholder="Porto"/></label>
               </div>
             </section>
+
+            <section className={surface + ' p-4 sm:p-5'}>
+              <div>
+                <h3 className="text-sm font-semibold text-zinc-100">3. Horário semanal</h3>
+                <p className={muted + ' mt-1'}>
+                  Define o horário antes de entregar o acesso. Todos os dias começam como folga;
+                  ativa apenas os dias em que a barbearia recebe marcações.
+                </p>
+              </div>
+              <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                {WEEKDAY_KEYS.map((day) => {
+                  const schedule = weeklySchedule[day];
+                  const interval = schedule.work_intervals[0] ?? {
+                    start: '09:00',
+                    end: '19:00',
+                  };
+                  return (
+                    <div
+                      key={day}
+                      className="min-w-0 rounded-xl border border-white/[.07] bg-[#101010] p-3"
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-xs font-medium text-zinc-200">
+                          {weekdayLabels[day]}
+                        </span>
+                        <label className="inline-flex min-h-8 shrink-0 items-center gap-2 text-[11px] text-zinc-400">
+                          <input
+                            type="checkbox"
+                            checked={schedule.day_off}
+                            onChange={(event) =>
+                              updateScheduleDay(day, { day_off: event.target.checked })
+                            }
+                            className="size-4 accent-emerald-400"
+                          />
+                          Folga
+                        </label>
+                      </div>
+                      <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
+                        <label className="min-w-0 space-y-1">
+                          <span className={muted}>Abre</span>
+                          <input
+                            type="time"
+                            value={interval.start}
+                            disabled={schedule.day_off}
+                            onChange={(event) =>
+                              updateScheduleDay(day, { start: event.target.value })
+                            }
+                            className={field + ' min-w-0 disabled:cursor-not-allowed disabled:opacity-40'}
+                          />
+                        </label>
+                        <span className="pt-5 text-xs text-zinc-500">—</span>
+                        <label className="min-w-0 space-y-1">
+                          <span className={muted}>Fecha</span>
+                          <input
+                            type="time"
+                            value={interval.end}
+                            disabled={schedule.day_off}
+                            onChange={(event) =>
+                              updateScheduleDay(day, { end: event.target.value })
+                            }
+                            className={field + ' min-w-0 disabled:cursor-not-allowed disabled:opacity-40'}
+                          />
+                        </label>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className={muted + ' mt-3'}>
+                Ao ativar um dia, o horário inicial sugerido é 09:00–19:00. Podes ajustá-lo antes de criar a barbearia.
+              </p>
+            </section>
           </div>
 
           <div className="space-y-4">
             <section className={surface + ' p-4 sm:p-5'}>
-              <h3 className="text-sm font-semibold text-zinc-100">3. Oferta e acesso</h3>
+              <h3 className="text-sm font-semibold text-zinc-100">4. Oferta e acesso</h3>
               <p className={muted + ' mt-1'}>A oferta escolhida é registada na barbearia e determina o perfil técnico associado.</p>
               <label className="mt-4 block space-y-1.5"><span className={muted}>Plano / oferta *</span><select required className={field} disabled={loadingPlans || !plans.length} value={planId} onChange={(e) => setPlanId(e.target.value)}><option value="">Escolher oferta</option>{plans.map((plan) => <option key={plan.id} value={plan.id}>{plan.name} · {tierName[plan.tier]}{plan.pricing_mode === 'quote' ? ' · Sob orçamento' : plan.pricing_mode === 'free' ? ' · Gratuito' : plan.monthly_price_eur !== null ? ' · ' + plan.monthly_price_eur.toLocaleString('pt-PT',{style:'currency',currency:'EUR'}) + '/mês' : ''}</option>)}</select></label>
               {selectedPlan ? <p className="mt-2 rounded-lg bg-[#101010] p-3 text-[11px] leading-5 text-zinc-400">Perfil de permissões: <strong className="text-zinc-300">{tierName[selectedPlan.tier]}</strong>. As características técnicas desse perfil são as que a plataforma aplica.</p> : null}
