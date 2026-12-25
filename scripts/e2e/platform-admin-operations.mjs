@@ -469,7 +469,7 @@ async function main() {
         name_complete: 'E2E Staff Member ' + runId,
         name: 'E2E Staff Member ' + runId,
         email: staffEmail,
-        role: 'barber',
+        role: 'professional',
         barbershop_id: ownerBarbershopId,
       },
       { onConflict: 'id' },
