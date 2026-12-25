@@ -20,6 +20,7 @@ const [
   cancellationPolicyPanel,
   appIcon,
   teamAccess,
+  weeklySchedule,
 ] = await Promise.all([
   read('app/dashboard/settings/settings-page.tsx'),
   read('app/dashboard/settings/_components/settings-primitives.tsx'),
@@ -40,6 +41,7 @@ const [
   read('components/dashboard/settings-cancellation-policy-panel.tsx'),
   read('app/dashboard/settings/app-icon/settings.tsx'),
   read('app/dashboard/settings/team-access/page.tsx'),
+  read('components/dashboard/weekly-schedule-settings.tsx'),
 ]);
 
 // The single settings hub retains the existing staged-save and persistence paths.
@@ -176,6 +178,23 @@ assert.match(teamAccess, /initialScope=\{scope\?\.scope_type/);
 assert.match(teamAccess, /htmlFor=\"enterprise-invite-email\"/);
 assert.match(teamAccess, /id=\"enterprise-invite-email\"/);
 assert.match(teamAccess, /scope=\"row\"/);
+
+// Nested settings screens use opaque charcoal surfaces outside selected status/accent states.
+for (const [name, source] of [
+  ['booking integrations', integrations],
+  ['locations', locations],
+  ['PWA identity', appIcon],
+  ['team access', teamAccess],
+  ['public profile editor', publicProfile],
+  ['Enterprise website editor', enterpriseLanding],
+  ['weekly schedule', weeklySchedule],
+]) {
+  assert.doesNotMatch(
+    source,
+    /bg-white\\/|bg-black\\/|bg-zinc-950\\/|backdrop-blur|bg-gradient/iu,
+    `${name} must not use translucent or decorative gradient surfaces`,
+  );
+}
 
 // Destructive account actions still require password, CAPTCHA and email code.
 assert.match(settings, /deleteCaptchaToken/);
