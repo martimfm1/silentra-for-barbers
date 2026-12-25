@@ -237,7 +237,7 @@ export default function CRMPage() {
     return (
       <div className="min-h-screen bg-background px-4 py-24 text-foreground">
         <div className="mx-auto max-w-2xl">
-          <Card className="border-white/10 bg-white/[0.03]">
+          <Card className="border-white/10 bg-[#191919]">
             <CardContent className="flex flex-col items-center gap-5 py-16 text-center">
               <div className="rounded-2xl bg-primary/10 p-4 text-primary">
                 <Lock className="h-7 w-7" />
@@ -316,7 +316,7 @@ export default function CRMPage() {
         )}
 
         <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
-          <Card className="border-white/10 bg-white/[0.03]">
+          <Card className="border-white/10 bg-[#191919]">
             <CardHeader>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <CardTitle className="flex items-center gap-2">
@@ -425,7 +425,7 @@ export default function CRMPage() {
             </CardContent>
           </Card>
 
-          <Card className="h-fit border-white/10 bg-white/[0.03]">
+          <Card className="h-fit border-white/10 bg-[#191919]">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Tag className="h-5 w-5" />
