@@ -36,7 +36,7 @@ assert.ok(card.includes('bg-card'));
 assert.ok(!card.includes('backdrop-blur'));
 assert.ok(button.includes('text-[#0E1110]'));
 assert.ok(design.includes('.silentra-glass'));
-assert.ok(!/backdrop-filter:\\s*(?!none)[^;]+/.test(design), 'Visual system must not rely on decorative glass blur');
+assert.ok(!/backdrop-filter:\s*(?!none)[^;]+/.test(design), 'Visual system must not rely on decorative glass blur');
 assert.ok(design.includes("[data-slot='sheet-content']"));
 assert.ok(design.includes("[data-slot='popover-content']"));
 
