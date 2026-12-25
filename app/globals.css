@@ -46,14 +46,14 @@
 :root {
   /* Silentra brand palette — single source of truth. */
   color-scheme: dark;
-  --color-primary: #5CD6A8;
-  --color-accent: #F29668;
-  --color-light: #80CFB1;
-  --color-dark: #235240;
-  --bg-canvas: #0E1110;
-  --bg-surface: #161B19;
-  --text-primary: #E8EFEC;
-  --text-secondary: #8E9E98;
+  --color-primary: #36E6A0;
+  --color-accent: #FF895D;
+  --color-light: #9AF2C7;
+  --color-dark: #174B37;
+  --bg-canvas: #0B100D;
+  --bg-surface: #151D18;
+  --text-primary: #F1F7F3;
+  --text-secondary: #A8B9AF;
 
   /* Semantic aliases consumed by Tailwind and shadcn primitives. */
   --background: var(--bg-canvas);
@@ -76,24 +76,24 @@
   --status-warning: #FBBF24;
   --status-error: #FB7185;
   --status-info: #93C5FD;
-  --border: rgb(232 239 236 / 0.11);
-  --input: rgb(232 239 236 / 0.08);
-  --ring: rgb(92 214 168 / 0.64);
+  --border: rgb(241 247 243 / 0.14);
+  --input: rgb(241 247 243 / 0.10);
+  --ring: rgb(54 230 160 / 0.72);
   --sidebar: var(--bg-surface);
   --sidebar-foreground: var(--text-primary);
-  --sidebar-border: rgb(232 239 236 / 0.09);
-  --sidebar-accent: rgb(232 239 236 / 0.06);
+  --sidebar-border: rgb(241 247 243 / 0.11);
+  --sidebar-accent: rgb(241 247 243 / 0.075);
   --sidebar-accent-foreground: var(--text-primary);
   --sidebar-primary: var(--color-primary);
   --sidebar-primary-foreground: var(--bg-canvas);
-  --sidebar-ring: rgb(92 214 168 / 0.64);
+  --sidebar-ring: rgb(54 230 160 / 0.72);
 
   /* Surfaces and borders are neutral transparencies of the brand palette. */
-  --surface-subtle: rgb(232 239 236 / 0.025);
+  --surface-subtle: rgb(241 247 243 / 0.035);
   --surface-raised: color-mix(in srgb, var(--bg-surface) 94%, var(--text-primary) 6%);
   --surface-floating: color-mix(in srgb, var(--bg-surface) 90%, var(--text-primary) 10%);
-  --border-subtle: rgb(232 239 236 / 0.075);
-  --border-strong: rgb(232 239 236 / 0.16);
+  --border-subtle: rgb(241 247 243 / 0.10);
+  --border-strong: rgb(241 247 243 / 0.20);
 
   /* 4 pt spacing rhythm, aligned to an 8 pt primary grid. */
   --space-1: 0.25rem;
@@ -180,7 +180,7 @@
   select:not([data-slot]):focus-visible {
     border-color: var(--color-primary);
     background: rgb(255 255 255 / 0.055);
-    box-shadow: 0 0 0 4px rgb(92 214 168 / 0.14);
+    box-shadow: 0 0 0 4px rgb(54 230 160 / 0.18);
   }
   select:not([data-slot]):disabled {
     cursor: not-allowed;
@@ -189,7 +189,7 @@
 }
 
 ::selection {
-  background: rgb(92 214 168 / 0.24);
+  background: rgb(54 230 160 / 0.30);
   color: var(--text-primary);
 }
 
