@@ -409,18 +409,50 @@ async function main() {
     ownerBarbershopId = provisioned.barbershopId;
     report('Admin associated an existing client with a new barbershop and first service.');
 
-    const [ownerProfile, assignment, firstService, savedSchedule] = await Promise.all([
+    const [ownerProfile, assignment, firstService, savedSchedule, firstProfessional] = await Promise.all([
       admin.from('users').select('id,role,barbershop_id').eq('id', ownerUserId).single(),
       admin.from('barbershop_plan_assignments').select('plan,plan_catalog_id').eq('barbershop_id', ownerBarbershopId).single(),
       admin.from('services').select('id,name,price,duration').eq('barbershop_id', ownerBarbershopId).eq('name', 'Serviço E2E Admin').single(),
       admin.from('barbershops').select('weekly_schedule').eq('id', ownerBarbershopId).single(),
+      admin.from('professionals').select('id,name,active').eq('barbershop_id', ownerBarbershopId).limit(1).single(),
     ]);
     assert.ifError(ownerProfile.error);
     assert.ifError(assignment.error);
     assert.ifError(firstService.error);
     assert.ifError(savedSchedule.error);
+    assert.ifError(firstProfessional.error);
     assert.deepEqual(savedSchedule.data.weekly_schedule, weeklySchedule);
     report('Provisioning atomically persisted the weekly opening hours before access handoff.');
+
+    const deactivateProfessional = assertStatus(
+      await adminRequest('PATCH', '/api/silentra-admin/professionals', {
+        barbershopId: ownerBarbershopId,
+        professionalId: firstProfessional.data.id,
+        active: false,
+      }),
+      200,
+      'Deactivate a professional from the platform admin',
+    );
+    assert.equal(deactivateProfessional.professional?.active, false);
+    const reactivateProfessional = assertStatus(
+      await adminRequest('PATCH', '/api/silentra-admin/professionals', {
+        barbershopId: ownerBarbershopId,
+        professionalId: firstProfessional.data.id,
+        active: true,
+      }),
+      200,
+      'Reactivate a professional from the platform admin',
+    );
+    assert.equal(reactivateProfessional.professional?.active, true);
+    const professionalAudit = await admin
+      .from('audit_logs')
+      .select('id', { count: 'exact', head: true })
+      .eq('barbershop_id', ownerBarbershopId)
+      .eq('entity_id', firstProfessional.data.id)
+      .eq('action', 'platform.professional.updated');
+    assert.ifError(professionalAudit.error);
+    assert.ok(Number(professionalAudit.count ?? 0) >= 2);
+    report('Admin deactivated and reactivated a professional with an audit trail.');
     assert.equal(ownerProfile.data.role, 'owner');
     assert.equal(ownerProfile.data.barbershop_id, ownerBarbershopId);
     assert.equal(assignment.data.plan, 'pro');
