@@ -359,9 +359,9 @@ function DashboardSkeleton() {
         {Array.from({ length: 5 }).map((_, index) => (
           <Card key={index} className={cn(SURFACE, 'rounded-2xl')}>
             <CardContent className="space-y-3 p-5">
-              <Skeleton className="h-3 w-24 bg-white/10" />
-              <Skeleton className="h-8 w-32 bg-white/10" />
-              <Skeleton className="h-3 w-28 bg-white/10" />
+              <Skeleton className="h-3 w-24 bg-[#202020]" />
+              <Skeleton className="h-8 w-32 bg-[#202020]" />
+              <Skeleton className="h-3 w-28 bg-[#202020]" />
             </CardContent>
           </Card>
         ))}
@@ -369,16 +369,16 @@ function DashboardSkeleton() {
       <div className="grid gap-4 xl:grid-cols-[1.5fr_1fr]">
         <Card className={cn(SURFACE, 'rounded-2xl')}>
           <CardContent className="space-y-4 p-5">
-            <Skeleton className="h-5 w-44 bg-white/10" />
-            <Skeleton className="h-52 w-full bg-white/10" />
+            <Skeleton className="h-5 w-44 bg-[#202020]" />
+            <Skeleton className="h-52 w-full bg-[#202020]" />
           </CardContent>
         </Card>
         <Card className={cn(SURFACE, 'rounded-2xl')}>
           <CardContent className="space-y-4 p-5">
-            <Skeleton className="h-5 w-36 bg-white/10" />
-            <Skeleton className="h-14 w-full bg-white/10" />
-            <Skeleton className="h-14 w-full bg-white/10" />
-            <Skeleton className="h-14 w-full bg-white/10" />
+            <Skeleton className="h-5 w-36 bg-[#202020]" />
+            <Skeleton className="h-14 w-full bg-[#202020]" />
+            <Skeleton className="h-14 w-full bg-[#202020]" />
+            <Skeleton className="h-14 w-full bg-[#202020]" />
           </CardContent>
         </Card>
       </div>
@@ -698,7 +698,7 @@ export default function EnterpriseDashboardPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/dashboard/enterprise/onboarding"
-            className="inline-flex h-9 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-xs font-medium text-zinc-200 transition hover:bg-white/[0.07]"
+            className="inline-flex h-9 items-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-xs font-medium text-zinc-200 transition hover:bg-[#202020]"
           >
             <MapPin className="size-3.5" />
             {text('Configurar organização', 'Set up organization')}
@@ -724,7 +724,7 @@ export default function EnterpriseDashboardPage() {
                   'Exportar relatório em ' + format.toUpperCase(),
                   'Export report as ' + format.toUpperCase(),
                 )}
-                className="inline-flex h-9 items-center rounded-xl border border-white/10 bg-white/[0.03] px-2.5 text-[11px] font-medium text-zinc-300 transition hover:bg-white/[0.08] hover:text-white"
+                className="inline-flex h-9 items-center rounded-xl border border-white/10 bg-[#202020] px-2.5 text-[11px] font-medium text-zinc-300 transition hover:bg-[#202020] hover:text-white"
               >
                 {format.toUpperCase()}
               </a>
@@ -736,7 +736,7 @@ export default function EnterpriseDashboardPage() {
             size="sm"
             disabled={loading}
             onClick={() => void load()}
-            className="h-9 border-white/10 bg-white/[0.03] text-zinc-300 hover:bg-white/[0.07] hover:text-white"
+            className="h-9 border-white/10 bg-[#202020] text-zinc-300 hover:bg-[#202020] hover:text-white"
           >
             <RefreshCw
               className={cn('mr-2 size-3.5', loading && 'animate-spin')}
@@ -794,7 +794,7 @@ export default function EnterpriseDashboardPage() {
                   !rangeValid ||
                   (draftFrom === filters.from && draftTo === filters.to)
                 }
-                className="h-10 w-full bg-emerald-300 font-semibold text-zinc-950 hover:bg-emerald-200 disabled:bg-white/10 disabled:text-zinc-500 lg:w-auto"
+                className="h-10 w-full bg-emerald-300 font-semibold text-zinc-950 hover:bg-emerald-200 disabled:bg-[#202020] disabled:text-zinc-500 lg:w-auto"
               >
                 {text('Aplicar período', 'Apply period')}
               </Button>
@@ -811,7 +811,7 @@ export default function EnterpriseDashboardPage() {
                   {locationScopeLabel}
                 </span>
               </div>
-              <div className="flex max-h-36 flex-wrap gap-2 overflow-y-auto rounded-xl border border-white/[0.07] bg-black/10 p-2">
+              <div className="flex max-h-36 flex-wrap gap-2 overflow-y-auto rounded-xl border border-white/[0.07] bg-[#202020] p-2">
                 <button
                   type="button"
                   onClick={() => updateFilters({ locationIds: null })}
@@ -1012,7 +1012,7 @@ export default function EnterpriseDashboardPage() {
                     {text('Evolução da receita', 'Revenue trend')}
                   </CardTitle>
                   <div
-                    className="inline-flex items-center gap-1 rounded-xl border border-white/[0.07] bg-white/[0.02] p-1"
+                    className="inline-flex items-center gap-1 rounded-xl border border-white/[0.07] bg-[#191919] p-1"
                     role="group"
                     aria-label={text('Agrupar evolução', 'Trend grouping')}
                   >
@@ -1032,7 +1032,7 @@ export default function EnterpriseDashboardPage() {
                           'rounded-lg px-2.5 py-1.5 text-[10px] font-medium transition-colors',
                           trendGrouping === grouping
                             ? 'bg-emerald-300 text-zinc-950'
-                            : 'text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-200',
+                            : 'text-zinc-500 hover:bg-[#202020] hover:text-zinc-200',
                         )}
                       >
                         {label}
@@ -1200,7 +1200,7 @@ export default function EnterpriseDashboardPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-3">
+                  <div className="rounded-xl border border-white/[0.07] bg-[#191919] p-3">
                     <p className="text-[11px] text-zinc-500">
                       {text('Novos clientes', 'New clients')}
                     </p>
@@ -1208,7 +1208,7 @@ export default function EnterpriseDashboardPage() {
                       {count(data.overview.newClients, locale)}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-3">
+                  <div className="rounded-xl border border-white/[0.07] bg-[#191919] p-3">
                     <p className="text-[11px] text-zinc-500">
                       {text('Recorrentes', 'Returning clients')}
                     </p>
@@ -1216,7 +1216,7 @@ export default function EnterpriseDashboardPage() {
                       {count(data.overview.returningClients, locale)}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-3">
+                  <div className="rounded-xl border border-white/[0.07] bg-[#191919] p-3">
                     <p className="text-[11px] text-zinc-500">
                       {text('Faltas registadas', 'Recorded no-shows')}
                     </p>
@@ -1227,7 +1227,7 @@ export default function EnterpriseDashboardPage() {
                       {percent(data.overview.noShowRate, locale)}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-3">
+                  <div className="rounded-xl border border-white/[0.07] bg-[#191919] p-3">
                     <p className="text-[11px] text-zinc-500">
                       {text('Concluídas', 'Completed')}
                     </p>
@@ -1236,7 +1236,7 @@ export default function EnterpriseDashboardPage() {
                     </p>
                   </div>
                 </div>
-                <div className="rounded-xl border border-white/[0.07] bg-black/10 p-3">
+                <div className="rounded-xl border border-white/[0.07] bg-[#202020] p-3">
                   <div className="mb-2 flex items-center justify-between gap-3 text-xs">
                     <span className="text-zinc-400">
                       {text('Tempo reservado', 'Booked capacity')}
@@ -1245,7 +1245,7 @@ export default function EnterpriseDashboardPage() {
                       {percent(data.overview.occupancyRate, locale)}
                     </span>
                   </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-white/10">
+                  <div className="h-2 overflow-hidden rounded-full bg-[#202020]">
                     <div
                       className="h-full rounded-full bg-emerald-300"
                       style={{
@@ -1297,7 +1297,7 @@ export default function EnterpriseDashboardPage() {
                         onClick={() =>
                           setLocationPage((current) => Math.max(0, current - 1))
                         }
-                        className="h-8 px-2 text-[11px] text-zinc-300 hover:bg-white/10 hover:text-white"
+                        className="h-8 px-2 text-[11px] text-zinc-300 hover:bg-[#202020] hover:text-white"
                       >
                         {text('Anterior', 'Previous')}
                       </Button>
@@ -1426,7 +1426,7 @@ export default function EnterpriseDashboardPage() {
                             </div>
                           </div>
                           <div className="grid min-w-0 gap-3 sm:grid-cols-2">
-                            <div className="min-w-0 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
+                            <div className="min-w-0 rounded-xl border border-white/[0.06] bg-[#191919] p-3">
                               <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
                                 {text('Serviços mais vendidos', 'Top services')}
                               </p>
@@ -1453,7 +1453,7 @@ export default function EnterpriseDashboardPage() {
                                 </p>
                               )}
                             </div>
-                            <div className="min-w-0 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
+                            <div className="min-w-0 rounded-xl border border-white/[0.06] bg-[#191919] p-3">
                               <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
                                 {text(
                                   'Profissionais em destaque',
@@ -1485,7 +1485,7 @@ export default function EnterpriseDashboardPage() {
                               )}
                             </div>
                           </div>
-                          <div className="rounded-xl border border-white/[0.06] bg-black/10 p-3">
+                          <div className="rounded-xl border border-white/[0.06] bg-[#202020] p-3">
                             <div className="mb-2 flex items-center justify-between gap-2">
                               <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
                                 {text('Evolução semanal', 'Weekly trend')}
@@ -1531,7 +1531,7 @@ export default function EnterpriseDashboardPage() {
                           </div>
                           <Link
                             href={metricLink(filters, location.locationId)}
-                            className="inline-flex min-h-9 w-full items-center justify-center rounded-lg border border-white/10 text-xs font-medium text-zinc-300 transition hover:border-emerald-300/25 hover:bg-emerald-300/[0.06] hover:text-emerald-100"
+                            className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-white/10 text-xs font-medium text-zinc-300 transition hover:border-emerald-300/25 hover:bg-emerald-300/[0.06] hover:text-emerald-100"
                           >
                             {text(
                               'Ver apenas esta localização',
@@ -1579,7 +1579,7 @@ export default function EnterpriseDashboardPage() {
                           {money(service.revenue, locale)}
                         </span>
                       </div>
-                      <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
+                      <div className="h-1.5 overflow-hidden rounded-full bg-[#202020]">
                         <div
                           className="h-full rounded-full bg-emerald-300/75"
                           style={{
@@ -1621,7 +1621,7 @@ export default function EnterpriseDashboardPage() {
                 {data.productSales.available ? (
                   <>
                     <div className="grid grid-cols-2 gap-2">
-                      <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
+                      <div className="rounded-xl border border-white/[0.06] bg-[#191919] p-3">
                         <p className="text-[10px] text-zinc-500">
                           {text('Receita líquida POS', 'Net POS sales')}
                         </p>
@@ -1632,7 +1632,7 @@ export default function EnterpriseDashboardPage() {
                           )}
                         </p>
                       </div>
-                      <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
+                      <div className="rounded-xl border border-white/[0.06] bg-[#191919] p-3">
                         <p className="text-[10px] text-zinc-500">
                           {text('Unidades líquidas', 'Net units sold')}
                         </p>
@@ -1663,7 +1663,7 @@ export default function EnterpriseDashboardPage() {
                               {money(product.netRevenue, locale)}
                             </span>
                           </div>
-                          <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
+                          <div className="h-1.5 overflow-hidden rounded-full bg-[#202020]">
                             <div
                               className="h-full rounded-full bg-sky-300/70"
                               style={{
@@ -1716,7 +1716,7 @@ export default function EnterpriseDashboardPage() {
                   data.professionals.slice(0, 8).map((person) => (
                     <div
                       key={person.professionalId}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3"
+                      className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-[#191919] p-3"
                     >
                       <div className="min-w-0">
                         <p className="truncate text-xs font-medium text-zinc-200">
@@ -1822,7 +1822,7 @@ export default function EnterpriseDashboardPage() {
                         'rounded-xl border p-3',
                         alert.severity === 'warning'
                           ? 'border-amber-300/15 bg-amber-300/[0.045]'
-                          : 'border-white/[0.07] bg-white/[0.025]',
+                          : 'border-white/[0.07] bg-[#191919]',
                       )}
                     >
                       <p
