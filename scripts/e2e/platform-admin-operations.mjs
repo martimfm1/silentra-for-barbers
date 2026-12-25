@@ -503,7 +503,7 @@ async function main() {
       .insert({
         barbershop_id: ownerBarbershopId,
         user_id: staffUserId,
-        permission: 'agenda',
+        permission: 'appointments',
         allowed: true,
       });
     assert.ifError(legacyPermissionError);
