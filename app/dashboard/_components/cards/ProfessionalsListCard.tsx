@@ -45,9 +45,9 @@ type EquipaCardProps = ProfessionalsListCardProps & {
 const shell =
   'overflow-hidden rounded-2xl border border-white/10 bg-[#191919] shadow-none';
 const item =
-  'rounded-xl border border-white/10 bg-white/[0.025] transition-colors duration-200 hover:border-white/20 hover:bg-white/[0.045]';
+  'rounded-xl border border-white/10 bg-[#202020] transition-colors duration-200 hover:border-white/20 hover:bg-[#202020]';
 const iconButton =
-  'size-10 rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60';
+  'size-11 rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60';
 
 export function ProfessionalsListCard({
   professionalsCount,
@@ -70,7 +70,7 @@ export function ProfessionalsListCard({
       <CardHeader className="border-b border-white/10 p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-start gap-3">
-            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-purple-500/20 bg-purple-500/10 text-purple-400">
+            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-purple-500/20 bg-[#202020] text-zinc-300">
               <Users className="size-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
@@ -87,7 +87,7 @@ export function ProfessionalsListCard({
           <Button
             disabled={!canAddProfessional}
             onClick={() => setShowAddProfessionalForm(!showAddProfessionalForm)}
-            className="min-h-11 w-full bg-zinc-50 text-zinc-950 hover:bg-zinc-200 sm:w-auto"
+            className="min-h-11 w-full bg-[#36E6A0] text-[#101010] hover:bg-[#48E8AA] sm:w-auto"
           >
             {freeLimitReached ? (
               <Lock className="mr-2 size-4" />
@@ -107,9 +107,9 @@ export function ProfessionalsListCard({
           open={showAddProfessionalForm && canAddProfessional}
           onOpenChange={setShowAddProfessionalForm}
         >
-          <DialogContent className="w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-zinc-200 bg-white p-5 text-zinc-900 shadow-2xl sm:p-6">
+          <DialogContent className="w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-white/10 bg-[#101010] p-5 text-zinc-100 sm:p-6">
             <DialogHeader className="text-left">
-              <DialogTitle className="text-lg font-semibold text-zinc-900">
+              <DialogTitle className="text-lg font-semibold text-zinc-100">
                 {t('professionalsListCard.formIntro')}
               </DialogTitle>
               <DialogDescription className="text-sm text-zinc-500">
@@ -197,7 +197,7 @@ export function ProfessionalsListCard({
                   }
                   type="submit"
                   disabled={loading}
-                  className="min-h-11 bg-emerald-600 text-white shadow-sm shadow-emerald-900/15 hover:bg-emerald-700"
+                  className="min-h-11 bg-emerald-600 text-white shadow-emerald-900/15 hover:bg-emerald-700"
                 >
                   {loading ? (
                     <Spinner className="size-4" />

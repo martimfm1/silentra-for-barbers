@@ -214,11 +214,11 @@ export function ServicesListCard({
                   aria-label={
                     locale === 'pt' ? 'Pesquisar serviços' : 'Search services'
                   }
-                  className="min-h-11 bg-zinc-950/70 pl-9"
+                  className="min-h-11 bg-[#202020] pl-9"
                 />
               </div>
               <details className="min-w-0">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] px-4 text-sm font-medium text-zinc-300 transition-colors hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center rounded-lg border border-white/10 bg-[#202020] px-4 text-sm font-medium text-zinc-300 transition-colors hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
                   {locale === 'pt'
                     ? 'Filtros e ordenação'
                     : 'Filters and sorting'}
@@ -362,7 +362,7 @@ function AddServiceForm({
             disabled={loading}
             maxLength={80}
             placeholder={locale === 'pt' ? 'Ex.: Cortes' : 'e.g. Haircuts'}
-            className="min-h-11 bg-zinc-950/70"
+            className="min-h-11 bg-[#202020]"
             value={newServiceData.category}
             onChange={(e) =>
               setNewServiceData({ ...newServiceData, category: e.target.value })
@@ -376,7 +376,7 @@ function AddServiceForm({
           >
             {locale === 'pt' ? 'Cor de identificação' : 'Accent colour'}
           </label>
-          <div className="flex min-h-11 items-center gap-3 rounded-lg border border-white/10 bg-zinc-950/70 px-3">
+          <div className="flex min-h-11 items-center gap-3 rounded-lg border border-white/10 bg-[#202020] px-3">
             <input
               id="new-service-color"
               aria-label={locale === 'pt' ? 'Cor do serviço' : 'Service colour'}
@@ -417,7 +417,7 @@ function AddServiceForm({
                 ? 'Explica brevemente o que inclui este serviço.'
                 : 'Briefly describe what this service includes.'
             }
-            className="min-h-20 w-full resize-y rounded-lg border border-white/10 bg-zinc-950/70 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+            className="min-h-20 w-full resize-y rounded-lg border border-white/10 bg-[#202020] px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
           />
         </div>
       </div>
@@ -436,7 +436,7 @@ function AddServiceForm({
             disabled={loading}
             autoFocus
             placeholder={t('servicesListCard.namePlaceholder')}
-            className="min-h-11 bg-zinc-950/70"
+            className="min-h-11 bg-[#202020]"
             value={newServiceData.name}
             onChange={(e) =>
               setNewServiceData({
@@ -464,7 +464,7 @@ function AddServiceForm({
               min="0"
               step="0.01"
               placeholder="15,00"
-              className="min-h-11 bg-zinc-950/70 pl-9"
+              className="min-h-11 bg-[#202020] pl-9"
               value={newServiceData.price || ''}
               onChange={(e) =>
                 setNewServiceData({
@@ -492,7 +492,7 @@ function AddServiceForm({
               type="number"
               min="1"
               placeholder="30"
-              className="min-h-11 bg-zinc-950/70 pl-9 pr-12"
+              className="min-h-11 bg-[#202020] pl-9 pr-12"
               value={newServiceData.duration || ''}
               onChange={(e) =>
                 setNewServiceData({
@@ -524,7 +524,7 @@ function AddServiceForm({
               max="120"
               step="5"
               placeholder="0"
-              className="min-h-11 bg-zinc-950/70 pl-9 pr-12"
+              className="min-h-11 bg-[#202020] pl-9 pr-12"
               value={newServiceData.bufferMinutes ?? 0}
               onChange={(e) =>
                 setNewServiceData({
@@ -585,7 +585,7 @@ function ServiceItemCard({
   const { t, locale } = useLanguage();
   return (
     <article
-      className="group flex min-h-[150px] flex-col justify-between rounded-xl border border-white/10 bg-white/[0.025] p-4 transition-colors hover:bg-white/[0.045]"
+      className="group flex min-h-[150px] flex-col justify-between rounded-xl border border-white/10 bg-[#202020] p-4 transition-colors hover:bg-[#202020]"
       style={{
         borderLeftColor: service.color ?? undefined,
         borderLeftWidth: service.color ? 3 : undefined,
@@ -596,7 +596,7 @@ function ServiceItemCard({
           <h3 className="min-w-0 truncate text-sm font-semibold text-zinc-100">
             {service.name}
           </h3>
-          <span className="shrink-0 rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-300">
+          <span className="shrink-0 rounded-full bg-[#202020] px-2.5 py-1 text-xs font-semibold text-zinc-300">
             {Number(service.price).toFixed(2).replace('.', ',')} €
           </span>
         </div>

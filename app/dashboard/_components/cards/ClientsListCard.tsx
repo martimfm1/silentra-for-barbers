@@ -96,14 +96,14 @@ export function ClientsListCard({
                 onChange={(e) => setSearchClientQuery(e.target.value)}
                 placeholder={t('clientsListCard.searchPlaceholder')}
                 aria-label={t('clientsListCard.searchLabel')}
-                className="min-h-11 rounded-lg bg-zinc-950/70 pl-9 pr-10"
+                className="min-h-11 rounded-lg bg-[#202020] pl-9 pr-10"
               />
               {hasSearch && (
                 <button
                   type="button"
                   onClick={() => setSearchClientQuery('')}
                   aria-label={t('clientsListCard.clearSearch')}
-                  className="absolute right-1 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-lg text-zinc-500 hover:bg-white/10 hover:text-white"
+                  className="absolute right-1 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-lg text-zinc-500 hover:bg-white/10 hover:text-white"
                 >
                   <X className="size-5" aria-hidden="true" />
                 </button>
@@ -201,7 +201,7 @@ export function ClientsListCard({
                 size="sm"
                 disabled={currentPage <= 1}
                 onClick={() => onPageChange(currentPage - 1)}
-                className="min-h-10 flex-1 border-white/10 bg-white/[0.03] sm:flex-none"
+                className="min-h-11 flex-1 border-white/10 bg-[#202020] sm:flex-none"
               >
                 {t('common.previous')}
               </Button>
@@ -211,7 +211,7 @@ export function ClientsListCard({
                 size="sm"
                 disabled={currentPage >= totalPages}
                 onClick={() => onPageChange(currentPage + 1)}
-                className="min-h-10 flex-1 border-white/10 bg-white/[0.03] sm:flex-none"
+                className="min-h-11 flex-1 border-white/10 bg-[#202020] sm:flex-none"
               >
                 {t('common.next')}
               </Button>
@@ -271,7 +271,7 @@ function AddClientForm({
             disabled={loading}
             autoFocus
             placeholder={t('clientsListCard.namePlaceholder')}
-            className="min-h-11 rounded-lg border border-white/10 bg-zinc-950/70 px-3 text-sm text-white outline-none focus:border-blue-500/50"
+            className="min-h-11 rounded-lg border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none focus:border-blue-500/50"
             value={newClientData.name_complete}
             onChange={(e) =>
               setNewClientData({
@@ -296,7 +296,7 @@ function AddClientForm({
             type="tel"
             inputMode="tel"
             placeholder="912 345 678"
-            className="min-h-11 rounded-lg border border-white/10 bg-zinc-950/70 px-3 text-sm text-white outline-none focus:border-blue-500/50"
+            className="min-h-11 rounded-lg border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none focus:border-blue-500/50"
             value={newClientData.num_phone}
             onChange={(e) =>
               setNewClientData({
@@ -319,7 +319,7 @@ function AddClientForm({
             disabled={loading}
             type="email"
             placeholder={t('clientsListCard.emailPlaceholder')}
-            className="min-h-11 rounded-lg border border-white/10 bg-zinc-950/70 px-3 text-sm text-white outline-none focus:border-blue-500/50"
+            className="min-h-11 rounded-lg border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none focus:border-blue-500/50"
             value={newClientData.email}
             onChange={(e) =>
               setNewClientData({
@@ -402,10 +402,10 @@ function ClientItemCard({
 }: ClientItemCardProps) {
   const { t, locale } = useLanguage();
   return (
-    <article className="group flex min-h-[190px] flex-col justify-between rounded-xl border border-white/10 bg-white/[0.025] p-4 transition-colors hover:border-blue-500/30 hover:bg-white/[0.045]">
+    <article className="group flex min-h-[190px] flex-col justify-between rounded-xl border border-white/10 bg-[#202020] p-4 transition-colors hover:border-white/15 hover:bg-[#202020]">
       <div>
         <div className="flex items-center gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-blue-500/10 text-sm font-semibold text-blue-300">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#202020] text-sm font-semibold text-zinc-300">
             {client.name_complete.slice(0, 1).toUpperCase()}
           </div>
           <div className="min-w-0">
@@ -463,7 +463,7 @@ function ClientItemCard({
           asChild
           type="button"
           variant="outline"
-          className="min-h-10 w-full border-blue-500/20 bg-blue-500/[0.05] px-2 text-xs text-blue-200 hover:bg-blue-500/10"
+          className="min-h-11 w-full border border-[#36E6A0]/30 bg-[#36E6A0] px-2 text-xs text-[#101010] hover:bg-[#48E8AA]"
         >
           <Link
             href={`/dashboard/agenda?clientId=${encodeURIComponent(client.id)}`}
@@ -479,7 +479,7 @@ function ClientItemCard({
           variant="outline"
           size="sm"
           onClick={() => onViewClient(client)}
-          className="col-span-2 min-h-11 w-full min-w-0 justify-center whitespace-nowrap rounded-xl border-blue-500/20 bg-blue-500/[0.06] px-3 text-blue-200 hover:bg-blue-500/10 hover:text-white"
+          className="col-span-2 min-h-11 w-full min-w-0 justify-center whitespace-nowrap rounded-xl border-white/10 bg-[#202020] px-3 text-zinc-200 hover:bg-[#292929] hover:text-white"
         >
           <Eye className="mr-1.5 size-5 shrink-0" aria-hidden="true" />
           <span className="whitespace-nowrap">
@@ -491,7 +491,7 @@ function ClientItemCard({
           variant="outline"
           size="sm"
           onClick={() => setEditingClient(client)}
-          className="min-h-11 w-full min-w-0 justify-center rounded-xl border-white/10 bg-white/[0.03] px-2 text-zinc-200 hover:bg-white/[0.08] hover:text-white sm:px-3"
+          className="min-h-11 w-full min-w-0 justify-center rounded-xl border-white/10 bg-[#202020] px-2 text-zinc-200 hover:bg-[#292929] hover:text-white sm:px-3"
           aria-label={t('clientsListCard.edit', { name: client.name_complete })}
         >
           <Pencil className="mr-1.5 size-5 shrink-0" aria-hidden="true" />

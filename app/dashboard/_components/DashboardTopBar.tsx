@@ -67,7 +67,7 @@ export function DashboardTopBar() {
             <>
               <Link
                 href="/dashboard"
-                className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-300 transition-colors hover:bg-[#292929] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                 aria-label={t('dashboard.backToOverview')}
               >
                 <Home className="size-4" aria-hidden="true" />
@@ -91,7 +91,7 @@ export function DashboardTopBar() {
           <PwaInstallButton locale={locale === 'en' ? 'en' : 'pt'} />
           <Link
             href="/"
-            className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm font-medium text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:px-3.5"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-sm font-medium text-zinc-300 transition-colors hover:bg-[#292929] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:px-3.5"
             aria-label={t('dashboard.backToSite')}
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
