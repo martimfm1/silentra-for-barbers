@@ -110,6 +110,7 @@ const confirmationTargets = await Promise.all(
 
 const [
   navbar,
+  publicNavbar,
   sidebar,
   globalCss,
   responsiveCss,
@@ -125,6 +126,7 @@ const [
   bodyScrollLock,
 ] = await Promise.all([
   read('components/site-navbar.tsx'),
+  read('components/public-site-navbar.tsx'),
   read('app/dashboard/_components/DashboardSidebar.tsx'),
   read('app/globals.css'),
   read('app/silentra-responsive.css'),
@@ -732,11 +734,17 @@ assert.doesNotMatch(settingsPage, /<select\b/);
 assert.match(settingsPage, /<SelectTrigger/);
 assert.match(settingsPage, /<SelectContent/);
 
-// Public navigation stays compact at desktop widths and uses a reduced mobile menu.
-assert.match(navbar, /className="hidden min-w-0 items-center gap-1 lg:flex"/);
-assert.match(navbar, /className="lg:hidden"/);
+// Public and authenticated navigation share one responsive visual shell.
+assert.match(navbar, /<PublicSiteNavbar/);
 assert.match(navbar, /const guestLinks = useMemo<NavLink\[\]>/);
 assert.match(navbar, /href: '\/software-gestao-barbearia'/);
+assert.match(publicNavbar, /className="hidden min-w-0 items-center gap-1 xl:flex"/);
+assert.match(publicNavbar, /xl:hidden/);
+assert.match(publicNavbar, /account\.roleLabel/);
+assert.match(publicNavbar, /onLogout/);
+assert.match(publicNavbar, /PwaInstallButton/);
+assert.match(publicNavbar, /site-navigation-overlay/);
+assert.match(publicNavbar, /group\.items\.map\(\(item, index\)/);
 assert.match(sidebar, /href: '\/dashboard\/automations'/);
 assert.doesNotMatch(sidebar, /href: '\/dashboard\/mensagens\/birthdays'/);
 assert.doesNotMatch(sidebar, /href: '\/dashboard\/settings\/public-profile'/);
@@ -811,12 +819,12 @@ assert.doesNotMatch(dashboardShell, /event\.ctrlKey \|\| event\.metaKey/);
 assert.doesNotMatch(dashboardShell, /previousViewportContent/);
 
 // Core accessibility regressions: keyboard focus, landmarks, target sizes and motion.
-assert.match(navbar, /keepFocusInside/);
-assert.match(navbar, /aria-controls="site-navigation-overlay"/);
-assert.match(navbar, /lockBodyScroll\(\)/);
+assert.match(publicNavbar, /keepFocusInside/);
+assert.match(publicNavbar, /aria-controls="site-navigation-overlay"/);
+assert.match(publicNavbar, /lockBodyScroll\(\)/);
 assert.match(
-  navbar,
-  /min-h-0 w-full flex-1 flex-col overflow-y-auto overscroll-contain touch-pan-y/,
+  publicNavbar,
+  /min-h-0 w-full flex flex-1 flex-col overflow-y-auto overscroll-contain touch-pan-y/,
 );
 assert.doesNotMatch(sidebar, /lockBodyScroll\(\)/);
 assert.match(bodyScrollLock, /body\.style\.position = 'fixed'/);
