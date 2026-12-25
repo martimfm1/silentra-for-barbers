@@ -106,7 +106,7 @@ export default async function LandingPage() {
 
   return (
     <div
-      className="relative min-h-screen overflow-hidden text-zinc-50 antialiased"
+      className="relative min-h-screen overflow-hidden text-[var(--text-primary)] antialiased"
       style={{
         backgroundColor: 'var(--bg-canvas)',
         backgroundImage:
