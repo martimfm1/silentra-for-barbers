@@ -12,11 +12,11 @@
   --silentra-radius-card: 1rem;
   --silentra-radius-panel: 1.25rem;
   --silentra-radius-dialog: 1.5rem;
-  --silentra-border-soft: var(--border-subtle);
-  --silentra-border-medium: var(--border-strong);
-  --silentra-shadow-rest: 0 1px 2px rgb(0 0 0 / 0.22), 0 8px 24px rgb(0 0 0 / 0.16);
-  --silentra-shadow-raised: 0 2px 5px rgb(0 0 0 / 0.24), 0 18px 48px rgb(0 0 0 / 0.28);
-  --silentra-shadow-floating: 0 8px 18px rgb(0 0 0 / 0.3), 0 32px 88px rgb(0 0 0 / 0.42);
+  --silentra-border-soft: oklch(1 0 0 / 0.075);
+  --silentra-border-medium: oklch(1 0 0 / 0.12);
+  --silentra-shadow-rest: 0 1px 2px oklch(0 0 0 / 0.22), 0 8px 24px oklch(0 0 0 / 0.16);
+  --silentra-shadow-raised: 0 2px 5px oklch(0 0 0 / 0.24), 0 18px 48px oklch(0 0 0 / 0.28);
+  --silentra-shadow-floating: 0 8px 18px oklch(0 0 0 / 0.3), 0 32px 88px oklch(0 0 0 / 0.42);
   --silentra-gradient-accent: linear-gradient(125deg, var(--color-primary), var(--color-light));
   --silentra-gradient-surface: linear-gradient(145deg, var(--bg-surface), color-mix(in srgb, var(--bg-surface) 92%, var(--bg-canvas) 8%));
   --silentra-gradient-edge: linear-gradient(135deg, rgb(232 239 236 / 0.16), rgb(232 239 236 / 0.035) 48%, rgb(92 214 168 / 0.13));
