@@ -148,9 +148,9 @@ export default async function PlansPage() {
       <SiteNavbar />
       <main className="mx-auto w-full max-w-7xl px-4 pb-16 pt-24 sm:px-6 sm:pt-28 lg:px-8 lg:pt-32">
         <section className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[#191919] p-5 sm:p-8 lg:p-10">
-          <div className="glassmorphism absolute inset-x-0 bottom-0 h-px bg-white/10" />
+
           <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.07] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-200">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#202020] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-zinc-300">
               <ShieldCheck className="size-3.5" aria-hidden="true" />
               {english
                 ? 'Plans for independent barbershops'

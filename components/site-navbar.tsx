@@ -414,17 +414,12 @@ export function SiteNavbar() {
       >
         <motion.div
           className={cn(
-            'silentra-glass mx-auto flex h-[4.5rem] w-full max-w-7xl items-center rounded-[1.65rem] border border-white/[0.09] px-2 sm:px-3',
+            'mx-auto flex h-[4.5rem] w-full max-w-7xl items-center rounded-2xl border border-white/[0.09] bg-[#101010] px-2 sm:px-3',
             isScrolled
-              ? 'border-white/[0.14] bg-[#101010] shadow-black/35'
-              : 'border-white/[0.08] bg-[#101010] shadow-black/20',
+              ? 'border-white/[0.14] bg-[#101010]'
+              : 'border-white/[0.08] bg-[#101010]',
           )}
-          animate={{
-            borderRadius: isScrolled ? 18 : 22,
-            boxShadow: isScrolled
-              ? '0 18px 60px rgba(0,0,0,0.30)'
-              : '0 14px 50px rgba(0,0,0,0.22)',
-          }}
+          animate={{ borderRadius: isScrolled ? 18 : 22 }}
           transition={NAVBAR_TRANSITION}
         >
           <div className="flex min-w-0 flex-1 items-center gap-2 px-1 sm:gap-3 sm:px-2">
@@ -659,7 +654,7 @@ export function SiteNavbar() {
                 aria-expanded={open}
                 aria-controls="site-navigation-overlay"
                 onClick={() => setOpen((current) => !current)}
-                className="size-11 rounded-[1.1rem] border-white/[0.11] bg-[#202020] text-zinc-100 transition-[background,border-color,color] duration-200 hover:border-emerald-400/35 hover:bg-emerald-400/[0.09] hover:text-emerald-200 focus-visible:ring-emerald-400/50 active:scale-[0.97]"
+                className="size-11 rounded-[1.1rem] border-white/[0.11] bg-[#202020] text-zinc-100 transition-[background,border-color,color] duration-200 hover:border-emerald-400/35 hover:bg-[#292929] hover:text-white focus-visible:ring-emerald-400/50 active:scale-[0.97]"
               >
                 <MenuIcon open={open} className="size-5" />
               </Button>

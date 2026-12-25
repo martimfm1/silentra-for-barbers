@@ -1112,7 +1112,7 @@ export default function SettingsPageOrganized() {
                       <Link
                         key={item.href}
                         href={item.href}
-                        className="group flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-zinc-500 transition-colors hover:bg-[#202020] hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                        className="group flex min-h-11 items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-zinc-500 transition-colors hover:bg-[#202020] hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                       >
                         <item.icon
                           className="size-4 shrink-0 text-zinc-600 group-hover:text-zinc-300"
@@ -1129,7 +1129,7 @@ export default function SettingsPageOrganized() {
                 id="settings-business-category"
                 open
                 data-settings-category
-                className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] shadow-[0_8px_32px_rgba(0,0,0,.16)] transition-colors duration-200"
+                className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] transition-colors duration-200"
               >
                 <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 marker:hidden transition-colors duration-200 hover:bg-[#191919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
                   <span className="flex min-w-0 items-center gap-3">
@@ -1345,7 +1345,7 @@ export default function SettingsPageOrganized() {
               <details
                 id="settings-appearance-category"
                 data-settings-category
-                className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] shadow-[0_8px_32px_rgba(0,0,0,.16)] transition-colors duration-200"
+                className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] transition-colors duration-200"
               >
                 <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 marker:hidden transition-colors duration-200 hover:bg-[#191919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
                   <span className="flex min-w-0 items-center gap-3">
@@ -1420,7 +1420,7 @@ export default function SettingsPageOrganized() {
                             aria-hidden="true"
                           />
                           <div className="absolute bottom-3 left-3 right-3 flex min-w-0 items-end gap-3 sm:bottom-4 sm:left-4 sm:right-4">
-                            <div className="flex size-14 shrink-0 overflow-hidden rounded-xl border-2 border-zinc-950/80 bg-zinc-800 shadow-xl sm:size-16">
+                            <div className="flex size-14 shrink-0 overflow-hidden rounded-xl border-2 border-zinc-950/80 bg-zinc-800 sm:size-16">
                               <Image
                                 src={
                                   avatarPreviewError
@@ -1657,7 +1657,7 @@ export default function SettingsPageOrganized() {
               <details
                 id="settings-hours"
                 data-settings-category
-                className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] shadow-[0_8px_32px_rgba(0,0,0,.16)] transition-colors duration-200"
+                className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] transition-colors duration-200"
               >
                 <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 marker:hidden transition-colors duration-200 hover:bg-[#191919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
                   <span className="flex min-w-0 items-center gap-3">
@@ -1691,7 +1691,7 @@ export default function SettingsPageOrganized() {
               <details
                 id="settings-rules-category"
                 data-settings-category
-                className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] shadow-[0_8px_32px_rgba(0,0,0,.16)] transition-colors duration-200"
+                className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] transition-colors duration-200"
               >
                 <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 marker:hidden transition-colors duration-200 hover:bg-[#191919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
                   <span className="flex min-w-0 items-center gap-3">
@@ -2143,7 +2143,7 @@ export default function SettingsPageOrganized() {
               <details
                 id="settings-periodic-reports"
                 data-settings-category
-                className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] shadow-[0_8px_32px_rgba(0,0,0,.16)] transition-colors duration-200"
+                className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] transition-colors duration-200"
               >
                 <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 marker:hidden transition-colors duration-200 hover:bg-[#191919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
                   <span className="flex min-w-0 items-center gap-3">
@@ -2250,7 +2250,7 @@ export default function SettingsPageOrganized() {
               <details
                 id="public-profile"
                 data-settings-category
-                className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] shadow-[0_8px_32px_rgba(0,0,0,.16)] transition-colors duration-200"
+                className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] transition-colors duration-200"
               >
                 <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 marker:hidden transition-colors duration-200 hover:bg-[#191919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
                   <span className="flex min-w-0 items-center gap-3">
@@ -2293,7 +2293,7 @@ export default function SettingsPageOrganized() {
               <details
                 id="settings-notifications-category"
                 data-settings-category
-                className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] shadow-[0_8px_32px_rgba(0,0,0,.16)] transition-colors duration-200"
+                className="settings-v2-panel group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] transition-colors duration-200"
               >
                 <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 marker:hidden transition-colors duration-200 hover:bg-[#191919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
                   <span className="flex min-w-0 items-center gap-3">
@@ -2341,7 +2341,7 @@ export default function SettingsPageOrganized() {
               <details
                 id="settings-account-category"
                 data-settings-category
-                className="settings-v2-panel settings-account-security group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] shadow-[0_8px_32px_rgba(0,0,0,.16)] transition-colors duration-200"
+                className="settings-v2-panel settings-account-security group min-w-0 overflow-hidden rounded-2xl border border-white/[.07] bg-[#191919] transition-colors duration-200"
               >
                 <summary className="flex min-h-[5.25rem] cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 marker:hidden transition-colors duration-200 hover:bg-[#191919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden sm:px-5">
                   <span className="flex min-w-0 items-center gap-3">

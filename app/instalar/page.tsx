@@ -60,19 +60,12 @@ export default async function InstallAppPage() {
   const locale = english ? 'en' : 'pt';
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-zinc-950 text-zinc-50 antialiased">
+    <div className="relative min-h-screen overflow-hidden bg-[#101010] text-zinc-50 antialiased">
       <SiteNavbar />
 
       <main className="mx-auto w-full max-w-7xl px-4 pb-16 pt-28 sm:px-6 sm:pb-24 sm:pt-32 lg:px-8">
         <section className="relative isolate overflow-hidden rounded-[2rem] border border-white/10 bg-[#191919] px-5 py-8 sm:px-8 sm:py-12 lg:px-12 lg:py-14">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-32 -z-10 size-[26rem] rounded-full bg-emerald-400/[0.09] blur-[100px]"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-40 left-1/4 -z-10 size-[22rem] rounded-full bg-sky-400/[0.05] blur-[100px]"
-          />
+
 
           <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
             <div>
