@@ -5,6 +5,12 @@ const [
   commandCenter,
   e2e,
   planAdmin,
+  supportInbox,
+  communicationsConsole,
+  changelogConsole,
+  highRiskConsole,
+  customWebsitesAdmin,
+  enterprisePricingConsole,
   provisioningAdmin,
   validation,
   planCatalogRoute,
@@ -39,6 +45,12 @@ const [
   readFile('app/_silentra-admin/command-center.tsx', 'utf8'),
   readFile('scripts/e2e/platform-admin-operations.mjs', 'utf8'),
   readFile('app/_silentra-admin/plan-catalog-admin.tsx', 'utf8'),
+  readFile('app/_silentra-admin/support-inbox.tsx', 'utf8'),
+  readFile('app/_silentra-admin/communications-console.tsx', 'utf8'),
+  readFile('app/_silentra-admin/changelog-console.tsx', 'utf8'),
+  readFile('app/_silentra-admin/high-risk-console.tsx', 'utf8'),
+  readFile('app/silentra-admin/websites/custom-websites-admin.tsx', 'utf8'),
+  readFile('app/silentra-admin/enterprise-pricing/console.tsx', 'utf8'),
   readFile('app/_silentra-admin/assisted-provisioning-admin.tsx', 'utf8'),
   readFile('lib/validation.ts', 'utf8'),
   readFile('app/api/silentra-admin/plan-catalog/route.ts', 'utf8'),
@@ -145,6 +157,21 @@ assert.match(e2e, /closedScheduleRpc/);
 assert.match(e2e, /WEEKLY_SCHEDULE_REQUIRES_OPEN_DAY/);
 assert.doesNotMatch(commandCenter, /min-h-(?:8|9|10)\b/);
 assert.doesNotMatch(provisioningAdmin, /min-h-(?:8|9|10)\b/);
+for (const [moduleName, source] of [
+  ['catálogo de planos', planAdmin],
+  ['suporte', supportInbox],
+  ['comunicações', communicationsConsole],
+  ['changelog', changelogConsole],
+  ['zona de alto risco', highRiskConsole],
+  ['websites personalizados', customWebsitesAdmin],
+  ['preços Enterprise', enterprisePricingConsole],
+]) {
+  assert.doesNotMatch(
+    source,
+    /min-h-(?:8|9|10)\b/,
+    'Os alvos de toque de ' + moduleName + ' devem ter pelo menos 44 px.',
+  );
+}
 assert.match(migrationScheduleProvisioning, /update public\.barbershops[\s\S]*weekly_schedule = p_weekly_schedule/);
 assert.match(migrationScheduleProvisioning, /to service_role/);
 assert.match(commandCenter, /updateProfessional/);
