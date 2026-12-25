@@ -17,6 +17,7 @@ import {
   Toilet,
   Wifi,
   Wind,
+  RefreshCw,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -142,10 +143,13 @@ export function SettingsAmenitiesPanel({
   );
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setLoadError(null);
     fetch('/api/barbershops/public-profile', {
       cache: 'no-store',
       headers: { Accept: 'application/json' },
@@ -168,12 +172,14 @@ export function SettingsAmenitiesPanel({
         setInitialAmenities(normalized);
       })
       .catch((error) => {
-        if (active)
-          toast.error(
+        if (active) {
+          const message =
             error instanceof Error
               ? error.message
-              : 'Não foi possível carregar as informações do estabelecimento.',
-          );
+              : 'Não foi possível carregar as informações do estabelecimento.';
+          setLoadError(message);
+          toast.error(message);
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -181,7 +187,7 @@ export function SettingsAmenitiesPanel({
     return () => {
       active = false;
     };
-  }, [barbershopId]);
+  }, [barbershopId, retryKey]);
 
   const dirty = useMemo(
     () => JSON.stringify(amenities) !== JSON.stringify(initialAmenities),
@@ -245,6 +251,32 @@ export function SettingsAmenitiesPanel({
               <Skeleton key={index} className="h-12 w-full rounded-xl" />
             ))}
           </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <Card className="mt-6 border-amber-300/20 bg-[#191919]">
+        <CardContent className="flex min-h-40 flex-col items-center justify-center gap-3 p-5 text-center">
+          <div role="alert" className="space-y-1">
+            <p className="text-sm font-semibold text-zinc-100">
+              Não foi possível carregar as informações
+            </p>
+            <p className="max-w-md text-xs leading-5 text-zinc-400">
+              {loadError}
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setRetryKey((current) => current + 1)}
+            className="min-h-11 rounded-xl border-white/10 bg-[#202020]"
+          >
+            <RefreshCw className="mr-2 size-4" aria-hidden="true" />
+            Tentar novamente
+          </Button>
         </CardContent>
       </Card>
     );
