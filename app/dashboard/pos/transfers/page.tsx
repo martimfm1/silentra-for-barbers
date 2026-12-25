@@ -391,7 +391,7 @@ export default function POSStockTransfersPage() {
 
   if (!allowed) {
     return (
-      <Card className="border-white/10 bg-zinc-950/40">
+      <Card className="border-white/10 bg-[#191919]">
         <CardContent className="p-6 text-sm text-zinc-400">
           {text(
             activeLocale,
@@ -405,7 +405,7 @@ export default function POSStockTransfersPage() {
 
   if (locations.length < 2) {
     return (
-      <Card className="border-white/10 bg-zinc-950/40">
+      <Card className="border-white/10 bg-[#191919]">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-white">
             <Warehouse className="size-5 text-emerald-300" />
@@ -465,7 +465,7 @@ export default function POSStockTransfersPage() {
         </Button>
       </div>
 
-      <Card className="border-white/10 bg-zinc-950/50">
+      <Card className="border-white/10 bg-[#191919]">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base text-white">
             <ArrowLeftRight className="size-4 text-emerald-300" />
@@ -496,7 +496,7 @@ export default function POSStockTransfersPage() {
                     }
                     setSourceProductId('');
                   }}
-                  className="min-h-11 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                  className="min-h-11 w-full rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                   required
                 >
                   {locations.map((location) => (
@@ -527,7 +527,7 @@ export default function POSStockTransfersPage() {
                     }
                     setSourceProductId('');
                   }}
-                  className="min-h-11 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                  className="min-h-11 w-full rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                   required
                 >
                   {locations
@@ -554,7 +554,7 @@ export default function POSStockTransfersPage() {
                   value={sourceProductId}
                   onChange={(event) => setSourceProductId(event.target.value)}
                   disabled={pairLoading || matchedSourceProducts.length === 0}
-                  className="min-h-11 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:opacity-50"
+                  className="min-h-11 w-full rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:opacity-50"
                   required
                 >
                   <option value="">
@@ -601,11 +601,11 @@ export default function POSStockTransfersPage() {
                   value={quantityValue}
                   onChange={(event) => setQuantityValue(event.target.value)}
                   disabled={!selectedSourceProduct || saving}
-                  className="min-h-11 border-white/10 bg-zinc-900 text-white"
+                  className="min-h-11 border-white/10 bg-[#202020] text-white"
                   required
                 />
                 {selectedSourceProduct && (
-                  <span className="block text-xs text-zinc-500">
+                  <span className="block text-xs text-zinc-400">
                     {text(
                       activeLocale,
                       'Disponível na origem:',
@@ -629,7 +629,7 @@ export default function POSStockTransfersPage() {
             {selectedSourceProduct && selectedDestinationProduct && (
               <div className="grid gap-2 rounded-xl border border-emerald-400/15 bg-emerald-400/[0.04] p-3 text-sm sm:grid-cols-[1fr_auto_1fr] sm:items-center">
                 <div>
-                  <div className="text-xs text-zinc-500">
+                  <div className="text-xs text-zinc-400">
                     {sourceLocation?.name}
                   </div>
                   <div className="font-medium text-white">
@@ -647,7 +647,7 @@ export default function POSStockTransfersPage() {
                 </div>
                 <ArrowLeftRight className="hidden size-4 text-emerald-300 sm:block" />
                 <div>
-                  <div className="text-xs text-zinc-500">
+                  <div className="text-xs text-zinc-400">
                     {destinationLocation?.name}
                   </div>
                   <div className="font-medium text-white">
@@ -685,13 +685,13 @@ export default function POSStockTransfersPage() {
                   'Ex.: reposição de stock',
                   'e.g. stock replenishment',
                 )}
-                className="min-h-11 border-white/10 bg-zinc-900 text-white"
+                className="min-h-11 border-white/10 bg-[#202020] text-white"
                 required
               />
             </label>
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
-              <p className="max-w-xl text-xs text-zinc-500">
+              <p className="max-w-xl text-xs text-zinc-400">
                 {text(
                   activeLocale,
                   'O stock fica reservado enquanto a transferência estiver pendente. O SKU tem de existir nas duas localizações.',
@@ -720,7 +720,7 @@ export default function POSStockTransfersPage() {
         </CardContent>
       </Card>
 
-      <Card className="border-white/10 bg-zinc-950/50">
+      <Card className="border-white/10 bg-[#191919]">
         <CardHeader className="flex flex-row items-center justify-between gap-3">
           <CardTitle className="flex items-center gap-2 text-base text-white">
             <Boxes className="size-4 text-emerald-300" />
@@ -730,7 +730,7 @@ export default function POSStockTransfersPage() {
               'Transfer history',
             )}
           </CardTitle>
-          <span className="text-xs text-zinc-500">{transfers.length} / 50</span>
+          <span className="text-xs text-zinc-400">{transfers.length} / 50</span>
         </CardHeader>
         <CardContent className="space-y-3">
           {pairLoading ? (
@@ -738,7 +738,7 @@ export default function POSStockTransfersPage() {
               <SilentraLoading />
             </div>
           ) : transfers.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-white/10 p-5 text-center text-sm text-zinc-500">
+            <p className="rounded-xl border border-dashed border-white/10 p-5 text-center text-sm text-zinc-400">
               {text(
                 activeLocale,
                 'Ainda não existem transferências para este par de localizações.',
@@ -750,7 +750,7 @@ export default function POSStockTransfersPage() {
               {transfers.map((transfer) => (
                 <div
                   key={transfer.id}
-                  className="grid gap-2 rounded-xl border border-white/10 bg-white/[0.02] p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
+                  className="grid gap-2 rounded-xl border border-white/10 bg-[#202020] p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -766,7 +766,7 @@ export default function POSStockTransfersPage() {
                           transfer.status === 'completed'
                             ? 'border-emerald-400/20 text-emerald-300'
                             : transfer.status === 'cancelled'
-                              ? 'border-white/10 text-zinc-500'
+                              ? 'border-white/10 text-zinc-400'
                               : 'border-amber-400/20 text-amber-300'
                         }`}
                       >
@@ -777,7 +777,7 @@ export default function POSStockTransfersPage() {
                         {transferStatusLabel(transfer.status)}
                       </span>
                     </div>
-                    <div className="mt-1 flex flex-wrap gap-x-2 text-xs text-zinc-500">
+                    <div className="mt-1 flex flex-wrap gap-x-2 text-xs text-zinc-400">
                       <span>
                         {transfer.source_location?.name ??
                           transfer.source_location_id}
