@@ -1,0 +1,125 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const [
+  commandCenter,
+  planAdmin,
+  provisioningAdmin,
+  planCatalogRoute,
+  planDetailRoute,
+  characteristicRoute,
+  capabilityRoute,
+  provisioningRoute,
+  planAssignmentRoute,
+  runtimeFeatures,
+  featureAccess,
+  moduleAuthorization,
+  quotaService,
+  useSubscription,
+  useFeatureAccess,
+  billingSummary,
+  migrationCatalog,
+  migrationHardening,
+  migrationOffer,
+] = await Promise.all([
+  readFile('app/_silentra-admin/command-center.tsx', 'utf8'),
+  readFile('app/_silentra-admin/plan-catalog-admin.tsx', 'utf8'),
+  readFile('app/_silentra-admin/assisted-provisioning-admin.tsx', 'utf8'),
+  readFile('app/api/silentra-admin/plan-catalog/route.ts', 'utf8'),
+  readFile('app/api/silentra-admin/plan-catalog/[planId]/route.ts', 'utf8'),
+  readFile('app/api/silentra-admin/plan-catalog/[planId]/characteristics/route.ts', 'utf8'),
+  readFile('app/api/silentra-admin/plan-catalog/capabilities/route.ts', 'utf8'),
+  readFile('app/api/silentra-admin/provisioning/route.ts', 'utf8'),
+  readFile('app/api/silentra-admin/plan/route.ts', 'utf8'),
+  readFile('lib/billing/runtime-plan-features.ts', 'utf8'),
+  readFile('services/billing/feature-access.service.ts', 'utf8'),
+  readFile('services/modules/authorization.ts', 'utf8'),
+  readFile('services/billing/quota.service.ts', 'utf8'),
+  readFile('hooks/useSubscription.ts', 'utf8'),
+  readFile('hooks/useFeatureAccess.ts', 'utf8'),
+  readFile('app/api/stripe/billing-summary/route.ts', 'utf8'),
+  readFile('supabase/migrations/20261225180000_silentra_admin_plan_catalog_and_assisted_provisioning.sql', 'utf8'),
+  readFile('supabase/migrations/20261225183000_silentra_admin_provisioning_and_plan_assignment_hardening.sql', 'utf8'),
+  readFile('supabase/migrations/20261225184000_admin_provisioning_catalog_offer_wrapper.sql', 'utf8'),
+]);
+
+assert.match(commandCenter, /PlanCatalogAdmin/);
+assert.match(commandCenter, /AssistedProvisioningAdmin/);
+assert.match(commandCenter, /id: 'plans' as const/);
+assert.match(commandCenter, /id: 'provisioning' as const/);
+assert.match(commandCenter, /onClick=\{\(\) => setSection\('provisioning'\)\}/);
+assert.match(commandCenter, /onClick=\{\(\) => setSection\('plans'\)\}/);
+assert.doesNotMatch(commandCenter, /GrowthConsole|Growth Intelligence|section === 'growth'/);
+assert.match(commandCenter, /bg-\[#101010\]/);
+assert.match(commandCenter, /bg-\[#191919\]/);
+
+for (const source of [planCatalogRoute, planDetailRoute, characteristicRoute, capabilityRoute, provisioningRoute, planAssignmentRoute]) {
+  assert.match(source, /requirePlatformAdmin\(\)/, 'Admin endpoints must enforce platform-admin access.');
+}
+for (const source of [planDetailRoute, characteristicRoute, capabilityRoute, provisioningRoute, planAssignmentRoute]) {
+  assert.match(source, /assertSameOrigin\(request\)/, 'Mutating admin endpoints must validate request origin.');
+}
+
+assert.match(planCatalogRoute, /platform_plan_catalog/);
+assert.match(planCatalogRoute, /platform_plan_characteristics/);
+assert.match(planCatalogRoute, /platform_plan_profile_features/);
+assert.match(planCatalogRoute, /platform_feature_catalog/);
+assert.match(planCatalogRoute, /pricingMode/);
+assert.match(planDetailRoute, /archived_at/);
+assert.match(planDetailRoute, /is_system/);
+assert.match(characteristicRoute, /platform_admin_replace_plan_characteristics/);
+assert.match(capabilityRoute, /platform_plan_profile_features/);
+assert.match(capabilityRoute, /platform_plan_profile_limits/);
+assert.match(planAdmin, /Guardar matriz/);
+assert.match(planAdmin, /Guardar características/);
+assert.match(planAdmin, /Arquivar oferta/);
+assert.match(planAdmin, /Só descrição comercial/);
+assert.match(planAdmin, /não cria por si só um novo produto Stripe/);
+
+assert.match(provisioningAdmin, /Criar conta e enviar convite/);
+assert.match(provisioningAdmin, /Associar conta existente/);
+assert.match(provisioningAdmin, /planCatalogId/);
+assert.match(provisioningAdmin, /Adicionar o primeiro serviço agora/);
+assert.match(provisioningAdmin, /Não criamos nem definimos uma palavra-passe/);
+assert.match(provisioningRoute, /inviteUserByEmail/);
+assert.match(provisioningRoute, /platform_admin_create_barbershop_for_owner_with_catalog/);
+assert.match(provisioningRoute, /p_owner_name: ownerName/);
+assert.match(provisioningRoute, /admin\.deleteUser/);
+assert.match(provisioningRoute, /ACCOUNT_ALREADY_LINKED/);
+assert.match(provisioningRoute, /accountMode/);
+assert.match(planAssignmentRoute, /set_barbershop_plan_catalog_assignment/);
+
+assert.match(runtimeFeatures, /platform_plan_has_feature/);
+assert.match(runtimeFeatures, /platform_plan_get_limit/);
+assert.match(runtimeFeatures, /LEGACY_FEATURE_KEYS/);
+assert.match(featureAccess, /hasBarbershopPlanFeature/);
+assert.match(moduleAuthorization, /hasBarbershopPlanFeature/);
+assert.match(quotaService, /getBarbershopPlanLimit/);
+assert.match(useSubscription, /featuresConfigured/);
+assert.match(useFeatureAccess, /featuresConfigured \? dynamicFeatures/);
+assert.match(billingSummary, /getBarbershopPlanFeatures/);
+assert.match(billingSummary, /featuresConfigured: true/);
+
+for (const requirement of [
+  'platform_plan_catalog',
+  'platform_feature_catalog',
+  'platform_plan_profile_features',
+  'platform_plan_profile_limits',
+  'platform_plan_characteristics',
+  'platform_admin_create_barbershop_for_owner',
+  'platform_plan_has_feature',
+  'platform_plan_get_limit',
+  'barbershop_plan_assignments',
+  'plan_catalog_id',
+]) {
+  assert.ok(migrationCatalog.includes(requirement), 'Missing admin catalogue schema: ' + requirement);
+}
+assert.match(migrationHardening, /platform_admin_create_barbershop_for_owner/);
+assert.match(migrationHardening, /auth\.users/);
+assert.match(migrationHardening, /get_effective_team_limit/);
+assert.match(migrationHardening, /set_barbershop_plan_catalog_assignment/);
+assert.match(migrationHardening, /platform_admin_replace_plan_characteristics/);
+assert.match(migrationOffer, /platform_admin_create_barbershop_for_owner_with_catalog/);
+assert.match(migrationOffer, /p_owner_name/);
+
+console.log('Silentra Admin plans, capabilities and assisted provisioning contracts passed.');
