@@ -78,6 +78,14 @@ type Shop = {
   assigned: boolean;
   expires_at: string | null;
 };
+type PlanOfferOption = {
+  id: string;
+  name: string;
+  tier: 'free' | 'pro' | 'enterprise';
+  pricing_mode: 'free' | 'manual' | 'quote';
+  monthly_price_eur: number | null;
+  is_active: boolean;
+};
 type Overview = {
   generatedAt: string;
   stats: {
@@ -526,6 +534,11 @@ export default function SilentraAdminCommandCenter({
   const [savingAction, setSavingAction] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [shopTab, setShopTab] = useState<'profile' | 'commercial'>('profile');
+  const [planOffers, setPlanOffers] = useState<PlanOfferOption[]>([]);
+  const [selectedPlanOfferId, setSelectedPlanOfferId] = useState('');
+  const [planReason, setPlanReason] = useState('');
+  const [planExpiry, setPlanExpiry] = useState('');
+  const [savingPlanAssignment, setSavingPlanAssignment] = useState(false);
 
   const load = useCallback(async (query = '') => {
     setLoading(true);
@@ -571,12 +584,38 @@ export default function SilentraAdminCommandCenter({
     void load('');
   }, [load]);
 
+  useEffect(() => {
+    let active = true;
+    void fetch('/api/silentra-admin/plan-catalog', { cache: 'no-store' })
+      .then(async (response) => {
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error || 'Não foi possível carregar as ofertas.');
+        return payload as { plans?: PlanOfferOption[] };
+      })
+      .then((payload) => {
+        if (active) setPlanOffers((payload.plans ?? []).filter((offer) => offer.is_active));
+      })
+      .catch((cause) => {
+        if (active) console.error('[SILENTRA_ADMIN_PLAN_OFFERS]', cause);
+      });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!details || !selectedShop || !planOffers.length || selectedPlanOfferId) return;
+    const fallback = planOffers.find((offer) => offer.is_active && offer.tier === details.plan.effective && offer.id);
+    if (fallback) setSelectedPlanOfferId(fallback.id);
+  }, [details, planOffers, selectedPlanOfferId, selectedShop]);
+
   const openShop = useCallback(async (shop: Shop) => {
     setSelectedShop(shop);
     setShopTab('profile');
     setDetails(null);
     setDetailLoading(true);
     setReason('');
+    setPlanReason('');
+    setPlanExpiry('');
+    setSelectedPlanOfferId('');
     setFeedback(null);
     try {
       const response = await fetch(
@@ -612,6 +651,44 @@ export default function SilentraAdminCommandCenter({
       setDetailLoading(false);
     }
   }, []);
+
+  const assignPlan = useCallback(async () => {
+    if (!selectedShop || !selectedPlanOfferId) {
+      setFeedback('Escolhe uma oferta válida.');
+      return;
+    }
+    const selectedOffer = planOffers.find((offer) => offer.id === selectedPlanOfferId);
+    if (!selectedOffer) {
+      setFeedback('A oferta selecionada já não está disponível.');
+      return;
+    }
+    setSavingPlanAssignment(true);
+    setFeedback(null);
+    try {
+      const response = await fetch('/api/silentra-admin/plan', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          barbershopId: selectedShop.id,
+          plan: selectedOffer.tier,
+          planCatalogId: selectedOffer.id,
+          reason: planReason.trim() || null,
+          expiresAt: planExpiry ? new Date(planExpiry).toISOString() : null,
+        }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok || !payload.ok)
+        throw new Error(payload.error || 'Não foi possível atualizar a oferta.');
+      setFeedback('Oferta e perfil de acesso atualizados. A alteração ficou registada na auditoria.');
+      setSelectedPlanOfferId(selectedOffer.id);
+      await openShop(selectedShop);
+      await load(search);
+    } catch (cause) {
+      setFeedback(cause instanceof Error ? cause.message : 'Erro ao atualizar o plano.');
+    } finally {
+      setSavingPlanAssignment(false);
+    }
+  }, [load, openShop, planExpiry, planOffers, planReason, search, selectedPlanOfferId, selectedShop]);
 
   const moderate = useCallback(
     async (
@@ -1860,6 +1937,70 @@ export default function SilentraAdminCommandCenter({
                 ) : null}
                 {shopTab === 'commercial' ? (
                   <section className="mt-5 space-y-4">
+                    <div className="rounded-2xl border border-white/[0.08] bg-[#191919] p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <h3 className="text-sm font-semibold text-zinc-100">Atribuição de plano</h3>
+                          <p className="mt-1 text-[11px] leading-5 text-zinc-500">
+                            Altera a oferta comercial e o perfil técnico desta barbearia. As alterações respeitam a faturação existente e ficam registadas na auditoria.
+                          </p>
+                        </div>
+                        <Layers className="size-4 shrink-0 text-zinc-500" />
+                      </div>
+                      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                        <label className="space-y-1.5 sm:col-span-2">
+                          <span className="text-[10px] font-medium text-zinc-500">Oferta</span>
+                          <select
+                            value={selectedPlanOfferId}
+                            onChange={(event) => setSelectedPlanOfferId(event.target.value)}
+                            className="min-h-11 w-full rounded-xl border border-white/10 bg-[#101010] px-3 text-xs text-zinc-100 outline-none focus:border-emerald-400/40"
+                          >
+                            <option value="">Escolher oferta</option>
+                            {planOffers.map((offer) => (
+                              <option key={offer.id} value={offer.id}>
+                                {offer.name} · {planName(offer.tier)}
+                                {offer.pricing_mode === 'quote' ? ' · Sob orçamento' : offer.pricing_mode === 'free' ? ' · Gratuito' : offer.monthly_price_eur === null ? '' : ' · ' + eur(offer.monthly_price_eur) + '/mês'}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className="space-y-1.5">
+                          <span className="text-[10px] font-medium text-zinc-500">Expira em (opcional)</span>
+                          <input
+                            type="datetime-local"
+                            value={planExpiry}
+                            onChange={(event) => setPlanExpiry(event.target.value)}
+                            className="min-h-11 w-full rounded-xl border border-white/10 bg-[#101010] px-3 text-xs text-zinc-100 outline-none focus:border-emerald-400/40"
+                          />
+                        </label>
+                        <label className="space-y-1.5">
+                          <span className="text-[10px] font-medium text-zinc-500">Motivo (opcional)</span>
+                          <input
+                            value={planReason}
+                            onChange={(event) => setPlanReason(event.target.value)}
+                            maxLength={500}
+                            placeholder="Ex.: Oferta de fundador"
+                            className="min-h-11 w-full rounded-xl border border-white/10 bg-[#101010] px-3 text-xs text-zinc-100 outline-none focus:border-emerald-400/40"
+                          />
+                        </label>
+                      </div>
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                        <p className="text-[10px] text-zinc-600">
+                          Atual: {planName(details.plan.effective)} · {details.plan.source}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => void assignPlan()}
+                          disabled={savingPlanAssignment || !selectedPlanOfferId || !planOffers.length}
+                          className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#36E6A0] px-3.5 text-xs font-semibold text-[#101010] hover:bg-[#9AF2C7] disabled:opacity-40"
+                        >
+                          {savingPlanAssignment ? 'A guardar…' : 'Guardar oferta'}
+                        </button>
+                      </div>
+                      {!planOffers.length ? (
+                        <p className="mt-2 text-[10px] text-zinc-600">O catálogo ainda não está disponível. Confirma a migração de planos no ambiente de preview.</p>
+                      ) : null}
+                    </div>
                     {!details.commercial?.available ? (
                       <div className="rounded-2xl border border-amber-300/15 bg-amber-300/[0.04] p-4 text-xs leading-5 text-amber-100">
                         Os módulos comerciais ainda não estão disponíveis nesta
