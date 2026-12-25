@@ -144,7 +144,7 @@ export default async function PublicSalesPage({ params }: PageProps) {
                   </div>
                   <Link
                     href={`/barbershops/${slug}`}
-                    className="inline-flex min-h-10 items-center rounded-xl border border-white/10 bg-white/[0.03] px-3 text-sm font-medium text-zinc-200 hover:bg-white/[0.07]"
+                    className="inline-flex min-h-10 items-center rounded-xl border border-white/10 bg-[#202020] px-3 text-sm font-medium text-zinc-200 transition-colors hover:bg-[#292929]"
                   >
                     Marcar
                   </Link>

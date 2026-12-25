@@ -1267,7 +1267,7 @@ export default function DashboardPage() {
                   return (
                     <article
                       key={recommendation.key}
-                      className="flex min-w-0 flex-col justify-between rounded-xl border border-white/[0.08] bg-black/10 p-4 transition-colors hover:border-white/15"
+                      className="flex min-w-0 flex-col justify-between rounded-xl border border-white/[0.08] bg-[#191919] p-4 transition-colors hover:border-white/15"
                     >
                       <div className="flex min-w-0 items-start gap-3">
                         <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#202020] text-zinc-300">

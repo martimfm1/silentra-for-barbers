@@ -176,6 +176,7 @@ assert.doesNotMatch(publicReviewsPage, /glassmorphism|backdrop-blur|bg-white\/|t
 assert.doesNotMatch(publicReviewForm, /bg-gradient|bg-black\//);
 assert.doesNotMatch(loyaltyStore, /bg-gradient|glassmorphism|backdrop-blur/);
 assert.doesNotMatch(dashboardHomePage, /glassmorphism/);
+assert.doesNotMatch(dashboardHomePage, /bg-black\/10/);
 assert.doesNotMatch(dashboardHomePage, /bg-zinc-50 px-5 py-3 text-sm font-semibold text-zinc-950/);
 assert.ok(dashboardHomePage.includes('bg-[#36E6A0]'));
 assert.doesNotMatch(dashboardTeamPage, /bg-zinc-950/);
