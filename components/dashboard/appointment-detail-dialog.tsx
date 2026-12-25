@@ -335,7 +335,7 @@ function DetailItem({
   children: ReactNode;
 }) {
   return (
-    <div className="min-w-0 rounded-2xl border border-white/8 bg-white/[0.025] p-4 transition-colors hover:border-white/12 hover:bg-white/[0.04]">
+    <div className="min-w-0 rounded-2xl border border-white/8 bg-[#191919] p-4 transition-colors hover:border-white/12 hover:bg-[#202020]">
       <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
         <span className="shrink-0 text-zinc-400" aria-hidden="true">
           {icon}
@@ -384,7 +384,7 @@ function PaymentSummary({
           ? 'Cartão'
           : appointment.payment_method || 'Ainda não registado';
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+    <div className="rounded-2xl border border-white/10 bg-[#191919] p-4 sm:p-5">
       <div className="flex items-center gap-2 text-sm font-semibold text-zinc-100">
         <Wallet className="size-4 text-emerald-300" aria-hidden="true" />
         Resumo financeiro
@@ -404,7 +404,7 @@ function PaymentSummary({
             </span>
           </div>
         </div>
-        <div className="border-t border-white/8 bg-white/[0.02] px-4 py-4">
+        <div className="border-t border-white/8 bg-[#202020] px-4 py-4">
           <div className="flex items-end justify-between gap-4">
             <span className="text-sm font-semibold text-zinc-300">Total</span>
             <span className="text-xl font-semibold tabular-nums text-white">
@@ -1149,9 +1149,9 @@ export function AppointmentDetailDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         aria-describedby="appointment-detail-description"
-        className="ph-no-capture !max-w-6xl flex max-h-[calc(100dvh-1rem)] w-[calc(100vw-1rem)] flex-col gap-0 overflow-hidden rounded-2xl border-white/10 bg-zinc-950 p-0 text-white shadow-[0_30px_120px_rgba(0,0,0,0.55)] sm:max-h-[calc(100dvh-2rem)] sm:w-[min(94vw,72rem)] sm:rounded-3xl"
+        className="ph-no-capture !max-w-6xl flex max-h-[calc(100dvh-1rem)] w-[calc(100vw-1rem)] flex-col gap-0 overflow-hidden rounded-2xl border-white/10 bg-[#101010] p-0 text-white sm:rounded-3xl"
       >
-        <DialogHeader className="shrink-0 border-b border-white/10 px-4 py-4 backdrop-blur-xl sm:px-6 sm:py-5">
+        <DialogHeader className="shrink-0 border-b border-white/10 px-4 py-4  sm:px-6 sm:py-5">
           <div className="pr-9">
             <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
@@ -1173,10 +1173,10 @@ export function AppointmentDetailDialog({
               className="mt-3 flex flex-wrap gap-2"
               aria-label="Resumo da marcação"
             >
-              <span className="max-w-full truncate rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-[11px] text-zinc-300">
+              <span className="max-w-full truncate rounded-full border border-white/10 bg-[#202020] px-2.5 py-1.5 text-[11px] text-zinc-300">
                 {dateLabel}
               </span>
-              <span className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-[11px] text-zinc-300">
+              <span className="rounded-full border border-white/10 bg-[#202020] px-2.5 py-1.5 text-[11px] text-zinc-300">
                 {timeLabel}
               </span>
               <span className="max-w-full truncate rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] text-emerald-300">
@@ -1184,7 +1184,7 @@ export function AppointmentDetailDialog({
               </span>
               {appointment.locations?.name ? (
                 <span
-                  className="max-w-full truncate rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-[11px] text-zinc-300"
+                  className="max-w-full truncate rounded-full border border-white/10 bg-[#202020] px-2.5 py-1.5 text-[11px] text-zinc-300"
                   title={appointment.locations.address ?? undefined}
                 >
                   {appointment.locations.name}
@@ -1307,7 +1307,7 @@ export function AppointmentDetailDialog({
                                 : 'Confirmar agendamento'}
                           </Button>
                         </AlertDialogTrigger>
-                        <AlertDialogContent className="w-[92vw] max-w-[440px] rounded-xl border-white/10 bg-zinc-950">
+                        <AlertDialogContent className="w-[92vw] max-w-[440px] rounded-xl border-white/10 bg-[#101010]">
                           <AlertDialogHeader>
                             <AlertDialogTitle>
                               {isMbwayPrepaymentReview
@@ -1403,12 +1403,12 @@ export function AppointmentDetailDialog({
                         : 'Alterar marcação'
                   }
                 >
-                  <div className="relative min-w-0 w-full overflow-hidden rounded-[1.4rem] border border-emerald-300/15 bg-[linear-gradient(145deg,rgba(16,185,129,0.075),rgba(255,255,255,0.025)_38%,rgba(9,9,11,0.9))] shadow-[0_18px_48px_rgba(0,0,0,0.22)]">
-                    <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-emerald-200/50 to-transparent" />
+                  <div className="relative min-w-0 w-full overflow-hidden rounded-[1.4rem] border border-white/10 bg-[#191919]">
+                    
                     {!isEditingSchedule ? (
                       <div className="relative flex min-w-0 flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
                         <div className="flex min-w-0 items-start gap-3">
-                          <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200/20 bg-emerald-300/10 text-emerald-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+                          <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200/20 bg-emerald-300/10 text-emerald-200">
                             <CalendarClock
                               className="size-[18px]"
                               aria-hidden="true"
@@ -1433,7 +1433,7 @@ export function AppointmentDetailDialog({
                           type="button"
                           variant="outline"
                           onClick={() => setIsEditingSchedule(true)}
-                          className="min-h-11 w-full shrink-0 border-emerald-200/25 bg-emerald-300/[0.08] text-emerald-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-[background-color,border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-emerald-200/45 hover:bg-emerald-300/[0.14] hover:text-white active:translate-y-0 active:bg-emerald-300/[0.2] focus-visible:ring-4 focus-visible:ring-emerald-200/20 sm:w-auto"
+                          className="min-h-11 w-full shrink-0 border-emerald-200/25 bg-emerald-300/[0.08] text-emerald-100 focus-visible:ring-4 focus-visible:ring-emerald-200/20 sm:w-auto"
                         >
                           <CalendarClock
                             className="mr-2 size-4"
@@ -1454,7 +1454,7 @@ export function AppointmentDetailDialog({
                         className="relative min-w-0 w-full space-y-5 p-4 sm:p-5"
                       >
                         <div className="flex min-w-0 items-start gap-3">
-                          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200/25 bg-emerald-300/12 text-emerald-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+                          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200/25 bg-emerald-300/12 text-emerald-100">
                             <CalendarClock
                               className="size-[18px]"
                               aria-hidden="true"
@@ -1487,8 +1487,8 @@ export function AppointmentDetailDialog({
                           </div>
                         </div>
 
-                        <div className="flex min-w-0 items-start gap-2.5 rounded-xl border border-white/[0.07] bg-black/20 px-3.5 py-3">
-                          <span className="mt-0.5 size-1.5 shrink-0 rounded-full bg-emerald-300 shadow-[0_0_12px_rgba(110,231,183,0.7)]" />
+                        <div className="flex min-w-0 items-start gap-2.5 rounded-xl border border-white/[0.07] bg-[#202020] px-3.5 py-3">
+                          <span className="mt-0.5 size-1.5 shrink-0 rounded-full bg-emerald-300" />
                           <p className="min-w-0 text-xs leading-5 text-zinc-300">
                             {appointment.status === 'completed'
                               ? isEnglish
@@ -1500,7 +1500,7 @@ export function AppointmentDetailDialog({
 
                         {appointment.status !== 'completed' &&
                         locations.length > 1 ? (
-                          <div className="min-w-0 space-y-2 rounded-2xl border border-white/[0.07] bg-black/[0.14] p-3.5">
+                          <div className="min-w-0 space-y-2 rounded-2xl border border-white/[0.07] bg-[#202020] p-3.5">
                             <label
                               htmlFor={`reschedule-location-${appointment.id}`}
                               className="block text-xs font-semibold text-zinc-300"
@@ -1704,7 +1704,7 @@ export function AppointmentDetailDialog({
                           </div>
                         </div>
 
-                        <div className="min-w-0 rounded-2xl border border-white/[0.07] bg-black/[0.14] p-3.5 sm:p-4">
+                        <div className="min-w-0 rounded-2xl border border-white/[0.07] bg-[#202020] p-3.5 sm:p-4">
                           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                             <p className="text-xs font-semibold text-zinc-200">
                               {isEnglish ? 'Schedule' : 'Horário'}
@@ -1827,7 +1827,7 @@ export function AppointmentDetailDialog({
                               setEditReason('');
                               setIsEditingSchedule(false);
                             }}
-                            className="min-h-11 w-full border-white/10 bg-white/[0.025] text-zinc-300 hover:border-white/20 hover:bg-white/[0.07] hover:text-white active:bg-white/10 focus-visible:ring-4 focus-visible:ring-white/10 sm:w-auto"
+                            className="min-h-11 w-full border-white/10 bg-[#191919] text-zinc-300 hover:border-white/20 hover:bg-[#292929] hover:text-white active:bg-white/10 focus-visible:ring-4 focus-visible:ring-white/10 sm:w-auto"
                           >
                             {isEnglish ? 'Cancel' : 'Cancelar'}
                           </Button>
@@ -1841,7 +1841,7 @@ export function AppointmentDetailDialog({
                               (requiresLocationChangeReason &&
                                 editReason.trim().length < 3)
                             }
-                            className="min-h-11 w-full border border-emerald-100/45 bg-gradient-to-r from-emerald-200 via-emerald-300 to-teal-200 text-emerald-950 shadow-[0_10px_28px_rgba(16,185,129,0.2)] transition-[filter,box-shadow,transform] hover:-translate-y-0.5 hover:from-emerald-100 hover:via-emerald-200 hover:to-teal-100 hover:shadow-[0_14px_34px_rgba(16,185,129,0.26)] active:translate-y-0 active:from-emerald-100 active:via-emerald-200 active:to-teal-100 active:brightness-105 disabled:opacity-45 focus-visible:ring-4 focus-visible:ring-emerald-200/25 sm:w-auto"
+                            className="min-h-11 w-full border border-[#36E6A0] bg-[#36E6A0] text-[#101010] transition-colors hover:bg-[#48E8AA] disabled:opacity-45 focus-visible:ring-2 focus-visible:ring-emerald-300/40 sm:w-auto"
                           >
                             {isSavingSchedule ? (
                               <Loader2
@@ -1875,7 +1875,7 @@ export function AppointmentDetailDialog({
                     label="Telefone"
                   >
                     {phone ? (
-                      <span className="inline-flex min-h-9 max-w-full items-center text-zinc-100">
+                      <span className="inline-flex min-h-11 max-w-full items-center text-zinc-100">
                         {phone}
                       </span>
                     ) : (
@@ -1887,7 +1887,7 @@ export function AppointmentDetailDialog({
                     label="Email"
                   >
                     {email ? (
-                      <span className="inline-flex min-h-9 max-w-full break-all items-center text-zinc-100">
+                      <span className="inline-flex min-h-11 max-w-full break-all items-center text-zinc-100">
                         {email}
                       </span>
                     ) : (
@@ -1912,7 +1912,7 @@ export function AppointmentDetailDialog({
                   </DetailItem>
                 </div>
                 {canResendBookingEmail ? (
-                  <div className="mt-3 flex flex-col gap-2 rounded-xl border border-white/8 bg-white/[0.02] p-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="mt-3 flex flex-col gap-2 rounded-xl border border-white/8 bg-[#202020] p-3 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-xs leading-5 text-zinc-400">
                       {isEnglish
                         ? 'Need to send the booking details again? This will not change the appointment.'
@@ -1982,7 +1982,7 @@ export function AppointmentDetailDialog({
                             {isEnglish ? 'Cancel booking' : 'Cancelar marcação'}
                           </Button>
                         </AlertDialogTrigger>
-                        <AlertDialogContent className="w-[calc(100%-2rem)] max-w-md border-white/10 bg-zinc-950 text-white">
+                        <AlertDialogContent className="w-[calc(100%-2rem)] max-w-md border-white/10 bg-[#101010] text-white">
                           <AlertDialogHeader>
                             <AlertDialogTitle>
                               {appointment.payment_status === 'awaiting_review'
@@ -2006,7 +2006,7 @@ export function AppointmentDetailDialog({
                           <AlertDialogFooter className="flex-col-reverse sm:flex-row">
                             <AlertDialogCancel
                               disabled={isCancelling}
-                              className="min-h-11 border-white/10 bg-transparent text-zinc-200 hover:bg-white/[0.06]"
+                              className="min-h-11 border-white/10 bg-transparent text-zinc-200 hover:bg-[#292929]"
                             >
                               {isEnglish ? 'Keep booking' : 'Manter marcação'}
                             </AlertDialogCancel>
@@ -2060,7 +2060,7 @@ export function AppointmentDetailDialog({
                               type="button"
                               variant="outline"
                               disabled={isCancelling}
-                              className="min-h-11 border-white/10 bg-white/[0.03] text-zinc-200"
+                              className="min-h-11 border-white/10 bg-[#202020] text-zinc-200"
                               onClick={() => setSeriesCancelScope('future')}
                             >
                               {isEnglish
@@ -2079,7 +2079,7 @@ export function AppointmentDetailDialog({
                                 : 'Cancelar série completa'}
                             </Button>
                           </div>
-                          <AlertDialogContent className="w-[calc(100%-2rem)] max-w-md border-white/10 bg-zinc-950 text-white">
+                          <AlertDialogContent className="w-[calc(100%-2rem)] max-w-md border-white/10 bg-[#101010] text-white">
                             <AlertDialogHeader>
                               <AlertDialogTitle>
                                 {seriesCancelScope === 'all'
@@ -2199,7 +2199,7 @@ export function AppointmentDetailDialog({
                   isEnglish ? 'Attendance record' : 'Registo de assiduidade'
                 }
               >
-                <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+                <div className="rounded-2xl border border-white/10 bg-[#191919] p-4 sm:p-5">
                   <p className="text-sm leading-6 text-zinc-400">
                     {isEnglish
                       ? 'Silentra never marks an absence or late cancellation automatically. A team member must make this classification and provide a reason.'
@@ -2243,7 +2243,7 @@ export function AppointmentDetailDialog({
                       <Button
                         type="button"
                         variant="outline"
-                        className="mt-4 min-h-10 border-white/10 bg-transparent text-zinc-200 hover:bg-white/[0.05]"
+                        className="mt-4 min-h-11 border-white/10 bg-transparent text-zinc-200 hover:bg-white/[0.05]"
                         onClick={() => {
                           setAttendanceAction('remove');
                           setAttendanceNote('');
@@ -2316,7 +2316,7 @@ export function AppointmentDetailDialog({
                     }
                   }}
                 >
-                  <AlertDialogContent className="w-[calc(100%-2rem)] max-w-md border-white/10 bg-zinc-950 text-white">
+                  <AlertDialogContent className="w-[calc(100%-2rem)] max-w-md border-white/10 bg-[#101010] text-white">
                     <AlertDialogHeader>
                       <AlertDialogTitle>
                         {attendanceAction === 'no_show'
@@ -2397,7 +2397,7 @@ export function AppointmentDetailDialog({
                     <AlertDialogFooter className="flex-col-reverse sm:flex-row">
                       <AlertDialogCancel
                         disabled={attendanceSubmitting}
-                        className="min-h-11 border-white/10 bg-transparent text-zinc-200 hover:bg-white/[0.06]"
+                        className="min-h-11 border-white/10 bg-transparent text-zinc-200 hover:bg-[#292929]"
                       >
                         {isEnglish ? 'Keep as is' : 'Manter como está'}
                       </AlertDialogCancel>
@@ -2439,7 +2439,7 @@ export function AppointmentDetailDialog({
               >
                 {activityLoading ? (
                   <div
-                    className="space-y-3 rounded-2xl border border-white/8 bg-white/[0.025] p-4"
+                    className="space-y-3 rounded-2xl border border-white/8 bg-[#191919] p-4"
                     aria-live="polite"
                   >
                     <div className="h-3 w-2/5 animate-pulse rounded bg-white/10" />
@@ -2463,19 +2463,19 @@ export function AppointmentDetailDialog({
                       onClick={() =>
                         setActivityRetryKey((current) => current + 1)
                       }
-                      className="min-h-9 shrink-0 border-rose-300/20 text-rose-100 hover:bg-rose-400/[0.08]"
+                      className="min-h-11 shrink-0 border-rose-300/20 text-rose-100 hover:bg-rose-400/[0.08]"
                     >
                       {isEnglish ? 'Try again' : 'Tentar novamente'}
                     </Button>
                   </div>
                 ) : visibleActivityEvents.length === 0 ? (
-                  <p className="rounded-2xl border border-white/8 bg-white/[0.025] p-4 text-sm leading-6 text-zinc-400">
+                  <p className="rounded-2xl border border-white/8 bg-[#191919] p-4 text-sm leading-6 text-zinc-400">
                     {isEnglish
                       ? 'No activity has been recorded for this booking yet.'
                       : 'Ainda não existe atividade registada para esta marcação.'}
                   </p>
                 ) : (
-                  <ol className="relative space-y-0 rounded-2xl border border-white/8 bg-white/[0.025] p-4">
+                  <ol className="relative space-y-0 rounded-2xl border border-white/8 bg-[#191919] p-4">
                     {visibleActivityEvents.map((event, index) => (
                       <li
                         key={event.id}
@@ -2616,7 +2616,7 @@ export function AppointmentDetailDialog({
                       </div>
                     ) : null}
                     {appointment.users?.style_notes ? (
-                      <div className="rounded-2xl border border-white/8 bg-white/[0.025] p-4">
+                      <div className="rounded-2xl border border-white/8 bg-[#191919] p-4">
                         <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
                           Preferências / notas do cliente
                         </p>
