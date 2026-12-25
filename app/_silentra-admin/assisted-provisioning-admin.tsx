@@ -383,7 +383,7 @@ export default function AssistedProvisioningAdmin() {
                             className={field + ' min-w-0 disabled:cursor-not-allowed disabled:opacity-40'}
                           />
                         </label>
-                        <span className="pt-5 text-xs text-zinc-500">—</span>
+                        <span className="pt-5 text-xs text-zinc-400">—</span>
                         <label className="min-w-0 space-y-1">
                           <span className={muted}>Fecha</span>
                           <input
