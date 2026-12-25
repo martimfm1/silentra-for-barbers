@@ -339,8 +339,8 @@ export default function ProBookingPage({
         agendaHeroLayout
           ? pageTheme === 'light'
             ? 'relative silentra-page-shell min-h-screen overflow-x-clip bg-white text-[#171717]'
-            : 'relative silentra-page-shell min-h-screen overflow-x-clip bg-[#242426] text-zinc-50'
-          : 'relative silentra-page-shell min-h-screen overflow-x-clip bg-zinc-950 text-zinc-100'
+            : 'relative silentra-page-shell min-h-screen overflow-x-clip bg-[#101010] text-zinc-50'
+          : 'relative silentra-page-shell min-h-screen overflow-x-clip bg-[#101010] text-zinc-100'
       }
     >
       <style jsx global>{`
@@ -397,11 +397,11 @@ export default function ProBookingPage({
 
         [data-pro-booking-theme='dark'] {
           color-scheme: dark;
-          background-color: #242426 !important;
+          background-color: #101010 !important;
           color: #f4f4f5 !important;
         }
         [data-pro-booking-theme='dark'] .pro-booking-card {
-          background: #2d2d31 !important;
+          background: #191919 !important;
           border-color: #35353d !important;
           color: #f4f4f5 !important;
         }
@@ -411,7 +411,7 @@ export default function ProBookingPage({
           border-color: #35353d !important;
         }
         [data-pro-booking-theme='dark'] .pro-booking-card [class*='bg-white'] {
-          background-color: #1c1c22 !important;
+          background-color: #202020 !important;
         }
         [data-pro-booking-theme='dark'] .pro-booking-card .text-white,
         [data-pro-booking-theme='dark'] .pro-booking-card .text-zinc-50,
@@ -435,15 +435,15 @@ export default function ProBookingPage({
           color: #a1a1aa !important;
         }
         [data-pro-booking-theme='dark'] .pro-booking-card button {
-          background: #f4f4f5 !important;
-          color: #18181b !important;
-          border-color: #f4f4f5 !important;
+          background: #36e6a0 !important;
+          color: #101010 !important;
+          border-color: #36e6a0 !important;
         }
         [data-pro-booking-theme='dark'] .pro-booking-card button[class] {
           color: #18181b !important;
         }
         [data-pro-booking-theme='dark'] .pro-booking-card button:hover {
-          background: #d4d4d8 !important;
+          background: #9af2c7 !important;
         }
       `}</style>
       {agendaHeroLayout ? (
@@ -484,7 +484,7 @@ export default function ProBookingPage({
 
               <section
                 aria-labelledby="agenda-service-heading"
-                className="pro-booking-card w-full min-w-0 overflow-hidden rounded-[26px] border border-white/10 bg-[#101013]/90 p-4 shadow-[0_32px_100px_rgba(0,0,0,.48)] backdrop-blur-2xl sm:rounded-[30px] sm:p-6 lg:p-7"
+                className="pro-booking-card w-full min-w-0 overflow-hidden rounded-[26px] border border-white/10 bg-[#191919] p-4 shadow-none sm:rounded-[30px] sm:p-6 lg:p-7"
               >
                 <header className="mb-5 border-b border-white/10 pb-5 sm:mb-6 sm:pb-6">
                   <h2
@@ -507,7 +507,7 @@ export default function ProBookingPage({
                     {services.map((service) => (
                       <article
                         key={service.id}
-                        className="flex min-w-0 flex-col gap-4 rounded-2xl border border-white/[0.075] bg-white/[0.035] px-4 py-4 transition-colors duration-200 hover:border-white/[0.15] hover:bg-white/[0.055] sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:px-5"
+                        className="flex min-w-0 flex-col gap-4 rounded-2xl border border-white/[0.075] bg-[#202020] px-4 py-4 transition-colors duration-200 hover:border-white/[0.15] hover:bg-[#292929] sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:px-5"
                       >
                         <div className="min-w-0 flex-1">
                           <h3 className="break-words text-base font-semibold leading-6 text-white sm:text-lg">
@@ -526,7 +526,7 @@ export default function ProBookingPage({
                           <button
                             type="button"
                             onClick={() => openBooking(service.id)}
-                            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl bg-white px-5 text-xs font-semibold text-[#111114] shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#101013] sm:min-w-28"
+                            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl bg-[#36E6A0] px-5 text-xs font-semibold text-[#101010] shadow-none transition-colors duration-200 hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36E6A0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010] sm:min-w-28"
                           >
                             {t('proBookingPage.choose')}
                           </button>
@@ -535,7 +535,7 @@ export default function ProBookingPage({
                     ))}
                   </div>
                 ) : (
-                  <p className="rounded-2xl border border-white/10 bg-white/[0.025] px-4 py-8 text-center text-sm text-white/55">
+                  <p className="rounded-2xl border border-white/10 bg-[#191919] px-4 py-8 text-center text-sm text-white/55">
                     {t('proBookingPage.noServices')}
                   </p>
                 )}
@@ -696,7 +696,7 @@ export default function ProBookingPage({
 
           <section className="relative z-10 mx-auto -mt-7 w-full max-w-3xl px-4 pb-16 sm:px-6">
             <div
-              className={`pro-booking-card overflow-hidden ${pageTheme === 'light' ? 'rounded-sm border-0 bg-white shadow-[0_14px_50px_rgba(0,0,0,.08)]' : 'rounded-3xl border border-white/[0.08] bg-[#111113]/95 shadow-[0_24px_80px_rgba(0,0,0,.32)] backdrop-blur-2xl'}`}
+              className={`pro-booking-card overflow-hidden ${pageTheme === 'light' ? 'rounded-sm border-0 bg-white shadow-[0_14px_50px_rgba(0,0,0,.08)]' : 'rounded-3xl border border-white/[0.08] bg-[#191919] shadow-none'}`}
             >
               <header className="border-b border-white/[0.08] px-5 py-7 sm:px-9 sm:py-8">
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300">
@@ -738,7 +738,7 @@ export default function ProBookingPage({
                           <button
                             type="button"
                             onClick={() => openBooking(service.id)}
-                            className="mt-3 inline-flex min-h-10 items-center justify-center bg-[#171717] px-4 text-xs font-semibold text-white transition hover:bg-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-emerald-400"
+                            className="mt-3 inline-flex min-h-10 items-center justify-center bg-[#36E6A0] px-4 text-xs font-semibold text-[#101010] transition-colors hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-emerald-400"
                           >
                             {t('proBookingPage.choose')}
                           </button>
@@ -791,7 +791,7 @@ export default function ProBookingPage({
             aria-label={
               locale === 'en' ? 'Page appearance' : 'Aparência da página'
             }
-            className={`inline-flex items-center gap-0.5 rounded-full border p-0.5 shadow-sm transition-colors ${pageTheme === 'light' ? 'border-black/10 bg-white/80' : 'border-white/10 bg-zinc-900/80'}`}
+            className={`inline-flex items-center gap-0.5 rounded-full border p-0.5 shadow-sm transition-colors ${pageTheme === 'light' ? 'border-black/10 bg-white/80' : 'border-white/10 bg-[#191919]'}`}
           >
             <button
               type="button"
@@ -823,7 +823,7 @@ export default function ProBookingPage({
               }
               aria-pressed={pageTheme === 'dark'}
               onClick={() => changePageTheme('dark')}
-              className={`flex size-8 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 ${pageTheme === 'dark' ? 'bg-white text-zinc-900' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-white'}`}
+              className={`flex size-8 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 ${pageTheme === 'dark' ? 'bg-[#36E6A0] text-[#101010]' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-white'}`}
             >
               <svg
                 viewBox="0 0 24 24"
