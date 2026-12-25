@@ -185,7 +185,7 @@ assert.match(vercel, /\/api\/cron\/publish-changelog/);
 assert.match(vercel, /\/api\/cron\/import-changelog/);
 assert.match(latestPlatformUiChangelog, /'platform-ui-ux-navigation-refresh'/);
 assert.match(latestPlatformUiChangelog, /'draft'/);
-assert.match(latestPlatformUiChangelog, /'Esta atualização está em preparação no PR #719/);
+assert.match(latestPlatformUiChangelog, /Esta atualização permanece em rascunho/);
 assert.match(integrationChangelog, /'feature',\s*'published'/);
 assert.match(integrationChangelog, /booking-integrations-on-existing-websites/);
 assert.match(
