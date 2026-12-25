@@ -18,14 +18,14 @@ const layout = read('app/layout.tsx');
 
 // Approved brand palette and system typography are the sole foundation.
 for (const token of [
-  '--color-primary: #5CD6A8',
-  '--color-accent: #F29668',
-  '--color-light: #80CFB1',
-  '--color-dark: #235240',
-  '--bg-canvas: #0E1110',
-  '--bg-surface: #161B19',
-  '--text-primary: #E8EFEC',
-  '--text-secondary: #8E9E98',
+  '--color-primary: #36E6A0',
+  '--color-accent: #FF895D',
+  '--color-light: #9AF2C7',
+  '--color-dark: #174B37',
+  '--bg-canvas: #0B100D',
+  '--bg-surface: #151D18',
+  '--text-primary: #F1F7F3',
+  '--text-secondary: #A8B9AF',
 ]) {
   assert.ok(globalCss.includes(token), `Missing approved brand token: ${token}`);
 }
@@ -36,6 +36,7 @@ assert.ok(card.includes('bg-card'));
 assert.ok(!card.includes('backdrop-blur'));
 assert.ok(button.includes('text-[#0E1110]'));
 assert.ok(design.includes('.silentra-glass'));
+assert.ok(!/backdrop-filter:\\s*(?!none)[^;]+/.test(design), 'Visual system must not rely on decorative glass blur');
 assert.ok(design.includes("[data-slot='sheet-content']"));
 assert.ok(design.includes("[data-slot='popover-content']"));
 
