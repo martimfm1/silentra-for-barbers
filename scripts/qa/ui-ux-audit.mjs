@@ -485,7 +485,7 @@ for (const sectionId of [
   'settings-auth-mfa',
 ]) {
   assert.ok(
-    accountSecurityComponent.includes(`<details id="${sectionId}"`),
+    new RegExp(`<details\\s+id="${sectionId}"`).test(accountSecurityComponent),
     sectionId + ' must be an account accordion.',
   );
 }
