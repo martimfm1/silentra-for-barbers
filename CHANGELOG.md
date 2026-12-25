@@ -3,6 +3,8 @@
 ### Experiência visual e navegação da plataforma
 
 - Uniformizadas as superfícies da dashboard, definições, CRM, POS, portal de clientes e páginas públicas com a paleta charcoal e emerald da Silentra.
+- Normalizada a unidade de espaçamento do Tailwind para 4 px/pt, alinhada com os tokens `--space-*`, e reforçada a auditoria automática de espaçamentos, raios, sombras e alvos interativos do onboarding.
+- O onboarding inicial passa a partilhar o canvas charcoal e superfícies sólidas, sem blur decorativo ou sombras de grande dimensão, com contraste secundário mais legível.
 - Renovado o centro de controlo interno: operações, catálogo de planos, provisionamento assistido, comunicações, changelog, zona de alto risco, relatórios, suporte, Enterprise, fidelização e manutenção passam a usar superfícies charcoal e texto auxiliar mais legível.
 - Corrigida a validação de email no provisionamento assistido, partilhando o mesmo padrão entre o formulário e a API.
 
