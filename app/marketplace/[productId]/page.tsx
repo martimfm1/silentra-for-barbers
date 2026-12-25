@@ -153,7 +153,7 @@ export default function MarketplaceProductPage() {
 
   return (
     <main className="min-h-screen bg-zinc-950 text-zinc-100">
-      <header className="border-b border-white/10 bg-zinc-950/80 backdrop-blur-xl">
+      <header className="silentra-glass border-b border-white/10">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
           <Link
             href="/marketplace"
