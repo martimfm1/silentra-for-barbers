@@ -286,8 +286,23 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--destructive) 16%, transparent);
 }
 
+/* Remove incidental blur from content surfaces; only the allowlisted navigation surfaces below may use Liquid Glass. */
+:where(
+  *:not(.silentra-glass)
+    :not([data-slot='sheet-content'])
+    :not([data-slot='drawer-content'])
+    :not([data-slot='popover-content'])
+    :not([data-slot='dropdown-menu-content'])
+    :not([data-slot='select-content'])
+    :not([role='menu'])
+    :not([role='listbox'])
+) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
 /* Liquid Glass is intentionally limited to transient navigation surfaces. */
-[data-slot='sheet-content'], [data-slot='drawer-content'], [data-slot='popover-content'], [data-slot='dropdown-menu-content'], [data-slot='select-content'] {
+[data-slot='sheet-content'], [data-slot='drawer-content'], [data-slot='popover-content'], [data-slot='dropdown-menu-content'], [data-slot='select-content'], [role='menu'], [role='listbox'] {
   color: var(--text-primary);
   border-color: rgb(232 239 236 / 0.14);
   background: var(--bg-surface);
