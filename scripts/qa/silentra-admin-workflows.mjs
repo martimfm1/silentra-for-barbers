@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 
 const [
   commandCenter,
+  e2e,
   planAdmin,
   provisioningAdmin,
   validation,
@@ -36,6 +37,7 @@ const [
   planComparison,
 ] = await Promise.all([
   readFile('app/_silentra-admin/command-center.tsx', 'utf8'),
+  readFile('scripts/e2e/platform-admin-operations.mjs', 'utf8'),
   readFile('app/_silentra-admin/plan-catalog-admin.tsx', 'utf8'),
   readFile('app/_silentra-admin/assisted-provisioning-admin.tsx', 'utf8'),
   readFile('lib/validation.ts', 'utf8'),
