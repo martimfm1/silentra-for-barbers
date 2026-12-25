@@ -221,7 +221,7 @@ export default function LoginPage() {
                           <button
                             type="button"
                             onClick={() => switchTab('register')}
-                            className="inline-flex min-h-11 items-center rounded-[10px] border border-white/15 bg-[#292929] px-4 text-base font-semibold text-[#F1F7F3] transition-colors hover:bg-white/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36E6A0]"
+                            className="inline-flex min-h-11 items-center rounded-[10px] border border-white/15 bg-[#292929] px-4 text-base font-semibold text-[#F1F7F3] transition-colors hover:bg-[#333333] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36E6A0]"
                           >
                             {t('auth.registerTab')}
                           </button>
