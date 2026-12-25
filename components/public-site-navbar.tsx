@@ -112,7 +112,7 @@ export function PublicSiteNavbar() {
         <div className="flex shrink-0 items-center justify-between">
           {logo(true)}
           <button autoFocus type="button" onClick={() => setOpen(false)} aria-label={pt ? 'Fechar menu' : 'Close menu'} aria-expanded={open} aria-controls="public-nav-dialog"
-            className={cn('flex size-11 items-center justify-center rounded-xl border border-white/15 bg-white/5', focus)}>{menuIcon(true)}</button>
+            className={cn('flex size-11 items-center justify-center rounded-xl border border-white/15 bg-[#202020]', focus)}>{menuIcon(true)}</button>
         </div>
         <nav className="my-auto flex flex-col gap-5 py-6" aria-label={pt ? 'Navegação' : 'Navigation'}>
           {(['client', 'pro'] as const).map((group, gi) => <div key={group} className="flex flex-col gap-1">

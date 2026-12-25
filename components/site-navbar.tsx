@@ -414,10 +414,10 @@ export function SiteNavbar() {
       >
         <motion.div
           className={cn(
-            'silentra-glass mx-auto flex h-[4.5rem] w-full max-w-7xl items-center rounded-[1.65rem] border border-white/[0.09] px-2 shadow-[0_24px_80px_rgba(0,0,0,0.34)] sm:px-3',
+            'silentra-glass mx-auto flex h-[4.5rem] w-full max-w-7xl items-center rounded-[1.65rem] border border-white/[0.09] px-2 sm:px-3',
             isScrolled
-              ? 'border-white/[0.14] bg-zinc-950/90 shadow-black/35'
-              : 'border-white/[0.08] bg-zinc-950/68 shadow-black/20',
+              ? 'border-white/[0.14] bg-[#101010] shadow-black/35'
+              : 'border-white/[0.08] bg-[#101010] shadow-black/20',
           )}
           animate={{
             borderRadius: isScrolled ? 18 : 22,
@@ -432,7 +432,7 @@ export function SiteNavbar() {
               href="/"
               aria-label="Silentra"
               onClick={() => setOpen(false)}
-              className="group flex min-h-11 min-w-0 shrink-0 items-center gap-2.5 rounded-xl px-2 text-zinc-100 transition-colors hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/25 sm:gap-3 sm:px-3"
+              className="group flex min-h-11 min-w-0 shrink-0 items-center gap-2.5 rounded-xl px-2 text-zinc-100 transition-colors hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/25 sm:gap-3 sm:px-3"
             >
               <motion.span
                 className="flex size-8 shrink-0 items-center justify-center text-zinc-100 sm:size-9"
@@ -472,10 +472,10 @@ export function SiteNavbar() {
                       onClick={() => setOpen(false)}
                       aria-current={active ? 'page' : undefined}
                       className={cn(
-                        'relative flex min-h-10 items-center rounded-xl px-3.5 text-[13px] font-medium tracking-[-0.01em] transition-[background-color,color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/40',
+                        'relative flex min-h-11 items-center rounded-xl px-3.5 text-[13px] font-medium tracking-[-0.01em] transition-[background-color,color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/40',
                         active
-                          ? 'bg-white/[0.09] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.035)]'
-                          : 'text-zinc-400 hover:bg-white/[0.055] hover:text-zinc-100',
+                          ? 'bg-[#292929] text-white'
+                          : 'text-zinc-400 hover:bg-[#292929] hover:text-zinc-100',
                       )}
                     >
                       <motion.span
@@ -520,10 +520,10 @@ export function SiteNavbar() {
                   whileTap={isMotionEnabled ? { scale: 0.96 } : undefined}
                   transition={microSpring}
                   className={cn(
-                    'flex size-10 items-center justify-center rounded-xl border text-sm font-semibold tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/25',
+                    'flex size-11 items-center justify-center rounded-xl border text-sm font-semibold tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/25',
                     dropdownOpen
                       ? 'border-white/20 bg-white/[0.10] text-white'
-                      : 'border-white/10 bg-white/[0.04] text-zinc-200 hover:border-white/20 hover:bg-white/[0.08]',
+                      : 'border-white/10 bg-[#202020] text-zinc-200 hover:border-white/20 hover:bg-[#292929]',
                   )}
                 >
                   {initial}
@@ -559,14 +559,14 @@ export function SiteNavbar() {
                           : undefined
                       }
                       transition={NAVBAR_POPUP_TRANSITION}
-                      className="absolute right-0 top-[calc(100%+0.65rem)] w-[min(19rem,calc(100vw-1.5rem))] bg-zinc-950/93 border-white/10 backdrop-blur-2xl mt-4 rounded-2xl p-1.5 text-zinc-200 shadow-2xl shadow-black/50"
+                      className="absolute right-0 top-[calc(100%+0.65rem)] w-[min(19rem,calc(100vw-1.5rem))] bg-[#101010] border-white/10 mt-4 rounded-2xl p-1.5 text-zinc-200 shadow-black/50"
                     >
                       <div className="border-b border-white/8 px-3 py-3">
                         <div className="flex items-center justify-between gap-3">
                           <p className="truncate text-sm font-semibold text-white">
                             {firstName}
                           </p>
-                          <span className="shrink-0 rounded-full border border-white/10 bg-white/[0.04] px-2 py-1 text-[10px] font-medium text-zinc-400">
+                          <span className="shrink-0 rounded-full border border-white/10 bg-[#202020] px-2 py-1 text-[10px] font-medium text-zinc-400">
                             {roleLabel}
                           </span>
                         </div>
@@ -594,8 +594,8 @@ export function SiteNavbar() {
                               className={cn(
                                 'flex min-h-11 items-center rounded-xl px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/25',
                                 isActive(link.href)
-                                  ? 'bg-white/[0.08] text-white'
-                                  : 'text-zinc-300 hover:bg-white/[0.05] hover:text-white',
+                                  ? 'bg-[#292929] text-white'
+                                  : 'text-zinc-300 hover:bg-[#202020] hover:text-white',
                               )}
                             >
                               {link.label}
@@ -619,7 +619,7 @@ export function SiteNavbar() {
                 <Button
                   asChild
                   variant="ghost"
-                  className="h-10 rounded-xl px-3 text-xs font-medium text-zinc-300 hover:bg-white/[0.06] hover:text-white"
+                  className="h-11 rounded-xl px-3 text-xs font-medium text-zinc-300 hover:bg-[#292929] hover:text-white"
                 >
                   <Link href="/my-bookings">
                     {t('nav.manageBookings', {
@@ -630,7 +630,7 @@ export function SiteNavbar() {
                 <Button
                   asChild
                   variant="outline"
-                  className="h-10 rounded-xl border-white/15 bg-white/[0.05] px-4 text-xs font-semibold text-white hover:border-white/25 hover:bg-white/[0.09]"
+                  className="h-10 rounded-xl border-white/15 bg-[#202020] px-4 text-xs font-semibold text-white hover:border-white/25 hover:bg-[#292929]"
                 >
                   <Link href="/login">
                     {t('nav.signIn', { defaultValue: 'Entrar' })}
@@ -659,7 +659,7 @@ export function SiteNavbar() {
                 aria-expanded={open}
                 aria-controls="site-navigation-overlay"
                 onClick={() => setOpen((current) => !current)}
-                className="size-11 rounded-[1.1rem] border-white/[0.11] bg-white/[0.045] text-zinc-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-[background,border-color,color] duration-200 hover:border-emerald-400/35 hover:bg-emerald-400/[0.09] hover:text-emerald-200 focus-visible:ring-emerald-400/50 active:scale-[0.97]"
+                className="size-11 rounded-[1.1rem] border-white/[0.11] bg-[#202020] text-zinc-100 transition-[background,border-color,color] duration-200 hover:border-emerald-400/35 hover:bg-emerald-400/[0.09] hover:text-emerald-200 focus-visible:ring-emerald-400/50 active:scale-[0.97]"
               >
                 <MenuIcon open={open} className="size-5" />
               </Button>
@@ -671,7 +671,7 @@ export function SiteNavbar() {
       <AnimatePresence>
         {open ? (
           <motion.div
-            className="fixed inset-0 z-[250] flex h-[100dvh] min-h-0 w-full items-stretch justify-center overflow-hidden bg-zinc-950/70 p-0 text-zinc-50 backdrop-blur-xl"
+            className="fixed inset-0 z-[250] flex h-[100dvh] min-h-0 w-full items-stretch justify-center overflow-hidden bg-[#101010] p-0 text-zinc-50"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: isMotionEnabled ? 0.22 : 0 } }}
@@ -687,7 +687,7 @@ export function SiteNavbar() {
               animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
               exit={isMotionEnabled ? { opacity: 0, y: 14, scale: 0.99, filter: 'blur(5px)' } : undefined}
               transition={{ duration: isMotionEnabled ? 0.38 : 0, ease: [0.16, 1, 0.3, 1] }}
-              className="relative flex h-full w-full max-w-3xl flex-col overflow-y-auto overscroll-contain border-x border-white/[0.07] bg-[#09090b] px-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-[calc(env(safe-area-inset-top)+1.1rem)] shadow-2xl shadow-black/50 sm:px-8"
+              className="relative flex h-full w-full max-w-3xl flex-col overflow-y-auto overscroll-contain border-x border-white/[0.07] bg-[#09090b] px-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-[calc(env(safe-area-inset-top)+1.1rem)] shadow-black/50 sm:px-8"
             >
               <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_at_50%_-20%,rgba(16,185,129,0.16),transparent_68%)]" />
               <div className="relative mb-8 flex shrink-0 items-center justify-between border-b border-white/[0.08] pb-5">
@@ -696,7 +696,7 @@ export function SiteNavbar() {
                   onClick={() => setOpen(false)}
                   className="group flex items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
                 >
-                  <span className="flex size-10 items-center justify-center rounded-2xl border border-white/[0.09] bg-white/[0.045] text-white shadow-inner">
+                  <span className="flex size-10 items-center justify-center rounded-2xl border border-white/[0.09] bg-[#202020] text-white shadow-inner">
                     <BarberIcon className="size-7" />
                   </span>
                   <span>
@@ -710,7 +710,7 @@ export function SiteNavbar() {
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label={t('dashboard.closeMenu', { defaultValue: 'Fechar menu' })}
-                  className="group flex size-11 shrink-0 items-center justify-center rounded-2xl border border-white/[0.1] bg-white/[0.045] text-zinc-300 transition-all duration-200 hover:border-emerald-400/30 hover:bg-emerald-400/[0.08] hover:text-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
+                  className="group flex size-11 shrink-0 items-center justify-center rounded-2xl border border-white/[0.1] bg-[#202020] text-zinc-300 transition-all duration-200 hover:border-emerald-400/30 hover:bg-emerald-400/[0.08] hover:text-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
                 >
                   <MenuIcon open className="size-5 transition-transform duration-300 group-hover:rotate-90" />
                 </button>
@@ -753,13 +753,13 @@ export function SiteNavbar() {
                         className={cn(
                           'group relative flex min-h-[4.15rem] w-full items-center gap-4 overflow-hidden rounded-2xl border px-4 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 sm:min-h-[4.5rem] sm:px-5',
                           active
-                            ? 'border-emerald-400/20 bg-emerald-400/[0.075] text-white shadow-[inset_0_0_0_1px_rgba(16,185,129,0.035)]'
-                            : 'border-white/[0.065] bg-white/[0.018] text-zinc-300 hover:border-white/[0.13] hover:bg-white/[0.045] hover:text-white',
+                            ? 'border-emerald-400/20 bg-emerald-400/[0.075] text-white'
+                            : 'border-white/[0.065] bg-white/[0.018] text-zinc-300 hover:border-white/[0.13] hover:bg-[#202020] hover:text-white',
                         )}
                       >
                         <span className={cn(
                           'flex size-9 shrink-0 items-center justify-center rounded-xl border text-[11px] font-semibold tabular-nums transition-colors',
-                          active ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300' : 'border-white/[0.07] bg-white/[0.035] text-zinc-500 group-hover:text-zinc-300',
+                          active ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300' : 'border-white/[0.07] bg-[#202020] text-zinc-500 group-hover:text-zinc-300',
                         )}>
                           {String(index + 1).padStart(2, '0')}
                         </span>
@@ -782,7 +782,7 @@ export function SiteNavbar() {
               <div className="relative mt-6 flex flex-col gap-3 border-t border-white/[0.08] pt-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2 text-xs text-zinc-500">
-                    <span className="size-1.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.6)]" />
+                    <span className="size-1.5 rounded-full bg-emerald-400" />
                     {locale === 'pt' ? 'A tua barbearia, sem complicações.' : 'Your barbershop, without the friction.'}
                   </div>
                   <LanguageSwitcher />
@@ -793,12 +793,12 @@ export function SiteNavbar() {
                   </div>
                   {!loading && !user ? (
                     <>
-                      <Button asChild variant="ghost" className="min-h-12 rounded-xl text-zinc-300 hover:bg-white/[0.06] hover:text-white sm:min-w-36">
+                      <Button asChild variant="ghost" className="min-h-12 rounded-xl text-zinc-300 hover:bg-[#292929] hover:text-white sm:min-w-36">
                         <Link href="/my-bookings" onClick={() => setOpen(false)}>
                           {t('nav.manageBookings', { defaultValue: 'As minhas marcações' })}
                         </Link>
                       </Button>
-                      <Button asChild className="min-h-12 rounded-xl border border-emerald-300/20 bg-emerald-400 text-zinc-950 shadow-[0_8px_28px_rgba(16,185,129,0.16)] hover:bg-emerald-300 sm:min-w-32">
+                      <Button asChild className="min-h-12 rounded-xl border border-emerald-300/20 bg-emerald-400 text-zinc-950 hover:bg-emerald-300 sm:min-w-32">
                         <Link href="/login" onClick={() => setOpen(false)}>
                           {t('nav.signIn', { defaultValue: 'Entrar' })}
                         </Link>
