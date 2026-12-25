@@ -277,7 +277,7 @@ export function BillingHub() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-3xl border border-white/10 bg-zinc-900/70 p-5 shadow-[0_24px_80px_rgba(0,0,0,0.2)] sm:p-7">
+      <section className="rounded-3xl border border-white/10 bg-[#191919] p-5 shadow-none sm:p-7">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -533,7 +533,7 @@ export function BillingHub() {
       </section>
 
       {paymentMode === 'MANUAL' && !isStripeSubscription ? (
-        <section className="rounded-3xl border border-white/10 bg-zinc-900/50 p-5 sm:p-7">
+        <section className="rounded-3xl border border-white/10 bg-[#191919] p-5 sm:p-7">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300/80">
@@ -612,7 +612,7 @@ export function BillingHub() {
         </section>
       ) : null}
 
-      <section className="rounded-3xl border border-white/10 bg-zinc-900/50 p-5 sm:p-7">
+      <section className="rounded-3xl border border-white/10 bg-[#191919] p-5 sm:p-7">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300/80">
