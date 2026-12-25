@@ -386,7 +386,7 @@ export default function EquipaPage() {
         )}
 
         <section className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
+          <div className="rounded-2xl border border-white/10 bg-[#191919] p-4">
             <p className="text-[11px] uppercase tracking-[0.18em] text-zinc-500">
               {t('teamPage.teamSeats')}
             </p>
@@ -401,7 +401,7 @@ export default function EquipaPage() {
               {t('teamPage.seatDescription')}
             </p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
+          <div className="rounded-2xl border border-white/10 bg-[#191919] p-4">
             <p className="text-[11px] uppercase tracking-[0.18em] text-zinc-500">
               {t('teamPage.barberProfiles')}
             </p>
@@ -412,7 +412,7 @@ export default function EquipaPage() {
               {t('teamPage.activeProfilesHint')}
             </p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
+          <div className="rounded-2xl border border-white/10 bg-[#191919] p-4">
             <p className="text-[11px] uppercase tracking-[0.18em] text-zinc-500">
               {t('teamPage.plan')}
             </p>
@@ -504,7 +504,7 @@ export default function EquipaPage() {
                 {[...Array(6)].map((_, i) => (
                   <div
                     key={i}
-                    className="h-32 animate-pulse rounded-2xl border border-white/5 bg-white/[0.04]"
+                    className="h-32 animate-pulse rounded-2xl border border-white/5 bg-[#202020]"
                   />
                 ))}
               </div>
@@ -600,7 +600,7 @@ export default function EquipaPage() {
                       <label className="text-xs text-zinc-400">
                         {t('teamPage.photo')}
                       </label>
-                      <div className="flex items-center gap-4 rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                      <div className="flex items-center gap-4 rounded-xl border border-white/10 bg-[#191919] p-3">
                         <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-purple-500/10 text-xl font-semibold text-purple-300">
                           {editingProfessional.avatar_url ? (
                             <img
@@ -615,7 +615,7 @@ export default function EquipaPage() {
                         <div className="min-w-0 flex-1">
                           <label
                             htmlFor="edit-professional-photo"
-                            className={`inline-flex min-h-10 cursor-pointer items-center justify-center rounded-xl border border-white/10 bg-white/[0.06] px-3 text-xs font-semibold text-white transition hover:bg-white/[0.1] ${uploadingProfessionalPhoto ? 'pointer-events-none opacity-60' : ''}`}
+                            className={`inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-white/10 bg-white/[0.06] px-3 text-xs font-semibold text-white transition hover:bg-white/[0.1] ${uploadingProfessionalPhoto ? 'pointer-events-none opacity-60' : ''}`}
                           >
                             {uploadingProfessionalPhoto
                               ? t('teamPage.uploadingPhoto')
