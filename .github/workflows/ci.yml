@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, production-hardening]
+    branches: [main, production-hardening, feat/phase-3-booking-flow]
   pull_request:
     branches:
       [
@@ -10,6 +10,7 @@ on:
         feat/silentra-admin-enterprise-pricing,
         feat/enterprise-pricing-customer-experience,
         feat/reviews-management-system,
+        feat/phase-3-booking-flow,
       ]
 
 concurrency:
@@ -57,6 +58,17 @@ jobs:
       # Build includes TypeScript validation (pnpm typecheck), so no duplicate step.
       - name: Production build
         run: pnpm build
+
+      - name: Design, UX and accessibility contracts
+        run: |
+          pnpm qa:design-system
+          pnpm qa:motion-system
+          pnpm qa:settings-experience
+          pnpm qa:buttons
+          pnpm qa:appointment-accessibility
+          pnpm qa:dialog-accessibility
+          pnpm qa:ux
+          pnpm qa:overflow
 
       # Keep security and tenant-boundary checks in the required PR/push path.
       - name: API and security checks
