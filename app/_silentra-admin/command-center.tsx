@@ -291,7 +291,7 @@ const nav = [
   },
   {
     id: 'enterprise' as const,
-    label: 'Enterprise e catálogo',
+    label: 'Enterprise',
     detail: 'Catálogo privado, propostas, contratos e faturação.',
     icon: CircleDollarSign,
   },

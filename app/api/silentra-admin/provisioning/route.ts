@@ -63,7 +63,7 @@ async function POST__unobserved(request: Request) {
 
     const { data: existingProfile, error: profileError } = await admin
       .from('users')
-      .select('id,barbershop_id,email')
+      .select('id,barbershop_id,email,role')
       .ilike('email', email)
       .maybeSingle();
     if (profileError) throw profileError;
@@ -79,6 +79,13 @@ async function POST__unobserved(request: Request) {
         return json({
           error: 'Esta conta já está associada a uma barbearia.',
           code: 'ACCOUNT_ALREADY_LINKED',
+        }, 409);
+      }
+      const existingRole = String(existingProfile.role ?? '').toLowerCase();
+      if (!['client', 'owner'].includes(existingRole)) {
+        return json({
+          error: 'Só podes associar uma conta de cliente que ainda não tenha uma barbearia. Contas de equipa e administração não podem ser convertidas.',
+          code: 'ACCOUNT_ROLE_NOT_ELIGIBLE',
         }, 409);
       }
       ownerUserId = existingProfile.id;
@@ -154,6 +161,8 @@ async function POST__unobserved(request: Request) {
       const code = provisionError?.message ?? 'PROVISIONING_FAILED';
       if (code === 'OWNER_ALREADY_LINKED')
         return json({ error: 'Esta conta já está associada a uma barbearia.' }, 409);
+      if (code === 'OWNER_ROLE_NOT_ELIGIBLE')
+        return json({ error: 'Esta conta não é elegível para ser convertida em proprietário.' }, 409);
       console.error('[SILENTRA_ADMIN_PROVISIONING_RPC]', provisionError);
       return json({
         error: didCreateAuthUser

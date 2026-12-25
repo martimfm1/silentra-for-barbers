@@ -330,7 +330,7 @@ begin
   ) values (
     v_barbershop_id,p_owner_user_id,
     coalesce(nullif(btrim(v_owner.name_complete),''),nullif(btrim(v_owner.name),''),'Responsável'),
-    100,true
+    50,true
   ) returning id into v_professional_id;
 
   if v_service_name is not null then

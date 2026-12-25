@@ -258,6 +258,9 @@ begin
   if v_owner.barbershop_id is not null then
     raise exception using errcode='23505', message='OWNER_ALREADY_LINKED';
   end if;
+  if lower(coalesce(v_owner.role,'client')) not in ('client','owner') then
+    raise exception using errcode='42501', message='OWNER_ROLE_NOT_ELIGIBLE';
+  end if;
 
   v_owner_name := coalesce(
     nullif(btrim(v_owner.name_complete),''),
@@ -305,7 +308,7 @@ begin
   insert into public.professionals (
     barbershop_id,user_id,name,commission_percentage,active
   ) values (
-    v_barbershop_id,p_owner_user_id,v_owner_name,100,true
+    v_barbershop_id,p_owner_user_id,v_owner_name,50,true
   ) returning id into v_professional_id;
 
   if v_service_name is not null then

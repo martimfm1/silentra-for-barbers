@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { CheckCircle2, ExternalLink, Mail, Plus, UserRoundPlus } from 'lucide-react';
 
 type Tier = 'free' | 'pro' | 'enterprise';
@@ -94,7 +94,7 @@ export default function AssistedProvisioningAdmin() {
     setError(null);
   }
 
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selectedPlan) {
       setError('Escolhe primeiro uma oferta válida.');
@@ -179,7 +179,7 @@ export default function AssistedProvisioningAdmin() {
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <label className="space-y-1.5"><span className={muted}>Nome do proprietário *</span><input required maxLength={120} className={field} value={ownerName} onChange={(e) => setOwnerName(e.target.value)} placeholder="Nome completo"/></label>
                 <label className="space-y-1.5"><span className={muted}>Email de acesso *</span><input required type="email" maxLength={254} className={field} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="cliente@email.pt"/></label>
-                <label className="space-y-1.5 sm:col-span-2"><span className={muted}>Telefone</span><input maxLength={40} className={field} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+351…"/></label>
+                <label className="space-y-1.5 sm:col-span-2"><span className={muted}>Telefone de contacto</span><input maxLength={40} className={field} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+351…"/></label>
               </div>
             </section>
 
@@ -189,7 +189,6 @@ export default function AssistedProvisioningAdmin() {
                 <label className="space-y-1.5 sm:col-span-2"><span className={muted}>Nome da barbearia *</span><input required maxLength={120} className={field} value={barbershopName} onChange={(e) => setBarbershopName(e.target.value)} placeholder="Nome comercial"/></label>
                 <label className="space-y-1.5 sm:col-span-2"><span className={muted}>Morada</span><input maxLength={240} className={field} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Rua, número…"/></label>
                 <label className="space-y-1.5"><span className={muted}>Cidade *</span><input required maxLength={100} className={field} value={city} onChange={(e) => setCity(e.target.value)} placeholder="Porto"/></label>
-                <label className="space-y-1.5"><span className={muted}>Contacto telefónico</span><input maxLength={40} className={field} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+351…"/></label>
               </div>
             </section>
           </div>

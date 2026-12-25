@@ -80,12 +80,19 @@ assert.match(provisioningAdmin, /Criar conta e enviar convite/);
 assert.match(provisioningAdmin, /Associar conta existente/);
 assert.match(provisioningAdmin, /planCatalogId/);
 assert.match(provisioningAdmin, /Adicionar o primeiro serviço agora/);
+assert.equal((provisioningAdmin.match(/setPhone\(e\.target\.value\)/g) ?? []).length, 1, 'O telefone deve ter um único campo no formulário.');
+assert.match(provisioningAdmin, /type FormEvent/);
 assert.match(provisioningAdmin, /Não criamos nem definimos uma palavra-passe/);
 assert.match(provisioningRoute, /inviteUserByEmail/);
 assert.match(provisioningRoute, /platform_admin_create_barbershop_for_owner_with_catalog/);
 assert.match(provisioningRoute, /p_owner_name: ownerName/);
 assert.match(provisioningRoute, /admin\.deleteUser/);
 assert.match(provisioningRoute, /ACCOUNT_ALREADY_LINKED/);
+assert.match(provisioningRoute, /ACCOUNT_ROLE_NOT_ELIGIBLE/);
+assert.match(provisioningRoute, /select\('id,barbershop_id,email,role'\)/);
+assert.match(provisioningRoute, /existingRole/);
+assert.match(migrationHardening, /OWNER_ROLE_NOT_ELIGIBLE/);
+assert.match(migrationHardening, /lower\(coalesce\(v_owner\.role,'client'\)\) not in \('client','owner'\)/);
 assert.match(provisioningRoute, /accountMode/);
 assert.match(planAssignmentRoute, /set_barbershop_plan_catalog_assignment/);
 
@@ -116,6 +123,8 @@ for (const requirement of [
 }
 assert.match(migrationHardening, /platform_admin_create_barbershop_for_owner/);
 assert.match(migrationHardening, /auth\.users/);
+assert.match(migrationHardening, /v_owner_name,50,true/);
+assert.doesNotMatch(migrationHardening, /v_owner_name,100,true/);
 assert.match(migrationHardening, /get_effective_team_limit/);
 assert.match(migrationHardening, /set_barbershop_plan_catalog_assignment/);
 assert.match(migrationHardening, /platform_admin_replace_plan_characteristics/);
