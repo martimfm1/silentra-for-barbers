@@ -68,7 +68,7 @@ export function AppointmentActions({
           type="button"
           variant="ghost"
           onClick={onDetails}
-          className={`${compact ? 'h-11 px-3' : 'min-h-[44px] w-full'} border border-white/10 bg-white/[0.03] text-xs font-medium text-zinc-300 hover:bg-white/[0.08]`}
+          className={`${compact ? 'h-11 px-3' : 'min-h-[44px] w-full'} border border-white/10 bg-[#191919] text-xs font-medium text-zinc-300 hover:bg-[#292929]`}
         >
           {isEnglish ? 'View details' : 'Ver detalhes'}
         </Button>
