@@ -181,7 +181,7 @@ export function MfaChallenge({ nextPath }: { nextPath: string }) {
     <main className="silentra-page-shell relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10 text-foreground">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(52,211,153,0.12),transparent_55%)]"
+        className="pointer-events-none absolute inset-0 bg-transparent"
       />
       <section className="glassmorphism relative w-full max-w-[460px] overflow-hidden rounded-[2rem] border border-white/10 bg-zinc-950/90 shadow-[0_30px_100px_rgba(0,0,0,0.45)]">
         <div className="h-1 w-full bg-gradient-to-r from-emerald-400/20 via-emerald-300 to-cyan-300/20" />
