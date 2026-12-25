@@ -321,9 +321,9 @@ export default function PlanCatalogAdmin() {
           <p className={muted + ' mt-2 max-w-3xl'}>Cria ofertas para apresentar aos clientes e gere separadamente as capacidades técnicas dos três perfis reais da plataforma.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => setView('offers')} className={'min-h-10 rounded-xl px-3 text-xs font-semibold ' + (view === 'offers' ? 'bg-[#292929] text-white' : 'border border-white/10 text-zinc-400')}>Ofertas</button>
-          <button type="button" onClick={() => setView('capabilities')} className={'min-h-10 rounded-xl px-3 text-xs font-semibold ' + (view === 'capabilities' ? 'bg-[#292929] text-white' : 'border border-white/10 text-zinc-400')}>Capacidades técnicas</button>
-          <button type="button" onClick={() => void load()} className="min-h-10 rounded-xl border border-white/10 px-3 text-xs font-semibold text-zinc-300 hover:bg-[#202020]">Atualizar</button>
+          <button type="button" onClick={() => setView('offers')} className={'min-h-11 rounded-xl px-3 text-xs font-semibold ' + (view === 'offers' ? 'bg-[#292929] text-white' : 'border border-white/10 text-zinc-400')}>Ofertas</button>
+          <button type="button" onClick={() => setView('capabilities')} className={'min-h-11 rounded-xl px-3 text-xs font-semibold ' + (view === 'capabilities' ? 'bg-[#292929] text-white' : 'border border-white/10 text-zinc-400')}>Capacidades técnicas</button>
+          <button type="button" onClick={() => void load()} className="min-h-11 rounded-xl border border-white/10 px-3 text-xs font-semibold text-zinc-300 hover:bg-[#202020]">Atualizar</button>
         </div>
       </div>
 
@@ -339,7 +339,7 @@ export default function PlanCatalogAdmin() {
                 <h3 className="text-sm font-semibold text-zinc-100">Ofertas existentes</h3>
                 <p className={muted + ' mt-1'}>{catalog?.plans.length ?? 0} ofertas ativas no catálogo.</p>
               </div>
-              <button type="button" onClick={startCreate} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-[#36E6A0] px-3 text-xs font-semibold text-[#101010] hover:bg-[#9AF2C7]"><Plus className="size-3.5"/>Nova</button>
+              <button type="button" onClick={startCreate} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#36E6A0] px-3 text-xs font-semibold text-[#101010] hover:bg-[#9AF2C7]"><Plus className="size-3.5"/>Nova</button>
             </div>
             <div className="mt-4 grid gap-2">
               {(catalog?.plans ?? []).map((plan) => (
@@ -372,7 +372,7 @@ export default function PlanCatalogAdmin() {
                     <h3 className="text-sm font-semibold text-zinc-100">{draft.id ? 'Editar oferta' : 'Criar oferta'}</h3>
                     <p className={muted + ' mt-1'}>Os preços comerciais são informativos até existir uma configuração de cobrança correspondente.</p>
                   </div>
-                  <button type="button" onClick={() => setDraft(null)} aria-label="Fechar editor" className="flex size-10 items-center justify-center rounded-xl border border-white/10 text-zinc-400 hover:bg-[#202020]"><X className="size-4"/></button>
+                  <button type="button" onClick={() => setDraft(null)} aria-label="Fechar editor" className="flex size-11 items-center justify-center rounded-xl border border-white/10 text-zinc-400 hover:bg-[#202020]"><X className="size-4"/></button>
                 </div>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   <label className="space-y-1.5"><span className={muted}>Nome da oferta</span><input className={field} value={draft.name ?? ''} onChange={(e) => setDraft({ ...draft, name: e.target.value, slug: draft.id ? draft.slug : slugify(e.target.value) })} placeholder="Ex.: Barbers Plus"/></label>
@@ -391,7 +391,7 @@ export default function PlanCatalogAdmin() {
                   </div>
                 </div>
                 <div className="mt-4 flex flex-wrap justify-end gap-2">
-                  {draft.id && !draft.is_system ? <button type="button" onClick={() => { const p = catalog?.plans.find((item) => item.id === draft.id); if (p) void archivePlan(p); }} disabled={saving} className="mr-auto inline-flex min-h-10 items-center gap-2 rounded-xl border border-rose-400/20 px-3 text-xs font-semibold text-rose-200 hover:bg-rose-400/[.06]"><Archive className="size-3.5"/>Deixar de vender</button> : null}
+                  {draft.id && !draft.is_system ? <button type="button" onClick={() => { const p = catalog?.plans.find((item) => item.id === draft.id); if (p) void archivePlan(p); }} disabled={saving} className="mr-auto inline-flex min-h-11 items-center gap-2 rounded-xl border border-rose-400/20 px-3 text-xs font-semibold text-rose-200 hover:bg-rose-400/[.06]"><Archive className="size-3.5"/>Deixar de vender</button> : null}
                   <button type="button" onClick={() => void savePlan()} disabled={saving || !draft.name?.trim() || !draft.slug?.trim()} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#36E6A0] px-4 text-xs font-semibold text-[#101010] disabled:opacity-50"><Save className="size-4"/>{saving ? 'A guardar…' : 'Guardar oferta'}</button>
                 </div>
               </section>
@@ -400,7 +400,7 @@ export default function PlanCatalogAdmin() {
             <section className={surface + ' p-4 sm:p-5'}>
               <div className="flex items-center justify-between gap-3">
                 <div><h3 className="text-sm font-semibold text-zinc-100">Características comerciais da oferta</h3><p className={muted + ' mt-1'}>{selectedPlan ? 'A editar “' + selectedPlan.name + '”.' : 'Escolhe uma oferta para gerir as características.'}</p><p className="mt-1 text-[10px] text-zinc-400">{characteristics.length}/40 características · podes adicionar, editar e remover antes de guardar.</p></div>
-                <button type="button" disabled={!selectedPlan || characteristics.length >= 40} onClick={() => setCharacteristics((items) => [...items, { label: '', description: '', feature_key: null, included: true, display_order: items.length * 10 }])} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/10 px-3 text-xs font-semibold text-zinc-300 disabled:opacity-40"><Plus className="size-3.5"/>Adicionar característica</button>
+                <button type="button" disabled={!selectedPlan || characteristics.length >= 40} onClick={() => setCharacteristics((items) => [...items, { label: '', description: '', feature_key: null, included: true, display_order: items.length * 10 }])} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-white/10 px-3 text-xs font-semibold text-zinc-300 disabled:opacity-40"><Plus className="size-3.5"/>Adicionar característica</button>
               </div>
               <div className="mt-4 space-y-3">
                 {characteristics.map((item, index) => (
@@ -414,9 +414,9 @@ export default function PlanCatalogAdmin() {
                         <option value="">Sem capacidade técnica associada</option>
                         {(catalog?.features ?? []).map((feature) => <option key={feature.feature_key} value={feature.feature_key}>{feature.label}</option>)}
                       </select>
-                      <label className="inline-flex min-h-9 items-center gap-2 text-xs text-zinc-400"><input type="checkbox" checked={item.included} onChange={(e) => setCharacteristics((items) => items.map((row, i) => i === index ? { ...row, included: e.target.checked } : row))} className="size-4 accent-emerald-400"/>Incluída na oferta</label>
+                      <label className="inline-flex min-h-11 items-center gap-2 text-xs text-zinc-400"><input type="checkbox" checked={item.included} onChange={(e) => setCharacteristics((items) => items.map((row, i) => i === index ? { ...row, included: e.target.checked } : row))} className="size-4 accent-emerald-400"/>Incluída na oferta</label>
                     </div>
-                    <button type="button" aria-label="Remover característica" onClick={() => setCharacteristics((items) => items.filter((_, i) => i !== index))} className="flex size-10 items-center justify-center rounded-xl border border-white/[.07] text-zinc-400 hover:border-rose-400/20 hover:text-rose-200"><X className="size-4"/></button>
+                    <button type="button" aria-label="Remover característica" onClick={() => setCharacteristics((items) => items.filter((_, i) => i !== index))} className="flex size-11 items-center justify-center rounded-xl border border-white/[.07] text-zinc-400 hover:border-rose-400/20 hover:text-rose-200"><X className="size-4"/></button>
                   </div>
                 ))}
                 {!characteristics.length ? <p className={muted + ' rounded-xl border border-dashed border-white/10 p-4 text-center'}>Ainda não há características nesta oferta.</p> : null}
@@ -457,7 +457,7 @@ export default function PlanCatalogAdmin() {
                       <p className="truncate text-[10px] text-zinc-400">{feature.feature_key}</p>
                     </div>
                     {tiers.map((tier) => (
-                      <label key={tier} className="flex min-h-10 items-center justify-center gap-1.5 text-[10px] text-zinc-400">
+                      <label key={tier} className="flex min-h-11 items-center justify-center gap-1.5 text-[10px] text-zinc-400">
                         <input type="checkbox" aria-label={feature.label + ' — ' + tierLabel[tier]} checked={matrix[tier].features[feature.feature_key] ?? false} onChange={(e) => updateProfileFeature(tier,feature.feature_key,e.target.checked)} className="size-4 accent-emerald-400"/>
                         <span className="hidden sm:inline">{tierLabel[tier]}</span>
                       </label>
