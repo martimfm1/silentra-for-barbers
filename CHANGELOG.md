@@ -3,6 +3,8 @@
 ### Experiência visual e navegação da plataforma
 
 - Uniformizadas as superfícies da dashboard, definições, CRM, POS, portal de clientes e páginas públicas com a paleta charcoal e emerald da Silentra.
+- Renovado o centro de controlo interno: operações, catálogo de planos, provisionamento assistido, comunicações, changelog, zona de alto risco, relatórios, suporte, Enterprise, fidelização e manutenção passam a usar superfícies charcoal e texto auxiliar mais legível.
+- Corrigida a validação de email no provisionamento assistido, partilhando o mesmo padrão entre o formulário e a API.
 - Melhorada a hierarquia visual de cartões, formulários, estados vazios, carregamentos, mensagens de erro e texto secundário, com especial atenção à legibilidade em ecrãs pequenos.
 - Simplificada a navegação mobile do site: o acesso profissional fica num único CTA no fundo do menu, sem repetição na lista principal.
 - Corrigido o espaçamento superior do login/registo para que o conteúdo não fique por baixo da navbar fixa em mobile e desktop.
