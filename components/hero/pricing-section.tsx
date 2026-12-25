@@ -22,6 +22,19 @@ type BillingPrice = {
   unitAmount?: number;
   currency?: string;
 };
+type PublicPlanOffer = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  tier: 'free' | 'pro' | 'enterprise';
+  pricing_mode: 'free' | 'manual' | 'quote';
+  monthly_price_eur: number | null;
+  yearly_price_eur: number | null;
+  is_system: boolean;
+  characteristicsConfigured: boolean;
+  characteristics: Array<{ label: string; description: string }>;
+};
 
 const HERO_FEATURES = {
   free: [
@@ -105,6 +118,7 @@ export function PricingSection({
           'Para equipas maiores e operações com várias localizações que precisam de gestão centralizada e ferramentas avançadas.',
       };
   const [prices, setPrices] = useState<BillingPrice[]>([]);
+  const [catalogOffers, setCatalogOffers] = useState<PublicPlanOffer[]>([]);
   const [paymentMode, setPaymentMode] = useState<'MANUAL' | 'STRIPE'>('MANUAL');
   const [billingInterval, setBillingInterval] = useState<'month' | 'year'>(
     'month',
@@ -120,13 +134,19 @@ export function PricingSection({
       setLoadingPrices(true);
       setPricesError(false);
       try {
-        const response = await fetch('/api/stripe/prices', {
-          cache: 'no-store',
-          headers: { Accept: 'application/json' },
-        });
+        const [response, catalogResponse] = await Promise.all([
+          fetch('/api/stripe/prices', {
+            cache: 'no-store',
+            headers: { Accept: 'application/json' },
+          }),
+          fetch('/api/public/plan-catalog', { cache: 'no-store' }),
+        ]);
         const body = (await response.json().catch(() => ({}))) as {
           data?: BillingPrice[];
           mode?: 'MANUAL' | 'STRIPE';
+        };
+        const catalogBody = (await catalogResponse.json().catch(() => ({}))) as {
+          offers?: PublicPlanOffer[];
         };
         if (!response.ok || !Array.isArray(body.data)) {
           throw new Error('PRICES_UNAVAILABLE');
@@ -134,6 +154,7 @@ export function PricingSection({
         if (!cancelled) {
           setPrices(body.data);
           setPaymentMode(body.mode === 'STRIPE' ? 'STRIPE' : 'MANUAL');
+          setCatalogOffers(catalogResponse.ok && Array.isArray(catalogBody.offers) ? catalogBody.offers : []);
         }
       } catch (error) {
         if (cancelled) return;
@@ -173,6 +194,21 @@ export function PricingSection({
   const annualAvailable = prices.some(
     (price) => price.plan === 'pro' && price.interval === 'year',
   );
+  const systemOffer = (tier: PublicPlanOffer['tier']) =>
+    catalogOffers.find((offer) => offer.is_system && offer.tier === tier);
+  const featureList = (tier: PublicPlanOffer['tier']) => {
+    if (english) return featureCopy[tier];
+    const offer = systemOffer(tier);
+    if (!offer?.characteristicsConfigured) return featureCopy[tier];
+    return offer.characteristics.map((item) =>
+      item.description ? item.label + ' — ' + item.description : item.label,
+    );
+  };
+  const displayName = (tier: PublicPlanOffer['tier'], fallback: string) =>
+    systemOffer(tier)?.name || fallback;
+  const displayDescription = (tier: PublicPlanOffer['tier'], fallback: string) =>
+    systemOffer(tier)?.description || fallback;
+  const additionalOffers = catalogOffers.filter((offer) => !offer.is_system);
 
   return (
     <section id="precos" className="space-y-8">
@@ -288,19 +324,19 @@ export function PricingSection({
           <PricingCard
             destination={destination}
             tier="free"
-            title="Barbers Free"
+            title={displayName('free', 'Barbers Free')}
             price={english ? '€0' : '0 €'}
-            description={descriptions.free}
-            features={featureCopy.free}
+            description={displayDescription('free', descriptions.free)}
+            features={featureList('free')}
           />
           <PricingCard
             destination={destination}
             billingInterval={billingInterval}
             tier="pro"
-            title="Barbers Pro"
+            title={displayName('pro', 'Barbers Pro')}
             price={formatPrice()}
-            description={descriptions.pro}
-            features={featureCopy.pro}
+            description={displayDescription('pro', descriptions.pro)}
+            features={featureList('pro')}
             popular
             trialDays={
               paymentMode === 'STRIPE' && billingInterval === 'month'
@@ -311,13 +347,67 @@ export function PricingSection({
           <PricingCard
             destination={destination}
             tier="enterprise"
-            title="Barbers Enterprise"
+            title={displayName('enterprise', 'Barbers Enterprise')}
             price={english ? 'By quote' : 'Sob consulta'}
-            description={descriptions.enterprise}
-            features={featureCopy.enterprise}
+            description={displayDescription('enterprise', descriptions.enterprise)}
+            features={featureList('enterprise')}
           />
         </div>
       )}
+
+      {additionalOffers.length ? (
+        <div className="space-y-4">
+          <div className="max-w-2xl">
+            <p className="text-[10px] font-semibold uppercase tracking-[.18em] text-emerald-300/80">
+              {english ? 'Additional offers' : 'Ofertas adicionais'}
+            </p>
+            <h3 className="mt-1 text-xl font-semibold tracking-tight text-zinc-100">
+              {english ? 'More ways to work with Silentra.' : 'Outras formas de trabalhar com a Silentra.'}
+            </h3>
+            <p className="mt-1 text-xs leading-5 text-zinc-500">
+              {english ? 'Custom offers are activated manually by our team.' : 'As ofertas personalizadas são ativadas manualmente pela nossa equipa.'}
+            </p>
+          </div>
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {additionalOffers.map((offer) => (
+              <article key={offer.id} className="flex h-full flex-col rounded-2xl border border-white/10 bg-[#191919] p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <h4 className="text-base font-semibold text-zinc-100">{offer.name}</h4>
+                  <span className="shrink-0 rounded-full border border-white/10 bg-[#202020] px-2.5 py-1 text-[10px] font-semibold text-zinc-400">
+                    {english ? offer.tier : planName(offer.tier)}
+                  </span>
+                </div>
+                {offer.description ? <p className="mt-2 text-xs leading-5 text-zinc-400">{offer.description}</p> : null}
+                <p className="mt-4 text-2xl font-semibold tracking-tight text-white">
+                  {offer.pricing_mode === 'quote'
+                    ? english ? 'By quote' : 'Sob consulta'
+                    : offer.pricing_mode === 'free'
+                      ? english ? 'Free' : 'Gratuito'
+                      : offer.monthly_price_eur === null
+                        ? '—'
+                        : new Intl.NumberFormat(english ? 'en-GB' : 'pt-PT', { style: 'currency', currency: 'EUR' }).format(offer.monthly_price_eur) + (english ? '/month' : '/mês')}
+                </p>
+                {offer.characteristics.length ? (
+                  <ul className="mt-4 flex-1 space-y-2 border-t border-white/[.07] pt-4">
+                    {offer.characteristics.map((item, index) => (
+                      <li key={index} className="flex gap-2 text-xs leading-5 text-zinc-400">
+                        <Check className="mt-0.5 size-3.5 shrink-0 text-emerald-300" />
+                        <span>{item.label}{item.description ? ' — ' + item.description : ''}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : <div className="flex-1" />}
+                <Link
+                  href={`mailto:support@silentra.me?subject=${encodeURIComponent((english ? 'Custom offer: ' : 'Oferta personalizada: ') + offer.name)}`}
+                  className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl border border-white/10 bg-[#202020] px-4 text-xs font-semibold text-zinc-100 hover:bg-[#292929]"
+                >
+                  {english ? 'Request activation' : 'Pedir ativação'}
+                </Link>
+              </article>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       <div className="rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.045] p-5 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-6">
         <div className="flex items-start gap-3">
