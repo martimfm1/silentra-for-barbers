@@ -29,8 +29,8 @@
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 12%, transparent);
 }
 .root {
-  --bookings-surface: color-mix(in oklab, var(--card) 82%, transparent);
-  --bookings-surface-raised: color-mix(in oklab, var(--card) 94%, white 2%);
+  --bookings-surface: var(--bg-surface);
+  --bookings-surface-raised: #202020;
   --bookings-border: var(--border-subtle);
   --bookings-muted: var(--muted-foreground);
   width: 100%;
@@ -118,7 +118,7 @@
   border-color: var(--bookings-border);
   background-color: var(--bookings-surface);
   box-shadow: none;
-  backdrop-filter: blur(18px);
+  backdrop-filter: none;
 }
 .root
   :global(
@@ -158,11 +158,7 @@
   border: 1px solid
     color-mix(in oklab, var(--primary) 20%, var(--bookings-border));
   border-radius: 1.25rem;
-  background: linear-gradient(
-    135deg,
-    color-mix(in oklab, var(--primary) 7%, var(--card)),
-    var(--card)
-  );
+  background: var(--bg-surface);
   box-shadow: none;
 }
 .root
@@ -258,7 +254,7 @@
   ) {
   border-color: var(--bookings-border);
   border-radius: 0.875rem;
-  background: color-mix(in oklab, var(--background) 72%, transparent);
+  background: #202020;
 }
 .root
   :global(
@@ -319,7 +315,7 @@
       .grid.gap-3
       > article:hover
   ) {
-  background: color-mix(in oklab, var(--foreground) 2.5%, transparent);
+  background: #202020;
 }
 .root
   :global(
@@ -332,7 +328,7 @@
   ) {
   border-color: var(--bookings-border);
   border-radius: 0.875rem;
-  background: color-mix(in oklab, var(--foreground) 3%, transparent);
+  background: #202020;
 }
 .root
   :global(
