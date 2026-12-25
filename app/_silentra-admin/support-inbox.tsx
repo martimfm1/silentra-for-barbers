@@ -343,7 +343,7 @@ export default function SupportInbox() {
           type="button"
           onClick={() => void load()}
           disabled={loading}
-          className="inline-flex min-h-10 items-center justify-center gap-2 self-start rounded-xl border border-white/10 bg-[#202020] px-4 text-sm text-zinc-300 hover:bg-[#292929] disabled:opacity-50 sm:self-auto"
+          className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-xl border border-white/10 bg-[#202020] px-4 text-sm text-zinc-300 hover:bg-[#292929] disabled:opacity-50 sm:self-auto"
         >
           <RefreshCw className={`size-4 ${loading ? 'animate-spin' : ''}`} />{' '}
           Atualizar
@@ -365,7 +365,7 @@ export default function SupportInbox() {
       <div className="grid min-h-[640px] overflow-hidden rounded-2xl border border-white/10 bg-[#0d0d10] lg:grid-cols-[350px_minmax(0,1fr)]">
         <aside className="flex min-h-[320px] flex-col border-b border-white/10 lg:border-b-0 lg:border-r">
           <div className="border-b border-white/10 p-3">
-            <label className="flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-[#101010] px-3 text-zinc-400">
+            <label className="flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-[#101010] px-3 text-zinc-400">
               <Search className="size-4 shrink-0" />
               <input
                 value={query}
@@ -514,7 +514,7 @@ export default function SupportInbox() {
                     type="button"
                     onClick={() => void acceptTicket()}
                     disabled={updatingStatus}
-                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-200 disabled:opacity-50"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-200 disabled:opacity-50"
                   >
                     <CheckCheck className="size-4" />{' '}
                     {updatingStatus ? 'A aceitar…' : 'Aceitar ticket'}
@@ -528,7 +528,7 @@ export default function SupportInbox() {
                       onChange={(event) =>
                         void updateStatus(event.target.value as Status)
                       }
-                      className="min-h-9 rounded-lg border border-white/10 bg-[#121216] px-2.5 text-xs text-zinc-200 outline-none focus:border-emerald-400/30 disabled:opacity-50"
+                      className="min-h-11 rounded-lg border border-white/10 bg-[#121216] px-2.5 text-xs text-zinc-200 outline-none focus:border-emerald-400/30 disabled:opacity-50"
                     >
                       <option value="open">Chat ativo</option>
                       <option value="waiting_customer">
@@ -635,7 +635,7 @@ export default function SupportInbox() {
                     <button
                       type="submit"
                       disabled={sending || !draft.trim()}
-                      className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-200 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-200 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <Send className="size-4" />{' '}
                       {sending ? 'A enviar…' : 'Enviar resposta'}
