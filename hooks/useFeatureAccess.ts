@@ -4,7 +4,6 @@ import { useMemo } from 'react';
 import { useSubscription } from '@/hooks/useSubscription';
 import {
   PLAN_FEATURES,
-  hasPlanFeature,
   type FeatureKey,
 } from '@/lib/billing/plan-features';
 import type { BillingPlan } from '@/types/stripe';
@@ -14,16 +13,19 @@ import type { BillingPlan } from '@/types/stripe';
  * UI-only — the backend remains the source of truth for enforcement.
  */
 export function useFeatureAccess() {
-  const { plan, isPro, isBusiness, isTrial, loading, isAuthenticated } =
+  const { plan, isPro, isBusiness, isTrial, loading, isAuthenticated, features: dynamicFeatures } =
     useSubscription();
   const resolvedPlan = plan as BillingPlan;
 
-  const hasFeature = useMemo(() => {
-    return (feature: FeatureKey): boolean =>
-      hasPlanFeature(resolvedPlan, feature);
-  }, [resolvedPlan]);
-
-  const features = useMemo(() => PLAN_FEATURES[resolvedPlan], [resolvedPlan]);
+  const features = useMemo(
+    () => dynamicFeatures.length ? dynamicFeatures as FeatureKey[] : PLAN_FEATURES[resolvedPlan],
+    [dynamicFeatures, resolvedPlan],
+  );
+  const featureSet = useMemo(() => new Set(features), [features]);
+  const hasFeature = useMemo(
+    () => (feature: FeatureKey): boolean => featureSet.has(feature),
+    [featureSet],
+  );
 
   return {
     plan: resolvedPlan,

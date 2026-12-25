@@ -1,7 +1,7 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { hasRequestLocationAccess } from '@/services/modules/tenant-authorization';
 import { getAccessPlanForRequest } from '@/services/billing/plan-access.guard';
-import { assertFeature } from '@/lib/billing/entitlements';
+import { hasBarbershopPlanFeature } from '@/lib/billing/runtime-plan-features';
 import type { FeatureKey } from '@/lib/billing/plan-features';
 
 export class ModuleAuthorizationError extends Error {
@@ -67,13 +67,9 @@ export async function requireModuleContext(
   const access = await getAccessPlanForRequest(request, acceptedPermissions);
   if (!access.ok) throw new ModuleAuthorizationError('UNAUTHORIZED');
 
-  try {
-    assertFeature(access.plan, feature);
-  } catch {
-    throw new ModuleAuthorizationError('FEATURE_NOT_INCLUDED');
-  }
-
   if (!access.barbershopId) throw new ModuleAuthorizationError('FORBIDDEN');
+  if (!(await hasBarbershopPlanFeature(access.barbershopId, access.plan, feature)))
+    throw new ModuleAuthorizationError('FEATURE_NOT_INCLUDED');
 
   const role = String(access.role ?? 'barber').toLowerCase();
 

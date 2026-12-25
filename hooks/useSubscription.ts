@@ -66,6 +66,7 @@ interface SubscriptionQueryResult {
   billingInterval: 'month' | 'year' | null;
   paymentMode: 'MANUAL' | 'STRIPE';
   manualRequest: ManualSubscriptionRequest | null;
+  features: string[];
 }
 
 async function fetchSubscription(): Promise<SubscriptionQueryResult> {
@@ -94,6 +95,7 @@ async function fetchSubscription(): Promise<SubscriptionQueryResult> {
         billingInterval: null,
         paymentMode: 'MANUAL',
         manualRequest: null,
+        features: [],
       };
     }
     throw new Error('Failed to fetch subscription data.');
@@ -114,6 +116,9 @@ async function fetchSubscription(): Promise<SubscriptionQueryResult> {
         ? json.billingInterval
         : null,
     paymentMode: json.paymentMode === 'STRIPE' ? 'STRIPE' : 'MANUAL',
+    features: Array.isArray(json.features)
+      ? json.features.filter((feature: unknown): feature is string => typeof feature === 'string')
+      : [],
     manualRequest: json.manualRequest
       ? {
           id: json.manualRequest.id,
@@ -212,6 +217,7 @@ export function useSubscription() {
     billingInterval: data?.billingInterval ?? null,
     paymentMode: data?.paymentMode ?? 'MANUAL',
     manualRequest: data?.manualRequest ?? null,
+    features: data?.features ?? [],
     cancel: cancelMutation.mutateAsync,
     resume: resumeMutation.mutateAsync,
     upgrade: async () => {
