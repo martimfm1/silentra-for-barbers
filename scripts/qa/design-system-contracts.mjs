@@ -163,7 +163,7 @@ for (const [name, source] of [
 ]) {
   assert.doesNotMatch(
     source,
-    /glassmorphism|backdrop-blur|bg-zinc-950|bg-zinc-900/|bg-white\/|text-zinc-500|text-zinc-600|text-zinc-700/iu,
+    /glassmorphism|backdrop-blur|bg-zinc-950|bg-zinc-900\/|bg-white\/|text-zinc-500|text-zinc-600|text-zinc-700/iu,
     `${name} must use charcoal surfaces and readable secondary text`,
   );
 }
@@ -178,7 +178,7 @@ for (const [name, source] of [
 ]) {
   assert.doesNotMatch(
     source,
-    /glassmorphism|backdrop-blur|bg-zinc-950|bg-zinc-900/|bg-white\/|text-zinc-500|text-zinc-600|text-zinc-700|bg-gradient/iu,
+    /glassmorphism|backdrop-blur|bg-zinc-950|bg-zinc-900\/|bg-white\/|text-zinc-500|text-zinc-600|text-zinc-700|bg-gradient/iu,
     `${name} must use the charcoal UI system and readable secondary text`,
   );
 }
