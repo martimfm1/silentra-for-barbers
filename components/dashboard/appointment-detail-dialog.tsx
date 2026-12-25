@@ -386,7 +386,7 @@ function PaymentSummary({
   return (
     <div className="rounded-2xl border border-white/10 bg-[#191919] p-4 sm:p-5">
       <div className="flex items-center gap-2 text-sm font-semibold text-zinc-100">
-        <Wallet className="size-4 text-emerald-300" aria-hidden="true" />
+        <Wallet className="size-4 text-zinc-400" aria-hidden="true" />
         Resumo financeiro
       </div>
       <div className="mt-4 overflow-hidden rounded-xl border border-white/8 bg-[#202020]">
@@ -1365,7 +1365,7 @@ export function AppointmentDetailDialog({
                     isEnglish ? 'Complete appointment' : 'Concluir marcação'
                   }
                 >
-                  <div className="rounded-2xl border border-emerald-400/15 bg-emerald-400/[0.035] p-4 sm:p-5">
+                  <div className="rounded-2xl border border-white/10 bg-[#191919] p-4 sm:p-5">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-zinc-100">
@@ -2607,7 +2607,7 @@ export function AppointmentDetailDialog({
                   <div className="space-y-3">
                     {appointment.customer_note ? (
                       <div className="rounded-2xl border border-emerald-400/15 bg-emerald-400/[0.035] p-4">
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-300">
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-400">
                           Nota desta marcação
                         </p>
                         <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-zinc-100">

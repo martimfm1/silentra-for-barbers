@@ -436,7 +436,7 @@ export function BookingForm({
     <div className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-2xl bg-[#101010] sm:h-auto">
       <header className="relative flex shrink-0 items-start justify-between gap-4 border-b border-white/[0.07] bg-[#101010] px-4 pb-5 pt-[calc(1rem+env(safe-area-inset-top))] sm:px-6 sm:pb-6 sm:pt-5">
         <div className="flex min-w-0 items-start gap-3">
-          <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.09] text-emerald-300 ">
+          <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-[#202020] text-zinc-300 ">
             <Plus className="size-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
@@ -475,7 +475,7 @@ export function BookingForm({
             aria-labelledby="booking-client-section"
           >
             <div className="mb-4 flex items-center gap-3 border-b border-white/[0.06] pb-3.5">
-              <span className="flex size-9 items-center justify-center rounded-xl border border-emerald-400/15 bg-emerald-400/[0.08] text-emerald-300">
+              <span className="flex size-9 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-300">
                 <UserRound className="size-4" aria-hidden="true" />
               </span>
               <div className="min-w-0">

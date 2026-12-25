@@ -430,7 +430,7 @@ export function RegisterCompletedAppointmentDialog({
           >
             <section className={sectionClass}>
               <div className="flex items-center gap-3">
-                <div className="flex size-9 items-center justify-center rounded-xl bg-emerald-400/[0.09] text-emerald-200">
+                <div className="flex size-9 items-center justify-center rounded-xl bg-[#202020] text-zinc-300">
                   <UserRound className="size-4" aria-hidden="true" />
                 </div>
                 <div>

@@ -52,6 +52,10 @@ assert.ok(card.includes('bg-card'));
 assert.ok(!card.includes('backdrop-blur'));
 assert.ok(button.includes('text-[#101010]'));
 assert.ok(design.includes('.silentra-glass'));
+const raisedSurface = design.match(/:where\\(\\.silentra-gradient-panel, \\[data-silentra-depth='raised'\\]\\)\\s*\\{([^}]*)\\}/)?.[1] ?? '';
+assert.match(raisedSurface, /background:\\s*#191919;/);
+assert.match(raisedSurface, /box-shadow:\\s*none;/);
+assert.doesNotMatch(marketplace, /radial-gradient|bg-gradient-to-br|backdrop-blur|shadow-2xl/);
 const backdropFilterValues = [...design.matchAll(/(?:^|[;{}])\s*(?:-webkit-)?backdrop-filter\s*:\s*([^;]+);/g)]
   .map((match) => match[1].trim().replace(/\s*!important$/, ''));
 assert.ok(

@@ -864,7 +864,7 @@ export default function MarketplacePage() {
                                   <button
                                     type="button"
                                     onClick={() => change(item.id, 1)}
-                                    className="flex size-8 items-center justify-center rounded-lg border border-white/10 hover:bg-[#202020]"
+                                    className="flex size-11 items-center justify-center rounded-lg border border-white/10 hover:bg-[#292929]"
                                     aria-label={
                                       locale === 'pt'
                                         ? `Aumentar quantidade de ${item.name}`

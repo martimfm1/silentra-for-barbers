@@ -280,7 +280,7 @@ export default function MarketplaceProductPage() {
             </div>
 
             {product.stock_status === 'available' ? (
-              <div className="mt-7 rounded-3xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+              <div className="mt-7 rounded-3xl border border-white/10 bg-[#191919] p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
                     <p className="text-sm font-semibold text-white">

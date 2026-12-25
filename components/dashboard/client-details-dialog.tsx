@@ -370,7 +370,7 @@ export function ClientDetailsDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="isolate max-h-[90dvh] w-[calc(100%-1rem)] gap-5 overflow-y-auto overflow-x-hidden rounded-[1.75rem] border border-white/10 bg-[#101010] text-zinc-100 sm:max-w-5xl">
         <DialogHeader className="pr-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-400">
             {t('crmDetail.profile')}
           </p>
           <DialogTitle className="text-xl sm:text-2xl">
