@@ -5,6 +5,11 @@
 - Uniformizadas as superfícies da dashboard, definições, CRM, POS, portal de clientes e páginas públicas com a paleta charcoal e emerald da Silentra.
 - Renovado o centro de controlo interno: operações, catálogo de planos, provisionamento assistido, comunicações, changelog, zona de alto risco, relatórios, suporte, Enterprise, fidelização e manutenção passam a usar superfícies charcoal e texto auxiliar mais legível.
 - Corrigida a validação de email no provisionamento assistido, partilhando o mesmo padrão entre o formulário e a API.
+
+### Provisionamento assistido
+
+- O formulário administrativo permite definir e validar o horário semanal da barbearia antes da entrega do acesso ao cliente.
+- O horário é persistido atomicamente com a associação do proprietário, o plano e o primeiro serviço; o provisionamento rejeita horários inválidos ou sem dias de funcionamento.
 - Melhorada a hierarquia visual de cartões, formulários, estados vazios, carregamentos, mensagens de erro e texto secundário, com especial atenção à legibilidade em ecrãs pequenos.
 - Simplificada a navegação mobile do site: o acesso profissional fica num único CTA no fundo do menu, sem repetição na lista principal.
 - Corrigido o espaçamento superior do login/registo para que o conteúdo não fique por baixo da navbar fixa em mobile e desktop.
@@ -92,11 +97,6 @@
 - Adicionado um fluxo controlado de exportação dos dados da barbearia.
 - Melhoradas as automações de acompanhamento para respeitar o consentimento promocional e incluir cancelamento de subscrição.
 - Adicionados avisos de manutenção programada e alertas no último dia de subscrições Pro e Enterprise.
-
-## Unreleased — 2026-12-12
-
-### Added
-- A Silentra Admin permite configurar e validar o horário semanal da barbearia durante o provisionamento assistido, antes de entregar o acesso ao cliente.
 
 ### Marcações manuais por localização
 
