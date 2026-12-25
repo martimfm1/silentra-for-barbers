@@ -287,7 +287,7 @@
 }
 
 /* Liquid Glass is intentionally limited to transient navigation surfaces. */
-:where([data-slot='sheet-content'], [data-slot='drawer-content'], [data-slot='popover-content'], [data-slot='dropdown-menu-content'], [data-slot='select-content']) {
+[data-slot='sheet-content'], [data-slot='drawer-content'], [data-slot='popover-content'], [data-slot='dropdown-menu-content'], [data-slot='select-content'] {
   color: var(--text-primary);
   border-color: rgb(232 239 236 / 0.14);
   background: var(--bg-surface);
@@ -295,7 +295,7 @@
 }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :where([data-slot='sheet-content'], [data-slot='drawer-content'], [data-slot='popover-content'], [data-slot='dropdown-menu-content'], [data-slot='select-content']) {
+  [data-slot='sheet-content'], [data-slot='drawer-content'], [data-slot='popover-content'], [data-slot='dropdown-menu-content'], [data-slot='select-content'] {
     background: rgb(22 27 25 / 0.84);
     -webkit-backdrop-filter: saturate(145%) blur(24px);
     backdrop-filter: saturate(145%) blur(24px);
