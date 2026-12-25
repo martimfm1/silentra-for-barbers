@@ -86,7 +86,7 @@ export function PublicSiteNavbar() {
     </span>
   );
   return <>
-    <header className={cn('fixed inset-x-0 top-0 z-[200] border-b pt-[env(safe-area-inset-top)]', scrolled ? 'border-white/10 bg-[#09090b]/95 backdrop-blur-md' : 'border-transparent bg-transparent')}>
+    <header className={cn('fixed inset-x-0 top-0 z-[200] border-b pt-[env(safe-area-inset-top)]', scrolled ? 'silentra-glass border-white/10' : 'border-transparent bg-transparent')}>
       <div className="mx-auto flex min-h-[76px] max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-6 xl:px-10">
         {logo()}
         <nav aria-label={pt ? 'Navegação principal' : 'Main navigation'} className="hidden items-center gap-1 xl:flex">
