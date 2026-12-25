@@ -11,8 +11,10 @@ const adminEmail = (process.env.SILENTRA_PLATFORM_ADMIN_EMAIL || '').trim().toLo
 const expectedAdminEmail = 'e2e-platform-admin@e2e.invalid';
 const runId = randomUUID().replaceAll('-', '').slice(0, 12);
 const ownerEmail = 'admin-owner-' + runId + '@e2e.invalid';
+const staffEmail = 'admin-staff-' + runId + '@e2e.invalid';
 const adminPassword = 'E2E-' + randomUUID() + '-Aa9!';
 const ownerPassword = 'E2E-' + randomUUID() + '-Aa9!';
+const staffPassword = 'E2E-' + randomUUID() + '-Aa9!';
 const weeklySchedule = {
   monday: {
     day_off: false,
@@ -57,6 +59,8 @@ const authClient = createClient(supabaseUrl, anonKey, {
 
 let adminUserId = null;
 let ownerUserId = null;
+let staffUserId = null;
+let staffProfessionalId = null;
 let ownerBarbershopId = null;
 let planId = null;
 let adminAccessToken = null;
@@ -192,7 +196,7 @@ async function cleanup() {
     errors.push(error);
   }
 
-  for (const userId of [ownerUserId, adminUserId].filter(Boolean)) {
+  for (const userId of [ownerUserId, staffUserId, adminUserId].filter(Boolean)) {
     const { error } = await admin.auth.admin.deleteUser(userId);
     if (error && error.code !== 'user_not_found') errors.push(error);
   }
@@ -453,6 +457,133 @@ async function main() {
     assert.ifError(professionalAudit.error);
     assert.ok(Number(professionalAudit.count ?? 0) >= 2);
     report('Admin deactivated and reactivated a professional with an audit trail.');
+
+    staffUserId = await createSyntheticAuthUser(
+      staffEmail,
+      staffPassword,
+      'E2E Staff Member ' + runId,
+    );
+    const { error: staffProfileError } = await admin.from('users').upsert(
+      {
+        id: staffUserId,
+        name_complete: 'E2E Staff Member ' + runId,
+        name: 'E2E Staff Member ' + runId,
+        email: staffEmail,
+        role: 'barber',
+        barbershop_id: ownerBarbershopId,
+      },
+      { onConflict: 'id' },
+    );
+    assert.ifError(staffProfileError);
+
+    const { data: staffProfessional, error: staffProfessionalError } = await admin
+      .from('professionals')
+      .insert({
+        barbershop_id: ownerBarbershopId,
+        user_id: staffUserId,
+        name: 'E2E Staff Member ' + runId,
+        commission_percentage: 50,
+        active: true,
+      })
+      .select('id,active')
+      .single();
+    assert.ifError(staffProfessionalError);
+    staffProfessionalId = staffProfessional.id;
+
+    const { error: memberPermissionError } = await admin
+      .from('barbershop_member_permissions')
+      .insert({
+        user_id: staffUserId,
+        barbershop_id: ownerBarbershopId,
+        permissions: { dashboard: true, agenda: true, team: false },
+      });
+    assert.ifError(memberPermissionError);
+
+    const { data: enterpriseRole, error: enterpriseRoleError } = await admin
+      .from('enterprise_roles')
+      .select('id')
+      .eq('barbershop_id', ownerBarbershopId)
+      .eq('role_key', 'professional')
+      .single();
+    assert.ifError(enterpriseRoleError);
+    const { data: memberScope, error: memberScopeError } = await admin
+      .from('enterprise_member_scopes')
+      .insert({
+        barbershop_id: ownerBarbershopId,
+        user_id: staffUserId,
+        role_id: enterpriseRole.id,
+        scope_type: 'global',
+      })
+      .select('id')
+      .single();
+    assert.ifError(memberScopeError);
+    const { error: permissionOverrideError } = await admin
+      .from('enterprise_permission_overrides')
+      .insert({
+        barbershop_id: ownerBarbershopId,
+        user_id: staffUserId,
+        location_id: null,
+        permission: 'appointments.read',
+        allowed: true,
+      });
+    assert.ifError(permissionOverrideError);
+
+    const beforeRevokeDetails = assertStatus(
+      await adminRequest(
+        'GET',
+        '/api/silentra-admin/shop?barbershopId=' + encodeURIComponent(ownerBarbershopId),
+      ),
+      200,
+      'Load existing organization members before access revocation',
+    );
+    assert.ok(
+      beforeRevokeDetails.members?.some((member) => member.id === staffUserId),
+      'Existing staff must be listed in organization details.',
+    );
+    report('Admin can inspect current team members and roles on an existing organization.');
+
+    const revokeResult = assertStatus(
+      await adminRequest('DELETE', '/api/silentra-admin/members', {
+        barbershopId: ownerBarbershopId,
+        userId: staffUserId,
+      }),
+      200,
+      'Revoke an existing staff member access',
+    );
+    assert.equal(revokeResult.ok, true);
+    assert.equal(revokeResult.member?.access_revoked, true);
+
+    const [staffProfileAfterRevoke, professionalAfterRevoke, legacyPermissionAfterRevoke,
+      enterpriseScopeAfterRevoke, enterpriseOverrideAfterRevoke, globalAuditAfterRevoke,
+      enterpriseAuditAfterRevoke, retainedAuthUser] = await Promise.all([
+      admin.from('users').select('id,role,barbershop_id').eq('id', staffUserId).single(),
+      admin.from('professionals').select('id,active').eq('id', staffProfessionalId).single(),
+      admin.from('barbershop_member_permissions').select('user_id').eq('barbershop_id', ownerBarbershopId).eq('user_id', staffUserId).maybeSingle(),
+      admin.from('enterprise_member_scopes').select('id').eq('barbershop_id', ownerBarbershopId).eq('user_id', staffUserId).maybeSingle(),
+      admin.from('enterprise_permission_overrides').select('id').eq('barbershop_id', ownerBarbershopId).eq('user_id', staffUserId),
+      admin.from('audit_logs').select('id').eq('barbershop_id', ownerBarbershopId).eq('entity_id', staffUserId).eq('action', 'platform.team_member.access_revoked'),
+      admin.from('enterprise_team_audit').select('id').eq('barbershop_id', ownerBarbershopId).eq('target_user_id', staffUserId).eq('operation', 'platform_access_revoked'),
+      admin.auth.admin.getUserById(staffUserId),
+    ]);
+    assert.ifError(staffProfileAfterRevoke.error);
+    assert.ifError(professionalAfterRevoke.error);
+    assert.ifError(legacyPermissionAfterRevoke.error);
+    assert.ifError(enterpriseScopeAfterRevoke.error);
+    assert.ifError(enterpriseOverrideAfterRevoke.error);
+    assert.ifError(globalAuditAfterRevoke.error);
+    assert.ifError(enterpriseAuditAfterRevoke.error);
+    assert.ifError(retainedAuthUser.error);
+    assert.equal(staffProfileAfterRevoke.data.role, 'client');
+    assert.equal(staffProfileAfterRevoke.data.barbershop_id, null);
+    assert.equal(professionalAfterRevoke.data.active, false);
+    assert.equal(legacyPermissionAfterRevoke.data, null);
+    assert.equal(enterpriseScopeAfterRevoke.data, null);
+    assert.equal(enterpriseOverrideAfterRevoke.data.length, 0);
+    assert.ok(globalAuditAfterRevoke.data.length >= 1);
+    assert.ok(enterpriseAuditAfterRevoke.data.length >= 1);
+    assert.equal(retainedAuthUser.data.user.id, staffUserId);
+    report('Admin revocation preserves the Auth account, removes tenant RBAC, disables the linked professional and records audit history.');
+
     const organizationDetails = assertStatus(
       await adminRequest(
         'GET',
