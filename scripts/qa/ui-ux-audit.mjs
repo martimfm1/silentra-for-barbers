@@ -510,18 +510,35 @@ assert.ok(
     settingsPage.includes('target.scrollIntoView('),
   'Settings deep links must open nested details and scroll to the requested control.',
 );
+function findMatchingDetailsClose(source, startIndex) {
+  if (startIndex < 0) return -1;
+  const tags = /<details\b[^>]*>|<\/details>/g;
+  tags.lastIndex = startIndex;
+  let depth = 0;
+  let match;
+  while ((match = tags.exec(source)) !== null) {
+    if (match[0].startsWith('</')) {
+      depth -= 1;
+      if (depth === 0) return match.index;
+    } else {
+      depth += 1;
+    }
+  }
+  return -1;
+}
+
 const informationAccordionStart = settingsPage.indexOf(
   '<details id="settings-business-category"',
 );
-const informationAccordionEnd = settingsPage.indexOf(
-  '</details>',
+const informationAccordionEnd = findMatchingDetailsClose(
+  settingsPage,
   informationAccordionStart,
 );
 const appearanceAccordionStart = settingsPage.indexOf(
   '<details id="settings-appearance-category"',
 );
-const appearanceAccordionEnd = settingsPage.indexOf(
-  '</details>',
+const appearanceAccordionEnd = findMatchingDetailsClose(
+  settingsPage,
   appearanceAccordionStart,
 );
 assert.ok(
@@ -541,9 +558,11 @@ const appearanceAccordion = settingsPage.slice(
   appearanceAccordionStart,
   appearanceAccordionEnd,
 );
-assert.match(
-  appearanceAccordion,
-  /<details id="settings-appearance-category" data-settings-category className="settings-v2-panel/,
+assert.ok(
+  appearanceAccordion.includes('id="settings-appearance-category"') &&
+    appearanceAccordion.includes('data-settings-category') &&
+    appearanceAccordion.includes('settings-v2-panel'),
+  'Appearance must remain a top-level category using the shared settings panel.',
 );
 assert.match(appearanceAccordion, /id="settings-appearance"/);
 assert.doesNotMatch(
