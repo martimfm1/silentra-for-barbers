@@ -147,7 +147,7 @@ assert.match(planAdmin, /Deixar de vender/);
 assert.match(planAdmin, /características comerciais/i);
 assert.match(planAdmin, /histórico e as barbearias já associadas mantêm-se/);
 assert.match(planAdmin, /Sem capacidade técnica associada/);
-assert.match(planAdmin, /As ofertas herdam todas as permissões/);
+assert.match(planAdmin, /Não ativam funcionalidades automaticamente/);
 assert.match(planAdmin, /matriz de capacidades técnicas/);
 assert.match(planAdmin, /não cria por si só um novo produto Stripe/);
 
