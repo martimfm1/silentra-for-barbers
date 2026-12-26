@@ -145,7 +145,7 @@ assert.match(planAdmin, /Guardar características/);
 assert.match(planAdmin, /Adicionar característica/);
 assert.match(planAdmin, /Deixar de vender/);
 assert.match(planAdmin, /características comerciais/i);
-assert.match(planAdmin, /preservados/);
+assert.match(planAdmin, /histórico e as barbearias já associadas mantêm-se/);
 assert.match(planAdmin, /Sem capacidade técnica associada/);
 assert.match(planAdmin, /As ofertas herdam todas as permissões/);
 assert.match(planAdmin, /matriz de capacidades técnicas/);
