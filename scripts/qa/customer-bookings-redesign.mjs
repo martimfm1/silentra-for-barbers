@@ -95,7 +95,7 @@ assert.match(navigation, /if \(!authenticated\) return null/);
 assert.ok(
   component.includes("import styles from './my-bookings-page.module.css';"),
 );
-assert.ok(component.includes('customer-bookings-page ${styles.root}'));
+assert.ok(component.includes("'customer-bookings-page ' + styles.root"));
 assert.ok(component.includes('${styles.drawer}'));
 assert.ok(styles.includes('var(--primary)'));
 assert.ok(styles.includes('var(--card)'));
