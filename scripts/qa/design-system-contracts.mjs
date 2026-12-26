@@ -319,6 +319,12 @@ assert.ok(onboarding.includes('bg-[#101010]'));
 assert.ok(onboarding.includes('bg-[#191919]'));
 assert.doesNotMatch(
   onboarding,
+  /text-zinc-(?:500|600)/,
+  'Secondary onboarding copy must use the accessible muted text token.',
+);
+
+assert.doesNotMatch(
+  onboarding,
   /bg-zinc-50|text-zinc-950/,
   'Primary onboarding actions must use the Silentra emerald token.',
 );
