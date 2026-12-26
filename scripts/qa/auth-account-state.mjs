@@ -169,17 +169,10 @@ assert.match(otpRequest, /auth\.admin\.updateUserById\(/);
 assert.match(otpRequest, /CUSTOMER_PORTAL_AUTH_IDENTITY_PREPARE_FAILED/);
 assert.match(otpVerify, /auth\.verifyOtp\(/);
 assert.match(otpVerify, /type: 'magiclink'/);
-assert.ok(
-  otpRequest.includes('6,10'),
-  'OTP generation must accept Supabase-supported code lengths.',
-);
-assert.ok(
-  otpVerify.includes('6,10'),
-  'OTP verification must accept Supabase-supported code lengths.',
-);
-assert.match(customerPortalPage, /maxLength=\{10\}/);
-assert.match(customerPortalPage, /slice\(0, 10\)/);
-assert.match(supabaseConfig, /otp_length = 8/);
+assert.match(otpRequest, /AUTH_OTP_PATTERN = \/\^\\d\{6\}\$\//);
+assert.match(otpVerify, \/\^\\d\{6\}\$\//);
+assert.match(customerPortalPage, /OTPInput/);
+assert.match(supabaseConfig, /otp_length = 6/);
 const customerAppointmentsRoute = read(
   'app/api/customer-portal/appointments/route.ts',
 );
