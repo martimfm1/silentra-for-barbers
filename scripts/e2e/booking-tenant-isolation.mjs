@@ -925,26 +925,27 @@ async function createBarbershop(page, owner, suffix) {
   assert.equal(savedServiceDraft.draft?.price, 25);
   assert.equal(savedServiceDraft.draft?.firstServiceDuration, '30');
 
-  // Simulate leaving onboarding after saving the service step, then resuming.
+  // Resume from the exact step stored in the server-backed onboarding draft.
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.locator('#address').waitFor({ state: 'visible', timeout: 15_000 });
-  assert.equal(await page.locator('#address').inputValue(), expectedAddress);
-  assert.equal(await cityField.inputValue(), 'Porto');
-  await page
-    .locator('form')
-    .getByRole('button', { name: 'Continuar', exact: true })
-    .click();
+  await page.locator('main[data-draft-ready="true"]').waitFor({
+    state: 'attached',
+    timeout: 15_000,
+  });
   await serviceForm.waitFor({ state: 'visible', timeout: 15_000 });
   const restoredServiceDraft = {
     name: await serviceNameInput.inputValue(),
     price: await servicePriceInput.inputValue(),
     duration: await serviceDurationInput.inputValue(),
   };
-  assert.deepEqual(restoredServiceDraft, {
-    name: expectedServiceName,
-    price: '25',
-    duration: '30',
-  });
+  assert.deepEqual(
+    restoredServiceDraft,
+    {
+      name: expectedServiceName,
+      price: '25',
+      duration: '30',
+    },
+    'Abandoning onboarding must resume at the persisted service step.',
+  );
   console.log('E2E_ONBOARDING_SERVICE_DRAFT_RESTORED ' + JSON.stringify(restoredServiceDraft));
 
   const formState = await serviceForm.evaluate((form) => {
