@@ -53,8 +53,8 @@ export default function SalesLayout({
                 className={cn(
                   'inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-xl px-2.5 text-center text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/80',
                   active
-                    ? 'bg-white/[0.09] text-zinc-100'
-                    : 'text-zinc-500 hover:bg-[#202020] hover:text-zinc-200',
+                    ? 'bg-emerald-400/10 text-emerald-300'
+                     : 'text-zinc-400 hover:bg-[#202020] hover:text-zinc-200',
                 )}
               >
                 <Icon
