@@ -750,7 +750,8 @@ assert.ok(
 assert.match(settingsPage, /time_limit_cancellation_hours/);
 assert.match(
   settingsPage,
-  /value=\{String\(config\.time_limit_cancellation_hours\)\}/,
+  /value=\{\s*String\(\s*config\.time_limit_cancellation_hours,?\s*\)\s*\}/,
+  'Cancellation notice must remain bound to the saved barbershop setting.',
 );
 assert.match(agendaCancellationPolicy, /time_limit_cancellation_hours/);
 assert.match(agendaCancellationPolicy, /Cancellation policy/);
