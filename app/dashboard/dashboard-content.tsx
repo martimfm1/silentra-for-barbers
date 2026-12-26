@@ -469,7 +469,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
         <DashboardSidebar />
         <DashboardCreateBookingDialog />
         <div
-          className={`dashboard-content w-full min-w-0 lg:pl-64 ${
+          className={`dashboard-content w-full min-w-0 lg:pl-[var(--dashboard-sidebar-width,16rem)] ${
             isSettingsPage ? 'pt-0' : 'pt-16'
           } ${isAgendaPage ? 'dashboard-agenda-content' : ''}`}
         >
