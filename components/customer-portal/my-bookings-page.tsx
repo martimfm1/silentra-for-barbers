@@ -683,7 +683,7 @@ export function MyBookingsPage({
               className="mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#36E6A0] px-4 text-base font-semibold text-[#101010] disabled:opacity-50"
             >
               <RefreshCw
-                className={`size-4 ${refreshing ? 'animate-spin' : ''}`}
+                className={refreshing ? 'size-4 animate-spin' : 'size-4'}
               />
               {copy('retry')}
             </button>
