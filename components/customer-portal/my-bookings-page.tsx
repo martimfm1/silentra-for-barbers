@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { AccountSecuritySettings } from '@/components/account/account-security-settings';
+import { OTPInput } from '@/components/ui/otp-input';
 import { LoyaltySummary } from '@/components/customer-portal/loyalty-summary';
 import { CustomerBookingsNavigation } from '@/components/customer-portal/customer-bookings-navigation';
 import { CustomerHubPanel } from '@/components/customer-portal/customer-hub-panel';
@@ -748,24 +749,15 @@ export function MyBookingsPage({
                     <span className="mb-2 block text-base font-semibold text-zinc-100">
                       {copy('codeField')}
                     </span>
-                    <input
-                      required
-                      autoFocus
-                      inputMode="numeric"
-                      autoComplete="one-time-code"
-                      maxLength={10}
+                    <OTPInput
                       value={code}
-                      onChange={(event) =>
-                        setCode(
-                          event.target.value.replace(/\D/g, '').slice(0, 10),
-                        )
-                      }
-                      placeholder="00000000"
-                      className="h-14 w-full rounded-xl border border-white/[0.08] bg-[#202020] px-4 text-center text-2xl tracking-[0.3em] text-white outline-none transition focus:border-emerald-300/40 focus:ring-2 focus:ring-emerald-300/15"
+                      onChange={setCode}
+                      autoFocus
+                      ariaLabel={copy('codeField')}
                     />
                   </label>
                   <button
-                    disabled={loading || code.length < 6}
+                    disabled={loading || code.length !== 6}
                     className="min-h-12 w-full rounded-xl bg-emerald-300 px-5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/40 disabled:opacity-50"
                   >
                     {loading ? copy('confirming') : copy('confirmEmail')}
