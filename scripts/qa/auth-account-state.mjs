@@ -181,6 +181,7 @@ assert.match(supabaseConfig, /otp_length = 6/);
 assert.match(otpInput, /const OTP_LENGTH = 6/);
 assert.match(otpInput, /autoComplete="one-time-code"/);
 assert.match(otpInput, /pattern="\[0-9\]\{6\}"/);
+assert.match(otpInput, /maxLength=\{24\}/);
 assert.match(otpInput, /replace\(\/\\D\/g, ''\)/);
 assert.equal((accountSecurity.match(/<OTPInput/g) ?? []).length, 2);
 assert.match(mfaChallenge, /<OTPInput/);
