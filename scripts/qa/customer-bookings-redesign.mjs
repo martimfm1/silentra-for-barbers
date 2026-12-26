@@ -96,7 +96,8 @@ assert.ok(
   component.includes("import styles from './my-bookings-page.module.css';"),
 );
 assert.ok(component.includes("'customer-bookings-page ' + styles.root"));
-assert.ok(component.includes('${styles.drawer}'));
+assert.ok(component.includes('data-booking-theme={appearance}'));
+assert.ok(component.includes('data-booking-color-scheme={colorScheme}'));
 assert.ok(styles.includes('var(--primary)'));
 assert.ok(styles.includes('var(--card)'));
 assert.ok(styles.includes('prefers-reduced-motion'));
