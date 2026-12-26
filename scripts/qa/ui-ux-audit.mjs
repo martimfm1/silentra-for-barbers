@@ -527,15 +527,23 @@ function findMatchingDetailsClose(source, startIndex) {
   return -1;
 }
 
-const informationAccordionStart = settingsPage.indexOf(
-  '<details id="settings-business-category"',
+const informationCategoryId = settingsPage.indexOf(
+  'id="settings-business-category"',
+);
+const informationAccordionStart = settingsPage.lastIndexOf(
+  '<details',
+  informationCategoryId,
 );
 const informationAccordionEnd = findMatchingDetailsClose(
   settingsPage,
   informationAccordionStart,
 );
-const appearanceAccordionStart = settingsPage.indexOf(
-  '<details id="settings-appearance-category"',
+const appearanceCategoryId = settingsPage.indexOf(
+  'id="settings-appearance-category"',
+);
+const appearanceAccordionStart = settingsPage.lastIndexOf(
+  '<details',
+  appearanceCategoryId,
 );
 const appearanceAccordionEnd = findMatchingDetailsClose(
   settingsPage,
