@@ -57,7 +57,7 @@ for (const locale of [
 ]) {
   for (const key of requiredKeys) {
     assert.ok(
-      locale.source.includes('"' + key + '"'),
+      new RegExp('(?:^|\\n)\\s*' + key + '\\s*:').test(locale.source),
       'Missing customerBookings.' + key + ' translation in ' + locale.name,
     );
   }
