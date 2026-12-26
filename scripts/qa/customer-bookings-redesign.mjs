@@ -138,7 +138,7 @@ assert.ok(component.includes('sm:max-w-xl'));
 assert.ok(component.includes('max-w-2xl'));
 assert.ok(
   component.includes(
-    'rounded-2xl border border-white/[0.065] bg-white/[0.018]',
+    'rounded-2xl border border-white/[0.065] bg-[#191919]',
   ),
 );
 assert.ok(component.includes('border-t border-white/[0.055] pt-3'));
