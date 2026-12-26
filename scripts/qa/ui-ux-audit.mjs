@@ -77,6 +77,7 @@ const [
 const settingsPushNotifications = await read(
   'components/dashboard/settings-push-notifications-panel.tsx',
 );
+const routeSkeleton = await read('components/ui/route-skeleton.tsx');
 const [managementPageHeader, billingPage] = await Promise.all([
   read('app/dashboard/_components/shared/ManagementPageHeader.tsx'),
   read('app/dashboard/billing/page.tsx'),
@@ -352,6 +353,16 @@ assert.doesNotMatch(
 assert.match(managementPageHeader, /actions \? \(/);
 assert.match(billingPage, /ManagementPageHeader/);
 assert.match(billingPage, /billingPage\.settings/);
+
+// Route loading states are status containers, not landmarks. The auth content
+// owns the single main landmark, avoiding a main nested inside the loading main.
+assert.match(routeSkeleton, /<div\s+role="status"\s+aria-busy="true"/);
+assert.match(routeSkeleton, /function Auth\(\)[\s\S]*?<main\b/);
+assert.doesNotMatch(
+  routeSkeleton.slice(routeSkeleton.indexOf('export function RouteSkeleton()')),
+  /<main\b[\s\S]*?<main\b/,
+  'Route skeletons must not nest a second main landmark around auth content.',
+);
 
 // DashboardContent owns the only main landmark. Route pages and their UI modules must not nest another one.
 assert.ok(
