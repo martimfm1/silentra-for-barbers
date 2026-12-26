@@ -112,6 +112,8 @@ export function CustomerBookingsNavigation({
                 ? locale === 'en' ? 'Expand sidebar' : 'Expandir menu lateral'
                 : locale === 'en' ? 'Collapse sidebar' : 'Recolher menu lateral'
             }
+            aria-expanded={!collapsed}
+            aria-controls="customer-sidebar-sections"
             className="flex size-9 shrink-0 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
           >
             {collapsed ? (
@@ -123,6 +125,7 @@ export function CustomerBookingsNavigation({
         </div>
 
         <nav
+          id="customer-sidebar-sections"
           className="mt-5 space-y-1"
           aria-label={locale === 'en' ? 'Sections' : 'Secções'}
         >
