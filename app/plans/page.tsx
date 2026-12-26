@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { cookies, headers } from 'next/headers';
-import { CheckCircle2, CircleHelp, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, ShieldCheck } from 'lucide-react';
 import { SiteNavbar } from '@/components/site-navbar';
 import { PricingSection } from '@/components/hero/pricing-section';
 import { PlanComparison } from '@/components/billing/plan-comparison';
@@ -137,7 +137,7 @@ export default async function PlansPage() {
   };
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-zinc-950 text-zinc-50 antialiased">
+    <div className="min-h-screen overflow-x-clip bg-[#101010] text-[#F5F5F5] antialiased">
       <script
         type="application/ld+json"
         nonce={nonce}
@@ -147,10 +147,10 @@ export default async function PlansPage() {
       />
       <SiteNavbar />
       <main className="mx-auto w-full max-w-7xl px-4 pb-16 pt-24 sm:px-6 sm:pt-28 lg:px-8 lg:pt-32">
-        <section className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.12),transparent_34%),rgba(24,24,27,0.72)] p-5 shadow-[0_30px_90px_rgba(0,0,0,0.24)] sm:p-8 lg:p-10">
-          <div className="glassmorphism absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-emerald-400/30 to-transparent" />
+        <section className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[#191919] p-5 sm:p-8 lg:p-10">
+
           <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.07] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-200">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#202020] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-zinc-300">
               <ShieldCheck className="size-3.5" aria-hidden="true" />
               {english
                 ? 'Plans for independent barbershops'
@@ -166,7 +166,7 @@ export default async function PlansPage() {
                 ? 'Give customers a link to book without an account. Keep your schedule, customer history and loyalty tools organized in one place.'
                 : 'Dá aos clientes um link ou QR code para marcarem sem criar conta. Mantém a agenda, o histórico de clientes e a fidelização organizados num só lugar.'}
             </p>
-            <div className="mt-6 grid gap-2 text-xs text-zinc-500 sm:flex sm:flex-wrap sm:gap-x-5">
+            <div className="mt-6 grid gap-2 text-xs text-zinc-400 sm:flex sm:flex-wrap sm:gap-x-5">
               <span className="inline-flex items-center gap-2">
                 <CheckCircle2 className="size-3.5 text-emerald-300" />
                 {english
@@ -187,60 +187,20 @@ export default async function PlansPage() {
               </span>
             </div>
           </div>
-        </section>
-
-        <section
-          className="mt-4 grid gap-3 sm:grid-cols-3"
-          aria-label={
-            english
-              ? 'Silentra pricing highlights'
-              : 'Destaques dos planos Silentra'
-          }
-        >
-          <article className="glassmorphism rounded-2xl border border-emerald-400/15 bg-emerald-400/[0.035] p-4 sm:p-5">
-            <ShieldCheck
-              className="size-5 text-emerald-300"
-              aria-hidden="true"
-            />
-            <h2 className="mt-3 text-sm font-semibold text-zinc-100">
-              {english ? '0% booking commission' : '0% de comissão'}
-            </h2>
-            <p className="mt-1 text-xs leading-5 text-zinc-500">
-              {english
-                ? 'Keep what you earn. Silentra does not charge a fee per booking.'
-                : 'Ficas com o valor do teu trabalho. A Silentra não cobra uma taxa por marcação.'}
-            </p>
-          </article>
-          <article className="glassmorphism rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
-            <CheckCircle2
-              className="size-5 text-emerald-300"
-              aria-hidden="true"
-            />
-            <h2 className="mt-3 text-sm font-semibold text-zinc-100">
-              {english ? 'Frictionless booking' : 'Reservas sem complicações'}
-            </h2>
-            <p className="mt-1 text-xs leading-5 text-zinc-500">
-              {english
-                ? 'Customers book from your public link or QR code, without creating an account.'
-                : 'Os clientes marcam através do teu link público ou QR code, sem criar conta.'}
-            </p>
-          </article>
-          <article className="glassmorphism rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
-            <CheckCircle2
-              className="size-5 text-emerald-300"
-              aria-hidden="true"
-            />
-            <h2 className="mt-3 text-sm font-semibold text-zinc-100">
-              {english
-                ? 'A clear plan for every stage'
-                : 'Um plano para cada fase'}
-            </h2>
-            <p className="mt-1 text-xs leading-5 text-zinc-500">
-              {english
-                ? 'Start with Free, move to Pro for up to 5 barbers, or choose Enterprise for larger teams.'
-                : 'Começa com o Free, passa ao Pro para até 5 barbeiros ou escolhe Enterprise para equipas maiores.'}
-            </p>
-          </article>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Link
+              href="#precos"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-400 px-5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#191919]"
+            >
+              {english ? 'Compare plans' : 'Comparar planos'}
+            </Link>
+            <Link
+              href="#comparacao"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/10 px-5 text-sm font-medium text-zinc-200 transition-colors hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+            >
+              {english ? 'View all features' : 'Ver todas as funcionalidades'}
+            </Link>
+          </div>
         </section>
 
         <section className="mt-8 sm:mt-12">
@@ -249,14 +209,14 @@ export default async function PlansPage() {
 
         <section id="comparacao" className="mt-10 scroll-mt-24 sm:mt-14">
           <PlanComparison />
-          <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-emerald-300/15 bg-emerald-300/[0.035] p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#202020] p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h3 className="text-base font-semibold text-zinc-100">
                 {english
                   ? 'Enterprise for growing operations'
                   : 'Enterprise para operações em crescimento'}
               </h3>
-              <p className="mt-1 text-xs leading-5 text-zinc-500">
+              <p className="mt-1 text-xs leading-5 text-zinc-400">
                 {english
                   ? 'Custom pricing from the published catalogue, with a detailed proposal for your organization.'
                   : 'Preços personalizados a partir do catálogo publicado, com proposta detalhada para a tua organização.'}
@@ -282,19 +242,15 @@ export default async function PlansPage() {
                 : 'Antes de escolher, tira as dúvidas principais.'}
             </h2>
           </div>
-          <div className="mt-7 grid gap-3 md:grid-cols-2">
+          <div className="mt-7 divide-y divide-white/10 border-y border-white/10">
             {localizedFaqs.map(([question, answer]) => (
-              <article
-                key={question}
-                className="glassmorphism rounded-2xl border border-white/10 bg-zinc-900/45 p-5 transition hover:border-white/20 hover:bg-white/[0.035]"
-              >
-                <CircleHelp
-                  className="size-5 text-emerald-300"
-                  aria-hidden="true"
-                />
-                <h2 className="mt-4 font-semibold text-zinc-100">{question}</h2>
-                <p className="mt-2 text-sm leading-6 text-zinc-400">{answer}</p>
-              </article>
+              <details key={question} className="group py-1">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-left text-sm font-medium text-zinc-100 outline-none transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-300 [&::-webkit-details-marker]:hidden">
+                  <span>{question}</span>
+                  <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full border border-white/10 text-zinc-400 transition-transform group-open:rotate-45 group-open:text-emerald-300">+</span>
+                </summary>
+                <p className="max-w-3xl pb-4 pr-10 text-sm leading-6 text-zinc-400">{answer}</p>
+              </details>
             ))}
           </div>
         </section>

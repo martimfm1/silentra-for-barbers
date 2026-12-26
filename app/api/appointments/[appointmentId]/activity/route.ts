@@ -2,7 +2,7 @@ import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { UUID_PATTERN } from '@/lib/validation';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
-import { hasPlanFeature } from '@/lib/billing/plan-features';
+import { hasBarbershopPlanFeature } from '@/lib/billing/runtime-plan-features';
 import { resolveAccessPlanForUser } from '@/services/billing/plan-access.guard';
 import {
   canAccessLocation,
@@ -106,7 +106,7 @@ async function GET__unobserved(
     }
 
     const plan = await resolveAccessPlanForUser(tenant.userId);
-    if (!hasPlanFeature(plan, 'appointments')) {
+    if (!await hasBarbershopPlanFeature(tenant.barbershopId, plan, 'appointments')) {
       return NextResponse.json(
         { success: false, error: 'A agenda não está incluída no plano.' },
         { status: 403 },

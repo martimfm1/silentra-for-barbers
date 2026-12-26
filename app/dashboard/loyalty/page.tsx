@@ -478,7 +478,7 @@ export default function LoyaltyPage() {
             variant="outline"
             onClick={() => void load()}
             disabled={loading}
-            className="min-h-10 shrink-0"
+            className="min-h-11 shrink-0"
             aria-label={t('loyaltyPage.refresh')}
           >
             <RefreshCw
@@ -510,7 +510,7 @@ export default function LoyaltyPage() {
               <span className="block font-semibold">
                 {t('loyaltyPage.validateButton')}
               </span>
-              <span className="mt-1 block text-xs leading-5 text-zinc-500">
+              <span className="mt-1 block text-xs leading-5 text-zinc-400">
                 {t('loyaltyPage.validateShortcutDescription')}
               </span>
             </span>
@@ -521,7 +521,7 @@ export default function LoyaltyPage() {
           </Link>
           <Link
             href="/dashboard/loyalty/points"
-            className="group flex min-h-24 items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.025] p-4 transition hover:border-white/20 hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="group flex min-h-24 items-center gap-4 rounded-2xl border border-white/10 bg-[#202020] p-4 transition hover:border-white/20 hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <Sparkles className="size-5" aria-hidden="true" />
@@ -530,12 +530,12 @@ export default function LoyaltyPage() {
               <span className="block font-semibold">
                 {t('loyaltyPage.pointsButton')}
               </span>
-              <span className="mt-1 block text-xs leading-5 text-zinc-500">
+              <span className="mt-1 block text-xs leading-5 text-zinc-400">
                 {t('loyaltyPage.pointsShortcutDescription')}
               </span>
             </span>
             <ArrowRight
-              className="size-4 shrink-0 text-zinc-500 transition group-hover:translate-x-0.5"
+              className="size-4 shrink-0 text-zinc-400 transition group-hover:translate-x-0.5"
               aria-hidden="true"
             />
           </Link>
@@ -557,7 +557,7 @@ export default function LoyaltyPage() {
                 </CardDescription>
               </div>
               <span
-                className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${settings.enabled ? 'bg-emerald-500/10 text-emerald-300' : 'bg-white/5 text-zinc-400'}`}
+                className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${settings.enabled ? 'bg-emerald-500/10 text-emerald-300' : 'bg-[#202020] text-zinc-400'}`}
               >
                 {settings.enabled
                   ? t('loyaltyPage.enabledState')
@@ -565,7 +565,7 @@ export default function LoyaltyPage() {
               </span>
             </CardHeader>
             <CardContent className="space-y-5">
-              <div className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.025] p-4">
+              <div className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-[#202020] p-4">
                 <div className="min-w-0">
                   <p className="text-sm font-medium">
                     {t('loyaltyPage.active')}
@@ -604,7 +604,7 @@ export default function LoyaltyPage() {
                       }))
                     }
                   />
-                  <p className="text-xs leading-5 text-zinc-500">
+                  <p className="text-xs leading-5 text-zinc-400">
                     {t('loyaltyPage.pointsRateHint')}
                   </p>
                 </div>
@@ -669,18 +669,18 @@ export default function LoyaltyPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="grid grid-cols-2 gap-3">
-              <div className="rounded-xl border border-white/10 bg-white/[0.025] p-4">
+              <div className="rounded-xl border border-white/10 bg-[#202020] p-4">
                 <p className="text-xs text-muted-foreground">
                   {t('loyaltyPage.baseConversion')}
                 </p>
                 <p className="mt-2 text-xl font-semibold tabular-nums">
                   {settings.points_per_euro}{' '}
-                  <span className="text-xs font-medium text-zinc-500">
+                  <span className="text-xs font-medium text-zinc-400">
                     pts / €
                   </span>
                 </p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-white/[0.025] p-4">
+              <div className="rounded-xl border border-white/10 bg-[#202020] p-4">
                 <p className="text-xs text-muted-foreground">
                   {t('loyaltyPage.activeRewardsLabel')}
                 </p>
@@ -688,14 +688,14 @@ export default function LoyaltyPage() {
                   {activeRewards.length}
                 </p>
               </div>
-              <div className="col-span-2 rounded-xl border border-white/10 bg-white/[0.025] p-4">
+              <div className="col-span-2 rounded-xl border border-white/10 bg-[#202020] p-4">
                 <p className="text-xs text-muted-foreground">
                   {t('loyaltyPage.welcomePointsLabel')}
                 </p>
                 <p className="mt-2 text-xl font-semibold tabular-nums">
                   {settings.welcome_points} pts
                 </p>
-                <p className="mt-1 text-xs text-zinc-500">
+                <p className="mt-1 text-xs text-zinc-400">
                   {t('loyaltyPage.welcomePointsHint')}
                 </p>
               </div>
@@ -736,7 +736,7 @@ export default function LoyaltyPage() {
               }
             }}
           >
-            <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto border-white/10 bg-zinc-950 text-zinc-100 sm:max-w-xl">
+            <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto border-white/10 bg-[#191919] text-zinc-100 sm:max-w-xl">
               <DialogHeader>
                 <DialogTitle>
                   {editingId
@@ -952,7 +952,7 @@ export default function LoyaltyPage() {
                     <h3 className="text-sm font-semibold text-muted-foreground">
                       {t('loyaltyPage.inactiveRewardsLabel')}
                     </h3>
-                    <span className="text-xs tabular-nums text-zinc-500">
+                    <span className="text-xs tabular-nums text-zinc-400">
                       {inactiveRewards.length}
                     </span>
                   </div>
@@ -1018,7 +1018,7 @@ function RewardCard({
         <div className="mt-4 flex items-start justify-between gap-2">
           <h3 className="font-semibold">{reward.name}</h3>
           <span
-            className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-semibold ${active ? 'bg-emerald-500/10 text-emerald-300' : 'bg-white/5 text-zinc-500'}`}
+            className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-semibold ${active ? 'bg-emerald-500/10 text-emerald-300' : 'bg-[#202020] text-zinc-400'}`}
           >
             {active ? t('loyaltyPage.available') : t('loyaltyPage.deactivated')}
           </span>
@@ -1026,7 +1026,7 @@ function RewardCard({
         <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">
           {reward.description || t('loyaltyPage.defaultRewardDescription')}
         </p>
-        <p className="mt-3 text-xs text-zinc-500">
+        <p className="mt-3 text-xs text-zinc-400">
           {rewardType}
           {reward.reward_value !== null ? ` · ${reward.reward_value}` : ''}
         </p>
@@ -1036,7 +1036,7 @@ function RewardCard({
             size="sm"
             variant="outline"
             onClick={onEdit}
-            className="min-h-9 flex-1"
+            className="min-h-11 flex-1"
           >
             <Pencil className="size-3.5" aria-hidden="true" />
             {t('loyaltyPage.editReward')}
@@ -1048,7 +1048,7 @@ function RewardCard({
               variant="ghost"
               onClick={onDeactivate}
               disabled={busy}
-              className="min-h-9"
+              className="min-h-11"
               aria-label={t('loyaltyPage.disableRewardAria', {
                 name: reward.name,
               })}
@@ -1069,7 +1069,7 @@ function RewardCard({
               variant="outline"
               onClick={onReactivate}
               disabled={busy}
-              className="min-h-9"
+              className="min-h-11"
             >
               {busy ? (
                 <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />

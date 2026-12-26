@@ -198,19 +198,19 @@ export function PublicReviewsPage({
       };
 
   return (
-    <div className="silentra-page-shell min-h-[100svh] overflow-x-clip text-zinc-50 antialiased">
+    <div className="silentra-page-shell min-h-[100svh] overflow-x-clip bg-[#101010] text-zinc-50 antialiased">
       <div className="silentra-page-grid" aria-hidden="true" />
       <SiteNavbar />
       <main className="relative z-10 mx-auto w-full max-w-5xl px-3 pb-20 pt-[calc(5rem+env(safe-area-inset-top))] sm:px-6 sm:pt-28 lg:px-8">
         <Link
           href={`/barbershops/${encodeURIComponent(slug)}`}
-          className="inline-flex min-h-10 items-center gap-2 rounded-xl px-2 text-sm text-zinc-400 transition hover:bg-white/[0.04] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+          className="inline-flex min-h-10 items-center gap-2 rounded-xl px-2 text-sm text-zinc-400 transition hover:bg-[#202020] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
           {copy.back}
         </Link>
 
-        <header className="glassmorphism silentra-section-block mt-4 overflow-hidden rounded-3xl p-5 sm:p-8">
+        <header className="silentra-section-block mt-4 overflow-hidden rounded-3xl p-5 sm:p-8">
           <p className="silentra-eyebrow">{copy.eyebrow}</p>
           <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0">
@@ -221,11 +221,11 @@ export function PublicReviewsPage({
                 {barbershopName}
                 {city ? ` · ${city}` : ''}
               </p>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-500">
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">
                 {copy.intro}
               </p>
             </div>
-            <div className="flex shrink-0 items-center gap-3 rounded-2xl border border-white/10 bg-black/20 px-4 py-3">
+            <div className="flex shrink-0 items-center gap-3 rounded-2xl border border-white/10 bg-[#151515] px-4 py-3">
               <Star
                 className="size-7 fill-amber-300 text-amber-300"
                 aria-hidden="true"
@@ -233,11 +233,11 @@ export function PublicReviewsPage({
               <div>
                 <p className="text-2xl font-bold tabular-nums">
                   {average.toFixed(1)}
-                  <span className="ml-1 text-sm font-medium text-zinc-500">
+                  <span className="ml-1 text-sm font-medium text-zinc-400">
                     /5
                   </span>
                 </p>
-                <p className="text-[11px] text-zinc-500">{copy.average}</p>
+                <p className="text-[11px] text-zinc-400">{copy.average}</p>
               </div>
             </div>
           </div>
@@ -262,7 +262,7 @@ export function PublicReviewsPage({
                       className="size-3 fill-amber-300 text-amber-300"
                       aria-hidden="true"
                     />
-                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/[0.07]">
+                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#202020]">
                       <div
                         className="h-full rounded-full bg-amber-300 transition-[width] duration-500"
                         style={{
@@ -272,7 +272,7 @@ export function PublicReviewsPage({
                         }}
                       />
                     </div>
-                    <span className="w-7 text-right tabular-nums text-zinc-500">
+                    <span className="w-7 text-right tabular-nums text-zinc-400">
                       {count}
                     </span>
                   </div>
@@ -283,13 +283,13 @@ export function PublicReviewsPage({
         </header>
 
         <section
-          className="mt-5 rounded-3xl border border-white/[0.08] bg-zinc-950/55 p-4 backdrop-blur-2xl sm:p-5"
+          className="mt-5 rounded-3xl border border-white/[0.08] bg-[#191919] p-4  sm:p-5"
           aria-label={copy.title}
         >
           <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
             <label className="relative block">
               <Search
-                className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-500"
+                className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-400"
                 aria-hidden="true"
               />
               <input
@@ -298,15 +298,15 @@ export function PublicReviewsPage({
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={copy.search}
                 aria-label={copy.search}
-                className="min-h-11 w-full rounded-xl border border-white/10 bg-white/[0.035] pl-10 pr-3 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-600 focus:border-emerald-300/40 focus:ring-2 focus:ring-emerald-300/10"
+                className="min-h-11 w-full rounded-xl border border-white/10 bg-[#202020] pl-10 pr-3 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-400 focus:border-emerald-300/40 focus:ring-2 focus:ring-emerald-300/10"
               />
             </label>
-            <label className="flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.035] px-3">
+            <label className="flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3">
               <SlidersHorizontal
-                className="size-4 shrink-0 text-zinc-500"
+                className="size-4 shrink-0 text-zinc-400"
                 aria-hidden="true"
               />
-              <span className="text-xs text-zinc-500">{copy.sort}</span>
+              <span className="text-xs text-zinc-400">{copy.sort}</span>
               <select
                 value={sort}
                 onChange={(event) => setSort(event.target.value as SortMode)}
@@ -331,7 +331,7 @@ export function PublicReviewsPage({
               type="button"
               onClick={() => setRatingFilter('all')}
               aria-pressed={ratingFilter === 'all'}
-              className={`min-h-9 rounded-full border px-3 text-xs font-semibold transition ${ratingFilter === 'all' ? 'border-white/30 bg-white text-zinc-950' : 'border-white/10 bg-white/[0.03] text-zinc-400 hover:text-white'}`}
+              className={`min-h-9 rounded-full border px-3 text-xs font-semibold transition ${ratingFilter === 'all' ? 'border-emerald-400/40 bg-emerald-400/10 text-emerald-200' : 'border-white/10 bg-[#202020] text-zinc-400 hover:text-white'}`}
             >
               {copy.all}
             </button>
@@ -343,7 +343,7 @@ export function PublicReviewsPage({
                   setRatingFilter(ratingFilter === rating ? 'all' : rating)
                 }
                 aria-pressed={ratingFilter === rating}
-                className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition ${ratingFilter === rating ? 'border-amber-300/40 bg-amber-300/10 text-amber-200' : 'border-white/10 bg-white/[0.03] text-zinc-400 hover:text-white'}`}
+                className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition ${ratingFilter === rating ? 'border-amber-300/40 bg-amber-300/10 text-amber-200' : 'border-white/10 bg-[#202020] text-zinc-400 hover:text-white'}`}
               >
                 {rating}{' '}
                 <Star className="size-3 fill-current" aria-hidden="true" />
@@ -361,7 +361,7 @@ export function PublicReviewsPage({
           </div>
         </section>
 
-        <div className="mb-3 mt-5 flex items-center justify-between gap-3 px-1 text-xs text-zinc-500">
+        <div className="mb-3 mt-5 flex items-center justify-between gap-3 px-1 text-xs text-zinc-400">
           <span>
             {copy.results}{' '}
             <strong className="text-zinc-200">{filteredReviews.length}</strong>{' '}
@@ -375,7 +375,7 @@ export function PublicReviewsPage({
                 setRatingFilter('all');
                 setWithCommentOnly(false);
               }}
-              className="min-h-9 rounded-lg px-2 font-semibold text-zinc-300 transition hover:bg-white/[0.05] hover:text-white"
+              className="min-h-9 rounded-lg px-2 font-semibold text-zinc-300 transition hover:bg-[#292929] hover:text-white"
             >
               {copy.clear}
             </button>
@@ -383,7 +383,7 @@ export function PublicReviewsPage({
         </div>
 
         {isLoading ? (
-          <div className="silentra-section-block flex min-h-48 items-center justify-center rounded-2xl text-sm text-zinc-500">
+          <div className="silentra-section-block flex min-h-48 items-center justify-center rounded-2xl text-sm text-zinc-400">
             <span
               className="size-4 animate-spin rounded-full border-2 border-white/20 border-t-emerald-300"
               aria-hidden="true"
@@ -398,7 +398,7 @@ export function PublicReviewsPage({
             <button
               type="button"
               onClick={() => void loadReviews()}
-              className="mt-4 min-h-10 rounded-xl bg-white px-4 text-sm font-semibold text-zinc-950"
+              className="mt-4 min-h-10 rounded-xl bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010]"
             >
               {copy.retry}
             </button>
@@ -408,7 +408,7 @@ export function PublicReviewsPage({
             {filteredReviews.map((review) => (
               <article
                 key={review.id}
-                className="rounded-2xl border border-white/[0.08] bg-zinc-950/55 p-4 backdrop-blur-xl sm:p-5"
+                className="rounded-2xl border border-white/[0.08] bg-[#191919] p-4  sm:p-5"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -416,7 +416,7 @@ export function PublicReviewsPage({
                       {review.client_name ||
                         (isEnglish ? 'Customer' : 'Cliente')}
                     </h2>
-                    <p className="mt-1 text-xs text-zinc-500">
+                    <p className="mt-1 text-xs text-zinc-400">
                       {dateLabel(review.created_at)}
                     </p>
                   </div>
@@ -433,7 +433,7 @@ export function PublicReviewsPage({
                     {review.comment}
                   </p>
                 ) : (
-                  <p className="mt-4 text-sm italic text-zinc-600">
+                  <p className="mt-4 text-sm italic text-zinc-400">
                     {copy.noComment}
                   </p>
                 )}
@@ -447,7 +447,7 @@ export function PublicReviewsPage({
                     </p>
                   </div>
                 )}
-                <div className="mt-4 flex items-center gap-1.5 border-t border-white/[0.06] pt-3 text-[11px] text-zinc-500">
+                <div className="mt-4 flex items-center gap-1.5 border-t border-white/[0.06] pt-3 text-[11px] text-zinc-400">
                   <ThumbsUp
                     className="size-3.5 text-emerald-300"
                     aria-hidden="true"
@@ -459,13 +459,13 @@ export function PublicReviewsPage({
           </div>
         ) : (
           <div className="silentra-section-block rounded-2xl p-8 text-center sm:p-12">
-            <div className="mx-auto flex size-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03] text-zinc-400">
+            <div className="mx-auto flex size-12 items-center justify-center rounded-2xl border border-white/10 bg-[#202020] text-zinc-400">
               <MessageSquareText className="size-5" aria-hidden="true" />
             </div>
             <h2 className="mt-4 text-base font-semibold text-zinc-200">
               {reviews.length ? copy.noMatches : copy.noReviews}
             </h2>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-zinc-500">
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-zinc-400">
               {reviews.length ? copy.noMatchesHint : copy.noReviewsHint}
             </p>
             {reviews.length > 0 && (
@@ -476,7 +476,7 @@ export function PublicReviewsPage({
                   setRatingFilter('all');
                   setWithCommentOnly(false);
                 }}
-                className="mt-5 min-h-10 rounded-xl border border-white/10 px-4 text-xs font-semibold text-zinc-200 hover:bg-white/[0.05]"
+                className="mt-5 min-h-10 rounded-xl border border-white/10 px-4 text-xs font-semibold text-zinc-200 hover:bg-[#292929]"
               >
                 {copy.clear}
               </button>

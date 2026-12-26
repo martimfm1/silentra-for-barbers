@@ -77,6 +77,7 @@ const [
 const settingsPushNotifications = await read(
   'components/dashboard/settings-push-notifications-panel.tsx',
 );
+const routeSkeleton = await read('components/ui/route-skeleton.tsx');
 const [managementPageHeader, billingPage] = await Promise.all([
   read('app/dashboard/_components/shared/ManagementPageHeader.tsx'),
   read('app/dashboard/billing/page.tsx'),
@@ -110,6 +111,7 @@ const confirmationTargets = await Promise.all(
 
 const [
   navbar,
+  publicNavbar,
   sidebar,
   globalCss,
   responsiveCss,
@@ -125,6 +127,7 @@ const [
   bodyScrollLock,
 ] = await Promise.all([
   read('components/site-navbar.tsx'),
+  read('components/public-site-navbar.tsx'),
   read('app/dashboard/_components/DashboardSidebar.tsx'),
   read('app/globals.css'),
   read('app/silentra-responsive.css'),
@@ -271,14 +274,22 @@ assert.match(sidebar, /directionTolerance = 7/);
 assert.match(sidebar, /window\.requestAnimationFrame/);
 assert.match(
   sidebar,
-  /document\.addEventListener\('scroll', handleScroll, \{ passive: true, capture: true \}\)/,
+  /document\.addEventListener\(\s*'scroll',\s*handleScroll,\s*\{\s*passive:\s*true,\s*capture:\s*true,?\s*\}\s*\)/,
 );
 assert.match(sidebar, /setIsCompact\(false\)/);
 assert.match(sidebar, /moreTriggerRef\.current\?\.focus\(\)/);
 assert.match(sidebar, /moreItems\.some\(isActive\)/);
 assert.match(sidebar, /localizeNavLabel\(item\.label, locale\)/);
 // Desktop navigation uses a dedicated fixed sidebar; mobile retains the bottom dock.
-assert.match(sidebar, /hidden w-64 flex-col[\s\S]*?lg:flex/);
+assert.match(sidebar, /hidden flex-col[\s\S]*?lg:flex/);
+assert.match(sidebar, /isSidebarCollapsed \? 'w-20' : 'w-64'/);
+assert.match(sidebar, /silentra:dashboard-sidebar-collapsed/);
+assert.match(sidebar, /--dashboard-sidebar-width/);
+assert.match(sidebar, /PanelLeftClose/);
+assert.match(sidebar, /PanelLeftOpen/);
+assert.match(sidebar, /aria-expanded=\{!isSidebarCollapsed\}/);
+assert.match(sidebar, /aria-controls="dashboard-sidebar-sections"/);
+assert.match(sidebar, /aria-label=\{label\}/);
 assert.match(sidebar, /Navegação principal da dashboard/);
 assert.match(sidebar, /Criar marcação/);
 assert.match(sidebar, /primaryItems\.slice\(0, 2\)\.map\(renderItem\)/);
@@ -291,7 +302,7 @@ assert.equal(
 assert.match(sidebar, /'Visão geral': 'Overview'/);
 assert.match(sidebar, /secondaryItems\.map\(renderItem\)/);
 assert.match(sidebar, /lg:hidden/);
-assert.match(dashboardShell, /lg:pl-64/);
+assert.match(dashboardShell, /lg:pl-\[var\(--dashboard-sidebar-width,16rem\)\]/);
 assert.match(
   dashboardShell,
   /const isAgendaPage = pathname === '\/dashboard\/agenda'/,
@@ -321,7 +332,7 @@ assert.doesNotMatch(
   'The agenda content wrapper must not add general padding.',
 );
 
-assert.match(topBar, /lg:left-64/);
+assert.match(topBar, /lg:left-\[var\(--dashboard-sidebar-width,16rem\)\]/);
 for (const segment of [
   'espera',
   'ferramentas',
@@ -350,6 +361,16 @@ assert.doesNotMatch(
 assert.match(managementPageHeader, /actions \? \(/);
 assert.match(billingPage, /ManagementPageHeader/);
 assert.match(billingPage, /billingPage\.settings/);
+
+// Route loading states are status containers, not landmarks. The auth content
+// owns the single main landmark, avoiding a main nested inside the loading main.
+assert.match(routeSkeleton, /<div\s+role="status"\s+aria-busy="true"/);
+assert.match(routeSkeleton, /function Auth\(\)[\s\S]*?<main\b/);
+assert.doesNotMatch(
+  routeSkeleton.slice(routeSkeleton.indexOf('export function RouteSkeleton()')),
+  /<main\b[\s\S]*?<main\b/,
+  'Route skeletons must not nest a second main landmark around auth content.',
+);
 
 // DashboardContent owns the only main landmark. Route pages and their UI modules must not nest another one.
 assert.ok(
@@ -388,9 +409,13 @@ assert.doesNotMatch(
   settingsPage,
   /<Dialog|<DialogContent|<DialogFooter|closeSettingsDialog/,
 );
+// Current Settings workspace intentionally uses a compact accessible side index.
+assert.match(settingsPage, /<aside className="settings-form-sidebar/);
+assert.match(settingsPage, /aria-label=\{locale === 'en' \? 'Settings navigation' : 'Navegação das definições'\}/);
+assert.match(settingsPage, /setActiveSettingsTab\(item\.id as typeof activeSettingsTab\)/);
 assert.doesNotMatch(
   settingsPage,
-  /<aside|settingsPage\.navigation|settingsPage\.section/,
+  /settingsPage\.navigation|settingsPage\.section/,
 );
 assert.doesNotMatch(settingsPage, /onClick=\{\(\) => go\(/);
 assert.doesNotMatch(
@@ -408,7 +433,7 @@ for (const category of ['business', 'location', 'hours', 'rules']) {
 }
 assert.match(
   settingsPage,
-  /<WeeklyScheduleSettings barbershopId=\{barbershopId!\} locale=\{locale\} \/>/,
+  /<WeeklyScheduleSettings\s+barbershopId=\{barbershopId!\}\s+locale=\{locale\}\s*\/>/,
 );
 assert.match(settingsPage, /settingsPage\.rulesDialogDescription/);
 assert.match(settingsPage, /data-settings-category/);
@@ -446,16 +471,20 @@ assert.ok(
   'Current session must stay inside Account and security.',
 );
 assert.ok(
-  accountSecurityAccordion.includes('id="settings-billing"'),
-  'Billing must stay inside Account and security.',
-);
-assert.ok(
   accountSecurityAccordion.includes('id="settings-danger"'),
   'Permanent barbershop deletion must stay inside Account and security.',
 );
+assert.ok(
+  settingsPage.includes('id="settings-billing"') &&
+    settingsPage.indexOf('id="settings-billing"') < accountSecurityDetailsStart,
+  'Billing settings must remain in their own navigation category, outside Account and security.',
+);
+assert.match(settingsPage, /activeSettingsTab === 'billing'/);
+assert.match(billingPage, /ManagementPageHeader/);
+assert.match(billingPage, /BillingHub/);
+assert.match(billingPage, /billingPage\.billingLabel/);
 for (const sectionId of [
   'settings-account',
-  'settings-billing',
   'settings-danger',
 ]) {
   const sectionIndex = settingsPage.indexOf(`id="${sectionId}"`);
@@ -475,13 +504,13 @@ for (const sectionId of [
   'settings-auth-mfa',
 ]) {
   assert.ok(
-    accountSecurityComponent.includes(`<details id="${sectionId}"`),
+    new RegExp(`<details\\s+id="${sectionId}"`).test(accountSecurityComponent),
     sectionId + ' must be an account accordion.',
   );
 }
 assert.match(
   accountSecurityComponent,
-  /ChevronDown className=.*group-open:rotate-180/,
+  /<ChevronDown[\s\S]{0,160}className="[^"]*group-open:rotate-180/,
 );
 assert.match(settingsPage, /locale === 'en' \? '6 areas' : '6 áreas'/);
 assert.ok(
@@ -495,21 +524,48 @@ assert.ok(
   'Settings deep links must open nested account accordions.',
 );
 assert.ok(
-  settingsPage.includes('target?.closest(') &&
-    settingsPage.includes('details[data-settings-category]'),
+  settingsPage.includes('const target = document.getElementById(targetId);') &&
+    settingsPage.includes('if (ancestor instanceof HTMLDetailsElement) ancestor.open = true;') &&
+    settingsPage.includes('target.scrollIntoView('),
+  'Settings deep links must open nested details and scroll to the requested control.',
 );
-const informationAccordionStart = settingsPage.indexOf(
-  '<details id="settings-business-category"',
+function findMatchingDetailsClose(source, startIndex) {
+  if (startIndex < 0) return -1;
+  const tags = /<details\b[^>]*>|<\/details>/g;
+  tags.lastIndex = startIndex;
+  let depth = 0;
+  let match;
+  while ((match = tags.exec(source)) !== null) {
+    if (match[0].startsWith('</')) {
+      depth -= 1;
+      if (depth === 0) return match.index;
+    } else {
+      depth += 1;
+    }
+  }
+  return -1;
+}
+
+const informationCategoryId = settingsPage.indexOf(
+  'id="settings-business-category"',
 );
-const informationAccordionEnd = settingsPage.indexOf(
-  '</details>',
+const informationAccordionStart = settingsPage.lastIndexOf(
+  '<details',
+  informationCategoryId,
+);
+const informationAccordionEnd = findMatchingDetailsClose(
+  settingsPage,
   informationAccordionStart,
 );
-const appearanceAccordionStart = settingsPage.indexOf(
-  '<details id="settings-appearance-category"',
+const appearanceCategoryId = settingsPage.indexOf(
+  'id="settings-appearance-category"',
 );
-const appearanceAccordionEnd = settingsPage.indexOf(
-  '</details>',
+const appearanceAccordionStart = settingsPage.lastIndexOf(
+  '<details',
+  appearanceCategoryId,
+);
+const appearanceAccordionEnd = findMatchingDetailsClose(
+  settingsPage,
   appearanceAccordionStart,
 );
 assert.ok(
@@ -529,9 +585,11 @@ const appearanceAccordion = settingsPage.slice(
   appearanceAccordionStart,
   appearanceAccordionEnd,
 );
-assert.match(
-  appearanceAccordion,
-  /<details id="settings-appearance-category" data-settings-category className="settings-v2-panel/,
+assert.ok(
+  appearanceAccordion.includes('id="settings-appearance-category"') &&
+    appearanceAccordion.includes('data-settings-category') &&
+    appearanceAccordion.includes('settings-v2-panel'),
+  'Appearance must remain a top-level category using the shared settings panel.',
 );
 assert.match(appearanceAccordion, /id="settings-appearance"/);
 assert.doesNotMatch(
@@ -552,7 +610,7 @@ assert.ok(
 );
 assert.ok(
   appearanceAccordion.includes(
-    'rounded-2xl border border-white/[.08] bg-white/[.018]',
+    'rounded-2xl border border-white/[.08] bg-[#191919]',
   ),
   'Appearance sections must share the refreshed surface treatment.',
 );
@@ -567,10 +625,10 @@ assert.ok(
     appearanceAccordion.includes('Public profile'),
   'Brand preview must remain localised.',
 );
-assert.ok(
-  settingsPage.includes(
-    '<AgendaViewSettings view={agendaView} onChange={setAgendaView} detailMode={calendarDetailMode} onDetailModeChange={setCalendarDetailMode} />',
-  ),
+assert.match(
+  settingsPage,
+  /<AgendaViewSettings[\s\S]{0,240}view=\{agendaView\}[\s\S]{0,160}onChange=\{setAgendaView\}[\s\S]{0,180}detailMode=\{calendarDetailMode\}[\s\S]{0,180}onDetailModeChange=\{setCalendarDetailMode\}/,
+  'Agenda layout preferences must retain the selected view and detail-mode controls.',
 );
 assert.ok(settingsPage.includes('calendarDetailModeDirty'));
 assert.match(settingsPage, /settings-accordion-content/);
@@ -634,10 +692,10 @@ assert.doesNotMatch(
 );
 assert.ok(settingsPage.includes('onDirectoryVisibilityChange={(visible) =>'));
 assert.ok(settingsPage.includes('set({ is_public_in_directory: visible })'));
-assert.ok(
-  settingsPage.includes(
-    'barbershopService.updateConfig(barbershopId, payload)',
-  ),
+assert.match(
+  settingsPage,
+  /barbershopService\.updateConfig\(\s*barbershopId,\s*payload,?\s*\)/,
+  'Settings must save the full configuration through the shared barbershop update service.',
 );
 assert.ok(settingsPage.includes("fetch('/api/barbershops/public-profile'"));
 assert.ok(settingsPage.includes('customization.save('));
@@ -711,7 +769,8 @@ assert.ok(
 assert.match(settingsPage, /time_limit_cancellation_hours/);
 assert.match(
   settingsPage,
-  /value=\{String\(config\.time_limit_cancellation_hours\)\}/,
+  /value=\{\s*String\(\s*config\.time_limit_cancellation_hours,?\s*\)\s*\}/,
+  'Cancellation notice must remain bound to the saved barbershop setting.',
 );
 assert.match(agendaCancellationPolicy, /time_limit_cancellation_hours/);
 assert.match(agendaCancellationPolicy, /Cancellation policy/);
@@ -724,7 +783,13 @@ assert.ok(
 );
 assert.match(settingsPage, /async function saveAll\(\)/);
 assert.match(settingsPage, /onClick=\{\(\) => void saveAll\(\)\}/);
-assert.match(settingsPage, /sticky top-0/);
+assert.match(
+  settingsPage,
+  /fixed inset-x-0 bottom-0 z-40/,
+  'Settings save actions must remain in the persistent bottom action bar.',
+);
+assert.match(settingsPage, /role="status" aria-live="polite"/);
+assert.match(settingsPage, /onClick=\{\(\) => void saveAll\(\)\}/);
 assert.match(settingsPage, /setLocale\(savedConfig\.default_language\)/);
 assert.match(settingsPage, /canManualMbway/);
 assert.match(settingsPage, /automationAllowed/);
@@ -732,11 +797,17 @@ assert.doesNotMatch(settingsPage, /<select\b/);
 assert.match(settingsPage, /<SelectTrigger/);
 assert.match(settingsPage, /<SelectContent/);
 
-// Public navigation stays compact at desktop widths and uses a reduced mobile menu.
-assert.match(navbar, /className="hidden min-w-0 items-center gap-1 lg:flex"/);
-assert.match(navbar, /className="lg:hidden"/);
+// Public and authenticated navigation share one responsive visual shell.
+assert.match(navbar, /<PublicSiteNavbar/);
 assert.match(navbar, /const guestLinks = useMemo<NavLink\[\]>/);
 assert.match(navbar, /href: '\/software-gestao-barbearia'/);
+assert.match(publicNavbar, /className="hidden min-w-0 items-center gap-1 xl:flex"/);
+assert.match(publicNavbar, /xl:hidden/);
+assert.match(publicNavbar, /account\.roleLabel/);
+assert.match(publicNavbar, /onLogout/);
+assert.match(publicNavbar, /PwaInstallButton/);
+assert.match(publicNavbar, /site-navigation-overlay/);
+assert.match(publicNavbar, /group\.items\.map\(\(item, index\)/);
 assert.match(sidebar, /href: '\/dashboard\/automations'/);
 assert.doesNotMatch(sidebar, /href: '\/dashboard\/mensagens\/birthdays'/);
 assert.doesNotMatch(sidebar, /href: '\/dashboard\/settings\/public-profile'/);
@@ -781,7 +852,7 @@ for (const category of ['business', 'location', 'hours', 'rules']) {
 }
 assert.match(
   settingsPage,
-  /<WeeklyScheduleSettings barbershopId=\{barbershopId!\} locale=\{locale\} \/>/,
+  /<WeeklyScheduleSettings\s+barbershopId=\{barbershopId!\}\s+locale=\{locale\}\s*\/>/,
 );
 assert.match(settingsPage, /settingsPage\.rulesDialogDescription/);
 assert.match(agendaCancellationPolicy, /time_limit_cancellation_hours/);
@@ -811,12 +882,12 @@ assert.doesNotMatch(dashboardShell, /event\.ctrlKey \|\| event\.metaKey/);
 assert.doesNotMatch(dashboardShell, /previousViewportContent/);
 
 // Core accessibility regressions: keyboard focus, landmarks, target sizes and motion.
-assert.match(navbar, /keepFocusInside/);
-assert.match(navbar, /aria-controls="site-navigation-overlay"/);
-assert.match(navbar, /lockBodyScroll\(\)/);
+assert.match(publicNavbar, /keepFocusInside/);
+assert.match(publicNavbar, /aria-controls="site-navigation-overlay"/);
+assert.match(publicNavbar, /lockBodyScroll\(\)/);
 assert.match(
-  navbar,
-  /min-h-0 w-full flex-1 flex-col overflow-y-auto overscroll-contain touch-pan-y/,
+  publicNavbar,
+  /min-h-0 w-full flex flex-1 flex-col overflow-y-auto overscroll-contain touch-pan-y/,
 );
 assert.doesNotMatch(sidebar, /lockBodyScroll\(\)/);
 assert.match(bodyScrollLock, /body\.style\.position = 'fixed'/);

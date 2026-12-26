@@ -6,6 +6,7 @@ import { getStripeClient } from '@/lib/stripe/server';
 import { BarbershopStripeService } from '@/services/billing/barbershop-stripe.service';
 import { BillingError, type SubscriptionRecord } from '@/types/stripe';
 import { billingErrorResponse } from '@/services/billing/http';
+import { getBarbershopPlanFeatures } from '@/lib/billing/runtime-plan-features';
 import { PaymentModeService } from '@/services/billing/payment-mode.service';
 import { assertStripeBillingAvailableForUser } from '@/services/billing/payment-mode.service';
 
@@ -443,6 +444,7 @@ async function GET__unobserved(request: Request) {
           ? 'stripe'
           : 'free';
 
+    const features = await getBarbershopPlanFeatures(barbershopId, plan);
     const publicSubscription = subscription
       ? { ...subscription, stripe_price_id: null }
       : null;
@@ -451,6 +453,8 @@ async function GET__unobserved(request: Request) {
       {
         subscription: publicSubscription,
         plan,
+        features,
+        featuresConfigured: true,
         planSource,
         barbershopId,
         isBillingOwner,

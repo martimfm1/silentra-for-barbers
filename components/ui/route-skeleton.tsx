@@ -567,7 +567,7 @@ export function RouteSkeleton() {
   const v = variantForPath(pathname);
   const label = locale === 'en' ? 'Loading page' : 'A carregar página';
   return (
-    <main
+    <div
       role="status"
       aria-busy="true"
       aria-label={label + ': ' + pathname}
@@ -633,7 +633,7 @@ export function RouteSkeleton() {
           <Cards />
         )}
       </div>
-    </main>
+    </div>
   );
 }
 export default RouteSkeleton;

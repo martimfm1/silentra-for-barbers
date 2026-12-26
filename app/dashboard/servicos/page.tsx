@@ -172,7 +172,7 @@ function ServicesSkeletonGrid() {
       {Array.from({ length: 6 }).map((_, i) => (
         <div
           key={i}
-          className="h-32 animate-pulse rounded-2xl border border-white/5 bg-white/[0.04]"
+          className="h-32 animate-pulse rounded-2xl border border-white/10 bg-[#202020]"
         />
       ))}
     </div>
@@ -200,7 +200,7 @@ function EditServiceDialog({
       open={!!editingService}
       onOpenChange={(open) => !open && setEditingService(null)}
     >
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto border-white/10 bg-zinc-950 text-white sm:max-w-[425px]">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto border-white/10 bg-[#191919] text-white sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>{t('servicesPage.editTitle')}</DialogTitle>
         </DialogHeader>
@@ -217,7 +217,7 @@ function EditServiceDialog({
               id="edit-service-name"
               required
               disabled={loadingService}
-              className="min-h-11 bg-zinc-900/80"
+              className="min-h-11 bg-[#191919]"
               value={editingService.name}
               onChange={(e) =>
                 setEditingService({
@@ -240,7 +240,7 @@ function EditServiceDialog({
                 id="edit-service-category"
                 disabled={loadingService}
                 maxLength={80}
-                className="min-h-11 bg-zinc-900/80"
+                className="min-h-11 bg-[#191919]"
                 value={editingService.category ?? ''}
                 onChange={(e) =>
                   setEditingService({
@@ -257,7 +257,7 @@ function EditServiceDialog({
               >
                 {locale === 'pt' ? 'Cor de identificação' : 'Accent colour'}
               </label>
-              <div className="flex min-h-11 items-center gap-3 rounded-lg border border-white/10 bg-zinc-900/80 px-3">
+              <div className="flex min-h-11 items-center gap-3 rounded-lg border border-white/10 bg-[#191919] px-3">
                 <input
                   id="edit-service-color"
                   aria-label={
@@ -298,7 +298,7 @@ function EditServiceDialog({
                     description: e.target.value,
                   })
                 }
-                className="min-h-20 w-full resize-y rounded-lg border border-white/10 bg-zinc-900/80 px-3 py-2 text-sm text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+                className="min-h-20 w-full resize-y rounded-lg border border-white/10 bg-[#191919] px-3 py-2 text-sm text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
               />
             </div>
           </div>
@@ -311,7 +311,7 @@ function EditServiceDialog({
               {t('servicesPage.price')}
             </label>
             <div className="relative">
-              <Euro className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500" />
+              <Euro className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
               <Input
                 id="edit-service-price"
                 required
@@ -319,7 +319,7 @@ function EditServiceDialog({
                 type="number"
                 min="0"
                 step="0.01"
-                className="min-h-11 bg-zinc-900/80 pl-9"
+                className="min-h-11 bg-[#191919] pl-9"
                 value={editingService.price}
                 onChange={(e) =>
                   setEditingService({
@@ -339,14 +339,14 @@ function EditServiceDialog({
               {t('servicesPage.duration')}
             </label>
             <div className="relative">
-              <Clock3 className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500" />
+              <Clock3 className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
               <Input
                 id="edit-service-duration"
                 required
                 disabled={loadingService}
                 type="number"
                 min="1"
-                className="min-h-11 bg-zinc-900/80 pl-9 pr-12"
+                className="min-h-11 bg-[#191919] pl-9 pr-12"
                 value={editingService.duration ?? ''}
                 onChange={(e) =>
                   setEditingService({
@@ -355,7 +355,7 @@ function EditServiceDialog({
                   })
                 }
               />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-500">
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400">
                 min
               </span>
             </div>
@@ -371,7 +371,7 @@ function EditServiceDialog({
                 : 'Buffer after service'}
             </label>
             <div className="relative">
-              <Clock3 className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500" />
+              <Clock3 className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
               <Input
                 id="edit-service-buffer"
                 disabled={loadingService}
@@ -379,7 +379,7 @@ function EditServiceDialog({
                 min="0"
                 max="120"
                 step="5"
-                className="min-h-11 bg-zinc-900/80 pl-9 pr-12"
+                className="min-h-11 bg-[#191919] pl-9 pr-12"
                 value={editingService.buffer_minutes ?? 0}
                 onChange={(e) =>
                   setEditingService({
@@ -389,11 +389,11 @@ function EditServiceDialog({
                   })
                 }
               />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-500">
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400">
                 min
               </span>
             </div>
-            <p className="text-[11px] text-zinc-500">
+            <p className="text-[11px] text-zinc-400">
               {locale === 'pt'
                 ? 'Tempo adicional reservado depois da marcação.'
                 : 'Extra time reserved after the appointment.'}
@@ -424,7 +424,7 @@ function EditServiceDialog({
                     ? 'Exigir pré-pagamento neste serviço'
                     : 'Require prepayment for this service'}
                 </span>
-                <span className="mt-1 block text-xs leading-5 text-zinc-500">
+                <span className="mt-1 block text-xs leading-5 text-zinc-400">
                   {locale === 'pt'
                     ? 'O cliente terá de enviar o pagamento MB WAY antes de a marcação ser confirmada.'
                     : 'The customer must submit the MB WAY payment before the appointment is confirmed.'}
@@ -513,7 +513,7 @@ function EditServiceDialog({
                             : Number(editingService.price)
                         }
                         step="0.01"
-                        className="min-h-11 bg-zinc-900/80"
+                        className="min-h-11 bg-[#191919]"
                         value={editingService.prepayment_amount ?? ''}
                         onChange={(e) =>
                           setEditingService({
@@ -528,7 +528,7 @@ function EditServiceDialog({
                     </label>
                   )}
                 </div>
-                <p className="text-[11px] leading-5 text-zinc-500">
+                <p className="text-[11px] leading-5 text-zinc-400">
                   {locale === 'pt'
                     ? 'Clientes recorrentes são clientes com pelo menos uma marcação concluída nesta barbearia. A regra só é aplicada quando o MB WAY está ativo e disponível no plano da barbearia.'
                     : 'Returning customers have at least one completed appointment at this barbershop. The rule only applies when MB WAY is enabled and available on the shop plan.'}

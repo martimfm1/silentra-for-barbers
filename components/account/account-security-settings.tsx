@@ -12,6 +12,7 @@ import {
 } from '@/lib/security/password-policy';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { OTPInput } from '@/components/ui/otp-input';
 import { Spinner } from '@/components/ui/spinner';
 import {
   Check,
@@ -422,7 +423,7 @@ export function AccountSecuritySettings({
   const enrollmentForm =
     enrollmentId && qrSource ? (
       <form onSubmit={confirmEnrollment} className="space-y-5">
-        <div className="rounded-2xl border border-emerald-300/15 bg-gradient-to-br from-emerald-300/[0.09] via-white/[0.025] to-transparent p-4 sm:p-5">
+        <div className="rounded-2xl border border-white/10 bg-[#191919] p-4 sm:p-5">
           <div className="mb-4 flex items-center gap-3">
             <span className="flex size-9 items-center justify-center rounded-xl bg-emerald-300/10 text-emerald-200">
               <ShieldCheck className="size-4" />
@@ -451,7 +452,7 @@ export function AccountSecuritySettings({
               <p className="text-xs font-medium text-zinc-300">
                 {t.manualSecret}
               </p>
-              <div className="flex min-w-0 items-center gap-2 rounded-xl border border-white/10 bg-black/20 p-3">
+              <div className="flex min-w-0 items-center gap-2 rounded-xl border border-white/10 bg-[#101010] p-3">
                 <code className="min-w-0 flex-1 break-all text-xs leading-5 text-zinc-200">
                   {secret}
                 </code>
@@ -473,7 +474,7 @@ export function AccountSecuritySettings({
             </div>
           ) : null}
         </div>
-        <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+        <div className="rounded-2xl border border-white/10 bg-[#202020] p-4 sm:p-5">
           <div className="mb-3 flex items-center gap-3">
             <span className="flex size-9 items-center justify-center rounded-xl bg-sky-300/10 text-sky-200">
               <Check className="size-4" />
@@ -495,20 +496,11 @@ export function AccountSecuritySettings({
             <span className="text-xs font-medium text-zinc-300">
               {t.verifyCode}
             </span>
-            <Input
-              type="text"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              required
-              maxLength={6}
+            <OTPInput
               value={enrollmentCode}
-              onChange={(event) =>
-                setEnrollmentCode(
-                  event.target.value.replace(/\D/g, '').slice(0, 6),
-                )
-              }
-              placeholder="000000"
-              className="h-14 rounded-xl border-white/10 bg-black/20 text-center text-xl tracking-[0.55em] tabular-nums"
+              onChange={setEnrollmentCode}
+              ariaLabel={locale === 'en' ? 'Six-digit authenticator code' : 'Código de autenticação de seis dígitos'}
+              className="max-w-sm"
             />
           </label>
           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
@@ -542,7 +534,7 @@ export function AccountSecuritySettings({
     return (
       <section
         id="settings-auth-security"
-        className="rounded-2xl border border-white/10 bg-white/[0.025] p-5"
+        className="rounded-2xl border border-white/10 bg-[#202020] p-5"
       >
         <div className="flex items-center gap-3 text-sm text-zinc-400">
           <Spinner className="size-4" /> {t.loading}
@@ -554,7 +546,7 @@ export function AccountSecuritySettings({
   return (
     <section
       id="settings-auth-security"
-      className="space-y-5 rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5"
+      className="space-y-5 rounded-2xl border border-white/10 bg-[#202020] p-4 sm:p-5"
     >
       <div>
         <div className="flex items-center gap-2 text-sm font-semibold text-zinc-100">
@@ -570,11 +562,11 @@ export function AccountSecuritySettings({
         <details
           id="settings-auth-email"
           open
-          className="group min-w-0 overflow-hidden rounded-xl border border-white/[0.08] bg-black/10"
+          className="group min-w-0 overflow-hidden rounded-xl border border-white/[0.08] bg-[#101010]"
         >
           <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
             <span className="flex min-w-0 items-center gap-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.035] text-zinc-400">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#292929] text-zinc-400">
                 <Mail className="size-4" />
               </span>
               <span className="min-w-0">
@@ -607,7 +599,7 @@ export function AccountSecuritySettings({
                   required
                   value={newEmail}
                   onChange={(event) => setNewEmail(event.target.value)}
-                  className="min-h-11 rounded-xl border-white/10 bg-white/[0.04]"
+                  className="min-h-11 rounded-xl border-white/10 bg-[#202020]"
                 />
               </label>
               <Button
@@ -629,11 +621,11 @@ export function AccountSecuritySettings({
 
         <details
           id="settings-auth-password"
-          className="group min-w-0 overflow-hidden rounded-xl border border-white/[0.08] bg-black/10"
+          className="group min-w-0 overflow-hidden rounded-xl border border-white/[0.08] bg-[#101010]"
         >
           <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
             <span className="flex min-w-0 items-center gap-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.035] text-zinc-400">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#292929] text-zinc-400">
                 <KeyRound className="size-4" />
               </span>
               <span className="min-w-0">
@@ -665,7 +657,7 @@ export function AccountSecuritySettings({
                   required={requireCurrentPassword}
                   value={currentPassword}
                   onChange={(event) => setCurrentPassword(event.target.value)}
-                  className="min-h-11 rounded-xl border-white/10 bg-white/[0.04]"
+                  className="min-h-11 rounded-xl border-white/10 bg-[#202020]"
                 />
               </label>
               <div className="hidden sm:block" aria-hidden="true" />
@@ -678,7 +670,7 @@ export function AccountSecuritySettings({
                   minLength={12}
                   value={newPassword}
                   onChange={(event) => setNewPassword(event.target.value)}
-                  className="min-h-11 rounded-xl border-white/10 bg-white/[0.04]"
+                  className="min-h-11 rounded-xl border-white/10 bg-[#202020]"
                 />
               </label>
               <label className="block min-w-0 space-y-1.5">
@@ -692,7 +684,7 @@ export function AccountSecuritySettings({
                   minLength={12}
                   value={confirmPassword}
                   onChange={(event) => setConfirmPassword(event.target.value)}
-                  className="min-h-11 rounded-xl border-white/10 bg-white/[0.04]"
+                  className="min-h-11 rounded-xl border-white/10 bg-[#202020]"
                 />
               </label>
               <p className="text-[11px] leading-5 text-zinc-400 sm:col-span-2">
@@ -730,7 +722,7 @@ export function AccountSecuritySettings({
 
         <details
           id="settings-auth-mfa"
-          className="group min-w-0 overflow-hidden rounded-2xl border border-emerald-300/15 bg-gradient-to-br from-emerald-300/[0.035] to-transparent"
+          className="group min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#191919]"
         >
           <summary className="flex min-h-[76px] cursor-pointer list-none flex-col items-stretch gap-3 px-4 py-4 text-left marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden sm:px-5">
             <span className="flex min-w-0 items-center gap-3">
@@ -758,7 +750,7 @@ export function AccountSecuritySettings({
                     ? 'border-emerald-300/20 bg-emerald-300/10 text-emerald-200'
                     : pendingFactors.length > 0
                       ? 'border-amber-300/20 bg-amber-300/10 text-amber-200'
-                      : 'border-white/10 bg-white/[0.04] text-zinc-400')
+                      : 'border-white/10 bg-[#202020] text-zinc-400')
                 }
               >
                 <span
@@ -783,13 +775,13 @@ export function AccountSecuritySettings({
           </summary>
           <div className="space-y-4 border-t border-white/[0.07] px-4 py-5 sm:px-5">
             {!enrollmentForm ? (
-              <div className="flex flex-col gap-3 rounded-2xl border border-white/[0.07] bg-black/10 p-4 sm:flex-row sm:items-center">
+              <div className="flex flex-col gap-3 rounded-2xl border border-white/[0.07] bg-[#101010] p-4 sm:flex-row sm:items-center">
                 <span
                   className={
                     'flex size-10 shrink-0 items-center justify-center rounded-xl ' +
                     (verifiedFactors.length
                       ? 'bg-emerald-300/10 text-emerald-200'
-                      : 'bg-white/[0.05] text-zinc-400')
+                      : 'bg-[#292929] text-zinc-400')
                   }
                 >
                   {verifiedFactors.length ? (
@@ -871,7 +863,7 @@ export function AccountSecuritySettings({
                   <form
                     key={factor.id}
                     onSubmit={(event) => void disableMfa(event, factor.id)}
-                    className="grid min-w-0 gap-3 rounded-xl border border-white/[0.08] bg-black/10 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
+                    className="grid min-w-0 gap-3 rounded-xl border border-white/[0.08] bg-[#101010] p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
                   >
                     <div className="space-y-2">
                       <p className="text-sm font-medium text-zinc-200">
@@ -884,19 +876,11 @@ export function AccountSecuritySettings({
                         <span className="text-xs text-zinc-400">
                           {t.disableDescription}
                         </span>
-                        <Input
-                          type="text"
-                          inputMode="numeric"
-                          autoComplete="one-time-code"
-                          maxLength={6}
+                        <OTPInput
                           value={removalCode}
-                          onChange={(event) =>
-                            setRemovalCode(
-                              event.target.value.replace(/\D/g, '').slice(0, 6),
-                            )
-                          }
-                          placeholder="000000"
-                          className="min-h-11 rounded-xl border-white/10 bg-white/[0.04] tracking-[0.35em]"
+                          onChange={setRemovalCode}
+                          ariaLabel={locale === 'en' ? 'Six-digit authenticator code' : 'Código de autenticação de seis dígitos'}
+                          className="max-w-sm"
                         />
                       </label>
                     </div>

@@ -1516,12 +1516,28 @@ const checks = [
       source.includes('prefersReducedMotion'),
   },
   {
-    name: 'Dashboard appointment surfaces expose contextual cursor labels',
+    name: 'Desktop appointment rows open details with keyboard support and contextual cursor labels',
     file: 'components/dashboard/appointments-table.tsx',
     test: (source) =>
       source.includes('data-cursor-label=') &&
       source.includes('Open booking') &&
-      source.includes('Ver marcação'),
+      source.includes('Ver marcação') &&
+      source.includes('onClick={() => onDetails(appointment)}') &&
+      source.includes("role=\"button\"") &&
+      source.includes('event.target !== event.currentTarget') &&
+      source.includes("event.key === 'Enter' || event.key === ' '"),
+  },
+  {
+    name: 'Mobile appointment cards open details with keyboard support and contextual cursor labels',
+    file: 'components/dashboard/appointment-mobile-card.tsx',
+    test: (source) =>
+      source.includes('data-cursor-label=') &&
+      source.includes('Open booking') &&
+      source.includes('Ver marcação') &&
+      source.includes('onClick={() => onDetails?.()}') &&
+      source.includes("role={onDetails ? 'button' : undefined}") &&
+      source.includes('event.target !== event.currentTarget') &&
+      source.includes("event.key === 'Enter' || event.key === ' '"),
   },
   {
     name: 'Dashboard iPhone calendar tutorial is localized, step-by-step and displayed in a dialog',

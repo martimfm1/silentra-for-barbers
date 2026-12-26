@@ -5,6 +5,7 @@ import {
 } from '@/lib/billing/plan-features';
 import { PLANS, type BillingPlan } from '@/lib/stripe/constants';
 import { SubscriptionService } from './subscription.service';
+import { getBarbershopPlanFeatures, hasBarbershopPlanFeature } from '@/lib/billing/runtime-plan-features';
 
 /**
  * Centralized feature entitlement checks.
@@ -20,8 +21,8 @@ export class FeatureAccessService {
 
   /** Returns the full list of feature keys the user's plan grants. */
   static async getFeatures(userId: string): Promise<readonly FeatureKey[]> {
-    const plan = await this.getPlan(userId);
-    return getPlanFeatures(plan);
+    const access = await SubscriptionService.getAccessContextForUser(userId);
+    return getBarbershopPlanFeatures(access.barbershopId, access.plan);
   }
 
   /** Checks whether a user's plan includes a specific feature. */
@@ -29,8 +30,8 @@ export class FeatureAccessService {
     userId: string,
     feature: FeatureKey,
   ): Promise<boolean> {
-    const plan = await this.getPlan(userId);
-    return this.hasPlanFeature(plan, feature);
+    const access = await SubscriptionService.getAccessContextForUser(userId);
+    return hasBarbershopPlanFeature(access.barbershopId, access.plan, feature);
   }
 
   /** Pure check — does a given plan include this feature? */
@@ -46,8 +47,8 @@ export class FeatureAccessService {
     userId: string,
     feature: FeatureKey,
   ): Promise<void> {
-    const plan = await this.getPlan(userId);
-    if (!this.hasPlanFeature(plan, feature)) {
+    const access = await SubscriptionService.getAccessContextForUser(userId);
+    if (!(await hasBarbershopPlanFeature(access.barbershopId, access.plan, feature))) {
       throw new FeatureAccessError(feature);
     }
   }

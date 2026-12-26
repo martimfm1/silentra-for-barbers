@@ -109,9 +109,17 @@ assert.equal(
   'node scripts/qa/horizontal-overflow.mjs',
 );
 assert.match(packageJson.scripts.qa, /pnpm qa:overflow/);
+const designUxWorkflowStep = workflow.match(
+  /- name: Design, UX and accessibility contracts\s+run:\s*\|([\s\S]*?)(?=\n\s+- name:|$)/,
+);
+assert.ok(
+  designUxWorkflowStep,
+  'The CI must keep a dedicated Design, UX and accessibility contracts step.',
+);
 assert.match(
-  workflow,
-  /name: Horizontal overflow contracts\s+run: pnpm qa:overflow/,
+  designUxWorkflowStep[1],
+  /^\s+pnpm qa:overflow\s*$/m,
+  'The Design/UX CI step must run the horizontal-overflow contract.',
 );
 
 const pages = await collectPages('app');

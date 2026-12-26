@@ -192,7 +192,7 @@ function POSOverviewTopItemRow({
   return (
     <div
       ref={enterRef}
-      className="rounded-2xl border border-white/10 bg-white/[0.02] p-4"
+      className="rounded-2xl border border-white/10 bg-[#191919] p-4"
     >
       <div className="flex items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
@@ -210,7 +210,7 @@ function POSOverviewTopItemRow({
           {revenueLabel}
         </p>
       </div>
-      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
+      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#292929]">
         <div ref={barRef} className="h-full w-0 rounded-full bg-primary" />
       </div>
     </div>
@@ -673,14 +673,14 @@ export default function SalesOverviewPage() {
                 </select>
               </div>
             ) : null}
-            <div className="flex rounded-xl border border-white/10 bg-white/[0.02] p-1">
+            <div className="flex rounded-xl border border-white/10 bg-[#191919] p-1">
               {(['today', '7d', '30d'] as const).map((value) => (
                 <button
                   key={value}
                   type="button"
                   aria-pressed={period === value}
                   onClick={() => setPeriod(value)}
-                  className={`min-h-10 rounded-lg px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${period === value ? 'bg-white text-zinc-950' : 'text-muted-foreground hover:text-foreground'}`}
+                  className={`min-h-10 rounded-lg px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${period === value ? 'bg-[#36E6A0] text-[#101010]' : 'text-muted-foreground hover:text-foreground'}`}
                 >
                   {value === 'today'
                     ? t('posOverviewPage.today')
@@ -991,7 +991,7 @@ export default function SalesOverviewPage() {
                       className="min-w-0 text-center"
                       title={`${day.label}: ${money(day.revenue, locale)}`}
                     >
-                      <div className="flex h-28 items-end justify-center rounded-md bg-white/[0.025] px-0.5">
+                      <div className="flex h-28 items-end justify-center rounded-md bg-[#202020] px-0.5">
                         <div
                           className="w-full max-w-5 rounded-t-sm bg-primary/80"
                           style={{

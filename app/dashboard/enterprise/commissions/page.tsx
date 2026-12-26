@@ -222,7 +222,7 @@ function MetricCard({
     purple: 'border-violet-300/15 bg-violet-300/[0.08] text-violet-200',
   };
   return (
-    <Card className="min-w-0 overflow-hidden rounded-2xl border-white/[0.08] bg-zinc-950/55">
+    <Card className="min-w-0 overflow-hidden rounded-2xl border-white/[0.08] bg-[#191919]">
       <CardContent className="p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -240,7 +240,7 @@ function MetricCard({
             <Icon className="size-4" aria-hidden="true" />
           </span>
         </div>
-        <p className="mt-3 text-[11px] text-zinc-500">{note}</p>
+        <p className="mt-3 text-[11px] text-zinc-400">{note}</p>
       </CardContent>
     </Card>
   );
@@ -255,7 +255,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 const fieldClass =
-  'h-10 w-full rounded-xl border border-white/10 bg-zinc-900/90 px-3 text-sm text-zinc-100 outline-none transition focus:border-emerald-300/40 focus:ring-2 focus:ring-emerald-300/15';
+  'h-10 w-full rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-zinc-100 outline-none transition focus:border-emerald-300/40 focus:ring-2 focus:ring-emerald-300/15';
 const emptyRule: RuleForm = {
   name: '',
   locationId: '',
@@ -625,20 +625,20 @@ export default function EnterpriseCommissionsPage() {
   if (featureLoading || (allowed && loading && metrics === EMPTY_METRICS)) {
     return (
       <div className="dashboard-page mx-auto w-full max-w-[1500px] space-y-4 px-3 py-5 sm:px-5 lg:px-7">
-        <Skeleton className="h-10 w-64 bg-white/10" />
+        <Skeleton className="h-10 w-64 bg-[#292929]" />
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-32 rounded-2xl bg-white/[0.05]" />
+            <Skeleton key={i} className="h-32 rounded-2xl bg-[#202020]" />
           ))}
         </div>
-        <Skeleton className="h-80 rounded-2xl bg-white/[0.05]" />
+        <Skeleton className="h-80 rounded-2xl bg-[#202020]" />
       </div>
     );
   }
   if (!allowed) {
     return (
       <div className="dashboard-page mx-auto flex min-h-[50vh] max-w-3xl items-center px-4 py-8">
-        <Card className="w-full rounded-2xl border-white/10 bg-zinc-950/60">
+        <Card className="w-full rounded-2xl border-white/10 bg-[#191919]">
           <CardContent className="space-y-3 p-6">
             <ShieldCheck className="size-7 text-emerald-200" />
             <h1 className="text-lg font-semibold text-white">
@@ -692,7 +692,7 @@ export default function EnterpriseCommissionsPage() {
                   : {}),
               }).toString()
             }
-            className="inline-flex h-9 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-xs font-medium text-zinc-300 transition hover:bg-white/[0.07]"
+            className="inline-flex h-9 items-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-xs font-medium text-zinc-300 transition hover:bg-[#292929]"
           >
             <Download className="size-3.5" />{' '}
             {text('Exportar CSV', 'Export CSV')}
@@ -703,7 +703,7 @@ export default function EnterpriseCommissionsPage() {
             size="sm"
             onClick={() => void load()}
             disabled={loading}
-            className="h-9 border-white/10 bg-white/[0.03] text-zinc-300 hover:bg-white/[0.07] hover:text-white"
+            className="h-9 border-white/10 bg-[#202020] text-zinc-300 hover:bg-[#292929] hover:text-white"
           >
             <RefreshCw
               className={cn('mr-2 size-3.5', loading && 'animate-spin')}
@@ -729,7 +729,7 @@ export default function EnterpriseCommissionsPage() {
         </div>
       ) : null}
 
-      <Card className="rounded-2xl border-white/[0.08] bg-zinc-950/55">
+      <Card className="rounded-2xl border-white/[0.08] bg-[#191919]">
         <CardContent className="flex flex-wrap items-end gap-3 p-4 sm:p-5">
           <Field label={text('De', 'From')}>
             <Input
@@ -785,7 +785,7 @@ export default function EnterpriseCommissionsPage() {
               ))}
             </select>
           </Field>
-          <span className="pb-2 text-[11px] text-zinc-500">
+          <span className="pb-2 text-[11px] text-zinc-400">
             {text(
               'Valores derivados de vendas POS concluídas, descontos e ajustes.',
               'Values derived from completed POS sales, discounts and adjustments.',
@@ -811,7 +811,7 @@ export default function EnterpriseCommissionsPage() {
               'inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm transition',
               tab === id
                 ? 'bg-emerald-300/10 text-emerald-200'
-                : 'text-zinc-500 hover:bg-white/[0.04] hover:text-zinc-200',
+                : 'text-zinc-400 hover:bg-[#202020] hover:text-zinc-200',
             )}
           >
             <Icon className="size-4" />
@@ -898,7 +898,7 @@ export default function EnterpriseCommissionsPage() {
           </div>
 
           <div className="grid gap-4 xl:grid-cols-[1.4fr_1fr]">
-            <Card className="min-w-0 rounded-2xl border-white/[0.08] bg-zinc-950/55">
+            <Card className="min-w-0 rounded-2xl border-white/[0.08] bg-[#191919]">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm text-white">
                   {text(
@@ -906,7 +906,7 @@ export default function EnterpriseCommissionsPage() {
                     'Monthly commission trend',
                   )}
                 </CardTitle>
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-zinc-400">
                   {text(
                     'Inclui ajustes de devoluções e reversões.',
                     'Includes refund and reversal adjustments.',
@@ -928,10 +928,10 @@ export default function EnterpriseCommissionsPage() {
                         key={item.month}
                         className="grid grid-cols-[76px_1fr_90px] items-center gap-3"
                       >
-                        <span className="text-xs text-zinc-500 tabular-nums">
+                        <span className="text-xs text-zinc-400 tabular-nums">
                           {item.month}
                         </span>
-                        <div className="h-2.5 overflow-hidden rounded-full bg-white/[0.06]">
+                        <div className="h-2.5 overflow-hidden rounded-full bg-[#292929]">
                           <div
                             className="h-full rounded-full bg-emerald-300/80"
                             style={{ width: width + '%' }}
@@ -944,7 +944,7 @@ export default function EnterpriseCommissionsPage() {
                     );
                   })
                 ) : (
-                  <p className="py-10 text-center text-sm text-zinc-500">
+                  <p className="py-10 text-center text-sm text-zinc-400">
                     {text(
                       'Sem movimentos no período selecionado.',
                       'No movements in the selected period.',
@@ -954,7 +954,7 @@ export default function EnterpriseCommissionsPage() {
               </CardContent>
             </Card>
 
-            <Card className="min-w-0 rounded-2xl border-white/[0.08] bg-zinc-950/55">
+            <Card className="min-w-0 rounded-2xl border-white/[0.08] bg-[#191919]">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm text-white">
                   {text(
@@ -970,7 +970,7 @@ export default function EnterpriseCommissionsPage() {
                     className="flex items-center justify-between gap-3 border-b border-white/[0.05] pb-3 last:border-0"
                   >
                     <div className="flex min-w-0 items-center gap-2">
-                      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.05] text-zinc-400">
+                      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#202020] text-zinc-400">
                         <Users className="size-4" />
                       </span>
                       <span className="truncate text-sm text-zinc-200">
@@ -983,7 +983,7 @@ export default function EnterpriseCommissionsPage() {
                   </div>
                 ))}
                 {!metrics.professionals.length ? (
-                  <p className="py-8 text-center text-sm text-zinc-500">
+                  <p className="py-8 text-center text-sm text-zinc-400">
                     {text(
                       'Ainda não existem comissões atribuídas.',
                       'No commissions have been assigned yet.',
@@ -994,7 +994,7 @@ export default function EnterpriseCommissionsPage() {
             </Card>
           </div>
 
-          <Card className="rounded-2xl border-white/[0.08] bg-zinc-950/55">
+          <Card className="rounded-2xl border-white/[0.08] bg-[#191919]">
             <CardHeader className="pb-2">
               <CardTitle className="text-sm text-white">
                 {text('Comissões por localização', 'Commissions by location')}
@@ -1004,22 +1004,22 @@ export default function EnterpriseCommissionsPage() {
               {metrics.locations.map((location) => (
                 <div
                   key={location.locationId}
-                  className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4"
+                  className="rounded-xl border border-white/[0.07] bg-[#191919] p-4"
                 >
-                  <p className="truncate text-xs text-zinc-500">
+                  <p className="truncate text-xs text-zinc-400">
                     {location.name}
                   </p>
                   <p className="mt-2 text-lg font-semibold text-white tabular-nums">
                     {money(location.commissionAmount, locale)}
                   </p>
-                  <p className="mt-1 text-[11px] text-zinc-500">
+                  <p className="mt-1 text-[11px] text-zinc-400">
                     {text('Receita líquida', 'Net revenue')}:{' '}
                     {money(location.netRevenue, locale)}
                   </p>
                 </div>
               ))}
               {!metrics.locations.length ? (
-                <p className="py-6 text-sm text-zinc-500">
+                <p className="py-6 text-sm text-zinc-400">
                   {text(
                     'Sem localizações com movimentos neste período.',
                     'No location movements in this period.',
@@ -1033,14 +1033,14 @@ export default function EnterpriseCommissionsPage() {
 
       {tab === 'rules' ? (
         <div className="grid gap-4 xl:grid-cols-[minmax(300px,0.8fr)_minmax(0,1.2fr)]">
-          <Card className="rounded-2xl border-white/[0.08] bg-zinc-950/55">
+          <Card className="rounded-2xl border-white/[0.08] bg-[#191919]">
             <CardHeader>
               <CardTitle className="text-sm text-white">
                 {editingRuleId
                   ? text('Editar regra', 'Edit rule')
                   : text('Nova regra de comissão', 'New commission rule')}
               </CardTitle>
-              <p className="text-xs leading-5 text-zinc-500">
+              <p className="text-xs leading-5 text-zinc-400">
                 {text(
                   'Regras específicas prevalecem conforme a prioridade e o nível de detalhe. As vendas anteriores mantêm sempre o snapshot original.',
                   'Specific rules resolve by priority and scope. Previous sales always keep their original snapshot.',
@@ -1290,12 +1290,12 @@ export default function EnterpriseCommissionsPage() {
             </CardContent>
           </Card>
 
-          <Card className="min-w-0 rounded-2xl border-white/[0.08] bg-zinc-950/55">
+          <Card className="min-w-0 rounded-2xl border-white/[0.08] bg-[#191919]">
             <CardHeader>
               <CardTitle className="text-sm text-white">
                 {text('Regras configuradas', 'Configured rules')}
               </CardTitle>
-              <p className="text-xs text-zinc-500">
+              <p className="text-xs text-zinc-400">
                 {text(
                   'Maior prioridade primeiro. Regras inativas ficam guardadas para auditoria.',
                   'Highest priority first. Disabled rules remain stored for audit.',
@@ -1306,7 +1306,7 @@ export default function EnterpriseCommissionsPage() {
               {rules.map((rule) => (
                 <div
                   key={rule.id}
-                  className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4"
+                  className="rounded-xl border border-white/[0.07] bg-[#191919] p-4"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
@@ -1317,7 +1317,7 @@ export default function EnterpriseCommissionsPage() {
                             'rounded-full border px-2 py-0.5 text-[10px]',
                             rule.active
                               ? 'border-emerald-300/20 bg-emerald-300/10 text-emerald-200'
-                              : 'border-white/10 bg-white/[0.04] text-zinc-500',
+                              : 'border-white/10 bg-[#202020] text-zinc-400',
                           )}
                         >
                           {rule.active
@@ -1325,7 +1325,7 @@ export default function EnterpriseCommissionsPage() {
                             : text('Inativa', 'Inactive')}
                         </span>
                       </div>
-                      <p className="mt-1 text-xs text-zinc-500">
+                      <p className="mt-1 text-xs text-zinc-400">
                         {rule.locations?.name ??
                           text('Todas as localizações', 'All locations')}{' '}
                         ·{' '}
@@ -1351,7 +1351,7 @@ export default function EnterpriseCommissionsPage() {
                               text('Todos os produtos', 'All products'))}{' '}
                         · {text('Prioridade', 'Priority')} {rule.priority}
                       </p>
-                      <p className="mt-1 text-[10px] text-zinc-600">
+                      <p className="mt-1 text-[10px] text-zinc-400">
                         {text('Vigente desde', 'Effective from')}{' '}
                         {formatDate(rule.effective_from, locale)}
                         {rule.effective_until
@@ -1389,7 +1389,7 @@ export default function EnterpriseCommissionsPage() {
                 </div>
               ))}
               {!rules.length ? (
-                <p className="py-10 text-center text-sm text-zinc-500">
+                <p className="py-10 text-center text-sm text-zinc-400">
                   {text(
                     'Ainda não existem regras personalizadas. Será usada a comissão base do profissional.',
                     'There are no custom rules yet. The professional default commission will be used.',
@@ -1403,12 +1403,12 @@ export default function EnterpriseCommissionsPage() {
 
       {tab === 'periods' ? (
         <div className="grid gap-4 xl:grid-cols-[minmax(280px,0.7fr)_minmax(0,1.3fr)]">
-          <Card className="rounded-2xl border-white/[0.08] bg-zinc-950/55">
+          <Card className="rounded-2xl border-white/[0.08] bg-[#191919]">
             <CardHeader>
               <CardTitle className="text-sm text-white">
                 {text('Criar apuramento', 'Create settlement')}
               </CardTitle>
-              <p className="text-xs leading-5 text-zinc-500">
+              <p className="text-xs leading-5 text-zinc-400">
                 {text(
                   'Agrupa comissões e ajustes pendentes num período. Depois de criado, podes aprovar e registar o pagamento.',
                   'Groups pending commissions and adjustments into a period. After creation, approve and record payment.',
@@ -1506,7 +1506,7 @@ export default function EnterpriseCommissionsPage() {
               </form>
             </CardContent>
           </Card>
-          <Card className="min-w-0 rounded-2xl border-white/[0.08] bg-zinc-950/55">
+          <Card className="min-w-0 rounded-2xl border-white/[0.08] bg-[#191919]">
             <CardHeader>
               <CardTitle className="text-sm text-white">
                 {text('Histórico de apuramentos', 'Settlement history')}
@@ -1516,7 +1516,7 @@ export default function EnterpriseCommissionsPage() {
               {periods.map((period) => (
                 <div
                   key={period.id}
-                  className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4"
+                  className="rounded-xl border border-white/[0.07] bg-[#191919] p-4"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
@@ -1524,7 +1524,7 @@ export default function EnterpriseCommissionsPage() {
                         {formatDate(period.period_start, locale)} —{' '}
                         {formatDate(period.period_end, locale)}
                       </p>
-                      <p className="mt-1 text-xs text-zinc-500">
+                      <p className="mt-1 text-xs text-zinc-400">
                         {period.locations?.name ??
                           text('Todas as localizações', 'All locations')}{' '}
                         ·{' '}
@@ -1534,7 +1534,7 @@ export default function EnterpriseCommissionsPage() {
                       <p className="mt-2 text-lg font-semibold text-white tabular-nums">
                         {money(period.commission_total, locale)}
                       </p>
-                      <p className="text-[11px] text-zinc-500">
+                      <p className="text-[11px] text-zinc-400">
                         {text(
                           'Receita após comissão',
                           'Revenue after commission',
@@ -1578,7 +1578,7 @@ export default function EnterpriseCommissionsPage() {
                 </div>
               ))}
               {!periods.length ? (
-                <p className="py-10 text-center text-sm text-zinc-500">
+                <p className="py-10 text-center text-sm text-zinc-400">
                   {text(
                     'Ainda não existem apuramentos.',
                     'No settlements yet.',
@@ -1592,12 +1592,12 @@ export default function EnterpriseCommissionsPage() {
 
       {tab === 'history' ? (
         <div className="space-y-4">
-          <Card className="rounded-2xl border-white/[0.08] bg-zinc-950/55">
+          <Card className="rounded-2xl border-white/[0.08] bg-[#191919]">
             <CardHeader>
               <CardTitle className="text-sm text-white">
                 {text('Comissões geradas', 'Generated commissions')}
               </CardTitle>
-              <p className="text-xs text-zinc-500">
+              <p className="text-xs text-zinc-400">
                 {text(
                   'Cada linha corresponde a um artigo vendido no POS, com a regra e os valores guardados no momento da venda.',
                   'Each row represents a POS sale item, with the rule and values saved at the time of sale.',
@@ -1606,7 +1606,7 @@ export default function EnterpriseCommissionsPage() {
             </CardHeader>
             <CardContent className="overflow-x-auto">
               <table className="w-full min-w-[760px] text-left text-xs">
-                <thead className="text-zinc-500">
+                <thead className="text-zinc-400">
                   <tr className="border-b border-white/[0.08]">
                     <th className="pb-3 pr-3 font-medium">
                       {text('Data', 'Date')}
@@ -1650,7 +1650,7 @@ export default function EnterpriseCommissionsPage() {
                         <p className="truncate text-zinc-200">
                           {item.pos_transaction_items?.description ?? 'POS'}
                         </p>
-                        <p className="mt-1 truncate text-[10px] text-zinc-500">
+                        <p className="mt-1 truncate text-[10px] text-zinc-400">
                           {String(
                             item.rule_snapshot?.ruleName ??
                               text(
@@ -1688,7 +1688,7 @@ export default function EnterpriseCommissionsPage() {
                 </tbody>
               </table>
               {!commissions.length ? (
-                <p className="py-10 text-center text-sm text-zinc-500">
+                <p className="py-10 text-center text-sm text-zinc-400">
                   {text(
                     'Não existem comissões para este período.',
                     'There are no commissions in this period.',
@@ -1698,7 +1698,7 @@ export default function EnterpriseCommissionsPage() {
             </CardContent>
           </Card>
 
-          <Card className="rounded-2xl border-white/[0.08] bg-zinc-950/55">
+          <Card className="rounded-2xl border-white/[0.08] bg-[#191919]">
             <CardHeader>
               <CardTitle className="text-sm text-white">
                 {text('Ajustes e devoluções', 'Adjustments and refunds')}
@@ -1714,7 +1714,7 @@ export default function EnterpriseCommissionsPage() {
                     <p className="text-sm text-zinc-200">
                       {item.professionals?.name ?? '—'} · {item.reason}
                     </p>
-                    <p className="mt-1 text-[11px] text-zinc-500">
+                    <p className="mt-1 text-[11px] text-zinc-400">
                       {formatDate(item.created_at, locale)} ·{' '}
                       {item.locations?.name ??
                         text('Sem localização', 'No location')}{' '}
@@ -1744,7 +1744,7 @@ export default function EnterpriseCommissionsPage() {
                 </div>
               ))}
               {!adjustments.length ? (
-                <p className="py-8 text-sm text-zinc-500">
+                <p className="py-8 text-sm text-zinc-400">
                   {text(
                     'Sem ajustes no período.',
                     'No adjustments in this period.',
@@ -1754,12 +1754,12 @@ export default function EnterpriseCommissionsPage() {
             </CardContent>
           </Card>
 
-          <Card className="rounded-2xl border-white/[0.08] bg-zinc-950/55">
+          <Card className="rounded-2xl border-white/[0.08] bg-[#191919]">
             <CardHeader>
               <CardTitle className="text-sm text-white">
                 {text('Auditoria financeira', 'Financial audit')}
               </CardTitle>
-              <p className="text-xs text-zinc-500">
+              <p className="text-xs text-zinc-400">
                 {text(
                   'Registo de alterações a regras, comissões, ajustes e apuramentos. Os dados são preservados para consulta.',
                   'Recorded changes to rules, commissions, adjustments and settlements. Events are retained for review.',
@@ -1770,7 +1770,7 @@ export default function EnterpriseCommissionsPage() {
               {auditEvents.map((event) => (
                 <div
                   key={event.id}
-                  className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3"
+                  className="rounded-xl border border-white/[0.07] bg-[#191919] p-3"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -1778,13 +1778,13 @@ export default function EnterpriseCommissionsPage() {
                         {event.entity_type.replaceAll('_', ' ')} ·{' '}
                         {event.action}
                       </p>
-                      <p className="mt-1 text-[11px] text-zinc-500">
+                      <p className="mt-1 text-[11px] text-zinc-400">
                         {formatDate(event.created_at, locale)} ·{' '}
                         {text('Responsável', 'Actor')}{' '}
                         {event.actor_id ? event.actor_id.slice(0, 8) : 'system'}
                       </p>
                     </div>
-                    <span className="shrink-0 rounded-lg border border-white/10 px-2 py-1 text-[10px] text-zinc-500">
+                    <span className="shrink-0 rounded-lg border border-white/10 px-2 py-1 text-[10px] text-zinc-400">
                       {event.entity_id.slice(0, 8)}
                     </span>
                   </div>
@@ -1799,7 +1799,7 @@ export default function EnterpriseCommissionsPage() {
                       <div className="mt-2 grid gap-2 md:grid-cols-2">
                         {event.before_data ? (
                           <div className="min-w-0 rounded-lg bg-black/20 p-2">
-                            <p className="mb-1 text-[10px] font-medium uppercase tracking-wide text-zinc-500">
+                            <p className="mb-1 text-[10px] font-medium uppercase tracking-wide text-zinc-400">
                               {text('Antes', 'Before')}
                             </p>
                             <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all text-[10px] leading-5 text-zinc-400">
@@ -1809,7 +1809,7 @@ export default function EnterpriseCommissionsPage() {
                         ) : null}
                         {event.after_data ? (
                           <div className="min-w-0 rounded-lg bg-black/20 p-2">
-                            <p className="mb-1 text-[10px] font-medium uppercase tracking-wide text-zinc-500">
+                            <p className="mb-1 text-[10px] font-medium uppercase tracking-wide text-zinc-400">
                               {text('Depois', 'After')}
                             </p>
                             <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all text-[10px] leading-5 text-zinc-400">
@@ -1823,7 +1823,7 @@ export default function EnterpriseCommissionsPage() {
                 </div>
               ))}
               {!auditEvents.length ? (
-                <p className="py-8 text-sm text-zinc-500">
+                <p className="py-8 text-sm text-zinc-400">
                   {text(
                     'Ainda não existem alterações registadas neste período.',
                     'No recorded changes in this period yet.',
@@ -1833,7 +1833,7 @@ export default function EnterpriseCommissionsPage() {
             </CardContent>
           </Card>
 
-          <Card className="rounded-2xl border-white/[0.08] bg-zinc-950/55">
+          <Card className="rounded-2xl border-white/[0.08] bg-[#191919]">
             <CardHeader>
               <CardTitle className="text-sm text-white">
                 {text(
@@ -1841,7 +1841,7 @@ export default function EnterpriseCommissionsPage() {
                   'Record an authorised adjustment',
                 )}
               </CardTitle>
-              <p className="text-xs text-zinc-500">
+              <p className="text-xs text-zinc-400">
                 {text(
                   'Usa valores positivos para créditos e negativos para deduções. O ajuste começa pendente e entra no próximo apuramento.',
                   'Use positive values for credits and negative values for deductions. Adjustments start pending and are included in the next settlement.',

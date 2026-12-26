@@ -648,13 +648,13 @@ export default function MarketplaceProductsPage() {
 
   if (accessLoading || loading)
     return (
-      <div className="min-h-screen bg-zinc-950 p-6 text-zinc-100">
+      <div className="min-h-screen bg-[#101010] p-6 text-zinc-100">
         <div className="mx-auto max-w-6xl animate-pulse space-y-4">
-          <div className="h-20 rounded-2xl bg-white/5" />
-          <div className="h-28 rounded-2xl bg-white/5" />
+          <div className="h-20 rounded-2xl bg-[#202020]" />
+          <div className="h-28 rounded-2xl bg-[#202020]" />
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, index) => (
-              <div key={index} className="h-72 rounded-3xl bg-white/5" />
+              <div key={index} className="h-72 rounded-3xl bg-[#202020]" />
             ))}
           </div>
         </div>
@@ -662,8 +662,8 @@ export default function MarketplaceProductsPage() {
     );
   if (!allowed)
     return (
-      <div className="min-h-screen bg-zinc-950 p-6 text-zinc-100">
-        <div className="mx-auto max-w-xl rounded-3xl border border-white/10 bg-white/[0.03] p-10 text-center">
+      <div className="min-h-screen bg-[#101010] p-6 text-zinc-100">
+        <div className="mx-auto max-w-xl rounded-3xl border border-white/10 bg-[#202020] p-10 text-center">
           <Package className="mx-auto size-8 text-emerald-300" />
           <h1 className="mt-4 text-2xl font-semibold">
             {localizedText(
@@ -672,7 +672,7 @@ export default function MarketplaceProductsPage() {
               'Products and sales',
             )}
           </h1>
-          <p className="mt-2 text-sm text-zinc-500">
+          <p className="mt-2 text-sm text-zinc-400">
             {localizedText(
               activeLocale,
               'Esta área faz parte do módulo de vendas.',
@@ -707,7 +707,7 @@ export default function MarketplaceProductsPage() {
           <div>
             <Link
               href="/dashboard/pos"
-              className="inline-flex min-h-10 items-center gap-2 text-sm text-zinc-500 hover:text-white"
+              className="inline-flex min-h-10 items-center gap-2 text-sm text-zinc-400 hover:text-white"
             >
               ←{' '}
               {localizedText(
@@ -729,7 +729,7 @@ export default function MarketplaceProductsPage() {
                 </h1>
               </div>
             </div>
-            <p className="mt-2 max-w-2xl text-sm text-zinc-500">
+            <p className="mt-2 max-w-2xl text-sm text-zinc-400">
               {localizedText(
                 activeLocale,
                 'Uma única fonte de verdade para o POS, stock e catálogo online.',
@@ -746,7 +746,7 @@ export default function MarketplaceProductsPage() {
                   onChange={(event) =>
                     setSelectedLocationId(event.target.value)
                   }
-                  className="min-h-11 rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white"
+                  className="min-h-11 rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-white"
                 >
                   <option value="">
                     {localizedText(
@@ -774,7 +774,7 @@ export default function MarketplaceProductsPage() {
             </Button>
             <Button
               onClick={startCreate}
-              className="min-h-11 bg-zinc-50 text-zinc-950 hover:bg-white"
+              className="min-h-11 bg-[#36E6A0] text-[#101010] hover:bg-[#9AF2C7]"
             >
               <Plus className="mr-2 size-4" />
               Novo produto
@@ -838,12 +838,12 @@ export default function MarketplaceProductsPage() {
         </div>
 
         <Card
-          className={`overflow-hidden border ${salesMode === 'physical_and_online' ? 'border-emerald-400/20 bg-emerald-400/[0.035]' : 'border-white/10 bg-white/[0.02]'}`}
+          className={`overflow-hidden border ${salesMode === 'physical_and_online' ? 'border-emerald-400/20 bg-emerald-400/[0.035]' : 'border-white/10 bg-[#191919]'}`}
         >
           <CardContent className="p-5 sm:p-6">
             <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex gap-4">
-                <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03]">
+                <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-[#202020]">
                   {salesMode === 'physical_and_online' ? (
                     <Truck className="size-5 text-emerald-300" />
                   ) : (
@@ -851,13 +851,13 @@ export default function MarketplaceProductsPage() {
                   )}
                 </div>
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-500">
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-400">
                     Canal de vendas
                   </p>
                   <h2 className="mt-1 text-base font-semibold">
                     Onde queres vender os teus produtos?
                   </h2>
-                  <p className="mt-1 max-w-2xl text-sm leading-6 text-zinc-500">
+                  <p className="mt-1 max-w-2xl text-sm leading-6 text-zinc-400">
                     Vendas físicas usam o POS. Ao ativares vendas online, os
                     produtos publicados aparecem no marketplace e os clientes
                     podem criar encomendas. A Silentra não trata de
@@ -895,11 +895,11 @@ export default function MarketplaceProductsPage() {
           </CardContent>
         </Card>
 
-        <Card className="border-white/10 bg-white/[0.02]">
+        <Card className="border-white/10 bg-[#191919]">
           <CardContent className="p-3 sm:p-4">
             <div className="grid gap-3 lg:grid-cols-[1fr_auto_auto]">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
                 <Input
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
@@ -908,7 +908,7 @@ export default function MarketplaceProductsPage() {
                     'Pesquisar nome, descrição ou SKU',
                     'Search name, description or SKU',
                   )}
-                  className="min-h-11 border-white/10 bg-white/[0.03] pl-9"
+                  className="min-h-11 border-white/10 bg-[#202020] pl-9"
                   aria-label={localizedText(
                     activeLocale,
                     'Pesquisar produtos',
@@ -924,7 +924,7 @@ export default function MarketplaceProductsPage() {
                   'Filtrar por categoria',
                   'Filter by category',
                 )}
-                className="min-h-11 rounded-xl border border-white/10 bg-zinc-950 px-3 text-sm"
+                className="min-h-11 rounded-xl border border-white/10 bg-[#101010] px-3 text-sm"
               >
                 <option value="all">
                   {localizedText(
@@ -947,7 +947,7 @@ export default function MarketplaceProductsPage() {
                   'Filtrar por publicação',
                   'Filter by publication',
                 )}
-                className="min-h-11 rounded-xl border border-white/10 bg-zinc-950 px-3 text-sm"
+                className="min-h-11 rounded-xl border border-white/10 bg-[#101010] px-3 text-sm"
               >
                 <option value="all">
                   {localizedText(
@@ -976,7 +976,7 @@ export default function MarketplaceProductsPage() {
         </Card>
 
         {locations.length > 0 ? (
-          <Card className="border-white/10 bg-white/[0.02]">
+          <Card className="border-white/10 bg-[#191919]">
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base">
                 <History className="size-4 text-zinc-400" />
@@ -986,7 +986,7 @@ export default function MarketplaceProductsPage() {
                   'Stock adjustment history',
                 )}
               </CardTitle>
-              <p className="text-xs text-zinc-500">
+              <p className="text-xs text-zinc-400">
                 {localizedText(
                   activeLocale,
                   'Registos imutáveis de reposições, perdas e correções por localização.',
@@ -997,7 +997,7 @@ export default function MarketplaceProductsPage() {
             <CardContent>
               {stockAdjustmentsLoading ? (
                 <p
-                  className="py-6 text-center text-sm text-zinc-500"
+                  className="py-6 text-center text-sm text-zinc-400"
                   role="status"
                   aria-live="polite"
                 >
@@ -1008,7 +1008,7 @@ export default function MarketplaceProductsPage() {
                   )}
                 </p>
               ) : stockAdjustments.length === 0 ? (
-                <p className="py-6 text-center text-sm text-zinc-500">
+                <p className="py-6 text-center text-sm text-zinc-400">
                   {localizedText(
                     activeLocale,
                     'Ainda não existem ajustes registados nesta seleção.',
@@ -1020,7 +1020,7 @@ export default function MarketplaceProductsPage() {
                   {stockAdjustments.slice(0, 12).map((adjustment) => (
                     <article
                       key={adjustment.id}
-                      className="grid gap-2 rounded-xl border border-white/[0.06] bg-white/[0.015] p-3 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto] sm:items-center"
+                      className="grid gap-2 rounded-xl border border-white/[0.06] bg-[#151515] p-3 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto] sm:items-center"
                     >
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium text-zinc-200">
@@ -1031,7 +1031,7 @@ export default function MarketplaceProductsPage() {
                               'Removed product',
                             )}
                         </p>
-                        <p className="mt-0.5 truncate text-xs text-zinc-500">
+                        <p className="mt-0.5 truncate text-xs text-zinc-400">
                           {adjustment.location?.name ||
                             locations.find(
                               (location) =>
@@ -1041,7 +1041,7 @@ export default function MarketplaceProductsPage() {
                           · {adjustment.reason}
                         </p>
                       </div>
-                      <p className="text-xs tabular-nums text-zinc-500">
+                      <p className="text-xs tabular-nums text-zinc-400">
                         {Number(adjustment.previous_stock).toLocaleString(
                           activeLocale === 'pt' ? 'pt-PT' : 'en-GB',
                           { maximumFractionDigits: 3 },
@@ -1062,7 +1062,7 @@ export default function MarketplaceProductsPage() {
                             activeLocale === 'pt' ? 'pt-PT' : 'en-GB',
                           )}
                         </p>
-                        <p className="text-[10px] text-zinc-600">
+                        <p className="text-[10px] text-zinc-400">
                           {new Date(adjustment.created_at).toLocaleString(
                             activeLocale === 'pt' ? 'pt-PT' : 'en-GB',
                           )}
@@ -1086,7 +1086,7 @@ export default function MarketplaceProductsPage() {
             }
           }}
         >
-          <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto border-white/10 bg-zinc-950 p-3 text-zinc-100 sm:max-w-4xl sm:p-5">
+          <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto border-white/10 bg-[#101010] p-3 text-zinc-100 sm:max-w-4xl sm:p-5">
             <DialogHeader className="sr-only">
               <DialogTitle>
                 {editing
@@ -1113,7 +1113,7 @@ export default function MarketplaceProductsPage() {
                           'New product',
                         )}
                   </CardTitle>
-                  <p className="text-sm text-zinc-500">
+                  <p className="text-sm text-zinc-400">
                     {localizedText(
                       activeLocale,
                       'Preenche a informação pública, preço, imagem e stock. O mesmo stock é usado no POS e no marketplace.',
@@ -1139,7 +1139,7 @@ export default function MarketplaceProductsPage() {
                             setForm({ ...form, locationId: event.target.value })
                           }
                           disabled={Boolean(editing?.location_id)}
-                          className="min-h-11 rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white disabled:opacity-70"
+                          className="min-h-11 rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-white disabled:opacity-70"
                         >
                           <option value="">
                             {localizedText(
@@ -1155,7 +1155,7 @@ export default function MarketplaceProductsPage() {
                           ))}
                         </select>
                         {editing?.location_id ? (
-                          <span className="text-xs text-zinc-500">
+                          <span className="text-xs text-zinc-400">
                             {localizedText(
                               activeLocale,
                               'A localização não pode ser alterada numa edição. Transfere o stock entre localizações.',
@@ -1191,7 +1191,7 @@ export default function MarketplaceProductsPage() {
                         onChange={(event) =>
                           setForm({ ...form, description: event.target.value })
                         }
-                        className="min-h-24 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm text-white outline-none focus:border-emerald-400/40"
+                        className="min-h-24 rounded-xl border border-white/10 bg-[#202020] p-3 text-sm text-white outline-none focus:border-emerald-400/40"
                         placeholder={localizedText(
                           activeLocale,
                           'Descrição curta e útil para o cliente.',
@@ -1414,7 +1414,7 @@ export default function MarketplaceProductsPage() {
                               )}
                               <FeaturePlanBadge minimumPlan="enterprise" />
                             </strong>
-                            <span className="mt-1 block text-xs leading-5 text-zinc-500">
+                            <span className="mt-1 block text-xs leading-5 text-zinc-400">
                               {boostHint}
                             </span>
                           </span>
@@ -1460,7 +1460,7 @@ export default function MarketplaceProductsPage() {
               <h2 className="text-base font-semibold">
                 {localizedText(activeLocale, 'Catálogo', 'Catalogue')}
               </h2>
-              <p className="text-xs text-zinc-500">
+              <p className="text-xs text-zinc-400">
                 {filtered.length}{' '}
                 {localizedText(activeLocale, 'produto', 'product')}
                 {filtered.length === 1
@@ -1477,7 +1477,7 @@ export default function MarketplaceProductsPage() {
             </div>
           </div>
           {filtered.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-white/10 p-12 text-center text-sm text-zinc-500">
+            <div className="rounded-3xl border border-dashed border-white/10 p-12 text-center text-sm text-zinc-400">
               {localizedText(
                 activeLocale,
                 'Não encontrámos produtos. Experimenta limpar os filtros ou criar um novo.',
@@ -1489,9 +1489,9 @@ export default function MarketplaceProductsPage() {
               {filtered.map((product) => (
                 <article
                   key={product.id}
-                  className="overflow-hidden rounded-3xl border border-white/10 bg-white/[0.025]"
+                  className="overflow-hidden rounded-3xl border border-white/10 bg-[#191919]"
                 >
-                  <div className="relative aspect-[4/3] bg-white/[0.03]">
+                  <div className="relative aspect-[4/3] bg-[#202020]">
                     {product.image_url ? (
                       <div
                         className="absolute inset-0 bg-cover bg-center"
@@ -1500,18 +1500,18 @@ export default function MarketplaceProductsPage() {
                         aria-label={product.name}
                       />
                     ) : (
-                      <div className="absolute inset-0 flex items-center justify-center text-zinc-700">
+                      <div className="absolute inset-0 flex items-center justify-center text-zinc-400">
                         <ImageIcon className="size-10" />
                       </div>
                     )}
                     <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
                       {product.marketplace_visible && (
-                        <span className="rounded-full border border-emerald-400/20 bg-zinc-950/80 px-2 py-1 text-[10px] font-semibold text-emerald-300">
+                        <span className="rounded-full border border-emerald-400/20 bg-[#101010]/80 px-2 py-1 text-[10px] font-semibold text-emerald-300">
                           Publicado
                         </span>
                       )}
                       {product.marketplace_featured && (
-                        <span className="rounded-full border border-amber-400/20 bg-zinc-950/80 px-2 py-1 text-[10px] font-semibold text-amber-200">
+                        <span className="rounded-full border border-amber-400/20 bg-[#101010]/80 px-2 py-1 text-[10px] font-semibold text-amber-200">
                           Destaque
                         </span>
                       )}
@@ -1522,7 +1522,7 @@ export default function MarketplaceProductsPage() {
                       <h3 className="font-semibold text-zinc-100">
                         {product.name}
                       </h3>
-                      <p className="mt-1 line-clamp-2 text-xs leading-5 text-zinc-500">
+                      <p className="mt-1 line-clamp-2 text-xs leading-5 text-zinc-400">
                         {product.description ||
                           localizedText(
                             activeLocale,
@@ -1539,13 +1539,13 @@ export default function MarketplaceProductsPage() {
                           </span>
                           {product.compare_at_price &&
                           product.compare_at_price > product.unit_price ? (
-                            <span className="text-xs text-zinc-600 line-through">
+                            <span className="text-xs text-zinc-400 line-through">
                               {money(product.compare_at_price, activeLocale)}
                             </span>
                           ) : null}
                         </div>
                         <p
-                          className={`mt-1 text-[11px] ${product.stock_quantity <= product.low_stock_threshold ? 'text-amber-300' : 'text-zinc-600'}`}
+                          className={`mt-1 text-[11px] ${product.stock_quantity <= product.low_stock_threshold ? 'text-amber-300' : 'text-zinc-400'}`}
                         >
                           {product.stock_quantity <= product.low_stock_threshold
                             ? localizedText(
@@ -1610,14 +1610,14 @@ function Metric({
   detail: string;
 }) {
   return (
-    <Card className="border-white/10 bg-white/[0.02]">
+    <Card className="border-white/10 bg-[#191919]">
       <CardContent className="p-4">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium text-zinc-500">{label}</span>
-          <Icon className="size-4 text-zinc-600" />
+          <span className="text-xs font-medium text-zinc-400">{label}</span>
+          <Icon className="size-4 text-zinc-400" />
         </div>
         <p className="mt-3 text-2xl font-semibold">{value}</p>
-        <p className="mt-1 text-[11px] text-zinc-600">{detail}</p>
+        <p className="mt-1 text-[11px] text-zinc-400">{detail}</p>
       </CardContent>
     </Card>
   );
@@ -1642,17 +1642,17 @@ function ModeButton({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`min-h-14 rounded-2xl border px-4 text-left transition disabled:opacity-50 ${active ? 'border-emerald-400/25 bg-emerald-400/[0.08]' : 'border-white/10 bg-white/[0.02] hover:bg-white/[0.05]'}`}
+      className={`min-h-14 rounded-2xl border px-4 text-left transition disabled:opacity-50 ${active ? 'border-emerald-400/25 bg-emerald-400/[0.08]' : 'border-white/10 bg-[#191919] hover:bg-[#202020]'}`}
     >
       <span className="flex items-center gap-3">
-        <span className="flex size-8 items-center justify-center rounded-xl bg-white/[0.05]">
+        <span className="flex size-8 items-center justify-center rounded-xl bg-[#202020]">
           <Icon
-            className={`size-4 ${active ? 'text-emerald-300' : 'text-zinc-500'}`}
+            className={`size-4 ${active ? 'text-emerald-300' : 'text-zinc-400'}`}
           />
         </span>
         <span>
           <span className="block text-xs font-semibold">{title}</span>
-          <span className="block text-[11px] text-zinc-600">{description}</span>
+          <span className="block text-[11px] text-zinc-400">{description}</span>
         </span>
         {active && <CheckCircle2 className="ml-auto size-4 text-emerald-300" />}
       </span>
@@ -1674,7 +1674,7 @@ function CheckBox({
 }) {
   return (
     <label
-      className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 text-xs ${accent ? 'border-emerald-400/15 bg-emerald-400/[0.04]' : 'border-white/10 bg-white/[0.025]'}`}
+      className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 text-xs ${accent ? 'border-emerald-400/15 bg-emerald-400/[0.04]' : 'border-white/10 bg-[#191919]'}`}
     >
       <input
         type="checkbox"

@@ -34,7 +34,7 @@ const THEME_COPY: Record<
 };
 
 const inputClass =
-  'min-h-11 rounded-xl border-white/10 bg-white/[.04] text-zinc-100 placeholder:text-zinc-400';
+  'min-h-11 rounded-xl border-white/10 bg-[#202020] text-zinc-100 placeholder:text-zinc-400';
 
 export function EnterpriseLandingPageSettingsCard({
   onDraftChange,
@@ -105,16 +105,16 @@ export function EnterpriseLandingPageSettingsCard({
   if (loading) {
     return (
       <div className="animate-pulse space-y-3">
-        <div className="h-5 w-1/3 rounded bg-white/10" />
-        <div className="h-20 rounded-2xl bg-white/[.04]" />
-        <div className="h-11 rounded-xl bg-white/[.04]" />
+        <div className="h-5 w-1/3 rounded bg-[#202020]" />
+        <div className="h-20 rounded-2xl bg-[#202020]" />
+        <div className="h-11 rounded-xl bg-[#202020]" />
       </div>
     );
   }
 
   if (loadError) {
     return (
-      <div className="flex flex-col gap-3 rounded-2xl border border-white/[.08] bg-white/[.02] p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-white/[.08] bg-[#191919] p-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-zinc-400">
           {isPt
             ? 'Não foi possível carregar as opções do site Enterprise.'
@@ -173,7 +173,7 @@ export function EnterpriseLandingPageSettingsCard({
                   'flex min-h-[76px] items-center gap-3 rounded-2xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ' +
                   (active
                     ? 'border-emerald-400/40 bg-emerald-400/[.06]'
-                    : 'border-white/[.08] bg-white/[.02] hover:bg-white/[.045]')
+                    : 'border-white/[.08] bg-[#191919] hover:bg-[#292929]')
                 }
               >
                 <span
@@ -221,7 +221,7 @@ export function EnterpriseLandingPageSettingsCard({
           })}
         </div>
 
-        <div className="flex flex-col gap-3 rounded-2xl border border-white/[.08] bg-white/[.02] p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-2xl border border-white/[.08] bg-[#191919] p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-sm font-medium text-zinc-200">
               {isPt ? 'Cor de destaque' : 'Accent colour'}
@@ -426,7 +426,7 @@ export function EnterpriseLandingPageSettingsCard({
                   'min-h-11 rounded-xl border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ' +
                   (active
                     ? 'border-emerald-400/35 bg-emerald-400/[.07] text-emerald-100'
-                    : 'border-white/10 bg-white/[.025] text-zinc-400 hover:bg-white/[.05]')
+                    : 'border-white/10 bg-[#191919] text-zinc-400 hover:bg-[#202020]')
                 }
               >
                 <span
@@ -467,7 +467,7 @@ export function EnterpriseLandingPageSettingsCard({
         </div>
         <a
           href={`mailto:support@silentra.me?subject=${encodeURIComponent(isPt ? 'Site personalizado Enterprise' : 'Enterprise bespoke website')}`}
-          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[.05] px-4 text-xs font-semibold text-zinc-100 transition-colors hover:bg-white/[.09]"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-xs font-semibold text-zinc-100 transition-colors hover:bg-[#292929]"
         >
           <Mail className="size-4" aria-hidden="true" />
           {isPt ? 'Contactar a Silentra' : 'Contact Silentra'}

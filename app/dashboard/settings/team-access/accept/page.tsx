@@ -49,7 +49,7 @@ export default function AcceptEnterpriseInvitePage() {
   }, []);
   return (
     <div className="mx-auto flex min-h-[65vh] max-w-lg items-center px-4 py-10">
-      <Card className="w-full border-white/10 bg-zinc-950/70">
+      <Card className="w-full border-white/10 bg-[#191919]">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-white">
             <ShieldCheck className="size-5 text-emerald-300" />

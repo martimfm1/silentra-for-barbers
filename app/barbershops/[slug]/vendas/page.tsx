@@ -58,9 +58,9 @@ export default async function PublicSalesPage({ params }: PageProps) {
 
   const { profile, services } = data;
   return (
-    <main className="min-h-screen bg-zinc-950 text-white">
+    <main className="min-h-screen bg-[#101010] text-white">
       <section className="relative overflow-hidden border-b border-white/10">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.14),transparent_42%)]" />
+
         <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 lg:py-20">
           <Link
             href={`/barbershops/${slug}`}
@@ -107,12 +107,12 @@ export default async function PublicSalesPage({ params }: PageProps) {
               Serviços disponíveis
             </h2>
           </div>
-          <span className="text-sm text-zinc-500">
+          <span className="text-sm text-zinc-400">
             {services.length} opções
           </span>
         </div>
         {services.length === 0 ? (
-          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-10 text-center text-zinc-500">
+          <div className="rounded-2xl border border-white/10 bg-[#191919] p-10 text-center text-zinc-400">
             Ainda não existem serviços publicados.
           </div>
         ) : (
@@ -120,7 +120,7 @@ export default async function PublicSalesPage({ params }: PageProps) {
             {services.map((service) => (
               <article
                 key={service.id}
-                className="group rounded-2xl border border-white/10 bg-white/[0.02] p-5 transition hover:-translate-y-0.5 hover:border-emerald-400/20 hover:bg-white/[0.035]"
+                className="group rounded-2xl border border-white/10 bg-[#191919] p-5 transition hover:-translate-y-0.5 hover:border-emerald-400/20 hover:bg-[#202020]"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex size-10 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-300">
@@ -138,13 +138,13 @@ export default async function PublicSalesPage({ params }: PageProps) {
                     <p className="text-2xl font-semibold">
                       {money(Number(service.price))}
                     </p>
-                    <p className="mt-1 text-xs text-zinc-500">
+                    <p className="mt-1 text-xs text-zinc-400">
                       {Number(service.duration) || 0} minutos
                     </p>
                   </div>
                   <Link
                     href={`/barbershops/${slug}`}
-                    className="inline-flex min-h-10 items-center rounded-xl border border-white/10 bg-white/[0.03] px-3 text-sm font-medium text-zinc-200 hover:bg-white/[0.07]"
+                    className="inline-flex min-h-10 items-center rounded-xl border border-white/10 bg-[#202020] px-3 text-sm font-medium text-zinc-200 transition-colors hover:bg-[#292929]"
                   >
                     Marcar
                   </Link>
@@ -166,7 +166,7 @@ export default async function PublicSalesPage({ params }: PageProps) {
           </div>
           <Link
             href={`/barbershops/${slug}`}
-            className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-5 font-semibold text-zinc-950 hover:bg-zinc-200 lg:mt-0"
+            className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#36E6A0] px-5 font-semibold text-[#101010] transition hover:bg-[#9AF2C7] lg:mt-0"
           >
             Escolher horário <ArrowRight className="ml-2 size-4" />
           </Link>

@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Script from 'next/script';
 import { cookies, headers } from 'next/headers';
-import { Geist_Mono, Source_Sans_3, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import './silentra-responsive.css';
 import './silentra-design-system.css';
@@ -35,26 +34,11 @@ const TRACKING_TOKEN_BOOTSTRAP_SCRIPT = `(()=>{try{if(window.location.pathname==
 // stored elsewhere in the browser are left untouched.
 const GLOBAL_SESSION_RESET_SCRIPT = `(()=>{const key="silentra:global-session-reset:2026-12-09";try{if(localStorage.getItem(key)==="done")return;let hadSession=false;const authKey=/^sb-.+-auth-token(?:\\.\\d+)?$/;for(let i=localStorage.length-1;i>=0;i--){const name=localStorage.key(i);if(name&&authKey.test(name)){hadSession=true;localStorage.removeItem(name)}}for(const item of document.cookie.split(";")){const name=item.trim().split("=")[0];if(/^sb-.+-auth-token(?:\\.\\d+)?$/.test(name)||/^sb-.+-auth-token-code-verifier$/.test(name)){hadSession=true;document.cookie=name+"=; Max-Age=0; Path=/; SameSite=Lax"}}localStorage.setItem(key,"done");const clearCaches=window.caches?caches.keys().then(names=>Promise.all(names.map(name=>caches.delete(name)))):Promise.resolve();Promise.resolve(clearCaches).finally(()=>{const isAuthRoute=location.pathname==="/login"||location.pathname.startsWith("/auth/")||location.pathname.startsWith("/registo");if(hadSession&&!isAuthRoute)location.replace("/login?reason=session-reset")})}catch(error){console.warn("[SILENTRA_SESSION_RESET]",error);location.replace("/login?reason=session-reset")}})();`;
 
-const jetbrainsMonoHeading = JetBrains_Mono({
-  subsets: ['latin'],
-  variable: '--font-heading',
-  preload: false,
-});
-const sourceSans3 = Source_Sans_3({
-  subsets: ['latin'],
-  variable: '--font-sans',
-});
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
-  preload: false,
-});
-
 export const metadata: Metadata = guestMetadata;
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#09090b',
+  themeColor: '#0E1110',
 };
 
 export default async function RootLayout({
@@ -105,10 +89,7 @@ export default async function RootLayout({
       dir="ltr"
       className={cn(
         'dark h-full scroll-smooth antialiased',
-        geistMono.variable,
         'font-sans',
-        sourceSans3.variable,
-        jetbrainsMonoHeading.variable,
       )}
     >
       <head>

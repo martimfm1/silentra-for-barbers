@@ -67,7 +67,7 @@ export function ClientsListCard({
   const hasSearch = searchClientQuery.trim().length > 0;
 
   return (
-    <Card className="ph-no-capture overflow-hidden rounded-2xl border-white/10 bg-zinc-900/0 shadow-xl backdrop-blur-xl">
+    <Card className="ph-no-capture overflow-hidden rounded-2xl border-white/10 bg-[#191919] shadow-none">
       <CardHeader className="border-b border-white/10 p-5 sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           {/* Header Info */}
@@ -79,7 +79,7 @@ export function ClientsListCard({
               <CardTitle className="text-lg font-semibold text-zinc-50">
                 {t('clientsListCard.title')}
               </CardTitle>
-              <p className="mt-1 text-sm text-zinc-500">
+              <p className="mt-1 text-sm text-zinc-400">
                 {clientsCount === 0
                   ? t('clientsListCard.emptyDescription')
                   : `${clientsCount} ${clientsCount === 1 ? t('clientsListCard.countSingular') : t('clientsListCard.countPlural')} ${t('clientsListCard.countSuffix')}`}
@@ -90,20 +90,20 @@ export function ClientsListCard({
           {/* Controls: Search + Add Button */}
           <div className="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
             <div className="relative min-w-0 flex-1 sm:min-w-[280px]">
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
               <Input
                 value={searchClientQuery}
                 onChange={(e) => setSearchClientQuery(e.target.value)}
                 placeholder={t('clientsListCard.searchPlaceholder')}
                 aria-label={t('clientsListCard.searchLabel')}
-                className="min-h-11 rounded-lg bg-zinc-950/70 pl-9 pr-10"
+                className="min-h-11 rounded-lg bg-[#202020] pl-9 pr-10"
               />
               {hasSearch && (
                 <button
                   type="button"
                   onClick={() => setSearchClientQuery('')}
                   aria-label={t('clientsListCard.clearSearch')}
-                  className="absolute right-1 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-lg text-zinc-500 hover:bg-white/10 hover:text-white"
+                  className="absolute right-1 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-lg text-zinc-400 hover:bg-[#292929] hover:text-white"
                 >
                   <X className="size-5" aria-hidden="true" />
                 </button>
@@ -132,7 +132,7 @@ export function ClientsListCard({
             </select>
             <Button
               onClick={() => setShowAddClientForm(true)}
-              className="min-h-11 rounded-lg bg-zinc-50 text-zinc-950 hover:bg-white"
+              className="min-h-11 rounded-lg bg-[#36E6A0] text-[#101010] hover:bg-[#9AF2C7]"
             >
               <UserPlus className="mr-2 size-4" />
               {t('clientsListCard.addClient')}
@@ -191,7 +191,7 @@ export function ClientsListCard({
         )}
         {totalPages > 1 ? (
           <div className="mt-6 flex flex-col gap-3 border-t border-white/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-zinc-500 tabular-nums">
+            <p className="text-xs text-zinc-400 tabular-nums">
               {currentPage} / {totalPages}
             </p>
             <div className="flex gap-2">
@@ -201,7 +201,7 @@ export function ClientsListCard({
                 size="sm"
                 disabled={currentPage <= 1}
                 onClick={() => onPageChange(currentPage - 1)}
-                className="min-h-10 flex-1 border-white/10 bg-white/[0.03] sm:flex-none"
+                className="min-h-11 flex-1 border-white/10 bg-[#202020] sm:flex-none"
               >
                 {t('common.previous')}
               </Button>
@@ -211,7 +211,7 @@ export function ClientsListCard({
                 size="sm"
                 disabled={currentPage >= totalPages}
                 onClick={() => onPageChange(currentPage + 1)}
-                className="min-h-10 flex-1 border-white/10 bg-white/[0.03] sm:flex-none"
+                className="min-h-11 flex-1 border-white/10 bg-[#202020] sm:flex-none"
               >
                 {t('common.next')}
               </Button>
@@ -271,7 +271,7 @@ function AddClientForm({
             disabled={loading}
             autoFocus
             placeholder={t('clientsListCard.namePlaceholder')}
-            className="min-h-11 rounded-lg border border-white/10 bg-zinc-950/70 px-3 text-sm text-white outline-none focus:border-blue-500/50"
+            className="min-h-11 rounded-lg border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none focus:border-blue-500/50"
             value={newClientData.name_complete}
             onChange={(e) =>
               setNewClientData({
@@ -296,7 +296,7 @@ function AddClientForm({
             type="tel"
             inputMode="tel"
             placeholder="912 345 678"
-            className="min-h-11 rounded-lg border border-white/10 bg-zinc-950/70 px-3 text-sm text-white outline-none focus:border-blue-500/50"
+            className="min-h-11 rounded-lg border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none focus:border-blue-500/50"
             value={newClientData.num_phone}
             onChange={(e) =>
               setNewClientData({
@@ -319,7 +319,7 @@ function AddClientForm({
             disabled={loading}
             type="email"
             placeholder={t('clientsListCard.emailPlaceholder')}
-            className="min-h-11 rounded-lg border border-white/10 bg-zinc-950/70 px-3 text-sm text-white outline-none focus:border-blue-500/50"
+            className="min-h-11 rounded-lg border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none focus:border-blue-500/50"
             value={newClientData.email}
             onChange={(e) =>
               setNewClientData({
@@ -402,20 +402,20 @@ function ClientItemCard({
 }: ClientItemCardProps) {
   const { t, locale } = useLanguage();
   return (
-    <article className="group flex min-h-[190px] flex-col justify-between rounded-xl border border-white/10 bg-white/[0.025] p-4 transition-colors hover:border-blue-500/30 hover:bg-white/[0.045]">
+    <article className="group flex min-h-[190px] flex-col justify-between rounded-xl border border-white/10 bg-[#202020] p-4 transition-colors hover:border-white/15 hover:bg-[#202020]">
       <div>
         <div className="flex items-center gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-blue-500/10 text-sm font-semibold text-blue-300">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#202020] text-sm font-semibold text-zinc-300">
             {client.name_complete.slice(0, 1).toUpperCase()}
           </div>
           <div className="min-w-0">
             <h3 className="truncate text-sm font-semibold text-zinc-100">
               {client.name_complete}
             </h3>
-            <p className="mt-1 text-xs text-zinc-500">
+            <p className="mt-1 text-xs text-zinc-400">
               {t('clientsListCard.client')}
             </p>
-            <p className="mt-1 text-[11px] text-zinc-500">
+            <p className="mt-1 text-[11px] text-zinc-400">
               {Number(client.appointment_count ?? 0)}{' '}
               {locale === 'pt' ? 'visitas' : 'visits'} ·{' '}
               {new Intl.NumberFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', {
@@ -423,7 +423,7 @@ function ClientItemCard({
                 currency: 'EUR',
               }).format(Number(client.total_spent ?? 0))}
             </p>
-            <p className="mt-1 text-[11px] text-zinc-500">
+            <p className="mt-1 text-[11px] text-zinc-400">
               {locale === 'pt' ? 'Última visita:' : 'Last visit:'}{' '}
               {client.last_visit
                 ? new Date(client.last_visit).toLocaleDateString(
@@ -437,19 +437,19 @@ function ClientItemCard({
         <div className="mt-4 space-y-2">
           {client.num_phone && (
             <p className="flex items-center gap-2 text-xs text-zinc-400">
-              <Phone className="size-3.5 text-zinc-600" />
+              <Phone className="size-3.5 text-zinc-400" />
               {client.num_phone}
             </p>
           )}
           {client.email && (
-            <p className="flex items-center gap-2 truncate text-xs text-zinc-500">
-              <Mail className="size-3.5 text-zinc-600" />
+            <p className="flex items-center gap-2 truncate text-xs text-zinc-400">
+              <Mail className="size-3.5 text-zinc-400" />
               {client.email}
             </p>
           )}
           {client.birth_date && (
-            <p className="flex items-center gap-2 text-xs text-zinc-500">
-              <Cake className="size-3.5 text-zinc-600" />
+            <p className="flex items-center gap-2 text-xs text-zinc-400">
+              <Cake className="size-3.5 text-zinc-400" />
               {new Date(`${client.birth_date}T12:00:00`).toLocaleDateString(
                 locale === 'pt' ? 'pt-PT' : 'en-GB',
               )}
@@ -463,7 +463,7 @@ function ClientItemCard({
           asChild
           type="button"
           variant="outline"
-          className="min-h-10 w-full border-blue-500/20 bg-blue-500/[0.05] px-2 text-xs text-blue-200 hover:bg-blue-500/10"
+          className="min-h-11 w-full border border-[#36E6A0]/30 bg-[#36E6A0] px-2 text-xs text-[#101010] hover:bg-[#48E8AA]"
         >
           <Link
             href={`/dashboard/agenda?clientId=${encodeURIComponent(client.id)}`}
@@ -479,7 +479,7 @@ function ClientItemCard({
           variant="outline"
           size="sm"
           onClick={() => onViewClient(client)}
-          className="col-span-2 min-h-11 w-full min-w-0 justify-center whitespace-nowrap rounded-xl border-blue-500/20 bg-blue-500/[0.06] px-3 text-blue-200 hover:bg-blue-500/10 hover:text-white"
+          className="col-span-2 min-h-11 w-full min-w-0 justify-center whitespace-nowrap rounded-xl border-white/10 bg-[#202020] px-3 text-zinc-200 hover:bg-[#292929] hover:text-white"
         >
           <Eye className="mr-1.5 size-5 shrink-0" aria-hidden="true" />
           <span className="whitespace-nowrap">
@@ -491,7 +491,7 @@ function ClientItemCard({
           variant="outline"
           size="sm"
           onClick={() => setEditingClient(client)}
-          className="min-h-11 w-full min-w-0 justify-center rounded-xl border-white/10 bg-white/[0.03] px-2 text-zinc-200 hover:bg-white/[0.08] hover:text-white sm:px-3"
+          className="min-h-11 w-full min-w-0 justify-center rounded-xl border-white/10 bg-[#202020] px-2 text-zinc-200 hover:bg-[#292929] hover:text-white sm:px-3"
           aria-label={t('clientsListCard.edit', { name: client.name_complete })}
         >
           <Pencil className="mr-1.5 size-5 shrink-0" aria-hidden="true" />

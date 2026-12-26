@@ -49,7 +49,7 @@ const CATEGORY_META = {
     pt: 'Anúncio',
     en: 'Announcement',
     icon: Megaphone,
-    tone: 'border-white/10 bg-white/[0.045] text-zinc-300',
+    tone: 'border-white/10 bg-[#202020] text-zinc-300',
     dot: 'bg-zinc-400',
   },
 } as const;
@@ -303,8 +303,8 @@ export function ChangelogJournal({
   const canLoadMore = entries.length < totalCount;
 
   return (
-    <main className="relative isolate min-h-screen overflow-hidden bg-[#09090b] text-zinc-100">
-      <div className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[34rem] bg-[radial-gradient(ellipse_at_50%_0%,rgba(16,185,129,0.10),transparent_65%)]" />
+    <main className="relative isolate min-h-screen overflow-hidden bg-[#101010] text-zinc-100">
+      <div className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[34rem] bg-transparent" />
 
       <div className="relative z-10 mx-auto w-full max-w-5xl px-4 pb-20 pt-8 sm:px-6 sm:pt-12">
         <nav
@@ -329,7 +329,7 @@ export function ChangelogJournal({
           <div className="inline-flex items-center gap-2 rounded-full border border-emerald-300/15 bg-emerald-300/[0.055] px-3 py-1.5 text-[10px] font-semibold tracking-[0.2em] text-emerald-200">
             <span
               aria-hidden="true"
-              className="size-1.5 rounded-full bg-emerald-300 shadow-[0_0_10px_rgba(110,231,183,0.45)]"
+              className="size-1.5 rounded-full bg-emerald-300"
             />
             SILENTRA UPDATES
           </div>
@@ -378,11 +378,11 @@ export function ChangelogJournal({
             aria-hidden="true"
             className="mx-auto mt-11 flex max-w-[15rem] items-center justify-center gap-2"
           >
-            <span className="h-px flex-1 bg-gradient-to-r from-transparent to-white/15" />
+            <span className="h-px flex-1 bg-white/10" />
             <span className="size-1.5 rounded-full border border-emerald-300/70" />
             <span className="size-2 rounded-full bg-emerald-300/80" />
             <span className="size-1.5 rounded-full border border-white/25" />
-            <span className="h-px flex-1 bg-gradient-to-l from-transparent to-white/15" />
+            <span className="h-px flex-1 bg-white/10" />
           </div>
         </header>
 
@@ -399,7 +399,7 @@ export function ChangelogJournal({
               </span>
             </div>
 
-            <article className="relative overflow-hidden rounded-[1.7rem] border border-emerald-300/15 bg-[linear-gradient(135deg,rgba(16,185,129,0.075),rgba(255,255,255,0.025)_52%,rgba(255,255,255,0.012))] p-5 shadow-[0_24px_80px_rgba(0,0,0,0.2)] sm:p-8">
+            <article className="relative overflow-hidden rounded-[1.7rem] border border-white/10 bg-[#191919] p-5 sm:p-8">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -right-20 -top-24 size-64 rounded-full border border-emerald-300/[0.08]"
@@ -450,7 +450,7 @@ export function ChangelogJournal({
 
                 <Link
                   href={'/changelog/' + encodeURIComponent(latestEntry.slug)}
-                  className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/10 bg-white/[0.045] px-4 text-sm font-semibold text-white transition-colors duration-100 hover:border-emerald-300/25 hover:bg-emerald-300/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101013]"
+                  className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-white transition-colors duration-100 hover:border-emerald-300/25 hover:bg-emerald-300/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101013]"
                 >
                   {isEnglish
                     ? 'Explore this update'
@@ -500,7 +500,7 @@ export function ChangelogJournal({
             </p>
           </div>
 
-          <div className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-3 sm:p-4">
+          <div className="rounded-2xl border border-white/[0.08] bg-[#202020] p-3 sm:p-4">
             <div
               className={
                 'grid gap-3 sm:items-end ' +
@@ -542,7 +542,7 @@ export function ChangelogJournal({
                       aria-label={
                         isEnglish ? 'Clear search' : 'Limpar pesquisa'
                       }
-                      className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-lg text-zinc-500 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                      className="absolute right-2 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-lg text-zinc-500 transition-colors hover:bg-[#292929] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
                     >
                       <X aria-hidden="true" size={15} />
                     </button>
@@ -672,7 +672,7 @@ export function ChangelogJournal({
                   setRequestError(false);
                   setRefreshKey((current) => current + 1);
                 }}
-                className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-white/10 px-4 text-xs font-semibold text-white transition-colors hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-white/10 px-4 text-xs font-semibold text-white transition-colors hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
               >
                 {isEnglish ? 'Try again' : 'Tentar novamente'}
               </button>
@@ -681,7 +681,7 @@ export function ChangelogJournal({
 
           {entries.length === 0 && !isLoading && !requestError ? (
             <div className="mt-8 rounded-2xl border border-dashed border-white/10 px-6 py-14 text-center">
-              <div className="mx-auto grid size-11 place-items-center rounded-2xl border border-white/10 bg-white/[0.035] text-zinc-400">
+              <div className="mx-auto grid size-11 place-items-center rounded-2xl border border-white/10 bg-[#202020] text-zinc-400">
                 <Search aria-hidden="true" size={18} />
               </div>
               <h3 className="mt-4 text-base font-semibold text-white">
@@ -777,7 +777,7 @@ export function ChangelogJournal({
                             </span>
                           </summary>
 
-                          <div className="mt-4 rounded-xl border border-white/[0.065] bg-white/[0.025] p-4 sm:p-5">
+                          <div className="mt-4 rounded-xl border border-white/[0.065] bg-[#202020] p-4 sm:p-5">
                             <p className="whitespace-pre-line text-sm leading-7 text-zinc-300">
                               {entryContent(entry, isEnglish) ||
                                 entryExcerpt(entry, isEnglish)}
@@ -786,7 +786,7 @@ export function ChangelogJournal({
                               href={
                                 '/changelog/' + encodeURIComponent(entry.slug)
                               }
-                              className="mt-4 inline-flex min-h-10 items-center gap-2 text-xs font-semibold text-emerald-300 transition-colors hover:text-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                              className="mt-4 inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-emerald-300 transition-colors hover:text-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
                             >
                               {isEnglish
                                 ? 'Open full update'
@@ -833,7 +833,7 @@ export function ChangelogJournal({
                 type="button"
                 onClick={() => void loadMore()}
                 disabled={isLoading}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/10 bg-white/[0.025] px-5 text-sm font-semibold text-zinc-200 transition-colors duration-100 hover:border-emerald-300/25 hover:bg-emerald-300/[0.055] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:cursor-wait disabled:opacity-55"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/10 bg-[#202020] px-5 text-sm font-semibold text-zinc-200 transition-colors duration-100 hover:border-emerald-300/25 hover:bg-emerald-300/[0.055] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:cursor-wait disabled:opacity-55"
               >
                 {isLoading
                   ? isEnglish
@@ -884,7 +884,7 @@ export function ChangelogJournal({
             </Link>
             <a
               href="mailto:support@silentra.me?subject=Sugest%C3%A3o%20para%20a%20Silentra"
-              className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/10 px-5 text-sm font-semibold text-zinc-300 transition-colors duration-100 hover:bg-white/[0.05] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/10 px-5 text-sm font-semibold text-zinc-300 transition-colors duration-100 hover:bg-[#202020] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
             >
               {isEnglish ? 'Share an idea' : 'Enviar uma sugestão'}
             </a>

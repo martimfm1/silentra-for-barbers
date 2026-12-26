@@ -69,13 +69,13 @@ export function AgendaCancellationPolicyPanel() {
   }
 
   return (
-    <Card className="border border-white/10 bg-white/[.02] text-zinc-50">
+    <Card className="border border-white/10 bg-[#191919] text-zinc-50">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <CalendarX2 className="size-4 text-amber-300" />
           {english ? 'Cancellation policy' : 'Política de cancelamento'}
         </CardTitle>
-        <p className="text-sm leading-5 text-zinc-500">
+        <p className="text-sm leading-5 text-zinc-400">
           {english
             ? 'Choose how long before an appointment customers can cancel or reschedule.'
             : 'Define com quantas horas de antecedência os clientes podem cancelar ou reagendar uma marcação.'}
@@ -93,12 +93,12 @@ export function AgendaCancellationPolicyPanel() {
               value={hours}
               disabled={loading || saving}
               onChange={(event) => setHours(Number(event.target.value))}
-              className="min-h-12 rounded-xl border-white/10 bg-white/[0.04] text-lg tabular-nums"
+              className="min-h-12 rounded-xl border-white/10 bg-[#202020] text-lg tabular-nums"
               aria-invalid={invalid}
             />
           </label>
-          <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[.025] px-4 py-3 text-sm">
-            <Clock3 className="size-4 text-zinc-500" />
+          <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 py-3 text-sm">
+            <Clock3 className="size-4 text-zinc-400" />
             <span className="font-medium">
               {hours === 0
                 ? english
@@ -123,7 +123,7 @@ export function AgendaCancellationPolicyPanel() {
                   : `Definir antecedência de cancelamento para ${preset} horas`
               }
               aria-pressed={hours === preset}
-              className={`min-h-10 rounded-xl border px-3 text-sm transition-colors ${hours === preset ? 'border-amber-400/30 bg-amber-400/10 text-amber-100' : 'border-white/10 bg-white/[.03] text-zinc-400 hover:bg-white/[.06]'}`}
+              className={`min-h-11 rounded-xl border px-3 text-sm transition-colors ${hours === preset ? 'border-amber-400/30 bg-amber-400/10 text-amber-100' : 'border-white/10 bg-[#202020] text-zinc-400 hover:bg-[#292929]'}`}
             >
               {preset === 0
                 ? english
@@ -147,7 +147,7 @@ export function AgendaCancellationPolicyPanel() {
             type="button"
             onClick={() => void save()}
             disabled={!dirty || invalid || loading || saving}
-            className="min-h-10"
+            className="min-h-11"
           >
             {saving ? (
               english ? (

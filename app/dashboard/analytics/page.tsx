@@ -636,7 +636,7 @@ export default function AnalyticsPage() {
             variant="outline"
             onClick={() => void load()}
             disabled={loading}
-            className="min-h-10 w-full shrink-0 gap-2 sm:w-auto"
+            className="min-h-11 w-full shrink-0 gap-2 sm:w-auto"
           >
             <RefreshCw
               className={cn('size-4', loading && 'animate-spin')}
@@ -730,7 +730,7 @@ export default function AnalyticsPage() {
                   aria-pressed={preset === value}
                   onClick={() => applyPreset(value)}
                   className={cn(
-                    'min-h-9 shrink-0 rounded-lg border px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                    'min-h-11 shrink-0 rounded-lg border px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                     preset === value
                       ? 'border-primary bg-primary text-primary-foreground'
                       : 'border-border/70 bg-background/40 text-muted-foreground hover:bg-muted/60 hover:text-foreground',
@@ -740,7 +740,7 @@ export default function AnalyticsPage() {
                 </button>
               ))}
               {preset === 'custom' ? (
-                <span className="inline-flex min-h-9 shrink-0 items-center rounded-lg border border-primary/25 bg-primary/10 px-3 text-xs font-semibold text-primary">
+                <span className="inline-flex min-h-11 shrink-0 items-center rounded-lg border border-primary/25 bg-primary/10 px-3 text-xs font-semibold text-primary">
                   {copy(locale, 'Personalizado', 'Custom')}
                 </span>
               ) : null}
@@ -763,7 +763,7 @@ export default function AnalyticsPage() {
                     setDraftFrom(event.target.value);
                     setPreset('custom');
                   }}
-                  className="mt-1 min-h-10 w-full rounded-lg border-border/60 bg-background/50 text-sm"
+                  className="mt-1 min-h-11 w-full rounded-lg border-border/60 bg-background/50 text-sm"
                 />
               </div>
               <div className="min-w-0">
@@ -783,14 +783,14 @@ export default function AnalyticsPage() {
                     setDraftTo(event.target.value);
                     setPreset('custom');
                   }}
-                  className="mt-1 min-h-10 w-full rounded-lg border-border/60 bg-background/50 text-sm"
+                  className="mt-1 min-h-11 w-full rounded-lg border-border/60 bg-background/50 text-sm"
                 />
               </div>
               <Button
                 type="button"
                 onClick={applyCustomRange}
                 disabled={!rangeIsValid || loading}
-                className="min-h-10 w-full gap-2 sm:w-auto sm:px-5"
+                className="min-h-11 w-full gap-2 sm:w-auto sm:px-5"
               >
                 <Activity className="size-4" aria-hidden="true" />
                 {t('analyticsPage.update')}
@@ -829,7 +829,7 @@ export default function AnalyticsPage() {
               <Button
                 type="button"
                 onClick={() => void load()}
-                className="min-h-10"
+                className="min-h-11"
               >
                 <RefreshCw className="mr-2 size-4" aria-hidden="true" />
                 {copy(locale, 'Tentar novamente', 'Try again')}
@@ -1443,7 +1443,7 @@ export default function AnalyticsPage() {
                             asChild
                             variant="outline"
                             size="sm"
-                            className="min-h-9 shrink-0"
+                            className="min-h-11 shrink-0"
                           >
                             <Link href="/dashboard/clientes">
                               {copy(locale, 'Ver clientes', 'View customers')}
@@ -1878,7 +1878,7 @@ export default function AnalyticsPage() {
                       'Try another date range or open the calendar to record your first bookings.',
                     )}
                   </p>
-                  <Button asChild variant="outline" className="min-h-10">
+                  <Button asChild variant="outline" className="min-h-11">
                     <Link href="/dashboard/agenda">
                       {copy(locale, 'Abrir agenda', 'Open calendar')}
                     </Link>
@@ -1954,7 +1954,7 @@ export default function AnalyticsPage() {
                       <Button
                         asChild
                         variant="outline"
-                        className="mt-4 min-h-10 w-full"
+                        className="mt-4 min-h-11 w-full"
                       >
                         <Link href="/plans">
                           {t('analyticsPage.viewEnterprise')}
@@ -2038,7 +2038,7 @@ function Metric({
         </p>
         <p
           className={cn(
-            'mt-1 min-h-8 text-[11px] leading-4',
+            'mt-1 min-h-11 text-[11px] leading-4',
             tone === 'positive'
               ? 'text-emerald-600 dark:text-emerald-400'
               : tone === 'negative'
@@ -2207,13 +2207,13 @@ function ExportCard({
         </div>
       </div>
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
-        <Button asChild variant="outline" className="min-h-10 w-full">
+        <Button asChild variant="outline" className="min-h-11 w-full">
           <a href={downloadUrl(type, from, to, 'html')}>
             <Download className="mr-2 size-4" aria-hidden="true" />
             {t('analyticsPage.report')}
           </a>
         </Button>
-        <Button asChild className="min-h-10 w-full">
+        <Button asChild className="min-h-11 w-full">
           <a href={downloadUrl(type, from, to, 'excel')}>
             <FileSpreadsheet className="mr-2 size-4" aria-hidden="true" />
             {t('analyticsPage.excel')}

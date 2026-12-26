@@ -192,7 +192,7 @@ export default function BarbershopPublicPageFinal({
         />
         <Link
           href="/barbershops"
-          className="absolute left-4 top-4 z-10 inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-zinc-950/65 px-3.5 text-sm font-medium text-zinc-200 backdrop-blur-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+          className="absolute left-4 top-4 z-10 inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-[#151515] px-3.5 text-sm font-medium text-zinc-200  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
         >
           <ArrowLeft className="size-4" aria-hidden="true" /> Voltar
         </Link>
@@ -200,10 +200,10 @@ export default function BarbershopPublicPageFinal({
 
       <div className="silentra-page-content pt-0!">
         <section className="relative -mt-16 sm:-mt-24">
-          <div className="silentra-surface-raised rounded-3xl p-4 sm:p-6 glassmorphism">
+          <div className="silentra-surface-raised rounded-3xl bg-[#191919] p-4 sm:p-6">
             <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
               <div className="flex min-w-0 items-end gap-4">
-                <div className="relative size-24 shrink-0 overflow-hidden rounded-2xl border-4 border-zinc-950 bg-zinc-900 shadow-2xl sm:size-32">
+                <div className="relative size-24 shrink-0 overflow-hidden rounded-2xl border-4 border-[#191919] bg-[#202020] shadow-none sm:size-32">
                   <Image
                     src={displayedAvatarUrl}
                     alt={`Logótipo de ${shop.name}`}
@@ -219,7 +219,7 @@ export default function BarbershopPublicPageFinal({
                       {shop.name}
                     </h1>
                     {shop.city && (
-                      <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs text-zinc-300">
+                      <span className="rounded-full border border-white/10 bg-[#202020] px-3 py-1 text-xs text-zinc-300">
                         {shop.city}
                       </span>
                     )}
@@ -254,7 +254,7 @@ export default function BarbershopPublicPageFinal({
                 {shop.landing_page_url && (
                   <Link
                     href={shop.landing_page_url}
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] px-4 text-sm font-semibold text-zinc-100 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-100 hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                   >
                     Ver website
                   </Link>
@@ -267,7 +267,7 @@ export default function BarbershopPublicPageFinal({
                     setSelectedServiceId(null);
                     setBookingOpen(true);
                   }}
-                  className="min-h-11 rounded-xl bg-zinc-50 px-5 text-sm font-semibold text-zinc-950 hover:bg-white focus-visible:ring-2 focus-visible:ring-emerald-400"
+                  className="min-h-11 rounded-xl bg-[#36E6A0] px-5 text-sm font-semibold text-[#101010] hover:bg-[#9AF2C7] focus-visible:ring-2 focus-visible:ring-emerald-400"
                 >
                   <Calendar className="mr-2 size-4" aria-hidden="true" />
                   Agendar horário
@@ -278,7 +278,7 @@ export default function BarbershopPublicPageFinal({
         </section>
 
         <section
-          className="silentra-section-block mt-6 rounded-3xl p-4 sm:p-5 glassmorphism"
+          className="silentra-section-block mt-6 rounded-3xl bg-[#191919] p-4 sm:p-5"
           aria-label={
             locale === 'en'
               ? 'Weekly opening hours'
@@ -289,7 +289,7 @@ export default function BarbershopPublicPageFinal({
             <h2 className="text-sm font-semibold text-zinc-100">
               {locale === 'en' ? 'Weekly opening hours' : 'Horário semanal'}
             </h2>
-            <p className="mt-1 text-xs leading-5 text-zinc-500">
+            <p className="mt-1 text-xs leading-5 text-zinc-400">
               {locale === 'en'
                 ? 'These are the default hours. Individual barbers may have different schedules.'
                 : 'Este é o horário geral. Cada barbeiro pode ter um horário individual diferente.'}
@@ -314,7 +314,7 @@ export default function BarbershopPublicPageFinal({
               return (
                 <div
                   key={dayKey}
-                  className="min-w-0 rounded-xl border border-white/[.07] bg-white/[.025] px-3 py-3"
+                  className="min-w-0 rounded-xl border border-white/[.07] bg-[#202020] px-3 py-3"
                 >
                   <p className="text-xs font-semibold text-zinc-200">
                     {labels[dayKey][locale === 'en' ? 'en' : 'pt']}
@@ -334,7 +334,7 @@ export default function BarbershopPublicPageFinal({
                           .join(' · ')}
                   </p>
                   {day.break_intervals.length > 0 && (
-                    <p className="mt-1 text-[11px] leading-4 text-zinc-500">
+                    <p className="mt-1 text-[11px] leading-4 text-zinc-400">
                       {locale === 'en' ? 'Breaks: ' : 'Pausas: '}
                       {day.break_intervals
                         .map(
@@ -352,7 +352,7 @@ export default function BarbershopPublicPageFinal({
 
         {amenities && (
           <section
-            className="silentra-section-block mt-4 rounded-3xl p-5 sm:p-6 glassmorphism"
+            className="silentra-section-block mt-4 rounded-3xl bg-[#191919] p-5 sm:p-6"
             aria-labelledby="amenities-heading"
           >
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -369,7 +369,7 @@ export default function BarbershopPublicPageFinal({
                 </p>
               </div>
               {amenities.parking !== 'none' && (
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-zinc-300">
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#202020] px-3 py-1.5 text-xs text-zinc-300">
                   <Car className="size-4" aria-hidden="true" />
                   {amenities.parking === 'free'
                     ? 'Estacionamento gratuito'
@@ -381,7 +381,7 @@ export default function BarbershopPublicPageFinal({
               {amenityItems(amenities).map(({ label, Icon }) => (
                 <span
                   key={label}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-xs font-medium text-zinc-200"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-xs font-medium text-zinc-200"
                 >
                   <Icon
                     className="size-4 text-emerald-300"
@@ -392,7 +392,7 @@ export default function BarbershopPublicPageFinal({
               ))}
               {!amenityItems(amenities).length &&
                 amenities.parking === 'none' && (
-                  <p className="text-sm text-zinc-500">
+                  <p className="text-sm text-zinc-400">
                     A barbearia ainda não indicou comodidades.
                   </p>
                 )}
@@ -401,7 +401,7 @@ export default function BarbershopPublicPageFinal({
         )}
 
         <section
-          className="silentra-section-block mt-4 rounded-3xl p-5 sm:p-6 glassmorphism"
+          className="silentra-section-block mt-4 rounded-3xl bg-[#191919] p-5 sm:p-6"
           aria-labelledby="services-heading"
         >
           <p className="silentra-eyebrow">Serviços</p>
@@ -415,14 +415,14 @@ export default function BarbershopPublicPageFinal({
             {shop.services.map((service) => (
               <article
                 key={service.id}
-                className="rounded-2xl border border-white/[0.08] bg-white/[0.018] p-4 glassmorphim"
+                className="rounded-2xl border border-white/[0.08] bg-[#202020] p-4"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h3 className="font-semibold text-zinc-100">
                       {service.name}
                     </h3>
-                    <p className="mt-1 text-xs text-zinc-500">
+                    <p className="mt-1 text-xs text-zinc-400">
                       {service.duration} min
                     </p>
                   </div>
@@ -439,7 +439,7 @@ export default function BarbershopPublicPageFinal({
                     setSelectedServiceId(service.id);
                     setBookingOpen(true);
                   }}
-                  className="mt-4 min-h-10 w-full rounded-xl border border-white/10 bg-white/[0.04] text-xs font-semibold text-zinc-100 focus-visible:ring-2 focus-visible:ring-emerald-400 glassmorphim"
+                  className="mt-4 min-h-10 w-full rounded-xl border border-white/10 bg-[#202020] text-xs font-semibold text-zinc-100 focus-visible:ring-2 focus-visible:ring-emerald-400"
                 >
                   Agendar este serviço
                 </Button>
@@ -449,7 +449,7 @@ export default function BarbershopPublicPageFinal({
         </section>
 
         <section
-          className="silentra-section-block mt-4 rounded-3xl p-5 sm:p-6 glassmorphism"
+          className="silentra-section-block mt-4 rounded-3xl bg-[#191919] p-5 sm:p-6"
           aria-labelledby="reviews-heading"
         >
           <p className="silentra-eyebrow">Confiança</p>
@@ -468,13 +468,13 @@ export default function BarbershopPublicPageFinal({
             </div>
             <Link
               href={`/barbershops/${encodeURIComponent(shop.slug)}/review`}
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-4 text-sm font-semibold text-zinc-100 transition hover:bg-white/[0.09] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-100 transition hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
             >
               <Star className="size-4 text-amber-300" aria-hidden="true" />
               Deixar avaliação
             </Link>
           </div>
-          <p className="mt-3 text-xs leading-5 text-zinc-500">
+          <p className="mt-3 text-xs leading-5 text-zinc-400">
             Só podes avaliar através da ligação segura enviada por email após um
             atendimento concluído. Não precisas de criar conta.
           </p>
@@ -483,7 +483,7 @@ export default function BarbershopPublicPageFinal({
               shop.reviews.map((review) => (
                 <article
                   key={review.id}
-                  className="rounded-2xl border border-white/[0.07] bg-white/[0.014] p-4"
+                  className="rounded-2xl border border-white/[0.07] bg-[#191919] p-4"
                 >
                   <div className="flex items-center justify-between">
                     <strong className="text-sm">{review.client_name}</strong>
@@ -503,7 +503,7 @@ export default function BarbershopPublicPageFinal({
                 </article>
               ))
             ) : (
-              <p className="rounded-2xl border border-white/[0.07] bg-white/[0.014] p-4 text-sm text-zinc-500">
+              <p className="rounded-2xl border border-white/[0.07] bg-[#191919] p-4 text-sm text-zinc-400">
                 Ainda não existem avaliações para esta barbearia.
               </p>
             )}
@@ -540,7 +540,7 @@ export default function BarbershopPublicPageFinal({
         )}
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-zinc-950/90 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-2xl sm:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#101010] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:hidden">
         <Button
           type="button"
           onClick={() => {

@@ -1,0 +1,106 @@
+import { NextResponse } from 'next/server';
+import { withApiObservability } from '@/lib/observability/api';
+import { requirePlatformAdmin } from '@/lib/internal/platform-admin';
+import { readJsonObject } from '@/lib/security/request-validation';
+import { assertSameOrigin } from '@/services/billing/http';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+async function DELETE__unobserved(request: Request) {
+  try {
+    assertSameOrigin(request);
+    const { admin, user } = await requirePlatformAdmin();
+    const parsed = await readJsonObject(request, {
+      maxBytes: 4 * 1024,
+      allowedKeys: ['barbershopId', 'userId'],
+    });
+    if (!parsed.ok) return parsed.response;
+
+    const barbershopId =
+      typeof parsed.value.barbershopId === 'string'
+        ? parsed.value.barbershopId.trim()
+        : '';
+    const targetUserId =
+      typeof parsed.value.userId === 'string'
+        ? parsed.value.userId.trim()
+        : '';
+
+    if (!UUID_RE.test(barbershopId) || !UUID_RE.test(targetUserId)) {
+      return NextResponse.json(
+        { ok: false, error: 'Seleciona uma barbearia e um membro válidos.' },
+        { status: 400, headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
+
+    const { data, error } = await admin.rpc(
+      'platform_admin_remove_barbershop_member',
+      {
+        p_barbershop_id: barbershopId,
+        p_user_id: targetUserId,
+        p_actor_user_id: user.id,
+      },
+    );
+    if (error) {
+      if (error.message.includes('TEAM_MEMBER_NOT_FOUND')) {
+        return NextResponse.json(
+          { ok: false, error: 'O membro não existe nesta barbearia.' },
+          { status: 404, headers: { 'Cache-Control': 'no-store' } },
+        );
+      }
+      if (error.message.includes('OWNER_ACCESS_IMMUTABLE')) {
+        return NextResponse.json(
+          { ok: false, error: 'O acesso do proprietário não pode ser revogado.' },
+          { status: 403, headers: { 'Cache-Control': 'no-store' } },
+        );
+      }
+      if (error.message.includes('INVALID_TEAM_MEMBER')) {
+        return NextResponse.json(
+          { ok: false, error: 'O membro selecionado não pode ser removido.' },
+          { status: 400, headers: { 'Cache-Control': 'no-store' } },
+        );
+      }
+      throw error;
+    }
+
+    return NextResponse.json(
+      { ok: true, member: data },
+      { headers: { 'Cache-Control': 'no-store' } },
+    );
+  } catch (error) {
+    if (error instanceof Error && error.name === 'PlatformAdminError') {
+      return NextResponse.json(
+        { ok: false, error: 'Not found' },
+        { status: 404, headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
+    const message = error instanceof Error ? error.message : '';
+    if (
+      message.includes('CSRF_VALIDATION_FAILED') ||
+      (typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        error.code === 'CSRF_VALIDATION_FAILED')
+    ) {
+      return NextResponse.json(
+        { ok: false, error: 'Pedido de origem não autorizado.' },
+        { status: 403, headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
+    console.error('[SILENTRA_ADMIN_MEMBER_REMOVE]', {
+      error: error instanceof Error ? error.name : 'UNKNOWN',
+    });
+    return NextResponse.json(
+      { ok: false, error: 'Não foi possível revogar o acesso.' },
+      { status: 500, headers: { 'Cache-Control': 'no-store' } },
+    );
+  }
+}
+
+export const DELETE = withApiObservability(
+  '/api/silentra-admin/members',
+  DELETE__unobserved,
+);

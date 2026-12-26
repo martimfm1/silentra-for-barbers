@@ -125,7 +125,7 @@ export function AppIconSettings() {
         contentClassName="space-y-4"
       >
         {loading ? (
-          <div className="h-24 animate-pulse rounded-xl bg-white/5 motion-reduce:animate-none" />
+          <div className="h-24 animate-pulse rounded-xl bg-[#191919] motion-reduce:animate-none" />
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             <button
@@ -133,7 +133,7 @@ export function AppIconSettings() {
               disabled={saving}
               onClick={() => void save('barbers')}
               aria-pressed={selected === 'barbers'}
-              className={`flex min-h-24 min-w-0 items-center gap-3 rounded-2xl border p-3 text-left transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selected === 'barbers' ? 'border-emerald-400/60 bg-emerald-400/10' : 'border-white/10 bg-white/[.02] hover:bg-white/[.05]'}`}
+              className={`flex min-h-24 min-w-0 items-center gap-3 rounded-2xl border p-3 text-left transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selected === 'barbers' ? 'border-emerald-400/60 bg-emerald-400/10' : 'border-white/10 bg-[#202020] hover:bg-[#292929]'}`}
             >
               <img
                 src="/icon-192.png"
@@ -157,7 +157,7 @@ export function AppIconSettings() {
               disabled={saving || !preference?.canChoose}
               onClick={() => void save('silentra')}
               aria-pressed={selected === 'silentra'}
-              className={`flex min-h-24 min-w-0 items-center gap-3 rounded-2xl border p-3 text-left transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selected === 'silentra' ? 'border-emerald-400/60 bg-emerald-400/10' : 'border-white/10 bg-white/[.02] hover:bg-white/[.05]'} ${!preference?.canChoose ? 'cursor-not-allowed opacity-55' : ''}`}
+              className={`flex min-h-24 min-w-0 items-center gap-3 rounded-2xl border p-3 text-left transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selected === 'silentra' ? 'border-emerald-400/60 bg-emerald-400/10' : 'border-white/10 bg-[#202020] hover:bg-[#292929]'} ${!preference?.canChoose ? 'cursor-not-allowed opacity-55' : ''}`}
             >
               <img
                 src="/icons/silentra-192.webp"
@@ -189,7 +189,7 @@ export function AppIconSettings() {
             </button>
           </div>
         )}
-        <div className="rounded-xl border border-white/10 bg-black/20 p-3 text-sm text-zinc-400">
+        <div className="rounded-xl border border-white/10 bg-[#151515] p-3 text-sm text-zinc-400">
           {isEnglish
             ? 'After changing the icon, remove the old home-screen shortcut and install the PWA again. iPhone/iPad: Safari → Share → Add to Home Screen. Android: browser menu → Install app.'
             : 'Depois de alterar o ícone, remove o atalho antigo do ecrã inicial e instala novamente a PWA. iPhone/iPad: Safari → Partilhar → Adicionar ao ecrã principal. Android: menu do browser → Instalar aplicação.'}

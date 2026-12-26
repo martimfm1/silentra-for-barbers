@@ -127,6 +127,18 @@ const routeSecurityChecks = [
     ],
   },
   {
+    // Public plan catalogue: deliberately unauthenticated and read-only.
+    // The service-role lookup must expose active, public, non-archived plans only.
+    pattern: /\/public\/plan-catalog\/route\.ts$/,
+    markers: [
+      'createAdminClient',
+      ".eq('is_public', true)",
+      ".eq('is_active', true)",
+      ".is('archived_at', null)",
+      "'Cache-Control': 'public, max-age=60, stale-while-revalidate=300'",
+    ],
+  },
+  {
     // Public lead form: honeypot, bounded payload, validation and independent
     // IP/email rate limits are the intentional public-route protections.
     pattern: /\/public\/enterprise-quote-requests\/route\.ts$/,

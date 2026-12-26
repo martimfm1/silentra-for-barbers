@@ -1,6 +1,6 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
-import { hasPlanFeature } from '@/lib/billing/plan-features';
+import { hasBarbershopPlanFeature } from '@/lib/billing/runtime-plan-features';
 import { resolveAccessPlanForUser } from '@/services/billing/plan-access.guard';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 
@@ -75,7 +75,7 @@ async function GET__unobserved(request: Request) {
   }
 
   const plan = await resolveAccessPlanForUser(tenant.userId);
-  if (!hasPlanFeature(plan, 'appointments')) {
+  if (!await hasBarbershopPlanFeature(tenant.barbershopId, plan, 'appointments')) {
     return NextResponse.json(
       { error: 'A agenda não está incluída no plano desta barbearia.' },
       { status: 403 },

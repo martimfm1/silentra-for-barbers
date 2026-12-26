@@ -83,7 +83,7 @@ const STATUS_STYLES: Record<
   unknown: {
     pt: 'Estado desconhecido',
     en: 'Status unavailable',
-    className: 'border-white/10 bg-white/[0.04] text-zinc-300',
+    className: 'border-white/10 bg-[#202020] text-zinc-300',
     icon: CircleHelp,
   },
 };
@@ -185,10 +185,10 @@ function ServiceCard({
   const Icon = service?.icon ?? Activity;
 
   return (
-    <article className="flex min-w-0 flex-col justify-between gap-5 rounded-2xl border border-white/[0.09] bg-white/[0.025] p-5 transition-colors hover:border-white/[0.14] hover:bg-white/[0.035] sm:p-6">
+    <article className="flex min-w-0 flex-col justify-between gap-5 rounded-2xl border border-white/[0.09] bg-[#191919] p-5 transition-colors hover:border-white/[0.14] hover:bg-[#202020] sm:p-6">
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3.5">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-zinc-300">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-300">
             <Icon className="size-[18px]" aria-hidden="true" />
           </span>
           <div className="min-w-0">
@@ -203,7 +203,7 @@ function ServiceCard({
         <span
           className={
             component.status === 'operational'
-              ? 'mt-1.5 size-2 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.45)]'
+              ? 'mt-1.5 size-2 shrink-0 rounded-full bg-emerald-400'
               : component.status === 'degraded' ||
                   component.status === 'partial_outage' ||
                   component.status === 'maintenance'
@@ -216,7 +216,7 @@ function ServiceCard({
         />
       </div>
 
-      <p className="min-h-10 text-sm leading-6 text-zinc-400">
+      <p className="min-h-11 text-sm leading-6 text-zinc-400">
         {service?.description[locale] ?? component.description}
       </p>
 
@@ -336,7 +336,7 @@ export function StatusPageClient({ locale }: { locale: Locale }) {
               type="button"
               onClick={() => void refresh()}
               disabled={isRefreshing}
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 text-sm font-medium text-zinc-200 transition-colors hover:bg-white/[0.08] disabled:cursor-wait disabled:opacity-60"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-medium text-zinc-200 transition-colors hover:bg-[#292929] disabled:cursor-wait disabled:opacity-60"
             >
               <RefreshCw
                 className={`size-4 ${isRefreshing ? 'animate-spin' : ''}`}
@@ -350,14 +350,14 @@ export function StatusPageClient({ locale }: { locale: Locale }) {
         <section
           aria-live="polite"
           aria-atomic="true"
-          className="relative overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.09),transparent_42%),rgba(24,24,27,0.72)] p-5 shadow-[0_24px_70px_rgba(0,0,0,0.2)] sm:p-7 lg:p-8"
+          className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#191919] p-5 sm:p-7 lg:p-8"
         >
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 items-start gap-4">
               <span
                 className={
                   !data
-                    ? 'flex size-12 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-zinc-300'
+                    ? 'flex size-12 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-[#202020] text-zinc-300'
                     : data.overall === 'operational'
                       ? 'flex size-12 shrink-0 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-200'
                       : data.overall === 'major_outage'
@@ -454,7 +454,7 @@ export function StatusPageClient({ locale }: { locale: Locale }) {
               {Array.from({ length: 2 }, (_, index) => (
                 <div
                   key={index}
-                  className="h-48 animate-pulse rounded-2xl border border-white/[0.07] bg-white/[0.025]"
+                  className="h-48 animate-pulse rounded-2xl border border-white/[0.07] bg-[#202020]"
                   aria-hidden="true"
                 />
               ))}

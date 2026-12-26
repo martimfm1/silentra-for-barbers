@@ -1,7 +1,7 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { UUID_PATTERN } from '@/lib/validation';
-import { hasPlanFeature } from '@/lib/billing/plan-features';
+import { hasBarbershopPlanFeature } from '@/lib/billing/runtime-plan-features';
 import { resolveAccessPlanForUser } from '@/services/billing/plan-access.guard';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 
@@ -87,7 +87,7 @@ async function authorizeServices(request: Request) {
   }
 
   const plan = await resolveAccessPlanForUser(tenant.userId);
-  if (!hasPlanFeature(plan, 'services')) {
+  if (!await hasBarbershopPlanFeature(tenant.barbershopId, plan, 'services')) {
     return {
       response: NextResponse.json(
         {

@@ -108,7 +108,7 @@ export function AppointmentCompletionDialog({
                 id={`prod-desc-${appointment.id}`}
                 type="text"
                 placeholder={isEnglish ? 'E.g. Styling clay' : 'Ex.: Pomada'}
-                className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-white/10 bg-white/5 px-3 text-xs text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-white/10 bg-[#202020] px-3 text-xs text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 value={descriptionProducts}
                 onChange={(event) => setDescriptionProducts(event.target.value)}
                 disabled={isSubmitting}
@@ -124,7 +124,7 @@ export function AppointmentCompletionDialog({
                     ? 'Product price in euros'
                     : 'Valor do produto em euros'
                 }
-                className="min-h-[44px] w-full min-w-0 rounded-lg border border-white/10 bg-white/5 px-3 text-xs text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 sm:w-28 sm:shrink-0"
+                className="min-h-[44px] w-full min-w-0 rounded-lg border border-white/10 bg-[#202020] px-3 text-xs text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 sm:w-28 sm:shrink-0"
                 value={valueProducts}
                 onChange={(event) =>
                   setValueProducts(
@@ -136,7 +136,7 @@ export function AppointmentCompletionDialog({
             </div>
           </div>
 
-          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+          <div className="rounded-xl border border-white/10 bg-[#191919] p-3">
             <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-xs font-semibold text-zinc-200">
@@ -161,7 +161,7 @@ export function AppointmentCompletionDialog({
                 Boolean(appointment.client_id) || isAddingClient || isSubmitting
               }
               onClick={() => addCompletedAppointmentClient(appointment.id)}
-              className="min-h-[44px] w-full border border-white/10 bg-white/[0.04] text-xs text-zinc-100 hover:bg-white/[0.08] disabled:opacity-50"
+              className="min-h-[44px] w-full border border-white/10 bg-[#202020] text-xs text-zinc-100 hover:bg-[#292929] disabled:opacity-50"
             >
               {isAddingClient ? (
                 <Loader2
@@ -191,7 +191,7 @@ export function AppointmentCompletionDialog({
                 variant="ghost"
                 disabled={isSubmitting}
                 onClick={() => void complete('cash')}
-                className="min-h-[44px] border border-white/10 bg-white/5 text-xs text-zinc-100 hover:bg-white/10"
+                className="min-h-[44px] border border-white/10 bg-[#202020] text-xs text-zinc-100 hover:bg-[#292929]"
               >
                 {isEnglish ? 'Cash' : 'Dinheiro'}
               </Button>
@@ -200,7 +200,7 @@ export function AppointmentCompletionDialog({
                 variant="ghost"
                 disabled={isSubmitting}
                 onClick={() => void complete('mbway')}
-                className="min-h-[44px] border border-white/10 bg-white/5 text-xs text-zinc-100 hover:bg-white/10"
+                className="min-h-[44px] border border-white/10 bg-[#202020] text-xs text-zinc-100 hover:bg-[#292929]"
               >
                 MB WAY
               </Button>
@@ -209,7 +209,7 @@ export function AppointmentCompletionDialog({
                 variant="ghost"
                 disabled={isSubmitting}
                 onClick={() => void complete('card')}
-                className="min-h-[44px] border border-white/10 bg-white/5 text-xs text-zinc-100 hover:bg-white/10"
+                className="min-h-[44px] border border-white/10 bg-[#202020] text-xs text-zinc-100 hover:bg-[#292929]"
               >
                 {isEnglish ? 'Card' : 'Cartão'}
               </Button>

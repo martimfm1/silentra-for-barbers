@@ -16,7 +16,7 @@ export default async function CustomerBookingsPage({
       <SiteNavbar />
       <div className="silentra-page-grid" aria-hidden="true" />
 
-      <div className="relative z-[1] mx-auto w-full max-w-6xl px-4 pb-4 pt-24 sm:px-6 sm:pt-28 lg:px-8">
+      <div className="relative z-[1] w-full px-4 pb-4 pt-24 sm:px-6 sm:pt-28 lg:px-8">
         <MyBookingsPage initialEmail={initialEmail} />
       </div>
 

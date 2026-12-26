@@ -118,7 +118,7 @@ export function ServicesListCard({
     setShowAddServiceForm(true);
   };
   return (
-    <Card className="overflow-hidden rounded-2xl border border-white/10 bg-zinc-900/60 shadow-xl backdrop-blur-xl">
+    <Card className="overflow-hidden rounded-2xl border border-white/10 bg-[#191919] shadow-none">
       <CardHeader className="border-b border-white/10 p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">
@@ -129,13 +129,13 @@ export function ServicesListCard({
               <CardTitle className="text-lg font-semibold text-zinc-50">
                 {t('servicesListCard.title')}
               </CardTitle>
-              <p className="mt-1 text-sm text-zinc-500">
+              <p className="mt-1 text-sm text-zinc-400">
                 {servicesCount === 0
                   ? t('servicesListCard.emptyDescription')
                   : `${servicesCount} ${servicesCount === 1 ? t('servicesListCard.configuredSingular') : t('servicesListCard.configuredPlural')}.`}
               </p>{' '}
               {servicesCount > 0 ? (
-                <p className="mt-1 text-xs text-zinc-500">
+                <p className="mt-1 text-xs text-zinc-400">
                   {activeServices.length}{' '}
                   {locale === 'pt' ? 'ativos' : 'active'} ·{' '}
                   {locale === 'pt' ? 'média' : 'avg.'}{' '}
@@ -202,7 +202,7 @@ export function ServicesListCard({
             <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
               <div className="relative min-w-0">
                 <Search
-                  className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500"
+                  className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400"
                   aria-hidden="true"
                 />
                 <Input
@@ -214,11 +214,11 @@ export function ServicesListCard({
                   aria-label={
                     locale === 'pt' ? 'Pesquisar serviços' : 'Search services'
                   }
-                  className="min-h-11 bg-zinc-950/70 pl-9"
+                  className="min-h-11 bg-[#202020] pl-9"
                 />
               </div>
               <details className="min-w-0">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] px-4 text-sm font-medium text-zinc-300 transition-colors hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center rounded-lg border border-white/10 bg-[#202020] px-4 text-sm font-medium text-zinc-300 transition-colors hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
                   {locale === 'pt'
                     ? 'Filtros e ordenação'
                     : 'Filters and sorting'}
@@ -362,7 +362,7 @@ function AddServiceForm({
             disabled={loading}
             maxLength={80}
             placeholder={locale === 'pt' ? 'Ex.: Cortes' : 'e.g. Haircuts'}
-            className="min-h-11 bg-zinc-950/70"
+            className="min-h-11 bg-[#202020]"
             value={newServiceData.category}
             onChange={(e) =>
               setNewServiceData({ ...newServiceData, category: e.target.value })
@@ -376,7 +376,7 @@ function AddServiceForm({
           >
             {locale === 'pt' ? 'Cor de identificação' : 'Accent colour'}
           </label>
-          <div className="flex min-h-11 items-center gap-3 rounded-lg border border-white/10 bg-zinc-950/70 px-3">
+          <div className="flex min-h-11 items-center gap-3 rounded-lg border border-white/10 bg-[#202020] px-3">
             <input
               id="new-service-color"
               aria-label={locale === 'pt' ? 'Cor do serviço' : 'Service colour'}
@@ -417,7 +417,7 @@ function AddServiceForm({
                 ? 'Explica brevemente o que inclui este serviço.'
                 : 'Briefly describe what this service includes.'
             }
-            className="min-h-20 w-full resize-y rounded-lg border border-white/10 bg-zinc-950/70 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+            className="min-h-20 w-full resize-y rounded-lg border border-white/10 bg-[#202020] px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
           />
         </div>
       </div>
@@ -436,7 +436,7 @@ function AddServiceForm({
             disabled={loading}
             autoFocus
             placeholder={t('servicesListCard.namePlaceholder')}
-            className="min-h-11 bg-zinc-950/70"
+            className="min-h-11 bg-[#202020]"
             value={newServiceData.name}
             onChange={(e) =>
               setNewServiceData({
@@ -455,7 +455,7 @@ function AddServiceForm({
             {t('servicesListCard.price')}
           </label>
           <div className="relative">
-            <Euro className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600" />
+            <Euro className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
             <Input
               id="new-service-price"
               required
@@ -464,7 +464,7 @@ function AddServiceForm({
               min="0"
               step="0.01"
               placeholder="15,00"
-              className="min-h-11 bg-zinc-950/70 pl-9"
+              className="min-h-11 bg-[#202020] pl-9"
               value={newServiceData.price || ''}
               onChange={(e) =>
                 setNewServiceData({
@@ -484,7 +484,7 @@ function AddServiceForm({
             {t('servicesListCard.duration')}
           </label>
           <div className="relative">
-            <Clock3 className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600" />
+            <Clock3 className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
             <Input
               id="new-service-duration"
               required
@@ -492,7 +492,7 @@ function AddServiceForm({
               type="number"
               min="1"
               placeholder="30"
-              className="min-h-11 bg-zinc-950/70 pl-9 pr-12"
+              className="min-h-11 bg-[#202020] pl-9 pr-12"
               value={newServiceData.duration || ''}
               onChange={(e) =>
                 setNewServiceData({
@@ -501,7 +501,7 @@ function AddServiceForm({
                 })
               }
             />
-            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-600">
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400">
               min
             </span>
           </div>
@@ -515,7 +515,7 @@ function AddServiceForm({
             {locale === 'pt' ? 'Buffer após o serviço' : 'Buffer after service'}
           </label>
           <div className="relative">
-            <Clock3 className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600" />
+            <Clock3 className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
             <Input
               id="new-service-buffer"
               disabled={loading}
@@ -524,7 +524,7 @@ function AddServiceForm({
               max="120"
               step="5"
               placeholder="0"
-              className="min-h-11 bg-zinc-950/70 pl-9 pr-12"
+              className="min-h-11 bg-[#202020] pl-9 pr-12"
               value={newServiceData.bufferMinutes ?? 0}
               onChange={(e) =>
                 setNewServiceData({
@@ -534,11 +534,11 @@ function AddServiceForm({
                 })
               }
             />
-            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-600">
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400">
               min
             </span>
           </div>
-          <p className="text-[11px] text-zinc-500">
+          <p className="text-[11px] text-zinc-400">
             {locale === 'pt'
               ? 'Tempo adicional reservado depois da marcação.'
               : 'Extra time reserved after the appointment.'}
@@ -585,7 +585,7 @@ function ServiceItemCard({
   const { t, locale } = useLanguage();
   return (
     <article
-      className="group flex min-h-[150px] flex-col justify-between rounded-xl border border-white/10 bg-white/[0.025] p-4 transition-colors hover:bg-white/[0.045]"
+      className="group flex min-h-[150px] flex-col justify-between rounded-xl border border-white/10 bg-[#202020] p-4 transition-colors hover:bg-[#202020]"
       style={{
         borderLeftColor: service.color ?? undefined,
         borderLeftWidth: service.color ? 3 : undefined,
@@ -596,7 +596,7 @@ function ServiceItemCard({
           <h3 className="min-w-0 truncate text-sm font-semibold text-zinc-100">
             {service.name}
           </h3>
-          <span className="shrink-0 rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-300">
+          <span className="shrink-0 rounded-full bg-[#202020] px-2.5 py-1 text-xs font-semibold text-zinc-300">
             {Number(service.price).toFixed(2).replace('.', ',')} €
           </span>
         </div>
@@ -606,7 +606,7 @@ function ServiceItemCard({
           </span>
         ) : null}
         {service.description ? (
-          <p className="mt-2 line-clamp-2 text-xs leading-5 text-zinc-500">
+          <p className="mt-2 line-clamp-2 text-xs leading-5 text-zinc-400">
             {service.description}
           </p>
         ) : null}
@@ -621,7 +621,7 @@ function ServiceItemCard({
               ? 'Ativo'
               : 'Active'}
         </span>
-        <div className="mt-4 flex items-center gap-2 text-xs text-zinc-500">
+        <div className="mt-4 flex items-center gap-2 text-xs text-zinc-400">
           <Clock3 className="size-3.5" />
           {service.duration ?? (service as any).min_duration ?? '—'} min
           {Number(service.buffer_minutes ?? 0) > 0 ? (
@@ -637,7 +637,7 @@ function ServiceItemCard({
         <Button
           variant="ghost"
           onClick={() => setEditingService(service)}
-          className="min-h-11 rounded-lg px-3 text-zinc-200 hover:bg-white/10 hover:text-white"
+          className="min-h-11 rounded-lg px-3 text-zinc-200 hover:bg-[#292929] hover:text-white"
           aria-label={t('servicesListCard.edit', { name: service.name })}
         >
           <Pencil className="mr-2 size-4" />
@@ -647,7 +647,7 @@ function ServiceItemCard({
           disabled={loading}
           variant="ghost"
           onClick={() => handleToggleServiceActive(service)}
-          className="min-h-11 rounded-lg px-3 text-zinc-400 hover:bg-white/10 hover:text-white"
+          className="min-h-11 rounded-lg px-3 text-zinc-400 hover:bg-[#292929] hover:text-white"
           aria-label={
             service.is_active === false
               ? locale === 'pt'
@@ -670,7 +670,7 @@ function ServiceItemCard({
         <Button
           variant="ghost"
           onClick={() => onDuplicate(service)}
-          className="min-h-11 rounded-lg px-3 text-zinc-400 hover:bg-white/10 hover:text-white"
+          className="min-h-11 rounded-lg px-3 text-zinc-400 hover:bg-[#292929] hover:text-white"
           aria-label={
             locale === 'pt'
               ? `Duplicar ${service.name}`

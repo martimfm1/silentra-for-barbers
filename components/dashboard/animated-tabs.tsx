@@ -32,7 +32,7 @@ function ActiveBackground({ layoutId }: { layoutId: string }) {
       aria-hidden="true"
       layoutId={layoutId}
       transition={reduceMotion ? { duration: 0 } : springTransition}
-      className="pointer-events-none absolute inset-0 rounded-xl border border-white/[0.1] bg-white/[0.08] shadow-[0_8px_30px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.06)]"
+      className="pointer-events-none absolute inset-0 rounded-xl border border-white/[0.08] bg-[#292929]"
     />
   );
 }
@@ -82,10 +82,10 @@ function TabContent({
 }
 
 const containerClasses =
-  'flex w-full min-w-0 flex-wrap gap-1 rounded-2xl border border-white/10 bg-white/[0.025] p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.025)] backdrop-blur-xl';
+  'flex w-full min-w-0 flex-wrap gap-1 rounded-2xl border border-white/10 bg-[#191919] p-1.5';
 
 const tabClasses =
-  'group relative min-h-11 min-w-0 flex-1 basis-[calc(50%-0.25rem)] overflow-hidden rounded-xl px-3 py-2 text-left transition-colors duration-100 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dashboard-accent,#34d399)] focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 motion-reduce:transition-none sm:basis-auto sm:px-4';
+  'group relative min-h-11 min-w-0 flex-1 basis-[calc(50%-0.25rem)] overflow-hidden rounded-xl px-3 py-2 text-left transition-colors duration-100 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dashboard-accent,#34d399)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010] motion-reduce:transition-none sm:basis-auto sm:px-4';
 
 export function AnimatedTabs({
   tabs,
@@ -112,7 +112,7 @@ export function AnimatedTabs({
               tabClasses,
               active
                 ? 'text-zinc-50'
-                : 'text-zinc-500 hover:bg-white/[0.035] hover:text-zinc-200',
+                : 'text-zinc-500 hover:bg-[#202020] hover:text-zinc-200',
             )}
           >
             {active ? <ActiveBackground layoutId={layoutId} /> : null}

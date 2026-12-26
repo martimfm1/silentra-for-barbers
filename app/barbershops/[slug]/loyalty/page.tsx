@@ -37,11 +37,11 @@ export default async function LoyaltyPage({ params }: LoyaltyPageProps) {
   if (!profile || !profile.barbershop_id || !tenant) notFound();
 
   return (
-    <main className="min-h-screen bg-zinc-950 px-4 py-10 text-white sm:px-6 sm:py-14">
+    <main className="min-h-screen bg-[#101010] px-4 py-10 text-white sm:px-6 sm:py-14">
       <div className="mx-auto w-full max-w-4xl">
         <Link
           href={`/barbershops/${encodeURIComponent(profile.slug)}`}
-          className="text-sm text-zinc-500 transition hover:text-zinc-200"
+          className="text-sm text-zinc-400 transition hover:text-zinc-200"
         >
           ← Voltar à {profile.name}
         </Link>

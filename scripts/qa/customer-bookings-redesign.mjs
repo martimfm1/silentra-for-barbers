@@ -6,6 +6,8 @@ const read = (file) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 
 const page = read('app/my-bookings/page.tsx');
 const component = read('components/customer-portal/my-bookings-page.tsx');
+const bookingDrawer = read('app/barbershops/components/booking-drawer-canonical.tsx');
+const navigation = read('components/customer-portal/customer-bookings-navigation.tsx');
 const styles = read('components/customer-portal/my-bookings-page.module.css');
 const pt = read('app/locales/pt.ts');
 const en = read('app/locales/en.ts');
@@ -56,7 +58,7 @@ for (const locale of [
 ]) {
   for (const key of requiredKeys) {
     assert.ok(
-      locale.source.includes('"' + key + '"'),
+      new RegExp('(?:^|\\n)\\s*' + key + '\\s*:').test(locale.source),
       'Missing customerBookings.' + key + ' translation in ' + locale.name,
     );
   }
@@ -69,11 +71,34 @@ assert.ok(
   ),
 );
 assert.ok(component.includes('customerBookings.'));
+assert.ok(component.includes('CustomerBookingsNavigation'));
+assert.ok(component.includes('id="customer-account"'));
+assert.ok(component.includes('id="customer-loyalty"'));
+assert.ok(component.includes('lg:pl-[var(--customer-sidebar-width,16rem)]'));
+assert.ok(component.includes("sessionEmail ? 'pb-28 lg:pb-10' : 'pb-10'"));
+assert.match(navigation, /fixed inset-y-16 left-0[\s\S]*?lg:flex/);
+assert.match(navigation, /fixed[\s\S]*bottom-\[calc\(0\.75rem\+env\(safe-area-inset-bottom\)\)\][\s\S]*lg:hidden/);
+assert.match(navigation, /silentra:customer-sidebar-collapsed/);
+assert.match(navigation, /--customer-sidebar-width/);
+assert.match(navigation, /PanelLeftClose/);
+assert.match(navigation, /PanelLeftOpen/);
+assert.match(navigation, /aria-expanded=\{!collapsed\}/);
+assert.match(navigation, /aria-controls="customer-sidebar-sections"/);
+assert.match(navigation, /grid-cols-5/);
+assert.match(navigation, /dashboard-dock-item/);
+assert.match(navigation, /bg-\[#09090b\]\/95/);
+assert.match(navigation, /shadow-\[0_10px_34px_rgba\(0,0,0,0\.38\)\]/);
+assert.doesNotMatch(navigation, /backdrop-blur-xl/);
+assert.match(navigation, /href="\/my-bookings#customer-loyalty"/);
+assert.match(navigation, /href="\/my-bookings#customer-account"/);
+assert.match(navigation, /if \(!authenticated\) return null/);
+
 assert.ok(
   component.includes("import styles from './my-bookings-page.module.css';"),
 );
-assert.ok(component.includes('customer-bookings-page ${styles.root}'));
-assert.ok(component.includes('${styles.drawer}'));
+assert.ok(component.includes("'customer-bookings-page ' + styles.root"));
+assert.ok(bookingDrawer.includes('data-booking-theme={appearance}'));
+assert.ok(bookingDrawer.includes('data-booking-color-scheme={colorScheme}'));
 assert.ok(styles.includes('var(--primary)'));
 assert.ok(styles.includes('var(--card)'));
 assert.ok(styles.includes('prefers-reduced-motion'));
@@ -81,11 +106,13 @@ assert.ok(styles.includes('max-width: 640px'));
 assert.ok(
   component.includes('const totalCount = upcoming.length + past.length;'),
 );
-assert.ok(
-  component.includes("past.filter((item) => item.status === 'completed')"),
+assert.match(
+  component,
+  /past\.filter\(\s*\(item\) => item\.status === 'completed',?\s*\)/,
 );
-assert.ok(
-  component.includes("past.filter((item) => item.status === 'cancelled')"),
+assert.match(
+  component,
+  /past\.filter\(\s*\(item\) => item\.status === 'cancelled',?\s*\)/,
 );
 assert.ok(
   component.includes(
@@ -111,7 +138,7 @@ assert.ok(component.includes('sm:max-w-xl'));
 assert.ok(component.includes('max-w-2xl'));
 assert.ok(
   component.includes(
-    'rounded-2xl border border-white/[0.065] bg-white/[0.018]',
+    'rounded-2xl border border-white/[0.065] bg-[#191919]',
   ),
 );
 assert.ok(component.includes('border-t border-white/[0.055] pt-3'));

@@ -47,8 +47,8 @@ export default async function CheckoutPage({
 
   if (params.checkout === 'return') {
     return (
-      <main className="min-h-screen bg-zinc-950 px-4 py-10 text-zinc-50 sm:px-6 lg:px-8">
-        <div className="glassmorphism mx-auto max-w-xl rounded-2xl border border-emerald-400/20 bg-zinc-900/70 p-7 text-center shadow-[0_24px_90px_rgba(0,0,0,0.28)] sm:p-9">
+      <main className="min-h-screen bg-[#101010] px-4 py-10 text-zinc-50 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-xl rounded-2xl border border-emerald-400/20 bg-[#191919] p-7 text-center shadow-none sm:p-9">
           <div className="mx-auto flex size-12 items-center justify-center rounded-full border border-emerald-400/20 bg-emerald-400/10 text-emerald-200">
             ✓
           </div>
@@ -64,7 +64,7 @@ export default async function CheckoutPage({
           </p>
           <Link
             href="/dashboard/billing"
-            className="mt-6 inline-flex min-h-11 items-center justify-center rounded-lg bg-white px-4 text-sm font-semibold text-zinc-950"
+            className="mt-6 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010]"
           >
             {english ? 'Go to billing' : 'Ir para faturação'}
           </Link>
@@ -78,8 +78,8 @@ export default async function CheckoutPage({
 
   if (!intent || intent.sub !== user.id) {
     return (
-      <main className="grid min-h-screen place-items-center bg-zinc-950 px-4 py-10 text-zinc-50">
-        <div className="glassmorphism w-full max-w-xl rounded-2xl border border-red-400/20 bg-zinc-900/70 p-7 text-center shadow-[0_24px_90px_rgba(0,0,0,0.28)] sm:p-9">
+      <main className="grid min-h-screen place-items-center bg-[#101010] px-4 py-10 text-zinc-50">
+        <div className="w-full max-w-xl rounded-2xl border border-red-400/20 bg-[#191919] p-7 text-center shadow-none sm:p-9">
           <h1 className="text-2xl font-semibold text-white">
             {english ? 'Checkout unavailable' : 'Checkout indisponível'}
           </h1>
@@ -90,7 +90,7 @@ export default async function CheckoutPage({
           </p>
           <Link
             href="/plans"
-            className="mt-6 inline-flex min-h-11 items-center justify-center rounded-lg bg-white px-4 text-sm font-semibold text-zinc-950"
+            className="mt-6 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010]"
           >
             {english ? 'Back to plans' : 'Voltar aos planos'}
           </Link>
@@ -105,8 +105,8 @@ export default async function CheckoutPage({
 
   if (intent.barbershopId !== tenant.barbershopId) {
     return (
-      <main className="grid min-h-screen place-items-center bg-zinc-950 px-4 py-10 text-zinc-50">
-        <div className="glassmorphism w-full max-w-xl rounded-2xl border border-red-400/20 bg-zinc-900/70 p-7 text-center shadow-[0_24px_90px_rgba(0,0,0,0.28)] sm:p-9">
+      <main className="grid min-h-screen place-items-center bg-[#101010] px-4 py-10 text-zinc-50">
+        <div className="w-full max-w-xl rounded-2xl border border-red-400/20 bg-[#191919] p-7 text-center shadow-none sm:p-9">
           <h1 className="text-2xl font-semibold text-white">
             {english ? 'Checkout unavailable' : 'Checkout indisponível'}
           </h1>
@@ -117,7 +117,7 @@ export default async function CheckoutPage({
           </p>
           <Link
             href="/dashboard/billing"
-            className="mt-6 inline-flex min-h-11 items-center justify-center rounded-lg bg-white px-4 text-sm font-semibold text-zinc-950"
+            className="mt-6 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010]"
           >
             {english ? 'Go to billing' : 'Ir para faturação'}
           </Link>
@@ -127,9 +127,9 @@ export default async function CheckoutPage({
   }
 
   return (
-    <main className="min-h-screen bg-zinc-950 px-4 py-6 text-zinc-50 sm:px-6 sm:py-10 lg:px-8">
+    <main className="min-h-screen bg-[#101010] px-4 py-6 text-zinc-50 sm:px-6 sm:py-10 lg:px-8">
       {intent.plan === 'enterprise' && (
-        <section className="mx-auto mb-5 flex max-w-6xl flex-col gap-3 rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.045] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <section className="mx-auto mb-5 flex max-w-6xl flex-col gap-3 rounded-2xl border border-emerald-400/20 bg-[#202020] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div>
             <p className="text-sm font-semibold text-zinc-100">
               {english

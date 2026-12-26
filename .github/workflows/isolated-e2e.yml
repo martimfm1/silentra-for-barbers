@@ -47,6 +47,8 @@ jobs:
       SUPABASE_TELEMETRY_DISABLED: '1'
       SUPABASE_INTERNAL_IMAGE_REGISTRY: ghcr.io
       E2E_BASE_URL: http://127.0.0.1:3000
+      # Only this disposable local stack recognizes this synthetic platform-admin identity.
+      SILENTRA_PLATFORM_ADMIN_EMAIL: e2e-platform-admin@e2e.invalid
       # Official hCaptcha test pair: only available to this disposable E2E job.
       NEXT_PUBLIC_HCAPTCHA_SITE_KEY: 10000000-ffff-ffff-ffff-000000000001
       HCAPTCHA_SECRET_KEY: 0x0000000000000000000000000000000000000000
@@ -166,6 +168,9 @@ jobs:
 
       - name: Run synthetic TOTP AAL1/AAL2 and PostgREST MFA assurance journey
         run: node scripts/e2e/customer-mfa-assurance.mjs
+
+      - name: Run isolated Silentra Admin plans and assisted provisioning journey
+        run: node scripts/e2e/platform-admin-operations.mjs
 
       - name: Show production server logs after E2E failure
         if: failure()

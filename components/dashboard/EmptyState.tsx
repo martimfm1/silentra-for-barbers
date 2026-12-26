@@ -14,7 +14,7 @@ type EmptyStateProps = {
 };
 
 const tones = {
-  neutral: 'border-white/10 bg-white/[0.02] text-zinc-500',
+  neutral: 'border-white/10 bg-[#191919] text-zinc-400',
   emerald: 'border-emerald-500/20 bg-emerald-500/[0.04] text-emerald-400',
   blue: 'border-blue-500/20 bg-blue-500/[0.04] text-blue-400',
   amber: 'border-amber-500/20 bg-amber-500/[0.04] text-amber-400',
@@ -35,7 +35,7 @@ export function EmptyState({
       <Button
         type="button"
         onClick={onAction}
-        className="min-h-11 rounded-lg bg-zinc-50 px-4 text-zinc-950 hover:bg-white"
+        className="min-h-11 rounded-lg bg-[#36E6A0] px-4 text-[#101010] hover:bg-[#9AF2C7]"
       >
         {actionLabel}
         <ArrowRight className="ml-2 size-4" aria-hidden="true" />
@@ -43,7 +43,7 @@ export function EmptyState({
     ) : actionHref ? (
       <Button
         asChild
-        className="min-h-11 rounded-lg bg-zinc-50 px-4 text-zinc-950 hover:bg-white"
+        className="min-h-11 rounded-lg bg-[#36E6A0] px-4 text-[#101010] hover:bg-[#9AF2C7]"
       >
         <Link href={actionHref}>
           {actionLabel}
@@ -66,7 +66,7 @@ export function EmptyState({
         <Icon className="size-5" aria-hidden="true" />
       </div>
       <h3 className="mt-4 text-sm font-semibold text-zinc-100">{title}</h3>
-      <p className="mt-1 max-w-md text-sm leading-6 text-zinc-500">
+      <p className="mt-1 max-w-md text-sm leading-6 text-zinc-400">
         {description}
       </p>
       {action ? <div className="mt-5">{action}</div> : null}

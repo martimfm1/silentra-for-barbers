@@ -936,7 +936,7 @@ export default function DashboardPage() {
     blue: 'bg-blue-500/20 text-blue-400',
     amber: 'bg-amber-500/20 text-amber-400',
     purple: 'bg-purple-500/20 text-purple-400',
-    default: 'bg-white/5 text-zinc-300',
+    default: 'bg-[#202020] text-zinc-300',
   } as const;
   const cardHoverVariants = {
     emerald: 'hover:border-emerald-500/40 hover:bg-emerald-500/10',
@@ -1071,7 +1071,7 @@ export default function DashboardPage() {
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href="/dashboard/billing"
-                className="glassmorphism inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-zinc-200 transition-colors hover:border-white/20 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dashboard-accent)]"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-[#191919] px-4 py-2.5 text-sm font-medium text-zinc-200 transition-colors hover:border-white/20 hover:bg-[#222222] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dashboard-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010]"
               >
                 <Crown
                   className="size-4"
@@ -1080,7 +1080,7 @@ export default function DashboardPage() {
                 />
                 {t('dashboard.currentPlan')} {PLAN_NAMES[plan]}
                 <ChevronRight
-                  className="size-4 text-zinc-500"
+                  className="size-4 text-zinc-400"
                   aria-hidden="true"
                 />
               </Link>
@@ -1098,7 +1098,7 @@ export default function DashboardPage() {
                   {t('dashboard.updateError')}
                 </p>
                 {hasLoadedDashboardData && (
-                  <p className="mt-1 text-xs leading-5 text-zinc-500">
+                  <p className="mt-1 text-xs leading-5 text-zinc-400">
                     {locale === 'en'
                       ? 'The last successfully loaded dashboard data is still shown.'
                       : 'Os últimos dados carregados com sucesso continuam visíveis.'}
@@ -1109,7 +1109,7 @@ export default function DashboardPage() {
                 type="button"
                 onClick={() => void fetchInitialData()}
                 disabled={loadingInitial}
-                className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06] px-4 py-2 text-sm font-medium text-zinc-100 transition hover:bg-white/[0.1] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#292929] px-4 py-2 text-sm font-medium text-zinc-100 transition hover:bg-[#292929] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {t('common.retry')}
               </button>
@@ -1122,7 +1122,7 @@ export default function DashboardPage() {
             nextSetupStep &&
             !setupDismissed && (
               <section
-                className="mb-6 overflow-hidden rounded-3xl border border-emerald-500/20 bg-emerald-500/[0.05] p-5 backdrop-blur-xl sm:p-6"
+                className="mb-6 overflow-hidden rounded-2xl border border-emerald-500/20 bg-[#191919] p-5 sm:p-6"
                 aria-labelledby="setup-title"
               >
                 <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
@@ -1147,7 +1147,7 @@ export default function DashboardPage() {
                       {t('dashboard.setupNextStep')}
                     </p>
                     <div
-                      className="mt-4 h-1.5 max-w-md overflow-hidden rounded-full bg-white/10"
+                      className="mt-4 h-1.5 max-w-md overflow-hidden rounded-full bg-[#292929]"
                       role="progressbar"
                       aria-valuenow={setupCompleted}
                       aria-valuemin={0}
@@ -1166,7 +1166,7 @@ export default function DashboardPage() {
                   <div className="flex shrink-0 flex-col gap-2 sm:items-end">
                     <Link
                       href={nextSetupStep.href}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-50 px-5 py-3 text-sm font-semibold text-zinc-950 transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#36E6A0] px-5 py-3 text-sm font-semibold text-[#101010] transition-colors hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36E6A0]"
                     >
                       {nextSetupStep.label}
                       <ArrowRight className="size-4" aria-hidden="true" />
@@ -1182,7 +1182,7 @@ export default function DashboardPage() {
                         setSetupDismissed(true);
                         toast.success(t('dashboard.setupDismissSuccess'));
                       }}
-                      className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/10 px-4 py-2 text-sm font-medium text-emerald-200 transition hover:bg-emerald-400/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/10 px-4 py-2 text-sm font-medium text-emerald-200 transition hover:bg-emerald-400/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                     >
                       <CheckCircle2 className="size-4" aria-hidden="true" />
                       {t('dashboard.setupDismissAction')}
@@ -1194,7 +1194,7 @@ export default function DashboardPage() {
 
           {plan === 'enterprise' && (
             <section
-              className="mb-6 flex flex-col gap-4 rounded-2xl border border-emerald-400/20 bg-gradient-to-r from-emerald-400/[0.08] via-white/[0.025] to-transparent p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+              className="mb-6 flex flex-col gap-4 rounded-2xl border border-emerald-400/20 bg-[#191919] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
               aria-labelledby="enterprise-onboarding-recommendation"
             >
               <div className="flex min-w-0 items-start gap-3">
@@ -1222,7 +1222,7 @@ export default function DashboardPage() {
               </div>
               <Link
                 href="/dashboard/enterprise/onboarding"
-                className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-emerald-300/20 bg-emerald-300/10 px-4 py-2.5 text-sm font-semibold text-emerald-100 transition hover:bg-emerald-300/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-emerald-300/20 bg-emerald-300/10 px-4 py-2.5 text-sm font-semibold text-emerald-100 transition hover:bg-emerald-300/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
               >
                 {enterpriseOnboardingComplete
                   ? t('dashboard.enterpriseSetupManage')
@@ -1234,12 +1234,12 @@ export default function DashboardPage() {
 
           {growthRecommendations.length > 0 && (
             <section
-              className="mb-6 rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5"
+              className="mb-6 rounded-2xl border border-white/10 bg-[#202020] p-4 sm:p-5"
               aria-labelledby="growth-recommendations-title"
             >
               <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-500">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
                     {t('dashboard.growthEyebrow')}
                   </p>
                   <h2
@@ -1254,7 +1254,7 @@ export default function DashboardPage() {
                     })}
                   </p>
                 </div>
-                <span className="text-xs font-medium text-zinc-500">
+                <span className="text-xs font-medium text-zinc-400">
                   {growthRecommendations.length}{' '}
                   {t('dashboard.growthOpportunities')}
                 </span>
@@ -1267,10 +1267,10 @@ export default function DashboardPage() {
                   return (
                     <article
                       key={recommendation.key}
-                      className="flex min-w-0 flex-col justify-between rounded-xl border border-white/[0.08] bg-black/10 p-4 transition-colors hover:border-white/15"
+                      className="flex min-w-0 flex-col justify-between rounded-xl border border-white/[0.08] bg-[#191919] p-4 transition-colors hover:border-white/15"
                     >
                       <div className="flex min-w-0 items-start gap-3">
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-zinc-300">
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#202020] text-zinc-300">
                           <Icon className="size-4" aria-hidden="true" />
                         </span>
                         <div className="min-w-0">
@@ -1289,7 +1289,7 @@ export default function DashboardPage() {
                             <button
                               type="button"
                               onClick={() => void handleCopyPublicPageLink()}
-                              className="inline-flex min-h-9 items-center justify-center rounded-lg bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#36E6A0] px-3 py-2 text-xs font-semibold text-[#101010] transition hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                             >
                               {recommendation.action}
                             </button>
@@ -1297,7 +1297,7 @@ export default function DashboardPage() {
                               href={recommendation.href}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex min-h-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.035] px-3 py-2 text-xs font-medium text-zinc-200 transition hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/10 bg-[#202020] px-3 py-2 text-xs font-medium text-zinc-200 transition hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                             >
                               {t('dashboard.growthShareOpen')}
                             </Link>
@@ -1305,7 +1305,7 @@ export default function DashboardPage() {
                         ) : (
                           <Link
                             href={recommendation.href}
-                            className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-zinc-100 transition hover:border-white/20 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/10 bg-[#202020] px-3 py-2 text-xs font-semibold text-zinc-100 transition hover:border-white/20 hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                           >
                             {recommendation.action}
                             <ArrowRight className="size-4" aria-hidden="true" />
@@ -1320,7 +1320,7 @@ export default function DashboardPage() {
                             )
                           }
                           disabled={isSaving || savingGrowthKey !== null}
-                          className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-medium text-zinc-400 transition hover:bg-white/[0.06] hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-50"
+                          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-medium text-zinc-400 transition hover:bg-[#292929] hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-50"
                           aria-label={t('dashboard.growthCompleteAction')}
                         >
                           <CheckCircle2 className="size-4" aria-hidden="true" />
@@ -1344,7 +1344,7 @@ export default function DashboardPage() {
                 </h2>
                 <Link
                   href="/dashboard/agenda"
-                  className="text-xs font-medium text-zinc-500 transition hover:text-zinc-200"
+                  className="text-xs font-medium text-zinc-400 transition hover:text-zinc-200"
                 >
                   {t('dashboard.openAgenda')} <span aria-hidden="true">→</span>
                 </Link>
@@ -1356,7 +1356,7 @@ export default function DashboardPage() {
                     <>
                       <span
                         className={cn(
-                          'flex size-8 shrink-0 items-center justify-center rounded-full border',
+                          'flex size-11 shrink-0 items-center justify-center rounded-full border',
                           iconVariants.default,
                         )}
                         style={{
@@ -1375,7 +1375,7 @@ export default function DashboardPage() {
                     </>
                   );
                   const className =
-                    'glassmorphism group flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3 text-left transition-all duration-200 hover:border-white/20 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 md:p-4';
+                    'group flex min-h-12 items-center gap-3 rounded-xl border border-white/10 bg-[#191919] p-3 text-left transition-colors duration-150 hover:border-white/20 hover:bg-[#222222] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010] motion-reduce:transition-none md:p-4';
                   return action.id === 'new-booking' ? (
                     <button
                       key={action.id}
@@ -1408,7 +1408,7 @@ export default function DashboardPage() {
             !loadingInitial &&
             hasLoadedAppointments && (
               <section
-                className="glassmorphism mb-5 rounded-3xl border border-white/10 bg-zinc-900/60 p-4 shadow-xl backdrop-blur-xl sm:p-5"
+                className="mb-5 rounded-2xl border border-white/10 bg-[#191919] p-4 sm:p-5"
                 aria-labelledby="next-appointment-title"
               >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -1422,7 +1422,7 @@ export default function DashboardPage() {
                       </span>
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-medium uppercase tracking-[0.18em] text-zinc-500">
+                      <p className="text-xs font-medium uppercase tracking-[0.18em] text-zinc-400">
                         {t('dashboard.nextAppointment')}
                       </p>
                       <h2
@@ -1450,7 +1450,7 @@ export default function DashboardPage() {
                   </div>
                   <Link
                     href="/dashboard/agenda"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-zinc-200 transition hover:border-white/20 hover:bg-white/10"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 py-2.5 text-sm font-medium text-zinc-200 transition hover:border-white/20 hover:bg-[#292929]"
                   >
                     {t('dashboard.viewAgenda')}{' '}
                     <ChevronRight className="size-4" aria-hidden="true" />
@@ -1471,7 +1471,7 @@ export default function DashboardPage() {
                     {t('dashboard.businessSummary')}
                   </h2>
                   {!loadingInitial && hasLoadedDashboardData && (
-                    <span className="text-xs text-zinc-500">
+                    <span className="text-xs text-zinc-400">
                       {services.length} {t('dashboard.services')} ·{' '}
                       {professionals.length} {t('dashboard.professionals')}
                     </span>
@@ -1482,14 +1482,14 @@ export default function DashboardPage() {
                     ? [...Array(visibleMetrics.length)].map((_, i) => (
                         <Card
                           key={i}
-                          className="border border-white/10 bg-white/[0.04]"
+                          className="border border-white/10 bg-[#202020]"
                         >
                           <CardHeader className="flex flex-row items-center justify-between p-4 space-y-0">
                             <div className="space-y-2">
-                              <Skeleton className="h-3 w-24 bg-white/10" />
-                              <Skeleton className="h-7 w-16 bg-white/10" />
+                              <Skeleton className="h-3 w-24 bg-[#292929]" />
+                              <Skeleton className="h-7 w-16 bg-[#292929]" />
                             </div>
-                            <Skeleton className="size-10 rounded-full bg-white/10" />
+                            <Skeleton className="size-10 rounded-full bg-[#292929]" />
                           </CardHeader>
                         </Card>
                       ))
@@ -1501,7 +1501,7 @@ export default function DashboardPage() {
                         >
                           <Card
                             className={cn(
-                              'glassmorphism cursor-pointer border border-white/10 bg-white/[0.04] transition-all duration-200',
+                              'cursor-pointer border border-white/10 bg-[#202020] transition-colors duration-200',
                               cardHoverVariants[metric.variant],
                             )}
                           >
@@ -1542,7 +1542,7 @@ export default function DashboardPage() {
             customization.config.sections.upcomingAppointments) && (
             <section className="grid gap-3 pt-5 md:gap-4 lg:grid-cols-[1fr_360px]">
               {customization.config.sections.activityChart && (
-                <Card className="glassmorphism border border-white/10 bg-zinc-900/60 shadow-xl backdrop-blur-xl">
+                <Card className="border border-white/10 bg-[#191919]">
                   <CardHeader className="pb-2">
                     <div className="flex items-start justify-between gap-3">
                       <div>
@@ -1552,7 +1552,7 @@ export default function DashboardPage() {
                       </div>
                       <Link
                         href="/dashboard/analytics"
-                        className="text-xs font-medium text-zinc-500 hover:text-zinc-200"
+                        className="text-xs font-medium text-zinc-400 hover:text-zinc-200"
                       >
                         {t('dashboard.viewAnalytics')}
                       </Link>
@@ -1561,7 +1561,7 @@ export default function DashboardPage() {
                   <CardContent className="h-[310px] min-w-0 w-full pt-4">
                     {!loadingInitial && !hasLoadedAppointments ? (
                       <div
-                        className="flex h-full min-h-[240px] items-center justify-center rounded-xl border border-dashed border-white/10 bg-white/[0.02] px-4 text-center text-sm text-zinc-400"
+                        className="flex h-full min-h-[240px] items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#202020] px-4 text-center text-sm text-zinc-400"
                         role="alert"
                       >
                         {locale === 'en'
@@ -1569,15 +1569,15 @@ export default function DashboardPage() {
                           : 'Não foi possível confirmar os dados das marcações.'}
                       </div>
                     ) : !loadingInitial && !hasChartActivity ? (
-                      <div className="flex h-full min-h-[240px] min-w-0 flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-white/[0.02] px-4 text-center">
+                      <div className="flex h-full min-h-[240px] min-w-0 flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#202020] px-4 text-center">
                         <CalendarDays
-                          className="size-6 text-zinc-500"
+                          className="size-6 text-zinc-400"
                           aria-hidden="true"
                         />
                         <p className="mt-3 text-sm font-medium text-zinc-200">
                           {t('dashboard.noBookingsToChart')}
                         </p>
-                        <p className="mt-1 max-w-sm text-xs leading-5 text-zinc-500">
+                        <p className="mt-1 max-w-sm text-xs leading-5 text-zinc-400">
                           {locale === 'en'
                             ? 'Bookings and completed service revenue will appear here when the barbershop has appointments.'
                             : 'As marcações e a receita dos serviços concluídos aparecerão aqui quando existirem marcações.'}
@@ -1599,7 +1599,7 @@ export default function DashboardPage() {
                         >
                           <div
                             aria-hidden="true"
-                            className="flex w-8 shrink-0 flex-col justify-between pb-8 text-right text-[10px] tabular-nums text-zinc-500"
+                            className="flex w-8 shrink-0 flex-col justify-between pb-8 text-right text-[10px] tabular-nums text-zinc-400"
                           >
                             {bookingAxisTicks.map((tick, index) => (
                               <span key={index}>
@@ -1691,7 +1691,7 @@ export default function DashboardPage() {
               )}
 
               {customization.config.sections.upcomingAppointments && (
-                <Card className="glassmorphism border border-white/10 bg-zinc-900/60 shadow-xl backdrop-blur-xl">
+                <Card className="border border-white/10 bg-[#191919]">
                   <CardHeader className="pb-2">
                     <CardTitle className="flex items-center gap-2 text-lg font-medium text-zinc-100">
                       <CalendarDays
@@ -1707,13 +1707,13 @@ export default function DashboardPage() {
                         {[...Array(3)].map((_, i) => (
                           <Skeleton
                             key={i}
-                            className="h-16 w-full bg-white/10"
+                            className="h-16 w-full bg-[#292929]"
                           />
                         ))}
                       </div>
                     ) : !hasLoadedAppointments ? (
                       <div
-                        className="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] px-4 py-8 text-center text-sm text-zinc-400"
+                        className="rounded-2xl border border-dashed border-white/10 bg-[#202020] px-4 py-8 text-center text-sm text-zinc-400"
                         role="alert"
                       >
                         {locale === 'en'
@@ -1721,15 +1721,15 @@ export default function DashboardPage() {
                           : 'Não foi possível confirmar os dados das marcações.'}
                       </div>
                     ) : upcomingAppointments.length === 0 ? (
-                      <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] px-4 py-8 text-center">
+                      <div className="rounded-2xl border border-dashed border-white/10 bg-[#202020] px-4 py-8 text-center">
                         <CheckCircle2
-                          className="mx-auto size-6 text-zinc-600"
+                          className="mx-auto size-6 text-zinc-400"
                           aria-hidden="true"
                         />
                         <p className="mt-3 text-sm font-medium text-zinc-300">
                           {t('dashboard.allQuiet')}
                         </p>
-                        <p className="mt-1 text-xs text-zinc-500">
+                        <p className="mt-1 text-xs text-zinc-400">
                           {t('dashboard.upcomingAppointmentsEmpty')}
                         </p>
                       </div>
@@ -1743,9 +1743,9 @@ export default function DashboardPage() {
                             <Link
                               key={appointment.id}
                               href="/dashboard/agenda"
-                              className="glassmorphism group flex min-w-0 items-start gap-3 rounded-2xl border border-white/5 bg-white/[0.025] p-3 transition hover:border-white/10 hover:bg-white/[0.05]"
+                              className="group flex min-w-0 items-start gap-3 rounded-xl border border-white/10 bg-[#191919] p-3 transition-colors hover:border-white/20 hover:bg-[#222222] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010]"
                             >
-                              <div className="flex size-11 shrink-0 flex-col items-center justify-center rounded-xl border border-white/10 bg-white/[0.035]">
+                              <div className="flex size-11 shrink-0 flex-col items-center justify-center rounded-xl border border-white/10 bg-[#202020]">
                                 <span className="text-xs font-semibold text-zinc-200">
                                   {new Date(
                                     appointment.date_hour,
@@ -1754,7 +1754,7 @@ export default function DashboardPage() {
                                     { hour: '2-digit', minute: '2-digit' },
                                   )}
                                 </span>
-                                <span className="text-[10px] text-zinc-500">
+                                <span className="text-[10px] text-zinc-400">
                                   {new Date(
                                     appointment.date_hour,
                                   ).toLocaleDateString(
@@ -1776,7 +1776,7 @@ export default function DashboardPage() {
                                   {appointment.services?.name ||
                                     t('dashboard.service')}
                                 </p>
-                                <p className="mt-1 truncate text-xs text-zinc-500">
+                                <p className="mt-1 truncate text-xs text-zinc-400">
                                   {t(
                                     'dashboard.upcomingAppointmentProfessional',
                                   )}
@@ -1785,8 +1785,8 @@ export default function DashboardPage() {
                                     t('dashboard.noBarberAssigned')}
                                 </p>
                                 {clientNotes ? (
-                                  <div className="mt-2 rounded-xl border border-white/8 bg-white/[0.025] px-3 py-2">
-                                    <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
+                                  <div className="mt-2 rounded-xl border border-white/8 bg-[#202020] px-3 py-2">
+                                    <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-400">
                                       {t('dashboard.upcomingAppointmentNotes')}
                                     </p>
                                     <p className="mt-1 line-clamp-2 whitespace-pre-wrap break-words text-xs leading-5 text-zinc-300">
@@ -1795,7 +1795,7 @@ export default function DashboardPage() {
                                   </div>
                                 ) : null}
                               </div>
-                              <ChevronRight className="mt-3 size-4 shrink-0 text-zinc-600 transition group-hover:translate-x-0.5 group-hover:text-zinc-300" />
+                              <ChevronRight className="mt-3 size-4 shrink-0 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:text-zinc-300" />
                             </Link>
                           );
                         })}
