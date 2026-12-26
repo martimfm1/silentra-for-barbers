@@ -887,7 +887,7 @@ export default function OnboardingPage() {
               </div>
               <Link
                 href="/my-bookings"
-                className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-emerald-300/15 bg-emerald-300/[0.08] px-3 text-xs font-semibold text-emerald-100 transition hover:bg-emerald-300/[0.13] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/50"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-emerald-300/15 bg-emerald-300/[0.08] px-3 text-xs font-semibold text-emerald-100 transition hover:bg-emerald-300/[0.13] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/50"
               >
                 {t('onboarding.customerAccessLink')}
                 <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -1521,7 +1521,7 @@ export default function OnboardingPage() {
                                             event.target.value,
                                           )
                                         }
-                                        className={inputClass + ' min-h-10'}
+                                        className={inputClass + ' min-h-11'}
                                       />
                                     </div>
                                     <div className="grid gap-1.5">
@@ -1544,7 +1544,7 @@ export default function OnboardingPage() {
                                             event.target.value,
                                           )
                                         }
-                                        className={inputClass + ' min-h-10'}
+                                        className={inputClass + ' min-h-11'}
                                       />
                                     </div>
                                   </div>
