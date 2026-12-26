@@ -491,7 +491,7 @@ for (const sectionId of [
 }
 assert.match(
   accountSecurityComponent,
-  /<ChevronDown[\\s\\S]{0,160}className="[^"]*group-open:rotate-180/,
+  /<ChevronDown[\s\S]{0,160}className="[^"]*group-open:rotate-180/,
 );
 assert.match(settingsPage, /locale === 'en' \? '6 areas' : '6 áreas'/);
 assert.ok(
