@@ -169,7 +169,8 @@ assert.match(otpRequest, /auth\.admin\.updateUserById\(/);
 assert.match(otpRequest, /CUSTOMER_PORTAL_AUTH_IDENTITY_PREPARE_FAILED/);
 assert.match(otpVerify, /auth\.verifyOtp\(/);
 assert.match(otpVerify, /type: 'magiclink'/);
-assert.ok(otpRequest.includes('^\\d{6}
+assert.ok(otpRequest.includes('\\d{6}'));
+assert.ok(otpVerify.includes('\\d{6}'));
 assert.match(customerPortalPage, /OTPInput/);
 assert.match(supabaseConfig, /otp_length = 6/);
 const customerAppointmentsRoute = read(
