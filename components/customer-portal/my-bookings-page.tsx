@@ -826,7 +826,7 @@ export function MyBookingsPage({
                 className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/[0.07] bg-[#202020] px-3 text-sm font-medium text-zinc-300 transition-colors hover:bg-[#202020] disabled:opacity-50"
               >
                 <RefreshCw
-                  className={`size-3.5 ${refreshing ? 'animate-spin' : ''}`}
+                  className={refreshing ? 'size-3.5 animate-spin' : 'size-3.5'}
                 />
                 {refreshing ? copy('refreshing') : copy('refresh')}
               </button>
@@ -852,7 +852,7 @@ export function MyBookingsPage({
                   className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl border-2 border-amber-200/40 px-4 text-base font-bold text-amber-50 disabled:opacity-50"
                 >
                   <RefreshCw
-                    className={`size-4 ${refreshing ? 'animate-spin' : ''}`}
+                    className={refreshing ? 'size-4 animate-spin' : 'size-4'}
                     aria-hidden="true"
                   />
                   {copy('retry')}
