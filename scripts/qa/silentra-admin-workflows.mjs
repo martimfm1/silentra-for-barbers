@@ -298,6 +298,26 @@ assert.match(migrationHardening, /auth\.users/);
 assert.match(migrationHardening, /v_owner_name,50,true/);
 assert.doesNotMatch(migrationHardening, /v_owner_name,100,true/);
 assert.match(migrationHardening, /get_effective_team_limit/);
+assert.match(
+  migrationHardening,
+  /create or replace function public\\.create_professional_with_plan_quota\\([\\s\\S]*?v_limit := public\\.get_effective_team_limit\\(p_barbershop_id\\)/,
+  'The atomic professional-creation RPC must use the effective, admin-configurable barbershop quota.',
+);
+assert.match(
+  migrationHardening,
+  /v_count >= v_limit[\\s\\S]*?PROFESSIONAL_LIMIT_REACHED/,
+  'The atomic professional-creation RPC must reject creation at the configured quota.',
+);
+assert.match(
+  migrationHardening,
+  /pg_advisory_xact_lock[\\s\\S]*?p_barbershop_id[\\s\\S]*?insert into public\\.professionals/,
+  'Professional quota read and insert must remain serialized per barbershop.',
+);
+assert.match(
+  migrationHardening,
+  /revoke all on function public\\.create_professional_with_plan_quota[\\s\\S]*?to service_role/,
+  'Only the service role may execute the privileged professional-creation RPC.',
+);
 assert.match(migrationHardening, /set_barbershop_plan_catalog_assignment/);
 assert.match(migrationHardening, /platform_admin_replace_plan_characteristics/);
 assert.match(migrationCatalog, /characteristics_configured boolean not null default false/);
