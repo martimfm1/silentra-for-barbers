@@ -251,6 +251,7 @@ export function DashboardSidebar() {
   const [moreOpen, setMoreOpen] = useState(false);
   const [isCompact, setIsCompact] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [sidebarPreferenceLoaded, setSidebarPreferenceLoaded] = useState(false);
   const moreTriggerRef = useRef<HTMLButtonElement>(null);
   const dockRef = useRef<HTMLElement>(null);
   const moreDialogRef = useRef<HTMLDivElement>(null);
@@ -266,16 +267,21 @@ export function DashboardSidebar() {
     setIsSidebarCollapsed(
       window.localStorage.getItem('silentra:dashboard-sidebar-collapsed') === 'true',
     );
+    setSidebarPreferenceLoaded(true);
   }, []);
 
   useEffect(() => {
+    if (!sidebarPreferenceLoaded) return;
     const width = isSidebarCollapsed ? '5rem' : '16rem';
     document.documentElement.style.setProperty('--dashboard-sidebar-width', width);
     window.localStorage.setItem(
       'silentra:dashboard-sidebar-collapsed',
       String(isSidebarCollapsed),
     );
-  }, [isSidebarCollapsed]);
+    return () => {
+      document.documentElement.style.removeProperty('--dashboard-sidebar-width');
+    };
+  }, [isSidebarCollapsed, sidebarPreferenceLoaded]);
 
   const isLocked = (item: SidebarItem) =>
     Boolean(item.feature && !hasFeature(item.feature));
@@ -672,9 +678,9 @@ export function DashboardSidebar() {
         )}
       >
         <div className={cn('flex h-16 shrink-0 items-center border-b border-white/[0.07]', isSidebarCollapsed ? 'justify-center px-2' : 'gap-3 px-5')}>
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-300">
+          {!isSidebarCollapsed ? <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-300">
             <Sparkles className="size-[18px]" aria-hidden="true" />
-          </span>
+          </span> : null}
           {!isSidebarCollapsed ? <div className="min-w-0">
             <p className="truncate text-sm font-semibold tracking-tight text-white">
               Silentra
