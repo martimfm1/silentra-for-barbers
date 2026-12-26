@@ -787,8 +787,11 @@ async function main() {
 
     console.log('PLATFORM_ADMIN_E2E_RESULT ' + JSON.stringify({ runId, passed }));
   } finally {
-    await authClient.auth.signOut().catch(() => undefined);
-    await cleanup();
+    try {
+      await cleanup();
+    } finally {
+      await authClient.auth.signOut().catch(() => undefined);
+    }
   }
 }
 
