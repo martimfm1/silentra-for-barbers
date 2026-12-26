@@ -71,13 +71,16 @@ export function OTPInput({
         autoFocus={autoFocus}
         required
         disabled={disabled}
-        maxLength={OTP_LENGTH}
+        maxLength={24}
         pattern="[0-9]{6}"
         value={value}
         onChange={(event) =>
           onChange(event.target.value.replace(/\D/g, '').slice(0, OTP_LENGTH))
         }
-        onFocus={() => setFocused(true)}
+        onFocus={(event) => {
+          setFocused(true);
+          event.currentTarget.setSelectionRange(value.length, value.length);
+        }}
         onBlur={() => setFocused(false)}
         aria-label={ariaLabel}
         aria-describedby={describedBy}
