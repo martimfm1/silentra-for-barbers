@@ -116,8 +116,23 @@ assert.equal(
 );
 assert.match(
   professionalsRouteSource,
-  /const limit = getPlanLimit\(access\.plan, 'barbers'\)[\s\S]*?Number\(count \?\? 0\) >= limit/,
-  'O plano Free só pode criar o perfil inicial, nunca profissionais adicionais.',
+  /create_professional_with_plan_quota/,
+  'A criação de profissionais deve usar a RPC transacional que aplica a quota.',
+);
+assert.match(
+  professionalsRouteSource,
+  /const limit = await getBarbershopPlanLimit\\(barbershopId, access\\.plan, 'barbers'\\)[\\s\\S]*?Number\\(count \\?\\? 0\\) >= limit/,
+  'O caminho de compatibilidade deve aplicar o limite real do plano da barbearia.',
+);
+assert.match(
+  professionalsRouteSource,
+  /access\\.userId !== user\\.id/,
+  'A quota de profissionais deve usar o plano do mesmo utilizador autenticado.',
+);
+assert.match(
+  professionalsRouteSource,
+  /canManageProfessionals\\([\\s\\S]*?barbershopId[\\s\\S]*?authorization\\.allowed/,
+  'A gestão de profissionais deve validar autorização no tenant da rota.',
 );
 assert.match(
   freeTeamInviteMigrationSource,
