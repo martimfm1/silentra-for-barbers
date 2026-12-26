@@ -265,7 +265,7 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
 
   return (
     <main className="mx-auto w-full max-w-7xl px-4 pb-20 pt-24 sm:px-6 sm:pt-28 lg:px-8">
-      <section className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_82%_10%,rgba(16,185,129,0.16),transparent_35%),linear-gradient(145deg,rgba(24,24,27,0.96),rgba(9,15,13,0.92))] p-6 shadow-2xl sm:p-10 lg:p-14">
+      <section className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[#191919] p-6 sm:p-10 lg:p-14">
         <div className="max-w-3xl">
           <span className="inline-flex rounded-full border border-emerald-300/20 bg-emerald-300/[0.07] px-3 py-1.5 text-[10px] font-semibold tracking-[0.2em] text-emerald-200">
             {copy.eyebrow}
@@ -314,15 +314,15 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
             {copy.benefits.map(([title, body]) => (
               <article
                 key={title}
-                className="rounded-2xl border border-white/10 bg-white/[0.025] p-4"
+                className="rounded-2xl border border-white/10 bg-[#202020] p-4"
               >
                 <h3 className="text-sm font-semibold text-zinc-100">{title}</h3>
-                <p className="mt-1 text-xs leading-5 text-zinc-500">{body}</p>
+                <p className="mt-1 text-xs leading-5 text-zinc-400">{body}</p>
               </article>
             ))}
           </div>
         </div>
-        <div className="rounded-3xl border border-white/10 bg-zinc-900/50 p-6 sm:p-8">
+        <div className="rounded-3xl border border-white/10 bg-[#191919] p-6 sm:p-8">
           <h2 className="text-2xl font-semibold tracking-tight">
             {copy.featuresTitle}
           </h2>
@@ -344,7 +344,7 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
           </ul>
           <div className="mt-8 border-t border-white/10 pt-5">
             <h3 className="text-sm font-semibold">{copy.faq}</h3>
-            <p className="mt-2 text-xs leading-6 text-zinc-500">
+            <p className="mt-2 text-xs leading-6 text-zinc-400">
               {copy.faqBody}
             </p>
           </div>
@@ -359,12 +359,12 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
           <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
             {copy.formTitle}
           </h2>
-          <p className="mt-3 text-sm leading-6 text-zinc-500">
+          <p className="mt-3 text-sm leading-6 text-zinc-400">
             {copy.formIntro}
           </p>
           <form
             onSubmit={submit}
-            className="relative mt-7 space-y-5 rounded-3xl border border-white/10 bg-zinc-900/60 p-5 sm:p-8"
+            className="relative mt-7 space-y-5 rounded-3xl border border-white/10 bg-[#191919] p-5 sm:p-8"
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="grid gap-2 text-xs text-zinc-400">
@@ -521,7 +521,7 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
             >
               {busy ? copy.sending : copy.send}
             </button>
-            <p className="text-center text-[10px] text-zinc-600">
+            <p className="text-center text-[10px] text-zinc-400">
               <Link
                 href="/privacy"
                 className="underline underline-offset-2 hover:text-zinc-300"

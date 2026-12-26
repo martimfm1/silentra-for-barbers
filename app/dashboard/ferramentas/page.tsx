@@ -167,7 +167,7 @@ function ToolCard({
   const locked = tool.feature ? !hasFeature(tool.feature) : false;
 
   return (
-    <article className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/[.085] bg-white/[.025] transition duration-200 hover:-translate-y-0.5 hover:border-white/[.15] hover:bg-white/[.04]">
+    <article className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/[.085] bg-[#191919] transition duration-200  hover:border-white/[.15] hover:bg-[#202020]">
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-sky-300/15 bg-sky-300/[.07] text-sky-200">
@@ -194,10 +194,10 @@ function ToolCard({
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="flex min-h-10 min-w-0 items-center gap-2 rounded-xl border border-white/[.07] bg-black/10 px-3 py-2 text-xs font-medium text-zinc-400 transition-colors hover:border-sky-300/20 hover:bg-sky-300/[.05] hover:text-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                  className="flex min-h-11 min-w-0 items-center gap-2 rounded-xl border border-white/[.07] bg-[#202020] px-3 py-2 text-xs font-medium text-zinc-400 transition-colors hover:border-white/15 hover:bg-[#292929] hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                 >
                   <SubIcon
-                    className="size-3.5 shrink-0 text-zinc-500"
+                    className="size-3.5 shrink-0 text-zinc-400"
                     aria-hidden="true"
                   />
                   <span className="min-w-0 truncate">
@@ -216,7 +216,7 @@ function ToolCard({
           className={
             locked
               ? 'min-h-11 w-full border-white/10 bg-transparent text-zinc-300'
-              : 'min-h-11 w-full justify-between bg-white/[.06] text-zinc-100 hover:bg-white/[.09]'
+              : 'min-h-11 w-full justify-between bg-[#202020] text-zinc-100 hover:bg-[#292929]'
           }
         >
           <Link href={locked ? '/dashboard/billing' : tool.href}>
@@ -320,11 +320,11 @@ export default function ToolsGrowthPage() {
         aria-busy="true"
       >
         <div className="mx-auto max-w-7xl space-y-5">
-          <div className="h-64 animate-pulse rounded-3xl bg-white/[.025]" />
+          <div className="h-64 animate-pulse rounded-3xl bg-[#191919]" />
           <div className="grid gap-4 lg:grid-cols-3">
-            <div className="h-52 animate-pulse rounded-2xl bg-white/[.025]" />
-            <div className="h-52 animate-pulse rounded-2xl bg-white/[.025]" />
-            <div className="h-52 animate-pulse rounded-2xl bg-white/[.025]" />
+            <div className="h-52 animate-pulse rounded-2xl bg-[#191919]" />
+            <div className="h-52 animate-pulse rounded-2xl bg-[#191919]" />
+            <div className="h-52 animate-pulse rounded-2xl bg-[#191919]" />
           </div>
         </div>
       </div>
@@ -334,7 +334,7 @@ export default function ToolsGrowthPage() {
   return (
     <div className="dashboard-page min-h-screen px-3 pb-28 pt-5 text-foreground sm:px-6 sm:pt-8 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-8 sm:space-y-10">
-        <header className="relative isolate overflow-hidden rounded-3xl border border-white/[.09] bg-[radial-gradient(ellipse_at_top_right,rgba(56,189,248,.12),transparent_46%),radial-gradient(ellipse_at_bottom_left,rgba(52,211,153,.07),transparent_48%),linear-gradient(135deg,rgba(255,255,255,.05),rgba(255,255,255,.012))] p-5 shadow-[0_24px_80px_rgba(0,0,0,.18)] sm:p-8 lg:p-10">
+        <header className="relative isolate overflow-hidden rounded-3xl border border-white/[.09] bg-[#191919] p-5  sm:p-8 lg:p-10">
           <div className="pointer-events-none absolute -right-20 -top-24 -z-10 size-80 rounded-full bg-sky-300/[.07] blur-3xl" />
           <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
             <div className="min-w-0 max-w-3xl">
@@ -353,7 +353,7 @@ export default function ToolsGrowthPage() {
               <Button
                 asChild
                 variant="outline"
-                className="min-h-11 border-white/10 bg-white/[.025] text-zinc-200"
+                className="min-h-11 border-white/10 bg-[#191919] text-zinc-200"
               >
                 <Link href="/dashboard/agenda">
                   <CalendarClock className="mr-2 size-4" aria-hidden="true" />
@@ -363,7 +363,7 @@ export default function ToolsGrowthPage() {
               <Button
                 asChild
                 variant="outline"
-                className="min-h-11 border-white/10 bg-white/[.025] text-zinc-200"
+                className="min-h-11 border-white/10 bg-[#191919] text-zinc-200"
               >
                 <Link href="/dashboard/analytics">
                   <Store className="mr-2 size-4" aria-hidden="true" />
@@ -376,7 +376,7 @@ export default function ToolsGrowthPage() {
 
         <section
           aria-labelledby="experience-settings-heading"
-          className="overflow-hidden rounded-3xl border border-emerald-300/15 bg-[linear-gradient(120deg,rgba(52,211,153,.055),rgba(255,255,255,.018))] p-5 sm:p-7"
+          className="overflow-hidden rounded-3xl border border-emerald-300/15 bg-[#191919] p-5 sm:p-7"
         >
           <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
             <div className="max-w-xl">
@@ -410,7 +410,7 @@ export default function ToolsGrowthPage() {
                   <Link
                     key={item.title}
                     href="/dashboard/settings"
-                    className="group min-w-0 rounded-2xl border border-white/[.07] bg-black/10 p-3.5 transition-colors hover:border-emerald-300/20 hover:bg-emerald-300/[.035] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:p-4"
+                    className="group min-w-0 rounded-2xl border border-white/[.07] bg-[#202020] p-3.5 transition-colors hover:border-emerald-300/20 hover:bg-emerald-300/[.035] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:p-4"
                   >
                     <Icon
                       className="size-4 text-emerald-300"
@@ -419,7 +419,7 @@ export default function ToolsGrowthPage() {
                     <h3 className="mt-3 text-sm font-semibold text-zinc-100">
                       {english ? item.titleEn : item.title}
                     </h3>
-                    <p className="mt-1 text-xs leading-5 text-zinc-500">
+                    <p className="mt-1 text-xs leading-5 text-zinc-400">
                       {english ? item.descriptionEn : item.description}
                     </p>
                   </Link>
@@ -433,7 +433,7 @@ export default function ToolsGrowthPage() {
               {copy.previewItems.map((item) => (
                 <span
                   key={item}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/[.07] bg-white/[.025] px-3 py-1.5 text-[11px] text-zinc-400"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/[.07] bg-[#191919] px-3 py-1.5 text-[11px] text-zinc-400"
                 >
                   <Check
                     className="size-3 text-emerald-300"
@@ -458,11 +458,11 @@ export default function ToolsGrowthPage() {
               >
                 {copy.customerTitle}
               </h2>
-              <p className="mt-1 text-sm leading-5 text-zinc-500">
+              <p className="mt-1 text-sm leading-5 text-zinc-400">
                 {copy.customerDescription}
               </p>
             </div>
-            <span className="text-xs text-zinc-600">{copy.customerCount}</span>
+            <span className="text-xs text-zinc-400">{copy.customerCount}</span>
           </div>
           <div className="grid gap-3 lg:grid-cols-3">
             {customerTools.map((tool) => (
@@ -490,11 +490,11 @@ export default function ToolsGrowthPage() {
               >
                 {copy.growthTitle}
               </h2>
-              <p className="mt-1 text-sm leading-5 text-zinc-500">
+              <p className="mt-1 text-sm leading-5 text-zinc-400">
                 {copy.growthDescription}
               </p>
             </div>
-            <span className="text-xs text-zinc-600">{copy.growthCount}</span>
+            <span className="text-xs text-zinc-400">{copy.growthCount}</span>
           </div>
           <div className="grid gap-3 lg:grid-cols-2">
             {growthTools.map((tool) => (
@@ -526,7 +526,7 @@ export default function ToolsGrowthPage() {
                 ? 'Small details that make customers come back'
                 : 'Pequenos detalhes que fazem os clientes regressar'}
             </h2>
-            <p className="mt-1 text-sm leading-6 text-zinc-500">
+            <p className="mt-1 text-sm leading-6 text-zinc-400">
               {english
                 ? 'A practical setup inspired by real conversations between barbers and customers: less back-and-forth, clearer expectations and fewer empty slots.'
                 : 'Uma configuração prática inspirada em conversas reais entre barbeiros e clientes: menos mensagens, expectativas claras e menos horários por preencher.'}
@@ -619,25 +619,25 @@ export default function ToolsGrowthPage() {
               return (
                 <article
                   key={item.step}
-                  className="flex min-w-0 flex-col rounded-2xl border border-white/[.08] bg-white/[.025] p-4 transition-colors hover:border-amber-300/20 hover:bg-white/[.04]"
+                  className="flex min-w-0 flex-col rounded-2xl border border-white/[.08] bg-[#191919] p-4 transition-colors hover:border-amber-300/20 hover:bg-[#202020]"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-semibold tracking-[.16em] text-zinc-600">
+                    <span className="text-[10px] font-semibold tracking-[.16em] text-zinc-400">
                       {item.step}
                     </span>
-                    <span className="flex size-9 items-center justify-center rounded-xl border border-amber-300/15 bg-amber-300/[.06] text-amber-200">
+                    <span className="flex size-9 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-300">
                       <Icon className="size-4" aria-hidden="true" />
                     </span>
                   </div>
                   <h3 className="mt-4 text-sm font-semibold text-zinc-100">
                     {item.title}
                   </h3>
-                  <p className="mt-2 flex-1 text-xs leading-5 text-zinc-500">
+                  <p className="mt-2 flex-1 text-xs leading-5 text-zinc-400">
                     {item.description}
                   </p>
                   <Link
                     href={item.href}
-                    className="mt-4 inline-flex min-h-10 items-center gap-2 border-t border-white/[.07] pt-3 text-xs font-semibold text-zinc-300 transition-colors hover:text-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                    className="mt-4 inline-flex min-h-11 items-center gap-2 border-t border-white/[.07] pt-3 text-xs font-semibold text-zinc-300 transition-colors hover:text-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                   >
                     {item.action}
                     <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -649,7 +649,7 @@ export default function ToolsGrowthPage() {
         </section>
 
         <footer className="flex flex-col gap-3 border-t border-white/[.07] pt-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="flex items-center gap-2 text-xs leading-5 text-zinc-600">
+          <p className="flex items-center gap-2 text-xs leading-5 text-zinc-400">
             <Users
               className="size-3.5 shrink-0 text-emerald-300"
               aria-hidden="true"

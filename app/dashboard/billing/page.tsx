@@ -53,7 +53,7 @@ export default function BillingPage() {
             <Button
               asChild
               variant="outline"
-              className="min-h-11 w-full border-white/10 bg-white/5 text-zinc-100 hover:bg-white/10 sm:w-auto"
+              className="min-h-11 w-full border-white/10 bg-[#202020] text-zinc-100 hover:bg-[#242424] sm:w-auto"
             >
               <Link href="/dashboard/settings">
                 {t('billingPage.settings')}
@@ -65,7 +65,7 @@ export default function BillingPage() {
           className="grid gap-3 sm:grid-cols-2"
           aria-label={t('billingPage.billingLabel')}
         >
-          <div className="border border-white/10 bg-white/[0.025] px-4 py-4">
+          <div className="border border-white/10 bg-[#191919] px-4 py-4">
             <p className="flex items-center gap-2 text-sm font-medium text-zinc-100">
               <ReceiptText
                 className="size-4 text-emerald-400"
@@ -73,11 +73,11 @@ export default function BillingPage() {
               />{' '}
               {t('billingPage.receipts')}
             </p>
-            <p className="mt-1 text-xs leading-5 text-zinc-500">
+            <p className="mt-1 text-xs leading-5 text-zinc-400">
               {t('billingPage.receiptsDescription')}
             </p>
           </div>
-          <div className="border border-white/10 bg-white/[0.025] px-4 py-4">
+          <div className="border border-white/10 bg-[#191919] px-4 py-4">
             <p className="flex items-center gap-2 text-sm font-medium text-zinc-100">
               <CreditCard
                 className="size-4 text-emerald-400"
@@ -85,7 +85,7 @@ export default function BillingPage() {
               />{' '}
               {t('billingPage.simpleManagement')}
             </p>
-            <p className="mt-1 text-xs leading-5 text-zinc-500">
+            <p className="mt-1 text-xs leading-5 text-zinc-400">
               {t('billingPage.managementDescription')}
             </p>
           </div>

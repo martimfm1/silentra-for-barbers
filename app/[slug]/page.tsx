@@ -152,7 +152,7 @@ export default async function CustomBarbershopWebsitePage({
                 referrerPolicy="no-referrer"
               />
             ) : (
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_25%,rgba(16,185,129,0.22),transparent_35%),linear-gradient(145deg,#171a1f,#090b0e_65%)]">
+              <div className="absolute inset-0 bg-[#191919]">
                 <div className="absolute inset-8 rounded-[1.5rem] border border-white/[0.07]" />
                 <div className="absolute bottom-8 left-8 right-8 rounded-2xl border border-white/10 bg-black/35 p-5 backdrop-blur-xl sm:bottom-10 sm:left-10 sm:right-10 sm:p-6">
                   <Scissors

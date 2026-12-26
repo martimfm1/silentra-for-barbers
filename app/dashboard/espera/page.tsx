@@ -244,11 +244,11 @@ export default function WaitlistPage() {
       <div className="silentra-page-shell dashboard-page">
         <div className="silentra-page-grid" aria-hidden="true" />
         <div className="relative z-10 mx-auto flex min-h-[65vh] w-full max-w-3xl items-center justify-center px-3 py-10 sm:px-5">
-          <section className="w-full rounded-3xl border border-white/10 bg-zinc-950/75 p-7 text-center shadow-2xl backdrop-blur-xl sm:p-10">
+          <section className="w-full rounded-3xl border border-white/10 bg-[#191919] p-7 text-center shadow-none  sm:p-10">
             <div className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-violet-400/20 bg-violet-400/10 text-violet-200">
               <Lock className="size-6" aria-hidden="true" />
             </div>
-            <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
+            <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-400">
               {en ? 'Enterprise feature' : 'Funcionalidade Enterprise'}
             </p>
             <h1 className="mt-2 text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl">
@@ -264,7 +264,7 @@ export default function WaitlistPage() {
             </p>
             <Link
               href="/dashboard/billing"
-              className="mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+              className="mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#36E6A0] px-5 text-sm font-semibold text-[#101010] transition hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
             >
               {en ? 'Explore Enterprise' : 'Conhecer o Enterprise'}
               <ArrowRight className="size-4" aria-hidden="true" />
@@ -279,7 +279,7 @@ export default function WaitlistPage() {
     <div className="silentra-page-shell dashboard-page">
       <div className="silentra-page-grid" aria-hidden="true" />
       <div className="relative z-10 mx-auto w-full max-w-[100rem] px-3 py-5 sm:px-5 sm:py-8 lg:px-8 lg:py-10">
-        <header className="mb-5 flex flex-col gap-4 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4 sm:flex-row sm:items-end sm:justify-between sm:p-6">
+        <header className="mb-5 flex flex-col gap-4 rounded-2xl border border-white/[0.07] bg-[#191919] p-4 sm:flex-row sm:items-end sm:justify-between sm:p-6">
           <div className="min-w-0">
             <p className="silentra-eyebrow mb-1">
               {en ? 'CUSTOMER RETENTION' : 'RETENÇÃO DE CLIENTES'}
@@ -287,7 +287,7 @@ export default function WaitlistPage() {
             <h1 className="text-2xl font-semibold tracking-[-0.04em] text-zinc-50 sm:text-3xl">
               {en ? 'Waitlist' : 'Lista de espera'}
             </h1>
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-zinc-500">
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-zinc-400">
               {en
                 ? 'Keep track of customers waiting for an opening at your barbershop.'
                 : 'Acompanha os clientes que aguardam uma vaga na tua barbearia.'}
@@ -334,9 +334,9 @@ export default function WaitlistPage() {
             ].map(([label, value]) => (
               <div
                 key={label}
-                className="rounded-xl border border-white/[0.07] bg-white/[0.025] px-4 py-3"
+                className="rounded-xl border border-white/[0.07] bg-[#191919] px-4 py-3"
               >
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-400">
                   {label}
                 </p>
                 <p className="mt-1 text-lg font-semibold tabular-nums text-zinc-100">
@@ -346,7 +346,7 @@ export default function WaitlistPage() {
             ))}
           </div>
         )}
-        <section className="rounded-2xl border border-white/[0.075] bg-black/20 p-3 backdrop-blur-xl sm:p-4">
+        <section className="rounded-2xl border border-white/[0.075] bg-[#202020] p-3  sm:p-4">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             {locations.length > 1 && (
               <label className="min-w-0 lg:w-56">
@@ -358,7 +358,7 @@ export default function WaitlistPage() {
                   onChange={(event) =>
                     setSelectedLocationId(event.target.value)
                   }
-                  className="min-h-11 w-full rounded-xl border border-white/10 bg-zinc-950 px-3 text-sm text-zinc-100 outline-none focus:border-emerald-400/30"
+                  className="min-h-11 w-full rounded-xl border border-white/10 bg-[#101010] px-3 text-sm text-zinc-100 outline-none focus:border-emerald-400/30"
                 >
                   <option value="">
                     {en ? 'All locations' : 'Todas as localizações'}
@@ -373,7 +373,7 @@ export default function WaitlistPage() {
             )}
             <label className="relative min-w-0 flex-1">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600"
+                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400"
                 aria-hidden="true"
               />
               <span className="sr-only">
@@ -387,7 +387,7 @@ export default function WaitlistPage() {
                     ? 'Search by customer, email or phone'
                     : 'Pesquisar por cliente, email ou telefone'
                 }
-                className="min-h-11 w-full rounded-xl border border-white/10 bg-white/[0.03] pl-9 pr-3 text-sm text-zinc-100 outline-none placeholder:text-zinc-600 focus:border-emerald-400/30"
+                className="min-h-11 w-full rounded-xl border border-white/10 bg-[#191919] pl-9 pr-3 text-sm text-zinc-100 outline-none placeholder:text-zinc-400 focus:border-emerald-400/30"
               />
             </label>
             <div
@@ -406,7 +406,7 @@ export default function WaitlistPage() {
                   type="button"
                   aria-pressed={statusFilter === value}
                   onClick={() => setStatusFilter(value)}
-                  className={`min-h-10 shrink-0 rounded-xl border px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${statusFilter === value ? 'border-emerald-400/30 bg-emerald-400/[0.1] text-emerald-200' : 'border-white/10 bg-white/[0.02] text-zinc-500 hover:bg-white/[0.05] hover:text-zinc-300'}`}
+                  className={`min-h-11 shrink-0 rounded-xl border px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${statusFilter === value ? 'border-emerald-400/30 bg-emerald-400/[0.1] text-emerald-200' : 'border-white/10 bg-[#202020] text-zinc-400 hover:bg-[#202020] hover:text-zinc-300'}`}
                 >
                   {label}
                 </button>
@@ -422,7 +422,7 @@ export default function WaitlistPage() {
               <div className="min-w-0">
                 <p className="text-sm font-medium text-zinc-100">{loadError}</p>
                 {hasLoadedEntries && (
-                  <p className="mt-1 text-xs leading-5 text-zinc-500">
+                  <p className="mt-1 text-xs leading-5 text-zinc-400">
                     {en
                       ? 'The previously loaded requests are still shown.'
                       : 'Os pedidos carregados anteriormente continuam visíveis.'}
@@ -452,13 +452,13 @@ export default function WaitlistPage() {
               {[0, 1, 2].map((item) => (
                 <div
                   key={item}
-                  className="h-36 animate-pulse rounded-2xl border border-white/10 bg-white/[0.025]"
+                  className="h-36 animate-pulse rounded-2xl border border-white/10 bg-[#191919]"
                 />
               ))}
             </div>
           ) : !hasLoadedEntries ? null : visibleEntries.length === 0 ? (
             <div className="flex min-h-64 flex-col items-center justify-center px-5 py-10 text-center">
-              <div className="flex size-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.035] text-zinc-400">
+              <div className="flex size-12 items-center justify-center rounded-2xl border border-white/10 bg-[#202020] text-zinc-400">
                 <Clock3 className="size-5" aria-hidden="true" />
               </div>
               <h2 className="mt-4 text-base font-semibold text-zinc-100">
@@ -470,7 +470,7 @@ export default function WaitlistPage() {
                     ? 'Your waitlist is empty'
                     : 'A lista de espera está vazia'}
               </h2>
-              <p className="mt-1 max-w-md text-sm leading-6 text-zinc-500">
+              <p className="mt-1 max-w-md text-sm leading-6 text-zinc-400">
                 {en
                   ? 'When a customer requests a date with no available times, their request will appear here.'
                   : 'Quando um cliente pedir uma data sem horários disponíveis, o pedido aparecerá aqui.'}
@@ -481,7 +481,7 @@ export default function WaitlistPage() {
               {visibleEntries.map((entry) => (
                 <article
                   key={entry.id}
-                  className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5"
+                  className="rounded-2xl border border-white/10 bg-[#191919] p-4 sm:p-5"
                 >
                   <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                     <div className="min-w-0 flex-1">
@@ -490,7 +490,7 @@ export default function WaitlistPage() {
                           {entry.customer_name}
                         </h2>
                         <span
-                          className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold ${entry.status === 'waiting' ? 'border-amber-300/20 bg-amber-300/[0.06] text-amber-200' : entry.status === 'booked' ? 'border-emerald-300/20 bg-emerald-300/[0.06] text-emerald-200' : 'border-white/10 bg-white/[0.04] text-zinc-400'}`}
+                          className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold ${entry.status === 'waiting' ? 'border-amber-300/20 bg-amber-300/[0.06] text-amber-200' : entry.status === 'booked' ? 'border-emerald-300/20 bg-emerald-300/[0.06] text-emerald-200' : 'border-white/10 bg-[#202020] text-zinc-400'}`}
                         >
                           {statusLabel(entry.status)}
                         </span>
@@ -498,14 +498,14 @@ export default function WaitlistPage() {
                       <div className="mt-3 grid gap-2 text-xs text-zinc-400 sm:grid-cols-2 xl:grid-cols-4">
                         <span className="flex min-w-0 items-center gap-2">
                           <CalendarDays
-                            className="size-3.5 shrink-0 text-zinc-600"
+                            className="size-3.5 shrink-0 text-zinc-400"
                             aria-hidden="true"
                           />
                           {dateLabel(entry.preferred_date, locale)}
                         </span>
                         <span className="flex min-w-0 items-center gap-2">
                           <Scissors
-                            className="size-3.5 shrink-0 text-zinc-600"
+                            className="size-3.5 shrink-0 text-zinc-400"
                             aria-hidden="true"
                           />
                           {relationName(
@@ -515,7 +515,7 @@ export default function WaitlistPage() {
                         </span>
                         <span className="flex min-w-0 items-center gap-2">
                           <UserRound
-                            className="size-3.5 shrink-0 text-zinc-600"
+                            className="size-3.5 shrink-0 text-zinc-400"
                             aria-hidden="true"
                           />
                           {relationName(
@@ -525,7 +525,7 @@ export default function WaitlistPage() {
                         </span>
                         <span className="flex min-w-0 items-center gap-2">
                           <Clock3
-                            className="size-3.5 shrink-0 text-zinc-600"
+                            className="size-3.5 shrink-0 text-zinc-400"
                             aria-hidden="true"
                           />
                           {entry.preferred_time_start &&
@@ -562,7 +562,7 @@ export default function WaitlistPage() {
                             ) : null}
                           </p>
                         )}
-                      <div className="mt-3 flex flex-col gap-2 text-xs text-zinc-500 sm:flex-row sm:flex-wrap sm:gap-4">
+                      <div className="mt-3 flex flex-col gap-2 text-xs text-zinc-400 sm:flex-row sm:flex-wrap sm:gap-4">
                         <span className="flex min-h-8 items-center gap-2">
                           <Mail className="size-3.5" aria-hidden="true" />
                           {entry.customer_email}

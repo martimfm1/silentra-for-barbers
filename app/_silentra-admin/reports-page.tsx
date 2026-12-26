@@ -158,7 +158,7 @@ function MetricCard({
           ? 'text-rose-300'
           : 'text-zinc-300';
   return (
-    <article className="rounded-2xl border border-white/10 bg-white/[0.035] p-4 sm:p-5">
+    <article className="rounded-2xl border border-white/10 bg-[#191919] p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs text-zinc-400">{title}</p>
@@ -166,11 +166,11 @@ function MetricCard({
             {value}
           </p>
         </div>
-        <span className="rounded-xl border border-white/10 bg-white/[0.04] p-2">
+        <span className="rounded-xl border border-white/10 bg-[#202020] p-2">
           <Icon className={`size-4 ${color}`} />
         </span>
       </div>
-      <p className="mt-3 text-xs leading-5 text-zinc-500">{note}</p>
+      <p className="mt-3 text-xs leading-5 text-zinc-400">{note}</p>
     </article>
   );
 }
@@ -191,7 +191,7 @@ function Panel({
           {title}
         </h2>
         {description ? (
-          <p className="mt-1 text-xs leading-5 text-zinc-500">{description}</p>
+          <p className="mt-1 text-xs leading-5 text-zinc-400">{description}</p>
         ) : null}
       </div>
       {children}
@@ -251,7 +251,7 @@ function MiniBars({
           </div>
         ))}
       </div>
-      <div className="mt-2 flex justify-between text-[10px] text-zinc-600">
+      <div className="mt-2 flex justify-between text-[10px] text-zinc-400">
         <span>{rows[0] ? date(rows[0].date) : '—'}</span>
         <span>{rows.at(-1) ? date(rows.at(-1)!.date) : '—'}</span>
       </div>
@@ -273,12 +273,12 @@ function StatusBars({ title, rows }: { title: string; rows: StatusCount[] }) {
                 </span>
                 <span className="shrink-0 tabular-nums text-zinc-400">
                   {number(row.count)}{' '}
-                  <span className="text-zinc-600">
+                  <span className="text-zinc-400">
                     ({percent(row.count, total)}%)
                   </span>
                 </span>
               </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+              <div className="h-1.5 overflow-hidden rounded-full bg-[#202020]">
                 <div
                   className="h-full rounded-full bg-emerald-300/80"
                   style={{ width: `${percent(row.count, total)}%` }}
@@ -288,7 +288,7 @@ function StatusBars({ title, rows }: { title: string; rows: StatusCount[] }) {
           ))}
         </div>
       ) : (
-        <p className="text-sm text-zinc-500">Sem dados para apresentar.</p>
+        <p className="text-sm text-zinc-400">Sem dados para apresentar.</p>
       )}
     </Panel>
   );
@@ -402,7 +402,7 @@ export default function PlatformReportsPage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <div className="flex rounded-xl border border-white/10 bg-white/[0.03] p-1">
+            <div className="flex rounded-xl border border-white/10 bg-[#191919] p-1">
               {[7, 30, 90].map((value) => (
                 <button
                   key={value}
@@ -416,7 +416,7 @@ export default function PlatformReportsPage() {
             <button
               onClick={exportCsv}
               disabled={!report || loading}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-xs font-semibold text-zinc-200 hover:bg-white/[0.05] disabled:opacity-40"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-xs font-semibold text-zinc-200 hover:bg-[#202020] disabled:opacity-40"
             >
               <Download className="size-4" />
               Exportar CSV
@@ -425,7 +425,7 @@ export default function PlatformReportsPage() {
               onClick={() => void load()}
               disabled={loading}
               aria-label="Atualizar relatórios"
-              className="rounded-xl border border-white/10 p-2.5 text-zinc-300 hover:bg-white/[0.05] disabled:opacity-40"
+              className="rounded-xl border border-white/10 p-2.5 text-zinc-300 hover:bg-[#202020] disabled:opacity-40"
             >
               <RefreshCw
                 className={`size-4 ${loading ? 'animate-spin' : ''}`}
@@ -456,7 +456,7 @@ export default function PlatformReportsPage() {
             {Array.from({ length: 8 }, (_, i) => (
               <div
                 key={i}
-                className="h-32 animate-pulse rounded-2xl border border-white/10 bg-white/[0.025]"
+                className="h-32 animate-pulse rounded-2xl border border-white/10 bg-[#191919]"
               />
             ))}
           </div>
@@ -464,7 +464,7 @@ export default function PlatformReportsPage() {
 
         {report ? (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
               <span>
                 Período: últimos {report.days} dias · totais de utilização
                 acumulados desde o início
@@ -565,7 +565,7 @@ export default function PlatformReportsPage() {
                     );
                   })}
                 </div>
-                <div className="mt-2 flex justify-between text-[10px] text-zinc-600">
+                <div className="mt-2 flex justify-between text-[10px] text-zinc-400">
                   <span>
                     {report.daily[0] ? date(report.daily[0].date) : '—'}
                   </span>
@@ -682,7 +682,7 @@ export default function PlatformReportsPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[520px] text-left text-xs">
                     <thead>
-                      <tr className="border-b border-white/10 text-zinc-500">
+                      <tr className="border-b border-white/10 text-zinc-400">
                         <th className="pb-3 pr-4 font-medium">Ação</th>
                         <th className="pb-3 pr-4 font-medium">Área</th>
                         <th className="pb-3 text-right font-medium">Data</th>
@@ -700,7 +700,7 @@ export default function PlatformReportsPage() {
                           <td className="py-3 pr-4 text-zinc-400">
                             {item.entityType}
                           </td>
-                          <td className="py-3 text-right text-zinc-500">
+                          <td className="py-3 text-right text-zinc-400">
                             {dateTime(item.createdAt)}
                           </td>
                         </tr>
@@ -709,12 +709,12 @@ export default function PlatformReportsPage() {
                   </table>
                 </div>
               ) : (
-                <p className="text-sm text-zinc-500">
+                <p className="text-sm text-zinc-400">
                   Ainda não existem eventos de auditoria.
                 </p>
               )}
             </Panel>
-            <p className="text-[11px] leading-5 text-zinc-600">
+            <p className="text-[11px] leading-5 text-zinc-400">
               Os valores dependem dos registos disponíveis na base de dados e da
               instrumentação ativa. Os totais de receita apresentados não
               substituem a reconciliação contabilística/Stripe. Última

@@ -91,19 +91,20 @@ export function AppointmentsTable({
                 tabIndex={0}
                 role="button"
                 data-cursor-label={isEnglish ? 'Open booking' : 'Ver marcação'}
-                className="group cursor-pointer border-white/[0.055] transition-colors hover:bg-white/[0.025] focus-visible:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400/50"
-                onClick={() => onDetails(appointment)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    onDetails(appointment);
-                  }
-                }}
                 aria-label={
                   isEnglish
                     ? `View booking details for ${name}`
                     : `Ver detalhes da marcação de ${name}`
                 }
+                className="group cursor-pointer border-white/[0.055] transition-colors hover:bg-[#202020] focus-visible:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400/50"
+                onClick={() => onDetails(appointment)}
+                onKeyDown={(event) => {
+                  if (event.target !== event.currentTarget) return;
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    onDetails(appointment);
+                  }
+                }}
               >
                 <TableCell className="relative py-4 pl-5">
                   <span
@@ -145,7 +146,7 @@ export function AppointmentsTable({
                 </TableCell>
                 <TableCell className="py-4">
                   <div className="flex items-center gap-2">
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.07] bg-white/[0.025] text-zinc-500">
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.07] bg-[#202020] text-zinc-500">
                       <CalendarDays className="size-3.5" aria-hidden="true" />
                     </span>
                     <div>

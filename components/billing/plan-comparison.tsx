@@ -1,7 +1,7 @@
 'use client';
 
 import { Check, Minus, ShieldCheck } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useSubscription } from '@/hooks/useSubscription';
 import {
@@ -17,6 +17,12 @@ import { PLANS, type BillingPlan } from '@/lib/stripe/constants';
 
 type ComparisonFeatureKey =
   FreeFeatureKey | ProFeatureKey | EnterpriseFeatureKey;
+type PublicCapabilities = {
+  capabilitiesConfigured: boolean;
+  profileFeatures: Array<{ tier: BillingPlan; feature_key: string; enabled: boolean }>;
+  limits: Array<{ tier: BillingPlan; limit_key: 'barbers' | 'locations'; limit_value: number | null }>;
+};
+
 const PLAN_ORDER: readonly BillingPlan[] = [
   PLANS.FREE,
   PLANS.PRO,
@@ -184,6 +190,43 @@ export function PlanComparison() {
   const { locale } = useLanguage();
   const english = locale === 'en';
   const [mobilePlan, setMobilePlan] = useState<BillingPlan>(PLANS.PRO);
+  const [capabilities, setCapabilities] = useState<PublicCapabilities | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void fetch('/api/public/plan-catalog', { cache: 'no-store' })
+      .then(async (response) => {
+        if (!response.ok) return null;
+        return response.json();
+      })
+      .then((payload) => {
+        if (!active || !payload?.capabilitiesConfigured) return;
+        if (!Array.isArray(payload.profileFeatures) || !Array.isArray(payload.limits)) return;
+        setCapabilities({
+          capabilitiesConfigured: true,
+          profileFeatures: payload.profileFeatures,
+          limits: payload.limits,
+        });
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, []);
+
+  const isFeatureIncluded = (tier: BillingPlan, feature: ComparisonFeatureKey) => {
+    if (!capabilities?.capabilitiesConfigured)
+      return hasPlanFeature(tier, feature);
+    return capabilities.profileFeatures.find(
+      (item) => item.tier === tier && item.feature_key === feature,
+    )?.enabled === true;
+  };
+
+  const getLimit = (tier: BillingPlan, key: 'barbers' | 'locations') => {
+    if (!capabilities?.capabilitiesConfigured) return PLAN_LIMITS[tier][key];
+    const row = capabilities.limits.find(
+      (item) => item.tier === tier && item.limit_key === key,
+    );
+    return row ? row.limit_value ?? Number.POSITIVE_INFINITY : PLAN_LIMITS[tier][key];
+  };
 
   return (
     <section className="mt-16" aria-labelledby="comparison-title">
@@ -256,7 +299,7 @@ export function PlanComparison() {
                 </p>
                 <p className="mt-1 font-semibold text-zinc-100">
                   {formatLimit(
-                    PLAN_LIMITS[mobilePlan].barbers,
+                    getLimit(mobilePlan, 'barbers'),
                     english ? 'barber' : 'barbeiro',
                     english ? 'barbers' : 'barbeiros',
                     english,
@@ -269,7 +312,7 @@ export function PlanComparison() {
                 </p>
                 <p className="mt-1 font-semibold text-zinc-100">
                   {formatLimit(
-                    PLAN_LIMITS[mobilePlan].locations,
+                    getLimit(mobilePlan, 'locations'),
                     english ? 'location' : 'localização',
                     english ? 'locations' : 'localizações',
                     english,
@@ -291,7 +334,7 @@ export function PlanComparison() {
               </div>
               <div className="divide-y divide-white/5">
                 {group.features.map((feature) => {
-                  const included = hasPlanFeature(mobilePlan, feature);
+                  const included = isFeatureIncluded(mobilePlan, feature);
                   return (
                     <div
                       key={feature}
@@ -375,7 +418,7 @@ export function PlanComparison() {
                     className={`px-4 py-4 text-center text-sm text-zinc-300 sm:px-6 ${currentPlan === item && isAuthenticated ? 'bg-emerald-500/[0.04]' : ''}`}
                   >
                     {formatLimit(
-                      PLAN_LIMITS[item].barbers,
+                      getLimit(item, 'barbers'),
                       english ? 'barber' : 'barbeiro',
                       english ? 'barbers' : 'barbeiros',
                       english,
@@ -396,7 +439,7 @@ export function PlanComparison() {
                     className={`px-4 py-4 text-center text-sm text-zinc-300 sm:px-6 ${currentPlan === item && isAuthenticated ? 'bg-emerald-500/[0.04]' : ''}`}
                   >
                     {formatLimit(
-                      PLAN_LIMITS[item].locations,
+                      getLimit(item, 'locations'),
                       english ? 'location' : 'localização',
                       english ? 'locations' : 'localizações',
                       english,
@@ -430,7 +473,7 @@ export function PlanComparison() {
                         : FEATURE_LABELS[feature]}
                     </th>
                     {PLAN_ORDER.map((item) => {
-                      const included = hasPlanFeature(item, feature);
+                      const included = isFeatureIncluded(item, feature);
                       const active = currentPlan === item && isAuthenticated;
                       return (
                         <td

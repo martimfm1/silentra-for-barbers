@@ -47,6 +47,14 @@ for (const route of [
 }
 
 assert.match(commandCenterSource, /id: 'high_risk'/);
+assert.match(commandCenterSource, /navGroups\.map\(\(group\)/);
+assert.match(commandCenterSource, /label: 'Operação'/);
+assert.match(commandCenterSource, /label: 'Comercial'/);
+assert.match(commandCenterSource, /label: 'Plataforma'/);
+assert.doesNotMatch(commandCenterSource, /\/silentra-admin\/growth|Growth Intelligence|GrowthConsole/);
+assert.match(commandCenterSource, /Organizações recentes/);
+assert.match(commandCenterSource, /onClick=\{\(\) => setSection\(item\.target\)\}/);
+assert.doesNotMatch(commandCenterSource, /const legacy =/);
 assert.match(commandCenterSource, /Abrir zona de alto risco/);
 
 for (const destination of [
@@ -59,6 +67,8 @@ for (const destination of [
     `Missing admin tool: ${destination}`,
   );
 }
+
+assert.doesNotMatch(consoleSource, /\/silentra-admin\/growth|Growth Intelligence/);
 
 // Responsive navigation, clear active state and section-specific guidance.
 assert.match(consoleSource, /lg:grid-cols-\[248px_minmax\(0,1fr\)\]/);
@@ -127,7 +137,6 @@ for (const label of [
 for (const destination of [
   '/silentra-admin/reports',
   '/silentra-admin/websites',
-  '/silentra-admin/growth',
   '/silentra-admin/loyalty',
 ]) {
   assert.ok(

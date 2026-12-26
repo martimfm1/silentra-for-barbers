@@ -183,7 +183,7 @@ export function PublicReviewForm({
         </Link>
 
         <section className="overflow-hidden rounded-3xl border border-white/10 bg-[#111114] shadow-2xl shadow-black/30">
-          <div className="border-b border-white/[0.07] bg-gradient-to-br from-white/[0.06] to-transparent px-6 py-7 sm:px-8 sm:py-9">
+          <div className="border-b border-white/[0.07] bg-[#191919] px-6 py-7 sm:px-8 sm:py-9">
             <div className="mb-5 flex size-12 items-center justify-center rounded-2xl border border-emerald-300/20 bg-emerald-300/10 text-emerald-200">
               <Star className="size-6 fill-current" aria-hidden="true" />
             </div>
@@ -248,7 +248,7 @@ export function PublicReviewForm({
                 </p>
               </div>
             ) : !hasReviewAccess ? (
-              <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
+              <div className="rounded-2xl border border-white/10 bg-[#202020] p-5">
                 <h2 className="text-base font-semibold">
                   {copy.noAccessTitle}
                 </h2>
@@ -279,16 +279,16 @@ export function PublicReviewForm({
                         aria-label={copy.stars(value)}
                         aria-pressed={rating === value}
                         onClick={() => setRating(value)}
-                        className="flex size-12 items-center justify-center rounded-xl transition hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                        className="flex size-12 items-center justify-center rounded-xl transition hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
                       >
                         <Star
-                          className={`size-7 transition-colors ${value <= rating ? 'fill-amber-300 text-amber-300' : 'text-zinc-600'}`}
+                          className={`size-7 transition-colors ${value <= rating ? 'fill-amber-300 text-amber-300' : 'text-zinc-400'}`}
                           aria-hidden="true"
                         />
                       </button>
                     ))}
                   </div>
-                  <p className="mt-2 text-xs text-zinc-500">
+                  <p className="mt-2 text-xs text-zinc-400">
                     {rating > 0 ? copy.stars(rating) : copy.chooseRating}
                   </p>
                 </fieldset>
@@ -303,9 +303,9 @@ export function PublicReviewForm({
                     maxLength={1000}
                     rows={5}
                     placeholder={copy.commentHint}
-                    className="mt-3 min-h-32 w-full resize-y rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-sm leading-6 text-zinc-100 outline-none transition placeholder:text-zinc-600 focus:border-emerald-300/40 focus:ring-2 focus:ring-emerald-300/15"
+                    className="mt-3 min-h-32 w-full resize-y rounded-xl border border-white/10 bg-[#202020] px-4 py-3 text-sm leading-6 text-zinc-100 outline-none transition placeholder:text-zinc-400 focus:border-emerald-300/40 focus:ring-2 focus:ring-emerald-300/15"
                   />
-                  <span className="mt-1 block text-right text-[11px] tabular-nums text-zinc-600">
+                  <span className="mt-1 block text-right text-[11px] tabular-nums text-zinc-400">
                     {comment.length}/1000
                   </span>
                 </label>
@@ -355,7 +355,7 @@ export function PublicReviewForm({
               </form>
             )}
 
-            <div className="mt-7 flex items-start gap-2 border-t border-white/[0.07] pt-5 text-xs leading-5 text-zinc-500">
+            <div className="mt-7 flex items-start gap-2 border-t border-white/[0.07] pt-5 text-xs leading-5 text-zinc-400">
               <ShieldCheck
                 className="mt-0.5 size-4 shrink-0 text-emerald-300/70"
                 aria-hidden="true"

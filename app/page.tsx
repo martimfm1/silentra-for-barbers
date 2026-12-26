@@ -106,11 +106,9 @@ export default async function LandingPage() {
 
   return (
     <div
-      className="relative min-h-screen overflow-hidden text-zinc-50 antialiased"
+      className="relative min-h-screen overflow-hidden text-[var(--text-primary)] antialiased"
       style={{
-        backgroundColor: '#09090b',
-        backgroundImage:
-          'radial-gradient(ellipse at 16% 0%, rgba(16, 185, 129, 0.075), transparent 34%), radial-gradient(ellipse at 86% 34%, rgba(16, 185, 129, 0.035), transparent 30%)',
+        backgroundColor: 'var(--bg-canvas)',
       }}
     >
       <HomeStructuredData />

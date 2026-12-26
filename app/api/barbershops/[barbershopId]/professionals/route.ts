@@ -4,7 +4,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { UUID_PATTERN } from '@/lib/validation';
 import { getAccessPlanForRequest } from '@/services/billing/plan-access.guard';
-import { getPlanLimit } from '@/lib/billing/plan-features';
+import { getBarbershopPlanLimit } from '@/lib/billing/runtime-plan-features';
 
 export const runtime = 'nodejs';
 
@@ -200,7 +200,7 @@ async function POST__unobserved(
         { error: 'Não autenticado.', code: 'UNAUTHORIZED' },
         { status: 401 },
       );
-    const limit = getPlanLimit(access.plan, 'barbers');
+    const limit = await getBarbershopPlanLimit(barbershopId, access.plan, 'barbers');
     const { count, error: countError } = await admin
       .from('professionals')
       .select('id', { count: 'exact', head: true })

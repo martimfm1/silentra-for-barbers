@@ -320,7 +320,7 @@ export function PricingCard({
     <>
       <div
         id={tier}
-        className={`glassmorphism relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border p-6 transition-[border-color,background-color,box-shadow,transform] duration-200 sm:p-7 ${isActivePaidPlan ? 'border-emerald-500/60 bg-zinc-900/95 shadow-[0_20px_70px_rgba(16,185,129,0.15)] ring-1 ring-emerald-500/30' : popular ? '-translate-y-1 border-emerald-500/40 bg-zinc-900/95 shadow-[0_24px_80px_rgba(16,185,129,0.14)] ring-1 ring-emerald-500/10' : 'border-white/10 bg-zinc-900/70 shadow-[0_18px_60px_rgba(0,0,0,0.25)] hover:-translate-y-0.5 hover:border-white/20'}`}
+        className={`relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border p-6 transition-[border-color,background-color] duration-200 sm:p-7 ${isActivePaidPlan ? 'border-emerald-500/60 bg-[#191919] ring-1 ring-emerald-500/30' : popular ? 'border-emerald-500/40 bg-[#191919] ring-1 ring-emerald-500/10' : 'border-white/10 bg-[#191919] hover:border-white/20'}`}
       >
         {popular && (
           <div
@@ -425,7 +425,7 @@ export function PricingCard({
 
         <div className="mt-8 border-t border-white/8 pt-5">
           <button
-            aria-label="Selecionar plano"
+            aria-label={buttonConfig.label}
             type="button"
             onClick={handleAction}
             disabled={
@@ -434,7 +434,7 @@ export function PricingCard({
               isChangingPlan ||
               checkoutLoading
             }
-            className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold transition-[background-color,border-color,box-shadow,transform] duration-200 disabled:cursor-not-allowed disabled:opacity-50 ${buttonConfig.variant === 'primary' ? 'bg-emerald-400 text-zinc-950 shadow-[0_8px_24px_rgba(52,211,153,0.18)] hover:bg-emerald-300 hover:shadow-[0_10px_30px_rgba(52,211,153,0.24)]' : buttonConfig.variant === 'secondary' ? 'border border-white/10 bg-white/5 text-zinc-400' : 'border border-white/15 bg-white/[0.04] text-zinc-100 hover:border-white/25 hover:bg-white/[0.08]'}`}
+            className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#191919] disabled:cursor-not-allowed disabled:opacity-50 ${buttonConfig.variant === 'primary' ? 'bg-[#36E6A0] text-[#101010] hover:bg-[#48E8AA] ' : buttonConfig.variant === 'secondary' ? 'border border-white/10 bg-[#202020] text-zinc-400' : 'border border-white/15 bg-[#202020] text-zinc-100 hover:border-white/25 hover:bg-[#292929]'}`}
           >
             {loading || isChangingPlan || checkoutLoading ? (
               <Loader2 className="size-4 animate-spin" />
@@ -463,7 +463,7 @@ export function PricingCard({
         open={confirmationOpen}
         onOpenChange={(open) => !isChangingPlan && setConfirmationOpen(open)}
       >
-        <DialogContent className="w-[calc(100vw-2rem)] max-w-md rounded-2xl border border-white/10 bg-zinc-950 p-5 text-zinc-50 shadow-2xl sm:p-6">
+        <DialogContent className="w-[calc(100vw-2rem)] max-w-md rounded-2xl border border-white/10 bg-[#101010] p-5 text-zinc-50 sm:p-6">
           <DialogHeader>
             <div className="mb-2 flex size-10 items-center justify-center rounded-xl border border-amber-400/20 bg-amber-400/10 text-amber-300">
               <AlertTriangle className="size-5" />
@@ -473,7 +473,7 @@ export function PricingCard({
               {confirmationDescription}
             </DialogDescription>
           </DialogHeader>
-          <div className="mt-4 grid gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm sm:grid-cols-2">
+          <div className="mt-4 grid gap-2 rounded-xl border border-white/10 bg-[#202020] p-4 text-sm sm:grid-cols-2">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
                 {english ? 'Current' : 'Atual'}
@@ -494,7 +494,7 @@ export function PricingCard({
               type="button"
               onClick={() => setConfirmationOpen(false)}
               disabled={isChangingPlan}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] px-4 text-sm font-semibold text-zinc-200 hover:bg-white/[0.06] disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-200 hover:bg-[#292929] disabled:opacity-50"
             >
               {english ? 'Cancel' : 'Cancelar'}
             </button>

@@ -1,7 +1,7 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { getAccessPlanForRequest } from '@/services/billing/plan-access.guard';
-import { assertFeature } from '@/lib/billing/entitlements';
+import { hasBarbershopPlanFeature } from '@/lib/billing/runtime-plan-features';
 import {
   requireModuleContext,
   moduleErrorResponse,
@@ -19,15 +19,10 @@ async function ensureAccess() {
     return {
       response: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }),
     } as const;
-  try {
-    assertFeature(access.plan, 'loyalty');
-  } catch (error) {
+  if (!(await hasBarbershopPlanFeature(access.barbershopId, access.plan, 'loyalty'))) {
     return {
       response: NextResponse.json(
-        {
-          error:
-            error instanceof Error ? error.message : 'Feature not included',
-        },
+        { error: 'O teu plano atual não inclui esta funcionalidade.' },
         { status: 403 },
       ),
     } as const;

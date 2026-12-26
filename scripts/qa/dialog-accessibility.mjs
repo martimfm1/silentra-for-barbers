@@ -9,7 +9,7 @@ const [
   customerBookings,
   marketingWorkspace,
   cookieManager,
-  siteNavbar,
+  publicNavbar,
   dashboardSidebar,
 ] = await Promise.all([
   read('hooks/useAccessibleDialog.ts'),
@@ -17,7 +17,7 @@ const [
   read('components/customer-portal/my-bookings-page.tsx'),
   read('app/dashboard/marketing/marketing-workspace.tsx'),
   read('components/privacy/cookie-consent-manager.tsx'),
-  read('components/site-navbar.tsx'),
+  read('components/public-site-navbar.tsx'),
   read('app/dashboard/_components/DashboardSidebar.tsx'),
 ]);
 
@@ -110,8 +110,12 @@ assert.match(
 assert.match(cookieManager, /ref=\{configureButtonRef\}/);
 assert.match(cookieManager, /restoreFocusRef: configureButtonRef/);
 
-assert.match(siteNavbar, /keepFocusInside/);
-assert.match(siteNavbar, /event\.key === 'Escape'/);
+assert.match(publicNavbar, /keepFocusInside/);
+assert.match(publicNavbar, /event\.key === 'Escape'/);
+assert.match(publicNavbar, /showModal\(\)/);
+assert.match(publicNavbar, /onCancel=\{\(event\) =>/);
+assert.match(publicNavbar, /closeButton\.current\?\.focus\(\)/);
+assert.match(publicNavbar, /trigger\.current\?\.focus\(\)/);
 assert.match(
   dashboardSidebar,
   /const handleKeyDown = \(event: KeyboardEvent\)/,

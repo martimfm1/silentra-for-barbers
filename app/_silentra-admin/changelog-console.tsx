@@ -266,7 +266,7 @@ export default function ChangelogConsole() {
 
   return (
     <section className="space-y-5">
-      <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-emerald-400/[0.08] via-white/[0.025] to-transparent p-5">
+      <div className="rounded-2xl border border-white/10 bg-[#191919] p-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
           <div className="grid size-10 shrink-0 place-items-center rounded-xl border border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-300">
             <Sparkles className="size-5" />
@@ -284,13 +284,13 @@ export default function ChangelogConsole() {
             type="button"
             onClick={() => void importGithub()}
             disabled={importing}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-3 text-xs font-semibold text-zinc-200 hover:bg-white/[0.09] disabled:opacity-50"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-xs font-semibold text-zinc-200 hover:bg-[#292929] disabled:opacity-50"
           >
             <GitBranch className="size-4" />
             {importing ? 'A importar…' : 'Importar do GitHub'}
           </button>
         </div>
-        <div className="mt-4 flex flex-wrap gap-2 text-[10px] text-zinc-500">
+        <div className="mt-4 flex flex-wrap gap-2 text-[10px] text-zinc-400">
           <span className="rounded-full border border-white/10 px-2.5 py-1">
             {entries.filter((item) => item.status === 'draft').length} rascunhos
           </span>
@@ -331,20 +331,20 @@ export default function ChangelogConsole() {
       ) : null}
 
       <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(280px,.8fr)_minmax(0,1.4fr)]">
-        <div className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.025] p-4">
+        <div className="min-w-0 rounded-2xl border border-white/10 bg-[#191919] p-4">
           <div className="flex items-center justify-between gap-2">
             <div>
               <h3 className="font-semibold text-white">
                 Histórico e rascunhos
               </h3>
-              <p className="mt-1 text-[11px] text-zinc-600">
+              <p className="mt-1 text-[11px] text-zinc-400">
                 Seleciona uma entrada para editar.
               </p>
             </div>
             <button
               type="button"
               onClick={newEntry}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-white px-3 text-xs font-semibold text-zinc-950"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-white px-3 text-xs font-semibold text-zinc-950"
             >
               <Plus className="size-3.5" /> Nova
             </button>
@@ -352,7 +352,7 @@ export default function ChangelogConsole() {
           <button
             type="button"
             onClick={() => void load()}
-            className="mt-3 inline-flex min-h-9 items-center gap-2 text-xs text-zinc-500 hover:text-white"
+            className="mt-3 inline-flex min-h-11 items-center gap-2 text-xs text-zinc-400 hover:text-white"
           >
             <RefreshCw
               className={`size-3.5 ${loading ? 'animate-spin' : ''}`}
@@ -366,13 +366,13 @@ export default function ChangelogConsole() {
                 type="button"
                 onClick={() => edit(entry)}
                 aria-pressed={selected?.id === entry.id}
-                className={`w-full rounded-xl border p-3 text-left transition ${selected?.id === entry.id ? 'border-emerald-400/30 bg-emerald-400/[0.07]' : 'border-white/[0.07] bg-black/15 hover:bg-white/[0.04]'}`}
+                className={`w-full rounded-xl border p-3 text-left transition ${selected?.id === entry.id ? 'border-emerald-400/30 bg-emerald-400/[0.07]' : 'border-white/[0.07] bg-[#101010] hover:bg-[#202020]'}`}
               >
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="rounded-full border border-white/10 px-2 py-0.5 text-[9px] text-zinc-400">
                     {statusLabels[entry.status]}
                   </span>
-                  <span className="text-[9px] text-zinc-600">
+                  <span className="text-[9px] text-zinc-400">
                     {categoryLabels[entry.category]}
                   </span>
                 </div>
@@ -380,33 +380,33 @@ export default function ChangelogConsole() {
                   {entry.title_pt}
                 </p>
                 {entry.source_commit_sha ? (
-                  <p className="mt-1 font-mono text-[9px] text-zinc-600">
+                  <p className="mt-1 font-mono text-[9px] text-zinc-400">
                     GitHub · {entry.source_commit_sha.slice(0, 8)}
                   </p>
                 ) : null}
               </button>
             ))}
             {!loading && entries.length === 0 ? (
-              <p className="py-8 text-center text-xs text-zinc-600">
+              <p className="py-8 text-center text-xs text-zinc-400">
                 Ainda não existem entradas. Importa commits ou cria a primeira
                 publicação.
               </p>
             ) : null}
             {loading ? (
-              <div className="flex items-center justify-center gap-2 py-8 text-xs text-zinc-500">
+              <div className="flex items-center justify-center gap-2 py-8 text-xs text-zinc-400">
                 <Loader2 className="size-4 animate-spin" /> A carregar…
               </div>
             ) : null}
           </div>
         </div>
 
-        <div className="min-w-0 space-y-4 rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+        <div className="min-w-0 space-y-4 rounded-2xl border border-white/10 bg-[#191919] p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="font-semibold text-white">
                 {selected ? 'Editar atualização' : 'Nova atualização'}
               </h3>
-              <p className="mt-1 text-[11px] text-zinc-600">
+              <p className="mt-1 text-[11px] text-zinc-400">
                 O conteúdo em português é obrigatório. O inglês é opcional.
               </p>
             </div>
@@ -415,7 +415,7 @@ export default function ChangelogConsole() {
                 href={selected.source_commit_url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-[10px] text-zinc-500 hover:text-white"
+                className="inline-flex items-center gap-1 text-[10px] text-zinc-400 hover:text-white"
               >
                 Commit de origem <ExternalLink className="size-3" />
               </a>
@@ -428,7 +428,7 @@ export default function ChangelogConsole() {
                 value={draft.title_pt}
                 onChange={(e) => set('title_pt', e.target.value)}
                 maxLength={140}
-                className="h-10 w-full rounded-lg border border-white/10 bg-black/20 px-3 text-xs text-white outline-none focus:border-emerald-400/30"
+                className="h-11 w-full rounded-lg border border-white/10 bg-[#101010] px-3 text-xs text-white outline-none focus:border-emerald-400/30"
               />
             </label>
             <label className="space-y-1.5">
@@ -437,7 +437,7 @@ export default function ChangelogConsole() {
                 value={draft.title_en ?? ''}
                 onChange={(e) => set('title_en', e.target.value)}
                 maxLength={140}
-                className="h-10 w-full rounded-lg border border-white/10 bg-black/20 px-3 text-xs text-white outline-none focus:border-emerald-400/30"
+                className="h-11 w-full rounded-lg border border-white/10 bg-[#101010] px-3 text-xs text-white outline-none focus:border-emerald-400/30"
               />
             </label>
             <label className="space-y-1.5 sm:col-span-2">
@@ -447,7 +447,7 @@ export default function ChangelogConsole() {
                 onChange={(e) => set('excerpt_pt', e.target.value)}
                 maxLength={280}
                 rows={2}
-                className="w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-xs text-white outline-none focus:border-emerald-400/30"
+                className="w-full rounded-lg border border-white/10 bg-[#101010] px-3 py-2 text-xs text-white outline-none focus:border-emerald-400/30"
               />
             </label>
             <label className="space-y-1.5 sm:col-span-2">
@@ -457,7 +457,7 @@ export default function ChangelogConsole() {
                 onChange={(e) => set('excerpt_en', e.target.value)}
                 maxLength={280}
                 rows={2}
-                className="w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-xs text-white outline-none focus:border-emerald-400/30"
+                className="w-full rounded-lg border border-white/10 bg-[#101010] px-3 py-2 text-xs text-white outline-none focus:border-emerald-400/30"
               />
             </label>
             <label className="space-y-1.5 sm:col-span-2">
@@ -469,7 +469,7 @@ export default function ChangelogConsole() {
                 onChange={(e) => set('content_pt', e.target.value)}
                 maxLength={12000}
                 rows={8}
-                className="w-full rounded-lg border border-white/10 bg-black/20 px-3 py-3 text-xs leading-6 text-white outline-none focus:border-emerald-400/30"
+                className="w-full rounded-lg border border-white/10 bg-[#101010] px-3 py-3 text-xs leading-6 text-white outline-none focus:border-emerald-400/30"
               />
             </label>
             <label className="space-y-1.5 sm:col-span-2">
@@ -481,7 +481,7 @@ export default function ChangelogConsole() {
                 onChange={(e) => set('content_en', e.target.value)}
                 maxLength={12000}
                 rows={6}
-                className="w-full rounded-lg border border-white/10 bg-black/20 px-3 py-3 text-xs leading-6 text-white outline-none focus:border-emerald-400/30"
+                className="w-full rounded-lg border border-white/10 bg-[#101010] px-3 py-3 text-xs leading-6 text-white outline-none focus:border-emerald-400/30"
               />
             </label>
             <label className="space-y-1.5">
@@ -489,7 +489,7 @@ export default function ChangelogConsole() {
               <select
                 value={draft.category}
                 onChange={(e) => set('category', e.target.value as Category)}
-                className="h-10 w-full rounded-lg border border-white/10 bg-[#151519] px-3 text-xs text-white"
+                className="h-11 w-full rounded-lg border border-white/10 bg-[#151519] px-3 text-xs text-white"
               >
                 {Object.entries(categoryLabels).map(([key, label]) => (
                   <option key={key} value={key}>
@@ -506,10 +506,10 @@ export default function ChangelogConsole() {
                 value={draft.slug}
                 onChange={(e) => set('slug', e.target.value)}
                 placeholder="gerado-a-partir-do-titulo"
-                className="h-10 w-full rounded-lg border border-white/10 bg-black/20 px-3 text-xs text-white outline-none focus:border-emerald-400/30"
+                className="h-11 w-full rounded-lg border border-white/10 bg-[#101010] px-3 text-xs text-white outline-none focus:border-emerald-400/30"
               />
             </label>
-            <p className="text-[10px] leading-5 text-zinc-600 sm:col-span-2">
+            <p className="text-[10px] leading-5 text-zinc-400 sm:col-span-2">
               No plano atual, as publicações agendadas são verificadas
               diariamente às 00:00 UTC e podem ficar visíveis até 24 horas
               depois da hora escolhida.
@@ -539,11 +539,11 @@ export default function ChangelogConsole() {
                       : null,
                   )
                 }
-                className="h-10 w-full rounded-lg border border-white/10 bg-black/20 px-3 text-xs text-white outline-none focus:border-emerald-400/30"
+                className="h-11 w-full rounded-lg border border-white/10 bg-[#101010] px-3 text-xs text-white outline-none focus:border-emerald-400/30"
               />
             </label>
           </div>
-          <label className="flex min-h-10 items-center gap-2 text-xs text-zinc-400">
+          <label className="flex min-h-11 items-center gap-2 text-xs text-zinc-400">
             <input
               type="checkbox"
               checked={draft.featured}
@@ -553,11 +553,11 @@ export default function ChangelogConsole() {
             Destacar no topo do histórico público
           </label>
           {draft.source_commit_message ? (
-            <details className="rounded-xl border border-white/[0.07] bg-black/15 p-3">
-              <summary className="cursor-pointer text-[10px] text-zinc-500">
+            <details className="rounded-xl border border-white/[0.07] bg-[#101010] p-3">
+              <summary className="cursor-pointer text-[10px] text-zinc-400">
                 Ver mensagem original do commit (uso interno)
               </summary>
-              <pre className="mt-2 whitespace-pre-wrap break-words text-[10px] leading-5 text-zinc-600">
+              <pre className="mt-2 whitespace-pre-wrap break-words text-[10px] leading-5 text-zinc-400">
                 {draft.source_commit_message}
               </pre>
             </details>
@@ -567,7 +567,7 @@ export default function ChangelogConsole() {
               type="button"
               disabled={saving}
               onClick={() => void save('draft')}
-              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/10 px-4 text-xs font-semibold text-zinc-200 disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 px-4 text-xs font-semibold text-zinc-200 disabled:opacity-50"
             >
               {saving ? <Loader2 className="size-3.5 animate-spin" /> : null}{' '}
               Guardar rascunho
@@ -576,7 +576,7 @@ export default function ChangelogConsole() {
               type="button"
               disabled={saving}
               onClick={() => void save('scheduled')}
-              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-sky-400/20 bg-sky-400/[0.07] px-4 text-xs font-semibold text-sky-200 disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-sky-400/20 bg-sky-400/[0.07] px-4 text-xs font-semibold text-sky-200 disabled:opacity-50"
             >
               <CalendarClock className="size-3.5" /> Agendar
             </button>
@@ -584,7 +584,7 @@ export default function ChangelogConsole() {
               type="button"
               disabled={saving}
               onClick={() => void save('published')}
-              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-emerald-400 px-4 text-xs font-semibold text-zinc-950 disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-400 px-4 text-xs font-semibold text-zinc-950 disabled:opacity-50"
             >
               <Send className="size-3.5" /> Publicar agora
             </button>
@@ -593,13 +593,13 @@ export default function ChangelogConsole() {
                 type="button"
                 disabled={saving}
                 onClick={() => void archive()}
-                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-red-400/15 px-4 text-xs text-red-200 disabled:opacity-50"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-400/15 px-4 text-xs text-red-200 disabled:opacity-50"
               >
                 <Archive className="size-3.5" /> Arquivar
               </button>
             ) : null}
           </div>
-          <p className="text-[10px] leading-5 text-zinc-600">
+          <p className="text-[10px] leading-5 text-zinc-400">
             <Check className="mr-1 inline size-3 text-emerald-400" /> Nenhum
             commit é publicado automaticamente. Revê sempre o texto, os
             benefícios e a informação sensível antes de publicar.

@@ -43,7 +43,7 @@ const CATEGORY_META: Record<string, { pt: string; en: string; tone: string }> =
     announcement: {
       pt: 'Anúncio',
       en: 'Announcement',
-      tone: 'border-white/10 bg-white/[0.045] text-zinc-300',
+      tone: 'border-white/10 bg-[#202020] text-zinc-300',
     },
   };
 
@@ -171,7 +171,7 @@ function ArticleCategory({
     <span
       className={
         'inline-flex min-h-7 items-center gap-2 rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] ' +
-        (meta?.tone ?? 'border-white/10 bg-white/[0.045] text-zinc-300')
+        (meta?.tone ?? 'border-white/10 bg-[#202020] text-zinc-300')
       }
     >
       <span
@@ -210,7 +210,7 @@ function UpdateNavigation({
   return (
     <Link
       href={'/changelog/' + encodeURIComponent(entry.slug)}
-      className="group flex min-h-36 flex-col justify-between rounded-2xl border border-white/[0.08] bg-white/[0.025] p-5 transition-colors duration-100 hover:border-emerald-300/20 hover:bg-emerald-300/[0.035] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b] sm:p-6"
+      className="group flex min-h-36 flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#202020] p-5 transition-colors duration-100 hover:border-emerald-300/20 hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010] sm:p-6"
     >
       <div
         className={
@@ -364,7 +364,7 @@ export default async function ChangelogEntryPage({
       <SiteNavbar />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[34rem] bg-[radial-gradient(ellipse_at_50%_0%,rgba(16,185,129,0.095),transparent_65%)]"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[34rem] bg-transparent"
       />
       <script
         type="application/ld+json"
@@ -380,7 +380,7 @@ export default async function ChangelogEntryPage({
             <li>
               <Link
                 href="/changelog"
-                className="inline-flex min-h-8 items-center transition-colors hover:text-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                className="inline-flex min-h-11 items-center transition-colors hover:text-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
               >
                 Changelog
               </Link>
@@ -405,7 +405,7 @@ export default async function ChangelogEntryPage({
                 isEnglish={isEnglish}
               />
               {isLatest ? (
-                <span className="inline-flex min-h-7 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.035] px-3 py-1 text-[10px] font-medium text-zinc-300">
+                <span className="inline-flex min-h-7 items-center gap-1.5 rounded-full border border-white/10 bg-[#202020] px-3 py-1 text-[10px] font-medium text-zinc-300">
                   <Sparkles
                     aria-hidden="true"
                     size={12}
@@ -438,11 +438,11 @@ export default async function ChangelogEntryPage({
               className="mx-auto mt-8 flex max-w-[15rem] items-center justify-center gap-2"
               aria-hidden="true"
             >
-              <span className="h-px flex-1 bg-gradient-to-r from-transparent to-white/15" />
+              <span className="h-px flex-1 bg-white/10" />
               <span className="size-1.5 rounded-full border border-emerald-300/70" />
               <span className="size-2 rounded-full bg-emerald-300/80" />
               <span className="size-1.5 rounded-full border border-white/25" />
-              <span className="h-px flex-1 bg-gradient-to-l from-transparent to-white/15" />
+              <span className="h-px flex-1 bg-white/10" />
             </div>
 
             <div className="mt-7 flex justify-center">
@@ -480,7 +480,7 @@ export default async function ChangelogEntryPage({
             </div>
             <Link
               href="/changelog"
-              className="inline-flex min-h-10 items-center gap-2 text-xs font-semibold text-emerald-300 transition-colors duration-100 hover:text-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+              className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-emerald-300 transition-colors duration-100 hover:text-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
             >
               {isEnglish
                 ? 'Explore all updates'

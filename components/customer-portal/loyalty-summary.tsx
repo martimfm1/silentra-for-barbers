@@ -43,7 +43,7 @@ function LoyaltySummaryContent({ data }: { data: LoyaltyData }) {
   return (
     <section
       ref={enterRef}
-      className="rounded-3xl border border-emerald-400/15 bg-gradient-to-br from-emerald-400/[0.08] via-white/[0.02] to-transparent p-5 shadow-xl sm:p-6"
+      className="rounded-3xl border border-emerald-400/15 bg-[#191919] p-5 shadow-none sm:p-6"
     >
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -68,7 +68,7 @@ function LoyaltySummaryContent({ data }: { data: LoyaltyData }) {
         </div>
         <Link
           href={href}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010] transition hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
         >
           <Gift className="size-4" aria-hidden="true" />
           Ver recompensas
@@ -76,7 +76,7 @@ function LoyaltySummaryContent({ data }: { data: LoyaltyData }) {
       </div>
 
       {data.nextReward ? (
-        <div className="mt-5 rounded-2xl border border-white/10 bg-black/20 p-4">
+        <div className="mt-5 rounded-2xl border border-white/10 bg-[#151515] p-4">
           <div className="flex items-center justify-between gap-3 text-sm">
             <div className="flex items-center gap-2 text-zinc-300">
               <Sparkles
@@ -91,7 +91,7 @@ function LoyaltySummaryContent({ data }: { data: LoyaltyData }) {
           </div>
           <p className="mt-2 font-medium text-white">{data.nextReward.name}</p>
           <div
-            className="mt-3 h-2 overflow-hidden rounded-full bg-white/10"
+            className="mt-3 h-2 overflow-hidden rounded-full bg-[#292929]"
             role="progressbar"
             aria-label={`Progresso para ${data.nextReward.name}`}
             aria-valuemin={0}
@@ -101,7 +101,7 @@ function LoyaltySummaryContent({ data }: { data: LoyaltyData }) {
           >
             <LoyaltyProgressFill progress={progress} />
           </div>
-          <p className="mt-2 text-xs text-zinc-500">
+          <p className="mt-2 text-xs text-zinc-400">
             Faltam {Math.max(0, data.nextReward.points_cost - points)} pontos.
           </p>
         </div>

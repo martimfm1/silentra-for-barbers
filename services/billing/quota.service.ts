@@ -1,9 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/admin';
-import {
-  getPlanLimit,
-  isUnlimited,
-  type PlanLimitKey,
-} from '@/lib/billing/plan-features';
+import { isUnlimited, type PlanLimitKey } from '@/lib/billing/plan-features';
+import { getBarbershopPlanLimit } from '@/lib/billing/runtime-plan-features';
 import { PLANS, type BillingPlan } from '@/lib/stripe/constants';
 import { SubscriptionService } from './subscription.service';
 
@@ -69,7 +66,7 @@ export async function assertWithinPlanLimit(
 ): Promise<void> {
   const plan =
     await SubscriptionService.getAccessPlanForBarbershop(barbershopId);
-  const limit = getPlanLimit(plan, resource);
+  const limit = await getBarbershopPlanLimit(barbershopId, plan, resource);
   if (isUnlimited(limit)) return;
 
   const current = await getResourceUsage(barbershopId, resource);

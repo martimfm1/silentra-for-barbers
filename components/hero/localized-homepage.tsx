@@ -256,30 +256,30 @@ export function LocalizedHomepage({
   const slots = ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30'];
 
   return (
-    <main className="relative mt-24 min-w-0 overflow-hidden">
-      <section className="mx-auto w-full max-w-7xl px-4 pb-16 pt-6 sm:px-6 sm:pb-20 lg:px-8 lg:pb-24 lg:pt-12">
-        <div className="grid min-w-0 items-center gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-14">
+    <main className="relative mt-24 min-w-0 overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <section className="mx-auto w-full max-w-7xl px-4 pb-20 pt-10 sm:px-6 sm:pb-24 lg:px-8 lg:pb-28 lg:pt-16">
+        <div className="grid min-w-0 items-center gap-12 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:gap-16">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-zinc-300">
-              <Sparkles className="size-3.5 text-emerald-300" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--color-primary)_24%,transparent)] bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)] px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--color-light)]">
+              <Sparkles className="size-3.5 text-[var(--color-primary)]" />
               {copy.eyebrow}
             </div>
-            <h1 className="mt-6 max-w-2xl text-[2.75rem] font-semibold leading-[0.98] tracking-[-0.06em] text-white sm:text-6xl lg:text-[4.75rem]">
+            <h1 className="mt-7 max-w-2xl text-[2.7rem] font-semibold leading-[0.99] tracking-[-0.065em] text-[var(--text-primary)] sm:text-6xl lg:text-[4.65rem]">
               {copy.heroTitle}
             </h1>
-            <p className="mt-6 max-w-[34rem] text-[15px] leading-7 text-zinc-400 sm:text-lg">
+            <p className="mt-6 max-w-[34rem] text-[15px] leading-7 text-[var(--text-secondary)] sm:text-lg">
               {copy.heroText}
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-              <span className="font-semibold tabular-nums text-white">
+              <span className="font-semibold tabular-nums text-[var(--text-primary)]">
                 {pt ? 'Pro · 9,90 €/mês' : 'Pro · €9.90/month'}
               </span>
-              <span className="text-zinc-600">·</span>
-              <span className="text-zinc-300">
+              <span className="text-[var(--text-secondary)]">·</span>
+              <span className="text-[var(--text-secondary)]">
                 {pt ? 'Até 5 barbeiros' : 'Up to 5 barbers'}
               </span>
-              <span className="text-zinc-600">·</span>
-              <span className="text-emerald-200">
+              <span className="text-[var(--text-secondary)]">·</span>
+              <span className="text-[var(--color-light)]">
                 {pt ? 'Sem comissão por marcação' : 'No booking commission'}
               </span>
             </div>
@@ -288,7 +288,7 @@ export function LocalizedHomepage({
                 href="/registo"
                 ctaId="homepage_start_free_hero"
                 ctaLocation="homepage_hero"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-zinc-950 transition-all duration-100 ease-out hover:-translate-y-0.5 hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 motion-reduce:transform-none motion-reduce:transition-none"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] px-5 text-sm font-semibold text-[var(--bg-canvas)]  transition-colors duration-150 ease-out hover:bg-[var(--color-light)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] motion-reduce:transform-none motion-reduce:transition-none"
               >
                 {copy.barberCta}
                 <ArrowRight className="size-4" />
@@ -297,23 +297,23 @@ export function LocalizedHomepage({
                 href="https://wa.me/351965671355?text=Ol%C3%A1%2C%20gostava%20de%20saber%20mais%20sobre%20a%20Silentra%20for%20Barbers."
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-emerald-400/25 bg-emerald-400/10 px-5 text-sm font-semibold text-emerald-200 transition-colors duration-100 ease-out hover:bg-emerald-400/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 motion-reduce:transition-none"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[color-mix(in_srgb,var(--color-accent)_38%,transparent)] bg-[color-mix(in_srgb,var(--color-accent)_10%,transparent)] px-5 text-sm font-semibold text-[var(--color-accent)] transition-colors duration-150 ease-out hover:bg-[color-mix(in_srgb,var(--color-accent)_16%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] motion-reduce:transition-none"
               >
                 <MessageCircle className="size-4" />
                 {pt ? 'Falar no WhatsApp' : 'Talk on WhatsApp'}
               </a>
               <Link
                 href="#howitworks"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-5 text-sm font-semibold text-zinc-100 transition-colors duration-100 ease-out hover:border-white/20 hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 motion-reduce:transition-none"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[color-mix(in_srgb,var(--bg-surface)_90%,transparent)] px-5 text-sm font-semibold text-[var(--text-primary)] transition-colors duration-150 ease-out hover:border-white/20 hover:bg-[color-mix(in_srgb,var(--bg-surface)_96%,var(--text-primary)_4%)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] motion-reduce:transition-none"
               >
                 {copy.customerCta}
                 <ChevronRight className="size-4" />
               </Link>
             </div>
-            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs text-zinc-500">
+            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[var(--text-secondary)]">
               {[copy.freeNote, copy.noCard, copy.noAccount].map((item) => (
                 <span key={item} className="inline-flex items-center gap-2">
-                  <Check className="size-3.5 text-emerald-300" />
+                  <Check className="size-3.5 text-[var(--color-primary)]" />
                   {item}
                 </span>
               ))}
@@ -326,32 +326,32 @@ export function LocalizedHomepage({
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
             className="relative"
           >
-            <div className="absolute -inset-12 bg-emerald-400/[0.035] blur-3xl" />
-            <div className="silentra-gradient-panel relative overflow-hidden rounded-[1.6rem] p-2 backdrop-blur-xl sm:p-3">
-              <div className="rounded-[1.2rem] border border-white/[0.08] bg-black/25 p-4 sm:p-6 lg:p-7">
+            
+            <div className="silentra-gradient-panel relative overflow-hidden rounded-[1.75rem] p-2 sm:p-3">
+              <div className="rounded-[1.3rem] border border-white/[0.08] bg-[var(--bg-canvas)]/80 p-4 sm:p-6 lg:p-7">
                 <div className="flex items-start justify-between gap-4 border-b border-white/8 pb-5">
                   <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-zinc-500">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--text-secondary)]">
                       {copy.demoTitle}
                     </p>
-                    <p className="mt-1 text-lg font-semibold text-white">
+                    <p className="mt-1 text-lg font-semibold text-[var(--text-primary)]">
                       {copy.shop}
                     </p>
-                    <p className="mt-1 text-xs text-zinc-500">
+                    <p className="mt-1 text-xs text-[var(--text-secondary)]">
                       {copy.bookingFlow}
                     </p>
                   </div>
-                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/15 bg-emerald-400/[0.07] px-2.5 py-1 text-[11px] text-emerald-200">
+                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--color-primary)_20%,transparent)] bg-[color-mix(in_srgb,var(--color-primary)_7%,transparent)] px-2.5 py-1 text-[11px] text-[var(--color-light)]">
                     <Scissors className="size-3.5" />
                     {copy.available}
                   </span>
                 </div>
                 <div className="mt-5">
                   <div className="flex items-center justify-between">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--text-secondary)]">
                       {copy.service}
                     </p>
-                    <span className="text-[10px] text-zinc-600">
+                    <span className="text-[10px] text-[var(--text-secondary)]">
                       {pt ? 'Preço · duração' : 'Price · duration'}
                     </span>
                   </div>
@@ -359,17 +359,17 @@ export function LocalizedHomepage({
                     {services.map(([name, duration, price], index) => (
                       <div
                         key={name}
-                        className={`flex min-h-14 items-center justify-between rounded-xl border px-3.5 ${index === 0 ? 'border-white/20 bg-white/[0.06]' : 'border-white/8 bg-white/[0.025]'}`}
+                        className={`flex min-h-14 items-center justify-between rounded-xl border px-3.5 ${index === 0 ? 'border-[color-mix(in_srgb,var(--color-primary)_28%,transparent)] bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)]' : 'border-white/8 bg-[color-mix(in_srgb,var(--bg-surface)_88%,transparent)]'}`}
                       >
                         <div>
-                          <p className="text-sm font-medium text-zinc-100">
+                          <p className="text-sm font-medium text-[var(--text-primary)]">
                             {name}
                           </p>
-                          <p className="mt-0.5 text-xs text-zinc-500">
+                          <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
                             {duration}
                           </p>
                         </div>
-                        <span className="text-sm font-semibold text-zinc-200">
+                        <span className="text-sm font-semibold text-[var(--text-primary)]">
                           {price}
                         </span>
                       </div>
@@ -377,14 +377,14 @@ export function LocalizedHomepage({
                   </div>
                 </div>
                 <div className="mt-5">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--text-secondary)]">
                     {copy.time}
                   </p>
                   <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-6">
                     {slots.map((slot, index) => (
                       <div
                         key={slot}
-                        className={`min-h-10 rounded-lg border py-3 text-center text-xs font-medium ${index === 2 ? 'border-emerald-400/30 bg-emerald-400/[0.10] text-emerald-200' : 'border-white/8 bg-white/[0.025] text-zinc-300'}`}
+                        className={`min-h-10 rounded-lg border py-3 text-center text-xs font-medium ${index === 2 ? 'border-[color-mix(in_srgb,var(--color-primary)_35%,transparent)] bg-[color-mix(in_srgb,var(--color-primary)_10%,transparent)] text-[var(--color-light)]' : 'border-white/8 bg-[color-mix(in_srgb,var(--bg-surface)_88%,transparent)] text-[var(--text-secondary)]'}`}
                       >
                         {slot}
                       </div>
@@ -393,14 +393,14 @@ export function LocalizedHomepage({
                 </div>
                 <div className="mt-5 flex flex-col gap-3 border-t border-white/8 pt-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <p className="text-xs text-zinc-500">{copy.summary}</p>
-                    <p className="mt-1 text-sm text-zinc-200">
+                    <p className="text-xs text-[var(--text-secondary)]">{copy.summary}</p>
+                    <p className="mt-1 text-sm text-[var(--text-primary)]">
                       {services[0][0]} · 45 min · 10:00
                     </p>
                   </div>
                   <Link
                     href="/registo"
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-zinc-950"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] px-4 text-sm font-semibold text-[var(--bg-canvas)]"
                   >
                     {copy.book}
                     <ArrowRight className="size-4" />
@@ -438,14 +438,14 @@ export function LocalizedHomepage({
           ].map(({ title, text, icon: Icon }) => (
             <article
               key={title}
-              className="silentra-section-block flex h-full items-start gap-4 bg-white/[0.02] p-5 sm:p-6"
+              className="silentra-section-block flex h-full items-start gap-4 bg-[var(--bg-surface)] p-5 sm:p-6"
             >
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-300/15 bg-emerald-300/[0.07] text-emerald-200">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[color-mix(in_srgb,var(--color-primary)_20%,transparent)] bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)] text-[var(--color-light)]">
                 <Icon className="size-5" />
               </span>
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-white">{title}</p>
-                <p className="mt-1 text-xs leading-5 text-zinc-500">{text}</p>
+                <p className="text-sm font-semibold text-[var(--text-primary)]">{title}</p>
+                <p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">{text}</p>
               </div>
             </article>
           ))}
@@ -455,20 +455,20 @@ export function LocalizedHomepage({
         id="howitworks"
         className="scroll-mt-24 mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24"
       >
-        <div className="grid overflow-hidden rounded-[1.5rem] border border-white/[0.08] bg-white/[0.015] md:grid-cols-2">
+        <div className="grid overflow-hidden rounded-[1.5rem] border border-white/[0.08] bg-[color-mix(in_srgb,var(--bg-surface)_76%,transparent)] md:grid-cols-2">
           <div className="border-b border-white/[0.08] p-6 sm:p-8 lg:p-10 md:border-b-0 md:border-r">
             <div className="flex items-center gap-3">
-              <Store className="size-5 text-emerald-300" />
-              <h2 className="text-xl font-semibold text-white">
+              <Store className="size-5 text-[var(--color-primary)]" />
+              <h2 className="text-xl font-semibold text-[var(--text-primary)]">
                 {copy.customerTitle}
               </h2>
             </div>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-zinc-400">
+            <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--text-secondary)]">
               {copy.customerText}
             </p>
             <Link
               href="/registo"
-              className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-zinc-300"
+              className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--text-secondary)]"
             >
               {copy.explore}
               <ArrowRight className="size-4" />
@@ -477,9 +477,9 @@ export function LocalizedHomepage({
               {copy.customerItems.map((item) => (
                 <div
                   key={item}
-                  className="flex items-start gap-2 text-xs text-zinc-400"
+                  className="flex items-start gap-2 text-xs text-[var(--text-secondary)]"
                 >
-                  <Check className="mt-0.5 size-3.5 shrink-0 text-emerald-300" />
+                  <Check className="mt-0.5 size-3.5 shrink-0 text-[var(--color-primary)]" />
                   {item}
                 </div>
               ))}
@@ -487,17 +487,17 @@ export function LocalizedHomepage({
           </div>
           <div className="p-6 sm:p-8 lg:p-10">
             <div className="flex items-center gap-3">
-              <BarChart3 className="size-5 text-emerald-300" />
-              <h2 className="text-xl font-semibold text-white">
+              <BarChart3 className="size-5 text-[var(--color-primary)]" />
+              <h2 className="text-xl font-semibold text-[var(--text-primary)]">
                 {copy.barberTitle}
               </h2>
             </div>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-zinc-400">
+            <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--text-secondary)]">
               {copy.barberText}
             </p>
             <Link
               href="/registo"
-              className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-zinc-300"
+              className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--text-secondary)]"
             >
               {copy.start}
               <ArrowRight className="size-4" />
@@ -506,9 +506,9 @@ export function LocalizedHomepage({
               {copy.barberItems.map((item) => (
                 <div
                   key={item}
-                  className="flex items-start gap-2 text-xs text-zinc-400"
+                  className="flex items-start gap-2 text-xs text-[var(--text-secondary)]"
                 >
-                  <Check className="mt-0.5 size-3.5 shrink-0 text-emerald-300" />
+                  <Check className="mt-0.5 size-3.5 shrink-0 text-[var(--color-primary)]" />
                   {item}
                 </div>
               ))}
@@ -521,13 +521,13 @@ export function LocalizedHomepage({
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
         <div className="max-w-3xl">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-emerald-300/80">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--color-primary)]">
             {copy.allInOneEyebrow}
           </p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.05em] text-white sm:text-5xl">
+          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.05em] text-[var(--text-primary)] sm:text-5xl">
             {copy.allInOneTitle}
           </h2>
-          <p className="mt-4 text-sm leading-6 text-zinc-400 sm:text-base">
+          <p className="mt-4 text-sm leading-6 text-[var(--text-secondary)] sm:text-base">
             {copy.allInOneText}
           </p>
         </div>
@@ -539,12 +539,12 @@ export function LocalizedHomepage({
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.4 }}
               transition={{ delay: index * 0.04 }}
-              className="silentra-section-block rounded-2xl bg-white/[0.02] p-4 sm:p-5"
+              className="silentra-section-block rounded-2xl bg-[color-mix(in_srgb,var(--bg-surface)_82%,transparent)] p-4 sm:p-5"
             >
-              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--text-secondary)]">
                 0{index + 1}
               </span>
-              <p className="mt-7 text-sm font-semibold text-white">{item}</p>
+              <p className="mt-7 text-sm font-semibold text-[var(--text-primary)]">{item}</p>
             </motion.div>
           ))}
         </div>
@@ -553,10 +553,10 @@ export function LocalizedHomepage({
       <section>
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
           <div className="max-w-3xl">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-emerald-300/80">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--color-primary)]">
               {copy.modulesEyebrow}
             </p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.05em] text-white sm:text-5xl">
+            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.05em] text-[var(--text-primary)] sm:text-5xl">
               {copy.modulesTitle}
             </h2>
           </div>
@@ -566,15 +566,15 @@ export function LocalizedHomepage({
               return (
                 <article
                   key={title}
-                  className="silentra-section-block group rounded-2xl bg-white/[0.02] p-5 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-white/15 hover:bg-white/[0.035] motion-reduce:transform-none motion-reduce:transition-none"
+                  className="silentra-section-block group rounded-2xl bg-[color-mix(in_srgb,var(--bg-surface)_82%,transparent)] p-5 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-white/15 hover:bg-[color-mix(in_srgb,var(--bg-surface)_94%,var(--text-primary)_6%)] motion-reduce:transform-none motion-reduce:transition-none"
                 >
-                  <div className="flex size-10 items-center justify-center rounded-xl border border-white/8 bg-white/[0.03] text-emerald-300">
+                  <div className="flex size-10 items-center justify-center rounded-xl border border-white/8 bg-[color-mix(in_srgb,var(--bg-surface)_90%,transparent)] text-[var(--color-primary)]">
                     <Icon className="size-5" />
                   </div>
-                  <h3 className="mt-5 text-base font-semibold text-white">
+                  <h3 className="mt-5 text-base font-semibold text-[var(--text-primary)]">
                     {title}
                   </h3>
-                  <p className="mt-2 text-sm leading-6 text-zinc-500">{text}</p>
+                  <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">{text}</p>
                 </article>
               );
             })}
@@ -584,25 +584,25 @@ export function LocalizedHomepage({
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
         <div className="grid items-stretch gap-3 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-          <article className="silentra-section-block h-full rounded-[1.5rem] bg-white/[0.02] p-6 sm:p-8 lg:p-10">
-            <div className="flex size-11 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-300">
+          <article className="silentra-section-block h-full rounded-[1.5rem] bg-[color-mix(in_srgb,var(--bg-surface)_82%,transparent)] p-6 sm:p-8 lg:p-10">
+            <div className="flex size-11 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--color-primary)_10%,transparent)] text-[var(--color-primary)]">
               <ShieldCheck className="size-5" />
             </div>
-            <h2 className="mt-6 text-2xl font-semibold tracking-[-0.04em] text-white sm:text-3xl">
+            <h2 className="mt-6 text-2xl font-semibold tracking-[-0.04em] text-[var(--text-primary)] sm:text-3xl">
               {copy.securityTitle}
             </h2>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-zinc-400">
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--text-secondary)]">
               {copy.securityText}
             </p>
           </article>
-          <article className="silentra-section-block h-full rounded-[1.5rem] bg-white/[0.02] p-6 sm:p-8 lg:p-10">
-            <div className="flex size-11 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-300">
+          <article className="silentra-section-block h-full rounded-[1.5rem] bg-[color-mix(in_srgb,var(--bg-surface)_82%,transparent)] p-6 sm:p-8 lg:p-10">
+            <div className="flex size-11 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--color-primary)_10%,transparent)] text-[var(--color-primary)]">
               <Sparkles className="size-5" />
             </div>
-            <h2 className="mt-6 text-2xl font-semibold tracking-[-0.04em] text-white sm:text-3xl">
+            <h2 className="mt-6 text-2xl font-semibold tracking-[-0.04em] text-[var(--text-primary)] sm:text-3xl">
               {copy.proTitle}
             </h2>
-            <p className="mt-3 text-sm leading-6 text-zinc-400">
+            <p className="mt-3 text-sm leading-6 text-[var(--text-secondary)]">
               {copy.proText}
             </p>
           </article>
@@ -611,15 +611,15 @@ export function LocalizedHomepage({
 
       <section id="perguntas" className="scroll-mt-24">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-emerald-300/80">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--color-primary)]">
             {pt ? 'Perguntas frequentes' : 'Frequently asked questions'}
           </p>
-          <h2 className="mt-3 max-w-3xl text-3xl font-semibold tracking-[-0.05em] text-white sm:text-4xl">
+          <h2 className="mt-3 max-w-3xl text-3xl font-semibold tracking-[-0.05em] text-[var(--text-primary)] sm:text-4xl">
             {pt
               ? 'Sem letras pequenas naquilo que importa.'
               : 'No guesswork about the essentials.'}
           </h2>
-          <div className="silentra-section-block mt-8 overflow-hidden bg-white/[0.015] px-5 sm:px-8">
+          <div className="silentra-section-block mt-8 overflow-hidden bg-[color-mix(in_srgb,var(--bg-surface)_76%,transparent)] px-5 sm:px-8">
             {[
               [
                 pt
@@ -662,11 +662,11 @@ export function LocalizedHomepage({
                 key={question}
                 className="group border-b border-white/[0.08] py-5 last:border-b-0"
               >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-zinc-100 marker:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-[var(--text-primary)] marker:hidden">
                   {question}
-                  <ChevronRight className="size-4 shrink-0 text-zinc-500 transition-transform group-open:rotate-90" />
+                  <ChevronRight className="size-4 shrink-0 text-[var(--text-secondary)] transition-transform group-open:rotate-90" />
                 </summary>
-                <p className="mt-3 max-w-3xl pr-8 text-sm leading-6 text-zinc-400">
+                <p className="mt-3 max-w-3xl pr-8 text-sm leading-6 text-[var(--text-secondary)]">
                   {answer}
                 </p>
               </details>
@@ -677,27 +677,27 @@ export function LocalizedHomepage({
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
         <div className="silentra-gradient-panel flex flex-col gap-8 overflow-hidden rounded-[1.5rem] p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between lg:p-10">
           <div className="max-w-2xl">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-emerald-300/80">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--color-primary)]">
               Silentra
             </p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.05em] text-white sm:text-4xl">
+            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.05em] text-[var(--text-primary)] sm:text-4xl">
               {copy.finalTitle}
             </h2>
-            <p className="mt-3 text-sm leading-6 text-zinc-400 sm:text-base">
+            <p className="mt-3 text-sm leading-6 text-[var(--text-secondary)] sm:text-base">
               {copy.finalText}
             </p>
           </div>
           <div className="grid gap-2 sm:flex sm:flex-wrap lg:max-w-[30rem] lg:justify-end">
             <Link
               href="/registo"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-zinc-950 transition-colors duration-100 ease-out hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 motion-reduce:transition-none"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] px-5 text-sm font-semibold text-[var(--bg-canvas)] transition-colors duration-100 ease-out hover:bg-[var(--color-light)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] motion-reduce:transition-none"
             >
               {copy.finalBarber}
               <ArrowRight className="size-4" />
             </Link>
             <Link
               href="#planos"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-5 text-sm font-semibold text-white transition-colors duration-100 ease-out hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 motion-reduce:transition-none"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[color-mix(in_srgb,var(--bg-surface)_90%,transparent)] px-5 text-sm font-semibold text-[var(--text-primary)] transition-colors duration-100 ease-out hover:bg-[color-mix(in_srgb,var(--bg-surface)_96%,var(--text-primary)_4%)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] motion-reduce:transition-none"
             >
               {copy.finalCustomer}
               <MapPin className="size-4" />
@@ -707,12 +707,12 @@ export function LocalizedHomepage({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={copy.whatsappLabel}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-emerald-400/25 bg-emerald-400/10 px-5 text-sm font-semibold text-emerald-200 transition-colors duration-100 ease-out hover:bg-emerald-400/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 motion-reduce:transition-none"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[color-mix(in_srgb,var(--color-primary)_30%,transparent)] bg-[color-mix(in_srgb,var(--color-primary)_10%,transparent)] px-5 text-sm font-semibold text-[var(--color-light)] transition-colors duration-100 ease-out hover:bg-[color-mix(in_srgb,var(--color-primary)_16%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] motion-reduce:transition-none"
             >
               <MessageCircle className="size-4" />
               {copy.whatsappLabel}
             </a>
-            <p className="text-xs leading-5 text-zinc-500 sm:basis-full lg:text-right">
+            <p className="text-xs leading-5 text-[var(--text-secondary)] sm:basis-full lg:text-right">
               {copy.whatsappText}
             </p>
           </div>

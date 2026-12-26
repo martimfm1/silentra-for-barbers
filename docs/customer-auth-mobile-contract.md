@@ -10,7 +10,7 @@ POST /api/customer-portal/request-code
 { "email": "cliente@example.com" }
 ```
 
-A resposta é intencionalmente genérica (success: true) para não revelar se o email já tem conta. Respeita HTTP 429 e o header Retry-After. O código tem 6–10 dígitos e é um OTP Supabase Auth enviado por email.
+A resposta é intencionalmente genérica (success: true) para não revelar se o email já tem conta. Respeita HTTP 429 e o header Retry-After. O código tem exatamente 6 dígitos e é um OTP Supabase Auth enviado por email.
 
 ## 2. Verificar OTP no mobile
 

@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, production-hardening]
+    branches: [main, production-hardening, feat/phase-3-booking-flow]
   pull_request:
     branches:
       [
@@ -10,6 +10,7 @@ on:
         feat/silentra-admin-enterprise-pricing,
         feat/enterprise-pricing-customer-experience,
         feat/reviews-management-system,
+        feat/phase-3-booking-flow,
       ]
 
 concurrency:
@@ -58,6 +59,18 @@ jobs:
       - name: Production build
         run: pnpm build
 
+      - name: Design, UX and accessibility contracts
+        run: |
+          pnpm qa:design-system
+          pnpm qa:motion-system
+          pnpm qa:settings-experience
+          pnpm qa:buttons
+          pnpm qa:appointment-accessibility
+          pnpm qa:dialog-accessibility
+          pnpm qa:ux
+          pnpm qa:customer-bookings-redesign
+          pnpm qa:overflow
+
       # Keep security and tenant-boundary checks in the required PR/push path.
       - name: API and security checks
         run: |
@@ -72,10 +85,11 @@ jobs:
           pnpm qa:deps
           pnpm qa:e2e-safety
 
-      - name: Core product regression checks
+      - name: Core product and Admin regression checks
         run: |
           pnpm qa:plans
           pnpm qa:product
+          pnpm qa:silentra-admin-workflows
 
       - name: Start production server
         run: pnpm start > /tmp/silentra-next.log 2>&1 &

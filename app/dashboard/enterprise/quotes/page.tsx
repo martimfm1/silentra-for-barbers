@@ -585,7 +585,7 @@ export default function EnterpriseQuotesPage() {
         </div>
       )}
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(320px,.7fr)]">
-        <Card className="border-white/10 bg-zinc-950/60">
+        <Card className="border-white/10 bg-[#191919]">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-white">
               <FilePlus2 className="h-5 w-5 text-emerald-300" />
@@ -596,7 +596,7 @@ export default function EnterpriseQuotesPage() {
           </CardHeader>
           <CardContent>
             <form onSubmit={createQuote} className="space-y-5">
-              <div className="rounded-xl border border-white/10 bg-white/[.03] p-3 text-sm text-zinc-300">
+              <div className="rounded-xl border border-white/10 bg-[#202020] p-3 text-sm text-zinc-300">
                 {label(
                   'Organização selecionada automaticamente pela sessão atual.',
                   'Organization selected from the current authenticated session.',
@@ -656,7 +656,7 @@ export default function EnterpriseQuotesPage() {
                     onChange={(e) =>
                       setInterval(e.target.value as 'month' | 'year')
                     }
-                    className="mt-1 h-10 w-full rounded-md border border-white/10 bg-zinc-900 px-3 text-sm text-white"
+                    className="mt-1 h-10 w-full rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white"
                   >
                     <option value="month">Mensal</option>
                     <option value="year">Anual</option>
@@ -688,7 +688,7 @@ export default function EnterpriseQuotesPage() {
                   {label('Serviços adicionais', 'Additional services')}
                 </p>
                 {extraComponents.length === 0 ? (
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-xs text-zinc-400">
                     {label(
                       'Sem extras ativos no catálogo publicado.',
                       'No active extras in the published catalog.',
@@ -705,7 +705,7 @@ export default function EnterpriseQuotesPage() {
                           <p className="truncate text-sm text-zinc-200">
                             {c.name}
                           </p>
-                          <p className="text-xs text-zinc-500">
+                          <p className="text-xs text-zinc-400">
                             {money(c.unit_amount_cents)} · {c.interval}
                           </p>
                         </div>
@@ -758,7 +758,7 @@ export default function EnterpriseQuotesPage() {
                   value={terms}
                   onChange={(e) => setTerms(e.target.value)}
                   rows={3}
-                  className="mt-1 w-full rounded-md border border-white/10 bg-zinc-900 px-3 py-2 text-sm text-white"
+                  className="mt-1 w-full rounded-md border border-white/10 bg-[#202020] px-3 py-2 text-sm text-white"
                 />
               </label>
               <label className="block text-xs text-zinc-400">
@@ -767,7 +767,7 @@ export default function EnterpriseQuotesPage() {
                   value={internalNotes}
                   onChange={(e) => setInternalNotes(e.target.value)}
                   rows={2}
-                  className="mt-1 w-full rounded-md border border-white/10 bg-zinc-900 px-3 py-2 text-sm text-white"
+                  className="mt-1 w-full rounded-md border border-white/10 bg-[#202020] px-3 py-2 text-sm text-white"
                 />
               </label>
               <Button
@@ -793,7 +793,7 @@ export default function EnterpriseQuotesPage() {
           </CardContent>
         </Card>
         <div className="space-y-4">
-          <Card className="border-white/10 bg-zinc-950/60">
+          <Card className="border-white/10 bg-[#191919]">
             <CardHeader>
               <CardTitle className="text-white">
                 {label('Simulação em tempo real', 'Live pricing preview')}
@@ -830,12 +830,12 @@ export default function EnterpriseQuotesPage() {
                     <span>Total</span>
                     <span>{money(pricing.billedNowCents)}</span>
                   </div>
-                  <p className="mt-2 text-xs text-zinc-500">
+                  <p className="mt-2 text-xs text-zinc-400">
                     Equivalente mensal: {money(pricing.equivalentMonthlyCents)}
                   </p>
                 </>
               ) : (
-                <p className="text-sm text-zinc-500">
+                <p className="text-sm text-zinc-400">
                   {label(
                     'A aguardar cálculo do servidor…',
                     'Waiting for server calculation…',
@@ -844,7 +844,7 @@ export default function EnterpriseQuotesPage() {
               )}
             </CardContent>
           </Card>
-          <Card className="border-white/10 bg-zinc-950/60">
+          <Card className="border-white/10 bg-[#191919]">
             <CardHeader>
               <CardTitle className="text-white">
                 {label('Regras de aprovação', 'Approval thresholds')}
@@ -860,7 +860,7 @@ export default function EnterpriseQuotesPage() {
               <select
                 value={ruleKey}
                 onChange={(e) => setRuleKey(e.target.value as typeof ruleKey)}
-                className="mb-2 h-10 w-full rounded-md border border-white/10 bg-zinc-900 px-3 text-sm text-white"
+                className="mb-2 h-10 w-full rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white"
               >
                 <option value="discount_bps">
                   {label(
@@ -896,7 +896,7 @@ export default function EnterpriseQuotesPage() {
         </div>
       </div>
       {history && (
-        <Card className="border-emerald-300/15 bg-zinc-950/70">
+        <Card className="border-emerald-300/15 bg-[#191919]">
           <CardHeader>
             <CardTitle className="flex items-center justify-between text-white">
               <span>Histórico · #{history.quote.id.slice(0, 8)}</span>
@@ -923,7 +923,7 @@ export default function EnterpriseQuotesPage() {
                   <span className="font-medium tabular-nums text-white">
                     {money(v.total_cents)}
                   </span>
-                  <span className="w-full text-xs text-zinc-500">
+                  <span className="w-full text-xs text-zinc-400">
                     {date(v.created_at)}
                   </span>
                 </div>
@@ -946,7 +946,7 @@ export default function EnterpriseQuotesPage() {
                       {event.message}
                     </p>
                   )}
-                  <p className="mt-1 text-xs text-zinc-500">
+                  <p className="mt-1 text-xs text-zinc-400">
                     {date(event.created_at)}
                   </p>
                 </div>
@@ -955,7 +955,7 @@ export default function EnterpriseQuotesPage() {
           </CardContent>
         </Card>
       )}
-      <Card className="border-white/10 bg-zinc-950/60">
+      <Card className="border-white/10 bg-[#191919]">
         <CardHeader>
           <CardTitle className="text-white">
             {label('Histórico de propostas', 'Quote history')}
@@ -963,9 +963,9 @@ export default function EnterpriseQuotesPage() {
         </CardHeader>
         <CardContent>
           {loading ? (
-            <div className="h-24 animate-pulse rounded-xl bg-white/5" />
+            <div className="h-24 animate-pulse rounded-xl bg-[#202020]" />
           ) : quotes.length === 0 ? (
-            <p className="text-sm text-zinc-500">
+            <p className="text-sm text-zinc-400">
               {label('Ainda não existem propostas.', 'No quotes yet.')}
             </p>
           ) : (
@@ -979,7 +979,7 @@ export default function EnterpriseQuotesPage() {
                     <p className="truncate text-sm font-medium text-white">
                       #{q.quote_number} · {q.recipient_name}
                     </p>
-                    <p className="truncate text-xs text-zinc-500">
+                    <p className="truncate text-xs text-zinc-400">
                       {q.recipient_email} · {date(q.valid_until)}
                     </p>
                   </div>

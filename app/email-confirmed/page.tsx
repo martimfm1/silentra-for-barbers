@@ -2,19 +2,17 @@
 
 import Link from 'next/link';
 import { CheckCircle2, ArrowRight } from 'lucide-react';
-import { StarfieldBackground } from '@/components/ui/starfield';
 import { useLanguage } from '@/context/LanguageContext';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 
 export default function EmailConfirmedPage() {
   const { t } = useLanguage();
   return (
-    <main className="min-h-screen bg-background px-4 py-10 sm:px-6 lg:px-8">
-      <StarfieldBackground>
-        <div className="mx-auto flex min-h-[calc(100vh-5rem)] w-full max-w-lg items-center justify-center">
+    <main className="min-h-dvh bg-[#101010] px-4 py-10 text-[#F5F5F5] sm:px-6 lg:px-8">
+      <div className="mx-auto flex min-h-[calc(100dvh-5rem)] w-full max-w-lg items-center justify-center">
           <section
             aria-labelledby="email-confirmed-title"
-            className="glassmorphism w-full rounded-2xl border border-border bg-card p-6 text-center shadow-sm sm:p-8"
+            className="w-full rounded-2xl border border-white/10 bg-[#191919] p-6 text-center shadow-none sm:p-8"
           >
             <div
               aria-hidden="true"
@@ -47,8 +45,7 @@ export default function EmailConfirmedPage() {
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </section>
-        </div>
-      </StarfieldBackground>
+      </div>
     </main>
   );
 }

@@ -244,7 +244,7 @@ export default function LocationBookingAvailabilityPage() {
 
   if (!allowed) {
     return (
-      <Card className="border-white/10 bg-zinc-950/50">
+      <Card className="border-white/10 bg-[#191919]">
         <CardContent className="p-6 text-sm text-zinc-400">
           {isEnglish
             ? 'Location-specific booking is available with the Enterprise multi-location module.'
@@ -294,7 +294,7 @@ export default function LocationBookingAvailabilityPage() {
       </div>
 
       {locations.length === 0 ? (
-        <Card className="border-white/10 bg-zinc-950/50">
+        <Card className="border-white/10 bg-[#191919]">
           <CardContent className="space-y-2 p-6 text-sm text-zinc-400">
             <MapPin className="size-5 text-emerald-300" />
             <p>
@@ -312,7 +312,7 @@ export default function LocationBookingAvailabilityPage() {
         </Card>
       ) : (
         <>
-          <Card className="border-white/10 bg-zinc-950/50">
+          <Card className="border-white/10 bg-[#191919]">
             <CardContent className="p-4">
               <label
                 className="mb-2 block text-xs font-medium text-zinc-400"
@@ -341,7 +341,7 @@ export default function LocationBookingAvailabilityPage() {
             </div>
           ) : (
             <>
-              <Card className="border-white/10 bg-zinc-950/50">
+              <Card className="border-white/10 bg-[#191919]">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-base text-white">
                     <Scissors className="size-4 text-emerald-300" />
@@ -392,7 +392,7 @@ export default function LocationBookingAvailabilityPage() {
                       {availability.services.map((service) => (
                         <label
                           key={service.id}
-                          className="flex min-h-12 items-center gap-3 rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2 text-sm text-zinc-200"
+                          className="flex min-h-12 items-center gap-3 rounded-xl border border-white/10 bg-[#202020] px-3 py-2 text-sm text-zinc-200"
                         >
                           <input
                             type="checkbox"
@@ -414,7 +414,7 @@ export default function LocationBookingAvailabilityPage() {
                 </CardContent>
               </Card>
 
-              <Card className="border-white/10 bg-zinc-950/50">
+              <Card className="border-white/10 bg-[#191919]">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-base text-white">
                     <Users className="size-4 text-emerald-300" />
@@ -465,7 +465,7 @@ export default function LocationBookingAvailabilityPage() {
                       {availability.professionals.map((professional) => (
                         <label
                           key={professional.id}
-                          className="flex min-h-12 items-center gap-3 rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2 text-sm text-zinc-200"
+                          className="flex min-h-12 items-center gap-3 rounded-xl border border-white/10 bg-[#202020] px-3 py-2 text-sm text-zinc-200"
                         >
                           <input
                             type="checkbox"

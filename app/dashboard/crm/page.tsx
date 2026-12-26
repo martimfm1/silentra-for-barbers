@@ -237,7 +237,7 @@ export default function CRMPage() {
     return (
       <div className="min-h-screen bg-background px-4 py-24 text-foreground">
         <div className="mx-auto max-w-2xl">
-          <Card className="border-white/10 bg-white/[0.03]">
+          <Card className="border-white/10 bg-[#191919]">
             <CardContent className="flex flex-col items-center gap-5 py-16 text-center">
               <div className="rounded-2xl bg-primary/10 p-4 text-primary">
                 <Lock className="h-7 w-7" />
@@ -316,7 +316,7 @@ export default function CRMPage() {
         )}
 
         <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
-          <Card className="border-white/10 bg-white/[0.03]">
+          <Card className="border-white/10 bg-[#191919]">
             <CardHeader>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <CardTitle className="flex items-center gap-2">
@@ -337,7 +337,7 @@ export default function CRMPage() {
                   id="crm-tag-filter"
                   value={selectedTagId}
                   onChange={(event) => setSelectedTagId(event.target.value)}
-                  className="min-h-11 w-full rounded-lg border border-white/10 bg-zinc-950 px-3 text-sm text-zinc-200"
+                  className="min-h-11 w-full rounded-lg border border-white/10 bg-[#202020] px-3 text-sm text-zinc-200"
                 >
                   <option value="">
                     {locale === 'pt' ? 'Todas as etiquetas' : 'All tags'}
@@ -363,7 +363,7 @@ export default function CRMPage() {
                     type="button"
                     onClick={() => setSearch('')}
                     aria-label={t('crm.clearSearch')}
-                    className="absolute right-1 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-white/10 hover:text-foreground"
+                    className="absolute right-1 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-[#242424] hover:text-foreground"
                   >
                     <X className="size-5" aria-hidden="true" />
                   </button>
@@ -373,9 +373,9 @@ export default function CRMPage() {
             <CardContent>
               {loading ? (
                 <div className="space-y-3 py-6">
-                  <div className="h-14 animate-pulse rounded-xl bg-white/[0.04]" />
-                  <div className="h-14 animate-pulse rounded-xl bg-white/[0.04]" />
-                  <div className="h-14 animate-pulse rounded-xl bg-white/[0.04]" />
+                  <div className="h-14 animate-pulse rounded-xl bg-[#191919]" />
+                  <div className="h-14 animate-pulse rounded-xl bg-[#191919]" />
+                  <div className="h-14 animate-pulse rounded-xl bg-[#191919]" />
                 </div>
               ) : clients.length === 0 ? (
                 <div className="py-12 text-center">
@@ -400,7 +400,7 @@ export default function CRMPage() {
                     <Link
                       key={client.id}
                       href={`/dashboard/crm/${client.id}`}
-                      className="group flex min-h-[72px] items-center justify-between gap-4 py-4 transition hover:bg-white/[0.03] md:px-3"
+                      className="group flex min-h-[72px] items-center justify-between gap-4 py-4 transition hover:bg-[#242424] md:px-3"
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
@@ -425,7 +425,7 @@ export default function CRMPage() {
             </CardContent>
           </Card>
 
-          <Card className="h-fit border-white/10 bg-white/[0.03]">
+          <Card className="h-fit border-white/10 bg-[#191919]">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Tag className="h-5 w-5" />
@@ -453,7 +453,7 @@ export default function CRMPage() {
                     aria-label={
                       locale === 'pt' ? 'Cor da nova etiqueta' : 'New tag color'
                     }
-                    className="h-11 w-11 shrink-0 cursor-pointer rounded-lg border border-white/10 bg-zinc-950 p-1"
+                    className="h-11 w-11 shrink-0 cursor-pointer rounded-lg border border-white/10 bg-[#202020] p-1"
                   />
                   <Button
                     type="submit"
@@ -485,7 +485,7 @@ export default function CRMPage() {
                             aria-label={
                               locale === 'pt' ? 'Nome da etiqueta' : 'Tag name'
                             }
-                            className="min-h-10 min-w-0 flex-1"
+                            className="min-h-11 min-w-0 flex-1"
                           />
                           <input
                             type="color"
@@ -496,7 +496,7 @@ export default function CRMPage() {
                             aria-label={
                               locale === 'pt' ? 'Cor da etiqueta' : 'Tag color'
                             }
-                            className="h-10 w-10 cursor-pointer rounded-lg border border-white/10 bg-zinc-950 p-1"
+                            className="h-11 w-11 cursor-pointer rounded-lg border border-white/10 bg-[#202020] p-1"
                           />
                           <Button
                             type="submit"

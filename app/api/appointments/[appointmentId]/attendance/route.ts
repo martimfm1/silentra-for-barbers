@@ -3,7 +3,7 @@ import { withApiObservability } from '@/lib/observability/api';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { UUID_PATTERN } from '@/lib/validation';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
-import { hasPlanFeature } from '@/lib/billing/plan-features';
+import { hasBarbershopPlanFeature } from '@/lib/billing/runtime-plan-features';
 import { resolveAccessPlanForUser } from '@/services/billing/plan-access.guard';
 
 const ROLES = [
@@ -125,7 +125,7 @@ async function POST__unobserved(
     }
 
     const plan = await resolveAccessPlanForUser(userId);
-    if (!hasPlanFeature(plan, 'appointments')) {
+    if (!await hasBarbershopPlanFeature(tenant.barbershopId, plan, 'appointments')) {
       return NextResponse.json(
         {
           success: false,

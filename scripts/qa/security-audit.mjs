@@ -145,7 +145,7 @@ const requestValidationChecks = [
       'requireTenantAuthorization(',
       'hasAgendaGrant',
       'resolveAccessPlanForUser',
-      "hasPlanFeature(plan, 'appointments')",
+      "hasBarbershopPlanFeature(tenant.barbershopId, plan, 'appointments')",
       'getLisbonDayBounds(date)',
       "export const GET = withApiObservability('/api/appointments', GET__unobserved)",
     ],
@@ -161,7 +161,7 @@ const requestValidationChecks = [
       "'barber'",
       'requireTenantAuthorization(request, COMPLETION_ROLES)',
       'hasAgendaGrant',
-      "hasPlanFeature(plan, 'appointments')",
+      "hasBarbershopPlanFeature(tenant.barbershopId, plan, 'appointments')",
       ".eq('barbershop_id', barbershopId)",
       ".eq('status', 'scheduled')",
       "'review_submission_tokens'",
@@ -170,6 +170,17 @@ const requestValidationChecks = [
     ],
     label:
       'Appointment completion supports Bearer/cookie auth, agenda permissions, plan entitlement and tenant scoping',
+  },
+  {
+    file: 'lib/billing/runtime-plan-features.ts',
+    markers: [
+      'export async function hasBarbershopPlanFeature',
+      "rpc('platform_plan_has_feature'",
+      'p_barbershop_id: barbershopId',
+      'return data === true',
+    ],
+    label:
+      'Barbershop plan feature checks must use the tenant-scoped platform feature catalogue',
   },
   {
     file: 'app/api/appointments/[appointmentId]/confirm/route.ts',
@@ -189,7 +200,7 @@ const requestValidationChecks = [
       'requireTenantAuthorization(request, ROLES)',
       "allowedKeys: ['date', 'time', 'serviceId', 'professionalId', 'locationId', 'reason']",
       'reason.length < 3',
-      "hasPlanFeature(plan, 'appointments')",
+      "hasBarbershopPlanFeature(tenant.barbershopId, plan, 'appointments')",
       ".eq('barbershop_id', barbershopId)",
       "['pending', 'scheduled']",
       "from('schedule_blocks')",

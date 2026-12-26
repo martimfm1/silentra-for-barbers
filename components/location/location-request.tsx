@@ -100,7 +100,7 @@ export function LocationRequest({
               <p className="text-sm font-medium text-zinc-100">
                 Localização ativa
               </p>
-              <p className="truncate text-xs text-zinc-500">
+              <p className="truncate text-xs text-zinc-400">
                 Os resultados podem ser ordenados pela distância.
               </p>
             </div>
@@ -112,7 +112,7 @@ export function LocationRequest({
               setState('idle');
               requestedRef.current = false;
             }}
-            className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-zinc-500 hover:bg-white/10 hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+            className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-zinc-400 hover:bg-[#292929] hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
             aria-label="Remover localização"
           >
             <X className="size-5" aria-hidden="true" />
@@ -135,7 +135,7 @@ export function LocationRequest({
 
   return (
     <div className={className}>
-      <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-zinc-950/70 p-4 backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#191919] p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-start gap-3">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
             <MapPin className="size-4" aria-hidden="true" />
@@ -144,7 +144,7 @@ export function LocationRequest({
             <p className="text-sm font-medium text-zinc-100">
               Encontrar barbearias perto de si
             </p>
-            <p className="mt-0.5 text-xs leading-5 text-zinc-500">
+            <p className="mt-0.5 text-xs leading-5 text-zinc-400">
               Ative a localização para melhorar a ordem dos resultados e centrar
               o mapa na sua posição.
             </p>
@@ -154,7 +154,7 @@ export function LocationRequest({
           type="button"
           onClick={requestLocation}
           disabled={state === 'requesting'}
-          className="min-h-11 shrink-0 rounded-xl bg-zinc-50 text-zinc-950 hover:bg-white"
+          className="min-h-11 shrink-0 rounded-xl bg-[#36E6A0] text-[#101010] hover:bg-[#9AF2C7]"
         >
           {state === 'requesting' ? (
             <Loader2 className="mr-2 size-4 animate-spin" />
@@ -165,7 +165,7 @@ export function LocationRequest({
         </Button>
       </div>
       {state === 'denied' ? (
-        <p className="mt-2 text-xs text-zinc-500" role="status">
+        <p className="mt-2 text-xs text-zinc-400" role="status">
           A localização foi bloqueada. Ative-a nas permissões do navegador e
           tente novamente.
         </p>

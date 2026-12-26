@@ -36,7 +36,7 @@ import {
 } from '@/lib/barbershops/amenities';
 
 const inputClass =
-  'min-h-11 rounded-xl border-white/10 bg-white/[0.04] text-zinc-100 placeholder:text-zinc-400';
+  'min-h-11 rounded-xl border-white/10 bg-[#202020] text-zinc-100 placeholder:text-zinc-400';
 
 export type PublicProfileSettingsDraft = {
   publicProfileEnabled: boolean;
@@ -462,9 +462,9 @@ export function PublicProfileSettingsCard({
   if (loading)
     return (
       <div className="animate-pulse space-y-3">
-        <div className="h-5 w-1/3 rounded bg-white/10" />
-        <div className="mt-4 h-11 rounded-xl bg-white/[0.06]" />
-        <div className="mt-3 h-32 rounded-xl bg-white/[0.06]" />
+        <div className="h-5 w-1/3 rounded bg-[#202020]" />
+        <div className="mt-4 h-11 rounded-xl bg-[#202020]" />
+        <div className="mt-3 h-32 rounded-xl bg-[#202020]" />
       </div>
     );
   if (!profile) return null;
@@ -663,7 +663,7 @@ export function PublicProfileSettingsCard({
                       parking: e.target.value as BarbershopAmenities['parking'],
                     }))
                   }
-                  className="mt-3 min-h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm text-zinc-100"
+                  className="mt-3 min-h-11 w-full rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-zinc-100"
                 >
                   <option value="none">{copy.noParking}</option>
                   <option value="free">{copy.freeParking}</option>
@@ -684,7 +684,7 @@ export function PublicProfileSettingsCard({
                 className={`group flex min-h-14 min-w-0 items-center gap-3 border-b border-white/[.07] py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${checked ? 'text-emerald-100' : 'text-zinc-300 hover:text-zinc-100'}`}
               >
                 <span
-                  className={`mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl border ${checked ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-300' : 'border-white/10 bg-white/[0.03] text-zinc-400'}`}
+                  className={`mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl border ${checked ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-300' : 'border-white/10 bg-[#191919] text-zinc-400'}`}
                 >
                   <Icon className="size-4" aria-hidden="true" />
                 </span>
@@ -833,13 +833,13 @@ export function PublicProfileSettingsCard({
             href={publicUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 text-sm font-medium hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#191919] px-4 text-sm font-medium hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
           >
             <ExternalLink className="size-4" aria-hidden="true" />{' '}
             {copy.viewPage}
           </Link>
         ) : (
-          <span className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.02] px-4 text-sm text-zinc-400">
+          <span className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#191919] px-4 text-sm text-zinc-400">
             <Lock className="size-4" aria-hidden="true" />{' '}
             {copy.publicPageDisabled}
           </span>

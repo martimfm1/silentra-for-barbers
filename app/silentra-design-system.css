@@ -1,43 +1,25 @@
 /* Silentra visual system — shared across marketing, dashboard and customer journeys. */
 :root {
   color-scheme: dark;
-  /* Shared concentric scale also drives Tailwind/shadcn rounded-* utilities. */
-  --radius-xs: 0.3rem;
-  --radius-sm: 0.45rem;
-  --radius-md: 0.6rem;
-  --radius-lg: 0.8rem;
-  --radius-xl: 1rem;
-  --radius-2xl: 1.25rem;
-  --radius-3xl: 1.55rem;
-  --silentra-radius-control: 0.7rem;
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 1.75rem;
+  --silentra-radius-control: 0.75rem;
   --silentra-radius-card: 1rem;
-  --silentra-radius-panel: 1.35rem;
-  --silentra-radius-dialog: 1.65rem;
+  --silentra-radius-panel: 1.25rem;
+  --silentra-radius-dialog: 1.5rem;
   --silentra-border-soft: oklch(1 0 0 / 0.075);
   --silentra-border-medium: oklch(1 0 0 / 0.12);
-  --silentra-shadow-rest:
-    0 1px 2px oklch(0 0 0 / 0.22), 0 8px 24px oklch(0 0 0 / 0.16);
-  --silentra-shadow-raised:
-    0 2px 5px oklch(0 0 0 / 0.24), 0 18px 48px oklch(0 0 0 / 0.28);
-  --silentra-shadow-floating:
-    0 8px 18px oklch(0 0 0 / 0.3), 0 32px 88px oklch(0 0 0 / 0.42);
-  --silentra-gradient-accent: linear-gradient(
-    125deg,
-    oklch(0.78 0.16 164),
-    oklch(0.66 0.17 158) 52%,
-    oklch(0.58 0.14 176)
-  );
-  --silentra-gradient-surface: linear-gradient(
-    145deg,
-    oklch(0.22 0.009 285.8 / 0.96),
-    oklch(0.16 0.006 285.8 / 0.92)
-  );
-  --silentra-gradient-edge: linear-gradient(
-    135deg,
-    oklch(1 0 0 / 0.16),
-    oklch(1 0 0 / 0.035) 48%,
-    oklch(0.73 0.17 163 / 0.13)
-  );
+  --silentra-shadow-rest: 0 1px 2px oklch(0 0 0 / 0.22), 0 8px 24px oklch(0 0 0 / 0.16);
+  --silentra-shadow-raised: 0 2px 5px oklch(0 0 0 / 0.24), 0 18px 48px oklch(0 0 0 / 0.28);
+  --silentra-shadow-floating: 0 8px 18px oklch(0 0 0 / 0.3), 0 32px 88px oklch(0 0 0 / 0.42);
+  --silentra-gradient-accent: linear-gradient(125deg, var(--color-primary), var(--color-light));
+  --silentra-gradient-surface: linear-gradient(145deg, var(--bg-surface), color-mix(in srgb, var(--bg-surface) 92%, var(--bg-canvas) 8%));
+  --silentra-gradient-edge: linear-gradient(135deg, rgb(241 247 243 / 0.16), rgb(241 247 243 / 0.035) 48%, rgb(54 230 160 / 0.13));
 }
 
 /* 1 + 2. Concentric radii and transparent edge treatment. */
@@ -80,7 +62,7 @@
   border-radius: var(--silentra-radius-control);
 }
 
-/* 3 + 4. Perceptually balanced OKLCH palette and accent gradients. */
+/* Raised surfaces stay solid and neutral; gradients remain available for explicit brand accents. */
 :where(.silentra-gradient-text, .silentra-gradient-accent) {
   background-image: var(--silentra-gradient-accent);
   background-clip: text;
@@ -90,26 +72,11 @@
 :where(.silentra-gradient-panel, [data-silentra-depth='raised']) {
   position: relative;
   isolation: isolate;
-  background: var(--silentra-gradient-surface);
-  border: 1px solid transparent;
-  background-clip: padding-box;
-  box-shadow: var(--silentra-shadow-rest);
+  background: #191919;
+  border: 1px solid var(--silentra-border-soft);
+  box-shadow: none;
 }
-:where(.silentra-gradient-panel)::before,
-:where([data-silentra-depth='raised'])::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border-radius: inherit;
-  padding: 1px;
-  background: var(--silentra-gradient-edge);
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-}
+
 
 /* 5. Fine optical stroke keeps small and medium text crisp without fake bolding. */
 :where(h1, h2, h3, [data-slot='card-title']) {
@@ -219,7 +186,7 @@
   box-shadow: var(--silentra-shadow-floating);
 }
 .dark
-  :where([data-slot='popover-content'], [data-slot='dropdown-menu-content']) {
+  :where([data-slot='popover-content'], [data-slot='dropdown-menu-content'], [data-slot='select-content']) {
   box-shadow: var(--silentra-shadow-raised);
 }
 
@@ -259,4 +226,156 @@
     transition: none !important;
     filter: none !important;
   }
+}
+
+
+/* Silentra system layer — solid surfaces, vivid accents and accessible controls. */
+:where([data-slot='card'], .dashboard-card, .silentra-section-block, .silentra-surface) {
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+  background: var(--bg-surface);
+  box-shadow: var(--silentra-shadow-rest);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:where([data-slot='card']):hover {
+  border-color: var(--border-strong);
+  background: color-mix(in srgb, var(--bg-surface) 96%, var(--text-primary) 4%);
+}
+
+:where([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger'], select:not([data-slot])) {
+  color: var(--text-primary);
+  border-color: var(--border);
+  background: rgb(241 247 243 / 0.035);
+  border-radius: var(--silentra-radius-control);
+}
+
+:where([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger'], select:not([data-slot])):hover {
+  border-color: var(--border-strong);
+}
+
+:where([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger'], select:not([data-slot])):focus-visible {
+  border-color: var(--color-primary);
+  outline-color: var(--color-primary);
+  box-shadow: 0 0 0 4px rgb(54 230 160 / 0.14);
+}
+
+:where([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger'], select:not([data-slot])):disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+:where([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger'], select:not([data-slot]))[aria-invalid='true'] {
+  border-color: var(--destructive);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--destructive) 16%, transparent);
+}
+
+/* Keep every interface surface crisp and opaque; depth comes from borders and shadows. */
+:where(*:not(.silentra-glass):not([data-slot='sheet-content']):not([data-slot='drawer-content']):not([data-slot='popover-content']):not([data-slot='dropdown-menu-content']):not([data-slot='select-content']):not([role='menu']):not([role='listbox'])) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Liquid Glass is intentionally limited to transient navigation surfaces. */
+[data-slot='sheet-content'], [data-slot='drawer-content'], [data-slot='popover-content'], [data-slot='dropdown-menu-content'], [data-slot='select-content'], [role='menu'], [role='listbox'] {
+  color: var(--text-primary);
+  border-color: rgb(241 247 243 / 0.14);
+  background: var(--bg-surface);
+  box-shadow: var(--silentra-shadow-floating);
+}
+
+:where([data-slot='dialog-content']) {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  background: var(--bg-surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:where([data-slot='button'][data-variant='default']) {
+  color: var(--bg-canvas);
+}
+
+:where([data-slot='button']:focus-visible, [data-slot='input']:focus-visible, [data-slot='textarea']:focus-visible, [data-slot='select-trigger']:focus-visible) {
+  outline-offset: 3px;
+}
+
+:where([data-slot='button']:disabled, [data-slot='button'][aria-disabled='true']) {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+.silentra-glass {
+  border: 1px solid rgb(241 247 243 / 0.14);
+  background: var(--bg-surface);
+  box-shadow: var(--silentra-shadow-floating);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where([data-slot='button'], [data-slot='input'], [data-slot='select-trigger'], [data-slot='popover-content'], [data-slot='dropdown-menu-content'], [data-slot='select-content'], [data-slot='sheet-content']) {
+    transition-timing-function: var(--motion-spring);
+  }
+}
+
+:where([data-slot='dropdown-menu-item'], [data-slot='dropdown-menu-checkbox-item'], [data-slot='dropdown-menu-radio-item'], [data-slot='dropdown-menu-sub-trigger']) {
+  min-height: 44px;
+}
+
+:where([data-slot='select-item']) {
+  min-height: 44px;
+}
+
+
+/* Phase 3 — booking journey: opaque charcoal surfaces and vivid Silentra accents. */
+[data-booking-theme='default'] {
+  color-scheme: dark;
+}
+[data-booking-theme='default'] .backdrop-blur-xl,
+[data-booking-theme='default'] .backdrop-blur-2xl {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+[data-booking-theme='default'] [class~='bg-white/[0.02]'],
+[data-booking-theme='default'] [class~='bg-white/[0.025]'],
+[data-booking-theme='default'] [class~='bg-white/[0.03]'],
+[data-booking-theme='default'] [class~='bg-white/[0.035]'],
+[data-booking-theme='default'] [class~='bg-white/[0.04]'],
+[data-booking-theme='default'] [class~='bg-white/[0.045]'],
+[data-booking-theme='default'] [class~='bg-white/[0.055]'] {
+  background-color: var(--bg-surface) !important;
+}
+[data-booking-theme='default'] [class~='border-white/10'],
+[data-booking-theme='default'] [class~='border-white/[0.09]'] {
+  border-color: var(--border-subtle) !important;
+}
+[data-booking-theme='default'] [class~='bg-emerald-300/[0.09]'],
+[data-booking-theme='default'] [class~='bg-emerald-400/[0.035]'],
+[data-booking-theme='default'] [class~='bg-emerald-400/[0.06]'],
+[data-booking-theme='default'] [class~='bg-emerald-400/[0.07]'],
+[data-booking-theme='default'] [class~='bg-emerald-400/[.035]'] {
+  background-color: color-mix(in srgb, var(--color-primary) 12%, var(--bg-surface)) !important;
+}
+[data-booking-theme='default'] .text-emerald-100,
+[data-booking-theme='default'] .text-emerald-200 {
+  color: var(--color-light) !important;
+}
+[data-booking-theme='default'] .text-emerald-300,
+[data-booking-theme='default'] .text-emerald-400 {
+  color: var(--color-primary) !important;
+}
+[data-booking-theme='default'] [class~='bg-emerald-300'],
+[data-booking-theme='default'] [class~='bg-emerald-400'] {
+  background-color: var(--color-primary) !important;
+  color: var(--bg-canvas) !important;
+}
+[data-booking-theme='default'] [class~='bg-emerald-300'] *,
+[data-booking-theme='default'] [class~='bg-emerald-400'] * {
+  color: var(--bg-canvas) !important;
+}
+[data-booking-theme='default'] [class~='text-zinc-950'] {
+  color: var(--bg-canvas) !important;
+}
+[data-booking-theme='default'] [class~='focus-visible:ring-emerald-400']:focus-visible {
+  --tw-ring-color: var(--color-primary) !important;
 }

@@ -14,7 +14,7 @@ const REQUEST_LIMIT = 5;
 const REQUEST_WINDOW_SECONDS = 10 * 60;
 const IP_REQUEST_LIMIT = 10;
 const EMAIL_COOLDOWN_SECONDS = 60;
-const AUTH_OTP_PATTERN = /^\d{6,10}$/;
+const AUTH_OTP_PATTERN = /^\d{6}$/;
 
 function throttledResponse(message: string, retryAfterSeconds: number) {
   return NextResponse.json(

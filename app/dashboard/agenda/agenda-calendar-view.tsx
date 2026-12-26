@@ -268,7 +268,7 @@ function AgendaAppointmentCard({
       onClick={onClick}
       disabled={!onClick}
       aria-label={`${timeLabel} · ${clientLabel} · ${serviceLabel}`}
-      className="block w-full rounded-xl border border-white/10 bg-white/[0.025] p-3 text-left transition hover:border-emerald-300/25 hover:bg-white/[0.045] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/60 disabled:cursor-default"
+      className="block w-full rounded-xl border border-white/10 bg-[#191919] p-3 text-left transition hover:border-emerald-300/25 hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/60 disabled:cursor-default"
     >
       <div className="flex items-center gap-2">
         <span
@@ -693,7 +693,7 @@ export function AgendaCalendarView({
 
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
-      <Card className="overflow-hidden border-white/10 bg-white/[0.02] shadow-[0_20px_60px_rgba(0,0,0,0.18)] backdrop-blur-xl">
+      <Card className="overflow-hidden border-white/10 bg-[#191919] shadow-none">
         <CardHeader className="border-b border-white/[0.075] p-4 sm:p-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
@@ -744,9 +744,9 @@ export function AgendaCalendarView({
           </div>
 
           <details className="group mt-4 overflow-hidden rounded-xl border border-white/[0.08] bg-black/10">
-            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-3 py-3 marker:hidden transition-colors hover:bg-white/[0.025] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-3 py-3 marker:hidden transition-colors hover:bg-[#191919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
               <span className="flex min-w-0 items-center gap-3">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.035] text-zinc-300">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-300">
                   <SlidersHorizontal className="size-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
@@ -771,12 +771,12 @@ export function AgendaCalendarView({
 
             <div className="grid gap-3 border-t border-white/[0.07] p-3 xl:grid-cols-[minmax(19rem,0.8fr)_minmax(0,1.2fr)]">
               {calendarSyncSlot ? (
-                <div className="min-w-0 rounded-xl border border-white/[0.07] bg-white/[0.015] p-2">
+                <div className="min-w-0 rounded-xl border border-white/[0.07] bg-[#191919] p-2">
                   {calendarSyncSlot}
                 </div>
               ) : null}
 
-              <section className="min-w-0 rounded-xl border border-white/[0.07] bg-white/[0.015] p-3">
+              <section className="min-w-0 rounded-xl border border-white/[0.07] bg-[#191919] p-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-zinc-100">
@@ -790,7 +790,7 @@ export function AgendaCalendarView({
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="min-h-9 shrink-0 gap-1.5 rounded-lg px-2 text-[10px] text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100"
+                    className="min-h-11 shrink-0 gap-1.5 rounded-lg px-2 text-[11px] text-zinc-400 hover:bg-[#202020] hover:text-zinc-100"
                     aria-label={t('agendaCalendar.resetFilters')}
                     onClick={() =>
                       setCalendarFilters({ ...DEFAULT_CALENDAR_FILTERS })
@@ -860,26 +860,26 @@ export function AgendaCalendarView({
             className="mt-4 flex flex-wrap gap-2"
             aria-label={t('agendaCalendar.legend')}
           >
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.025] px-2.5 py-1.5 text-[11px] text-zinc-500">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#191919] px-2.5 py-1.5 text-[11px] text-zinc-500">
               <span className="size-1.5 rounded-full bg-emerald-300" />
               {locale === 'en' ? 'Light occupancy' : 'Pouco ocupada'}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.025] px-2.5 py-1.5 text-[11px] text-zinc-500">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#191919] px-2.5 py-1.5 text-[11px] text-zinc-500">
               <span className="size-1.5 rounded-full bg-sky-300" />
               {locale === 'en' ? 'Busy' : 'Ocupada'}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.025] px-2.5 py-1.5 text-[11px] text-zinc-500">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#191919] px-2.5 py-1.5 text-[11px] text-zinc-500">
               <span className="size-1.5 rounded-full bg-violet-300" />
               {locale === 'en' ? 'Very busy' : 'Muito ocupada'}
             </span>
             {calendarFilters.blocks ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.025] px-2.5 py-1.5 text-[11px] text-zinc-500">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#191919] px-2.5 py-1.5 text-[11px] text-zinc-500">
                 <span className="size-1.5 rounded-full bg-rose-300" />
                 {locale === 'en' ? 'Blocked time' : 'Bloqueio'}
               </span>
             ) : null}
             {calendarFilters.breaks || calendarFilters.daysOff ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.025] px-2.5 py-1.5 text-[11px] text-zinc-500">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#191919] px-2.5 py-1.5 text-[11px] text-zinc-500">
                 <span className="size-1.5 rounded-full bg-amber-300" />
                 {t('agendaCalendar.lunchDayOff')}
               </span>
@@ -902,7 +902,7 @@ export function AgendaCalendarView({
             ))}
           </div>
 
-          <div className="grid grid-cols-7 gap-px overflow-hidden rounded-2xl bg-white/[0.055] sm:rounded-3xl">
+          <div className="grid grid-cols-7 gap-px overflow-hidden rounded-2xl bg-[#202020] sm:rounded-3xl">
             {calendarDays.map((date) => {
               const key = dayKey(date);
               const dayAppointments = (appointmentsByDay.get(key) ?? []).filter(
@@ -931,10 +931,10 @@ export function AgendaCalendarView({
                 <div
                   key={key}
                   className={cn(
-                    'group relative min-h-24 bg-zinc-950/95 p-1.5 transition-colors duration-200 sm:min-h-36 sm:p-3',
+                    'group relative min-h-24 bg-[#101010] p-1.5 transition-colors duration-200 sm:min-h-36 sm:p-3',
                     !inMonth && 'opacity-35',
                     selected &&
-                      'bg-white/[0.06] ring-1 ring-inset ring-emerald-400/30',
+                      'bg-[#202020] ring-1 ring-inset ring-emerald-400/30',
                     isClosed && 'bg-amber-400/[0.025]',
                   )}
                 >
@@ -956,7 +956,7 @@ export function AgendaCalendarView({
                       cancelled: cancelledCount,
                       blocks: dayBlocks.length,
                     })}
-                    className="absolute inset-0 z-0 rounded-[inherit] transition-colors duration-200 hover:bg-white/[0.035] focus-visible:z-20 focus-visible:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400/70 active:bg-white/[0.06]"
+                    className="absolute inset-0 z-0 rounded-[inherit] transition-colors duration-200 hover:bg-[#202020] focus-visible:z-20 focus-visible:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400/70 active:bg-[#202020]"
                   />
                   <div className="pointer-events-none relative z-10">
                     <div className="flex items-center justify-between gap-1">
@@ -964,7 +964,7 @@ export function AgendaCalendarView({
                         className={cn(
                           'flex size-7 items-center justify-center rounded-lg text-xs font-semibold tabular-nums',
                           key === todayKey
-                            ? 'bg-emerald-300 text-zinc-950 shadow-[0_0_18px_rgba(110,231,183,0.18)]'
+                            ? 'bg-emerald-300 text-zinc-950'
                             : selected
                               ? 'bg-white/10 text-white'
                               : 'text-zinc-300',
@@ -991,7 +991,7 @@ export function AgendaCalendarView({
                       </div>
                     </div>
 
-                    <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/[0.05] sm:mt-3 sm:h-1.5">
+                    <div className="mt-2 h-1 overflow-hidden rounded-full bg-[#202020] sm:mt-3 sm:h-1.5">
                       <div
                         className={cn(
                           'h-full rounded-full transition-[width]',
@@ -1030,10 +1030,10 @@ export function AgendaCalendarView({
                                 : '',
                           })}
                           className={cn(
-                            'pointer-events-auto flex w-full min-w-0 cursor-pointer items-center gap-1 rounded-md border px-1 py-1 text-left transition hover:border-emerald-300/30 hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-300/70 sm:gap-1.5 sm:px-1.5',
+                            'pointer-events-auto flex w-full min-w-0 cursor-pointer items-center gap-1 rounded-md border px-1 py-1 text-left transition hover:border-emerald-300/30 hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-300/70 sm:gap-1.5 sm:px-1.5',
                             appointment.status === 'cancelled'
                               ? 'border-rose-400/15 bg-rose-400/[0.06]'
-                              : 'border-white/[0.04] bg-white/[0.02]',
+                              : 'border-white/[0.04] bg-[#191919]',
                           )}
                         >
                           <span
@@ -1140,7 +1140,7 @@ export function AgendaCalendarView({
         </CardContent>
       </Card>
 
-      <Card className="h-fit border-white/10 bg-white/[0.02] backdrop-blur-xl xl:sticky xl:top-24">
+      <Card className="h-fit border-white/10 bg-[#191919] xl:sticky xl:top-24">
         <CardHeader className="border-b border-white/[0.075] p-4 sm:p-5">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
@@ -1235,7 +1235,7 @@ export function AgendaCalendarView({
               </div>
               {selectedUpcomingAppointments.length === 0 &&
               selectedBlocks.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-white/10 bg-white/[0.015] px-4 py-8 text-center">
+                <div className="rounded-xl border border-dashed border-white/10 bg-[#191919] px-4 py-8 text-center">
                   <CalendarDays
                     className="mx-auto size-5 text-zinc-700"
                     aria-hidden="true"
@@ -1330,7 +1330,7 @@ export function AgendaCalendarView({
                             type="button"
                             variant="ghost"
                             size="sm"
-                            className="min-h-9 gap-1.5 rounded-lg px-2 text-[10px] text-zinc-300 hover:bg-white/[0.06] hover:text-white"
+                            className="min-h-11 gap-1.5 rounded-lg px-2 text-[11px] text-zinc-300 hover:bg-[#202020] hover:text-white"
                             aria-label={t('agenda.editBlock')}
                             onClick={() => onEditBlock(block)}
                           >
@@ -1343,7 +1343,7 @@ export function AgendaCalendarView({
                             type="button"
                             variant="ghost"
                             size="sm"
-                            className="min-h-9 gap-1.5 rounded-lg px-2 text-[10px] text-rose-300 hover:bg-rose-400/10 hover:text-rose-200"
+                            className="min-h-11 gap-1.5 rounded-lg px-2 text-[11px] text-rose-300 hover:bg-rose-400/10 hover:text-rose-200"
                             aria-label={t('agenda.removeBlock')}
                             onClick={() => {
                               if (
@@ -1366,7 +1366,7 @@ export function AgendaCalendarView({
           ) : (
             <>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                <div className="rounded-xl border border-white/10 bg-white/[0.025] p-3">
+                <div className="rounded-xl border border-white/10 bg-[#191919] p-3">
                   <p className="text-[9px] uppercase tracking-[0.14em] text-zinc-600">
                     {t('agendaCalendar.appointments')}
                   </p>
@@ -1374,7 +1374,7 @@ export function AgendaCalendarView({
                     {selectedActive.length}
                   </p>
                 </div>
-                <div className="rounded-xl border border-white/10 bg-white/[0.025] p-3">
+                <div className="rounded-xl border border-white/10 bg-[#191919] p-3">
                   <p className="text-[9px] uppercase tracking-[0.14em] text-zinc-600">
                     {locale === 'en' ? 'Blocked times' : 'Bloqueios'}
                   </p>
@@ -1382,7 +1382,7 @@ export function AgendaCalendarView({
                     {selectedBlocks.length}
                   </p>
                 </div>
-                <div className="rounded-xl border border-white/10 bg-white/[0.025] p-3">
+                <div className="rounded-xl border border-white/10 bg-[#191919] p-3">
                   <p className="text-[9px] uppercase tracking-[0.14em] text-zinc-600">
                     {locale === 'en' ? 'Cancelled' : 'Canceladas'}
                   </p>
@@ -1394,7 +1394,7 @@ export function AgendaCalendarView({
                     }
                   </p>
                 </div>
-                <div className="rounded-xl border border-white/10 bg-white/[0.025] p-3">
+                <div className="rounded-xl border border-white/10 bg-[#191919] p-3">
                   <p className="text-[9px] uppercase tracking-[0.14em] text-zinc-600">
                     {locale === 'en' ? 'Occupancy' : 'Ocupação'}
                   </p>
@@ -1416,7 +1416,7 @@ export function AgendaCalendarView({
               </div>
 
               <section
-                className="rounded-2xl border border-white/10 bg-white/[0.02] p-4"
+                className="rounded-2xl border border-white/10 bg-[#191919] p-4"
                 aria-labelledby="agenda-capacity-diagnostics"
               >
                 <div className="flex items-start justify-between gap-3">
@@ -1480,7 +1480,7 @@ export function AgendaCalendarView({
                                     onClick={() =>
                                       onAppointmentClick(appointment)
                                     }
-                                    className="min-h-8 rounded-lg border border-white/10 px-2 text-[10px] text-zinc-300 hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/60"
+                                    className="min-h-11 rounded-lg border border-white/10 px-2 text-[10px] text-zinc-300 hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/60"
                                   >
                                     {locale === 'en' ? 'Open' : 'Abrir'} ·{' '}
                                     {formatAppointmentTime(
@@ -1521,7 +1521,7 @@ export function AgendaCalendarView({
                         .map((window) => (
                           <div
                             key={window.professionalId + ':' + window.start}
-                            className="flex items-center justify-between gap-3 rounded-lg bg-white/[0.025] px-2.5 py-2"
+                            className="flex items-center justify-between gap-3 rounded-lg bg-[#191919] px-2.5 py-2"
                           >
                             <div className="min-w-0">
                               <p className="truncate text-[10px] font-medium text-zinc-300">
@@ -1611,7 +1611,7 @@ export function AgendaCalendarView({
                 <div className="space-y-2">
                   {selectedAppointments.length === 0 &&
                   selectedBlocks.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-white/10 bg-white/[0.015] p-5 text-center">
+                    <div className="rounded-xl border border-dashed border-white/10 bg-[#191919] p-5 text-center">
                       <CalendarDays
                         className="mx-auto size-5 text-zinc-700"
                         aria-hidden="true"
@@ -1691,7 +1691,7 @@ export function AgendaCalendarView({
                                   type="button"
                                   variant="ghost"
                                   size="sm"
-                                  className="min-h-9 shrink-0 gap-1.5 rounded-lg px-2 text-[10px] text-zinc-300 hover:bg-white/[0.06] hover:text-white"
+                                  className="min-h-11 shrink-0 gap-1.5 rounded-lg px-2 text-[11px] text-zinc-300 hover:bg-[#202020] hover:text-white"
                                   aria-label={t('agenda.editBlock')}
                                   onClick={() => onEditBlock(block)}
                                 >
@@ -1707,7 +1707,7 @@ export function AgendaCalendarView({
                                   type="button"
                                   variant="ghost"
                                   size="sm"
-                                  className="min-h-9 shrink-0 gap-1.5 rounded-lg px-2 text-[10px] text-rose-300 hover:bg-rose-400/10 hover:text-rose-200"
+                                  className="min-h-11 shrink-0 gap-1.5 rounded-lg px-2 text-[11px] text-rose-300 hover:bg-rose-400/10 hover:text-rose-200"
                                   aria-label={t('agenda.removeBlock')}
                                   onClick={() => {
                                     if (
@@ -1735,7 +1735,7 @@ export function AgendaCalendarView({
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+              <div className="rounded-2xl border border-white/10 bg-[#191919] p-4">
                 <p className="flex items-center gap-2 text-xs font-semibold text-zinc-300">
                   <Users className="size-3.5" aria-hidden="true" />
                   {t('agendaCalendar.availableTeam')}

@@ -86,7 +86,7 @@ const cardClass =
 const buttonClass =
   'inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 text-sm font-semibold text-[#07110c] transition hover:bg-emerald-200 disabled:cursor-not-allowed disabled:opacity-50';
 const secondaryClass =
-  'inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm font-medium text-zinc-200 transition hover:bg-white/[0.08] disabled:opacity-50';
+  'inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-sm font-medium text-zinc-200 transition hover:bg-[#292929] disabled:opacity-50';
 
 export default function EnterpriseContractsConsole() {
   const [contracts, setContracts] = useState<Contract[]>([]);
@@ -423,7 +423,7 @@ export default function EnterpriseContractsConsole() {
     return (
       <div className={cardClass}>
         <div className="flex items-center justify-between">
-          <p className="text-xs text-zinc-500">{label}</p>
+          <p className="text-xs text-zinc-400">{label}</p>
           <Icon className="size-4 text-emerald-300" />
         </div>
         <p className="mt-3 text-xl font-semibold tabular-nums text-white">
@@ -440,7 +440,7 @@ export default function EnterpriseContractsConsole() {
           <div className="flex items-center gap-3">
             <Link
               href="/silentra-admin"
-              className="flex size-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-zinc-300 hover:bg-white/[0.08]"
+              className="flex size-10 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-300 hover:bg-[#292929]"
               aria-label="Voltar à Silentra Admin"
             >
               <ArrowLeft className="size-4" />
@@ -452,7 +452,7 @@ export default function EnterpriseContractsConsole() {
               <h1 className="mt-1 text-2xl font-semibold tracking-tight">
                 Contratos Enterprise
               </h1>
-              <p className="mt-1 text-sm text-zinc-500">
+              <p className="mt-1 text-sm text-zinc-400">
                 Gestão comercial e financeira manual por organização.
               </p>
             </div>
@@ -498,43 +498,43 @@ export default function EnterpriseContractsConsole() {
           )}
           {metric('Valor recebido', metrics?.receivedCents ?? 0, Wallet)}
           <div className={cardClass}>
-            <p className="text-xs text-zinc-500">Dívida registada</p>
+            <p className="text-xs text-zinc-400">Dívida registada</p>
             <p className="mt-3 text-xl font-semibold tabular-nums text-amber-200">
               {eur(metrics?.debtCents ?? 0)}
             </p>
           </div>
           <div className={cardClass}>
-            <p className="text-xs text-zinc-500">Contratos ativos</p>
+            <p className="text-xs text-zinc-400">Contratos ativos</p>
             <p className="mt-3 text-xl font-semibold text-white">
               {metrics?.contracts.active ?? 0}
             </p>
           </div>
           <div className={cardClass}>
-            <p className="text-xs text-zinc-500">Descontos</p>
+            <p className="text-xs text-zinc-400">Descontos</p>
             <p className="mt-3 text-xl font-semibold text-white">
               {eur(metrics?.discountsCents ?? 0)}
             </p>
           </div>
           <div className={cardClass}>
-            <p className="text-xs text-zinc-500">IVA registado</p>
+            <p className="text-xs text-zinc-400">IVA registado</p>
             <p className="mt-3 text-xl font-semibold text-white">
               {eur(metrics?.vatCents ?? 0)}
             </p>
           </div>
           <div className={cardClass}>
-            <p className="text-xs text-zinc-500">Créditos</p>
+            <p className="text-xs text-zinc-400">Créditos</p>
             <p className="mt-3 text-xl font-semibold text-white">
               {eur(metrics?.creditsCents ?? 0)}
             </p>
           </div>
           <div className={cardClass}>
-            <p className="text-xs text-zinc-500">Ajustes</p>
+            <p className="text-xs text-zinc-400">Ajustes</p>
             <p className="mt-3 text-xl font-semibold text-white">
               {eur(metrics?.adjustmentsCents ?? 0)}
             </p>
           </div>
           <div className={cardClass}>
-            <p className="text-xs text-zinc-500">Reembolsos</p>
+            <p className="text-xs text-zinc-400">Reembolsos</p>
             <p className="mt-3 text-xl font-semibold text-white">
               {eur(metrics?.refundsCents ?? 0)}
             </p>
@@ -545,10 +545,10 @@ export default function EnterpriseContractsConsole() {
           <div className={cardClass + ' space-y-4'}>
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-semibold">Contratos</h2>
-              <span className="text-xs text-zinc-500">{contracts.length}</span>
+              <span className="text-xs text-zinc-400">{contracts.length}</span>
             </div>
             <div className="relative">
-              <Search className="absolute left-3 top-3 size-4 text-zinc-600" />
+              <Search className="absolute left-3 top-3 size-4 text-zinc-400" />
               <input
                 className={inputClass + ' pl-9'}
                 placeholder="Pesquisar organização, contrato…"
@@ -569,7 +569,7 @@ export default function EnterpriseContractsConsole() {
                     'w-full rounded-xl border p-3 text-left transition ' +
                     (row.id === selectedId
                       ? 'border-emerald-300/30 bg-emerald-300/[0.07]'
-                      : 'border-white/[0.07] bg-white/[0.02] hover:bg-white/[0.05]')
+                      : 'border-white/[0.07] bg-[#191919] hover:bg-[#202020]')
                   }
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -581,21 +581,21 @@ export default function EnterpriseContractsConsole() {
                       {row.status}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-zinc-500">
+                  <p className="mt-1 text-xs text-zinc-400">
                     {row.professionals_contracted} profissionais ·{' '}
                     {row.locations_contracted} localizações ·{' '}
                     {row.billing_interval === 'year' ? 'Anual' : 'Mensal'}
                   </p>
                   <p className="mt-2 text-sm font-semibold tabular-nums text-zinc-200">
                     {eur(row.recurring_amount_cents)}{' '}
-                    <span className="text-xs font-normal text-zinc-500">
+                    <span className="text-xs font-normal text-zinc-400">
                       /{row.billing_interval === 'year' ? 'ano' : 'mês'}
                     </span>
                   </p>
                 </button>
               ))}
               {!filtered.length && (
-                <p className="py-8 text-center text-sm text-zinc-500">
+                <p className="py-8 text-center text-sm text-zinc-400">
                   Ainda não existem contratos Enterprise.
                 </p>
               )}
@@ -640,7 +640,7 @@ export default function EnterpriseContractsConsole() {
               <div
                 className={
                   cardClass +
-                  ' flex min-h-64 items-center justify-center text-sm text-zinc-500'
+                  ' flex min-h-64 items-center justify-center text-sm text-zinc-400'
                 }
               >
                 {loading
@@ -658,7 +658,7 @@ export default function EnterpriseContractsConsole() {
                       <h2 className="mt-1 text-xl font-semibold">
                         Contrato #{selected.contract_number}
                       </h2>
-                      <p className="mt-1 text-xs text-zinc-500">
+                      <p className="mt-1 text-xs text-zinc-400">
                         Início {date(selected.starts_at)} · Renovação{' '}
                         {date(selected.renews_at)} · Fim{' '}
                         {date(selected.ends_at)}
@@ -670,20 +670,20 @@ export default function EnterpriseContractsConsole() {
                   </div>
                   <div className="grid gap-3 sm:grid-cols-3">
                     <div>
-                      <p className="text-xs text-zinc-500">Valor recorrente</p>
+                      <p className="text-xs text-zinc-400">Valor recorrente</p>
                       <p className="mt-1 font-semibold">
                         {eur(selected.recurring_amount_cents)} /{' '}
                         {selected.billing_interval === 'year' ? 'ano' : 'mês'}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-zinc-500">Profissionais</p>
+                      <p className="text-xs text-zinc-400">Profissionais</p>
                       <p className="mt-1 font-semibold">
                         {selected.professionals_contracted}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-zinc-500">Localizações</p>
+                      <p className="text-xs text-zinc-400">Localizações</p>
                       <p className="mt-1 font-semibold">
                         {selected.locations_contracted}
                       </p>
@@ -691,33 +691,33 @@ export default function EnterpriseContractsConsole() {
                   </div>
                   <div className="grid gap-3 sm:grid-cols-4">
                     <div>
-                      <p className="text-xs text-zinc-500">Preço base</p>
+                      <p className="text-xs text-zinc-400">Preço base</p>
                       <p className="mt-1 font-semibold">
                         {eur(selected.base_amount_cents)}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-zinc-500">Descontos</p>
+                      <p className="text-xs text-zinc-400">Descontos</p>
                       <p className="mt-1 font-semibold">
                         {eur(selected.discount_amount_cents)}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-zinc-500">IVA registado</p>
+                      <p className="text-xs text-zinc-400">IVA registado</p>
                       <p className="mt-1 font-semibold">
                         {eur(selected.tax_amount_cents)}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-zinc-500">Total contratual</p>
+                      <p className="text-xs text-zinc-400">Total contratual</p>
                       <p className="mt-1 font-semibold">
                         {eur(selected.total_amount_cents)}
                       </p>
                     </div>
                   </div>
                   {selected.special_conditions ? (
-                    <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
-                      <p className="text-xs text-zinc-500">
+                    <div className="rounded-xl border border-white/[0.07] bg-[#191919] p-3">
+                      <p className="text-xs text-zinc-400">
                         Condições especiais
                       </p>
                       <p className="mt-1 whitespace-pre-wrap text-sm text-zinc-200">
@@ -727,7 +727,7 @@ export default function EnterpriseContractsConsole() {
                   ) : null}
                   <div className="grid gap-3 sm:grid-cols-3">
                     <div>
-                      <p className="text-xs text-zinc-500">Duração</p>
+                      <p className="text-xs text-zinc-400">Duração</p>
                       <p className="mt-1 text-sm">
                         {details.contract?.duration_months
                           ? details.contract.duration_months + ' meses'
@@ -735,7 +735,7 @@ export default function EnterpriseContractsConsole() {
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-zinc-500">
+                      <p className="text-xs text-zinc-400">
                         Extras contratados
                       </p>
                       <p className="mt-1 text-sm">
@@ -745,7 +745,7 @@ export default function EnterpriseContractsConsole() {
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-zinc-500">
+                      <p className="text-xs text-zinc-400">
                         Funcionalidades autorizadas
                       </p>
                       <p className="mt-1 text-sm">
@@ -757,7 +757,7 @@ export default function EnterpriseContractsConsole() {
                   </div>
                   {Array.isArray(details.contract?.authorized_features) &&
                   details.contract.authorized_features.length > 0 ? (
-                    <p className="break-words text-xs text-zinc-500">
+                    <p className="break-words text-xs text-zinc-400">
                       {details.contract.authorized_features
                         .map((feature: unknown) =>
                           typeof feature === 'string'
@@ -997,9 +997,9 @@ export default function EnterpriseContractsConsole() {
                     {(['professionals', 'locations'] as const).map((key) => (
                       <div
                         key={key}
-                        className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3"
+                        className="rounded-xl border border-white/[0.07] bg-[#191919] p-3"
                       >
-                        <p className="text-xs text-zinc-500">
+                        <p className="text-xs text-zinc-400">
                           {key === 'professionals'
                             ? 'Profissionais'
                             : 'Localizações'}
@@ -1100,7 +1100,7 @@ export default function EnterpriseContractsConsole() {
                   </div>
                   <div className={cardClass + ' space-y-3'}>
                     <h3 className="font-semibold">Registar fatura externa</h3>
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-zinc-400">
                       Regista uma referência de fatura emitida por um sistema
                       externo. A Silentra não emite documentos fiscais.
                     </p>
@@ -1273,7 +1273,7 @@ export default function EnterpriseContractsConsole() {
                   {(details.events ?? []).map((e: any) => (
                     <div
                       key={e.id}
-                      className="border-t border-white/[0.05] py-2 text-xs text-zinc-500"
+                      className="border-t border-white/[0.05] py-2 text-xs text-zinc-400"
                     >
                       {e.event_type} · {date(e.created_at)}
                     </div>

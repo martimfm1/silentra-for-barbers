@@ -320,7 +320,7 @@ export default async function BarbershopManagementSoftwarePage() {
   };
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-zinc-950 text-zinc-50 antialiased">
+    <div className="min-h-screen overflow-x-clip bg-[#101010] text-[#F5F5F5] antialiased">
       <script
         type="application/ld+json"
         nonce={nonce}
@@ -330,8 +330,8 @@ export default async function BarbershopManagementSoftwarePage() {
       />
       <SiteNavbar />
       <main className="mx-auto w-full max-w-7xl px-4 pb-16 pt-28 sm:px-6 lg:px-8 lg:pt-36">
-        <section className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.16),transparent_34%),linear-gradient(135deg,rgba(24,24,27,0.9),rgba(9,9,11,0.98))] p-6 sm:p-10 lg:p-14">
-          <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-emerald-300/40 to-transparent" />
+        <section className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[#191919] p-6 sm:p-10 lg:p-14">
+          
           <div className="max-w-4xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-300/[0.07] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-200">
               <Scissors className="size-3.5" aria-hidden="true" />
@@ -354,7 +354,7 @@ export default async function BarbershopManagementSoftwarePage() {
               </TrackedMarketingLink>
               <Link
                 href="/plans"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-5 text-sm font-semibold text-white transition hover:bg-white/[0.08]"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-5 text-sm font-semibold text-white transition hover:bg-[#292929]"
               >
                 {copy.secondaryCta}
               </Link>
@@ -391,7 +391,7 @@ export default async function BarbershopManagementSoftwarePage() {
               return (
                 <article
                   key={title}
-                  className="rounded-2xl border border-white/10 bg-white/[0.025] p-5 transition hover:border-emerald-300/25 hover:bg-white/[0.04] sm:p-6"
+                  className="rounded-2xl border border-white/10 bg-[#191919] p-5 transition hover:border-emerald-300/25 hover:bg-[#202020] sm:p-6"
                 >
                   <span className="flex size-10 items-center justify-center rounded-xl border border-emerald-300/15 bg-emerald-300/[0.07] text-emerald-200">
                     <Icon className="size-5" aria-hidden="true" />
@@ -408,7 +408,7 @@ export default async function BarbershopManagementSoftwarePage() {
           </div>
         </section>
 
-        <section className="grid gap-8 rounded-[2rem] border border-white/10 bg-white/[0.025] p-6 sm:p-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12 lg:p-10">
+        <section className="grid gap-8 rounded-[2rem] border border-white/10 bg-[#191919] p-6 sm:p-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12 lg:p-10">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-300/80">
               {copy.workflowEyebrow}
@@ -451,7 +451,7 @@ export default async function BarbershopManagementSoftwarePage() {
               {copy.whyText}
             </p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-5 sm:p-7">
+          <div className="rounded-2xl border border-white/10 bg-[#191919] p-5 sm:p-7">
             <ul className="grid gap-4">
               {copy.benefits.map((benefit) => (
                 <li
@@ -469,7 +469,7 @@ export default async function BarbershopManagementSoftwarePage() {
             <div className="mt-6 flex flex-col gap-3 border-t border-white/10 pt-5 sm:flex-row">
               <Link
                 href="/plans"
-                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-4 text-sm font-semibold hover:bg-white/[0.05]"
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-4 text-sm font-semibold hover:bg-[#292929]"
               >
                 {copy.secondaryCta}
               </Link>
@@ -496,7 +496,7 @@ export default async function BarbershopManagementSoftwarePage() {
             {copy.faqs.map(([question, answer]) => (
               <article
                 key={question}
-                className="rounded-2xl border border-white/10 bg-white/[0.025] p-5"
+                className="rounded-2xl border border-white/10 bg-[#191919] p-5"
               >
                 <h3 className="font-semibold text-white">{question}</h3>
                 <p className="mt-3 text-sm leading-6 text-zinc-400">{answer}</p>
@@ -505,7 +505,7 @@ export default async function BarbershopManagementSoftwarePage() {
           </div>
         </section>
 
-        <section className="rounded-[2rem] border border-emerald-300/20 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.14),transparent_38%),rgba(24,24,27,0.68)] p-6 sm:p-10 lg:flex lg:items-center lg:justify-between lg:gap-10">
+        <section className="rounded-[2rem] border border-emerald-300/20 bg-[#191919] p-6 sm:p-10 lg:flex lg:items-center lg:justify-between lg:gap-10">
           <div className="max-w-3xl">
             <h2 className="text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">
               {copy.closingTitle}
@@ -518,7 +518,7 @@ export default async function BarbershopManagementSoftwarePage() {
             href="/registo"
             ctaId="software_seo_start_free_bottom"
             ctaLocation="software_seo_bottom"
-            className="mt-6 inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-100 lg:mt-0"
+            className="mt-6 inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#36E6A0] px-5 text-sm font-semibold text-[#101010] transition hover:bg-[#9AF2C7] lg:mt-0"
           >
             {copy.closingCta} <ArrowRight className="size-4" />
           </TrackedMarketingLink>
@@ -535,7 +535,7 @@ export default async function BarbershopManagementSoftwarePage() {
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <Link
               href="/agenda-online-barbearia"
-              className="rounded-xl border border-white/10 bg-white/[0.025] p-4 text-sm font-medium text-zinc-200 transition hover:border-emerald-300/30 hover:text-emerald-200"
+              className="rounded-xl border border-white/10 bg-[#191919] p-4 text-sm font-medium text-zinc-200 transition hover:border-emerald-300/30 hover:text-emerald-200"
             >
               {locale === 'pt'
                 ? 'Agenda online para barbearias'
@@ -543,7 +543,7 @@ export default async function BarbershopManagementSoftwarePage() {
             </Link>
             <Link
               href="/marcacoes-online-barbearia"
-              className="rounded-xl border border-white/10 bg-white/[0.025] p-4 text-sm font-medium text-zinc-200 transition hover:border-emerald-300/30 hover:text-emerald-200"
+              className="rounded-xl border border-white/10 bg-[#191919] p-4 text-sm font-medium text-zinc-200 transition hover:border-emerald-300/30 hover:text-emerald-200"
             >
               {locale === 'pt'
                 ? 'Sistema de marcações online para barbearias'

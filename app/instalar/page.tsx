@@ -60,19 +60,12 @@ export default async function InstallAppPage() {
   const locale = english ? 'en' : 'pt';
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-zinc-950 text-zinc-50 antialiased">
+    <div className="relative min-h-screen overflow-hidden bg-[#101010] text-zinc-50 antialiased">
       <SiteNavbar />
 
       <main className="mx-auto w-full max-w-7xl px-4 pb-16 pt-28 sm:px-6 sm:pb-24 sm:pt-32 lg:px-8">
-        <section className="relative isolate overflow-hidden rounded-[2rem] border border-white/10 bg-zinc-900/55 px-5 py-8 shadow-[0_32px_100px_rgba(0,0,0,0.3)] backdrop-blur-xl sm:px-8 sm:py-12 lg:px-12 lg:py-14">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-32 -z-10 size-[26rem] rounded-full bg-emerald-400/[0.09] blur-[100px]"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-40 left-1/4 -z-10 size-[22rem] rounded-full bg-sky-400/[0.05] blur-[100px]"
-          />
+        <section className="relative isolate overflow-hidden rounded-[2rem] border border-white/10 bg-[#191919] px-5 py-8 sm:px-8 sm:py-12 lg:px-12 lg:py-14">
+
 
           <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
             <div>
@@ -111,14 +104,14 @@ export default async function InstallAppPage() {
                 <PwaInstallButton locale={locale} />
                 <Link
                   href="/dashboard"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.035] px-4 py-2.5 text-sm font-semibold text-zinc-100 transition-colors hover:border-white/20 hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 py-2.5 text-sm font-semibold text-zinc-100 transition-colors hover:border-white/20 hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
                 >
                   {english ? 'Open dashboard' : 'Abrir dashboard'}
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
               </div>
 
-              <p className="mt-4 flex items-start gap-2 text-xs leading-5 text-zinc-500">
+              <p className="mt-4 flex items-start gap-2 text-xs leading-5 text-zinc-400">
                 <ShieldCheck
                   className="mt-0.5 size-4 shrink-0 text-emerald-200/70"
                   aria-hidden="true"
@@ -130,12 +123,12 @@ export default async function InstallAppPage() {
             </div>
 
             <div className="mx-auto w-full max-w-sm lg:max-w-md">
-              <div className="relative mx-auto max-w-[19rem] rounded-[2.7rem] border border-white/15 bg-black/80 p-2.5 shadow-[0_35px_100px_rgba(0,0,0,0.55)]">
-                <div className="relative min-h-[25rem] overflow-hidden rounded-[2.1rem] border border-white/8 bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.11),transparent_48%),#09090b] p-4 sm:min-h-[27rem] sm:p-5">
-                  <div className="mx-auto mb-6 h-1.5 w-16 rounded-full bg-white/15" />
+              <div className="relative mx-auto max-w-[19rem] rounded-[2.7rem] border border-white/15 bg-[#151515] p-2.5">
+                <div className="relative min-h-[25rem] overflow-hidden rounded-[2.1rem] border border-white/8 bg-[#191919] p-4 sm:min-h-[27rem] sm:p-5">
+                  <div className="mx-auto mb-6 h-1.5 w-16 rounded-full bg-[#333333]" />
                   <div className="flex items-center justify-between gap-3">
                     <div>
-                      <p className="text-[10px] uppercase tracking-[0.22em] text-zinc-500">
+                      <p className="text-[10px] uppercase tracking-[0.22em] text-zinc-400">
                         SILENTRA / BARBERS
                       </p>
                       <p className="mt-1 text-lg font-semibold tracking-tight text-white">
@@ -148,22 +141,22 @@ export default async function InstallAppPage() {
                   </div>
 
                   <div className="mt-5 grid grid-cols-2 gap-3">
-                    <div className="rounded-2xl border border-white/8 bg-white/[0.035] p-3">
+                    <div className="rounded-2xl border border-white/8 bg-[#202020] p-3">
                       <div className="flex size-8 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-200">
                         <CalendarDays className="size-4" aria-hidden="true" />
                       </div>
-                      <p className="mt-4 text-[10px] text-zinc-500">
+                      <p className="mt-4 text-[10px] text-zinc-400">
                         {english ? 'Appointments' : 'Marcações'}
                       </p>
                       <p className="mt-1 text-2xl font-semibold text-white">
                         12
                       </p>
                     </div>
-                    <div className="rounded-2xl border border-white/8 bg-white/[0.035] p-3">
+                    <div className="rounded-2xl border border-white/8 bg-[#202020] p-3">
                       <div className="flex size-8 items-center justify-center rounded-xl bg-sky-400/10 text-sky-200">
                         <Users className="size-4" aria-hidden="true" />
                       </div>
-                      <p className="mt-4 text-[10px] text-zinc-500">
+                      <p className="mt-4 text-[10px] text-zinc-400">
                         {english ? 'Clients' : 'Clientes'}
                       </p>
                       <p className="mt-1 text-2xl font-semibold text-white">
@@ -172,7 +165,7 @@ export default async function InstallAppPage() {
                     </div>
                   </div>
 
-                  <div className="mt-4 rounded-2xl border border-white/8 bg-white/[0.025] p-4">
+                  <div className="mt-4 rounded-2xl border border-white/8 bg-[#202020] p-4">
                     <div className="flex items-center justify-between gap-3">
                       <p className="text-sm font-medium text-zinc-100">
                         {english ? 'Today' : 'Hoje'}
@@ -191,14 +184,14 @@ export default async function InstallAppPage() {
                         ],
                       ].map(([time, service], index) => (
                         <div key={time} className="flex items-center gap-3">
-                          <span className="w-10 text-[10px] tabular-nums text-zinc-500">
+                          <span className="w-10 text-[10px] tabular-nums text-zinc-400">
                             {time}
                           </span>
                           <span
                             className={
                               index === 0
                                 ? 'h-8 w-0.5 rounded-full bg-emerald-300/70'
-                                : 'h-8 w-0.5 rounded-full bg-white/15'
+                                : 'h-8 w-0.5 rounded-full bg-[#333333]'
                             }
                             aria-hidden="true"
                           />
@@ -214,15 +207,15 @@ export default async function InstallAppPage() {
                     </div>
                   </div>
 
-                  <div className="mt-4 flex items-center gap-2 rounded-xl border border-white/8 bg-white/[0.025] p-3">
-                    <div className="flex size-8 items-center justify-center rounded-xl bg-white/[0.05] text-zinc-300">
+                  <div className="mt-4 flex items-center gap-2 rounded-xl border border-white/8 bg-[#202020] p-3">
+                    <div className="flex size-8 items-center justify-center rounded-xl bg-[#202020] text-zinc-300">
                       <Smartphone className="size-4" aria-hidden="true" />
                     </div>
                     <div>
                       <p className="text-xs font-medium text-zinc-100">
                         {english ? 'On your home screen' : 'No ecrã principal'}
                       </p>
-                      <p className="mt-0.5 text-[10px] text-zinc-500">
+                      <p className="mt-0.5 text-[10px] text-zinc-400">
                         {english
                           ? 'Tap to launch Silentra'
                           : 'Toca para abrir a Silentra'}
@@ -231,7 +224,7 @@ export default async function InstallAppPage() {
                   </div>
                 </div>
               </div>
-              <p className="mt-4 text-center text-[10px] leading-5 text-zinc-600">
+              <p className="mt-4 text-center text-[10px] leading-5 text-zinc-400">
                 {english
                   ? 'Illustrative preview. Your actual dashboard data is loaded after signing in.'
                   : 'Pré-visualização ilustrativa. Os dados reais da dashboard são carregados depois de iniciares sessão.'}
@@ -246,9 +239,9 @@ export default async function InstallAppPage() {
             return (
               <article
                 key={feature.title.pt}
-                className="rounded-2xl border border-white/8 bg-white/[0.025] p-5 sm:p-6"
+                className="rounded-2xl border border-white/8 bg-[#202020] p-5 sm:p-6"
               >
-                <div className="flex size-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-zinc-100">
+                <div className="flex size-10 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-100">
                   <Icon className="size-5" aria-hidden="true" />
                 </div>
                 <h2 className="mt-4 text-base font-semibold tracking-tight text-white">
@@ -262,7 +255,7 @@ export default async function InstallAppPage() {
           })}
         </section>
 
-        <section className="mt-8 rounded-2xl border border-white/8 bg-white/[0.02] p-5 sm:mt-10 sm:p-7">
+        <section className="mt-8 rounded-2xl border border-white/8 bg-[#202020] p-5 sm:mt-10 sm:p-7">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-lg font-semibold text-white">
@@ -278,7 +271,7 @@ export default async function InstallAppPage() {
             </div>
             <Link
               href="/login"
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#36E6A0] px-4 py-2.5 text-sm font-semibold text-[#101010] transition-colors hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
             >
               {english ? 'Sign in' : 'Iniciar sessão'}
               <ArrowRight className="size-4" aria-hidden="true" />

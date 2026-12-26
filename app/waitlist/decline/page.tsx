@@ -36,8 +36,8 @@ export default async function WaitlistDeclinePage({
     /^[a-f0-9]{64}$/i.test(query.signature);
 
   return (
-    <main className="flex min-h-[100svh] items-center justify-center bg-[#09090b] px-4 py-10 text-zinc-100">
-      <div className="w-full max-w-lg rounded-3xl border border-white/10 bg-white/[0.035] p-6 shadow-2xl shadow-black/30 sm:p-8">
+    <main className="flex min-h-[100svh] items-center justify-center bg-[#101010] px-4 py-10 text-zinc-100">
+      <div className="w-full max-w-lg rounded-3xl border border-white/10 bg-[#191919] p-6 shadow-none sm:p-8">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">
           SILENTRA FOR BARBERS
         </p>

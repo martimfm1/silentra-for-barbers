@@ -268,7 +268,7 @@ export default function MarketplaceOrdersPage() {
           <div className="min-w-0">
             <Link
               href="/dashboard/pos"
-              className="inline-flex min-h-10 items-center gap-2 text-sm text-zinc-500 hover:text-white"
+              className="inline-flex min-h-10 items-center gap-2 text-sm text-zinc-400 hover:text-white"
             >
               <ArrowLeft className="size-4" aria-hidden="true" /> Voltar ao
               ponto de venda
@@ -279,7 +279,7 @@ export default function MarketplaceOrdersPage() {
             <h1 className="mt-1 text-3xl font-semibold tracking-tight">
               {t('orderPage.orders')}
             </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-500">
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">
               {t('orderPage.subtitle')}
             </p>
           </div>
@@ -324,19 +324,19 @@ export default function MarketplaceOrdersPage() {
           />
         </div>
 
-        <Card className="glassmorphism border-white/10">
+        <Card className="border-white/10">
           <CardContent className="p-3">
             <div className="grid gap-3 lg:grid-cols-[1fr_auto_auto]">
               <div className="relative">
                 <Search
-                  className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600"
+                  className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400"
                   aria-hidden="true"
                 />
                 <Input
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder={t('orderManagement.searchPlaceholder')}
-                  className="min-h-11 border-white/10 bg-white/[0.03] pl-9"
+                  className="min-h-11 border-white/10 bg-[#202020] pl-9"
                   aria-label={t('orderManagement.searchOrders')}
                 />
               </div>
@@ -348,7 +348,7 @@ export default function MarketplaceOrdersPage() {
                   )
                 }
                 aria-label={t('orderManagement.filterFulfillment')}
-                className="min-h-11 rounded-xl border border-white/10 bg-zinc-950 px-3 text-sm"
+                className="min-h-11 rounded-xl border border-white/10 bg-[#202020] px-3 text-sm"
               >
                 <option value="all">
                   {t('orderManagement.allFulfillment')}
@@ -364,7 +364,7 @@ export default function MarketplaceOrdersPage() {
                   setStatus(event.target.value as 'all' | Status)
                 }
                 aria-label={t('orderManagement.filterStatus')}
-                className="min-h-11 rounded-xl border border-white/10 bg-zinc-950 px-3 text-sm"
+                className="min-h-11 rounded-xl border border-white/10 bg-[#202020] px-3 text-sm"
               >
                 <option value="all">{t('orderManagement.allStatuses')}</option>
                 {Object.entries(statusMeta).map(([key, meta]) => (
@@ -382,17 +382,17 @@ export default function MarketplaceOrdersPage() {
             {Array.from({ length: 4 }).map((_, index) => (
               <div
                 key={index}
-                className="h-56 animate-pulse rounded-3xl bg-white/[0.03]"
+                className="h-56 animate-pulse rounded-3xl bg-[#202020]"
               />
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="glassmorphism rounded-3xl border border-dashed border-white/10 p-14 text-center">
+          <div className="rounded-3xl border border-dashed border-white/10 p-14 text-center">
             <ClipboardList
-              className="mx-auto size-7 text-zinc-700"
+              className="mx-auto size-7 text-zinc-400"
               aria-hidden="true"
             />
-            <p className="mt-4 text-sm text-zinc-500">
+            <p className="mt-4 text-sm text-zinc-400">
               {t('orderManagement.empty')}
             </p>
           </div>
@@ -411,7 +411,7 @@ export default function MarketplaceOrdersPage() {
               return (
                 <Card
                   key={order.id}
-                  className="glassmorphism overflow-hidden border-white/10"
+                  className="overflow-hidden border-white/10"
                 >
                   <CardHeader className="border-b border-white/[0.06] p-4 sm:p-5">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -425,7 +425,7 @@ export default function MarketplaceOrdersPage() {
                           <CardTitle className="text-base">
                             {order.customer_name}
                           </CardTitle>
-                          <span className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[10px] font-semibold text-zinc-400">
+                          <span className="rounded-full border border-white/10 bg-[#202020] px-2.5 py-1 text-[10px] font-semibold text-zinc-400">
                             {isDelivery
                               ? t('orderManagement.delivery')
                               : t('orderManagement.pickup')}
@@ -436,7 +436,7 @@ export default function MarketplaceOrdersPage() {
                             {t('orderManagement.status.' + order.status)}
                           </span>
                         </div>
-                        <p className="mt-2 text-xs text-zinc-500">
+                        <p className="mt-2 text-xs text-zinc-400">
                           {t('orderPage.order')}{' '}
                           <span className="font-mono text-zinc-400">
                             #{order.id.slice(0, 8)}
@@ -457,11 +457,11 @@ export default function MarketplaceOrdersPage() {
                           {order.marketplace_order_items.map((item) => (
                             <div
                               key={item.id}
-                              className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.055] bg-white/[0.02] p-3 text-sm"
+                              className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.055] bg-[#191919] p-3 text-sm"
                             >
                               <span className="min-w-0 truncate">
                                 <strong>{item.product_name}</strong>
-                                <span className="ml-2 text-xs text-zinc-600">
+                                <span className="ml-2 text-xs text-zinc-400">
                                   × {item.quantity}
                                 </span>
                               </span>
@@ -473,8 +473,8 @@ export default function MarketplaceOrdersPage() {
                         </div>
 
                         <div className="grid gap-3 sm:grid-cols-2">
-                          <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
-                            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-zinc-600">
+                          <div className="rounded-2xl border border-white/10 bg-[#191919] p-4">
+                            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-zinc-400">
                               Cliente
                             </p>
                             <p className="mt-2 flex items-center gap-2 text-sm text-zinc-200">
@@ -512,17 +512,17 @@ export default function MarketplaceOrdersPage() {
                       </div>
 
                       <aside className="space-y-3 xl:border-l xl:border-white/[0.06] xl:pl-4">
-                        <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
+                        <div className="rounded-2xl border border-white/10 bg-[#191919] p-4">
                           <div className="flex items-center justify-between">
-                            <span className="text-sm text-zinc-500">Total</span>
+                            <span className="text-sm text-zinc-400">Total</span>
                             <strong className="text-xl">
                               {money(order.total, formatLocale)}
                             </strong>
                           </div>
                         </div>
                         {events.length > 0 && (
-                          <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
-                            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-zinc-600">
+                          <div className="rounded-2xl border border-white/10 bg-[#191919] p-4">
+                            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-zinc-400">
                               {t('orderPage.history')}
                             </p>
                             <div className="mt-3 space-y-3">
@@ -537,7 +537,7 @@ export default function MarketplaceOrdersPage() {
                                         event.new_status,
                                     )}
                                   </p>
-                                  <p className="mt-0.5 text-zinc-600">
+                                  <p className="mt-0.5 text-zinc-400">
                                     {new Date(event.created_at).toLocaleString(
                                       formatLocale,
                                     )}
@@ -605,14 +605,14 @@ function Summary({
   detail: string;
 }) {
   return (
-    <Card className="glassmorphism border-white/10">
+    <Card className="border-white/10">
       <CardContent className="p-4">
         <div className="flex items-center justify-between">
-          <span className="text-xs text-zinc-500">{label}</span>
-          <Icon className="size-4 text-zinc-600" aria-hidden="true" />
+          <span className="text-xs text-zinc-400">{label}</span>
+          <Icon className="size-4 text-zinc-400" aria-hidden="true" />
         </div>
         <p className="mt-3 text-2xl font-semibold">{value}</p>
-        <p className="mt-1 text-[11px] text-zinc-600">{detail}</p>
+        <p className="mt-1 text-[11px] text-zinc-400">{detail}</p>
       </CardContent>
     </Card>
   );

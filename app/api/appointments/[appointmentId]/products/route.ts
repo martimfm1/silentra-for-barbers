@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { UUID_PATTERN } from '@/lib/validation';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
-import { hasPlanFeature } from '@/lib/billing/plan-features';
+import { hasBarbershopPlanFeature } from '@/lib/billing/runtime-plan-features';
 import { resolveAccessPlanForUser } from '@/services/billing/plan-access.guard';
 import { recordAppointmentActivity } from '@/lib/appointments/activity';
 
@@ -105,7 +105,7 @@ async function PATCH__unobserved(request: Request, context: RouteContext) {
     }
 
     const plan = await resolveAccessPlanForUser(tenant.userId);
-    if (!hasPlanFeature(plan, 'appointments')) {
+    if (!await hasBarbershopPlanFeature(tenant.barbershopId, plan, 'appointments')) {
       return NextResponse.json(
         {
           success: false,

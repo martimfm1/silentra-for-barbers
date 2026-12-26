@@ -390,7 +390,7 @@ export default function SupportPage() {
         setSelectedTicketId(ticket.id);
         setError(null);
       }}
-      className={`block w-full border-b border-border/70 p-4 text-left transition hover:bg-accent/50 ${selectedTicketId === ticket.id ? 'bg-accent/60' : ''}`}
+      className={`block w-full border-b border-border/70 p-4 text-left transition hover:bg-[#292929]/50 ${selectedTicketId === ticket.id ? 'bg-accent/60' : ''}`}
     >
       <p className="break-words text-sm font-semibold">{ticket.subject}</p>
       <p className="mt-1 line-clamp-2 break-words text-xs leading-5 text-muted-foreground">
@@ -434,7 +434,7 @@ export default function SupportPage() {
               type="button"
               onClick={() => void refresh()}
               disabled={loading}
-              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-medium transition hover:bg-accent disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-[#191919] px-4 text-sm font-medium transition hover:bg-accent disabled:opacity-50"
             >
               <RefreshCw
                 className={`size-4 ${loading ? 'animate-spin' : ''}`}
@@ -692,7 +692,7 @@ export default function SupportPage() {
                 <div>
                   {activeTickets.length ? (
                     <section>
-                      <div className="sticky top-0 z-10 border-b border-border bg-card/95 px-4 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground backdrop-blur">
+                      <div className="sticky top-0 z-10 border-b border-border bg-card px-4 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                         {pt ? 'Tickets ativos' : 'Active tickets'} ·{' '}
                         {activeTickets.length}/{maxOpenTickets}
                       </div>
@@ -701,7 +701,7 @@ export default function SupportPage() {
                   ) : null}
                   {ticketHistory.length ? (
                     <section>
-                      <div className="sticky top-0 z-10 border-b border-border bg-card/95 px-4 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground backdrop-blur">
+                      <div className="sticky top-0 z-10 border-b border-border bg-card px-4 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                         {pt ? 'Histórico' : 'History'} · {ticketHistory.length}
                       </div>
                       {ticketHistory.map(renderTicketButton)}
@@ -722,7 +722,7 @@ export default function SupportPage() {
                   <button
                     type="button"
                     onClick={() => setCreateTicketOpen(true)}
-                    className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium hover:bg-accent"
+                    className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium hover:bg-accent"
                   >
                     <Plus className="size-4" />{' '}
                     {pt ? 'Criar ticket' : 'Create ticket'}

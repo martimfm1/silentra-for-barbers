@@ -5,7 +5,7 @@ import {
   unknownCustomerWebPushDelivery,
 } from '@/lib/appointments/activity';
 import { NextResponse } from 'next/server';
-import { hasPlanFeature } from '@/lib/billing/plan-features';
+import { hasBarbershopPlanFeature } from '@/lib/billing/runtime-plan-features';
 import { resolveAccessPlanForUser } from '@/services/billing/plan-access.guard';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 import { dispatchAppointmentAutomations } from '@/lib/automations/dispatch-appointment';
@@ -88,7 +88,7 @@ async function DELETE__unobserved(
     }
 
     const plan = await resolveAccessPlanForUser(tenant.userId);
-    if (!hasPlanFeature(plan, 'appointments'))
+    if (!await hasBarbershopPlanFeature(tenant.barbershopId, plan, 'appointments'))
       return NextResponse.json(
         { success: false, error: 'A agenda não está incluída no plano.' },
         { status: 403 },

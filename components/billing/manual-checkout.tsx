@@ -108,7 +108,7 @@ function Field({
       </span>
       {children}
       {hint ? (
-        <span className="block text-[11px] leading-5 text-zinc-600">
+        <span className="block text-[11px] leading-5 text-zinc-400">
           {hint}
         </span>
       ) : null}
@@ -117,7 +117,7 @@ function Field({
 }
 
 const inputClass =
-  'min-h-12 w-full rounded-xl border border-white/10 bg-zinc-950/70 px-3.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-emerald-300/35 focus:ring-2 focus:ring-emerald-300/10';
+  'min-h-12 w-full rounded-xl border border-white/10 bg-[#202020] px-3.5 text-sm text-white outline-none transition placeholder:text-zinc-400 focus:border-emerald-300/35 focus:ring-2 focus:ring-emerald-300/10';
 
 function formatMoney(amount: number, currency = 'EUR', locale = 'pt-PT') {
   return new Intl.NumberFormat(locale, {
@@ -290,18 +290,18 @@ export function ManualCheckout({
   }
 
   return (
-    <main className="min-h-screen bg-zinc-950 px-4 py-6 text-zinc-50 sm:px-6 sm:py-10 lg:px-8">
+    <main className="min-h-screen bg-[#101010] px-4 py-6 text-zinc-50 sm:px-6 sm:py-10 lg:px-8">
       <div className="mx-auto max-w-6xl">
         <Link
           href="/plans"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-500 transition hover:text-white"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-400 transition hover:text-white"
         >
           <ArrowLeft className="size-3.5" />{' '}
           {english ? 'Back to plans' : 'Voltar aos planos'}
         </Link>
 
         <div className="mt-6 grid gap-5 lg:grid-cols-[0.72fr_1.28fr]">
-          <aside className="h-fit rounded-3xl border border-white/10 bg-zinc-900/70 p-5 shadow-[0_30px_100px_rgba(0,0,0,0.3)] sm:p-7 lg:sticky lg:top-6">
+          <aside className="h-fit rounded-3xl border border-white/10 bg-[#191919] p-5 shadow-none sm:p-7 lg:sticky lg:top-6">
             <div className="flex size-11 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-200">
               <Sparkles className="size-5" />
             </div>
@@ -331,7 +331,7 @@ export function ManualCheckout({
                 </span>
                 <div className="text-right">
                   {pricing.discountAmount > 0 ? (
-                    <p className="text-xs text-zinc-500 line-through">
+                    <p className="text-xs text-zinc-400 line-through">
                       {formatMoney(
                         pricing.originalPrice,
                         'EUR',
@@ -366,7 +366,7 @@ export function ManualCheckout({
               </div>
             </div>
             {interval === 'year' ? (
-              <p className="mt-2 rounded-xl border border-white/8 bg-black/20 px-3.5 py-3 text-xs leading-5 text-zinc-400">
+              <p className="mt-2 rounded-xl border border-white/8 bg-[#151515] px-3.5 py-3 text-xs leading-5 text-zinc-400">
                 {english
                   ? 'The annual amount is paid upfront and covers 12 months. If this is a renewal, the new period starts when the current one ends. There is no automatic renewal or charge.'
                   : 'O valor anual é pago antecipadamente e cobre 12 meses. Se for uma renovação, o novo período começa quando terminar o atual. Não existe renovação nem cobrança automática.'}
@@ -385,7 +385,7 @@ export function ManualCheckout({
               ))}
             </div>
 
-            <div className="mt-7 rounded-2xl border border-white/8 bg-black/20 p-4">
+            <div className="mt-7 rounded-2xl border border-white/8 bg-[#151515] p-4">
               <div className="flex gap-3">
                 <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-300" />
                 <div>
@@ -394,7 +394,7 @@ export function ManualCheckout({
                       ? 'Secure manual payment'
                       : 'Pagamento manual e seguro'}
                   </p>
-                  <p className="mt-1 text-[11px] leading-5 text-zinc-600">
+                  <p className="mt-1 text-[11px] leading-5 text-zinc-400">
                     {english
                       ? 'The team uses these details to prepare billing and send you the payment method.'
                       : 'Estes dados são usados pela equipa para preparar a faturação e enviar o método de pagamento.'}
@@ -405,14 +405,14 @@ export function ManualCheckout({
           </aside>
 
           <form onSubmit={submit} className="space-y-4">
-            <header className="rounded-3xl border border-white/10 bg-white/[0.025] p-5 sm:p-7">
-              <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
+            <header className="rounded-3xl border border-white/10 bg-[#191919] p-5 sm:p-7">
+              <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-400">
                 <span className="flex size-6 items-center justify-center rounded-full bg-emerald-400 text-[10px] font-bold text-zinc-950">
                   1
                 </span>
                 {english ? 'Subscription request' : 'Pedido de subscrição'}
                 <ArrowRight className="size-3.5" />
-                <span className="text-zinc-700">
+                <span className="text-zinc-300">
                   {english ? 'Payment' : 'Pagamento'}
                 </span>
               </div>
@@ -421,23 +421,23 @@ export function ManualCheckout({
                   ? 'Tell us how to bill your barbershop.'
                   : 'Conta-nos como devemos faturar a tua barbearia.'}
               </h2>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-500">
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">
                 {english
                   ? 'Fill in these details once. We will review your request and email you payment instructions or a payment link.'
                   : 'Preenche estes dados uma única vez. Depois analisamos o pedido e enviamos-te por email as instruções ou o link de pagamento.'}
               </p>
             </header>
 
-            <section className="rounded-3xl border border-white/10 bg-white/[0.018] p-5 sm:p-7">
+            <section className="rounded-3xl border border-white/10 bg-[#191919] p-5 sm:p-7">
               <div className="flex items-center gap-3">
-                <div className="flex size-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-zinc-300">
+                <div className="flex size-9 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-300">
                   <Building2 className="size-4" />
                 </div>
                 <div>
                   <h2 className="text-sm font-semibold text-white">
                     {english ? 'Barbershop details' : 'Dados da barbearia'}
                   </h2>
-                  <p className="text-xs text-zinc-600">
+                  <p className="text-xs text-zinc-400">
                     {english
                       ? 'Information to help prepare your subscription.'
                       : 'Informação que ajuda a preparar a subscrição.'}
@@ -558,16 +558,16 @@ export function ManualCheckout({
               </div>
             </section>
 
-            <section className="rounded-3xl border border-white/10 bg-white/[0.018] p-5 sm:p-7">
+            <section className="rounded-3xl border border-white/10 bg-[#191919] p-5 sm:p-7">
               <div className="flex items-center gap-3">
-                <div className="flex size-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-zinc-300">
+                <div className="flex size-9 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-300">
                   <MapPin className="size-4" />
                 </div>
                 <div>
                   <h2 className="text-sm font-semibold text-white">
                     {english ? 'Billing details' : 'Dados de faturação'}
                   </h2>
-                  <p className="text-xs text-zinc-600">
+                  <p className="text-xs text-zinc-400">
                     {english
                       ? 'Where billing should be associated.'
                       : 'Onde devemos associar a faturação.'}
@@ -694,7 +694,7 @@ export function ManualCheckout({
               <h2 className="text-sm font-semibold text-white">
                 {english ? 'Promo code' : 'Código promocional'}
               </h2>
-              <p className="mt-1 text-xs leading-5 text-zinc-500">
+              <p className="mt-1 text-xs leading-5 text-zinc-400">
                 {english
                   ? 'Enter a valid code to automatically update the total shown.'
                   : 'Introduz um código válido para atualizar automaticamente o total apresentado.'}
@@ -765,9 +765,9 @@ export function ManualCheckout({
               ) : null}
             </section>
 
-            <section className="rounded-3xl border border-white/10 bg-white/[0.018] p-5 sm:p-7">
+            <section className="rounded-3xl border border-white/10 bg-[#191919] p-5 sm:p-7">
               <div className="flex items-center gap-3">
-                <div className="flex size-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-zinc-300">
+                <div className="flex size-9 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-300">
                   <MessageSquare className="size-4" />
                 </div>
                 <div>
@@ -776,7 +776,7 @@ export function ManualCheckout({
                       ? 'Additional information'
                       : 'Informação adicional'}
                   </h2>
-                  <p className="text-xs text-zinc-600">
+                  <p className="text-xs text-zinc-400">
                     {english
                       ? 'Optional — share any useful context with the team.'
                       : 'Opcional — deixa qualquer contexto útil para a equipa.'}
@@ -812,7 +812,7 @@ export function ManualCheckout({
                   <p className="text-sm font-semibold text-zinc-100">
                     {english ? 'What happens next?' : 'O que acontece depois?'}
                   </p>
-                  <p className="mt-1 text-xs leading-5 text-zinc-500">
+                  <p className="mt-1 text-xs leading-5 text-zinc-400">
                     {english
                       ? 'We receive your request, validate the details and send a payment link or instructions to the email you provided.'
                       : 'Recebemos o teu pedido, validamos os dados e a equipa envia o link ou as instruções de pagamento para o email indicado.'}
@@ -821,7 +821,7 @@ export function ManualCheckout({
               </div>
             </div>
 
-            <div className="sticky bottom-0 z-20 -mx-4 border-t border-white/8 bg-zinc-950/95 px-4 py-3 backdrop-blur sm:static sm:m-0 sm:border-0 sm:bg-transparent sm:p-0">
+            <div className="sticky bottom-0 z-20 -mx-4 border-t border-white/8 bg-[#101010] px-4 py-3  sm:static sm:m-0 sm:border-0 sm:bg-transparent sm:p-0">
               <button
                 aria-label="Confirmar pedido de pagamento"
                 type="submit"
@@ -837,7 +837,7 @@ export function ManualCheckout({
                     : 'Enviar pedido de subscrição'}
                 {!submitting ? <ArrowRight className="size-4" /> : null}
               </button>
-              <p className="mt-2 text-center text-[11px] leading-5 text-zinc-600">
+              <p className="mt-2 text-center text-[11px] leading-5 text-zinc-400">
                 {english
                   ? 'By submitting, you confirm the details are accurate and may be used to process your subscription.'
                   : 'Ao enviar, confirmas que os dados fornecidos são corretos e podem ser usados para processar a tua subscrição.'}

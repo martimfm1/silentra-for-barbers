@@ -1,3 +1,43 @@
+## Unreleased — 2026-12-25
+
+### Experiência visual e navegação da plataforma
+
+- Uniformizadas as superfícies da dashboard, definições, CRM, POS, portal de clientes e páginas públicas com a paleta charcoal e emerald da Silentra.
+- Normalizada a unidade de espaçamento do Tailwind para 4 px/pt, alinhada com os tokens `--space-*`, e reforçada a auditoria automática de espaçamentos, raios, sombras e alvos interativos do onboarding.
+- O onboarding inicial passa a partilhar o canvas charcoal e superfícies sólidas, sem blur decorativo ou sombras de grande dimensão, com contraste secundário mais legível.
+- Renovado o centro de controlo interno: operações, catálogo de planos, provisionamento assistido, comunicações, changelog, zona de alto risco, relatórios, suporte, Enterprise, fidelização e manutenção passam a usar superfícies charcoal e texto auxiliar mais legível.
+- Corrigida a validação de email no provisionamento assistido, partilhando o mesmo padrão entre o formulário e a API.
+
+- Melhorada a hierarquia visual de cartões, formulários, estados vazios, carregamentos, mensagens de erro e texto secundário, com especial atenção à legibilidade em ecrãs pequenos.
+- Simplificada a navegação mobile do site: o acesso profissional fica num único CTA no fundo do menu, sem repetição na lista principal.
+- Corrigido o espaçamento superior do login/registo para que o conteúdo não fique por baixo da navbar fixa em mobile e desktop.
+- Revistas as páginas públicas de serviços/preços, fidelização, check-in presencial, avaliações e confirmação de email.
+- Preservados os contextos que precisam de tratamento próprio, incluindo o tema claro selecionável das marcações, o canvas branco do QR e os websites personalizados das barbearias.
+
+### Provisionamento assistido
+
+- O formulário administrativo permite definir e validar o horário semanal da barbearia antes da entrega do acesso ao cliente.
+- O horário é persistido atomicamente com a associação do proprietário, o plano e o primeiro serviço; o provisionamento rejeita horários inválidos ou sem dias de funcionamento.
+
+### Gestão de organizações
+
+- A ficha de cada barbearia passa a apresentar os membros com acesso e os profissionais existentes.
+- O administrador pode revogar o acesso de um membro à organização com confirmação; a conta Auth permanece disponível como cliente, os dados históricos são preservados e as permissões legadas/Enterprise são removidas e auditadas.
+- A ativação e desativação de profissionais é reversível, sem eliminar o perfil nem o histórico de marcações.
+- O nome de cada profissional pode ser editado diretamente na ficha da organização; a operação é validada e auditada, sem alterar as credenciais da conta associada.
+- As ações, links e controlos interativos da consola, catálogo de planos, suporte, comunicações, changelog, zona de alto risco, websites personalizados, preços Enterprise e formulário de provisionamento foram ajustados para uma altura/alvo mínimo de 44 px.
+
+- Adicionada uma área global de clientes com pesquisa por nome, email, telemóvel ou ID; permite abrir a barbearia associada, iniciar o provisionamento de uma conta existente ou corrigir contactos sem alterar credenciais.
+- O atalho “Preparar barbearia” abre o provisionamento em modo de conta existente, com o email do cliente já preenchido; contas sem email mostram o atalho desativado.
+- As alterações ao perfil do cliente são transacionais e ficam registadas na auditoria; o E2E cobre a pesquisa e edição de uma conta sintética.
+### Qualidade, acessibilidade e fiabilidade da interface
+
+- Reforçados os contratos de design system, responsividade, contraste e acessibilidade, incluindo alvos de toque, foco visível e navegação por teclado.
+- Melhorados os estados de erro e repetição de carregamento em definições, evitando apresentar dados predefinidos como se estivessem guardados.
+- Mantidos os indicadores semânticos de estado e os fundos de diálogo necessários à utilização dos modais.
+
+> Esta atualização está em preparação no PR #719. Mantém-se como não publicada até a revisão visual e a validação final da Fase 1 estarem concluídas.
+
 ## Releases — 2026-12-15
 
 - O onboarding Enterprise passa a abrir automaticamente quando o plano fica ativo, guarda o progresso e apresenta uma recomendação permanente na dashboard. Localizações adicionais, integrações externas e marcações de teste passam a ser opcionais para concluir a configuração inicial.
@@ -71,8 +111,6 @@
 - Adicionado um fluxo controlado de exportação dos dados da barbearia.
 - Melhoradas as automações de acompanhamento para respeitar o consentimento promocional e incluir cancelamento de subscrição.
 - Adicionados avisos de manutenção programada e alertas no último dia de subscrições Pro e Enterprise.
-
-## Unreleased — 2026-12-12
 
 ### Marcações manuais por localização
 

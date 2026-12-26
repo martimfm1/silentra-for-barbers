@@ -90,18 +90,18 @@ export function LanguageSwitcher() {
             aria-haspopup="menu"
             aria-expanded={isOpen}
             aria-label={ariaLabel}
-            className="group flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-transparent px-2.5 text-xs font-medium text-zinc-300 transition-[background-color,border-color,color,box-shadow,transform] duration-100 ease-out active:scale-[0.98] motion-reduce:transition-none hover:border-white/15 hover:bg-white/[0.045] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20"
+            className="group flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-transparent px-2.5 text-xs font-medium text-zinc-300 transition-[background-color,border-color,color,box-shadow,transform] duration-100 ease-out active:scale-[0.98] motion-reduce:transition-none hover:border-white/15 hover:bg-[#202020] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20"
           >
             <Languages
-              className="size-3.5 text-zinc-500 transition-colors group-hover:text-zinc-300"
+              className="size-3.5 text-zinc-400 transition-colors group-hover:text-zinc-300"
               aria-hidden="true"
             />
-            <span className="hidden text-zinc-500 sm:inline">{label}</span>
+            <span className="hidden text-zinc-400 sm:inline">{label}</span>
             <span className="font-semibold tracking-[0.08em] text-zinc-200">
               {current.short}
             </span>
             <ChevronDown
-              className={`size-3 text-zinc-500 transition-transform duration-100 ease-out ${isOpen ? 'rotate-180' : ''}`}
+              className={`size-3 text-zinc-400 transition-transform duration-100 ease-out ${isOpen ? 'rotate-180' : ''}`}
               aria-hidden="true"
             />
           </button>
@@ -110,14 +110,14 @@ export function LanguageSwitcher() {
             role="menu"
             aria-label={menuLabel}
             aria-hidden={!isOpen}
-            className={`language-switcher-dropdown-enter absolute right-0 top-[calc(100%+0.55rem)] z-[230] mt-4 w-52 overflow-hidden rounded-xl border border-white/10 bg-zinc-950/93 p-1 shadow-2xl shadow-black/30 backdrop-blur-2xl transition-[opacity,transform] duration-100 ease-out motion-reduce:transition-none ${
+            className={`language-switcher-dropdown-enter absolute right-0 top-[calc(100%+0.55rem)] z-[230] mt-4 w-52 overflow-hidden rounded-xl border border-white/10 bg-[#191919] p-1 shadow-none  transition-[opacity,transform] duration-100 ease-out motion-reduce:transition-none ${
               isOpen
                 ? 'pointer-events-auto translate-y-0 scale-100 opacity-100'
                 : 'pointer-events-none -translate-y-1 scale-[0.985] opacity-0'
             }`}
           >
             <div className="px-2.5 pb-1.5 pt-2">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-500">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
                 {label}
               </p>
             </div>
@@ -134,12 +134,12 @@ export function LanguageSwitcher() {
                     onClick={() => selectLocale(option.value)}
                     className={`flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left transition-[background-color,color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20 ${
                       selected
-                        ? 'bg-white/[0.07] text-white'
-                        : 'text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-100'
+                        ? 'bg-emerald-400/10 text-emerald-200'
+                        : 'text-zinc-400 hover:bg-[#202020] hover:text-zinc-100'
                     }`}
                   >
                     <span
-                      className="flex size-7 items-center justify-center rounded-md border border-white/8 bg-white/[0.025] text-[10px] font-semibold tracking-[0.08em] text-zinc-400"
+                      className="flex size-7 items-center justify-center rounded-md border border-white/8 bg-[#202020] text-[10px] font-semibold tracking-[0.08em] text-zinc-400"
                       aria-hidden="true"
                     >
                       {option.short}
@@ -148,7 +148,7 @@ export function LanguageSwitcher() {
                       <span className="block truncate text-sm font-medium">
                         {option.label}
                       </span>
-                      <span className="block truncate text-[10px] text-zinc-600">
+                      <span className="block truncate text-[10px] text-zinc-400">
                         {option.description}
                       </span>
                     </span>

@@ -30,22 +30,22 @@ export default async function ManualCheckoutPage({
 
   if (!intent || intent.sub !== user.id || intent.barbershopId === '') {
     return (
-      <main className="grid min-h-screen place-items-center bg-zinc-950 px-4 py-10 text-zinc-50">
-        <div className="w-full max-w-xl rounded-3xl border border-red-400/20 bg-zinc-900/70 p-7 text-center shadow-[0_30px_100px_rgba(0,0,0,0.3)]">
+      <main className="grid min-h-screen place-items-center bg-[#101010] px-4 py-10 text-zinc-50">
+        <div className="w-full max-w-xl rounded-3xl border border-red-400/20 bg-[#191919] p-7 text-center shadow-none">
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-red-300/80">
             {english ? 'Manual payment' : 'Pagamento manual'}
           </p>
           <h1 className="mt-3 text-2xl font-semibold text-white">
             {english ? 'Checkout unavailable' : 'Checkout indisponível'}
           </h1>
-          <p className="mt-2 text-sm leading-6 text-zinc-500">
+          <p className="mt-2 text-sm leading-6 text-zinc-400">
             {english
               ? 'This checkout has expired or does not belong to your account. Return to the plans page and start a new request.'
               : 'Este checkout expirou ou não pertence à tua conta. Volta aos planos e inicia um novo pedido.'}
           </p>
           <Link
             href="/plans"
-            className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-5 text-sm font-semibold text-zinc-950"
+            className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#36E6A0] px-5 text-sm font-semibold text-[#101010]"
           >
             {english ? 'Back to plans' : 'Voltar aos planos'}
           </Link>
@@ -69,7 +69,7 @@ export default async function ManualCheckoutPage({
   return (
     <>
       {intent.plan === 'enterprise' && (
-        <div className="mx-auto mb-5 flex max-w-6xl flex-col gap-3 rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.045] p-4 text-zinc-100 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div className="mx-auto mb-5 flex max-w-6xl flex-col gap-3 rounded-2xl border border-emerald-400/20 bg-[#202020] p-4 text-zinc-100 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div>
             <p className="text-sm font-semibold">
               {english

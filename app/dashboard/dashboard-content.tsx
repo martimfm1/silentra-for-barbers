@@ -9,7 +9,6 @@ import { DashboardNotificationsProvider } from '@/app/dashboard/_components/Dash
 import { DashboardSidebar } from '@/app/dashboard/_components/DashboardSidebar';
 import { DashboardCreateBookingDialog } from '@/app/dashboard/_components/DashboardCreateBookingDialog';
 import { SubscriptionExpiryBanner } from '@/components/billing/subscription-expiry-banner';
-import { Spotlight } from '@/components/aceternity/spotlight';
 import { DashboardTabMotionEnhancer } from '@/components/dashboard/dashboard-tab-motion-enhancer';
 import { DashboardConfirmProvider } from '@/components/dashboard/dashboard-confirm-provider';
 import { useLanguage } from '@/context/LanguageContext';
@@ -122,19 +121,15 @@ const dashboardSurfaceStyles = `
     border-color: transparent !important;
   }
 
-  /* Keep dashboard surfaces airy and consistent with the platform backdrop. */
+  /* Dashboard panels use opaque charcoal surfaces, not glass overlays. */
   .silentra-dashboard-shell .dashboard-page [data-slot="card"] {
     border-color: rgb(255 255 255 / 0.055) !important;
-    background: linear-gradient(
-      180deg,
-      rgb(255 255 255 / 0.028),
-      rgb(255 255 255 / 0.010)
-    ) !important;
+    background: var(--bg-surface) !important;
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.025),
       0 18px 55px rgb(0 0 0 / 0.12) !important;
-    backdrop-filter: blur(22px) saturate(125%);
-    -webkit-backdrop-filter: blur(22px) saturate(125%);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .silentra-dashboard-shell .dashboard-page [data-slot="card"] [data-slot="card-header"] {
@@ -145,9 +140,9 @@ const dashboardSurfaceStyles = `
   .silentra-dashboard-shell .dashboard-page [class*="bg-card"],
   .silentra-dashboard-shell .dashboard-page [class*="bg-background"],
   .silentra-dashboard-shell .dashboard-page [class*="bg-muted/"] {
-    background-color: rgb(255 255 255 / 0.018) !important;
-    backdrop-filter: blur(18px) saturate(120%);
-    -webkit-backdrop-filter: blur(18px) saturate(120%);
+    background-color: var(--bg-surface) !important;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .silentra-dashboard-shell .dashboard-page [class*="border-border"],
@@ -162,11 +157,11 @@ const dashboardSurfaceStyles = `
   /* Common hand-built dashboard panels. */
   .silentra-dashboard-shell .dashboard-page [class*="bg-zinc-950/"],
   .silentra-dashboard-shell .dashboard-page [class*="bg-black/"] {
-    backdrop-filter: blur(20px) saturate(120%);
-    -webkit-backdrop-filter: blur(20px) saturate(120%);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
-  /* Avoid heavy framing; depth should come from translucency and shadow. */
+  /* Keep dashboard panels neutral and rely on clear borders and spacing. */
   .silentra-dashboard-shell .dashboard-page [class*="border-white/10"] {
     border-color: rgb(255 255 255 / 0.055) !important;
   }
@@ -177,21 +172,15 @@ const dashboardSurfaceStyles = `
     min-width: 0;
   }
 
-  /* Keep the open Settings category tied to the user's dashboard accent color. */
+  /* Keep the open Settings category clear without tinting its surface. */
   .silentra-dashboard-shell .dashboard-page .settings-accordion[open] {
     border-color: color-mix(in srgb, var(--dashboard-accent, #34d399) 52%, rgb(255 255 255 / 0.08)) !important;
-    background: color-mix(in srgb, var(--dashboard-accent, #34d399) 5%, rgb(255 255 255 / 0.012)) !important;
-    box-shadow:
-      inset 0 0 0 1px color-mix(in srgb, var(--dashboard-accent, #34d399) 12%, transparent),
-      0 12px 30px color-mix(in srgb, var(--dashboard-accent, #34d399) 5%, transparent) !important;
+    background: #191919 !important;
+    box-shadow: none !important;
   }
 
   .silentra-dashboard-shell .dashboard-page .settings-accordion[open] > summary {
-    background: linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--dashboard-accent, #34d399) 10%, transparent),
-      transparent 72%
-    );
+    background: #202020;
   }
 
   .silentra-dashboard-shell .dashboard-page .settings-accordion[open] > summary > span > span:first-child,
@@ -284,14 +273,14 @@ const dashboardSurfaceStyles = `
     min-width: 0;
     border: 1px solid rgb(255 255 255 / 0.075);
     border-radius: 1rem;
-    background: linear-gradient(135deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.012));
+    background: #191919;
     padding: 1rem;
     transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
   }
 
   .silentra-dashboard-shell .dashboard-page .settings-account-security-panel:hover {
     border-color: color-mix(in srgb, var(--dashboard-accent, #34d399) 24%, rgb(255 255 255 / 0.075));
-    background: linear-gradient(135deg, color-mix(in srgb, var(--dashboard-accent, #34d399) 5%, rgb(255 255 255 / 0.025)), rgb(255 255 255 / 0.012));
+    background: #202020;
   }
 
   .silentra-dashboard-shell .dashboard-page .account-security-panel-icon {
@@ -302,7 +291,7 @@ const dashboardSurfaceStyles = `
     place-items: center;
     border: 1px solid rgb(255 255 255 / 0.08);
     border-radius: 0.85rem;
-    background: rgb(255 255 255 / 0.045);
+    background: #202020;
     color: var(--dashboard-accent, #34d399);
   }
 
@@ -318,12 +307,12 @@ const dashboardSurfaceStyles = `
 
   .silentra-dashboard-shell .dashboard-page .settings-account-security-panel--danger {
     border-color: rgb(244 63 94 / 0.18);
-    background: linear-gradient(135deg, rgb(244 63 94 / 0.055), rgb(255 255 255 / 0.01));
+    background: #191919;
   }
 
   .silentra-dashboard-shell .dashboard-page .settings-account-security-panel--danger:hover {
     border-color: rgb(244 63 94 / 0.32);
-    background: linear-gradient(135deg, rgb(244 63 94 / 0.085), rgb(255 255 255 / 0.015));
+    background: #202020;
   }
 
   @media (max-width: 639px) {
@@ -470,7 +459,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
         <style dangerouslySetInnerHTML={{ __html: dashboardSurfaceStyles }} />
         <a
           href="#dashboard-main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-zinc-950 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-[#36E6A0] focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-[#101010] focus:outline-none focus:ring-2 focus:ring-emerald-400"
         >
           {t('common.skipToMain')}
         </a>
@@ -480,7 +469,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
         <DashboardSidebar />
         <DashboardCreateBookingDialog />
         <div
-          className={`dashboard-content w-full min-w-0 lg:pl-64 ${
+          className={`dashboard-content w-full min-w-0 transition-[padding-left] duration-200 ease-out motion-reduce:transition-none lg:pl-[var(--dashboard-sidebar-width,16rem)] ${
             isSettingsPage ? 'pt-0' : 'pt-16'
           } ${isAgendaPage ? 'dashboard-agenda-content' : ''}`}
         >
@@ -509,7 +498,6 @@ export default function DashboardContentLayout({
     <DashboardCustomizationProvider>
       <BarbershopProvider>
         <DashboardConfirmProvider>
-          <Spotlight className="opacity-80" />
           <DashboardContent>{children}</DashboardContent>
         </DashboardConfirmProvider>
       </BarbershopProvider>

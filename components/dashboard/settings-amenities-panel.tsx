@@ -17,6 +17,7 @@ import {
   Toilet,
   Wifi,
   Wind,
+  RefreshCw,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -142,10 +143,13 @@ export function SettingsAmenitiesPanel({
   );
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setLoadError(null);
     fetch('/api/barbershops/public-profile', {
       cache: 'no-store',
       headers: { Accept: 'application/json' },
@@ -168,12 +172,14 @@ export function SettingsAmenitiesPanel({
         setInitialAmenities(normalized);
       })
       .catch((error) => {
-        if (active)
-          toast.error(
+        if (active) {
+          const message =
             error instanceof Error
               ? error.message
-              : 'Não foi possível carregar as informações do estabelecimento.',
-          );
+              : 'Não foi possível carregar as informações do estabelecimento.';
+          setLoadError(message);
+          toast.error(message);
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -181,7 +187,7 @@ export function SettingsAmenitiesPanel({
     return () => {
       active = false;
     };
-  }, [barbershopId]);
+  }, [barbershopId, retryKey]);
 
   const dirty = useMemo(
     () => JSON.stringify(amenities) !== JSON.stringify(initialAmenities),
@@ -236,7 +242,7 @@ export function SettingsAmenitiesPanel({
 
   if (loading) {
     return (
-      <Card className="mt-6 border-white/10 bg-black/30">
+      <Card className="mt-6 border-white/10 bg-[#191919]">
         <CardContent className="space-y-4 p-5" aria-busy="true">
           <Skeleton className="h-5 w-44" />
           <Skeleton className="h-4 w-full max-w-sm" />
@@ -250,9 +256,35 @@ export function SettingsAmenitiesPanel({
     );
   }
 
+  if (loadError) {
+    return (
+      <Card className="mt-6 border-amber-300/20 bg-[#191919]">
+        <CardContent className="flex min-h-40 flex-col items-center justify-center gap-3 p-5 text-center">
+          <div role="alert" className="space-y-1">
+            <p className="text-sm font-semibold text-zinc-100">
+              Não foi possível carregar as informações
+            </p>
+            <p className="max-w-md text-xs leading-5 text-zinc-400">
+              {loadError}
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setRetryKey((current) => current + 1)}
+            className="min-h-11 rounded-xl border-white/10 bg-[#202020]"
+          >
+            <RefreshCw className="mr-2 size-4" aria-hidden="true" />
+            Tentar novamente
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
     <Card
-      className="mt-6 border-emerald-500/20 bg-emerald-500/[0.035] backdrop-blur-md"
+      className="mt-6 border-white/10 bg-[#191919]"
       aria-labelledby="settings-amenities-title"
     >
       <CardHeader>
@@ -273,13 +305,13 @@ export function SettingsAmenitiesPanel({
               aparecem automaticamente na página pública da barbearia.
             </CardDescription>
           </div>
-          <span className="text-xs text-zinc-500" aria-live="polite">
+          <span className="text-xs text-zinc-400" aria-live="polite">
             {selectedCount} selecionada(s)
           </span>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
+        <div className="rounded-2xl border border-white/10 bg-[#101010] p-4">
           <div className="flex items-start gap-3">
             <Car
               className="mt-0.5 size-5 shrink-0 text-sky-300"
@@ -287,7 +319,7 @@ export function SettingsAmenitiesPanel({
             />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium">Estacionamento</p>
-              <p className="mt-1 text-xs text-zinc-500">
+              <p className="mt-1 text-xs text-zinc-400">
                 Escolhe uma única opção para evitar informação ambígua.
               </p>
               <div
@@ -313,7 +345,7 @@ export function SettingsAmenitiesPanel({
                         parking: value,
                       }))
                     }
-                    className={`min-h-11 rounded-xl border px-3 text-sm text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${amenities.parking === value ? 'border-emerald-400/40 bg-emerald-400/10 text-emerald-200' : 'border-white/10 bg-white/[0.02] text-zinc-400 hover:bg-white/[0.05]'}`}
+                    className={`min-h-11 rounded-xl border px-3 text-sm text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${amenities.parking === value ? 'border-emerald-400/40 bg-emerald-400/10 text-emerald-200' : 'border-white/10 bg-[#202020] text-zinc-400 hover:bg-[#292929]'}`}
                   >
                     <span className="flex items-center justify-between gap-2">
                       <span>{label}</span>
@@ -337,10 +369,10 @@ export function SettingsAmenitiesPanel({
                 type="button"
                 aria-pressed={checked}
                 onClick={() => toggle(key)}
-                className={`group flex min-h-24 items-start gap-3 rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${checked ? 'border-emerald-400/30 bg-emerald-400/[0.06]' : 'border-white/10 bg-black/20 hover:border-white/20 hover:bg-white/[0.035]'}`}
+                className={`group flex min-h-24 items-start gap-3 rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${checked ? 'border-emerald-400/30 bg-emerald-400/[0.06]' : 'border-white/10 bg-[#101010] hover:border-white/20 hover:bg-[#202020]'}`}
               >
                 <span
-                  className={`mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl border ${checked ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-300' : 'border-white/10 bg-white/[0.03] text-zinc-500'}`}
+                  className={`mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl border ${checked ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-300' : 'border-white/10 bg-[#202020] text-zinc-400'}`}
                 >
                   <Icon className="size-4" aria-hidden="true" />
                 </span>
@@ -354,7 +386,7 @@ export function SettingsAmenitiesPanel({
                       />
                     )}
                   </span>
-                  <span className="mt-1 block text-xs leading-5 text-zinc-500">
+                  <span className="mt-1 block text-xs leading-5 text-zinc-400">
                     {description}
                   </span>
                 </span>
@@ -364,14 +396,14 @@ export function SettingsAmenitiesPanel({
         </div>
 
         <div className="flex flex-col gap-2 border-t border-white/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-zinc-600">
+          <p className="text-xs text-zinc-400">
             Estas informações ficam visíveis publicamente quando selecionadas.
           </p>
           <Button
             type="button"
             onClick={() => void save()}
             disabled={!dirty || saving}
-            className="min-h-11 rounded-xl bg-zinc-50 text-zinc-950 hover:bg-white"
+            className="min-h-11 rounded-xl bg-[#36E6A0] text-[#101010] hover:bg-[#9AF2C7]"
           >
             {saving ? <Spinner className="mr-2 size-4" /> : null}
             {saving ? 'A guardar…' : 'Guardar informações'}

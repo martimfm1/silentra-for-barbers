@@ -31,7 +31,7 @@ export default async function StatusPage() {
   const locale = cookieStore.get('locale')?.value === 'en' ? 'en' : 'pt';
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-zinc-950 text-zinc-50 antialiased">
+    <div className="min-h-screen overflow-x-clip bg-[#101010] text-zinc-50 antialiased">
       <SiteNavbar />
       <StatusPageClient locale={locale} />
       <FooterSection />

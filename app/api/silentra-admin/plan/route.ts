@@ -43,6 +43,8 @@ async function PATCH__unobserved(request: Request) {
         : typeof body?.expiresAt === 'string'
           ? body.expiresAt
           : null;
+    const requestedCatalogId =
+      typeof body?.planCatalogId === 'string' ? body.planCatalogId.trim() : '';
 
     if (!UUID_RE.test(barbershopId) || !PLANS.has(plan)) {
       return json(
@@ -69,14 +71,32 @@ async function PATCH__unobserved(request: Request) {
     if (!shop)
       return json({ ok: false, error: 'Barbearia não encontrada.' }, 404);
 
+    let planCatalogQuery = admin
+      .from('platform_plan_catalog')
+      .select('id,tier')
+      .eq('tier', plan)
+      .eq('is_active', true)
+      .is('archived_at', null);
+    planCatalogQuery = requestedCatalogId
+      ? planCatalogQuery.eq('id', requestedCatalogId)
+      : planCatalogQuery.eq('is_system', true);
+    const { data: catalogueOffer, error: catalogueError } = await planCatalogQuery
+      .order('display_order', { ascending: true })
+      .limit(1)
+      .maybeSingle();
+    if (catalogueError) throw catalogueError;
+    if (!catalogueOffer)
+      return json({ ok: false, error: 'A oferta escolhida não corresponde ao perfil de acesso.' }, 400);
+
     const { data: assignment, error: assignmentError } = await admin.rpc(
-      'set_barbershop_plan_assignment',
+      'set_barbershop_plan_catalog_assignment',
       {
         p_barbershop_id: barbershopId,
         p_plan: plan,
         p_reason: reason,
         p_assigned_by: user.id,
         p_expires_at: expiresAt,
+        p_plan_catalog_id: catalogueOffer.id,
       },
     );
     if (assignmentError) throw assignmentError;
@@ -85,7 +105,16 @@ async function PATCH__unobserved(request: Request) {
       action: 'platform.plan_assignment.updated',
       entity_type: 'barbershop',
       entity_id: barbershopId,
-      metadata: { plan, reason, expires_at: expiresAt, shop_name: shop.name },
+      metadata: {
+        plan,
+        plan_catalog_id: catalogueOffer.id,
+        reason,
+        expires_at: expiresAt,
+        shop_name: shop.name,
+      },
+      actor_id: user.id,
+      actor_type: 'admin',
+      actor_name: user.email ?? null,
       created_at: new Date().toISOString(),
     });
     if (auditError) console.error('[SILENTRA_ADMIN_PLAN_AUDIT]', auditError);
@@ -137,6 +166,9 @@ async function DELETE__unobserved(request: Request) {
       entity_type: 'barbershop',
       entity_id: barbershopId,
       metadata: { actor_user_id: user.id, shop_name: shop.name },
+      actor_id: user.id,
+      actor_type: 'admin',
+      actor_name: user.email ?? null,
       created_at: new Date().toISOString(),
     });
     if (auditError) console.error('[SILENTRA_ADMIN_PLAN_AUDIT]', auditError);

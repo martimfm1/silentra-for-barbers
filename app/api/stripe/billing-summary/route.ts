@@ -13,6 +13,7 @@ import { BarbershopStripeService } from '@/services/billing/barbershop-stripe.se
 import { PaymentModeService } from '@/services/billing/payment-mode.service';
 import { ManualPaymentService } from '@/services/billing/manual-payment.service';
 import type { BillingPlan, SubscriptionRecord } from '@/types/stripe';
+import { getBarbershopPlanFeatures } from '@/lib/billing/runtime-plan-features';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -124,6 +125,8 @@ async function GET__unobserved(request: Request) {
           billingInterval: null,
           paymentMode,
           manualRequest: null,
+          features: [],
+          featuresConfigured: false,
         },
         {
           headers: {
@@ -336,10 +339,14 @@ async function GET__unobserved(request: Request) {
             ? 'stripe'
             : 'free';
 
+    const features = await getBarbershopPlanFeatures(barbershopId, plan);
+
     return NextResponse.json(
       {
         subscription,
         plan,
+        features,
+        featuresConfigured: true,
         planSource,
         cancellation,
         isAuthenticated: true,
