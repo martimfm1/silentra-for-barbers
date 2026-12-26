@@ -393,9 +393,12 @@ assert.ok(
     runner.includes("page.reload({ waitUntil: 'domcontentloaded' })") &&
     runner.includes('persistedDraft.draft?.address') &&
     runner.includes('savedServiceDraft.draft?.firstServiceName') &&
+    runner.includes('main[data-draft-ready="true"]') &&
+    runner.includes('const restoredServiceDraft = {') &&
+    runner.includes('Abandoning onboarding must resume at the persisted service step.') &&
     runner.includes('E2E_ONBOARDING_SERVICE_DRAFT_RESTORED') &&
     runner.includes('E2E_ONBOARDING_CLOSED_SCHEDULE_REJECTED'),
-  'E2E must verify onboarding draft writes and persistence across reloads.',
+  'E2E must verify onboarding draft writes and restoration of the exact saved step.',
 );
 assert.ok(
   runner.includes('staff-tenant-b') &&
