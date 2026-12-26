@@ -13,7 +13,7 @@ import {
 import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { OTPInput } from '@/components/ui/otp-input';
 import { Spinner } from '@/components/ui/spinner';
 
 type Factor = { id: string; friendly_name?: string | null };
@@ -249,18 +249,13 @@ export function MfaChallenge({ nextPath }: { nextPath: string }) {
                       </p>
                     </div>
                   </div>
-                  <Input
+                  <OTPInput
                     value={code}
-                    onChange={(event) =>
-                      setCode(event.target.value.replace(/\D/g, '').slice(0, 6))
-                    }
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
+                    onChange={setCode}
                     autoFocus
-                    maxLength={6}
-                    placeholder="000000"
-                    aria-label="Código de verificação de 6 dígitos"
-                    className="h-16 rounded-xl border-white/10 bg-black/20 text-center text-2xl font-semibold tracking-[0.65em] tabular-nums placeholder:tracking-[0.65em]"
+                    disabled={busy}
+                    invalid={Boolean(error)}
+                    ariaLabel="Código de verificação de 6 dígitos"
                   />
                   {error ? (
                     <p
