@@ -106,11 +106,13 @@ assert.ok(styles.includes('max-width: 640px'));
 assert.ok(
   component.includes('const totalCount = upcoming.length + past.length;'),
 );
-assert.ok(
-  component.includes("past.filter((item) => item.status === 'completed')"),
+assert.match(
+  component,
+  /past\.filter\(\s*\(item\) => item\.status === 'completed',?\s*\)/,
 );
-assert.ok(
-  component.includes("past.filter((item) => item.status === 'cancelled')"),
+assert.match(
+  component,
+  /past\.filter\(\s*\(item\) => item\.status === 'cancelled',?\s*\)/,
 );
 assert.ok(
   component.includes(
