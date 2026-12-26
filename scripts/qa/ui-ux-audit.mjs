@@ -289,6 +289,7 @@ assert.match(sidebar, /PanelLeftClose/);
 assert.match(sidebar, /PanelLeftOpen/);
 assert.match(sidebar, /aria-expanded=\{!isSidebarCollapsed\}/);
 assert.match(sidebar, /aria-controls="dashboard-sidebar-sections"/);
+assert.match(sidebar, /aria-label=\{label\}/);
 assert.match(sidebar, /Navegação principal da dashboard/);
 assert.match(sidebar, /Criar marcação/);
 assert.match(sidebar, /primaryItems\.slice\(0, 2\)\.map\(renderItem\)/);
