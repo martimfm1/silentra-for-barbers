@@ -23,6 +23,8 @@ import {
   Globe2,
   MoreHorizontal,
   ChevronDown,
+  PanelLeftClose,
+  PanelLeftOpen,
   Plus,
   Sparkles,
   ScanLine,
@@ -248,6 +250,7 @@ export function DashboardSidebar() {
   );
   const [moreOpen, setMoreOpen] = useState(false);
   const [isCompact, setIsCompact] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const moreTriggerRef = useRef<HTMLButtonElement>(null);
   const dockRef = useRef<HTMLElement>(null);
   const moreDialogRef = useRef<HTMLDivElement>(null);
@@ -258,6 +261,21 @@ export function DashboardSidebar() {
   const scrollFrameRef = useRef<number | null>(null);
   const prefersReducedMotion = useReducedMotion();
   const motionEnabled = !prefersReducedMotion;
+
+  useEffect(() => {
+    setIsSidebarCollapsed(
+      window.localStorage.getItem('silentra:dashboard-sidebar-collapsed') === 'true',
+    );
+  }, []);
+
+  useEffect(() => {
+    const width = isSidebarCollapsed ? '5rem' : '16rem';
+    document.documentElement.style.setProperty('--dashboard-sidebar-width', width);
+    window.localStorage.setItem(
+      'silentra:dashboard-sidebar-collapsed',
+      String(isSidebarCollapsed),
+    );
+  }, [isSidebarCollapsed]);
 
   const isLocked = (item: SidebarItem) =>
     Boolean(item.feature && !hasFeature(item.feature));
@@ -489,6 +507,7 @@ export function DashboardSidebar() {
     const label = localizeNavLabel(item.label, locale);
     const className = cn(
       'flex min-h-11 min-w-0 items-center gap-2.5 rounded-xl border px-3 text-left text-sm font-medium transition-[background-color,border-color,color,transform] duration-100 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500',
+      isSidebarCollapsed && 'justify-center px-0',
       active
         ? 'border-white/10 bg-[#292929] text-white'
         : 'border-transparent bg-[#202020] text-zinc-300 hover:border-white/8 hover:bg-[#292929] hover:text-white',
@@ -502,6 +521,7 @@ export function DashboardSidebar() {
           type="button"
           onClick={() => handleLocked(item)}
           className={className}
+          title={isSidebarCollapsed ? label : undefined}
           aria-label={
             locale === 'en'
               ? `${label}, available on a higher plan`
@@ -509,7 +529,7 @@ export function DashboardSidebar() {
           }
         >
           <Icon className="size-4 shrink-0 text-zinc-500" aria-hidden="true" />
-          <span className="min-w-0 flex-1 truncate">{label}</span>
+          {!isSidebarCollapsed ? <span className="min-w-0 flex-1 truncate">{label}</span> : null}
         </button>
       );
     }
@@ -520,6 +540,7 @@ export function DashboardSidebar() {
         href={item.href}
         onClick={closeMore}
         className={className}
+        title={isSidebarCollapsed ? label : undefined}
         aria-current={active ? 'page' : undefined}
       >
         <Icon
@@ -529,7 +550,7 @@ export function DashboardSidebar() {
           )}
           aria-hidden="true"
         />
-        <span className="min-w-0 flex-1 truncate">{label}</span>
+        {!isSidebarCollapsed ? <span className="min-w-0 flex-1 truncate">{label}</span> : null}
         {item.href === '/changelog' && hasUnreadChangelog ? (
           <span
             className="size-2 shrink-0 rounded-full bg-emerald-300"
@@ -541,7 +562,7 @@ export function DashboardSidebar() {
             {locale === 'en' ? 'Unread updates' : 'Novidades por consultar'}
           </span>
         ) : null}
-        {active ? (
+        {active && !isSidebarCollapsed ? (
           <span
             className="size-1.5 shrink-0 rounded-full bg-emerald-400"
             aria-hidden="true"
@@ -624,11 +645,12 @@ export function DashboardSidebar() {
     );
   };
 
-  const sectionTitle = (pt: string, en: string) => (
-    <h2 className="mb-2 px-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
-      {locale === 'en' ? en : pt}
-    </h2>
-  );
+  const sectionTitle = (pt: string, en: string) =>
+    isSidebarCollapsed ? null : (
+      <h2 className="mb-2 px-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
+        {locale === 'en' ? en : pt}
+      </h2>
+    );
 
   return (
     <>
@@ -644,36 +666,48 @@ export function DashboardSidebar() {
           duration: motionEnabled ? 0.4 : 0,
           ease: [0.16, 1, 0.3, 1],
         }}
-        className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-white/[0.07] bg-[#101010]  lg:flex"
+        className={cn(
+          'fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-white/[0.07] bg-[#101010] transition-[width] duration-200 ease-out motion-reduce:transition-none lg:flex',
+          isSidebarCollapsed ? 'w-20' : 'w-64',
+        )}
       >
-        <div className="flex h-16 shrink-0 items-center gap-3 border-b border-white/[0.07] px-5">
+        <div className={cn('flex h-16 shrink-0 items-center border-b border-white/[0.07]', isSidebarCollapsed ? 'justify-center px-2' : 'gap-3 px-5')}>
           <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-300">
             <Sparkles className="size-[18px]" aria-hidden="true" />
           </span>
-          <div className="min-w-0">
+          {!isSidebarCollapsed ? <div className="min-w-0">
             <p className="truncate text-sm font-semibold tracking-tight text-white">
               Silentra
             </p>
             <p className="truncate text-[9px] font-semibold uppercase tracking-[0.19em] text-zinc-500">
               Barbers · Dashboard
             </p>
-          </div>
+          </div> : null}
+          <button
+            type="button"
+            onClick={() => setIsSidebarCollapsed((value) => !value)}
+            aria-label={isSidebarCollapsed ? (locale === 'en' ? 'Expand sidebar' : 'Expandir menu lateral') : (locale === 'en' ? 'Collapse sidebar' : 'Recolher menu lateral')}
+            title={isSidebarCollapsed ? (locale === 'en' ? 'Expand sidebar' : 'Expandir menu lateral') : (locale === 'en' ? 'Collapse sidebar' : 'Recolher menu lateral')}
+            className={cn('flex size-9 shrink-0 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400', isSidebarCollapsed ? 'mt-2' : 'ml-auto')}
+          >
+            {isSidebarCollapsed ? <PanelLeftOpen className="size-4" aria-hidden="true" /> : <PanelLeftClose className="size-4" aria-hidden="true" />}
+          </button>
         </div>
 
-        <div className="mx-3 mt-4 flex shrink-0 items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.025] px-3 py-3">
+        <div className={cn('mx-3 mt-4 flex shrink-0 items-center rounded-2xl border border-white/[0.07] bg-white/[0.025] py-3', isSidebarCollapsed ? 'justify-center px-1' : 'gap-3 px-3')}>
           <BrandAvatar avatarUrl={barbershopAvatarUrl} />
-          <div className="min-w-0">
+          {!isSidebarCollapsed ? <div className="min-w-0">
             <p className="truncate text-xs font-medium text-zinc-200">
               {locale === 'en' ? 'Barbershop workspace' : 'Espaço da barbearia'}
             </p>
             <p className="mt-0.5 truncate text-[11px] text-zinc-500">
               {locale === 'en' ? 'Manage your business' : 'Gere o teu negócio'}
             </p>
-          </div>
-          <span
+          </div> : null}
+          {!isSidebarCollapsed ? <span
             className="ml-auto size-1.5 shrink-0 rounded-full bg-emerald-400 "
             aria-hidden="true"
-          />
+          /> : null}
         </div>
 
         <div className="px-3 pb-4 pt-4">
@@ -682,14 +716,15 @@ export function DashboardSidebar() {
             onClick={() =>
               window.dispatchEvent(new Event('silentra:open-create-booking'))
             }
-            className="group flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-emerald-300/25 bg-[#36E6A0] px-3 text-sm font-semibold text-[#101010]  transition-colors duration-100 ease-out  hover:bg-[#48E8AA]   motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+            title={locale === 'en' ? 'Create appointment' : 'Criar marcação'}
+            className={cn('group flex min-h-11 w-full items-center justify-center rounded-xl border border-emerald-300/25 bg-[#36E6A0] text-sm font-semibold text-[#101010] transition-colors duration-100 ease-out hover:bg-[#48E8AA] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300', isSidebarCollapsed ? 'px-1' : 'gap-2 px-3')}
           >
             <Plus
               className="size-[18px]"
               strokeWidth={2.5}
               aria-hidden="true"
             />
-            {locale === 'en' ? 'Create appointment' : 'Criar marcação'}
+            {!isSidebarCollapsed ? (locale === 'en' ? 'Create appointment' : 'Criar marcação') : null}
           </button>
         </div>
 
@@ -716,9 +751,9 @@ export function DashboardSidebar() {
               <details
                 key={group.id}
                 className="group/nav-section"
-                open={group.items.some(isActive)}
+                open={isSidebarCollapsed || group.items.some(isActive)}
               >
-                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500 outline-none transition-colors hover:text-zinc-300 focus-visible:ring-2 focus-visible:ring-emerald-300 [&::-webkit-details-marker]:hidden">
+                <summary className={cn('flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500 outline-none transition-colors hover:text-zinc-300 focus-visible:ring-2 focus-visible:ring-emerald-300 [&::-webkit-details-marker]:hidden', isSidebarCollapsed && 'hidden')}>
                   <span>{locale === 'en' ? group.titleEn : group.titlePt}</span>
                   <ChevronDown className="size-3.5 shrink-0 transition-transform duration-150 group-open/nav-section:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
                 </summary>
@@ -729,9 +764,9 @@ export function DashboardSidebar() {
         </div>
 
         <div className="shrink-0 border-t border-white/[0.07] bg-[#101010] p-3">
-          <p className="mb-2 px-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-600">
+          {!isSidebarCollapsed ? <p className="mb-2 px-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-600">
             {locale === 'en' ? 'Account & support' : 'Conta e ajuda'}
-          </p>
+          </p> : null}
           <div className="grid gap-1">{secondaryItems.map(renderItem)}</div>
         </div>
       </motion.aside>
