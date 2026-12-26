@@ -505,8 +505,10 @@ assert.ok(
   'Settings deep links must open nested account accordions.',
 );
 assert.ok(
-  settingsPage.includes('target?.closest(') &&
-    settingsPage.includes('details[data-settings-category]'),
+  settingsPage.includes('const target = document.getElementById(targetId);') &&
+    settingsPage.includes('if (ancestor instanceof HTMLDetailsElement) ancestor.open = true;') &&
+    settingsPage.includes('target.scrollIntoView('),
+  'Settings deep links must open nested details and scroll to the requested control.',
 );
 const informationAccordionStart = settingsPage.indexOf(
   '<details id="settings-business-category"',
