@@ -81,6 +81,8 @@ assert.match(navigation, /silentra:customer-sidebar-collapsed/);
 assert.match(navigation, /--customer-sidebar-width/);
 assert.match(navigation, /PanelLeftClose/);
 assert.match(navigation, /PanelLeftOpen/);
+assert.match(navigation, /aria-expanded=\{!collapsed\}/);
+assert.match(navigation, /aria-controls="customer-sidebar-sections"/);
 assert.match(navigation, /grid-cols-5/);
 assert.match(navigation, /href="\/my-bookings#customer-loyalty"/);
 assert.match(navigation, /href="\/my-bookings#customer-account"/);
