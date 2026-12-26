@@ -608,7 +608,7 @@ assert.ok(
 );
 assert.match(
   settingsPage,
-  /<AgendaViewSettings[\\s\\S]{0,240}view=\\{agendaView\\}[\\s\\S]{0,160}onChange=\\{setAgendaView\\}[\\s\\S]{0,180}detailMode=\\{calendarDetailMode\\}[\\s\\S]{0,180}onDetailModeChange=\\{setCalendarDetailMode\\}/,
+  /<AgendaViewSettings[\s\S]{0,240}view=\{agendaView\}[\s\S]{0,160}onChange=\{setAgendaView\}[\s\S]{0,180}detailMode=\{calendarDetailMode\}[\s\S]{0,180}onDetailModeChange=\{setCalendarDetailMode\}/,
   'Agenda layout preferences must retain the selected view and detail-mode controls.',
 );
 assert.ok(settingsPage.includes('calendarDetailModeDirty'));
