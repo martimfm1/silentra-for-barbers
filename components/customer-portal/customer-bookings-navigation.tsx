@@ -180,11 +180,11 @@ export function CustomerBookingsNavigation({
 
       <nav
         aria-label={locale === 'en' ? 'Customer navigation' : 'Navegação do cliente'}
-        className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 z-50 grid w-[min(28rem,calc(100vw-1.5rem))] -translate-x-1/2 grid-cols-5 items-center gap-1 rounded-[22px] border border-white/10 bg-[#09090b]/95 p-2 shadow-[0_10px_34px_rgba(0,0,0,0.38)] backdrop-blur-xl lg:hidden"
+        className="fixed left-1/2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 grid w-[min(28rem,calc(100vw-1.5rem))] -translate-x-1/2 transform-gpu grid-cols-5 items-center gap-1 rounded-[21.6px] border border-white/10 bg-[#09090b]/95 p-2 shadow-[0_10px_34px_rgba(0,0,0,0.38)] lg:hidden"
       >
         <Link
           href="/"
-          className="flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl text-zinc-500 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+          className={cn('dashboard-dock-item flex min-h-12 min-w-0 touch-manipulation flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] font-medium transition-[background-color,color,transform] duration-100 active:scale-[0.96] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500', 'text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-100')}
         >
           <Home className="size-4" aria-hidden="true" />
           <span className="max-w-full truncate text-[10px]">
@@ -194,7 +194,7 @@ export function CustomerBookingsNavigation({
         <Link
           href="/my-bookings"
           aria-current="page"
-          className="flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl bg-white/[0.09] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+          className={cn('dashboard-dock-item flex min-h-12 min-w-0 touch-manipulation flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] font-medium transition-[background-color,color,transform] duration-100 active:scale-[0.96] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500', 'bg-white/[0.09] text-white')}
         >
           <CalendarDays className="size-4 text-emerald-300" aria-hidden="true" />
           <span className="max-w-full truncate text-[10px]">
@@ -203,16 +203,16 @@ export function CustomerBookingsNavigation({
         </Link>
         <Link
           href="/barbershops"
-          className="flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border border-emerald-300/30 bg-emerald-300 px-1 text-zinc-950 transition-colors hover:bg-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+          className="group relative flex min-h-12 min-w-0 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-xl border border-emerald-300/30 bg-emerald-400 px-2 text-[10px] font-semibold text-zinc-950 shadow-[0_8px_24px_rgba(52,211,153,0.2)] transition-[background-color,box-shadow,transform] duration-100 ease-out active:scale-[0.94] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
         >
-          <Compass className="size-5" aria-hidden="true" />
-          <span className="max-w-full truncate text-[10px] font-semibold">
+          <Compass className="size-5 shrink-0" aria-hidden="true" />
+          <span className="max-w-full truncate text-[9px] font-semibold sm:text-[10px]">
             {locale === 'en' ? 'Book' : 'Marcar'}
           </span>
         </Link>
         <Link
           href="/my-bookings#customer-loyalty"
-          className="flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl text-zinc-500 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+          className={cn('dashboard-dock-item flex min-h-12 min-w-0 touch-manipulation flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] font-medium transition-[background-color,color,transform] duration-100 active:scale-[0.96] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500', 'text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-100')}
         >
           <Gift className="size-4" aria-hidden="true" />
           <span className="max-w-full truncate text-[10px]">
