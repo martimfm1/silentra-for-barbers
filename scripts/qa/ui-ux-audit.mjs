@@ -606,10 +606,10 @@ assert.ok(
     appearanceAccordion.includes('Public profile'),
   'Brand preview must remain localised.',
 );
-assert.ok(
-  settingsPage.includes(
-    '<AgendaViewSettings view={agendaView} onChange={setAgendaView} detailMode={calendarDetailMode} onDetailModeChange={setCalendarDetailMode} />',
-  ),
+assert.match(
+  settingsPage,
+  /<AgendaViewSettings[\\s\\S]{0,240}view=\\{agendaView\\}[\\s\\S]{0,160}onChange=\\{setAgendaView\\}[\\s\\S]{0,180}detailMode=\\{calendarDetailMode\\}[\\s\\S]{0,180}onDetailModeChange=\\{setCalendarDetailMode\\}/,
+  'Agenda layout preferences must retain the selected view and detail-mode controls.',
 );
 assert.ok(settingsPage.includes('calendarDetailModeDirty'));
 assert.match(settingsPage, /settings-accordion-content/);
