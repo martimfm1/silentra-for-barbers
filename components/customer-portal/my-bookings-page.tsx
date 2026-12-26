@@ -179,14 +179,14 @@ function CustomerBookingTabButton({
         setInteraction((current) => current + 1);
         onSelect();
       }}
-      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 text-base font-bold transition focus-visible:outline-none focus-visible:ring-4 ${focusClasses} ${active ? activeClasses : 'text-zinc-200 hover:bg-[#292929]'}`}
+      className={'inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 text-base font-bold transition focus-visible:outline-none focus-visible:ring-4 ' + focusClasses + ' ' + (active ? activeClasses : 'text-zinc-200 hover:bg-[#292929]')}
     >
       <Icon className="size-5" aria-hidden="true" />
       <span ref={labelRef} className="inline-block">
         {label}
       </span>
       <span
-        className={`rounded-full px-2 py-0.5 text-sm ${active ? 'bg-[#191919]/10' : 'bg-[#292929]'}`}
+        className={'rounded-full px-2 py-0.5 text-sm ' + (active ? 'bg-[#191919]/10' : 'bg-[#292929]')}
       >
         {count}
       </span>
@@ -633,7 +633,7 @@ export function MyBookingsPage({
     <div
       className={'customer-bookings-page ' + styles.root + ' min-h-screen overflow-x-clip text-zinc-100 antialiased' + (sessionEmail ? ' lg:pl-[var(--customer-sidebar-width,16rem)] transition-[padding-left] duration-200 ease-out motion-reduce:transition-none' : '')}
     >
-      <main className={`mx-auto w-full max-w-6xl px-4 ${sessionEmail ? 'pb-28 lg:pb-10' : 'pb-10'} pt-2 sm:px-6 sm:pt-4 lg:px-8 lg:pt-6 [&_button:focus-visible]:outline-none [&_button:focus-visible]:ring-4 [&_button:focus-visible]:ring-emerald-300/50 [&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-4 [&_a:focus-visible]:ring-emerald-300/50 [&_input:focus-visible]:outline-none [&_input:focus-visible]:ring-4 [&_input:focus-visible]:ring-emerald-300/30">
+      <main className={'mx-auto w-full max-w-6xl px-4 ' + (sessionEmail ? 'pb-28 lg:pb-10' : 'pb-10') + ' pt-2 sm:px-6 sm:pt-4 lg:px-8 lg:pt-6 [&_button:focus-visible]:outline-none [&_button:focus-visible]:ring-4 [&_button:focus-visible]:ring-emerald-300/50 [&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-4 [&_a:focus-visible]:ring-emerald-300/50 [&_input:focus-visible]:outline-none [&_input:focus-visible]:ring-4 [&_input:focus-visible]:ring-emerald-300/30'}>
         <header className="mb-8 flex flex-col gap-5 border-b border-white/[0.06] pb-7 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex min-w-0 items-start gap-4">
             <div className="hidden size-12 shrink-0 items-center justify-center rounded-2xl border border-white/[0.08] bg-[#202020] text-zinc-300  sm:flex">
@@ -1087,7 +1087,7 @@ export function MyBookingsPage({
                                       {item.barbershopName}
                                     </p>
                                     <span
-                                      className={`inline-flex min-h-6 items-center gap-1.5 rounded-full border px-2.5 text-[10px] font-semibold ${statusTone(item.status)}`}
+                                      className={'inline-flex min-h-6 items-center gap-1.5 rounded-full border px-2.5 text-[10px] font-semibold ' + statusTone(item.status)}
                                     >
                                       {item.status === 'scheduled' ? (
                                         <CheckCircle2
@@ -1235,7 +1235,7 @@ export function MyBookingsPage({
                                 {copy('nextAppointment')}
                               </p>
                               <span
-                                className={`inline-flex min-h-6 items-center rounded-full border px-2.5 text-[11px] font-semibold ${statusTone(nextAppointment.status)}`}
+                                className={'inline-flex min-h-6 items-center rounded-full border px-2.5 text-[11px] font-semibold ' + statusTone(nextAppointment.status)}
                               >
                                 {statusLabel(nextAppointment.status, copy)}
                               </span>
@@ -1501,7 +1501,7 @@ export function MyBookingsPage({
                   {details.barbershopName}
                 </p>
                 <span
-                  className={`mt-3 inline-flex min-h-7 items-center rounded-full border px-3 text-xs font-semibold ${statusTone(details.status)}`}
+                  className={'mt-3 inline-flex min-h-7 items-center rounded-full border px-3 text-xs font-semibold ' + statusTone(details.status)}
                 >
                   {statusLabel(details.status, copy)}
                 </span>
@@ -1566,7 +1566,7 @@ export function MyBookingsPage({
                 </div>
               ) : null}
               <div
-                className={`rounded-xl border p-4 ${statusTone(details.status)}`}
+                className={'rounded-xl border p-4 ' + statusTone(details.status)}
               >
                 <p className="text-xs font-semibold opacity-80">
                   {copy('bookingStatus')}
@@ -1630,7 +1630,7 @@ export function MyBookingsPage({
       >
         {reschedule ? (
           <DrawerContent
-            className={`${styles.drawer} mx-auto flex h-[min(94svh,52rem)] max-h-[94svh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border-white/10 bg-[#191919] text-zinc-100 sm:h-[min(88dvh,52rem)] sm:max-h-[88dvh] sm:rounded-2xl`}
+            className={styles.drawer + ' mx-auto flex h-[min(94svh,52rem)] max-h-[94svh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border-white/10 bg-[#191919] text-zinc-100 sm:h-[min(88dvh,52rem)] sm:max-h-[88dvh] sm:rounded-2xl'}
           >
             <header className="shrink-0 border-b border-white/10 px-4 py-4 sm:px-5">
               <div className="flex items-start justify-between gap-3">
@@ -1671,7 +1671,7 @@ export function MyBookingsPage({
                 {[1, 2].map((item) => (
                   <span
                     key={item}
-                    className={`h-1 rounded-full ${rescheduleStep >= item ? 'bg-emerald-300' : 'bg-[#292929]'}`}
+                    className={'h-1 rounded-full ' + (rescheduleStep >= item ? 'bg-emerald-300' : 'bg-[#292929]')}
                   />
                 ))}
               </div>
@@ -1756,7 +1756,7 @@ export function MyBookingsPage({
                             '',
                           );
                         }}
-                        className={`flex min-h-14 items-center justify-between rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${!editProfessionalId ? 'border-emerald-400/40 bg-emerald-400/[0.08]' : 'border-white/10 bg-[#202020] hover:border-white/20'}`}
+                        className={'flex min-h-14 items-center justify-between rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ' + (!editProfessionalId ? 'border-emerald-400/40 bg-emerald-400/[0.08]' : 'border-white/10 bg-[#202020] hover:border-white/20')}
                       >
                         <span className="text-sm font-semibold">
                           {copy('anyBarber')}
@@ -1787,7 +1787,7 @@ export function MyBookingsPage({
                               professional.id,
                             );
                           }}
-                          className={`flex min-h-14 items-center justify-between rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:cursor-not-allowed disabled:opacity-40 ${editProfessionalId === professional.id ? 'border-emerald-400/40 bg-emerald-400/[0.08]' : 'border-white/10 bg-[#202020] hover:border-white/20'}`}
+                          className={'flex min-h-14 items-center justify-between rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:cursor-not-allowed disabled:opacity-40 ' + (editProfessionalId === professional.id ? 'border-emerald-400/40 bg-emerald-400/[0.08]' : 'border-white/10 bg-[#202020] hover:border-white/20')}
                         >
                           <span className="text-sm font-semibold">
                             {professional.name}
@@ -1925,7 +1925,7 @@ export function MyBookingsPage({
                                 setSelectedSlot(null);
                                 void getAvailability(reschedule, dayValue);
                               }}
-                              className={`min-w-0 snap-start rounded-2xl border ${calendarExpanded ? 'w-full px-1' : 'px-2.5'} py-3 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${active ? 'border-emerald-400/40 bg-emerald-400/[0.08]' : 'border-white/10 bg-[#202020] hover:border-white/20'}`}
+                              className={'min-w-0 snap-start rounded-2xl border ' + (calendarExpanded ? 'w-full px-1' : 'px-2.5') + ' py-3 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ' + (active ? 'border-emerald-400/40 bg-emerald-400/[0.08]' : 'border-white/10 bg-[#202020] hover:border-white/20')}
                             >
                               <span className="block truncate whitespace-nowrap text-[9px] leading-3 font-semibold tracking-tight text-zinc-400">
                                 {index === 0
@@ -2010,7 +2010,7 @@ export function MyBookingsPage({
                           type="button"
                           aria-pressed={selectedSlot === slot}
                           onClick={() => setSelectedSlot(slot)}
-                          className={`min-h-12 rounded-xl border px-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selectedSlot === slot ? 'border-emerald-300 bg-emerald-300 text-zinc-950' : 'border-white/10 bg-[#202020] text-zinc-100 hover:border-white/20'}`}
+                          className={'min-h-12 rounded-xl border px-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ' + (selectedSlot === slot ? 'border-emerald-300 bg-emerald-300 text-zinc-950' : 'border-white/10 bg-[#202020] text-zinc-100 hover:border-white/20')}
                         >
                           {slot}
                         </button>
