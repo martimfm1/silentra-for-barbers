@@ -281,7 +281,12 @@ assert.match(sidebar, /moreTriggerRef\.current\?\.focus\(\)/);
 assert.match(sidebar, /moreItems\.some\(isActive\)/);
 assert.match(sidebar, /localizeNavLabel\(item\.label, locale\)/);
 // Desktop navigation uses a dedicated fixed sidebar; mobile retains the bottom dock.
-assert.match(sidebar, /hidden w-64 flex-col[\s\S]*?lg:flex/);
+assert.match(sidebar, /hidden flex-col[\s\S]*?lg:flex/);
+assert.match(sidebar, /isSidebarCollapsed \? 'w-20' : 'w-64'/);
+assert.match(sidebar, /silentra:dashboard-sidebar-collapsed/);
+assert.match(sidebar, /--dashboard-sidebar-width/);
+assert.match(sidebar, /PanelLeftClose/);
+assert.match(sidebar, /PanelLeftOpen/);
 assert.match(sidebar, /Navegação principal da dashboard/);
 assert.match(sidebar, /Criar marcação/);
 assert.match(sidebar, /primaryItems\.slice\(0, 2\)\.map\(renderItem\)/);
@@ -294,7 +299,7 @@ assert.equal(
 assert.match(sidebar, /'Visão geral': 'Overview'/);
 assert.match(sidebar, /secondaryItems\.map\(renderItem\)/);
 assert.match(sidebar, /lg:hidden/);
-assert.match(dashboardShell, /lg:pl-64/);
+assert.match(dashboardShell, /lg:pl-\[var\(--dashboard-sidebar-width,16rem\)\]/);
 assert.match(
   dashboardShell,
   /const isAgendaPage = pathname === '\/dashboard\/agenda'/,
@@ -324,7 +329,7 @@ assert.doesNotMatch(
   'The agenda content wrapper must not add general padding.',
 );
 
-assert.match(topBar, /lg:left-64/);
+assert.match(topBar, /lg:left-\[var\(--dashboard-sidebar-width,16rem\)\]/);
 for (const segment of [
   'espera',
   'ferramentas',
