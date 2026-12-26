@@ -269,6 +269,7 @@ assert.match(provisioningRoute, /export const GET/);
 assert.match(provisioningRoute, /getAuthCallbackUrl\(request\)/);
 assert.match(provisioningAdmin, /Verificar/);
 assert.match(provisioningAdmin, /auth_without_profile/);
+assert.match(migrationAuthLookup, /platform_admin_find_auth_user_by_email/);
 assert.match(migrationAuthLookup, /auth\.users/);
 assert.match(migrationAuthLookup, /SECURITY DEFINER/i);
 assert.match(migrationAuthLookup, /REVOKE ALL/i);
@@ -302,7 +303,6 @@ for (const requirement of [
   'platform_plan_get_limit',
   'barbershop_plan_assignments',
   'plan_catalog_id',
-  'platform_admin_find_auth_user_by_email',
 ]) {
   assert.ok(migrationCatalog.includes(requirement), 'Missing admin catalogue schema: ' + requirement);
 }
