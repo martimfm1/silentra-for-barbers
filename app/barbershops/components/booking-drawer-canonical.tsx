@@ -2400,10 +2400,22 @@ export function BookingDrawerCanonical({
                     {professionals.filter((item) => item.acceptsMultipleServices !== false || selectedServiceIds.length === 1).map((item) => (
                       <button key={item.id} type="button" aria-pressed={professional?.id === item.id}
                         onClick={() => { setProfessional(item); setSelectedSlot(null); setSlots([]); setDayAvailability({}); setVerifiedDayAvailabilityKey(null); cacheRef.current.clear(); }}
-                        className={`flex min-h-14 items-center justify-between rounded-xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${professional?.id === item.id ? (appearance === 'agenda' ? 'border-emerald-500/35 bg-emerald-50 text-[#173d30]' : 'border-emerald-300/50 bg-emerald-300/[0.09]') : (appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#292929] hover:border-[#c5c5bb]' : 'border-white/10 bg-white/[0.025] hover:border-white/20')}`}
+                        className={`flex min-h-16 items-center justify-between gap-3 rounded-xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${professional?.id === item.id ? (appearance === 'agenda' ? 'border-emerald-500/35 bg-emerald-50 text-[#173d30]' : 'border-emerald-300/50 bg-emerald-300/[0.09]') : (appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#292929] hover:border-[#c5c5bb]' : 'border-white/10 bg-white/[0.025] hover:border-white/20')}`}
                       >
-                        <span className="min-w-0"><span className={`block truncate text-sm font-semibold ${appearance === 'agenda' ? 'text-[#292929]' : 'text-zinc-100'}`}>{item.name}</span><span className={`mt-0.5 block text-xs ${appearance === 'agenda' ? 'text-[#73736c]' : 'text-zinc-400'}`}>{item.role || t('bookingDrawer.professionalDefault')}</span></span>
-                        {professional?.id === item.id ? <CheckCircle2 className="size-5 text-emerald-300" aria-hidden="true" /> : null}
+                        <span className="flex min-w-0 items-center gap-3">
+                          <span
+                            className={`relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-[#f5f5f2] text-[#73736c]' : 'border-white/10 bg-white/[0.06] text-zinc-400'}`}
+                            aria-hidden="true"
+                            style={item.avatar_url ? { backgroundImage: `url("${item.avatar_url}")`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}
+                          >
+                            {!item.avatar_url ? <UserRound className="size-5" /> : null}
+                          </span>
+                          <span className="min-w-0">
+                            <span className={`block truncate text-sm font-semibold ${appearance === 'agenda' ? 'text-[#292929]' : 'text-zinc-100'}`}>{item.name}</span>
+                            <span className={`mt-0.5 block text-xs ${appearance === 'agenda' ? 'text-[#73736c]' : 'text-zinc-400'}`}>{item.role || t('bookingDrawer.professionalDefault')}</span>
+                          </span>
+                        </span>
+                        {professional?.id === item.id ? <CheckCircle2 className="size-5 shrink-0 text-emerald-500" aria-hidden="true" /> : null}
                       </button>
                     ))}
                   </div>
