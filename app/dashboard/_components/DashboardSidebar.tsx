@@ -547,6 +547,7 @@ export function DashboardSidebar() {
         onClick={closeMore}
         className={className}
         title={isSidebarCollapsed ? label : undefined}
+        aria-label={label}
         aria-current={active ? 'page' : undefined}
       >
         <Icon
