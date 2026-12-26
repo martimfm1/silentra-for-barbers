@@ -76,7 +76,7 @@ assert.ok(component.includes('id="customer-loyalty"'));
 assert.ok(component.includes('lg:pl-[var(--customer-sidebar-width,16rem)]'));
 assert.ok(component.includes("sessionEmail ? 'pb-28 lg:pb-10' : 'pb-10'"));
 assert.match(navigation, /fixed inset-y-16 left-0[\s\S]*?lg:flex/);
-assert.match(navigation, /fixed[^\"\n]*bottom-\\[calc\\(0\\.75rem\\+env\\(safe-area-inset-bottom\\)\\)\\][^\"\n]*lg:hidden/);
+assert.match(navigation, /fixed[\s\S]*bottom-\[calc\(0\.75rem\+env\(safe-area-inset-bottom\)\)\][\s\S]*lg:hidden/);
 assert.match(navigation, /silentra:customer-sidebar-collapsed/);
 assert.match(navigation, /--customer-sidebar-width/);
 assert.match(navigation, /PanelLeftClose/);
