@@ -68,6 +68,7 @@ jobs:
           pnpm qa:appointment-accessibility
           pnpm qa:dialog-accessibility
           pnpm qa:ux
+          pnpm qa:customer-bookings-redesign
           pnpm qa:overflow
 
       # Keep security and tenant-boundary checks in the required PR/push path.
