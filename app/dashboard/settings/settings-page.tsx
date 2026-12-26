@@ -52,6 +52,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { OTPInput } from '@/components/ui/otp-input';
 import { Spinner } from '@/components/ui/spinner';
 import { Switch } from '@/components/ui/switch';
 import { FeaturePlanBadge } from '@/components/billing/FeaturePlanBadge';
@@ -2455,23 +2456,15 @@ export default function SettingsPageOrganized() {
                 >
                   {t('barbershopDeletion.emailCode')}
                 </label>
-                <Input
+                <OTPInput
                   id="delete-barbershop-code"
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  maxLength={6}
-                  placeholder="000000"
                   value={deleteCode}
-                  onChange={(event) =>
-                    setDeleteCode(
-                      event.target.value.replace(/\D/g, '').slice(0, 6),
-                    )
-                  }
-                  className={INPUT_CLASS}
+                  onChange={setDeleteCode}
+                  ariaLabel={t('barbershopDeletion.emailCode')}
+                  describedBy="delete-barbershop-code-description"
                   disabled={deleteLoading}
                 />
-                <p className="text-xs text-zinc-400">
+                <p id="delete-barbershop-code-description" className="text-xs text-zinc-400">
                   {t('barbershopDeletion.codeExpiry')}
                 </p>
               </div>
