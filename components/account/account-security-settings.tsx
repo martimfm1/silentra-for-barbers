@@ -12,6 +12,7 @@ import {
 } from '@/lib/security/password-policy';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { OTPInput } from '@/components/ui/otp-input';
 import { Spinner } from '@/components/ui/spinner';
 import {
   Check,
@@ -495,20 +496,11 @@ export function AccountSecuritySettings({
             <span className="text-xs font-medium text-zinc-300">
               {t.verifyCode}
             </span>
-            <Input
-              type="text"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              required
-              maxLength={6}
+            <OTPInput
               value={enrollmentCode}
-              onChange={(event) =>
-                setEnrollmentCode(
-                  event.target.value.replace(/\D/g, '').slice(0, 6),
-                )
-              }
-              placeholder="000000"
-              className="h-14 rounded-xl border-white/10 bg-[#101010] text-center text-xl tracking-[0.55em] tabular-nums"
+              onChange={setEnrollmentCode}
+              ariaLabel={locale === 'en' ? 'Six-digit authenticator code' : 'Código de autenticação de seis dígitos'}
+              className="max-w-sm"
             />
           </label>
           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
@@ -884,19 +876,11 @@ export function AccountSecuritySettings({
                         <span className="text-xs text-zinc-400">
                           {t.disableDescription}
                         </span>
-                        <Input
-                          type="text"
-                          inputMode="numeric"
-                          autoComplete="one-time-code"
-                          maxLength={6}
+                        <OTPInput
                           value={removalCode}
-                          onChange={(event) =>
-                            setRemovalCode(
-                              event.target.value.replace(/\D/g, '').slice(0, 6),
-                            )
-                          }
-                          placeholder="000000"
-                          className="min-h-11 rounded-xl border-white/10 bg-[#202020] tracking-[0.35em]"
+                          onChange={setRemovalCode}
+                          ariaLabel={locale === 'en' ? 'Six-digit authenticator code' : 'Código de autenticação de seis dígitos'}
+                          className="max-w-sm"
                         />
                       </label>
                     </div>
