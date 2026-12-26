@@ -10,6 +10,11 @@ const pt = read('app/locales/pt.ts');
 const en = read('app/locales/en.ts');
 const otpRequest = read('app/api/customer-portal/request-code/route.ts');
 const otpVerify = read('app/api/customer-portal/verify-code/route.ts');
+const otpInput = read('components/ui/otp-input.tsx');
+const accountSecurity = read('components/account/account-security-settings.tsx');
+const mfaChallenge = read('components/auth/mfa-challenge.tsx');
+const loyaltyStore = read('app/barbershops/[slug]/loyalty/loyalty-store.tsx');
+const dashboardSettings = read('app/dashboard/settings/settings-page.tsx');
 const customerPortalPage = read(
   'components/customer-portal/my-bookings-page.tsx',
 );
@@ -173,6 +178,16 @@ assert.ok(otpRequest.includes('\\d{6}'));
 assert.ok(otpVerify.includes('\\d{6}'));
 assert.match(customerPortalPage, /OTPInput/);
 assert.match(supabaseConfig, /otp_length = 6/);
+assert.match(otpInput, /const OTP_LENGTH = 6/);
+assert.match(otpInput, /autoComplete="one-time-code"/);
+assert.match(otpInput, /pattern="\[0-9\]\{6\}"/);
+assert.match(otpInput, /replace\(\/\\D\/g, ''\)/);
+assert.equal((accountSecurity.match(/<OTPInput/g) ?? []).length, 2);
+assert.match(mfaChallenge, /<OTPInput/);
+assert.match(customerPortalPage, /<OTPInput/);
+assert.match(loyaltyStore, /<OTPInput/);
+assert.match(dashboardSettings, /<OTPInput/);
+assert.doesNotMatch(otpInput, /reactbits-pro/);
 const customerAppointmentsRoute = read(
   'app/api/customer-portal/appointments/route.ts',
 );
