@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAccessibleDialog } from '@/hooks/useAccessibleDialog';
+import { OTPInput } from '@/components/ui/otp-input';
 
 type Reward = {
   id: string;
@@ -459,17 +460,11 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
                 Enviámos um código de 6 dígitos para {email}.
               </p>
             </div>
-            <input
-              required
-              autoFocus
-              autoComplete="one-time-code"
-              inputMode="numeric"
+            <OTPInput
               value={code}
-              onChange={(event) =>
-                setCode(event.target.value.replace(/\D/g, '').slice(0, 6))
-              }
-              placeholder="000000"
-              className="h-14 w-full rounded-xl border border-white/10 bg-[#151515] text-center text-2xl tracking-[0.35em] text-white outline-none"
+              onChange={setCode}
+              autoFocus
+              ariaLabel="Código de verificação de seis dígitos"
             />
             {error ? (
               <p role="alert" className="text-xs text-red-300">
