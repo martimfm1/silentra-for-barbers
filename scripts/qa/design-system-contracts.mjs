@@ -473,44 +473,46 @@ for (const [name, source] of adminVisualSources) {
   );
 }
 
+
 assert.doesNotMatch(
   dialog,
   /shadow-2xl/,
   'Dialog surfaces must use the restrained elevation system.',
 );
+assert.ok(dialog.includes('size-11'));
 assert.doesNotMatch(
   drawer,
-  /backdrop-blur-2xl|shadow-\\[0_30px_100px/,
+  /backdrop-blur-2xl|shadow-\[0_30px_100px/,
   'Drawer content must remain a solid charcoal surface without decorative blur or heavy shadow.',
 );
 assert.ok(drawer.includes('bg-[#191919]'));
 assert.doesNotMatch(
   agendaCancellationPolicyPanel,
-  /bg-white\\/|text-zinc-500|text-zinc-600|min-h-10/,
+  /bg-white\/|text-zinc-500|text-zinc-600|min-h-10/,
   'Cancellation policy controls must use solid surfaces, readable text and 44 px targets.',
 );
 assert.ok(agendaCancellationPolicyPanel.includes('bg-[#191919]'));
 assert.doesNotMatch(
   waitlistDeclinePage,
-  /bg-\\[#09090b\\]|bg-white\\/|shadow-2xl/,
+  /bg-\[#09090b\]|bg-white\/|shadow-2xl/,
   'Waitlist decline must use the shared solid charcoal page and card surfaces.',
 );
 assert.ok(waitlistDeclinePage.includes('bg-[#101010]'));
 assert.ok(waitlistDeclinePage.includes('bg-[#191919]'));
 assert.doesNotMatch(
   posLayout,
-  /text-zinc-500|bg-white\\/\\[0\\.09\\]/,
+  /text-zinc-500|bg-white\/\[0\.09\]/,
   'POS navigation must use readable muted text and emerald active state.',
 );
 assert.ok(posLayout.includes('bg-emerald-400/10 text-emerald-300'));
 assert.doesNotMatch(
   sharedEmptyState,
-  /bg-white\\/|bg-zinc-50|text-zinc-950|text-zinc-500/,
+  /bg-white\/|bg-zinc-50|text-zinc-950|text-zinc-500/,
   'Reusable empty states must use solid surfaces, emerald CTAs and accessible copy.',
 );
 assert.doesNotMatch(
   languageSwitcher,
-  /backdrop-blur|shadow-2xl|bg-zinc-950\\/|text-zinc-500|text-zinc-600|min-h-10/,
+  /backdrop-blur|shadow-2xl|bg-zinc-950\/|text-zinc-500|text-zinc-600|min-h-10/,
   'Language switcher must use the shared surface and 44 px target system.',
 );
 assert.ok(languageSwitcher.includes('bg-[#191919]'));
