@@ -694,6 +694,8 @@ export function DashboardSidebar() {
             onClick={() => setIsSidebarCollapsed((value) => !value)}
             aria-label={isSidebarCollapsed ? (locale === 'en' ? 'Expand sidebar' : 'Expandir menu lateral') : (locale === 'en' ? 'Collapse sidebar' : 'Recolher menu lateral')}
             title={isSidebarCollapsed ? (locale === 'en' ? 'Expand sidebar' : 'Expandir menu lateral') : (locale === 'en' ? 'Collapse sidebar' : 'Recolher menu lateral')}
+            aria-expanded={!isSidebarCollapsed}
+            aria-controls="dashboard-sidebar-sections"
             className={cn('flex size-9 shrink-0 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400', isSidebarCollapsed ? 'mt-2' : 'ml-auto')}
           >
             {isSidebarCollapsed ? <PanelLeftOpen className="size-4" aria-hidden="true" /> : <PanelLeftClose className="size-4" aria-hidden="true" />}
@@ -736,6 +738,7 @@ export function DashboardSidebar() {
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4 [scrollbar-color:rgba(161,161,170,0.25)_transparent] [scrollbar-width:thin]">
           <nav
+            id="dashboard-sidebar-sections"
             aria-label={
               locale === 'en' ? 'Dashboard sections' : 'Secções da dashboard'
             }
