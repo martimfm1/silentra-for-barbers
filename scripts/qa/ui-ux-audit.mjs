@@ -673,10 +673,10 @@ assert.doesNotMatch(
 );
 assert.ok(settingsPage.includes('onDirectoryVisibilityChange={(visible) =>'));
 assert.ok(settingsPage.includes('set({ is_public_in_directory: visible })'));
-assert.ok(
-  settingsPage.includes(
-    'barbershopService.updateConfig(barbershopId, payload)',
-  ),
+assert.match(
+  settingsPage,
+  /barbershopService\\.updateConfig\\(\\s*barbershopId,\\s*payload,?\\s*\\)/,
+  'Settings must save the full configuration through the shared barbershop update service.',
 );
 assert.ok(settingsPage.includes("fetch('/api/barbershops/public-profile'"));
 assert.ok(settingsPage.includes('customization.save('));
