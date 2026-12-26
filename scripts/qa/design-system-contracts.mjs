@@ -319,7 +319,7 @@ assert.ok(onboarding.includes('bg-[#101010]'));
 assert.ok(onboarding.includes('bg-[#191919]'));
 assert.doesNotMatch(
   onboarding,
-  /min-h-9|h-9 cursor-pointer/,
+  /min-h-(?:8|9|10)|h-(?:8|9|10) cursor-pointer/,
   'Onboarding interactive controls must keep the 44 px minimum target.',
 );
 assert.doesNotMatch(
