@@ -87,15 +87,15 @@ assert.match(commandCenter, /PlanCatalogAdmin/);
 assert.match(commandCenter, /AssistedProvisioningAdmin/);
 assert.match(
   commandCenter,
-  /type Section = [\\s\\S]*?\\| 'plans'[\\s\\S]*?\\| 'provisioning'/,
+  /type Section =\s*[\s\S]*?\| 'plans'[\s\S]*?\| 'provisioning'/,
   'The Admin navigation section union must include plan management and assisted provisioning.',
 );
 assert.match(
   commandCenter,
-  /type NavItem = \\{\\s*id: Section;/,
+  /type NavItem = \{\s*id: Section;/,
   'Admin navigation items must use the typed section union.',
 );
-assert.match(commandCenter, /const navGroups: NavGroup\\[\\] = \\[/);
+assert.match(commandCenter, /const navGroups: NavGroup\[\] = \[/);
 assert.match(commandCenter, /id: 'plans', label:/);
 assert.match(commandCenter, /id: 'provisioning', label:/);
 assert.match(commandCenter, /const openProvisioning = useCallback/);
