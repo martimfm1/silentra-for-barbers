@@ -121,17 +121,17 @@ assert.match(
 );
 assert.match(
   professionalsRouteSource,
-  /const limit = await getBarbershopPlanLimit\\(barbershopId, access\\.plan, 'barbers'\\)[\\s\\S]*?Number\\(count \\?\\? 0\\) >= limit/,
+  /const limit = await getBarbershopPlanLimit\(barbershopId, access\.plan, 'barbers'\)[\s\S]*?Number\(count \?\? 0\) >= limit/,
   'O caminho de compatibilidade deve aplicar o limite real do plano da barbearia.',
 );
 assert.match(
   professionalsRouteSource,
-  /access\\.userId !== user\\.id/,
+  /access\.userId !== user\.id/,
   'A quota de profissionais deve usar o plano do mesmo utilizador autenticado.',
 );
 assert.match(
   professionalsRouteSource,
-  /canManageProfessionals\\([\\s\\S]*?barbershopId[\\s\\S]*?authorization\\.allowed/,
+  /canManageProfessionals\([\s\S]*?barbershopId[\s\S]*?authorization\.allowed/,
   'A gestão de profissionais deve validar autorização no tenant da rota.',
 );
 assert.match(
