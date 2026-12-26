@@ -27,6 +27,7 @@ import {
 import { toast } from 'sonner';
 import { AccountSecuritySettings } from '@/components/account/account-security-settings';
 import { LoyaltySummary } from '@/components/customer-portal/loyalty-summary';
+import { CustomerBookingsNavigation } from '@/components/customer-portal/customer-bookings-navigation';
 import { CustomerHubPanel } from '@/components/customer-portal/customer-hub-panel';
 import { CustomerExperiencePanel } from '@/components/customer-portal/customer-experience-panel';
 import { CustomerBookingPreferences } from '@/components/customer-portal/booking-preferences';
@@ -629,9 +630,9 @@ export function MyBookingsPage({
 
   return (
     <div
-      className={`customer-bookings-page ${styles.root} min-h-screen overflow-x-clip text-zinc-100 antialiased`}
+      className={`customer-bookings-page ${styles.root} min-h-screen overflow-x-clip text-zinc-100 antialiased ${sessionEmail ? 'lg:pl-64' : ''}`}
     >
-      <main className="mx-auto w-full max-w-6xl px-4 pb-10 pt-2 sm:px-6 sm:pt-4 lg:px-8 lg:pt-6 [&_button:focus-visible]:outline-none [&_button:focus-visible]:ring-4 [&_button:focus-visible]:ring-emerald-300/50 [&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-4 [&_a:focus-visible]:ring-emerald-300/50 [&_input:focus-visible]:outline-none [&_input:focus-visible]:ring-4 [&_input:focus-visible]:ring-emerald-300/30">
+      <main className={`mx-auto w-full max-w-6xl px-4 ${sessionEmail ? 'pb-28 lg:pb-10' : 'pb-10'} pt-2 sm:px-6 sm:pt-4 lg:px-8 lg:pt-6 [&_button:focus-visible]:outline-none [&_button:focus-visible]:ring-4 [&_button:focus-visible]:ring-emerald-300/50 [&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-4 [&_a:focus-visible]:ring-emerald-300/50 [&_input:focus-visible]:outline-none [&_input:focus-visible]:ring-4 [&_input:focus-visible]:ring-emerald-300/30">
         <header className="mb-8 flex flex-col gap-5 border-b border-white/[0.06] pb-7 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex min-w-0 items-start gap-4">
             <div className="hidden size-12 shrink-0 items-center justify-center rounded-2xl border border-white/[0.08] bg-[#202020] text-zinc-300  sm:flex">
@@ -1325,7 +1326,7 @@ export function MyBookingsPage({
                 </aside>
               </div>
             </section>
-            <section className="space-y-4" aria-label={copy('moreOptions')}>
+            <section id="customer-account" className="scroll-mt-24 space-y-4" aria-label={copy('moreOptions')}>
               <div>
                 <h2 className="text-lg font-semibold tracking-[-0.03em] text-white">
                   {locale === 'en'
@@ -1463,8 +1464,10 @@ export function MyBookingsPage({
                 </details>
               </div>
             </section>
-            <CustomerHubPanel />
-            <LoyaltySummary />
+            <div id="customer-loyalty" className="scroll-mt-24 space-y-5">
+              <CustomerHubPanel />
+              <LoyaltySummary />
+            </div>
             <div className="flex justify-center pt-2">
               <button
                 type="button"
@@ -1478,6 +1481,8 @@ export function MyBookingsPage({
           </section>
         )}
       </main>
+
+      <CustomerBookingsNavigation authenticated={Boolean(sessionEmail)} />
 
       {details && (
         <div
