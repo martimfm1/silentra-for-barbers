@@ -998,7 +998,7 @@ export default function OnboardingPage() {
                         className="group min-h-40 rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.06] p-5 text-left transition hover:border-emerald-400/50 hover:bg-emerald-500/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="flex size-11 items-center justify-center rounded-xl bg-zinc-50 text-zinc-950">
+                          <span className="flex size-11 items-center justify-center rounded-xl bg-[#36E6A0] text-[#101010]">
                             <PlusCircle className="size-5" aria-hidden="true" />
                           </span>
                           <ArrowRight
@@ -1610,7 +1610,7 @@ export default function OnboardingPage() {
                         }
                         type="submit"
                         disabled={loading}
-                        className="min-h-12 w-full rounded-xl bg-zinc-50 font-semibold text-zinc-950 hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-emerald-400 sm:w-auto sm:min-w-48"
+                        className="min-h-12 w-full rounded-xl bg-[#36E6A0] font-semibold text-[#101010] hover:bg-[#9AF2C7] focus-visible:ring-2 focus-visible:ring-emerald-400 sm:w-auto sm:min-w-48"
                       >
                         {loading ? (
                           <Spinner className="size-4" />
@@ -1699,7 +1699,7 @@ export default function OnboardingPage() {
                       }
                       type="submit"
                       disabled={loading || !inviteCode.trim()}
-                      className="min-h-12 w-full rounded-xl bg-zinc-50 font-semibold text-zinc-950 hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-emerald-400"
+                      className="min-h-12 w-full rounded-xl bg-[#36E6A0] font-semibold text-[#101010] hover:bg-[#9AF2C7] focus-visible:ring-2 focus-visible:ring-emerald-400"
                     >
                       {loading ? (
                         <Spinner className="size-4" />
