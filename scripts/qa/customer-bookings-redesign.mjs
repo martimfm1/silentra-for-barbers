@@ -6,6 +6,7 @@ const read = (file) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 
 const page = read('app/my-bookings/page.tsx');
 const component = read('components/customer-portal/my-bookings-page.tsx');
+const navigation = read('components/customer-portal/customer-bookings-navigation.tsx');
 const styles = read('components/customer-portal/my-bookings-page.module.css');
 const pt = read('app/locales/pt.ts');
 const en = read('app/locales/en.ts');
@@ -69,6 +70,22 @@ assert.ok(
   ),
 );
 assert.ok(component.includes('customerBookings.'));
+assert.ok(component.includes('CustomerBookingsNavigation'));
+assert.ok(component.includes('id="customer-account"'));
+assert.ok(component.includes('id="customer-loyalty"'));
+assert.ok(component.includes('lg:pl-[var(--customer-sidebar-width,16rem)]'));
+assert.ok(component.includes("sessionEmail ? 'pb-28 lg:pb-10' : 'pb-10'"));
+assert.match(navigation, /fixed inset-y-16 left-0[\s\S]*?lg:flex/);
+assert.match(navigation, /fixed bottom-\[calc\(0\.75rem\+env\(safe-area-inset-bottom\)\)\][\s\S]*?lg:hidden/);
+assert.match(navigation, /silentra:customer-sidebar-collapsed/);
+assert.match(navigation, /--customer-sidebar-width/);
+assert.match(navigation, /PanelLeftClose/);
+assert.match(navigation, /PanelLeftOpen/);
+assert.match(navigation, /grid-cols-5/);
+assert.match(navigation, /href="\/my-bookings#customer-loyalty"/);
+assert.match(navigation, /href="\/my-bookings#customer-account"/);
+assert.match(navigation, /if \(!authenticated\) return null/);
+
 assert.ok(
   component.includes("import styles from './my-bookings-page.module.css';"),
 );
