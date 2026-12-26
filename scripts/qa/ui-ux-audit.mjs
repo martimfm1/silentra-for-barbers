@@ -764,7 +764,13 @@ assert.ok(
 );
 assert.match(settingsPage, /async function saveAll\(\)/);
 assert.match(settingsPage, /onClick=\{\(\) => void saveAll\(\)\}/);
-assert.match(settingsPage, /sticky top-0/);
+assert.match(
+  settingsPage,
+  /fixed inset-x-0 bottom-0 z-40/,
+  'Settings save actions must remain in the persistent bottom action bar.',
+);
+assert.match(settingsPage, /role="status" aria-live="polite"/);
+assert.match(settingsPage, /onClick=\{\(\) => void saveAll\(\)\}/);
 assert.match(settingsPage, /setLocale\(savedConfig\.default_language\)/);
 assert.match(settingsPage, /canManualMbway/);
 assert.match(settingsPage, /automationAllowed/);
