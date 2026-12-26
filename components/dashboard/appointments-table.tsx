@@ -88,7 +88,23 @@ export function AppointmentsTable({
             return (
               <TableRow
                 key={appointment.id}
-                className="border-white/[0.055]"
+                tabIndex={0}
+                role="button"
+                data-cursor-label={isEnglish ? 'Open booking' : 'Ver marcação'}
+                aria-label={
+                  isEnglish
+                    ? `View booking details for ${name}`
+                    : `Ver detalhes da marcação de ${name}`
+                }
+                className="group cursor-pointer border-white/[0.055] transition-colors hover:bg-[#202020] focus-visible:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400/50"
+                onClick={() => onDetails(appointment)}
+                onKeyDown={(event) => {
+                  if (event.target !== event.currentTarget) return;
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    onDetails(appointment);
+                  }
+                }}
               >
                 <TableCell className="relative py-4 pl-5">
                   <span
