@@ -59,11 +59,11 @@ const nextConfig = {
       // while the server-side SDK uses the US ingestion host directly.
       {
         source: '/_ph/static/:path*',
-        destination: 'https://us-assets.i.posthog.com/static/:path*',
+        destination: 'https://eu-assets.i.posthog.com/static/:path*',
       },
       {
         source: '/_ph/:path*',
-        destination: 'https://us.i.posthog.com/:path*',
+        destination: 'https://eu.i.posthog.com/:path*',
       },
       // Next.js treats app folders starting with '_' as private folders and
       // excludes them from the route tree. Keep the intentionally obscure
