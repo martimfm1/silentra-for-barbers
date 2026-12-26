@@ -105,6 +105,11 @@ const enterpriseDashboardPage = read('app/dashboard/enterprise/page.tsx');
 const enterpriseQuotesPage = read('app/dashboard/enterprise/quotes/page.tsx');
 const waitingListPage = read('app/dashboard/espera/page.tsx');
 const loyaltyValidationPage = read('app/dashboard/loyalty/validate/page.tsx');
+const languageSwitcher = read('components/LanguageSwitcher.tsx');
+const sharedEmptyState = read('components/dashboard/EmptyState.tsx');
+const posLayout = read('app/dashboard/pos/layout.tsx');
+const waitlistDeclinePage = read('app/waitlist/decline/page.tsx');
+const agendaCancellationPolicyPanel = read('components/dashboard/agenda-cancellation-policy-panel.tsx');
 
 // Approved brand palette and system typography are the sole foundation.
 for (const token of [
@@ -467,4 +472,52 @@ for (const [name, source] of adminVisualSources) {
     `${name} must use solid charcoal content surfaces and accessible secondary text`,
   );
 }
+
+assert.doesNotMatch(
+  dialog,
+  /shadow-2xl/,
+  'Dialog surfaces must use the restrained elevation system.',
+);
+assert.doesNotMatch(
+  drawer,
+  /backdrop-blur-2xl|shadow-\\[0_30px_100px/,
+  'Drawer content must remain a solid charcoal surface without decorative blur or heavy shadow.',
+);
+assert.ok(drawer.includes('bg-[#191919]'));
+assert.doesNotMatch(
+  agendaCancellationPolicyPanel,
+  /bg-white\\/|text-zinc-500|text-zinc-600|min-h-10/,
+  'Cancellation policy controls must use solid surfaces, readable text and 44 px targets.',
+);
+assert.ok(agendaCancellationPolicyPanel.includes('bg-[#191919]'));
+assert.doesNotMatch(
+  waitlistDeclinePage,
+  /bg-\\[#09090b\\]|bg-white\\/|shadow-2xl/,
+  'Waitlist decline must use the shared solid charcoal page and card surfaces.',
+);
+assert.ok(waitlistDeclinePage.includes('bg-[#101010]'));
+assert.ok(waitlistDeclinePage.includes('bg-[#191919]'));
+assert.doesNotMatch(
+  posLayout,
+  /text-zinc-500|bg-white\\/\\[0\\.09\\]/,
+  'POS navigation must use readable muted text and emerald active state.',
+);
+assert.ok(posLayout.includes('bg-emerald-400/10 text-emerald-300'));
+assert.doesNotMatch(
+  sharedEmptyState,
+  /bg-white\\/|bg-zinc-50|text-zinc-950|text-zinc-500/,
+  'Reusable empty states must use solid surfaces, emerald CTAs and accessible copy.',
+);
+assert.doesNotMatch(
+  languageSwitcher,
+  /backdrop-blur|shadow-2xl|bg-zinc-950\\/|text-zinc-500|text-zinc-600|min-h-10/,
+  'Language switcher must use the shared surface and 44 px target system.',
+);
+assert.ok(languageSwitcher.includes('bg-[#191919]'));
+assert.doesNotMatch(
+  directory,
+  /shadow-2xl|shadow-inner|min-h-(?:8|9|10)/,
+  'Directory results and filter actions must use restrained elevation and 44 px targets.',
+);
+
 console.log('Silentra 10-point design-system contracts passed.');
