@@ -45,6 +45,7 @@
     "qa:admin-communications": "node scripts/qa/admin-communications.mjs",
     "qa:changelog": "node scripts/qa/changelog.mjs",
     "qa:manual-promotions": "node scripts/qa/manual-promotions.mjs",
+    "qa:new-year-2027-campaign": "tsx scripts/qa/new-year-2027-campaign.ts",
     "qa:enterprise-landing-pages": "node scripts/qa/enterprise-landing-pages.mjs",
     "qa:seo": "node scripts/qa/seo-foundation.mjs",
     "qa:marketing-conversion": "node scripts/qa/marketing-conversion.mjs",
