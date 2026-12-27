@@ -46,6 +46,8 @@ const read = (file: string) =>
 const manualService = read('services/billing/manual-payment.service.ts');
 const checkoutPage = read('app/checkout/manual/page.tsx');
 const checkoutUi = read('components/billing/manual-checkout.tsx');
+const pricingSection = read('components/hero/pricing-section.tsx');
+const pricesApi = read('app/api/stripe/prices/route.ts');
 const migration = read(
   'supabase/migrations/20261227120000_new_year_2027_manual_campaign.sql',
 );
@@ -67,6 +69,13 @@ assert.ok(
     checkoutUi.includes('3 meses pagos') &&
     checkoutUi.includes('9,90 €/mês'),
   'Checkout must disclose the three promotional months and regular renewal price.',
+);
+assert.ok(
+  pricesApi.includes('campaignActive') &&
+    pricingSection.includes('campaignPriceActive') &&
+    pricingSection.includes('originalPrice=') &&
+    pricingSection.includes('priceNote='),
+  'The public Pro pricing card must advertise the campaign only while it is active.',
 );
 assert.ok(
   migration.includes('new_year_2027_promotional_cycles_paid') &&
