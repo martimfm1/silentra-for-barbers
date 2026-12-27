@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(12);
+select plan(13);
 
 select has_column(
   'public', 'subscriptions', 'new_year_2027_campaign_id',
