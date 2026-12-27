@@ -92,7 +92,7 @@ select ok(
 select ok(
   pg_get_functiondef(
     'public.activate_manual_subscription_payment(uuid, uuid)'::regprocedure
-  ) ilike '%new_year_2027_promotional_cycles_paid = v_request.campaign_cycle - 1%',
+  ) ilike '%new_year_2027_promotional_cycles_paid <> v_request.campaign_cycle - 1%',
   'A renewal can only confirm the next unpaid promotional cycle.'
 );
 
