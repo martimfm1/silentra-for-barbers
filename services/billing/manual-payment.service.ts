@@ -20,7 +20,10 @@ import {
 } from '@/services/billing/email-templates';
 import { BillingError } from '@/types/stripe';
 import { ManualPaymentDocumentService } from '@/services/billing/manual-payment-document.service';
-import { quoteManualPrice, type ManualPricingQuote } from '@/lib/billing/manual-promotions';
+import {
+  quoteManualPrice,
+  type ManualPricingQuote,
+} from '@/lib/billing/manual-promotions';
 import {
   isNewYear2027CampaignActive,
   NEW_YEAR_2027_PRO_CAMPAIGN,
@@ -280,7 +283,13 @@ export class ManualPaymentService {
     userId: string,
     barbershopId: string,
   ): Promise<ManualPricingQuote | null> {
-    if (!isNewYear2027CampaignActive()) return null;
+    if (
+      !isNewYear2027CampaignActive() ||
+      getManualPrice('pro', 'month')?.unitAmount !==
+        NEW_YEAR_2027_PRO_CAMPAIGN.regularMonthlyPrice
+    ) {
+      return null;
+    }
 
     const admin = createAdminClient();
     const [{ data: subscription, error: subscriptionError }, { data: history, error: historyError }] =
