@@ -288,12 +288,13 @@ export class ManualPaymentService {
         admin
           .from('subscriptions')
           .select('id, plan, status, new_year_2027_campaign_id')
-          .eq('barbershop_id', barbershopId)
+          .or(`user_id.eq.${userId},barbershop_id.eq.${barbershopId}`)
+          .limit(1)
           .maybeSingle(),
         admin
           .from('subscription_requests')
           .select('id')
-          .eq('barbershop_id', barbershopId)
+          .or(`user_id.eq.${userId},barbershop_id.eq.${barbershopId}`)
           .in('status', ['PAID', 'TRIAL'])
           .limit(1),
       ]);
