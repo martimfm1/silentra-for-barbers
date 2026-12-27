@@ -51,6 +51,7 @@ const pricesApi = read('app/api/stripe/prices/route.ts');
 const migration = read(
   'supabase/migrations/20261227120000_new_year_2027_manual_campaign.sql',
 );
+const billingEmails = read('services/billing/email-templates.ts');
 
 assert.ok(
   manualService.includes('getNewYear2027CampaignOffer') &&
@@ -62,6 +63,17 @@ assert.ok(
   manualService.includes('new_year_2027_promotional_cycles_paid') &&
     manualService.includes('promotionalCycles'),
   'Manual renewals must stop the discount after three paid cycles.',
+);
+assert.ok(
+  manualService.includes(".from('customers')") &&
+    manualService.includes('stripe_subscription_id') &&
+    manualService.includes('history?.length'),
+  'Existing manual and legacy Stripe billing history must be excluded from new-customer eligibility.',
+);
+assert.ok(
+  billingEmails.includes('Ciclo ${context.campaignCycle} de 3') &&
+    manualService.includes('campaignCycle: row.campaign_cycle'),
+  'Payment emails must disclose the campaign cycle and regular price.',
 );
 assert.ok(
   checkoutPage.includes('getNewYear2027CampaignOffer') &&
