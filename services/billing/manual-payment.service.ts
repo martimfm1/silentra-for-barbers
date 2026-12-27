@@ -296,30 +296,39 @@ export class ManualPaymentService {
       { data: subscription, error: subscriptionError },
       { data: history, error: historyError },
       { data: legacyCustomer, error: legacyCustomerError },
+      { data: billingAccount, error: billingAccountError },
     ] = await Promise.all([
-        admin
-          .from('subscriptions')
-          .select('id, plan, status, stripe_customer_id, stripe_subscription_id, new_year_2027_campaign_id')
-          .or(`user_id.eq.${userId},barbershop_id.eq.${barbershopId}`)
-          .limit(1)
-          .maybeSingle(),
-        admin
-          .from('subscription_requests')
-          .select('id')
-          .or(`user_id.eq.${userId},barbershop_id.eq.${barbershopId}`)
-          .in('status', ['PAID', 'TRIAL'])
-          .limit(1),
-        admin
-          .from('customers')
-          .select('user_id')
-          .eq('user_id', userId)
-          .limit(1),
-      ]);
+      admin
+        .from('subscriptions')
+        .select(
+          'id, plan, status, stripe_customer_id, stripe_subscription_id, new_year_2027_campaign_id',
+        )
+        .or(`user_id.eq.${userId},barbershop_id.eq.${barbershopId}`)
+        .limit(1)
+        .maybeSingle(),
+      admin
+        .from('subscription_requests')
+        .select('id')
+        .or(`user_id.eq.${userId},barbershop_id.eq.${barbershopId}`)
+        .in('status', ['PAID', 'TRIAL'])
+        .limit(1),
+      admin
+        .from('customers')
+        .select('user_id')
+        .eq('user_id', userId)
+        .limit(1),
+      admin
+        .from('barbershop_billing_accounts')
+        .select('barbershop_id')
+        .or(`billing_owner_user_id.eq.${userId},barbershop_id.eq.${barbershopId}`)
+        .limit(1),
+    ]);
 
     if (
       subscriptionError ||
       historyError ||
-      legacyCustomerError
+      legacyCustomerError ||
+      billingAccountError
     ) {
       throw new BillingError(
         'Não foi possível validar a elegibilidade para a campanha de Ano Novo.',
@@ -338,7 +347,8 @@ export class ManualPaymentService {
       subscription?.stripe_customer_id ||
       subscription?.stripe_subscription_id ||
       history?.length ||
-      legacyCustomer?.length
+      legacyCustomer?.length ||
+      billingAccount?.length
     ) {
       return null;
     }
