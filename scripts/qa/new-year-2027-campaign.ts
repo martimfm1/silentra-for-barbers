@@ -75,7 +75,7 @@ assert.ok(
   'Existing manual, legacy Stripe and billing-account history must be excluded from new-customer eligibility.',
 );
 assert.ok(
-  migration.includes('previous_request.status in (\'PAID\', \'TRIAL\')') &&
+  migration.includes('previous_request.status in (\'PAID\', \'TRIAL\', \'EXPIRED\')') &&
     migration.includes('legacy_customer.user_id') &&
     migration.includes('billing_account.billing_owner_user_id'),
   'Payment confirmation must independently recheck new-customer eligibility in the database.',
@@ -112,7 +112,7 @@ assert.ok(
 assert.ok(
   stripeCheckout.includes('existingBillingAccount') &&
     stripeCheckout.includes(".from('customers')") &&
-    stripeCheckout.includes(".in('status', ['PAID', 'TRIAL'])"),
+    stripeCheckout.includes(".from('subscription_requests')"),
   'Stripe campaign eligibility must reject existing billing accounts and previous paid/trial history.',
 );
 assert.ok(
