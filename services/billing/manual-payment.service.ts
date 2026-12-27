@@ -875,6 +875,8 @@ export class ManualPaymentService {
       originalPrice: row.original_price,
       discountAmount: row.discount_amount,
       promotionCode: row.promotion_code,
+      campaignId: row.campaign_id,
+      campaignCycle: row.campaign_cycle,
       currency: row.currency,
       requestId: row.id,
       requestType: row.request_type,
@@ -1143,6 +1145,8 @@ export class ManualPaymentService {
               billingInterval: confirmation.billing_interval as
                 'month' | 'year',
               price: Number(confirmation.price),
+              campaignId: activatedRequest?.campaign_id,
+              campaignCycle: activatedRequest?.campaign_cycle,
               currency: confirmation.currency,
               requestId: confirmation.request_id,
               requestType: activatedRequest?.request_type ?? null,
