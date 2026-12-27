@@ -172,7 +172,7 @@ begin
              previous_request.user_id = v_request.user_id
              or previous_request.barbershop_id = v_request.barbershop_id
            )
-             and previous_request.status in ('PAID', 'TRIAL')
+             and previous_request.status in ('PAID', 'TRIAL', 'EXPIRED')
          )
          or exists (
            select 1
