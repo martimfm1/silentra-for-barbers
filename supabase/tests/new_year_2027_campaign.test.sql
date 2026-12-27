@@ -77,7 +77,7 @@ select ok(
 select ok(
   pg_get_functiondef(
     'public.activate_manual_subscription_payment(uuid, uuid)'::regprocedure
-  ) ilike '%previous_request.status in (''PAID'', ''TRIAL'')%',
+  ) ilike '%previous_request.status in (''PAID'', ''TRIAL'', ''EXPIRED'')%',
   'Payment confirmation rejects accounts with previous paid or trial requests.'
 );
 select ok(
