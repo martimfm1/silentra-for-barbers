@@ -66,9 +66,17 @@ assert.ok(
 );
 assert.ok(
   manualService.includes(".from('customers')") &&
+    manualService.includes(".from('barbershop_billing_accounts')") &&
     manualService.includes('stripe_subscription_id') &&
-    manualService.includes('history?.length'),
-  'Existing manual and legacy Stripe billing history must be excluded from new-customer eligibility.',
+    manualService.includes('history?.length') &&
+    manualService.includes('billingAccount?.length'),
+  'Existing manual, legacy Stripe and billing-account history must be excluded from new-customer eligibility.',
+);
+assert.ok(
+  migration.includes('previous_request.status in (\'PAID\', \'TRIAL\')') &&
+    migration.includes('legacy_customer.user_id') &&
+    migration.includes('billing_account.billing_owner_user_id'),
+  'Payment confirmation must independently recheck new-customer eligibility in the database.',
 );
 assert.ok(
   billingEmails.includes('Ciclo ${context.campaignCycle} de 3') &&
