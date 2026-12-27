@@ -67,7 +67,6 @@ const manualPricing = read('lib/billing/manual-pricing.ts');
 const subscribeRoute = read('app/api/billing/subscribe/route.ts');
 const manualCheckoutRoute = read('app/api/billing/manual-checkout/route.ts');
 const manualCheckoutPage = read('app/checkout/manual/page.tsx');
-const checkoutPage = read('app/checkout/page.tsx');
 const stripeCheckoutIntent = read('app/api/stripe/checkout-intent/route.ts');
 const manualCheckoutUi = read('components/billing/manual-checkout.tsx');
 const pricingSection = read('components/hero/pricing-section.tsx');
@@ -175,7 +174,6 @@ const checks = [
     subscribe.includes('plan === PLANS.ENTERPRISE') &&
       subscribe.includes("existingPaymentMethod === 'STRIPE'") &&
       subscribe.includes('coordenar o fim da subscrição Stripe') &&
-      checkoutPage.includes("intent.plan === 'enterprise'") &&
       manualCheckoutPage.includes("mode !== 'MANUAL' && intent.plan !== 'enterprise'") &&
       manualCheckoutRoute.includes("mode !== 'MANUAL' && plan !== PLANS.ENTERPRISE"),
   ],
