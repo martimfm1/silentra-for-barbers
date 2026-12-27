@@ -1011,6 +1011,12 @@ export class ManualPaymentService {
           'A conta já está associada a uma subscrição de outra barbearia. Corrige a associação antes de confirmar este pagamento.',
         INVALID_CONFIRMATION_REQUEST:
           'Os dados de confirmação do pagamento são inválidos.',
+        NEW_YEAR_CAMPAIGN_REQUEST_INVALID:
+          'Os dados promocionais deste pedido são inválidos. Não confirmes o pagamento e contacta o suporte.',
+        NEW_YEAR_CAMPAIGN_NOT_ELIGIBLE:
+          'Esta subscrição não é elegível para a campanha de Ano Novo.',
+        NEW_YEAR_CAMPAIGN_CYCLE_INVALID:
+          'O ciclo promocional não corresponde ao histórico de pagamentos desta subscrição.',
       };
 
       // PGRST202 means the database function is missing from PostgREST's
@@ -1052,7 +1058,9 @@ export class ManualPaymentService {
                         ? 'SUBSCRIPTION_NOT_ACTIVE'
                         : rpcMessage === 'USER_SUBSCRIPTION_TENANT_CONFLICT'
                           ? 'SUBSCRIPTION_NOT_ACTIVE'
-                          : 'DB_WRITE_FAILED';
+                          : rpcMessage.startsWith('NEW_YEAR_CAMPAIGN_')
+                             ? 'PROMOTION_NOT_ELIGIBLE'
+                             : 'DB_WRITE_FAILED';
 
       console.error('[MANUAL_PAYMENT_CONFIRMATION_FAILED]', {
         requestId,
