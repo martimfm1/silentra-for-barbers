@@ -283,6 +283,7 @@ async function POST__unobserved(request: Request) {
           .from('subscription_requests')
           .select('id')
           .or(`user_id.eq.${user.id},barbershop_id.eq.${tenant.barbershopId}`)
+          .in('status', ['PAID', 'TRIAL', 'EXPIRED'])
           .limit(1),
         database
           .from('customers')
