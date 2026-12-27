@@ -44,6 +44,7 @@ const renewalMigration = read(
 const subscribe = read('app/api/billing/subscribe/route.ts');
 const embedded = read('app/api/stripe/embedded-checkout/route.ts');
 const modeService = read('services/billing/payment-mode.service.ts');
+const stripeBillingService = read('services/billing/barbershop-stripe.service.ts');
 const manualService = read('services/billing/manual-payment.service.ts');
 const pricingCard = read('components/billing/PricingCard.tsx');
 const cron = read('app/api/cron/manual-subscriptions/route.ts');
@@ -186,6 +187,20 @@ const checks = [
   [
     'Stripe checkout is server blocked in manual mode',
     embedded.includes('PAYMENT_MODE_STRIPE_DISABLED'),
+  ],
+  [
+    'Customer Portal requires an existing Stripe subscription and never creates a customer for manual billing',
+    (() => {
+      const start = stripeBillingService.indexOf('static async createCustomerPortal(');
+      const end = stripeBillingService.indexOf('static async cancelAtPeriodEnd(', start);
+      const method = start >= 0 && end > start
+        ? stripeBillingService.slice(start, end)
+        : '';
+      return method.includes("subscription.payment_method !== 'STRIPE'") &&
+        method.includes('subscription.stripe_subscription_id') &&
+        method.includes('subscription.stripe_customer_id') &&
+        !method.includes('getOrCreateCustomer');
+    })(),
   ],
   [
     'Manual active subscriptions are isolated from Stripe',
