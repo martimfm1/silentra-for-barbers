@@ -20,7 +20,11 @@ import {
 } from '@/services/billing/email-templates';
 import { BillingError } from '@/types/stripe';
 import { ManualPaymentDocumentService } from '@/services/billing/manual-payment-document.service';
-import { quoteManualPrice } from '@/lib/billing/manual-promotions';
+import { quoteManualPrice, type ManualPricingQuote } from '@/lib/billing/manual-promotions';
+import {
+  isNewYear2027CampaignActive,
+  NEW_YEAR_2027_PRO_CAMPAIGN,
+} from '@/lib/billing/new-year-2027-campaign';
 
 export type ManualRequestType = 'NEW' | 'RENEWAL' | 'CHANGE';
 export type ManualRequestStatus =
@@ -46,6 +50,8 @@ export interface ManualSubscriptionRequest {
   original_price: number;
   discount_amount: number;
   promotion_code: string | null;
+  campaign_id?: string | null;
+  campaign_cycle?: number | null;
   currency: 'EUR';
   payment_link: string | null;
   payment_sent_at: string | null;
@@ -270,6 +276,61 @@ export class ManualPaymentService {
     return (data ?? []) as ManualSubscriptionRequest[];
   }
 
+  static async getNewYear2027CampaignOffer(
+    userId: string,
+    barbershopId: string,
+  ): Promise<ManualPricingQuote | null> {
+    if (!isNewYear2027CampaignActive()) return null;
+
+    const admin = createAdminClient();
+    const [{ data: subscription, error: subscriptionError }, { data: history, error: historyError }] =
+      await Promise.all([
+        admin
+          .from('subscriptions')
+          .select('id, plan, status, new_year_2027_campaign_id')
+          .eq('barbershop_id', barbershopId)
+          .maybeSingle(),
+        admin
+          .from('subscription_requests')
+          .select('id')
+          .eq('barbershop_id', barbershopId)
+          .in('status', ['PAID', 'TRIAL'])
+          .limit(1),
+      ]);
+
+    if (subscriptionError || historyError) {
+      throw new BillingError(
+        'Não foi possível validar a elegibilidade para a campanha de Ano Novo.',
+        'DB_READ_FAILED',
+      );
+    }
+
+    const hasActivePaidSubscription = Boolean(
+      subscription &&
+      subscription.plan !== PLANS.FREE &&
+      ['active', 'trialing'].includes(subscription.status),
+    );
+    if (
+      hasActivePaidSubscription ||
+      subscription?.new_year_2027_campaign_id ||
+      history?.length
+    ) {
+      return null;
+    }
+
+    return {
+      promotionCode: null,
+      originalPrice: NEW_YEAR_2027_PRO_CAMPAIGN.regularMonthlyPrice,
+      discountAmount:
+        NEW_YEAR_2027_PRO_CAMPAIGN.regularMonthlyPrice -
+        NEW_YEAR_2027_PRO_CAMPAIGN.promotionalMonthlyPrice,
+      finalPrice: NEW_YEAR_2027_PRO_CAMPAIGN.promotionalMonthlyPrice,
+      currency: NEW_YEAR_2027_PRO_CAMPAIGN.currency,
+      discountDescription: 'Campanha Ano Novo 2027 — 3 primeiros meses',
+      freeTrial: false,
+    };
+  }
+
   static async getRequest(
     requestId: string,
   ): Promise<ManualSubscriptionRequest | null> {
@@ -478,9 +539,11 @@ export class ManualPaymentService {
           input.barbershopId,
         )
       : false;
-    const quote = quoteManualPrice(input.plan, interval, input.promotionCode, {
+    let quote = quoteManualPrice(input.plan, interval, input.promotionCode, {
       newMemberEligible: trialEligible,
     });
+    let campaignId: string | null = null;
+    let campaignCycle: number | null = null;
 
     if (!price) {
       throw new BillingError(
@@ -494,7 +557,7 @@ export class ManualPaymentService {
     const { data: active, error: activeError } = await admin
       .from('subscriptions')
       .select(
-        'id, plan, status, payment_method, current_period_end, barbershop_id',
+        'id, plan, status, payment_method, current_period_end, barbershop_id, new_year_2027_campaign_id, new_year_2027_promotional_cycles_paid',
       )
       .eq('barbershop_id', input.barbershopId)
       .maybeSingle();
@@ -549,6 +612,41 @@ export class ManualPaymentService {
       );
     }
 
+    if (!normalizedPromotionCode && input.plan === 'pro' && interval === 'month') {
+      if (requestType === 'NEW') {
+        const campaignOffer = await ManualPaymentService.getNewYear2027CampaignOffer(
+          input.userId,
+          input.barbershopId,
+        );
+        if (campaignOffer) {
+          campaignId = NEW_YEAR_2027_PRO_CAMPAIGN.id;
+          campaignCycle = 1;
+          quote = campaignOffer;
+        }
+      } else if (
+        requestType === 'RENEWAL' &&
+        active?.payment_method === 'MANUAL' &&
+        active.new_year_2027_campaign_id === NEW_YEAR_2027_PRO_CAMPAIGN.id &&
+        Number(active.new_year_2027_promotional_cycles_paid ?? 0) <
+          NEW_YEAR_2027_PRO_CAMPAIGN.promotionalCycles
+      ) {
+        campaignId = NEW_YEAR_2027_PRO_CAMPAIGN.id;
+        campaignCycle =
+          Number(active.new_year_2027_promotional_cycles_paid ?? 0) + 1;
+        quote = {
+          promotionCode: null,
+          originalPrice: NEW_YEAR_2027_PRO_CAMPAIGN.regularMonthlyPrice,
+          discountAmount:
+            NEW_YEAR_2027_PRO_CAMPAIGN.regularMonthlyPrice -
+            NEW_YEAR_2027_PRO_CAMPAIGN.promotionalMonthlyPrice,
+          finalPrice: NEW_YEAR_2027_PRO_CAMPAIGN.promotionalMonthlyPrice,
+          currency: NEW_YEAR_2027_PRO_CAMPAIGN.currency,
+          discountDescription: `Campanha Ano Novo 2027 — mês ${campaignCycle} de 3`,
+          freeTrial: false,
+        };
+      }
+    }
+
     const { data: row, error } = await admin
       .from('subscription_requests')
       .insert({
@@ -564,6 +662,8 @@ export class ManualPaymentService {
         original_price: quote.originalPrice,
         discount_amount: quote.discountAmount,
         promotion_code: quote.promotionCode,
+        campaign_id: campaignId,
+        campaign_cycle: campaignCycle,
         currency: quote.currency,
         billing_name: input.details?.billingName ?? null,
         tax_id: input.details?.taxId ?? null,
