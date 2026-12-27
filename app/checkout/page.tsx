@@ -99,7 +99,12 @@ export default async function CheckoutPage({
     );
   }
 
-  if (paymentMode === 'MANUAL' && !existingStripeSubscription) {
+  // Enterprise never enters Stripe Checkout: its price and terms are agreed
+  // directly with Silentra, independently of the global Pro billing mode.
+  if (
+    intent.plan === 'enterprise' ||
+    (paymentMode === 'MANUAL' && !existingStripeSubscription)
+  ) {
     redirect(`/checkout/manual?intent=${encodeURIComponent(token)}`);
   }
 
