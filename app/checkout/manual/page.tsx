@@ -55,7 +55,8 @@ export default async function ManualCheckoutPage({
   }
 
   const mode = await PaymentModeService.getPaymentMode();
-  if (mode !== 'MANUAL')
+  // Enterprise is quote-based and remains manual even while Pro uses Stripe.
+  if (mode !== 'MANUAL' && intent.plan !== 'enterprise')
     redirect(`/checkout?intent=${encodeURIComponent(token)}`);
 
   if (intent.plan !== 'pro' && intent.plan !== 'enterprise') {
