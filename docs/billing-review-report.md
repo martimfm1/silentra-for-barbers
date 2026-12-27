@@ -22,7 +22,7 @@ Billing is now served through one application boundary: `BillingService`. Route 
 ## Required deployment steps
 
 1. Apply `supabase/migrations/20260805000000_harden_billing.sql` in the normal Supabase migration pipeline.
-2. Set `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_APP_URL`, and `STRIPE_PRICE_PRO_MONTHLY`. Use test keys/prices in preview and production keys/prices only in production. `STRIPE_PRICE_PRO_YEARLY` is optional and should only be set after a yearly Pro price is created. Enterprise remains quote-based/manual; its Stripe price variables are not required for new sales.
+2. Set `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_APP_URL`, and `STRIPE_PRICE_PRO_MONTHLY`. Configure Preview with Stripe test-mode secret/publishable keys and its test webhook signing secret; configure Production with the matching live-mode values. Never share one Stripe key pair across both targets: the server rejects a test/live mismatch and blocks live credentials in Preview. `STRIPE_PRICE_PRO_YEARLY` is optional and should only be set after a yearly Pro price is created. Enterprise remains quote-based/manual; its Stripe price variables are not required for new sales.
 3. Configure Stripe to deliver `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, and `invoice.payment_failed` to `/api/stripe/webhook`.
 4. Configure and test the Stripe Customer Portal in the Stripe Dashboard; enable only the subscription and invoice actions supported by the Silentra billing lifecycle. Portal policy, tax and invoice behavior belongs there.
 
