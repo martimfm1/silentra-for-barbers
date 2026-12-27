@@ -642,7 +642,25 @@ export class BarbershopStripeService {
     requestUrl?: string,
   ): Promise<string> {
     const tenant = await this.getTenantContext(userId);
-    const customer = await this.getOrCreateCustomer(userId);
+    const subscription = await this.getSubscriptionForBarbershop(
+      tenant.barbershopId,
+    );
+
+    // Never create a Stripe customer or expose the Stripe portal to manual
+    // subscribers. Portal access requires an existing Stripe-owned record.
+    if (
+      !subscription ||
+      subscription.payment_method !== 'STRIPE' ||
+      !subscription.stripe_subscription_id ||
+      !subscription.stripe_customer_id
+    ) {
+      throw new BillingError(
+        'O Customer Portal só está disponível para subscrições geridas pela Stripe.',
+        'SUBSCRIPTION_NOT_FOUND',
+      );
+    }
+
+    const customer = subscription.stripe_customer_id;
     let origin = process.env.NEXT_PUBLIC_APP_URL?.trim();
     if (!origin && requestUrl) {
       try {
