@@ -312,9 +312,13 @@ async function POST__unobserved(request: Request) {
       isNewYear2027CampaignActive() &&
       requestedPlan === PLANS.PRO &&
       intent.interval === 'month' &&
-      !existing &&
+      (!existing ||
+        (existing.plan === PLANS.FREE &&
+          !existing.stripe_customer_id &&
+          !existing.stripe_subscription_id &&
+          !existing.new_year_2027_campaign_id)) &&
+      !hasActivePaidSubscription &&
       !existingBillingAccount &&
-      !localSubscriptionHistory.data?.length &&
       !manualRequestHistory.data?.length &&
       !legacyCustomer.data?.length;
 
