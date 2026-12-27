@@ -310,7 +310,7 @@ export class ManualPaymentService {
         .from('subscription_requests')
         .select('id')
         .or(`user_id.eq.${userId},barbershop_id.eq.${barbershopId}`)
-        .in('status', ['PAID', 'TRIAL'])
+        .in('status', ['PAID', 'TRIAL', 'EXPIRED'])
         .limit(1),
       admin
         .from('customers')
