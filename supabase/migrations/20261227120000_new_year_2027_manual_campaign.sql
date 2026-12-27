@@ -161,7 +161,30 @@ begin
 
     if v_request.campaign_cycle = 1 then
       if v_request.request_type <> 'NEW'
-         or coalesce(v_subscription.new_year_2027_campaign_id, '') <> '' then
+         or coalesce(v_subscription.new_year_2027_campaign_id, '') <> ''
+         or coalesce(v_subscription.stripe_customer_id::text, '') <> ''
+         or coalesce(v_subscription.stripe_subscription_id::text, '') <> ''
+         or v_subscription.payment_method = 'STRIPE'
+         or exists (
+           select 1
+           from public.subscription_requests as previous_request
+           where (
+             previous_request.user_id = v_request.user_id
+             or previous_request.barbershop_id = v_request.barbershop_id
+           )
+             and previous_request.status in ('PAID', 'TRIAL')
+         )
+         or exists (
+           select 1
+           from public.customers as legacy_customer
+           where legacy_customer.user_id = v_request.user_id
+         )
+         or exists (
+           select 1
+           from public.barbershop_billing_accounts as billing_account
+           where billing_account.billing_owner_user_id = v_request.user_id
+              or billing_account.barbershop_id = v_request.barbershop_id
+         ) then
         raise exception using errcode = 'P0001', message = 'NEW_YEAR_CAMPAIGN_NOT_ELIGIBLE';
       end if;
     elsif v_request.request_type <> 'RENEWAL'
