@@ -16,6 +16,10 @@ import {
 import { verifyCheckoutIntent } from '@/lib/stripe/checkout-intent';
 import { StripePriceService } from '@/services/billing/stripe-price.service';
 import { PaymentModeService } from '@/services/billing/payment-mode.service';
+import {
+  isNewYear2027CampaignActive,
+  NEW_YEAR_2027_PRO_CAMPAIGN,
+} from '@/lib/billing/new-year-2027-campaign';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -265,6 +269,55 @@ async function POST__unobserved(request: Request) {
       ? (existing?.stripe_subscription_id ?? null)
       : null;
 
+    const database = createAdminClient();
+    const existingBillingAccount =
+      await BarbershopStripeService.getBillingAccount(tenant.barbershopId);
+    const [localSubscriptionHistory, manualRequestHistory, legacyCustomer] =
+      await Promise.all([
+        database
+          .from('subscriptions')
+          .select('id')
+          .eq('user_id', user.id)
+          .limit(1),
+        database
+          .from('subscription_requests')
+          .select('id')
+          .or(`user_id.eq.${user.id},barbershop_id.eq.${tenant.barbershopId}`)
+          .limit(1),
+        database
+          .from('customers')
+          .select('user_id')
+          .eq('user_id', user.id)
+          .limit(1),
+      ]);
+
+    if (
+      localSubscriptionHistory.error ||
+      manualRequestHistory.error ||
+      legacyCustomer.error
+    ) {
+      throw new BillingError(
+        'Não foi possível verificar o histórico da oferta para esta conta.',
+        'DB_READ_FAILED',
+      );
+    }
+
+    const hasBillingHistory =
+      Boolean(existing?.stripe_subscription_id) ||
+      Boolean(localSubscriptionHistory.data?.length) ||
+      Boolean(manualRequestHistory.data?.length) ||
+      Boolean(legacyCustomer.data?.length);
+
+    const isNewYear2027Campaign =
+      isNewYear2027CampaignActive() &&
+      requestedPlan === PLANS.PRO &&
+      intent.interval === 'month' &&
+      !existing &&
+      !existingBillingAccount &&
+      !localSubscriptionHistory.data?.length &&
+      !manualRequestHistory.data?.length &&
+      !legacyCustomer.data?.length;
+
     let customer: string;
     try {
       customer = await BarbershopStripeService.getOrCreateCustomer(user.id);
@@ -281,40 +334,35 @@ async function POST__unobserved(request: Request) {
       );
     }
 
-    const database = createAdminClient();
-    const [localSubscriptionHistory, manualRequestHistory] = await Promise.all([
-      database
-        .from('subscriptions')
-        .select('id')
-        .eq('user_id', user.id)
-        .limit(1),
-      database
-        .from('subscription_requests')
-        .select('id')
-        .eq('user_id', user.id)
-        .limit(1),
-    ]);
-
-    if (localSubscriptionHistory.error || manualRequestHistory.error) {
-      throw new BillingError(
-        'Não foi possível verificar o histórico da oferta para esta conta.',
-        'DB_READ_FAILED',
-      );
-    }
-
-    const hasBillingHistory =
-      Boolean(existing?.stripe_subscription_id) ||
-      Boolean(localSubscriptionHistory.data?.length) ||
-      Boolean(manualRequestHistory.data?.length) ||
-      (await hasStripeBillingHistory(customer));
+    const hasStripeHistory = await hasStripeBillingHistory(customer);
 
     const isNewMemberProOffer =
       requestedPlan === PLANS.PRO &&
       intent.interval === 'month' &&
-      !hasBillingHistory;
-    const promotionCodeId = isNewMemberProOffer
-      ? await resolveNewMemberPromotionCodeId()
+      !hasBillingHistory &&
+      !hasStripeHistory;
+    const campaignCoupon = isNewYear2027Campaign && !hasStripeHistory
+      ? await getStripeClient().coupons.create(
+          {
+            amount_off: 540,
+            currency: 'eur',
+            duration: 'repeating',
+            duration_in_months: 3,
+            name: 'Silentra Ano Novo 2027 — Pro',
+            metadata: {
+              app: 'silentra-for-barbers',
+              campaign_id: NEW_YEAR_2027_PRO_CAMPAIGN.id,
+              promotional_price_eur: '4.50',
+              regular_price_eur: '9.90',
+            },
+          },
+          { idempotencyKey: `new-year-2027-pro:${tenant.barbershopId}` },
+        )
       : null;
+    const promotionCodeId =
+      !campaignCoupon && isNewMemberProOffer
+        ? await resolveNewMemberPromotionCodeId()
+        : null;
 
     let appOrigin = process.env.NEXT_PUBLIC_APP_URL?.trim();
     if (!appOrigin) {
@@ -339,9 +387,11 @@ async function POST__unobserved(request: Request) {
         line_items: [{ price: priceId, quantity: 1 }],
         return_url: returnUrl,
         client_reference_id: tenant.barbershopId,
-        ...(promotionCodeId
-          ? { discounts: [{ promotion_code: promotionCodeId }] }
-          : { allow_promotion_codes: true }),
+        ...(campaignCoupon
+          ? { discounts: [{ coupon: campaignCoupon.id }] }
+          : promotionCodeId
+            ? { discounts: [{ promotion_code: promotionCodeId }] }
+            : { allow_promotion_codes: true }),
         metadata: {
           app: 'silentra-for-barbers',
           user_id: tenant.userId,
@@ -351,6 +401,7 @@ async function POST__unobserved(request: Request) {
           new_member_offer: isNewMemberProOffer
             ? NEW_MEMBER_PRO_PROMOTION_CODE
             : 'none',
+          campaign_id: campaignCoupon ? NEW_YEAR_2027_PRO_CAMPAIGN.id : 'none',
           previous_subscription_id: previousSubscriptionId ?? 'none',
           is_plan_change: previousSubscriptionId ? 'true' : 'false',
         },
@@ -362,6 +413,7 @@ async function POST__unobserved(request: Request) {
             new_member_offer: isNewMemberProOffer
               ? NEW_MEMBER_PRO_PROMOTION_CODE
               : 'none',
+            campaign_id: campaignCoupon ? NEW_YEAR_2027_PRO_CAMPAIGN.id : 'none',
             previous_subscription_id: previousSubscriptionId ?? 'none',
             is_plan_change: previousSubscriptionId ? 'true' : 'false',
           },
