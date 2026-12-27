@@ -231,6 +231,13 @@ async function POST__unobserved(request: Request) {
     // Verification 2: resolve and validate the actual Stripe Price again on
     // the server. A modified or stale signed intent can never select another
     // arbitrary Stripe price.
+    if (intent.plan !== PLANS.PRO) {
+      throw new BillingError(
+        'O plano Enterprise é contratado manualmente e não pode usar Stripe Checkout.',
+        'INVALID_PRICE',
+      );
+    }
+
     const verifiedPrice = await StripePriceService.resolveVerifiedPrice(
       intent.plan,
       intent.interval,
