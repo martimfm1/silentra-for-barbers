@@ -21,8 +21,13 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 function parsePlan(value: unknown): CheckoutPlan {
-  if (value === PLANS.PRO || value === PLANS.ENTERPRISE) return value;
-  throw new BillingError('O plano selecionado não é válido.', 'INVALID_PRICE');
+  // Stripe self-service checkout is reserved for Pro. Enterprise is always
+  // quote-based and handled through the manual billing flow.
+  if (value === PLANS.PRO) return value;
+  throw new BillingError(
+    'O plano Enterprise não está disponível no Stripe Checkout.',
+    'INVALID_PRICE',
+  );
 }
 
 function parseInterval(value: unknown): CheckoutInterval {
