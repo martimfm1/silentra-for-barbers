@@ -292,11 +292,14 @@ export class ManualPaymentService {
     }
 
     const admin = createAdminClient();
-    const [{ data: subscription, error: subscriptionError }, { data: history, error: historyError }] =
-      await Promise.all([
+    const [
+      { data: subscription, error: subscriptionError },
+      { data: history, error: historyError },
+      { data: legacyCustomer, error: legacyCustomerError },
+    ] = await Promise.all([
         admin
           .from('subscriptions')
-          .select('id, plan, status, new_year_2027_campaign_id')
+          .select('id, plan, status, stripe_customer_id, stripe_subscription_id, new_year_2027_campaign_id')
           .or(`user_id.eq.${userId},barbershop_id.eq.${barbershopId}`)
           .limit(1)
           .maybeSingle(),
@@ -306,9 +309,18 @@ export class ManualPaymentService {
           .or(`user_id.eq.${userId},barbershop_id.eq.${barbershopId}`)
           .in('status', ['PAID', 'TRIAL'])
           .limit(1),
+        admin
+          .from('customers')
+          .select('user_id')
+          .eq('user_id', userId)
+          .limit(1),
       ]);
 
-    if (subscriptionError || historyError) {
+    if (
+      subscriptionError ||
+      historyError ||
+      legacyCustomerError
+    ) {
       throw new BillingError(
         'Não foi possível validar a elegibilidade para a campanha de Ano Novo.',
         'DB_READ_FAILED',
@@ -323,7 +335,10 @@ export class ManualPaymentService {
     if (
       hasActivePaidSubscription ||
       subscription?.new_year_2027_campaign_id ||
-      history?.length
+      subscription?.stripe_customer_id ||
+      subscription?.stripe_subscription_id ||
+      history?.length ||
+      legacyCustomer?.length
     ) {
       return null;
     }
