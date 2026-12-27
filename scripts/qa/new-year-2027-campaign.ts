@@ -96,8 +96,10 @@ assert.ok(
   pricesApi.includes('campaignActive') &&
     pricingSection.includes('campaignPriceActive') &&
     pricingSection.includes('originalPrice=') &&
-    pricingSection.includes('priceNote='),
-  'The public Pro pricing card must advertise the campaign only while it is active.',
+    pricingSection.includes('priceNote=') &&
+    pricingSection.includes('Cobrança automática pela Stripe.') &&
+    pricingSection.includes('Renovação manual.'),
+  'The public Pro pricing card must advertise the campaign and distinguish automatic Stripe billing from manual renewal.',
 );
 assert.ok(
   stripeCheckout.includes('new-year-2027-pro') &&
