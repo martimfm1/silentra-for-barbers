@@ -55,14 +55,33 @@ async function GET__unobserved() {
     }
 
     const prices = await StripePriceService.getAvailablePrices();
+    const campaignActive =
+      isNewYear2027CampaignActive() &&
+      prices.some(
+        (price) =>
+          price.plan === 'pro' &&
+          price.interval === 'month' &&
+          price.unitAmount ===
+            Math.round(NEW_YEAR_2027_PRO_CAMPAIGN.regularMonthlyPrice * 100),
+      );
     return NextResponse.json(
-      { mode: paymentMode, data: prices },
+      {
+        mode: paymentMode,
+        campaign: {
+          active: campaignActive,
+          promotionalPrice: Math.round(
+            NEW_YEAR_2027_PRO_CAMPAIGN.promotionalMonthlyPrice * 100,
+          ),
+          regularPrice: Math.round(
+            NEW_YEAR_2027_PRO_CAMPAIGN.regularMonthlyPrice * 100,
+          ),
+          promotionalCycles: NEW_YEAR_2027_PRO_CAMPAIGN.promotionalCycles,
+        },
+        data: prices,
+      },
       {
         status: 200,
-        headers: {
-          'Cache-Control':
-            'public, max-age=0, s-maxage=60, stale-while-revalidate=120',
-        },
+        headers: { 'Cache-Control': 'no-store' },
       },
     );
   } catch (error) {
