@@ -114,9 +114,14 @@ async function POST__unobserved(request: Request) {
     const useExistingStripeFlow =
       hasActivePaid && existingPaymentMethod === 'STRIPE';
 
-    const useManualFlow = hasActivePaid
-      ? existingPaymentMethod === 'MANUAL'
-      : mode === 'MANUAL';
+    // Enterprise is quote-based and always handled by Silentra manually,
+    // regardless of the global payment mode. Existing paid subscriptions
+    // otherwise keep the payment method they were created with.
+    const useManualFlow =
+      plan === PLANS.ENTERPRISE ||
+      (hasActivePaid
+        ? existingPaymentMethod === 'MANUAL'
+        : mode === 'MANUAL');
 
     if (useManualFlow) {
       // Manual billing always goes through the dedicated customer-information
