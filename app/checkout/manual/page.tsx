@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { verifyCheckoutIntent } from '@/lib/stripe/checkout-intent';
 import { PaymentModeService } from '@/services/billing/payment-mode.service';
 import { ManualCheckout } from '@/components/billing/manual-checkout';
@@ -65,7 +66,7 @@ export default async function ManualCheckoutPage({
 
   const configuredPrice = getManualPrice(intent.plan, intent.interval);
   if (!configuredPrice) redirect('/plans?error=price_unavailable');
-  const { data: profile } = await supabase
+  const { data: profile } = await createAdminClient()
     .from('users')
     .select('barbershop_id')
     .eq('id', user.id)
