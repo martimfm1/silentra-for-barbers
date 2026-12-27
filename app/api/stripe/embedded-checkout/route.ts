@@ -312,6 +312,7 @@ async function POST__unobserved(request: Request) {
       isNewYear2027CampaignActive() &&
       requestedPlan === PLANS.PRO &&
       intent.interval === 'month' &&
+      verifiedPrice.unit_amount === 990 &&
       (!existing ||
         (existing.plan === PLANS.FREE &&
           !existing.stripe_customer_id &&
