@@ -10,6 +10,7 @@ const embeddedCheckout = read('app/api/stripe/embedded-checkout/route.ts');
 const webhook = read('app/api/stripe/webhook/route.ts');
 const portal = read('services/billing/barbershop-stripe.service.ts');
 const prices = read('services/billing/stripe-price.service.ts');
+const stripeServer = read('lib/stripe/server.ts');
 const billingHub = read('components/billing/BillingHub.tsx');
 
 assert.match(paymentModeRoute, /requirePlatformAdmin\(\)/);
@@ -34,6 +35,12 @@ assert.match(prices, /!price\.active/);
 assert.match(prices, /price\.type !== 'recurring'/);
 assert.match(prices, /price\.currency\.toLowerCase\(\) !== 'eur'/);
 assert.match(prices, /mappedPlan !== plan/);
+
+assert.match(stripeServer, /VERCEL_ENV/);
+assert.match(stripeServer, /vercelEnvironment === 'preview' && isLiveSecret/);
+assert.match(stripeServer, /vercelEnvironment === 'production' && isTestSecret/);
+assert.match(stripeServer, /publishableIsLive/);
+assert.match(stripeServer, /publishableIsTest/);
 
 assert.match(webhook, /constructEvent\(/);
 assert.match(webhook, /claim_stripe_webhook_event/);
