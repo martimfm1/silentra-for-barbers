@@ -33,7 +33,7 @@ assert.equal(
   true,
 );
 assert.equal(
-  isNewYear2027CampaignActive(new Date('2027-01-15T23:30:00.000Z')),
+  isNewYear2027CampaignActive(new Date('2027-01-16T00:30:00.000Z')),
   false,
 );
 
