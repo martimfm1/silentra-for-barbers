@@ -770,6 +770,8 @@ export class ManualPaymentService {
       originalPrice: requestRow.original_price,
       discountAmount: requestRow.discount_amount,
       promotionCode: requestRow.promotion_code,
+      campaignId: requestRow.campaign_id,
+      campaignCycle: requestRow.campaign_cycle,
       currency: requestRow.currency,
       requestId: requestRow.id,
       requestType: requestRow.request_type,
