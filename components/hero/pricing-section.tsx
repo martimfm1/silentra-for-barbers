@@ -364,8 +364,8 @@ export function PricingSection({
             priceNote={
               campaignPriceActive && campaign
                 ? english
-                  ? `For eligible new subscriptions (1–15 January): first ${campaign.promotionalCycles} months, then ${formatMoney(campaign.regularPrice)}/month. Manual renewal only.`
-                  : `Para novas subscrições elegíveis (1–15 de janeiro): primeiros ${campaign.promotionalCycles} meses; depois ${formatMoney(campaign.regularPrice)}/mês. Renovação manual.`
+                  ? `For eligible new subscriptions (1–15 January 2027): first ${campaign.promotionalCycles} months, then ${formatMoney(campaign.regularPrice)}/month. Manual renewal only.`
+                  : `Para novas subscrições elegíveis (1–15 de janeiro de 2027): primeiros ${campaign.promotionalCycles} meses; depois ${formatMoney(campaign.regularPrice)}/mês. Renovação manual.`
                 : undefined
             }
             description={displayDescription('pro', descriptions.pro)}
