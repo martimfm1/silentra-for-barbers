@@ -184,9 +184,7 @@ export function PricingSection({
   }, [retryKey]);
 
   const campaignPriceActive =
-    paymentMode === 'MANUAL' &&
-    billingInterval === 'month' &&
-    campaign?.active === true;
+    billingInterval === 'month' && campaign?.active === true;
   const formatMoney = (amount: number) =>
     new Intl.NumberFormat(english ? 'en-GB' : 'pt-PT', {
       style: 'currency',
