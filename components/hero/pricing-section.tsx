@@ -22,6 +22,12 @@ type BillingPrice = {
   unitAmount?: number;
   currency?: string;
 };
+type CampaignPrice = {
+  active: boolean;
+  promotionalPrice: number;
+  regularPrice: number;
+  promotionalCycles: number;
+};
 type PublicPlanOffer = {
   id: string;
   slug: string;
@@ -120,6 +126,7 @@ export function PricingSection({
   const [prices, setPrices] = useState<BillingPrice[]>([]);
   const [catalogOffers, setCatalogOffers] = useState<PublicPlanOffer[]>([]);
   const [paymentMode, setPaymentMode] = useState<'MANUAL' | 'STRIPE'>('MANUAL');
+  const [campaign, setCampaign] = useState<CampaignPrice | null>(null);
   const [billingInterval, setBillingInterval] = useState<'month' | 'year'>(
     'month',
   );
@@ -144,6 +151,7 @@ export function PricingSection({
         const body = (await response.json().catch(() => ({}))) as {
           data?: BillingPrice[];
           mode?: 'MANUAL' | 'STRIPE';
+          campaign?: CampaignPrice;
         };
         const catalogBody = (await catalogResponse.json().catch(() => ({}))) as {
           offers?: PublicPlanOffer[];
@@ -154,6 +162,7 @@ export function PricingSection({
         if (!cancelled) {
           setPrices(body.data);
           setPaymentMode(body.mode === 'STRIPE' ? 'STRIPE' : 'MANUAL');
+          setCampaign(body.campaign ?? null);
           setCatalogOffers(catalogResponse.ok && Array.isArray(catalogBody.offers) ? catalogBody.offers : []);
         }
       } catch (error) {
@@ -174,7 +183,22 @@ export function PricingSection({
     };
   }, [retryKey]);
 
+  const campaignPriceActive =
+    paymentMode === 'MANUAL' &&
+    billingInterval === 'month' &&
+    campaign?.active === true;
+  const formatMoney = (amount: number) =>
+    new Intl.NumberFormat(english ? 'en-GB' : 'pt-PT', {
+      style: 'currency',
+      currency: 'EUR',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(amount / 100);
   const formatPrice = () => {
+    if (campaignPriceActive && campaign) {
+      return formatMoney(campaign.promotionalPrice);
+    }
+
     const amount = prices.find(
       (price) => price.plan === 'pro' && price.interval === billingInterval,
     )?.unitAmount;
@@ -183,12 +207,7 @@ export function PricingSection({
       return english ? '€9.90' : '9,90 €';
     }
 
-    return new Intl.NumberFormat(english ? 'en-GB' : 'pt-PT', {
-      style: 'currency',
-      currency: 'EUR',
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(amount / 100);
+    return formatMoney(amount);
   };
 
   const annualAvailable = prices.some(
@@ -337,6 +356,18 @@ export function PricingSection({
             tier="pro"
             title={displayName('pro', 'Barbers Pro')}
             price={formatPrice()}
+            originalPrice={
+              campaignPriceActive && campaign
+                ? formatMoney(campaign.regularPrice)
+                : undefined
+            }
+            priceNote={
+              campaignPriceActive && campaign
+                ? english
+                  ? `First ${campaign.promotionalCycles} months, then ${formatMoney(campaign.regularPrice)}/month. Manual renewal only.`
+                  : `Primeiros ${campaign.promotionalCycles} meses; depois ${formatMoney(campaign.regularPrice)}/mês. Renovação manual.`
+                : undefined
+            }
             description={displayDescription('pro', descriptions.pro)}
             features={featureList('pro')}
             popular
