@@ -172,6 +172,8 @@ const checks = [
   [
     'Enterprise always uses manual billing even when the global mode is Stripe',
     subscribe.includes('plan === PLANS.ENTERPRISE') &&
+      subscribe.includes("existingPaymentMethod === 'STRIPE'") &&
+      subscribe.includes('coordenar o fim da subscrição Stripe') &&
       checkoutPage.includes("intent.plan === 'enterprise'") &&
       manualCheckoutPage.includes("mode !== 'MANUAL' && intent.plan !== 'enterprise'") &&
       manualCheckoutRoute.includes("mode !== 'MANUAL' && plan !== PLANS.ENTERPRISE"),
