@@ -250,6 +250,48 @@ async function processPaidSubscriptionInvoice(
     Math.floor(Date.now() / 1000);
   const occurredAt = new Date(paidAt * 1000).toISOString();
 
+  // Keep the campaign entitlement in sync with actually paid Stripe invoices.
+  // Stripe's own repeating coupon stops after three billing cycles; this
+  // counter is an auditable mirror and is recomputed from invoices to remain
+  // idempotent when webhook deliveries are retried.
+  if (
+    subscription.metadata.campaign_id === 'new-year-2027-pro' &&
+    subscription.metadata.barbershop_id
+  ) {
+    const paidInvoices = await getStripeClient().invoices.list({
+      subscription: subscriptionId,
+      status: 'paid',
+      limit: 100,
+    });
+    const paidCampaignCycles = Math.min(
+      3,
+      paidInvoices.data.filter(
+        (paidInvoice) =>
+          (paidInvoice.amount_paid ?? 0) > 0 &&
+          ['subscription_create', 'subscription_cycle'].includes(
+            String(paidInvoice.billing_reason ?? ''),
+          ),
+      ).length,
+    );
+    if (paidCampaignCycles > 0) {
+      const { error: campaignUpdateError } = await createAdminClient()
+        .from('subscriptions')
+        .update({
+          new_year_2027_campaign_id: 'new-year-2027-pro',
+          new_year_2027_promotional_cycles_paid: paidCampaignCycles,
+        })
+        .eq('barbershop_id', subscription.metadata.barbershop_id)
+        .eq('stripe_subscription_id', subscriptionId)
+        .eq('payment_method', 'STRIPE');
+      if (campaignUpdateError) {
+        throw new BillingError(
+          'Could not persist Stripe campaign payment progress.',
+          'DB_WRITE_FAILED',
+        );
+      }
+    }
+  }
+
   // Enterprise contract revenue is recorded in its own immutable invoice/payment ledger.
   // Existing plan subscriptions continue to feed Growth Intelligence.
   await recordGrowthStripeEvent({
