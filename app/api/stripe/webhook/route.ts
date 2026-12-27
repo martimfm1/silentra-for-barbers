@@ -258,6 +258,23 @@ async function processPaidSubscriptionInvoice(
     subscription.metadata.campaign_id === 'new-year-2027-pro' &&
     subscription.metadata.barbershop_id
   ) {
+    const campaignMapping = await hydrateBillingMappingFromMetadata(
+      subscription.metadata,
+    );
+    if (!campaignMapping) {
+      throw new BillingError(
+        'Could not resolve the Stripe campaign subscription owner.',
+        'WEBHOOK_PROCESSING_FAILED',
+      );
+    }
+    // Ensure the local subscription exists even if Stripe delivers invoice.paid
+    // before checkout.session.completed or subscription.created.
+    await BarbershopStripeService.syncFromStripe(
+      campaignMapping.barbershopId,
+      campaignMapping.ownerUserId,
+      subscription,
+    );
+
     const paidInvoices = await getStripeClient().invoices.list({
       subscription: subscriptionId,
       status: 'paid',
