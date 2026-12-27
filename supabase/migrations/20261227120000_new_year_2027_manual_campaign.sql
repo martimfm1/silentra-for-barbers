@@ -10,7 +10,8 @@ alter table public.subscriptions
   check (
     (new_year_2027_campaign_id is null and new_year_2027_promotional_cycles_paid = 0)
     or (
-      new_year_2027_campaign_id = 'new-year-2027-pro'
+      new_year_2027_campaign_id is not null
+      and new_year_2027_campaign_id = 'new-year-2027-pro'
       and new_year_2027_promotional_cycles_paid between 1 and 3
     )
   );
@@ -26,7 +27,8 @@ alter table public.subscription_requests
   check (
     (campaign_id is null and campaign_cycle is null)
     or (
-      campaign_id = 'new-year-2027-pro'
+      campaign_id is not null
+      and campaign_id = 'new-year-2027-pro'
       and campaign_cycle is not null
       and campaign_cycle between 1 and 3
     )
