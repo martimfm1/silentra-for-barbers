@@ -85,10 +85,11 @@ jobs:
           pnpm qa:deps
           pnpm qa:e2e-safety
 
-      - name: Core product and Admin regression checks
+      - name: Core product, billing and Admin regression checks
         run: |
           pnpm qa:plans
           pnpm qa:product
+          pnpm qa:manual-payments
           pnpm qa:silentra-admin-workflows
 
       - name: Start production server
