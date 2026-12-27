@@ -364,8 +364,8 @@ export function PricingSection({
             priceNote={
               campaignPriceActive && campaign
                 ? english
-                  ? `First ${campaign.promotionalCycles} months, then ${formatMoney(campaign.regularPrice)}/month. Manual renewal only.`
-                  : `Primeiros ${campaign.promotionalCycles} meses; depois ${formatMoney(campaign.regularPrice)}/mês. Renovação manual.`
+                  ? `For eligible new subscriptions: first ${campaign.promotionalCycles} months, then ${formatMoney(campaign.regularPrice)}/month. Manual renewal only.`
+                  : `Para novas subscrições elegíveis: primeiros ${campaign.promotionalCycles} meses; depois ${formatMoney(campaign.regularPrice)}/mês. Renovação manual.`
                 : undefined
             }
             description={displayDescription('pro', descriptions.pro)}
