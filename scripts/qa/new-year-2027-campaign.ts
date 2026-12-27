@@ -48,6 +48,8 @@ const checkoutPage = read('app/checkout/manual/page.tsx');
 const checkoutUi = read('components/billing/manual-checkout.tsx');
 const pricingSection = read('components/hero/pricing-section.tsx');
 const pricesApi = read('app/api/stripe/prices/route.ts');
+const stripeCheckout = read('app/api/stripe/embedded-checkout/route.ts');
+const stripeWebhook = read('app/api/stripe/webhook/route.ts');
 const migration = read(
   'supabase/migrations/20261227120000_new_year_2027_manual_campaign.sql',
 );
@@ -96,6 +98,26 @@ assert.ok(
     pricingSection.includes('originalPrice=') &&
     pricingSection.includes('priceNote='),
   'The public Pro pricing card must advertise the campaign only while it is active.',
+);
+assert.ok(
+  stripeCheckout.includes('new-year-2027-pro') &&
+    stripeCheckout.includes('duration: \'repeating\'') &&
+    stripeCheckout.includes('duration_in_months: 3') &&
+    stripeCheckout.includes('amount_off: 540') &&
+    stripeCheckout.includes('verifiedPrice.unit_amount === 990'),
+  'Stripe checkout must apply the €5.40 recurring discount for exactly three months only to eligible €9.90 Pro monthly subscriptions.',
+);
+assert.ok(
+  stripeCheckout.includes('existingBillingAccount') &&
+    stripeCheckout.includes(".from('customers')") &&
+    stripeCheckout.includes(".in('status', ['PAID', 'TRIAL'])"),
+  'Stripe campaign eligibility must reject existing billing accounts and previous paid/trial history.',
+);
+assert.ok(
+  stripeWebhook.includes('paidInvoices.data.filter') &&
+    stripeWebhook.includes('new_year_2027_promotional_cycles_paid') &&
+    stripeWebhook.includes(".eq('stripe_subscription_id', subscriptionId)"),
+  'Stripe webhook must mirror paid campaign cycles idempotently from actual paid invoices.',
 );
 assert.ok(
   migration.includes('new_year_2027_promotional_cycles_paid') &&
