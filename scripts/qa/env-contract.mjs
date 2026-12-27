@@ -16,9 +16,6 @@ const requiredVariables = [
   'STRIPE_WEBHOOK_SECRET',
   'NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY',
   'STRIPE_PRICE_PRO_MONTHLY',
-  'STRIPE_PRICE_PRO_YEARLY',
-  'STRIPE_PRICE_ENTERPRISE_MONTHLY',
-  'STRIPE_PRICE_ENTERPRISE_YEARLY',
   'BREVO_API_KEY',
   'RATE_LIMIT_SECRET',
   'LOYALTY_REDEMPTION_SECRET',
@@ -28,6 +25,16 @@ for (const name of requiredVariables) {
   assert.ok(
     envCheck.includes(`'${name}'`),
     `Production env validation must keep requiring ${name}.`,
+  );
+}
+for (const optionalPrice of [
+  'STRIPE_PRICE_PRO_YEARLY',
+  'STRIPE_PRICE_ENTERPRISE_MONTHLY',
+  'STRIPE_PRICE_ENTERPRISE_YEARLY',
+]) {
+  assert.ok(
+    !envCheck.includes(`'${optionalPrice}'`),
+    `${optionalPrice} must remain optional because Enterprise is manual and yearly Pro is not yet configured.`,
   );
 }
 assert.match(envCheck, /configuredAppUrl[\s\S]*NEXT_PUBLIC_SITE_URL/);
