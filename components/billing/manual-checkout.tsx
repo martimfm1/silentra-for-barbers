@@ -132,11 +132,13 @@ export function ManualCheckout({
   plan,
   interval,
   initialPricing,
+  campaignOffer = false,
 }: {
   checkoutToken: string;
   plan: Plan;
   interval: 'month' | 'year';
   initialPricing: ManualPricingQuote;
+  campaignOffer?: boolean;
 }) {
   const router = useRouter();
   const { locale } = useLanguage();
@@ -365,6 +367,18 @@ export function ManualCheckout({
                 </div>
               </div>
             </div>
+            {campaignOffer && !appliedPromotionCode ? (
+              <div className="mt-3 rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.06] p-4">
+                <p className="text-xs font-semibold text-emerald-200">
+                  {english ? 'New Year 2027 offer' : 'Campanha Ano Novo 2027'}
+                </p>
+                <p className="mt-1 text-xs leading-5 text-zinc-300">
+                  {english
+                    ? '€4.50/month for the first 3 paid months. Then €9.90/month. No automatic charge: each renewal is confirmed manually.'
+                    : '4,50 €/mês nos primeiros 3 meses pagos. Depois, 9,90 €/mês. Sem cobranças automáticas: cada renovação é confirmada manualmente.'}
+                </p>
+              </div>
+            ) : null}
             {interval === 'year' ? (
               <p className="mt-2 rounded-xl border border-white/8 bg-[#151515] px-3.5 py-3 text-xs leading-5 text-zinc-400">
                 {english
