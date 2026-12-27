@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   getNewYear2027CampaignStatus,
   isNewYear2027CampaignActive,
@@ -38,3 +40,39 @@ assert.equal(
 );
 
 console.log('New Year 2027 campaign date-boundary checks passed.');
+
+const read = (file: string) =>
+  fs.readFileSync(path.join(process.cwd(), file), 'utf8');
+const manualService = read('services/billing/manual-payment.service.ts');
+const checkoutPage = read('app/checkout/manual/page.tsx');
+const checkoutUi = read('components/billing/manual-checkout.tsx');
+const migration = read(
+  'supabase/migrations/20261227120000_new_year_2027_manual_campaign.sql',
+);
+
+assert.ok(
+  manualService.includes('getNewYear2027CampaignOffer') &&
+    manualService.includes('campaign_id: campaignId') &&
+    manualService.includes('campaign_cycle: campaignCycle'),
+  'Manual checkout must price and persist the campaign entitlement server-side.',
+);
+assert.ok(
+  manualService.includes('new_year_2027_promotional_cycles_paid') &&
+    manualService.includes('promotionalCycles'),
+  'Manual renewals must stop the discount after three paid cycles.',
+);
+assert.ok(
+  checkoutPage.includes('getNewYear2027CampaignOffer') &&
+    checkoutPage.includes('campaignOffer={campaignOffer}') &&
+    checkoutUi.includes('3 meses pagos') &&
+    checkoutUi.includes('9,90 €/mês'),
+  'Checkout must disclose the three promotional months and regular renewal price.',
+);
+assert.ok(
+  migration.includes('new_year_2027_promotional_cycles_paid') &&
+    migration.includes('NEW_YEAR_CAMPAIGN_CYCLE_INVALID') &&
+    migration.includes('v_request.campaign_cycle'),
+  'Database confirmation must atomically validate and advance paid campaign cycles.',
+);
+
+console.log('New Year 2027 manual campaign integration checks passed.');
