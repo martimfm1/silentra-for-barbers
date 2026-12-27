@@ -65,6 +65,9 @@ const brevo = read('lib/email/brevo.ts');
 const manualPricing = read('lib/billing/manual-pricing.ts');
 const subscribeRoute = read('app/api/billing/subscribe/route.ts');
 const manualCheckoutRoute = read('app/api/billing/manual-checkout/route.ts');
+const manualCheckoutPage = read('app/checkout/manual/page.tsx');
+const checkoutPage = read('app/checkout/page.tsx');
+const stripeCheckoutIntent = read('app/api/stripe/checkout-intent/route.ts');
 const manualCheckoutUi = read('components/billing/manual-checkout.tsx');
 const pricingSection = read('components/hero/pricing-section.tsx');
 const billingSummary = read('app/api/stripe/billing-summary/route.ts');
@@ -165,6 +168,18 @@ const checks = [
         !subscribe.slice(start, end).includes('getStripeClient')
       );
     })(),
+  ],
+  [
+    'Enterprise always uses manual billing even when the global mode is Stripe',
+    subscribe.includes('plan === PLANS.ENTERPRISE') &&
+      checkoutPage.includes("intent.plan === 'enterprise'") &&
+      manualCheckoutPage.includes("mode !== 'MANUAL' && intent.plan !== 'enterprise'") &&
+      manualCheckoutRoute.includes("mode !== 'MANUAL' && plan !== PLANS.ENTERPRISE"),
+  ],
+  [
+    'Stripe self-service checkout only accepts the Pro plan',
+    stripeCheckoutIntent.includes('if (value === PLANS.PRO) return value') &&
+      embedded.includes('if (intent.plan !== PLANS.PRO)'),
   ],
   [
     'Stripe checkout is server blocked in manual mode',
