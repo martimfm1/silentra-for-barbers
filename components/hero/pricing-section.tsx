@@ -370,7 +370,9 @@ export function PricingSection({
             features={featureList('pro')}
             popular
             trialDays={
-              paymentMode === 'STRIPE' && billingInterval === 'month'
+              paymentMode === 'STRIPE' &&
+              billingInterval === 'month' &&
+              !campaignPriceActive
                 ? 30
                 : undefined
             }
