@@ -281,6 +281,7 @@ export function adminPaymentRequestEmail(context: BillingEmailContext) {
     ['Plano', planLabel(context.plan)],
     ['Período', intervalLabel(context.billingInterval)],
     ...promotionDetails,
+    ...campaignDetails,
     ['Total a cobrar', money(context.price, context.currency)],
     ['Referência', reference(context.requestId)],
     ['Criado em', dateTime(context.createdAt)],
@@ -321,6 +322,15 @@ export function customerPaymentLinkEmail(context: BillingEmailContext) {
           [
             'Desconto',
             `−${money(context.discountAmount ?? 0, context.currency)}`,
+          ],
+        ]
+      : [];
+  const campaignDetails: Array<[string, string]> =
+    context.campaignId === 'new-year-2027-pro' && context.campaignCycle
+      ? [
+          [
+            'Campanha Ano Novo 2027',
+            `Ciclo ${context.campaignCycle} de 3 · depois 9,90 €/mês`,
           ],
         ]
       : [];
