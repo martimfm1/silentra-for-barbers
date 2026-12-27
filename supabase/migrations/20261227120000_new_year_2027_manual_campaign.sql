@@ -100,31 +100,6 @@ begin
     raise exception using errcode = 'P0001', message = 'PAYMENT_LINK_NOT_SENT';
   end if;
 
-  -- The New Year offer is stored on the request and only advances after a
-  -- successful manual payment confirmation. This keeps the three-cycle grant
-  -- atomic and prevents clients from choosing their own campaign price.
-  if v_request.campaign_id is not null then
-    if v_request.campaign_id <> 'new-year-2027-pro'
-       or v_request.plan <> 'pro'
-       or v_request.billing_interval <> 'month'
-       or v_request.price <> 4.50
-       or v_request.original_price <> 9.90
-       or v_request.discount_amount <> 5.40
-       or v_request.campaign_cycle not between 1 and 3 then
-      raise exception using errcode = 'P0001', message = 'NEW_YEAR_CAMPAIGN_REQUEST_INVALID';
-    end if;
-
-    if v_request.campaign_cycle = 1 then
-      if v_request.request_type <> 'NEW'
-         or coalesce(v_subscription.new_year_2027_campaign_id, '') <> '' then
-        raise exception using errcode = 'P0001', message = 'NEW_YEAR_CAMPAIGN_NOT_ELIGIBLE';
-      end if;
-    elsif v_request.request_type <> 'RENEWAL'
-       or v_subscription.new_year_2027_campaign_id <> v_request.campaign_id
-       or v_subscription.new_year_2027_promotional_cycles_paid <> v_request.campaign_cycle - 1 then
-      raise exception using errcode = 'P0001', message = 'NEW_YEAR_CAMPAIGN_CYCLE_INVALID';
-    end if;
-  end if;
 
   perform pg_catalog.pg_advisory_xact_lock(
     pg_catalog.hashtextextended(v_request.barbershop_id::text, 0)
@@ -159,6 +134,34 @@ begin
       raise exception using errcode = '23505', message = 'USER_SUBSCRIPTION_TENANT_CONFLICT';
     end if;
   end if;
+
+  -- The New Year offer is stored on the request and only advances after a
+  -- successful manual payment confirmation. This keeps the three-cycle grant
+  -- atomic and prevents clients from choosing their own campaign price.
+  if v_request.campaign_id is not null then
+    if v_request.campaign_id <> 'new-year-2027-pro'
+       or v_request.plan <> 'pro'
+       or v_request.billing_interval <> 'month'
+       or v_request.price <> 4.50
+       or v_request.original_price <> 9.90
+       or v_request.discount_amount <> 5.40
+       or v_request.campaign_cycle is null
+       or v_request.campaign_cycle not between 1 and 3 then
+      raise exception using errcode = 'P0001', message = 'NEW_YEAR_CAMPAIGN_REQUEST_INVALID';
+    end if;
+
+    if v_request.campaign_cycle = 1 then
+      if v_request.request_type <> 'NEW'
+         or coalesce(v_subscription.new_year_2027_campaign_id, '') <> '' then
+        raise exception using errcode = 'P0001', message = 'NEW_YEAR_CAMPAIGN_NOT_ELIGIBLE';
+      end if;
+    elsif v_request.request_type <> 'RENEWAL'
+       or v_subscription.new_year_2027_campaign_id <> v_request.campaign_id
+       or v_subscription.new_year_2027_promotional_cycles_paid <> v_request.campaign_cycle - 1 then
+      raise exception using errcode = 'P0001', message = 'NEW_YEAR_CAMPAIGN_CYCLE_INVALID';
+    end if;
+  end if;
+
 
   if v_request.request_type = 'NEW'
      and v_subscription.id is not null
