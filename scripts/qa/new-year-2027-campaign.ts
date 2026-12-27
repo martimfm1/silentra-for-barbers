@@ -112,7 +112,8 @@ assert.ok(
 assert.ok(
   stripeCheckout.includes('existingBillingAccount') &&
     stripeCheckout.includes(".from('customers')") &&
-    stripeCheckout.includes(".from('subscription_requests')"),
+    stripeCheckout.includes(".from('subscription_requests')") &&
+    stripeCheckout.includes(".in('status', ['PAID', 'TRIAL', 'EXPIRED'])"),
   'Stripe campaign eligibility must reject existing billing accounts and previous paid/trial history.',
 );
 assert.ok(
