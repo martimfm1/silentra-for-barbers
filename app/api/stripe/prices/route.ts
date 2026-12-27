@@ -47,8 +47,8 @@ async function GET__unobserved() {
         {
           status: 200,
           headers: {
-            'Cache-Control':
-              'public, max-age=0, s-maxage=60, stale-while-revalidate=120',
+            // Campaign eligibility is time-bound; do not serve stale offer state.
+            'Cache-Control': 'no-store',
           },
         },
       );
