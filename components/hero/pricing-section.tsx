@@ -15,7 +15,7 @@ import {
   type PricingDestination,
 } from '@/components/billing/PricingCard';
 import { useLanguage } from '@/context/LanguageContext';
-import { NEW_YEAR_2027_PRO_CAMPAIGN } from '@/lib/billing/new-year-2027-campaign';
+import { getNewYear2027CampaignStatus, NEW_YEAR_2027_PRO_CAMPAIGN } from '@/lib/billing/new-year-2027-campaign';
 
 type BillingPrice = {
   plan: 'pro' | 'enterprise' | null;
@@ -184,6 +184,7 @@ export function PricingSection({
     };
   }, [retryKey]);
 
+  const campaignVisible = getNewYear2027CampaignStatus() !== 'ended';
   const campaignPriceActive =
     paymentMode === 'MANUAL' &&
     billingInterval === 'month' &&
@@ -305,7 +306,7 @@ export function PricingSection({
         </div>
       ) : null}
 
-      {campaignPriceActive ? (
+      {campaignVisible ? (
         <div className="rounded-3xl border border-emerald-400/20 bg-emerald-400/[0.045] p-5 sm:p-7">
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-300">
             {english ? 'New Year 2027 · Limited offer' : 'Ano Novo 2027 · Oferta limitada'}
@@ -318,8 +319,8 @@ export function PricingSection({
           </p>
           <p className="mt-3 text-xs leading-5 text-zinc-400">
             {english
-              ? 'Join from 1 to 15 January 2027. Save €16.20 across the first three paid months. Renewals are confirmed manually.'
-              : 'Adere de 1 a 15 de janeiro de 2027. Poupa 16,20 € nos primeiros três meses pagos. As renovações são confirmadas manualmente.'}
+              ? 'Join from 1 to 15 January 2027. Pay €4.50/month for the first three confirmed payments, then €9.90/month. All campaign payments and renewals are handled manually.'
+              : 'Adere de 1 a 15 de janeiro de 2027. Paga 4,50 €/mês nos primeiros três pagamentos confirmados e depois 9,90 €/mês. Todos os pagamentos e renovações da campanha são tratados manualmente.'}
           </p>
         </div>
       ) : null}
