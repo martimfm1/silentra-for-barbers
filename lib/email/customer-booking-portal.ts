@@ -42,6 +42,8 @@ export async function sendCustomerPortalCodeEmail(email: string, code: string) {
     to: email,
     subject: 'Código para aceder às tuas marcações — Silentra',
     htmlContent,
+    templateId: 'customer-portal-code',
+    templateVariables: { ACCESS_CODE: code },
     senderPurpose: 'security',
     senderName: 'Silentra',
   });
