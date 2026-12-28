@@ -10,7 +10,6 @@ import {
 import { normalizeText } from '@/lib/validation';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
-import { verifyHCaptchaToken } from '@/lib/security/hcaptcha';
 import {
   isStrongPassword,
   PASSWORD_POLICY_MESSAGE,
@@ -85,9 +84,9 @@ async function POST__unobserved(request: Request) {
       );
     }
 
-    const captchaFailure = await verifyHCaptchaToken(body.captchaToken);
-    if (captchaFailure) return captchaFailure;
-
+    // hCaptcha tokens are single-use. Supabase Auth validates this token
+    // itself through options.captchaToken below; do not pre-verify it here.
+    
     // Enforce the same password policy before forwarding credentials to Auth.
     if (!isStrongPassword(password)) {
       return NextResponse.json(
