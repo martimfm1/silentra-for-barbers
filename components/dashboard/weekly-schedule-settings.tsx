@@ -162,6 +162,7 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const autosaveAttemptRef = useRef<string | null>(null);
+  const autosaveSaveRef = useRef<() => Promise<void>>(async () => {});
   const [barbers, setBarbers] = useState<BarberOption[]>([]);
   const [selectedProfessionalId, setSelectedProfessionalId] = useState('shop');
   const [shopSchedule, setShopSchedule] = useState<WeeklySchedule>(() =>
@@ -345,6 +346,8 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
     }
   }
 
+  autosaveSaveRef.current = save;
+
   const autosaveSnapshot = JSON.stringify({
     selectedProfessionalId,
     draft,
@@ -357,7 +360,7 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
 
     const timeout = window.setTimeout(() => {
       autosaveAttemptRef.current = autosaveSnapshot;
-      void save();
+      void autosaveSaveRef.current();
     }, 700);
 
     return () => window.clearTimeout(timeout);
