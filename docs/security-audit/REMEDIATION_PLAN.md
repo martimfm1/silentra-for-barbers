@@ -115,3 +115,7 @@ A auditoria só pode ser encerrada quando:
 - **F-007:** investigar 521/522 do proxy de manutenção; validar fallback e resiliência do middleware. Sem alteração em produção sem autorização.
 - **Storage:** validar em ambiente isolado operações upload/download/list/delete para cada bucket e tenant. Confirmar que fotos de referência privadas nunca geram URLs públicas e que signed URLs expiram; confirmar política de retenção e remoção após revogação de consentimento.
 - **Auth/MFA:** recolher configuração global do Auth (TOTP/WebAuthn, AAL, leaked password protection, rate limits, confirmation settings) e validar refresh/revoke/logout. As policies MFA existentes não substituem a auditoria da configuração global.
+
+### F-007 — resiliência do lookup de manutenção
+
+Rever a fronteira de erro entre `proxy.ts`, `lib/internal/platform-maintenance.ts` e `app/page.tsx`. A proposta de correção de código deverá garantir que uma indisponibilidade temporária da tabela/endpoint de manutenção não derruba a homepage quando o estado de manutenção não pode ser consultado. Testar com falha simulada de rede/522, sem usar produção. A alteração de código ainda não foi autorizada nesta execução.
