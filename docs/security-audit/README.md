@@ -1,0 +1,49 @@
+# Auditoria de Segurança — Silentra for Barbers
+
+**Baseline:** 2026-12-28  
+**Branch de documentação:** `audit/security-baseline-2026-12-28`  
+**Estado:** auditoria em curso; não certificada como concluída.
+
+## Fonte de verdade
+
+Esta pasta é a nova fonte de verdade operacional para a auditoria. As próximas revisões devem começar por estes documentos e atualizá-los com evidência recente.
+
+Não usar branches antigas, PRs antigos ou documentos históricos como base de implementação. Podem ser consultados apenas para contexto histórico, nunca como prova do estado atual. Toda a conclusão relevante tem de ser novamente verificada contra o código atual, a configuração atual e/ou o ambiente de produção.
+
+## Documentos
+
+- [Estado atual](./CURRENT_STATE.md) — âmbito, ambiente e limitações da auditoria.
+- [Findings](./FINDINGS.md) — registo cumulativo de problemas, riscos e estado.
+- [Evidências e metodologia](./EVIDENCE.md) — observações verificadas, método, limitações e proveniência.
+- [Plano de correção](./REMEDIATION_PLAN.md) — sequência segura de investigação, correção e validação.
+
+## Regras obrigatórias
+
+1. Não reutilizar branches antigas como base de trabalho. Cada nova campanha de correção deve partir da `main` atual, numa branch nova, salvo instrução explícita em contrário.
+2. Não assumir que um PR, migration ou commit antigo representa o estado atual.
+3. Antes de alterar qualquer finding, recolher evidência atual e registar data, ambiente, método e resultado.
+4. Distinguir sempre **confirmado**, **provável**, **não verificado** e **não reproduzido**.
+5. Não declarar um finding resolvido apenas porque existe uma alteração de código. Exigir testes relevantes e verificação independente no ambiente aplicável.
+6. Não executar alterações em produção — migrations, SQL de escrita, grants, policies, configuração, secrets ou deploys — sem autorização explícita e específica.
+7. Não fazer merge de PRs sem autorização explícita.
+8. Nunca registar tokens, passwords, chaves, dados pessoais ou payloads sensíveis. Redigir identificadores e valores confidenciais.
+9. Preservar histórico: não apagar findings; atualizar o estado e acrescentar evidência datada.
+10. A auditoria só pode ser considerada concluída quando todos os findings confirmados estiverem resolvidos ou formalmente aceites como risco, e todas as áreas críticas tiverem sido verificadas.
+
+## Estados permitidos
+
+- **ABERTO** — problema confirmado, por resolver.
+- **EM INVESTIGAÇÃO** — falta evidência suficiente para confirmar causa/impacto.
+- **EM CORREÇÃO** — existe trabalho de correção em curso.
+- **BLOQUEADO À ESPERA DE AUTORIZAÇÃO** — a ação necessária exige autorização do utilizador.
+- **NÃO VERIFICADO** — não foi possível validar de forma suficiente.
+- **RESOLVIDO — A VALIDAR** — correção aplicada, falta validação independente.
+- **RESOLVIDO** — correção e validação concluídas.
+- **ACEITE COMO RISCO** — risco explicitamente aceite, com responsável e data.
+- **NÃO APLICÁVEL** — justificação documentada.
+
+## Registo de alterações
+
+| Data | Alteração |
+|---|---|
+| 2026-12-28 | Criação da baseline documental independente para a nova auditoria. |
