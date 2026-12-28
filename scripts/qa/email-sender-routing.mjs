@@ -36,6 +36,25 @@ const [
   readFile('lib/marketing/resend-webhook.ts', 'utf8'),
 ]);
 
+
+const templateCoverage = new Map(
+  await Promise.all([
+    ['appointment-cancellation', 'lib/email/appointment-cancellation.ts'],
+    ['appointment-change', 'lib/email/appointment-change-notifications.ts'],
+    ['new-booking-alert', 'lib/email/barber-booking-notification.ts'],
+    ['appointment-reminder', 'app/api/cron/appointment-reminders/route.ts'],
+    ['booking-waitlist-offer', 'app/api/cron/booking-waitlist-offers/route.ts'],
+    ['support-notification', 'services/support/support-chat.service.ts'],
+    ['enterprise-team-invitation', 'app/api/enterprise/team/invites/route.ts'],
+    ['enterprise-quote-request', 'app/api/public/enterprise-quote-requests/route.ts'],
+    ['marketplace-order-receipt', 'app/api/marketplace/orders/route.ts'],
+    ['marketplace-order-status', 'app/api/marketplace/orders/[orderId]/route.ts'],
+    ['enterprise-periodic-report', 'app/api/cron/enterprise-periodic-reports/route.ts'],
+    ['marketing-campaign', 'lib/marketing/email-provider.ts'],
+    ['custom-marketing-automation', 'lib/automations/dispatch-appointment.ts'],
+  ].map(async ([id, path]) => [id, await readFile(path, 'utf8')]),
+));
+
 assert.match(resend, /process\.env\.RESEND_API_KEY/);
 assert.match(resend, /https:\/\/api\.resend\.com\/emails/);
 assert.match(resend, /Idempotency-Key/);
@@ -48,6 +67,8 @@ assert.match(transport, /billing@silentra\.me/);
 assert.match(transport, /security@silentra\.me/);
 assert.match(transport, /renderSilentraEmail\(input\.htmlContent, input\.subject\)/);
 assert.match(transport, /sendResendEmail\(/);
+assert.match(transport, /sendResendTemplateEmail\(/);
+assert.match(transport, /templateId\?: string/);
 assert.match(transport, /isResendEmailConfigured\(/);
 assert.match(transport, /provider', value: 'resend'/);
 assert.doesNotMatch(
@@ -70,6 +91,16 @@ assert.match(expiryDispatcher, /senderPurpose: 'billing'/);
 assert.match(resendWebhook, /RESEND_WEBHOOK_SECRET/);
 assert.match(resendWebhook, /svix-signature/);
 assert.match(resendWebhook, /applyProviderDeliveryEvent/);
+for (const [id, source] of templateCoverage) {
+  assert.ok(source.includes(`'${id}'`) || source.includes(`\"${id}\"`), `Missing production Resend template mapping: ${id}`);
+}
+assert.match(billing, /admin-order-review/);
+assert.match(billing, /subscription-payment-ready/);
+assert.match(billing, /subscription-active/);
+assert.match(billing, /free-trial-activation/);
+assert.match(billing, /subscription-rejected/);
+assert.match(billing, /payment-confirmation/);
+assert.match(billing, /subscription-renewal-notice/);
 
 assert.equal(
   stripElementContent(
