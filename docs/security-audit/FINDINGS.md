@@ -282,3 +282,16 @@ O PR draft #734 foi criado numa branch nova diretamente do HEAD main 68820b1d599
 - Observação operacional sem finding de segurança separado: 8 cron jobs ativos. Na janela 7d, 6 sem falhas; waitlist-offers e global-maintenance tiveram cada um uma falha no mesmo instante de 24/12 06:12 UTC, com muitas execuções posteriores bem-sucedidas. Outboxes de booking, reminders e subscription sem itens pendentes antigos.
 - Observação operacional MoneyFlow: 3 registos failed persistem em moneyflow_sync_outbox, sem job cron/worker ativo na main; a main removeu os triggers que criavam novos eventos. Não foi feita limpeza de dados. Confirmar intenção de manter/arquivar os registos apenas numa tarefa autorizada.
 - Default ACL supabase_admin: grants amplos para futuras tabelas/funções em public estão definidos para o role platform-managed supabase_admin; o catálogo confirma que as 174 tabelas atuais são owned por postgres. As migrations restringem os defaults de postgres para roles cliente. O código histórico documenta que a role de migrations não pode alterar os defaults do supabase_admin. Não há evidência de que objetos atuais da aplicação tenham sido criados por esse role; manter como limitação/monitorização, não como finding confirmado.
+
+
+### F-011 — Chave efémera do E2E exposta sem máscara nos logs
+
+- Severidade: Baixa.
+- Estado: EM CORREÇÃO (patch submetido; validação CI/E2E pendente).
+- Confiança: Alta.
+- Ambiente/data: GitHub Actions, workflow Isolated authenticated E2E, execução #2994, 2026-12-28.
+- Evidência: o workflow gera uma chave aleatória para RATE_LIMIT_SECRET da Supabase local descartável e exporta-a via GITHUB_ENV; a listagem de ambiente nos logs de uma etapa subsequente mostrou o valor sem máscara. Não era nem correspondia à chave de produção, e a base local é destruída no fim da job.
+- Impacto: exposição desnecessária de uma chave efémera de teste a quem tenha acesso aos logs; sem capacidade sobre produção, porque a chave é específica do processo/instância descartável e não é reutilizada.
+- Causa-raiz: variável escrita em GITHUB_ENV sem registar previamente o valor com o comando de mascaramento do runner.
+- Remediação: commit ffcd57c626eacec6cf5edc6985ccbbfe85f88012 move ::add-mask:: para antes da exportação de RATE_LIMIT_SECRET. CI #7952 e E2E #2996 em execução na última consulta.
+- Limitações/próximo passo: confirmar no log da nova execução que o runner substitui o valor por ***; não é necessária rotação de qualquer segredo de produção.
