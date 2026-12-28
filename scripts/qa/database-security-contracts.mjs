@@ -759,12 +759,12 @@ const anonymousMarketplaceReadHardening = await read(
 );
 assert.match(
   anonymousMarketplaceReadHardening,
-  /REVOKE SELECT ON TABLE public\\.%I FROM anon/i,
+  /REVOKE SELECT ON TABLE public\.%I FROM anon/i,
   'Internal tenant tables must not retain anonymous SELECT privileges.',
 );
 assert.match(
   anonymousMarketplaceReadHardening,
-  /has_table_privilege\\([\\s\\S]*'anon'[\\s\\S]*'SELECT'[\\s\\S]*RAISE EXCEPTION/i,
+  /has_table_privilege\([\s\S]*'anon'[\s\S]*'SELECT'[\s\S]*RAISE EXCEPTION/i,
   'The anonymous SELECT revocation must fail closed if any table remains exposed.',
 );
 for (const table of [
@@ -795,12 +795,12 @@ for (const table of [
 }
 assert.match(
   anonymousMarketplaceReadHardening,
-  /public_profile_enabled IS TRUE[\\s\\S]*is_active IS TRUE[\\s\\S]*slug IS NOT NULL/i,
+  /public_profile_enabled IS TRUE[\s\S]*is_active IS TRUE[\s\S]*slug IS NOT NULL/i,
   'Public marketplace reads must require an enabled, active listing with a slug.',
 );
 assert.doesNotMatch(
   anonymousMarketplaceReadHardening,
-  /REVOKE ALL[\\s\\S]*FROM authenticated/i,
+  /REVOKE ALL[\s\S]*FROM authenticated/i,
   'Anonymous marketplace hardening must not remove authenticated application access.',
 );
 
