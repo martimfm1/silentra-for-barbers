@@ -69,7 +69,22 @@ export function initializePostHog() {
   posthog.init(projectToken, {
     api_host: '/_ph',
     defaults: '2026-08-30',
-    autocapture: false,
+    // Capture safe, high-signal interactions for product analytics and heatmaps.
+    // Inputs and form changes are deliberately excluded; sensitive UI can opt out
+    // with the selectors below or the existing ph-no-capture conventions.
+    autocapture: {
+      dom_event_allowlist: ['click'],
+      element_allowlist: ['a', 'button'],
+      css_selector_ignorelist: [
+        '.ph-no-autocapture',
+        '[data-ph-no-autocapture]',
+        '.ph-no-capture',
+        '[data-ph-no-capture]',
+        '[data-private-data]',
+      ],
+    },
+    enable_heatmaps: true,
+    capture_performance: { web_vitals: true },
     capture_pageview: 'history_change',
     capture_pageleave: 'if_capture_pageview',
     capture_exceptions: true,
@@ -103,7 +118,7 @@ export function initializePostHog() {
       maskTextSelector: '*',
       blockClass: 'ph-no-capture',
       blockSelector:
-        '.ph-no-capture, [data-ph-no-capture], [data-private-data]',
+        '.ph-no-capture, [data-ph-no-capture], [data-private-data], .ph-no-autocapture, [data-ph-no-autocapture]',
     },
   });
 
