@@ -753,6 +753,57 @@ assert.doesNotMatch(
   'Enterprise financial and location read policies must not rely on tenant membership alone.',
 );
 
+
+const anonymousMarketplaceReadHardening = await read(
+  'supabase/migrations/20261228030000_persist_anonymous_marketplace_and_internal_read_hardening.sql',
+);
+assert.match(
+  anonymousMarketplaceReadHardening,
+  /REVOKE SELECT ON TABLE public\\.%I FROM anon/i,
+  'Internal tenant tables must not retain anonymous SELECT privileges.',
+);
+assert.match(
+  anonymousMarketplaceReadHardening,
+  /has_table_privilege\\([\\s\\S]*'anon'[\\s\\S]*'SELECT'[\\s\\S]*RAISE EXCEPTION/i,
+  'The anonymous SELECT revocation must fail closed if any table remains exposed.',
+);
+for (const table of [
+  'advanced_report_configs',
+  'automation_rules',
+  'automation_runs',
+  'barbershop_billing_accounts',
+  'customer_segments',
+  'customer_tag_assignments',
+  'customer_tags',
+  'customers',
+  'loyalty_accounts',
+  'loyalty_redemptions',
+  'loyalty_settings',
+  'marketing_campaign_recipients',
+  'marketing_campaigns',
+  'marketing_delivery_events',
+  'marketplace_order_events',
+  'schedule_blocks',
+  'staff_permissions',
+  'subscription_requests',
+  'subscriptions',
+]) {
+  assert.ok(
+    anonymousMarketplaceReadHardening.includes(`'${table}'`),
+    `Anonymous SELECT hardening must include ${table}.`,
+  );
+}
+assert.match(
+  anonymousMarketplaceReadHardening,
+  /public_profile_enabled IS TRUE[\\s\\S]*is_active IS TRUE[\\s\\S]*slug IS NOT NULL/i,
+  'Public marketplace reads must require an enabled, active listing with a slug.',
+);
+assert.doesNotMatch(
+  anonymousMarketplaceReadHardening,
+  /REVOKE ALL[\\s\\S]*FROM authenticated/i,
+  'Anonymous marketplace hardening must not remove authenticated application access.',
+);
+
 console.log(
   '[DATABASE_SECURITY_QA] tenant RLS, privileged RPCs, internal table grants and loyalty redemption contracts passed',
 );
