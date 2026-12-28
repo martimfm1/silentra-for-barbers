@@ -266,7 +266,7 @@ assert.match(provisioningRoute, /accountMode/);
 assert.match(provisioningRoute, /platform_admin_find_auth_user_by_email/);
 assert.match(provisioningRoute, /accountRecoveredFromAuth/);
 assert.match(provisioningRoute, /export const GET/);
-assert.match(provisioningRoute, /getAuthCallbackUrl\(request\)/);
+assert.match(provisioningRoute, /getAuthCallbackUrl\(request,\s*'\/reset-password'\)/);
 assert.match(provisioningAdmin, /Verificar/);
 assert.match(provisioningAdmin, /auth_without_profile/);
 assert.match(migrationAuthLookup, /platform_admin_find_auth_user_by_email/);
