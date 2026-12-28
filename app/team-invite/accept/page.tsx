@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Loader2, MailCheck, ShieldCheck } from 'lucide-react';
@@ -103,7 +103,7 @@ export default function PublicTeamInviteAcceptancePage() {
     };
   }, [token, authenticated, isEnglish, router]);
 
-  async function handleSetupPassword(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSetupPassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSetupError('');
     if (password.length < 12) {
