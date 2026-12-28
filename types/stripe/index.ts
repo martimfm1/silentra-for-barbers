@@ -18,6 +18,10 @@ export interface SubscriptionRecord {
   current_period_end: string | null;
   cancel_at_period_end: boolean;
   payment_method: 'MANUAL' | 'STRIPE';
+  /** New Year 2027 Pro campaign entitlement, when the campaign migration is applied. */
+  new_year_2027_campaign_id?: string | null;
+  /** Number of promotional monthly payments confirmed for the campaign. */
+  new_year_2027_promotional_cycles_paid?: number;
   canceled_at: string | null;
   canceled_by_user_id: string | null;
   cancellation_requested_at: string | null;
