@@ -147,6 +147,15 @@ assert.ok(
 );
 
 assert.ok(
+  stripeCheckout.includes("from('barbershop_billing_accounts')") &&
+    stripeCheckout.includes("from('customers')") &&
+    stripeCheckout.includes("from('barbershop_plan_assignments')") &&
+    stripeCheckout.includes('hasStripeBillingHistory(historicalCustomerId)') &&
+    stripeCheckout.includes('getOrCreateCustomer(user.id)'),
+  'TRIALPRO eligibility must reject legacy customer, billing-account, paid-plan and Stripe history before creating a new Stripe customer.',
+);
+
+assert.ok(
   !stripeCheckout.includes('new-year-2027-pro') &&
     !stripeCheckout.includes('NEW_YEAR_2027_PRO_CAMPAIGN') &&
     !stripeCheckout.includes('coupons.create') &&
