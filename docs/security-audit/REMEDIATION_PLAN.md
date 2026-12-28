@@ -180,3 +180,12 @@ Head após correção TS dos testes: dfeba07113c300ff851536f1fcbee41b3a142941.
 - Não alterar os default ACL do role gerido supabase_admin: são platform-managed, não controláveis pelas migrations normais; tabelas atuais pertencem a postgres e os defaults desse role estão restringidos para client roles.
 - Monitorizar os 3 registos failed antigos de moneyflow_sync_outbox; não limpar sem confirmar a intenção e autorização de alteração de dados.
 - Auth/MFA de produção e backups/PITR continuam por verificar porque a API de gestão não devolve essa configuração; obter acesso read-only ao dashboard/API adequada.
+
+
+## Atualização de validação e F-011 — 2026-12-28
+
+- E2E #2994 passou integralmente nos 30 cenários de browser, MFA AAL1/AAL2, Silentra Admin e pgTAP. Não considerar isto validação de produção.
+- O cleanup do E2E teve uma mensagem não fatal ao eliminar uma identidade Auth sintética, apesar de a purga da barbearia passar; a base local foi destruída. Manter a observação para revisão futura, sem alterar FKs ou dados de produção por causa deste resultado.
+- F-011: mascarar a chave aleatória RATE_LIMIT_SECRET do E2E antes da exportação a GITHUB_ENV. O patch já está no SHA ffcd57c626eacec6cf5edc6985ccbbfe85f88012; CI #7952/E2E #2996 devem confirmar a máscara no log.
+- PR #734 continua draft, sem merge ou deploy de produção.
+- F-001/F-007/F-008 mantêm-se EM CORREÇÃO; aprovação dos testes em ambiente descartável não substitui aplicação autorizada e validação runtime em produção.
