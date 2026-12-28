@@ -51,7 +51,7 @@ Monitorizar pelo menos:
 - Percentagem e contagem de respostas HTTP 5xx, 429 e 409.
 - Latência p50/p95/p99 por rota.
 - Falhas de persistência em `platform_api_logs`.
-- Erros e atrasos de webhooks Stripe e falhas de envio Brevo.
+- Erros e atrasos de webhooks Stripe e falhas de envio Resend.
 - Erros de autenticação, booking e checkout.
 - Uso de recursos e limites do Supabase/Vercel.
 
