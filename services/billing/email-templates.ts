@@ -195,7 +195,7 @@ function shell(input: {
 }) {
   const ctaHref = input.cta ? safeUrl(input.cta.href) : null;
 
-  // Billing templates provide message content only. The shared Brevo renderer
+  // Billing templates provide message content only. The shared Resend renderer
   // owns the single brand header, card, footer and responsive email layout.
   return {
     html: `<!doctype html>
