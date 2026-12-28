@@ -132,13 +132,13 @@ export function ManualCheckout({
   plan,
   interval,
   initialPricing,
-  campaignOffer = false,
+  campaignCodeAvailable = false,
 }: {
   checkoutToken: string;
   plan: Plan;
   interval: 'month' | 'year';
   initialPricing: ManualPricingQuote;
-  campaignOffer?: boolean;
+  campaignCodeAvailable?: boolean;
 }) {
   const router = useRouter();
   const { locale } = useLanguage();
@@ -367,15 +367,15 @@ export function ManualCheckout({
                 </div>
               </div>
             </div>
-            {campaignOffer && !appliedPromotionCode ? (
+            {campaignCodeAvailable && !appliedPromotionCode ? (
               <div className="mt-3 rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.06] p-4">
                 <p className="text-xs font-semibold text-emerald-200">
-                  {english ? 'New Year 2027 offer' : 'Campanha Ano Novo 2027'}
+                  {english ? 'New Year 2027 offer · Code NEW2027' : 'Campanha Ano Novo 2027 · Código NEW2027'}
                 </p>
                 <p className="mt-1 text-xs leading-5 text-zinc-300">
                   {english
-                    ? '€4.50/month for the first 3 paid months. Then €9.90/month. No automatic charge: each renewal is confirmed manually.'
-                    : '4,50 €/mês nos primeiros 3 meses pagos. Depois, 9,90 €/mês. Sem cobranças automáticas: cada renovação é confirmada manualmente.'}
+                    ? 'Enter NEW2027 in the promo code field below to unlock €4.50/month for the first 3 paid months, then €9.90/month. New customers only; payments and renewals are confirmed manually.'
+                    : 'Introduz NEW2027 no campo de código promocional abaixo para ativar 4,50 €/mês nos primeiros 3 pagamentos e depois 9,90 €/mês. Exclusivo para novos clientes; os pagamentos e renovações são confirmados manualmente.'}
                 </p>
               </div>
             ) : null}
@@ -721,7 +721,7 @@ export function ManualCheckout({
                   autoCapitalize="characters"
                   autoComplete="off"
                   aria-label={english ? 'Promo code' : 'Código promocional'}
-                  placeholder={english ? 'e.g. WELCOME10' : 'Ex.: WELCOME10'}
+                  placeholder={campaignCodeAvailable ? 'NEW2027' : english ? 'e.g. WELCOME10' : 'Ex.: WELCOME10'}
                   onChange={(event) => {
                     const value = event.target.value;
                     setPromotionCode(value);
