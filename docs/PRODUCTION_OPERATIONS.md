@@ -108,9 +108,9 @@ Migration `20261206202214_marketing_channel_preferences` (registada em produçã
 - Verificar que o entitlement só é concedido após validação server-side do estado do provider.
 - Confirmar que eventos repetidos não duplicam faturas, subscrições ou emails.
 
-### Brevo
+### Resend
 
-- Confirmar sender validado e estado SPF/DKIM/DMARC no DNS.
+- Confirmar domínio e remetentes verificados, com SPF/DKIM/DMARC válidos no DNS.
 - Testar confirmação, cancelamento, aniversário e mensagem manual.
 - Verificar que falhas de email são registadas e não desfazem operações de negócio já concluídas.
 - Confirmar idioma PT-PT/EN da barbearia nos templates que suportam localização.
