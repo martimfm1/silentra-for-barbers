@@ -534,6 +534,11 @@ async function main() {
       payment_method: 'MANUAL',
     });
     assert.ifError(activateProFixtureError);
+    const { error: activateProAssignmentError } = await admin
+      .from('barbershop_plan_assignments')
+      .update({ plan: 'pro' })
+      .eq('barbershop_id', ownerBarbershopId);
+    assert.ifError(activateProAssignmentError);
 
     const deactivateProfessional = assertStatus(
       await adminRequest('PATCH', '/api/silentra-admin/professionals', {
