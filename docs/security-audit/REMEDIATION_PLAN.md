@@ -90,3 +90,15 @@ A auditoria só pode ser encerrada quando:
 - CI, testes de autorização e fluxos E2E relevantes passarem;
 - produção estiver a executar a versão validada;
 - existir evidência pós-deploy e plano de rollback documentado.
+
+
+## Prioridades após revalidação — 2026-12-28
+
+1. **F-001:** corrigir a leitura pública de serviços com helper/view mínima e privilégios restritos; testar anon e isolamento de shops/localizações privadas. A implementação ainda não foi autorizada.
+2. **F-002:** obter configuração efetiva de schemas expostos e mapear consumidores legítimos de pg_net; só depois preparar hardening pós-reinstalação e default privileges. A alteração em produção continua bloqueada.
+3. **F-003:** gerar inventário completo dos ficheiros de migration da main atual e compará-lo com as 427 entradas de produção por versão, nome e checksum/conteúdo; resolver divergências de versões duplicadas sem reescrever histórico aplicado.
+4. **F-004:** reproduzir na main atual as falhas pgTAP vistas em PR #730 e o erro de replay visto em PR #729, distinguindo regressão de branch de falha real da main. Não usar essas branches como base de implementação.
+5. **F-005/F-006:** atualizar workload, métricas e planos de execução antes de qualquer proposta de índice ou otimização.
+6. Continuar campanhas independentes para Storage, Auth/MFA, IDOR/rotas, webhooks/billing, backups/PITR e GitHub security settings.
+
+**Estado dos PRs antigos:** #729 e #730 estão baseados num SHA anterior ao HEAD atual de main. Não os reutilizar nem fazer merge como parte desta campanha sem nova revisão completa e autorização explícita.
