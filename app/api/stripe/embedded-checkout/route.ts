@@ -256,13 +256,13 @@ async function POST__unobserved(request: Request) {
         .limit(1),
       database
         .from('barbershop_billing_accounts')
-        .select('stripe_customer_id')
+        .select('barbershop_id')
         .or(`billing_owner_user_id.eq.${user.id},barbershop_id.eq.${tenant.barbershopId}`)
         .limit(1)
         .maybeSingle(),
       database
         .from('customers')
-        .select('stripe_customer_id')
+        .select('user_id')
         .eq('user_id', user.id)
         .limit(1)
         .maybeSingle(),
