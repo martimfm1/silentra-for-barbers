@@ -21,6 +21,7 @@ import { verifyCheckoutIntent } from '@/lib/stripe/checkout-intent';
 import { StripePriceService } from '@/services/billing/stripe-price.service';
 import { PaymentModeService } from '@/services/billing/payment-mode.service';
 import { isNewYear2027CampaignActive } from '@/lib/billing/new-year-2027-campaign';
+import { isNewYear2027CampaignEnabled } from '@/services/billing/new-year-2027-campaign.service';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -295,7 +296,9 @@ async function POST__unobserved(request: Request) {
       Boolean(manualRequestHistory.data?.length) ||
       (await hasStripeBillingHistory(customer));
 
-    const newYear2027Active = isNewYear2027CampaignActive();
+    const newYear2027Active =
+      (await isNewYear2027CampaignEnabled()) &&
+      isNewYear2027CampaignActive();
     const isNewMemberProOffer =
       requestedPlan === PLANS.PRO &&
       intent.interval === 'month' &&
