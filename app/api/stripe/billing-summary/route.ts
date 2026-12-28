@@ -140,7 +140,7 @@ async function GET__unobserved(request: Request) {
         database
           .from('subscriptions')
           .select(
-            'id, user_id, stripe_customer_id, stripe_subscription_id, stripe_price_id, status, cancel_at_period_end, current_period_end, trial_end, plan, plan_override, payment_method, canceled_at, canceled_by_user_id, cancellation_requested_at, updated_at',
+            'id, user_id, stripe_customer_id, stripe_subscription_id, stripe_price_id, status, cancel_at_period_end, current_period_end, trial_end, plan, plan_override, payment_method, new_year_2027_campaign_id, new_year_2027_promotional_cycles_paid, canceled_at, canceled_by_user_id, cancellation_requested_at, updated_at',
           )
           .eq('barbershop_id', barbershopId)
           .order('updated_at', { ascending: false })
