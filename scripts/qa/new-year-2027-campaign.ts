@@ -122,7 +122,9 @@ assert.ok(
 );
 assert.ok(
   billingHub.includes("subscription?.new_year_2027_campaign_id === 'new-year-2027-pro'") &&
-    billingHub.includes('new_year_2027_promotional_cycles_paid'),
+    billingHub.includes('new_year_2027_promotional_cycles_paid') &&
+    billingHub.includes("manualRequest?.campaignId === 'new-year-2027-pro'") &&
+    read('hooks/useSubscription.ts').includes('campaignId: json.manualRequest.campaign_id'),
   'The billing dashboard must disclose the remaining promotional cycles and normal renewal price.',
 );
 assert.ok(
