@@ -331,7 +331,7 @@ async function POST__unobserved(request: Request) {
           ORGANIZATION_NAME: barbershopName,
           ROLE_NAME: 'Proprietário',
           SET_PASSWORD_URL: setupUrl.toString(),
-          EXPIRY_HOURS: 24,
+          EXPIRY_HOURS: '24',
         },
         tags: [
           { name: 'category', value: 'onboarding' },
@@ -342,6 +342,8 @@ async function POST__unobserved(request: Request) {
       if (!invitationDelivery.success) {
         console.error('[SILENTRA_ADMIN_INVITE_EMAIL_FAILED]', {
           errorCode: invitationDelivery.errorCode,
+          // Resend's validation message is useful for diagnosing template/variable mismatches.
+          reason: invitationDelivery.error.slice(0, 500),
         });
         await admin.auth.admin.deleteUser(invite.user.id);
         invitedUserId = null;
