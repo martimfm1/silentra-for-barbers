@@ -163,3 +163,16 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - F-008 — Média / EM CORREÇÃO no PR #734.
 - F-009 — Alta / BLOQUEADO À ESPERA DE AUTORIZAÇÃO (SENTRY_AUTH_TOKEN legível).
 - F-010 — Informativa / NÃO VERIFICADO (regras de proteção tradicionais, reviews/status checks).
+
+
+## Atualização de validação — 2026-12-28 (CI #7950 / E2E #2994)
+
+- PR #734 head: ba63d654c575b0f340a5ff3b363d9e9c0bc9037b; draft, mergeable, sem merge.
+- CI #7950 passou em todas as etapas.
+- E2E #2994 aplicou todas as migrations no Supabase descartável e passou os testes pgTAP. O build da aplicação ainda estava em curso na última consulta; os percursos Playwright, tenant isolation, MFA e Silentra Admin ainda não têm resultado final.
+- Role grants produção: anon sem SELECT de tabela nas duas tabelas alvo; authenticated e service_role mantêm SELECT. Página Enterprise e rotas de gestão usam cliente administrativo. Nenhuma view/materialized view no schema public.
+- 174 tabelas public são owned por postgres. Default privileges do role supabase_admin em public são amplos, mas o role é platform-managed e o repositório documenta que migrations não podem alterar esses defaults; as tabelas atuais são owned por postgres e os default ACL de postgres para clientes foram restringidos. Sem prova de impacto em objetos atuais; monitorizar novas tabelas criadas por roles diferentes.
+- Cron 7d: 6 jobs sem falhas; 1 falha em silentra-booking-waitlist-offers e 1 em silentra-global-maintenance-scheduler, ambas em 24/12 06:12 UTC; execuções posteriores tiveram sucesso. 8 jobs ativos.
+- Outboxes: booking automation 105 concluídas; appointment reminders 3 concluídas/2 canceladas; subscription expiry 5 enviadas; notification queue 4 arquivadas. 3 entradas falhadas antigas em moneyflow_sync_outbox, sem cron/worker ativo; mantidas intactas.
+- get_project não expõe Auth/MFA nem estado de backups/PITR. Continuam NÃO VERIFICADOS na produção.
+- F-001/F-007/F-008 permanecem EM CORREÇÃO até terminar E2E e validação runtime após eventual autorização para deploy. F-009 continua bloqueado por autorização.
