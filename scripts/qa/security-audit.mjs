@@ -220,7 +220,7 @@ const requestValidationChecks = [
   {
     file: 'lib/email/appointment-change-notifications.ts',
     markers: [
-      'sendResendEmail(',
+      'sendEmail(',
       'A tua marcação foi atualizada',
       'Your appointment was updated',
       'escapeHtml(',
@@ -893,9 +893,12 @@ const routeSecurityChecks = [
     file: 'lib/marketing/resend-webhook.ts',
     markers: [
       "contentType !== 'application/json'",
-      'maxBodyBytes = 64 * 1024',
+      'const maxBodyBytes = 64 * 1024',
+      'request.body?.getReader()',
       'totalBytes > maxBodyBytes',
-      'payloads.length > 100',
+      'reader.cancel()',
+      'contentLength > maxBodyBytes',
+      'Array.isArray(payload)',
       "errorType: error instanceof Error ? error.name : 'UnknownError'",
     ],
     label:
