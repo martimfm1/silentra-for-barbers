@@ -253,6 +253,73 @@ async function POST__unobserved(request: Request) {
       ? (existing?.stripe_subscription_id ?? null)
       : null;
 
+    const database = createAdminClient();
+    const [
+      localSubscriptionHistory,
+      manualRequestHistory,
+      billingAccountHistory,
+      legacyCustomerHistory,
+      planAssignmentHistory,
+    ] = await Promise.all([
+      database
+        .from('subscriptions')
+        .select('id')
+        .eq('user_id', user.id)
+        .limit(1),
+      database
+        .from('subscription_requests')
+        .select('id')
+        .eq('user_id', user.id)
+        .limit(1),
+      database
+        .from('barbershop_billing_accounts')
+        .select('stripe_customer_id')
+        .eq('barbershop_id', tenant.barbershopId)
+        .maybeSingle(),
+      database
+        .from('customers')
+        .select('stripe_customer_id')
+        .eq('user_id', user.id)
+        .maybeSingle(),
+      database
+        .from('barbershop_plan_assignments')
+        .select('barbershop_id')
+        .eq('barbershop_id', tenant.barbershopId)
+        .limit(1),
+    ]);
+
+    if (
+      localSubscriptionHistory.error ||
+      manualRequestHistory.error ||
+      billingAccountHistory.error ||
+      legacyCustomerHistory.error ||
+      planAssignmentHistory.error
+    ) {
+      throw new BillingError(
+        'Não foi possível verificar o histórico da oferta para esta conta.',
+        'DB_READ_FAILED',
+      );
+    }
+
+    const historicalCustomerId =
+      billingAccountHistory.data?.stripe_customer_id ??
+      legacyCustomerHistory.data?.stripe_customer_id ??
+      existing?.stripe_customer_id ??
+      null;
+    const hasStripeHistory = historicalCustomerId
+      ? await hasStripeBillingHistory(historicalCustomerId)
+      : false;
+    const hasBillingHistory =
+      Boolean(existing?.stripe_subscription_id) ||
+      Boolean(localSubscriptionHistory.data?.length) ||
+      Boolean(manualRequestHistory.data?.length) ||
+      Boolean(billingAccountHistory.data) ||
+      Boolean(legacyCustomerHistory.data) ||
+      Boolean(planAssignmentHistory.data?.length) ||
+      hasStripeHistory;
+
+    // Create or recover the Stripe customer only after the new-customer
+    // eligibility check, so a first checkout cannot disqualify itself.
     let customer: string;
     try {
       customer = await BarbershopStripeService.getOrCreateCustomer(user.id);
@@ -268,33 +335,6 @@ async function POST__unobserved(request: Request) {
         tenant.email,
       );
     }
-
-    const database = createAdminClient();
-    const [localSubscriptionHistory, manualRequestHistory] = await Promise.all([
-      database
-        .from('subscriptions')
-        .select('id')
-        .eq('user_id', user.id)
-        .limit(1),
-      database
-        .from('subscription_requests')
-        .select('id')
-        .eq('user_id', user.id)
-        .limit(1),
-    ]);
-
-    if (localSubscriptionHistory.error || manualRequestHistory.error) {
-      throw new BillingError(
-        'Não foi possível verificar o histórico da oferta para esta conta.',
-        'DB_READ_FAILED',
-      );
-    }
-
-    const hasBillingHistory =
-      Boolean(existing?.stripe_subscription_id) ||
-      Boolean(localSubscriptionHistory.data?.length) ||
-      Boolean(manualRequestHistory.data?.length) ||
-      (await hasStripeBillingHistory(customer));
 
     const newYear2027Active =
       (await isNewYear2027CampaignEnabled()) &&
