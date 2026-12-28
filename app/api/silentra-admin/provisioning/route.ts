@@ -325,13 +325,15 @@ async function POST__unobserved(request: Request) {
         p_address: address || null,
         p_city: city,
         p_phone: phone || null,
-        p_plan: plan,
+        // Paid offers are not granted as an admin override during onboarding.
+        // The tenant starts on Free and is upgraded only by the manual payment confirmation RPC.
+        p_plan: plan === 'free' ? 'free' : 'free',
         p_weekly_schedule: weeklyScheduleValue,
         p_service_name: serviceName || null,
         p_service_price: servicePrice,
         p_service_duration: serviceDuration,
         p_owner_name: ownerName,
-        p_plan_catalog_id: selectedOfferId,
+        p_plan_catalog_id: plan === 'free' ? selectedOfferId : null,
       },
     );
 
@@ -358,7 +360,7 @@ async function POST__unobserved(request: Request) {
       ownerUserId,
       barbershopId: provisioned.barbershop_id,
       slug: provisioned.slug,
-      plan: provisioned.plan,
+      plan,
       serviceId: provisioned.service_id ?? null,
       invitationSent,
       accountEmailConfirmed,
