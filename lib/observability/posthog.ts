@@ -15,7 +15,7 @@ const URL_PROPERTIES = [
 
 let posthogInitialized = false;
 const SENSITIVE_PROPERTY_KEY =
-  /email|phone|password|secret|token|cookie|authorization|address|full.?name|birth|request.?body|response.?body|payload/i;
+  /email|phone|password|secret|token|cookie|authorization|address|full.?name|birth|request.?body|response.?body|payload|(?:^|[_$])(text|label|placeholder)(?:$|[_$])/i;
 
 function sanitizeUrl(value: unknown): string | undefined {
   if (typeof value !== 'string' || !value) return undefined;
