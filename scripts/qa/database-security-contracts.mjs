@@ -863,22 +863,22 @@ const removedMemberScopeCleanup = await read(
 );
 assert.match(
   removedMemberScopeCleanup,
-  /pg_advisory_xact_lock[\\s\\S]*enterprise_member_scope_locations[\\s\\S]*enterprise_permission_overrides[\\s\\S]*enterprise_member_scopes/i,
+  /pg_advisory_xact_lock[\s\S]*enterprise_member_scope_locations[\s\S]*enterprise_permission_overrides[\s\S]*enterprise_member_scopes/i,
   'Removing a team member must serialize against invite admissions and delete Enterprise role scopes and overrides.',
 );
 assert.match(
   removedMemberScopeCleanup,
-  /location_member_permissions[\\s\\S]*location_members[\\s\\S]*where barbershop_id = v_shop[\\s\\S]*and user_id = p_user_id/i,
+  /location_member_permissions[\s\S]*location_members[\s\S]*where barbershop_id = v_shop[\s\S]*and user_id = p_user_id/i,
   'Removing a team member must delete location memberships and permissions before unlinking the tenant profile.',
 );
 assert.match(
   removedMemberScopeCleanup,
-  /update public\\.users[\\s\\S]*set barbershop_id = null[\\s\\S]*where member\\.id = p_user_id[\\s\\S]*and member\\.barbershop_id = v_shop/i,
+  /update public\.users[\s\S]*set barbershop_id = null[\s\S]*where member\.id = p_user_id[\s\S]*and member\.barbershop_id = v_shop/i,
   'Member removal must be tenant-scoped and must not mutate a profile that has already joined a different shop.',
 );
 assert.match(
   removedMemberScopeCleanup,
-  /update public\\.professionals[\\s\\S]*set active = false[\\s\\S]*where professional\\.barbershop_id = v_shop[\\s\\S]*and professional\\.user_id = p_user_id/i,
+  /update public\.professionals[\s\S]*set active = false[\s\S]*where professional\.barbershop_id = v_shop[\s\S]*and professional\.user_id = p_user_id/i,
   'Removing a member must deactivate only that tenant professional record.',
 );
 assert.equal(
