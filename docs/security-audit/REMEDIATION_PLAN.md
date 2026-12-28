@@ -137,3 +137,35 @@ O GitHub Actions iniciou os dois workflows no head do PR #731:
 - CI run 7926 — Essential CI: **in_progress**.
 - Isolated authenticated E2E run 2970 — Authenticated flows against disposable local Supabase: **in_progress**.
 Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, não resolvidos.
+
+
+## Plano atualizado — revalidação 2026-12-28
+
+### PR draft #734 — substitui a proposta antiga para F-001/F-007
+Branch nova derivada do HEAD atual de main 68820b1d599c24d704455b2e38166daf30776ef0: security/audit-remediation-2026-12-28-1428.
+PR: https://github.com/martimfm1/silentra-for-barbers/pull/734.
+Head após correção TS dos testes: dfeba07113c300ff851536f1fcbee41b3a142941.
+
+- **F-001:** migration proposta usa grants SELECT por coluna em locations e location_services e policies RLS anon que só mostram localizações públicas/ativas e ligações de serviços ativas. Não introduz SECURITY DEFINER. PgTAP 16 assertions. Requer CI/E2E, revisão SQL independente e, após autorização específica, aplicação controlada em produção e teste runtime anon.
+- **F-007:** timeout AbortSignal de 2,5s, fallback unavailable/fail-open, cache 3s e log de códigos não sensíveis. Requer CI/E2E e teste de runtime após deploy autorizado.
+- **F-008:** lookup de email passa a obter até 2 profiles; estado ambíguo impede provisionamento e POST devolve 409. Requer CI/E2E e revisão manual dos dados duplicados. Limpeza de duplicados requer autorização de escrita de dados.
+- CI #7948 falhou em dois erros TypeScript do teste novo; corrigidos no commit dfeba071. CI #7949 e E2E #2993 estavam a correr na última recolha. Não fazer merge/deploy.
+
+### Ações bloqueadas por autorização específica
+
+1. **F-001 / produção:** aplicar a migration de grants/policies. Impacto: leitura anon limitada às colunas de localização e atribuição necessárias; poderá restaurar booking público. Risco: policy incorreta pode ocultar localizações ou expor campos indevidos; rollback: migration inversa que remova as duas policies, revogue os grants column-level e restaure exatamente as grants/policies anteriores, após snapshot do estado. Não aplicar até validar em base descartável e obter autorização.
+2. **F-009 / Vercel/Sentry:** alterar SENTRY_AUTH_TOKEN para Secret write-only e validar scope mínimo; considerar rotação coordenada no Sentry e Vercel. Impacto: token deixa de ser legível por membros com acesso à configuração. Risco: upload de source maps falhar se token/token scope errado. Rollback: reintroduzir o token anterior apenas de forma segura, preferencialmente com novo token de menor scope; nunca recuperar um valor oculto por API.
+3. **F-003 / migration history:** não reescrever supabase_migrations.schema_migrations, não criar/aplicar migrations de reparação e não alinhar nomes à força antes de reconciliar cada versão com o SQL aplicado em produção.
+4. **F-008 / users.email:** não deduplicar perfis, alterar auth identities ou consolidar tenants sem identificar cada grupo, preparar plano de preservação e obter autorização explícita de escrita.
+5. **F-010 / GitHub:** obter acesso read-only de administração para confirmar legacy branch protection; qualquer alteração de ruleset/required reviews/status checks requer autorização.
+
+### Ordem da próxima iteração
+1. Concluir CI #7949, E2E #2993 e rever qualquer falha; só aceitar checks verdes.
+2. Rever manualmente a migration de F-001, incluindo policy scope e teste anon no Postgres descartável.
+3. Revalidar F-008 no E2E isolado e garantir que os casos duplicados nunca escolhem profile arbitrariamente.
+4. Resolver a proveniência F-003 por versão e conteúdo, sem importar código de branches antigas.
+5. Rever F-009 com scope mínimo e autorização para alteração/rotação do segredo.
+6. Completar Auth/MFA live settings, session revocation, IDOR/BOLA, webhooks/replay, storage cross-tenant, backup/PITR, cron/outbox, code scanning/Dependabot/secret scanning e branch protection.
+7. Atualizar novamente os cinco MD e manter auditoria aberta enquanto existirem findings não verificados/bloqueados.
+
+**Não autorizado/não executado:** migrations, DDL/DML de produção, grants/policies, env vars/secrets, alterações de permissões, merges e deployments.
