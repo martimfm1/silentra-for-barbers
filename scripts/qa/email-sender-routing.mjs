@@ -45,6 +45,7 @@ assert.match(resend, /RESEND_NETWORK_ERROR/);
 assert.match(transport, /noreply@silentra\.me/);
 assert.match(transport, /support@silentra\.me/);
 assert.match(transport, /billing@silentra\.me/);
+assert.match(transport, /security@silentra\.me/);
 assert.match(transport, /renderSilentraEmail\(input\.htmlContent, input\.subject\)/);
 assert.match(transport, /sendResendEmail\(/);
 assert.match(transport, /isResendEmailConfigured\(/);
@@ -59,6 +60,9 @@ for (const source of [booking, review, loyalty, portal, deletion, support, billi
   assert.match(source, /sendEmail\(/);
 }
 assert.match(support, /senderPurpose: 'support'/);
+assert.match(portal, /senderPurpose: 'security'/);
+assert.match(deletion, /senderPurpose: 'security'/);
+assert.match(loyalty, /senderPurpose: 'security'/);
 assert.match(notificationTypes, /senderPurpose\?: EmailSenderPurpose/);
 assert.match(notificationProvider, /senderPurpose: message\.senderPurpose/);
 assert.match(receipt, /senderPurpose: 'billing'/);
