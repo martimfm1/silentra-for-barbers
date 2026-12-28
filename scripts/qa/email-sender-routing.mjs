@@ -64,7 +64,7 @@ const templateCoverage = new Map(
     ['subscription-active', 'services/billing/email-templates.ts'],
     ['free-trial-activation', 'services/billing/email-templates.ts'],
     ['subscription-rejected', 'services/billing/email-templates.ts'],
-    ['payment-confirmation', 'services/billing/manual-payment-document.service.ts'],
+    ['payment-confirmation', 'services/billing/email-templates.ts'],
     ['subscription-renewal-notice', 'services/billing/email-templates.ts'],
     ['marketing-campaign', 'lib/marketing/email-provider.ts'],
     ['custom-marketing-automation', 'lib/automations/dispatch-appointment.ts'],
