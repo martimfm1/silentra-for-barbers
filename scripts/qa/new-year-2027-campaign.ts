@@ -47,6 +47,8 @@ const manualService = read('services/billing/manual-payment.service.ts');
 const checkoutPage = read('app/checkout/manual/page.tsx');
 const checkoutUi = read('components/billing/manual-checkout.tsx');
 const pricingSection = read('components/hero/pricing-section.tsx');
+const adminConsole = read('app/_silentra-admin/platform-admin-console.tsx');
+const billingHub = read('components/billing/BillingHub.tsx');
 const pricesApi = read('app/api/stripe/prices/route.ts');
 const stripeCheckout = read('app/api/stripe/embedded-checkout/route.ts');
 const stripeWebhook = read('app/api/stripe/webhook/route.ts');
@@ -93,34 +95,35 @@ assert.ok(
   'Checkout must disclose the three promotional months and regular renewal price.',
 );
 assert.ok(
-  pricesApi.includes('campaignActive') &&
-    pricingSection.includes('campaignPriceActive') &&
-    pricingSection.includes('originalPrice=') &&
-    pricingSection.includes('priceNote=') &&
-    pricingSection.includes('Cobrança automática pela Stripe.') &&
-    pricingSection.includes('Renovação manual.'),
-  'The public Pro pricing card must advertise the campaign and distinguish automatic Stripe billing from manual renewal.',
+  pricesApi.includes('isNewYear2027CampaignActive') &&
+    pricesApi.includes("if (paymentMode === 'MANUAL')") &&
+    pricesApi.includes('active: false') &&
+    pricingSection.includes("paymentMode === 'MANUAL'") &&
+    pricingSection.includes('NEW_YEAR_2027_PRO_CAMPAIGN.headline') &&
+    pricingSection.includes('priceNote='),
+  'The campaign must be advertised only in manual mode, with the approved headline and renewal terms.',
 );
 assert.ok(
-  stripeCheckout.includes('new-year-2027-pro') &&
-    stripeCheckout.includes('duration: \'repeating\'') &&
-    stripeCheckout.includes('duration_in_months: 3') &&
-    stripeCheckout.includes('amount_off: 540') &&
-    stripeCheckout.includes('verifiedPrice.unit_amount === 990'),
-  'Stripe checkout must apply the €5.40 recurring discount for exactly three months only to eligible €9.90 Pro monthly subscriptions.',
+  !stripeCheckout.includes('new-year-2027-pro') &&
+    !stripeCheckout.includes('NEW_YEAR_2027_PRO_CAMPAIGN') &&
+    !stripeCheckout.includes('coupons.create'),
+  'The New Year campaign must never create or apply a Stripe coupon.',
 );
 assert.ok(
-  stripeCheckout.includes('existingBillingAccount') &&
-    stripeCheckout.includes(".from('customers')") &&
-    stripeCheckout.includes(".from('subscription_requests')") &&
-    stripeCheckout.includes(".in('status', ['PAID', 'TRIAL', 'EXPIRED'])"),
-  'Stripe campaign eligibility must reject existing billing accounts and previous paid/trial history.',
+  !stripeWebhook.includes('new-year-2027-pro') &&
+    !stripeWebhook.includes('new_year_2027_promotional_cycles_paid'),
+  'Stripe webhooks must not grant or advance the manual campaign entitlement.',
 );
 assert.ok(
-  stripeWebhook.includes('paidInvoices.data.filter') &&
-    stripeWebhook.includes('new_year_2027_promotional_cycles_paid') &&
-    stripeWebhook.includes(".eq('stripe_subscription_id', subscriptionId)"),
-  'Stripe webhook must mirror paid campaign cycles idempotently from actual paid invoices.',
+  adminConsole.includes("campaign_id?: string | null") &&
+    adminConsole.includes('request.campaign_cycle') &&
+    adminConsole.includes('selectedRequest.campaign_cycle'),
+  'Platform admins must be able to identify campaign requests and their cycle.',
+);
+assert.ok(
+  billingHub.includes("subscription?.new_year_2027_campaign_id === 'new-year-2027-pro'") &&
+    billingHub.includes('new_year_2027_promotional_cycles_paid'),
+  'The billing dashboard must disclose the remaining promotional cycles and normal renewal price.',
 );
 assert.ok(
   migration.includes('new_year_2027_promotional_cycles_paid') &&
