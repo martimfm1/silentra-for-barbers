@@ -6,7 +6,8 @@ All application-owned email is sent through Resend using `RESEND_API_KEY` and th
 
 | Purpose | From | Reply-To |
 | --- | --- | --- |
-| Transactional (bookings, OTP, password recovery, reviews, loyalty, security) | `noreply@silentra.me` | `support@silentra.me` |
+| Transactional (bookings, reviews, vouchers and marketing) | `noreply@silentra.me` | `support@silentra.me` |
+| Security (password recovery, access codes and deletion confirmation) | `security@silentra.me` | `support@silentra.me` |
 | Support conversations | `support@silentra.me` | `support@silentra.me` |
 | Billing, receipts and subscription updates | `billing@silentra.me` | `support@silentra.me` |
 
