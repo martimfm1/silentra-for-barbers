@@ -47,3 +47,8 @@ Não usar branches antigas, PRs antigos ou documentos históricos como base de i
 | Data | Alteração |
 |---|---|
 | 2026-12-28 | Criação da baseline documental independente para a nova auditoria. |
+
+
+## Última execução
+
+**2026-12-28 — revalidação da baseline:** a task diária foi atualizada para usar exclusivamente estes documentos como fonte operacional. A execução manual confirmou novamente F-001 e F-002 em produção, recolheu novo estado de migrations e CI e acrescentou evidência aos restantes documentos. A auditoria permanece incompleta. Ver [CURRENT_STATE.md](./CURRENT_STATE.md), [FINDINGS.md](./FINDINGS.md) e [EVIDENCE.md](./EVIDENCE.md).
