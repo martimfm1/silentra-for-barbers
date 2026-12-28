@@ -280,6 +280,7 @@ async function POST__unobserved(request: Request) {
         .from('customers')
         .select('stripe_customer_id')
         .eq('user_id', user.id)
+        .limit(1)
         .maybeSingle(),
       database
         .from('barbershop_plan_assignments')
