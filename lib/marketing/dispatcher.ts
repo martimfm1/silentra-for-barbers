@@ -5,7 +5,7 @@ import {
   getMarketingUnsubscribeUrl,
   normalizeMarketingPhone,
 } from '@/lib/marketing/consent';
-import { renderMarketingEmail } from '@/lib/marketing/email-template';
+import { renderMarketingBody, renderMarketingEmail } from '@/lib/marketing/email-template';
 import { DEFAULT_MARKETING_QUOTAS } from '@/lib/marketing/campaigns';
 
 const BATCH_SIZE = 100;
@@ -664,7 +664,7 @@ export async function processQueuedCampaignRecipients(limit = BATCH_SIZE) {
                 CAMPAIGN_LABEL: campaign.trigger_type === 'birthday' ? 'ANIVERSÁRIO' : 'NOVIDADES DA BARBEARIA',
                 CAMPAIGN_TITLE: campaign.name,
                 CAMPAIGN_INTRO: campaign.trigger_type === 'birthday' ? 'Uma mensagem especial da tua barbearia.' : 'Uma mensagem da tua barbearia.',
-                BODY_HTML: body,
+                BODY_HTML: renderMarketingBody(body),
                 BOOKING_URL: bookingUrl,
                 UNSUBSCRIBE_URL: getMarketingUnsubscribeUrl(campaign.barbershop_id, recipient.destination),
               },
