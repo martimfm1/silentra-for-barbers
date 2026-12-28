@@ -936,6 +936,8 @@ export class ManualPaymentService {
             : 'Pagamento da tua subscrição Silentra',
         body: template.text,
         html: template.html,
+        templateId: template.templateId,
+        templateVariables: template.templateVariables,
         senderName: 'Silentra Billing',
         senderPurpose: 'billing',
       },
@@ -1167,15 +1169,7 @@ export class ManualPaymentService {
         .maybeSingle();
 
       if (user.data?.email) {
-        const result = await sendEmail(
-          { email: user.data.email, userId: confirmation.user_id },
-          {
-            subject:
-              activatedRequest?.request_type === 'RENEWAL'
-                ? 'A tua renovação Silentra foi confirmada'
-                : 'A tua subscrição Silentra está ativa',
-            body: 'O teu pagamento foi confirmado e a subscrição está ativa.',
-            html: customerSubscriptionActivatedEmail({
+        const activationEmail = customerSubscriptionActivatedEmail({
               customerName: user.data.name_complete,
               customerEmail: user.data.email,
               plan: confirmation.plan as 'pro' | 'enterprise',
@@ -1193,7 +1187,18 @@ export class ManualPaymentService {
                 '/dashboard/billing',
                 getBillingEmailBaseUrl(),
               ).toString(),
-            }).html,
+            });
+        const result = await sendEmail(
+          { email: user.data.email, userId: confirmation.user_id },
+          {
+            subject:
+              activatedRequest?.request_type === 'RENEWAL'
+                ? 'A tua renovação Silentra foi confirmada'
+                : 'A tua subscrição Silentra está ativa',
+            body: 'O teu pagamento foi confirmado e a subscrição está ativa.',
+            html: activationEmail.html,
+            templateId: activationEmail.templateId,
+            templateVariables: activationEmail.templateVariables,
             senderName: 'Silentra Billing',
             senderPurpose: 'billing',
           },
