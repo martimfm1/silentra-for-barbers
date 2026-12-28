@@ -46,7 +46,7 @@ assert.match(webhook, /constructEvent\(/);
 assert.match(webhook, /claim_stripe_webhook_event/);
 assert.match(webhook, /complete_stripe_webhook_event/);
 assert.match(webhook, /fail_stripe_webhook_event/);
-assert.match(webhook, /claimStatus === 'processing'[\\s\\S]*status: 409/);
+assert.match(webhook, /claimStatus === 'processing'[\s\S]*status: 409/);
 assert.match(webhook, /processCheckoutSessionAsyncPaymentFailed/);
 assert.match(webhook, /failure_reason: 'async_payment_failed'/);
 assert.doesNotMatch(readFileSync('app/api/stripe/embedded-checkout/route.ts', 'utf8'), /tax_id_collection/);
