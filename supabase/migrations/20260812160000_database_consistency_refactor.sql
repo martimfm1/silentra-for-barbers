@@ -35,13 +35,13 @@ alter table public.users
 -- -----------------------------------------------------------------------------
 
 create or replace function public.get_my_barbershop_id()
-returns uuid
+returns text
 language sql
 stable
 security definer
 set search_path = public
 as $$
-  select u.barbershop_id
+  select u.barbershop_id::text
   from public.users u
   where u.id = auth.uid()
   limit 1;
@@ -58,7 +58,7 @@ stable
 security definer
 set search_path = public
 as $$
-  select public.get_my_barbershop_id();
+  select public.get_my_barbershop_id()::uuid;
 $$;
 
 revoke all on function public.current_barbershop_id() from public, anon;
@@ -128,7 +128,7 @@ create policy "users_select_own_or_same_tenant"
   for select to authenticated
   using (
     id = auth.uid()
-    or barbershop_id = public.get_my_barbershop_id()
+    or barbershop_id = public.get_my_barbershop_id()::uuid::uuid
   );
 
 create policy "users_update_own_profile"
@@ -143,7 +143,7 @@ create policy "users_insert_client_only"
   on public.users
   for insert to authenticated
   with check (
-    barbershop_id = public.get_my_barbershop_id()
+    barbershop_id = public.get_my_barbershop_id()::uuid
     and coalesce(role, 'client') = 'client'
   );
 
@@ -152,7 +152,7 @@ create policy "users_delete_client_only"
   on public.users
   for delete to authenticated
   using (
-    barbershop_id = public.get_my_barbershop_id()
+    barbershop_id = public.get_my_barbershop_id()::uuid
     and coalesce(role, 'client') = 'client'
   );
 
