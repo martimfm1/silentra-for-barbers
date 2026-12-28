@@ -274,7 +274,8 @@ async function POST__unobserved(request: Request) {
       database
         .from('barbershop_billing_accounts')
         .select('stripe_customer_id')
-        .eq('barbershop_id', tenant.barbershopId)
+        .or(`billing_owner_user_id.eq.${user.id},barbershop_id.eq.${tenant.barbershopId}`)
+        .limit(1)
         .maybeSingle(),
       database
         .from('customers')
@@ -311,7 +312,7 @@ async function POST__unobserved(request: Request) {
       ? await hasStripeBillingHistory(historicalCustomerId)
       : false;
     const hasBillingHistory =
-      Boolean(existing?.stripe_subscription_id) ||
+      Boolean(existing) ||
       Boolean(localSubscriptionHistory.data?.length) ||
       Boolean(manualRequestHistory.data?.length) ||
       Boolean(billingAccountHistory.data) ||
