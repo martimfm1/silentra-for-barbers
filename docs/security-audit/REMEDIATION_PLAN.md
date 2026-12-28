@@ -119,3 +119,14 @@ A auditoria só pode ser encerrada quando:
 ### F-007 — resiliência do lookup de manutenção
 
 Rever a fronteira de erro entre `proxy.ts`, `lib/internal/platform-maintenance.ts` e `app/page.tsx`. A proposta de correção de código deverá garantir que uma indisponibilidade temporária da tabela/endpoint de manutenção não derruba a homepage quando o estado de manutenção não pode ser consultado. Testar com falha simulada de rede/522, sem usar produção. A alteração de código ainda não foi autorizada nesta execução.
+
+## Correções em curso — 2026-12-28
+
+### PR draft #731
+
+Branch nova derivada do HEAD atual de main, sem reutilizar branches antigas: `security/remediate-public-booking-and-maintenance-2026-12-28`.
+
+- F-001: helper privado de visibilidade pública com SECURITY DEFINER e search_path vazio, EXECUTE apenas para anon; policy substituída para evitar subqueries anon em tabelas internas. pgTAP de 11 assertions.
+- F-007: lookup de manutenção passa a falhar em modo fail-open, com cache de 3 segundos; contrato QA incluído na CI.
+- Aguardar CI/E2E e revisão do SQL. PR permanece draft.
+- Não aplicar migration em produção, não fazer merge e não fazer deploy sem autorização específica.
