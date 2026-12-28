@@ -155,18 +155,26 @@ async function POST__unobserved(request: Request) {
       p_expires_in_hours: expiresInHours,
     },
   );
-  if (error)
+  if (error) {
+    const seatLimitReached =
+      error.message.includes('TEAM_SEAT_LIMIT_REACHED');
+    const alreadyAssigned =
+      error.message === 'member_already_assigned_to_an_organization';
+    const duplicateInvite = error.code === '23505';
+
     return NextResponse.json(
       {
-        error:
-          error.message === 'member_already_assigned_to_an_organization'
+        error: seatLimitReached
+          ? 'A tua equipa atingiu o limite de profissionais do plano atual. Faz upgrade do plano ou liberta uma vaga antes de enviares outro convite.'
+          : alreadyAssigned
             ? 'Este email já pertence a outra organização.'
-            : error.code === '23505'
+            : duplicateInvite
               ? 'Já existe um convite ativo para este email.'
               : 'Não foi possível criar o convite.',
       },
-      { status: error.code === '23505' ? 409 : 400 },
+      { status: seatLimitReached || duplicateInvite ? 409 : 400 },
     );
+  }
   const origin = new URL(request.url).origin;
   const inviteUrl = origin + '/team-invite/accept#' + encodeURIComponent(token);
   const sent = await sendBrevoEmail({
