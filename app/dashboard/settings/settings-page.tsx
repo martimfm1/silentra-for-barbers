@@ -711,7 +711,9 @@ export default function SettingsPageOrganized() {
     }
   }
   useEffect(() => {
-    saveAllRef.current = saveAll;
+    saveAllRef.current = async () => {
+      await saveAll();
+    };
   }, [saveAll]);
 
   useEffect(() => {
