@@ -148,8 +148,8 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
     ? `Ano Novo 2027: Pro por ${campaignPrice}/mês durante 3 pagamentos`
     : `New Year 2027: Pro for ${campaignPrice}/month for 3 payments`;
   const campaignDetails = pt
-    ? 'Adere de 1 a 15 de janeiro. Depois dos três pagamentos promocionais, passa a 9,90 €/mês. Pagamento e renovações manuais.'
-    : 'Join from 1 to 15 January. After the three promotional payments, the price becomes €9.90/month. Manual payment and renewals.';
+    ? 'Adere de 1 a 15 de janeiro com o código NEW2027. Exclusivo para novos clientes elegíveis. Depois dos três pagamentos promocionais, passa a 9,90 €/mês. Pagamento e renovações manuais.'
+    : 'Join from 1 to 15 January with code NEW2027. New eligible customers only. After the three promotional payments, the price becomes €9.90/month. Manual payment and renewals.';
   const compare = pt ? 'Comparar planos em detalhe' : 'Compare plans in detail';
 
   return (
