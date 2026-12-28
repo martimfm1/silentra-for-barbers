@@ -43,6 +43,10 @@ export async function sendBarbershopDeletionCodeEmail(input: {
     to: input.email,
     subject,
     htmlContent,
+    ...(input.language === 'pt' ? {
+      templateId: 'security-shop-deletion',
+      templateVariables: { BARBERSHOP_NAME: input.barbershopName, ACCESS_CODE: input.code },
+    } : {}),
     senderPurpose: 'security',
     contactPixelTrackingConsent: false,
   });
