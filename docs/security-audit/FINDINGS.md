@@ -295,3 +295,8 @@ O PR draft #734 foi criado numa branch nova diretamente do HEAD main 68820b1d599
 - Causa-raiz: variável escrita em GITHUB_ENV sem registar previamente o valor com o comando de mascaramento do runner.
 - Remediação: commit ffcd57c626eacec6cf5edc6985ccbbfe85f88012 move ::add-mask:: para antes da exportação de RATE_LIMIT_SECRET. CI #7952 e E2E #2996 em execução na última consulta.
 - Limitações/próximo passo: confirmar no log da nova execução que o runner substitui o valor por ***; não é necessária rotação de qualquer segredo de produção.
+
+
+### Atualização final F-011 — 2026-12-28 ~15:03 UTC
+
+O patch `ffcd57c626eacec6cf5edc6985ccbbfe85f88012` usa `::add-mask::` antes de exportar a chave local efémera. CodeQL e Actions/JS-TS analysis passaram. CI #7952 ainda estava em build; E2E #2996 passou migrations e pgTAP e estava a compilar a aplicação. O log da execução que confirma a máscara ainda não foi consultado; manter F-011 EM CORREÇÃO até verificar `***` na saída.
