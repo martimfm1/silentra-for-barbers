@@ -23,9 +23,9 @@ Revalidar a policy e o comportamento real de booking anónimo. Desenhar uma solu
 
 ## F-002 — Grants excessivos na extensão pg_net
 
-- **Severidade:** Alta
-- **Estado:** ABERTO
-- **Confiança:** Confirmado quanto aos grants; exposição/abuso via API não verificados.
+- **Severidade:** Média (reclassificada em 2026-12-28 após documentação oficial Supabase)
+- **Estado:** EM INVESTIGAÇÃO
+- **Confiança:** Confirmado quanto aos grants por omissão; exposição pela Data API não confirmada e exploração não demonstrada.
 - **Área:** Supabase / PostgreSQL / extensão
 
 ### Observação
@@ -60,8 +60,8 @@ Produzir inventário comparativo completo por versão, nome e checksum/conteúdo
 ## F-004 — Testes de segurança incompatíveis com a implementação RPC atual
 
 - **Severidade:** Média
-- **Estado:** EM INVESTIGAÇÃO
-- **Confiança:** Falhas de teste observadas; causa funcional ainda precisa de validação na main.
+- **Estado:** RESOLVIDO
+- **Confiança:** Validado no HEAD atual de main por CI e E2E isolado; falhas antigas eram específicas de branches desatualizadas.
 - **Área:** CI / Supabase / RPC / pgTAP
 
 ### Observação
@@ -166,3 +166,41 @@ As métricas dos endpoints não foram recolhidas novamente nesta execução. Man
 - HEAD de main observado: `c2ee4a75a3fd886506e4a315deebd1a08cfc7c0f`.
 - CI de main: sucesso; E2E isolado: em execução no instante da recolha; Vercel deployment check: sucesso.
 - PR #729 e #730 têm base SHA anterior `962157606829833b61e603ec565bca5c64e4166a`, um commit atrás de main. Não fazer checkout nem reutilizar estas branches para novas correções.
+
+
+---
+
+## Revalidação — 2026-12-28 10:12 UTC
+
+### F-001 — ABERTO / confirmado estruturalmente
+
+No projeto de produção, a policy atual `services_public_booking_read` continua a fazer subqueries a `public.locations` e `public.location_services`. O role anon não tem SELECT nestas tabelas, embora tenha SELECT em `public.services`. A condição de shop público é verificada pela policy RLS de `public.shops` (`public_profile_enabled IS TRUE`, `is_active IS TRUE`, slug não nulo), mas a policy de services não replica explicitamente estas condições. Não se repetiu neste ciclo a query de runtime sob role anon; o erro 42501 permanece evidência histórica, e a configuração de grants/policy atual confirma a causa estrutural. Não foi demonstrada exposição de dados privados.
+
+### F-002 — EM INVESTIGAÇÃO / severidade reduzida para Média
+
+Reconfirmados 12 objetos de função em `net` com ACL nula e EXECUTE efetivo para anon, e USAGE de schema para anon/authenticated/service_role. Os roles anon e authenticated são NOLOGIN. O ficheiro atual de configuração exclui `net` da Data API. A documentação oficial Supabase (KB de 2026-11-04) indica que pg_net é propriedade de `supabase_admin`, que grants default não são revogáveis pelo role postgres e que o schema net não é exposto pela Data API por omissão. A configuração efetiva em produção continua por verificar. A recomendação anterior de revogar diretamente estes grants fica suspensa por não ser uma correção suportada. Não existe evidência de SSRF explorável.
+
+### F-004 — RESOLVIDO
+
+No HEAD atual `a99cee06e32be481c2df0084490c1c20da2cbdf2`, CI run 7922 e E2E run 2966 concluíram com sucesso. O log do E2E mostra `enterprise_team_rbac.test.sql` aprovado e quatro ficheiros pgTAP, 102 testes no total, todos PASS. As falhas observadas nos PRs antigos não se reproduziram na main atual. Manter as referências históricas sem usar essas branches como base.
+
+### F-007 — Timeouts do proxy de manutenção
+
+- **Severidade:** Média
+- **Estado:** EM INVESTIGAÇÃO
+- **Confiança:** Confirmado quanto às ocorrências; causa-raiz provável de conectividade upstream.
+- **Ambiente/data:** Vercel produção, 2026-12-27 23:56–23:57 UTC; janela consultada 24h em 2026-12-28.
+- **Commit/deployment:** deployment de produção associado aos logs; o commit do deployment não foi correlacionado nesta consulta.
+- **Método/evidência:** agregação de runtime errors Vercel: 7 eventos 521/522 em `/middleware`, 2 utilizadores; 2 eventos adicionais em `/api/maintenance-notice` com HTML 522 do host Supabase.
+- **Impacto:** consulta do estado de manutenção pode falhar e afetar a passagem pelo middleware/endpoint de aviso.
+- **Causa-raiz:** não confirmada; sinais apontam para timeout entre Cloudflare e host de origem Supabase.
+- **Limitações:** janela curta e episódio concentrado; não prova indisponibilidade persistente.
+- **Próximo passo:** correlacionar request IDs/traces, logs Supabase e comportamento de fallback do middleware; testar que a falha do serviço de manutenção não bloqueia indevidamente tráfego normal.
+
+### Áreas Storage — evidência parcial, sem finding confirmado novo
+
+Cinco buckets encontrados. `avatar`, `banner` e `professional-photos` são públicos; `crm-client-reference-photos` e `customer-reference-photos` são privados. A policy pública de Storage permite SELECT apenas em avatar/banner; o bucket profissional é público por configuração do bucket e tem migration explícita para fotografias públicas de profissionais. O endpoint de upload exige autorização de tenant, valida o profissional no mesmo tenant, limita WebP a 4 MB e deriva o caminho do tenant. As rotas CRM verificam o cliente no tenant, consentimento ativo e devolvem signed URLs com TTL de 300 segundos; uploads validam assinatura de ficheiro e reprocessam imagem para remover metadados. Falta teste runtime completo por role/tenant, incluindo download, listagem e eliminação.
+
+### Histórico de migrations
+
+A lista de produção continua com 427 entradas. Duplicados mantêm-se: `enforce_professional_plan_quota` (2), `prevent_duplicate_active_bookings` (2), `fix_loyalty_admin_lookup_types` (2), `harden_client_team_separation` (2), `billing_document_customer_snapshot` (3). A comparação completa por checksum/conteúdo e a contagem atual de ficheiros na main continuam pendentes.
