@@ -55,6 +55,7 @@ export async function sendResendTemplateEmail(input: {
   variables?: Record<string, string | number>;
   tags?: ResendEmailTag[];
   idempotencyKey?: string;
+  attachments?: Array<{ filename: string; content: string }>;
 }): Promise<ResendEmailResult> {
   const recipient = input.to.trim();
   if (
@@ -96,6 +97,7 @@ export async function sendResendTemplateEmail(input: {
           ...(input.variables ? { variables: input.variables } : {}),
         },
         ...(input.tags?.length ? { tags: input.tags } : {}),
+        ...(input.attachments?.length ? { attachments: input.attachments.map(({ filename, content }) => ({ filename, content })) } : {}),
       }),
       signal: AbortSignal.timeout(10_000),
     });
