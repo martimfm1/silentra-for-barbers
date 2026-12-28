@@ -156,3 +156,10 @@ Não foi obtida a configuração efetiva de schemas expostos da Data API via Man
 - F-007: lookup de manutenção passa a capturar falhas, devolver `unavailable=true` e `active=false`, cachear 3 segundos e permitir tráfego normal; QA estático integrado no CI.
 - Estado de validação: ainda pendente; não há workflow run/status disponível para o head do PR no momento da recolha. Não declarar resolvido.
 - Nenhuma migration foi aplicada em produção e nenhum merge/deploy foi executado.
+
+### Estado CI do PR #731 — recolha posterior
+
+O GitHub Actions iniciou os dois workflows no head do PR #731:
+- CI run 7926 — Essential CI: **in_progress**.
+- Isolated authenticated E2E run 2970 — Authenticated flows against disposable local Supabase: **in_progress**.
+Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, não resolvidos.
