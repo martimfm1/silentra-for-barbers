@@ -1,7 +1,10 @@
 import Link from 'next/link';
 import { ArrowRight, Check, Crown, Sparkles } from 'lucide-react';
 import { PricingCta } from '@/components/hero/pricing-cta';
-import { getNewYear2027CampaignStatus, NEW_YEAR_2027_PRO_CAMPAIGN } from '@/lib/billing/new-year-2027-campaign';
+import {
+  getNewYear2027CampaignStatus,
+  NEW_YEAR_2027_PRO_CAMPAIGN,
+} from '@/lib/billing/new-year-2027-campaign';
 
 type PlanKey = 'free' | 'pro' | 'enterprise';
 
