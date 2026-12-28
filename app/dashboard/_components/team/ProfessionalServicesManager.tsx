@@ -119,9 +119,9 @@ function ProfessionalServiceCard({
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-controls={panelId}
-        className="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400"
+        className="flex min-h-14 w-full flex-row items-center justify-between gap-3 px-4 py-3 text-left [writing-mode:horizontal-tb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400"
       >
-        <span className="flex min-w-0 items-center gap-3">
+        <span className="flex min-w-0 flex-1 flex-row items-center gap-3 [writing-mode:horizontal-tb]">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-300">
             <Scissors className="size-4" aria-hidden="true" />
           </span>
@@ -199,7 +199,7 @@ function ProfessionalServiceCard({
                   onChange={(event) =>
                     setAcceptsMultipleServices(event.target.checked)
                   }
-                  className="size-4 shrink-0 accent-emerald-400"
+                  className="size-4 h-4 w-4 min-h-4 min-w-4 shrink-0 accent-emerald-400"
                 />
               </label>
               <label className="flex min-h-11 items-center gap-3 rounded-xl border border-white/[0.07] px-3 text-sm text-zinc-200">
@@ -212,7 +212,7 @@ function ProfessionalServiceCard({
                     if (next && selectedIds.length === 0)
                       setSelectedIds(services.map((service) => service.id));
                   }}
-                  className="size-4 accent-emerald-400"
+                  className="size-4 h-4 w-4 min-h-4 min-w-4 shrink-0 accent-emerald-400"
                 />
                 {isEnglish
                   ? 'Restrict this professional to selected services'
@@ -239,7 +239,7 @@ function ProfessionalServiceCard({
                               : current.filter((id) => id !== service.id),
                           )
                         }
-                        className="size-4 accent-emerald-400 disabled:opacity-40"
+                        className="size-4 h-4 w-4 min-h-4 min-w-4 shrink-0 accent-emerald-400 disabled:opacity-40"
                       />
                       <span className="min-w-0 flex-1 truncate">
                         {service.name}
@@ -314,7 +314,7 @@ export function ProfessionalServicesManager({
             : 'Define opcionalmente os serviços que cada profissional pode executar. Por defeito, os profissionais existentes continuam sem restrições.'}
         </p>
       </div>
-      <div className="grid gap-2 lg:grid-cols-2">
+      <div className="grid min-w-0 grid-cols-1 gap-2 xl:grid-cols-2">
         {professionals.map((professional) => (
           <ProfessionalServiceCard
             key={professional.id}
