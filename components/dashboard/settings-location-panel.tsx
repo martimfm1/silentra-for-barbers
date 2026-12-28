@@ -126,8 +126,8 @@ export function SettingsLocationPanel({
         throw new Error(
           data.error || 'Não foi possível atualizar a localização.',
         );
-      setAddress(data.address || address);
-      setSelected(null);
+      setAddress((current) => current === address ? (data.address || address) : current);
+      setSelected((current) => current === selected ? null : current);
       autosaveAttemptRef.current = null;
     } catch (error) {
       toast.error(
