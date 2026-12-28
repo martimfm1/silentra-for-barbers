@@ -468,7 +468,7 @@ export const subprocessorsPolicy: LocalizedPolicy = {
       {
         title: '4. Email e comunicações',
         paragraphs: [
-          'Brevo — envio de email transacional e operacional, incluindo mensagens relacionadas com marcações, notificações e comunicações configuradas. Pode tratar o endereço de email, o nome do destinatário e metadados de entrega.',
+          'Resend — envio de email transacional e operacional, incluindo mensagens relacionadas com marcações, notificações e comunicações configuradas. Pode tratar o endereço de email, o nome do destinatário e metadados de entrega.',
         ],
       },
       {
@@ -523,7 +523,7 @@ export const subprocessorsPolicy: LocalizedPolicy = {
       {
         title: '4. Email and communications',
         paragraphs: [
-          'Brevo — sending transactional and operational email, including booking-related messages, notifications, and configured communications. It may process email address, recipient name, and delivery metadata.',
+          'Resend — sending transactional and operational email, including booking-related messages, notifications, and configured communications. It may process email address, recipient name, and delivery metadata.',
         ],
       },
       {
