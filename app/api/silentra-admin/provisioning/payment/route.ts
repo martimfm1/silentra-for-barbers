@@ -42,6 +42,20 @@ async function POST__unobserved(request: Request) {
     }
 
     const admin = createAdminClient();
+    const { data: manualOffer, error: offerError } = await admin
+      .from('platform_plan_catalog')
+      .select('id')
+      .eq('tier', plan)
+      .eq('pricing_mode', 'manual')
+      .eq('is_active', true)
+      .is('archived_at', null)
+      .limit(1)
+      .maybeSingle();
+    if (offerError) throw offerError;
+    if (!manualOffer) {
+      return NextResponse.json({ ok: false, error: 'O plano selecionado não tem faturação manual configurada.' }, { status: 409 });
+    }
+
     const [{ data: owner, error: ownerError }, { data: shop, error: shopError }] = await Promise.all([
       admin.from('users').select('id,name_complete,email,barbershop_id').eq('id', ownerUserId).maybeSingle(),
       admin.from('barbershops').select('id,name').eq('id', barbershopId).maybeSingle(),
