@@ -149,7 +149,10 @@ assert.ok(
 assert.ok(
   !stripeCheckout.includes('new-year-2027-pro') &&
     !stripeCheckout.includes('NEW_YEAR_2027_PRO_CAMPAIGN') &&
-    !stripeCheckout.includes('coupons.create'),
+    !stripeCheckout.includes('coupons.create') &&
+    stripeCheckout.includes('allow_promotion_codes:') &&
+    stripeCheckout.includes('requestedPlan === PLANS.PRO') &&
+    stripeCheckout.includes("intent.interval === 'month'"),
   'The New Year campaign must never create or apply a Stripe coupon.',
 );
 assert.ok(
