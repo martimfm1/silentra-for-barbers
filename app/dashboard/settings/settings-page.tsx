@@ -961,6 +961,23 @@ export default function SettingsPageOrganized() {
                             ? 'Booking rules, integrations, data and other controls.'
                             : 'Regras de marcação, integrações, dados e outros controlos.'}
                 </p>
+                <p
+                  role="status"
+                  aria-live="polite"
+                  className="mt-2 text-xs text-zinc-500"
+                >
+                  {saving
+                    ? locale === 'en'
+                      ? 'Saving changes automatically…'
+                      : 'A guardar as alterações automaticamente…'
+                    : dirty
+                      ? locale === 'en'
+                        ? 'Changes will be saved automatically.'
+                        : 'As alterações serão guardadas automaticamente.'
+                      : locale === 'en'
+                        ? 'All changes are saved automatically.'
+                        : 'Todas as alterações são guardadas automaticamente.'}
+                </p>
               </header>
               <SettingsSearch onNavigate={handleSettingsSearchNavigate} />
               {activeSettingsTab === 'billing' ? (
