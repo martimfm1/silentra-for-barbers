@@ -29,8 +29,8 @@ select ok(exists(select 1 from pg_indexes where schemaname='public' and indexnam
 
 select ok(position('cannot_assign_unmanaged_location' in pg_get_functiondef('public.enterprise_set_member_access(uuid,uuid,text,uuid[])'::regprocedure))>0,'Role assignment rejects locations outside the actor scope.');
 select ok(position('cannot_grant_unheld_permission' in pg_get_functiondef('public.enterprise_set_member_access(uuid,uuid,text,uuid[])'::regprocedure))>0,'Administrators cannot grant permissions they do not hold.');
-select ok(position('email_confirmed_at is not null' in pg_get_functiondef('public.enterprise_accept_team_invite(text)'::regprocedure))>0,'Invitation acceptance requires a verified email.');
-select ok(position('token_hash=p_token_hash' in pg_get_functiondef('public.enterprise_accept_team_invite(text)'::regprocedure))>0,'Invitation acceptance compares the stored token hash.');
+select ok(position('email_confirmed_at is not null' in lower(pg_get_functiondef('public.enterprise_accept_team_invite(text)'::regprocedure)))>0,'Invitation acceptance requires a verified email.');
+select ok(position('token_hash = p_token_hash' in lower(pg_get_functiondef('public.enterprise_accept_team_invite(text)'::regprocedure)))>0,'Invitation acceptance compares the stored token hash.');
 select ok(position('team.manage' in pg_get_functiondef('public.enterprise_create_team_invite(text,text,uuid,text,uuid[],integer)'::regprocedure))>0,'Team invitations require explicit team-management permission.');
 select ok(position('member.permission.overridden' in pg_get_functiondef('public.enterprise_set_permission_override(uuid,text,boolean,uuid)'::regprocedure))>0,'Permission changes are written to the audit trail.');
 select ok(position('invite.accepted' in pg_get_functiondef('public.enterprise_accept_team_invite(text)'::regprocedure))>0,'Invitation acceptance is audited.');
@@ -72,10 +72,10 @@ select ok(position('cannot_override_member_outside_scope' in pg_get_functiondef(
 select ok(position('cannot_grant_or_change_global_permission' in pg_get_functiondef('public.enterprise_set_permission_override(uuid,text,boolean,uuid)'::regprocedure))>0,'Only owners can grant or change organization-wide permission overrides.');
 select ok(position('enterprise_scope.role_key=''admin'' and enterprise_scope.scope_type=''global''' in pg_get_functiondef('public.get_module_access_context(uuid,text[])'::regprocedure))>0,'Location-scoped administrators are downgraded in legacy module route guards.');
 select ok(
-  position('team_management_required' in pg_get_functiondef('public.enterprise_set_member_access(uuid,uuid,text,uuid[])'::regprocedure))>0
-  and position('team_management_required' in pg_get_functiondef('public.enterprise_set_permission_override(uuid,text,boolean,uuid)'::regprocedure))>0
-  and position('v_actor_scope_id is null' in pg_get_functiondef('public.enterprise_create_team_invite(text,text,uuid,text,uuid[],integer)'::regprocedure))>0
-  and position('v_actor_scope_id is null' in pg_get_functiondef('public.enterprise_revoke_team_invite(uuid)'::regprocedure))>0,
+  position('team_management_required' in lower(pg_get_functiondef('public.enterprise_set_member_access(uuid,uuid,text,uuid[])'::regprocedure)))>0
+  and position('team_management_required' in lower(pg_get_functiondef('public.enterprise_set_permission_override(uuid,text,boolean,uuid)'::regprocedure)))>0
+  and position('v_actor_scope_id is null' in lower(pg_get_functiondef('public.enterprise_create_team_invite(text,text,uuid,text,uuid[],integer)'::regprocedure)))>0
+  and position('v_actor_scope_id is null' in lower(pg_get_functiondef('public.enterprise_revoke_team_invite(uuid)'::regprocedure)))>0,
   'Every delegated team RPC fails closed without an Enterprise membership scope.'
 );
 select ok(position('cannot_access_unassigned_location' in pg_get_functiondef('public.get_crm_clients_page_scoped(uuid,uuid[],uuid,text,text,integer,integer)'::regprocedure))>0,'CRM client list aggregation rejects unassigned locations.');
