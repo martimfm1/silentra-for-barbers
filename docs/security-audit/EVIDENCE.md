@@ -163,3 +163,40 @@ O GitHub Actions iniciou os dois workflows no head do PR #731:
 - CI run 7926 — Essential CI: **in_progress**.
 - Isolated authenticated E2E run 2970 — Authenticated flows against disposable local Supabase: **in_progress**.
 Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, não resolvidos.
+
+
+## Evidência independente — 2026-12-28
+
+### Git / CI / PR
+- Consulta do ref main: HEAD 68820b1d599c24d704455b2e38166daf30776ef0.
+- Main: CI run #7947 e isolated E2E #2991 com conclusão success.
+- Nova branch de remediação criada a partir do SHA acima: security/audit-remediation-2026-12-28-1428.
+- PR draft #734: https://github.com/martimfm1/silentra-for-barbers/pull/734; base SHA 68820b1...; head atual dfeba07113c300ff851536f1fcbee41b3a142941.
+- PR CI #7948 falhou no typecheck de scripts/qa/maintenance-resilience.ts (NODE_ENV readonly e narrowing do AbortSignal). O teste foi corrigido; CI #7949 e E2E #2993 estavam in progress na última consulta.
+- Supabase Preview check skipped porque criação de preview branches está desativada. Sem merge/deploy.
+
+### Supabase — queries read-only e resultados
+- Inventário pg_class/pg_namespace: 174 tabelas em public, 174 com RLS, 0 sem RLS.
+- Policies e grants: 104 tabelas públicas com RLS e sem policy não têm privilégios de tabela SELECT/INSERT/UPDATE/DELETE concedidos a anon/authenticated. Resultado esperado default-deny.
+- Reprodução F-001 em transação BEGIN READ ONLY; SET LOCAL ROLE anon; SELECT count(*) FROM public.services; ROLLBACK; devolveu SQLSTATE 42501 / permission denied em locations. Query não alterou estado persistente.
+- Catálogo de coluna confirmou existência de locations(id,parent_barbershop_id,active,public_visibility,booking_enabled) e location_services(barbershop_id,service_id,location_id,active).
+- 25 funções públicas SECURITY DEFINER executáveis por authenticated foram inventariadas/revistas; todas com search_path = ''. Source review encontrou checks de auth.uid, tenant, role/permission ou token/expiração. Nenhuma fonte contém chamadas net.http_*.
+- anon e authenticated: rolcanlogin=false.
+- pg_net 0.20.4 em extensions; funções em net têm owner supabase_admin e EXECUTE efetivo para anon/authenticated. net não é listado nos schemas expostos do supabase/config.toml. A exposição efetiva da Data API em produção não foi confirmada.
+- Storage: 3 buckets públicos (avatar, banner, professional-photos) e 2 privados (crm-client-reference-photos, customer-reference-photos). RLS/storage policies inspecionadas; testes runtime completos cross-tenant não executados.
+- Migration history: 428 linhas na produção vs 417 ficheiros SQL na main. Há nomes canónicos presentes apenas no registo de produção e não reconciliados com ficheiro de mesmo nome; entre eles harden_removed_member_scope_cleanup. Existem divergências de nome para a versão 20261227202838 e duplicação de sufixo .sql na versão 20260813213000. Não executar migration/repair.
+
+### Vercel / provisionamento / configuração
+- Logs raw disponíveis só para uma hora no plano Hobby; consulta de 24h foi recusada por retenção.
+- Na janela consultada surgiram dois HTTP 500 no endpoint interno de provisionamento, com código PostgREST PGRST116.
+- Query de agregação read-only sobre public.users devolveu 6 grupos com email duplicado e máximo 9 rows no maior grupo; nenhum email, UUID ou perfil foi devolvido. Não existe constraint unique em email.
+- Listagem Vercel de env vars executada com decrypt=false; foram registados apenas nomes, targets e metadados. SENTRY_AUTH_TOKEN tem type encrypted, sem visibility=secret, e sinalizador readable-secret. Nenhum valor/ID foi lido ou persistido.
+- Ruleset ativo visível para main: deletion, non_fast_forward; branch protection tradicional 403 por falta de permissão de leitura. Não inferir ausência total de proteção.
+
+### Alterações propostas na branch de remediação
+- 20261228144500_fix_public_booking_location_read_policies.sql: grants column-level e RLS para leitura pública de localizações elegíveis e service assignments ativos; sem SECURITY DEFINER.
+- public_booking_location_rls.test.sql: 16 assertions pgTAP incluindo acesso anon e negação de colunas privadas.
+- platform-maintenance.ts: timeout 2,5 s, catch, unavailable fallback, cache curto e log apenas de código estável.
+- platform-admin-profile-lookup.ts + rota: classifica duplicados em vez de maybeSingle() e 500; GET ambíguo, POST 409; sem writes.
+- QA TypeScript/Node adicionado aos scripts existentes.
+- Tudo por validar; migration não aplicada; sem alteração na produção.
