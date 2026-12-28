@@ -187,7 +187,7 @@ No HEAD atual `a99cee06e32be481c2df0084490c1c20da2cbdf2`, CI run 7922 e E2E run 
 ### F-007 — Timeouts do proxy de manutenção
 
 - **Severidade:** Média
-- **Estado:** EM INVESTIGAÇÃO
+- **Estado:** EM CORREÇÃO
 - **Confiança:** Confirmado quanto às ocorrências; causa-raiz provável de conectividade upstream.
 - **Ambiente/data:** Vercel produção, 2026-12-27 23:56–23:57 UTC; janela consultada 24h em 2026-12-28.
 - **Commit/deployment:** deployment de produção associado aos logs; o commit do deployment não foi correlacionado nesta consulta.
@@ -218,3 +218,10 @@ O código atual `proxy.ts` captura erros de manutenção e deixa seguir o pedido
 - **F-001:** EM CORREÇÃO. PR draft #731 propõe helper privado com SECURITY DEFINER/search_path vazio, execução restrita a anon e teste pgTAP. A correção ainda não foi validada.
 - **F-007:** EM CORREÇÃO. PR draft #731 implementa fail-open e cache curto para falhas no lookup de manutenção; contrato QA adicionado. A correção ainda não foi validada.
 - O PR #731 não tem CI/status observado nesta recolha. Não fazer merge ou deploy.
+
+### Estado CI do PR #731 — recolha posterior
+
+O GitHub Actions iniciou os dois workflows no head do PR #731:
+- CI run 7926 — Essential CI: **in_progress**.
+- Isolated authenticated E2E run 2970 — Authenticated flows against disposable local Supabase: **in_progress**.
+Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, não resolvidos.
