@@ -49,6 +49,38 @@ function getResendError(data: unknown) {
  * Sends a published Resend template. The template owns its sender, reply-to,
  * subject and HTML; callers provide only validated recipient data and tags.
  */
+const RESEND_TEMPLATE_IDS: Record<string, string> = {
+  'auth-password-reset': '15939f75-2941-490b-9862-536a68b2a21e',
+  'security-shop-deletion': '17bc20d3-ffde-48ad-a66e-e584eafd28da',
+  'loyalty-voucher': 'b508d233-21ba-4c20-bf0c-7e16dbbae59f',
+  'loyalty-access-code': 'ef25f201-6fc3-4f25-bd7d-99be90a7219c',
+  'customer-portal-code': '6e609344-8f4d-403f-ab66-9a73c49a794d',
+  'admin-order-review': '1962aa21-6b62-42cd-b52e-54470552c4cc',
+  'new-booking-alert': 'dc140a23-672c-4937-bc45-3e1800e5f905',
+  'customer-feedback': 'a3126978-7166-4b28-b697-720669ba977f',
+  'appointment-update': '587e0ed0-3c22-4045-9eb5-dbca466c8846',
+  'appointment-cancellation': 'ba8b785d-509a-46bf-a58f-ecc78caa21a3',
+  'booking-pending-confirmation': '506e7a45-2020-467d-b5a0-87fafc31de83',
+  'booking-confirmation': '6ac87d25-2cb4-42f4-a342-66f520ffe513',
+  'subscription-renewal-notice': 'a2d899e6-caf0-4af8-a4e7-26f64eefaa20',
+  'payment-confirmation': '50acc6aa-924d-47ed-b0df-2f3792f9e535',
+  'subscription-rejected': '7c45a801-7023-4154-bf4c-e586c6d47b12',
+  'free-trial-activation': '96dbf489-39a0-44fe-a438-62eed2ec4008',
+  'subscription-active': '35076b6f-b59b-45a0-bb04-83fc6f0b1796',
+  'subscription-payment-ready': 'e1403057-e971-4755-92de-6d3772d853c2',
+  'appointment-reminder': '1c6d50f4-8068-4eaf-922f-180896505bbc',
+  'booking-waitlist-offer': 'c059ab89-6cbc-4467-8e29-12e00516055b',
+  'enterprise-periodic-report': '173c8e00-8b7a-457f-b1aa-8cb177cf6f8e',
+  'marketing-campaign': '54923811-6e68-4934-b6be-0d1e6fdea132',
+  'support-notification': 'e1f46f58-f14c-48be-a79a-a253323d8988',
+  'team-appointment-change': 'c81b1271-0e5d-47cb-8795-6378acda411b',
+  'enterprise-team-invitation': '082fd813-e3d8-4182-863f-d0fb0c340e7f',
+  'enterprise-quote-request': '33998e94-3112-452d-8985-29bdf4be71f4',
+  'marketplace-order-receipt': '258b0725-5908-4c06-80d2-cd8a5f4f3e63',
+  'marketplace-order-status': '3bac062b-8b3c-4dd8-b0a3-c1f0b9d1103c',
+  'custom-marketing-automation': 'f9b6bc53-69dd-4def-b718-3a3a34ecd339',
+};
+
 export async function sendResendTemplateEmail(input: {
   to: string;
   templateId: string;
@@ -95,7 +127,7 @@ export async function sendResendTemplateEmail(input: {
       body: JSON.stringify({
         to: [recipient],
         template: {
-          id: input.templateId,
+          id: templateId,
           ...(input.variables ? { variables: input.variables } : {}),
         },
         ...(input.from ? { from: input.from } : {}),
