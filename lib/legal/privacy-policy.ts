@@ -174,7 +174,7 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
         title: '4. Communications and providers',
         paragraphs: [
           'Silentra may use specialist providers for hosting, databases, payments, email, monitoring, and technical infrastructure. Providers receive only the data required to perform their services.',
-          'Transactional and automated email is sent through Resend using Silentra's verified sender addresses (noreply@silentra.me, billing@silentra.me, support@silentra.me, and security@silentra.me), according to the purpose of each message. Incoming email is handled separately by the email-routing service.',
+          'Transactional and automated email is sent through Resend using Silentra’s verified sender addresses (noreply@silentra.me, billing@silentra.me, support@silentra.me, and security@silentra.me), according to the purpose of each message. Incoming email is handled separately by the email-routing service.',
           '',
         ],
       },
