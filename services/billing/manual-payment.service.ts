@@ -303,9 +303,7 @@ export class ManualPaymentService {
         .select(
           'id, plan, status, payment_method, stripe_customer_id, stripe_subscription_id, new_year_2027_campaign_id',
         )
-        .or(`user_id.eq.${userId},barbershop_id.eq.${barbershopId}`)
-        .limit(1)
-        .maybeSingle(),
+        .or(`user_id.eq.${userId},barbershop_id.eq.${barbershopId}`),
       admin
         .from('subscription_requests')
         .select('id')
@@ -337,14 +335,23 @@ export class ManualPaymentService {
     }
 
     const hasExistingPaidPlanRecord = Boolean(
-      subscription && subscription.plan !== PLANS.FREE,
+      subscription?.some((record) => record.plan !== PLANS.FREE),
+    );
+    const hasExistingStripeSubscription = Boolean(
+      subscription?.some(
+        (record) =>
+          record.payment_method === 'STRIPE' ||
+          record.stripe_customer_id ||
+          record.stripe_subscription_id,
+      ),
+    );
+    const hasPreviousCampaignEntitlement = Boolean(
+      subscription?.some((record) => record.new_year_2027_campaign_id),
     );
     if (
       hasExistingPaidPlanRecord ||
-      subscription?.payment_method === 'STRIPE' ||
-      subscription?.new_year_2027_campaign_id ||
-      subscription?.stripe_customer_id ||
-      subscription?.stripe_subscription_id ||
+      hasExistingStripeSubscription ||
+      hasPreviousCampaignEntitlement ||
       history?.length ||
       legacyCustomer?.length ||
       billingAccount?.length
