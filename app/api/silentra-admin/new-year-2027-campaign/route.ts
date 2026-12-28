@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { withApiObservability } from '@/lib/observability/api';
 import { requirePlatformAdmin } from '@/lib/internal/platform-admin';
 import { assertSameOrigin } from '@/services/billing/http';
 import {
@@ -9,7 +10,7 @@ import {
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+async function GET__unobserved() {
   try {
     await requirePlatformAdmin();
     const enabled = await isNewYear2027CampaignEnabled();
@@ -29,7 +30,7 @@ export async function GET() {
   }
 }
 
-export async function PATCH(request: Request) {
+async function PATCH__unobserved(request: Request) {
   try {
     assertSameOrigin(request);
     const { admin, user } = await requirePlatformAdmin();
@@ -79,3 +80,12 @@ export async function PATCH(request: Request) {
     );
   }
 }
+
+export const GET = withApiObservability(
+  '/api/silentra-admin/new-year-2027-campaign',
+  GET__unobserved,
+);
+export const PATCH = withApiObservability(
+  '/api/silentra-admin/new-year-2027-campaign',
+  PATCH__unobserved,
+);
