@@ -567,6 +567,8 @@ export class ManualPaymentService {
     plan: Exclude<BillingPlan, 'free'>;
     billingInterval?: ManualBillingInterval;
     promotionCode?: string | null;
+    /** Server-validated monthly/yearly amount from the selected manual catalogue offer. */
+    catalogPrice?: number | null;
     requestType?: ManualRequestType;
     details?: {
       billingName: string;
@@ -627,6 +629,7 @@ export class ManualPaymentService {
     } else {
       quote = quoteManualPrice(input.plan, interval, input.promotionCode, {
         newMemberEligible: trialEligible,
+        ...(input.catalogPrice == null ? {} : { basePrice: input.catalogPrice }),
       });
     }
 
