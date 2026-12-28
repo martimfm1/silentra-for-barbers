@@ -2,7 +2,7 @@ import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { getAuthCallbackUrl } from '@/lib/auth/email-confirmation';
-import { sendBrevoEmail } from '@/lib/email/brevo';
+import { sendResendTemplateEmail } from '@/lib/email/resend';
 import { verifyHCaptchaToken } from '@/lib/security/hcaptcha';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
@@ -48,15 +48,6 @@ function isValidRecoveryEmail(email: string) {
     (label) =>
       label.length > 0 && !label.startsWith('-') && !label.endsWith('-'),
   );
-}
-
-function escapeHtmlAttribute(value: string) {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
 }
 
 function genericSuccessResponse() {
@@ -109,7 +100,7 @@ async function POST__unobserved(request: Request) {
 
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (!supabaseUrl || !serviceRoleKey || !process.env.BREVO_API_KEY) {
+    if (!supabaseUrl || !serviceRoleKey || !process.env.RESEND_API_KEY) {
       console.error(
         '[AUTH_RECOVERY_CONFIG_ERROR] Missing required server configuration.',
       );
@@ -150,13 +141,14 @@ async function POST__unobserved(request: Request) {
     recoveryUrl.searchParams.set('type', 'recovery');
     recoveryUrl.searchParams.set('next', '/reset-password');
 
-    const delivery = await sendBrevoEmail({
+    const delivery = await sendResendTemplateEmail({
       to: email,
-      subject: 'Redefinir a tua palavra-passe',
-      textContent: `Recebemos um pedido para alterar a tua palavra-passe. Abre este link para continuar: ${recoveryUrl.toString()} Se não solicitaste esta alteração, ignora este email.`,
-      htmlContent: `<div style="background:#09090b;color:#f4f4f5;padding:32px;font-family:sans-serif;border-radius:12px;max-width:480px;margin:0 auto"><h2>Redefinir palavra-passe</h2><p style="color:#a1a1aa;font-size:14px">Recebemos um pedido para alterar a tua palavra-passe. Clica no botão abaixo para prosseguir:</p><a href="${escapeHtmlAttribute(recoveryUrl.toString())}" style="background:#fff;color:#09090b;padding:12px 24px;border-radius:99px;font-weight:bold;text-decoration:none;display:inline-block;margin:16px 0;font-size:13px">Redefinir palavra-passe</a><p style="color:#71717a;font-size:12px;margin-bottom:0">Se não solicitaste esta alteração, podes ignorar este email.</p></div>`,
-      senderPurpose: 'transactional',
-      senderName: 'Silentra',
+      templateId: 'auth-password-reset',
+      variables: { RESET_URL: recoveryUrl.toString() },
+      tags: [
+        { name: 'category', value: 'security' },
+        { name: 'template', value: 'auth-password-reset' },
+      ],
     });
 
     if (!delivery.success) {

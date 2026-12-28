@@ -9,7 +9,7 @@ import {
 } from '@/lib/appointments/activity';
 import { NextResponse } from 'next/server';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
-import { sendBookingConfirmationEmail } from '@/lib/brevo/brevo';
+import { sendBookingConfirmationEmail } from '@/lib/email/booking-confirmation';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
 import { dispatchAppointmentAutomations } from '@/lib/automations/dispatch-appointment';
 
@@ -377,7 +377,7 @@ async function POST__unobserved(
       appointmentId: appointment.id,
       channel: 'email',
       type: 'booking_confirmation',
-      provider: 'brevo',
+      provider: 'resend',
       status: emailDeliveryStatus,
       attemptedCount: recipientEmail ? 1 : 0,
       sentCount: emailSent ? 1 : 0,

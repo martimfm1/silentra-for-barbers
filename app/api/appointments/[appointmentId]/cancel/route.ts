@@ -9,7 +9,7 @@ import { hasBarbershopPlanFeature } from '@/lib/billing/runtime-plan-features';
 import { resolveAccessPlanForUser } from '@/services/billing/plan-access.guard';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 import { dispatchAppointmentAutomations } from '@/lib/automations/dispatch-appointment';
-import { sendAppointmentCancellationEmail } from '@/lib/brevo/appointment-cancellation';
+import { sendAppointmentCancellationEmail } from '@/lib/email/appointment-cancellation';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
 import {
   classifyEmailDelivery,
@@ -302,7 +302,7 @@ async function DELETE__unobserved(
       appointmentId: appointment.id,
       channel: 'email',
       type: 'booking_cancellation',
-      provider: 'brevo',
+      provider: 'resend',
       status:
         customerEmail && emailResult
           ? classifyEmailDelivery(emailResult)

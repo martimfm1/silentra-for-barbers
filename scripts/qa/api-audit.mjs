@@ -77,8 +77,8 @@ const specializedGuards = [
     markers: ['hashLoyaltyToken'],
   },
   {
-    pattern: /\/webhooks\/brevo(?:\/email|\/sms)?\/route\.ts$/,
-    markers: ['handleBrevoWebhook'],
+    pattern: /\/webhooks\/resend\/route\.ts$/,
+    markers: ['handleResendWebhook'],
   },
   {
     pattern: /\/check-in\/\[token\]\/route\.ts$/,

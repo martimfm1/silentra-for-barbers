@@ -22,7 +22,7 @@ import { dispatchAppointmentAutomations } from '@/lib/automations/dispatch-appoi
 import {
   notifyBarberOfAppointmentChange,
   sendCustomerAppointmentRescheduledEmail,
-} from '@/lib/brevo/appointment-change-notifications';
+} from '@/lib/email/appointment-change-notifications';
 import {
   isSafePublicBookingDate,
   isValidTime,

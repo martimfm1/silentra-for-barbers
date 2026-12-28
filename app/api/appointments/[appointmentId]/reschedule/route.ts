@@ -17,7 +17,7 @@ import {
 import {
   notifyBarberOfAppointmentChange,
   sendCustomerAppointmentRescheduledEmail,
-} from '@/lib/brevo/appointment-change-notifications';
+} from '@/lib/email/appointment-change-notifications';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
 import {
   classifyEmailDelivery,
@@ -1211,7 +1211,7 @@ async function PATCH__unobserved(
       appointmentId,
       channel: 'email',
       type: 'booking_reschedule',
-      provider: 'brevo',
+      provider: 'resend',
       status: emailDeliveryStatus,
       attemptedCount: recipientEmail ? 1 : 0,
       sentCount: notificationSent ? 1 : 0,

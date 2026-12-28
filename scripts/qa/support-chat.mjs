@@ -88,7 +88,7 @@ assert.doesNotMatch(
 const service = await readFile(requiredFiles[3], 'utf8');
 assert.match(service, /getEffectiveSupportPlan/i);
 assert.match(service, /supportPriority/i);
-assert.match(service, /sendBrevoEmail/i);
+assert.match(service, /sendEmail/i);
 assert.match(
   service,
   /new message was sent in your Silentra support conversation/i,

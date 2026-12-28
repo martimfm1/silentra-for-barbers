@@ -1,4 +1,4 @@
-import { sendBrevoEmail } from '@/lib/email/brevo';
+import { sendEmail } from '@/lib/email/transport';
 
 export interface BookingReviewRequestEmailPayload {
   to: string;
@@ -90,7 +90,7 @@ export async function sendBookingReviewRequestEmail(
 </body></html>`;
   const textContent = `${copy.textTitle}\n\n${payload.clientName},\n\n${isEnglish ? 'Service' : 'Serviço'}: ${payload.serviceName}\n\n${copy.prompt}\n${payload.reviewUrl}\n\n${copy.footer}\n\n${payload.barbershopName}`;
 
-  const result = await sendBrevoEmail({
+  const result = await sendEmail({
     to: payload.to,
     toName: payload.clientName,
     subject: copy.subject,
@@ -100,7 +100,7 @@ export async function sendBookingReviewRequestEmail(
     senderName: payload.barbershopName,
   });
   if (!result.success) {
-    console.error('[BREVO_REVIEW_SEND_ERROR]', result.errorCode);
+    console.error('[RESEND_REVIEW_SEND_ERROR]', result.errorCode);
     return { success: false, error: result.error };
   }
   return { success: true, messageId: result.messageId };

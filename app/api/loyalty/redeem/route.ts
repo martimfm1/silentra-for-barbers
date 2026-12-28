@@ -5,7 +5,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { assertSameOrigin } from '@/services/billing/http';
 import { hashLoyaltyToken, generateLoyaltyToken } from '@/lib/loyalty/session';
 import { loyaltyAuthFailure, resolveLoyaltyAuth } from '@/lib/loyalty/auth';
-import { sendLoyaltyRedemptionEmail } from '@/lib/brevo/loyalty';
+import { sendLoyaltyRedemptionEmail } from '@/lib/email/loyalty';
 import { requireTenantAuthorization } from '@/lib/security/tenant-guard';
 import { getLoyaltyTenantBySlug } from '@/lib/loyalty/public-tenant';
 import { encryptRedemptionSecret } from '@/lib/loyalty/redemption-secret';

@@ -311,7 +311,7 @@ assert.match(
 assert.match(appointmentReminderMigration, /AUTOMATED_REMINDERS_PRO_REQUIRED/);
 assert.match(appointmentReminderMigration, /interval '24 hours'/);
 assert.match(appointmentReminderWorker, /claim_appointment_reminder_events/);
-assert.match(appointmentReminderWorker, /sendBrevoEmail/);
+assert.match(appointmentReminderWorker, /sendEmail/);
 assert.match(appointmentReminderWorker, /x-reminder-signature/);
 assert.match(
   bookingProtectionsMigration,
@@ -535,10 +535,10 @@ assert.ok(
 assert.ok(appointmentNotificationRetryApi.includes('randomUUID()'));
 assert.ok(
   appointmentNotificationRetryApi.includes(
-    "errorCode === 'BREVO_NETWORK_ERROR'",
+    "errorCode === 'RESEND_NETWORK_ERROR'",
   ),
 );
-assert.ok(appointmentNotificationRetryApi.includes('BREVO_HTTP_'));
+assert.ok(appointmentNotificationRetryApi.includes('RESEND_HTTP_'));
 assert.ok(
   appointmentNotificationRetryApi.includes('deliveryOutcomeUnknown = true'),
 );
@@ -1365,7 +1365,7 @@ const barberNotificationRetryMigration = read(
   'supabase/migrations/20261120165949_retry_failed_barber_notifications.sql',
 );
 const barberNotificationHelperForRetry = read(
-  'lib/brevo/appointment-change-notifications.ts',
+  'lib/email/appointment-change-notifications.ts',
 );
 const customerPortalAppointmentApiForRetry = read(
   'app/api/customer-portal/appointments/[appointmentId]/route.ts',
@@ -1420,11 +1420,11 @@ assert.ok(ambiguousBarberEmailRetryMigration.includes('to service_role'));
 assert.ok(barberNotificationHelperForRetry.includes('emailsUnknown: number'));
 assert.ok(
   barberNotificationHelperForRetry.includes(
-    "errorCode === 'BREVO_NETWORK_ERROR'",
+    "errorCode === 'RESEND_NETWORK_ERROR'",
   ),
 );
 assert.ok(
-  barberNotificationHelperForRetry.includes("errorCode === 'BREVO_HTTP_408'"),
+  barberNotificationHelperForRetry.includes("errorCode === 'RESEND_HTTP_408'"),
 );
 assert.ok(
   customerPortalAppointmentApiForRetry.includes(
@@ -1455,11 +1455,11 @@ assert.ok(
 assert.ok(appointmentNotificationRetryApi.includes('emailRetried: retryEmail'));
 assert.ok(barberNotificationHelperForRetry.includes('emailsUnknown: number'));
 assert.ok(
-  barberNotificationHelperForRetry.includes("errorCode === 'BREVO_HTTP_408'"),
+  barberNotificationHelperForRetry.includes("errorCode === 'RESEND_HTTP_408'"),
 );
 assert.ok(
   barberNotificationHelperForRetry.includes(
-    "errorCode.startsWith('BREVO_HTTP_5')",
+    "errorCode.startsWith('RESEND_HTTP_5')",
   ),
 );
 assert.ok(
@@ -1515,7 +1515,7 @@ console.log(
 );
 
 const barberNotificationHelper = read(
-  'lib/brevo/appointment-change-notifications.ts',
+  'lib/email/appointment-change-notifications.ts',
 );
 const customerPortalAppointmentApi = read(
   'app/api/customer-portal/appointments/[appointmentId]/route.ts',

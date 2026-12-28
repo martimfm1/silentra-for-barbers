@@ -1,5 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/admin';
-import { sendMarketingEmail, sendBrevoSms } from '@/lib/marketing/brevo';
+import { sendMarketingEmail, sendSms } from '@/lib/marketing/email-provider';
 import { isReviewRequestContent } from '@/lib/reviews/is-review-request';
 import {
   getMarketingUnsubscribeUrl,
@@ -83,6 +83,13 @@ async function queueRecipients(
 ) {
   const admin = createAdminClient();
   const campaign = await getCampaign(campaignId);
+  if (campaign.channel === 'sms') {
+    await admin
+      .from('marketing_campaigns')
+      .update({ status: 'draft', next_run_at: null, updated_at: new Date().toISOString() })
+      .eq('id', campaign.id);
+    return { queued: 0, total: 0 };
+  }
   const destinationField = campaign.channel === 'email' ? 'email' : 'num_phone';
 
   let query = admin
@@ -457,6 +464,19 @@ export async function processQueuedCampaignRecipients(limit = BATCH_SIZE) {
 
     try {
       const campaign = await getCampaign(recipient.campaign_id);
+      if (campaign.channel === 'sms') {
+        const { error: pauseError } = await admin
+          .from('marketing_campaign_recipients')
+          .update({
+            status: 'skipped',
+            next_attempt_at: null,
+            error_message: 'SMS paused: configure a separate SMS provider before re-enabling this channel.',
+          })
+          .eq('id', recipient.id)
+          .eq('status', 'sending');
+        if (pauseError) throw pauseError;
+        continue;
+      }
       if (
         !['manual', 'interval', 'event', 'birthday'].includes(
           campaign.trigger_type,
@@ -639,10 +659,9 @@ export async function processQueuedCampaignRecipients(limit = BATCH_SIZE) {
               }),
               senderName: shopName,
             })
-          : await sendBrevoSms({
+          : await sendSms({
               to: recipient.destination,
               content: body,
-              sender: process.env.BREVO_SMS_SENDER ?? shopName,
             });
 
       if (result.success) {

@@ -18,7 +18,7 @@ const [
   read('app/api/notifications/push/route.ts'),
   read('app/api/notifications/push/test/route.ts'),
   read('components/dashboard/settings-push-notifications-panel.tsx'),
-  read('lib/brevo/barber-booking-notification.ts'),
+  read('lib/email/barber-booking-notification.ts'),
   read('supabase/migrations/20261103012254_web_push_subscriptions.sql'),
   read('docs/WEB_PUSH.md'),
   read('package.json'),

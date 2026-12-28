@@ -86,10 +86,11 @@ export function classifyEmailDelivery(result: {
   if (result.success) return 'accepted';
   const errorCode = result.errorCode ?? '';
   const httpStatus = Number(
-    /^BREVO_HTTP_([0-9]{3})$/.exec(errorCode)?.[1] ?? 0,
+    /^RESEND_HTTP_([0-9]{3})$/.exec(errorCode)?.[1] ?? 0,
   );
   if (
-    errorCode === 'BREVO_NETWORK_ERROR' ||
+    errorCode === 'RESEND_NETWORK_ERROR' ||
+    errorCode === 'RESEND_IDEMPOTENCY_CONCURRENT' ||
     !errorCode ||
     httpStatus === 408 ||
     httpStatus >= 500
@@ -138,7 +139,7 @@ export async function recordAppointmentNotificationDelivery(
     channel: AppointmentNotificationChannel;
     type: AppointmentNotificationType;
     status: AppointmentNotificationStatus;
-    provider: 'brevo' | 'web_push';
+    provider: 'resend' | 'web_push';
     attemptedCount?: number;
     sentCount?: number;
     failedCount?: number;

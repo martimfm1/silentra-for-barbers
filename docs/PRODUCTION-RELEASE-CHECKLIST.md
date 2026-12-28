@@ -13,9 +13,9 @@ This checklist must be completed before enabling customer traffic on a release.
 
 Configure the production environment in Vercel, then run `pnpm qa:env` against those variables in a trusted environment. Do not print secret values in logs.
 
-Required values include Supabase URL/anon key/service-role key, Stripe secret/webhook keys, Brevo API key, and a `RATE_LIMIT_SECRET` with at least 32 characters of entropy. Set `NEXT_PUBLIC_APP_URL` (preferred) or `NEXT_PUBLIC_SITE_URL` to the canonical HTTPS origin, for example `https://barbers.silentra.me`.
+Required values include Supabase URL/anon key/service-role key, Stripe secret/webhook keys, Resend API key, and a `RATE_LIMIT_SECRET` with at least 32 characters of entropy. Set `NEXT_PUBLIC_APP_URL` (preferred) or `NEXT_PUBLIC_SITE_URL` to the canonical HTTPS origin, for example `https://barbers.silentra.me`.
 
-Never prefix service-role, Stripe, Brevo, webhook, cron or rate-limit secrets with `NEXT_PUBLIC_`.
+Never prefix service-role, Stripe, Resend, webhook, cron or rate-limit secrets with `NEXT_PUBLIC_`.
 
 ## 3. Supabase migrations
 
@@ -48,7 +48,7 @@ Use a test barbershop and non-customer test data.
 - [ ] The tracking page removes the token fragment from browser history, disables referrer leakage and is excluded from search indexing.
 - [ ] The response is not cached; IP-wide and per-capability rate limits are exercised.
 - [ ] Receipt and status emails link to the canonical HTTPS origin, not a request-supplied Host header.
-- [ ] Verify Brevo transactional tracking settings for capability-bearing emails; both receipt and status emails pass `contactPixelTrackingConsent: false`, and production tests confirm link handling does not leak or strip the tracking fragment.
+- [ ] Verify Resend transactional email events for capability-bearing emails; both receipt and status emails pass Resend transactional sends do not include marketing pixel tracking, and production tests confirm link handling does not leak or strip the tracking fragment.
 - [ ] Email provider failure does not create duplicate orders or report a committed order as failed.
 - [ ] Dashboard status transitions preserve the allowed lifecycle, tenant boundaries, stock restoration on cancellation and status-event history.
 

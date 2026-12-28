@@ -36,7 +36,7 @@ PostgreSQL Row Level Security é uma camada essencial do isolamento. Alteraçõe
 
 ## Secrets
 
-Nunca expor `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `BREVO_API_KEY`, `CRON_SECRET`, `RATE_LIMIT_SECRET` ou credenciais AWS.
+Nunca expor `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `CRON_SECRET`, `RATE_LIMIT_SECRET` ou credenciais AWS.
 
 Secrets server-side nunca devem ser prefixados com `NEXT_PUBLIC_`.
 

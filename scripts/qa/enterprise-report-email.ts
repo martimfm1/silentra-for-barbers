@@ -49,7 +49,7 @@ assert.match(cron, /claim_enterprise_report_email_delivery/);
 assert.match(cron, /idempotencyKey\(recipientDeliveryId, recipient\)/);
 assert.match(cron, /claim_enterprise_report_email_recipient/);
 assert.match(cron, /enterprise_report_email_recipient_deliveries/);
-assert.match(cron, /sendBrevoEmail/);
+assert.match(cron, /sendEmail/);
 assert.match(cron, /claim_enterprise_report_email_recipient/);
 assert.match(cron, /get_enterprise_product_sales_metrics/);
 assert.match(cron, /commissionLocations/);

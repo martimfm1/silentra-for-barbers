@@ -72,23 +72,23 @@ async function timedCheck(
   }
 }
 async function providerCheck(
-  provider: 'stripe' | 'brevo',
+  provider: 'stripe' | 'resend',
   key: string | undefined,
 ) {
   if (!key)
     return {
       ok: false,
       status: 'not_configured' as const,
-      detail: `${provider === 'stripe' ? 'Stripe' : 'Brevo'} não está configurado no ambiente.`,
+      detail: `${provider === 'stripe' ? 'Stripe' : 'Resend'} não está configurado no ambiente.`,
     };
   const url =
     provider === 'stripe'
       ? 'https://api.stripe.com/v1/account'
-      : 'https://api.brevo.com/v3/account';
+      : 'https://api.resend.com/domains';
   const headers: Record<string, string> =
     provider === 'stripe'
       ? { Authorization: `Bearer ${key}` }
-      : { 'api-key': key };
+      : { Authorization: `Bearer ${key}` };
   try {
     const response = await fetch(url, {
       method: 'GET',
@@ -233,15 +233,15 @@ async function GET_unobserved(_request: Request) {
           };
         },
       ),
-      timedCheck('brevo', 'Brevo / email', false, async () => {
-        const key = process.env.BREVO_API_KEY;
+      timedCheck('resend', 'Resend / email', false, async () => {
+        const key = process.env.RESEND_API_KEY;
         if (!key)
           return {
             ok: false,
             detail: 'Email transacional não configurado.',
             status: 'not_configured' as const,
           };
-        return providerCheck('brevo', key);
+        return providerCheck('resend', key);
       }),
     ]);
 

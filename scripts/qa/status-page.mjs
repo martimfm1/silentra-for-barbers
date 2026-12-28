@@ -33,11 +33,11 @@ assert.match(endpoint, /id: 'api'/);
 assert.match(endpoint, /id: 'database'/);
 assert.doesNotMatch(
   endpoint,
-  /status\.(stripe|brevo|supabase)\.com|vercel-status\.com/,
+  /status\.(stripe|resend|supabase)\.com|vercel-status\.com/,
 );
 assert.doesNotMatch(
   client,
-  /Stripe|Brevo|Supabase|Vercel|incidentes ativos|scheduled maintenance/i,
+  /Stripe|Resend|Supabase|Vercel|incidentes ativos|scheduled maintenance/i,
 );
 assert.match(types, /id: 'api' \| 'database'/);
 assert.doesNotMatch(

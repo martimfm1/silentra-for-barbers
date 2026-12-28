@@ -1,4 +1,4 @@
-import { sendBrevoEmail } from '@/lib/email/brevo';
+import { sendEmail } from '@/lib/email/transport';
 
 export type AppointmentCancellationEmailPayload = {
   to: string;
@@ -138,7 +138,7 @@ export async function sendAppointmentCancellationEmail(
     '</main></body></html>',
   ].join('\n');
 
-  return sendBrevoEmail({
+  return sendEmail({
     to: payload.to,
     toName: payload.clientName,
     senderName: payload.barbershopName,

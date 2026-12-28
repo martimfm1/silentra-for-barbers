@@ -1,5 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/admin';
-import { sendBrevoEmail } from '@/lib/email/brevo';
+import { sendEmail } from '@/lib/email/transport';
 import { sendWebPushToUsers } from '@/lib/notifications/providers/push';
 import { recordAppointmentNotificationDelivery } from '@/lib/appointments/activity';
 
@@ -264,7 +264,7 @@ export async function notifyBarbersOfNewBooking(
     ];
     const results = await Promise.all(
       emailRecipients.map(async (recipient) => {
-        const result = await sendBrevoEmail({
+        const result = await sendEmail({
           to: recipient.email,
           toName: recipient.name,
           senderName: shop.name || 'Silentra for Barbers',
@@ -287,7 +287,7 @@ export async function notifyBarbersOfNewBooking(
         input.status === 'confirmed'
           ? 'booking_confirmation'
           : 'booking_request',
-      provider: 'brevo',
+      provider: 'resend',
       status:
         emailRecipients.length === 0
           ? 'no_recipient'

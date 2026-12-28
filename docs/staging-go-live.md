@@ -85,7 +85,7 @@ O fluxo actual envia o cliente para a página pública da barbearia, mas não ex
 
 ## 8. Email
 
-- [ ] Brevo sender verificado.
+- [ ] Resend domain verificado e remetentes publicados.
 - [ ] SPF.
 - [ ] DKIM.
 - [ ] DMARC.
@@ -122,7 +122,7 @@ O fluxo actual envia o cliente para a página pública da barbearia, mas não ex
 - [ ] Stripe Live keys só em Production.
 - [ ] Stripe Test keys só em Staging.
 - [ ] Supabase staging/prod separados.
-- [ ] Brevo configurado para o domínio de produção.
+- [ ] Resend configurado para o domínio de produção e SMTP do Supabase Auth atualizado.
 - [ ] Domínio e HTTPS.
 - [ ] `NEXT_PUBLIC_APP_URL` correcto.
 - [ ] Nenhum secret no cliente.

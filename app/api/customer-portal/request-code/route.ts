@@ -4,11 +4,11 @@ import { readJsonObject } from '@/lib/security/request-validation';
 import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
 import { normalizePortalEmail } from '@/lib/customer-booking-portal';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { isBrevoEmailConfigured } from '@/lib/email/brevo';
+import { isResendEmailConfigured } from '@/lib/email/resend';
 import {
   CustomerPortalEmailError,
   sendCustomerPortalCodeEmail,
-} from '@/lib/brevo/customer-booking-portal';
+} from '@/lib/email/customer-booking-portal';
 
 const REQUEST_LIMIT = 5;
 const REQUEST_WINDOW_SECONDS = 10 * 60;
@@ -146,7 +146,7 @@ async function POST__unobserved(request: Request) {
       }
     }
 
-    if (!isBrevoEmailConfigured('transactional')) {
+    if (!isResendEmailConfigured()) {
       console.error('[CUSTOMER_PORTAL_CODE_EMAIL_CONFIGURATION_MISSING]');
       return NextResponse.json(
         {
@@ -159,7 +159,7 @@ async function POST__unobserved(request: Request) {
     }
 
     // Generate the same Auth-owned magic-link OTP used by the passing portal E2E.
-    // Send it through Brevo so the portal never uses the signup/recovery email flow.
+    // Send it through Resend so the portal never uses the signup/recovery email flow.
     const { data: generated, error: generateError } =
       await admin.auth.admin.generateLink({
         type: 'magiclink',
@@ -198,7 +198,7 @@ async function POST__unobserved(request: Request) {
     try {
       const delivery = await sendCustomerPortalCodeEmail(email, code);
       console.info('[CUSTOMER_PORTAL_CODE_EMAIL_SENT]', {
-        provider: 'brevo',
+        provider: 'resend',
         messageId: delivery.messageId,
         otpLength: code.length,
       });

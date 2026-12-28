@@ -79,7 +79,7 @@ assert.equal(
 assert.match(offersWorker, /const BATCH_SIZE = 10/);
 assert.match(offersWorker, /withApiObservability/);
 assert.match(offersWorker, /claim_booking_waitlist_vacancies/);
-assert.match(offersWorker, /sendBrevoEmail/);
+assert.match(offersWorker, /sendEmail/);
 assert.match(offersWorker, /isCurrentOffer/);
 assert.match(offersWorker, /WAITLIST_OFFER_REVALIDATION_FAILED/);
 assert.match(offersWorker, /const rawReason/);

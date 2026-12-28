@@ -1,7 +1,7 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { sendBrevoEmail } from '@/lib/email/brevo';
+import { sendEmail } from '@/lib/email/transport';
 import {
   getConsentedMarketingEmails,
   getMarketingUnsubscribeUrl,
@@ -142,7 +142,7 @@ async function GET__unobserved(request: Request) {
           rule.barbershop_id,
           recipientEmail,
         );
-        const result = await sendBrevoEmail({
+        const result = await sendEmail({
           to: recipientEmail,
           toName: client.name_complete ?? undefined,
           subject:

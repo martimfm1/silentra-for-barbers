@@ -2,7 +2,7 @@ import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
 import { getPublicProfileById } from '@/lib/barbershops/public-profile';
-import { sendBrevoEmail } from '@/lib/email/brevo';
+import { sendEmail } from '@/lib/email/transport';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
 import { createAdminClient } from '@/lib/supabase/admin';
 
@@ -386,7 +386,7 @@ async function GET__unobserved(request: Request) {
         if (pushQueueError)
           throw new Error('WAITLIST_PUSH_QUEUE_CREATE_FAILED');
 
-        const result = await sendBrevoEmail({
+        const result = await sendEmail({
           to: email,
           toName: event.customer_name,
           senderName: shopName,

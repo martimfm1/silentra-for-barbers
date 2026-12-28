@@ -5,7 +5,7 @@ const [envCheck, packageJson, workflow, emailTransport] = await Promise.all([
   readFile('scripts/qa/env-check.mjs', 'utf8'),
   readFile('package.json', 'utf8').then(JSON.parse),
   readFile('.github/workflows/ci.yml', 'utf8'),
-  readFile('lib/email/brevo.ts', 'utf8'),
+  readFile('lib/email/transport.ts', 'utf8'),
 ]);
 
 const requiredVariables = [
@@ -19,7 +19,7 @@ const requiredVariables = [
   'STRIPE_PRICE_PRO_YEARLY',
   'STRIPE_PRICE_ENTERPRISE_MONTHLY',
   'STRIPE_PRICE_ENTERPRISE_YEARLY',
-  'BREVO_API_KEY',
+  'RESEND_API_KEY',
   'RATE_LIMIT_SECRET',
   'LOYALTY_REDEMPTION_SECRET',
 ];
@@ -34,7 +34,6 @@ assert.match(envCheck, /configuredAppUrl[\s\S]*NEXT_PUBLIC_SITE_URL/);
 assert.match(emailTransport, /noreply@silentra\.me/);
 assert.match(emailTransport, /support@silentra\.me/);
 assert.match(emailTransport, /billing@silentra\.me/);
-assert.match(emailTransport, /BREVO_TRANSACTIONAL_FROM_EMAIL/);
 assert.match(envCheck, /placeholderPatterns[\s\S]*placeholders\.push/);
 assert.match(envCheck, /weakSecrets\.push/);
 assert.match(envCheck, /unsafePublicSecrets\.push/);

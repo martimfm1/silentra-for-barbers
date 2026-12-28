@@ -2,7 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { withApiObservability } from '@/lib/observability/api';
 import { recordAppointmentActivity } from '@/lib/appointments/activity';
 import { NextResponse } from 'next/server';
-import { sendBookingReviewRequestEmail } from '@/lib/brevo/review-email';
+import { sendBookingReviewRequestEmail } from '@/lib/email/review-email';
 import { UUID_PATTERN } from '@/lib/validation';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';

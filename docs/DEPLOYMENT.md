@@ -24,7 +24,7 @@ pnpm qa:security
 
 Configura as variáveis de produção a partir de [.env.example](../.env.example).
 
-Verifica especialmente Supabase, Stripe, manual billing, Brevo, `CRON_SECRET`, `RATE_LIMIT_SECRET` e URLs públicas.
+Verifica especialmente Supabase, Stripe, manual billing, Resend, `CRON_SECRET`, `RATE_LIMIT_SECRET` e URLs públicas.
 
 ## Supabase
 
@@ -41,9 +41,9 @@ Antes de promover migrations:
 
 Antes de produção confirma webhook endpoint, signing secret, products/prices, Customer Portal quando usado, URLs de retorno e eventos críticos.
 
-## Brevo
+## Resend
 
-Confirma API key, sender, templates, webhook secret quando aplicável e domínio/sender autorizado.
+Confirma `RESEND_API_KEY`, domínio verificado, templates publicados, remetentes autorizados e webhook signing secret.
 
 ## Vercel
 

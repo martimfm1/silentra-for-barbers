@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { sendBrevoEmail } from '@/lib/email/brevo';
+import { sendEmail } from '@/lib/email/transport';
 import { sendWebPushToUsers } from '@/lib/notifications/providers/push';
 import { createAdminClient } from '@/lib/supabase/admin';
 
@@ -54,7 +54,7 @@ function createEmailIdempotencyKey(parts: string[]): string {
     .slice(0, 32)
     .split('');
 
-  // Brevo expects a UUID. A deterministic UUID makes retries of the same
+  // Resend supports idempotency keys up to 256 characters. A deterministic UUID makes retries of the same
   // appointment transition safe without deduplicating later transitions.
   characters[12] = '5';
   characters[16] = ((Number.parseInt(characters[16], 16) & 0x3) | 0x8).toString(
@@ -440,7 +440,7 @@ export async function notifyBarberOfAppointmentChange(
         ? []
         : await Promise.all(
             emailRecipients.map(async (recipient) => {
-              const result = await sendBrevoEmail({
+              const result = await sendEmail({
                 to: recipient.email!,
                 toName: recipient.name,
                 senderName: shopName,
@@ -477,9 +477,9 @@ export async function notifyBarberOfAppointmentChange(
               const unknown =
                 !result.success &&
                 (errorCode === 'UNKNOWN' ||
-                  errorCode === 'BREVO_NETWORK_ERROR' ||
-                  errorCode === 'BREVO_HTTP_408' ||
-                  errorCode.startsWith('BREVO_HTTP_5'));
+                  errorCode === 'RESEND_NETWORK_ERROR' ||
+                  errorCode === 'RESEND_HTTP_408' ||
+                  errorCode.startsWith('RESEND_HTTP_5'));
               return { success: result.success, unknown };
             }),
           );
@@ -647,7 +647,7 @@ export async function sendCustomerAppointmentRescheduledEmail(input: {
   ];
   const htmlContent = `<!doctype html><html lang="${isEnglish ? 'en' : 'pt-PT'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:24px;background:#f4f4f5;color:#18181b;font-family:Arial,sans-serif;line-height:1.6"><main style="max-width:560px;margin:auto;padding:28px;border:1px solid #e4e4e7;border-radius:16px;background:#fff"><p style="font-size:12px;font-weight:bold;letter-spacing:1px;color:#52525b">${escapeHtml(shopName)}</p><h1 style="font-size:24px;margin-bottom:12px">${title}</h1><p>${isEnglish ? 'Hello' : 'Olá'} ${escapeHtml(customerName)},</p><p>${isEnglish ? 'The details of your appointment have been updated. Check the new information below.' : 'Os detalhes da tua marcação foram atualizados. Consulta a nova informação abaixo.'}</p><p>${statusMessage}</p><table role="presentation" style="width:100%;border-collapse:collapse">${detailRows.map(([label, value]) => `<tr><td style="padding:10px 0;border-bottom:1px solid #e4e4e7;color:#71717a">${escapeHtml(label)}</td><td style="padding:10px 0;border-bottom:1px solid #e4e4e7;text-align:right;font-weight:600">${escapeHtml(value)}</td></tr>`).join('')}</table><div style="margin:20px 0;padding:16px;border-radius:12px;background:#f4f4f5"><p style="margin:0 0 8px;color:#71717a;font-size:12px">${isEnglish ? 'PREVIOUS TIME' : 'HORÁRIO ANTERIOR'}</p><p style="margin:0;text-decoration:line-through">${escapeHtml(previousDate)}</p><p style="margin:18px 0 8px;color:#047857;font-size:12px;font-weight:bold">${isEnglish ? 'NEW TIME' : 'NOVO HORÁRIO'}</p><p style="margin:0;font-size:18px;font-weight:bold">${escapeHtml(newDate)}</p></div><p>${isEnglish ? 'If the new details do not work for you, contact the barbershop.' : 'Se os novos detalhes não te forem convenientes, contacta a barbearia.'}</p><p style="margin-top:28px;color:#71717a;font-size:12px">${isEnglish ? 'Automatic message sent by Silentra for Barbers.' : 'Mensagem automática enviada pela Silentra for Barbers.'}</p><p style="margin-top:12px;color:#71717a;font-size:11px">${isEnglish ? 'Booking reference' : 'Referência da marcação'}: ${escapeHtml(input.appointmentId)}</p></main></body></html>`;
 
-  return sendBrevoEmail({
+  return sendEmail({
     to: input.to,
     toName: customerName,
     senderName: shopName,

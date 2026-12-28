@@ -2,7 +2,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { sendBrevoEmail } from '@/lib/email/brevo';
+import { sendEmail } from '@/lib/email/transport';
 import { resolveLocationAccessScope } from '@/services/modules/location-authorization';
 import {
   getEnterpriseReportWindow,
@@ -747,7 +747,7 @@ async function processSetting(
           typeof recipientClaim.data === 'string' ? recipientClaim.data : null;
         if (!recipientDeliveryId) continue;
 
-        const result = await sendBrevoEmail({
+        const result = await sendEmail({
           to: recipient,
           subject: email.subject,
           htmlContent: email.html,

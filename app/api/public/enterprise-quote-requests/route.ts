@@ -3,7 +3,7 @@ import { withApiObservability } from '@/lib/observability/api';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { sendBrevoEmail } from '@/lib/email/brevo';
+import { sendEmail } from '@/lib/email/transport';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -188,7 +188,7 @@ async function POST__unobserved(request: Request) {
       `<p><strong>Necessidades:</strong><br />${safeNeeds.replace(/\n/g, '<br />')}</p>`,
       '<p>O pedido também foi guardado no CRM da Silentra.</p>',
     ].join('');
-    const emailResult = await sendBrevoEmail({
+    const emailResult = await sendEmail({
       to: notificationEmail,
       subject,
       htmlContent,

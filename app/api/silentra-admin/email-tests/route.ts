@@ -25,9 +25,9 @@ async function GET__unobserved() {
         ok: true,
         templates: EMAIL_TEST_TEMPLATES,
         configured: {
-          transactional: Boolean(process.env.BREVO_API_KEY),
-          billing: Boolean(process.env.BREVO_API_KEY),
-          support: Boolean(process.env.BREVO_API_KEY),
+          transactional: Boolean(process.env.RESEND_API_KEY),
+          billing: Boolean(process.env.RESEND_API_KEY),
+          support: Boolean(process.env.RESEND_API_KEY),
         },
       },
       { headers: { 'Cache-Control': 'no-store' } },

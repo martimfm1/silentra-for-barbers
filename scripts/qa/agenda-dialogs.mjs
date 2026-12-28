@@ -52,7 +52,7 @@ const appointmentConfirmRoute = read(
 const appointmentEmailRoute = read(
   'app/api/appointments/[appointmentId]/email/route.ts',
 );
-const bookingEmail = read('lib/brevo/brevo.ts');
+const bookingEmail = read('lib/email/booking-confirmation.ts');
 
 const agendaCalendar = read('app/dashboard/agenda/agenda-calendar-view.tsx');
 assert.ok(agenda.includes('useAgendaViewPreference'));

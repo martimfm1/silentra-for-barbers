@@ -1,7 +1,7 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
-import { sendBookingConfirmationEmail } from '@/lib/brevo/brevo';
+import { sendBookingConfirmationEmail } from '@/lib/email/booking-confirmation';
 import {
   classifyEmailDelivery,
   recordAppointmentNotificationDelivery,
@@ -125,7 +125,7 @@ async function POST__unobserved(
         appointmentId: appointment.id,
         channel: 'email',
         type: 'booking_confirmation',
-        provider: 'brevo',
+        provider: 'resend',
         status: 'no_recipient',
       });
       return NextResponse.json(
@@ -213,7 +213,7 @@ async function POST__unobserved(
         appointment.status === 'scheduled'
           ? 'booking_confirmation'
           : 'booking_request',
-      provider: 'brevo',
+      provider: 'resend',
       status: classifyEmailDelivery(result),
       attemptedCount: 1,
       sentCount: result.success ? 1 : 0,

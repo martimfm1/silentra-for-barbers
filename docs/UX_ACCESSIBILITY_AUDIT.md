@@ -40,9 +40,9 @@ Esta auditoria abrange as rotas de navegação partilhadas, a barra principal, o
 3. Testar zoom a 200% e 400%, alto contraste e preferências de movimento reduzido.
 4. Usar axe DevTools ou equivalente e um leitor de ecrã (NVDA/Firefox ou VoiceOver/Safari) para verificar nomes acessíveis, títulos, erros de formulário, landmarks, anúncios de atualização e tabelas.
 5. Confirmar contraste de texto, placeholders, estados desativados, erros e indicadores de foco em todos os temas.
-6. Enviar várias mensagens seguidas em ambos os sentidos, abrir imediatamente o chat após envio e confirmar que cada mensagem origina um email. Testar falhas do Brevo e retentativas do outbox.
+6. Enviar várias mensagens seguidas em ambos os sentidos, abrir imediatamente o chat após envio e confirmar que cada mensagem origina um email. Testar falhas do Resend e retentativas do outbox.
 
 ## Limites conhecidos
 
 - A auditoria estática não mede contraste calculado por todos os temas nem comprova o comportamento de todos os componentes em tecnologias de apoio.
-- O envio real de emails depende de `BREVO_API_KEY`, `BREVO_FROM_EMAIL` ou `SENDER_EMAIL`, e da identidade de suporte configurada. Os testes de contrato não substituem um envio controlado em produção.
+- O envio real de emails depende de `RESEND_API_KEY`, e da identidade de suporte configurada. Os testes de contrato não substituem um envio controlado em produção.

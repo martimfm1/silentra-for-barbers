@@ -2,7 +2,7 @@ import {
   createCalendarToken,
   getPublicAppUrl,
 } from '@/lib/email/calendar-link';
-import { sendBrevoEmail } from '@/lib/email/brevo';
+import { sendEmail } from '@/lib/email/transport';
 
 export interface BookingEmailPayload {
   to: string;
@@ -222,7 +222,7 @@ ${
 <p style="font-size:12px;line-height:1.6;color:#71717a;margin:20px 0 0;">${copy.footer}</p>
 </div></body></html>`;
 
-  const result = await sendBrevoEmail({
+  const result = await sendEmail({
     to: payload.to,
     toName: payload.clientName,
     subject: copy.subject,
