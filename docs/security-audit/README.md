@@ -81,3 +81,27 @@ O GitHub Actions iniciou os dois workflows no head do PR #731:
 - CI run 7926 — Essential CI: **in_progress**.
 - Isolated authenticated E2E run 2970 — Authenticated flows against disposable local Supabase: **in_progress**.
 Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, não resolvidos.
+
+
+## Adenda — revalidação operacional de 2026-12-28
+
+A baseline continua autoritativa. Esta recolha foi refeita contra a main atual e o ambiente de produção, não contra snapshots históricos.
+
+- HEAD confirmado de main: 68820b1d599c24d704455b2e38166daf30776ef0.
+- Branch nova criada diretamente desse HEAD: security/audit-remediation-2026-12-28-1428.
+- PR draft #734: https://github.com/martimfm1/silentra-for-barbers/pull/734. Head atual após correção dos testes: dfeba07113c300ff851536f1fcbee41b3a142941. Não houve merge nem deploy.
+- PR #731 e a sua proposta SECURITY DEFINER não foram reutilizados nem alterados.
+- F-001 reproduzido em produção com role anon: SELECT de public.services falha com 42501 por falta de SELECT em locations. PR #734 propõe grants por coluna + RLS, sem SECURITY DEFINER; migration não aplicada.
+- F-007 tem correção de código proposta no PR #734 (timeout 2,5 s, cache curto e fallback fail-open).
+- Novo F-008: lookup interno de provisionamento assume unicidade de users.email; dois HTTP 500 PGRST116 observados. A tabela não tem unique constraint em email; agregação read-only encontrou 6 grupos duplicados, maior grupo com 9 perfis. PR #734 passa a devolver estado ambíguo/409 sem escolher conta.
+- Novo F-009: Vercel assinala SENTRY_AUTH_TOKEN com readable-secret; o registo é encrypted, sem classificação Secret write-only. Correção de configuração/credencial bloqueada à espera de autorização específica.
+- F-003 mantém-se aberto: 417 ficheiros SQL em main contra 428 registos na história de produção; existem versões sem ficheiro diretamente correspondente e nomes históricos divergentes, incluindo harden_removed_member_scope_cleanup. Reconciliação por versão/conteúdo ainda não concluída.
+- F-004 revalidado como resolvido na main atual: CI #7947 e E2E #2991 passaram. CI do PR #734 falhou inicialmente em dois erros TS dos testes novos; foram corrigidos no commit acima e a nova CI #7949 e E2E #2993 estavam em execução na última consulta.
+- O ruleset ativo visível para main só impede eliminação e force-push. A leitura da branch protection tradicional devolveu 403; reviews/status checks não confirmados.
+- 174 tabelas públicas têm RLS. 104 tabelas sem policies não concedem privilégios de tabela a anon/authenticated (default-deny). As 25 funções públicas SECURITY DEFINER executáveis por authenticated observadas têm search_path vazio e verificações de identidade/tenant; nenhuma invoca net.http_*.
+- F-002 foi reduzido em severidade/confiança de exploração: o schema net não está na lista de schemas expostos no supabase/config.toml, roles anon/authenticated são NOLOGIN e não foi encontrada RPC pública SECURITY DEFINER que invoque pg_net. O grant efetivo em net continua presente e a configuração efetiva da Data API em produção não foi lida; manter em investigação.
+- F-005 mantém 228 FKs sem índice de cobertura e 220 índices sem utilização registada; sem workload suficiente para justificar alterações.
+- F-006 não foi reproduzido na janela recente; retenção de logs raw no plano Vercel Hobby limita a consulta a uma hora.
+- Auth/MFA efetivo de produção, refresh/session revocation, IDOR/BOLA exaustivo, upload cross-tenant, backups/PITR, webhooks/replay completos, cron/outbox e secret scanning/Dependabot continuam sem validação integral.
+
+**Estado global: auditoria NÃO concluída.** Não foram executadas migrations, SQL de escrita, alterações de grants/policies, alterações de configuração/segredos, writes de produção, merges ou deploys.
