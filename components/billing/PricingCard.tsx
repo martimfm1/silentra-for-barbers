@@ -348,7 +348,7 @@ export function PricingCard({
                 {tier === 'pro' && trialDays ? (
                   <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-200">
                     <Gift className="size-3" />{' '}
-                    {english ? '1 month free' : '1 mês grátis'}
+                    {english ? '14 days free' : '14 dias grátis'}
                   </span>
                 ) : null}
               </div>
@@ -392,8 +392,8 @@ export function PricingCard({
           {tier === 'pro' && trialDays ? (
             <p className="mt-2 text-xs font-semibold text-emerald-300/90">
               {english
-                ? '1 month of Pro free for eligible new users with code TRIALPRO.'
-                : '1 mês de Pro grátis para novos utilizadores elegíveis com o código TRIALPRO.'}
+                ? '14 days of Pro free for eligible new users with code TRIALPRO.'
+                : '14 dias de Pro grátis para novos utilizadores elegíveis com o código TRIALPRO.'}
             </p>
           ) : null}
           {tier === 'pro' && !trialDays ? (
@@ -463,8 +463,8 @@ export function PricingCard({
             <p className="mt-2 text-center text-[11px] text-zinc-600">
               {trialDays
                 ? english
-                  ? '1 month free for eligible new users. The regular price applies after that.'
-                  : '1 mês grátis para novos utilizadores elegíveis. Depois aplica-se o preço normal.'
+                  ? '14 days free for eligible new users. The regular price applies after that.'
+                  : '14 dias grátis para novos utilizadores elegíveis. Depois aplica-se o preço normal.'
                 : english
                   ? 'Payment instructions and terms are shown during subscription.'
                   : 'As instruções e condições de pagamento são apresentadas no processo de subscrição.'}
