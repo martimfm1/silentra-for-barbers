@@ -146,3 +146,13 @@ Não foi obtida a configuração efetiva de schemas expostos da Data API via Man
 - `app/page.tsx` chama a mesma função novamente, sem tratamento local de exceção; pode lançar durante a renderização da homepage se o upstream falhar e não houver cache válido.
 - Logs Vercel mostram 521/522, mas não correlacionam diretamente esses eventos com status HTTP da homepage.
 - O endpoint de booking seleciona colunas de `professionals` que atualmente existem no catálogo de produção. O erro 42703 não foi visto nas últimas 24h; última ocorrência no grupo de 7 dias foi 24/12.
+
+## Correções propostas — 2026-12-28
+
+- Branch nova criada diretamente de main HEAD `a99cee06e32be481c2df0084490c1c20da2cbdf2`: `security/remediate-public-booking-and-maintenance-2026-12-28`.
+- PR draft #731 aberto: https://github.com/martimfm1/silentra-for-barbers/pull/731.
+- Migration proposta: `20261228101200_fix_public_booking_services_visibility.sql`. Cria `private.is_public_booking_service(uuid, uuid)` como SQL STABLE SECURITY DEFINER, search_path vazio, e concede EXECUTE apenas a anon. A policy pública passa a chamar o helper sem grants SELECT adicionais em locations/location_services.
+- Teste pgTAP `public_booking_services_security.test.sql`: 11 assertions para existência, SECURITY DEFINER, search_path, EXECUTE, ausência de SELECT anon, policy e condições de visibilidade.
+- F-007: lookup de manutenção passa a capturar falhas, devolver `unavailable=true` e `active=false`, cachear 3 segundos e permitir tráfego normal; QA estático integrado no CI.
+- Estado de validação: ainda pendente; não há workflow run/status disponível para o head do PR no momento da recolha. Não declarar resolvido.
+- Nenhuma migration foi aplicada em produção e nenhum merge/deploy foi executado.
