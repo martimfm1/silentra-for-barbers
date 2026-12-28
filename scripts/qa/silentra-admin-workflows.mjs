@@ -351,11 +351,11 @@ const financeConsole = await readFile(
 );
 assert.match(provisioningAdmin, /promotionCode/);
 assert.match(provisioningAdmin, /paymentLink/);
-assert.match(provisioningAdmin, /provisioning\\/payment/);
-assert.match(provisioningPaymentRoute, /ManualPaymentService\\.createRequest/);
-assert.match(provisioningPaymentRoute, /ManualPaymentService\\.sendPayment/);
-assert.match(provisioningPaymentRoute, /assertSameOrigin\\(request\\)/);
-assert.match(provisioningPaymentRoute, /requirePlatformAdmin\\(\\)/);
+assert.match(provisioningAdmin, /provisioning\/payment/);
+assert.match(provisioningPaymentRoute, /ManualPaymentService\.createRequest/);
+assert.match(provisioningPaymentRoute, /ManualPaymentService\.sendPayment/);
+assert.match(provisioningPaymentRoute, /assertSameOrigin\(request\)/);
+assert.match(provisioningPaymentRoute, /requirePlatformAdmin\(\)/);
 assert.match(provisioningRoute, /p_plan: 'free'/);
 assert.match(financeConsole, /id: 'payments'/);
 assert.match(financeConsole, /id: 'payment_requests'/);
