@@ -412,7 +412,7 @@ async function POST__unobserved(request: Request) {
             SHIPPING_ADDRESS: order.shipping_address || '—',
             SHIPPING_CITY: order.shipping_city || '—',
             SHIPPING_POSTAL_CODE: order.shipping_postal_code || '—',
-            TRACKING_URL: trackingUrl || '—',
+            TRACKING_URL: trackingUrl || '',
           },
         }),
       });
