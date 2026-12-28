@@ -248,7 +248,7 @@ assert.ok(
 assert.equal((provisioningAdmin.match(/setPhone\(e\.target\.value\)/g) ?? []).length, 1, 'O telefone deve ter um único campo no formulário.');
 assert.match(provisioningAdmin, /type FormEvent/);
 assert.match(provisioningAdmin, /Não criamos nem definimos uma palavra-passe/);
-assert.match(provisioningRoute, /admin\\.auth\\.admin\\.generateLink/);
+assert.match(provisioningRoute, /admin\.auth\.admin\.generateLink/);
 assert.match(provisioningRoute, /platform_admin_create_barbershop_for_owner_with_catalog/);
 assert.ok(
   provisioningRoute.indexOf('const { data: offer') < provisioningRoute.indexOf('admin.auth.admin.generateLink'),
