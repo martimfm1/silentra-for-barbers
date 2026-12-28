@@ -15,6 +15,7 @@ import {
   type PricingDestination,
 } from '@/components/billing/PricingCard';
 import { useLanguage } from '@/context/LanguageContext';
+import { NEW_YEAR_2027_PRO_CAMPAIGN } from '@/lib/billing/new-year-2027-campaign';
 
 type BillingPrice = {
   plan: 'pro' | 'enterprise' | null;
@@ -301,6 +302,25 @@ export function PricingSection({
             {english ? 'Compare plans' : 'Ver comparação'}{' '}
             <ArrowRight className="size-4" />
           </Link>
+        </div>
+      ) : null}
+
+      {campaignPriceActive ? (
+        <div className="rounded-3xl border border-emerald-400/20 bg-emerald-400/[0.045] p-5 sm:p-7">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-300">
+            {english ? 'New Year 2027 · Limited offer' : 'Ano Novo 2027 · Oferta limitada'}
+          </p>
+          <h3 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+            {english ? NEW_YEAR_2027_PRO_CAMPAIGN.headline.en : NEW_YEAR_2027_PRO_CAMPAIGN.headline.pt}
+          </h3>
+          <p className="mt-2 text-sm text-zinc-300">
+            {english ? NEW_YEAR_2027_PRO_CAMPAIGN.supportingCopy.en : NEW_YEAR_2027_PRO_CAMPAIGN.supportingCopy.pt}
+          </p>
+          <p className="mt-3 text-xs leading-5 text-zinc-400">
+            {english
+              ? 'Join from 1 to 15 January 2027. Save €16.20 across the first three paid months. Renewals are confirmed manually.'
+              : 'Adere de 1 a 15 de janeiro de 2027. Poupa 16,20 € nos primeiros três meses pagos. As renovações são confirmadas manualmente.'}
+          </p>
         </div>
       ) : null}
 
