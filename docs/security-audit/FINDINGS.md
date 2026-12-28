@@ -133,3 +133,36 @@ Estas áreas não devem ser consideradas seguras até existir evidência atual:
 ## Histórico
 
 Não remover findings resolvidos. Acrescentar uma entrada com data, evidência de validação e commit/deployment aplicável. Um finding só passa a **RESOLVIDO** depois de validação independente.
+
+
+## Revalidação — 2026-12-28
+
+### Atualização F-001 — ABERTO / confirmado
+
+Reproduzido novamente em produção. A policy `services_public_booking_read` mantém subqueries a `public.locations` e `public.location_services`. O role `anon` tem SELECT em `public.services` e `public.shops`, mas não em `locations` nem `location_services`. Uma consulta executada sob `SET LOCAL ROLE anon` falhou com SQLSTATE `42501`, permission denied for table `locations`. Impacto funcional confirmado no acesso público aos serviços. Não foi demonstrada exposição de serviços privados. Mantém-se a proposta de helper/view com privilégio mínimo; sem grant amplo.
+
+### Atualização F-002 — ABERTO / confirmado quanto aos privilégios
+
+Recolha atual confirmou USAGE no schema `net` para anon e 12 funções com ACL nula e EXECUTE efetivo para anon, incluindo `http_get`, `http_post` e `http_delete`. O ficheiro atual `supabase/config.toml` só declara `public` e `graphql_public` como schemas expostos; isto não confirma a configuração efetiva da Data API em produção. Não afirmar exploração SSRF. Correção de produção continua bloqueada à espera de autorização específica.
+
+### Atualização F-003 — ABERTO / divergência atualizada
+
+O histórico de produção tem agora 427 entradas no snapshot. Foram observados cinco nomes duplicados (dois registos cada para quatro nomes e três para `billing_document_customer_snapshot`). A migration da campanha tem versão `20261228034311` em produção, enquanto o ficheiro atual na main é `20261227120000_new_year_2027_manual_campaign.sql`. O PR #729 refere `20261228031410_harden_removed_member_scope_cleanup` como aplicado, mas o histórico de produção observado regista `20261228031425_harden_removed_member_scope_cleanup`; o ficheiro correspondente não foi encontrado na main. A comparação integral entre todos os ficheiros atuais da main e o histórico não ficou concluída, pelo que não se atualiza a contagem antiga 426/415 como se fosse atual. Risco de drift continua confirmado; inventário/checksum completo pendente.
+
+### Atualização F-004 — EM INVESTIGAÇÃO
+
+Na branch do PR #730, o CI passou mas o workflow Isolated authenticated E2E falhou no teste pgTAP `enterprise_team_rbac.test.sql`: 4 de 54 assertions falharam (24, 25, 51 e 54), relacionadas com verificação de email/token hash, fail-closed de RPCs delegadas sem scope Enterprise e audit trail de remoção de membros. No PR #729, o E2E falhou durante replay de migration com SQLSTATE `42P13` (não é possível alterar o tipo de retorno existente de `get_my_barbershop_id()`). Estes resultados pertencem às branches dos PRs, não provam falha da main. Na main atual, CI passou e E2E estava ainda em execução. Não reutilizar branches antigas nem assumir que estes PRs são base de correção.
+
+### Atualização F-005 — EM INVESTIGAÇÃO
+
+O advisor atual continua a reportar 228 foreign keys sem índice de cobertura e 221 índices sem utilização registada. Não foi feita análise de planos/workload suficiente para recomendar alterações; nenhum índice foi criado ou removido.
+
+### Atualização F-006 — EM INVESTIGAÇÃO / snapshot antigo
+
+As métricas dos endpoints não foram recolhidas novamente nesta execução. Manter os valores anteriores apenas como histórico, não como métricas atuais.
+
+### Novas notas de validação de repositório
+
+- HEAD de main observado: `c2ee4a75a3fd886506e4a315deebd1a08cfc7c0f`.
+- CI de main: sucesso; E2E isolado: em execução no instante da recolha; Vercel deployment check: sucesso.
+- PR #729 e #730 têm base SHA anterior `962157606829833b61e603ec565bca5c64e4166a`, um commit atrás de main. Não fazer checkout nem reutilizar estas branches para novas correções.
