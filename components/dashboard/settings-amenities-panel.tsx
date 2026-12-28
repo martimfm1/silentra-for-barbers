@@ -145,6 +145,7 @@ export function SettingsAmenitiesPanel({
   const [loadError, setLoadError] = useState<string | null>(null);
   const [retryKey, setRetryKey] = useState(0);
   const autosaveAttemptRef = useRef<string | null>(null);
+  const autosaveSaveRef = useRef<() => Promise<void>>(async () => {});
 
   useEffect(() => {
     let active = true;
@@ -201,7 +202,7 @@ export function SettingsAmenitiesPanel({
 
     const timeout = window.setTimeout(() => {
       autosaveAttemptRef.current = autosaveSnapshot;
-      void save();
+      void autosaveSaveRef.current();
     }, 650);
 
     return () => window.clearTimeout(timeout);
@@ -253,6 +254,8 @@ export function SettingsAmenitiesPanel({
       setSaving(false);
     }
   }
+
+  autosaveSaveRef.current = save;
 
   if (loading) {
     return (
