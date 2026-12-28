@@ -120,3 +120,46 @@ O GitHub Actions iniciou os dois workflows no head do PR #731:
 - CI run 7926 — Essential CI: **in_progress**.
 - Isolated authenticated E2E run 2970 — Authenticated flows against disposable local Supabase: **in_progress**.
 Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, não resolvidos.
+
+
+## Revalidação atual — 2026-12-28
+
+### Código e CI
+- main HEAD verificado: 68820b1d599c24d704455b2e38166daf30776ef0.
+- CI main #7947 e isolated E2E #2991: sucesso.
+- Branch nova derivada desse HEAD: security/audit-remediation-2026-12-28-1428.
+- PR draft #734 aberto, base SHA acima, head atual dfeba07113c300ff851536f1fcbee41b3a142941: https://github.com/martimfm1/silentra-for-barbers/pull/734.
+- O primeiro CI do PR #734 falhou no typecheck dos testes maintenance-resilience.ts (atribuição direta a NODE_ENV e narrowing AbortSignal); a alteração foi corrigida. CI #7949 e E2E #2993 iniciaram novamente e estavam em execução na última leitura. Não declarar aprovados até conclusão.
+- Supabase Preview check do PR foi skipped porque a criação de preview branches está desativada no projeto.
+- PR #731 permanece histórico e não foi utilizado como base.
+
+### Produção — Supabase
+- Projeto primário em estado ACTIVE_HEALTHY, PostgreSQL 17.12, região eu-west-1.
+- 174 tabelas em public; 100% com RLS ativo; nenhuma sem RLS.
+- 104 tabelas com RLS sem policies não têm grants de tabela para anon ou authenticated; permanecem default-deny.
+- F-001 confirmado por teste read-only como role anon: leitura de services falha com 42501 permission denied for table locations. A migration proposta em PR #734 dá apenas privilégios por coluna necessários e cria policies RLS de leitura pública. Não aplicada.
+- 25 funções públicas SECURITY DEFINER executáveis por authenticated observadas com search_path vazio. O source review confirmou checks de auth.uid, tenant, role/permission ou token/expiração conforme função; nenhuma executa net.http_*.
+- pg_net 0.20.4 está instalado em extensions; funções em net têm owner supabase_admin e EXECUTE efetivo para anon/authenticated, mas roles são NOLOGIN e net não consta dos schemas expostos em supabase/config.toml. A configuração efetiva da Data API em produção não foi confirmada.
+- 428 registos na história de migrations de produção, contra 417 ficheiros SQL na main. A comparação por versão/nome identifica versões históricas sem ficheiro diretamente correspondente e nomes divergentes. Não classificar todas as diferenças como migrations por aplicar: a reconciliação de renomes/reversões ainda está aberta.
+- Advisors atuais: 228 foreign keys sem índice de cobertura; 220 índices não utilizados. Não foram criados/removidos índices.
+- Buckets: avatar, banner e professional-photos públicos; crm-client-reference-photos e customer-reference-photos privados. Policies e signed URLs inspecionadas; testes runtime completos cross-tenant de upload/download/listagem/eliminação continuam pendentes.
+
+### Produção — Vercel
+- Deploy de produção associado à main estava Ready na última consulta.
+- Plano Hobby limita logs raw a uma hora; consulta de 24h não é suportada.
+- Foram observados 2 erros HTTP 500 no endpoint interno de provisionamento com PGRST116.
+- Agregação read-only de users.email: 6 grupos duplicados, maior grupo com 9 perfis; sem emails ou IDs expostos. Não existe unique constraint em email.
+- 56 registos de environment variables listados com decrypt=false (nomes/metadados apenas). SENTRY_AUTH_TOKEN está encrypted e foi assinalado pela Vercel com readable-secret, sem visibility=secret. Alteração/rotação bloqueada à espera de autorização.
+- O ruleset ativo visível para main inclui apenas proteção contra eliminação e non-fast-forward. A API da branch protection tradicional devolveu 403; reviews e required status checks não confirmados.
+
+### Findings ativos
+- F-001 — Média / EM CORREÇÃO / confiança alta.
+- F-002 — Informativa / EM INVESTIGAÇÃO; grant efetivo persiste, mas não foi demonstrado caminho pela Data API.
+- F-003 — Alta / ABERTO / confiança alta quanto ao drift, reconciliação da proveniência pendente.
+- F-004 — RESOLVIDO na main atual; CI/E2E main passaram.
+- F-005 — Média / EM INVESTIGAÇÃO.
+- F-006 — Média / NÃO REPRODUZIDO recentemente, causa histórica não demonstrada.
+- F-007 — Média / EM CORREÇÃO no PR #734.
+- F-008 — Média / EM CORREÇÃO no PR #734.
+- F-009 — Alta / BLOQUEADO À ESPERA DE AUTORIZAÇÃO (SENTRY_AUTH_TOKEN legível).
+- F-010 — Informativa / NÃO VERIFICADO (regras de proteção tradicionais, reviews/status checks).
