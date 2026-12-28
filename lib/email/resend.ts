@@ -46,8 +46,8 @@ function getResendError(data: unknown) {
 }
 
 /**
- * Sends a published Resend template. The template owns its sender, reply-to,
- * subject and HTML; callers provide only validated recipient data and tags.
+ * Sends a published Resend template. The template supplies its subject and
+ * HTML; the shared transport can override sender and reply-to by purpose.
  */
 const RESEND_TEMPLATE_IDS: Record<string, string> = {
   'auth-password-reset': '15939f75-2941-490b-9862-536a68b2a21e',
