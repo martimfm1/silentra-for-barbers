@@ -297,7 +297,9 @@ export default function BookingIntegrationsPage() {
     }
   }
 
-  saveConfigurationRef.current = saveConfiguration;
+  useEffect(() => {
+    saveConfigurationRef.current = saveConfiguration;
+  }, [saveConfiguration]);
   const editingIntegration = integrations.find((item) => item.id === editingIntegrationId) ?? null;
   const normalizedDraftOrigins = draftOrigins.split(/[\n,]/).map((value) => value.trim()).filter(Boolean);
   const configurationSnapshot = JSON.stringify({
