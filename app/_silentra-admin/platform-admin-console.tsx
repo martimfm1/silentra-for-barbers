@@ -157,7 +157,6 @@ const tabs = [
   { id: 'subscriptions', label: 'Subscrições', icon: Database },
   { id: 'renewals', label: 'Renovações', icon: TimerReset },
   { id: 'payments', label: 'Pagamentos', icon: CreditCard },
-  { id: 'promotions', label: 'Promoções', icon: Gift },
   { id: 'payment_requests', label: 'Pedidos de pagamento', icon: MailCheck },
   { id: 'support', label: 'Suporte', icon: MessageCircle },
   { id: 'communications', label: 'Comunicações', icon: Megaphone },
@@ -171,7 +170,7 @@ type Tab = (typeof tabs)[number]['id'];
 const navigationGroups: { label: string; items: Tab[] }[] = [
   { label: 'Visão geral', items: ['overview'] },
   { label: 'Negócio', items: ['shops', 'plans', 'subscriptions', 'renewals'] },
-  { label: 'Financeiro', items: ['payments', 'promotions', 'payment_requests'] },
+  { label: 'Financeiro', items: ['payments', 'payment_requests'] },
   {
     label: 'Acompanhamento',
     items: ['support', 'communications', 'changelog'],
@@ -190,7 +189,6 @@ const tabDescriptions: Record<Tab, string> = {
   renewals:
     'Cria renovações antecipadas para subscrições manuais ainda ativas, sem perder o período já pago.',
   payments: 'Configura o método de cobrança e acompanha a operação financeira.',
-  promotions: 'Ativa, pausa e acompanha os códigos promocionais disponíveis para novos clientes.',
   payment_requests:
     'Trata pedidos de pagamento, confirma transferências e resolve pendências.',
   support:
@@ -373,9 +371,6 @@ export default function PlatformAdminConsole() {
   const [paymentMode, setPaymentMode] = useState<PaymentMode>('MANUAL');
   const [paymentModeLoading, setPaymentModeLoading] = useState(true);
   const [changingPaymentMode, setChangingPaymentMode] = useState(false);
-  const [newYearCampaignEnabled, setNewYearCampaignEnabled] = useState(false);
-  const [newYearCampaignLoading, setNewYearCampaignLoading] = useState(false);
-  const [changingNewYearCampaign, setChangingNewYearCampaign] = useState(false);
   const [manualRequests, setManualRequests] = useState<ManualRequest[]>([]);
   const [manualRequestFilter, setManualRequestFilter] = useState<
     'ALL' | ManualRequest['status']
@@ -545,68 +540,6 @@ export default function PlatformAdminConsole() {
     void loadPaymentMode();
     void loadRequests();
   }, [manualRequestFilter, requestsRefreshKey]);
-
-  const loadNewYearCampaign = useCallback(async () => {
-    setNewYearCampaignLoading(true);
-    try {
-      const response = await fetch('/api/silentra-admin/new-year-2027-campaign', {
-        cache: 'no-store',
-      });
-      const payload = (await response.json()) as {
-        campaign?: { enabled?: boolean };
-        error?: string;
-      };
-      if (!response.ok || typeof payload.campaign?.enabled !== 'boolean') {
-        throw new Error(payload.error || 'Não foi possível carregar a campanha.');
-      }
-      setNewYearCampaignEnabled(payload.campaign.enabled);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao carregar a campanha.');
-    } finally {
-      setNewYearCampaignLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (tab === 'promotions') void loadNewYearCampaign();
-  }, [tab, loadNewYearCampaign]);
-
-  const changeNewYearCampaign = async (enabled: boolean) => {
-    if (changingNewYearCampaign || enabled === newYearCampaignEnabled) return;
-    const confirmed = window.confirm(
-      enabled
-        ? 'Ativar a campanha Ano Novo 2027? O código NEW2027 poderá ser utilizado por novas contas elegíveis entre 1 e 15 de janeiro de 2027. Os pagamentos continuam manuais.'
-        : 'Desativar a campanha Ano Novo 2027? O código NEW2027 deixa imediatamente de ser aceite. Os clientes que já aderiram mantêm os ciclos promocionais atribuídos.',
-    );
-    if (!confirmed) return;
-
-    try {
-      setChangingNewYearCampaign(true);
-      setError(null);
-      const response = await fetch('/api/silentra-admin/new-year-2027-campaign', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ enabled }),
-      });
-      const payload = (await response.json()) as {
-        campaign?: { enabled?: boolean };
-        error?: string;
-      };
-      if (!response.ok || payload.campaign?.enabled !== enabled) {
-        throw new Error(payload.error || 'Não foi possível alterar a campanha.');
-      }
-      setNewYearCampaignEnabled(enabled);
-      setMessage(
-        enabled
-          ? 'Campanha Ano Novo 2027 ativada. O código NEW2027 fica sujeito à janela de adesão e à elegibilidade.'
-          : 'Campanha Ano Novo 2027 desativada. As adesões com NEW2027 foram bloqueadas.',
-      );
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao alterar a campanha.');
-    } finally {
-      setChangingNewYearCampaign(false);
-    }
-  };
 
   const loadRenewals = useCallback(async () => {
     setRenewalsLoading(true);
@@ -1718,74 +1651,6 @@ export default function PlatformAdminConsole() {
                     O método é aplicado apenas a novas subscrições. Uma
                     subscrição manual continua manual e uma subscrição Stripe
                     continua Stripe, mesmo depois de esta opção mudar.
-                  </div>
-                </div>
-              </section>
-            ) : null}
-
-            {tab === 'promotions' ? (
-              <section className="space-y-5">
-                <div className="rounded-2xl border border-white/10 bg-[#191919] p-5 sm:p-6">
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <Gift className="size-4 text-emerald-300" />
-                        <h2 className="text-lg font-semibold">Campanha Ano Novo 2027</h2>
-                      </div>
-                      <p className="mt-1 max-w-2xl text-xs leading-5 text-zinc-400">
-                        Controla a aceitação do código promocional. A ativação não ignora as datas da campanha nem as regras de elegibilidade.
-                      </p>
-                    </div>
-                    <span className={`inline-flex w-fit items-center gap-2 rounded-full border px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] ${newYearCampaignEnabled ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200' : 'border-white/10 bg-[#101010] text-zinc-400'}`}>
-                      <span className={`size-1.5 rounded-full ${newYearCampaignEnabled ? 'bg-emerald-300' : 'bg-zinc-500'}`} />
-                      {newYearCampaignLoading ? 'A carregar' : newYearCampaignEnabled ? 'Ativa' : 'Desativada'}
-                    </span>
-                  </div>
-
-                  <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                    <div className="rounded-xl border border-white/8 bg-[#101010] p-4">
-                      <p className="text-[10px] uppercase tracking-[0.12em] text-zinc-400">Código obrigatório</p>
-                      <p className="mt-2 font-mono text-lg font-semibold tracking-wider text-emerald-200">NEW2027</p>
-                    </div>
-                    <div className="rounded-xl border border-white/8 bg-[#101010] p-4">
-                      <p className="text-[10px] uppercase tracking-[0.12em] text-zinc-400">Preço promocional</p>
-                      <p className="mt-2 text-lg font-semibold text-zinc-100">4,50 €/mês</p>
-                    </div>
-                    <div className="rounded-xl border border-white/8 bg-[#101010] p-4">
-                      <p className="text-[10px] uppercase tracking-[0.12em] text-zinc-400">Duração</p>
-                      <p className="mt-2 text-lg font-semibold text-zinc-100">3 pagamentos</p>
-                    </div>
-                    <div className="rounded-xl border border-white/8 bg-[#101010] p-4">
-                      <p className="text-[10px] uppercase tracking-[0.12em] text-zinc-400">Preço seguinte</p>
-                      <p className="mt-2 text-lg font-semibold text-zinc-100">9,90 €/mês</p>
-                    </div>
-                  </div>
-
-                  <div className="mt-4 rounded-xl border border-white/8 bg-[#101010] p-4">
-                    <p className="text-xs font-semibold text-zinc-200">Regras de utilização</p>
-                    <ul className="mt-2 space-y-1.5 text-xs leading-5 text-zinc-400">
-                      <li>• Exclusivo para novas contas sem histórico de subscrição paga, pedidos pagos, trial ou conta de faturação anterior.</li>
-                      <li>• Apenas no plano Pro mensal, entre 1 e 15 de janeiro de 2027 (Europe/Lisbon).</li>
-                      <li>• O código é obrigatório na primeira adesão. Os dois pagamentos promocionais seguintes são associados à subscrição após confirmação manual.</li>
-                      <li>• A desativação bloqueia novas adesões, mas não retira os ciclos já atribuídos a clientes elegíveis.</li>
-                      <li>• Não altera subscrições existentes nem ativa pagamentos Stripe.</li>
-                    </ul>
-                  </div>
-
-                  <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="max-w-xl text-xs leading-5 text-zinc-400">
-                      {newYearCampaignEnabled
-                        ? 'A campanha está autorizada na plataforma. O código só é aceite durante a janela definida e após validação de elegibilidade.'
-                        : 'A campanha está bloqueada. Ativa-a aqui quando quiseres permitir a utilização de NEW2027.'}
-                    </p>
-                    <button
-                      type="button"
-                      disabled={newYearCampaignLoading || changingNewYearCampaign}
-                      onClick={() => void changeNewYearCampaign(!newYearCampaignEnabled)}
-                      className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold transition disabled:cursor-wait disabled:opacity-50 ${newYearCampaignEnabled ? 'border border-red-400/20 bg-red-400/10 text-red-200 hover:bg-red-400/15' : 'bg-emerald-300 text-zinc-950 hover:bg-emerald-200'}`}
-                    >
-                      {changingNewYearCampaign ? 'A guardar…' : newYearCampaignEnabled ? 'Desativar campanha' : 'Ativar campanha'}
-                    </button>
                   </div>
                 </div>
               </section>
