@@ -45,6 +45,7 @@ export function SettingsLocationPanel({
   const [retryKey, setRetryKey] = useState(0);
   const lastSuccessfulBarbershopIdRef = useRef<string | null>(null);
   const autosaveAttemptRef = useRef<string | null>(null);
+  const autosaveSaveRef = useRef<() => Promise<void>>(async () => {});
   const isCurrentBarbershopLoaded = loadedBarbershopId === barbershopId;
   const hasCurrentBarbershopLoadError =
     loadError !== null && loadErrorBarbershopId === barbershopId;
@@ -152,11 +153,13 @@ export function SettingsLocationPanel({
 
     const timeout = window.setTimeout(() => {
       autosaveAttemptRef.current = autosaveSnapshot;
-      void save();
+      void autosaveSaveRef.current();
     }, 650);
 
     return () => window.clearTimeout(timeout);
   }, [autosaveSnapshot, loading, saving, selected]);
+
+  autosaveSaveRef.current = save;
 
   if (
     loading ||
