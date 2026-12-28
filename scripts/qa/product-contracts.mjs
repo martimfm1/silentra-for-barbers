@@ -687,12 +687,12 @@ const checks = [
       source.includes('contactPixelTrackingConsent: false'),
   },
   {
-    name: 'Resend transport accepts per-recipient tracking consent without making tracking mandatory',
+    name: 'Resend transport keeps legacy consent metadata without injecting tracking pixels',
     file: 'lib/email/transport.ts',
     test: (source) =>
       source.includes('contactPixelTrackingConsent?: boolean;') &&
-      source.includes('contactPixelTrackingConsent:') &&
-      source.includes('input.contactPixelTrackingConsent'),
+      !source.includes('input.contactPixelTrackingConsent') &&
+      source.includes('sendResendEmail('),
   },
   {
     name: 'Customer tracking API resolves revocable tokens and returns status history',
