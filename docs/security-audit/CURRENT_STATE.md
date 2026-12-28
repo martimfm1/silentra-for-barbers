@@ -98,3 +98,9 @@ Após cada ciclo, atualizar a data, os valores recolhidos e as áreas verificada
 - **F-007 novo:** logs Vercel das últimas 24h mostram 7 falhas do `PLATFORM_MAINTENANCE_PROXY` (521/522), 2 utilizadores, em `/middleware`, concentradas entre 23:56:41 e 23:57:38 UTC de 27/12; também 2 eventos de `/api/maintenance-notice` com resposta 522. A resposta capturada indica timeout no host Supabase. É falha de disponibilidade observada, não prova de falha de segurança ou indisponibilidade persistente.
 - **Sentry:** pesquisa de issues unresolved dos últimos 7 dias nas duas organizações acessíveis não devolveu issues; isto não substitui logs Vercel nem prova ausência de erros.
 - **Sem writes:** nenhuma migration, SQL persistente, grant, policy, configuração, secret, deploy ou merge executado. Atualizaram-se apenas os cinco MD da branch documental.
+
+### Nota de follow-up — 2026-12-28 10:xx UTC
+
+A inspeção do código atual esclareceu o F-007: `proxy.ts` captura a falha de `getPlatformMaintenanceState()` e continua o fluxo normal, mas `app/page.tsx` volta a chamar a mesma função na renderização da homepage sem tratamento local de erro. Se a consulta falhar antes de existir cache válido, a homepage pode falhar apesar do fallback do proxy. Os logs 521/522 confirmam falhas upstream; não confirmam diretamente que a homepage tenha devolvido 5xx. F-007 mantém-se EM INVESTIGAÇÃO, severidade Média.
+
+O F-006 também foi refinado: o grupo `BOOKING_PROFESSIONALS_ERROR 42703` teve última ocorrência em 2026-12-24 e não apareceu na janela de 24h consultada em 2026-12-28. A consulta read-only ao catálogo atual confirmou que as colunas selecionadas pela query de professionals (`buffer_minutes`, `accepts_multiple_services`, entre outras) existem em produção. Isto reduz a hipótese de uma falha de schema atual, mas não prova resolução histórica nem substitui métricas/traces recentes.
