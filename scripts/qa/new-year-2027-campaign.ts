@@ -150,8 +150,10 @@ assert.ok(
   stripeCheckout.includes("from('barbershop_billing_accounts')") &&
     stripeCheckout.includes("from('customers')") &&
     stripeCheckout.includes("from('barbershop_plan_assignments')") &&
-    stripeCheckout.includes('hasStripeBillingHistory(historicalCustomerId)') &&
-    stripeCheckout.includes('getOrCreateCustomer(user.id)'),
+    stripeCheckout.includes('Boolean(existing) ||') &&
+    stripeCheckout.includes('getOrCreateCustomer(user.id)') &&
+    read('services/billing/billing.service.ts').includes("from('customers')") &&
+    read('services/billing/billing.service.ts').includes("from('barbershop_plan_assignments')"),
   'TRIALPRO eligibility must reject legacy customer, billing-account, paid-plan and Stripe history before creating a new Stripe customer.',
 );
 
