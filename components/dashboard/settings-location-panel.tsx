@@ -156,7 +156,7 @@ export function SettingsLocationPanel({
     const timeout = window.setTimeout(() => {
       autosaveAttemptRef.current = autosaveSnapshot;
       void autosaveSaveRef.current();
-    }, 650);
+    }, 1800);
 
     return () => window.clearTimeout(timeout);
   }, [autosaveSnapshot, loading, saving, selected]);
