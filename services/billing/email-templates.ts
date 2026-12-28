@@ -475,7 +475,7 @@ export function customerFreeTrialActivatedEmail(context: BillingEmailContext) {
   ]);
 
   return shell({
-    preheader: 'O teu mês gratuito do Barbers Pro já está ativo.',
+    preheader: 'Os teus 14 dias gratuitos do Barbers Pro já estão ativos.',
     eyebrow: 'Billing · Oferta de novos clientes',
     title: 'Os teus 14 dias de Pro começaram',
     intro: `Olá, ${escapeHtml(name)}. O código TRIALPRO foi validado e o teu acesso ao Barbers Pro está ativo durante 14 dias. Não foi cobrado qualquer valor.`,
