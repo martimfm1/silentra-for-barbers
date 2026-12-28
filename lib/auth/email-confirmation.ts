@@ -40,6 +40,10 @@ export function sanitizeInviteRedirect(value: unknown): string | null {
     const target = new URL(value, 'https://silentra.invalid');
     if (target.origin !== 'https://silentra.invalid') return null;
 
+    if (target.pathname === '/reset-password' && target.search.length === 0 && target.hash.length === 0) {
+      return '/reset-password';
+    }
+
     if (
       target.pathname === '/team-invite/accept' &&
       target.search.length === 0 &&
