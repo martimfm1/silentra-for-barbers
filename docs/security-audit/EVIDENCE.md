@@ -232,3 +232,12 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - Na mesma saída, a variável RATE_LIMIT_SECRET efémera criada para o ambiente local foi impressa sem máscara pelo runner nas secções de ambiente das etapas seguintes. É uma chave nova por execução e apenas local/teste; não foi a variável de produção. Nenhum valor é reproduzido na baseline.
 - Remediação no workflow: gerar a chave uma vez, registar ::add-mask:: antes de a exportar para GITHUB_ENV; commit ffcd57c626eacec6cf5edc6985ccbbfe85f88012. CI #7952 e E2E #2996 a decorrer para comprovar o masking.
 - Vercel Production RATE_LIMIT_SECRET e HCAPTCHA_SECRET_KEY mantêm type=sensitive, visibility=secret; o único alerta de segredo legível continua a ser SENTRY_AUTH_TOKEN (F-009).
+
+
+### F-011 — Chave efémera de E2E nos logs CI
+
+- Execução #2994 evidenciou uma chave `RATE_LIMIT_SECRET` aleatória, exclusiva da Supabase descartável, não mascarada. Não era a chave de produção nem foi reutilizada fora do job. O valor foi excluído deste registo.
+- Patch na workflow no SHA `ffcd57c626eacec6cf5edc6985ccbbfe85f88012`: gera a chave, envia `::add-mask::` ao runner e só depois a exporta para `GITHUB_ENV`.
+- CodeQL e análise Actions/JS-TS do SHA novo: success, sem novos CodeQL alerts no diff.
+- E2E #2996: migrations e pgTAP passaram; build local estava em progresso. CI #7952: lint passou, production build em progresso. A consulta do log do job para verificar `***` ainda não foi realizada porque a execução não terminou. F-011 permanece EM CORREÇÃO.
+- PR #734 draft, sem merge. Não foi criado Vercel preview deployment para a branch.
