@@ -42,7 +42,7 @@ export async function sendCustomerPortalCodeEmail(email: string, code: string) {
     to: email,
     subject: 'Código para aceder às tuas marcações — Silentra',
     htmlContent,
-    senderPurpose: 'transactional',
+    senderPurpose: 'security',
     senderName: 'Silentra',
   });
   if (!result.success) {
