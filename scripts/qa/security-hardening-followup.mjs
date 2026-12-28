@@ -39,8 +39,11 @@ assert.match(passwordRecovery, /verifyHCaptchaToken\(body\.captchaToken\)/);
 assert.match(passwordRecovery, /genericSuccessResponse\(\)/);
 
 const resendWebhook = read('lib/marketing/resend-webhook.ts');
-assert.match(resendWebhook, /constantTimeSecretMatch\(\s*authorization/);
-assert.match(resendWebhook, /constantTimeSecretMatch\(headerSecret/);
+assert.match(resendWebhook, /constantTimeSecretMatch\(signature,\s*expected\)/);
+assert.match(resendWebhook, /svix-signature/);
+assert.match(resendWebhook, /RESEND_WEBHOOK_SECRET/);
+assert.match(resendWebhook, /MAX_CLOCK_SKEW_SECONDS/);
+assert.match(resendWebhook, /crypto\.subtle\.sign/);
 
 const documentProxy = read('proxy.ts');
 const embedDocument = read('app/embed/booking/[publicKey]/route.ts');
