@@ -16,10 +16,6 @@ import {
 import { verifyCheckoutIntent } from '@/lib/stripe/checkout-intent';
 import { StripePriceService } from '@/services/billing/stripe-price.service';
 import { PaymentModeService } from '@/services/billing/payment-mode.service';
-import {
-  isNewYear2027CampaignActive,
-  NEW_YEAR_2027_PRO_CAMPAIGN,
-} from '@/lib/billing/new-year-2027-campaign';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -270,8 +266,6 @@ async function POST__unobserved(request: Request) {
       : null;
 
     const database = createAdminClient();
-    const existingBillingAccount =
-      await BarbershopStripeService.getBillingAccount(tenant.barbershopId);
     const [localSubscriptionHistory, manualRequestHistory, legacyCustomer] =
       await Promise.all([
         database
@@ -309,21 +303,6 @@ async function POST__unobserved(request: Request) {
       Boolean(manualRequestHistory.data?.length) ||
       Boolean(legacyCustomer.data?.length);
 
-    const isNewYear2027Campaign =
-      isNewYear2027CampaignActive() &&
-      requestedPlan === PLANS.PRO &&
-      intent.interval === 'month' &&
-      verifiedPrice.unit_amount === 990 &&
-      (!existing ||
-        (existing.plan === PLANS.FREE &&
-          !existing.stripe_customer_id &&
-          !existing.stripe_subscription_id &&
-          !existing.new_year_2027_campaign_id)) &&
-      !hasActivePaidSubscription &&
-      !existingBillingAccount &&
-      !manualRequestHistory.data?.length &&
-      !legacyCustomer.data?.length;
-
     let customer: string;
     try {
       customer = await BarbershopStripeService.getOrCreateCustomer(user.id);
@@ -347,28 +326,9 @@ async function POST__unobserved(request: Request) {
       intent.interval === 'month' &&
       !hasBillingHistory &&
       !hasStripeHistory;
-    const campaignCoupon = isNewYear2027Campaign && !hasStripeHistory
-      ? await getStripeClient().coupons.create(
-          {
-            amount_off: 540,
-            currency: 'eur',
-            duration: 'repeating',
-            duration_in_months: 3,
-            name: 'Silentra Ano Novo 2027 — Pro',
-            metadata: {
-              app: 'silentra-for-barbers',
-              campaign_id: NEW_YEAR_2027_PRO_CAMPAIGN.id,
-              promotional_price_eur: '4.50',
-              regular_price_eur: '9.90',
-            },
-          },
-          { idempotencyKey: `new-year-2027-pro:${tenant.barbershopId}` },
-        )
+    const promotionCodeId = isNewMemberProOffer
+      ? await resolveNewMemberPromotionCodeId()
       : null;
-    const promotionCodeId =
-      !campaignCoupon && isNewMemberProOffer
-        ? await resolveNewMemberPromotionCodeId()
-        : null;
 
     let appOrigin = process.env.NEXT_PUBLIC_APP_URL?.trim();
     if (!appOrigin) {
@@ -393,11 +353,9 @@ async function POST__unobserved(request: Request) {
         line_items: [{ price: priceId, quantity: 1 }],
         return_url: returnUrl,
         client_reference_id: tenant.barbershopId,
-        ...(campaignCoupon
-          ? { discounts: [{ coupon: campaignCoupon.id }] }
-          : promotionCodeId
-            ? { discounts: [{ promotion_code: promotionCodeId }] }
-            : { allow_promotion_codes: true }),
+        ...(promotionCodeId
+          ? { discounts: [{ promotion_code: promotionCodeId }] }
+          : { allow_promotion_codes: true }),
         metadata: {
           app: 'silentra-for-barbers',
           user_id: tenant.userId,
@@ -407,7 +365,6 @@ async function POST__unobserved(request: Request) {
           new_member_offer: isNewMemberProOffer
             ? NEW_MEMBER_PRO_PROMOTION_CODE
             : 'none',
-          campaign_id: campaignCoupon ? NEW_YEAR_2027_PRO_CAMPAIGN.id : 'none',
           previous_subscription_id: previousSubscriptionId ?? 'none',
           is_plan_change: previousSubscriptionId ? 'true' : 'false',
         },
@@ -419,8 +376,7 @@ async function POST__unobserved(request: Request) {
             new_member_offer: isNewMemberProOffer
               ? NEW_MEMBER_PRO_PROMOTION_CODE
               : 'none',
-            campaign_id: campaignCoupon ? NEW_YEAR_2027_PRO_CAMPAIGN.id : 'none',
-            previous_subscription_id: previousSubscriptionId ?? 'none',
+              previous_subscription_id: previousSubscriptionId ?? 'none',
             is_plan_change: previousSubscriptionId ? 'true' : 'false',
           },
         },
