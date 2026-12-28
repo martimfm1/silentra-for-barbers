@@ -161,7 +161,9 @@ export function SettingsLocationPanel({
     return () => window.clearTimeout(timeout);
   }, [autosaveSnapshot, loading, saving, selected]);
 
-  autosaveSaveRef.current = save;
+  useEffect(() => {
+    autosaveSaveRef.current = save;
+  }, [save]);
 
   if (
     loading ||
