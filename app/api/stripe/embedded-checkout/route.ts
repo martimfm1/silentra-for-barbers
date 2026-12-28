@@ -376,7 +376,7 @@ async function POST__unobserved(request: Request) {
             new_member_offer: isNewMemberProOffer
               ? NEW_MEMBER_PRO_PROMOTION_CODE
               : 'none',
-              previous_subscription_id: previousSubscriptionId ?? 'none',
+            previous_subscription_id: previousSubscriptionId ?? 'none',
             is_plan_change: previousSubscriptionId ? 'true' : 'false',
           },
         },
