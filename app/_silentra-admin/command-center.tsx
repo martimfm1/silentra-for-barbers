@@ -61,6 +61,7 @@ type Section =
   | 'incidents'
   | 'enterprise'
   | 'plans'
+  | 'promotions'
   | 'provisioning'
   | 'websites'
   | 'loyalty'
@@ -325,6 +326,7 @@ const navGroups: NavGroup[] = [
     label: 'Comercial',
     items: [
       { id: 'plans', label: 'Planos e características', detail: 'Ofertas, características e limites de acesso.', icon: Layers },
+      { id: 'promotions', label: 'Promoções', detail: 'Ativa códigos promocionais e controla a elegibilidade.', icon: Gift },
       { id: 'enterprise', label: 'Enterprise', detail: 'Propostas, contratos e faturação.', icon: CircleDollarSign },
       { id: 'websites', label: 'Sites personalizados', detail: 'Pedidos e projetos de websites.', icon: Globe2 },
       { id: 'loyalty', label: 'Programa de pontos', detail: 'Membros e ajustes de fidelização.', icon: Gift },
@@ -535,6 +537,9 @@ export default function SilentraAdminCommandCenter({
   const [planReason, setPlanReason] = useState('');
   const [planExpiry, setPlanExpiry] = useState('');
   const [savingPlanAssignment, setSavingPlanAssignment] = useState(false);
+  const [newYearCampaignEnabled, setNewYearCampaignEnabled] = useState(false);
+  const [newYearCampaignLoading, setNewYearCampaignLoading] = useState(false);
+  const [newYearCampaignSaving, setNewYearCampaignSaving] = useState(false);
 
   const load = useCallback(async (query = '') => {
     setLoading(true);
@@ -634,6 +639,80 @@ export default function SilentraAdminCommandCenter({
   useEffect(() => {
     if (section === 'clients') void loadClients('');
   }, [loadClients, section]);
+
+  const loadNewYearCampaign = useCallback(async () => {
+    setNewYearCampaignLoading(true);
+    try {
+      const response = await fetch('/api/silentra-admin/new-year-2027-campaign', {
+        cache: 'no-store',
+      });
+      const payload = (await response.json()) as {
+        campaign?: { enabled?: boolean };
+        error?: string;
+      };
+      if (!response.ok || typeof payload.campaign?.enabled !== 'boolean') {
+        throw new Error(payload.error || 'Não foi possível carregar a campanha.');
+      }
+      setNewYearCampaignEnabled(payload.campaign.enabled);
+    } catch (loadError) {
+      setError(
+        loadError instanceof Error
+          ? loadError.message
+          : 'Não foi possível carregar a campanha.',
+      );
+    } finally {
+      setNewYearCampaignLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (section === 'promotions') void loadNewYearCampaign();
+  }, [loadNewYearCampaign, section]);
+
+  const changeNewYearCampaign = useCallback(async () => {
+    if (newYearCampaignSaving) return;
+    const enabled = !newYearCampaignEnabled;
+    const confirmed = window.confirm(
+      enabled
+        ? 'Ativar a campanha Ano Novo 2027? O código NEW2027 será aceite apenas para novas contas elegíveis entre 1 e 15 de janeiro de 2027. Os pagamentos continuam manuais.'
+        : 'Desativar a campanha Ano Novo 2027? O código NEW2027 deixa imediatamente de ser aceite. Os ciclos promocionais já atribuídos mantêm-se.',
+    );
+    if (!confirmed) return;
+
+    setNewYearCampaignSaving(true);
+    setError(null);
+    setFeedback(null);
+    try {
+      const response = await fetch('/api/silentra-admin/new-year-2027-campaign', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enabled }),
+      });
+      const payload = (await response.json()) as {
+        campaign?: { enabled?: boolean };
+        error?: string;
+      };
+      if (!response.ok || payload.campaign?.enabled !== enabled) {
+        throw new Error(payload.error || 'Não foi possível alterar a campanha.');
+      }
+      setNewYearCampaignEnabled(enabled);
+      setFeedback(
+        enabled
+          ? 'Campanha Ano Novo 2027 ativada. NEW2027 está sujeito às datas e à elegibilidade.'
+          : 'Campanha Ano Novo 2027 desativada. Novas adesões com NEW2027 foram bloqueadas.',
+      );
+    } catch (saveError) {
+      setError(
+        saveError instanceof Error
+          ? saveError.message
+          : 'Não foi possível alterar a campanha.',
+      );
+    } finally {
+      setNewYearCampaignSaving(false);
+    }
+  }, [newYearCampaignEnabled, newYearCampaignSaving]);
+
+
 
   const openProvisioning = useCallback((initialEmail = '') => {
     setProvisioningPrefillEmail(initialEmail.trim().toLowerCase());
@@ -2116,6 +2195,72 @@ export default function SilentraAdminCommandCenter({
                 </Panel>
               )}
             </div>
+          ) : null}
+
+          {section === 'promotions' ? (
+            <Panel>
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <Gift className="size-4 text-emerald-300" />
+                    <h2 className="text-lg font-semibold text-white">Campanha Ano Novo 2027</h2>
+                  </div>
+                  <p className="mt-1 max-w-2xl text-xs leading-5 text-zinc-400">
+                    Gere a ativação do código promocional. O estado administrativo não contorna a janela de adesão nem as verificações de novos clientes.
+                  </p>
+                </div>
+                <span className={`inline-flex w-fit items-center gap-2 rounded-full border px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] ${newYearCampaignEnabled ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200' : 'border-white/10 bg-[#101010] text-zinc-400'}`}>
+                  <span className={`size-1.5 rounded-full ${newYearCampaignEnabled ? 'bg-emerald-300' : 'bg-zinc-500'}`} />
+                  {newYearCampaignLoading ? 'A carregar' : newYearCampaignEnabled ? 'Ativa' : 'Desativada'}
+                </span>
+              </div>
+
+              <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <div className="rounded-xl border border-white/[0.07] bg-[#101010] p-4">
+                  <p className="text-[10px] uppercase tracking-[0.12em] text-zinc-400">Código obrigatório</p>
+                  <p className="mt-2 font-mono text-lg font-semibold tracking-wider text-emerald-200">NEW2027</p>
+                </div>
+                <div className="rounded-xl border border-white/[0.07] bg-[#101010] p-4">
+                  <p className="text-[10px] uppercase tracking-[0.12em] text-zinc-400">Preço promocional</p>
+                  <p className="mt-2 text-lg font-semibold text-white">4,50 €/mês</p>
+                </div>
+                <div className="rounded-xl border border-white/[0.07] bg-[#101010] p-4">
+                  <p className="text-[10px] uppercase tracking-[0.12em] text-zinc-400">Duração</p>
+                  <p className="mt-2 text-lg font-semibold text-white">3 pagamentos</p>
+                </div>
+                <div className="rounded-xl border border-white/[0.07] bg-[#101010] p-4">
+                  <p className="text-[10px] uppercase tracking-[0.12em] text-zinc-400">Depois da campanha</p>
+                  <p className="mt-2 text-lg font-semibold text-white">9,90 €/mês</p>
+                </div>
+              </div>
+
+              <div className="mt-4 rounded-xl border border-white/[0.07] bg-[#101010] p-4">
+                <p className="text-xs font-semibold text-zinc-200">Condições de utilização</p>
+                <ul className="mt-2 space-y-1.5 text-xs leading-5 text-zinc-400">
+                  <li>• Apenas novas contas elegíveis, sem histórico de subscrição paga, trial, pedido pago, cliente Stripe ou conta de faturação anterior.</li>
+                  <li>• Exclusivo para o plano Pro mensal, entre 1 e 15 de janeiro de 2027 (Europe/Lisbon).</li>
+                  <li>• NEW2027 é obrigatório na primeira adesão. Os pagamentos promocionais seguintes são associados à subscrição após confirmação manual.</li>
+                  <li>• Desativar a campanha bloqueia novas adesões, sem retirar os ciclos já atribuídos a clientes elegíveis.</li>
+                  <li>• Não altera subscrições existentes e não utiliza Stripe.</li>
+                </ul>
+              </div>
+
+              <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="max-w-xl text-xs leading-5 text-zinc-400">
+                  {newYearCampaignEnabled
+                    ? 'A campanha está autorizada na plataforma. NEW2027 só é aceite durante a janela definida e após validação de elegibilidade.'
+                    : 'A campanha está bloqueada. Ativa-a aqui quando quiseres permitir a utilização de NEW2027.'}
+                </p>
+                <button
+                  type="button"
+                  disabled={newYearCampaignLoading || newYearCampaignSaving}
+                  onClick={() => void changeNewYearCampaign()}
+                  className={`inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl px-5 text-sm font-semibold transition disabled:cursor-wait disabled:opacity-50 ${newYearCampaignEnabled ? 'border border-red-400/20 bg-red-400/10 text-red-200 hover:bg-red-400/15' : 'bg-emerald-300 text-zinc-950 hover:bg-emerald-200'}`}
+                >
+                  {newYearCampaignSaving ? 'A guardar…' : newYearCampaignEnabled ? 'Desativar campanha' : 'Ativar campanha'}
+                </button>
+              </div>
+            </Panel>
           ) : null}
 
           {section === 'enterprise' ? <EnterprisePricingConsole /> : null}
