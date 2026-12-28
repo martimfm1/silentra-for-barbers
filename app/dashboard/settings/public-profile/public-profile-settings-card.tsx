@@ -846,7 +846,7 @@ export function PublicProfileSettingsCard({
         )}
         {draftDirty && (
           <span className="text-xs text-amber-300">
-            {english ? 'Unsaved changes' : 'Alterações por guardar'}
+            {english ? 'Changes save automatically' : 'As alterações são guardadas automaticamente'}
           </span>
         )}
       </div>
