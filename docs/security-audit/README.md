@@ -118,3 +118,12 @@ A baseline continua autoritativa. Esta recolha foi refeita contra a main atual e
 - Storage: 3 buckets públicos e 2 privados; ainda faltam testes runtime cross-tenant completos.
 - A API get_project não expõe configurações Auth/MFA, backups nem PITR; não inferir estado configurado.
 - Estado geral permanece ABERTO: F-001/F-007/F-008 aguardam validação E2E completa e produção; F-003, F-005, F-009, F-010 permanecem ativos ou não verificados.
+
+
+## Adenda — conclusão da execução E2E e higiene dos logs CI (2026-12-28)
+
+- E2E #2994 terminou com success: 30 cenários de browser/tenant/booking/CRM/GDPR passaram; os testes TOTP confirmaram bloqueio em AAL1 e autorização em AAL2, incluindo revogação de sessões; a suite Silentra Admin passou os fluxos de provisionamento, catálogo, RBAC e revogação. pgTAP (16 assertions do novo teste incluídas) passou, migrations aplicadas apenas na Supabase local descartável, stack parada e descartada.
+- Aviso não fatal no E2E #2994: admin.auth.admin.deleteUser não conseguiu eliminar uma identidade Auth sintética (Database error deleting user). A purga verificada da barbearia sintética passou; a base local foi destruída no final. Sem impacto/alteração em produção. A causa exata da FK que bloqueou a eliminação individual não foi atribuída à identidade específica; não inferir que o cleanup de todos os objetos teve sucesso.
+- Novo F-011: a chave efémera de RATE_LIMIT_SECRET, gerada para a instância local descartável, apareceu sem máscara nos logs de uma execução. Não era a chave de produção nem é reutilizada fora do E2E. Foi corrigido no commit ffcd57c626eacec6cf5edc6985ccbbfe85f88012: comando ::add-mask:: antes de exportar a variável para GITHUB_ENV. CI #7952 e E2E #2996 foram disparados para validar a alteração e estavam em execução na última consulta.
+- PR #734 permanece draft, base main 68820b1d599c24d704455b2e38166daf30776ef0, head ffcd57c626eacec6cf5edc6985ccbbfe85f88012. Não merged; nenhuma migration ou alteração de configuração aplicada na produção.
+- F-001/F-007/F-008 têm correções em código/migration testadas no E2E descartável, mas continuam EM CORREÇÃO até chegar a produção e haver validação runtime independente.
