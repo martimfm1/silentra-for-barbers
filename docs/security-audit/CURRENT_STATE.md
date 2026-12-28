@@ -57,3 +57,24 @@ A auditoria cobre:
 ## Regra de atualização
 
 Após cada ciclo, atualizar a data, os valores recolhidos e as áreas verificadas. Se uma observação deixar de ser reproduzida, não apagar o histórico: marcar como não reproduzida e explicar a nova evidência.
+
+
+## Revalidação — 2026-12-28 (execução manual)
+
+- **HEAD atual de main observado:** `c2ee4a75a3fd886506e4a315deebd1a08cfc7c0f` (commit da campanha manual Ano Novo 2027).
+- **CI de main:** sucesso no run 7919.
+- **E2E isolado de main:** em execução no momento da recolha; ainda sem conclusão.
+- **Deployment check Vercel associado ao HEAD:** sucesso.
+- **Supabase produção:** ACTIVE_HEALTHY, PostgreSQL 17.12.0.002.
+- **Catálogo:** 174 tabelas public, 178 policies; zero tabelas public com RLS desativado e grants de cliente detetadas na query executada.
+- **pg_net:** 12 funções com ACL nula e EXECUTE efetivo para anon; anon continua com USAGE no schema net.
+- **Serviços públicos:** a policy services_public_booking_read continua a consultar locations/location_services; anon não tem SELECT em nenhuma dessas tabelas. A consulta como role anon reproduziu SQLSTATE 42501: permission denied for table locations.
+- **SECURITY DEFINER:** advisor Supabase continua a assinalar 25 funções públicas executáveis por authenticated. A inspeção catalogada confirmou search_path vazio nas 25 funções observadas; a revisão da lógica/autorização de cada uma continua pendente. O aviso não prova, isoladamente, vulnerabilidade.
+- **Migrations de produção:** 427 entradas. Foram observados cinco nomes duplicados: enforce_professional_plan_quota (2), prevent_duplicate_active_bookings (2), fix_loyalty_admin_lookup_types (2), harden_client_team_separation (2), billing_document_customer_snapshot (3).
+- **Migration Ano Novo:** main contém `20261227120000_new_year_2027_manual_campaign.sql`; produção regista a mesma migration com versão `20261228034311`. Requer reconciliação de versão/conteúdo, sem assumir equivalência.
+- **PRs históricos/em aberto:** PR #729 e #730 continuam abertos e usam base SHA `962157606829833b61e603ec565bca5c64e4166a`; main está um commit à frente (HEAD acima). Não reutilizar as respetivas branches. PR #730 está marcado mergeable=false; os seus testes E2E falharam. PR #729 também apresenta falha de replay de migration em E2E.
+- **Alterações de produção:** nenhuma realizada nesta execução.
+
+### Estado global
+
+**INCOMPLETA.** F-001 e F-002 continuam confirmados. F-003 mantém divergências que exigem inventário completo da main. F-004 mantém falhas em branches de PR, embora o CI de main tenha passado; E2E de main ainda estava em curso. Áreas críticas de Storage, MFA global, IDOR integral, backups/PITR e settings GitHub continuam por verificar.
