@@ -223,3 +223,12 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - Estado dos outboxes (contagens sem payload/identificadores): booking automation 105 completed; appointment reminders 3 completed/2 cancelled; subscription reminders 5 sent; notification queue 4 archived; MoneyFlow 3 failed + 1 sent. Nenhum backlog pendente antigo nos outboxes de booking/reminders/subscription.
 - Não existe job cron MoneyFlow; main removeu os triggers de enqueue em 20/12. Registos failed mantidos, sem DML.
 - API de gestão do projeto não expõe Auth/MFA nem configuração de backups/PITR.
+
+
+## Evidência — conclusão E2E e nova ocorrência CI (2026-12-28)
+
+- E2E #2994 (SHA ba63d654...) terminou success. Job incluiu aplicação completa das migrations na Supabase local descartável, pgTAP, build, server start, 30 cenários Playwright de booking/tenant/CRM/GDPR/portal, MFA TOTP AAL1/AAL2 e operações Silentra Admin. Cleanup do stack local terminou success.
+- Log do E2E #2994 contém uma mensagem de falha não fatal ao executar admin.auth.admin.deleteUser para uma identidade sintética (Database error deleting user). A purga da barbearia sintética através do caminho verificado terminou success; o stack local foi parado e descartado. A identidade individual que falhou não foi atribuída a uma FK específica, pelo que a causa fica não determinada.
+- Na mesma saída, a variável RATE_LIMIT_SECRET efémera criada para o ambiente local foi impressa sem máscara pelo runner nas secções de ambiente das etapas seguintes. É uma chave nova por execução e apenas local/teste; não foi a variável de produção. Nenhum valor é reproduzido na baseline.
+- Remediação no workflow: gerar a chave uma vez, registar ::add-mask:: antes de a exportar para GITHUB_ENV; commit ffcd57c626eacec6cf5edc6985ccbbfe85f88012. CI #7952 e E2E #2996 a decorrer para comprovar o masking.
+- Vercel Production RATE_LIMIT_SECRET e HCAPTCHA_SECRET_KEY mantêm type=sensitive, visibility=secret; o único alerta de segredo legível continua a ser SENTRY_AUTH_TOKEN (F-009).
