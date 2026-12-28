@@ -241,7 +241,9 @@ export function SettingsAmenitiesPanel({
       const normalized = normalizeBarbershopAmenities(
         body.data?.amenities ?? amenities,
       );
-      setAmenities(normalized);
+      setAmenities((current) =>
+        JSON.stringify(current) === autosaveSnapshot ? normalized : current,
+      );
       setInitialAmenities(normalized);
       autosaveAttemptRef.current = null;
       // Automatic saves stay quiet; failures are surfaced below.
