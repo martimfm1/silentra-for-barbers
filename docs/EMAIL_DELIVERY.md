@@ -10,10 +10,11 @@ All application-owned email is sent through Resend using `RESEND_API_KEY` and th
 | Support conversations | `support@silentra.me` | `support@silentra.me` |
 | Billing, receipts and subscription updates | `billing@silentra.me` | `support@silentra.me` |
 
-Published Resend templates are the source of truth for template-based sends. Flows that still render dynamic HTML use the same Resend API transport while their template mappings are migrated.
+All application-owned email uses the shared Resend API transport. Password recovery uses the published `auth-password-reset` template; other flows keep their existing dynamic content and are rendered through the shared Silentra email wrapper.
 
 Required Vercel secret:
 - `RESEND_API_KEY` (server-only; configure for Preview and Production).
+- `RESEND_WEBHOOK_SECRET` (server-only; configure when the Resend delivery webhook is enabled).
 
 The application must not depend on Brevo API credentials or Brevo sender overrides.
 
@@ -40,6 +41,7 @@ Do not create duplicate SPF or DMARC records. Maintain a single SPF record and a
 
 ## Delivery and testing
 
+- Resend delivery events are received at `/api/webhooks/resend`; the endpoint validates Svix signatures using `RESEND_WEBHOOK_SECRET` before updating delivery records.
 - Use the platform admin Communications console to send controlled test emails to a single recipient.
 - Test PT and EN variants, links, OTP visibility, and mobile rendering in Gmail and Outlook.
 - Check Resend email events for accepted, delivered, bounced and complained states.
