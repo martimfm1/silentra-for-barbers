@@ -46,7 +46,7 @@ async function POST__unobserved(request: Request) {
     const admin = createAdminClient();
     const { data: manualOffer, error: offerError } = await admin
       .from('platform_plan_catalog')
-      .select('id,tier,pricing_mode,monthly_price_eur')
+      .select('id,name,tier,pricing_mode,monthly_price_eur')
       .eq('id', planCatalogId)
       .eq('tier', plan)
       .eq('pricing_mode', 'manual')
@@ -84,7 +84,7 @@ async function POST__unobserved(request: Request) {
     if (existingError) throw existingError;
 
     let paymentRequest = existing;
-    if (paymentRequest && ((paymentRequest.promotion_code ?? '') !== promotionCode || Number(paymentRequest.original_price) !== Number(manualOffer.monthly_price_eur))) {
+    if (paymentRequest && ((paymentRequest.promotion_code ?? '') !== promotionCode || Number(paymentRequest.original_price) !== Number(manualOffer.monthly_price_eur) || paymentRequest.plan_catalog_id !== manualOffer.id)) {
       return NextResponse.json({
         ok: false,
         error: 'Já existe um pedido pendente com outro código promocional. Trata-o primeiro em Finanças.',
@@ -99,6 +99,8 @@ async function POST__unobserved(request: Request) {
         plan,
         billingInterval: 'month',
         catalogPrice: manualOffer.monthly_price_eur,
+        catalogOfferId: manualOffer.id,
+        catalogOfferName: manualOffer.name,
         requestType: 'NEW',
         promotionCode: promotionCode || null,
         details: {
