@@ -271,7 +271,6 @@ export class BillingService {
         address: 'auto',
       },
       phone_number_collection: { enabled: true },
-      tax_id_collection: { enabled: true },
     });
     if (!session.url)
       throw new BillingError(
