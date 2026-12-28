@@ -35,6 +35,7 @@ assert.match(prices, /!price\.active/);
 assert.match(prices, /price\.type !== 'recurring'/);
 assert.match(prices, /price\.currency\.toLowerCase\(\) !== 'eur'/);
 assert.match(prices, /mappedPlan !== plan/);
+assert.match(prices, /price.unit_amount !== 990/);
 
 assert.match(stripeServer, /VERCEL_ENV/);
 assert.match(stripeServer, /vercelEnvironment === 'preview' && isLiveSecret/);
