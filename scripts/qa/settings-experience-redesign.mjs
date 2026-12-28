@@ -70,6 +70,15 @@ for (const token of [
   );
 }
 
+for (const [label, source] of [
+  ['weekly schedule', weeklySchedule],
+  ['amenities', amenitiesPanel],
+  ['automatic booking', automaticBookingPanel],
+  ['location', locationPanel],
+]) {
+  assert.ok(source.includes('autosaveAttemptRef'), `${label} settings must autosave`);
+}
+
 // The Settings Form 1 workspace layout uses five real tabs while preserving the original settings targets.
 for (const id of [
   'settings-business-category',
