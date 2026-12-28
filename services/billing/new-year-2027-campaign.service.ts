@@ -9,7 +9,8 @@ export type NewYear2027CampaignSetting = {
 function readEnabled(value: unknown): boolean {
   if (typeof value === 'boolean') return value;
   if (typeof value === 'string') {
-    return value.trim().toLowerCase() === 'enabled' || value.trim().toLowerCase() === 'true';
+    const normalized = value.trim().toLowerCase();
+    return normalized === 'enabled' || normalized === 'true';
   }
   return false;
 }
