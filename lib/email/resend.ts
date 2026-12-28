@@ -122,10 +122,11 @@ export async function sendResendTemplateEmail(input: {
   idempotencyKey?: string;
   attachments?: Array<{ filename: string; content: string }>;
 }): Promise<ResendEmailResult> {
+  const templateId = RESEND_TEMPLATE_IDS[input.templateId] ?? input.templateId;
   const recipient = input.to.trim();
   if (
     !EMAIL_PATTERN.test(recipient) ||
-    !input.templateId.trim() ||
+    !templateId.trim() ||
     !isValidIdempotencyKey(input.idempotencyKey)
   ) {
     return {
