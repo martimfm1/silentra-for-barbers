@@ -169,3 +169,14 @@ Head após correção TS dos testes: dfeba07113c300ff851536f1fcbee41b3a142941.
 7. Atualizar novamente os cinco MD e manter auditoria aberta enquanto existirem findings não verificados/bloqueados.
 
 **Não autorizado/não executado:** migrations, DDL/DML de produção, grants/policies, env vars/secrets, alterações de permissões, merges e deployments.
+
+
+## Atualização de validação — 2026-12-28
+
+- CI #7950 passou integralmente.
+- E2E #2994: migrations aplicadas na Supabase local descartável e pgTAP passou. O build da aplicação ainda estava em execução; só depois serão conhecidos os resultados Playwright de onboarding, booking, isolamento multi-tenant, TOTP/AAL1/AAL2 e Silentra Admin.
+- Não fechar F-001/F-007/F-008 até E2E completo e validação runtime no ambiente aplicável.
+- A revisão de grants confirmou que a migration só amplia para anon as colunas estritamente necessárias; authenticated e service_role mantêm os grants diretos atuais. Os percursos Enterprise consultam com service_role. Nenhuma view public bypass encontrada.
+- Não alterar os default ACL do role gerido supabase_admin: são platform-managed, não controláveis pelas migrations normais; tabelas atuais pertencem a postgres e os defaults desse role estão restringidos para client roles.
+- Monitorizar os 3 registos failed antigos de moneyflow_sync_outbox; não limpar sem confirmar a intenção e autorização de alteração de dados.
+- Auth/MFA de produção e backups/PITR continuam por verificar porque a API de gestão não devolve essa configuração; obter acesso read-only ao dashboard/API adequada.
