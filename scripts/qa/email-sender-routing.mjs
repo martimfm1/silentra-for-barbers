@@ -39,6 +39,14 @@ const [
 
 const templateCoverage = new Map(
   await Promise.all([
+    ['auth-password-reset', 'app/api/auth/forgot-password/route.ts'],
+    ['security-shop-deletion', 'lib/email/barbershop-deletion.ts'],
+    ['loyalty-voucher', 'lib/email/loyalty.ts'],
+    ['loyalty-access-code', 'lib/email/loyalty.ts'],
+    ['customer-portal-code', 'lib/email/customer-booking-portal.ts'],
+    ['booking-confirmation', 'lib/email/booking-confirmation.ts'],
+    ['booking-pending-confirmation', 'lib/email/booking-confirmation.ts'],
+    ['customer-feedback', 'lib/email/review-email.ts'],
     ['appointment-cancellation', 'lib/email/appointment-cancellation.ts'],
     ['appointment-update', 'lib/email/appointment-change-notifications.ts'],
     ['team-appointment-change', 'lib/email/appointment-change-notifications.ts'],
@@ -51,11 +59,20 @@ const templateCoverage = new Map(
     ['marketplace-order-receipt', 'app/api/marketplace/orders/route.ts'],
     ['marketplace-order-status', 'app/api/marketplace/orders/[orderId]/route.ts'],
     ['enterprise-periodic-report', 'app/api/cron/enterprise-periodic-reports/route.ts'],
+    ['admin-order-review', 'services/billing/email-templates.ts'],
+    ['subscription-payment-ready', 'services/billing/email-templates.ts'],
+    ['subscription-active', 'services/billing/email-templates.ts'],
+    ['free-trial-activation', 'services/billing/email-templates.ts'],
+    ['subscription-rejected', 'services/billing/email-templates.ts'],
+    ['payment-confirmation', 'services/billing/manual-payment-document.service.ts'],
+    ['subscription-renewal-notice', 'services/billing/email-templates.ts'],
     ['marketing-campaign', 'lib/marketing/email-provider.ts'],
     ['custom-marketing-automation', 'lib/automations/dispatch-appointment.ts'],
   ].map(async ([id, path]) => [id, await readFile(path, 'utf8')]),
 ));
 
+assert.equal(templateCoverage.size, 29, 'All published Resend templates must be wired to production flows');
+assert.equal([...resend.matchAll(/^\\s*'[a-z0-9-]+': '[0-9a-f-]{36}',?$/gm)].length, 29, 'All 29 published template IDs must be registered');
 assert.match(resend, /process\.env\.RESEND_API_KEY/);
 assert.match(resend, /https:\/\/api\.resend\.com\/emails/);
 assert.match(resend, /Idempotency-Key/);
