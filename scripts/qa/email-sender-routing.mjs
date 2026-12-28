@@ -77,6 +77,8 @@ assert.match(resend, /process\.env\.RESEND_API_KEY/);
 assert.match(resend, /https:\/\/api\.resend\.com\/emails/);
 assert.match(resend, /Idempotency-Key/);
 assert.match(resend, /RESEND_CONFIGURATION_MISSING/);
+assert.match(resend, /sanitizeResendTemplateVariables/);
+assert.match(resend, /RESEND_TEMPLATE_HTML_VARIABLES/);
 assert.match(resend, /RESEND_HTTP_\$\{response\.status\}/);
 assert.match(resend, /RESEND_NETWORK_ERROR/);
 assert.match(transport, /noreply@silentra\.me/);
