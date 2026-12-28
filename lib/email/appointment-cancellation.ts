@@ -144,5 +144,16 @@ export async function sendAppointmentCancellationEmail(
     senderName: payload.barbershopName,
     subject: copy.subject,
     htmlContent,
+    ...(payload.language !== 'en' ? {
+      templateId: 'appointment-cancellation',
+      templateVariables: {
+        CUSTOMER_NAME: payload.clientName || 'Cliente',
+        BARBERSHOP_NAME: payload.barbershopName || 'A tua barbearia',
+        SERVICE_NAME: payload.serviceName || 'Serviço',
+        PROFESSIONAL_NAME: payload.professionalName || 'A definir',
+        BOOKING_DATE_TIME: formattedDate,
+        APPOINTMENT_ID: payload.appointmentId,
+      },
+    } : {}),
   });
 }
