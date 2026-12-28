@@ -340,3 +340,23 @@ assert.match(migrationOffer, /platform_admin_create_barbershop_for_owner_with_ca
 assert.match(migrationOffer, /p_owner_name/);
 
 console.log('Silentra Admin plans, capabilities and assisted provisioning contracts passed.');
+
+const provisioningPaymentRoute = await readFile(
+  'app/api/silentra-admin/provisioning/payment/route.ts',
+  'utf8',
+);
+const financeConsole = await readFile(
+  'app/_silentra-admin/platform-admin-console.tsx',
+  'utf8',
+);
+assert.match(provisioningAdmin, /promotionCode/);
+assert.match(provisioningAdmin, /paymentLink/);
+assert.match(provisioningAdmin, /provisioning\\/payment/);
+assert.match(provisioningPaymentRoute, /ManualPaymentService\\.createRequest/);
+assert.match(provisioningPaymentRoute, /ManualPaymentService\\.sendPayment/);
+assert.match(provisioningPaymentRoute, /assertSameOrigin\\(request\\)/);
+assert.match(provisioningPaymentRoute, /requirePlatformAdmin\\(\\)/);
+assert.match(provisioningRoute, /p_plan: 'free'/);
+assert.match(financeConsole, /id: 'payments'/);
+assert.match(financeConsole, /id: 'payment_requests'/);
+assert.match(financeConsole, /id: 'renewals'/);
