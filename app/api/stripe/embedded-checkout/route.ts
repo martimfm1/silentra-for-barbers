@@ -5,7 +5,11 @@ import { getCurrentUser } from '@/lib/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { BarbershopStripeService } from '@/services/billing/barbershop-stripe.service';
 import { getStripeClient } from '@/lib/stripe/server';
-import { PLANS, NEW_MEMBER_PRO_PROMOTION_CODE } from '@/lib/stripe/constants';
+import {
+  PLANS,
+  NEW_MEMBER_PRO_PROMOTION_CODE,
+  TRIAL_PERIOD_DAYS,
+} from '@/lib/stripe/constants';
 import { PLAN_ACCESS_STATUSES } from '@/lib/billing/plan-access';
 import { BillingError } from '@/types/stripe';
 import {
@@ -172,24 +176,6 @@ function checkoutErrorResponse(error: unknown) {
   };
 }
 
-async function resolveNewMemberPromotionCodeId(): Promise<string> {
-  const promotions = await getStripeClient().promotionCodes.list({
-    code: NEW_MEMBER_PRO_PROMOTION_CODE,
-    active: true,
-    limit: 1,
-  });
-
-  const promotion = promotions.data[0];
-  if (!promotion) {
-    throw new BillingError(
-      'A oferta de novos membros não está disponível neste momento.',
-      'WEBHOOK_PROCESSING_FAILED',
-    );
-  }
-
-  return promotion.id;
-}
-
 async function POST__unobserved(request: Request) {
   try {
     assertSameOrigin(request);
@@ -312,9 +298,8 @@ async function POST__unobserved(request: Request) {
       requestedPlan === PLANS.PRO &&
       intent.interval === 'month' &&
       !hasBillingHistory;
-    const promotionCodeId = isNewMemberProOffer
-      ? await resolveNewMemberPromotionCodeId()
-      : null;
+    // TRIALPRO is implemented as a real subscription trial, not a coupon.
+    // NEW2027 remains a separate customer-entered Stripe promotion code.
 
     let appOrigin = process.env.NEXT_PUBLIC_APP_URL?.trim();
     if (!appOrigin) {
@@ -339,9 +324,7 @@ async function POST__unobserved(request: Request) {
         line_items: [{ price: priceId, quantity: 1 }],
         return_url: returnUrl,
         client_reference_id: tenant.barbershopId,
-        ...(promotionCodeId
-          ? { discounts: [{ promotion_code: promotionCodeId }] }
-          : { allow_promotion_codes: true }),
+        allow_promotion_codes: true,
         metadata: {
           app: 'silentra-for-barbers',
           user_id: tenant.userId,
@@ -355,6 +338,9 @@ async function POST__unobserved(request: Request) {
           is_plan_change: previousSubscriptionId ? 'true' : 'false',
         },
         subscription_data: {
+          ...(isNewMemberProOffer
+            ? { trial_period_days: TRIAL_PERIOD_DAYS }
+            : {}),
           metadata: {
             app: 'silentra-for-barbers',
             user_id: tenant.userId,
@@ -391,7 +377,7 @@ async function POST__unobserved(request: Request) {
           ? { previousSubscriptionId, targetPlan: requestedPlan }
           : null,
         newMemberOffer: isNewMemberProOffer
-          ? { code: NEW_MEMBER_PRO_PROMOTION_CODE, months: 1 }
+          ? { code: NEW_MEMBER_PRO_PROMOTION_CODE, trialDays: TRIAL_PERIOD_DAYS }
           : null,
       },
       { headers: { 'Cache-Control': 'no-store' } },
