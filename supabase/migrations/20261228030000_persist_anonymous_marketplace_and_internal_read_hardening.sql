@@ -44,7 +44,7 @@ BEGIN
       END IF;
     END IF;
   END LOOP;
-END
+END;
 $anon_read_hardening$;
 
 -- A shop is publicly discoverable only when its owner enabled the profile,
