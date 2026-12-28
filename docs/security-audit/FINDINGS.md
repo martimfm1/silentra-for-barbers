@@ -204,3 +204,11 @@ Cinco buckets encontrados. `avatar`, `banner` e `professional-photos` são públ
 ### Histórico de migrations
 
 A lista de produção continua com 427 entradas. Duplicados mantêm-se: `enforce_professional_plan_quota` (2), `prevent_duplicate_active_bookings` (2), `fix_loyalty_admin_lookup_types` (2), `harden_client_team_separation` (2), `billing_document_customer_snapshot` (3). A comparação completa por checksum/conteúdo e a contagem atual de ficheiros na main continuam pendentes.
+
+### F-006 — evidência adicional
+
+O grupo `BOOKING_PROFESSIONALS_ERROR 42703` teve última ocorrência a 2026-12-24 e não apareceu na janela Vercel de 24h consultada a 2026-12-28. As colunas selecionadas atualmente na query de `professionals` (`id`, `name`, `avatar_url`, `active`, `weekly_schedule`, `buffer_minutes`, `accepts_multiple_services`) existem no catálogo de produção. A causa histórica não está demonstrada; manter EM INVESTIGAÇÃO até existirem traces/metrics atuais.
+
+### F-007 — impacto de fallback aprofundado
+
+O código atual `proxy.ts` captura erros de manutenção e deixa seguir o pedido normal. Contudo, `app/page.tsx` chama `getPlatformMaintenanceState()` novamente sem try/catch. Se a chamada inicial falhar sem cache válido, a homepage pode continuar a falhar durante a renderização. Os logs 521/522 não confirmam diretamente um 5xx da homepage; o impacto é provável e precisa de teste controlado. Manter severidade Média / EM INVESTIGAÇÃO.
