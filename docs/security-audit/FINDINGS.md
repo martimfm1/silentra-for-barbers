@@ -273,3 +273,12 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 ### Estado da campanha PR #734
 
 O PR draft #734 foi criado numa branch nova diretamente do HEAD main 68820b1d599c24d704455b2e38166daf30776ef0; head atual após correção de dois erros TS no teste maintenance-resilience.ts: dfeba07113c300ff851536f1fcbee41b3a142941. PR #731 não foi utilizado. CI #7949 e E2E #2993 estavam em execução na última recolha. Nenhum finding da campanha fica RESOLVIDO até validação independente no ambiente aplicável.
+
+
+## Evidência adicional — grants, cron e filas (2026-12-28)
+
+- F-001 / confirmação da fronteira: em produção, anon não tem SELECT de tabela nem acesso a colunas privadas nas tabelas-alvo; authenticated e service_role mantêm grants diretos. app/site/[slug]/page.tsx, rotas Enterprise e booking consultam via createAdminClient/service_role. Não existem views/materialized views em public. A migration proposta continua por validar no E2E completo e não foi aplicada em produção.
+- F-007/F-008: CI #7950 concluída com sucesso; E2E #2994 aplicou migrations e passou os testes pgTAP. Build local e percursos autenticados ainda em curso na última consulta; manter findings EM CORREÇÃO.
+- Observação operacional sem finding de segurança separado: 8 cron jobs ativos. Na janela 7d, 6 sem falhas; waitlist-offers e global-maintenance tiveram cada um uma falha no mesmo instante de 24/12 06:12 UTC, com muitas execuções posteriores bem-sucedidas. Outboxes de booking, reminders e subscription sem itens pendentes antigos.
+- Observação operacional MoneyFlow: 3 registos failed persistem em moneyflow_sync_outbox, sem job cron/worker ativo na main; a main removeu os triggers que criavam novos eventos. Não foi feita limpeza de dados. Confirmar intenção de manter/arquivar os registos apenas numa tarefa autorizada.
+- Default ACL supabase_admin: grants amplos para futuras tabelas/funções em public estão definidos para o role platform-managed supabase_admin; o catálogo confirma que as 174 tabelas atuais são owned por postgres. As migrations restringem os defaults de postgres para roles cliente. O código histórico documenta que a role de migrations não pode alterar os defaults do supabase_admin. Não há evidência de que objetos atuais da aplicação tenham sido criados por esse role; manter como limitação/monitorização, não como finding confirmado.
