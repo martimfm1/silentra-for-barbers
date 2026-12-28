@@ -58,7 +58,7 @@ stable
 security definer
 set search_path = public
 as $$
-  select public.get_my_barbershop_id();
+  select public.get_my_barbershop_id()::uuid;
 $$;
 
 revoke all on function public.current_barbershop_id() from public, anon;
@@ -128,7 +128,7 @@ create policy "users_select_own_or_same_tenant"
   for select to authenticated
   using (
     id = auth.uid()
-    or barbershop_id = public.get_my_barbershop_id()
+    or barbershop_id = public.get_my_barbershop_id()::uuid
   );
 
 create policy "users_update_own_profile"
