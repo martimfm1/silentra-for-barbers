@@ -169,3 +169,16 @@ assert.ok(
 );
 
 console.log('New Year 2027 manual campaign integration checks passed.');
+
+assert.ok(
+  requiredCodeMigration.includes("values ('new_year_2027_campaign', 'enabled'") &&
+    route.includes('isNewYear2027CampaignEnabled()') &&
+    route.includes('isNewYear2027CampaignActive()') &&
+    route.includes('A oferta TRIALPRO de 14 dias regressa após terminar a campanha NEW2027.'),
+  'The New Year campaign must be pre-activated and suppress TRIALPRO only while the campaign is enabled and within its date window.',
+);
+assert.ok(
+  getNewYear2027CampaignStatus(new Date('2027-01-16T12:00:00.000Z')) === 'ended' &&
+    route.includes('NEW_MEMBER_PRO_PROMOTION_CODE'),
+  'After 15 January, the New Year offer must expire and the existing TRIALPRO flow must be available again.',
+);
