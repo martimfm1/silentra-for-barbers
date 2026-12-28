@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(14);
+select plan(15);
 
 select has_column(
   'public', 'subscriptions', 'new_year_2027_campaign_id',
@@ -85,6 +85,12 @@ select ok(
     'public.activate_manual_subscription_payment(uuid, uuid)'::regprocedure
   ) ilike '%v_subscription.plan::text, ''free''%',
   'Payment confirmation rejects any existing paid-plan subscription, including cancelled records.'
+);
+select ok(
+  pg_get_functiondef(
+    'public.activate_manual_subscription_payment(uuid, uuid)'::regprocedure
+  ) ilike '%prior_subscription.user_id = v_request.user_id%',
+  'Payment confirmation checks all subscription rows for the user and barbershop.'
 );
 select ok(
   pg_get_functiondef(
