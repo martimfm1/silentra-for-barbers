@@ -200,3 +200,26 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - platform-admin-profile-lookup.ts + rota: classifica duplicados em vez de maybeSingle() e 500; GET ambíguo, POST 409; sem writes.
 - QA TypeScript/Node adicionado aos scripts existentes.
 - Tudo por validar; migration não aplicada; sem alteração na produção.
+
+
+## Evidência complementar — 2026-12-28
+
+### PR e testes
+- PR #734 head ba63d654c575b0f340a5ff3b363d9e9c0bc9037b, draft, mergeable, não merged.
+- CI #7950: success em todas as etapas.
+- E2E #2994: etapa de aplicação de migrations em Supabase local descartável success; pgTAP success após corrigir expected error messages de throws_ok. Build local estava em in_progress; não há ainda resultado dos percursos browser/MFA/Admin.
+- A falha anterior pgTAP era apenas a mensagem esperada errada: Postgres devolveu 42501: permission denied for table locations e 42501: permission denied for table location_services; os testes agora validam ambos o SQLSTATE e mensagem real.
+
+### Grants, views e default ACL
+- has_table_privilege: anon = false para SELECT em locations e location_services; authenticated = true; service_role = true. As colunas privadas locations.address e location_services.display_order continuam acessíveis às roles de backend autenticadas/service role, não a anon.
+- Página app/site/[slug]/page.tsx usa createAdminClient; rotas Enterprise e booking relevantes também usam service_role. Queries explícitas a location tables server-side não ficam limitadas pelo novo grant anon.
+- Nenhuma view ou materialized view em public.
+- Todas as 174 tabelas atuais em public pertencem a postgres.
+- pg_default_acl do role supabase_admin inclui grants amplos para futuras tabelas e EXECUTE para futuras funções a anon/authenticated; supabase_admin é platform-managed e o repositório documenta que a role normal de migrations não pode alterar esses defaults. Defaults do role postgres para clientes foram restringidos em migrations. Não existe tabela atual owned por supabase_admin; impacto atual não demonstrado.
+
+### Cron / outboxes
+- 8 jobs cron ativos.
+- Na janela 7d: 6 jobs sem falhas; 1 falha em waitlist-offers e 1 em global-maintenance em 24/12 06:12 UTC. As execuções posteriores até 28/12 tiveram sucesso.
+- Estado dos outboxes (contagens sem payload/identificadores): booking automation 105 completed; appointment reminders 3 completed/2 cancelled; subscription reminders 5 sent; notification queue 4 archived; MoneyFlow 3 failed + 1 sent. Nenhum backlog pendente antigo nos outboxes de booking/reminders/subscription.
+- Não existe job cron MoneyFlow; main removeu os triggers de enqueue em 20/12. Registos failed mantidos, sem DML.
+- API de gestão do projeto não expõe Auth/MFA nem configuração de backups/PITR.
