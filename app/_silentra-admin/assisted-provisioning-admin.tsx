@@ -259,7 +259,6 @@ export default function AssistedProvisioningAdmin({
         }),
       });
       const data = await parseResponse(response) as ProvisionResult;
-      setResult(data);
 
       if (selectedPlan.tier !== 'free' && selectedPlan.pricing_mode === 'manual') {
         try {
@@ -296,6 +295,8 @@ export default function AssistedProvisioningAdmin({
             paymentError: paymentCause instanceof Error ? paymentCause.message : 'A barbearia foi criada, mas o email de pagamento falhou.',
           });
         }
+      } else {
+        setResult(data);
       }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Não foi possível criar o cliente.');
