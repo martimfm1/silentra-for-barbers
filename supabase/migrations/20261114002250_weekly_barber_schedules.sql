@@ -272,7 +272,7 @@ begin
 
   if v_barbershop_id is null
     or auth.uid() is null
-    or public.get_my_barbershop_id() is distinct from v_barbershop_id
+    or public.get_my_barbershop_id()::uuid is distinct from v_barbershop_id
   then
     raise exception using errcode = '42501', message = 'FORBIDDEN';
   end if;
