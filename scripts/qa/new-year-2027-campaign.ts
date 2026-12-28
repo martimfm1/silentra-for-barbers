@@ -65,7 +65,7 @@ const migration = read(
   'supabase/migrations/20261227120000_new_year_2027_manual_campaign.sql',
 );
 const campaignPricingMigration = read(
-  'supabase/migrations/20261228210000_align_new_year_2027_discount_to_50_percent.sql',
+  'supabase/migrations/20261228202217_align_new_year_2027_discount_to_50_percent.sql',
 );
 const billingEmails = read('services/billing/email-templates.ts');
 const manualPromotionRoute = read('app/api/billing/manual-promotion/route.ts');
