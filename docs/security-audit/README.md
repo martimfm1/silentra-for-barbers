@@ -52,3 +52,10 @@ Não usar branches antigas, PRs antigos ou documentos históricos como base de i
 ## Última execução
 
 **2026-12-28 — revalidação da baseline:** a task diária foi atualizada para usar exclusivamente estes documentos como fonte operacional. A execução manual confirmou novamente F-001 e F-002 em produção, recolheu novo estado de migrations e CI e acrescentou evidência aos restantes documentos. A auditoria permanece incompleta. Ver [CURRENT_STATE.md](./CURRENT_STATE.md), [FINDINGS.md](./FINDINGS.md) e [EVIDENCE.md](./EVIDENCE.md).
+
+
+## Execução — 2026-12-28 10:12 UTC
+
+A auditoria foi repetida contra a main atual e a produção. HEAD atual de main: `a99cee06e32be481c2df0084490c1c20da2cbdf2`. CI run 7922 e Isolated authenticated E2E run 2966 terminaram com sucesso; o log E2E confirma 102 testes pgTAP em quatro ficheiros, incluindo `enterprise_team_rbac.test.sql`, todos aprovados. Vercel deployment check: success.
+
+A ligação Supabase voltou a estar operacional. Produção está ACTIVE_HEALTHY, PostgreSQL 17.12.0.002. Revalidaram-se grants/policies, extensão pg_net, inventário de migrations, advisors, buckets Storage e logs Vercel. F-004 passou a RESOLVIDO. F-001 e F-003 mantêm-se. F-002 foi reclassificado após documentação oficial atualizada da Supabase: os grants são defaults geridos pela plataforma e não se deve insistir em REVOKE pelo role postgres; a exposição real de net continua por verificar. Novo F-007 regista timeouts no proxy de manutenção. Nenhuma alteração de código ou produção foi executada; só esta documentação foi atualizada.
