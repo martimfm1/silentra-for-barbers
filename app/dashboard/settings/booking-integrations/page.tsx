@@ -249,7 +249,6 @@ export default function BookingIntegrationsPage() {
 
   async function saveConfiguration(integration: Integration) {
     if (savingConfiguration) return;
-    setSavingConfiguration(true);
     const origins = draftOrigins
       .split(/[\n,]/)
       .map((value) => value.trim())
@@ -262,6 +261,7 @@ export default function BookingIntegrationsPage() {
       );
       return;
     }
+    setSavingConfiguration(true);
     try {
       const headers = await authHeaders();
       const response = await fetch('/api/enterprise/booking-integrations', {
