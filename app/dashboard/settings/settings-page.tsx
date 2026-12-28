@@ -671,6 +671,7 @@ export default function SettingsPageOrganized() {
         setEnterpriseLandingSaveVersion((version) => version + 1);
       }
 
+      autosaveAttemptRef.current = null;
       // Automatic saves stay quiet; failures are surfaced below.
     } catch (e) {
       toast.error(
