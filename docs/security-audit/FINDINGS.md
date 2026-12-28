@@ -225,3 +225,51 @@ O GitHub Actions iniciou os dois workflows no head do PR #731:
 - CI run 7926 — Essential CI: **in_progress**.
 - Isolated authenticated E2E run 2970 — Authenticated flows against disposable local Supabase: **in_progress**.
 Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, não resolvidos.
+
+
+## Revalidação e findings adicionais — 2026-12-28
+
+### Atualização dos findings existentes
+
+- **F-001 — Média / EM CORREÇÃO / confiança alta / produção.** Reproduzido com transação READ ONLY e SET LOCAL ROLE anon: SELECT count(*) FROM public.services termina em 42501 permission denied for table locations. Causa: a policy pública de services consulta locations e location_services sem privilégios de leitura para anon. PR #734 propõe grants de coluna e policies RLS específicas, sem SECURITY DEFINER. Testes pgTAP adicionados; ainda sem CI/E2E final e sem aplicação na produção.
+- **F-002 — Informativa / EM INVESTIGAÇÃO / confiança média / produção.** Schema net tem USAGE explícito para anon/authenticated e 12 funções com ACL nula/EXECUTE efetivo. Porém ambos os roles são NOLOGIN, net não consta dos schemas expostos no supabase/config.toml, e a revisão das 25 funções públicas SECURITY DEFINER não encontrou chamadas net.http_*. A configuração efetiva de exposição da Data API em produção continua por confirmar. Não revogar nem alterar grants sem autorização.
+- **F-003 — Alta / ABERTO / confiança alta / produção + main.** Main contém 417 ficheiros SQL; produção tem 428 entradas em migration history. Existem nomes de produção sem ficheiro de mesmo nome e múltiplas diferenças históricas de timestamp/nome; harden_removed_member_scope_cleanup (versão de produção 20261228031425) não tem ficheiro de mesmo nome/versão na main. Duas divergências de nome por versão já identificadas: 20260813213000 (sufixo .sql duplicado no nome DB/fonte) e 20261227202838 (prefixo production_hardening_ no registo DB, ausente no ficheiro). Não inferir que 11 migrations estão em falta ou aplicar qualquer alteração: reconciliar SQL/proveniência primeiro.
+- **F-004 — Resolvido na main atual / confiança alta.** CI #7947 e isolated authenticated E2E #2991 passaram no HEAD 68820b1d599c24d704455b2e38166daf30776ef0. A falha histórica não se reproduziu na main.
+- **F-005 — Média / EM INVESTIGAÇÃO / confiança alta quanto ao advisor.** 228 FKs sem índice de cobertura e 220 índices sem utilização. O advisor não prova degradação no workload nem justifica mudanças automáticas; sem DDL de índices.
+- **F-006 — Média / NÃO REPRODUZIDO / confiança média.** Os erros históricos BOOKING_PROFESSIONALS_ERROR 42703 não apareceram na amostra recente e as colunas consultadas existem atualmente. A retenção raw de logs Hobby limita a janela a 1h; causa histórica não demonstrada.
+- **F-007 — Média / EM CORREÇÃO / confiança média-alta.** O código main ainda permite falha/espera do lookup de manutenção e a homepage faz chamada separada. PR #734 adiciona timeout de 2,5 s, catch, fallback unavailable e cache curto. Não validado em produção.
+
+### F-008 — Erro de lookup ambíguo no provisionamento Silentra Admin
+- **Severidade:** Média.
+- **Estado:** EM CORREÇÃO.
+- **Confiança:** Alta para o pressuposto de unicidade incorreto; média para a ligação a cada ocorrência observada.
+- **Ambiente/data:** Vercel Production, 2026-12-28; duas respostas HTTP 500 observadas na janela raw disponível.
+- **Evidência:** GET /api/silentra-admin/provisioning falhou com PostgREST PGRST116 (esperada uma linha, recebidas três). O código main usa maybeSingle() em duas queries a public.users.email; a tabela não tem constraint unique em email. Agregação READ ONLY sem PII: 6 grupos de emails duplicados; maior grupo com 9 perfis.
+- **Impacto:** falha de disponibilidade do fluxo administrativo e risco de associação ambígua de identidade/perfil. Não foi demonstrada exposição de dados nem alteração de conta.
+- **Causa-raiz:** assumir que email identifica exatamente um profile, apesar de dados legados duplicados.
+- **Remediação:** PR #734 usa limit(2); classifica 0/1/2+ linhas e devolve estado ambíguo/HTTP 409 para revisão manual, sem escolher um profile nem escrever dados. Testes unitários e QA estático adicionados. CI/E2E final pendentes.
+- **Limitações/próximo passo:** identificar e reconciliar os grupos duplicados exige autorização para alteração de dados; não foi feito. Logs raw Vercel disponíveis só por uma hora.
+
+### F-009 — Token de autenticação Sentry configurado como legível
+- **Severidade:** Alta (a reavaliar após confirmar scope do token).
+- **Estado:** BLOQUEADO À ESPERA DE AUTORIZAÇÃO.
+- **Confiança:** Alta quanto ao estado da configuração Vercel; impacto potencial depende do scope do token não lido.
+- **Ambiente/data:** Vercel project, Production + Preview, 2026-12-28.
+- **Evidência:** filter_project_envs(decrypt=false) devolveu SENTRY_AUTH_TOKEN com tipo encrypted, sem visibility=secret, e securityIssues=[readable-secret]. Não foi pedido nem lido o valor. A configuração de build usa esta variável na integração Sentry para upload de source maps.
+- **Impacto:** membros com permissão de leitura de Config podem conseguir ler uma credencial que deve ser tratada como segredo; possível uso indevido depende do scope configurado no Sentry.
+- **Causa-raiz:** token armazenado em modo legível/Config em vez de Secret write-only.
+- **Próximo passo bloqueado:** verificar o scope no Sentry e mudar a variável para Secret write-only; ponderar rotação do token; validar build/upload Sentry e redeploy controlado. Requer autorização específica para alterações de configuração e credenciais.
+- **Limitações:** nenhum valor, ID de variável ou token foi exposto no registo de auditoria.
+
+### F-010 — Proteção de branch main não totalmente demonstrada
+- **Severidade:** Informativa.
+- **Estado:** NÃO VERIFICADO.
+- **Confiança:** Alta quanto ao conteúdo do ruleset visível; baixa quanto ao conjunto completo de proteções.
+- **Ambiente/data:** GitHub repository, 2026-12-28.
+- **Evidência:** o ruleset ativo visível para main contém apenas deletion e non_fast_forward; não define required pull request, approvals ou required status checks. O endpoint da branch protection tradicional devolveu 403 Resource not accessible by integration.
+- **Impacto:** não é possível demonstrar nesta sessão que merge só ocorre após review/CI verde.
+- **Próximo passo:** obter acesso de leitura de administração ou exportar a configuração de branch protection para validar reviews, status checks e bypass. Não alterar regras sem autorização.
+
+### Estado da campanha PR #734
+
+O PR draft #734 foi criado numa branch nova diretamente do HEAD main 68820b1d599c24d704455b2e38166daf30776ef0; head atual após correção de dois erros TS no teste maintenance-resilience.ts: dfeba07113c300ff851536f1fcbee41b3a142941. PR #731 não foi utilizado. CI #7949 e E2E #2993 estavam em execução na última recolha. Nenhum finding da campanha fica RESOLVIDO até validação independente no ambiente aplicável.
