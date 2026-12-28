@@ -142,7 +142,7 @@ async function GET__unobserved(request: Request) {
   } catch (error) {
     if (error instanceof Error && error.name === 'PlatformAdminError')
       return json({ error: 'Not found' }, 404);
-    console.error('[SILENTRA_ADMIN_PROVISIONING_LOOKUP]', error);
+    console.error('[SILENTRA_ADMIN_PROVISIONING_LOOKUP]', error instanceof Error ? error.name : 'UNKNOWN');
     return json({ error: 'Não foi possível verificar a conta.' }, 500);
   }
 }
@@ -312,7 +312,7 @@ async function POST__unobserved(request: Request) {
             code: 'ACCOUNT_ALREADY_EXISTS',
           }, 409);
         }
-        console.error('[SILENTRA_ADMIN_INVITE_USER]', inviteError);
+        console.error('[SILENTRA_ADMIN_INVITE_USER]', inviteError instanceof Error ? inviteError.name : 'UNKNOWN');
         return json({ error: 'Não foi possível preparar o convite de acesso.' }, 502);
       }
       ownerUserId = invite.user.id;
@@ -340,11 +340,7 @@ async function POST__unobserved(request: Request) {
         idempotencyKey: `assisted-owner-invite:${invite.user.id}`,
       });
       if (!invitationDelivery.success) {
-        console.error('[SILENTRA_ADMIN_INVITE_EMAIL_FAILED]', {
-          errorCode: invitationDelivery.errorCode,
-          // Resend's validation message is useful for diagnosing template/variable mismatches.
-          reason: invitationDelivery.error.slice(0, 500),
-        });
+        console.error('[SILENTRA_ADMIN_INVITE_EMAIL_FAILED]', invitationDelivery.errorCode ?? 'UNKNOWN');
         await admin.auth.admin.deleteUser(invite.user.id);
         invitedUserId = null;
         didCreateAuthUser = false;
@@ -378,14 +374,14 @@ async function POST__unobserved(request: Request) {
     if (provisionError || !provisioned) {
       if (didCreateAuthUser && invitedUserId) {
         const { error: deleteError } = await admin.auth.admin.deleteUser(invitedUserId);
-        if (deleteError) console.error('[SILENTRA_ADMIN_INVITE_ROLLBACK]', deleteError);
+        if (deleteError) console.error('[SILENTRA_ADMIN_INVITE_ROLLBACK]', deleteError.name ?? 'UNKNOWN');
       }
       const code = provisionError?.message ?? 'PROVISIONING_FAILED';
       if (code === 'OWNER_ALREADY_LINKED')
         return json({ error: 'Esta conta já está associada a uma barbearia.' }, 409);
       if (code === 'OWNER_ROLE_NOT_ELIGIBLE')
         return json({ error: 'Esta conta não é elegível para ser convertida em proprietário.' }, 409);
-      console.error('[SILENTRA_ADMIN_PROVISIONING_RPC]', provisionError);
+      console.error('[SILENTRA_ADMIN_PROVISIONING_RPC]', provisionError.name ?? 'UNKNOWN');
       return json({
         error: didCreateAuthUser
           ? 'A configuração da barbearia falhou. A conta e o convite foram invalidados; podes tentar novamente.'
@@ -414,14 +410,14 @@ async function POST__unobserved(request: Request) {
       try {
         const { error: rollbackError } = await (await import('@/lib/supabase/admin'))
           .createAdminClient().auth.admin.deleteUser(invitedUserId);
-        if (rollbackError) console.error('[SILENTRA_ADMIN_INVITE_ROLLBACK]', rollbackError);
+        if (rollbackError) console.error('[SILENTRA_ADMIN_INVITE_ROLLBACK]', rollbackError.name ?? 'UNKNOWN');
       } catch (rollbackError) {
-        console.error('[SILENTRA_ADMIN_INVITE_ROLLBACK]', rollbackError);
+        console.error('[SILENTRA_ADMIN_INVITE_ROLLBACK]', rollbackError instanceof Error ? rollbackError.name : 'UNKNOWN');
       }
     }
     if (error instanceof Error && error.name === 'PlatformAdminError')
       return json({ error: 'Not found' }, 404);
-    console.error('[SILENTRA_ADMIN_PROVISIONING]', error);
+    console.error('[SILENTRA_ADMIN_PROVISIONING]', error instanceof Error ? error.name : 'UNKNOWN');
     return json({ error: 'Não foi possível criar a conta e a barbearia.' }, 500);
   }
 }
