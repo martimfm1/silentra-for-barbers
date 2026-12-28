@@ -44,13 +44,14 @@ const [
   read('components/dashboard/weekly-schedule-settings.tsx'),
 ]);
 
-// The single settings hub retains the existing staged-save and persistence paths.
+// The single settings hub persists edits automatically through its debounced save path.
 for (const token of [
   'barbershopService.getConfig',
   'barbershopService.updateConfig',
   'async function saveAll()',
   'setSaving(true)',
-  "toast.success(t('settingsPage.saved'))",
+  'autosaveAttemptRef',
+  'saveAllRef.current()',
   'toast.error(',
   'useFeatureAccess',
   "hasFeature('multi_location')",
@@ -90,8 +91,9 @@ assert.ok(settings.includes('settings-form-sidebar'));
 assert.ok(settings.includes("aria-current={activeSettingsTab === item.id ? 'page' : undefined}"));
 assert.ok(settings.includes('lg:grid-cols-[15rem_minmax(0,1fr)]'));
 assert.ok(settings.includes('grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1'));
-assert.ok(settings.includes('fixed inset-x-0 bottom-0'));
-assert.ok(settings.includes('window.location.reload()'));
+assert.ok(settings.includes('autosaveAttemptRef'));
+assert.ok(!settings.includes('Guardar alterações'));
+assert.ok(!settings.includes('window.location.reload()'));
 assert.ok(settings.includes('SettingsSearch onNavigate={handleSettingsSearchNavigate}'));
 assert.ok(settings.includes('window.location.hash.slice(1)'));
 assert.ok(settings.includes('if (loading || planLoading) return;'));
