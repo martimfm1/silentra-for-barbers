@@ -284,6 +284,7 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
 
   async function save() {
     if (!dirty || saving) return;
+    const draftAtSave = JSON.stringify(draft);
     const scheduleToSave = cloneSchedule(draft);
     for (const day of WEEKDAY_KEYS) {
       scheduleToSave[day].work_intervals.sort((a, b) =>
@@ -308,7 +309,11 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
         if (result.error) throw result.error;
         setShopSchedule(cloneSchedule(scheduleToSave));
         setInitialShopSchedule(cloneSchedule(scheduleToSave));
-        setDraft(cloneSchedule(scheduleToSave));
+        setDraft((current) =>
+          JSON.stringify(current) === draftAtSave
+            ? cloneSchedule(scheduleToSave)
+            : current,
+        );
         setInitialDraft(cloneSchedule(scheduleToSave));
       } else {
         const result = await professionalService.updateWeeklySchedule(
@@ -323,10 +328,18 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
             : null,
         }));
         if (hasCustomSchedule) {
-          setDraft(cloneSchedule(scheduleToSave));
+          setDraft((current) =>
+            JSON.stringify(current) === draftAtSave
+              ? cloneSchedule(scheduleToSave)
+              : current,
+          );
           setInitialDraft(cloneSchedule(scheduleToSave));
         } else {
-          setDraft(cloneSchedule(shopSchedule));
+          setDraft((current) =>
+            JSON.stringify(current) === draftAtSave
+              ? cloneSchedule(shopSchedule)
+              : current,
+          );
           setInitialDraft(cloneSchedule(shopSchedule));
         }
         setInitialHasCustomSchedule(hasCustomSchedule);
