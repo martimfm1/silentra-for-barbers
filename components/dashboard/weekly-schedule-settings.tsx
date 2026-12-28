@@ -377,7 +377,7 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
     const timeout = window.setTimeout(() => {
       autosaveAttemptRef.current = autosaveSnapshot;
       void autosaveSaveRef.current();
-    }, 700);
+    }, 1800);
 
     return () => window.clearTimeout(timeout);
   }, [autosaveSnapshot, dirty, loading, saving]);
