@@ -7,9 +7,14 @@ import {
   NEW_YEAR_2027_PRO_CAMPAIGN,
 } from '../../lib/billing/new-year-2027-campaign';
 
-assert.equal(NEW_YEAR_2027_PRO_CAMPAIGN.promotionalMonthlyPrice, 4.5);
+assert.equal(NEW_YEAR_2027_PRO_CAMPAIGN.promotionalMonthlyPrice, 4.95);
 assert.equal(NEW_YEAR_2027_PRO_CAMPAIGN.regularMonthlyPrice, 9.9);
 assert.equal(NEW_YEAR_2027_PRO_CAMPAIGN.promotionalCycles, 3);
+assert.ok(
+  campaignPricingMigration.includes('v_request.price <> 4.95') &&
+    campaignPricingMigration.includes('v_request.discount_amount <> 4.95'),
+  'Database campaign confirmation must validate the exact 50% promotional price.',
+);
 
 // Europe/Lisbon boundaries: the promotion is inclusive through 15 January.
 assert.equal(
@@ -58,6 +63,9 @@ const stripeCheckout = read('app/api/stripe/embedded-checkout/route.ts');
 const stripeWebhook = read('app/api/stripe/webhook/route.ts');
 const migration = read(
   'supabase/migrations/20261227120000_new_year_2027_manual_campaign.sql',
+);
+const campaignPricingMigration = read(
+  'supabase/migrations/20261228210000_align_new_year_2027_discount_to_50_percent.sql',
 );
 const billingEmails = read('services/billing/email-templates.ts');
 const manualPromotionRoute = read('app/api/billing/manual-promotion/route.ts');
