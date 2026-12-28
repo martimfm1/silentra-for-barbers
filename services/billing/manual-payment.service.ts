@@ -301,7 +301,7 @@ export class ManualPaymentService {
       admin
         .from('subscriptions')
         .select(
-          'id, plan, status, stripe_customer_id, stripe_subscription_id, new_year_2027_campaign_id',
+          'id, plan, status, payment_method, stripe_customer_id, stripe_subscription_id, new_year_2027_campaign_id',
         )
         .or(`user_id.eq.${userId},barbershop_id.eq.${barbershopId}`)
         .limit(1)
@@ -336,13 +336,12 @@ export class ManualPaymentService {
       );
     }
 
-    const hasActivePaidSubscription = Boolean(
-      subscription &&
-      subscription.plan !== PLANS.FREE &&
-      ['active', 'trialing'].includes(subscription.status),
+    const hasExistingPaidPlanRecord = Boolean(
+      subscription && subscription.plan !== PLANS.FREE,
     );
     if (
-      hasActivePaidSubscription ||
+      hasExistingPaidPlanRecord ||
+      subscription?.payment_method === 'STRIPE' ||
       subscription?.new_year_2027_campaign_id ||
       subscription?.stripe_customer_id ||
       subscription?.stripe_subscription_id ||
