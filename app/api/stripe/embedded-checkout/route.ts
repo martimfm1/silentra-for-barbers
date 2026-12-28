@@ -71,23 +71,6 @@ async function recoverBillingCustomer(
   return customer.id;
 }
 
-async function hasStripeBillingHistory(customerId: string): Promise<boolean> {
-  const stripe = getStripeClient();
-
-  const [subscriptions, invoices] = await Promise.all([
-    stripe.subscriptions.list({
-      customer: customerId,
-      status: 'all',
-      limit: 1,
-    }),
-    stripe.invoices.list({
-      customer: customerId,
-      limit: 1,
-    }),
-  ]);
-
-  return subscriptions.data.length > 0 || invoices.data.length > 0;
-}
 
 function stripeErrorCode(error: unknown): string | null {
   if (typeof error !== 'object' || error === null || !('code' in error)) {
@@ -303,22 +286,13 @@ async function POST__unobserved(request: Request) {
       );
     }
 
-    const historicalCustomerId =
-      billingAccountHistory.data?.stripe_customer_id ??
-      legacyCustomerHistory.data?.stripe_customer_id ??
-      existing?.stripe_customer_id ??
-      null;
-    const hasStripeHistory = historicalCustomerId
-      ? await hasStripeBillingHistory(historicalCustomerId)
-      : false;
     const hasBillingHistory =
       Boolean(existing) ||
       Boolean(localSubscriptionHistory.data?.length) ||
       Boolean(manualRequestHistory.data?.length) ||
       Boolean(billingAccountHistory.data) ||
       Boolean(legacyCustomerHistory.data) ||
-      Boolean(planAssignmentHistory.data?.length) ||
-      hasStripeHistory;
+      Boolean(planAssignmentHistory.data?.length);
 
     // Create or recover the Stripe customer only after the new-customer
     // eligibility check, so a first checkout cannot disqualify itself.
