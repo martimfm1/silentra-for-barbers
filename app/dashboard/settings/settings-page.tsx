@@ -201,8 +201,10 @@ export default function SettingsPageOrganized() {
   const [enterpriseLandingDirty, setEnterpriseLandingDirty] = useState(false);
   const [enterpriseLandingSaveVersion, setEnterpriseLandingSaveVersion] =
     useState(0);
-  publicProfileDraftRef.current = publicProfileDraft;
-  enterpriseLandingDraftRef.current = enterpriseLandingDraft;
+  useEffect(() => {
+    publicProfileDraftRef.current = publicProfileDraft;
+    enterpriseLandingDraftRef.current = enterpriseLandingDraft;
+  }, [enterpriseLandingDraft, publicProfileDraft]);
 
   const { hasFeature, loading: planLoading, plan } = useFeatureAccess();
   const canDirectory = hasFeature('directory_visibility');
@@ -708,7 +710,9 @@ export default function SettingsPageOrganized() {
       setSaving(false);
     }
   }
-  saveAllRef.current = saveAll;
+  useEffect(() => {
+    saveAllRef.current = saveAll;
+  }, [saveAll]);
 
   useEffect(() => {
     if (!barbershopId || loading || planLoading || !dirty || saving) return;
