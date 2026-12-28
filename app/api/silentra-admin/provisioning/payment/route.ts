@@ -68,7 +68,7 @@ async function POST__unobserved(request: Request) {
     if (existingError) throw existingError;
 
     let paymentRequest = existing;
-    if (paymentRequest && (paymentRequest.promotion_code ?? '') !== (promotionCode || null)) {
+    if (paymentRequest && (paymentRequest.promotion_code ?? '') !== promotionCode) {
       return NextResponse.json({
         ok: false,
         error: 'Já existe um pedido pendente com outro código promocional. Trata-o primeiro em Finanças.',
