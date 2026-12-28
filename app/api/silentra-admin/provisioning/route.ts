@@ -369,7 +369,7 @@ async function POST__unobserved(request: Request) {
         p_service_price: servicePrice,
         p_service_duration: serviceDuration,
         p_owner_name: ownerName,
-        p_plan_catalog_id: plan === 'free' ? selectedOfferId : null,
+        p_plan_catalog_id: selectedOfferId,
       },
     );
 
