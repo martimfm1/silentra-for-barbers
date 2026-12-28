@@ -81,7 +81,9 @@ assert.ok(
     manualService.includes('hasPreviousCampaignEntitlement') &&
     manualService.includes('subscription?.some((record) => record.plan !== PLANS.FREE)') &&
     manualService.includes('history?.length') &&
-    manualService.includes('billingAccount?.length'),
+    manualService.includes('billingAccount?.length') &&
+    manualService.includes(".from('barbershop_plan_assignments')") &&
+    manualService.includes('planAssignment?.length'),
   'Existing manual, legacy Stripe and billing-account history must be excluded from new-customer eligibility.',
 );
 assert.ok(
@@ -118,7 +120,8 @@ assert.ok(
 assert.ok(
   manualService.includes('promotionCode.trim().toUpperCase() !== NEW_YEAR_2027_PROMOTION_CODE') &&
     manualService.includes('isNewYear2027CampaignEnabled()') &&
-    requiredCodeMigration.includes("upper(btrim(coalesce(promotion_code, ''))) = 'NEW2027'"),
+    requiredCodeMigration.includes("upper(btrim(coalesce(promotion_code, ''))) = 'NEW2027'") &&
+    requiredCodeMigration.includes('guard_new_year_2027_first_cycle_assignment'),
   'NEW2027 must be required, admin-controlled, and enforced by a database constraint.',
 );
 assert.ok(
