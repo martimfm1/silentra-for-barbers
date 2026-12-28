@@ -248,6 +248,8 @@ export async function dispatchSubscriptionExpiryReminder(
       subject: copy.emailSubject,
       body: template.text,
       html: template.html,
+      templateId: template.templateId,
+      templateVariables: template.templateVariables,
       senderName: 'Silentra Billing',
       senderPurpose: 'billing',
     },
