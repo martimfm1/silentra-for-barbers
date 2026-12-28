@@ -1364,6 +1364,8 @@ export class ManualPaymentService {
           subject: 'Atualização sobre o teu pedido Silentra',
           body: template.text,
           html: template.html,
+          templateId: template.templateId,
+          templateVariables: template.templateVariables,
           senderName: 'Silentra Billing',
           senderPurpose: 'billing',
         },
