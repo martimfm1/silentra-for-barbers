@@ -21,7 +21,12 @@ import {
 import { toast } from 'sonner';
 import { useLanguage } from '@/context/LanguageContext';
 import { subscribeToBarbershopAvailabilityChanges } from '@/lib/realtime/availability';
-import { Drawer, DrawerContent } from '@/components/ui/drawer';
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerTitle,
+} from '@/components/ui/drawer';
 import {
   Dialog,
   DialogContent,
@@ -1844,6 +1849,14 @@ export function BookingDrawerCanonical({
           data-booking-color-scheme={colorScheme}
           className={`mx-auto flex h-[min(90svh,48rem)] max-h-[90svh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl sm:h-auto sm:max-h-[92dvh] sm:rounded-t-3xl ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#171717]' : 'border-white/10 bg-[#101010] text-zinc-100'}`}
         >
+          <DrawerTitle className="sr-only">
+            {locale === 'pt' ? 'Marcação online' : 'Online booking'}
+          </DrawerTitle>
+          <DrawerDescription className="sr-only">
+            {locale === 'pt'
+              ? 'Escolhe o serviço, o profissional, a data e o horário da tua marcação.'
+              : 'Choose the service, professional, date and time for your booking.'}
+          </DrawerDescription>
           {appearance === 'agenda' && (
             <style>{`
             [data-booking-theme="agenda"] { background: #fff !important; color: #171717 !important; border-color: #e8e7e2 !important; border-radius: 1rem 1rem 0 0 !important; box-shadow: 0 -18px 60px rgba(0,0,0,.10) !important; }
