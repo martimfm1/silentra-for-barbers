@@ -96,6 +96,15 @@ export async function sendBookingReviewRequestEmail(
     subject: copy.subject,
     htmlContent,
     textContent,
+    ...(payload.language !== 'en' ? {
+      templateId: 'customer-feedback',
+      templateVariables: {
+        CLIENT_NAME: payload.clientName,
+        BARBERSHOP_NAME: payload.barbershopName,
+        SERVICE_NAME: payload.serviceName,
+        REVIEW_URL: payload.reviewUrl,
+      },
+    } : {}),
     senderPurpose: 'transactional',
     senderName: payload.barbershopName,
   });
