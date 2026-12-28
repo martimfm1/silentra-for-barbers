@@ -78,7 +78,7 @@ export default function AssistedProvisioningAdmin({
     normalizedInitialEmail ? 'existing' : 'create',
   );
   const [accountLookup, setAccountLookup] = useState<{
-    status: 'new_account' | 'existing_profile' | 'auth_without_profile' | 'already_linked' | 'not_eligible' | 'ambiguous';
+    status: 'new_account' | 'existing_profile' | 'auth_without_profile' | 'profile_without_auth' | 'already_linked' | 'not_eligible' | 'ambiguous';
     recommendedMode: 'create' | 'existing' | null;
     canProvision: boolean;
     emailConfirmed?: boolean;
