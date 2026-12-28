@@ -375,7 +375,6 @@ async function POST__unobserved(request: Request) {
         },
         billing_address_collection: 'required',
         customer_update: { name: 'auto', address: 'auto' },
-        tax_id_collection: { enabled: true },
         locale: checkoutLocale,
       },
       {
