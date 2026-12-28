@@ -59,13 +59,22 @@ async function GET__unobserved(request: Request) {
         .from('users')
         .select('id,barbershop_id,role')
         .eq('email', email)
-        .maybeSingle(),
+        .limit(2),
       admin.rpc('platform_admin_find_auth_user_by_email', {
         p_email: email,
       }),
     ]);
     if (profileResult.error) throw profileResult.error;
     if (authResult.error) throw authResult.error;
+
+    const profileMatches = Array.isArray(profileResult.data) ? profileResult.data : [];
+    if (profileMatches.length > 1)
+      return json({
+        status: 'ambiguous',
+        recommendedMode: null,
+        canProvision: false,
+        message: 'Foram encontrados vários perfis Silentra para este email. É necessária uma revisão manual.',
+      });
 
     const authMatches = Array.isArray(authResult.data) ? authResult.data : [];
     if (authMatches.length > 1)
@@ -80,8 +89,15 @@ async function GET__unobserved(request: Request) {
       user_id: string;
       email_confirmed_at: string | null;
     } | undefined;
-    const profile = profileResult.data;
+    const profile = profileMatches[0];
 
+    if (profile && (!authAccount || authAccount.user_id !== profile.id))
+      return json({
+        status: 'profile_without_auth',
+        recommendedMode: null,
+        canProvision: false,
+        message: 'Foi encontrado um perfil Silentra sem uma conta de autenticação correspondente. É necessária uma recuperação manual antes de criar a barbearia.',
+      });
     if (profile?.barbershop_id)
       return json({
         status: 'already_linked',
@@ -205,14 +221,21 @@ async function POST__unobserved(request: Request) {
         .from('users')
         .select('id,barbershop_id,email,role')
         .eq('email', email)
-        .maybeSingle(),
+        .limit(2),
       admin.rpc('platform_admin_find_auth_user_by_email', {
         p_email: email,
       }),
     ]);
     if (profileResult.error) throw profileResult.error;
     if (authResult.error) throw authResult.error;
-    const existingProfile = profileResult.data;
+    const profileMatches = Array.isArray(profileResult.data) ? profileResult.data : [];
+    if (profileMatches.length > 1)
+      return json({
+        error: 'Foram encontrados vários perfis Silentra para este email. É necessária uma revisão manual.',
+        code: 'PROFILE_LOOKUP_AMBIGUOUS',
+      }, 409);
+    const existingProfile = profileMatches[0];
+
     const authMatches = Array.isArray(authResult.data) ? authResult.data : [];
     if (authMatches.length > 1)
       return json({ error: 'Foram encontradas várias contas de autenticação para este email. É necessária uma revisão manual.', code: 'ACCOUNT_LOOKUP_AMBIGUOUS' }, 409);
@@ -220,6 +243,12 @@ async function POST__unobserved(request: Request) {
       user_id: string;
       email_confirmed_at: string | null;
     } | undefined;
+
+    if (existingProfile && (!authAccount || authAccount.user_id !== existingProfile.id))
+      return json({
+        error: 'O perfil Silentra encontrado não tem uma conta de autenticação correspondente. É necessária uma recuperação manual antes de criar a barbearia.',
+        code: 'PROFILE_WITHOUT_AUTH_ACCOUNT',
+      }, 409);
 
     let accountEmailConfirmed = Boolean(authAccount?.email_confirmed_at);
     let accountRecoveredFromAuth = false;
