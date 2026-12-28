@@ -249,7 +249,9 @@ export default function LocationBookingAvailabilityPage() {
           JSON.stringify([...availability.professionalIds].sort())),
   );
 
-  autosaveSaveRef.current = save;
+  useEffect(() => {
+    autosaveSaveRef.current = save;
+  }, [save]);
   useEffect(() => {
     if (!availability || loadingAvailability || saving || !availabilityDirty) return;
     if (autosaveAttemptRef.current === autosaveSnapshot) return;
