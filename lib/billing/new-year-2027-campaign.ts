@@ -4,6 +4,8 @@
  * The campaign window is evaluated in the barbershop's operating timezone,
  * Europe/Lisbon, rather than the runtime/server timezone.
  */
+export const NEW_YEAR_2027_PROMOTION_CODE = 'NEW2027';
+
 export const NEW_YEAR_2027_PRO_CAMPAIGN = {
   id: 'new-year-2027-pro',
   timezone: 'Europe/Lisbon',
