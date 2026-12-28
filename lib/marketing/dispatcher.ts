@@ -658,6 +658,16 @@ export async function processQueuedCampaignRecipients(limit = BATCH_SIZE) {
                     : 'campaign',
               }),
               senderName: shopName,
+              templateVariables: {
+                CAMPAIGN_SUBJECT: subject,
+                SHOP_NAME: shopName,
+                CAMPAIGN_LABEL: campaign.trigger_type === 'birthday' ? 'ANIVERSÁRIO' : 'NOVIDADES DA BARBEARIA',
+                CAMPAIGN_TITLE: campaign.name,
+                CAMPAIGN_INTRO: campaign.trigger_type === 'birthday' ? 'Uma mensagem especial da tua barbearia.' : 'Uma mensagem da tua barbearia.',
+                BODY_HTML: body,
+                BOOKING_URL: bookingUrl,
+                UNSUBSCRIBE_URL: getMarketingUnsubscribeUrl(campaign.barbershop_id, recipient.destination),
+              },
             })
           : await sendSms({
               to: recipient.destination,
