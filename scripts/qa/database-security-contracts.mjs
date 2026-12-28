@@ -755,7 +755,7 @@ assert.doesNotMatch(
 
 
 const anonymousMarketplaceReadHardening = await read(
-  'supabase/migrations/20261228030000_persist_anonymous_marketplace_and_internal_read_hardening.sql',
+  'supabase/migrations/20261228025539_persist_anonymous_marketplace_and_internal_read_hardening.sql',
 );
 assert.match(
   anonymousMarketplaceReadHardening,
