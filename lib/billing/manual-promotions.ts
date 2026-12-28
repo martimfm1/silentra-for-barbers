@@ -4,8 +4,8 @@ import {
 } from '@/lib/billing/manual-pricing';
 import { BillingError } from '@/types/stripe';
 import {
-  NEW_MEMBER_PRO_OFFER_MONTHS,
   NEW_MEMBER_PRO_PROMOTION_CODE,
+  TRIAL_PERIOD_DAYS,
 } from '@/lib/stripe/constants';
 
 export type ManualPromotionPlan = 'pro' | 'enterprise';
@@ -21,7 +21,7 @@ export type ManualPricingQuote = {
 };
 
 type PromotionConfig = {
-  type: 'percentage' | 'fixed' | 'free_month';
+  type: 'percentage' | 'fixed' | 'free_trial';
   value?: number;
   plans?: ManualPromotionPlan[];
   intervals?: ManualBillingInterval[];
@@ -77,11 +77,11 @@ function parsePromotions(): Map<string, PromotionConfig> {
     const config = rawConfig as Record<string, unknown>;
     const type = config.type;
     const value = config.value;
-    if (type !== 'percentage' && type !== 'fixed' && type !== 'free_month') {
+    if (type !== 'percentage' && type !== 'fixed' && type !== 'free_trial') {
       configurationError();
     }
 
-    if (type === 'free_month') {
+    if (type === 'free_trial') {
       if (
         code !== NEW_MEMBER_PRO_PROMOTION_CODE ||
         value !== undefined ||
@@ -138,7 +138,7 @@ function parsePromotions(): Map<string, PromotionConfig> {
 
     if (promotions.has(code)) configurationError();
     const normalizedValue =
-      type === 'free_month' ? undefined : (value as number);
+      type === 'free_trial' ? undefined : (value as number);
     promotions.set(code, {
       type,
       ...(normalizedValue === undefined ? {} : { value: normalizedValue }),
@@ -199,7 +199,7 @@ export function quoteManualPrice(
     invalidPromotion();
   }
 
-  if (promotion.type === 'free_month') {
+  if (promotion.type === 'free_trial') {
     if (plan !== 'pro' || interval !== 'month') invalidPromotion();
     if (!options.newMemberEligible) {
       throw new BillingError(
@@ -214,7 +214,7 @@ export function quoteManualPrice(
       discountAmount: euroAmount(originalCents),
       finalPrice: 0,
       currency: 'EUR',
-      discountDescription: `${NEW_MEMBER_PRO_OFFER_MONTHS} mês grátis`,
+      discountDescription: `${TRIAL_PERIOD_DAYS} dias grátis`,
       freeTrial: true,
     };
   }
