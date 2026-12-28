@@ -35,13 +35,13 @@ alter table public.users
 -- -----------------------------------------------------------------------------
 
 create or replace function public.get_my_barbershop_id()
-returns uuid
+returns text
 language sql
 stable
 security definer
 set search_path = public
 as $$
-  select u.barbershop_id
+  select u.barbershop_id::text
   from public.users u
   where u.id = auth.uid()
   limit 1;
