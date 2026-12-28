@@ -143,7 +143,7 @@ A `main` só recebe esta branch depois de:
 
 1. P0 concluído e evidenciado.
 2. Todos os testes de isolamento e quotas passarem em staging.
-3. Stripe + Brevo testados no ambiente correcto.
+3. Billing + Resend testados no ambiente correcto.
 4. Booking concorrente testado.
 5. E2E do golden path passar.
 6. CI verde na Pull Request.
