@@ -381,7 +381,7 @@ async function POST__unobserved(request: Request) {
         return json({ error: 'Esta conta já está associada a uma barbearia.' }, 409);
       if (code === 'OWNER_ROLE_NOT_ELIGIBLE')
         return json({ error: 'Esta conta não é elegível para ser convertida em proprietário.' }, 409);
-      console.error('[SILENTRA_ADMIN_PROVISIONING_RPC]', provisionError.code ?? 'UNKNOWN');
+      console.error('[SILENTRA_ADMIN_PROVISIONING_RPC]', provisionError?.code ?? 'UNKNOWN');
       return json({
         error: didCreateAuthUser
           ? 'A configuração da barbearia falhou. A conta e o convite foram invalidados; podes tentar novamente.'
