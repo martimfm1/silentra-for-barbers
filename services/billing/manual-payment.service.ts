@@ -27,7 +27,9 @@ import {
 import {
   isNewYear2027CampaignActive,
   NEW_YEAR_2027_PRO_CAMPAIGN,
+  NEW_YEAR_2027_PROMOTION_CODE,
 } from '@/lib/billing/new-year-2027-campaign';
+import { isNewYear2027CampaignEnabled } from '@/services/billing/new-year-2027-campaign.service';
 
 export type ManualRequestType = 'NEW' | 'RENEWAL' | 'CHANGE';
 export type ManualRequestStatus =
@@ -282,8 +284,11 @@ export class ManualPaymentService {
   static async getNewYear2027CampaignOffer(
     userId: string,
     barbershopId: string,
+    promotionCode: string,
   ): Promise<ManualPricingQuote | null> {
     if (
+      promotionCode.trim().toUpperCase() !== NEW_YEAR_2027_PROMOTION_CODE ||
+      !(await isNewYear2027CampaignEnabled()) ||
       !isNewYear2027CampaignActive() ||
       getManualPrice('pro', 'month')?.unitAmount !==
         NEW_YEAR_2027_PRO_CAMPAIGN.regularMonthlyPrice
@@ -360,7 +365,7 @@ export class ManualPaymentService {
     }
 
     return {
-      promotionCode: null,
+      promotionCode: NEW_YEAR_2027_PROMOTION_CODE,
       originalPrice: NEW_YEAR_2027_PRO_CAMPAIGN.regularMonthlyPrice,
       discountAmount:
         NEW_YEAR_2027_PRO_CAMPAIGN.regularMonthlyPrice -
@@ -573,7 +578,7 @@ export class ManualPaymentService {
     const interval = input.billingInterval ?? 'month';
     const requestType = input.requestType ?? 'NEW';
     const price = getManualPrice(input.plan, interval);
-    const normalizedPromotionCode = input.promotionCode?.trim().toUpperCase();
+    const normalizedPromotionCode = input.promotionCode?.trim().toUpperCase() ?? '';
     const isTrialPromotion =
       normalizedPromotionCode === NEW_MEMBER_PRO_PROMOTION_CODE;
     const trialEligible = isTrialPromotion
@@ -582,11 +587,38 @@ export class ManualPaymentService {
           input.barbershopId,
         )
       : false;
-    let quote = quoteManualPrice(input.plan, interval, input.promotionCode, {
-      newMemberEligible: trialEligible,
-    });
     let campaignId: string | null = null;
     let campaignCycle: number | null = null;
+    let quote: ManualPricingQuote;
+
+    if (normalizedPromotionCode === NEW_YEAR_2027_PROMOTION_CODE) {
+      if (requestType !== 'NEW' || input.plan !== 'pro' || interval !== 'month') {
+        throw new BillingError(
+          'O código NEW2027 é exclusivo para novas subscrições Pro mensais.',
+          'PROMOTION_NOT_ELIGIBLE',
+        );
+      }
+
+      const campaignOffer = await ManualPaymentService.getNewYear2027CampaignOffer(
+        input.userId,
+        input.barbershopId,
+        normalizedPromotionCode,
+      );
+      if (!campaignOffer) {
+        throw new BillingError(
+          'O código NEW2027 não está ativo ou esta conta não é elegível para a campanha.',
+          'PROMOTION_NOT_ELIGIBLE',
+        );
+      }
+
+      quote = campaignOffer;
+      campaignId = NEW_YEAR_2027_PRO_CAMPAIGN.id;
+      campaignCycle = 1;
+    } else {
+      quote = quoteManualPrice(input.plan, interval, input.promotionCode, {
+        newMemberEligible: trialEligible,
+      });
+    }
 
     if (!price) {
       throw new BillingError(
@@ -655,39 +687,29 @@ export class ManualPaymentService {
       );
     }
 
-    if (!normalizedPromotionCode && input.plan === 'pro' && interval === 'month') {
-      if (requestType === 'NEW') {
-        const campaignOffer = await ManualPaymentService.getNewYear2027CampaignOffer(
-          input.userId,
-          input.barbershopId,
-        );
-        if (campaignOffer) {
-          campaignId = NEW_YEAR_2027_PRO_CAMPAIGN.id;
-          campaignCycle = 1;
-          quote = campaignOffer;
-        }
-      } else if (
-        requestType === 'RENEWAL' &&
-        active?.payment_method === 'MANUAL' &&
-        active.new_year_2027_campaign_id === NEW_YEAR_2027_PRO_CAMPAIGN.id &&
-        Number(active.new_year_2027_promotional_cycles_paid ?? 0) <
-          NEW_YEAR_2027_PRO_CAMPAIGN.promotionalCycles
-      ) {
-        campaignId = NEW_YEAR_2027_PRO_CAMPAIGN.id;
-        campaignCycle =
-          Number(active.new_year_2027_promotional_cycles_paid ?? 0) + 1;
-        quote = {
-          promotionCode: null,
-          originalPrice: NEW_YEAR_2027_PRO_CAMPAIGN.regularMonthlyPrice,
-          discountAmount:
-            NEW_YEAR_2027_PRO_CAMPAIGN.regularMonthlyPrice -
-            NEW_YEAR_2027_PRO_CAMPAIGN.promotionalMonthlyPrice,
-          finalPrice: NEW_YEAR_2027_PRO_CAMPAIGN.promotionalMonthlyPrice,
-          currency: NEW_YEAR_2027_PRO_CAMPAIGN.currency,
-          discountDescription: `Campanha Ano Novo 2027 — mês ${campaignCycle} de 3`,
-          freeTrial: false,
-        };
-      }
+    if (
+      requestType === 'RENEWAL' &&
+      input.plan === 'pro' &&
+      interval === 'month' &&
+      active?.payment_method === 'MANUAL' &&
+      active.new_year_2027_campaign_id === NEW_YEAR_2027_PRO_CAMPAIGN.id &&
+      Number(active.new_year_2027_promotional_cycles_paid ?? 0) <
+        NEW_YEAR_2027_PRO_CAMPAIGN.promotionalCycles
+    ) {
+      campaignId = NEW_YEAR_2027_PRO_CAMPAIGN.id;
+      campaignCycle =
+        Number(active.new_year_2027_promotional_cycles_paid ?? 0) + 1;
+      quote = {
+        promotionCode: NEW_YEAR_2027_PROMOTION_CODE,
+        originalPrice: NEW_YEAR_2027_PRO_CAMPAIGN.regularMonthlyPrice,
+        discountAmount:
+          NEW_YEAR_2027_PRO_CAMPAIGN.regularMonthlyPrice -
+          NEW_YEAR_2027_PRO_CAMPAIGN.promotionalMonthlyPrice,
+        finalPrice: NEW_YEAR_2027_PRO_CAMPAIGN.promotionalMonthlyPrice,
+        currency: NEW_YEAR_2027_PRO_CAMPAIGN.currency,
+        discountDescription: `Campanha Ano Novo 2027 — mês ${campaignCycle} de 3`,
+        freeTrial: false,
+      };
     }
 
     const { data: row, error } = await admin
