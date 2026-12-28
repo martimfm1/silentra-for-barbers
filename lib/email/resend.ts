@@ -96,7 +96,7 @@ function sanitizeResendTemplateVariables(
   return Object.fromEntries(
     Object.entries(variables).map(([key, value]) => {
       if (typeof value !== 'string' || RESEND_TEMPLATE_HTML_VARIABLES.has(key)) {
-        return [key, value];
+        return [key, value] as const;
       }
       const escaped = /(?:URL|LINK)$/i.test(key)
         ? value.replace(/[&<>"']/g, (char) => ({
@@ -107,7 +107,7 @@ function sanitizeResendTemplateVariables(
             "'": '&#39;',
           })[char] ?? char)
         : value.replace(/[<>]/g, (char) => char === '<' ? '&lt;' : '&gt;');
-      return [key, escaped];
+      return [key, escaped] as const;
     }),
   );
 }
