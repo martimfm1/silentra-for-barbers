@@ -392,6 +392,20 @@ async function GET__unobserved(request: Request) {
           senderName: shopName,
           subject,
           htmlContent,
+          ...(english ? {} : {
+            templateId: 'booking-waitlist-offer',
+            templateVariables: {
+              CUSTOMER_NAME: event.customer_name || 'Cliente',
+              BARBERSHOP_NAME: shopName,
+              SERVICE_NAME: serviceName,
+              PROFESSIONAL_NAME: professional || 'A definir',
+              OFFER_DATE: date,
+              OFFER_TIME: time,
+              OFFER_EXPIRES_AT: expiry,
+              BOOKING_URL: bookingUrl.toString(),
+              DECLINE_URL: declineUrl.toString(),
+            },
+          }),
         });
         if (!result.success)
           throw new Error(result.error || 'WAITLIST_EMAIL_DELIVERY_FAILED');
