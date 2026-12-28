@@ -14,7 +14,11 @@ import { verifyCheckoutIntent } from '@/lib/stripe/checkout-intent';
 import { quoteManualPrice } from '@/lib/billing/manual-promotions';
 import { ManualPaymentService } from '@/services/billing/manual-payment.service';
 import { NEW_MEMBER_PRO_PROMOTION_CODE } from '@/lib/stripe/constants';
-import { NEW_YEAR_2027_PROMOTION_CODE } from '@/lib/billing/new-year-2027-campaign';
+import {
+  isNewYear2027CampaignActive,
+  NEW_YEAR_2027_PROMOTION_CODE,
+} from '@/lib/billing/new-year-2027-campaign';
+import { isNewYear2027CampaignEnabled } from '@/services/billing/new-year-2027-campaign.service';
 import { BillingError } from '@/types/stripe';
 
 export const runtime = 'nodejs';
@@ -120,6 +124,14 @@ async function POST__unobserved(request: Request) {
 
     const isTrialPromotion =
       rawCode.toUpperCase() === NEW_MEMBER_PRO_PROMOTION_CODE;
+    const newYearCampaignEnabled =
+      (await isNewYear2027CampaignEnabled()) && isNewYear2027CampaignActive();
+    if (isTrialPromotion && newYearCampaignEnabled) {
+      throw new BillingError(
+        'A oferta TRIALPRO de 14 dias regressa após terminar a campanha NEW2027.',
+        'PROMOTION_NOT_ELIGIBLE',
+      );
+    }
     const trialEligible = isTrialPromotion
       ? await ManualPaymentService.isEligibleForManualProTrial(
           user.id,
