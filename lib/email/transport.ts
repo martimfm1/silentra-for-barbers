@@ -84,7 +84,7 @@ export async function sendEmail(input: {
       to: input.to,
       templateId: input.templateId,
       ...(input.templateVariables ? { variables: input.templateVariables } : {}),
-      from: `${sanitizeSenderName(input.senderName ?? defaults.name)} <${defaults.email}>`,
+      from: `${defaults.name} <${defaults.email}>`,
       replyTo: replyTo.email.trim(),
       ...(input.idempotencyKey ? { idempotencyKey: input.idempotencyKey } : {}),
       ...(input.attachments?.length ? { attachments: input.attachments.map(({ content, name }) => ({ content, filename: name })) } : {}),
