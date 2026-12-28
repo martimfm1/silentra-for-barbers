@@ -778,8 +778,14 @@ async function main() {
     );
     assert.equal(ownerProfile.data.role, 'owner');
     assert.equal(ownerProfile.data.barbershop_id, ownerBarbershopId);
-    assert.equal(assignment.data.plan, 'pro');
-    assert.equal(assignment.data.plan_catalog_id, planId);
+    const refreshedAssignment = await admin
+      .from('barbershop_plan_assignments')
+      .select('plan,plan_catalog_id')
+      .eq('barbershop_id', ownerBarbershopId)
+      .single();
+    assert.ifError(refreshedAssignment.error);
+    assert.equal(refreshedAssignment.data.plan, 'pro');
+    assert.equal(refreshedAssignment.data.plan_catalog_id, planId);
     assert.equal(firstService.data.price, 12.34);
     assert.equal(firstService.data.duration, 30);
     report('Provisioning persisted the owner link, commercial offer assignment and first service.');
