@@ -176,3 +176,12 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - Outboxes: booking automation 105 concluídas; appointment reminders 3 concluídas/2 canceladas; subscription expiry 5 enviadas; notification queue 4 arquivadas. 3 entradas falhadas antigas em moneyflow_sync_outbox, sem cron/worker ativo; mantidas intactas.
 - get_project não expõe Auth/MFA nem estado de backups/PITR. Continuam NÃO VERIFICADOS na produção.
 - F-001/F-007/F-008 permanecem EM CORREÇÃO até terminar E2E e validação runtime após eventual autorização para deploy. F-009 continua bloqueado por autorização.
+
+
+## Atualização — E2E #2994 e logs CI (2026-12-28)
+
+- E2E #2994 terminou success: 30 cenários sintéticos de browser passaram, incluindo onboarding, convites, booking concorrente, isolamento entre tenants, CRM, exportação GDPR, portal do cliente, TOTP AAL1/AAL2 e Silentra Admin. 16 assertions pgTAP da nova migration passaram.
+- A execução registou um aviso não fatal ao tentar eliminar uma identidade Auth sintética (Database error deleting user). A purga verificada da barbearia passou e a stack Supabase local foi parada e descartada. A causa individual da FK não foi determinada; sem dados persistentes/produção.
+- F-011 — Baixa / EM CORREÇÃO: RATE_LIMIT_SECRET efémero, gerado para o E2E local, apareceu sem máscara nos logs de uma execução. Não era o segredo de produção; produção mantém RATE_LIMIT_SECRET como sensitive/secret. Branch corrigida no SHA ffcd57c626eacec6cf5edc6985ccbbfe85f88012 para executar ::add-mask:: antes de escrever em GITHUB_ENV.
+- CI #7952 e E2E #2996, no SHA acima, estavam em execução na última consulta.
+- PR #734 permanece draft e não merged. F-001/F-007/F-008 continuam EM CORREÇÃO até aplicação/autorização e validação em produção.
