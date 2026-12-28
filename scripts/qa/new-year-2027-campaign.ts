@@ -82,6 +82,7 @@ assert.ok(
 );
 assert.ok(
   migration.includes('previous_request.status in (\'PAID\', \'TRIAL\', \'EXPIRED\')') &&
+    migration.includes('prior_subscription.user_id = v_request.user_id') &&
     migration.includes('legacy_customer.user_id') &&
     migration.includes('billing_account.billing_owner_user_id'),
   'Payment confirmation must independently recheck new-customer eligibility in the database.',
