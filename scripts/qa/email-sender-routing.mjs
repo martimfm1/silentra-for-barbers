@@ -40,7 +40,8 @@ const [
 const templateCoverage = new Map(
   await Promise.all([
     ['appointment-cancellation', 'lib/email/appointment-cancellation.ts'],
-    ['appointment-change', 'lib/email/appointment-change-notifications.ts'],
+    ['appointment-update', 'lib/email/appointment-change-notifications.ts'],
+    ['team-appointment-change', 'lib/email/appointment-change-notifications.ts'],
     ['new-booking-alert', 'lib/email/barber-booking-notification.ts'],
     ['appointment-reminder', 'app/api/cron/appointment-reminders/route.ts'],
     ['booking-waitlist-offer', 'app/api/cron/booking-waitlist-offers/route.ts'],
