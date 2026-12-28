@@ -4,7 +4,7 @@ import {
   getConsentedMarketingEmails,
   getMarketingUnsubscribeUrl,
 } from '@/lib/marketing/consent';
-import { renderMarketingEmail } from '@/lib/marketing/email-template';
+import { renderMarketingBody, renderMarketingEmail } from '@/lib/marketing/email-template';
 
 const TIME_ZONE = 'Europe/Lisbon';
 const MAX_CAMPAIGNS = 25;
@@ -203,7 +203,7 @@ async function sendBirthdayMessage(input: {
               CAMPAIGN_LABEL: 'ANIVERSÁRIO',
               CAMPAIGN_TITLE: input.campaign.name,
               CAMPAIGN_INTRO: 'Uma mensagem especial da tua barbearia.',
-              BODY_HTML: body,
+              BODY_HTML: renderMarketingBody(body),
               BOOKING_URL: bookingUrl,
               UNSUBSCRIBE_URL: getMarketingUnsubscribeUrl(input.campaign.barbershop_id, input.destination),
             },
