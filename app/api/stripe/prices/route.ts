@@ -3,6 +3,10 @@ import { NextResponse } from 'next/server';
 import { StripePriceService } from '@/services/billing/stripe-price.service';
 import { getManualPrices } from '@/lib/billing/manual-pricing';
 import { PaymentModeService } from '@/services/billing/payment-mode.service';
+import {
+  isNewYear2027CampaignActive,
+  NEW_YEAR_2027_PRO_CAMPAIGN,
+} from '@/lib/billing/new-year-2027-campaign';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -12,15 +16,26 @@ async function GET__unobserved() {
     const paymentMode = await PaymentModeService.getPaymentMode();
     if (paymentMode === 'MANUAL') {
       const manualPrices = getManualPrices();
-      const campaignActive = false;
+      const campaignActive =
+        isNewYear2027CampaignActive() &&
+        manualPrices.some(
+          (price) =>
+            price.plan === 'pro' &&
+            price.interval === 'month' &&
+            price.unitAmount === NEW_YEAR_2027_PRO_CAMPAIGN.regularMonthlyPrice,
+        );
       return NextResponse.json(
         {
           mode: paymentMode,
           campaign: {
             active: campaignActive,
-            promotionalPrice: 450,
-            regularPrice: 990,
-            promotionalCycles: 3,
+            promotionalPrice: Math.round(
+              NEW_YEAR_2027_PRO_CAMPAIGN.promotionalMonthlyPrice * 100,
+            ),
+            regularPrice: Math.round(
+              NEW_YEAR_2027_PRO_CAMPAIGN.regularMonthlyPrice * 100,
+            ),
+            promotionalCycles: NEW_YEAR_2027_PRO_CAMPAIGN.promotionalCycles,
           },
           data: manualPrices.map((price) => ({
             plan: price.plan,
@@ -45,9 +60,13 @@ async function GET__unobserved() {
         mode: paymentMode,
         campaign: {
           active: false,
-          promotionalPrice: 450,
-          regularPrice: 990,
-          promotionalCycles: 3,
+          promotionalPrice: Math.round(
+            NEW_YEAR_2027_PRO_CAMPAIGN.promotionalMonthlyPrice * 100,
+          ),
+          regularPrice: Math.round(
+            NEW_YEAR_2027_PRO_CAMPAIGN.regularMonthlyPrice * 100,
+          ),
+          promotionalCycles: NEW_YEAR_2027_PRO_CAMPAIGN.promotionalCycles,
         },
         data: prices,
       },
