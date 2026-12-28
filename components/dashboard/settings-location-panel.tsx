@@ -128,6 +128,7 @@ export function SettingsLocationPanel({
         );
       setAddress(data.address || address);
       setSelected(null);
+      autosaveAttemptRef.current = null;
     } catch (error) {
       toast.error(
         error instanceof Error
