@@ -892,17 +892,17 @@ const legacyInviteConcurrencyHardening = await read(
 );
 assert.match(
   legacyInviteConcurrencyHardening,
-  /create or replace function public\\.create_barbershop_invite_v2[\\s\\S]*pg_advisory_xact_lock[\\s\\S]*get_effective_team_seat_count[\\s\\S]*enterprise_team_invites/i,
+  /create or replace function public\.create_barbershop_invite_v2[\s\S]*pg_advisory_xact_lock[\s\S]*get_effective_team_seat_count[\s\S]*enterprise_team_invites/i,
   'Legacy invite creation must share canonical team-seat accounting and serialize against Enterprise reservations.',
 );
 assert.match(
   legacyInviteConcurrencyHardening,
-  /create or replace function public\\.join_barbershop_with_invite[\\s\\S]*pg_advisory_xact_lock[\\s\\S]*get_effective_team_seat_count[\\s\\S]*enterprise_team_invites[\\s\\S]*and barbershop_id is null/i,
+  /create or replace function public\.join_barbershop_with_invite[\s\S]*pg_advisory_xact_lock[\s\S]*get_effective_team_seat_count[\s\S]*enterprise_team_invites[\s\S]*and barbershop_id is null/i,
   'Legacy invite acceptance must enforce the canonical seat limit, respect Enterprise reservations, and prevent concurrent cross-shop membership changes.',
 );
 assert.match(
   legacyInviteConcurrencyHardening,
-  /create or replace function public\\.complete_barbershop_onboarding[\\s\\S]*where id = auth\\.uid\\(\\)[\\s\\S]*and barbershop_id is null/i,
+  /create or replace function public\.complete_barbershop_onboarding[\s\S]*where id = auth\.uid\(\)[\s\S]*and barbershop_id is null/i,
   'Onboarding completion must not overwrite a shop membership created by a concurrent request.',
 );
 assert.equal(
