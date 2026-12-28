@@ -21,7 +21,7 @@ const trialMigration = read(
 );
 const envTemplate = read('.env.example');
 const trialDurationMigration = read(
-  'supabase/migrations/20261228213000_trialpro_14_day_duration.sql',
+  'supabase/migrations/20261228202545_trialpro_14_day_duration.sql',
 );
 
 const checks = [
