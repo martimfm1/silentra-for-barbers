@@ -25,3 +25,41 @@ $$;
 comment on constraint subscription_requests_new_year_2027_requires_code
   on public.subscription_requests is
   'New Year 2027 manual campaign requests must include the NEW2027 promotion code.';
+
+
+-- A paid plan assigned manually by a platform admin also means the tenant is
+-- not a first-time customer. Recheck this at payment confirmation time.
+create or replace function public.guard_new_year_2027_first_cycle_assignment()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.campaign_id = 'new-year-2027-pro'
+     and new.campaign_cycle = 1
+     and new.status = 'PAID'
+     and old.status <> 'PAID'
+     and exists (
+       select 1
+       from public.barbershop_plan_assignments as assignment
+       where assignment.barbershop_id = new.barbershop_id
+         and assignment.plan <> 'free'
+         and (assignment.expires_at is null or assignment.expires_at > pg_catalog.now())
+     ) then
+    raise exception using errcode = 'P0001', message = 'NEW_YEAR_CAMPAIGN_NOT_ELIGIBLE';
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_guard_new_year_2027_first_cycle_assignment
+  on public.subscription_requests;
+create trigger trg_guard_new_year_2027_first_cycle_assignment
+before update of status on public.subscription_requests
+for each row
+execute function public.guard_new_year_2027_first_cycle_assignment();
+
+revoke all on function public.guard_new_year_2027_first_cycle_assignment()
+  from public, anon, authenticated;
