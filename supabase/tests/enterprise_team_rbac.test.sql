@@ -73,9 +73,9 @@ select ok(position('cannot_grant_or_change_global_permission' in pg_get_function
 select ok(position('enterprise_scope.role_key=''admin'' and enterprise_scope.scope_type=''global''' in pg_get_functiondef('public.get_module_access_context(uuid,text[])'::regprocedure))>0,'Location-scoped administrators are downgraded in legacy module route guards.');
 select ok(
   position('team_management_required' in lower(pg_get_functiondef('public.enterprise_set_member_access(uuid,uuid,text,uuid[])'::regprocedure))>0
-  and position('team_management_required' in pg_get_functiondef('public.enterprise_set_permission_override(uuid,text,boolean,uuid)'::regprocedure))>0
+  and position('team_management_required' in lower(pg_get_functiondef('public.enterprise_set_permission_override(uuid,text,boolean,uuid)'::regprocedure))>0
   and position('v_actor_scope_id is null' in lower(pg_get_functiondef('public.enterprise_create_team_invite(text,text,uuid,text,uuid[],integer)'::regprocedure))>0
-  and position('v_actor_scope_id is null' in pg_get_functiondef('public.enterprise_revoke_team_invite(uuid)'::regprocedure))>0,
+  and position('v_actor_scope_id is null' in lower(pg_get_functiondef('public.enterprise_revoke_team_invite(uuid)'::regprocedure))>0,
   'Every delegated team RPC fails closed without an Enterprise membership scope.'
 );
 select ok(position('cannot_access_unassigned_location' in pg_get_functiondef('public.get_crm_clients_page_scoped(uuid,uuid[],uuid,text,text,integer,integer)'::regprocedure))>0,'CRM client list aggregation rejects unassigned locations.');
