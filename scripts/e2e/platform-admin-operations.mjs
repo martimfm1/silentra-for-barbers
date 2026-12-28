@@ -517,6 +517,24 @@ async function main() {
     assert.deepEqual(savedSchedule.data.weekly_schedule, weeklySchedule);
     report('Provisioning atomically persisted the weekly opening hours before access handoff.');
 
+    // Provisioning intentionally leaves paid plans inactive until manual payment
+    // confirmation. This workflow subsequently tests Pro team quotas, so activate
+    // a disposable Pro subscription fixture before adding its extra professionals.
+    const { error: activateProFixtureError } = await admin.from('subscriptions').insert({
+      user_id: ownerUserId,
+      barbershop_id: ownerBarbershopId,
+      stripe_customer_id: null,
+      stripe_subscription_id: null,
+      stripe_price_id: null,
+      plan: 'pro',
+      status: 'active',
+      trial_end: null,
+      current_period_end: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+      cancel_at_period_end: false,
+      payment_method: 'MANUAL',
+    });
+    assert.ifError(activateProFixtureError);
+
     const deactivateProfessional = assertStatus(
       await adminRequest('PATCH', '/api/silentra-admin/professionals', {
         barbershopId: ownerBarbershopId,

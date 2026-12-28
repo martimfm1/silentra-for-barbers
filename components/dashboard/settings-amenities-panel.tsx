@@ -258,7 +258,9 @@ export function SettingsAmenitiesPanel({
     }
   }
 
-  autosaveSaveRef.current = save;
+  useEffect(() => {
+    autosaveSaveRef.current = save;
+  }, [save]);
 
   if (loading) {
     return (

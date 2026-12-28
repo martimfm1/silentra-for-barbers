@@ -360,7 +360,9 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
     }
   }
 
-  autosaveSaveRef.current = save;
+  useEffect(() => {
+    autosaveSaveRef.current = save;
+  }, [save]);
 
   const autosaveSnapshot = JSON.stringify({
     selectedProfessionalId,

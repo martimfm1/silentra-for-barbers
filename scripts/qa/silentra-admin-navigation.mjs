@@ -46,6 +46,10 @@ for (const route of [
   assert.ok(consoleSource.includes(route), `Missing admin section: ${route}`);
 }
 
+assert.match(commandCenterSource, /id: 'finance'/);
+assert.match(commandCenterSource, /label: 'Financeiro'/);
+assert.match(commandCenterSource, /PlatformAdminConsole initialTab="payments"/);
+assert.match(commandCenterSource, /label: 'Finanças'/);
 assert.match(commandCenterSource, /id: 'high_risk'/);
 assert.match(commandCenterSource, /navGroups\.map\(\(group\)/);
 assert.match(commandCenterSource, /label: 'Operação'/);

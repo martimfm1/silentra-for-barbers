@@ -31,6 +31,9 @@ type ProvisionResult = {
   accountEmailConfirmed: boolean;
   accountRecoveredFromAuth: boolean;
   message: string;
+  paymentRequestId?: string | null;
+  paymentEmailSent?: boolean;
+  paymentError?: string | null;
 };
 
 const field = 'min-h-11 w-full rounded-xl border border-white/10 bg-[#101010] px-3 text-sm text-zinc-100 outline-none transition focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/15';
@@ -95,6 +98,8 @@ export default function AssistedProvisioningAdmin({
     createUnconfiguredWeeklySchedule,
   );
   const [planId, setPlanId] = useState('');
+  const [promotionCode, setPromotionCode] = useState('');
+  const [paymentLink, setPaymentLink] = useState('');
   const [addService, setAddService] = useState(false);
   const [serviceName, setServiceName] = useState('');
   const [servicePrice, setServicePrice] = useState('');
@@ -179,6 +184,8 @@ export default function AssistedProvisioningAdmin({
     setCity('');
     setAccountMode('create');
     setAddService(false);
+    setPromotionCode('');
+    setPaymentLink('');
     setServiceName('');
     setServicePrice('');
     setServiceDuration('30');
@@ -210,6 +217,49 @@ export default function AssistedProvisioningAdmin({
       setError(cause instanceof Error ? cause.message : 'Não foi possível verificar esta conta.');
     } finally {
       setCheckingAccount(false);
+    }
+  }
+
+  async function retryPayment() {
+    if (!result || !selectedPlan || selectedPlan.tier === 'free' || selectedPlan.pricing_mode !== 'manual') return;
+    setSaving(true);
+    setError(null);
+    try {
+      const response = await fetch('/api/silentra-admin/provisioning/payment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ownerUserId: result.ownerUserId,
+          barbershopId: result.barbershopId,
+          plan: selectedPlan.tier,
+          promotionCode: promotionCode.trim(),
+          paymentLink: paymentLink.trim(),
+        }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok || !payload.ok) {
+        setResult({
+          ...result,
+          paymentRequestId: payload.requestId ?? result.paymentRequestId ?? null,
+          paymentEmailSent: false,
+          paymentError: payload.error || 'Não foi possível enviar o email de pagamento.',
+        });
+        return;
+      }
+      setResult({
+        ...result,
+        paymentRequestId: payload.requestId ?? result.paymentRequestId ?? null,
+        paymentEmailSent: true,
+        paymentError: null,
+      });
+    } catch (cause) {
+      setResult({
+        ...result,
+        paymentEmailSent: false,
+        paymentError: cause instanceof Error ? cause.message : 'Não foi possível enviar o email de pagamento.',
+      });
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -251,8 +301,46 @@ export default function AssistedProvisioningAdmin({
           serviceDuration: addService ? serviceDuration : '',
         }),
       });
-      const data = await parseResponse(response);
-      setResult(data as ProvisionResult);
+      const data = await parseResponse(response) as ProvisionResult;
+
+      if (selectedPlan.tier !== 'free' && selectedPlan.pricing_mode === 'manual') {
+        try {
+          const paymentResponse = await fetch('/api/silentra-admin/provisioning/payment', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              ownerUserId: data.ownerUserId,
+              barbershopId: data.barbershopId,
+              plan: selectedPlan.tier,
+              promotionCode: promotionCode.trim(),
+              paymentLink: paymentLink.trim(),
+            }),
+          });
+          const paymentData = await paymentResponse.json().catch(() => ({}));
+          if (!paymentResponse.ok || !paymentData.ok) {
+            setResult({
+              ...data,
+              paymentRequestId: paymentData.requestId ?? null,
+              paymentEmailSent: false,
+              paymentError: paymentData.error || 'A barbearia foi criada, mas não foi possível enviar o email de pagamento.',
+            });
+          } else {
+            setResult({
+              ...data,
+              paymentRequestId: paymentData.requestId ?? null,
+              paymentEmailSent: true,
+            });
+          }
+        } catch (paymentCause) {
+          setResult({
+            ...data,
+            paymentEmailSent: false,
+            paymentError: paymentCause instanceof Error ? paymentCause.message : 'A barbearia foi criada, mas o email de pagamento falhou.',
+          });
+        }
+      } else {
+        setResult(data);
+      }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Não foi possível criar o cliente.');
     } finally {
@@ -288,7 +376,8 @@ export default function AssistedProvisioningAdmin({
           <div className="grid gap-3 p-5 sm:grid-cols-2">
             <div className="rounded-xl border border-white/[.07] bg-[#101010] p-3"><p className={muted}>Endereço público</p><p className="mt-1 break-all text-sm font-medium text-zinc-100">/barbershops/{result.slug}</p><a href={'/barbershops/' + result.slug} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-emerald-300 hover:text-emerald-200">Abrir perfil <ExternalLink className="size-3.5"/></a></div>
             <div className="rounded-xl border border-white/[.07] bg-[#101010] p-3"><p className={muted}>Acesso do proprietário</p><p className="mt-1 text-sm font-medium text-zinc-100">{email}</p><p className="mt-2 text-xs text-zinc-400">{result.invitationSent ? 'Convite de ativação enviado por email.' : result.accountEmailConfirmed ? 'Conta existente associada. O cliente pode entrar com as credenciais atuais.' : 'Conta recuperada e associada. O email ainda precisa de ser confirmado pelo cliente.'}</p></div>
-            <div className="rounded-xl border border-white/[.07] bg-[#101010] p-3"><p className={muted}>Perfil de acesso</p><p className="mt-1 text-sm font-medium text-zinc-100">{tierName[result.plan]}</p></div>
+            <div className="rounded-xl border border-white/[.07] bg-[#101010] p-3"><p className={muted}>Plano selecionado</p><p className="mt-1 text-sm font-medium text-zinc-100">{tierName[result.plan]}</p><p className="mt-1 text-[10px] text-zinc-400">{result.plan === 'free' ? 'Acesso Free ativo.' : 'Acesso Free até à confirmação do pagamento.'}</p></div>
+            {result.plan !== 'free' ? <div className="rounded-xl border border-white/[.07] bg-[#101010] p-3 sm:col-span-2"><p className={muted}>Pagamento</p>{result.paymentEmailSent ? <p className="mt-1 text-sm font-medium text-emerald-200">Email de pagamento enviado com sucesso.</p> : result.paymentError ? <p role="alert" className="mt-1 text-sm text-amber-200">{result.paymentError}</p> : <p className="mt-1 text-sm text-zinc-300">Oferta sob orçamento ou sem envio automático de pagamento.</p>}{result.paymentRequestId ? <p className="mt-1 break-all text-[10px] text-zinc-400">Pedido: {result.paymentRequestId}</p> : null}{!result.paymentEmailSent && selectedPlan?.pricing_mode === 'manual' ? <div className="mt-3 grid gap-3 sm:grid-cols-2"><label className="space-y-1.5"><span className={muted}>Código de cupão</span><input maxLength={40} className={field} value={promotionCode} onChange={(event) => setPromotionCode(event.target.value.toUpperCase())} placeholder="Opcional"/></label><label className="space-y-1.5"><span className={muted}>Link de pagamento</span><input type="url" maxLength={2048} className={field} value={paymentLink} onChange={(event) => setPaymentLink(event.target.value)} placeholder="https://…"/></label><button type="button" onClick={() => void retryPayment()} disabled={saving || !paymentLink.trim()} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#36E6A0] px-4 text-xs font-semibold text-[#101010] hover:bg-[#9AF2C7] disabled:opacity-50 sm:col-span-2">{saving ? 'A enviar…' : 'Validar cupão e enviar email de pagamento'}</button></div> : null}</div> : null}
             <div className="rounded-xl border border-white/[.07] bg-[#101010] p-3"><p className={muted}>Identificadores internos</p><p className="mt-1 break-all text-[10px] text-zinc-400">Barbearia: {result.barbershopId}</p><p className="mt-1 break-all text-[10px] text-zinc-400">Proprietário: {result.ownerUserId}</p></div>
           </div>
           <div className="flex flex-col gap-2 border-t border-white/[.07] p-4 sm:flex-row sm:justify-end">
@@ -419,7 +508,25 @@ export default function AssistedProvisioningAdmin({
               <h3 className="text-sm font-semibold text-zinc-100">4. Oferta e acesso</h3>
               <p className={muted + ' mt-1'}>A oferta escolhida é registada na barbearia e determina o perfil técnico associado.</p>
               <label className="mt-4 block space-y-1.5"><span className={muted}>Plano / oferta *</span><select required className={field} disabled={loadingPlans || !plans.length} value={planId} onChange={(e) => setPlanId(e.target.value)}><option value="">Escolher oferta</option>{plans.map((plan) => <option key={plan.id} value={plan.id}>{plan.name} · {tierName[plan.tier]}{plan.pricing_mode === 'quote' ? ' · Sob orçamento' : plan.pricing_mode === 'free' ? ' · Gratuito' : plan.monthly_price_eur !== null ? ' · ' + plan.monthly_price_eur.toLocaleString('pt-PT',{style:'currency',currency:'EUR'}) + '/mês' : ''}</option>)}</select></label>
-              {selectedPlan ? <p className="mt-2 rounded-lg bg-[#101010] p-3 text-[11px] leading-5 text-zinc-400">Perfil de permissões: <strong className="text-zinc-300">{tierName[selectedPlan.tier]}</strong>. As características técnicas desse perfil são as que a plataforma aplica.</p> : null}
+              {selectedPlan ? <p className="mt-2 rounded-lg bg-[#101010] p-3 text-[11px] leading-5 text-zinc-400">Plano comercial: <strong className="text-zinc-300">{tierName[selectedPlan.tier]}</strong>. Os planos pagos só são ativados depois da confirmação do pagamento; até lá, o acesso mantém-se no Free.</p> : null}
+              {selectedPlan && selectedPlan.tier !== 'free' && selectedPlan.pricing_mode === 'manual' ? (
+                <div className="mt-4 space-y-3 rounded-xl border border-emerald-400/15 bg-emerald-400/[.035] p-3">
+                  <div>
+                    <p className="text-xs font-semibold text-zinc-100">Pagamento e promoção</p>
+                    <p className={muted + ' mt-1'}>O pedido é criado depois do provisionamento e o email de pagamento é enviado automaticamente.</p>
+                  </div>
+                  <label className="block space-y-1.5">
+                    <span className={muted}>Código de cupão (opcional)</span>
+                    <input maxLength={40} className={field} value={promotionCode} onChange={(event) => setPromotionCode(event.target.value.toUpperCase())} placeholder="Ex.: NEW2027"/>
+                  </label>
+                  <label className="block space-y-1.5">
+                    <span className={muted}>Link de pagamento *</span>
+                    <input required type="url" maxLength={2048} className={field} value={paymentLink} onChange={(event) => setPaymentLink(event.target.value)} placeholder="https://…"/>
+                  </label>
+                </div>
+              ) : selectedPlan && selectedPlan.pricing_mode === 'quote' ? (
+                <p className="mt-4 rounded-xl border border-amber-400/15 bg-amber-400/[.04] p-3 text-[11px] leading-5 text-amber-100/80">Esta oferta é sob orçamento. O provisionamento fica preparado, mas o pedido e o email de pagamento devem ser tratados após a proposta Enterprise.</p>
+              ) : null}
               <div className="mt-4 border-t border-white/[.07] pt-4">
                 <label className="flex min-h-11 items-center gap-2 text-xs font-medium text-zinc-300"><input type="checkbox" checked={addService} onChange={(e) => setAddService(e.target.checked)} className="size-4 accent-emerald-400"/>Adicionar o primeiro serviço agora</label>
                 {addService ? <div className="mt-3 grid gap-3 sm:grid-cols-2">

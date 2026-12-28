@@ -953,7 +953,9 @@ function AccessEditor({
   const [locationIds, setLocationIds] = useState(initialLocations);
   const autosaveAttemptRef = useRef<string | null>(null);
   const onSaveRef = useRef(onSave);
-  onSaveRef.current = onSave;
+  useEffect(() => {
+    onSaveRef.current = onSave;
+  }, [onSave]);
   useEffect(() => {
     setRoleId(initialRole);
     setScope(initialScope);

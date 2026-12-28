@@ -387,13 +387,17 @@ const checks = [
     test: (source) =>
       source.includes('setPendingAvatar(file)') &&
       source.includes('setPendingBanner(file)') &&
-      source.includes('pendingAvatar !== null') &&
-      source.includes('pendingBanner !== null') &&
+      /if \(pendingAvatar\)/.test(source) &&
+      /if \(pendingBanner\)/.test(source) &&
       source.includes("bucket: 'avatar'") &&
       source.includes("bucket: 'banner'") &&
       source.includes('if (result.error || !result.data?.publicUrl)') &&
-      source.includes('setAvatarDraftUrl(null)') &&
-      source.includes('setBannerDraftUrl(null)'),
+      /setAvatarDraftUrl\(\(current\) => current === avatarDraftUrl \? null : current\)/.test(
+        source,
+      ) &&
+      /setBannerDraftUrl\(\(current\) => current === bannerDraftUrl \? null : current\)/.test(
+        source,
+      ),
   },
   {
     name: 'Periodic report windows respect configured closing times and Europe Lisbon daylight saving changes',

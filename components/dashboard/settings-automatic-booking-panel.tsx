@@ -103,7 +103,9 @@ export function SettingsAutomaticBookingPanel({
     return () => window.clearTimeout(timeout);
   }, [autosaveSnapshot, dirty, eligible, loading, planLoading, saving]);
 
-  autosaveSaveRef.current = save;
+  useEffect(() => {
+    autosaveSaveRef.current = save;
+  }, [save]);
 
   if (planLoading || loading) {
     return (

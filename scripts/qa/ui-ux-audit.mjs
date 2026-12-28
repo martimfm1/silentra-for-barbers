@@ -858,7 +858,7 @@ assert.ok(
   'Settings input class must remain mobile-safe',
 );
 assert.match(settingsPage, /async function saveAll\(\)/);
-assert.match(settingsPage, /saveAllRef\.current = saveAll/);
+assert.match(settingsPage, /saveAllRef\.current = async \(\) =>/);
 assert.doesNotMatch(
   settingsPage,
   /<Dialog|activeDialog|closeSettingsDialog|role="progressbar"|completedSetupSteps/,
