@@ -481,8 +481,8 @@ export function DashboardCustomizationDialog({
               />
               <p className="text-xs text-zinc-500">
                 {copy(
-                  'As alterações ficam pendentes até carregares em Guardar no topo das definições.',
-                  'Changes stay pending until you press Save at the top of Settings.',
+                  'As alterações são guardadas automaticamente.',
+                  'Changes are saved automatically.',
                 )}
               </p>
             </section>

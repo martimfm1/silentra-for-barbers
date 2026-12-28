@@ -703,13 +703,11 @@ assert.ok(settingsPage.includes('saveAgendaViewPreference(agendaView)'));
 assert.ok(barbershopConfigService.includes("field: 'is_public_in_directory'"));
 assert.ok(
   publicProfileSettingsCard.includes(
-    'Esta opção é guardada pelo botão no topo das definições.',
+    'Esta opção é guardada automaticamente.',
   ),
 );
 assert.ok(
-  dashboardCustomization.includes(
-    'Changes stay pending until you press Save at the top of Settings.',
-  ),
+  dashboardCustomization.includes('Changes are saved automatically.'),
 );
 assert.match(shopCard, /publicPageEnabled && \(/);
 assert.match(shopCard, /disabled=\{!publicPageEnabled\}/);
@@ -760,7 +758,7 @@ assert.match(
 );
 assert.ok(
   publicProfileSettingsCard.includes(
-    'Esta opção é guardada pelo botão no topo das definições.',
+    'Esta opção é guardada automaticamente.',
   ),
 );
 assert.ok(
@@ -782,14 +780,9 @@ assert.ok(
   'Settings input class must remain mobile-safe',
 );
 assert.match(settingsPage, /async function saveAll\(\)/);
-assert.match(settingsPage, /onClick=\{\(\) => void saveAll\(\)\}/);
-assert.match(
-  settingsPage,
-  /fixed inset-x-0 bottom-0 z-40/,
-  'Settings save actions must remain in the persistent bottom action bar.',
-);
-assert.match(settingsPage, /role="status" aria-live="polite"/);
-assert.match(settingsPage, /onClick=\{\(\) => void saveAll\(\)\}/);
+assert.match(settingsPage, /autosaveAttemptRef/);
+assert.match(settingsPage, /saveAllRef\.current\(\)/);
+assert.doesNotMatch(settingsPage, /Save changes|Guardar alterações|fixed inset-x-0 bottom-0 z-40/);
 assert.match(settingsPage, /setLocale\(savedConfig\.default_language\)/);
 assert.match(settingsPage, /canManualMbway/);
 assert.match(settingsPage, /automationAllowed/);
@@ -865,7 +858,7 @@ assert.ok(
   'Settings input class must remain mobile-safe',
 );
 assert.match(settingsPage, /async function saveAll\(\)/);
-assert.match(settingsPage, /onClick=\{\(\) => void saveAll\(\)\}/);
+assert.match(settingsPage, /saveAllRef\.current = saveAll/);
 assert.doesNotMatch(
   settingsPage,
   /<Dialog|activeDialog|closeSettingsDialog|role="progressbar"|completedSetupSteps/,

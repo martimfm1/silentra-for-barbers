@@ -1,11 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CalendarOff,
   Clock3,
   Plus,
-  Save,
   Trash2,
   UserRound,
 } from 'lucide-react';
@@ -162,6 +161,8 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
   const isPt = locale === 'pt';
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const autosaveAttemptRef = useRef<string | null>(null);
+  const autosaveSaveRef = useRef<() => Promise<void>>(async () => {});
   const [barbers, setBarbers] = useState<BarberOption[]>([]);
   const [selectedProfessionalId, setSelectedProfessionalId] = useState('shop');
   const [shopSchedule, setShopSchedule] = useState<WeeklySchedule>(() =>
@@ -283,6 +284,7 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
 
   async function save() {
     if (!dirty || saving) return;
+    const draftAtSave = JSON.stringify(draft);
     const scheduleToSave = cloneSchedule(draft);
     for (const day of WEEKDAY_KEYS) {
       scheduleToSave[day].work_intervals.sort((a, b) =>
@@ -307,7 +309,11 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
         if (result.error) throw result.error;
         setShopSchedule(cloneSchedule(scheduleToSave));
         setInitialShopSchedule(cloneSchedule(scheduleToSave));
-        setDraft(cloneSchedule(scheduleToSave));
+        setDraft((current) =>
+          JSON.stringify(current) === draftAtSave
+            ? cloneSchedule(scheduleToSave)
+            : current,
+        );
         setInitialDraft(cloneSchedule(scheduleToSave));
       } else {
         const result = await professionalService.updateWeeklySchedule(
@@ -322,17 +328,24 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
             : null,
         }));
         if (hasCustomSchedule) {
-          setDraft(cloneSchedule(scheduleToSave));
+          setDraft((current) =>
+            JSON.stringify(current) === draftAtSave
+              ? cloneSchedule(scheduleToSave)
+              : current,
+          );
           setInitialDraft(cloneSchedule(scheduleToSave));
         } else {
-          setDraft(cloneSchedule(shopSchedule));
+          setDraft((current) =>
+            JSON.stringify(current) === draftAtSave
+              ? cloneSchedule(shopSchedule)
+              : current,
+          );
           setInitialDraft(cloneSchedule(shopSchedule));
         }
         setInitialHasCustomSchedule(hasCustomSchedule);
       }
-      toast.success(
-        isPt ? 'Horário guardado com sucesso.' : 'Schedule saved successfully.',
-      );
+      autosaveAttemptRef.current = null;
+      // Autosave is intentionally silent; errors remain visible.
     } catch (error) {
       console.error('[WEEKLY_SCHEDULE_SAVE_FAILED]', error);
       toast.error(
@@ -346,6 +359,26 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
       setSaving(false);
     }
   }
+
+  autosaveSaveRef.current = save;
+
+  const autosaveSnapshot = JSON.stringify({
+    selectedProfessionalId,
+    draft,
+    hasCustomSchedule,
+  });
+
+  useEffect(() => {
+    if (loading || !dirty || saving) return;
+    if (autosaveAttemptRef.current === autosaveSnapshot) return;
+
+    const timeout = window.setTimeout(() => {
+      autosaveAttemptRef.current = autosaveSnapshot;
+      void autosaveSaveRef.current();
+    }, 700);
+
+    return () => window.clearTimeout(timeout);
+  }, [autosaveSnapshot, dirty, loading, saving]);
 
   const activeBarber = barbers.find(
     (item) => item.id === selectedProfessionalId,
@@ -555,27 +588,20 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
         </div>
       )}
 
-      <div className="flex flex-col-reverse gap-2 border-t border-white/[.07] pt-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-[11px] leading-5 text-zinc-400">
+      <div className="border-t border-white/[.07] pt-4">
+        <p className="text-[11px] leading-5 text-zinc-400" role="status" aria-live="polite">
+          {saving
+            ? isPt
+              ? 'A guardar automaticamente…'
+              : 'Saving automatically…'
+            : isPt
+              ? 'As alterações são guardadas automaticamente.'
+              : 'Changes are saved automatically.'}
+          {' '}
           {isPt
             ? 'Uma marcação só é aceite quando cabe num período de trabalho e não coincide com uma pausa.'
             : 'A booking is only accepted when it fits inside a working period and does not overlap a break.'}
         </p>
-        <Button
-          type="button"
-          onClick={save}
-          disabled={!dirty || saving || usingShopSchedule}
-          className="h-11 min-h-11 gap-2 bg-emerald-400 text-zinc-950 hover:bg-emerald-300"
-        >
-          <Save className="size-4" />
-          {saving
-            ? isPt
-              ? 'A guardar…'
-              : 'Saving…'
-            : isPt
-              ? 'Guardar horário'
-              : 'Save schedule'}
-        </Button>
       </div>
     </section>
   );

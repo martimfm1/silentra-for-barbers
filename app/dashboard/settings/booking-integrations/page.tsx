@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Copy,
   Globe2,
@@ -73,6 +73,9 @@ export default function BookingIntegrationsPage() {
   >(null);
   const [draftOrigins, setDraftOrigins] = useState('');
   const [draftLocationIds, setDraftLocationIds] = useState<string[]>([]);
+  const [savingConfiguration, setSavingConfiguration] = useState(false);
+  const autosaveAttemptRef = useRef<string | null>(null);
+  const saveConfigurationRef = useRef<(integration: Integration) => Promise<void>>(async () => {});
   const [testingIntegrationId, setTestingIntegrationId] = useState<
     string | null
   >(null);
@@ -245,6 +248,7 @@ export default function BookingIntegrationsPage() {
   }
 
   async function saveConfiguration(integration: Integration) {
+    if (savingConfiguration) return;
     const origins = draftOrigins
       .split(/[\n,]/)
       .map((value) => value.trim())
@@ -257,6 +261,7 @@ export default function BookingIntegrationsPage() {
       );
       return;
     }
+    setSavingConfiguration(true);
     try {
       const headers = await authHeaders();
       const response = await fetch('/api/enterprise/booking-integrations', {
@@ -276,12 +281,9 @@ export default function BookingIntegrationsPage() {
           item.id === integration.id ? json.integration : item,
         ),
       );
-      setEditingIntegrationId(null);
-      toast.success(
-        isEnglish
-          ? 'Website settings saved.'
-          : 'Configuração do website guardada.',
-      );
+      setDraftOrigins((current) => current === draftOrigins ? origins.join('\n') : current);
+      setDraftLocationIds((current) => JSON.stringify([...current].sort()) === JSON.stringify([...draftLocationIds].sort()) ? draftLocationIds : current);
+      autosaveAttemptRef.current = null;
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -290,8 +292,34 @@ export default function BookingIntegrationsPage() {
             ? 'Could not save settings.'
             : 'Não foi possível guardar a configuração.',
       );
+    } finally {
+      setSavingConfiguration(false);
     }
   }
+
+  saveConfigurationRef.current = saveConfiguration;
+  const editingIntegration = integrations.find((item) => item.id === editingIntegrationId) ?? null;
+  const normalizedDraftOrigins = draftOrigins.split(/[\n,]/).map((value) => value.trim()).filter(Boolean);
+  const configurationSnapshot = JSON.stringify({
+    integrationId: editingIntegrationId,
+    origins: normalizedDraftOrigins,
+    locationIds: [...draftLocationIds].sort(),
+  });
+  const configurationDirty = Boolean(
+    editingIntegration &&
+      (JSON.stringify(normalizedDraftOrigins) !== JSON.stringify(editingIntegration.allowed_origins) ||
+        JSON.stringify([...draftLocationIds].sort()) !== JSON.stringify([...editingIntegration.location_ids].sort())),
+  );
+
+  useEffect(() => {
+    if (!editingIntegration || loading || savingConfiguration || !configurationDirty || !normalizedDraftOrigins.length) return;
+    if (autosaveAttemptRef.current === configurationSnapshot) return;
+    const timeout = window.setTimeout(() => {
+      autosaveAttemptRef.current = configurationSnapshot;
+      void saveConfigurationRef.current(editingIntegration);
+    }, 700);
+    return () => window.clearTimeout(timeout);
+  }, [configurationDirty, configurationSnapshot, editingIntegration, loading, normalizedDraftOrigins.length, savingConfiguration]);
 
   async function toggleActive(integration: Integration) {
     try {
@@ -750,15 +778,11 @@ export default function BookingIntegrationsPage() {
                         ))}
                       </div>
                     </div>
-                    <Button
-                      type="button"
-                      size="sm"
-                      onClick={() => void saveConfiguration(integration)}
-                    >
-                      {isEnglish
-                        ? 'Save website setup'
-                        : 'Guardar configuração'}
-                    </Button>
+                    <p className="text-xs text-zinc-500" role="status" aria-live="polite">
+                      {savingConfiguration
+                        ? isEnglish ? 'Saving setup automatically…' : 'A guardar configuração automaticamente…'
+                        : isEnglish ? 'Setup changes are saved automatically.' : 'A configuração é guardada automaticamente.'}
+                    </p>
                   </div>
                 )}
                 <div className="grid gap-2 rounded-xl border border-white/10 bg-[#191919] p-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">

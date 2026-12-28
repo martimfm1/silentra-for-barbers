@@ -1,12 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
   MapPin,
   RefreshCw,
-  Save,
   Scissors,
   Users,
 } from 'lucide-react';
@@ -64,6 +63,8 @@ export default function LocationBookingAvailabilityPage() {
   const [loadingLocations, setLoadingLocations] = useState(true);
   const [loadingAvailability, setLoadingAvailability] = useState(false);
   const [saving, setSaving] = useState(false);
+  const autosaveAttemptRef = useRef<string | null>(null);
+  const autosaveSaveRef = useRef<() => Promise<void>>(async () => {});
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -215,11 +216,7 @@ export default function LocationBookingAvailabilityPage() {
       const json = await response.json();
       if (!response.ok)
         throw new Error(json.error ?? 'Unable to save availability');
-      toast.success(
-        isEnglish
-          ? 'Location booking availability saved.'
-          : 'Disponibilidade da localização guardada.',
-      );
+      autosaveAttemptRef.current = null;
       await loadAvailability(locationId);
     } catch (error) {
       toast.error(
@@ -233,6 +230,37 @@ export default function LocationBookingAvailabilityPage() {
       setSaving(false);
     }
   }
+
+  const autosaveSnapshot = JSON.stringify({
+    locationId,
+    restrictServices,
+    restrictProfessionals,
+    serviceIds: [...serviceIds].sort(),
+    professionalIds: [...professionalIds].sort(),
+  });
+  const availabilityDirty = Boolean(
+    availability &&
+      availability.location.id === locationId &&
+      (restrictServices !== availability.settings.restrictServices ||
+        restrictProfessionals !== availability.settings.restrictProfessionals ||
+        JSON.stringify([...serviceIds].sort()) !==
+          JSON.stringify([...availability.serviceIds].sort()) ||
+        JSON.stringify([...professionalIds].sort()) !==
+          JSON.stringify([...availability.professionalIds].sort())),
+  );
+
+  autosaveSaveRef.current = save;
+  useEffect(() => {
+    if (!availability || loadingAvailability || saving || !availabilityDirty) return;
+    if (autosaveAttemptRef.current === autosaveSnapshot) return;
+
+    const timeout = window.setTimeout(() => {
+      autosaveAttemptRef.current = autosaveSnapshot;
+      void autosaveSaveRef.current();
+    }, 700);
+
+    return () => window.clearTimeout(timeout);
+  }, [availability, availabilityDirty, autosaveSnapshot, loadingAvailability, saving]);
 
   if (featureLoading || loadingLocations) {
     return (
@@ -324,6 +352,7 @@ export default function LocationBookingAvailabilityPage() {
                 id="booking-location-select"
                 value={locationId}
                 onChange={(event) => setLocationId(event.target.value)}
+                disabled={saving || loadingAvailability}
                 className="min-h-11 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
               >
                 {locations.map((location) => (
@@ -365,6 +394,7 @@ export default function LocationBookingAvailabilityPage() {
                     control={
                       <Switch
                         checked={restrictServices}
+                        disabled={saving}
                         onCheckedChange={(checked) => {
                           setRestrictServices(checked);
                           if (checked && serviceIds.length === 0) {
@@ -438,6 +468,7 @@ export default function LocationBookingAvailabilityPage() {
                     control={
                       <Switch
                         checked={restrictProfessionals}
+                        disabled={saving}
                         onCheckedChange={(checked) => {
                           setRestrictProfessionals(checked);
                           if (checked && professionalIds.length === 0) {
@@ -484,31 +515,17 @@ export default function LocationBookingAvailabilityPage() {
                 </CardContent>
               </Card>
 
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-2 border-t border-white/10 pt-4">
                 <p className="text-xs leading-5 text-zinc-400">
                   {isEnglish
                     ? 'Changes affect new public bookings. Existing appointments remain assigned to their saved location.'
                     : 'As alterações afetam novas marcações públicas. As marcações existentes mantêm a localização guardada.'}
                 </p>
-                <Button
-                  type="button"
-                  onClick={() => void save()}
-                  disabled={saving || loadingAvailability}
-                  className="min-h-11 bg-emerald-500 text-white hover:bg-emerald-400"
-                >
-                  {saving ? (
-                    <RefreshCw className="mr-2 size-4 animate-spin" />
-                  ) : (
-                    <Save className="mr-2 size-4" />
-                  )}
+                <p className="text-xs text-zinc-500" role="status" aria-live="polite">
                   {saving
-                    ? isEnglish
-                      ? 'Saving…'
-                      : 'A guardar…'
-                    : isEnglish
-                      ? 'Save availability'
-                      : 'Guardar disponibilidade'}
-                </Button>
+                    ? isEnglish ? 'Saving automatically…' : 'A guardar automaticamente…'
+                    : isEnglish ? 'Changes are saved automatically.' : 'As alterações são guardadas automaticamente.'}
+                </p>
               </div>
             </>
           )}

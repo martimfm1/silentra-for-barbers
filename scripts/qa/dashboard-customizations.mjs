@@ -114,7 +114,7 @@ assert.match(api, /Mantém pelo menos uma personalização/);
 assert.match(editor, /useDashboardCustomization/);
 assert.match(
   editor,
-  /Changes stay pending until you press Save at the top of Settings/,
+  /Changes are saved automatically\./,
 );
 assert.match(
   settingsPage,

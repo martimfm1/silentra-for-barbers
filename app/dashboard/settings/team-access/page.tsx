@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ShieldCheck,
   Users,
@@ -951,11 +951,29 @@ function AccessEditor({
   const [roleId, setRoleId] = useState(initialRole);
   const [scope, setScope] = useState<'global' | 'locations'>(initialScope);
   const [locationIds, setLocationIds] = useState(initialLocations);
+  const autosaveAttemptRef = useRef<string | null>(null);
+  const onSaveRef = useRef(onSave);
+  onSaveRef.current = onSave;
   useEffect(() => {
     setRoleId(initialRole);
     setScope(initialScope);
     setLocationIds(initialLocations);
+    autosaveAttemptRef.current = null;
   }, [initialRole, initialScope, initialLocations.join('|')]);
+
+  const autosaveSnapshot = JSON.stringify({ roleId, scope, locationIds: [...locationIds].sort() });
+  const dirty = roleId !== initialRole || scope !== initialScope ||
+    JSON.stringify([...locationIds].sort()) !== JSON.stringify([...initialLocations].sort());
+
+  useEffect(() => {
+    if (!dirty || saving || !roleId || (scope === 'locations' && !locationIds.length)) return;
+    if (autosaveAttemptRef.current === autosaveSnapshot) return;
+    const timeout = window.setTimeout(() => {
+      autosaveAttemptRef.current = autosaveSnapshot;
+      void onSaveRef.current(member.id, roleId, scope, locationIds);
+    }, 700);
+    return () => window.clearTimeout(timeout);
+  }, [autosaveSnapshot, dirty, locationIds, member.id, roleId, saving, scope]);
   return (
     <div className="space-y-3 border-t border-white/10 pt-4">
       <div className="grid gap-3 sm:grid-cols-2">
@@ -1014,22 +1032,9 @@ function AccessEditor({
           ))}
         </div>
       )}
-      <div className="flex justify-end">
-        <Button
-          size="sm"
-          onClick={() => void onSave(member.id, roleId, scope, locationIds)}
-          disabled={
-            saving || !roleId || (scope === 'locations' && !locationIds.length)
-          }
-        >
-          {saving ? (
-            <Loader2 className="mr-2 size-4 animate-spin" />
-          ) : (
-            <ShieldCheck className="mr-2 size-4" />
-          )}
-          Guardar acesso
-        </Button>
-      </div>
+      <p className="text-xs text-zinc-500" role="status" aria-live="polite">
+        {saving ? 'A guardar acesso automaticamente…' : 'As alterações de acesso são guardadas automaticamente.'}
+      </p>
     </div>
   );
 }

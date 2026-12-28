@@ -545,8 +545,8 @@ export function PublicProfileSettingsCard({
                   : 'No plano Free, a tua barbearia aparece sempre no diretório. Com o Pro, podes ocultá-la dos resultados.'}
               <span className="mt-1 block text-zinc-400">
                 {english
-                  ? 'This option is saved using the button at the top of Settings.'
-                  : 'Esta opção é guardada pelo botão no topo das definições.'}
+                  ? 'This option is saved automatically.'
+                  : 'Esta opção é guardada automaticamente.'}
               </span>
             </p>
           </div>
@@ -846,7 +846,7 @@ export function PublicProfileSettingsCard({
         )}
         {draftDirty && (
           <span className="text-xs text-amber-300">
-            {english ? 'Unsaved changes' : 'Alterações por guardar'}
+            {english ? 'Changes save automatically' : 'As alterações são guardadas automaticamente'}
           </span>
         )}
       </div>

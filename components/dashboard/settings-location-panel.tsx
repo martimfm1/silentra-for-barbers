@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   MapPin,
   RefreshCw,
-  Save,
   Search,
 } from 'lucide-react';
 import {
@@ -21,7 +20,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Spinner } from '@/components/ui/spinner';
 import { Skeleton } from '@/components/ui/skeleton';
 import { barbershopService } from '@/app/dashboard/_services/barbershop.service';
 import { toast } from 'sonner';
@@ -46,6 +44,8 @@ export function SettingsLocationPanel({
   );
   const [retryKey, setRetryKey] = useState(0);
   const lastSuccessfulBarbershopIdRef = useRef<string | null>(null);
+  const autosaveAttemptRef = useRef<string | null>(null);
+  const autosaveSaveRef = useRef<() => Promise<void>>(async () => {});
   const isCurrentBarbershopLoaded = loadedBarbershopId === barbershopId;
   const hasCurrentBarbershopLoadError =
     loadError !== null && loadErrorBarbershopId === barbershopId;
@@ -59,6 +59,7 @@ export function SettingsLocationPanel({
       setLoading(true);
       setAddress('');
       setSelected(null);
+      autosaveAttemptRef.current = null;
       setLoadedBarbershopId(null);
     }
     setLoadError(null);
@@ -125,8 +126,9 @@ export function SettingsLocationPanel({
         throw new Error(
           data.error || 'Não foi possível atualizar a localização.',
         );
-      setAddress(data.address || address);
-      toast.success('Morada e localização do mapa atualizadas.');
+      setAddress((current) => current === address ? (data.address || address) : current);
+      setSelected((current) => current === selected ? null : current);
+      autosaveAttemptRef.current = null;
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -137,6 +139,29 @@ export function SettingsLocationPanel({
       setSaving(false);
     }
   };
+
+  const autosaveSnapshot = selected
+    ? JSON.stringify({
+        barbershopId,
+        address,
+        latitude: selected.lat,
+        longitude: selected.lng,
+      })
+    : null;
+
+  useEffect(() => {
+    if (loading || saving || !selected || !autosaveSnapshot) return;
+    if (autosaveAttemptRef.current === autosaveSnapshot) return;
+
+    const timeout = window.setTimeout(() => {
+      autosaveAttemptRef.current = autosaveSnapshot;
+      void autosaveSaveRef.current();
+    }, 650);
+
+    return () => window.clearTimeout(timeout);
+  }, [autosaveSnapshot, loading, saving, selected]);
+
+  autosaveSaveRef.current = save;
 
   if (
     loading ||
@@ -243,19 +268,11 @@ export function SettingsLocationPanel({
           </p>
         )}
 
-        <Button
-          type="button"
-          onClick={save}
-          disabled={saving || !selected}
-          className="min-h-11 rounded-xl bg-[#36E6A0] text-[#101010] hover:bg-[#9AF2C7] disabled:opacity-50"
-        >
-          {saving ? (
-            <Spinner className="mr-2 size-4" />
-          ) : (
-            <Save className="mr-2 size-4" />
-          )}
-          {saving ? 'A guardar…' : 'Guardar localização'}
-        </Button>
+        <p className="text-xs text-zinc-400" role="status" aria-live="polite">
+          {saving
+            ? 'A guardar localização automaticamente…'
+            : 'A localização é guardada automaticamente após selecionares uma sugestão.'}
+        </p>
       </CardContent>
     </Card>
   );
