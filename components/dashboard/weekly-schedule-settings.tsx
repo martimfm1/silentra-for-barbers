@@ -331,6 +331,7 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
         }
         setInitialHasCustomSchedule(hasCustomSchedule);
       }
+      autosaveAttemptRef.current = null;
       // Autosave is intentionally silent; errors remain visible.
     } catch (error) {
       console.error('[WEEKLY_SCHEDULE_SAVE_FAILED]', error);
