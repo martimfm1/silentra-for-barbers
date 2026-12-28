@@ -18,10 +18,6 @@ export interface SubscriptionRecord {
   current_period_end: string | null;
   cancel_at_period_end: boolean;
   payment_method: 'MANUAL' | 'STRIPE';
-  /** Manual New Year 2027 campaign entitlement, if applicable. */
-  new_year_2027_campaign_id?: string | null;
-  /** Confirmed paid promotional cycles (0–3). */
-  new_year_2027_promotional_cycles_paid?: number;
   /** New Year 2027 Pro campaign entitlement, when the campaign migration is applied. */
   new_year_2027_campaign_id?: string | null;
   /** Number of promotional monthly payments confirmed for the campaign. */
