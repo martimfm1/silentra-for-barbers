@@ -28,6 +28,7 @@ export function SettingsAutomaticBookingPanel({
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const autosaveAttemptRef = useRef<string | null>(null);
+  const autosaveSaveRef = useRef<() => Promise<void>>(async () => {});
 
   useEffect(() => {
     let active = true;
@@ -95,11 +96,13 @@ export function SettingsAutomaticBookingPanel({
 
     const timeout = window.setTimeout(() => {
       autosaveAttemptRef.current = autosaveSnapshot;
-      void save();
+      void autosaveSaveRef.current();
     }, 650);
 
     return () => window.clearTimeout(timeout);
   }, [autosaveSnapshot, dirty, eligible, loading, planLoading, saving]);
+
+  autosaveSaveRef.current = save;
 
   if (planLoading || loading) {
     return (
