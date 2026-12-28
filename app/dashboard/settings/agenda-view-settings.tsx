@@ -45,10 +45,9 @@ const STORAGE_KEY = 'silentra:agenda-view';
 const CHANGE_EVENT = 'silentra:agenda-view-change';
 
 export function readAgendaViewPreference(): AgendaViewPreference {
-  if (typeof window === 'undefined') return 'lines';
-  return window.localStorage.getItem(STORAGE_KEY) === 'calendar'
-    ? 'calendar'
-    : 'lines';
+  if (typeof window === 'undefined') return 'calendar';
+  const storedView = window.localStorage.getItem(STORAGE_KEY);
+  return storedView === 'lines' ? 'lines' : 'calendar';
 }
 
 export function saveAgendaViewPreference(view: AgendaViewPreference) {
@@ -57,7 +56,7 @@ export function saveAgendaViewPreference(view: AgendaViewPreference) {
 }
 
 export function useAgendaViewPreference() {
-  const [view, setView] = useState<AgendaViewPreference>('lines');
+  const [view, setView] = useState<AgendaViewPreference>('calendar');
 
   useEffect(() => {
     const read = () => setView(readAgendaViewPreference());
