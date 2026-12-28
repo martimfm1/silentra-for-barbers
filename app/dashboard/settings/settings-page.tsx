@@ -192,13 +192,18 @@ export default function SettingsPageOrganized() {
     useState<CalendarDetailMode>('complete');
   const [publicProfileDraft, setPublicProfileDraft] =
     useState<PublicProfileSettingsDraft | null>(null);
+  const publicProfileDraftRef = useRef<PublicProfileSettingsDraft | null>(null);
   const [publicProfileDirty, setPublicProfileDirty] = useState(false);
   const [publicProfileSaveVersion, setPublicProfileSaveVersion] = useState(0);
   const [enterpriseLandingDraft, setEnterpriseLandingDraft] =
     useState<EnterpriseLandingPageConfig | null>(null);
+  const enterpriseLandingDraftRef = useRef<EnterpriseLandingPageConfig | null>(null);
   const [enterpriseLandingDirty, setEnterpriseLandingDirty] = useState(false);
   const [enterpriseLandingSaveVersion, setEnterpriseLandingSaveVersion] =
     useState(0);
+  publicProfileDraftRef.current = publicProfileDraft;
+  enterpriseLandingDraftRef.current = enterpriseLandingDraft;
+
   const { hasFeature, loading: planLoading, plan } = useFeatureAccess();
   const canDirectory = hasFeature('directory_visibility');
   const canManualMbway = hasFeature('manual_mbway_prepayment');
@@ -636,37 +641,57 @@ export default function SettingsPageOrganized() {
 
       if (pendingAvatar) {
         setAvatarTick(Date.now());
-        setPendingAvatar(null);
-        setAvatarDraftUrl(null);
+        setPendingAvatar((current) => current === pendingAvatar ? null : current);
+        setAvatarDraftUrl((current) => current === avatarDraftUrl ? null : current);
       }
       if (pendingBanner) {
         setBannerTick(Date.now());
-        setPendingBanner(null);
-        setBannerDraftUrl(null);
+        setPendingBanner((current) => current === pendingBanner ? null : current);
+        setBannerDraftUrl((current) => current === bannerDraftUrl ? null : current);
       }
 
-      setConfig(savedConfig);
+      setConfig((current) =>
+        JSON.stringify(current) === JSON.stringify(config) ? savedConfig : current,
+      );
       setInitial(savedConfig);
       setLocale(savedConfig.default_language);
-      setSuggestion(null);
+      setSuggestion((current) =>
+        JSON.stringify(current) === JSON.stringify(suggestion) ? null : current,
+      );
       setInitialAgendaView(agendaView);
       setInitialCalendarDetailMode(calendarDetailMode);
 
       if (savedCustomization) {
-        setDashboardConfig(savedCustomization.config);
+        setDashboardConfig((current) =>
+          JSON.stringify(current) === JSON.stringify(dashboardConfig)
+            ? savedCustomization!.config
+            : current,
+        );
         setInitialDashboardConfig(savedCustomization.config);
-        setCustomizationName(savedCustomization.name);
+        setCustomizationName((current) =>
+          current === customizationName ? savedCustomization!.name : current,
+        );
         setInitialCustomizationName(savedCustomization.name);
-        setSelectedPresetId(savedCustomization.id);
+        setSelectedPresetId((current) =>
+          current === selectedPresetId ? savedCustomization!.id : current,
+        );
         setInitialSelectedPresetId(savedCustomization.id);
-        setIsNewDashboardPreset(false);
+        if (isNewDashboardPreset) setIsNewDashboardPreset(false);
       }
 
-      if (publicProfileDirty && publicProfileDraft) {
+      if (
+        publicProfileDirty &&
+        publicProfileDraft &&
+        JSON.stringify(publicProfileDraftRef.current) === JSON.stringify(publicProfileDraft)
+      ) {
         setPublicProfileDirty(false);
         setPublicProfileSaveVersion((version) => version + 1);
       }
-      if (enterpriseLandingDirty && enterpriseLandingDraft) {
+      if (
+        enterpriseLandingDirty &&
+        enterpriseLandingDraft &&
+        JSON.stringify(enterpriseLandingDraftRef.current) === JSON.stringify(enterpriseLandingDraft)
+      ) {
         setEnterpriseLandingDirty(false);
         setEnterpriseLandingSaveVersion((version) => version + 1);
       }
