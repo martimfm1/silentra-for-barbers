@@ -291,12 +291,17 @@ async function POST__unobserved(request: Request) {
         }, 404);
       }
 
+      // New owners do not receive a pre-shared password. After accepting the
+      // Supabase invite, establish their session and send them straight to the
+      // password setup screen instead of the generic email-confirmed page.
+      const inviteRedirect = new URL(getAuthCallbackUrl(request));
+      inviteRedirect.searchParams.set('next', '/reset-password');
       const { data: invite, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
         data: {
           name_complete: ownerName,
           num_phone: phone || '',
         },
-        redirectTo: getAuthCallbackUrl(request),
+        redirectTo: inviteRedirect.toString(),
       });
       if (inviteError || !invite.user) {
         const message = inviteError?.message ?? 'Não foi possível criar a conta.';
