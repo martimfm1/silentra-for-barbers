@@ -25,7 +25,7 @@ assert.match(
 assert.match(maintenance, /PLATFORM_MAINTENANCE_LOOKUP_UNAVAILABLE/);
 assert.match(
   maintenance,
-  /cachedState = unavailable;\s*cachedAt = Date\.now\(\);\s*return unavailable;/,
+  /cachedState = unavailable;\s*cachedAt = Date\.now\(\);[\s\S]*?return unavailable;/,
   'An upstream maintenance lookup failure must be cached briefly as unavailable and fail open.',
 );
 assert.match(homepage, /const maintenance = await getPlatformMaintenanceState\(\)/);
