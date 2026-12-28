@@ -759,22 +759,22 @@ const pgNetSchemaHardening = await read(
 );
 assert.match(
   pgNetSchemaHardening,
-  /LOCK TABLE net\\.http_request_queue, net\\._http_response IN ACCESS EXCLUSIVE MODE/i,
+  /LOCK TABLE net\.http_request_queue, net\._http_response IN ACCESS EXCLUSIVE MODE/i,
   'pg_net must be quiesced while its schema is recreated.',
 );
 assert.match(
   pgNetSchemaHardening,
-  /IF EXISTS \\(SELECT 1 FROM net\\.http_request_queue\\)[\\s\\S]*refusing to recreate/i,
+  /IF EXISTS \(SELECT 1 FROM net\.http_request_queue\)[\s\S]*refusing to recreate/i,
   'The pg_net migration must refuse to discard pending requests.',
 );
 assert.match(
   pgNetSchemaHardening,
-  /CREATE TEMP TABLE pg_net_http_response_backup[\\s\\S]*to_jsonb\\(response_row\\)/i,
+  /CREATE TEMP TABLE pg_net_http_response_backup[\s\S]*to_jsonb\(response_row\)/i,
   'Existing pg_net diagnostic responses must be preserved during the schema move.',
 );
 assert.match(
   pgNetSchemaHardening,
-  /DROP EXTENSION pg_net;[\\s\\S]*CREATE EXTENSION pg_net WITH SCHEMA extensions/i,
+  /DROP EXTENSION pg_net;[\s\S]*CREATE EXTENSION pg_net WITH SCHEMA extensions/i,
   'pg_net must be reinstalled in the dedicated extensions schema.',
 );
 
