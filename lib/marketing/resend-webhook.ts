@@ -2,8 +2,43 @@ import { NextRequest, NextResponse } from 'next/server';
 import { applyProviderDeliveryEvent } from '@/lib/marketing/delivery';
 import { constantTimeSecretMatch } from '@/lib/security/secret-comparison';
 
-const MAX_BODY_BYTES = 64 * 1024;
+const maxBodyBytes = 64 * 1024;
 const MAX_CLOCK_SKEW_SECONDS = 5 * 60;
+
+async function readBoundedBody(request: NextRequest): Promise<string | null> {
+  const reader = request.body?.getReader();
+  if (!reader) return '';
+
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBodyBytes) {
+        await reader.cancel();
+        return null;
+      }
+
+      chunks.push(value);
+    }
+  } catch {
+    return null;
+  }
+
+  const body = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  return new TextDecoder().decode(body);
+}
 
 function decodeBase64(value: string) {
   const binary = atob(value);
@@ -84,12 +119,12 @@ export async function handleResendWebhook(request: NextRequest) {
   }
 
   const contentLength = Number(request.headers.get('content-length') ?? 0);
-  if (contentLength > MAX_BODY_BYTES) {
+  if (contentLength > maxBodyBytes) {
     return NextResponse.json({ ok: false, error: 'Payload too large' }, { status: 413 });
   }
 
-  const rawBody = await request.text();
-  if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
+  const rawBody = await readBoundedBody(request);
+  if (rawBody === null) {
     return NextResponse.json({ ok: false, error: 'Payload too large' }, { status: 413 });
   }
   if (!(await verifySignature(request, rawBody))) {
