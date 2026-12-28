@@ -534,7 +534,7 @@ export class ManualPaymentService {
             userId: row.user_id,
           },
           {
-            subject: 'O teu mês grátis do Barbers Pro começou — Silentra',
+            subject: 'Os teus 14 dias de Pro começaram — Silentra',
             body: template.text,
             html: template.html,
             templateId: template.templateId,
