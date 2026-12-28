@@ -100,7 +100,7 @@ export function MobileNavigationSettings({
             {isEnglish ? 'Order' : 'Ordem'}
           </span>
         </div>
-        <ol className="grid min-w-0 grid-cols-1 gap-2 xl:grid-cols-2">
+        <ol className="grid w-full min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
           {selectedOptions.map((item, index) => (
             <li
               key={item.href}
@@ -183,7 +183,7 @@ export function MobileNavigationSettings({
                   return (
                     <label
                       key={item.href}
-                      className={`flex min-h-14 w-full min-w-0 items-center gap-2.5 rounded-xl border px-3 py-3 transition-colors sm:gap-3 ${checked ? 'border-emerald-400/25 bg-emerald-400/[.06]' : 'border-white/[.07] bg-white/[.018]'} ${disabled || limitReached || lastSelected ? 'cursor-not-allowed opacity-55' : 'cursor-pointer hover:border-white/15 hover:bg-white/[.04]'}`}
+                      className={`!flex !w-full !min-w-0 !flex-row items-center gap-2.5 rounded-xl border px-3 py-3 transition-colors sm:gap-3 ${checked ? 'border-emerald-400/25 bg-emerald-400/[.06]' : 'border-white/[.07] bg-white/[.018]'} ${disabled || limitReached || lastSelected ? 'cursor-not-allowed opacity-55' : 'cursor-pointer hover:border-white/15 hover:bg-white/[.04]'}`}
                     >
                       <input
                         type="checkbox"
@@ -192,9 +192,9 @@ export function MobileNavigationSettings({
                           toggleItem(item.href, event.currentTarget.checked)
                         }
                         disabled={disabled || limitReached || lastSelected}
-                        className="size-5 shrink-0 accent-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+                        className="!inline-block !h-5 !w-5 !min-w-5 !max-w-5 !shrink-0 !p-0 !m-0 !align-middle accent-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
                       />
-                      <span className="min-w-0 flex-1 text-xs font-medium leading-5 text-zinc-200">
+                      <span className="!block !w-auto !min-w-0 !flex-1 !whitespace-normal text-left text-xs font-medium leading-5 text-zinc-200 [writing-mode:horizontal-tb] [overflow-wrap:normal]">
                         {isEnglish ? item.labelEn : item.labelPt}
                       </span>
                       {checked ? (
