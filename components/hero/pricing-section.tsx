@@ -410,13 +410,6 @@ export function PricingSection({
             description={displayDescription('pro', descriptions.pro)}
             features={featureList('pro')}
             popular
-            trialDays={
-              paymentMode === 'STRIPE' &&
-              billingInterval === 'month' &&
-              !campaignPriceActive
-                ? 30
-                : undefined
-            }
           />
           <PricingCard
             destination={destination}
