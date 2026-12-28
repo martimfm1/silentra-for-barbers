@@ -37,6 +37,8 @@ export interface PricingCardProps {
   trialDays?: number;
   destination?: PricingDestination;
   billingInterval?: 'month' | 'year';
+  originalPrice?: string;
+  priceNote?: string;
 }
 
 const PLAN_RANK: Record<PlanTier, number> = { free: 0, pro: 1, enterprise: 2 };
@@ -56,6 +58,8 @@ export function PricingCard({
   trialDays,
   destination = 'checkout',
   billingInterval = 'month',
+  originalPrice,
+  priceNote,
 }: PricingCardProps) {
   const router = useRouter();
   const { locale } = useLanguage();
@@ -359,7 +363,12 @@ export function PricingCard({
             )}
           </div>
 
-          <div className="mt-6 flex items-baseline gap-1">
+          {originalPrice ? (
+            <p className="mt-5 text-xs text-zinc-500 line-through">
+              {originalPrice}
+            </p>
+          ) : null}
+          <div className={`flex items-baseline gap-1 ${originalPrice ? 'mt-1' : 'mt-6'}`}>
             <span className="text-4xl font-semibold tracking-tight text-zinc-50">
               {price}
             </span>
@@ -375,6 +384,11 @@ export function PricingCard({
               </span>
             )}
           </div>
+          {tier === 'pro' && priceNote ? (
+            <p className="mt-2 text-xs font-medium text-emerald-300/90">
+              {priceNote}
+            </p>
+          ) : null}
           {tier === 'pro' && trialDays ? (
             <p className="mt-2 text-xs font-semibold text-emerald-300/90">
               {english

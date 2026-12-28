@@ -15,12 +15,19 @@ import {
   type PricingDestination,
 } from '@/components/billing/PricingCard';
 import { useLanguage } from '@/context/LanguageContext';
+import { NEW_YEAR_2027_PRO_CAMPAIGN } from '@/lib/billing/new-year-2027-campaign';
 
 type BillingPrice = {
   plan: 'pro' | 'enterprise' | null;
   interval: 'month' | 'year' | null;
   unitAmount?: number;
   currency?: string;
+};
+type CampaignPrice = {
+  active: boolean;
+  promotionalPrice: number;
+  regularPrice: number;
+  promotionalCycles: number;
 };
 type PublicPlanOffer = {
   id: string;
@@ -120,6 +127,7 @@ export function PricingSection({
   const [prices, setPrices] = useState<BillingPrice[]>([]);
   const [catalogOffers, setCatalogOffers] = useState<PublicPlanOffer[]>([]);
   const [paymentMode, setPaymentMode] = useState<'MANUAL' | 'STRIPE'>('MANUAL');
+  const [campaign, setCampaign] = useState<CampaignPrice | null>(null);
   const [billingInterval, setBillingInterval] = useState<'month' | 'year'>(
     'month',
   );
@@ -144,6 +152,7 @@ export function PricingSection({
         const body = (await response.json().catch(() => ({}))) as {
           data?: BillingPrice[];
           mode?: 'MANUAL' | 'STRIPE';
+          campaign?: CampaignPrice;
         };
         const catalogBody = (await catalogResponse.json().catch(() => ({}))) as {
           offers?: PublicPlanOffer[];
@@ -154,6 +163,7 @@ export function PricingSection({
         if (!cancelled) {
           setPrices(body.data);
           setPaymentMode(body.mode === 'STRIPE' ? 'STRIPE' : 'MANUAL');
+          setCampaign(body.campaign ?? null);
           setCatalogOffers(catalogResponse.ok && Array.isArray(catalogBody.offers) ? catalogBody.offers : []);
         }
       } catch (error) {
@@ -174,7 +184,22 @@ export function PricingSection({
     };
   }, [retryKey]);
 
+  const campaignPriceActive =
+    paymentMode === 'MANUAL' &&
+    billingInterval === 'month' &&
+    campaign?.active === true;
+  const formatMoney = (amount: number) =>
+    new Intl.NumberFormat(english ? 'en-GB' : 'pt-PT', {
+      style: 'currency',
+      currency: 'EUR',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(amount / 100);
   const formatPrice = () => {
+    if (campaignPriceActive && campaign) {
+      return formatMoney(campaign.promotionalPrice);
+    }
+
     const amount = prices.find(
       (price) => price.plan === 'pro' && price.interval === billingInterval,
     )?.unitAmount;
@@ -183,12 +208,7 @@ export function PricingSection({
       return english ? '€9.90' : '9,90 €';
     }
 
-    return new Intl.NumberFormat(english ? 'en-GB' : 'pt-PT', {
-      style: 'currency',
-      currency: 'EUR',
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(amount / 100);
+    return formatMoney(amount);
   };
 
   const annualAvailable = prices.some(
@@ -285,6 +305,25 @@ export function PricingSection({
         </div>
       ) : null}
 
+      {campaignPriceActive ? (
+        <div className="rounded-3xl border border-emerald-400/20 bg-emerald-400/[0.045] p-5 sm:p-7">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-300">
+            {english ? 'New Year 2027 · Limited offer' : 'Ano Novo 2027 · Oferta limitada'}
+          </p>
+          <h3 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+            {english ? NEW_YEAR_2027_PRO_CAMPAIGN.headline.en : NEW_YEAR_2027_PRO_CAMPAIGN.headline.pt}
+          </h3>
+          <p className="mt-2 text-sm text-zinc-300">
+            {english ? NEW_YEAR_2027_PRO_CAMPAIGN.supportingCopy.en : NEW_YEAR_2027_PRO_CAMPAIGN.supportingCopy.pt}
+          </p>
+          <p className="mt-3 text-xs leading-5 text-zinc-400">
+            {english
+              ? 'Join from 1 to 15 January 2027. Save €16.20 across the first three paid months. Renewals are confirmed manually.'
+              : 'Adere de 1 a 15 de janeiro de 2027. Poupa 16,20 € nos primeiros três meses pagos. As renovações são confirmadas manualmente.'}
+          </p>
+        </div>
+      ) : null}
+
       {loadingPrices ? (
         <div className="grid gap-4 lg:grid-cols-3">
           {[0, 1, 2].map((item) => (
@@ -337,11 +376,25 @@ export function PricingSection({
             tier="pro"
             title={displayName('pro', 'Barbers Pro')}
             price={formatPrice()}
+            originalPrice={
+              campaignPriceActive && campaign
+                ? formatMoney(campaign.regularPrice)
+                : undefined
+            }
+            priceNote={
+              campaignPriceActive && campaign
+                ? english
+                  ? `For eligible new subscriptions (1–15 January 2027): first ${campaign.promotionalCycles} months at the promotional price, then ${formatMoney(campaign.regularPrice)}/month. Each renewal is confirmed manually.`
+                  : `Para novas subscrições elegíveis (1–15 de janeiro de 2027): ${campaign.promotionalCycles} primeiros meses ao preço promocional; depois ${formatMoney(campaign.regularPrice)}/mês. Cada renovação é confirmada manualmente.`
+                : undefined
+            }
             description={displayDescription('pro', descriptions.pro)}
             features={featureList('pro')}
             popular
             trialDays={
-              paymentMode === 'STRIPE' && billingInterval === 'month'
+              paymentMode === 'STRIPE' &&
+              billingInterval === 'month' &&
+              !campaignPriceActive
                 ? 30
                 : undefined
             }

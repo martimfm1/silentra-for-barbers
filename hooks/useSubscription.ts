@@ -19,6 +19,8 @@ export interface SubscriptionData {
     | 'paused';
   cancel_at_period_end: boolean;
   payment_method: 'MANUAL' | 'STRIPE';
+  new_year_2027_campaign_id?: string | null;
+  new_year_2027_promotional_cycles_paid?: number;
   current_period_start?: string | null;
   current_period_end: string | null;
   plan: 'free' | 'pro' | 'enterprise';
@@ -39,6 +41,8 @@ export interface ManualSubscriptionRequest {
     | 'CANCELLED';
   price: number;
   currency: string;
+  campaignId: string | null;
+  campaignCycle: number | null;
   paymentLink: string | null;
   paymentSentAt: string | null;
   createdAt: string;
@@ -131,6 +135,8 @@ async function fetchSubscription(): Promise<SubscriptionQueryResult> {
           status: json.manualRequest.status,
           price: Number(json.manualRequest.price),
           currency: json.manualRequest.currency ?? 'EUR',
+          campaignId: json.manualRequest.campaign_id ?? null,
+          campaignCycle: json.manualRequest.campaign_cycle == null ? null : Number(json.manualRequest.campaign_cycle),
           paymentLink: json.manualRequest.payment_link ?? null,
           paymentSentAt: json.manualRequest.payment_sent_at ?? null,
           createdAt: json.manualRequest.created_at,

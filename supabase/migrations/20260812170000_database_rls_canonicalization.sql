@@ -23,13 +23,13 @@ revoke all on function public.current_barbershop_id() from public;
 grant execute on function public.current_barbershop_id() to authenticated;
 
 create or replace function public.get_my_barbershop_id()
-returns uuid
+returns text
 language sql
 stable
 security definer
 set search_path = public
 as $$
-  select public.current_barbershop_id();
+  select public.current_barbershop_id()::text;
 $$;
 
 revoke all on function public.get_my_barbershop_id() from public;

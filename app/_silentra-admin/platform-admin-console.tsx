@@ -222,6 +222,10 @@ type ManualRequest = {
     | 'CANCELLED';
   payment_method: 'MANUAL';
   price: number;
+  original_price?: number;
+  discount_amount?: number;
+  campaign_id?: string | null;
+  campaign_cycle?: number | null;
   currency: string;
   payment_link: string | null;
   payment_sent_at: string | null;
@@ -1767,6 +1771,11 @@ export default function PlatformAdminConsole() {
                               </span>
                               <span>·</span>
                               <span>{formatDate(request.created_at)}</span>
+                              {request.campaign_id === 'new-year-2027-pro' && request.campaign_cycle ? (
+                                <span className="rounded-full border border-emerald-400/20 bg-emerald-400/[0.06] px-2 py-0.5 font-semibold text-emerald-200">
+                                  Ano Novo · ciclo {request.campaign_cycle}/3
+                                </span>
+                              ) : null}
                             </div>
                           </button>
                         ))}
@@ -1913,6 +1922,14 @@ export default function PlatformAdminConsole() {
                           </div>
                         </div>
 
+                        {selectedRequest.campaign_id === 'new-year-2027-pro' && selectedRequest.campaign_cycle ? (
+                          <div className="rounded-xl border border-emerald-400/15 bg-emerald-400/[0.04] p-4">
+                            <p className="text-xs font-semibold text-emerald-200">Campanha Ano Novo 2027</p>
+                            <p className="mt-1 text-xs leading-5 text-zinc-300">
+                              Ciclo promocional {selectedRequest.campaign_cycle} de 3 · preço normal após a campanha: 9,90 €/mês.
+                            </p>
+                          </div>
+                        ) : null}
                         <div className="grid grid-cols-2 gap-2">
                           <div className="rounded-xl border border-white/8 bg-[#101010] p-3">
                             <p className="text-[10px] uppercase tracking-wide text-zinc-400">

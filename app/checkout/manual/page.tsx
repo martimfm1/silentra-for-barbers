@@ -2,11 +2,13 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { verifyCheckoutIntent } from '@/lib/stripe/checkout-intent';
 import { PaymentModeService } from '@/services/billing/payment-mode.service';
 import { ManualCheckout } from '@/components/billing/manual-checkout';
 import { getManualPrice } from '@/lib/billing/manual-pricing';
 import { quoteManualPrice } from '@/lib/billing/manual-promotions';
+import { ManualPaymentService } from '@/services/billing/manual-payment.service';
 
 export const dynamic = 'force-dynamic';
 
@@ -64,7 +66,23 @@ export default async function ManualCheckoutPage({
 
   const configuredPrice = getManualPrice(intent.plan, intent.interval);
   if (!configuredPrice) redirect('/plans?error=price_unavailable');
-  const initialPricing = quoteManualPrice(intent.plan, intent.interval);
+  const { data: profile } = await createAdminClient()
+    .from('users')
+    .select('barbershop_id')
+    .eq('id', user.id)
+    .maybeSingle();
+  const campaignPricing =
+    intent.plan === 'pro' &&
+    intent.interval === 'month' &&
+    profile?.barbershop_id
+      ? await ManualPaymentService.getNewYear2027CampaignOffer(
+          user.id,
+          profile.barbershop_id,
+        )
+      : null;
+  const campaignOffer = Boolean(campaignPricing);
+  const initialPricing =
+    campaignPricing ?? quoteManualPrice(intent.plan, intent.interval);
 
   return (
     <>
@@ -95,6 +113,7 @@ export default async function ManualCheckoutPage({
         plan={intent.plan}
         interval={intent.interval}
         initialPricing={initialPricing}
+        campaignOffer={campaignOffer}
       />
     </>
   );

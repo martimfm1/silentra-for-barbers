@@ -10,6 +10,8 @@ export type BillingEmailContext = {
   originalPrice?: number | null;
   discountAmount?: number | null;
   promotionCode?: string | null;
+  campaignId?: string | null;
+  campaignCycle?: number | null;
   currency?: string;
   requestId?: string | null;
   requestType?: 'NEW' | 'RENEWAL' | 'CHANGE' | null;
@@ -255,6 +257,15 @@ export function adminPaymentRequestEmail(context: BillingEmailContext) {
           ],
         ]
       : [];
+  const campaignDetails: Array<[string, string]> =
+    context.campaignId === 'new-year-2027-pro' && context.campaignCycle
+      ? [
+          [
+            'Campanha Ano Novo 2027',
+            `Ciclo ${context.campaignCycle} de 3 · depois 9,90 €/mês`,
+          ],
+        ]
+      : [];
   const content = details([
     ['Cliente', name],
     ['Email', context.customerEmail || '—'],
@@ -270,6 +281,7 @@ export function adminPaymentRequestEmail(context: BillingEmailContext) {
     ['Plano', planLabel(context.plan)],
     ['Período', intervalLabel(context.billingInterval)],
     ...promotionDetails,
+    ...campaignDetails,
     ['Total a cobrar', money(context.price, context.currency)],
     ['Referência', reference(context.requestId)],
     ['Criado em', dateTime(context.createdAt)],
@@ -313,6 +325,15 @@ export function customerPaymentLinkEmail(context: BillingEmailContext) {
           ],
         ]
       : [];
+  const campaignDetails: Array<[string, string]> =
+    context.campaignId === 'new-year-2027-pro' && context.campaignCycle
+      ? [
+          [
+            'Campanha Ano Novo 2027',
+            `Ciclo ${context.campaignCycle} de 3 · depois 9,90 €/mês`,
+          ],
+        ]
+      : [];
 
   const content =
     details([
@@ -322,6 +343,7 @@ export function customerPaymentLinkEmail(context: BillingEmailContext) {
       ['Plano', planLabel(context.plan)],
       ['Período', intervalLabel(context.billingInterval)],
       ...promotionDetails,
+      ...campaignDetails,
       ['Total a pagar', money(context.price, context.currency)],
       ['Referência', requestRef],
     ]) +
@@ -359,6 +381,12 @@ export function customerSubscriptionActivatedEmail(
   const content = details([
     ...(isRenewal
       ? [['Tipo', 'Renovação antecipada'] as [string, string]]
+      : []),
+    ...(context.campaignId === 'new-year-2027-pro' && context.campaignCycle
+      ? [[
+          'Campanha Ano Novo 2027',
+          `Ciclo ${context.campaignCycle} de 3 · depois 9,90 €/mês`,
+        ] as [string, string]]
       : []),
     ['Plano', planLabel(context.plan)],
     ['Período', intervalLabel(context.billingInterval)],

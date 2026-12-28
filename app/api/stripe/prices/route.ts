@@ -3,6 +3,10 @@ import { NextResponse } from 'next/server';
 import { StripePriceService } from '@/services/billing/stripe-price.service';
 import { getManualPrices } from '@/lib/billing/manual-pricing';
 import { PaymentModeService } from '@/services/billing/payment-mode.service';
+import {
+  isNewYear2027CampaignActive,
+  NEW_YEAR_2027_PRO_CAMPAIGN,
+} from '@/lib/billing/new-year-2027-campaign';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -11,10 +15,29 @@ async function GET__unobserved() {
   try {
     const paymentMode = await PaymentModeService.getPaymentMode();
     if (paymentMode === 'MANUAL') {
+      const manualPrices = getManualPrices();
+      const campaignActive =
+        isNewYear2027CampaignActive() &&
+        manualPrices.some(
+          (price) =>
+            price.plan === 'pro' &&
+            price.interval === 'month' &&
+            price.unitAmount === NEW_YEAR_2027_PRO_CAMPAIGN.regularMonthlyPrice,
+        );
       return NextResponse.json(
         {
           mode: paymentMode,
-          data: getManualPrices().map((price) => ({
+          campaign: {
+            active: campaignActive,
+            promotionalPrice: Math.round(
+              NEW_YEAR_2027_PRO_CAMPAIGN.promotionalMonthlyPrice * 100,
+            ),
+            regularPrice: Math.round(
+              NEW_YEAR_2027_PRO_CAMPAIGN.regularMonthlyPrice * 100,
+            ),
+            promotionalCycles: NEW_YEAR_2027_PRO_CAMPAIGN.promotionalCycles,
+          },
+          data: manualPrices.map((price) => ({
             plan: price.plan,
             interval: price.interval,
             unitAmount: Math.round(price.unitAmount * 100),
@@ -24,8 +47,8 @@ async function GET__unobserved() {
         {
           status: 200,
           headers: {
-            'Cache-Control':
-              'public, max-age=0, s-maxage=60, stale-while-revalidate=120',
+            // Campaign eligibility is time-bound; do not serve stale offer state.
+            'Cache-Control': 'no-store',
           },
         },
       );
@@ -33,13 +56,23 @@ async function GET__unobserved() {
 
     const prices = await StripePriceService.getAvailablePrices();
     return NextResponse.json(
-      { mode: paymentMode, data: prices },
+      {
+        mode: paymentMode,
+        campaign: {
+          active: false,
+          promotionalPrice: Math.round(
+            NEW_YEAR_2027_PRO_CAMPAIGN.promotionalMonthlyPrice * 100,
+          ),
+          regularPrice: Math.round(
+            NEW_YEAR_2027_PRO_CAMPAIGN.regularMonthlyPrice * 100,
+          ),
+          promotionalCycles: NEW_YEAR_2027_PRO_CAMPAIGN.promotionalCycles,
+        },
+        data: prices,
+      },
       {
         status: 200,
-        headers: {
-          'Cache-Control':
-            'public, max-age=0, s-maxage=60, stale-while-revalidate=120',
-        },
+        headers: { 'Cache-Control': 'no-store' },
       },
     );
   } catch (error) {

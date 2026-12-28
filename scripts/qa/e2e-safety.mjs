@@ -190,12 +190,12 @@ assert.match(
 );
 assert.match(
   workflow,
-  /port = 56432/,
+  /port = 56433/,
   'E2E must use an isolated local database port.',
 );
 assert.match(
   workflow,
-  /shadow_port = 56430/,
+  /shadow_port = 56431/,
   'E2E must use an isolated shadow database port.',
 );
 assert.ok(

@@ -399,7 +399,7 @@ assert.match(
 
 assert.match(
   rlsPolicyPerformance,
-  /create policy "Permitir update de serviços da barbearia"[\s\S]*using \(\(select public\.get_my_barbershop_id\(\)\)\s*=/i,
+  /create policy "Permitir update de serviços da barbearia"[\s\S]*using \(\(select public\.get_my_barbershop_id\(\)\)\s*(?:::uuid)?\s*=/i,
   'Service write policies must cache the tenant helper per statement.',
 );
 assert.doesNotMatch(

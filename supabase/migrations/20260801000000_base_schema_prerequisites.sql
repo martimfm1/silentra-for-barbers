@@ -68,13 +68,13 @@ begin
   ) then
     execute $function$
       create function public.get_my_barbershop_id()
-      returns uuid
+      returns text
       language sql
       stable
       security definer
       set search_path = public
       as $body$
-        select u.barbershop_id from public.users u where u.id = auth.uid() limit 1;
+        select u.barbershop_id::text from public.users u where u.id = auth.uid() limit 1;
       $body$
     $function$;
     revoke all on function public.get_my_barbershop_id() from public;
