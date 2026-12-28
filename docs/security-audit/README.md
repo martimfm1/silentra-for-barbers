@@ -60,7 +60,7 @@ A auditoria foi repetida contra a main atual e a produção. HEAD atual de main:
 
 A ligação Supabase voltou a estar operacional. Produção está ACTIVE_HEALTHY, PostgreSQL 17.12.0.002. Revalidaram-se grants/policies, extensão pg_net, inventário de migrations, advisors, buckets Storage e logs Vercel. F-004 passou a RESOLVIDO. F-001 e F-003 mantêm-se. F-002 foi reclassificado após documentação oficial atualizada da Supabase: os grants são defaults geridos pela plataforma e não se deve insistir em REVOKE pelo role postgres; a exposição real de net continua por verificar. Novo F-007 regista timeouts no proxy de manutenção. Nenhuma alteração de código ou produção foi executada; só esta documentação foi atualizada.
 
-### Nota de follow-up — 2026-12-28 10:xx UTC
+### Nota de follow-up — 2026-12-28 10:12 UTC
 
 A inspeção do código atual esclareceu o F-007: `proxy.ts` captura a falha de `getPlatformMaintenanceState()` e continua o fluxo normal, mas `app/page.tsx` volta a chamar a mesma função na renderização da homepage sem tratamento local de erro. Se a consulta falhar antes de existir cache válido, a homepage pode falhar apesar do fallback do proxy. Os logs 521/522 confirmam falhas upstream; não confirmam diretamente que a homepage tenha devolvido 5xx. F-007 mantém-se EM INVESTIGAÇÃO, severidade Média.
 
