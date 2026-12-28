@@ -567,6 +567,16 @@ export function BillingHub() {
             ) : null}
           </div>
           <div className="mt-5">
+            {manualRequest?.campaignId === 'new-year-2027-pro' && manualRequest.campaignCycle ? (
+              <div className="mb-3 rounded-2xl border border-emerald-400/15 bg-emerald-400/[0.04] p-4">
+                <p className="text-xs font-semibold text-emerald-200">
+                  {locale === 'en' ? 'New Year 2027 campaign' : 'Campanha Ano Novo 2027'} · {locale === 'en' ? `promotional cycle ${manualRequest.campaignCycle} of 3` : `ciclo promocional ${manualRequest.campaignCycle} de 3`}
+                </p>
+                <p className="mt-1 text-xs leading-5 text-zinc-300">
+                  {locale === 'en' ? '€4.50/month for this payment. The regular price is €9.90/month after the third confirmed payment.' : '4,50 €/mês neste pagamento. O preço normal passa a 9,90 €/mês depois do terceiro pagamento confirmado.'}
+                </p>
+              </div>
+            ) : null}
             {manualRequest?.status === 'PENDING' ? (
               <div className="rounded-2xl border border-amber-400/15 bg-amber-400/[0.04] p-4 text-sm leading-6 text-amber-100/80">
                 {t('billingHub.requestReceived')}
