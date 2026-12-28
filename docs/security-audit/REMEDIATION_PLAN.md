@@ -189,3 +189,11 @@ Head após correção TS dos testes: dfeba07113c300ff851536f1fcbee41b3a142941.
 - F-011: mascarar a chave aleatória RATE_LIMIT_SECRET do E2E antes da exportação a GITHUB_ENV. O patch já está no SHA ffcd57c626eacec6cf5edc6985ccbbfe85f88012; CI #7952/E2E #2996 devem confirmar a máscara no log.
 - PR #734 continua draft, sem merge ou deploy de produção.
 - F-001/F-007/F-008 mantêm-se EM CORREÇÃO; aprovação dos testes em ambiente descartável não substitui aplicação autorizada e validação runtime em produção.
+
+
+### Estado de validação do commit mais recente — 2026-12-28 ~15:03 UTC
+
+- CodeQL e análise Actions/JS-TS do SHA `ffcd57c626eacec6cf5edc6985ccbbfe85f88012` passaram.
+- CI #7952: lint passou; build ainda em curso.
+- E2E #2996: migrations e pgTAP passaram; build local ainda em curso. Depois deverão correr os browser/E2E. Confirmar no log a máscara de `RATE_LIMIT_SECRET` antes de marcar F-011 resolvido.
+- Sem deployment Preview, merge ou alteração de produção.
