@@ -754,6 +754,35 @@ assert.doesNotMatch(
 );
 
 
+const productionRpcReconciliation = await read(
+  'supabase/migrations/20261228025702_reconcile_production_rpc_hardening.sql',
+);
+for (const functionName of [
+  'complete_barbershop_onboarding',
+  'create_barbershop_onboarding',
+  'enterprise_accept_team_invite',
+  'enterprise_create_team_invite',
+  'get_my_barbershop_id',
+  'is_admin',
+  'join_barbershop_with_invite',
+  'list_barbershop_members',
+  'revoke_barbershop_invite',
+  'set_barbershop_avatar_url',
+  'sync_barber_professional',
+  'update_barbershop_config',
+  'update_barbershop_mbway_settings',
+]) {
+  assert.ok(
+    productionRpcReconciliation.includes(`CREATE OR REPLACE FUNCTION public.${functionName}(`),
+    `Production RPC reconciliation must include ${functionName}.`,
+  );
+}
+assert.equal(
+  (productionRpcReconciliation.match(/SET search_path TO ''/g) ?? []).length,
+  13,
+  'Every reconciled SECURITY DEFINER RPC must use an empty search_path.',
+);
+
 const anonymousMarketplaceReadHardening = await read(
   'supabase/migrations/20261228025539_persist_anonymous_marketplace_and_internal_read_hardening.sql',
 );
