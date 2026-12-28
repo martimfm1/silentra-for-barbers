@@ -177,6 +177,11 @@ async function POST__unobserved(request: Request) {
   }
   const origin = new URL(request.url).origin;
   const inviteUrl = origin + '/team-invite/accept#' + encodeURIComponent(token);
+  const { data: organization } = await tenant.admin
+    .from('barbershops')
+    .select('name')
+    .eq('id', tenant.barbershopId)
+    .maybeSingle();
   const sent = await sendEmail({
     to: email,
     subject: 'Convite para integrar a equipa — Silentra',
@@ -187,6 +192,16 @@ async function POST__unobserved(request: Request) {
       expiresInHours +
       ' horas e só pode ser aceite com o email convidado.</p>',
     textContent: 'Aceita o convite da Silentra: ' + inviteUrl,
+    templateId: 'enterprise-team-invitation',
+    templateVariables: {
+      INVITEE_NAME: email,
+      ORGANIZATION_NAME: organization?.name || 'A tua organização',
+      INVITER_NAME: user.user_metadata?.full_name || user.email || 'Administrador',
+      ROLE_NAME: 'Membro da equipa',
+      SCOPE_DESCRIPTION: scopeType === 'global' ? 'Acesso global à organização' : 'Acesso às localizações selecionadas',
+      EXPIRY_HOURS: String(expiresInHours),
+      INVITE_URL: inviteUrl,
+    },
     senderPurpose: 'transactional',
   });
   if (!sent.success) {
