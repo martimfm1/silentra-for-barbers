@@ -179,7 +179,7 @@ function extractEmailBody(html: string): {
 
 /**
  * Adds the shared Silentra identity to every transactional and automated
- * email sent through Brevo. Individual email content and actions stay owned
+ * email sent through Resend. Individual email content and actions stay owned
  * by their respective templates.
  */
 export function renderSilentraEmail(html: string, subject: string): string {
