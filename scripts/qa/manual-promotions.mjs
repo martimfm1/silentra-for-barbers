@@ -20,6 +20,9 @@ const trialMigration = read(
   'supabase/migrations/20261014223000_manual_trialpro_free_trial.sql',
 );
 const envTemplate = read('.env.example');
+const trialDurationMigration = read(
+  'supabase/migrations/20261228213000_trialpro_14_day_duration.sql',
+);
 
 const checks = [
   [
@@ -105,13 +108,21 @@ const checks = [
         'create or replace function public.redeem_manual_pro_trial',
       ) &&
       trialMigration.includes("status = 'TRIAL'") &&
-      trialMigration.includes("'trialing'"),
+      trialMigration.includes("'trialing'") &&
+      trialDurationMigration.includes("interval '14 days'") &&
+      trialDurationMigration.includes("'duration_days', 14"),
   ],
   [
     'Stripe TRIALPRO is restricted to new Pro monthly customers',
     stripeCheckout.includes("intent.interval === 'month'") &&
       stripeCheckout.includes('requestedPlan === PLANS.PRO') &&
       stripeCheckout.includes('!hasBillingHistory'),
+  ],
+  [
+    'TRIALPRO grants exactly 14 days in manual billing',
+    trialDurationMigration.includes("interval '14 days'") &&
+      trialDurationMigration.includes("'duration_days', 14") &&
+      !trialDurationMigration.includes("interval '1 month'"),
   ],
   [
     'Trial expiry is handled by the manual subscription worker',
