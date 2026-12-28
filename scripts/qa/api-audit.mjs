@@ -119,7 +119,7 @@ const routeSecurityChecks = [
     // RevenueCat sends server-to-server events authenticated by the configured
     // bearer token. Events are idempotently persisted and never grant access
     // while billing remains in MANUAL mode.
-    pattern: /\\/revenuecat\\/webhook\\/route\\.ts$/,
+    pattern: /\/revenuecat\/webhook\/route\.ts$/,
     markers: [
       'constantTimeSecretMatch(suppliedSecret, expectedSecret)',
       "authorization?.startsWith('Bearer ')",
