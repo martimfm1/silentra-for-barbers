@@ -166,7 +166,7 @@ const mobileAuthContract = read('docs/customer-auth-mobile-contract.md');
 assert.match(otpRequest, /auth\.admin\.generateLink\(/);
 assert.match(otpRequest, /type: 'magiclink'/);
 assert.match(otpRequest, /sendCustomerPortalCodeEmail\(/);
-assert.match(otpRequest, /isBrevoEmailConfigured\('transactional'\)/);
+assert.match(otpRequest, /isResendEmailConfigured\(\)/);
 assert.match(otpRequest, /auth\.admin\.createUser\(/);
 assert.match(otpRequest, /email_confirm: true/);
 assert.match(otpRequest, /auth\.admin\.listUsers\(/);
