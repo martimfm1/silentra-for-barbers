@@ -105,3 +105,16 @@ A baseline continua autoritativa. Esta recolha foi refeita contra a main atual e
 - Auth/MFA efetivo de produção, refresh/session revocation, IDOR/BOLA exaustivo, upload cross-tenant, backups/PITR, webhooks/replay completos, cron/outbox e secret scanning/Dependabot continuam sem validação integral.
 
 **Estado global: auditoria NÃO concluída.** Não foram executadas migrations, SQL de escrita, alterações de grants/policies, alterações de configuração/segredos, writes de produção, merges ou deploys.
+
+
+## Adenda de validação pgTAP e runtime — 2026-12-28
+
+- PR #734: commit atual ba63d654c575b0f340a5ff3b363d9e9c0bc9037b, draft, aberto, mergeable, não merged.
+- CI #7950: sucesso completo (lint, build, contratos de design/acessibilidade, API/segurança, regressões e smoke).
+- E2E isolado #2994: migrations aplicadas em Supabase descartável e todos os testes pgTAP passaram após corrigir duas assertions para validar as mensagens reais permission denied; build local da aplicação estava ainda em execução na última consulta. Browser flows, tenant isolation, TOTP/MFA e Silentra Admin continuam pendentes de resultado.
+- Produção: confirmação de grants mostra anon sem SELECT de tabela em locations/location_services; authenticated e service_role mantêm SELECT direto. Página Enterprise e rotas de gestão usam createAdminClient/service_role. Não há views nem materialized views em public.
+- Default ACL: permissões amplas configuradas para objetos criados por supabase_admin são platform-managed; todas as 174 tabelas atuais da aplicação pertencem a postgres. Os defaults para postgres foram restringidos nas migrations existentes. Registar como limitação operacional, não como exposição atual demonstrada.
+- Cron: 8 jobs ativos; últimas 7d com 0 falhas em 6 jobs e 1 falha isolada em cada um de waitlist-offers e global-maintenance em 24/12 06:12 UTC, seguida de execuções bem-sucedidas. Outboxes de booking/reminders/subscription sem backlog pendente antigo. Existem 3 registos failed no outbox legado MoneyFlow e não há worker cron ativo; não foram apagados.
+- Storage: 3 buckets públicos e 2 privados; ainda faltam testes runtime cross-tenant completos.
+- A API get_project não expõe configurações Auth/MFA, backups nem PITR; não inferir estado configurado.
+- Estado geral permanece ABERTO: F-001/F-007/F-008 aguardam validação E2E completa e produção; F-003, F-005, F-009, F-010 permanecem ativos ou não verificados.
