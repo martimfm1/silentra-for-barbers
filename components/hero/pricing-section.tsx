@@ -15,7 +15,10 @@ import {
   type PricingDestination,
 } from '@/components/billing/PricingCard';
 import { useLanguage } from '@/context/LanguageContext';
-import { NEW_YEAR_2027_PRO_CAMPAIGN } from '@/lib/billing/new-year-2027-campaign';
+import {
+  getNewYear2027CampaignStatus,
+  NEW_YEAR_2027_PRO_CAMPAIGN,
+} from '@/lib/billing/new-year-2027-campaign';
 
 type BillingPrice = {
   plan: 'pro' | 'enterprise' | null;
@@ -184,6 +187,7 @@ export function PricingSection({
     };
   }, [retryKey]);
 
+  const campaignVisible = getNewYear2027CampaignStatus() !== 'ended';
   const campaignPriceActive =
     paymentMode === 'MANUAL' &&
     billingInterval === 'month' &&
@@ -305,22 +309,37 @@ export function PricingSection({
         </div>
       ) : null}
 
-      {campaignPriceActive ? (
-        <div className="rounded-3xl border border-emerald-400/20 bg-emerald-400/[0.045] p-5 sm:p-7">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-300">
-            {english ? 'New Year 2027 · Limited offer' : 'Ano Novo 2027 · Oferta limitada'}
-          </p>
-          <h3 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-            {english ? NEW_YEAR_2027_PRO_CAMPAIGN.headline.en : NEW_YEAR_2027_PRO_CAMPAIGN.headline.pt}
-          </h3>
-          <p className="mt-2 text-sm text-zinc-300">
-            {english ? NEW_YEAR_2027_PRO_CAMPAIGN.supportingCopy.en : NEW_YEAR_2027_PRO_CAMPAIGN.supportingCopy.pt}
-          </p>
-          <p className="mt-3 text-xs leading-5 text-zinc-400">
-            {english
-              ? 'Join from 1 to 15 January 2027. Save €16.20 across the first three paid months. Renewals are confirmed manually.'
-              : 'Adere de 1 a 15 de janeiro de 2027. Poupa 16,20 € nos primeiros três meses pagos. As renovações são confirmadas manualmente.'}
-          </p>
+      {campaignVisible ? (
+        <div className="relative overflow-hidden rounded-3xl border border-emerald-400/25 bg-[linear-gradient(115deg,rgba(52,211,153,0.10),rgba(16,185,129,0.025)_55%,rgba(255,255,255,0.02))] p-5 sm:p-7">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-2xl">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-300">
+                {english ? 'New Year 2027 · Limited offer' : 'Ano Novo 2027 · Oferta limitada'}
+              </p>
+              <h3 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+                {english ? NEW_YEAR_2027_PRO_CAMPAIGN.headline.en : NEW_YEAR_2027_PRO_CAMPAIGN.headline.pt}
+              </h3>
+              <p className="mt-2 text-sm text-zinc-300">
+                {english ? NEW_YEAR_2027_PRO_CAMPAIGN.supportingCopy.en : NEW_YEAR_2027_PRO_CAMPAIGN.supportingCopy.pt}
+              </p>
+              <p className="mt-3 text-xs leading-5 text-zinc-400">
+                {english
+                  ? 'Join from 1 to 15 January 2027. Manual payment and renewal confirmation. No changes to existing Pro subscriptions.'
+                  : 'Adere de 1 a 15 de janeiro de 2027. Pagamento e confirmação das renovações feitos manualmente. Não altera subscrições Pro existentes.'}
+              </p>
+            </div>
+            <div className="shrink-0 rounded-2xl border border-emerald-300/20 bg-black/20 px-4 py-3">
+              <p className="text-3xl font-semibold tracking-tight text-white tabular-nums">
+                {new Intl.NumberFormat(english ? 'en-GB' : 'pt-PT', { style: 'currency', currency: 'EUR' }).format(NEW_YEAR_2027_PRO_CAMPAIGN.promotionalMonthlyPrice)}
+                <span className="ml-1 text-xs font-medium text-zinc-400">{english ? '/month' : '/mês'}</span>
+              </p>
+              <p className="mt-1 text-xs text-zinc-400">
+                {english
+                  ? 'First 3 months · then €9.90/month'
+                  : 'Primeiros 3 meses · depois 9,90 €/mês'}
+              </p>
+            </div>
+          </div>
         </div>
       ) : null}
 
