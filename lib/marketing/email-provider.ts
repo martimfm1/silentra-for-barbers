@@ -21,12 +21,15 @@ export async function sendMarketingEmail(input: {
   subject: string;
   html: string;
   senderName?: string;
+  templateVariables?: Record<string, string | number>;
 }): Promise<MarketingSendResult> {
   const result = await sendEmail({
     to: input.to,
     toName: input.toName,
     subject: input.subject,
     htmlContent: input.html,
+    templateId: 'marketing-campaign',
+    templateVariables: input.templateVariables,
     senderName: input.senderName,
     senderPurpose: 'transactional',
   });

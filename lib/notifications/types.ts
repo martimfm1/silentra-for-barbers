@@ -14,6 +14,8 @@ export type NotificationMessage = {
   html?: string;
   senderName?: string;
   senderPurpose?: EmailSenderPurpose;
+  templateId?: string;
+  templateVariables?: Record<string, string | number>;
   attachments?: NotificationAttachment[];
 };
 export type NotificationResult =

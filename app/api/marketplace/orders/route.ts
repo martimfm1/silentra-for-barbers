@@ -399,6 +399,22 @@ async function POST__unobserved(request: Request) {
             }),
           ),
         }),
+        ...(shopRelation?.default_language === 'en' ? {} : {
+          templateId: 'marketplace-order-receipt',
+          templateVariables: {
+            CUSTOMER_NAME: customerName,
+            BARBERSHOP_NAME: shopName,
+            ORDER_REFERENCE: order.id.slice(0, 8).toUpperCase(),
+            ORDER_DATE: new Intl.DateTimeFormat('pt-PT', { dateStyle: 'medium' }).format(new Date(order.created_at)),
+            ORDER_ITEMS_HTML: itemsForEmail.map((item: { product_name: string; quantity: number; total: number }) => `<tr><td>${escapeHtml(item.product_name)}</td><td>${Number(item.quantity)}</td><td>${Number(item.total).toFixed(2)} €</td></tr>`).join(''),
+            ORDER_TOTAL: `${Number(order.total).toFixed(2)} €`,
+            FULFILLMENT_METHOD: fulfillmentMethod === 'delivery' ? 'Entrega ao domicílio' : 'Levantamento na barbearia',
+            SHIPPING_ADDRESS: order.shipping_address || '—',
+            SHIPPING_CITY: order.shipping_city || '—',
+            SHIPPING_POSTAL_CODE: order.shipping_postal_code || '—',
+            TRACKING_URL: trackingUrl || '',
+          },
+        }),
       });
       emailSent = email.success;
       if (!email.success)

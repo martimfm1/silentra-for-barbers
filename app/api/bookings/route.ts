@@ -1680,6 +1680,19 @@ async function POST__unobserved(request: Request) {
           senderName: barbershopName,
           subject: `Pedido de marcação recebido — ${barbershopName}`,
           htmlContent: `<!doctype html><html lang="pt"><body style="font-family:Arial,sans-serif;line-height:1.6;color:#18181b"><h1>Recebemos o teu pedido de marcação</h1><p>Olá ${escapeEmailHtml(name)},</p><p>Recebemos o teu pedido para <strong>${escapeEmailHtml(bookingServiceNames)}</strong> no dia <strong>${escapeEmailHtml(bookingDate)}</strong> às <strong>${escapeEmailHtml(bookingTime)}</strong>.</p><p>A marcação ainda não está confirmada. A barbearia irá analisar o pedido e receberás a confirmação quando for aceite.</p><p>Obrigado,<br>${escapeEmailHtml(barbershopName)}</p></body></html>`,
+          templateId: 'booking-pending-confirmation',
+          templateVariables: {
+            CUSTOMER_NAME: name,
+            BARBERSHOP_NAME: barbershopName,
+            SERVICE_NAME: bookingServiceNames,
+            SERVICE_PRICE: new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(totalServicePrice),
+            BOOKING_DATE: bookingDate,
+            BOOKING_TIME: bookingTime,
+            BARBERSHOP_ADDRESS: barbershopAddress || '—',
+            APPOINTMENT_ID: appointment.id,
+            RECURRING_NOTE: '—',
+            CUSTOMER_PORTAL_URL: 'https://barbers.silentra.me/my-bookings',
+          },
         });
         emailDeliveryStatus = classifyEmailDelivery(emailResult);
         if (!emailResult.success) {

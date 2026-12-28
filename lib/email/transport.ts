@@ -1,5 +1,5 @@
 import { renderSilentraEmail } from '@/lib/email/silentra-template';
-import { sendResendEmail, isResendEmailConfigured as isResendConfigured } from '@/lib/email/resend';
+import { sendResendEmail, sendResendTemplateEmail, isResendEmailConfigured as isResendConfigured } from '@/lib/email/resend';
 
 export type EmailAttachment = { content: string; name: string };
 export type EmailSenderPurpose = 'transactional' | 'security' | 'support' | 'billing';
@@ -49,6 +49,8 @@ export async function sendEmail(input: {
   toName?: string;
   subject: string;
   htmlContent: string;
+  templateId?: string;
+  templateVariables?: Record<string, string | number>;
   textContent?: string;
   senderName?: string;
   senderPurpose?: EmailSenderPurpose;
@@ -75,6 +77,22 @@ export async function sendEmail(input: {
       error: 'Email recipient, subject, content and reply-to must be valid.',
       errorCode: 'EMAIL_INPUT_INVALID',
     };
+  }
+
+  if (input.templateId) {
+    return sendResendTemplateEmail({
+      to: input.to,
+      templateId: input.templateId,
+      ...(input.templateVariables ? { variables: input.templateVariables } : {}),
+      from: `${defaults.name} <${defaults.email}>`,
+      replyTo: replyTo.email.trim(),
+      ...(input.idempotencyKey ? { idempotencyKey: input.idempotencyKey } : {}),
+      ...(input.attachments?.length ? { attachments: input.attachments.map(({ content, name }) => ({ content, filename: name })) } : {}),
+      tags: [
+        { name: 'provider', value: 'resend' },
+        { name: 'category', value: purpose },
+      ],
+    });
   }
 
   return sendResendEmail({

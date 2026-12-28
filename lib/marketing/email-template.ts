@@ -12,14 +12,8 @@ function escapeHtml(value: string) {
   );
 }
 
-export function renderMarketingEmail(input: {
-  body: string;
-  shopName: string;
-  bookingUrl: string;
-  unsubscribeUrl: string;
-  kind?: 'birthday' | 'campaign';
-}) {
-  const body = input.body
+export function renderMarketingBody(body: string) {
+  return body
     .split(/\n\s*\n/)
     .map(
       (paragraph) =>
@@ -28,6 +22,16 @@ export function renderMarketingEmail(input: {
         '</p>',
     )
     .join('');
+}
+
+export function renderMarketingEmail(input: {
+  body: string;
+  shopName: string;
+  bookingUrl: string;
+  unsubscribeUrl: string;
+  kind?: 'birthday' | 'campaign';
+}) {
+  const body = renderMarketingBody(input.body);
   const birthday = input.kind === 'birthday';
   const preheader = birthday
     ? 'Uma mensagem especial da tua barbearia.'

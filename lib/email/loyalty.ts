@@ -32,6 +32,8 @@ async function sendEmail(input: {
   subject: string;
   htmlContent: string;
   textContent?: string;
+  templateId?: string;
+  templateVariables?: Record<string, string | number>;
   senderPurpose?: EmailSenderPurpose;
 }) {
   const result = await sendTransactionalEmail({
@@ -39,6 +41,8 @@ async function sendEmail(input: {
     subject: input.subject,
     htmlContent: input.htmlContent,
     textContent: input.textContent,
+    templateId: input.templateId,
+    templateVariables: input.templateVariables,
     senderPurpose: input.senderPurpose ?? 'transactional',
     senderName: 'Silentra',
   });
@@ -96,6 +100,10 @@ export async function sendLoyaltyCodeEmail(
     subject: copy.subject,
     htmlContent,
     textContent: copy.text,
+    ...(isEnglish ? {} : {
+      templateId: 'loyalty-access-code',
+      templateVariables: { BARBERSHOP_NAME: barbershopName, ACCESS_CODE: code },
+    }),
     senderPurpose: 'security',
   });
 }
@@ -239,5 +247,19 @@ export async function sendLoyaltyRedemptionEmail(
     subject: copy.subject,
     htmlContent,
     textContent,
+    ...(isEnglish ? {} : {
+      templateId: 'loyalty-voucher',
+      templateVariables: {
+        CUSTOMER_NAME: input.customerName?.trim() || 'Cliente',
+        BARBERSHOP_NAME: input.barbershopName,
+        REWARD_NAME: input.rewardName,
+        REWARD_DESCRIPTION: input.rewardDescription || 'Recompensa de fidelização',
+        POINTS_COST: String(input.pointsCost),
+        REMAINING_POINTS: String(input.remainingPoints),
+        QR_CODE_URL: qrImageUrl,
+        REDEMPTION_CODE: input.code,
+        EXPIRES_AT: expiryLabel,
+      },
+    }),
   });
 }

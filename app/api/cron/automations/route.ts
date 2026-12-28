@@ -153,6 +153,15 @@ async function GET__unobserved(request: Request) {
                 })
               : `Sentimos a tua falta — ${shop?.name ?? 'A tua barbearia'}`,
           htmlContent: `<div style="font-family:Arial,sans-serif;line-height:1.6;white-space:pre-wrap">${replaceTokens(action.body, { nome: client.name_complete ?? 'Cliente', barbearia: shop?.name ?? 'A tua barbearia' }).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] ?? c)}</div><p style="font-size:12px;color:#71717a">Se não quiseres receber estas comunicações, podes <a href="${unsubscribeUrl}">cancelar a subscrição</a>.</p>`,
+          templateId: 'custom-marketing-automation',
+          templateVariables: {
+            EMAIL_SUBJECT: typeof action.subject === 'string' ? replaceTokens(action.subject, { nome: client.name_complete ?? 'Cliente', barbearia: shop?.name ?? 'A tua barbearia' }) : `Sentimos a tua falta — ${shop?.name ?? 'A tua barbearia'}`,
+            CUSTOMER_NAME: client.name_complete ?? 'Cliente',
+            BARBERSHOP_NAME: shop?.name ?? 'A tua barbearia',
+            EMAIL_BODY_HTML: `<div style="white-space:pre-wrap">${replaceTokens(action.body, { nome: client.name_complete ?? 'Cliente', barbearia: shop?.name ?? 'A tua barbearia' }).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] ?? c)}</div>`,
+            BOOKING_URL: 'https://barbers.silentra.me/barbershops',
+            UNSUBSCRIBE_URL: unsubscribeUrl,
+          },
         });
         await admin
           .from('automation_runs')

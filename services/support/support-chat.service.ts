@@ -283,6 +283,19 @@ export async function deliverSupportEmailNotification(
     toName: row.recipient_name || undefined,
     subject: `[Silentra Support] ${title}`,
     htmlContent,
+    ...(english ? {} : {
+      templateId: 'support-notification',
+      templateVariables: {
+        RECIPIENT_NAME: row.recipient_name || 'Cliente',
+        BARBERSHOP_NAME: shopName,
+        NOTIFICATION_TITLE: title,
+        NOTIFICATION_DESCRIPTION: description,
+        MESSAGE_EXCERPT: excerpt,
+        CONVERSATION_URL: `${getBaseUrl()}${target}`,
+        ACTION_LABEL: isAdminRecipient ? 'Abrir Silentra Admin' : 'Abrir conversa',
+        TICKET_REFERENCE: String(row.id),
+      },
+    }),
     senderName: 'Silentra Support',
     senderPurpose: 'support',
   });

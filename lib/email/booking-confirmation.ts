@@ -228,6 +228,27 @@ ${
     subject: copy.subject,
     htmlContent,
     textContent: `${copy.textTitle}\n${copy.manageBooking}: ${customerPortalUrl}\n${payload.serviceName}\n${formattedPrice ? `${copy.price}: ${formattedPrice}\n` : ''}${formattedDate} ${copy.textAt} ${payload.time}\n${payload.barbershopName}\n${payload.barbershopAddress}${recurringCopy ? `\n${recurringCopy}` : ''}\n${isPending ? '' : `Google Calendar: ${google}\nApple Calendar: ${apple}\n`}Google Maps: ${googleMaps}\nApple Maps: ${appleMaps}`,
+    ...(isEnglish ? {} : {
+      templateId: isPending ? 'booking-pending-confirmation' : 'booking-confirmation',
+      templateVariables: {
+        CUSTOMER_NAME: payload.clientName,
+        BARBERSHOP_NAME: payload.barbershopName,
+        SERVICE_NAME: payload.serviceName,
+        SERVICE_PRICE: formattedPrice ?? '—',
+        BOOKING_DATE: formattedDate,
+        BOOKING_TIME: payload.time,
+        BARBERSHOP_ADDRESS: payload.barbershopAddress || '—',
+        APPOINTMENT_ID: payload.appointmentId,
+        RECURRING_NOTE: recurringCopy || '—',
+        CUSTOMER_PORTAL_URL: customerPortalUrl,
+        ...(isPending ? {} : {
+          GOOGLE_CALENDAR_URL: google,
+          APPLE_CALENDAR_URL: apple,
+          GOOGLE_MAPS_URL: googleMaps,
+          APPLE_MAPS_URL: appleMaps,
+        }),
+      },
+    }),
     senderPurpose: 'transactional',
     senderName: payload.barbershopName,
   });

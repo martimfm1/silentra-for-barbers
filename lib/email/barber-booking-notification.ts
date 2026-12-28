@@ -270,6 +270,27 @@ export async function notifyBarbersOfNewBooking(
           senderName: shop.name || 'Silentra for Barbers',
           subject,
           htmlContent,
+          ...(isEnglish ? {} : {
+            templateId: 'new-booking-alert',
+            templateVariables: {
+              BARBERSHOP_NAME: shop.name || 'A tua barbearia',
+              BOOKING_STATUS: statusLabel,
+              CUSTOMER_NAME: input.customerName,
+              CUSTOMER_PHONE: input.customerPhone,
+              CUSTOMER_EMAIL: input.customerEmail,
+              SERVICE_NAME: input.serviceName,
+              BOOKING_DATE: date,
+              BOOKING_TIME: input.time,
+              DURATION_MINUTES: String(input.durationMinutes),
+              LOCATION_NAME: input.locationName || '—',
+              LOCATION_ADDRESS: input.locationAddress || shop.address || '—',
+              PREPAYMENT_AMOUNT: input.prepaymentReview ? `${input.prepaymentReview.amount.toFixed(2)} €` : '—',
+              PREPAYMENT_EXPIRES_AT: input.prepaymentReview ? new Date(input.prepaymentReview.expiresAt).toLocaleString('pt-PT', { timeZone }) : '—',
+              SERIES_COUNT: String(input.seriesCount ?? 1),
+              APPOINTMENT_ID: input.appointmentId,
+              DASHBOARD_URL: 'https://barbers.silentra.me/dashboard/agenda',
+            },
+          }),
         });
         if (!result.success)
           console.error('[BARBER_BOOKING_NOTIFICATION_SEND_FAILED]', {

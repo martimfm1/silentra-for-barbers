@@ -48,7 +48,7 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
         title: '4. Comunicações e fornecedores',
         paragraphs: [
           'A Silentra pode utilizar fornecedores especializados para alojamento, base de dados, pagamentos, email, monitorização e infraestrutura técnica. Estes fornecedores apenas recebem os dados necessários para prestar os respetivos serviços.',
-          'Os emails transacionais e automáticos podem ser enviados através da Brevo. O nome da barbearia pode ser utilizado como nome do remetente nas mensagens enviadas em seu nome. O envio de emails manuais e campanhas compostas diretamente pela barbearia não está disponível atualmente.',
+          'Os emails transacionais e automáticos são enviados através da Resend, utilizando remetentes verificados da Silentra (noreply@silentra.me, billing@silentra.me, support@silentra.me e security@silentra.me), consoante a finalidade da comunicação. A receção de emails é gerida separadamente pelo serviço de encaminhamento de email.',
           '',
         ],
       },
@@ -79,7 +79,7 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
       {
         title: '8. Partilha de dados',
         paragraphs: [
-          'Podemos partilhar dados com fornecedores que atuam por nossa conta ou prestam serviços de infraestrutura, incluindo alojamento e infraestrutura (Vercel), base de dados e autenticação (Supabase), armazenamento de ficheiros (Supabase e AWS S3 quando configurado), pesquisa de moradas (Mapbox), mapas do diretório (CARTO), pagamentos e faturação (Stripe), email transacional e operacional (Brevo), gestão de etiquetas (Google Tag Manager), medição de utilização/desempenho (Vercel Analytics/Speed Insights) e medição de campanhas (Whop), de acordo com a funcionalidade e as preferências de consentimento.',
+          'Podemos partilhar dados com fornecedores que atuam por nossa conta ou prestam serviços de infraestrutura, incluindo alojamento e infraestrutura (Vercel), base de dados e autenticação (Supabase), armazenamento de ficheiros (Supabase e AWS S3 quando configurado), pesquisa de moradas (Mapbox), mapas do diretório (CARTO), pagamentos e faturação (Stripe), email transacional e operacional (Resend), gestão de etiquetas (Google Tag Manager), medição de utilização/desempenho (Vercel Analytics/Speed Insights) e medição de campanhas (Whop), de acordo com a funcionalidade e as preferências de consentimento.',
           'Partilhamos com a barbearia os dados necessários para gerir reservas e clientes associados à respetiva operação. Não vendemos dados pessoais a terceiros.',
           'Podemos divulgar dados quando tal seja exigido por lei, por autoridade competente, por ordem judicial ou quando necessário para proteger direitos, segurança e integridade da plataforma.',
         ],
@@ -174,7 +174,7 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
         title: '4. Communications and providers',
         paragraphs: [
           'Silentra may use specialist providers for hosting, databases, payments, email, monitoring, and technical infrastructure. Providers receive only the data required to perform their services.',
-          'Transactional and automated email may be sent through Brevo. The barbershop name may be used as the sender name for messages sent on its behalf. Manually composed customer emails and campaigns are currently unavailable.',
+          'Transactional and automated email is sent through Resend using Silentra’s verified sender addresses (noreply@silentra.me, billing@silentra.me, support@silentra.me, and security@silentra.me), according to the purpose of each message. Incoming email is handled separately by the email-routing service.',
           '',
         ],
       },
@@ -205,7 +205,7 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
       {
         title: '8. Data sharing',
         paragraphs: [
-          'We may share data with providers acting on our behalf or providing infrastructure services, including hosting and infrastructure (Vercel), database and authentication (Supabase), file storage (Supabase and AWS S3 when configured), address search (Mapbox), public directory maps (CARTO), payments and billing (Stripe), transactional and operational email (Brevo), tag management (Google Tag Manager), usage/performance measurement (Vercel Analytics/Speed Insights), and campaign measurement (Whop), depending on the feature and consent preferences.',
+          'We may share data with providers acting on our behalf or providing infrastructure services, including hosting and infrastructure (Vercel), database and authentication (Supabase), file storage (Supabase and AWS S3 when configured), address search (Mapbox), public directory maps (CARTO), payments and billing (Stripe), transactional and operational email (Resend), tag management (Google Tag Manager), usage/performance measurement (Vercel Analytics/Speed Insights), and campaign measurement (Whop), depending on the feature and consent preferences.',
           'We share with a barbershop the data needed to manage bookings and customers associated with its operation. We do not sell personal data to third parties.',
           'We may disclose data when required by law, competent authorities, court order, or when necessary to protect rights, security, and platform integrity.',
         ],

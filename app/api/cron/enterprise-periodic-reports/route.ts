@@ -428,6 +428,15 @@ function buildEmail(input: {
       : input.window.periodStart + ' — ' + input.window.periodEnd;
   const title = t('Relatório de desempenho', 'Performance report');
   return {
+    templateVariables: {
+      BARBERSHOP_NAME: input.shopName,
+      REPORT_FREQUENCY: input.window.frequency,
+      PERIOD_LABEL: periodLabel,
+      OVERVIEW_ROWS_HTML: stats,
+      REPORT_SECTIONS_HTML: [locations, occupancySection, services, productSection, commission, unavailableSection].filter(Boolean).join(''),
+      DASHBOARD_URL: input.dashboardUrl,
+      REPORT_NOTE: t('Métricas observadas ou calculadas a partir de dados registados. Não inclui previsões.', 'Observed or calculated metrics based on recorded data. No forecasts included.'),
+    },
     subject: t(
       'Relatório ' + input.window.frequency + ' · ' + input.shopName,
       input.window.frequency[0].toUpperCase() +
@@ -753,6 +762,10 @@ async function processSetting(
           htmlContent: email.html,
           textContent: email.text,
           senderName: shop.name?.trim() || 'Silentra for Barbers',
+          ...(shop.default_language === 'en' ? {} : {
+            templateId: 'enterprise-periodic-report',
+            templateVariables: email.templateVariables,
+          }),
           idempotencyKey: idempotencyKey(recipientDeliveryId, recipient),
         });
         const recipientUpdate = await admin

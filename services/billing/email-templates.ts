@@ -191,10 +191,11 @@ function shell(input: {
   cta?: { label: string; href: string };
   footer?: string;
   lang?: 'pt' | 'en';
+  resendTemplate?: { id: string; variables: Record<string, string | number> };
 }) {
   const ctaHref = input.cta ? safeUrl(input.cta.href) : null;
 
-  // Billing templates provide message content only. The shared Brevo renderer
+  // Billing templates provide message content only. The shared Resend renderer
   // owns the single brand header, card, footer and responsive email layout.
   return {
     html: `<!doctype html>
@@ -225,6 +226,8 @@ ${htmlFragmentToPlainText(input.content)}
 ${input.cta ? `${input.cta.label}: ${input.cta.href}` : ''}
 
 ${input.footer ?? 'Silentra · Gestão e agendamento para barbearias'}`,
+    templateId: input.resendTemplate?.id,
+    templateVariables: input.resendTemplate?.variables,
   };
 }
 
@@ -298,6 +301,24 @@ export function adminPaymentRequestEmail(context: BillingEmailContext) {
       : `Existe um pedido de ${escapeHtml(planLabel(context.plan))} que precisa da tua atenção.`,
     content,
     cta: { label: 'Abrir no Control Center', href: adminUrl },
+    resendTemplate: {
+      id: 'admin-order-review',
+      variables: {
+        ADMIN_URL: adminUrl,
+        BARBERSHOP_NAME: context.barbershopName || '—',
+        BILLING_INTERVAL: intervalLabel(context.billingInterval),
+        CREATED_AT: dateTime(context.createdAt),
+        CUSTOMER_EMAIL: context.customerEmail || '—',
+        CUSTOMER_NAME: name,
+        DISCOUNT_AMOUNT: money(context.discountAmount ?? 0, context.currency),
+        ORIGINAL_PRICE: money(context.originalPrice ?? context.price, context.currency),
+        PLAN_NAME: planLabel(context.plan),
+        PRICE: money(context.price, context.currency),
+        PROMOTION_CODE: context.promotionCode || '—',
+        REQUEST_REFERENCE: reference(context.requestId),
+        REQUEST_TYPE: isRenewal ? 'RENOVAÇÃO' : context.requestType === 'CHANGE' ? 'ALTERAÇÃO' : 'NOVA SUBSCRIÇÃO',
+      },
+    },
     footer:
       'Este aviso é interno e foi enviado para o administrador da plataforma.',
   });
@@ -365,6 +386,21 @@ export function customerPaymentLinkEmail(context: BillingEmailContext) {
           href: link,
         }
       : { label: 'Consultar faturação', href: dashboardUrl },
+    resendTemplate: {
+      id: 'subscription-payment-ready',
+      variables: {
+        BILLING_INTERVAL: intervalLabel(context.billingInterval),
+        CUSTOMER_NAME: name,
+        DASHBOARD_URL: dashboardUrl,
+        DISCOUNT_AMOUNT: money(context.discountAmount ?? 0, context.currency),
+        ORIGINAL_PRICE: money(context.originalPrice ?? context.price, context.currency),
+        PAYMENT_LINK: link || dashboardUrl,
+        PLAN_NAME: planLabel(context.plan),
+        PRICE: money(context.price, context.currency),
+        PROMOTION_CODE: context.promotionCode || '—',
+        REQUEST_REFERENCE: requestRef,
+      },
+    },
     footer: isRenewal
       ? 'Depois da confirmação, o novo período será acrescentado ao fim do período atual. Não perdes os dias que ainda tens disponíveis.'
       : 'Depois da confirmação do pagamento, a tua subscrição será ativada pela equipa Silentra.',
@@ -405,6 +441,20 @@ export function customerSubscriptionActivatedEmail(
       : 'O pagamento foi confirmado e a tua subscrição está agora ativa.',
     content,
     cta: { label: 'Abrir faturação', href: dashboardUrl },
+    resendTemplate: {
+      id: 'subscription-active',
+      variables: {
+        BILLING_INTERVAL: intervalLabel(context.billingInterval),
+        CUSTOMER_NAME: context.customerName || 'Cliente',
+        DASHBOARD_URL: dashboardUrl,
+        EXPIRES_AT: dateTime(context.expiresAt),
+        PLAN_NAME: planLabel(context.plan),
+        PRICE: money(context.price, context.currency),
+        REQUEST_REFERENCE: reference(context.requestId),
+        STARTED_AT: dateTime(context.startedAt),
+        SUBSCRIPTION_EVENT: isRenewal ? 'Renovação confirmada' : 'Subscrição ativada',
+      },
+    },
     footer: isRenewal
       ? 'O tempo restante do período anterior foi preservado. Consulta a nova data de renovação na área de faturação.'
       : 'Podes consultar o estado da tua subscrição e a próxima renovação na área de faturação.',
@@ -431,6 +481,16 @@ export function customerFreeTrialActivatedEmail(context: BillingEmailContext) {
     intro: `Olá, ${escapeHtml(name)}. O código TRIALPRO foi validado e o teu acesso ao Barbers Pro está ativo durante um mês. Não foi cobrado qualquer valor.`,
     content,
     cta: { label: 'Abrir o BarbersPro', href: dashboardUrl },
+    resendTemplate: {
+      id: 'free-trial-activation',
+      variables: {
+        CUSTOMER_NAME: name,
+        DASHBOARD_URL: dashboardUrl,
+        EXPIRES_AT: dateTime(context.expiresAt),
+        REQUEST_REFERENCE: reference(context.requestId),
+        STARTED_AT: dateTime(context.startedAt),
+      },
+    },
     footer:
       'Este benefício é válido uma única vez por cliente. Para continuar com funcionalidades Pro depois do período gratuito, visita a página de planos.',
   });
@@ -463,6 +523,18 @@ export function customerPaymentRejectedEmail(context: BillingEmailContext) {
     intro: `Olá, ${escapeHtml(context.customerName || 'Cliente')}. O teu pedido de subscrição não foi aprovado.`,
     content,
     cta: { label: 'Ver faturação', href: dashboardUrl },
+    resendTemplate: {
+      id: 'subscription-rejected',
+      variables: {
+        BILLING_INTERVAL: intervalLabel(context.billingInterval),
+        CUSTOMER_NAME: context.customerName || 'Cliente',
+        DASHBOARD_URL: dashboardUrl,
+        PLAN_NAME: planLabel(context.plan),
+        PRICE: money(context.price, context.currency),
+        REASON: reason || 'O pedido não cumpriu os critérios de validação.',
+        REQUEST_REFERENCE: reference(context.requestId),
+      },
+    },
     footer:
       'Se acreditas que isto aconteceu por engano, responde ao suporte da Silentra com a referência do pedido.',
   });
@@ -494,6 +566,20 @@ export function customerPaymentReceiptEmail(context: BillingEmailContext) {
       'O pagamento da tua subscrição foi confirmado. Enviamos em anexo o teu comprovativo de pagamento em PDF.',
     content,
     cta: { label: 'Abrir faturação', href: dashboardUrl },
+    resendTemplate: {
+      id: 'payment-confirmation',
+      variables: {
+        BARBERSHOP_NAME: context.barbershopName || '—',
+        BILLING_INTERVAL: intervalLabel(context.billingInterval),
+        CUSTOMER_NAME: context.customerName || 'Cliente',
+        DASHBOARD_URL: dashboardUrl,
+        DOCUMENT_NUMBER: context.documentNumber || reference(context.requestId),
+        ISSUED_AT: dateTime(context.issuedAt),
+        PLAN_NAME: planLabel(context.plan),
+        PRICE: money(context.price, context.currency),
+        REQUEST_REFERENCE: reference(context.requestId),
+      },
+    },
     footer: 'Silentra · Gestão e agendamento para barbearias',
   });
 }
@@ -578,6 +664,22 @@ export function customerSubscriptionExpiryReminderEmail(
         : 'Renovar / gerir subscrição',
       href: dashboardUrl,
     },
+    ...(isEnglish ? {} : {
+      resendTemplate: {
+        id: 'subscription-renewal-notice',
+        variables: {
+          CUSTOMER_NAME: name,
+          DASHBOARD_URL: dashboardUrl,
+          DAYS_LABEL: days === 0 ? 'Terminada' : `${days} ${days === 1 ? 'dia' : 'dias'}`,
+          DAYS_REMAINING: String(days),
+          EXPIRY_DATE: expiryDate,
+          EXPIRY_INTRO: hasEnded ? 'A tua subscrição terminou.' : `A tua subscrição termina ${days === 1 ? 'amanhã' : 'daqui a 3 dias'}.`,
+          EXPIRY_STATUS: hasEnded ? 'Acesso terminado' : 'Renovação necessária',
+          EXPIRY_TITLE: title,
+          PLAN_NAME: planLabel(context.plan),
+        },
+      },
+    }),
     footer: isEnglish
       ? 'You are receiving this operational message because your subscription is scheduled to end or has ended.'
       : 'Recebes esta comunicação operacional porque a tua subscrição está prevista para terminar ou já terminou.',

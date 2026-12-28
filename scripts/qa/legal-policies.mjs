@@ -75,7 +75,7 @@ assert.match(extraPolicies, /pré-pagamento MB WAY|MB WAY prepayment/i);
 assert.match(extraPolicies, /DPA/);
 assert.match(extraPolicies, /sem demora injustificada|without undue delay/i);
 assert.match(extraPolicies, /Google Tag Manager/);
-assert.match(extraPolicies, /Brevo/);
+assert.match(extraPolicies, /Resend/);
 assert.match(extraPolicies, /Supabase/);
 assert.match(extraPolicies, /Vercel/);
 assert.match(extraPolicies, /Mapbox/);

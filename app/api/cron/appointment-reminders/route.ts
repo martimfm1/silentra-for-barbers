@@ -267,6 +267,20 @@ async function GET__unobserved(request: Request) {
           senderName: shopName,
           subject,
           htmlContent: `<!doctype html><html lang="${isEnglish ? 'en' : 'pt-PT'}"><body style="font-family:Arial,sans-serif;line-height:1.6;color:#18181b"><h1>${isEnglish ? 'Appointment reminder' : 'Lembrete de marcação'}</h1><p>${greeting} ${escapeHtml(name)},</p><p>${intro}</p>${details}<p>${footer}</p><p>${escapeHtml(shopName)}</p></body></html>`,
+          ...(isEnglish ? {} : {
+            templateId: 'appointment-reminder',
+            templateVariables: {
+              CUSTOMER_NAME: name,
+              BARBERSHOP_NAME: shopName,
+              SERVICE_NAME: service?.name ?? 'Marcação',
+              PROFESSIONAL_NAME: professional?.name ?? 'A definir',
+              BOOKING_DATE: date.date,
+              BOOKING_TIME: date.time,
+              BARBERSHOP_ADDRESS: shop.address ?? 'Contacta a barbearia.',
+              REMINDER_MESSAGE: intro,
+              REMINDER_WINDOW: isTwoHourReminder ? '2 horas' : '24 horas',
+            },
+          }),
           // The outbox event UUID is stable across worker retries. Resend
           // deduplicates this exact email request for its 30-minute TTL.
           idempotencyKey: event.id,

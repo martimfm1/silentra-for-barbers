@@ -70,6 +70,8 @@ export class ManualPaymentDocumentService {
         subject: `Comprovativo de pagamento ${document.document_number} — Silentra`,
         body: t.text,
         html: t.html,
+        templateId: t.templateId,
+        templateVariables: t.templateVariables,
         senderName: 'Silentra Billing',
         senderPurpose: 'billing',
         attachments: [
