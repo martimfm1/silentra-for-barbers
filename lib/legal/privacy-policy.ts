@@ -174,7 +174,7 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
         title: '4. Communications and providers',
         paragraphs: [
           'Silentra may use specialist providers for hosting, databases, payments, email, monitoring, and technical infrastructure. Providers receive only the data required to perform their services.',
-          'Transactional and automated email may be sent through Brevo. The barbershop name may be used as the sender name for messages sent on its behalf. Manually composed customer emails and campaigns are currently unavailable.',
+          'Transactional and automated email is sent through Resend using Silentra's verified sender addresses (noreply@silentra.me, billing@silentra.me, support@silentra.me, and security@silentra.me), according to the purpose of each message. Incoming email is handled separately by the email-routing service.',
           '',
         ],
       },
@@ -205,7 +205,7 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
       {
         title: '8. Data sharing',
         paragraphs: [
-          'We may share data with providers acting on our behalf or providing infrastructure services, including hosting and infrastructure (Vercel), database and authentication (Supabase), file storage (Supabase and AWS S3 when configured), address search (Mapbox), public directory maps (CARTO), payments and billing (Stripe), transactional and operational email (Brevo), tag management (Google Tag Manager), usage/performance measurement (Vercel Analytics/Speed Insights), and campaign measurement (Whop), depending on the feature and consent preferences.',
+          'We may share data with providers acting on our behalf or providing infrastructure services, including hosting and infrastructure (Vercel), database and authentication (Supabase), file storage (Supabase and AWS S3 when configured), address search (Mapbox), public directory maps (CARTO), payments and billing (Stripe), transactional and operational email (Resend), tag management (Google Tag Manager), usage/performance measurement (Vercel Analytics/Speed Insights), and campaign measurement (Whop), depending on the feature and consent preferences.',
           'We share with a barbershop the data needed to manage bookings and customers associated with its operation. We do not sell personal data to third parties.',
           'We may disclose data when required by law, competent authorities, court order, or when necessary to protect rights, security, and platform integrity.',
         ],
