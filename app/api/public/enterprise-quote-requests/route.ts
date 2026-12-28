@@ -192,6 +192,18 @@ async function POST__unobserved(request: Request) {
       to: notificationEmail,
       subject,
       htmlContent,
+      templateId: 'enterprise-quote-request',
+      templateVariables: {
+        ORGANIZATION_NAME: organizationName,
+        CONTACT_NAME: contactName,
+        CONTACT_EMAIL: email,
+        CONTACT_PHONE: phone || 'Não indicado',
+        LOCATION_COUNT: String(locations),
+        PROFESSIONAL_COUNT: String(professionals),
+        REQUESTED_SERVICES: services.join(', '),
+        REQUIREMENTS: needs || '—',
+        CRM_URL: 'https://barbers.silentra.me/silentra-admin/enterprise',
+      },
       textContent: [
         'Novo pedido de proposta Enterprise',
         `Organização: ${organizationName}`,
