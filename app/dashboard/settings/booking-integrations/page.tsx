@@ -319,7 +319,7 @@ export default function BookingIntegrationsPage() {
     const timeout = window.setTimeout(() => {
       autosaveAttemptRef.current = configurationSnapshot;
       void saveConfigurationRef.current(editingIntegration);
-    }, 700);
+    }, 1800);
     return () => window.clearTimeout(timeout);
   }, [configurationDirty, configurationSnapshot, editingIntegration, loading, normalizedDraftOrigins.length, savingConfiguration]);
 
