@@ -85,6 +85,7 @@ export async function sendEmail(input: {
       templateId: input.templateId,
       ...(input.templateVariables ? { variables: input.templateVariables } : {}),
       ...(input.idempotencyKey ? { idempotencyKey: input.idempotencyKey } : {}),
+      ...(input.attachments?.length ? { attachments: input.attachments.map(({ content, name }) => ({ content, filename: name })) } : {}),
       tags: [
         { name: 'provider', value: 'resend' },
         { name: 'category', value: purpose },
