@@ -20,7 +20,6 @@ import {
   LogOut,
   Palette,
   RefreshCw,
-  Save,
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
@@ -227,6 +226,8 @@ export default function SettingsPageOrganized() {
   const loadedBarbershopIdRef = useRef<string | null>(null);
   const loadingBarbershopIdRef = useRef<string | null>(null);
   const loadRequestIdRef = useRef(0);
+  const autosaveAttemptRef = useRef<string | null>(null);
+  const saveAllRef = useRef<() => Promise<void>>(async () => {});
   const [suggestion, setSuggestion] = useState<AddressSuggestion | null>(null);
   const [avatarTick, setAvatarTick] = useState(0);
   const [bannerTick, setBannerTick] = useState(0);
@@ -412,6 +413,26 @@ export default function SettingsPageOrganized() {
       pendingBanner,
     ],
   );
+  const autosaveSnapshot = JSON.stringify({
+    config,
+    suggestion,
+    publicProfileDraft,
+    publicProfileDirty,
+    enterpriseLandingDraft,
+    enterpriseLandingDirty,
+    dashboardConfig,
+    customizationName,
+    selectedPresetId,
+    isNewDashboardPreset,
+    agendaView,
+    calendarDetailMode,
+    pendingAvatar: pendingAvatar
+      ? [pendingAvatar.name, pendingAvatar.size, pendingAvatar.lastModified]
+      : null,
+    pendingBanner: pendingBanner
+      ? [pendingBanner.name, pendingBanner.size, pendingBanner.lastModified]
+      : null,
+  });
   const set = (patch: Partial<Config>) =>
     setConfig((c) => ({ ...c, ...patch }));
   const handlePublicProfileDraftChange = useCallback(
@@ -650,7 +671,7 @@ export default function SettingsPageOrganized() {
         setEnterpriseLandingSaveVersion((version) => version + 1);
       }
 
-      toast.success(t('settingsPage.saved'));
+      // Automatic saves stay quiet; failures are surfaced below.
     } catch (e) {
       toast.error(
         e instanceof Error && e.message
@@ -661,6 +682,27 @@ export default function SettingsPageOrganized() {
       setSaving(false);
     }
   }
+  saveAllRef.current = saveAll;
+
+  useEffect(() => {
+    if (!barbershopId || loading || planLoading || !dirty || saving) return;
+    if (autosaveAttemptRef.current === autosaveSnapshot) return;
+
+    const timeout = window.setTimeout(() => {
+      autosaveAttemptRef.current = autosaveSnapshot;
+      void saveAllRef.current();
+    }, 800);
+
+    return () => window.clearTimeout(timeout);
+  }, [
+    autosaveSnapshot,
+    barbershopId,
+    dirty,
+    loading,
+    planLoading,
+    saving,
+  ]);
+
   function queueImage(type: 'avatar' | 'banner', file: File) {
     const previewUrl = URL.createObjectURL(file);
     if (type === 'avatar') {
@@ -2384,28 +2426,6 @@ export default function SettingsPageOrganized() {
                 </div>
               </details>
             </section>
-          </div>
-        </div>
-      </div>
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[.08] bg-[#191919]">
-        <div className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10">
-          <p role="status" aria-live="polite" className="text-xs text-zinc-400 sm:text-sm">
-            {dirty
-              ? locale === 'en'
-                ? 'Unsaved changes in Settings'
-                : 'Alterações por guardar nas definições'
-              : locale === 'en'
-                ? 'All changes saved'
-                : 'Todas as alterações guardadas'}
-          </p>
-          <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
-            <Button type="button" variant="outline" onClick={() => window.location.reload()} disabled={!dirty || saving} className="min-h-11 rounded-xl border-white/10 bg-[#202020] px-4">
-              {locale === 'en' ? 'Cancel' : 'Cancelar'}
-            </Button>
-            <Button type="button" onClick={() => void saveAll()} disabled={!dirty || saving} className="min-h-11 rounded-xl bg-[#36E6A0] px-4 font-semibold text-[#101010] hover:bg-[#9AF2C7]">
-              {saving ? <Spinner className="mr-2 size-4" /> : <Save className="mr-2 size-4" />}
-              {saving ? t('settingsPage.saving') : locale === 'en' ? 'Save changes' : 'Guardar alterações'}
-            </Button>
           </div>
         </div>
       </div>
