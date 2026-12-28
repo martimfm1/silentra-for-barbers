@@ -8,8 +8,8 @@ export type NewYear2027CampaignSetting = {
 
 function readEnabled(value: unknown): boolean {
   if (typeof value === 'boolean') return value;
-  if (value && typeof value === 'object' && 'enabled' in value) {
-    return (value as { enabled?: unknown }).enabled === true;
+  if (typeof value === 'string') {
+    return value.trim().toLowerCase() === 'enabled' || value.trim().toLowerCase() === 'true';
   }
   return false;
 }
@@ -42,7 +42,7 @@ export async function setNewYear2027CampaignEnabled(
     .upsert(
       {
         key: SETTING_KEY,
-        value: { enabled },
+        value: enabled ? 'enabled' : 'disabled',
         updated_by: actorUserId,
         updated_at: new Date().toISOString(),
       },
