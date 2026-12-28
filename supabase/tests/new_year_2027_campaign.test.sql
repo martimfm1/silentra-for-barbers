@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(15);
+select plan(17);
 
 select has_column(
   'public', 'subscriptions', 'new_year_2027_campaign_id',
@@ -38,6 +38,29 @@ select ok(
       and contype = 'c'
   ),
   'Request campaign ID and cycle must be stored together and within range.'
+);
+
+select ok(
+  exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.subscription_requests'::regclass
+      and conname = 'subscription_requests_new_year_2027_requires_code'
+      and contype = 'c'
+  ),
+  'Every New Year campaign request must carry the NEW2027 code.'
+);
+select ok(
+  exists (
+    select 1
+    from pg_trigger
+    where tgrelid = 'public.subscription_requests'::regclass
+      and tgname = 'trg_guard_new_year_2027_first_cycle_assignment'
+      and not tgisinternal
+  )
+    and pg_get_functiondef(
+      'public.guard_new_year_2027_first_cycle_assignment()'::regprocedure
+    ) ilike '%barbershop_plan_assignments%',
+  'Payment confirmation rejects tenants with an active paid admin plan assignment.'
 );
 
 select ok(
