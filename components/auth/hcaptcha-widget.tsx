@@ -42,25 +42,62 @@ export function HCaptchaWidget({
   const clearToken = useCallback(() => onTokenChange(null), [onTokenChange]);
 
   useEffect(() => {
-    if (!sitekey || !scriptReady || !containerRef.current || !window.hcaptcha)
-      return;
+    if (!sitekey || !scriptReady) return;
 
-    setWidgetError(false);
-    widgetIdRef.current = window.hcaptcha.render(containerRef.current, {
-      sitekey,
-      theme: 'dark',
-      callback: (token) => onTokenChange(token),
-      'expired-callback': clearToken,
-      'error-callback': () => {
-        clearToken();
+    let cancelled = false;
+    let attempts = 0;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const mountWidget = () => {
+      if (cancelled || widgetIdRef.current !== null) return;
+
+      const container = containerRef.current;
+      const hcaptcha = window.hcaptcha;
+
+      // The script's load event can fire just before its global API is ready.
+      // Retry briefly instead of silently leaving an empty CAPTCHA container.
+      if (!container || !hcaptcha) {
+        if (attempts < 50) {
+          attempts += 1;
+          retryTimer = setTimeout(mountWidget, 100);
+        } else {
+          setWidgetError(true);
+        }
+        return;
+      }
+
+      try {
+        setWidgetError(false);
+        widgetIdRef.current = hcaptcha.render(container, {
+          sitekey,
+          theme: 'dark',
+          callback: (token) => onTokenChange(token),
+          'expired-callback': clearToken,
+          'error-callback': () => {
+            clearToken();
+            setWidgetError(true);
+          },
+        });
+      } catch (error) {
+        console.error('[HCAPTCHA_RENDER_ERROR]', error);
         setWidgetError(true);
-      },
-    });
+      }
+    };
+
+    mountWidget();
 
     return () => {
-      if (widgetIdRef.current !== null && window.hcaptcha) {
-        window.hcaptcha.remove(widgetIdRef.current);
-        widgetIdRef.current = null;
+      cancelled = true;
+      if (retryTimer) clearTimeout(retryTimer);
+
+      const widgetId = widgetIdRef.current;
+      widgetIdRef.current = null;
+      if (widgetId !== null && window.hcaptcha) {
+        try {
+          window.hcaptcha.remove(widgetId);
+        } catch (error) {
+          console.warn('[HCAPTCHA_REMOVE_ERROR]', error);
+        }
       }
     };
   }, [sitekey, scriptReady, resetKey, onTokenChange, clearToken]);
@@ -78,18 +115,19 @@ export function HCaptchaWidget({
   }
 
   return (
-    <div className="grid justify-items-center gap-2">
+    <div className="grid min-h-[90px] justify-items-center gap-2">
       <Script
         src={`https://js.hcaptcha.com/1/api.js?hl=${encodeURIComponent(language)}&render=explicit`}
         strategy="afterInteractive"
+        onLoad={() => setScriptReady(true)}
         onReady={() => setScriptReady(true)}
         onError={() => setWidgetError(true)}
       />
-      <div ref={containerRef} className="min-h-[78px]" />
+      <div ref={containerRef} className="min-h-[78px] w-full" />
       {widgetError ? (
         <p role="alert" className="text-center text-xs text-red-300">
-          Não foi possível carregar o hCaptcha. Verifica a ligação e tenta
-          novamente.
+          Não foi possível carregar o hCaptcha. Verifica a ligação, desativa
+          temporariamente bloqueadores de conteúdo e tenta novamente.
         </p>
       ) : null}
     </div>
