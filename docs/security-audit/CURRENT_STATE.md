@@ -185,3 +185,12 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - F-011 — Baixa / EM CORREÇÃO: RATE_LIMIT_SECRET efémero, gerado para o E2E local, apareceu sem máscara nos logs de uma execução. Não era o segredo de produção; produção mantém RATE_LIMIT_SECRET como sensitive/secret. Branch corrigida no SHA ffcd57c626eacec6cf5edc6985ccbbfe85f88012 para executar ::add-mask:: antes de escrever em GITHUB_ENV.
 - CI #7952 e E2E #2996, no SHA acima, estavam em execução na última consulta.
 - PR #734 permanece draft e não merged. F-001/F-007/F-008 continuam EM CORREÇÃO até aplicação/autorização e validação em produção.
+
+
+### Última consulta — 2026-12-28 ~15:03 UTC
+
+- Head PR #734: `ffcd57c626eacec6cf5edc6985ccbbfe85f88012`, draft, sem merge; branch diretamente da main SHA `68820b1d599c24d704455b2e38166daf30776ef0`.
+- CodeQL e análise Actions/JavaScript-TypeScript: success, sem alertas novos CodeQL no diff.
+- CI #7952: lint success, production build em curso.
+- E2E #2996: migrations + pgTAP success; credenciais do ambiente local exportadas; build aplicação em curso. A verificação do masking no log ainda pendente.
+- Vercel list_deployments não encontrou Preview deployment da branch. Nenhum deploy manual/produção.
