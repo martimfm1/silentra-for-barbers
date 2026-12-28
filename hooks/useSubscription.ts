@@ -19,6 +19,8 @@ export interface SubscriptionData {
     | 'paused';
   cancel_at_period_end: boolean;
   payment_method: 'MANUAL' | 'STRIPE';
+  new_year_2027_campaign_id?: string | null;
+  new_year_2027_promotional_cycles_paid?: number;
   current_period_start?: string | null;
   current_period_end: string | null;
   plan: 'free' | 'pro' | 'enterprise';
