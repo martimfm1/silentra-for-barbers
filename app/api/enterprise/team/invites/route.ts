@@ -184,7 +184,7 @@ async function POST__unobserved(request: Request) {
     .maybeSingle();
   const sent = await sendEmail({
     to: email,
-    subject: 'Convite para integrar a equipa — Silentra',
+    subject: 'Cria a tua palavra-passe — convite Silentra for Barbers',
     htmlContent:
       '<h1>Foste convidado para uma equipa Silentra</h1><p>O proprietário de uma organização convidou-te para integrares a equipa.</p><p><a href="' +
       inviteUrl +
@@ -192,15 +192,13 @@ async function POST__unobserved(request: Request) {
       expiresInHours +
       ' horas e só pode ser aceite com o email convidado.</p>',
     textContent: 'Aceita o convite da Silentra: ' + inviteUrl,
-    templateId: 'enterprise-team-invitation',
+    templateId: 'team-account-setup-invitation',
     templateVariables: {
       INVITEE_NAME: email,
       ORGANIZATION_NAME: organization?.name || 'A tua organização',
-      INVITER_NAME: user.user_metadata?.full_name || user.email || 'Administrador',
       ROLE_NAME: 'Membro da equipa',
-      SCOPE_DESCRIPTION: scopeType === 'global' ? 'Acesso global à organização' : 'Acesso às localizações selecionadas',
       EXPIRY_HOURS: String(expiresInHours),
-      INVITE_URL: inviteUrl,
+      SET_PASSWORD_URL: inviteUrl,
     },
     senderPurpose: 'transactional',
   });
