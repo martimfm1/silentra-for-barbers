@@ -72,3 +72,31 @@ Antes de corrigir findings:
 3. Recolher histórico de migrations e comparar com os ficheiros atuais da main.
 4. Reexecutar CI/testes relevantes na main atual.
 5. Atualizar cada finding com os resultados, sem apagar a evidência histórica.
+
+
+## Evidência adicional — 2026-12-28 (execução manual)
+
+### HEAD / CI / PRs
+- HEAD de main observado através do commit mais recente: `c2ee4a75a3fd886506e4a315deebd1a08cfc7c0f`.
+- O commit atual está um commit à frente do SHA `962157606829833b61e603ec565bca5c64e4166a`, usado como base pelos PRs #729 e #730.
+- CI de main: run 7919, conclusão success. Isolated authenticated E2E de main: run 2963, status in_progress no momento da consulta. Vercel deployment status associado ao HEAD: success.
+- PR #730 head `100454bf8732dcccfb654af750d1bee1736178fa`: CI success; Isolated authenticated E2E failure. Job falhou em 4 assertions de `enterprise_team_rbac.test.sql` (24, 25, 51, 54). PR está open e mergeable=false.
+- PR #729 head `6f2933cfb74b46bdabb1ed57a69eaddd0073e0a6`: CI success; Isolated authenticated E2E failure no replay da migration `20261228025702_reconcile_production_rpc_hardening.sql`, SQLSTATE 42P13 ao tentar alterar o tipo de retorno de `get_my_barbershop_id()` de UUID para text. PR está open.
+
+### Supabase atual
+- Projeto ACTIVE_HEALTHY; PostgreSQL 17.12.0.002.
+- 174 tabelas public, 178 policies, zero tabelas public detetadas com grants de cliente e RLS desativado.
+- 25 funções SECURITY DEFINER public executáveis por authenticated no advisor atual; inspeção catalogada mostrou search_path vazio nas 25. A lógica de autorização ainda precisa de revisão individual.
+- F-001 reproduzido: anon sem SELECT em `public.locations` e `public.location_services`; anon tem SELECT em `public.services` e `public.shops`. A execução de SELECT em `public.services` sob role anon falhou com SQLSTATE 42501 por permissão em `locations`.
+- F-002 reproduzido: schema `net` com USAGE para anon; 12 funções net com ACL nula e EXECUTE efetivo para anon, incluindo endpoints HTTP.
+- O `supabase/config.toml` atual declara apenas `public` e `graphql_public` como schemas da API. A configuração efetiva de exposição da Data API em produção não foi obtida.
+- Advisor atual: 104 tabelas RLS sem policies; a verificação anterior indicou ausência de grants de cliente nessas tabelas, pelo que não foram classificadas automaticamente como exposição.
+- Advisor atual: 228 foreign keys sem índice de cobertura e 221 índices sem utilização.
+- Histórico de migrations: 427 entradas. Nomes duplicados: `enforce_professional_plan_quota` (2), `prevent_duplicate_active_bookings` (2), `fix_loyalty_admin_lookup_types` (2), `harden_client_team_separation` (2), `billing_document_customer_snapshot` (3).
+- A migration de campanha está registada em produção com versão `20261228034311`, nome `new_year_2027_manual_campaign`; o ficheiro atual na main tem versão `20261227120000` e o mesmo nome. É uma divergência de versão a reconciliar; conteúdo aplicado não foi comparado.
+- O histórico de produção regista `20261228031425_harden_removed_member_scope_cleanup`; PR #729 descreve a versão `20261228031410`. O ficheiro de PR não existe na main consultada; o conteúdo exato aplicado não foi comparado.
+
+### Limitações desta execução
+- Não foi concluída a contagem completa dos ficheiros de migration da main nem a comparação integral por checksum.
+- Não foram novamente consultados os logs detalhados de Vercel/Supabase, métricas p95/p99, Storage, MFA global, backups/PITR, GitHub branch protection, Dependabot ou secret scanning.
+- Nenhuma alteração de produção, merge ou deploy foi executada.
