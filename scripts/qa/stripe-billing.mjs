@@ -49,7 +49,13 @@ assert.match(webhook, /fail_stripe_webhook_event/);
 assert.match(webhook, /claimStatus === 'processing'[\s\S]*status: 409/);
 assert.match(webhook, /processCheckoutSessionAsyncPaymentFailed/);
 assert.match(webhook, /failure_reason: 'async_payment_failed'/);
-assert.doesNotMatch(readFileSync('app/api/stripe/embedded-checkout/route.ts', 'utf8'), /tax_id_collection/);
+for (const checkoutPath of [
+  'app/api/stripe/embedded-checkout/route.ts',
+  'services/billing/barbershop-stripe.service.ts',
+  'services/billing/billing.service.ts',
+]) {
+  assert.doesNotMatch(readFileSync(checkoutPath, 'utf8'), /tax_id_collection/);
+}
 for (const event of [
   'checkout.session.completed',
   'checkout.session.async_payment_succeeded',
