@@ -139,3 +139,10 @@ A KB oficial Supabase “Revoking access to pg_net objects has no effect” foi 
 ### Limitações
 
 Não foi obtida a configuração efetiva de schemas expostos da Data API via Management API. Não se completou o inventário de migrations por checksum/conteúdo. Não foram executados testes runtime completos de Storage, MFA global, refresh tokens, todas as rotas/IDOR, webhooks, PITR/restore ou GitHub security settings. Nenhuma escrita em produção, alteração de código, merge ou deploy ocorreu.
+
+### Follow-up de código — 2026-12-28
+
+- `proxy.ts` captura erros do lookup de manutenção e prossegue com `maintenanceActive=false`.
+- `app/page.tsx` chama a mesma função novamente, sem tratamento local de exceção; pode lançar durante a renderização da homepage se o upstream falhar e não houver cache válido.
+- Logs Vercel mostram 521/522, mas não correlacionam diretamente esses eventos com status HTTP da homepage.
+- O endpoint de booking seleciona colunas de `professionals` que atualmente existem no catálogo de produção. O erro 42703 não foi visto nas últimas 24h; última ocorrência no grupo de 7 dias foi 24/12.
