@@ -73,7 +73,9 @@ assert.ok(
     manualService.includes(".from('barbershop_billing_accounts')") &&
     manualService.includes('stripe_subscription_id') &&
     manualService.includes('hasExistingPaidPlanRecord') &&
-    manualService.includes("subscription?.payment_method === 'STRIPE'") &&
+    manualService.includes('hasExistingStripeSubscription') &&
+    manualService.includes('hasPreviousCampaignEntitlement') &&
+    manualService.includes('subscription?.some((record) => record.plan !== PLANS.FREE)') &&
     manualService.includes('history?.length') &&
     manualService.includes('billingAccount?.length'),
   'Existing manual, legacy Stripe and billing-account history must be excluded from new-customer eligibility.',
