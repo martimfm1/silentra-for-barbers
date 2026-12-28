@@ -59,6 +59,7 @@ export function SettingsLocationPanel({
       setLoading(true);
       setAddress('');
       setSelected(null);
+      autosaveAttemptRef.current = null;
       setLoadedBarbershopId(null);
     }
     setLoadError(null);
