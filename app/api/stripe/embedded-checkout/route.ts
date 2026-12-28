@@ -332,7 +332,10 @@ async function POST__unobserved(request: Request) {
         client_reference_id: tenant.barbershopId,
         // NEW2027 must not be redeemable before its Lisbon campaign window.
         // During the campaign, it replaces (rather than stacks with) TRIALPRO.
-        allow_promotion_codes: newYear2027Active,
+        allow_promotion_codes:
+          newYear2027Active &&
+          requestedPlan === PLANS.PRO &&
+          intent.interval === 'month',
         metadata: {
           app: 'silentra-for-barbers',
           user_id: tenant.userId,
