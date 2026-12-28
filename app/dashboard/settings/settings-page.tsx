@@ -186,7 +186,7 @@ export default function SettingsPageOrganized() {
   const [isNewDashboardPreset, setIsNewDashboardPreset] = useState(false);
   const [agendaView, setAgendaView] = useState<AgendaViewPreference>('calendar');
   const [initialAgendaView, setInitialAgendaView] =
-    useState<AgendaViewPreference>('lines');
+    useState<AgendaViewPreference>('calendar');
   const [calendarDetailMode, setCalendarDetailMode] =
     useState<CalendarDetailMode>('complete');
   const [initialCalendarDetailMode, setInitialCalendarDetailMode] =
