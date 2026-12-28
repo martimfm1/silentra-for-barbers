@@ -19,6 +19,7 @@ async function POST__unobserved(request: Request) {
       ownerUserId?: unknown;
       barbershopId?: unknown;
       plan?: unknown;
+      planCatalogId?: unknown;
       promotionCode?: unknown;
       paymentLink?: unknown;
     } | null;
@@ -26,6 +27,7 @@ async function POST__unobserved(request: Request) {
     const ownerUserId = typeof body?.ownerUserId === 'string' ? body.ownerUserId.trim() : '';
     const barbershopId = typeof body?.barbershopId === 'string' ? body.barbershopId.trim() : '';
     const plan = body?.plan;
+    const planCatalogId = typeof body?.planCatalogId === 'string' ? body.planCatalogId.trim() : '';
     const promotionCode = typeof body?.promotionCode === 'string'
       ? body.promotionCode.trim().toUpperCase().slice(0, 40)
       : '';
@@ -44,16 +46,16 @@ async function POST__unobserved(request: Request) {
     const admin = createAdminClient();
     const { data: manualOffer, error: offerError } = await admin
       .from('platform_plan_catalog')
-      .select('id')
+      .select('id,tier,pricing_mode,monthly_price_eur')
+      .eq('id', planCatalogId)
       .eq('tier', plan)
       .eq('pricing_mode', 'manual')
       .eq('is_active', true)
       .is('archived_at', null)
-      .limit(1)
       .maybeSingle();
     if (offerError) throw offerError;
-    if (!manualOffer) {
-      return NextResponse.json({ ok: false, error: 'O plano selecionado não tem faturação manual configurada.' }, { status: 409 });
+    if (!manualOffer || typeof manualOffer.monthly_price_eur !== 'number' || !Number.isFinite(manualOffer.monthly_price_eur) || manualOffer.monthly_price_eur < 0 || manualOffer.monthly_price_eur > 10000) {
+      return NextResponse.json({ ok: false, error: 'A oferta selecionada não existe, não está ativa, não corresponde ao plano ou não tem um preço mensal válido para faturação manual.' }, { status: 409 });
     }
 
     const [{ data: owner, error: ownerError }, { data: shop, error: shopError }] = await Promise.all([
@@ -82,7 +84,7 @@ async function POST__unobserved(request: Request) {
     if (existingError) throw existingError;
 
     let paymentRequest = existing;
-    if (paymentRequest && (paymentRequest.promotion_code ?? '') !== promotionCode) {
+    if (paymentRequest && ((paymentRequest.promotion_code ?? '') !== promotionCode || Number(paymentRequest.original_price) !== Number(manualOffer.monthly_price_eur))) {
       return NextResponse.json({
         ok: false,
         error: 'Já existe um pedido pendente com outro código promocional. Trata-o primeiro em Finanças.',
@@ -96,6 +98,7 @@ async function POST__unobserved(request: Request) {
         barbershopId,
         plan,
         billingInterval: 'month',
+        catalogPrice: manualOffer.monthly_price_eur,
         requestType: 'NEW',
         promotionCode: promotionCode || null,
         details: {
