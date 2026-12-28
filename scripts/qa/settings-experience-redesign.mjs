@@ -79,6 +79,13 @@ for (const [label, source] of [
   assert.ok(source.includes('autosaveAttemptRef'), `${label} settings must autosave`);
 }
 
+assert.ok(locations.includes('autosaveAttemptRef'));
+assert.ok(teamAccess.includes('onSaveRef.current'));
+assert.ok(integrations.includes('saveConfigurationRef.current'));
+assert.ok(!locations.includes('Guardar disponibilidade'));
+assert.ok(!teamAccess.includes('Guardar acesso'));
+assert.ok(!integrations.includes('Save website setup'));
+
 // The Settings Form 1 workspace layout uses five real tabs while preserving the original settings targets.
 for (const id of [
   'settings-business-category',
