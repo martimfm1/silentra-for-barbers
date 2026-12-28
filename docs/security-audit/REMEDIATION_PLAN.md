@@ -130,3 +130,10 @@ Branch nova derivada do HEAD atual de main, sem reutilizar branches antigas: `se
 - F-007: lookup de manutenção passa a falhar em modo fail-open, com cache de 3 segundos; contrato QA incluído na CI.
 - Aguardar CI/E2E e revisão do SQL. PR permanece draft.
 - Não aplicar migration em produção, não fazer merge e não fazer deploy sem autorização específica.
+
+### Estado CI do PR #731 — recolha posterior
+
+O GitHub Actions iniciou os dois workflows no head do PR #731:
+- CI run 7926 — Essential CI: **in_progress**.
+- Isolated authenticated E2E run 2970 — Authenticated flows against disposable local Supabase: **in_progress**.
+Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, não resolvidos.
