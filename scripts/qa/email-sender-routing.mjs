@@ -72,7 +72,7 @@ const templateCoverage = new Map(
 ));
 
 assert.equal(templateCoverage.size, 29, 'All published Resend templates must be wired to production flows');
-assert.equal([...resend.matchAll(/^\\s*'[a-z0-9-]+': '[0-9a-f-]{36}',?$/gm)].length, 29, 'All 29 published template IDs must be registered');
+assert.equal([...resend.matchAll(/^  '[a-z0-9-]+': '[0-9a-f-]{36}',?$/gm)].length, 29, 'All 29 published template IDs must be registered');
 assert.match(resend, /process\.env\.RESEND_API_KEY/);
 assert.match(resend, /https:\/\/api\.resend\.com\/emails/);
 assert.match(resend, /Idempotency-Key/);
