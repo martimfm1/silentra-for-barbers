@@ -104,3 +104,12 @@ Após cada ciclo, atualizar a data, os valores recolhidos e as áreas verificada
 A inspeção do código atual esclareceu o F-007: `proxy.ts` captura a falha de `getPlatformMaintenanceState()` e continua o fluxo normal, mas `app/page.tsx` volta a chamar a mesma função na renderização da homepage sem tratamento local de erro. Se a consulta falhar antes de existir cache válido, a homepage pode falhar apesar do fallback do proxy. Os logs 521/522 confirmam falhas upstream; não confirmam diretamente que a homepage tenha devolvido 5xx. F-007 mantém-se EM INVESTIGAÇÃO, severidade Média.
 
 O F-006 também foi refinado: o grupo `BOOKING_PROFESSIONALS_ERROR 42703` teve última ocorrência em 2026-12-24 e não apareceu na janela de 24h consultada em 2026-12-28. A consulta read-only ao catálogo atual confirmou que as colunas selecionadas pela query de professionals (`buffer_minutes`, `accepts_multiple_services`, entre outras) existem em produção. Isto reduz a hipótese de uma falha de schema atual, mas não prova resolução histórica nem substitui métricas/traces recentes.
+
+## Campanha de correção — 2026-12-28
+
+Foi criada uma branch nova a partir do HEAD main `a99cee06e32be481c2df0084490c1c20da2cbdf2`: `security/remediate-public-booking-and-maintenance-2026-12-28`. PR draft #731: https://github.com/martimfm1/silentra-for-barbers/pull/731.
+
+- F-001: migration proposta com helper `private.is_public_booking_service(uuid, uuid)`, SECURITY DEFINER, search_path vazio e EXECUTE restrito a anon; a policy deixa de consultar diretamente locations/location_services sob anon. Adicionado teste pgTAP com 11 assertions.
+- F-007: `getPlatformMaintenanceState()` passa a devolver estado `unavailable` e fail-open, com cache de 3 segundos, quando o lookup upstream falha. Adicionado contrato QA e integração na CI.
+- O PR permanece draft e ainda não há workflow/status de CI associado no momento da recolha. Nenhuma correção está validada.
+- Migration não aplicada em produção. Sem merge, deploy ou writes de produção.
