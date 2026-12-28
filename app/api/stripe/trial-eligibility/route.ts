@@ -3,8 +3,8 @@ import { getCurrentUser } from '@/lib/auth';
 import { NextResponse } from 'next/server';
 import { BillingService } from '@/services/billing/billing.service';
 import {
-  NEW_MEMBER_PRO_OFFER_MONTHS,
   NEW_MEMBER_PRO_PROMOTION_CODE,
+  TRIAL_PERIOD_DAYS,
 } from '@/lib/stripe/constants';
 import { PaymentModeService } from '@/services/billing/payment-mode.service';
 
@@ -19,7 +19,7 @@ async function GET__unobserved(request: Request) {
       return NextResponse.json(
         {
           eligible: false,
-          offerMonths: NEW_MEMBER_PRO_OFFER_MONTHS,
+          trialDays: TRIAL_PERIOD_DAYS,
           promotionCode: null,
           plan: 'pro',
           paymentMode: 'MANUAL',
@@ -34,7 +34,7 @@ async function GET__unobserved(request: Request) {
     return NextResponse.json(
       {
         eligible,
-        offerMonths: NEW_MEMBER_PRO_OFFER_MONTHS,
+        trialDays: TRIAL_PERIOD_DAYS,
         promotionCode: eligible ? NEW_MEMBER_PRO_PROMOTION_CODE : null,
         plan: 'pro',
       },
