@@ -102,3 +102,16 @@ A auditoria só pode ser encerrada quando:
 6. Continuar campanhas independentes para Storage, Auth/MFA, IDOR/rotas, webhooks/billing, backups/PITR e GitHub security settings.
 
 **Estado dos PRs antigos:** #729 e #730 estão baseados num SHA anterior ao HEAD atual de main. Não os reutilizar nem fazer merge como parte desta campanha sem nova revisão completa e autorização explícita.
+
+
+## Atualização — 2026-12-28 10:12 UTC
+
+- **F-001:** continua confirmado estruturalmente. Corrigir apenas com helper/view mínima e privilégio cuidadosamente delimitado; testar anon e isolamento por tenant/localização. Não conceder SELECT amplo em locations/location_services.
+- **F-002:** não executar REVOKE genérico em net. A KB Supabase indica que pg_net é owned por supabase_admin e os grants não são revogáveis pelo role postgres. Obter confirmação da configuração Data API efetiva via Management API e mapear consumidores. Se net não estiver exposto e os roles forem NOLOGIN, manter como default de plataforma/documentar; não tentar alterar privilégios sem mecanismo suportado.
+- **F-003:** obter inventário completo de migrations e checksums da main e comparar com 427 registos de produção. Resolver divergências com plano explícito; não reescrever histórico.
+- **F-004:** RESOLVIDO na main atual com CI/E2E e 102 testes pgTAP aprovados.
+- **F-005:** manter sem alterações até análise de workload, EXPLAIN/BUFFERS e constraints; advisor count não é razão suficiente para criar/remover índices.
+- **F-006:** investigar 42703 em booking-data e correlação de 5xx com traces; recolher novas métricas p95/p99 e separar erro de schema de timeouts upstream.
+- **F-007:** investigar 521/522 do proxy de manutenção; validar fallback e resiliência do middleware. Sem alteração em produção sem autorização.
+- **Storage:** validar em ambiente isolado operações upload/download/list/delete para cada bucket e tenant. Confirmar que fotos de referência privadas nunca geram URLs públicas e que signed URLs expiram; confirmar política de retenção e remoção após revogação de consentimento.
+- **Auth/MFA:** recolher configuração global do Auth (TOTP/WebAuthn, AAL, leaked password protection, rate limits, confirmation settings) e validar refresh/revoke/logout. As policies MFA existentes não substituem a auditoria da configuração global.
