@@ -113,3 +113,10 @@ Foi criada uma branch nova a partir do HEAD main `a99cee06e32be481c2df0084490c1c
 - F-007: `getPlatformMaintenanceState()` passa a devolver estado `unavailable` e fail-open, com cache de 3 segundos, quando o lookup upstream falha. Adicionado contrato QA e integração na CI.
 - O PR permanece draft e ainda não há workflow/status de CI associado no momento da recolha. Nenhuma correção está validada.
 - Migration não aplicada em produção. Sem merge, deploy ou writes de produção.
+
+### Estado CI do PR #731 — recolha posterior
+
+O GitHub Actions iniciou os dois workflows no head do PR #731:
+- CI run 7926 — Essential CI: **in_progress**.
+- Isolated authenticated E2E run 2970 — Authenticated flows against disposable local Supabase: **in_progress**.
+Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, não resolvidos.
