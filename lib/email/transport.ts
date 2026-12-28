@@ -2,7 +2,7 @@ import { renderSilentraEmail } from '@/lib/email/silentra-template';
 import { sendResendEmail, isResendEmailConfigured as isResendConfigured } from '@/lib/email/resend';
 
 export type EmailAttachment = { content: string; name: string };
-export type EmailSenderPurpose = 'transactional' | 'support' | 'billing';
+export type EmailSenderPurpose = 'transactional' | 'security' | 'support' | 'billing';
 export type EmailReplyTo = { email: string; name?: string };
 export type EmailSendResult =
   | { success: true; messageId?: string; deduplicated?: boolean }
@@ -15,6 +15,11 @@ const DEFAULT_SENDERS: Record<
   transactional: {
     email: 'noreply@silentra.me',
     name: 'Silentra for Barbers',
+    replyTo: { email: 'support@silentra.me', name: 'Silentra for Barbers | Support' },
+  },
+  security: {
+    email: 'security@silentra.me',
+    name: 'Silentra for Barbers | Security',
     replyTo: { email: 'support@silentra.me', name: 'Silentra for Barbers | Support' },
   },
   support: {
