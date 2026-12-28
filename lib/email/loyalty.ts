@@ -1,5 +1,5 @@
 import { getPublicAppUrl } from '@/lib/email/calendar-link';
-import { sendEmail as sendTransactionalEmail } from '@/lib/email/transport';
+import { sendEmail as sendTransactionalEmail, type EmailSenderPurpose } from '@/lib/email/transport';
 
 function escapeHtml(value: string): string {
   return value
@@ -32,13 +32,14 @@ async function sendEmail(input: {
   subject: string;
   htmlContent: string;
   textContent?: string;
+  senderPurpose?: EmailSenderPurpose;
 }) {
   const result = await sendTransactionalEmail({
     to: input.email,
     subject: input.subject,
     htmlContent: input.htmlContent,
     textContent: input.textContent,
-    senderPurpose: 'transactional',
+    senderPurpose: input.senderPurpose ?? 'transactional',
     senderName: 'Silentra',
   });
   if (!result.success) {
@@ -95,6 +96,7 @@ export async function sendLoyaltyCodeEmail(
     subject: copy.subject,
     htmlContent,
     textContent: copy.text,
+    senderPurpose: 'security',
   });
 }
 
