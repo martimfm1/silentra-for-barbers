@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Accessibility,
   Armchair,
@@ -145,6 +145,7 @@ export function SettingsAmenitiesPanel({
   const [saving, setSaving] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [retryKey, setRetryKey] = useState(0);
+  const autosaveAttemptRef = useRef<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -193,6 +194,20 @@ export function SettingsAmenitiesPanel({
     () => JSON.stringify(amenities) !== JSON.stringify(initialAmenities),
     [amenities, initialAmenities],
   );
+  const autosaveSnapshot = JSON.stringify(amenities);
+
+  useEffect(() => {
+    if (loading || !dirty || saving) return;
+    if (autosaveAttemptRef.current === autosaveSnapshot) return;
+
+    const timeout = window.setTimeout(() => {
+      autosaveAttemptRef.current = autosaveSnapshot;
+      void save();
+    }, 650);
+
+    return () => window.clearTimeout(timeout);
+  }, [autosaveSnapshot, dirty, loading, saving]);
+
   const selectedCount = useMemo(
     () =>
       OPTIONS.filter(({ key }) => amenities[key]).length +
@@ -228,7 +243,7 @@ export function SettingsAmenitiesPanel({
       );
       setAmenities(normalized);
       setInitialAmenities(normalized);
-      toast.success('Informações do estabelecimento guardadas.');
+      // Automatic saves stay quiet; failures are surfaced below.
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -395,19 +410,13 @@ export function SettingsAmenitiesPanel({
           })}
         </div>
 
-        <div className="flex flex-col gap-2 border-t border-white/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-zinc-400">
-            Estas informações ficam visíveis publicamente quando selecionadas.
+        <div className="border-t border-white/10 pt-4">
+          <p className="text-xs text-zinc-400" role="status" aria-live="polite">
+            {saving
+              ? 'A guardar automaticamente…'
+              : 'As alterações são guardadas automaticamente.'}
+            {' '}Estas informações ficam visíveis publicamente quando selecionadas.
           </p>
-          <Button
-            type="button"
-            onClick={() => void save()}
-            disabled={!dirty || saving}
-            className="min-h-11 rounded-xl bg-[#36E6A0] text-[#101010] hover:bg-[#9AF2C7]"
-          >
-            {saving ? <Spinner className="mr-2 size-4" /> : null}
-            {saving ? 'A guardar…' : 'Guardar informações'}
-          </Button>
         </div>
       </CardContent>
     </Card>
