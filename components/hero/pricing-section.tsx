@@ -15,7 +15,10 @@ import {
   type PricingDestination,
 } from '@/components/billing/PricingCard';
 import { useLanguage } from '@/context/LanguageContext';
-import { getNewYear2027CampaignStatus, NEW_YEAR_2027_PRO_CAMPAIGN } from '@/lib/billing/new-year-2027-campaign';
+import {
+  getNewYear2027CampaignStatus,
+  NEW_YEAR_2027_PRO_CAMPAIGN,
+} from '@/lib/billing/new-year-2027-campaign';
 
 type BillingPrice = {
   plan: 'pro' | 'enterprise' | null;
