@@ -43,6 +43,7 @@ export async function sendBarbershopDeletionCodeEmail(input: {
     to: input.email,
     subject,
     htmlContent,
+    senderPurpose: 'security',
     contactPixelTrackingConsent: false,
   });
   if (!result.success) throw new Error('DELETION_EMAIL_DELIVERY_FAILED');
