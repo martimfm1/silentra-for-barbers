@@ -72,9 +72,19 @@ function IntervalRows({
     );
 
   return (
-    <div className="space-y-2">
+    <div
+      className={cn(
+        'space-y-2 rounded-xl border p-3',
+        kind === 'work_intervals'
+          ? 'border-emerald-400/25 bg-emerald-400/[.055]'
+          : 'border-amber-300/25 bg-amber-300/[.045]',
+      )}
+    >
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">
+        <p className={cn(
+          'text-[11px] font-semibold uppercase tracking-[0.12em]',
+          kind === 'work_intervals' ? 'text-emerald-200' : 'text-amber-200',
+        )}>
           {title}
         </p>
         <Button
@@ -114,7 +124,7 @@ function IntervalRows({
                 onChange={(event) =>
                   update(index, { start: event.target.value })
                 }
-                className="h-11 min-w-0 color-scheme-dark"
+                className="h-9 min-w-0 px-2.5 text-xs color-scheme-dark sm:h-11 sm:px-3 sm:text-sm"
               />
               <span className="text-xs text-zinc-400">—</span>
               <Input
@@ -131,14 +141,14 @@ function IntervalRows({
                 aria-label={
                   locale === 'pt' ? 'Remover período' : 'Remove period'
                 }
-                className="size-11 text-zinc-400 hover:bg-rose-400/10 hover:text-rose-300"
+                className="size-10 border border-rose-400/30 bg-rose-400/10 text-rose-300 shadow-sm hover:border-rose-400/60 hover:bg-rose-400/20 hover:text-rose-200 focus-visible:ring-2 focus-visible:ring-rose-400/60 sm:size-11"
                 onClick={() =>
                   onChange(
                     intervals.filter((_, itemIndex) => itemIndex !== index),
                   )
                 }
               >
-                <Trash2 className="size-3.5" />
+                <Trash2 className="size-4 stroke-[2.5]" />
               </Button>
             </div>
           ))}
