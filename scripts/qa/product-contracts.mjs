@@ -392,8 +392,12 @@ const checks = [
       source.includes("bucket: 'avatar'") &&
       source.includes("bucket: 'banner'") &&
       source.includes('if (result.error || !result.data?.publicUrl)') &&
-      source.includes('setAvatarDraftUrl(null)') &&
-      source.includes('setBannerDraftUrl(null)'),
+      /setAvatarDraftUrl\(\(current\) => current === avatarDraftUrl \? null : current\)/.test(
+        source,
+      ) &&
+      /setBannerDraftUrl\(\(current\) => current === bannerDraftUrl \? null : current\)/.test(
+        source,
+      ),
   },
   {
     name: 'Periodic report windows respect configured closing times and Europe Lisbon daylight saving changes',
