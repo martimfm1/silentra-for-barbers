@@ -99,7 +99,7 @@ Após cada ciclo, atualizar a data, os valores recolhidos e as áreas verificada
 - **Sentry:** pesquisa de issues unresolved dos últimos 7 dias nas duas organizações acessíveis não devolveu issues; isto não substitui logs Vercel nem prova ausência de erros.
 - **Sem writes:** nenhuma migration, SQL persistente, grant, policy, configuração, secret, deploy ou merge executado. Atualizaram-se apenas os cinco MD da branch documental.
 
-### Nota de follow-up — 2026-12-28 10:xx UTC
+### Nota de follow-up — 2026-12-28 10:12 UTC
 
 A inspeção do código atual esclareceu o F-007: `proxy.ts` captura a falha de `getPlatformMaintenanceState()` e continua o fluxo normal, mas `app/page.tsx` volta a chamar a mesma função na renderização da homepage sem tratamento local de erro. Se a consulta falhar antes de existir cache válido, a homepage pode falhar apesar do fallback do proxy. Os logs 521/522 confirmam falhas upstream; não confirmam diretamente que a homepage tenha devolvido 5xx. F-007 mantém-se EM INVESTIGAÇÃO, severidade Média.
 
