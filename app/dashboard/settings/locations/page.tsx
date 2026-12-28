@@ -259,7 +259,7 @@ export default function LocationBookingAvailabilityPage() {
     const timeout = window.setTimeout(() => {
       autosaveAttemptRef.current = autosaveSnapshot;
       void autosaveSaveRef.current();
-    }, 700);
+    }, 1800);
 
     return () => window.clearTimeout(timeout);
   }, [availability, availabilityDirty, autosaveSnapshot, loadingAvailability, saving]);

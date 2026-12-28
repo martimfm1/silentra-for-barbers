@@ -723,7 +723,7 @@ export default function SettingsPageOrganized() {
     const timeout = window.setTimeout(() => {
       autosaveAttemptRef.current = autosaveSnapshot;
       void saveAllRef.current();
-    }, 800);
+    }, 1800);
 
     return () => window.clearTimeout(timeout);
   }, [

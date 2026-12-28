@@ -973,7 +973,7 @@ function AccessEditor({
     const timeout = window.setTimeout(() => {
       autosaveAttemptRef.current = autosaveSnapshot;
       void onSaveRef.current(member.id, roleId, scope, locationIds);
-    }, 700);
+    }, 1800);
     return () => window.clearTimeout(timeout);
   }, [autosaveSnapshot, dirty, locationIds, member.id, roleId, saving, scope]);
   return (
