@@ -82,6 +82,7 @@ export function SettingsAutomaticBookingPanel({
       return;
     }
     setInitial({ autoReminders, autoConfirm, autoComplete });
+    autosaveAttemptRef.current = null;
   }
 
   const autosaveSnapshot = JSON.stringify({
