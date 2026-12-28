@@ -7,6 +7,7 @@ import {
   isNewYear2027CampaignActive,
   NEW_YEAR_2027_PRO_CAMPAIGN,
 } from '@/lib/billing/new-year-2027-campaign';
+import { isNewYear2027CampaignEnabled } from '@/services/billing/new-year-2027-campaign.service';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -17,6 +18,7 @@ async function GET__unobserved() {
     if (paymentMode === 'MANUAL') {
       const manualPrices = getManualPrices();
       const campaignActive =
+        (await isNewYear2027CampaignEnabled()) &&
         isNewYear2027CampaignActive() &&
         manualPrices.some(
           (price) =>

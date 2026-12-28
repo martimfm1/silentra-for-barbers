@@ -8,7 +8,8 @@ import { PaymentModeService } from '@/services/billing/payment-mode.service';
 import { ManualCheckout } from '@/components/billing/manual-checkout';
 import { getManualPrice } from '@/lib/billing/manual-pricing';
 import { quoteManualPrice } from '@/lib/billing/manual-promotions';
-import { ManualPaymentService } from '@/services/billing/manual-payment.service';
+import { isNewYear2027CampaignActive } from '@/lib/billing/new-year-2027-campaign';
+import { isNewYear2027CampaignEnabled } from '@/services/billing/new-year-2027-campaign.service';
 
 export const dynamic = 'force-dynamic';
 
@@ -71,18 +72,13 @@ export default async function ManualCheckoutPage({
     .select('barbershop_id')
     .eq('id', user.id)
     .maybeSingle();
-  const campaignPricing =
+  const campaignCodeAvailable =
     intent.plan === 'pro' &&
     intent.interval === 'month' &&
-    profile?.barbershop_id
-      ? await ManualPaymentService.getNewYear2027CampaignOffer(
-          user.id,
-          profile.barbershop_id,
-        )
-      : null;
-  const campaignOffer = Boolean(campaignPricing);
-  const initialPricing =
-    campaignPricing ?? quoteManualPrice(intent.plan, intent.interval);
+    Boolean(profile?.barbershop_id) &&
+    (await isNewYear2027CampaignEnabled()) &&
+    isNewYear2027CampaignActive();
+  const initialPricing = quoteManualPrice(intent.plan, intent.interval);
 
   return (
     <>
@@ -113,7 +109,7 @@ export default async function ManualCheckoutPage({
         plan={intent.plan}
         interval={intent.interval}
         initialPricing={initialPricing}
-        campaignOffer={campaignOffer}
+        campaignCodeAvailable={campaignCodeAvailable}
       />
     </>
   );

@@ -48,6 +48,10 @@ const checkoutPage = read('app/checkout/manual/page.tsx');
 const checkoutUi = read('components/billing/manual-checkout.tsx');
 const pricingSection = read('components/hero/pricing-section.tsx');
 const adminConsole = read('app/_silentra-admin/platform-admin-console.tsx');
+const adminCommandCenter = read('app/_silentra-admin/command-center.tsx');
+const campaignApi = read('app/api/silentra-admin/new-year-2027-campaign/route.ts');
+const campaignSettings = read('services/billing/new-year-2027-campaign.service.ts');
+const requiredCodeMigration = read('supabase/migrations/20261228160000_new_year_2027_required_promotion_code.sql');
 const billingHub = read('components/billing/BillingHub.tsx');
 const pricesApi = read('app/api/stripe/prices/route.ts');
 const stripeCheckout = read('app/api/stripe/embedded-checkout/route.ts');
@@ -56,6 +60,7 @@ const migration = read(
   'supabase/migrations/20261227120000_new_year_2027_manual_campaign.sql',
 );
 const billingEmails = read('services/billing/email-templates.ts');
+const manualPromotionRoute = read('app/api/billing/manual-promotion/route.ts');
 
 assert.ok(
   manualService.includes('getNewYear2027CampaignOffer') &&
@@ -77,7 +82,9 @@ assert.ok(
     manualService.includes('hasPreviousCampaignEntitlement') &&
     manualService.includes('subscription?.some((record) => record.plan !== PLANS.FREE)') &&
     manualService.includes('history?.length') &&
-    manualService.includes('billingAccount?.length'),
+    manualService.includes('billingAccount?.length') &&
+    manualService.includes(".from('barbershop_plan_assignments')") &&
+    manualService.includes('planAssignment?.length'),
   'Existing manual, legacy Stripe and billing-account history must be excluded from new-customer eligibility.',
 );
 assert.ok(
@@ -93,11 +100,14 @@ assert.ok(
   'Payment emails must disclose the campaign cycle and regular price.',
 );
 assert.ok(
-  checkoutPage.includes('getNewYear2027CampaignOffer') &&
-    checkoutPage.includes('campaignOffer={campaignOffer}') &&
-    checkoutUi.includes('3 meses pagos') &&
+  !checkoutPage.includes('getNewYear2027CampaignOffer') &&
+    checkoutPage.includes('campaignCodeAvailable') &&
+    checkoutPage.includes('quoteManualPrice(intent.plan, intent.interval)') &&
+    checkoutUi.includes('campaignCodeAvailable') &&
+    checkoutUi.includes('NEW2027') &&
+    checkoutUi.includes('3 pagamentos') &&
     checkoutUi.includes('9,90 €/mês'),
-  'Checkout must disclose the three promotional months and regular renewal price.',
+  'Checkout must require NEW2027 and disclose the three promotional payments and regular renewal price.',
 );
 assert.ok(
   pricesApi.includes('isNewYear2027CampaignActive') &&
@@ -108,6 +118,26 @@ assert.ok(
     pricingSection.includes('priceNote='),
   'The campaign must be advertised only in manual mode, with the approved headline and renewal terms.',
 );
+assert.ok(
+  manualService.includes('promotionCode.trim().toUpperCase() !== NEW_YEAR_2027_PROMOTION_CODE') &&
+    manualService.includes('isNewYear2027CampaignEnabled()') &&
+    requiredCodeMigration.includes("upper(btrim(coalesce(promotion_code, ''))) = 'NEW2027'") &&
+    requiredCodeMigration.includes('guard_new_year_2027_first_cycle_assignment'),
+  'NEW2027 must be required, admin-controlled, and enforced by a database constraint.',
+);
+assert.ok(
+  campaignApi.includes("'NEW2027'") &&
+    campaignApi.includes('setNewYear2027CampaignEnabled') &&
+    campaignSettings.includes("value: enabled ? 'enabled' : 'disabled'"),
+  'The campaign activation setting must be persisted and restricted to platform admins.',
+);
+assert.ok(
+  adminCommandCenter.includes("id: 'promotions'") &&
+    adminCommandCenter.includes("fetch('/api/silentra-admin/new-year-2027-campaign'") &&
+    adminCommandCenter.includes('Ativar campanha'),
+  'The real Silentra Admin command centre must expose the campaign activation control.',
+);
+
 assert.ok(
   !stripeCheckout.includes('new-year-2027-pro') &&
     !stripeCheckout.includes('NEW_YEAR_2027_PRO_CAMPAIGN') &&
@@ -140,3 +170,16 @@ assert.ok(
 );
 
 console.log('New Year 2027 manual campaign integration checks passed.');
+
+assert.ok(
+  requiredCodeMigration.includes("values ('new_year_2027_campaign', 'enabled'") &&
+    manualPromotionRoute.includes('isNewYear2027CampaignEnabled()') &&
+    manualPromotionRoute.includes('isNewYear2027CampaignActive()') &&
+    manualPromotionRoute.includes('A oferta TRIALPRO de 14 dias regressa após terminar a campanha NEW2027.'),
+  'The New Year campaign must be pre-activated and suppress TRIALPRO only while the campaign is enabled and within its date window.',
+);
+assert.ok(
+  getNewYear2027CampaignStatus(new Date('2027-01-16T12:00:00.000Z')) === 'ended' &&
+    manualPromotionRoute.includes('NEW_MEMBER_PRO_PROMOTION_CODE'),
+  'After 15 January, the New Year offer must expire and the existing TRIALPRO flow must be available again.',
+);
