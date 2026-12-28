@@ -100,3 +100,42 @@ Antes de corrigir findings:
 - Não foi concluída a contagem completa dos ficheiros de migration da main nem a comparação integral por checksum.
 - Não foram novamente consultados os logs detalhados de Vercel/Supabase, métricas p95/p99, Storage, MFA global, backups/PITR, GitHub branch protection, Dependabot ou secret scanning.
 - Nenhuma alteração de produção, merge ou deploy foi executada.
+
+
+## Evidência adicional — 2026-12-28 10:12 UTC
+
+### Repositório / workflows
+
+- Main HEAD `a99cee06e32be481c2df0084490c1c20da2cbdf2`.
+- CI run 7922: success; job Essential CI success.
+- Isolated authenticated E2E run 2966: success; job Authenticated flows against disposable local Supabase success.
+- Logs: `enterprise_team_rbac.test.sql` passou; suite pgTAP com 4 ficheiros e 102 testes, Result PASS.
+- Vercel commit status: success.
+
+### Supabase
+
+- Projeto de produção ACTIVE_HEALTHY, PostgreSQL 17.12.0.002, eu-west-1.
+- 174 tabelas base no schema public; 174 com RLS ativo; 0 sem RLS.
+- Policy `services_public_booking_read`: role anon, SELECT, com subqueries para `locations` e `location_services`. Grants atuais: anon não tem SELECT em ambas; authenticated tem SELECT. Anon tem SELECT em services. A policy pública de shops filtra perfil público, estado ativo e slug não nulo.
+- pg_net 0.20.4: extension catalog schema `extensions`; funções no schema `net`. 12 funções, 12 com ACL nula e EXECUTE efetivo para anon. anon/authenticated são NOLOGIN; USAGE de schema existe. Não se consultou o Management API para confirmar a lista de schemas expostos na configuração efetiva da Data API.
+- Security issues: 25 funções SECURITY DEFINER públicas executáveis por authenticated; 104 tabelas RLS sem policies. A existência dos avisos não prova falha de autorização; revisão individual permanece pendente.
+- Performance issues: 228 foreign keys sem índice de cobertura; 221 índices sem utilização registada. Health issues: nenhum devolvido.
+- Storage buckets: avatar (público, 5 MiB, WebP); banner (público, 10 MiB, WebP); professional-photos (público, 4 MiB, WebP); crm-client-reference-photos (privado, 2 MiB, WebP); customer-reference-photos (privado, 5 MiB, JPEG/PNG/WebP).
+- Storage policies: uma policy `Public can read barbershop media`, SELECT role public, limitada aos bucket IDs avatar/banner. A ausência de policy pública em professional-photos não torna o bucket privado: o atributo public=true permite leitura pública, conforme intenção declarada na migration.
+
+### Logs Vercel
+
+- Janela de 7 dias: 18 ocorrências de `BOOKING_PROFESSIONALS_ERROR 42703` em booking-data, de 21/12 a 24/12; grupo agregado `[SILENTRA]` com 24 ocorrências / 6 utilizadores, última ocorrência 24/12.
+- Janela de 24 horas: 7 ocorrências 521/522 no middleware (2 utilizadores) concentradas em 27/12 23:56–23:57 UTC; 2 ocorrências 522 em `/api/maintenance-notice`.
+- Sentry: sem issues unresolved nos últimos 7 dias nas duas organizações acessíveis. Resultado limitado ao dataset Sentry consultado.
+- Não se registaram IDs de pedidos, IPs, conteúdo de payloads ou dados pessoais nesta baseline.
+
+### Documentação externa atual
+
+A KB oficial Supabase “Revoking access to pg_net objects has no effect” foi atualizada em 2026-11-04 e descreve ownership por `supabase_admin`, grants default e impossibilidade de os revogar pelo role postgres. A documentação pg_net atualizada em 2026-12-18 descreve a extensão e os pressupostos de exposição. Links:
+- https://supabase.com/kb/troubleshooting/revoking-access-to-pg_net-objects-has-no-effect-0bbc16
+- https://supabase.com/docs/guides/database/extensions/pg_net
+
+### Limitações
+
+Não foi obtida a configuração efetiva de schemas expostos da Data API via Management API. Não se completou o inventário de migrations por checksum/conteúdo. Não foram executados testes runtime completos de Storage, MFA global, refresh tokens, todas as rotas/IDOR, webhooks, PITR/restore ou GitHub security settings. Nenhuma escrita em produção, alteração de código, merge ou deploy ocorreu.
