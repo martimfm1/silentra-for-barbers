@@ -52,7 +52,7 @@ create policy "Permitir delete de serviços da barbearia"
 on public.services
 for delete
 to authenticated
-using ((select public.get_my_barbershop_id()) = barbershop_id);
+using ((select public.get_my_barbershop_id())::uuid = barbershop_id);
 
 drop policy if exists "Permitir escrita de serviços da barbearia" on public.services;
 create policy "Permitir escrita de serviços da barbearia"
