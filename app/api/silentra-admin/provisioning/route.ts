@@ -3,6 +3,7 @@ import { withApiObservability } from '@/lib/observability/api';
 import { requirePlatformAdmin } from '@/lib/internal/platform-admin';
 import { assertSameOrigin } from '@/services/billing/http';
 import { getAuthCallbackUrl } from '@/lib/auth/email-confirmation';
+import { sendResendTemplateEmail } from '@/lib/email/resend';
 import { EMAIL_PATTERN } from '@/lib/validation';
 import {
   WEEKDAY_KEYS,
@@ -291,15 +292,20 @@ async function POST__unobserved(request: Request) {
         }, 404);
       }
 
-      const { data: invite, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
-        data: {
-          name_complete: ownerName,
-          num_phone: phone || '',
+      const inviteRedirect = getAuthCallbackUrl(request, '/reset-password');
+      const { data: invite, error: inviteError } = await admin.auth.admin.generateLink({
+        type: 'invite',
+        email,
+        options: {
+          redirectTo: inviteRedirect,
+          data: {
+            name_complete: ownerName,
+            num_phone: phone || '',
+          },
         },
-        redirectTo: getAuthCallbackUrl(request),
       });
-      if (inviteError || !invite.user) {
-        const message = inviteError?.message ?? 'Não foi possível criar a conta.';
+      if (inviteError || !invite.user || !invite.properties?.hashed_token) {
+        const message = inviteError?.message ?? 'Não foi possível criar o convite.';
         if (/already|registered|exists/i.test(message)) {
           return json({
             error: 'Este email já tem conta na autenticação. Pede ao cliente para entrar, ou associa a conta existente depois de o perfil ficar disponível.',
@@ -307,11 +313,41 @@ async function POST__unobserved(request: Request) {
           }, 409);
         }
         console.error('[SILENTRA_ADMIN_INVITE_USER]', inviteError);
-        return json({ error: 'Não foi possível enviar o convite de acesso.' }, 502);
+        return json({ error: 'Não foi possível preparar o convite de acesso.' }, 502);
       }
       ownerUserId = invite.user.id;
       invitedUserId = ownerUserId;
       didCreateAuthUser = true;
+      accountEmailConfirmed = false;
+
+      const setupUrl = new URL(inviteRedirect);
+      setupUrl.searchParams.set('token_hash', invite.properties.hashed_token);
+      setupUrl.searchParams.set('type', 'invite');
+      const invitationDelivery = await sendResendTemplateEmail({
+        to: email,
+        templateId: 'b3ef7424-5d2a-4895-8b67-c27894c1c474',
+        variables: {
+          INVITEE_NAME: ownerName,
+          ORGANIZATION_NAME: barbershopName,
+          ROLE_NAME: 'Proprietário',
+          SET_PASSWORD_URL: setupUrl.toString(),
+          EXPIRY_HOURS: 24,
+        },
+        tags: [
+          { name: 'category', value: 'onboarding' },
+          { name: 'template', value: 'assisted-owner-invitation' },
+        ],
+        idempotencyKey: `assisted-owner-invite:${invite.user.id}`,
+      });
+      if (!invitationDelivery.success) {
+        console.error('[SILENTRA_ADMIN_INVITE_EMAIL_FAILED]', {
+          errorCode: invitationDelivery.errorCode,
+        });
+        await admin.auth.admin.deleteUser(invite.user.id);
+        invitedUserId = null;
+        didCreateAuthUser = false;
+        return json({ error: 'Não foi possível enviar o email de ativação. A criação foi interrompida; tenta novamente.' }, 502);
+      }
       invitationSent = true;
       accountEmailConfirmed = false;
     }
@@ -333,7 +369,7 @@ async function POST__unobserved(request: Request) {
         p_service_price: servicePrice,
         p_service_duration: serviceDuration,
         p_owner_name: ownerName,
-        p_plan_catalog_id: plan === 'free' ? selectedOfferId : null,
+        p_plan_catalog_id: selectedOfferId,
       },
     );
 

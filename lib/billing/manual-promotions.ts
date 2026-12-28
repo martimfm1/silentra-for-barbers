@@ -162,7 +162,7 @@ export function quoteManualPrice(
   plan: ManualPromotionPlan,
   interval: ManualBillingInterval,
   promotionCode?: string | null,
-  options: { newMemberEligible?: boolean } = {},
+  options: { newMemberEligible?: boolean; basePrice?: number } = {},
 ): ManualPricingQuote {
   const configuredPrice = getManualPrice(plan, interval);
   if (!configuredPrice) {
@@ -172,7 +172,9 @@ export function quoteManualPrice(
     );
   }
 
-  const originalCents = Math.round(configuredPrice.unitAmount * 100);
+  const basePrice = options.basePrice ?? configuredPrice.unitAmount;
+  if (!Number.isFinite(basePrice) || basePrice < 0 || basePrice > 10000) invalidPromotion();
+  const originalCents = Math.round(basePrice * 100);
   const normalizedCode = promotionCode?.trim().toUpperCase() ?? '';
   if (!normalizedCode) {
     return {
