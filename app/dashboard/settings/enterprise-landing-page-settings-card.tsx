@@ -477,8 +477,8 @@ export function EnterpriseLandingPageSettingsCard({
 
       <p className="text-[11px] leading-5 text-zinc-400">
         {isPt
-          ? 'As alterações ficam pendentes até carregares em Guardar no topo das definições.'
-          : 'Changes stay pending until you press Save at the top of Settings.'}
+          ? 'As alterações são guardadas automaticamente.'
+          : 'Changes are saved automatically.'}
       </p>
     </div>
   );
