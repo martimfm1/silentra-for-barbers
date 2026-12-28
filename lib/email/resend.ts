@@ -81,6 +81,37 @@ const RESEND_TEMPLATE_IDS: Record<string, string> = {
   'custom-marketing-automation': 'f9b6bc53-69dd-4def-b718-3a3a34ecd339',
 };
 
+const RESEND_TEMPLATE_HTML_VARIABLES = new Set([
+  'BODY_HTML',
+  'EMAIL_BODY_HTML',
+  'ORDER_ITEMS_HTML',
+  'OVERVIEW_ROWS_HTML',
+  'REPORT_SECTIONS_HTML',
+]);
+
+function sanitizeResendTemplateVariables(
+  variables: Record<string, string | number> | undefined,
+) {
+  if (!variables) return undefined;
+  return Object.fromEntries(
+    Object.entries(variables).map(([key, value]) => {
+      if (typeof value !== 'string' || RESEND_TEMPLATE_HTML_VARIABLES.has(key)) {
+        return [key, value];
+      }
+      const escaped = /(?:URL|LINK)$/i.test(key)
+        ? value.replace(/[&<>"']/g, (char) => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;',
+          })[char] ?? char)
+        : value.replace(/[<>]/g, (char) => char === '<' ? '&lt;' : '&gt;');
+      return [key, escaped];
+    }),
+  );
+}
+
 export async function sendResendTemplateEmail(input: {
   to: string;
   templateId: string;
@@ -128,7 +159,7 @@ export async function sendResendTemplateEmail(input: {
         to: [recipient],
         template: {
           id: templateId,
-          ...(input.variables ? { variables: input.variables } : {}),
+          ...(input.variables ? { variables: sanitizeResendTemplateVariables(input.variables) } : {}),
         },
         ...(input.from ? { from: input.from } : {}),
         ...(input.tags?.length ? { tags: input.tags } : {}),
