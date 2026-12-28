@@ -302,6 +302,7 @@ export class ManualPaymentService {
       { data: history, error: historyError },
       { data: legacyCustomer, error: legacyCustomerError },
       { data: billingAccount, error: billingAccountError },
+      { data: planAssignment, error: planAssignmentError },
     ] = await Promise.all([
       admin
         .from('subscriptions')
@@ -325,13 +326,21 @@ export class ManualPaymentService {
         .select('barbershop_id')
         .or(`billing_owner_user_id.eq.${userId},barbershop_id.eq.${barbershopId}`)
         .limit(1),
+      admin
+        .from('barbershop_plan_assignments')
+        .select('plan')
+        .eq('barbershop_id', barbershopId)
+        .neq('plan', 'free')
+        .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
+        .limit(1),
     ]);
 
     if (
       subscriptionError ||
       historyError ||
       legacyCustomerError ||
-      billingAccountError
+      billingAccountError ||
+      planAssignmentError
     ) {
       throw new BillingError(
         'Não foi possível validar a elegibilidade para a campanha de Ano Novo.',
@@ -359,7 +368,8 @@ export class ManualPaymentService {
       hasPreviousCampaignEntitlement ||
       history?.length ||
       legacyCustomer?.length ||
-      billingAccount?.length
+      billingAccount?.length ||
+      planAssignment?.length
     ) {
       return null;
     }
