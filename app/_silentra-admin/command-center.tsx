@@ -19,6 +19,7 @@ import SupportInbox from './support-inbox';
 import CommunicationsConsole from './communications-console';
 import ChangelogConsole from './changelog-console';
 import HighRiskConsole from './high-risk-console';
+import PlatformAdminConsole from './platform-admin-console';
 import {
   Activity,
   AlertCircle,
@@ -63,6 +64,7 @@ type Section =
   | 'plans'
   | 'promotions'
   | 'provisioning'
+  | 'finance'
   | 'websites'
   | 'loyalty'
   | 'maintenance'
@@ -319,6 +321,13 @@ const navGroups: NavGroup[] = [
       { id: 'provisioning', label: 'Criar cliente', detail: 'Conta, barbearia e convite assistido.', icon: UserPlus },
       { id: 'moderation', label: 'Moderação', detail: 'Restrições reversíveis por organização.', icon: ShieldCheck },
       { id: 'support', label: 'Suporte', detail: 'Pedidos de ajuda e conversas com clientes.', icon: LifeBuoy },
+    ],
+  },
+  {
+    id: 'finance',
+    label: 'Financeiro',
+    items: [
+      { id: 'finance', label: 'Finanças', detail: 'Pagamentos, pedidos, confirmações e renovações manuais.', icon: CircleDollarSign },
     ],
   },
   {
@@ -2263,6 +2272,7 @@ export default function SilentraAdminCommandCenter({
             </Panel>
           ) : null}
 
+          {section === 'finance' ? <PlatformAdminConsole initialTab="payments" /> : null}
           {section === 'enterprise' ? <EnterprisePricingConsole /> : null}
           {section === 'plans' ? <PlanCatalogAdmin /> : null}
           {section === 'provisioning' ? (

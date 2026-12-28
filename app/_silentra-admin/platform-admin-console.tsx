@@ -329,8 +329,8 @@ function StatCard({
   );
 }
 
-export default function PlatformAdminConsole() {
-  const [tab, setTab] = useState<Tab>('overview');
+export default function PlatformAdminConsole({ initialTab = 'overview' }: { initialTab?: Tab }) {
+  const [tab, setTab] = useState<Tab>(initialTab);
   const activeTab = tabs.find((item) => item.id === tab) ?? tabs[0];
 
   useEffect(() => {
