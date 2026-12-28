@@ -116,6 +116,21 @@ const specializedGuards = [
 
 const routeSecurityChecks = [
   {
+    // RevenueCat sends server-to-server events authenticated by the configured
+    // bearer token. Events are idempotently persisted and never grant access
+    // while billing remains in MANUAL mode.
+    pattern: /\\/revenuecat\\/webhook\\/route\\.ts$/,
+    markers: [
+      'constantTimeSecretMatch(suppliedSecret, expectedSecret)',
+      "authorization?.startsWith('Bearer ')",
+      'readJsonObject(request',
+      'PaymentModeService.getPaymentMode()',
+      ".from('revenuecat_webhook_events')",
+      "{ onConflict: 'event_id', ignoreDuplicates: true }",
+      "paymentMode === 'MANUAL' ? 'ignored_manual_mode' : 'audit_only'",
+    ],
+  },
+  {
     // Public starting-price lookup: deliberately unauthenticated, but bound to
     // the configured Silentra-owned catalog and served read-only.
     pattern: /\/public\/enterprise-pricing\/route\.ts$/,
