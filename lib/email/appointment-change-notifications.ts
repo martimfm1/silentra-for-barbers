@@ -325,6 +325,24 @@ function buildBarberEmail(
 
   return {
     subject: safeSubject(subject),
+    templateVariables: {
+      EVENT_SUBJECT: safeSubject(subject),
+      CUSTOMER_NAME: input.customerName,
+      BARBERSHOP_NAME: shopName,
+      EVENT_TITLE: title,
+      EVENT_DESCRIPTION: description,
+      SERVICE_NAME: input.serviceName,
+      PREVIOUS_SERVICE_NAME: input.previousServiceName ?? '',
+      PROFESSIONAL_NAME: input.professionalName ?? '',
+      PREVIOUS_PROFESSIONAL_NAME: input.previousProfessionalName ?? '',
+      LOCATION_NAME: input.locationName ?? '',
+      PREVIOUS_LOCATION_NAME: input.previousLocationName ?? '',
+      LOCATION_ADDRESS: input.locationAddress ?? '',
+      PREVIOUS_DATE_TIME: previousDate ?? '',
+      BOOKING_DATE_TIME: eventDate,
+      APPOINTMENT_ID: input.appointmentId,
+      DASHBOARD_URL: 'https://barbers.silentra.me/dashboard/agenda',
+    },
     htmlContent: `<!doctype html><html lang="${isEnglish ? 'en' : 'pt-PT'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:24px 12px;background:#f4f4f5;font-family:Arial,sans-serif;color:#18181b"><main style="max-width:560px;margin:0 auto;padding:28px;background:#fff;border:1px solid #e4e4e7;border-radius:16px"><p style="margin:0 0 8px;color:#71717a;font-size:13px">${escapeHtml(shopName)}</p><h1 style="margin:0 0 12px;font-size:24px">${title}</h1><p style="margin:0 0 20px;line-height:1.6">${description}</p><table role="presentation" style="width:100%;border-collapse:collapse">${rows.map(([label, value]) => `<tr><td style="padding:10px 0;border-bottom:1px solid #e4e4e7;color:#71717a;vertical-align:top">${escapeHtml(label)}</td><td style="padding:10px 0;border-bottom:1px solid #e4e4e7;text-align:right;font-weight:600;overflow-wrap:anywhere">${escapeHtml(value)}</td></tr>`).join('')}</table><p style="margin:20px 0 0;color:#71717a;font-size:12px">${isEnglish ? 'Booking reference' : 'Referência da marcação'}: ${escapeHtml(input.appointmentId)}</p><p style="margin:18px 0 0;color:#71717a;font-size:12px">${isEnglish ? 'Open your dashboard to view the appointment.' : 'Abre a tua dashboard para consultares a marcação.'}</p></main></body></html>`,
     title,
     pushBody: cancelled
@@ -446,6 +464,10 @@ export async function notifyBarberOfAppointmentChange(
                 senderName: shopName,
                 subject: email.subject,
                 htmlContent: email.htmlContent,
+                ...(language === 'pt' ? {
+                  templateId: 'team-appointment-change',
+                  templateVariables: email.templateVariables,
+                } : {}),
                 idempotencyKey: createEmailIdempotencyKey([
                   'barber-appointment-change',
                   input.event,
@@ -653,6 +675,20 @@ export async function sendCustomerAppointmentRescheduledEmail(input: {
     senderName: shopName,
     subject: safeSubject(subject),
     htmlContent,
+    ...(isEnglish ? {} : {
+      templateId: 'appointment-update',
+      templateVariables: {
+        CUSTOMER_NAME: customerName,
+        BARBERSHOP_NAME: shopName,
+        SERVICE_NAME: serviceName,
+        PROFESSIONAL_NAME: professionalName || 'A definir',
+        PREVIOUS_DATE_TIME: previousDate,
+        NEW_DATE_TIME: newDate,
+        STATUS_MESSAGE: statusMessage,
+        APPOINTMENT_ID: input.appointmentId,
+        CUSTOMER_PORTAL_URL: 'https://barbers.silentra.me/my-bookings',
+      },
+    }),
     idempotencyKey: createEmailIdempotencyKey([
       'customer-appointment-rescheduled',
       input.appointmentId,
