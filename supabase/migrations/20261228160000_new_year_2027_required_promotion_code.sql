@@ -63,3 +63,9 @@ execute function public.guard_new_year_2027_first_cycle_assignment();
 
 revoke all on function public.guard_new_year_2027_first_cycle_assignment()
   from public, anon, authenticated;
+
+-- Pre-activate the campaign in the admin setting when this migration is deployed.
+-- Keep an existing explicit admin choice (including a deliberate disable).
+insert into public.platform_settings (key, value, updated_at)
+values ('new_year_2027_campaign', 'enabled', pg_catalog.now())
+on conflict (key) do nothing;
