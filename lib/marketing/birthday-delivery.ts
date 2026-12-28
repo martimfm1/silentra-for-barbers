@@ -197,6 +197,16 @@ async function sendBirthdayMessage(input: {
               kind: 'birthday',
             }),
             senderName: input.shopName,
+            templateVariables: {
+              CAMPAIGN_SUBJECT: subject,
+              SHOP_NAME: input.shopName,
+              CAMPAIGN_LABEL: 'ANIVERSÁRIO',
+              CAMPAIGN_TITLE: input.campaign.name,
+              CAMPAIGN_INTRO: 'Uma mensagem especial da tua barbearia.',
+              BODY_HTML: body,
+              BOOKING_URL: bookingUrl,
+              UNSUBSCRIBE_URL: getMarketingUnsubscribeUrl(input.campaign.barbershop_id, input.destination),
+            },
           })
         : await sendSms({
             to: input.destination,
