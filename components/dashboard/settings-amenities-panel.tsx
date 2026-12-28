@@ -243,6 +243,7 @@ export function SettingsAmenitiesPanel({
       );
       setAmenities(normalized);
       setInitialAmenities(normalized);
+      autosaveAttemptRef.current = null;
       // Automatic saves stay quiet; failures are surfaced below.
     } catch (error) {
       toast.error(
