@@ -57,6 +57,9 @@ export interface ManualSubscriptionRequest {
   promotion_code: string | null;
   campaign_id?: string | null;
   campaign_cycle?: number | null;
+  plan_catalog_id?: string | null;
+  catalog_offer_name?: string | null;
+  catalog_price_eur?: number | null;
   currency: 'EUR';
   payment_link: string | null;
   payment_sent_at: string | null;
@@ -569,6 +572,8 @@ export class ManualPaymentService {
     promotionCode?: string | null;
     /** Server-validated monthly/yearly amount from the selected manual catalogue offer. */
     catalogPrice?: number | null;
+    catalogOfferId?: string | null;
+    catalogOfferName?: string | null;
     requestType?: ManualRequestType;
     details?: {
       billingName: string;
@@ -604,7 +609,7 @@ export class ManualPaymentService {
     let quote: ManualPricingQuote;
 
     if (normalizedPromotionCode === NEW_YEAR_2027_PROMOTION_CODE) {
-      if (requestType !== 'NEW' || input.plan !== 'pro' || interval !== 'month') {
+      if (requestType !== 'NEW' || input.plan !== 'pro' || interval !== 'month' || (input.catalogPrice != null && input.catalogPrice !== getManualPrice('pro', 'month')?.unitAmount)) {
         throw new BillingError(
           'O código NEW2027 é exclusivo para novas subscrições Pro mensais.',
           'PROMOTION_NOT_ELIGIBLE',
@@ -742,6 +747,9 @@ export class ManualPaymentService {
         promotion_code: quote.promotionCode,
         campaign_id: campaignId,
         campaign_cycle: campaignCycle,
+        plan_catalog_id: input.catalogOfferId ?? null,
+        catalog_offer_name: input.catalogOfferName ?? null,
+        catalog_price_eur: input.catalogPrice ?? null,
         currency: quote.currency,
         billing_name: input.details?.billingName ?? null,
         tax_id: input.details?.taxId ?? null,
