@@ -1,6 +1,10 @@
 import Link from 'next/link';
 import { ArrowRight, Check, Crown, Sparkles } from 'lucide-react';
 import { PricingCta } from '@/components/hero/pricing-cta';
+import {
+  getNewYear2027CampaignStatus,
+  NEW_YEAR_2027_PRO_CAMPAIGN,
+} from '@/lib/billing/new-year-2027-campaign';
 
 type PlanKey = 'free' | 'pro' | 'enterprise';
 
@@ -135,12 +139,17 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
   const subtitle = pt
     ? 'Começa grátis. Faz upgrade quando a tua barbearia precisar de mais controlo, automação e escala.'
     : 'Start free. Upgrade when your barbershop needs more control, automation and scale.';
-  const trial = pt
-    ? 'Oferta de lançamento: 14 dias de Pro grátis com o cupão TRIALPRO'
-    : 'Launch offer: 14 days of Pro free with coupon TRIALPRO';
-  const trialDetails = pt
-    ? 'Válido para novos utilizadores elegíveis. Sem compromisso.'
-    : 'Valid for eligible new users. No commitment.';
+  const campaignVisible = getNewYear2027CampaignStatus() !== 'ended';
+  const campaignPrice = new Intl.NumberFormat(pt ? 'pt-PT' : 'en-GB', {
+    style: 'currency',
+    currency: 'EUR',
+  }).format(NEW_YEAR_2027_PRO_CAMPAIGN.promotionalMonthlyPrice);
+  const campaignTitle = pt
+    ? `Ano Novo 2027: Pro por ${campaignPrice}/mês durante 3 pagamentos`
+    : `New Year 2027: Pro for ${campaignPrice}/month for 3 payments`;
+  const campaignDetails = pt
+    ? 'Adere de 1 a 15 de janeiro com o código NEW2027. Exclusivo para novos clientes elegíveis. Depois dos três pagamentos promocionais, passa a 9,90 €/mês. Pagamento e renovações manuais.'
+    : 'Join from 1 to 15 January with code NEW2027. New eligible customers only. After the three promotional payments, the price becomes €9.90/month. Manual payment and renewals.';
   const compare = pt ? 'Comparar planos em detalhe' : 'Compare plans in detail';
 
   return (
@@ -157,30 +166,32 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
             {subtitle}
           </p>
 
-          <div className="mx-auto mt-5 max-w-2xl rounded-2xl border border-white/10 bg-[#191919] p-4 text-left">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-start gap-3">
-                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-[var(--text-secondary)]">
-                  <Sparkles className="size-4" />
-                </span>
-                <div>
-                  <p className="text-sm font-semibold text-[var(--color-light)]">
-                    {trial}
-                  </p>
-                  <p className="mt-1 text-xs leading-5 text-[var(--color-light)]/55">
-                    {trialDetails}
-                  </p>
+          {campaignVisible ? (
+            <div className="mx-auto mt-5 max-w-2xl rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.055] p-4 text-left">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-start gap-3">
+                  <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">
+                    <Sparkles className="size-4" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold text-[var(--color-light)]">
+                      {campaignTitle}
+                    </p>
+                    <p className="mt-1 text-xs leading-5 text-[var(--color-light)]/65">
+                      {campaignDetails}
+                    </p>
+                  </div>
                 </div>
+                <Link
+                  href="/plans#precos"
+                  className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] px-3.5 text-xs font-semibold text-[var(--bg-canvas)] transition hover:bg-[var(--color-light)]"
+                >
+                  {pt ? 'Ver campanha' : 'View campaign'}
+                  <ArrowRight className="size-3.5" />
+                </Link>
               </div>
-              <Link
-                href="/plans#pro"
-                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] px-3.5 text-xs font-semibold text-[var(--bg-canvas)] transition hover:bg-[var(--color-light)]"
-              >
-                {pt ? 'Ver oferta' : 'View offer'}
-                <ArrowRight className="size-3.5" />
-              </Link>
             </div>
-          </div>
+          ) : null}
         </div>
 
         <div className="mt-10 grid gap-3 lg:grid-cols-3 lg:items-stretch">

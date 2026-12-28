@@ -51,7 +51,7 @@ const faqs = [
   ],
   [
     'Como funciona a oferta do Pro?',
-    'Novos utilizadores elegíveis podem usufruir do primeiro mês de Pro grátis numa subscrição mensal, de acordo com as condições da oferta.',
+    'Na campanha Ano Novo 2027, novos clientes elegíveis têm de introduzir o código NEW2027 ao aderir ao Pro mensal entre 1 e 15 de janeiro. Pagam 4,50 €/mês nos primeiros três pagamentos e depois 9,90 €/mês. O pagamento e a confirmação de cada renovação são manuais.',
   ],
   [
     'Como são tratados os pagamentos?',
@@ -98,7 +98,7 @@ const englishFaqs = [
   ],
   [
     'How does the Pro offer work?',
-    'Eligible new users can enjoy their first month of Pro free on a monthly subscription, subject to the offer terms.',
+    'Under the New Year 2027 campaign, new eligible customers must enter code NEW2027 when joining monthly Pro from 1 to 15 January. They pay €4.50/month for the first three payments, then €9.90/month. Payment and each renewal are confirmed manually.',
   ],
   [
     'How are payments handled?',
