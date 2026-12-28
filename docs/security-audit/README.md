@@ -127,3 +127,8 @@ A baseline continua autoritativa. Esta recolha foi refeita contra a main atual e
 - Novo F-011: a chave efémera de RATE_LIMIT_SECRET, gerada para a instância local descartável, apareceu sem máscara nos logs de uma execução. Não era a chave de produção nem é reutilizada fora do E2E. Foi corrigido no commit ffcd57c626eacec6cf5edc6985ccbbfe85f88012: comando ::add-mask:: antes de exportar a variável para GITHUB_ENV. CI #7952 e E2E #2996 foram disparados para validar a alteração e estavam em execução na última consulta.
 - PR #734 permanece draft, base main 68820b1d599c24d704455b2e38166daf30776ef0, head ffcd57c626eacec6cf5edc6985ccbbfe85f88012. Não merged; nenhuma migration ou alteração de configuração aplicada na produção.
 - F-001/F-007/F-008 têm correções em código/migration testadas no E2E descartável, mas continuam EM CORREÇÃO até chegar a produção e haver validação runtime independente.
+
+
+## Estado final observado — 2026-12-28, ~15:03 UTC
+
+A última revisão do PR #734 está no SHA `ffcd57c626eacec6cf5edc6985ccbbfe85f88012`, draft, sem merge. CodeQL e análise de actions/Javascript/TypeScript concluíram success; CI #7952 continua em build; E2E #2996 completou aplicação de migrations, pgTAP e exportação de credenciais locais, estando no build da aplicação. Ainda não há prova de que a variável efémera está mascarada nos logs desta segunda execução. Sem preview deployment Vercel e sem alteração de produção. F-011 permanece EM CORREÇÃO.
