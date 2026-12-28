@@ -703,7 +703,7 @@ assert.ok(settingsPage.includes('saveAgendaViewPreference(agendaView)'));
 assert.ok(barbershopConfigService.includes("field: 'is_public_in_directory'"));
 assert.ok(
   publicProfileSettingsCard.includes(
-    'Esta opção é guardada pelo botão no topo das definições.',
+    'Esta opção é guardada automaticamente.',
   ),
 );
 assert.ok(
@@ -758,7 +758,7 @@ assert.match(
 );
 assert.ok(
   publicProfileSettingsCard.includes(
-    'Esta opção é guardada pelo botão no topo das definições.',
+    'Esta opção é guardada automaticamente.',
   ),
 );
 assert.ok(
