@@ -327,7 +327,7 @@ async function POST__unobserved(request: Request) {
         p_phone: phone || null,
         // Paid offers are not granted as an admin override during onboarding.
         // The tenant starts on Free and is upgraded only by the manual payment confirmation RPC.
-        p_plan: plan === 'free' ? 'free' : 'free',
+        p_plan: 'free',
         p_weekly_schedule: weeklyScheduleValue,
         p_service_name: serviceName || null,
         p_service_price: servicePrice,
