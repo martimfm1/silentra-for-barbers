@@ -53,6 +53,7 @@ export async function sendResendTemplateEmail(input: {
   to: string;
   templateId: string;
   variables?: Record<string, string | number>;
+  from?: string;
   tags?: ResendEmailTag[];
   replyTo?: string | string[];
   idempotencyKey?: string;
@@ -97,6 +98,7 @@ export async function sendResendTemplateEmail(input: {
           id: input.templateId,
           ...(input.variables ? { variables: input.variables } : {}),
         },
+        ...(input.from ? { from: input.from } : {}),
         ...(input.tags?.length ? { tags: input.tags } : {}),
         ...(input.replyTo ? { reply_to: input.replyTo } : {}),
         ...(input.attachments?.length ? { attachments: input.attachments.map(({ filename, content }) => ({ filename, content })) } : {}),
