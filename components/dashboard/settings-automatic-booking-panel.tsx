@@ -1,10 +1,8 @@
 'use client';
 
 import { FeaturePlanBadge } from '@/components/billing/FeaturePlanBadge';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
@@ -29,6 +27,7 @@ export function SettingsAutomaticBookingPanel({
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const autosaveAttemptRef = useRef<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -82,8 +81,25 @@ export function SettingsAutomaticBookingPanel({
       return;
     }
     setInitial({ autoReminders, autoConfirm, autoComplete });
-    toast.success(t('automaticBookingSettings.saved'));
   }
+
+  const autosaveSnapshot = JSON.stringify({
+    autoReminders,
+    autoConfirm,
+    autoComplete,
+  });
+
+  useEffect(() => {
+    if (planLoading || loading || !dirty || saving || !eligible) return;
+    if (autosaveAttemptRef.current === autosaveSnapshot) return;
+
+    const timeout = window.setTimeout(() => {
+      autosaveAttemptRef.current = autosaveSnapshot;
+      void save();
+    }, 650);
+
+    return () => window.clearTimeout(timeout);
+  }, [autosaveSnapshot, dirty, eligible, loading, planLoading, saving]);
 
   if (planLoading || loading) {
     return (
@@ -175,19 +191,11 @@ export function SettingsAutomaticBookingPanel({
         </div>
       )}
 
-      <div className="flex justify-end border-t border-white/10 pt-4">
-        <Button
-          type="button"
-          onClick={() => void save()}
-          disabled={!eligible || !dirty || saving}
-          className="min-h-11 rounded-xl"
-        >
-          {saving ? <Spinner className="mr-2 size-4" /> : null}
-          {saving
-            ? t('automaticBookingSettings.saving')
-            : t('automaticBookingSettings.save')}
-        </Button>
-      </div>
+      <p className="border-t border-white/10 pt-4 text-xs text-zinc-400" role="status" aria-live="polite">
+        {saving
+          ? t('automaticBookingSettings.saving')
+          : t('automaticBookingSettings.saved')}
+      </p>
     </div>
   );
 }
