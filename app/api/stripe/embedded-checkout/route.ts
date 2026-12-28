@@ -20,6 +20,7 @@ import {
 import { verifyCheckoutIntent } from '@/lib/stripe/checkout-intent';
 import { StripePriceService } from '@/services/billing/stripe-price.service';
 import { PaymentModeService } from '@/services/billing/payment-mode.service';
+import { isNewYear2027CampaignActive } from '@/lib/billing/new-year-2027-campaign';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -294,10 +295,12 @@ async function POST__unobserved(request: Request) {
       Boolean(manualRequestHistory.data?.length) ||
       (await hasStripeBillingHistory(customer));
 
+    const newYear2027Active = isNewYear2027CampaignActive();
     const isNewMemberProOffer =
       requestedPlan === PLANS.PRO &&
       intent.interval === 'month' &&
-      !hasBillingHistory;
+      !hasBillingHistory &&
+      !newYear2027Active;
     // TRIALPRO is implemented as a real subscription trial, not a coupon.
     // NEW2027 remains a separate customer-entered Stripe promotion code.
 
@@ -324,7 +327,9 @@ async function POST__unobserved(request: Request) {
         line_items: [{ price: priceId, quantity: 1 }],
         return_url: returnUrl,
         client_reference_id: tenant.barbershopId,
-        allow_promotion_codes: true,
+        // NEW2027 must not be redeemable before its Lisbon campaign window.
+        // During the campaign, it replaces (rather than stacks with) TRIALPRO.
+        allow_promotion_codes: newYear2027Active,
         metadata: {
           app: 'silentra-for-barbers',
           user_id: tenant.userId,
