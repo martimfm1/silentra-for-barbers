@@ -17,7 +17,7 @@ const migration = read(
   'supabase/migrations/20261014221500_manual_checkout_promotion_codes.sql',
 );
 const trialMigration = read(
-  'supabase/migrations/20261014223000_manual_trialpro_free_month.sql',
+  'supabase/migrations/20261014223000_manual_trialpro_free_trial.sql',
 );
 const envTemplate = read('.env.example');
 
@@ -87,13 +87,13 @@ const checks = [
   [
     'Environment template configures TRIALPRO for Pro monthly only',
     envTemplate.includes('MANUAL_PROMO_CODES_JSON=') &&
-      envTemplate.includes('"TRIALPRO":{"type":"free_month"') &&
+      envTemplate.includes('"TRIALPRO":{"type":"free_trial"') &&
       envTemplate.includes('"plans":["pro"]') &&
       envTemplate.includes('"intervals":["month"]'),
   ],
   [
     'TRIALPRO cannot be redeemed without backend eligibility',
-    promotionService.includes("type === 'free_month'") &&
+    promotionService.includes("type === 'free_trial'") &&
       promotionService.includes('options.newMemberEligible') &&
       previewRoute.includes('isEligibleForManualProTrial') &&
       manualService.includes('isEligibleForManualProTrial'),
