@@ -172,7 +172,7 @@ assert.match(
 );
 assert.match(accessApi, /enterprise_set_member_access/);
 assert.match(accessApi, /enterprise_set_permission_override/);
-assert.match(inviteApi, /sendBrevoEmail/);
+assert.match(inviteApi, /sendEmail/);
 assert.match(inviteApi, /createHash\('sha256'\)/);
 assert.match(inviteApi, /enterprise_create_team_invite/);
 assert.match(acceptApi, /enterprise_accept_team_invite/);

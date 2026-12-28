@@ -16,9 +16,9 @@ import {
   getEnterpriseBookingRequestOrigin,
   verifyEnterpriseBookingSessionToken,
 } from '@/lib/bookings/enterprise-integration-session';
-import { sendBookingConfirmationEmail } from '@/lib/brevo/brevo';
-import { notifyBarbersOfNewBooking } from '@/lib/brevo/barber-booking-notification';
-import { sendBrevoEmail } from '@/lib/email/brevo';
+import { sendBookingConfirmationEmail } from '@/lib/email/booking-confirmation';
+import { notifyBarbersOfNewBooking } from '@/lib/email/barber-booking-notification';
+import { sendEmail } from '@/lib/email/transport';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
 import { dispatchAppointmentAutomations } from '@/lib/automations/dispatch-appointment';
 import { findPublicBookingCustomer } from '@/lib/bookings/public-customer-profile';
@@ -1674,7 +1674,7 @@ async function POST__unobserved(request: Request) {
             })[character] ?? character,
         );
       try {
-        const emailResult = await sendBrevoEmail({
+        const emailResult = await sendEmail({
           to: email,
           toName: name,
           senderName: barbershopName,
@@ -1709,7 +1709,7 @@ async function POST__unobserved(request: Request) {
         appointment.status === 'scheduled'
           ? 'booking_confirmation'
           : 'booking_request',
-      provider: 'brevo',
+      provider: 'resend',
       status: emailDeliveryStatus,
       attemptedCount: emailAttempted ? 1 : 0,
       sentCount: emailSentCount,

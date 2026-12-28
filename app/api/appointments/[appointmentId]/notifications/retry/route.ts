@@ -6,9 +6,9 @@ import { readJsonObject } from '@/lib/security/request-validation';
 import { hasBarbershopPlanFeature } from '@/lib/billing/runtime-plan-features';
 import { resolveAccessPlanForUser } from '@/services/billing/plan-access.guard';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
-import { sendCustomerAppointmentRescheduledEmail } from '@/lib/brevo/appointment-change-notifications';
-import { sendAppointmentCancellationEmail } from '@/lib/brevo/appointment-cancellation';
-import { notifyBarberOfAppointmentChange } from '@/lib/brevo/appointment-change-notifications';
+import { sendCustomerAppointmentRescheduledEmail } from '@/lib/email/appointment-change-notifications';
+import { sendAppointmentCancellationEmail } from '@/lib/email/appointment-cancellation';
+import { notifyBarberOfAppointmentChange } from '@/lib/email/appointment-change-notifications';
 import {
   classifyEmailDelivery,
   recordAppointmentNotificationDelivery,
@@ -36,10 +36,10 @@ function isAmbiguousEmailFailure(result: {
   if (result.success) return false;
   const errorCode = result.errorCode ?? '';
   const httpStatus = Number(
-    /^BREVO_HTTP_([0-9]{3})$/.exec(errorCode)?.[1] ?? 0,
+    /^RESEND_HTTP_([0-9]{3})$/.exec(errorCode)?.[1] ?? 0,
   );
   return (
-    errorCode === 'BREVO_NETWORK_ERROR' ||
+    errorCode === 'RESEND_NETWORK_ERROR' ||
     !errorCode ||
     httpStatus === 408 ||
     httpStatus >= 500
@@ -635,7 +635,7 @@ async function POST__unobserved(
           action === 'cancelled'
             ? 'booking_cancellation'
             : 'booking_reschedule',
-        provider: 'brevo',
+        provider: 'resend',
         status: 'unknown',
         attemptedCount: 1,
         errorCode: 'EMAIL_OUTCOME_UNKNOWN',
@@ -662,7 +662,7 @@ async function POST__unobserved(
       channel: 'email',
       type:
         action === 'cancelled' ? 'booking_cancellation' : 'booking_reschedule',
-      provider: 'brevo',
+      provider: 'resend',
       status: emailSent ? 'accepted' : 'failed',
       attemptedCount: 1,
       sentCount: emailSent ? 1 : 0,

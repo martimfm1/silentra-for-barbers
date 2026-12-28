@@ -1,5 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/admin';
-import { sendMarketingEmail, sendBrevoSms } from '@/lib/marketing/brevo';
+import { sendMarketingEmail, sendSms } from '@/lib/marketing/email-provider';
 import {
   getConsentedMarketingEmails,
   getMarketingUnsubscribeUrl,
@@ -198,10 +198,9 @@ async function sendBirthdayMessage(input: {
             }),
             senderName: input.shopName,
           })
-        : await sendBrevoSms({
+        : await sendSms({
             to: input.destination,
             content: body,
-            sender: process.env.BREVO_SMS_SENDER ?? input.shopName,
           });
 
     if (result.success) return result;

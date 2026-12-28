@@ -1,7 +1,7 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { requirePlatformAdmin } from '@/lib/internal/platform-admin';
-import { isBrevoEmailConfigured } from '@/lib/email/brevo';
+import { isResendEmailConfigured } from '@/lib/email/resend';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -514,7 +514,7 @@ async function GET__unobserved(request: Request) {
           process.env.SILENTRA_PLATFORM_ADMIN_USER_ID?.trim() ||
           process.env.SILENTRA_PLATFORM_ADMIN_EMAIL?.trim(),
         ),
-        emailConfigured: isBrevoEmailConfigured('transactional'),
+        emailConfigured: isResendEmailConfigured(),
         stripeConfigured: Boolean(process.env.STRIPE_SECRET_KEY?.trim()),
         manualPricingConfigured: Boolean(
           process.env.MANUAL_PRICE_PRO_MONTHLY_EUR?.trim() &&

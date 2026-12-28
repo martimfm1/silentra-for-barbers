@@ -1,4 +1,4 @@
-import { sendBrevoEmail } from '@/lib/email/brevo';
+import { sendEmail } from '@/lib/email/transport';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 export type SupportPlan = 'free' | 'pro' | 'enterprise';
@@ -278,7 +278,7 @@ export async function deliverSupportEmailNotification(
       </div>
     </div>`;
 
-  const delivery = await sendBrevoEmail({
+  const delivery = await sendEmail({
     to: row.recipient_email,
     toName: row.recipient_name || undefined,
     subject: `[Silentra Support] ${title}`,

@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { sendBrevoEmail } from '@/lib/email/brevo';
+import { sendEmail } from '@/lib/email/transport';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
 import {
   classifyEmailDelivery,
@@ -191,7 +191,7 @@ async function GET__unobserved(request: Request) {
             appointmentId: appointment.id,
             channel: 'email',
             type: 'appointment_reminder',
-            provider: 'brevo',
+            provider: 'resend',
             status: 'no_recipient',
           });
           await recordAppointmentNotificationDelivery(admin, {
@@ -261,13 +261,13 @@ async function GET__unobserved(request: Request) {
         const footer = isEnglish
           ? 'If you need to change your booking, please contact the barbershop.'
           : 'Se precisares de alterar a marcação, contacta diretamente a barbearia.';
-        const result = await sendBrevoEmail({
+        const result = await sendEmail({
           to: recipient,
           toName: name,
           senderName: shopName,
           subject,
           htmlContent: `<!doctype html><html lang="${isEnglish ? 'en' : 'pt-PT'}"><body style="font-family:Arial,sans-serif;line-height:1.6;color:#18181b"><h1>${isEnglish ? 'Appointment reminder' : 'Lembrete de marcação'}</h1><p>${greeting} ${escapeHtml(name)},</p><p>${intro}</p>${details}<p>${footer}</p><p>${escapeHtml(shopName)}</p></body></html>`,
-          // The outbox event UUID is stable across worker retries. Brevo
+          // The outbox event UUID is stable across worker retries. Resend
           // deduplicates this exact email request for its 30-minute TTL.
           idempotencyKey: event.id,
         });
@@ -277,7 +277,7 @@ async function GET__unobserved(request: Request) {
             appointmentId: appointment.id,
             channel: 'email',
             type: 'appointment_reminder',
-            provider: 'brevo',
+            provider: 'resend',
             status: classifyEmailDelivery(result),
             attemptedCount: 1,
             failedCount: classifyEmailDelivery(result) === 'failed' ? 1 : 0,
@@ -291,7 +291,7 @@ async function GET__unobserved(request: Request) {
           appointmentId: appointment.id,
           channel: 'email',
           type: 'appointment_reminder',
-          provider: 'brevo',
+          provider: 'resend',
           status: 'accepted',
           attemptedCount: 1,
           sentCount: 1,

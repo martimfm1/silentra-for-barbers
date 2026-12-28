@@ -1,4 +1,4 @@
-import { sendBrevoEmail } from '@/lib/email/brevo';
+import { sendEmail } from '@/lib/email/transport';
 
 function escapeHtml(value: string): string {
   return value
@@ -10,7 +10,7 @@ function escapeHtml(value: string): string {
 }
 
 export class CustomerPortalEmailError extends Error {
-  readonly provider: 'brevo';
+  readonly provider: 'resend';
   readonly status: number | null;
 
   constructor(
@@ -19,7 +19,7 @@ export class CustomerPortalEmailError extends Error {
   ) {
     super(message);
     this.name = 'CustomerPortalEmailError';
-    this.provider = 'brevo';
+    this.provider = 'resend';
     this.status = status;
   }
 }
@@ -38,7 +38,7 @@ export async function sendCustomerPortalCodeEmail(email: string, code: string) {
       </div>
     </div>`;
 
-  const result = await sendBrevoEmail({
+  const result = await sendEmail({
     to: email,
     subject: 'Código para aceder às tuas marcações — Silentra',
     htmlContent,
@@ -46,7 +46,7 @@ export async function sendCustomerPortalCodeEmail(email: string, code: string) {
     senderName: 'Silentra',
   });
   if (!result.success) {
-    const status = /^BREVO_HTTP_(\d+)$/.exec(result.errorCode)?.[1];
+    const status = /^RESEND_HTTP_(\d+)$/.exec(result.errorCode)?.[1];
     throw new CustomerPortalEmailError(
       status ? Number(status) : null,
       result.error,

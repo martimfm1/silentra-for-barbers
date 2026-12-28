@@ -38,9 +38,9 @@ assert.match(passwordRecovery, /'auth-recovery-email'/);
 assert.match(passwordRecovery, /verifyHCaptchaToken\(body\.captchaToken\)/);
 assert.match(passwordRecovery, /genericSuccessResponse\(\)/);
 
-const brevoWebhook = read('lib/marketing/brevo-webhook.ts');
-assert.match(brevoWebhook, /constantTimeSecretMatch\(\s*authorization/);
-assert.match(brevoWebhook, /constantTimeSecretMatch\(headerSecret/);
+const resendWebhook = read('lib/marketing/resend-webhook.ts');
+assert.match(resendWebhook, /constantTimeSecretMatch\(\s*authorization/);
+assert.match(resendWebhook, /constantTimeSecretMatch\(headerSecret/);
 
 const documentProxy = read('proxy.ts');
 const embedDocument = read('app/embed/booking/[publicKey]/route.ts');

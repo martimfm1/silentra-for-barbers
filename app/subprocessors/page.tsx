@@ -44,8 +44,8 @@ export default function SubprocessorsPage() {
         {
           label: { pt: 'Pagamentos e email', en: 'Payments and email' },
           value: {
-            pt: 'Stripe processa faturação; Brevo envia email operacional.',
-            en: 'Stripe handles billing; Brevo sends operational email.',
+            pt: 'Stripe processa faturação; Resend envia email operacional.',
+            en: 'Stripe handles billing; Resend sends operational email.',
           },
           icon: <CreditCard className="size-4" />,
         },

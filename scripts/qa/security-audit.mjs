@@ -218,9 +218,9 @@ const requestValidationChecks = [
       'Professional appointment rescheduling validates request, permissions, plan, tenant, availability and audit trail',
   },
   {
-    file: 'lib/brevo/appointment-change-notifications.ts',
+    file: 'lib/email/appointment-change-notifications.ts',
     markers: [
-      'sendBrevoEmail(',
+      'sendResendEmail(',
       'A tua marcação foi atualizada',
       'Your appointment was updated',
       'escapeHtml(',
@@ -890,7 +890,7 @@ const routeSecurityChecks = [
   },
 
   {
-    file: 'lib/marketing/brevo-webhook.ts',
+    file: 'lib/marketing/resend-webhook.ts',
     markers: [
       "contentType !== 'application/json'",
       'maxBodyBytes = 64 * 1024',
@@ -899,7 +899,7 @@ const routeSecurityChecks = [
       "errorType: error instanceof Error ? error.name : 'UnknownError'",
     ],
     label:
-      'Brevo webhook bounded payload parsing and non-sensitive error logging',
+      'Resend webhook bounded payload parsing and non-sensitive error logging',
   },
 
   {

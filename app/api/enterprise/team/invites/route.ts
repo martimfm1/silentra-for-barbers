@@ -4,7 +4,7 @@ import { withApiObservability } from '@/lib/observability/api';
 import { getCurrentUser } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
-import { sendBrevoEmail, isBrevoEmailConfigured } from '@/lib/email/brevo';
+import { sendEmail, isResendEmailConfigured } from '@/lib/email/transport';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 
 const TEAM_ROLES = [
@@ -104,7 +104,7 @@ async function POST__unobserved(request: Request) {
   const user = await getCurrentUser(request);
   if (!user)
     return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 });
-  if (!isBrevoEmailConfigured('transactional'))
+  if (!isResendEmailConfigured())
     return NextResponse.json(
       { error: 'O envio de convites por email não está configurado.' },
       { status: 503 },
@@ -177,7 +177,7 @@ async function POST__unobserved(request: Request) {
   }
   const origin = new URL(request.url).origin;
   const inviteUrl = origin + '/team-invite/accept#' + encodeURIComponent(token);
-  const sent = await sendBrevoEmail({
+  const sent = await sendEmail({
     to: email,
     subject: 'Convite para integrar a equipa — Silentra',
     htmlContent:

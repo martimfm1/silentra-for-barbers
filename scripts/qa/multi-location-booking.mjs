@@ -456,7 +456,7 @@ const [
   ),
   read('../../app/api/appointments/[appointmentId]/activity/route.ts'),
   read('../../components/dashboard/appointment-detail-dialog.tsx'),
-  read('../../lib/brevo/appointment-change-notifications.ts'),
+  read('../../lib/email/appointment-change-notifications.ts'),
   read('../../app/dashboard/_services/appointments.service.ts'),
   read('../../app/dashboard/_services/schedule-blocks.service.ts'),
   read('../../app/dashboard/_components/cards/BlockFormCard.tsx'),

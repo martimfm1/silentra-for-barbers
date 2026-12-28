@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { sendBrevoEmail } from '@/lib/email/brevo';
+import { sendEmail } from '@/lib/email/transport';
 import {
   adminPaymentRequestEmail,
   customerFreeTrialActivatedEmail,
@@ -10,16 +10,16 @@ import {
   customerSubscriptionExpiryReminderEmail,
   getBillingEmailBaseUrl,
 } from '@/services/billing/email-templates';
-import { sendBookingConfirmationEmail } from '@/lib/brevo/brevo';
-import { sendAppointmentCancellationEmail } from '@/lib/brevo/appointment-cancellation';
-import { sendCustomerAppointmentRescheduledEmail } from '@/lib/brevo/appointment-change-notifications';
-import { sendBookingReviewRequestEmail } from '@/lib/brevo/review-email';
-import { sendCustomerPortalCodeEmail } from '@/lib/brevo/customer-booking-portal';
+import { sendBookingConfirmationEmail } from '@/lib/email/booking-confirmation';
+import { sendAppointmentCancellationEmail } from '@/lib/email/appointment-cancellation';
+import { sendCustomerAppointmentRescheduledEmail } from '@/lib/email/appointment-change-notifications';
+import { sendBookingReviewRequestEmail } from '@/lib/email/review-email';
+import { sendCustomerPortalCodeEmail } from '@/lib/email/customer-booking-portal';
 import {
   sendLoyaltyCodeEmail,
   sendLoyaltyRedemptionEmail,
-} from '@/lib/brevo/loyalty';
-import { sendBarbershopDeletionCodeEmail } from '@/lib/brevo/barbershop-deletion';
+} from '@/lib/email/loyalty';
+import { sendBarbershopDeletionCodeEmail } from '@/lib/email/barbershop-deletion';
 import { renderMarketingEmail } from '@/lib/marketing/email-template';
 
 export const EMAIL_TEST_TEMPLATES = [
@@ -153,7 +153,7 @@ async function sendRendered(
   template: { html: string; text: string },
   senderPurpose: 'transactional' | 'billing' = 'transactional',
 ) {
-  return sendBrevoEmail({
+  return sendEmail({
     to,
     subject,
     htmlContent: template.html,
@@ -314,7 +314,7 @@ export async function sendEmailTest(
         '/reset-password?token=test-token-invalid',
         baseUrl,
       ).toString();
-      return sendBrevoEmail({
+      return sendEmail({
         to,
         subject: 'TESTE · Recuperação de palavra-passe — Silentra',
         senderName: 'Silentra',
@@ -339,7 +339,7 @@ export async function sendEmailTest(
         ).toString(),
         kind: 'campaign',
       });
-      return sendBrevoEmail({
+      return sendEmail({
         to,
         subject: 'TESTE · Novidades da tua barbearia',
         htmlContent: html,
@@ -349,7 +349,7 @@ export async function sendEmailTest(
       });
     }
     case 'support.notification':
-      return sendBrevoEmail({
+      return sendEmail({
         to,
         subject: 'TESTE · Atualização do suporte Silentra',
         senderName: 'Silentra Support',

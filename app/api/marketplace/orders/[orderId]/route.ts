@@ -1,7 +1,7 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { readJsonObject } from '@/lib/security/request-validation';
-import { sendBrevoEmail } from '@/lib/email/brevo';
+import { sendEmail } from '@/lib/email/transport';
 import {
   buildMarketplaceTrackingUrl,
   createMarketplaceTrackingToken,
@@ -124,7 +124,7 @@ async function notifyCustomer(
   }
 
   try {
-    const result = await sendBrevoEmail({
+    const result = await sendEmail({
       to: order.customer_email,
       toName: order.customer_name,
       subject: `${subject} · ${shopName}`,

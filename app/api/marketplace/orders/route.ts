@@ -1,7 +1,7 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { sendBrevoEmail } from '@/lib/email/brevo';
+import { sendEmail } from '@/lib/email/transport';
 import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
 import {
   buildMarketplaceTrackingUrl,
@@ -369,7 +369,7 @@ async function POST__unobserved(request: Request) {
 
     let emailSent = false;
     try {
-      const email = await sendBrevoEmail({
+      const email = await sendEmail({
         to: customerEmail,
         toName: customerName,
         subject: `${shopRelation?.default_language === 'en' ? 'Order receipt' : 'Comprovativo da encomenda'} #${order.id.slice(0, 8)} · ${shopName}`,

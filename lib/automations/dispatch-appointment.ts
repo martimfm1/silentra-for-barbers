@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { sendBookingReviewRequestEmail } from '@/lib/brevo/review-email';
-import { sendBrevoEmail } from '@/lib/email/brevo';
+import { sendBookingReviewRequestEmail } from '@/lib/email/review-email';
+import { sendEmail } from '@/lib/email/transport';
 import { dispatchMarketingEvent } from '@/lib/marketing/dispatcher';
 import { isReviewRequestContent } from '@/lib/reviews/is-review-request';
 import {
@@ -267,7 +267,7 @@ export async function dispatchAppointmentAutomations(
         event.barbershopId,
         email,
       );
-      const result = await sendBrevoEmail({
+      const result = await sendEmail({
         to: email,
         toName: name,
         subject,

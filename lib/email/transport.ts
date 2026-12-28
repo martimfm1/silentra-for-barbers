@@ -1,0 +1,91 @@
+import { renderSilentraEmail } from '@/lib/email/silentra-template';
+import { sendResendEmail, isResendEmailConfigured as isResendConfigured } from '@/lib/email/resend';
+
+export type EmailAttachment = { content: string; name: string };
+export type EmailSenderPurpose = 'transactional' | 'support' | 'billing';
+export type EmailReplyTo = { email: string; name?: string };
+export type EmailSendResult =
+  | { success: true; messageId?: string; deduplicated?: boolean }
+  | { success: false; error: string; errorCode: string };
+
+const DEFAULT_SENDERS: Record<
+  EmailSenderPurpose,
+  { email: string; name: string; replyTo: EmailReplyTo }
+> = {
+  transactional: {
+    email: 'noreply@silentra.me',
+    name: 'Silentra for Barbers',
+    replyTo: { email: 'support@silentra.me', name: 'Silentra for Barbers | Support' },
+  },
+  support: {
+    email: 'support@silentra.me',
+    name: 'Silentra for Barbers | Support',
+    replyTo: { email: 'support@silentra.me', name: 'Silentra for Barbers | Support' },
+  },
+  billing: {
+    email: 'billing@silentra.me',
+    name: 'Silentra for Barbers | Billing',
+    replyTo: { email: 'support@silentra.me', name: 'Silentra for Barbers | Support' },
+  },
+};
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function sanitizeSenderName(name: string) {
+  return name.replace(/[<>\r\n]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 70) || 'Silentra for Barbers';
+}
+
+export function isResendEmailConfigured(): boolean {
+  return isResendConfigured();
+}
+
+export async function sendEmail(input: {
+  to: string;
+  toName?: string;
+  subject: string;
+  htmlContent: string;
+  textContent?: string;
+  senderName?: string;
+  senderPurpose?: EmailSenderPurpose;
+  replyTo?: string | EmailReplyTo;
+  attachments?: EmailAttachment[];
+  contactPixelTrackingConsent?: boolean;
+  idempotencyKey?: string;
+}): Promise<EmailSendResult> {
+  const purpose = input.senderPurpose ?? 'transactional';
+  const defaults = DEFAULT_SENDERS[purpose];
+  const replyTo = typeof input.replyTo === 'string'
+    ? { email: input.replyTo, name: defaults.replyTo.name }
+    : (input.replyTo ?? defaults.replyTo);
+
+  if (
+    !input.to ||
+    !EMAIL_PATTERN.test(input.to.trim()) ||
+    !input.subject?.trim() ||
+    !input.htmlContent?.trim() ||
+    !EMAIL_PATTERN.test(replyTo.email.trim())
+  ) {
+    return {
+      success: false,
+      error: 'Email recipient, subject, content and reply-to must be valid.',
+      errorCode: 'EMAIL_INPUT_INVALID',
+    };
+  }
+
+  return sendResendEmail({
+    to: input.to,
+    subject: input.subject,
+    html: renderSilentraEmail(input.htmlContent, input.subject),
+    ...(input.textContent ? { text: input.textContent } : {}),
+    from: `${sanitizeSenderName(input.senderName ?? defaults.name)} <${defaults.email}>`,
+    replyTo: replyTo.email.trim(),
+    ...(input.idempotencyKey ? { idempotencyKey: input.idempotencyKey } : {}),
+    ...(input.attachments?.length
+      ? { attachments: input.attachments.map(({ content, name }) => ({ content, filename: name })) }
+      : {}),
+    tags: [
+      { name: 'provider', value: 'resend' },
+      { name: 'category', value: purpose },
+    ],
+  });
+}

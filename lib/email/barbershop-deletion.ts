@@ -1,4 +1,4 @@
-import { sendBrevoEmail } from '@/lib/email/brevo';
+import { sendEmail } from '@/lib/email/transport';
 
 function escapeHtml(value: string) {
   return value
@@ -39,7 +39,7 @@ export async function sendBarbershopDeletionCodeEmail(input: {
         <p style="font-size:12px;color:#a1a1aa;line-height:1.6">${expiry}</p>
       </div>
     </div>`;
-  const result = await sendBrevoEmail({
+  const result = await sendEmail({
     to: input.email,
     subject,
     htmlContent,

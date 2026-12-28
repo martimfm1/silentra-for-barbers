@@ -2,7 +2,7 @@ import { withApiObservability } from '@/lib/observability/api';
 import { getCurrentUser } from '@/lib/auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { sendBookingConfirmationEmail } from '@/lib/brevo/brevo';
+import { sendBookingConfirmationEmail } from '@/lib/email/booking-confirmation';
 import {
   requireTenantAuthorization,
   tenantAuthorizationResponse,

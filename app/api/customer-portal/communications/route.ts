@@ -103,7 +103,7 @@ async function GET__unobserved(request: Request) {
     return NextResponse.json(
       {
         success: true,
-        smsAvailable: Boolean(process.env.BREVO_API_KEY),
+        smsAvailable: false,
         shops: [],
       },
       { headers: { 'Cache-Control': 'no-store' } },
@@ -205,7 +205,7 @@ async function GET__unobserved(request: Request) {
   return NextResponse.json(
     {
       success: true,
-      smsAvailable: Boolean(process.env.BREVO_API_KEY),
+      smsAvailable: false,
       shops: result,
     },
     { headers: { 'Cache-Control': 'no-store', Pragma: 'no-cache' } },
@@ -327,7 +327,7 @@ async function PUT__unobserved(request: Request) {
     );
   }
 
-  if (enabled && !process.env.BREVO_API_KEY) {
+  if (channel === 'sms' && enabled) {
     return jsonError(
       'O envio de SMS promocional não está configurado nesta plataforma.',
       503,

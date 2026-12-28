@@ -6,7 +6,7 @@ import { hasBarbershopPlanFeature } from '@/lib/billing/runtime-plan-features';
 import { resolveAccessPlanForUser } from '@/services/billing/plan-access.guard';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
-import { notifyBarbersOfNewBooking } from '@/lib/brevo/barber-booking-notification';
+import { notifyBarbersOfNewBooking } from '@/lib/email/barber-booking-notification';
 import {
   canAccessLocation,
   resolveLocationAccessScope,

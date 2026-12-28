@@ -1,12 +1,12 @@
 import { withApiObservability } from '@/lib/observability/api';
-import { isBrevoEmailConfigured } from '@/lib/email/brevo';
+import { isResendEmailConfigured } from '@/lib/email/resend';
 import { NextResponse } from 'next/server';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { createAdminClient } from '@/lib/supabase/admin';
 import {
   LoyaltyEmailDeliveryError,
   sendLoyaltyCodeEmail,
-} from '@/lib/brevo/loyalty';
+} from '@/lib/email/loyalty';
 import { requireTenantAuthorization } from '@/lib/security/tenant-guard';
 import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
 import { getLoyaltyTenantBySlug } from '@/lib/loyalty/public-tenant';
@@ -64,9 +64,9 @@ async function POST__unobserved(request: Request) {
       );
     }
 
-    if (!isBrevoEmailConfigured('transactional')) {
+    if (!isResendEmailConfigured()) {
       logOtpError('email_configuration_missing', {
-        hasBrevoApiKey: Boolean(process.env.BREVO_API_KEY),
+        hasResendApiKey: isResendEmailConfigured(),
       });
       return NextResponse.json(
         {

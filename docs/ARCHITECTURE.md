@@ -17,7 +17,7 @@ Services / domain logic
         │
         ├── Supabase
         ├── Stripe
-        ├── Brevo
+        ├── Resend
         └── Web Push
 ```
 

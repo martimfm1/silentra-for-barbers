@@ -1,4 +1,4 @@
-import type { EmailSenderPurpose } from '@/lib/email/brevo';
+import type { EmailSenderPurpose } from '@/lib/email/transport';
 
 export const NOTIFICATION_CHANNELS = ['email', 'sms', 'push'] as const;
 export type NotificationChannel = (typeof NOTIFICATION_CHANNELS)[number];

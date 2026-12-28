@@ -12,8 +12,8 @@ import {
   generateBarbershopDeletionCode,
   hashBarbershopDeletionCode,
 } from '@/lib/security/barbershop-deletion';
-import { sendBarbershopDeletionCodeEmail } from '@/lib/brevo/barbershop-deletion';
-import { isBrevoEmailConfigured } from '@/lib/email/brevo';
+import { sendBarbershopDeletionCodeEmail } from '@/lib/email/barbershop-deletion';
+import { isResendEmailConfigured } from '@/lib/email/resend';
 
 export const runtime = 'nodejs';
 
@@ -78,7 +78,7 @@ async function POST__unobserved(request: Request) {
     }
 
     if (
-      !isBrevoEmailConfigured('transactional') ||
+      !isResendEmailConfigured() ||
       !process.env.RATE_LIMIT_SECRET
     ) {
       return NextResponse.json(

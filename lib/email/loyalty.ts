@@ -1,5 +1,5 @@
 import { getPublicAppUrl } from '@/lib/email/calendar-link';
-import { sendBrevoEmail as sendTransactionalBrevoEmail } from '@/lib/email/brevo';
+import { sendEmail as sendTransactionalEmail } from '@/lib/email/transport';
 
 function escapeHtml(value: string): string {
   return value
@@ -27,13 +27,13 @@ export class LoyaltyEmailDeliveryError
   }
 }
 
-async function sendBrevoEmail(input: {
+async function sendEmail(input: {
   email: string;
   subject: string;
   htmlContent: string;
   textContent?: string;
 }) {
-  const result = await sendTransactionalBrevoEmail({
+  const result = await sendTransactionalEmail({
     to: input.email,
     subject: input.subject,
     htmlContent: input.htmlContent,
@@ -42,7 +42,7 @@ async function sendBrevoEmail(input: {
     senderName: 'Silentra',
   });
   if (!result.success) {
-    const status = /^BREVO_HTTP_(\d+)$/.exec(result.errorCode)?.[1];
+    const status = /^RESEND_HTTP_(\d+)$/.exec(result.errorCode)?.[1];
     throw new LoyaltyEmailDeliveryError(
       status ? Number(status) : null,
       result.error,
@@ -90,7 +90,7 @@ export async function sendLoyaltyCodeEmail(
       </div>
     </div>`;
 
-  await sendBrevoEmail({
+  await sendEmail({
     email,
     subject: copy.subject,
     htmlContent,
@@ -232,7 +232,7 @@ export async function sendLoyaltyRedemptionEmail(
     copy.textQr,
   ].join('\n\n');
 
-  await sendBrevoEmail({
+  await sendEmail({
     email: input.email,
     subject: copy.subject,
     htmlContent,

@@ -16,7 +16,7 @@ const [
     'app/api/customer-portal/appointments/[appointmentId]/route.ts',
     'utf8',
   ),
-  readFile('lib/brevo/appointment-change-notifications.ts', 'utf8'),
+  readFile('lib/email/appointment-change-notifications.ts', 'utf8'),
   readFile('app/globals.css', 'utf8'),
 ]);
 

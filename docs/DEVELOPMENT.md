@@ -6,7 +6,7 @@
 - pnpm 12.10.1
 - Supabase
 - Stripe para billing
-- Brevo para email
+- Resend para email
 - Docker Desktop quando necessário para Supabase CLI
 
 ## Instalação

@@ -1,5 +1,5 @@
 import { isEmailEnabled } from '@/lib/notifications/config';
-import { sendBrevoEmail } from '@/lib/email/brevo';
+import { sendEmail as sendEmailThroughResend } from '@/lib/email/transport';
 import type {
   NotificationMessage,
   NotificationRecipient,
@@ -29,7 +29,7 @@ export async function sendEmail(
       channel: 'email',
       error: 'Email subject is required.',
     };
-  const result = await sendBrevoEmail({
+  const result = await sendEmailThroughResend({
     to: recipient.email,
     subject: message.subject,
     htmlContent: message.html ?? message.body.replace(/\n/g, '<br />'),

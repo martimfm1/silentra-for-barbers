@@ -22,19 +22,19 @@ const [
   appointmentDetailDialog,
 ] = await Promise.all([
   readFile('app/api/bookings/route.ts', 'utf8'),
-  readFile('lib/brevo/barber-booking-notification.ts', 'utf8'),
+  readFile('lib/email/barber-booking-notification.ts', 'utf8'),
   readFile('package.json', 'utf8').then(JSON.parse),
   readFile('.github/workflows/ci.yml', 'utf8'),
   readFile('app/api/appointments/[appointmentId]/cancel/route.ts', 'utf8'),
-  readFile('lib/brevo/appointment-cancellation.ts', 'utf8'),
+  readFile('lib/email/appointment-cancellation.ts', 'utf8'),
   readFile('components/dashboard/appointment-actions.tsx', 'utf8'),
   readFile('app/state/_hooks/dashboard/useAppointments.ts', 'utf8'),
   readFile(
     'app/api/customer-portal/appointments/[appointmentId]/route.ts',
     'utf8',
   ),
-  readFile('lib/brevo/appointment-change-notifications.ts', 'utf8'),
-  readFile('lib/email/brevo.ts', 'utf8'),
+  readFile('lib/email/appointment-change-notifications.ts', 'utf8'),
+  readFile('lib/email/resend.ts', 'utf8'),
   readFile('app/api/appointments/[appointmentId]/reschedule/route.ts', 'utf8'),
   readFile('app/api/appointments/[appointmentId]/confirm/route.ts', 'utf8'),
   readFile('app/api/appointments/[appointmentId]/email/route.ts', 'utf8'),
@@ -51,7 +51,7 @@ assert.match(
 );
 assert.match(notification, /\.eq\('barbershop_id', input\.barbershopId\)/);
 assert.match(notification, /\.eq\('role', 'barber'\)/);
-assert.match(notification, /sendBrevoEmail\(/);
+assert.match(notification, /sendEmail\(/);
 assert.match(notification, /default_language/);
 assert.match(notification, /input\.customerPhone/);
 assert.match(notification, /input\.customerEmail/);
@@ -59,7 +59,7 @@ assert.match(notification, /escapeHtml\(/);
 assert.match(customerPortalAppointments, /event: 'cancelled'/);
 assert.match(customerPortalAppointments, /event: 'rescheduled'/);
 assert.match(customerPortalAppointments, /barberEmailsSent/);
-assert.match(appointmentChangeNotifications, /sendBrevoEmail\(/);
+assert.match(appointmentChangeNotifications, /sendEmail\(/);
 assert.match(appointmentChangeNotifications, /sendWebPushToUsers\(/);
 assert.match(appointmentChangeNotifications, /Customer cancelled a booking/);
 assert.match(appointmentChangeNotifications, /Cliente cancelou uma marcação/);
@@ -135,12 +135,12 @@ assert.match(
   cancellationEmail,
   /Your appointment was cancelled by the barbershop/,
 );
-assert.match(cancellationEmail, /sendBrevoEmail\(/);
+assert.match(cancellationEmail, /sendEmail\(/);
 assert.match(cancellationRoute, /reasonCode:[\s\S]*emailResult\.errorCode/);
-assert.match(emailTransport, /BREVO_CONFIGURATION_MISSING/);
+assert.match(emailTransport, /RESEND_CONFIGURATION_MISSING/);
 assert.match(emailTransport, /EMAIL_INPUT_INVALID/);
-assert.match(emailTransport, /BREVO_HTTP_\$\{response\.status\}/);
-assert.match(emailTransport, /BREVO_NETWORK_ERROR/);
+assert.match(emailTransport, /RESEND_HTTP_\$\{response\.status\}/);
+assert.match(emailTransport, /RESEND_NETWORK_ERROR/);
 assert.doesNotMatch(
   cancellationRoute.slice(
     cancellationRoute.indexOf('[APPOINTMENT_CANCELLATION_EMAIL_FAILED]'),
@@ -189,9 +189,9 @@ assert.match(
 assert.match(emailTransport, /idempotencyKey\?: string/);
 assert.match(
   emailTransport,
-  /headers: \{ idempotencyKey: input\.idempotencyKey \}/,
+  /'Idempotency-Key': input\.idempotencyKey/,
 );
-assert.match(emailTransport, /data\?\.code === 'duplicate_parameter'/);
+assert.match(emailTransport, /getReplayFlag\(response\)/);
 assert.match(appointmentReminderRoute, /idempotencyKey: event\.id/);
 assert.match(
   appointmentReminderRoute,
@@ -225,7 +225,7 @@ const [
   readFile('lib/notifications/providers/push.ts', 'utf8'),
 ]);
 assert.match(appointmentActivityModule, /classifyEmailDelivery/);
-assert.match(appointmentActivityModule, /BREVO_NETWORK_ERROR/);
+assert.match(appointmentActivityModule, /RESEND_NETWORK_ERROR/);
 assert.match(appointmentActivityModule, /httpStatus >= 500/);
 assert.match(appointmentActivityModule, /return 'unknown'/);
 assert.match(appointmentActivityModule, /'notification_delivery'/);
