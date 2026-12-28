@@ -242,7 +242,7 @@ assert.match(e2e, /global client directory/);
 assert.match(e2e, /pendingInviteAfterRevoke/);
 assert.ok(
   provisioningRoute.indexOf("validateWeeklySchedule(weeklyScheduleValue, 'pt')") <
-    provisioningRoute.indexOf("admin.auth.admin.generateLink({ type: 'invite'"),
+    provisioningRoute.indexOf('admin.auth.admin.generateLink'),
   'Reject an invalid opening-hours setup before creating an auth identity or sending an invitation.',
 );
 assert.equal((provisioningAdmin.match(/setPhone\(e\.target\.value\)/g) ?? []).length, 1, 'O telefone deve ter um único campo no formulário.');
