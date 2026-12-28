@@ -161,6 +161,7 @@ begin
 
     if v_request.campaign_cycle = 1 then
       if v_request.request_type <> 'NEW'
+         or coalesce(v_subscription.plan::text, 'free') <> 'free'
          or coalesce(v_subscription.new_year_2027_campaign_id, '') <> ''
          or coalesce(v_subscription.stripe_customer_id::text, '') <> ''
          or coalesce(v_subscription.stripe_subscription_id::text, '') <> ''
