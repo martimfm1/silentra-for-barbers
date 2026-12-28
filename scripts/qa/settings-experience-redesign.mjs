@@ -172,8 +172,8 @@ for (const [name, source] of [
   assert.doesNotMatch(source, /backdrop-blur|bg-gradient|bg-white\//iu, `${name} settings must use solid surfaces`);
   assert.match(source, /bg-\[#191919\]/, `${name} settings must use a charcoal surface`);
 }
-assert.match(amenitiesPanel, /bg-\[#36E6A0\]/);
-assert.match(locationPanel, /bg-\[#36E6A0\]/);
+assert.match(amenitiesPanel, /emerald-400/);
+assert.match(locationPanel, /emerald-400/);
 assert.match(automaticBookingPanel, /bg-\[#191919\]/);
 assert.match(automaticBookingPanel, /text-zinc-400/);
 assert.doesNotMatch(automaticBookingPanel, /bg-white\//u);
