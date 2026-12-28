@@ -45,9 +45,8 @@ export function intervalForPriceId(
   );
 }
 
-// Kept for legacy billing flows that still reference the old trial setting.
-// New Embedded Checkout uses the Stripe promotion code below instead.
-export const TRIAL_PERIOD_DAYS = 30;
+// TRIALPRO is implemented as a 14-day Stripe subscription trial, not a 100% coupon.
+export const TRIAL_PERIOD_DAYS = 14;
 export const NEW_MEMBER_PRO_PROMOTION_CODE = 'TRIALPRO' as const;
 export const NEW_MEMBER_PRO_OFFER_MONTHS = 1 as const;
 
