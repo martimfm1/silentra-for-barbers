@@ -6,7 +6,7 @@
 ## F-001 — Política de leitura pública de serviços
 
 - **Severidade:** Média
-- **Estado:** ABERTO
+- **Estado:** EM CORREÇÃO
 - **Confiança:** Confirmado quanto à falha de leitura; risco de exposição adicional é preventivo/latente.
 - **Área:** Supabase / RLS / booking público
 
@@ -17,7 +17,7 @@ A policy `services_public_booking_read` consulta `locations` e `location_service
 A leitura pública de serviços pode falhar para visitantes anónimos. A condição incompleta representa também risco latente caso existam serviços associados a shops privados/inativos ou se os dados mudarem. No snapshot observado, os serviços devolvidos pertenciam a shops atualmente públicos e ativos; não foi demonstrada exposição atual de serviços privados.
 
 ### Próximo passo
-Revalidar a policy e o comportamento real de booking anónimo. Desenhar uma solução que valide shop público/ativo, serviço ativo e visibilidade da localização sem conceder SELECT amplo em tabelas internas.
+Validar a migration proposta no PR #731 (CI, pgTAP e E2E); só depois da validação independente e autorização específica preparar eventual aplicação em produção.
 
 ---
 
@@ -212,3 +212,9 @@ O grupo `BOOKING_PROFESSIONALS_ERROR 42703` teve última ocorrência a 2026-12-2
 ### F-007 — impacto de fallback aprofundado
 
 O código atual `proxy.ts` captura erros de manutenção e deixa seguir o pedido normal. Contudo, `app/page.tsx` chama `getPlatformMaintenanceState()` novamente sem try/catch. Se a chamada inicial falhar sem cache válido, a homepage pode continuar a falhar durante a renderização. Os logs 521/522 não confirmam diretamente um 5xx da homepage; o impacto é provável e precisa de teste controlado. Manter severidade Média / EM INVESTIGAÇÃO.
+
+### Estado de correção — 2026-12-28
+
+- **F-001:** EM CORREÇÃO. PR draft #731 propõe helper privado com SECURITY DEFINER/search_path vazio, execução restrita a anon e teste pgTAP. A correção ainda não foi validada.
+- **F-007:** EM CORREÇÃO. PR draft #731 implementa fail-open e cache curto para falhas no lookup de manutenção; contrato QA adicionado. A correção ainda não foi validada.
+- O PR #731 não tem CI/status observado nesta recolha. Não fazer merge ou deploy.
