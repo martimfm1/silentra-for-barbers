@@ -468,17 +468,17 @@ export function customerFreeTrialActivatedEmail(context: BillingEmailContext) {
   const name = context.customerName || 'Cliente';
   const content = details([
     ['Plano', 'Barbers Pro'],
-    ['Benefício', '1 mês grátis'],
+    ['Benefício', '14 dias grátis'],
     ['Ativado em', dateTime(context.startedAt)],
     ['Acesso disponível até', dateTime(context.expiresAt)],
     ['Referência', reference(context.requestId)],
   ]);
 
   return shell({
-    preheader: 'O teu mês gratuito do Barbers Pro já está ativo.',
+    preheader: 'Os teus 14 dias gratuitos do Barbers Pro já estão ativos.',
     eyebrow: 'Billing · Oferta de novos clientes',
-    title: 'O teu mês grátis começou',
-    intro: `Olá, ${escapeHtml(name)}. O código TRIALPRO foi validado e o teu acesso ao Barbers Pro está ativo durante um mês. Não foi cobrado qualquer valor.`,
+    title: 'Os teus 14 dias de Pro começaram',
+    intro: `Olá, ${escapeHtml(name)}. O código TRIALPRO foi validado e o teu acesso ao Barbers Pro está ativo durante 14 dias. Não foi cobrado qualquer valor.`,
     content,
     cta: { label: 'Abrir o BarbersPro', href: dashboardUrl },
     resendTemplate: {

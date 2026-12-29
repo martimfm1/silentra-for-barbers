@@ -2228,7 +2228,7 @@ export default function PlatformAdminConsole({ initialTab = 'overview' }: { init
                       <option value="PENDING">Pendentes</option>
                       <option value="PAYMENT_SENT">Pagamento enviado</option>
                       <option value="PAID">Pagos</option>
-                      <option value="TRIAL">Mês grátis (TRIALPRO)</option>
+                      <option value="TRIAL">14 dias grátis (TRIALPRO)</option>
                       <option value="REJECTED">Rejeitados</option>
                       <option value="EXPIRED">Expirados</option>
                       <option value="CANCELLED">Cancelados</option>
@@ -2282,7 +2282,7 @@ export default function PlatformAdminConsole({ initialTab = 'overview' }: { init
                               }`}
                             >
                               {request.status === 'TRIAL'
-                                ? 'TRIALPRO · MÊS GRÁTIS'
+                                ? 'TRIALPRO · 14 DIAS GRÁTIS'
                                 : request.status.replace('_', ' ')}
                             </span>
                           </div>

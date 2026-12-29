@@ -17,9 +17,12 @@ const migration = read(
   'supabase/migrations/20261014221500_manual_checkout_promotion_codes.sql',
 );
 const trialMigration = read(
-  'supabase/migrations/20261014223000_manual_trialpro_free_month.sql',
+  'supabase/migrations/20261014223000_manual_trialpro_free_trial.sql',
 );
 const envTemplate = read('.env.example');
+const trialDurationMigration = read(
+  'supabase/migrations/20261228202545_trialpro_14_day_duration.sql',
+);
 
 const checks = [
   [
@@ -87,13 +90,13 @@ const checks = [
   [
     'Environment template configures TRIALPRO for Pro monthly only',
     envTemplate.includes('MANUAL_PROMO_CODES_JSON=') &&
-      envTemplate.includes('"TRIALPRO":{"type":"free_month"') &&
+      envTemplate.includes('"TRIALPRO":{"type":"free_trial"') &&
       envTemplate.includes('"plans":["pro"]') &&
       envTemplate.includes('"intervals":["month"]'),
   ],
   [
     'TRIALPRO cannot be redeemed without backend eligibility',
-    promotionService.includes("type === 'free_month'") &&
+    promotionService.includes("type === 'free_trial'") &&
       promotionService.includes('options.newMemberEligible') &&
       previewRoute.includes('isEligibleForManualProTrial') &&
       manualService.includes('isEligibleForManualProTrial'),
@@ -105,13 +108,21 @@ const checks = [
         'create or replace function public.redeem_manual_pro_trial',
       ) &&
       trialMigration.includes("status = 'TRIAL'") &&
-      trialMigration.includes("'trialing'"),
+      trialMigration.includes("'trialing'") &&
+      trialDurationMigration.includes("interval '14 days'") &&
+      trialDurationMigration.includes("'duration_days', 14"),
   ],
   [
     'Stripe TRIALPRO is restricted to new Pro monthly customers',
     stripeCheckout.includes("intent.interval === 'month'") &&
       stripeCheckout.includes('requestedPlan === PLANS.PRO') &&
       stripeCheckout.includes('!hasBillingHistory'),
+  ],
+  [
+    'TRIALPRO grants exactly 14 days in manual billing',
+    trialDurationMigration.includes("interval '14 days'") &&
+      trialDurationMigration.includes("'duration_days', 14") &&
+      !trialDurationMigration.includes("interval '1 month'"),
   ],
   [
     'Trial expiry is handled by the manual subscription worker',

@@ -440,7 +440,7 @@ export class ManualPaymentService {
 
   /**
    * Redeems a validated zero-price TRIALPRO request. The database procedure
-   * rechecks eligibility and activates the one-month grant atomically.
+   * rechecks eligibility and activates the 14-day grant atomically.
    */
   static async redeemManualProTrial(requestId: string, actorUserId: string) {
     const row = await this.getRequest(requestId);
@@ -534,7 +534,7 @@ export class ManualPaymentService {
             userId: row.user_id,
           },
           {
-            subject: 'O teu mês grátis do Barbers Pro começou — Silentra',
+            subject: 'Os teus 14 dias de Pro começaram — Silentra',
             body: template.text,
             html: template.html,
             templateId: template.templateId,

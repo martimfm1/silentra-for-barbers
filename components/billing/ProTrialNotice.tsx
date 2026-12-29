@@ -35,7 +35,7 @@ export function ProTrialNotice() {
   return (
     <section
       className="rounded-3xl border border-emerald-500/25 bg-gradient-to-r from-emerald-500/10 via-emerald-500/[0.04] to-zinc-900 p-5 sm:p-6"
-      aria-label="Oferta de um mês do plano Pro"
+      aria-label="Oferta de 14 dias do plano Pro"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-start gap-3">
@@ -47,11 +47,11 @@ export function ProTrialNotice() {
               Oferta para novos utilizadores
             </p>
             <h2 className="mt-1 text-base font-semibold text-zinc-50 sm:text-lg">
-              1 mês de Barbers Pro grátis com o código TRIALPRO.
+              14 dias de Barbers Pro grátis com o código TRIALPRO.
             </h2>
             <p className="mt-1 max-w-2xl text-sm leading-6 text-zinc-400">
               O código é aplicado automaticamente no checkout para novos membros
-              elegíveis. Depois do primeiro mês, aplica-se o preço normal do
+              elegíveis. Depois dos primeiros 14 dias, aplica-se o preço normal do
               plano.
             </p>
           </div>

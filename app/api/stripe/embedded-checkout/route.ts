@@ -5,7 +5,11 @@ import { getCurrentUser } from '@/lib/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { BarbershopStripeService } from '@/services/billing/barbershop-stripe.service';
 import { getStripeClient } from '@/lib/stripe/server';
-import { PLANS, NEW_MEMBER_PRO_PROMOTION_CODE } from '@/lib/stripe/constants';
+import {
+  PLANS,
+  NEW_MEMBER_PRO_PROMOTION_CODE,
+  TRIAL_PERIOD_DAYS,
+} from '@/lib/stripe/constants';
 import { PLAN_ACCESS_STATUSES } from '@/lib/billing/plan-access';
 import { BillingError } from '@/types/stripe';
 import {
@@ -16,6 +20,8 @@ import {
 import { verifyCheckoutIntent } from '@/lib/stripe/checkout-intent';
 import { StripePriceService } from '@/services/billing/stripe-price.service';
 import { PaymentModeService } from '@/services/billing/payment-mode.service';
+import { isNewYear2027CampaignActive } from '@/lib/billing/new-year-2027-campaign';
+import { isNewYear2027CampaignEnabled } from '@/services/billing/new-year-2027-campaign.service';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -65,23 +71,6 @@ async function recoverBillingCustomer(
   return customer.id;
 }
 
-async function hasStripeBillingHistory(customerId: string): Promise<boolean> {
-  const stripe = getStripeClient();
-
-  const [subscriptions, invoices] = await Promise.all([
-    stripe.subscriptions.list({
-      customer: customerId,
-      status: 'all',
-      limit: 1,
-    }),
-    stripe.invoices.list({
-      customer: customerId,
-      limit: 1,
-    }),
-  ]);
-
-  return subscriptions.data.length > 0 || invoices.data.length > 0;
-}
 
 function stripeErrorCode(error: unknown): string | null {
   if (typeof error !== 'object' || error === null || !('code' in error)) {
@@ -172,24 +161,6 @@ function checkoutErrorResponse(error: unknown) {
   };
 }
 
-async function resolveNewMemberPromotionCodeId(): Promise<string> {
-  const promotions = await getStripeClient().promotionCodes.list({
-    code: NEW_MEMBER_PRO_PROMOTION_CODE,
-    active: true,
-    limit: 1,
-  });
-
-  const promotion = promotions.data[0];
-  if (!promotion) {
-    throw new BillingError(
-      'A oferta de novos membros não está disponível neste momento.',
-      'WEBHOOK_PROCESSING_FAILED',
-    );
-  }
-
-  return promotion.id;
-}
-
 async function POST__unobserved(request: Request) {
   try {
     assertSameOrigin(request);
@@ -265,6 +236,66 @@ async function POST__unobserved(request: Request) {
       ? (existing?.stripe_subscription_id ?? null)
       : null;
 
+    const database = createAdminClient();
+    const [
+      localSubscriptionHistory,
+      manualRequestHistory,
+      billingAccountHistory,
+      legacyCustomerHistory,
+      planAssignmentHistory,
+    ] = await Promise.all([
+      database
+        .from('subscriptions')
+        .select('id')
+        .eq('user_id', user.id)
+        .limit(1),
+      database
+        .from('subscription_requests')
+        .select('id')
+        .eq('user_id', user.id)
+        .limit(1),
+      database
+        .from('barbershop_billing_accounts')
+        .select('barbershop_id')
+        .or(`billing_owner_user_id.eq.${user.id},barbershop_id.eq.${tenant.barbershopId}`)
+        .limit(1)
+        .maybeSingle(),
+      database
+        .from('customers')
+        .select('user_id')
+        .eq('user_id', user.id)
+        .limit(1)
+        .maybeSingle(),
+      database
+        .from('barbershop_plan_assignments')
+        .select('barbershop_id')
+        .eq('barbershop_id', tenant.barbershopId)
+        .limit(1),
+    ]);
+
+    if (
+      localSubscriptionHistory.error ||
+      manualRequestHistory.error ||
+      billingAccountHistory.error ||
+      legacyCustomerHistory.error ||
+      planAssignmentHistory.error
+    ) {
+      throw new BillingError(
+        'Não foi possível verificar o histórico da oferta para esta conta.',
+        'DB_READ_FAILED',
+      );
+    }
+
+    const hasBillingHistory =
+      Boolean(existing) ||
+      Boolean(localSubscriptionHistory.data?.length) ||
+      Boolean(manualRequestHistory.data?.length) ||
+      Boolean(billingAccountHistory.data) ||
+      Boolean(legacyCustomerHistory.data) ||
+      Boolean(planAssignmentHistory.data?.length);
+
+    // Create or recover the Stripe customer only after the new-customer
+    // eligibility check, so a first checkout cannot disqualify itself.
     let customer: string;
     try {
       customer = await BarbershopStripeService.getOrCreateCustomer(user.id);
@@ -281,40 +312,16 @@ async function POST__unobserved(request: Request) {
       );
     }
 
-    const database = createAdminClient();
-    const [localSubscriptionHistory, manualRequestHistory] = await Promise.all([
-      database
-        .from('subscriptions')
-        .select('id')
-        .eq('user_id', user.id)
-        .limit(1),
-      database
-        .from('subscription_requests')
-        .select('id')
-        .eq('user_id', user.id)
-        .limit(1),
-    ]);
-
-    if (localSubscriptionHistory.error || manualRequestHistory.error) {
-      throw new BillingError(
-        'Não foi possível verificar o histórico da oferta para esta conta.',
-        'DB_READ_FAILED',
-      );
-    }
-
-    const hasBillingHistory =
-      Boolean(existing?.stripe_subscription_id) ||
-      Boolean(localSubscriptionHistory.data?.length) ||
-      Boolean(manualRequestHistory.data?.length) ||
-      (await hasStripeBillingHistory(customer));
-
+    const newYear2027Active =
+      (await isNewYear2027CampaignEnabled()) &&
+      isNewYear2027CampaignActive();
     const isNewMemberProOffer =
       requestedPlan === PLANS.PRO &&
       intent.interval === 'month' &&
-      !hasBillingHistory;
-    const promotionCodeId = isNewMemberProOffer
-      ? await resolveNewMemberPromotionCodeId()
-      : null;
+      !hasBillingHistory &&
+      !newYear2027Active;
+    // TRIALPRO is implemented as a real subscription trial, not a coupon.
+    // NEW2027 remains a separate customer-entered Stripe promotion code.
 
     let appOrigin = process.env.NEXT_PUBLIC_APP_URL?.trim();
     if (!appOrigin) {
@@ -339,9 +346,12 @@ async function POST__unobserved(request: Request) {
         line_items: [{ price: priceId, quantity: 1 }],
         return_url: returnUrl,
         client_reference_id: tenant.barbershopId,
-        ...(promotionCodeId
-          ? { discounts: [{ promotion_code: promotionCodeId }] }
-          : { allow_promotion_codes: true }),
+        // NEW2027 must not be redeemable before its Lisbon campaign window.
+        // During the campaign, it replaces (rather than stacks with) TRIALPRO.
+        allow_promotion_codes:
+          newYear2027Active &&
+          requestedPlan === PLANS.PRO &&
+          intent.interval === 'month',
         metadata: {
           app: 'silentra-for-barbers',
           user_id: tenant.userId,
@@ -355,6 +365,9 @@ async function POST__unobserved(request: Request) {
           is_plan_change: previousSubscriptionId ? 'true' : 'false',
         },
         subscription_data: {
+          ...(isNewMemberProOffer
+            ? { trial_period_days: TRIAL_PERIOD_DAYS }
+            : {}),
           metadata: {
             app: 'silentra-for-barbers',
             user_id: tenant.userId,
@@ -391,7 +404,7 @@ async function POST__unobserved(request: Request) {
           ? { previousSubscriptionId, targetPlan: requestedPlan }
           : null,
         newMemberOffer: isNewMemberProOffer
-          ? { code: NEW_MEMBER_PRO_PROMOTION_CODE, months: 1 }
+          ? { code: NEW_MEMBER_PRO_PROMOTION_CODE, trialDays: TRIAL_PERIOD_DAYS }
           : null,
       },
       { headers: { 'Cache-Control': 'no-store' } },

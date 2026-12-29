@@ -28,7 +28,9 @@ assert.match(registration, /readJsonObject\(request/);
 assert.match(registration, /consumePublicRateLimit\(/);
 assert.match(registration, /'barber-register-email'/);
 assert.match(registration, /'barber-register-ip'/);
-assert.match(registration, /verifyHCaptchaToken\(body\.captchaToken\)/);
+assert.match(registration, /captchaToken:\s*typeof body\.captchaToken === 'string' \? body\.captchaToken : undefined/);
+assert.match(registration, /captchaToken:\s*typeof body\.captchaToken === 'string' \? body\.captchaToken : undefined/);
+assert.doesNotMatch(registration, /verifyHCaptchaToken\(body\.captchaToken\)/);
 
 const passwordRecovery = read('app/api/auth/forgot-password/route.ts');
 assert.match(passwordRecovery, /readJsonObject\(request/);

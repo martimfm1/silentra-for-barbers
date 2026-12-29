@@ -7,10 +7,9 @@ import {
   NEW_YEAR_2027_PRO_CAMPAIGN,
 } from '../../lib/billing/new-year-2027-campaign';
 
-assert.equal(NEW_YEAR_2027_PRO_CAMPAIGN.promotionalMonthlyPrice, 4.5);
+assert.equal(NEW_YEAR_2027_PRO_CAMPAIGN.promotionalMonthlyPrice, 4.95);
 assert.equal(NEW_YEAR_2027_PRO_CAMPAIGN.regularMonthlyPrice, 9.9);
 assert.equal(NEW_YEAR_2027_PRO_CAMPAIGN.promotionalCycles, 3);
-
 // Europe/Lisbon boundaries: the promotion is inclusive through 15 January.
 assert.equal(
   getNewYear2027CampaignStatus(new Date('2026-12-31T23:59:59.000Z')),
@@ -58,6 +57,15 @@ const stripeCheckout = read('app/api/stripe/embedded-checkout/route.ts');
 const stripeWebhook = read('app/api/stripe/webhook/route.ts');
 const migration = read(
   'supabase/migrations/20261227120000_new_year_2027_manual_campaign.sql',
+);
+const campaignPricingMigration = read(
+  'supabase/migrations/20261228202217_align_new_year_2027_discount_to_50_percent.sql',
+);
+
+assert.ok(
+  campaignPricingMigration.includes('v_request.price <> 4.95') &&
+    campaignPricingMigration.includes('v_request.discount_amount <> 4.95'),
+  'Database campaign confirmation must validate the exact 50% promotional price.',
 );
 const billingEmails = read('services/billing/email-templates.ts');
 const manualPromotionRoute = read('app/api/billing/manual-promotion/route.ts');
@@ -139,9 +147,23 @@ assert.ok(
 );
 
 assert.ok(
+  stripeCheckout.includes("from('barbershop_billing_accounts')") &&
+    stripeCheckout.includes("from('customers')") &&
+    stripeCheckout.includes("from('barbershop_plan_assignments')") &&
+    stripeCheckout.includes('Boolean(existing) ||') &&
+    stripeCheckout.includes('getOrCreateCustomer(user.id)') &&
+    read('services/billing/billing.service.ts').includes("from('customers')") &&
+    read('services/billing/billing.service.ts').includes("from('barbershop_plan_assignments')"),
+  'TRIALPRO eligibility must reject legacy customer, billing-account, paid-plan and Stripe history before creating a new Stripe customer.',
+);
+
+assert.ok(
   !stripeCheckout.includes('new-year-2027-pro') &&
     !stripeCheckout.includes('NEW_YEAR_2027_PRO_CAMPAIGN') &&
-    !stripeCheckout.includes('coupons.create'),
+    !stripeCheckout.includes('coupons.create') &&
+    stripeCheckout.includes('allow_promotion_codes:') &&
+    stripeCheckout.includes('requestedPlan === PLANS.PRO') &&
+    stripeCheckout.includes("intent.interval === 'month'"),
   'The New Year campaign must never create or apply a Stripe coupon.',
 );
 assert.ok(

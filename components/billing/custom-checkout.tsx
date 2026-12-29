@@ -64,7 +64,7 @@ const PLAN_COPY = {
     description:
       'Para equipas até 5 profissionais que querem aprofundar a relação com clientes e automatizar operações.',
     trial:
-      '1 mês de Pro grátis pode aplicar-se a novos utilizadores elegíveis em subscrições mensais.',
+      '14 dias de Pro grátis para novos utilizadores elegíveis em subscrições mensais.',
     highlights: [
       'Até 5 profissionais e gestão de equipa',
       'CRM avançado, segmentos e fidelização',
@@ -97,7 +97,7 @@ const PLAN_COPY_EN = {
     description:
       'For teams of up to 5 barbers that want stronger customer relationships and automated operations.',
     trial:
-      'One month of Pro free may apply to eligible new users on monthly subscriptions.',
+      '14 days of Pro free for eligible new users on monthly subscriptions.',
     highlights: [
       'Up to 5 professionals and team management',
       'Advanced CRM, segments and loyalty',
@@ -137,6 +137,14 @@ function CheckoutForm({ plan }: CheckoutFormProps) {
   const applyPromotion = async () => {
     setPromotionError(null);
     if (checkoutState.type !== 'success' || !promotionCode.trim()) return;
+    if (promotionCode.trim().toUpperCase() === 'TRIALPRO') {
+      setPromotionError(
+        english
+          ? 'TRIALPRO is automatic for eligible new accounts outside the NEW2027 campaign; the offers cannot be combined.'
+          : 'O TRIALPRO é automático para novas contas elegíveis fora da campanha NEW2027; as ofertas não acumulam.',
+      );
+      return;
+    }
     const response = await checkoutState.checkout.applyPromotionCode(
       promotionCode.trim(),
     );

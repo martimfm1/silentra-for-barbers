@@ -13,7 +13,7 @@ export const NEW_YEAR_2027_PRO_CAMPAIGN = {
   endsAt: '2027-01-15',
   plan: 'pro',
   interval: 'month',
-  promotionalMonthlyPrice: 4.5,
+  promotionalMonthlyPrice: 4.95,
   regularMonthlyPrice: 9.9,
   promotionalCycles: 3,
   currency: 'EUR',
