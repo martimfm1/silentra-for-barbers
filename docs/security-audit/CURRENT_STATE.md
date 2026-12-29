@@ -331,3 +331,11 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - PR #760/#761 antigos foram fechados por divergência de base. PR #748/#759 foram convertidos para draft devido aos respetivos bloqueios.
 - Produção Vercel ainda não mostra deployment do novo SHA; deployment READY mais recente observado continua no SHA `6d6e7e6717ec190f927eeac7ff342d258adbcc1c`. O merge de código não equivale a publicação live.
 - Nenhum DDL, DML, migration, grant, policy, secret ou dado live foi alterado. F-013/F-002/F-003 mantêm-se bloqueados; F-006 aguarda validação; F-009/F-010 permanecem por resolver/verificar.
+
+
+## Addendum 2026-12-29 13:45 UTC — main atual e deployment em curso
+- `main`: `d6703650fa3c4d7ef0fdfe3d5dc1bc6787470f2e`.
+- PR #764 integrado (`50362d54`): login por palavra-passe agora devolve a sessão Supabase ao handler browser com `Cache-Control: no-store`; o handler sincroniza a sessão antes de navegar. CI/E2E/Dependency Review verdes.
+- PR #765 integrado (`d6703650`): elimina o fallback de `profile.id` como Auth ID; recupera identidade pelo RPC existente e só aceita uma correspondência única. CI/E2E/Dependency Review verdes.
+- Deployment Vercel production criada para o SHA atual: `dpl_GHVVEQyphG8qTLQEzyH9wgGxNqgg`, estado BUILDING na última leitura. A deployment anterior READY continua no SHA `6d6e7e6717ec190f927eeac7ff342d258adbcc1c`; a nova ainda não foi validada live.
+- Sem alterações à DB live, migrations, permissões, secrets ou dados.
