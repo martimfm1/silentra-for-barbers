@@ -600,7 +600,7 @@ async function main() {
         .select('id', { count: 'exact', head: true })
         .eq('barbershop_id', ownerBarbershopId)
         .eq('entity_id', firstProfessional.data.id)
-        .eq('action', 'platform.professional.updated'),
+        .eq('action', 'platform.admin.professional.updated'),
     ]);
     assert.ifError(renamedProfessional.error);
     assert.ifError(professionalAudit.error);
