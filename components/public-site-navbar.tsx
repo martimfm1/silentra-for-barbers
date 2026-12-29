@@ -6,7 +6,6 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useAnimationControls, useReducedMotion } from 'motion/react';
 import { BarberIcon } from './BarberIcon';
-import { MenuIcon } from '@/components/MenuIcon';
 import { useLanguage } from '@/context/LanguageContext';
 import { lockBodyScroll } from '@/lib/ui/body-scroll-lock';
 import { cn } from '@/lib/utils';
@@ -286,14 +285,14 @@ export function PublicSiteNavbar({
     <span aria-hidden="true" className="relative block size-5">
       <span
         className={cn(
-          'absolute left-0 top-[6px] h-[2px] w-5 rounded-full bg-current transition-transform duration-[250ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
-          isOpen && 'translate-y-[7px] rotate-45',
+          'absolute left-0 top-[6px] h-[2px] w-5 origin-center rounded-full bg-current transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+          isOpen ? 'translate-y-[3px] rotate-45' : 'translate-y-0',
         )}
       />
       <span
         className={cn(
-          'absolute left-0 top-[13px] h-[2px] w-5 rounded-full bg-current transition-transform duration-[250ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
-          isOpen && '-translate-y-[7px] -rotate-45',
+          'absolute left-0 top-[12px] h-[2px] w-5 origin-center rounded-full bg-current transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+          isOpen ? '-translate-y-[3px] -rotate-45' : 'translate-y-0',
         )}
       />
     </span>
