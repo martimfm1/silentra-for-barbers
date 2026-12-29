@@ -141,6 +141,24 @@ async function checkRoute(route) {
     );
   }
 
+  if (route === '/api/health/database') {
+    assert(
+      response.status === 200,
+      `/api/health/database: esperado 200, recebido ${response.status}`,
+    );
+    const payload = await response.json();
+    assert(payload?.ok === true, '/api/health/database: payload inválido');
+    assert(payload?.status === 'healthy', '/api/health/database: status inválido');
+  }
+
+  if (route === '/status') {
+    assert(response.status === 307, `/status: esperado redirect 307, recebido ${response.status}`);
+    assert(
+      location === 'https://status.silentra.me',
+      `/status: destino inesperado ${location ?? '(em falta)'}`,
+    );
+  }
+
   if (route === '/api/health') {
     assert(
       response.status === 200,
