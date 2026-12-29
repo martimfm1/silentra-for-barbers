@@ -262,3 +262,28 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - O inventário Supabase read-only continua a reportar 442 migrations, última `20261229003000_move_authenticated_security_definer_rpcs_to_private`. A reconciliação integral com ficheiros da main atual não está concluída.
 - F-007/F-008: implementação atual em main confirma fallback `unavailable` com timeout de 2,5 s/cache 3 s e lookup de profiles/auth com limite 2 e respostas ambíguas 409. Validação CI/E2E atual ainda em curso; não fechar.
 - Sem alterações de produção, secrets, permissões, migrations ou dados.
+
+
+## Current state addendum — 2026-12-29T12:14:09.190Z
+
+### Production
+- Main SHA: `1fe55b770c654aeb8fde150f1ada8dd2e3a8a356` (confirmed as PR #756 base; remediation branch is 3 commits ahead, 0 behind).
+- Production deployment: `dpl_BVkvXk62eq2CFVECYZnBqTeTJyw7`, READY, alias `barbers.silentra.me`.
+- HTTP smoke: GET `/` → 200; GET `/api/maintenance-notice` → 200 with `{"notice":null}`.
+- Remediation PR #756 remains draft/open; no merge or deployment of its changes.
+
+### Remediation in validation
+- `supabase/config.toml`: local Auth email OTP length changed from 6 to 8, matching `/api/customer-portal/verify-code`'s exact eight-digit check.
+- `scripts/e2e/booking-tenant-isolation.mjs`: generated OTP assertion now requires exactly eight digits.
+- `lib/observability/sentry.ts`: static trace lifecycle selected so the consent gate in `beforeSendTransaction` is honored; span redaction adapted to static span JSON and transaction request data is sanitized.
+- PR head SHA: `44e2a4851a8156645f707b5d379e3f4d9af1df6c`. CI #8159 and isolated E2E #3173 have started; results pending.
+
+### Runtime and Supabase evidence
+- Sentry unresolved issue search (7d): 0 results.
+- Vercel production logs: intermittent `PLATFORM_MAINTENANCE_LOOKUP_UNAVAILABLE TIMEOUT`; fallback path executes. The maintenance API remains 200.
+- Supabase edge logs (11:40–12:10 UTC): 124 maintenance-table requests, 0 non-2xx, p50 29.5 ms, p95 139.5 ms, max 677 ms.
+- Supabase project status ACTIVE_HEALTHY. `get_issues`: security/performance/health checks complete, no active issues. Advisors are INFO-only: RLS enabled/no policy 105; unindexed FK 228; unused index 218; Auth absolute connection cap 1.
+- `pg_net` 0.20.4 exists. `net` schema and its functions are granted to anon/authenticated at SQL privilege level, but repo API config exposes only public/graphql_public and no DB function source referencing net HTTP functions was found. Confirm live Data API exposure before any grant change.
+
+### Secret blocker
+- `SENTRY_AUTH_TOKEN` Vercel env record remains integration-managed, encrypted, and flagged `readable-secret`. The Vercel integration has `secretRotation=false`; Sentry connector has no token creation tool. User authorized rotation, but available APIs cannot create the required credential or convert this integration-owned variable to Sensitive. No secret mutation was performed.
