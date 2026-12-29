@@ -41,12 +41,14 @@ async function PATCH__unobserved(request: Request) {
       { status: 400 },
     );
 
-  const { error } = await tenant.admin
+  const { data: updatedBarbershop, error } = await tenant.admin
     .from('barbershops')
     .update({ avatar_url: avatarUrl })
-    .eq('id', tenant.barbershopId);
-  if (error) {
-    console.error('[BARBERSHOP_AVATAR_UPDATE_FAIL]', error.code ?? 'UNKNOWN');
+    .eq('id', tenant.barbershopId)
+    .select('id')
+    .maybeSingle();
+  if (error || !updatedBarbershop) {
+    console.error('[BARBERSHOP_AVATAR_UPDATE_FAIL]', error?.code ?? 'UNKNOWN');
     return NextResponse.json(
       { error: 'Não foi possível guardar o avatar.' },
       { status: 500 },

@@ -547,10 +547,12 @@ async function PATCH__unobserved(request: Request) {
     if (action === 'status') {
       const status = payload?.status as SupportStatus;
       if (!STATUSES.has(status)) return jsonError('Estado inválido.', 400);
-      const { error } = await admin
+      const { data: updatedConversation, error } = await admin
         .from('support_conversations')
         .update({ status, updated_at: new Date().toISOString() })
-        .eq('id', conversationId);
+        .eq('id', conversationId)
+        .select('id,status')
+        .maybeSingle();
       if (error?.message?.includes('SUPPORT_TICKET_LIMIT_REACHED')) {
         return jsonError(
           'O limite de tickets abertos deste plano foi atingido. Fecha outro ticket antes de o reabrir.',
@@ -558,8 +560,10 @@ async function PATCH__unobserved(request: Request) {
         );
       }
       if (error) throw new Error('SUPPORT_ADMIN_STATUS_UPDATE_FAILED');
+      if (!updatedConversation)
+        return jsonError('Ticket não encontrado ou já alterado.', 409);
       return NextResponse.json(
-        { ok: true },
+        { ok: true, ticket: updatedConversation },
         { headers: { 'Cache-Control': 'no-store' } },
       );
     }
