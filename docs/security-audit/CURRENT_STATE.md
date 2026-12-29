@@ -247,3 +247,18 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - A instalação de dependências em Vercel emitiu `TypeError: w.detector is not a function` no script install de `@tsparticles/engine@4.4.0`, mas o pnpm terminou, o lockfile passou as supply-chain policies e o build avançou para `tsc --noEmit`. Tratar como warning/erro de script não fatal até observar o resultado final.
 - Supabase produção tem 442 migrations registadas; a versão mais recente observada é `20261229003000`, igual à migration mais recente mencionada na main. Isto não substitui reconciliação integral por nome/checksum (F-003).
 - Nenhuma migration, SQL de escrita, alteração de secrets/configuração, permissões, dados, merge ou alteração de código foi executada. O deployment foi a única operação de release iniciada.
+
+
+## Atualização operacional — 2026-12-29 11:55 UTC
+
+- Main HEAD: `1fe55b770c654aeb8fde150f1ada8dd2e3a8a356` (merge PR #726). A main está 60 commits à frente de `28e7902353cb076d221abf81188e816bd08e6072`, sem commits atrás.
+- Branch nova criada diretamente do HEAD atual: `security/remediate-open-findings-2026-12-29`.
+- CI #8156: instalação dependencies success; lint success; build ainda em curso na última consulta.
+- Isolated E2E #3170: stack Supabase descartável a iniciar; migrations/pgTAP/browser flows ainda pendentes.
+- Vercel produção `dpl_BVkvXk62eq2CFVECYZnBqTeTJyw7` está BUILDING para o SHA atual. Alias customizado ainda não atribuído na última observação.
+- Deployment anterior `dpl_FrGD28BjC3P2Tnw9UTL9b6ByZCwP` está READY e tem alias `barbers.silentra.me`, mas executa SHA antigo `28e7902...`; não é prova de publicação da main atual.
+- O aviso de instalação `@tsparticles/engine@4.4.0` visto num deployment anterior não bloqueou a instalação nem o build, que terminou READY. CI #8156 também reporta instalação success. Logs completos atuais de build não estão acessíveis; aviso não reproduzido na CI, mas não se declara corrigido.
+- O ambiente de execução desta sessão não conseguiu resolver DNS de `barbers.silentra.me`; smoke HTTP externo não foi possível. Não inferir falha do site a partir desta limitação.
+- O inventário Supabase read-only continua a reportar 442 migrations, última `20261229003000_move_authenticated_security_definer_rpcs_to_private`. A reconciliação integral com ficheiros da main atual não está concluída.
+- F-007/F-008: implementação atual em main confirma fallback `unavailable` com timeout de 2,5 s/cache 3 s e lookup de profiles/auth com limite 2 e respostas ambíguas 409. Validação CI/E2E atual ainda em curso; não fechar.
+- Sem alterações de produção, secrets, permissões, migrations ou dados.
