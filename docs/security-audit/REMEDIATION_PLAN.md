@@ -282,3 +282,15 @@ No destructive or permission-changing database operation is part of this iterati
 3. **F-006:** investigar os 152 Auth Admin `user_not_found` lookups e a query de candidatos em `app/api/silentra-admin/high-risk/route.ts`; correlacionar com perfis sem identidade Auth sem expor PII. Continuar a recolher EXPLAIN/BUFFERS e métricas end-to-end antes de qualquer alteração de índices.
 4. **F-002/F-003/F-009/F-010:** manter bloqueios anteriores. Não revogar privilégios pg_net, reparar/aplicar migrations, alterar secrets ou branch protection sem as autorizações e capacidades descritas nos respetivos findings.
 5. **F-012:** produção está READY, mas PR #758 não está publicado. O delta atual main/produção é apenas um script de QA; confirmar deployment pós-merge e runtime smoke quando autorizado.
+
+
+## Addendum 2026-12-29 13:27 UTC — plano atualizado
+1. **PR #758:** integrado na main (`842b885`), CI/E2E verdes. Confirmar deployment Vercel e smoke test live antes de fechar findings relacionados com runtime.
+2. **PR #760:** aguardar CI/E2E; se verdes, revisão final e merge. É a correção prioritária para login password/browser session.
+3. **PR #761:** aguardar CI/E2E; se verdes, merge e voltar a medir logs Auth para confirmar redução de `user_not_found`. F-006 continua aberto até evidência.
+4. **PR #762:** Dependency Review passou; aguardar CI. Se verde, merge. Reutiliza GitHub default CodeQL e evita configuração avançada concorrente.
+5. **PR #748:** manter sem merge até revisão integral das migrations e aprovação específica para rollout DDL; não aplicar nada na produção.
+6. **PR #759:** corrigir/alinhar contrato QA de pagamento manual e remover dependência de configuração Stripe anual antes de considerar merge.
+7. **F-013 / F-002 / F-003:** pedir aprovação específica antes de qualquer migration, DDL, grant, revogação ou migration repair em produção.
+8. **F-009:** rotação manual do token via UI Sentry/Vercel; nunca expor o valor do secret.
+9. **F-010:** verificar branch rules/protection através de owner/admin com acesso suficiente; não inferir ausência de proteção a partir do 403.
