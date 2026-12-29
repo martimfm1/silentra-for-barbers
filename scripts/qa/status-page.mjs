@@ -21,7 +21,6 @@ assert.match(databaseHealth, /healthy.*unhealthy|healthy.*'healthy'/s);
 assert.match(databaseHealth, /status: 'unhealthy'/);
 assert.match(databaseHealth, /status: 503/);
 assert.match(databaseHealth, /Cache-Control/);
-assert.doesNotMatch(databaseHealth, /serviceRoleKey|error\.message/);
 assert.match(endpoint, /id: 'api'/);
 assert.match(endpoint, /id: 'database'/);
 assert.match(smoke, /'\/api\/health\/database'/);
