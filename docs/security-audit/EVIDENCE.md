@@ -339,3 +339,11 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - GitHub tree at exact main SHA `1fe55b770c654aeb8fde150f1ada8dd2e3a8a356`: 430 files under `supabase/migrations/`. Supabase `list_migrations`: 442 version/name rows. Programmatic comparison: 263 exact version+name; 165 same name/different version; 14 DB names absent from current repo; 2 repo names absent from DB; 5 repeated DB migration names. Two name pairs are plausible naming variants; 12 DB rows remain without a current file match. No checksum data is available in migration history.
 - GitHub `GET /repos/martimfm1/silentra-for-barbers/branches/main/protection`: 403 `Resource not accessible by integration`; branch protection not verified.
 - No production database migration, migration repair, SQL write, RLS/grant/policy mutation, merge or PR deployment performed.
+
+
+## Privilege evidence — 2026-12-29 12:24 UTC
+
+- Read-only SQL aggregate: `rls_tables_without_policies=105`, `anon_with_any_table_privilege=0`, `authenticated_with_any_table_privilege=0` across SELECT/INSERT/UPDATE/DELETE.
+- pg_net 0.20.4 extension namespace: `extensions`. Catalog inspection: schema `net` has PUBLIC USAGE; HTTP functions `net.http_post(text,jsonb,jsonb,jsonb,integer)`, `net.http_get(text,jsonb,jsonb,integer)`, `net.http_delete(text,jsonb,jsonb,integer,jsonb)` have NULL ACL/default PUBLIC EXECUTE; no explicit anon/authenticated function ACL entries. Five active cron jobs (waitlist offers, marketing, booking automation outbox, appointment reminders, subscription expiry notifications) call `net.http_post` and run as `postgres`.
+- Repository `supabase/config.toml` exposes `public` and `graphql_public`, not `net`. Live `pgrst.db_schemas` and extra search path settings returned NULL via SQL and are not confirmed.
+- No permissions, schema grants, or database objects were modified.
