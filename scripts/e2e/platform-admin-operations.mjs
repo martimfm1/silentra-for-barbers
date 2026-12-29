@@ -269,41 +269,39 @@ async function main() {
     );
     assert.ifError(globalClientProfileError);
 
-    const globalClientList = assertStatus(
-      await adminRequest('GET', '/api/silentra-admin/clients?q=' + encodeURIComponent(globalClientEmail)),
-      200,
-      'Search the global client directory',
+    const globalClientList = await adminRequest(
+      'GET',
+      '/api/silentra-admin/clients?q=' + encodeURIComponent(globalClientEmail),
     );
-    const listedGlobalClient = globalClientList.clients?.find(
-      (client) => client.id === globalClientUserId,
+    assertStatus(
+      globalClientList,
+      403,
+      'Deny access to the global customer directory',
     );
-    assert.ok(listedGlobalClient, 'Global client search must return the synthetic client account.');
-    assert.equal(listedGlobalClient.barbershop_id, null);
-    report('Admin can find customer accounts globally, including customers without a barbershop.');
 
-    const clientUpdate = assertStatus(
-      await adminRequest('PATCH', '/api/silentra-admin/clients', {
-        userId: globalClientUserId,
-        nameComplete: 'E2E Cliente Corrigido ' + runId,
-        phone: '+351 910 000 222',
-      }),
-      200,
-      'Edit a global customer contact profile',
+    const clientUpdate = await adminRequest('PATCH', '/api/silentra-admin/clients', {
+      userId: globalClientUserId,
+      nameComplete: 'E2E Cliente Corrigido ' + runId,
+      phone: '+351 910 000 222',
+    });
+    assertStatus(
+      clientUpdate,
+      403,
+      'Deny customer contact changes from platform admin',
     );
-    assert.equal(clientUpdate.client?.name_complete, 'E2E Cliente Corrigido ' + runId);
-    assert.equal(clientUpdate.client?.num_phone, '+351 910 000 222');
-    const [savedGlobalClient, globalClientAudit] = await Promise.all([
-      admin.from('users').select('name_complete,num_phone,email,role,barbershop_id').eq('id', globalClientUserId).single(),
-      admin.from('audit_logs').select('id').eq('entity_type', 'client').eq('entity_id', globalClientUserId).eq('action', 'platform.client.profile.updated'),
-    ]);
-    assert.ifError(savedGlobalClient.error);
-    assert.ifError(globalClientAudit.error);
-    assert.equal(savedGlobalClient.data.name_complete, 'E2E Cliente Corrigido ' + runId);
-    assert.equal(savedGlobalClient.data.email, globalClientEmail);
-    assert.equal(savedGlobalClient.data.role, 'client');
-    assert.equal(savedGlobalClient.data.barbershop_id, null);
-    assert.ok(globalClientAudit.data.length >= 1);
-    report('Admin can correct client contact details without changing login credentials and records an audit event.');
+    const unchangedGlobalClient = await admin
+      .from('users')
+      .select('name_complete,num_phone,email,role,barbershop_id')
+      .eq('id', globalClientUserId)
+      .single();
+    assert.ifError(unchangedGlobalClient.error);
+    assert.equal(unchangedGlobalClient.data.name_complete, 'E2E Cliente Global ' + runId);
+    assert.equal(unchangedGlobalClient.data.num_phone, '+351 910 000 111');
+    assert.equal(unchangedGlobalClient.data.email, globalClientEmail);
+    assert.equal(unchangedGlobalClient.data.role, 'client');
+    assert.equal(unchangedGlobalClient.data.barbershop_id, null);
+    report('Customer PII endpoints are denied; customer profile data remains unchanged.');
+
 
     const unauthenticatedCatalog = await fetch(new URL('/api/silentra-admin/plan-catalog', baseUrl), {
       headers: { Origin: baseUrl, Referer: baseUrl + '/' },

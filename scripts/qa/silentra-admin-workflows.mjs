@@ -100,7 +100,7 @@ assert.match(commandCenter, /id: 'plans', label:/);
 assert.match(commandCenter, /id: 'provisioning', label:/);
 assert.match(commandCenter, /const openProvisioning = useCallback/);
 assert.match(commandCenter, /onClick=\{\(\) => openProvisioning\(\)\}/);
-assert.match(commandCenter, /openProvisioning\(client\.email \?\? ''\)/);
+assert.doesNotMatch(commandCenter, /openProvisioning\(client\.email/);
 assert.match(commandCenter, /onClick=\{\(\) => setSection\('plans'\)\}/);
 assert.doesNotMatch(commandCenter, /GrowthConsole|Growth Intelligence|section === 'growth'/);
 assert.match(commandCenter, /bg-\[#101010\]/);
@@ -155,8 +155,7 @@ assert.match(provisioningAdmin, /Criar conta e enviar convite/);
 assert.match(provisioningAdmin, /Associar conta existente/);
 assert.match(provisioningAdmin, /initialEmail/);
 assert.match(provisioningAdmin, /normalizedInitialEmail/);
-assert.match(commandCenter, /openProvisioning\(client\.email \?\? ''\)/);
-assert.match(commandCenter, /AssistedProvisioningAdmin initialEmail=\{provisioningPrefillEmail\}/);
+assert.match(commandCenter, /AssistedProvisioningAdmin initialEmail=""/);
 assert.match(provisioningAdmin, /planCatalogId/);
 assert.match(provisioningAdmin, /EMAIL_PATTERN\.test\(normalizedEmail\)/);
 assert.ok(validation.includes('export const EMAIL_PATTERN = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;'));
@@ -192,29 +191,29 @@ for (const [moduleName, source] of [
 }
 assert.match(migrationScheduleProvisioning, /update public\.barbershops[\s\S]*weekly_schedule = p_weekly_schedule/);
 assert.match(migrationScheduleProvisioning, /to service_role/);
-assert.match(commandCenter, /updateProfessional/);
-assert.match(commandCenter, /saveProfessionalName/);
-assert.match(commandCenter, /Editar nome/);
-assert.match(commandCenter, /Guardar nome/);
-assert.match(professionalManagementRoute, /allowedKeys: \['barbershopId', 'professionalId', 'name', 'active'\]/);
+assert.match(commandCenter, /barbershops\//);
+assert.match(commandCenter, /Gerir barbearia/);
 assert.match(commandCenter, /details\.professionals\.map/);
-assert.match(organizationRoute, /from\('professionals'\)/);
-assert.match(organizationRoute, /professionalsResult/);
+assert.doesNotMatch(commandCenter, /ClientAccount|loadClients|saveClientProfile|selectedClient|id: 'clients'/);
+assert.doesNotMatch(commandCenter, /details\.owner|details\.members|details\.commercial|details\.metrics/);
+assert.doesNotMatch(commandCenter, /member\.email|member\.num_phone|professional\.commission_percentage/);
+
+assert.match(organizationRoute, /requirePlatformAdmin\(\)/);
+assert.match(organizationRoute, /select\('id,name,slug,address,phone,allow_online_bookings,is_public_in_directory'\)/);
+assert.match(organizationRoute, /select\('id,name,active'\)/);
+assert.doesNotMatch(organizationRoute, /membersResult|from\('appointments'\)|commission_percentage|num_phone|\.select\([^\n]*(?:email|user_id|name_complete)/);
+
 assert.match(professionalManagementRoute, /requirePlatformAdmin\(\)/);
 assert.match(professionalManagementRoute, /assertSameOrigin\(request\)/);
-assert.match(professionalManagementRoute, /platform_admin_update_professional/);
-assert.match(migrationProfessionalManagement, /platform_admin_update_professional/);
-assert.match(migrationProfessionalManagement, /platform\.professional\.updated/);
-assert.match(migrationProfessionalManagement, /for update/);
-assert.match(migrationProfessionalManagement, /to service_role/);
-assert.match(commandCenter, /removeMemberAccess/);
-assert.match(commandCenter, /memberToRemoveId/);
-assert.match(commandCenter, /Revogar acesso/);
-assert.match(organizationRoute, /membersResult/);
-assert.match(organizationRoute, /from\('users'\)/);
-assert.match(organizationRoute, /neq\('role', 'client'\)/);
-assert.match(commandCenter, /member\.role === 'professional'/);
-assert.match(commandCenter, /member\.role === 'reception'/);
+assert.match(professionalManagementRoute, /platform_admin_update_barbershop_professional/);
+assert.match(professionalManagementRoute, /select\('id,name,active,weekly_schedule,buffer_minutes,accepts_multiple_services'\)/);
+assert.doesNotMatch(professionalManagementRoute, /commission_percentage|\buser_id\b|name_complete|num_phone|\.select\([^\n]*email/);
+
+assert.match(clientManagementRoute, /consulta e edição de dados pessoais de clientes está desativada/);
+assert.doesNotMatch(clientManagementRoute, /from\('users'\)|platform_admin_update_client_profile|name_complete|num_phone|\.select\([^\n]*email/);
+assert.doesNotMatch(e2e, /global client directory/);
+assert.match(e2e, /Customer PII endpoints are denied/);
+
 assert.match(memberManagementRoute, /requirePlatformAdmin\(\)/);
 assert.match(memberManagementRoute, /assertSameOrigin\(request\)/);
 assert.match(memberManagementRoute, /platform_admin_remove_barbershop_member/);
@@ -228,21 +227,7 @@ assert.match(migrationMemberRevocation, /staff_permissions/);
 assert.match(migrationMemberRevocation, /enterprise_team_invites/);
 assert.match(migrationMemberRevocation, /platform\.team_member\.access_revoked/);
 assert.match(migrationMemberRevocation, /to service_role/);
-assert.match(commandCenter, /id: 'clients'/);
-assert.match(commandCenter, /loadClients/);
-assert.match(commandCenter, /saveClientProfile/);
-assert.match(commandCenter, /Editar contacto/);
-assert.match(commandCenter, /Preparar barbearia/);
-assert.match(clientManagementRoute, /requirePlatformAdmin\(\)/);
-assert.match(clientManagementRoute, /assertSameOrigin\(request\)/);
-assert.match(clientManagementRoute, /platform_admin_update_client_profile/);
-assert.match(clientManagementRoute, /role', 'client/);
-assert.match(migrationClientProfile, /platform_admin_update_client_profile/);
-assert.match(migrationClientProfile, /platform\.client\.profile\.updated/);
-assert.match(migrationClientProfile, /for update/);
-assert.match(migrationClientProfile, /to service_role/);
-assert.match(e2e, /global client directory/);
-assert.match(e2e, /pendingInviteAfterRevoke/);
+
 assert.ok(
   provisioningRoute.indexOf("validateWeeklySchedule(weeklyScheduleValue, 'pt')") <
     provisioningRoute.indexOf('admin.auth.admin.generateLink'),
