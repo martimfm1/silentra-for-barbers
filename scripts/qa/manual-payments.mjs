@@ -103,10 +103,10 @@ const checks = [
     manualService.includes('getManualPrice(input.plan, interval)'),
   ],
   [
-    'Manual annual prices are available by default at 12 times the resolved monthly price',
-    manualPricing.includes(
-      "interval === 'year' ? Number((monthly * 12).toFixed(2)) : monthly",
-    ) &&
+    'Manual Pro annual price includes the two-month discount while Enterprise keeps its configured annual pricing',
+    manualPricing.includes("interval === 'year'") &&
+      manualPricing.includes("plan === 'pro'") &&
+      manualPricing.includes('? 99') &&
       manualPricing.includes("year: 'MANUAL_PRICE_PRO_YEARLY_EUR'") &&
       manualPricing.includes("year: 'MANUAL_PRICE_ENTERPRISE_YEARLY_EUR'"),
   ],
@@ -144,7 +144,7 @@ const checks = [
   ],
   [
     'Manual annual pricing is visible and disclosed as paid upfront without automatic renewal',
-    pricingSection.includes('O total anual é pago antecipadamente') &&
+    pricingSection.includes('O valor anual é pago antecipadamente e garante 12 meses de acesso.') &&
       manualCheckoutUi.includes('cobre 12 meses') &&
       manualCheckoutUi.includes('Não existe renovação nem cobrança automática'),
   ],

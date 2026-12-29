@@ -117,15 +117,15 @@ export function PricingSection({
   const descriptions = english
     ? {
         free: 'Start taking online bookings and organize your daily work, with no card required.',
-        pro: 'For independent barbershops with teams of up to 5 barbers that want loyalty, customer insight and email automation.',
+        pro: 'Everything in Free, plus tools to manage your team, retain customers and automate daily work.',
         enterprise:
-          'For larger teams and multi-location operations that need centralized management and advanced tools.',
+          'Everything in Pro, plus advanced tools for larger teams and multi-location operations.',
       }
     : {
         free: 'Começa a receber reservas online e organiza o dia a dia, sem precisares de cartão.',
-        pro: 'Para barbearias independentes com equipas até 5 barbeiros que querem fidelizar clientes, conhecer melhor a clientela e automatizar emails.',
+        pro: 'Tudo do plano Free, mais ferramentas para gerir a equipa, fidelizar clientes e automatizar tarefas.',
         enterprise:
-          'Para equipas maiores e operações com várias localizações que precisam de gestão centralizada e ferramentas avançadas.',
+          'Tudo do plano Pro, mais ferramentas avançadas para equipas maiores e várias localizações.',
       };
   const [prices, setPrices] = useState<BillingPrice[]>([]);
   const [catalogOffers, setCatalogOffers] = useState<PublicPlanOffer[]>([]);
@@ -271,11 +271,11 @@ export function PricingSection({
               {english ? 'Yearly' : 'Anual'}
             </button>
           </div>
-          {paymentMode === 'MANUAL' && billingInterval === 'year' ? (
+          {billingInterval === 'year' ? (
             <p className="max-w-md text-xs leading-5 text-zinc-500 sm:text-right">
               {english
-                ? 'The annual total is paid upfront for 12 months. Manual subscriptions are not automatically renewed.'
-                : 'O total anual é pago antecipadamente e garante 12 meses de acesso. As subscrições manuais não são renovadas automaticamente.'}
+                ? 'Save €19.80 per year — 2 months free. Annual billing is paid upfront for 12 months.'
+                : 'Poupa 19,80 € por ano — 2 meses grátis. O valor anual é pago antecipadamente e garante 12 meses de acesso.'}
             </p>
           ) : null}
         </div>
@@ -383,14 +383,20 @@ export function PricingSection({
             originalPrice={
               campaignPriceActive && campaign
                 ? formatMoney(campaign.regularPrice)
-                : undefined
+                : billingInterval === 'year'
+                  ? formatMoney(11880)
+                  : undefined
             }
             priceNote={
               campaignPriceActive && campaign
                 ? english
                   ? `For eligible new subscriptions (1–15 January 2027): first ${campaign.promotionalCycles} months at the promotional price, then ${formatMoney(campaign.regularPrice)}/month. Each renewal is confirmed manually.`
                   : `Para novas subscrições elegíveis (1–15 de janeiro de 2027): ${campaign.promotionalCycles} primeiros meses ao preço promocional; depois ${formatMoney(campaign.regularPrice)}/mês. Cada renovação é confirmada manualmente.`
-                : undefined
+                : billingInterval === 'year'
+                  ? english
+                    ? '2 months free · Save 16.67% compared with monthly billing.'
+                    : '2 meses grátis · Poupa 16,67% face ao pagamento mensal.'
+                  : undefined
             }
             description={displayDescription('pro', descriptions.pro)}
             features={featureList('pro')}

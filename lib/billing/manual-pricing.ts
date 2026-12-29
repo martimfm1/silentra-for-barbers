@@ -34,7 +34,11 @@ function defaultManualPrice(
     DEFAULT_MANUAL_MONTHLY_PRICES[plan];
 
   // Annual manual billing is paid upfront and covers 12 months.
-  return interval === 'year' ? Number((monthly * 12).toFixed(2)) : monthly;
+  return interval === 'year'
+    ? plan === 'pro'
+      ? 99
+      : Number((monthly * 12).toFixed(2))
+    : monthly;
 }
 
 function resolveEnvironmentPrice(
