@@ -176,7 +176,7 @@ assert.match(editor, /Publicar agora/);
 assert.match(editor, /Guardar rascunho/);
 assert.match(editor, /Agendar/);
 assert.match(editor, /Arquivar/);
-assert.match(editor, /Nenhum commit é publicado automaticamente/);
+assert.match(editor, /Nenhum\s+commit é publicado automaticamente/);
 assert.match(sitemap, /\/changelog/);
 
 assert.match(sitemap, /\.from\('platform_changelog_entries'\)/);
