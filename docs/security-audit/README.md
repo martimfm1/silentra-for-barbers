@@ -184,3 +184,13 @@ The audit remains open; findings requiring database writes, permissions, secrets
 - The 105 public tables with RLS enabled and no policies have zero effective table privileges for both `anon` and `authenticated` across SELECT/INSERT/UPDATE/DELETE. This advisor item is currently a safe default-deny posture, not evidence of an exposure.
 - pg_net privilege inspection: the `net` schema has PUBLIC USAGE; `net.http_post`, `net.http_get` and `net.http_delete` have default PUBLIC EXECUTE (NULL ACL). The extension catalog reports pg_net 0.20.4 under schema `extensions`, while the inspected HTTP functions are under `net`. Five active pg_cron jobs call `net.http_post`, all owned by `postgres`. The checked-in PostgREST schema list excludes `net`; live PostgREST configuration remains unavailable through SQL settings. No anon/authenticated direct grants were found on the three HTTP functions; the effective privilege derives from PUBLIC defaults.
 - This is unnecessary broad SQL privilege, but no grant revocation was made. Before changing it, confirm live Data API schema exposure and retain the five postgres-owned cron jobs. Explicit approval for the exact privilege revocation is still required.
+
+
+
+## Audit update — 2026-12-29 12:50 UTC
+
+- PR #756 was superseded because its branch fell 8 commits behind main. Its CI and isolated E2E both passed, but those results do not validate the current base.
+- A fresh branch derived from current main was created as `security/remediate-open-findings-2026-12-29-v2`; draft PR #758 contains the OTP and Sentry consent fixes. Fresh CI run #8171 and isolated E2E run #3176 are still in progress. Do not merge until both pass on the current PR head.
+- The production alias `barbers.silentra.me` is READY on SHA `6d6e7e6717ec190f927eeac7ff342d258adbcc1c`. Main is 2 commits ahead; the only difference found is `scripts/qa/changelog.mjs`, so no runtime-code drift was identified in that comparison. PR #758 is not deployed.
+- Production log review found 16,025 HTTP 200 edge requests (p95 origin 267 ms), 1,927 HTTP 201 (p95 27 ms), 153 HTTP 404 (p95 470 ms), and 2 HTTP 500 (p95 63.7 ms) in the 24-hour window. The 404s are predominantly Supabase Auth admin user lookups returning user_not_found; 22 Auth /user requests returned 403 for deleted-user/stale-session identities. This remains a diagnostic lead, not proof of a customer-facing outage.
+- A confirmed account-deletion failure is documented as F-013 below. No production migration, SQL write, permission change, merge, or PR deployment was performed.
