@@ -18,6 +18,7 @@ const [
   receipt,
   expiryDispatcher,
   resendWebhook,
+  marketingDelivery,
 ] = await Promise.all([
   readFile('lib/email/transport.ts', 'utf8'),
   readFile('lib/email/resend.ts', 'utf8'),
@@ -34,6 +35,7 @@ const [
   readFile('services/billing/manual-payment-document.service.ts', 'utf8'),
   readFile('services/billing/subscription-expiry-notification.service.ts', 'utf8'),
   readFile('lib/marketing/resend-webhook.ts', 'utf8'),
+  readFile('lib/marketing/delivery.ts', 'utf8'),
 ]);
 
 
@@ -111,6 +113,9 @@ assert.match(expiryDispatcher, /senderPurpose: 'billing'/);
 assert.match(resendWebhook, /RESEND_WEBHOOK_SECRET/);
 assert.match(resendWebhook, /svix-signature/);
 assert.match(resendWebhook, /applyProviderDeliveryEvent/);
+assert.match(marketingDelivery, /\.select\('id,campaign_id'\)/);
+assert.match(marketingDelivery, /\.select\('id,campaign_id,destination'\)/);
+assert.doesNotMatch(marketingDelivery, /\.select\([^\n]*barbershop_id/);
 for (const [id, source] of templateCoverage) {
   assert.ok(source.includes(`'${id}'`) || source.includes(`\"${id}\"`), `Missing production Resend template mapping: ${id}`);
 }
