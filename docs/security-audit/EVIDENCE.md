@@ -241,3 +241,46 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - CodeQL e análise Actions/JS-TS do SHA novo: success, sem novos CodeQL alerts no diff.
 - E2E #2996: migrations e pgTAP passaram; build local estava em progresso. CI #7952: lint passou, production build em progresso. A consulta do log do job para verificar `***` ainda não foi realizada porque a execução não terminou. F-011 permanece EM CORREÇÃO.
 - PR #734 draft, sem merge. Não foi criado Vercel preview deployment para a branch.
+
+
+## Evidência independente — 2026-12-29 10:50 UTC
+
+### GitHub / CI
+- HEAD main: `28e7902353cb076d221abf81188e816bd08e6072`.
+- CI run #8134 e Isolated authenticated E2E #3149: ambos completed/success.
+- CI incluiu lint, build de produção, contratos de design/acessibilidade, API/security, regressões e smoke.
+- E2E incluiu aplicação das migrations na Supabase descartável, pgTAP, build, jornadas sintéticas de onboarding/invites/booking/isolamento tenant, MFA TOTP AAL1/AAL2 e Silentra Admin. Cleanup da stack descartável terminou success.
+- Log do job E2E: presença de `::add-mask::`; pesquisa local no conteúdo do log não encontrou padrão hexadecimal de RATE_LIMIT_SECRET não mascarado. Não foi reproduzido qualquer valor.
+
+### Supabase produção — estado e catálogo
+- get_project: ACTIVE_HEALTHY, PostgreSQL 17.12.0.002, eu-west-1.
+- list_migrations: 442 entradas; últimas versões: 20261229000100 fix_public_booking_location_read_policies; 20261229000500 silentra_admin_barbershop_workspace; 20261229000600 silentra_admin_service_catalog; 20261229000700 silentra_admin_professional_settings; 20261229001500 fix_invite_join_ambiguous_barbershop_id; 20261229003000 move_authenticated_security_definer_rpcs_to_private.
+- Query read-only ao catálogo public: 175 tabelas, 175 com RLS, 0 sem RLS; 0 tabelas com RLS sem policy e com grants de tabela a anon/authenticated.
+- Security Advisor: 105 tabelas RLS sem policies, nível INFO. Sem grants de tabela cliente, o resultado observado permanece default-deny.
+- Performance Advisor: 228 foreign keys sem índice de cobertura. Health Advisor: lista vazia.
+- Extensões: pg_net 0.20.4 instalado em extensions; pg_cron 1.6.4, pgcrypto 1.3, supabase_vault 0.3.2.
+- Query read-only: anon tem USAGE no schema net e EXECUTE em 12 funções desse schema. `supabase/config.toml` da main lista `schemas = ["public", "graphql_public"]`; net não está exposto pela configuração versionada. Não se demonstrou invocação através da Data API.
+- Query read-only ao catálogo: 0 funções SECURITY DEFINER em public com EXECUTE para anon e 0 com EXECUTE para authenticated. Esta observação confirma a alteração de superfície pública após a migration de hardening; não substitui revisão semântica de cada implementação privada.
+
+### Validação de F-001 em produção
+- Migration `20261229000100_fix_public_booking_location_read_policies` consta no histórico de migrations de produção.
+- Transação read-only com `SET LOCAL ROLE anon`: `SELECT count(*) FROM public.services` devolveu 7 sem SQLSTATE 42501.
+- Consulta de locations devolveu 0 registos; não havia dados elegíveis para testar o caminho positivo de visibilidade. A resolução de F-001 é limitada à falha de leitura pública original.
+
+### Vercel produção
+- Projeto `silentra-for-barbers`: deployment READY associado ao alias `barbers.silentra.me`, commit deployed `fc6e60290024fc694e05e5988a19c3b0786f28f8`, criado 2026-12-28 20:08 UTC.
+- Main HEAD é `28e7902353cb076d221abf81188e816bd08e6072`; divergência confirmada.
+- Env list recolhida com decrypt=false. SENTRY_AUTH_TOKEN: encrypted, sem visibility=secret, securityIssues readable-secret. HCAPTCHA_SECRET_KEY e RATE_LIMIT_SECRET: sensitive/secret, sem securityIssues. REVENUECAT_WEBHOOK_AUTH_TOKEN: sensitive/secret. Valores nunca consultados.
+- Vercel Security Review listagem devolveu 404; não foi possível validar vulnerabilidades do serviço. Estado NÃO VERIFICADO.
+
+### Logs
+- Janela consultada: 2026-12-28 10:45 UTC a 2026-12-29 10:45 UTC.
+- Eventos agregados por source: edge_logs 17 498; postgres_logs 7 655; auth_logs 1 642; pgbouncer_logs 324; workflow_run_logs 270; realtime_logs 243; postgrest_logs 135; storage_logs 109; auth_audit_logs 79.
+- A pesquisa textual genérica de “error” foi considerada inadequada para classificar incidentes; não foi usada para confirmar nem descartar F-006.
+
+### Limitações desta execução
+- Não foram novamente executados testes Storage cross-tenant em produção, nem operações de upload/download/listagem/eliminação.
+- Auth/MFA global, leaked-password protection, refresh/revocation live, backups/PITR, webhook replay/idempotência E2E, cron/outbox e logs de incidentes com correlação não foram integralmente revalidados.
+- Não foi possível validar branch protection legacy e required checks.
+- Não foi obtida contagem atual completa de ficheiros de migration da main nem comparação por checksum; F-003 continua aberto.
+- Vercel Security Review 404 não permite concluir ausência de vulnerabilidades.
