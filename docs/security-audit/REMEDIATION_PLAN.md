@@ -218,3 +218,14 @@ Head após correção TS dos testes: dfeba07113c300ff851536f1fcbee41b3a142941.
 
 ### Restrições mantidas
 Não foram executadas migrations, SQL de escrita, DDL/DML, alterações de grants/policies, criação/remoção de índices, alterações de secrets/configuração/permissões, deploys ou merges. Nenhuma finding foi removida do histórico.
+
+
+## Atualização do plano — 2026-12-29 11:10 UTC
+
+1. Aguardar o deployment `dpl_FrGD28BjC3P2Tnw9UTL9b6ByZCwP` terminar; se falhar, recolher logs completos e corrigir numa branch nova criada a partir do HEAD atual de main, sem reutilizar branches antigas.
+2. Se READY, confirmar alias `barbers.silentra.me`, executar smoke tests de homepage, login, booking público e endpoints de manutenção/provisionamento; só então atualizar F-012 e F-007/F-008 com evidência pós-deploy.
+3. Rever o aviso não fatal do script de instalação `@tsparticles/engine@4.4.0` (`w.detector is not a function`); não alterar dependências sem reproduzir e validar causa.
+4. F-003: completar reconciliação integral das 442 migrations de produção contra ficheiros da main por versão, nome e checksum/conteúdo. Não reescrever histórico nem executar reparações.
+5. F-009: obter autorização específica para alterar `SENTRY_AUTH_TOKEN` para Secret write-only e coordenar rotação de menor privilégio; validar source maps e rollback.
+6. F-002/F-005/F-006/F-010 e áreas críticas por verificar continuam pendentes de evidência ou acesso read-only adequado.
+7. Não declarar auditoria concluída enquanto existirem findings abertos/bloqueados ou áreas críticas não verificadas.
