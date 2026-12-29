@@ -453,3 +453,13 @@ A produção reporta 442 entradas e a última versão `20261229003000`; a reconc
 - F-009 e F-010: continuam bloqueados por capacidades/permissões das integrações.
 - PR #758 foi integrado em `842b885`; não fecha automaticamente findings runtime. Produção ainda não foi confirmada no novo SHA.
 - PR #760, #761 e #762 aguardam checks completos; PR #748 e #759 não devem ser integrados no estado atual.
+
+
+## Addendum 2026-12-29 13:32 UTC — estado após PR #762
+- PR #758 e PR #762 foram integrados na main (HEAD `a7e1c0c`). Ambos tiveram CI verde; #758 teve também E2E autenticado verde; #762 teve Dependency Review verde.
+- F-006: correção de código agora está no PR #765, recriado sobre o HEAD atual. CI/E2E pendentes; não fechar até confirmar redução real de `user_not_found` e correlação de logs.
+- Login: correção e teste QA agora estão no PR #764, recriado sobre o HEAD atual. CI/E2E pendentes.
+- F-013 continua confirmado e sem correção live; migration SECURITY DEFINER ainda aguarda autorização explícita.
+- F-002 e F-003 continuam sem alteração live; revogações/grants e migration repair exigem aprovação específica.
+- F-009 e F-010 continuam bloqueados por capacidades/permissões das integrações.
+- PR #748/#759 estão em draft e não integrados; não fechar findings por merges de código sem validação runtime.
