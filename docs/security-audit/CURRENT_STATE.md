@@ -303,3 +303,11 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - RLS advisor: 105 public tables have RLS enabled with no policies; a read-only privilege check confirms anon and authenticated have zero table privileges (SELECT/INSERT/UPDATE/DELETE) on all 105. This is deny-by-default, not a current exposure.
 - pg_net: schema `net` has PUBLIC USAGE and its HTTP functions have PUBLIC EXECUTE via default ACL. Three HTTP functions are in `net`, while extension catalog reports pg_net 0.20.4 under `extensions`. Five active cron jobs call `net.http_post`, all with `username=postgres`. Repo PostgREST config excludes `net`; live API schema configuration remains unverified.
 - No grant or schema permission changes performed. A precise revocation plan must preserve postgres-owned cron jobs and be separately approved.
+
+
+## Production snapshot — 2026-12-29 12:50 UTC
+
+- Current production alias `barbers.silentra.me` is READY on SHA `6d6e7e6717ec190f927eeac7ff342d258adbcc1c`. Main is 2 commits ahead, with only a changelog QA script difference; no runtime-code divergence found in this comparison.
+- PR #758 is the refreshed draft on current main. CI #8171 and isolated E2E #3176 are still running. PR #756 is stale (8 commits behind) and its successful runs are historical evidence only.
+- Read-only production edge-log snapshot (24h): 16,025 HTTP 200, p95 origin 267 ms; 1,927 HTTP 201, p95 27 ms; 153 HTTP 404, p95 470 ms; 2 HTTP 500, p95 63.7 ms. Auth logs show 152 Auth Admin user_not_found lookups and 22 /user 403 stale/deleted identity responses. Avoid interpreting these counts as unique affected users or confirmed application errors without request-level correlation.
+- Confirmed failure: two Auth Admin DELETE attempts for one identity returned 500 with PostgreSQL `permission denied for table shops`; see F-013. No production changes were made.
