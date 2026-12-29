@@ -144,7 +144,7 @@ const checks = [
   ],
   [
     'Manual annual pricing is visible and disclosed as paid upfront without automatic renewal',
-    pricingSection.includes('O total anual é pago antecipadamente') &&
+    pricingSection.includes('O valor anual é pago antecipadamente e garante 12 meses de acesso.') &&
       manualCheckoutUi.includes('cobre 12 meses') &&
       manualCheckoutUi.includes('Não existe renovação nem cobrança automática'),
   ],
