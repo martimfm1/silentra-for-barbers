@@ -35,6 +35,7 @@ const [
   migrationOffer,
   migrationScheduleProvisioning,
   migrationProfessionalManagement,
+  migrationProfessionalSettings,
   migrationMemberRevocation,
   migrationClientProfile,
   migrationAuthLookup,
@@ -75,6 +76,7 @@ const [
   readFile('supabase/migrations/20261225184000_admin_provisioning_catalog_offer_wrapper.sql', 'utf8'),
   readFile('supabase/migrations/20261225223000_admin_provisioning_weekly_schedule.sql', 'utf8'),
   readFile('supabase/migrations/20261225224500_platform_admin_professional_management.sql', 'utf8'),
+  readFile('supabase/migrations/20261229000700_silentra_admin_professional_settings.sql', 'utf8'),
   readFile('supabase/migrations/20261225230000_platform_admin_member_access_revocation.sql', 'utf8'),
   readFile('supabase/migrations/20261225232000_platform_admin_client_profile_management.sql', 'utf8'),
   readFile('supabase/migrations/20261225190000_platform_admin_auth_user_lookup.sql', 'utf8'),
@@ -206,6 +208,12 @@ assert.doesNotMatch(organizationRoute, /membersResult|from\('appointments'\)|com
 assert.match(professionalManagementRoute, /requirePlatformAdmin\(\)/);
 assert.match(professionalManagementRoute, /assertSameOrigin\(request\)/);
 assert.match(professionalManagementRoute, /platform_admin_update_barbershop_professional/);
+assert.match(
+  migrationProfessionalSettings,
+  /insert into public\.audit_logs \([\s\S]*?barbershop_id, actor_id, actor_type, actor_name/i,
+  'Professional audit events must be tenant-scoped and identify the admin actor.',
+);
+assert.match(migrationProfessionalSettings, /'admin'/);
 assert.match(professionalManagementRoute, /select\('id,name,active,weekly_schedule,buffer_minutes,accepts_multiple_services'\)/);
 assert.doesNotMatch(professionalManagementRoute, /commission_percentage|\buser_id\b|name_complete|num_phone|\.select\([^\n]*email/);
 
