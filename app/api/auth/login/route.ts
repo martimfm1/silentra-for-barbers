@@ -78,7 +78,7 @@ async function POST__unobserved(request: Request) {
         },
       });
 
-    if (authError || !authData.user) {
+    if (authError || !authData.user || !authData.session) {
       // Keep unknown accounts and incorrect passwords indistinguishable.
       if (authError?.code === 'email_not_confirmed') {
         return NextResponse.json(
@@ -129,6 +129,13 @@ async function POST__unobserved(request: Request) {
       {
         success: true,
         mfaRequired,
+        // The browser login handler synchronizes its Supabase client from this
+        // response before navigating. Tokens are only returned after successful
+        // authentication and this response is explicitly non-cacheable.
+        session: {
+          access_token: authData.session.access_token,
+          refresh_token: authData.session.refresh_token,
+        },
         user: profile
           ? {
               ...profile,
