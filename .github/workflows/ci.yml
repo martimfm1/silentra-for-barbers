@@ -77,6 +77,7 @@ jobs:
           pnpm qa:api
           pnpm qa:security
           pnpm qa:security-hardening-followup
+          pnpm qa:public-booking-maintenance
           pnpm qa:database-security
           pnpm qa:production-hardening
           pnpm qa:realtime
@@ -85,10 +86,11 @@ jobs:
           pnpm qa:deps
           pnpm qa:e2e-safety
 
-      - name: Core product, billing and Admin regression checks
+      - name: Core product, billing campaign and Admin regression checks
         run: |
           pnpm qa:plans
           pnpm qa:product
+          pnpm qa:new-year-2027-campaign
           pnpm qa:manual-payments
           pnpm qa:stripe-billing
           pnpm qa:silentra-admin-workflows
