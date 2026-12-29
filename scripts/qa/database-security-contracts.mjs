@@ -803,7 +803,7 @@ for (const functionName of [
 }
 assert.equal(
   (productionRpcReconciliation.match(/SET search_path TO ''/g) ?? []).length,
-  13,
+  14,
   'Every reconciled SECURITY DEFINER RPC must use an empty search_path.',
 );
 
@@ -982,5 +982,71 @@ for (const table of [
   assert.ok(
     rlsInertClientDmlHardening.includes(`'${table}'`),
     `Missing target table ${table}`,
+  );
+}
+
+const privateRpcRefactor = await read(
+  'supabase/migrations/20261229003000_move_authenticated_security_definer_rpcs_to_private.sql',
+);
+assert.match(
+  privateRpcRefactor,
+  /CREATE OR REPLACE FUNCTION public\.%I\([\s\S]*SECURITY INVOKER/i,
+  'Authenticated public RPCs must remain stable SECURITY INVOKER wrappers.',
+);
+assert.match(
+  privateRpcRefactor,
+  /FUNCTION private\.%I\(/i,
+  'Privileged RPC implementations must be copied into the private schema.',
+);
+assert.match(
+  privateRpcRefactor,
+  /REVOKE USAGE ON SCHEMA private FROM PUBLIC, anon[\s\S]*GRANT USAGE ON SCHEMA private TO authenticated, service_role/i,
+  'Anonymous callers must not access the private implementation schema.',
+);
+assert.match(
+  privateRpcRefactor,
+  /REVOKE CREATE ON SCHEMA private FROM PUBLIC, anon, authenticated, service_role[\s\S]*REVOKE USAGE ON SCHEMA private FROM PUBLIC, anon[\s\S]*GRANT USAGE ON SCHEMA private TO authenticated, service_role/i,
+  'Only trusted database owners may create objects in the private implementation schema.',
+);
+assert.match(
+  privateRpcRefactor,
+  /REVOKE ALL PRIVILEGES ON FUNCTION %s FROM PUBLIC, anon[\s\S]*GRANT EXECUTE ON FUNCTION %s TO authenticated, service_role/i,
+  'Private implementations must be callable only by authenticated and trusted server roles.',
+);
+assert.match(
+  privateRpcRefactor,
+  /v_private_count<>25[\s\S]*v_wrapper_count<>25[\s\S]*v_bad_signature_pairs<>0[\s\S]*v_public_definers<>0[\s\S]*v_bad_private<>0[\s\S]*v_bad_wrappers<>0/i,
+  'The migration must fail if the private RPC inventory, signatures, or security contracts are incomplete.',
+);
+for (const functionName of [
+  'add_client_from_completed_appointment',
+  'complete_barbershop_onboarding',
+  'create_barbershop_invite_v2',
+  'create_barbershop_onboarding',
+  'create_barbershop_onboarding_with_defaults',
+  'create_barbershop_onboarding_with_weekly_schedule',
+  'enterprise_accept_team_invite',
+  'enterprise_create_team_invite',
+  'enterprise_revoke_team_invite',
+  'enterprise_set_member_access',
+  'enterprise_set_permission_override',
+  'get_my_barbershop_id',
+  'is_admin',
+  'join_barbershop_with_invite',
+  'list_barbershop_members',
+  'remove_barbershop_member',
+  'revoke_barbershop_invite',
+  'set_barbershop_avatar_url',
+  'set_barbershop_directory_visibility',
+  'set_barbershop_weekly_schedule',
+  'set_manual_booking_auto_confirmation',
+  'set_professional_weekly_schedule',
+  'update_barbershop_config',
+  'update_barbershop_mbway_settings',
+  'update_barbershop_member',
+]) {
+  assert.ok(
+    privateRpcRefactor.includes("'" + functionName + "'"),
+    'Private RPC refactor must include ' + functionName + '.',
   );
 }
