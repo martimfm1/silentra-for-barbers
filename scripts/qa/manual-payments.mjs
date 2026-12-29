@@ -103,12 +103,10 @@ const checks = [
     manualService.includes('getManualPrice(input.plan, interval)'),
   ],
   [
-    'Manual annual prices are available by default at 12 times the resolved monthly price',
-    manualPricing.includes(
-      "interval === 'year'" ,
-    manualPricing.includes("plan === 'pro'") &&
-    manualPricing.includes('? 99'),
-    ) &&
+    'Manual Pro annual price includes the two-month discount while Enterprise keeps its configured annual pricing',
+    manualPricing.includes("interval === 'year'") &&
+      manualPricing.includes("plan === 'pro'") &&
+      manualPricing.includes('? 99') &&
       manualPricing.includes("year: 'MANUAL_PRICE_PRO_YEARLY_EUR'") &&
       manualPricing.includes("year: 'MANUAL_PRICE_ENTERPRISE_YEARLY_EUR'"),
   ],
