@@ -157,6 +157,10 @@ export function initializeSentry(dsn: string | undefined) {
       queues: false,
       graphQL: { document: false, variables: false },
     },
+    // Keep transaction-level consent filtering active. The default streamed
+    // lifecycle ignores beforeSendTransaction, which would bypass the
+    // analytics-consent gate on server-side performance traces.
+    traceLifecycle: 'static',
     tracesSampleRate: 0.1,
     replaysSessionSampleRate: 0.1,
     replaysOnErrorSampleRate: 1.0,
@@ -179,25 +183,27 @@ export function initializeSentry(dsn: string | undefined) {
     beforeSendTransaction(event) {
       if (typeof window !== 'undefined' && !sentryAnalyticsConsent) return null;
       if (typeof window === 'undefined' && !eventHasAnalyticsConsent(event)) return null;
-      return event;
+      return removeSensitiveRequestData(event);
     },
-    beforeSendSpan(span) {
-      span.name = redactSensitiveText(span.name);
+    beforeSendSpan: Sentry.withStaticSpan((span) => {
+      if (span.description) {
+        span.description = redactSensitiveText(span.description);
+      }
 
-      for (const [key, value] of Object.entries(span.attributes)) {
+      for (const [key, value] of Object.entries(span.data ?? {})) {
         if (
           /url|http|user|email|phone|query|statement|cookie|authorization|token|request|response/i.test(
             key,
           )
         ) {
-          delete span.attributes[key];
-        } else if (typeof value === 'string') {
-          span.attributes[key] = redactSensitiveText(value);
+          delete span.data?.[key];
+        } else if (typeof value === 'string' && span.data) {
+          span.data[key] = redactSensitiveText(value);
         }
       }
 
       return span;
-    },
+    }),
   });
 
   if (typeof window !== 'undefined') sentryInitialized = true;
