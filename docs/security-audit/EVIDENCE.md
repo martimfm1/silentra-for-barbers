@@ -284,3 +284,9 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - Não foi possível validar branch protection legacy e required checks.
 - Não foi obtida contagem atual completa de ficheiros de migration da main nem comparação por checksum; F-003 continua aberto.
 - Vercel Security Review 404 não permite concluir ausência de vulnerabilidades.
+
+
+### F-012 — divergência entre main e produção
+- Consulta direta do ref `main` confirmou SHA `28e7902353cb076d221abf81188e816bd08e6072`.
+- Consulta do deployment READY com alias `barbers.silentra.me` confirmou SHA deployed `fc6e60290024fc694e05e5988a19c3b0786f28f8`.
+- A divergência é objetiva; não foi efetuada operação de deploy nem alteração de alias. A causa do atraso não é conhecida.
