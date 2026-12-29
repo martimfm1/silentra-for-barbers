@@ -197,3 +197,24 @@ Head após correção TS dos testes: dfeba07113c300ff851536f1fcbee41b3a142941.
 - CI #7952: lint passou; build ainda em curso.
 - E2E #2996: migrations e pgTAP passaram; build local ainda em curso. Depois deverão correr os browser/E2E. Confirmar no log a máscara de `RATE_LIMIT_SECRET` antes de marcar F-011 resolvido.
 - Sem deployment Preview, merge ou alteração de produção.
+
+
+## Plano atualizado — 2026-12-29 10:50 UTC
+
+### Concluído nesta iteração
+- **F-001:** migration 20261229000100 presente em produção; leitura anon de services validada em transação read-only (7 resultados, sem 42501). Marcar RESOLVIDO para a falha original. Limitação: locations sem registos, sem validação do caminho positivo de localização elegível.
+- **F-011:** masking no workflow e logs E2E sem valor não mascarado; RESOLVIDO.
+- **F-004:** CI/E2E atuais #8134/#3149 passaram.
+
+### Ações prioritárias
+1. **F-012 — confirmar release e deployment:** produção Vercel está no SHA fc6e60290024fc694e05e5988a19c3b0786f28f8; main está em 28e7902353cb076d221abf81188e816bd08e6072. Confirmar intenção de release, revisar deployment checks e só avançar após autorização explícita de deploy. Impacto potencial: F-007/F-008 ainda não ativos no deployment observado. Rollback: redeploy/alias para deployment READY anterior após validar regressões; não executar sem autorização.
+2. **F-007 — produção:** patch está em main e CI/E2E passaram. Após autorização de deploy, testar falha/timeout do upstream de manutenção num ambiente seguro e confirmar homepage normal, cache curto e ausência de leak em logs.
+3. **F-008 — produção e dados:** patch de ambiguidade está em main e CI/E2E passaram. Após deploy autorizado, testar GET/POST com perfis sintéticos duplicados em ambiente descartável/preview; não deduplicar dados reais sem autorização. Revalidar agregação de duplicados sem expor emails/IDs.
+4. **F-009 — segredo Sentry:** obter autorização específica para alterar SENTRY_AUTH_TOKEN para Secret write-only e coordenar rotação de menor privilégio entre Sentry e Vercel. Validar upload de source maps e rollback seguro. Nenhum valor deve ser extraído.
+5. **F-003 — migrations:** contar ficheiros SQL atuais de main e reconciliar 442 versões de produção por versão e conteúdo/checksum. Não reescrever histórico nem executar migration de reparação.
+6. **F-002 — pg_net:** confirmar Data API schemas efetivos e ACL de cada uma das 12 funções net; não revogar grants sem prova de exploração e autorização.
+7. **F-010 — GitHub:** obter acesso read-only para branch protection legacy, required reviews e status checks.
+8. **Áreas críticas:** completar Storage cross-tenant, Auth/MFA live settings, session refresh/revocation, webhooks/replay, cron/outbox, backups/PITR e correlação de erros de runtime.
+
+### Restrições mantidas
+Não foram executadas migrations, SQL de escrita, DDL/DML, alterações de grants/policies, criação/remoção de índices, alterações de secrets/configuração/permissões, deploys ou merges. Nenhuma finding foi removida do histórico.
