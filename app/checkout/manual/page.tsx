@@ -2,11 +2,14 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { verifyCheckoutIntent } from '@/lib/stripe/checkout-intent';
 import { PaymentModeService } from '@/services/billing/payment-mode.service';
 import { ManualCheckout } from '@/components/billing/manual-checkout';
 import { getManualPrice } from '@/lib/billing/manual-pricing';
 import { quoteManualPrice } from '@/lib/billing/manual-promotions';
+import { isNewYear2027CampaignActive } from '@/lib/billing/new-year-2027-campaign';
+import { isNewYear2027CampaignEnabled } from '@/services/billing/new-year-2027-campaign.service';
 
 export const dynamic = 'force-dynamic';
 
@@ -55,8 +58,7 @@ export default async function ManualCheckoutPage({
   }
 
   const mode = await PaymentModeService.getPaymentMode();
-  // Enterprise is quote-based and remains manual even while Pro uses Stripe.
-  if (mode !== 'MANUAL' && intent.plan !== 'enterprise')
+  if (mode !== 'MANUAL')
     redirect(`/checkout?intent=${encodeURIComponent(token)}`);
 
   if (intent.plan !== 'pro' && intent.plan !== 'enterprise') {
@@ -65,6 +67,17 @@ export default async function ManualCheckoutPage({
 
   const configuredPrice = getManualPrice(intent.plan, intent.interval);
   if (!configuredPrice) redirect('/plans?error=price_unavailable');
+  const { data: profile } = await createAdminClient()
+    .from('users')
+    .select('barbershop_id')
+    .eq('id', user.id)
+    .maybeSingle();
+  const campaignCodeAvailable =
+    intent.plan === 'pro' &&
+    intent.interval === 'month' &&
+    Boolean(profile?.barbershop_id) &&
+    (await isNewYear2027CampaignEnabled()) &&
+    isNewYear2027CampaignActive();
   const initialPricing = quoteManualPrice(intent.plan, intent.interval);
 
   return (
@@ -96,6 +109,7 @@ export default async function ManualCheckoutPage({
         plan={intent.plan}
         interval={intent.interval}
         initialPricing={initialPricing}
+        campaignCodeAvailable={campaignCodeAvailable}
       />
     </>
   );
