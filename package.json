@@ -189,7 +189,7 @@
     "supabase": "^2.106.0",
     "tailwindcss": "^4",
     "tsx": "^4.23.16",
-    "typescript": "^5"
+    "typescript": "^7"
   },
   "packageManager": "pnpm@12.29.0"
 }
