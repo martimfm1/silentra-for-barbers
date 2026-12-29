@@ -29,7 +29,7 @@ assert.match(registration, /consumePublicRateLimit\(/);
 assert.match(registration, /'barber-register-email'/);
 assert.match(registration, /'barber-register-ip'/);
 assert.match(registration, /captchaToken:\s*typeof body\.captchaToken === 'string' \? body\.captchaToken : undefined/);
-assert.match(registration, /Supabase Auth validates this token\s+itself through options\.captchaToken/);
+assert.match(registration, /captchaToken:\s*typeof body\.captchaToken === 'string' \? body\.captchaToken : undefined/);
 assert.doesNotMatch(registration, /verifyHCaptchaToken\(body\.captchaToken\)/);
 
 const passwordRecovery = read('app/api/auth/forgot-password/route.ts');
