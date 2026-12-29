@@ -96,7 +96,13 @@ The brand should feel:
 
 ## 6. Visual direction
 
-The visual philosophy is **Apple-inspired in clarity and craft, never an imitation of Apple's identity or layouts**.
+The primary external brand and design reference for Silentra is **Apple**. Apple is the benchmark we use for the level of simplicity, premium perception, clarity, consistency, product presentation, attention to detail, and quality of experience expected across Silentra and Silentra for Barbers.
+
+This is an explicit strategic reference, not a vague aesthetic suggestion: when making brand, website, marketing, or product-design decisions, study the principles behind Apple's communication and product experience and aim for a comparable level of refinement. Translate those principles into Silentra's own identity, audience, product, and visual language.
+
+**Apple is the reference; Silentra must remain unmistakably Silentra.** Never copy Apple's logo, wordmark, proprietary assets, campaign concepts, exact layouts, copy, or distinctive compositions. Do not make the product look like an Apple product or imply any affiliation, endorsement, or partnership.
+
+The visual philosophy is therefore **Apple-referenced in quality and execution, original in identity and expression**.
 
 Use:
 
