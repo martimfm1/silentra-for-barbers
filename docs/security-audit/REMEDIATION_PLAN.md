@@ -294,3 +294,14 @@ No destructive or permission-changing database operation is part of this iterati
 7. **F-013 / F-002 / F-003:** pedir aprovação específica antes de qualquer migration, DDL, grant, revogação ou migration repair em produção.
 8. **F-009:** rotação manual do token via UI Sentry/Vercel; nunca expor o valor do secret.
 9. **F-010:** verificar branch rules/protection através de owner/admin com acesso suficiente; não inferir ausência de proteção a partir do 403.
+
+
+## Addendum 2026-12-29 13:32 UTC — plano atualizado após #762
+1. **PR #764:** aguardar CI, E2E e Dependency Review; se todos verdes, revisão final e merge. É a correção prioritária para login password/browser session.
+2. **PR #765:** aguardar CI, E2E e Dependency Review; se verdes, merge e voltar a medir logs Auth para confirmar redução de `user_not_found`. F-006 permanece aberto até evidência.
+3. **PR #748:** manter draft até revisão integral das migrations e autorização específica para rollout DDL; não aplicar na produção.
+4. **PR #759:** manter draft até corrigir contrato QA de pagamento manual e remover/alinha a dependência de configuração Stripe anual com o fluxo de pagamento manual.
+5. **F-013 / F-002 / F-003:** pedir aprovação específica antes de qualquer migration, DDL, grant, revogação ou migration repair em produção.
+6. **F-009:** rotação manual do token via UI Sentry/Vercel; nunca expor o valor do secret.
+7. **F-010:** verificar branch rules/protection através de owner/admin com acesso suficiente; não inferir ausência de proteção a partir do 403.
+8. **Deploy:** confirmar deployment Vercel do HEAD `a7e1c0c` e smoke test live antes de encerrar findings de runtime.
