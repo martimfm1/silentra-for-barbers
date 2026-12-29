@@ -106,7 +106,7 @@ assert.match(publicDetail, /slug\.lt\./);
 assert.match(articleContent, /KNOWN_HEADINGS/);
 assert.match(articleContent, /type: 'callout'/);
 assert.match(articleContent, /type: 'list'/);
-assert.match(articleContent, /type: 'quote'/);
+assert.match(articleContent, /type: 'quote'/);\nassert.match(articleContent, /renderInlineMarkdown/);\nassert.match(articleContent, /compact = false/);\nassert.match(journal, /ChangelogArticleContent/);\nassert.match(journal, /compact/);
 assert.doesNotMatch(articleContent, /dangerouslySetInnerHTML/);
 assert.match(articleShare, /navigator\.share/);
 assert.match(articleShare, /navigator\.clipboard/);
