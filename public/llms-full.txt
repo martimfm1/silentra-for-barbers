@@ -122,7 +122,7 @@ Robots rules and this document are discovery guidance only. They are not an acce
 - [Acceptable use](https://barbers.silentra.me/acceptable-use)
 - [Data processing agreement](https://barbers.silentra.me/dpa)
 - [Subprocessors](https://barbers.silentra.me/subprocessors)
-- [Public service status](https://barbers.silentra.me/status)
+- [Public service status](https://status.silentra.me)
 
 ## 8. Source and freshness rules
 
