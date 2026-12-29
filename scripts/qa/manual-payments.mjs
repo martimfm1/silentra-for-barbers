@@ -62,7 +62,7 @@ const paymentProofPdf = read('services/billing/manual-payment-document.ts');
 const billingEmailTemplates = read('services/billing/email-templates.ts');
 const billingHistory = read('app/api/billing/history/route.ts');
 const billingHub = read('components/billing/BillingHub.tsx');
-const brevo = read('lib/email/brevo.ts');
+const resend = read('lib/email/resend.ts');
 const manualPricing = read('lib/billing/manual-pricing.ts');
 const subscribeRoute = read('app/api/billing/subscribe/route.ts');
 const manualCheckoutRoute = read('app/api/billing/manual-checkout/route.ts');
@@ -308,7 +308,7 @@ const checks = [
   [
     'Manual receipt email has PDF attachment',
     documentService.includes('attachments:') &&
-      /attachment:\s*input\.attachments\.map/.test(brevo),
+      /attachments:\s*input\.attachments\.map/.test(resend),
   ],
   [
     'Manual receipt resend endpoint exists',
