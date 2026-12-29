@@ -39,8 +39,8 @@ function isWeeklySchedule(value: unknown): value is WeeklySchedule {
         return (
           typeof interval.start === 'string' &&
           typeof interval.end === 'string' &&
-          /^([01]\\d|2[0-3]):[0-5]\\d$/.test(interval.start) &&
-          /^([01]\\d|2[0-3]):[0-5]\\d$/.test(interval.end)
+          /^([01]\d|2[0-3]):[0-5]\d$/.test(interval.start) &&
+          /^([01]\d|2[0-3]):[0-5]\d$/.test(interval.end)
         );
       });
     return (
