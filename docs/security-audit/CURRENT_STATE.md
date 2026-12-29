@@ -296,3 +296,10 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - Migration inventory at main SHA `1fe55b770c654aeb8fde150f1ada8dd2e3a8a356`: repo 430 SQL migration files; Supabase history 442 rows; exact version+name 263; same name/different version 165; DB names without exact file name 14; repo names without exact DB name 2. Two likely name-variant pairs leave 12 DB history rows without identifiable current repo files. Five migration names are duplicated in DB history. No checksums are exposed by the history API.
 - GitHub branch protection endpoint: 403 Resource not accessible by integration. F-010 cannot be confirmed through current connector permissions.
 - No production DB mutation, migration repair, merge or deployment of PR #756.
+
+
+## Privilege follow-up — 2026-12-29 12:24 UTC
+
+- RLS advisor: 105 public tables have RLS enabled with no policies; a read-only privilege check confirms anon and authenticated have zero table privileges (SELECT/INSERT/UPDATE/DELETE) on all 105. This is deny-by-default, not a current exposure.
+- pg_net: schema `net` has PUBLIC USAGE and its HTTP functions have PUBLIC EXECUTE via default ACL. Three HTTP functions are in `net`, while extension catalog reports pg_net 0.20.4 under `extensions`. Five active cron jobs call `net.http_post`, all with `username=postgres`. Repo PostgREST config excludes `net`; live API schema configuration remains unverified.
+- No grant or schema permission changes performed. A precise revocation plan must preserve postgres-owned cron jobs and be separately approved.
