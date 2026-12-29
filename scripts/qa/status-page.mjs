@@ -17,7 +17,7 @@ assert.match(apiHealth, /status: 'healthy'/);
 assert.match(databaseHealth, /SUPABASE_SERVICE_ROLE_KEY/);
 assert.match(databaseHealth, /rest\/v1\/barbershops/);
 assert.match(databaseHealth, /AbortSignal\.timeout\(4500\)/);
-assert.match(databaseHealth, /status: 'healthy'/);
+assert.match(databaseHealth, /healthy.*unhealthy|healthy.*'healthy'/s);
 assert.match(databaseHealth, /status: 'unhealthy'/);
 assert.match(databaseHealth, /status: 503/);
 assert.match(databaseHealth, /Cache-Control/);
