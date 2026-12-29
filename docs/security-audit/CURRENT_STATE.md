@@ -236,3 +236,14 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - F-012 — Média / ABERTO; deployment de produção está atrás do HEAD atual de main.
 
 **Estado global: INCOMPLETA.** Não foram executados deploys, merges, migrations, DDL/DML, alterações de grants/policies, configuração, secrets ou permissões.
+
+
+## Estado operacional — 2026-12-29 11:10 UTC
+
+- Main HEAD confirmado: `28e7902353cb076d221abf81188e816bd08e6072`.
+- CI #8134 e E2E isolado #3149: success conforme evidência recolhida às 10:50 UTC.
+- Produção Vercel anterior: `fc6e60290024fc694e05e5988a19c3b0786f28f8`; main está 5 commits à frente e 0 atrás.
+- Deployment de produção criado para o SHA atual: `dpl_FrGD28BjC3P2Tnw9UTL9b6ByZCwP`; estado BUILDING na última consulta. Ainda não existe confirmação de alias/domínio ativo nem validação runtime pós-deploy.
+- A instalação de dependências em Vercel emitiu `TypeError: w.detector is not a function` no script install de `@tsparticles/engine@4.4.0`, mas o pnpm terminou, o lockfile passou as supply-chain policies e o build avançou para `tsc --noEmit`. Tratar como warning/erro de script não fatal até observar o resultado final.
+- Supabase produção tem 442 migrations registadas; a versão mais recente observada é `20261229003000`, igual à migration mais recente mencionada na main. Isto não substitui reconciliação integral por nome/checksum (F-003).
+- Nenhuma migration, SQL de escrita, alteração de secrets/configuração, permissões, dados, merge ou alteração de código foi executada. O deployment foi a única operação de release iniciada.
