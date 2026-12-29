@@ -330,3 +330,12 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - Supabase advisors: no active `get_issues` findings; INFO advisories include 105 RLS-enabled/no-policy tables, 228 unindexed foreign keys, 218 unused indexes, and Auth absolute connection cap.
 - Vercel env metadata only (decrypt=false): `SENTRY_AUTH_TOKEN` id `hcrC4ClQmOFPsYpy`, integration configuration `icfg_Kou00mSOcTJdkAN8yB3qn7Ss`, type `encrypted`, security issue `readable-secret`; value not decrypted or printed. Integration metadata reports `secretRotation=false`.
 - No database writes, migrations, grants, RLS changes, secret rotations, merges, or deployments of PR #756 occurred.
+
+
+## Additional evidence — 2026-12-29 12:20 UTC
+
+- GitHub CI run #8159: completed success; lint, production build, design/UX/a11y, API/security, core regressions, server startup/wait and smoke all successful.
+- GitHub isolated E2E run #3173: disposable Supabase startup success; apply all 430 repository migrations success; pgTAP waitlist/tenant/DST tests success; local credentials export success; Playwright install success; app build in progress at capture.
+- GitHub tree at exact main SHA `1fe55b770c654aeb8fde150f1ada8dd2e3a8a356`: 430 files under `supabase/migrations/`. Supabase `list_migrations`: 442 version/name rows. Programmatic comparison: 263 exact version+name; 165 same name/different version; 14 DB names absent from current repo; 2 repo names absent from DB; 5 repeated DB migration names. Two name pairs are plausible naming variants; 12 DB rows remain without a current file match. No checksum data is available in migration history.
+- GitHub `GET /repos/martimfm1/silentra-for-barbers/branches/main/protection`: 403 `Resource not accessible by integration`; branch protection not verified.
+- No production database migration, migration repair, SQL write, RLS/grant/policy mutation, merge or PR deployment performed.
