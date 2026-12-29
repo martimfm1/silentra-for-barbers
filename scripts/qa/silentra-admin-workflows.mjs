@@ -197,8 +197,13 @@ assert.match(commandCenter, /barbershops\//);
 assert.match(commandCenter, /Gerir barbearia/);
 assert.match(commandCenter, /details\.professionals\.map/);
 assert.doesNotMatch(commandCenter, /ClientAccount|loadClients|saveClientProfile|selectedClient|id: 'clients'/);
-assert.doesNotMatch(commandCenter, /details\.owner|details\.members|details\.commercial|details\.metrics/);
-assert.doesNotMatch(commandCenter, /member\.email|member\.num_phone|professional\.commission_percentage/);
+assert.doesNotMatch(commandCenter, /details\.owner|details\.commercial|details\.metrics/);
+assert.match(commandCenter, /details\.members\.map/);
+assert.doesNotMatch(
+  commandCenter,
+  /member\.(?:email|name_complete|phone|num_phone|commission_percentage)|professional\.commission_percentage/,
+  'The organization member list must not expose personal or commission data.',
+);
 
 assert.match(organizationRoute, /requirePlatformAdmin\(\)/);
 assert.match(organizationRoute, /select\('id,name,slug,address,phone,allow_online_bookings,is_public_in_directory'\)/);
