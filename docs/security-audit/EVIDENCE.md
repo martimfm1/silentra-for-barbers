@@ -290,3 +290,14 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - Consulta direta do ref `main` confirmou SHA `28e7902353cb076d221abf81188e816bd08e6072`.
 - Consulta do deployment READY com alias `barbers.silentra.me` confirmou SHA deployed `fc6e60290024fc694e05e5988a19c3b0786f28f8`.
 - A divergência é objetiva; não foi efetuada operação de deploy nem alteração de alias. A causa do atraso não é conhecida.
+
+
+## Evidência independente — 2026-12-29 11:10 UTC
+
+- `main` confirmado por fetch de commit: `28e7902353cb076d221abf81188e816bd08e6072` (`security: harden public booking RLS and maintenance resilience`).
+- GitHub compare `fc6e60290024fc694e05e5988a19c3b0786f28f8...main`: `ahead_by=5`, `behind_by=0`. O diff inclui os patches atuais de `lib/internal/platform-maintenance.ts`, provisionamento ambíguo e a suite QA correspondente, bem como migrations de segurança já registadas em produção.
+- Combined status exposto para o SHA atual devolveu Vercel deployment success; CI #8134 e E2E #3149 estavam documentados como success na recolha de 10:50 UTC.
+- Supabase `list_migrations`: 442 registos; última versão `20261229003000_move_authenticated_security_definer_rpcs_to_private`. As migrations `20261229000100`, `20261229001500` e `20261229003000` constam da lista aplicada. O resultado completo conserva duplicados e divergências históricas; não prova reconciliação integral.
+- Vercel: deployment `dpl_FrGD28BjC3P2Tnw9UTL9b6ByZCwP`, target production, GitHub `main`, SHA `28e7902353cb076d221abf81188e816bd08e6072`. Estado BUILDING na última observação; domínio customizado ainda não confirmado no novo deployment.
+- Logs iniciais de build: clone concluído, dependências instaladas com pnpm 12.29.0, lockfile passou supply-chain policies. O script de instalação `@tsparticles/engine@4.4.0` imprimiu `TypeError: w.detector is not a function`; o processo de instalação terminou e a pipeline avançou para `tsc --noEmit`. Resultado final do build ainda não disponível.
+- Não foram consultados valores de variáveis de ambiente, tokens, credenciais ou dados pessoais. Não foi feita qualquer alteração em Supabase, secrets, código ou permissões.
