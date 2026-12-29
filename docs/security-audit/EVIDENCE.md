@@ -356,3 +356,13 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - Supabase edge logs (24h): status 200=16,025 (p95 origin 267 ms); 201=1,927 (p95 27 ms); 404=153 (p95 470 ms); 500=2 (p95 63.7 ms). Auth logs: 152 `user_not_found` em `/admin/users/:id`, 22 `user_not_found` em `/user`.
 - Os dois Auth DELETE 500 têm a mensagem PostgreSQL `permission denied for table shops`. Catálogo confirma `barbershops_created_by_fkey` ON DELETE SET NULL para auth.users; trigger `trigger_sync_barbershop_details` AFTER INSERT OR UPDATE em `public.barbershops`; função `public.sync_barbershop_details_to_shops()` é SECURITY INVOKER, propriedade postgres, e faz UPDATE em `public.shops`. `public.shops` tem RLS ativo, não FORCE RLS; role `supabase_auth_admin` não tem SELECT/INSERT/UPDATE/DELETE na tabela.
 - Não houve migration, DDL, DML, grant, policy, secret, merge ou deploy de PR #758.
+
+
+## Addendum 2026-12-29 13:27 UTC — evidência GitHub/Vercel
+- GitHub PR #758: merge confirmado em `842b8857adb30616041677c74bf0295e53aaba9f`; checks CI Essential e Isolated authenticated E2E concluídos com sucesso no head `509441aee52e6d0194c0c74352de44e7ccf0d986`.
+- GitHub PR #760 head `37539f81526ecb9f6375e93aa7af2087aa2efaaf`: CI e E2E em execução na última consulta.
+- GitHub PR #761 head `61f19ebeb04a558e836cc34e78924583dfd591a2`: CI e E2E em execução na última consulta.
+- GitHub PR #762 head `7fedc4adefcfa205e51ab94e786bf2bf0dc15626`: Dependency Review concluído com sucesso; CI em execução na última consulta.
+- GitHub PR #754 foi fechado após remoção do workflow CodeQL avançado duplicado; PR #762 é a substituição sem esse workflow. Default CodeQL setup permanece ativo segundo a mensagem de erro do GitHub.
+- Vercel: deployment de produção mais recente observado continua READY no SHA `6d6e7e6717ec190f927eeac7ff342d258adbcc1c`; não foi observado deployment do merge #758 até à consulta.
+- Nenhuma migration, SQL de escrita, DDL, DML, RLS/policy/grant, secret ou dado live foi alterado.
