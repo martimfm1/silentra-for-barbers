@@ -183,12 +183,12 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9.39.5",
-    "eslint-config-next": "16.4.2",
-    "prettier": "^3.9.6",
-    "shadcn": "^4.21.1",
+    "eslint-config-next": "16.5.3",
+    "prettier": "^3.10.3",
+    "shadcn": "^4.24.1",
     "supabase": "^2.106.0",
     "tailwindcss": "^4",
-    "tsx": "^4.19.2",
+    "tsx": "^4.23.16",
     "typescript": "^5"
   },
   "packageManager": "pnpm@12.29.0"
