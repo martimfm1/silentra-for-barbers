@@ -347,3 +347,12 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - pg_net 0.20.4 extension namespace: `extensions`. Catalog inspection: schema `net` has PUBLIC USAGE; HTTP functions `net.http_post(text,jsonb,jsonb,jsonb,integer)`, `net.http_get(text,jsonb,jsonb,integer)`, `net.http_delete(text,jsonb,jsonb,integer,jsonb)` have NULL ACL/default PUBLIC EXECUTE; no explicit anon/authenticated function ACL entries. Five active cron jobs (waitlist offers, marketing, booking automation outbox, appointment reminders, subscription expiry notifications) call `net.http_post` and run as `postgres`.
 - Repository `supabase/config.toml` exposes `public` and `graphql_public`, not `net`. Live `pgrst.db_schemas` and extra search path settings returned NULL via SQL and are not confirmed.
 - No permissions, schema grants, or database objects were modified.
+
+
+## Evidência adicional — 2026-12-29 12:50 UTC
+
+- PR #758: branch `security/remediate-open-findings-2026-12-29-v2`, base main atual, draft. CI #8171 e E2E #3176 ainda in progress no momento da captura. A versão anterior PR #756 teve CI #8159 e E2E #3173 success, mas estava 8 commits behind; não usar esses resultados como validação do novo head.
+- Vercel deployment do alias de produção: ID `dpl_2bb8wcsntECbZx4VBdNUsgWL4mti`, state READY, target production, SHA `6d6e7e6717ec190f927eeac7ff342d258adbcc1c`, alias `barbers.silentra.me`. Comparação GitHub: main está 2 commits à frente e a diferença é apenas `scripts/qa/changelog.mjs`.
+- Supabase edge logs (24h): status 200=16,025 (p95 origin 267 ms); 201=1,927 (p95 27 ms); 404=153 (p95 470 ms); 500=2 (p95 63.7 ms). Auth logs: 152 `user_not_found` em `/admin/users/:id`, 22 `user_not_found` em `/user`.
+- Os dois Auth DELETE 500 têm a mensagem PostgreSQL `permission denied for table shops`. Catálogo confirma `barbershops_created_by_fkey` ON DELETE SET NULL para auth.users; trigger `trigger_sync_barbershop_details` AFTER INSERT OR UPDATE em `public.barbershops`; função `public.sync_barbershop_details_to_shops()` é SECURITY INVOKER, propriedade postgres, e faz UPDATE em `public.shops`. `public.shops` tem RLS ativo, não FORCE RLS; role `supabase_auth_admin` não tem SELECT/INSERT/UPDATE/DELETE na tabela.
+- Não houve migration, DDL, DML, grant, policy, secret, merge ou deploy de PR #758.
