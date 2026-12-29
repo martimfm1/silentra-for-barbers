@@ -20,6 +20,8 @@ import {
 import { verifyCheckoutIntent } from '@/lib/stripe/checkout-intent';
 import { StripePriceService } from '@/services/billing/stripe-price.service';
 import { PaymentModeService } from '@/services/billing/payment-mode.service';
+import { isNewYear2027CampaignActive } from '@/lib/billing/new-year-2027-campaign';
+import { isNewYear2027CampaignEnabled } from '@/services/billing/new-year-2027-campaign.service';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -69,23 +71,6 @@ async function recoverBillingCustomer(
   return customer.id;
 }
 
-async function hasStripeBillingHistory(customerId: string): Promise<boolean> {
-  const stripe = getStripeClient();
-
-  const [subscriptions, invoices] = await Promise.all([
-    stripe.subscriptions.list({
-      customer: customerId,
-      status: 'all',
-      limit: 1,
-    }),
-    stripe.invoices.list({
-      customer: customerId,
-      limit: 1,
-    }),
-  ]);
-
-  return subscriptions.data.length > 0 || invoices.data.length > 0;
-}
 
 function stripeErrorCode(error: unknown): string | null {
   if (typeof error !== 'object' || error === null || !('code' in error)) {
@@ -217,13 +202,6 @@ async function POST__unobserved(request: Request) {
     // Verification 2: resolve and validate the actual Stripe Price again on
     // the server. A modified or stale signed intent can never select another
     // arbitrary Stripe price.
-    if (intent.plan !== PLANS.PRO) {
-      throw new BillingError(
-        'O plano Enterprise é contratado manualmente e não pode usar Stripe Checkout.',
-        'INVALID_PRICE',
-      );
-    }
-
     const verifiedPrice = await StripePriceService.resolveVerifiedPrice(
       intent.plan,
       intent.interval,
@@ -258,6 +236,66 @@ async function POST__unobserved(request: Request) {
       ? (existing?.stripe_subscription_id ?? null)
       : null;
 
+    const database = createAdminClient();
+    const [
+      localSubscriptionHistory,
+      manualRequestHistory,
+      billingAccountHistory,
+      legacyCustomerHistory,
+      planAssignmentHistory,
+    ] = await Promise.all([
+      database
+        .from('subscriptions')
+        .select('id')
+        .eq('user_id', user.id)
+        .limit(1),
+      database
+        .from('subscription_requests')
+        .select('id')
+        .eq('user_id', user.id)
+        .limit(1),
+      database
+        .from('barbershop_billing_accounts')
+        .select('barbershop_id')
+        .or(`billing_owner_user_id.eq.${user.id},barbershop_id.eq.${tenant.barbershopId}`)
+        .limit(1)
+        .maybeSingle(),
+      database
+        .from('customers')
+        .select('user_id')
+        .eq('user_id', user.id)
+        .limit(1)
+        .maybeSingle(),
+      database
+        .from('barbershop_plan_assignments')
+        .select('barbershop_id')
+        .eq('barbershop_id', tenant.barbershopId)
+        .limit(1),
+    ]);
+
+    if (
+      localSubscriptionHistory.error ||
+      manualRequestHistory.error ||
+      billingAccountHistory.error ||
+      legacyCustomerHistory.error ||
+      planAssignmentHistory.error
+    ) {
+      throw new BillingError(
+        'Não foi possível verificar o histórico da oferta para esta conta.',
+        'DB_READ_FAILED',
+      );
+    }
+
+    const hasBillingHistory =
+      Boolean(existing) ||
+      Boolean(localSubscriptionHistory.data?.length) ||
+      Boolean(manualRequestHistory.data?.length) ||
+      Boolean(billingAccountHistory.data) ||
+      Boolean(legacyCustomerHistory.data) ||
+      Boolean(planAssignmentHistory.data?.length);
+
+    // Create or recover the Stripe customer only after the new-customer
+    // eligibility check, so a first checkout cannot disqualify itself.
     let customer: string;
     try {
       customer = await BarbershopStripeService.getOrCreateCustomer(user.id);
@@ -274,40 +312,16 @@ async function POST__unobserved(request: Request) {
       );
     }
 
-    const database = createAdminClient();
-    const [localSubscriptionHistory, manualRequestHistory] = await Promise.all([
-      database
-        .from('subscriptions')
-        .select('id')
-        .eq('user_id', user.id)
-        .limit(1),
-      database
-        .from('subscription_requests')
-        .select('id')
-        .eq('user_id', user.id)
-        .limit(1),
-    ]);
-
-    if (localSubscriptionHistory.error || manualRequestHistory.error) {
-      throw new BillingError(
-        'Não foi possível verificar o histórico da oferta para esta conta.',
-        'DB_READ_FAILED',
-      );
-    }
-
-    const hasBillingHistory =
-      Boolean(existing?.stripe_subscription_id) ||
-      Boolean(localSubscriptionHistory.data?.length) ||
-      Boolean(manualRequestHistory.data?.length) ||
-      (await hasStripeBillingHistory(customer));
-
+    const newYear2027Active =
+      (await isNewYear2027CampaignEnabled()) &&
+      isNewYear2027CampaignActive();
     const isNewMemberProOffer =
       requestedPlan === PLANS.PRO &&
       intent.interval === 'month' &&
-      !hasBillingHistory;
-    // TRIALPRO is a real 14-day trial, not a 100% discount coupon.
-    // Stripe's promotion-code field remains available for NEW2027 and other
-    // separately configured discounts.
+      !hasBillingHistory &&
+      !newYear2027Active;
+    // TRIALPRO is implemented as a real subscription trial, not a coupon.
+    // NEW2027 remains a separate customer-entered Stripe promotion code.
 
     let appOrigin = process.env.NEXT_PUBLIC_APP_URL?.trim();
     if (!appOrigin) {
@@ -332,7 +346,12 @@ async function POST__unobserved(request: Request) {
         line_items: [{ price: priceId, quantity: 1 }],
         return_url: returnUrl,
         client_reference_id: tenant.barbershopId,
-        allow_promotion_codes: true,
+        // NEW2027 must not be redeemable before its Lisbon campaign window.
+        // During the campaign, it replaces (rather than stacks with) TRIALPRO.
+        allow_promotion_codes:
+          newYear2027Active &&
+          requestedPlan === PLANS.PRO &&
+          intent.interval === 'month',
         metadata: {
           app: 'silentra-for-barbers',
           user_id: tenant.userId,
@@ -362,6 +381,7 @@ async function POST__unobserved(request: Request) {
         },
         billing_address_collection: 'required',
         customer_update: { name: 'auto', address: 'auto' },
+        tax_id_collection: { enabled: true },
         locale: checkoutLocale,
       },
       {
