@@ -5,10 +5,9 @@ const required = [
   'STRIPE_SECRET_KEY',
   'STRIPE_WEBHOOK_SECRET',
   'NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY',
+  // Only monthly Pro is required to enable self-service billing.
+  // Yearly Pro is optional and Enterprise remains quote-based/manual.
   'STRIPE_PRICE_PRO_MONTHLY',
-  'STRIPE_PRICE_PRO_YEARLY',
-  'STRIPE_PRICE_ENTERPRISE_MONTHLY',
-  'STRIPE_PRICE_ENTERPRISE_YEARLY',
   'RESEND_API_KEY',
   'RATE_LIMIT_SECRET',
   'LOYALTY_REDEMPTION_SECRET',

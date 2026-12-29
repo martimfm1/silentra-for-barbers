@@ -13,6 +13,33 @@ export function getStripeClient(): Stripe {
     );
   }
 
+  const isLiveSecret =
+    secretKey.startsWith('sk_live_') || secretKey.startsWith('rk_live_');
+  const isTestSecret =
+    secretKey.startsWith('sk_test_') || secretKey.startsWith('rk_test_');
+  const vercelEnvironment = process.env.VERCEL_ENV;
+  const publishableKey =
+    process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY?.trim() ?? '';
+  const publishableIsLive = publishableKey.startsWith('pk_live_');
+  const publishableIsTest = publishableKey.startsWith('pk_test_');
+
+  // Never let a Preview deployment create real charges, or let Production
+  // silently use test credentials. This protects the platform even if Vercel
+  // environment variables are accidentally shared across environments.
+  if (
+    !isLiveSecret && !isTestSecret ||
+    (vercelEnvironment === 'preview' && isLiveSecret) ||
+    (vercelEnvironment === 'production' && isTestSecret) ||
+    (publishableKey &&
+      ((isLiveSecret && !publishableIsLive) ||
+        (isTestSecret && !publishableIsTest)))
+  ) {
+    throw new BillingError(
+      'A configuração Stripe não corresponde ao ambiente de execução.',
+      'BILLING_NOT_CONFIGURED',
+    );
+  }
+
   try {
     stripeClient ??= new Stripe(secretKey, {
       apiVersion: STRIPE_API_VERSION,
