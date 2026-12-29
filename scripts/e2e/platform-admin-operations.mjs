@@ -542,6 +542,7 @@ async function main() {
       await adminRequest('PATCH', '/api/silentra-admin/professionals', {
         barbershopId: ownerBarbershopId,
         professionalId: firstProfessional.data.id,
+        name: 'Profissional E2E ' + runId,
         active: false,
       }),
       200,
@@ -552,6 +553,7 @@ async function main() {
       await adminRequest('PATCH', '/api/silentra-admin/professionals', {
         barbershopId: ownerBarbershopId,
         professionalId: firstProfessional.data.id,
+        name: 'Profissional E2E ' + runId,
         active: true,
       }),
       200,
