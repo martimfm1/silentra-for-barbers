@@ -311,3 +311,14 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - PR #758 is the refreshed draft on current main. CI #8171 and isolated E2E #3176 are still running. PR #756 is stale (8 commits behind) and its successful runs are historical evidence only.
 - Read-only production edge-log snapshot (24h): 16,025 HTTP 200, p95 origin 267 ms; 1,927 HTTP 201, p95 27 ms; 153 HTTP 404, p95 470 ms; 2 HTTP 500, p95 63.7 ms. Auth logs show 152 Auth Admin user_not_found lookups and 22 /user 403 stale/deleted identity responses. Avoid interpreting these counts as unique affected users or confirmed application errors without request-level correlation.
 - Confirmed failure: two Auth Admin DELETE attempts for one identity returned 500 with PostgreSQL `permission denied for table shops`; see F-013. No production changes were made.
+
+
+## Addendum 2026-12-29 13:27 UTC — estado após PR #758
+- `main` atual: `842b8857adb30616041677c74bf0295e53aaba9f` (merge squash do PR #758).
+- PR #758: CI Essential e E2E autenticado em Supabase descartável passaram no HEAD `509441aee52e6d0194c0c74352de44e7ccf0d986`; merge concluído. Não foram executadas alterações à DB live, secrets ou permissões.
+- Produção Vercel ainda aponta para o SHA `6d6e7e6717ec190f927eeac7ff342d258adbcc1c` na última consulta. O merge não prova que o novo código está publicado.
+- PR #760: correção de login para devolver tokens de sessão apenas após autenticação bem-sucedida; CI/E2E em curso.
+- PR #761: substitui IDs de perfis CRM órfãos por ligações Auth explícitas ou resolução por email única via RPC existente; CI/E2E em curso.
+- PR #762: hardening Dependabot/Dependency Review/SECURITY.md e remoção da exceção GHSA antiga; Dependency Review passou, CI em curso. O workflow CodeQL avançado duplicado foi removido porque GitHub default setup está ativo.
+- PRs #756, #757 e #754 fechados como versões substituídas. PR #748 permanece aberto, sem merge devido às migrations por rever. PR #759 permanece aberto, sem merge devido à falha de QA de faturação manual e à alteração Stripe anual.
+- Nenhum finding fica fechado por estes merges. F-006 aguarda validação do PR #761 e evidência runtime; F-013, F-002 e F-003 continuam sem autorização de alteração live; F-009 e F-010 permanecem bloqueados/por verificar.
