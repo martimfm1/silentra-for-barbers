@@ -25,6 +25,7 @@ declare
     'name','active','weekly_schedule','buffer_minutes',
     'accepts_multiple_services','service_assignments'
   ];
+  v_actor_name text;
 begin
   if p_barbershop_id is null or p_professional_id is null
      or p_actor_user_id is null then
@@ -104,8 +105,14 @@ begin
     end if;
   end if;
 
+  select email
+  into v_actor_name
+  from public.users
+  where id = p_actor_user_id;
+
   insert into public.audit_logs (
-    action, entity_type, entity_id, metadata
+    action, entity_type, entity_id, metadata, created_at,
+    barbershop_id, actor_id, actor_type, actor_name
   ) values (
     'platform.admin.professional.updated',
     'professional',
@@ -117,7 +124,12 @@ begin
       'professional_name', v_professional.name,
       'changed_fields', to_jsonb(v_changed_fields),
       'reason', trim(p_reason)
-    )
+    ),
+    now(),
+    p_barbershop_id,
+    p_actor_user_id,
+    'admin',
+    v_actor_name
   );
 
   return jsonb_build_object(
