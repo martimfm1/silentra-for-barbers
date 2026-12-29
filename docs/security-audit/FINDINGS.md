@@ -300,3 +300,65 @@ O PR draft #734 foi criado numa branch nova diretamente do HEAD main 68820b1d599
 ### Atualização final F-011 — 2026-12-28 ~15:03 UTC
 
 O patch `ffcd57c626eacec6cf5edc6985ccbbfe85f88012` usa `::add-mask::` antes de exportar a chave local efémera. CodeQL e Actions/JS-TS analysis passaram. CI #7952 ainda estava em build; E2E #2996 passou migrations e pgTAP e estava a compilar a aplicação. O log da execução que confirma a máscara ainda não foi consultado; manter F-011 EM CORREÇÃO até verificar `***` na saída.
+
+
+## Revalidação — 2026-12-29 10:50 UTC
+
+### F-001 — RESOLVIDO (confiança alta; produção)
+- A migration `20261229000100_fix_public_booking_location_read_policies` consta no histórico atual de produção.
+- Query read-only executada como role anon: `SELECT count(*) FROM public.services` terminou sem erro e devolveu 7. A falha anterior 42501 ao consultar locations deixou de se reproduzir.
+- A migration mantém grants por coluna e policies RLS; os testes pgTAP e E2E da main atual passaram.
+- Limitação: public.locations tem 0 registos no momento da recolha, pelo que não foi possível provar o caminho positivo de visibilidade de uma localização elegível nem exercitar todos os campos. A resolução refere-se à falha de leitura pública de services originalmente reportada, não a uma certificação integral do booking público.
+
+### F-002 — EM INVESTIGAÇÃO / Informativa
+- Revalidado em produção: pg_net 0.20.4 instalado; anon mantém USAGE no schema net e EXECUTE efetivo em 12 funções net.
+- `supabase/config.toml` da main expõe apenas public e graphql_public; net não está na lista. Não foi demonstrado endpoint Data API que permita invocar as funções.
+- Não executar REVOKE nem alterar configuração sem evidência de caminho explorável e autorização. Próximo passo: confirmar configuração efetiva de schemas expostos no projeto e ACLs completas de cada função net.
+
+### F-003 — ABERTO / Alta
+- Histórico de migrations de produção reconsultado: 442 entradas; última versão 20261229003000.
+- A migration 20261229003000 está associada à movimentação de implementações SECURITY DEFINER autenticadas para private e consta no histórico de produção.
+- A contagem atual de ficheiros SQL de main e a reconciliação individual de cada versão/checksum ainda não foram obtidas. Não inferir drift apenas pela comparação com os números antigos (417/428); manter o finding aberto até reconciliação atual completa.
+
+### F-004 — RESOLVIDO
+- CI #8134 e E2E #3149 passaram na main atual.
+
+### F-005 — EM INVESTIGAÇÃO / Média
+- Performance Advisor atual reporta 228 foreign keys sem índice de cobertura. Sem EXPLAIN/BUFFERS, workload representativo e avaliação de constraints, não há fundamento para criar/remover índices.
+
+### F-006 — NÃO REPRODUZIDO recentemente; confiança baixa
+- Foram consultados agregados de logs Supabase de 24h, mas a contagem textual de “error” não é uma classificação fiável de erros. Não foi possível confirmar a recorrência do erro histórico nem correlacioná-lo com endpoints/traces. Não reduzir a severidade histórica nem declarar resolução.
+
+### F-007 — EM CORREÇÃO / Média
+- O patch de resiliência/timeout de 2,5 s, cache curto e fallback está em main; CI #8134 e E2E #3149 passaram.
+- O deployment de produção associado ao alias barbers.silentra.me ainda aponta para SHA fc6e60290024fc694e05e5988a19c3b0786f28f8, anterior ao HEAD main 28e7902353cb076d221abf81188e816bd08e6072. Não foi validado em produção. Não fechar.
+
+### F-008 — EM CORREÇÃO / Média
+- O código atual em `app/api/silentra-admin/provisioning/route.ts` limita a pesquisa a dois perfis e devolve estado ambíguo sem selecionar arbitrariamente um perfil; o contrato QA exige `PROFILE_LOOKUP_AMBIGUOUS`.
+- CI #8134 e E2E #3149 passaram. O deployment de produção observado ainda está no SHA anterior ao patch. Os grupos de email duplicados não foram novamente agregados nesta execução. Não fechar.
+
+### F-009 — BLOQUEADO À ESPERA DE AUTORIZAÇÃO / Alta
+- Revalidação Vercel com decrypt=false: SENTRY_AUTH_TOKEN continua encrypted, sem visibility=secret e com security issue readable-secret.
+- Nenhum valor foi lido. Alterar tipo/visibilidade ou rodar rotação exige autorização específica e plano coordenado Vercel/Sentry.
+
+### F-010 — NÃO VERIFICADO / Informativa
+- Não foi possível recolher nesta execução a configuração integral de branch protection legacy, reviews obrigatórias e required status checks. O snapshot anterior do ruleset não foi promovido a evidência atual.
+
+### F-011 — RESOLVIDO / Baixa
+- Main atual inclui `::add-mask::` antes da exportação de RATE_LIMIT_SECRET para GITHUB_ENV.
+- E2E #3149 passou; logs do job foram inspecionados sem expor o conteúdo e não contêm padrão de valor hexadecimal não mascarado. A correção está validada no pipeline atual.
+
+### F-012 — ABERTO / Média — deployment de produção atrás da main
+- Ambiente: Vercel Production, alias `barbers.silentra.me`.
+- Observação em 2026-12-29 10:48 UTC: deployment READY criado em 2026-12-28 20:08 UTC a partir do commit `fc6e60290024fc694e05e5988a19c3b0786f28f8`; HEAD main atual é `28e7902353cb076d221abf81188e816bd08e6072`, de 2026-12-29 01:45 UTC.
+- Método: listagem de deployments de produção e leitura dos aliases do deployment.
+- Impacto: correções de F-007/F-008 e alterações de segurança posteriores ao SHA deployed podem não estar ativas no site público. A migration F-001 já aparece aplicada na base de dados, mas o código web ainda está num deployment anterior.
+- Causa-raiz: não determinada; pode tratar-se de release pendente, bloqueio ou decisão de deploy.
+- Confiança: alta quanto à divergência de SHA; média quanto ao impacto funcional concreto.
+- Próximo passo: confirmar intenção de release, avaliar CI/deployment checks e obter autorização explícita antes de deploy. Não executar deploy nesta auditoria.
+
+### Estado de segurança adicional — 2026-12-29
+- 175/175 tabelas public com RLS; zero sem RLS.
+- 105 tabelas RLS sem policies identificadas pelo advisor, mas 0 com grants de tabela a anon/authenticated na query de catálogo. Não é exposição confirmada.
+- Zero funções SECURITY DEFINER em public com EXECUTE para anon ou authenticated na query atual.
+- Schema net: 12 funções com EXECUTE para anon e USAGE, mas não consta dos schemas expostos em config; risco de caminho remoto não demonstrado.
