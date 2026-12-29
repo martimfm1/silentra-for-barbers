@@ -34,14 +34,14 @@ if (ignoreIndex >= 0) {
   }
 }
 
-const allowedUnfixedAdvisories = ['GHSA-fc5q-39xc-vjpf'];
+const allowedUnfixedAdvisories = [];
 
 if (
   ignoredAdvisories.length !== allowedUnfixedAdvisories.length ||
   ignoredAdvisories.some((id) => !allowedUnfixedAdvisories.includes(id))
 ) {
   console.error(
-    'Dependency audit exception list changed. Review every ignored GHSA and update the accepted-risk register before continuing.',
+    'Dependency audit exceptions are not permitted. Remove ignored advisories or document and review a verified, currently unfixed issue before release.',
   );
   process.exit(1);
 }
