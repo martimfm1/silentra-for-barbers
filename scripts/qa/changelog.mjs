@@ -119,7 +119,7 @@ assert.match(articleShare, /aria-live="polite"/);
 assert.match(articleLoading, /animate-pulse/);
 assert.match(articleError, /onClick=\{reset\}/);
 
-assert.match(publicApi, /\.range\(offset, offset \+ limit - 1\)/);
+assert.match(publicApi, /\.range\(\s*offset,\s*offset \+ limit - 1,?\s*\)/);
 assert.match(publicApi, /\.or\(/);
 assert.match(publicApi, /\.gte\('published_at'/);
 assert.match(publicApi, /count: count \?\? 0/);
