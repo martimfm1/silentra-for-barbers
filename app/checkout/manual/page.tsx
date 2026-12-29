@@ -58,7 +58,7 @@ export default async function ManualCheckoutPage({
   }
 
   const mode = await PaymentModeService.getPaymentMode();
-  if (mode !== 'MANUAL')
+  if (mode !== 'MANUAL' && intent.plan !== 'enterprise')
     redirect(`/checkout?intent=${encodeURIComponent(token)}`);
 
   if (intent.plan !== 'pro' && intent.plan !== 'enterprise') {
