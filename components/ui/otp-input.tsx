@@ -14,9 +14,8 @@ type OTPInputProps = {
   disabled?: boolean;
   invalid?: boolean;
   className?: string;
+  length?: number;
 };
-
-const OTP_LENGTH = 6;
 
 export function OTPInput({
   value,
@@ -29,9 +28,10 @@ export function OTPInput({
   disabled = false,
   invalid = false,
   className,
+  length = 6,
 }: OTPInputProps) {
   const [focused, setFocused] = useState(false);
-  const activeIndex = Math.min(value.length, OTP_LENGTH - 1);
+  const activeIndex = Math.min(value.length, length - 1);
 
   return (
     <div
@@ -39,7 +39,7 @@ export function OTPInput({
       className={cn('relative flex w-full items-center gap-2 sm:gap-2.5', className)}
     >
       <div aria-hidden="true" className="pointer-events-none flex w-full gap-2 sm:gap-2.5">
-        {Array.from({ length: OTP_LENGTH }, (_, index) => {
+        {Array.from({ length }, (_, index) => {
           const digit = value[index] ?? '';
           const active = focused && index === activeIndex;
           return (
@@ -72,10 +72,10 @@ export function OTPInput({
         required
         disabled={disabled}
         maxLength={24}
-        pattern="[0-9]{6}"
+        pattern={`[0-9]{${length}}`}
         value={value}
         onChange={(event) =>
-          onChange(event.target.value.replace(/\D/g, '').slice(0, OTP_LENGTH))
+          onChange(event.target.value.replace(/\D/g, '').slice(0, length))
         }
         onFocus={(event) => {
           setFocused(true);

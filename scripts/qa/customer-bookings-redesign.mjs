@@ -13,6 +13,9 @@ const pt = read('app/locales/pt.ts');
 const en = read('app/locales/en.ts');
 const appointmentsRoute = read('app/api/customer-portal/appointments/route.ts');
 const portalSecurity = read('lib/customer-booking-portal.ts');
+const requestCodeRoute = read('app/api/customer-portal/request-code/route.ts');
+const verifyCodeRoute = read('app/api/customer-portal/verify-code/route.ts');
+const otpInput = read('components/ui/otp-input.tsx');
 
 const requiredKeys = [
   'pageTitle',
@@ -173,6 +176,12 @@ assert.ok(appointmentsRoute.includes(".in('client_id', clientIds)"));
 assert.ok(appointmentsRoute.includes('upcoming: withRebookingLinks(upcoming)'));
 assert.ok(appointmentsRoute.includes('past: withRebookingLinks(past)'));
 assert.ok(portalSecurity.includes('getPortalSession'));
+assert.ok(requestCodeRoute.includes('const AUTH_OTP_PATTERN = /^\\d{8}$/;'));
+assert.ok(verifyCodeRoute.includes('!/^\\d{8}$/.test(code)'));
+assert.ok(component.includes('length={8}'));
+assert.ok(component.includes('code.length !== 8'));
+assert.ok(otpInput.includes('length = 6'));
+assert.ok(otpInput.includes('pattern={`[0-9]{${length}}`}'));
 
 console.log(
   'Customer bookings redesign, PT-PT/EN, OTP/MFA, data and action contracts passed.',
