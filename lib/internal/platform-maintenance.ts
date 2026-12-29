@@ -41,10 +41,18 @@ export async function getPlatformMaintenanceState(
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !serviceKey) {
-    const unavailable = process.env.NODE_ENV === 'production';
-    return { notice: null, scheduled: false, active: false, unavailable };
+    const unavailable: PlatformMaintenanceState = {
+      notice: null,
+      scheduled: false,
+      active: false,
+      unavailable: process.env.NODE_ENV === 'production',
+    };
+    cachedState = unavailable;
+    cachedAt = Date.now();
+    return unavailable;
   }
 
+  let failureReason = 'UNEXPECTED_ERROR';
   try {
     const response = await fetch(
       `${url.replace(/\/$/, '')}/rest/v1/platform_maintenance_notice?select=id,enabled,title,message,starts_at,ends_at,contact_url,auto_disable,updated_at,updated_by,activated_at,activated_by,deactivated_at,deactivated_by&singleton=eq.true&limit=1`,
@@ -55,14 +63,18 @@ export async function getPlatformMaintenanceState(
           Accept: 'application/json',
         },
         cache: 'no-store',
+        signal: AbortSignal.timeout(2_500),
       },
     );
     if (!response.ok) {
-      throw new Error(`PLATFORM_MAINTENANCE_LOOKUP_FAILED_${response.status}`);
+      failureReason = `HTTP_${response.status}`;
+      throw new Error('PLATFORM_MAINTENANCE_LOOKUP_FAILED');
     }
 
-    const rows = (await response.json()) as PlatformMaintenanceNotice[];
-    const notice = Array.isArray(rows) ? (rows[0] ?? null) : null;
+    const payload: unknown = await response.json();
+    const notice = Array.isArray(payload)
+      ? ((payload[0] ?? null) as PlatformMaintenanceNotice | null)
+      : null;
     const now = Date.now();
     const startsAt = notice ? Date.parse(notice.starts_at) : Number.NaN;
     const endsAt = notice ? Date.parse(notice.ends_at) : Number.NaN;
@@ -83,8 +95,12 @@ export async function getPlatformMaintenanceState(
     cachedAt = now;
     return cachedState;
   } catch (error) {
-    // A temporary outage in the maintenance control plane must not take the
-    // public homepage offline. Fail open for normal traffic and retry soon.
+    if (
+      error instanceof Error &&
+      (error.name === 'TimeoutError' || error.name === 'AbortError')
+    ) {
+      failureReason = 'TIMEOUT';
+    }
     const unavailable: PlatformMaintenanceState = {
       notice: null,
       scheduled: false,
@@ -93,14 +109,11 @@ export async function getPlatformMaintenanceState(
     };
     cachedState = unavailable;
     cachedAt = Date.now();
-    console.error(
-      '[PLATFORM_MAINTENANCE_LOOKUP_UNAVAILABLE]',
-      error instanceof Error ? error.message : 'UNKNOWN',
-    );
+    // Log only a stable reason code; never log request headers, URLs or secrets.
+    console.warn('[PLATFORM_MAINTENANCE_LOOKUP_UNAVAILABLE]', failureReason);
     return unavailable;
   }
 }
-
 export function invalidatePlatformMaintenanceCache() {
   cachedAt = 0;
   cachedState = null;
