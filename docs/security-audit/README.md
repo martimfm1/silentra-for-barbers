@@ -132,3 +132,12 @@ A baseline continua autoritativa. Esta recolha foi refeita contra a main atual e
 ## Estado final observado — 2026-12-28, ~15:03 UTC
 
 A última revisão do PR #734 está no SHA `ffcd57c626eacec6cf5edc6985ccbbfe85f88012`, draft, sem merge. CodeQL e análise de actions/Javascript/TypeScript concluíram success; CI #7952 continua em build; E2E #2996 completou aplicação de migrations, pgTAP e exportação de credenciais locais, estando no build da aplicação. Ainda não há prova de que a variável efémera está mascarada nos logs desta segunda execução. Sem preview deployment Vercel e sem alteração de produção. F-011 permanece EM CORREÇÃO.
+
+
+## Execução — 2026-12-29 10:50 UTC
+
+Revalidação integral contra a baseline documental e recolha atual em main/produção. HEAD de main confirmado: `28e7902353cb076d221abf81188e816bd08e6072`. CI #8134 e Isolated authenticated E2E #3149 passaram integralmente. A migration `20261229000100_fix_public_booking_location_read_policies` consta no histórico atual de produção; teste read-only como anon passou a ler 7 serviços (a tabela locations não tem registos, pelo que a visibilidade de uma localização elegível não pôde ser exercitada). F-001 passou a RESOLVIDO com esta limitação documentada. F-011 passou a RESOLVIDO após confirmação do comando de masking no workflow e ausência de valor hexadecimal não mascarado nos logs consultados.
+
+Novo F-012: deployment de produção associado ao alias `barbers.silentra.me` continua a apontar para o commit `fc6e60290024fc694e05e5988a19c3b0786f28f8`, enquanto main está em `28e7902353cb076d221abf81188e816bd08e6072`. F-007 e F-008 estão integrados em main e CI/E2E passaram, mas ainda não estão no deployment observado. Nenhum deploy, merge, migration ou write foi executado nesta execução.
+
+A produção Supabase está ACTIVE_HEALTHY (PostgreSQL 17.12.0.002). Foram observadas 175 tabelas public, todas com RLS; zero tabelas sem RLS e zero tabelas RLS-sem-policy com grants de tabela a anon/authenticated. O advisor reporta 105 tabelas RLS sem policies (informativo, default-deny observado). Foram confirmados 12 EXECUTE de funções em schema net para anon e USAGE no schema; net não consta dos schemas expostos em supabase/config.toml. Não foi demonstrado caminho Data API. Ficam por validar as áreas e limitações indicadas nos documentos cumulativos.
