@@ -463,3 +463,11 @@ A produção reporta 442 entradas e a última versão `20261229003000`; a reconc
 - F-002 e F-003 continuam sem alteração live; revogações/grants e migration repair exigem aprovação específica.
 - F-009 e F-010 continuam bloqueados por capacidades/permissões das integrações.
 - PR #748/#759 estão em draft e não integrados; não fechar findings por merges de código sem validação runtime.
+
+
+## Addendum 2026-12-29 13:45 UTC — findings e merges
+- F-006: remediação code-only integrada em #765. O código deixa de enviar IDs de perfil CRM sem `auth_user_id` para Auth Admin e tenta resolver email apenas por correspondência única via RPC existente. A redução real de `user_not_found` ainda precisa de ser confirmada nos logs após deployment; F-006 permanece aberto.
+- Login: remediação integrada em #764; sessão de browser sincronizada com tokens retornados em resposta `no-store`. CI/E2E verdes, mas falta smoke test live após deployment.
+- F-013: continua confirmado, sem correção live; migration SECURITY DEFINER ainda sem autorização específica.
+- F-002/F-003: continuam sem alteração live; revogações/grants e migration repair exigem aprovação específica.
+- F-009/F-010 continuam bloqueados por limitações do conector/permissões. Nenhum finding foi encerrado exclusivamente por merge.
