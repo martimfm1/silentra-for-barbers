@@ -194,3 +194,14 @@ The audit remains open; findings requiring database writes, permissions, secrets
 - The production alias `barbers.silentra.me` is READY on SHA `6d6e7e6717ec190f927eeac7ff342d258adbcc1c`. Main is 2 commits ahead; the only difference found is `scripts/qa/changelog.mjs`, so no runtime-code drift was identified in that comparison. PR #758 is not deployed.
 - Production log review found 16,025 HTTP 200 edge requests (p95 origin 267 ms), 1,927 HTTP 201 (p95 27 ms), 153 HTTP 404 (p95 470 ms), and 2 HTTP 500 (p95 63.7 ms) in the 24-hour window. The 404s are predominantly Supabase Auth admin user lookups returning user_not_found; 22 Auth /user requests returned 403 for deleted-user/stale-session identities. This remains a diagnostic lead, not proof of a customer-facing outage.
 - A confirmed account-deletion failure is documented as F-013 below. No production migration, SQL write, permission change, merge, or PR deployment was performed.
+
+
+## Addendum 2026-12-29 13:27 UTC — integração e remediações em curso
+- PR #758 foi integrado na `main` por squash no commit `842b8857adb30616041677c74bf0295e53aaba9f`. CI Essential e E2E autenticado em Supabase descartável passaram no HEAD exato. Inclui OTP local de 8 dígitos, correção de consentimento/redação Sentry e fix da asserção de changelog.
+- A integração não equivale a deploy live: a última deployment de produção observada continua no SHA `6d6e7e6717ec190f927eeac7ff342d258adbcc1c`; confirmar novo deployment e smoke test antes de marcar qualquer runtime finding como resolvido.
+- PR #760 (login/password session sync) e #761 (evitar Auth Admin lookups com IDs de perfis CRM órfãos) foram recriados a partir do novo HEAD e aguardam CI/E2E. Os PRs antigos #756 e #757 foram fechados como substituídos.
+- PR #762 substitui #754: mantém Dependabot, Dependency Review, SECURITY.md e auditoria de dependências, sem workflow CodeQL avançado duplicado porque o setup default do GitHub está ativo. Dependency Review passou; CI ainda em execução. PR #754 foi fechado como substituído.
+- PR #748 continua sem merge: inclui migrations de workspace Admin que exigem revisão específica e rollout controlado; não aplicar migrations/DDL na produção sem autorização explícita.
+- PR #759 continua sem merge: CI falhou no contrato QA de faturação manual; a branch também adiciona validação de preço anual Stripe. Não integrar até alinhar a implementação com o fluxo manual pretendido e passar CI.
+- F-013 (trigger na eliminação Auth), F-002 (privilégios pg_net) e F-003 (migration drift) continuam bloqueados por falta de autorização específica para DDL/grants/reconciliação de histórico em produção. F-009 continua bloqueado por limitações do conector para rotação do token; F-010 continua por verificar por falta de permissão de leitura da proteção da branch.
+- F-006 recebe remediação de código em PR #761, ainda não validada. Mantém-se aberto até CI/E2E e nova medição/correlação de logs.
