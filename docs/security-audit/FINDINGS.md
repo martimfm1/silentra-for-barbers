@@ -414,3 +414,10 @@ A produção reporta 442 entradas e a última versão `20261229003000`; a reconc
 - **F-008 (ambiguous provisioning):** Current main contains bounded profile/Auth lookup and explicit ambiguous responses. Fresh isolated E2E validation is pending in PR #756; do not close yet.
 - **F-009 (Sentry token storage):** Still open/blocked. The integration-owned Vercel env var is encrypted and flagged `readable-secret`; integration reports no secret-rotation capability and available Sentry connector has no auth-token creation action. No token was created and no environment value was changed. Requires manual token creation and Vercel replacement via supported UI/API.
 - **F-012 (production parity):** Current main deployment is READY and smoke checks return 200 on the custom domain. PR #756 is not merged, so its fixes are not in production. Keep open until PR validation, approved merge/deploy, and post-deploy checks.
+
+
+## Migration and CI reconciliation — 2026-12-29 12:20 UTC
+
+- **F-003 remains open and elevated:** exact HEAD main contains 430 migration SQL files; production Supabase history contains 442 rows. Only 263 match exact version+name. Another 165 have the same name but a different version, indicating substantial version drift/renumbering. Fourteen DB rows have names not found in current repo and two repo files have no exact DB name; two pairs appear to be naming variants, leaving 12 DB history entries without an identifiable current file. Five migration names are duplicated in DB history (including three rows named `billing_document_customer_snapshot`). Supabase history exposes version/name only, not SQL checksums. Do not repair or apply migrations until the full provenance and SQL content of the 12 untracked entries and version remaps are reconciled.
+- **PR #756 validation:** CI #8159 passed all essential jobs. E2E #3173 has passed disposable DB startup, all repository migrations, pgTAP and Playwright install; local app build and authenticated journeys remain in progress.
+- **F-010 remains open:** GitHub branch-protection endpoint returned 403 due to integration access; no administrative state change was attempted.
