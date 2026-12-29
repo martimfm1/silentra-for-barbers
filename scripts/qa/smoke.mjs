@@ -12,6 +12,7 @@ const routes = [
   '/software-gestao-barbearia',
   '/agenda-online-barbearia',
   '/api/health',
+  '/api/health/database',
   '/status',
   '/api/public/status',
   '/dashboard',
