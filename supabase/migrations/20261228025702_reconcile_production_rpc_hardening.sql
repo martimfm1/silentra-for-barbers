@@ -529,15 +529,48 @@ END;
 $function$;
 
 -- get_my_barbershop_id()
-CREATE OR REPLACE FUNCTION public.get_my_barbershop_id()
- RETURNS text
- LANGUAGE sql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
-  SELECT barbershop_id::text FROM public.users WHERE id = auth.uid();
-$function$;
+-- Preserve the return type already established by the preceding migration
+-- history. Production has text; clean local histories may still have uuid.
+DO $get_my_barbershop_id$
+DECLARE
+  v_return_type oid;
+BEGIN
+  SELECT p.prorettype
+    INTO v_return_type
+  FROM pg_catalog.pg_proc p
+  JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+  WHERE n.nspname = 'public'
+    AND p.proname = 'get_my_barbershop_id'
+    AND p.pronargs = 0;
 
+  IF v_return_type = 'uuid'::regtype THEN
+    EXECUTE $function$
+      CREATE OR REPLACE FUNCTION public.get_my_barbershop_id()
+      RETURNS uuid
+      LANGUAGE sql
+            STABLE
+SECURITY DEFINER
+      SET search_path TO ''
+      AS $body$
+        SELECT barbershop_id FROM public.users WHERE id = auth.uid();
+      $body$
+    $function$;
+  ELSIF v_return_type = 'text'::regtype THEN
+    EXECUTE $function$
+      CREATE OR REPLACE FUNCTION public.get_my_barbershop_id()
+      RETURNS text
+      LANGUAGE sql
+      SECURITY DEFINER
+      SET search_path TO ''
+      AS $body$
+        SELECT barbershop_id::text FROM public.users WHERE id = auth.uid();
+      $body$
+    $function$;
+  ELSE
+    RAISE EXCEPTION 'Unexpected get_my_barbershop_id return type: %', v_return_type::regtype;
+  END IF;
+END;
+$get_my_barbershop_id$;
 -- is_admin()
 CREATE OR REPLACE FUNCTION public.is_admin()
  RETURNS boolean
