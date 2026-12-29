@@ -267,3 +267,9 @@ No destructive or permission-changing database operation is part of this iterati
 2. F-003 requires a migration provenance recovery: identify the SQL source and origin commit/branch for 12 production migration-history entries absent from current main; reconcile 165 version/name remaps and five duplicated names. Obtain SQL checksums from source control or archived migration artifacts. No production migration repair/application until the drift is explained and separately authorized.
 3. F-010 requires an owner/admin read-only GitHub session or permission that can read branch protection/rulesets. Current connector receives 403; do not infer protections are absent.
 4. F-009 remains operationally blocked despite user authorization: current Vercel integration-owned environment variable cannot be converted or rotated through available integration APIs; Sentry connector cannot create auth tokens. Complete through supported Sentry/Vercel UI without exposing the token in chat.
+
+
+## Privilege follow-up — 2026-12-29 12:24 UTC
+
+- Do not change the 105 RLS/no-policy tables: anon/authenticated have no table privileges, so default deny is already effective.
+- F-002: verify live PostgREST exposed schemas through Supabase project configuration. If `net` is not exposed and no non-postgres consumers exist, prepare a narrowly scoped revoke of PUBLIC USAGE on `net` and PUBLIC EXECUTE on the HTTP functions, preserving the postgres-owned cron jobs. Do not execute until the exact statements and impact are reviewed and separately approved.
