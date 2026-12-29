@@ -414,7 +414,7 @@ export class BillingService {
     const intent = await getStripeClient().setupIntents.create({
       customer,
       usage: 'off_session',
-      payment_method_types: ['card'],
+      automatic_payment_methods: { enabled: true },
     });
     if (!intent.client_secret)
       throw new BillingError(
