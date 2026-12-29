@@ -366,3 +366,12 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - GitHub PR #754 foi fechado após remoção do workflow CodeQL avançado duplicado; PR #762 é a substituição sem esse workflow. Default CodeQL setup permanece ativo segundo a mensagem de erro do GitHub.
 - Vercel: deployment de produção mais recente observado continua READY no SHA `6d6e7e6717ec190f927eeac7ff342d258adbcc1c`; não foi observado deployment do merge #758 até à consulta.
 - Nenhuma migration, SQL de escrita, DDL, DML, RLS/policy/grant, secret ou dado live foi alterado.
+
+
+## Addendum 2026-12-29 13:32 UTC — evidência GitHub/Vercel adicional
+- GitHub PR #762: merge confirmado em `a7e1c0c22ba2ced187dd8ecd0d90089590f12706`; CI e Dependency Review concluídos com sucesso no head `7fedc4adefcfa205e51ab94e786bf2bf0dc15626`.
+- GitHub PR #764 head `37a0364fdbc51dfd9a970fe7f35443f7b7a71d47`: CI, E2E e Dependency Review em execução na última consulta.
+- GitHub PR #765 head `448c2ca0aa6aa132fe938c5d363f6b3553182b31`: Dependency Review concluído com sucesso; CI/E2E em execução na última consulta.
+- GitHub PR #760 e #761 foram fechados e substituídos devido a divergência com o novo HEAD da main. PR #754 foi fechado e substituído por #762. PRs #748/#759 estão em draft.
+- Vercel produção: nenhuma deployment nova observada para os commits #758/#762; SHA live observado continua `6d6e7e6717ec190f927eeac7ff342d258adbcc1c`.
+- Nenhuma alteração live a migrations, DDL, DML, RLS/policies/grants, secrets ou dados.
