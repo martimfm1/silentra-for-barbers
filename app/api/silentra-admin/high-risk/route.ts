@@ -135,11 +135,40 @@ async function GET__unobserved(request: Request) {
     if (accountEmailMatches.error) throw accountEmailMatches.error;
 
     const profileRows = (profiles ?? []) as CustomerProfile[];
+    // Never pass a CRM profile UUID to the Auth Admin API as a fallback:
+    // legacy/orphan profile IDs are not necessarily auth.users IDs and create
+    // noisy user_not_found errors. Resolve missing links only by a unique email.
+    const unresolvedProfileEmails = [
+      ...new Set(
+        profileRows
+          .filter((profile) => !profile.auth_user_id && profile.email)
+          .map((profile) => profile.email!.trim().toLowerCase())
+          .filter(Boolean),
+      ),
+    ].slice(0, 30);
+
+    const recoveredAuthIds = await Promise.all(
+      unresolvedProfileEmails.map(async (email) => {
+        const { data, error } = await admin.rpc(
+          'platform_admin_find_auth_user_by_email',
+          { p_email: email },
+        );
+        if (error) throw error;
+        const matches = Array.isArray(data) ? data : [];
+        if (matches.length !== 1) return null;
+        const authUserId = matches[0]?.user_id;
+        return typeof authUserId === 'string' && UUID_RE.test(authUserId)
+          ? authUserId
+          : null;
+      }),
+    );
+
     const candidateIds = [
       ...new Set([
         ...profileRows
-          .map((profile) => profile.auth_user_id || profile.id)
-          .filter((id) => UUID_RE.test(id)),
+          .map((profile) => profile.auth_user_id)
+          .filter((id): id is string => typeof id === 'string' && UUID_RE.test(id)),
+        ...recoveredAuthIds.filter((id): id is string => id !== null),
         ...(accountEmailMatches.data ?? [])
           .map((entry) => entry.auth_user_id)
           .filter(
