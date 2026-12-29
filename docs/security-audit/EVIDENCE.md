@@ -316,3 +316,17 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - Aviso anterior de tsParticles não impediu build anterior de completar READY; CI #8156 instalou dependências com sucesso. Logs de build atuais não foram recuperados, pelo que a ausência do warning no deployment atual não está provada.
 - Smoke HTTP não executado: resolução DNS do domínio falhou no ambiente desta sessão. A API de logs runtime devolveu zero logs para filtros da janela e deployment, o que não é evidência de ausência de erros.
 - Nenhuma alteração de produção, migration, SQL de escrita, secrets, grants/policies, permissões ou dados.
+
+
+## Evidence log — 2026-12-29T12:14:09.190Z
+
+- GitHub compare `main...security/remediate-open-findings-2026-12-29`: base/merge-base `1fe55b770c654aeb8fde150f1ada8dd2e3a8a356`; remediation head `44e2a4851a8156645f707b5d379e3f4d9af1df6c`; ahead 3, behind 0. Changed files: `supabase/config.toml`, `scripts/e2e/booking-tenant-isolation.mjs`, `lib/observability/sentry.ts`.
+- PR #756: open, draft, not merged. CI run #8159 and isolated E2E #3173 pending/in progress at evidence capture.
+- Production Vercel deployment `dpl_BVkvXk62eq2CFVECYZnBqTeTJyw7`: READY, custom domain alias `barbers.silentra.me`; HTTP GET / = 200; GET /api/maintenance-notice = 200 and `{"notice":null}`.
+- Sentry issue search: `is:unresolved`, period 7d, project `silentra-for-barbers`: zero issues.
+- Vercel runtime logs: `[PLATFORM_MAINTENANCE_LOOKUP_UNAVAILABLE] TIMEOUT` observed on production deployment; fallback path did not block homepage response.
+- Supabase edge log aggregate, 2026-12-29 11:40–12:10 UTC, path `/rest/v1/platform_maintenance_notice`: requests 124; non-2xx 0; p50 origin 29.5 ms; p95 139.5 ms; max 677 ms.
+- Supabase SQL read-only checks: project ACTIVE_HEALTHY; pg_net 0.20.4; anon/authenticated have schema USAGE and function EXECUTE on `net`; no matching database function source found for `net.http_post/get/delete`. Checked-in `supabase/config.toml` API schemas are `public`, `graphql_public` only.
+- Supabase advisors: no active `get_issues` findings; INFO advisories include 105 RLS-enabled/no-policy tables, 228 unindexed foreign keys, 218 unused indexes, and Auth absolute connection cap.
+- Vercel env metadata only (decrypt=false): `SENTRY_AUTH_TOKEN` id `hcrC4ClQmOFPsYpy`, integration configuration `icfg_Kou00mSOcTJdkAN8yB3qn7Ss`, type `encrypted`, security issue `readable-secret`; value not decrypted or printed. Integration metadata reports `secretRotation=false`.
+- No database writes, migrations, grants, RLS changes, secret rotations, merges, or deployments of PR #756 occurred.
