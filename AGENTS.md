@@ -1,5 +1,15 @@
 # Regras para agentes e contribuidores
 
+## Identidade de marca obrigatória
+
+- Antes de criar ou alterar qualquer interface, asset visual, conteúdo de marketing ou experiência de produto, lê `docs/BRAND_GUIDELINES.md`.
+- O guia de marca é a referência aprovada para a identidade visual e verbal da Silentra for Barbers.
+- Mantém o logótipo oficial existente. Não o redesenhes, substituas, reinterpretas ou geres com IA.
+- Utiliza exatamente a paleta oficial Silentra documentada no guia; não cries uma paleta independente para Barbers.
+- O texto dirigido aos utilizadores em português deve ser sempre PT-PT.
+- Preserva a consistência com os componentes, tokens e padrões já existentes no repositório.
+- Se o código atual divergir do guia, não alteres tokens globais ou assets fora do âmbito da tarefa; assinala a discrepância e propõe uma alteração separada quando necessário.
+
 ## Changelog público obrigatório
 
 - Trata o Changelog público como parte do processo normal de entrega de produto, não como documentação opcional.
