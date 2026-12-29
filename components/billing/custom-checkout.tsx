@@ -140,8 +140,8 @@ function CheckoutForm({ plan }: CheckoutFormProps) {
     if (promotionCode.trim().toUpperCase() === 'TRIALPRO') {
       setPromotionError(
         english
-          ? 'TRIALPRO is applied automatically as a 14-day trial for eligible new accounts.'
-          : 'O TRIALPRO é aplicado automaticamente como 14 dias de avaliação para novas contas elegíveis.',
+          ? 'TRIALPRO is automatic for eligible new accounts outside the NEW2027 campaign; the offers cannot be combined.'
+          : 'O TRIALPRO é automático para novas contas elegíveis fora da campanha NEW2027; as ofertas não acumulam.',
       );
       return;
     }
