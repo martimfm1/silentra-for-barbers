@@ -259,3 +259,11 @@ Não foram executadas migrations, SQL de escrita, DDL/DML, alterações de grant
 10. **F-012:** PR #756 must pass all checks, then receive explicit merge/deploy approval; post-deploy smoke and runtime verification are required.
 
 No destructive or permission-changing database operation is part of this iteration.
+
+
+## Follow-up — 2026-12-29 12:20 UTC
+
+1. PR #756 CI is green. Wait for E2E #3173 application build and authenticated onboarding/invite/booking/tenant isolation, MFA AAL1/AAL2 and Admin provisioning journeys. Do not merge before all pass.
+2. F-003 requires a migration provenance recovery: identify the SQL source and origin commit/branch for 12 production migration-history entries absent from current main; reconcile 165 version/name remaps and five duplicated names. Obtain SQL checksums from source control or archived migration artifacts. No production migration repair/application until the drift is explained and separately authorized.
+3. F-010 requires an owner/admin read-only GitHub session or permission that can read branch protection/rulesets. Current connector receives 403; do not infer protections are absent.
+4. F-009 remains operationally blocked despite user authorization: current Vercel integration-owned environment variable cannot be converted or rotated through available integration APIs; Sentry connector cannot create auth tokens. Complete through supported Sentry/Vercel UI without exposing the token in chat.
