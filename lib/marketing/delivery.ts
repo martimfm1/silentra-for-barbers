@@ -141,13 +141,12 @@ export async function applyProviderDeliveryEvent(input: {
   let recipient: {
     id: string;
     campaign_id: string;
-    barbershop_id: string;
   } | null = null;
 
   if (providerMessageId) {
     const { data } = await admin
       .from('marketing_campaign_recipients')
-      .select('id,campaign_id,barbershop_id')
+      .select('id,campaign_id')
       .eq('provider_message_id', providerMessageId)
       .limit(1)
       .maybeSingle();
@@ -158,7 +157,7 @@ export async function applyProviderDeliveryEvent(input: {
     const value = email ?? recipientValue;
     const { data } = await admin
       .from('marketing_campaign_recipients')
-      .select('id,campaign_id,barbershop_id,destination')
+      .select('id,campaign_id,destination')
       .eq('destination', value)
       .order('created_at', { ascending: false })
       .limit(1)
