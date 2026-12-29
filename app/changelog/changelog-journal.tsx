@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { ChangelogArticleContent } from './[slug]/article-content';
 import {
   ArrowDown,
   ArrowUpRight,
@@ -778,10 +779,14 @@ export function ChangelogJournal({
                           </summary>
 
                           <div className="mt-4 rounded-xl border border-white/[0.065] bg-[#202020] p-4 sm:p-5">
-                            <p className="whitespace-pre-line text-sm leading-7 text-zinc-300">
-                              {entryContent(entry, isEnglish) ||
-                                entryExcerpt(entry, isEnglish)}
-                            </p>
+                            <ChangelogArticleContent
+                              content={
+                                entryContent(entry, isEnglish) ||
+                                entryExcerpt(entry, isEnglish)
+                              }
+                              isEnglish={isEnglish}
+                              compact
+                            />
                             <Link
                               href={
                                 '/changelog/' + encodeURIComponent(entry.slug)
