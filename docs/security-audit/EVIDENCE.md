@@ -375,3 +375,11 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - GitHub PR #760 e #761 foram fechados e substituídos devido a divergência com o novo HEAD da main. PR #754 foi fechado e substituído por #762. PRs #748/#759 estão em draft.
 - Vercel produção: nenhuma deployment nova observada para os commits #758/#762; SHA live observado continua `6d6e7e6717ec190f927eeac7ff342d258adbcc1c`.
 - Nenhuma alteração live a migrations, DDL, DML, RLS/policies/grants, secrets ou dados.
+
+
+## Addendum 2026-12-29 13:45 UTC — evidência adicional
+- GitHub PR #764 merged: commit `50362d54e5cc3bdfdab24e411a0f0669f492968c`; head validado `37a0364fdbc51dfd9a970fe7f35443f7b7a71d47`; CI, E2E isolado e Dependency Review success.
+- GitHub PR #765 merged: commit `d6703650fa3c4d7ef0fdfe3d5dc1bc6787470f2e`; head validado `448c2ca0aa6aa132fe938c5d363f6b3553182b31`; CI, E2E isolado e Dependency Review success.
+- Vercel deployment `dpl_GHVVEQyphG8qTLQEzyH9wgGxNqgg` criada para main SHA `d6703650...`, target production, state BUILDING na última consulta. URL de deployment `silentra-for-barbers-cn3of36t3-silentra-for-barbers.vercel.app`.
+- Vercel deployment READY anterior ainda no SHA `6d6e7e6717ec190f927eeac7ff342d258adbcc1c`; ainda não foi verificado o alias de produção no novo SHA.
+- Nenhuma operação de escrita em Supabase live, grants, RLS/policies, migrations ou secrets.
