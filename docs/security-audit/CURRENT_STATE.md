@@ -322,3 +322,12 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - PR #762: hardening Dependabot/Dependency Review/SECURITY.md e remoção da exceção GHSA antiga; Dependency Review passou, CI em curso. O workflow CodeQL avançado duplicado foi removido porque GitHub default setup está ativo.
 - PRs #756, #757 e #754 fechados como versões substituídas. PR #748 permanece aberto, sem merge devido às migrations por rever. PR #759 permanece aberto, sem merge devido à falha de QA de faturação manual e à alteração Stripe anual.
 - Nenhum finding fica fechado por estes merges. F-006 aguarda validação do PR #761 e evidência runtime; F-013, F-002 e F-003 continuam sem autorização de alteração live; F-009 e F-010 permanecem bloqueados/por verificar.
+
+
+## Addendum 2026-12-29 13:32 UTC — main e validação pendente
+- `main` atual: `a7e1c0c22ba2ced187dd8ecd0d90089590f12706`, com PR #758 e #762 integrados.
+- PR #762: CI e Dependency Review concluídos com sucesso antes do merge; removeu a configuração CodeQL avançada que colidia com GitHub default setup.
+- PR #764 (login password/session) e #765 (Auth Admin stale lookup) foram criados a partir deste HEAD. CI/E2E/Dependency Review ainda em curso; não fazer merge antes de todos os checks relevantes passarem.
+- PR #760/#761 antigos foram fechados por divergência de base. PR #748/#759 foram convertidos para draft devido aos respetivos bloqueios.
+- Produção Vercel ainda não mostra deployment do novo SHA; deployment READY mais recente observado continua no SHA `6d6e7e6717ec190f927eeac7ff342d258adbcc1c`. O merge de código não equivale a publicação live.
+- Nenhum DDL, DML, migration, grant, policy, secret ou dado live foi alterado. F-013/F-002/F-003 mantêm-se bloqueados; F-006 aguarda validação; F-009/F-010 permanecem por resolver/verificar.
