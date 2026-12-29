@@ -214,3 +214,12 @@ The audit remains open; findings requiring database writes, permissions, secrets
 - PRs #754, #756 e #757 permanecem fechados como substituídos. PRs #758 e #762 estão merged.
 - Vercel continua sem deployment observado para os merges recentes; último deployment de produção observado permanece no SHA `6d6e7e6717ec190f927eeac7ff342d258adbcc1c`. Não declarar runtime em produção.
 - Nenhum finding foi fechado por estes merges. F-013, F-002 e F-003 continuam sem autorização para DDL/grants/reconciliação live; F-006 aguarda validação do PR #765 e nova evidência; F-009/F-010 continuam bloqueados.
+
+
+## Addendum 2026-12-29 13:45 UTC — PRs de login e Auth integrados
+- PR #764 (login/session sync) foi integrado por squash no commit `50362d54e5cc3bdfdab24e411a0f0669f492968c`. CI, E2E autenticado isolado e Dependency Review passaram no HEAD `37a0364fdbc51dfd9a970fe7f35443f7b7a71d47`.
+- PR #765 (evitar Auth Admin lookups com IDs CRM órfãos) foi integrado por squash no commit `d6703650fa3c4d7ef0fdfe3d5dc1bc6787470f2e`. CI, E2E autenticado isolado e Dependency Review passaram no HEAD `448c2ca0aa6aa132fe938c5d363f6b3553182b31`.
+- `main` atual: `d6703650fa3c4d7ef0fdfe3d5dc1bc6787470f2e`.
+- Foi iniciada manualmente uma deployment Vercel target production para o SHA da main: `dpl_GHVVEQyphG8qTLQEzyH9wgGxNqgg`, URL `silentra-for-barbers-cn3of36t3-silentra-for-barbers.vercel.app`. Estado observado: BUILDING. Não atribuir ainda o alias `barbers.silentra.me` nem declarar live até READY e smoke test.
+- Os quatro PRs #758/#762/#764/#765 estão merged. PR #748 e #759 permanecem draft e bloqueados pelos motivos anteriormente descritos.
+- Nenhuma migration, DDL, DML, RLS/policy/grant, secret ou dado da DB live foi alterado. Findings F-013, F-002 e F-003 continuam dependentes de autorização específica; F-006 aguarda confirmação runtime após publicação.
