@@ -161,10 +161,26 @@ begin
 
     if v_request.campaign_cycle = 1 then
       if v_request.request_type <> 'NEW'
+         or coalesce(v_subscription.plan::text, 'free') <> 'free'
          or coalesce(v_subscription.new_year_2027_campaign_id, '') <> ''
          or coalesce(v_subscription.stripe_customer_id::text, '') <> ''
          or coalesce(v_subscription.stripe_subscription_id::text, '') <> ''
          or v_subscription.payment_method = 'STRIPE'
+         or exists (
+           select 1
+           from public.subscriptions as prior_subscription
+           where (
+             prior_subscription.user_id = v_request.user_id
+             or prior_subscription.barbershop_id = v_request.barbershop_id
+           )
+             and (
+               prior_subscription.plan <> 'free'::public.subscription_plan
+               or prior_subscription.payment_method = 'STRIPE'
+               or prior_subscription.stripe_customer_id is not null
+               or prior_subscription.stripe_subscription_id is not null
+               or prior_subscription.new_year_2027_campaign_id is not null
+             )
+         )
          or exists (
            select 1
            from public.subscription_requests as previous_request
