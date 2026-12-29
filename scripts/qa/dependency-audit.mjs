@@ -46,14 +46,14 @@ if (
   process.exit(1);
 }
 
-const args = ['audit', '--prod', '--audit-level=high'];
+const args = ['audit', '--audit-level=low'];
 console.log(`Running pnpm ${args.join(' ')}`);
 
 try {
   execFileSync('pnpm', args, { stdio: 'inherit' });
 } catch {
   console.error(
-    'Dependency audit failed. Resolve high/critical production vulnerabilities before release.',
+    'Dependency audit failed. Resolve all reported dependency vulnerabilities, including development dependencies, before release.',
   );
   process.exit(1);
 }
