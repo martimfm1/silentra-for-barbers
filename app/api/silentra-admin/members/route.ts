@@ -42,14 +42,18 @@ async function GET__unobserved(request: Request) {
     if (usersResult.error) throw usersResult.error;
     if (professionalsResult.error) throw professionalsResult.error;
 
-    const professionalByUserId = new Map(
-      (professionalsResult.data ?? [])
-        .filter((professional) => typeof professional.user_id === 'string')
-        .map((professional) => [
-          professional.user_id as string,
-          { name: professional.name, active: professional.active },
-        ]),
-    );
+    const professionalByUserId = new Map<
+      string,
+      { name: string | null; active: boolean | null }
+    >();
+    for (const professional of professionalsResult.data ?? []) {
+      if (professional.user_id) {
+        professionalByUserId.set(professional.user_id, {
+          name: professional.name,
+          active: professional.active,
+        });
+      }
+    }
 
     const members = (usersResult.data ?? []).map((member) => {
       const professional = professionalByUserId.get(member.id);
