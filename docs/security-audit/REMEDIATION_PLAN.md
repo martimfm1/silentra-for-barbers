@@ -273,3 +273,12 @@ No destructive or permission-changing database operation is part of this iterati
 
 - Do not change the 105 RLS/no-policy tables: anon/authenticated have no table privileges, so default deny is already effective.
 - F-002: verify live PostgREST exposed schemas through Supabase project configuration. If `net` is not exposed and no non-postgres consumers exist, prepare a narrowly scoped revoke of PUBLIC USAGE on `net` and PUBLIC EXECUTE on the HTTP functions, preserving the postgres-owned cron jobs. Do not execute until the exact statements and impact are reviewed and separately approved.
+
+
+## Follow-up — 2026-12-29 12:50 UTC
+
+1. **PR #758:** acompanhar CI #8171 e E2E #3176 no novo head. Só depois de todos os jobs passarem fazer revisão final do diff e solicitar aprovação de merge/deploy. Não promover PR #756, que está stale.
+2. **F-013:** obter autorização específica para criar uma migration que converta `public.sync_barbershop_details_to_shops()` para SECURITY DEFINER com `search_path = ''` e nomes totalmente qualificados. Testar primeiro em DB descartável com Auth user ligado a `barbershops.created_by`; confirmar que a sincronização em `shops` funciona e que Auth delete termina sem conceder grants ao role Auth. Aplicar a produção apenas com autorização explícita de aplicação.
+3. **F-006:** investigar os 152 Auth Admin `user_not_found` lookups e a query de candidatos em `app/api/silentra-admin/high-risk/route.ts`; correlacionar com perfis sem identidade Auth sem expor PII. Continuar a recolher EXPLAIN/BUFFERS e métricas end-to-end antes de qualquer alteração de índices.
+4. **F-002/F-003/F-009/F-010:** manter bloqueios anteriores. Não revogar privilégios pg_net, reparar/aplicar migrations, alterar secrets ou branch protection sem as autorizações e capacidades descritas nos respetivos findings.
+5. **F-012:** produção está READY, mas PR #758 não está publicado. O delta atual main/produção é apenas um script de QA; confirmar deployment pós-merge e runtime smoke quando autorizado.
