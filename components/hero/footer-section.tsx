@@ -167,7 +167,9 @@ export async function FooterSection({ locale }: { locale?: 'pt' | 'en' } = {}) {
               {pt ? 'Privacidade' : 'Privacy'}
             </Link>
             <Link
-              href="/status"
+              href="https://status.silentra.me"
+              target="_blank"
+              rel="noopener noreferrer"
               className="transition-colors hover:text-zinc-300"
             >
               {pt ? 'Estado da plataforma' : 'Platform status'}
