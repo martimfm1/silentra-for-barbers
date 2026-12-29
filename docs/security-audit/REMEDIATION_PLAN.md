@@ -243,3 +243,19 @@ Não foram executadas migrations, SQL de escrita, DDL/DML, alterações de grant
 8. F-010: obter acesso read-only administrativo ao GitHub para validar branch protection completa; não alterar rulesets sem autorização.
 9. Completar Auth/MFA live settings, session revocation, Storage cross-tenant, webhooks/replay, cron/outbox e backups/PITR.
 10. Não declarar auditoria concluída enquanto houver findings abertos/bloqueados ou áreas críticas não verificadas.
+
+
+## Plan update — 2026-12-29T12:14:09.190Z
+
+1. **OTP E2E mismatch:** implemented in PR #756 by setting local Supabase email OTP length to 8 and asserting exactly 8 digits. Await CI #8159 and isolated E2E #3173; only then consider the finding validated.
+2. **Sentry trace consent warning:** implemented in PR #756 by opting into static trace lifecycle and adapting span redaction to static span JSON. Await TypeScript/build/tests, then confirm production runtime no longer emits the ignored-`beforeSendTransaction` warning and that transactions without analytics consent are dropped.
+3. **Maintenance lookup timeouts:** keep fallback intact. Correlate Vercel request IDs/timing with Supabase edge logs; the inspected Supabase endpoint has p95 origin latency 139.5 ms and no non-2xx, so investigate intermittent network/connection path before changing timeout/cache semantics.
+4. **F-002:** verify actual deployed Data API exposed schemas and identify any legitimate pg_net consumers. Only then propose least-privilege grant changes for explicit approval.
+5. **F-003:** obtain the complete migration file tree from current main and compare every applied version/name/checksum against Supabase's 442 rows. Do not infer parity from counts.
+6. **F-005:** identify high-impact production queries and obtain workload-specific EXPLAIN (ANALYZE, BUFFERS); do not bulk-create/drop indexes based on INFO advisories.
+7. **F-006:** continue Vercel/Sentry correlation and inspect longer time windows; zero unresolved Sentry issues in 7d is supporting evidence, not proof of no runtime errors.
+8. **F-009:** user authorized rotation. Remaining capability blocker: Sentry connector cannot create auth tokens, and the Vercel variable is integration-managed with secret rotation unsupported. Create a least-scope Sentry token in Sentry UI (`project:releases` + `org:read` for Sentry CLI source-map/release upload), replace the integration-owned value with a manually managed Sensitive env var through Vercel UI, then validate source-map upload and revoke the old token if revocable. Never paste the token into chat.
+9. **F-010:** obtain administrative read-only branch protection/ruleset evidence; do not change rules without explicit authorization.
+10. **F-012:** PR #756 must pass all checks, then receive explicit merge/deploy approval; post-deploy smoke and runtime verification are required.
+
+No destructive or permission-changing database operation is part of this iteration.
