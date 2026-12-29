@@ -444,3 +444,12 @@ A produção reporta 442 entradas e a última versão `20261229003000`; a reconc
 - Edge logs (últimas 24h): 16,025 respostas 200, p95 origin 267 ms; 1,927 respostas 201, p95 27 ms; 153 respostas 404, p95 470 ms; 2 respostas 500, p95 63.7 ms.
 - 152 respostas Auth Admin `user_not_found` ocorreram em lookups `/admin/users/:id`; 22 respostas `/user` foram 403 `user_not_found`, compatíveis com sessões de identidades apagadas. A base tem 53 perfis client sem ligação Auth e sem correspondência atual por ID, mas não foi feita correlação individual entre esses perfis e todos os eventos. Investigar o lookup em `app/api/silentra-admin/high-risk/route.ts` antes de classificar como erro funcional.
 - F-006 permanece aberto para workload/EXPLAIN e correlação de erros de aplicação. Não há evidência suficiente para concluir que os p95 do gateway representam latência end-to-end.
+
+
+## Addendum 2026-12-29 13:27 UTC — estado de findings
+- F-006: foi preparada uma correção code-only no PR #761 para não chamar Auth Admin com `profile.id` quando falta `auth_user_id`; só aceita `auth_user_id` explícito ou correspondência única pelo RPC já existente. CI/E2E pendentes. Não fechar F-006 antes de validar e medir a redução de `user_not_found`.
+- F-013: continua confirmado e sem correção live; migration SECURITY DEFINER ainda aguarda autorização explícita.
+- F-002 e F-003: continuam sem alteração live; revogações/grants e migration repair exigem aprovação específica.
+- F-009 e F-010: continuam bloqueados por capacidades/permissões das integrações.
+- PR #758 foi integrado em `842b885`; não fecha automaticamente findings runtime. Produção ainda não foi confirmada no novo SHA.
+- PR #760, #761 e #762 aguardam checks completos; PR #748 e #759 não devem ser integrados no estado atual.
