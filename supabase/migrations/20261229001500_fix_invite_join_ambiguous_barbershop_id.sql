@@ -7,7 +7,7 @@ create or replace function public.join_barbershop_with_invite(p_code text)
 returns table (barbershop_id uuid, role text)
 language plpgsql
 security definer
-set search_path = public, extensions
+set search_path = ''
 as $function$
 declare
   v_user uuid := auth.uid();
@@ -49,7 +49,7 @@ begin
     raise exception 'owner_cannot_join' using errcode = '42501';
   end if;
 
-  v_hash := encode(digest(v_input, 'sha256'), 'hex');
+  v_hash := encode(extensions.digest(v_input, 'sha256'), 'hex');
 
   select *
     into v_invite
