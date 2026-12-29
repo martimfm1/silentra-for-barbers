@@ -58,8 +58,8 @@ const faqs = [
     'O método disponível é indicado antes de confirmares. No modo manual, recebes as instruções ou o link de pagamento depois de o pedido ser analisado; quando a Stripe está ativa, o pagamento é concluído no checkout seguro.',
   ],
   [
-    'Como funciona a subscrição anual no modo manual?',
-    'O valor anual é pago antecipadamente. Após a confirmação do pagamento, o plano fica ativo durante 12 meses. Não há cobranças nem renovação automáticas; a renovação é tratada através de um novo pedido manual.',
+    'Quanto poupo ao escolher a subscrição anual?',
+    'No plano Pro, a subscrição anual custa 99 € em vez de 118,80 €: poupas 19,80 €, o equivalente a 2 meses grátis. O valor é pago antecipadamente e garante 12 meses de acesso. No modo manual, a renovação é tratada através de um novo pedido; na Stripe, a renovação é automática segundo as condições da subscrição.',
   ],
   [
     'O Enterprise inclui uma landing page e domínio?',
@@ -105,8 +105,8 @@ const englishFaqs = [
     'The available payment method is shown before you confirm. With manual billing, Silentra reviews your request and sends payment instructions or a link; when Stripe is enabled, payment is completed in secure checkout.',
   ],
   [
-    'How does annual billing work in manual mode?',
-    'The annual amount is paid upfront. After payment confirmation, the plan stays active for 12 months. There are no automatic charges or renewals; renewal is handled through a new manual request.',
+    'How much do I save with annual billing?',
+    'The Pro annual plan costs €99 instead of €118.80: you save €19.80, the equivalent of 2 months free. The amount is paid upfront and provides 12 months of access. Manual subscriptions are renewed through a new request; Stripe subscriptions renew automatically under the subscription terms.',
   ],
   [
     'Does Enterprise include a landing page and domain?',
