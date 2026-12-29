@@ -44,6 +44,7 @@ const renewalMigration = read(
 const subscribe = read('app/api/billing/subscribe/route.ts');
 const embedded = read('app/api/stripe/embedded-checkout/route.ts');
 const modeService = read('services/billing/payment-mode.service.ts');
+const stripeBillingService = read('services/billing/barbershop-stripe.service.ts');
 const manualService = read('services/billing/manual-payment.service.ts');
 const pricingCard = read('components/billing/PricingCard.tsx');
 const cron = read('app/api/cron/manual-subscriptions/route.ts');
@@ -65,6 +66,8 @@ const resend = read('lib/email/resend.ts');
 const manualPricing = read('lib/billing/manual-pricing.ts');
 const subscribeRoute = read('app/api/billing/subscribe/route.ts');
 const manualCheckoutRoute = read('app/api/billing/manual-checkout/route.ts');
+const manualCheckoutPage = read('app/checkout/manual/page.tsx');
+const stripeCheckoutIntent = read('app/api/stripe/checkout-intent/route.ts');
 const manualCheckoutUi = read('components/billing/manual-checkout.tsx');
 const pricingSection = read('components/hero/pricing-section.tsx');
 const billingSummary = read('app/api/stripe/billing-summary/route.ts');
@@ -167,8 +170,35 @@ const checks = [
     })(),
   ],
   [
+    'Enterprise always uses manual billing even when the global mode is Stripe',
+    subscribe.includes('plan === PLANS.ENTERPRISE') &&
+      subscribe.includes("existingPaymentMethod === 'STRIPE'") &&
+      subscribe.includes('coordenar o fim da subscrição Stripe') &&
+      manualCheckoutPage.includes("mode !== 'MANUAL' && intent.plan !== 'enterprise'") &&
+      manualCheckoutRoute.includes("mode !== 'MANUAL' && plan !== PLANS.ENTERPRISE"),
+  ],
+  [
+    'Stripe self-service checkout only accepts the Pro plan',
+    stripeCheckoutIntent.includes('if (value === PLANS.PRO) return value') &&
+      embedded.includes('if (intent.plan !== PLANS.PRO)'),
+  ],
+  [
     'Stripe checkout is server blocked in manual mode',
     embedded.includes('PAYMENT_MODE_STRIPE_DISABLED'),
+  ],
+  [
+    'Customer Portal requires an existing Stripe subscription and never creates a customer for manual billing',
+    (() => {
+      const start = stripeBillingService.indexOf('static async createCustomerPortal(');
+      const end = stripeBillingService.indexOf('static async cancelAtPeriodEnd(', start);
+      const method = start >= 0 && end > start
+        ? stripeBillingService.slice(start, end)
+        : '';
+      return method.includes("subscription.payment_method !== 'STRIPE'") &&
+        method.includes('subscription.stripe_subscription_id') &&
+        method.includes('subscription.stripe_customer_id') &&
+        !method.includes('getOrCreateCustomer');
+    })(),
   ],
   [
     'Manual active subscriptions are isolated from Stripe',

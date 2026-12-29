@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = (path) => readFileSync(path, 'utf8');
+
+const subscribe = read('app/api/billing/subscribe/route.ts');
+const paymentModeRoute = read('app/api/silentra-admin/payment-mode/route.ts');
+const stripeIntent = read('app/api/stripe/checkout-intent/route.ts');
+const embeddedCheckout = read('app/api/stripe/embedded-checkout/route.ts');
+const webhook = read('app/api/stripe/webhook/route.ts');
+const portal = read('services/billing/barbershop-stripe.service.ts');
+const prices = read('services/billing/stripe-price.service.ts');
+const stripeServer = read('lib/stripe/server.ts');
+const billingHub = read('components/billing/BillingHub.tsx');
+
+assert.match(paymentModeRoute, /requirePlatformAdmin\(\)/);
+assert.match(paymentModeRoute, /PaymentModeService\.setPaymentMode\(nextMode, user\.id\)/);
+assert.match(paymentModeRoute, /PAYMENT_MODE_CHANGED/);
+assert.match(subscribe, /PaymentModeService\.getPaymentMode\(\)/);
+assert.match(subscribe, /existingPaymentMethod/);
+assert.match(subscribe, /plan === PLANS\.ENTERPRISE/);
+assert.match(subscribe, /Existing subscriptions never migrate when the global mode changes/);
+assert.match(subscribe, /createCheckoutIntent\(/);
+
+assert.match(stripeIntent, /if \(value === PLANS\.PRO\) return value/);
+assert.match(stripeIntent, /StripePriceService\.resolveVerifiedPrice\(plan, interval\)/);
+assert.match(embeddedCheckout, /intent\.plan !== PLANS\.PRO/);
+assert.match(embeddedCheckout, /PaymentModeService\.getPaymentMode\(\)/);
+assert.match(embeddedCheckout, /checkout\.sessions\.create\(/);
+assert.match(embeddedCheckout, /mode: 'subscription'/);
+assert.match(embeddedCheckout, /idempotencyKey:/);
+assert.match(embeddedCheckout, /barbershop_id: tenant\.barbershopId/);
+
+assert.match(prices, /!price\.active/);
+assert.match(prices, /price\.type !== 'recurring'/);
+assert.match(prices, /price\.currency\.toLowerCase\(\) !== 'eur'/);
+assert.match(prices, /mappedPlan !== plan/);
+assert.match(prices, /price.unit_amount !== 990/);
+
+assert.match(stripeServer, /VERCEL_ENV/);
+assert.match(stripeServer, /vercelEnvironment === 'preview' && isLiveSecret/);
+assert.match(stripeServer, /vercelEnvironment === 'production' && isTestSecret/);
+assert.match(stripeServer, /publishableIsLive/);
+assert.match(stripeServer, /publishableIsTest/);
+
+assert.match(webhook, /constructEvent\(/);
+assert.match(webhook, /claim_stripe_webhook_event/);
+assert.match(webhook, /complete_stripe_webhook_event/);
+assert.match(webhook, /fail_stripe_webhook_event/);
+assert.match(webhook, /claimStatus === 'processing'[\s\S]*status: 409/);
+assert.match(webhook, /processCheckoutSessionAsyncPaymentFailed/);
+assert.match(webhook, /failure_reason: 'async_payment_failed'/);
+for (const checkoutPath of [
+  'app/api/stripe/embedded-checkout/route.ts',
+  'services/billing/barbershop-stripe.service.ts',
+  'services/billing/billing.service.ts',
+]) {
+  assert.doesNotMatch(readFileSync(checkoutPath, 'utf8'), /tax_id_collection/);
+}
+for (const event of [
+  'checkout.session.completed',
+  'checkout.session.async_payment_succeeded',
+  'checkout.session.async_payment_failed',
+  'customer.subscription.created',
+  'customer.subscription.updated',
+  'customer.subscription.deleted',
+  'invoice.paid',
+  'invoice.payment_failed',
+]) {
+  assert.ok(webhook.includes(event), `Missing Stripe webhook event: ${event}`);
+}
+
+const portalStart = portal.indexOf('static async createCustomerPortal(');
+const portalEnd = portal.indexOf('static async cancelAtPeriodEnd(', portalStart);
+assert.ok(portalStart >= 0 && portalEnd > portalStart);
+const portalMethod = portal.slice(portalStart, portalEnd);
+assert.match(portalMethod, /subscription\.payment_method !== 'STRIPE'/);
+assert.match(portalMethod, /subscription\.stripe_subscription_id/);
+assert.match(portalMethod, /subscription\.stripe_customer_id/);
+assert.doesNotMatch(portalMethod, /getOrCreateCustomer/);
+
+assert.match(billingHub, /subscription\?\.payment_method === 'STRIPE'/);
+assert.match(billingHub, /\/api\/stripe\/customer-portal/);
+
+console.log('[STRIPE_BILLING_QA] admin-controlled mode, Pro-only checkout, price validation, webhook idempotency and Stripe-only portal passed.');

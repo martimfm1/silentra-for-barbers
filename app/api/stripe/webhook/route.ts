@@ -226,6 +226,49 @@ function stripeObjectId(value: string | { id: string } | null | undefined) {
   return typeof value === 'string' ? value : (value?.id ?? null);
 }
 
+async function processCheckoutSessionAsyncPaymentFailed(
+  session: Stripe.Checkout.Session,
+  stripeEventId: string,
+  occurredAt: string,
+) {
+  if (!session.subscription) return;
+
+  const subscription =
+    typeof session.subscription === 'string'
+      ? await getStripeClient().subscriptions.retrieve(session.subscription)
+      : session.subscription;
+  if (subscription.metadata.enterprise_contract_id?.trim()) return;
+
+  const metadata = session.metadata ?? subscription.metadata ?? {};
+  const mapping = await hydrateBillingMappingFromMetadata(metadata);
+  if (!mapping) {
+    throw new BillingError(
+      'Failed Checkout session does not contain the barbershop billing mapping.',
+      'WEBHOOK_PROCESSING_FAILED',
+    );
+  }
+
+  // Stripe owns the final subscription status. Sync it before recording the
+  // failed asynchronous payment so access follows the provider's state.
+  await BarbershopStripeService.syncFromStripe(
+    mapping.barbershopId,
+    mapping.ownerUserId,
+    subscription,
+  );
+
+  await recordGrowthStripeEvent({
+    stripeEventId,
+    eventType: 'payment_failed',
+    subscription,
+    occurredAt,
+    payload: {
+      stripe_checkout_session_id: session.id,
+      payment_status: session.payment_status,
+      failure_reason: 'async_payment_failed',
+    },
+  });
+}
+
 async function processPaidSubscriptionInvoice(
   invoice: Stripe.Invoice,
   stripeEventId: string,
@@ -312,7 +355,13 @@ async function POST__unobserved(request: Request) {
     if (claimStatus === 'processed')
       return NextResponse.json({ received: true, duplicate: true });
     if (claimStatus === 'processing')
-      return NextResponse.json({ received: true, processing: true });
+      return NextResponse.json(
+        { error: 'Webhook event is already being processed; retry later.' },
+        {
+          status: 409,
+          headers: { 'Retry-After': '30', 'Cache-Control': 'no-store' },
+        },
+      );
     if (claimStatus !== 'claimed')
       return billingErrorResponse(
         new BillingError(
@@ -328,6 +377,12 @@ async function POST__unobserved(request: Request) {
       ) {
         await processCheckoutSessionCompleted(
           event.data.object as Stripe.Checkout.Session,
+        );
+      } else if (event.type === 'checkout.session.async_payment_failed') {
+        await processCheckoutSessionAsyncPaymentFailed(
+          event.data.object as Stripe.Checkout.Session,
+          event.id,
+          new Date(event.created * 1000).toISOString(),
         );
       } else if (event.type === 'invoice.paid') {
         await processPaidSubscriptionInvoice(

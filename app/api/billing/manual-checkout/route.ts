@@ -111,7 +111,8 @@ async function POST__unobserved(request: Request) {
     }
 
     const mode = await PaymentModeService.getPaymentMode();
-    if (mode !== 'MANUAL') {
+    // Enterprise contracts are always reviewed and activated manually.
+    if (mode !== 'MANUAL' && plan !== PLANS.ENTERPRISE) {
       return NextResponse.json(
         {
           error:

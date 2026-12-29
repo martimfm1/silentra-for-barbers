@@ -109,14 +109,36 @@ async function POST__unobserved(request: Request) {
     const existingPaymentMethod =
       existing.data?.payment_method === 'STRIPE' ? 'STRIPE' : 'MANUAL';
 
+    // A live Pro subscription cannot be converted into a manual Enterprise
+    // contract by replacing its row: the Stripe subscription must be handled
+    // explicitly first. Keep this transition on the assisted sales path.
+    if (
+      plan === PLANS.ENTERPRISE &&
+      hasActivePaid &&
+      existingPaymentMethod === 'STRIPE'
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            'Para passar do Pro para Enterprise, contacta a Silentra. Vamos coordenar o fim da subscrição Stripe e preparar a proposta Enterprise.',
+        },
+        { status: 409, headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
+
     // Existing subscriptions never migrate when the global mode changes.
     // A Stripe subscription therefore continues using the Stripe flow.
     const useExistingStripeFlow =
       hasActivePaid && existingPaymentMethod === 'STRIPE';
 
-    const useManualFlow = hasActivePaid
-      ? existingPaymentMethod === 'MANUAL'
-      : mode === 'MANUAL';
+    // Enterprise is quote-based and always handled by Silentra manually,
+    // regardless of the global payment mode. Existing paid subscriptions
+    // otherwise keep the payment method they were created with.
+    const useManualFlow =
+      plan === PLANS.ENTERPRISE ||
+      (hasActivePaid
+        ? existingPaymentMethod === 'MANUAL'
+        : mode === 'MANUAL');
 
     if (useManualFlow) {
       // Manual billing always goes through the dedicated customer-information
