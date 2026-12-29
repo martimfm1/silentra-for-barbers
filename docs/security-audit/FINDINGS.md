@@ -381,3 +381,24 @@ Mantém-se bloqueado à espera de autorização específica para alterar a visib
 
 ### F-003 — migrations
 A produção reporta 442 entradas e a última versão `20261229003000`; a reconciliação completa por nome e conteúdo/checksum continua pendente. Não editar histórico nem aplicar migrations de reparação.
+
+
+## Revalidação — 2026-12-29 11:55 UTC
+
+### F-012 — divergência main/produção
+- Main mudou para `1fe55b770c654aeb8fde150f1ada8dd2e3a8a356`, 60 commits depois do SHA usado no deployment manual anterior.
+- Vercel criou automaticamente `dpl_BVkvXk62eq2CFVECYZnBqTeTJyw7` para o SHA atual, target production, estado BUILDING. Sem alias `barbers.silentra.me` confirmado ainda. Estado ABERTO.
+
+### F-007 — resiliência da manutenção
+- Código atual em main: timeout AbortSignal 2,5 s, cache 3 s e retorno `unavailable` fail-open com log de código estável. `app/page.tsx` usa o estado sem exceção quando o lookup falha. Estado mantém-se EM CORREÇÃO até CI/E2E atuais e runtime pós-deploy.
+
+### F-008 — lookup ambíguo no provisionamento
+- Código atual em main limita lookup de profiles/Auth a 2; se houver mais de um, devolve estado ambíguo/409 e não escolhe perfil arbitrariamente. Estado mantém-se EM CORREÇÃO até CI/E2E atuais e testes sintéticos pós-deploy. Nenhum dado real foi alterado.
+
+### Warning tsParticles
+- `@tsparticles/engine@4.4.0` imprimiu `TypeError: w.detector is not a function` no log de instalação de deployment anterior. Esse deployment concluiu build e ficou READY; a instalação de dependências na CI #8156 concluiu success. Logs completos do deployment atual não estavam disponíveis; classificar como não bloqueante e não reproduzido na CI, não como correção confirmada. Não mexer em dependências sem reprodução.
+
+### Restantes
+- F-003: 442 migrations registadas em produção; versão máxima observada `20261229003000`; comparação integral de ficheiros/versões/conteúdo ainda não concluída.
+- F-009 continua BLOQUEADO À ESPERA DE AUTORIZAÇÃO específica para alteração write-only/rotação do token Sentry.
+- F-002/F-005/F-006/F-010 e áreas críticas por verificar permanecem abertos/investigação/não verificados conforme registo anterior.
