@@ -5,10 +5,10 @@ const required = [
   'STRIPE_SECRET_KEY',
   'STRIPE_WEBHOOK_SECRET',
   'NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY',
-  // Required to enable self-service Pro billing. Other Stripe prices are
-  // optional: Pro yearly can be enabled later, while Enterprise stays manual.
+  // Only monthly Pro is required to enable self-service billing.
+  // Yearly Pro is optional and Enterprise remains quote-based/manual.
   'STRIPE_PRICE_PRO_MONTHLY',
-  'BREVO_API_KEY',
+  'RESEND_API_KEY',
   'RATE_LIMIT_SECRET',
   'LOYALTY_REDEMPTION_SECRET',
 ];
