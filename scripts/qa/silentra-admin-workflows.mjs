@@ -9,6 +9,7 @@ const [
   communicationsConsole,
   changelogConsole,
   highRiskConsole,
+  highRiskRoute,
   customWebsitesAdmin,
   enterprisePricingConsole,
   provisioningAdmin,
@@ -49,6 +50,7 @@ const [
   readFile('app/_silentra-admin/communications-console.tsx', 'utf8'),
   readFile('app/_silentra-admin/changelog-console.tsx', 'utf8'),
   readFile('app/_silentra-admin/high-risk-console.tsx', 'utf8'),
+  readFile('app/api/silentra-admin/high-risk/route.ts', 'utf8'),
   readFile('app/silentra-admin/websites/custom-websites-admin.tsx', 'utf8'),
   readFile('app/silentra-admin/enterprise-pricing/console.tsx', 'utf8'),
   readFile('app/_silentra-admin/assisted-provisioning-admin.tsx', 'utf8'),
@@ -277,6 +279,10 @@ assert.match(migrationAuthLookup, /auth\.users/);
 assert.match(migrationAuthLookup, /SECURITY DEFINER/i);
 assert.match(migrationAuthLookup, /REVOKE ALL/i);
 assert.match(migrationAuthLookup, /GRANT EXECUTE/i);
+assert.match(highRiskRoute, /platform_admin_find_auth_user_by_email/);
+assert.match(highRiskRoute, /!profile\.auth_user_id && profile\.email/);
+assert.doesNotMatch(highRiskRoute, /profile\.auth_user_id \|\| profile\.id/);
+assert.match(highRiskRoute, /matches\.length !== 1/);
 assert.match(planAssignmentRoute, /set_barbershop_plan_catalog_assignment/);
 assert.match(planAssignmentRoute, /actor_id: user\.id/);
 assert.match(planAssignmentRoute, /actor_type: 'admin'/);
