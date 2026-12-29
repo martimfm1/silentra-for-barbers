@@ -194,3 +194,45 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - CI #7952: lint success, production build em curso.
 - E2E #2996: migrations + pgTAP success; credenciais do ambiente local exportadas; build aplicação em curso. A verificação do masking no log ainda pendente.
 - Vercel list_deployments não encontrou Preview deployment da branch. Nenhum deploy manual/produção.
+
+
+## Revalidação atual — 2026-12-29 10:50 UTC
+
+### GitHub / main / CI
+- HEAD de `main`: `28e7902353cb076d221abf81188e816bd08e6072` (commit de 2026-12-29 01:45 UTC).
+- CI run #8134: success. Job Essential CI: lint, production build, contratos design/acessibilidade, API/security, regressões e smoke — todos concluídos com success.
+- Isolated authenticated E2E #3149: success. Aplicou migrations na Supabase local descartável, executou pgTAP, build, jornadas sintéticas onboarding/invites/booking/tenant isolation, MFA TOTP AAL1/AAL2 e Silentra Admin; stack descartável parada com sucesso.
+- O commit atual de main contém a correção de masking de RATE_LIMIT_SECRET, timeout/fallback de manutenção, tratamento de lookup ambíguo no provisionamento e migration de RLS para booking público. Nenhum novo branch de código foi criado porque não houve implementação nesta execução.
+- Logs do job E2E inspecionados sem reproduzir valores: comando `::add-mask::` presente e nenhum valor hexadecimal de RATE_LIMIT_SECRET sem máscara detetado.
+
+### Produção — Vercel
+- O deployment que atualmente serve o alias `barbers.silentra.me` está READY, mas foi construído a partir de `main` SHA `fc6e60290024fc694e05e5988a19c3b0786f28f8` (commit “fix(auth): restore reliable hCaptcha rendering”, 2026-12-28 20:08 UTC).
+- HEAD de main é posterior e diferente: `28e7902353cb076d221abf81188e816bd08e6072`. Não foi encontrado deployment de produção para o HEAD atual na consulta de deployments mais recentes. A diferença está confirmada; a causa operacional (deploy ainda pendente, bloqueio ou decisão de release) não está determinada.
+- SENTRY_AUTH_TOKEN continua com tipo encrypted e sinalizador readable-secret, sem visibility=secret; RATE_LIMIT_SECRET e HCAPTCHA_SECRET_KEY permanecem sensitive/secret. Nenhum valor foi lido.
+- A consulta Vercel Security Review devolveu 404 para a listagem de vulnerabilidades; não é evidência de ausência de findings e fica NÃO VERIFICADO.
+
+### Produção — Supabase
+- Projeto ACTIVE_HEALTHY; PostgreSQL 17.12.0.002; região eu-west-1.
+- 175 tabelas em public; 175 com RLS, 0 sem RLS. Query read-only ao catálogo encontrou 0 tabelas com RLS sem policy e grants de tabela a anon/authenticated.
+- Supabase Security Advisor: 105 tabelas com RLS e sem policies (nível INFO). O catálogo confirmou ausência de grants de tabela de cliente nas tabelas sem policy, portanto o estado observado é default-deny, não uma exposição confirmada.
+- Migration history: 442 entradas; última versão `20261229003000` (`move_authenticated_security_definer_rpcs_to_private`). A versão `20261229000100` da correção de booking público também consta como aplicada.
+- Extensão pg_net 0.20.4 instalada em schema extensions; schema net mantém USAGE para anon e 12 funções com EXECUTE efetivo para anon. O schema net não está incluído em `[api].schemas` de `supabase/config.toml`; exposição pela Data API não demonstrada. F-002 continua em investigação.
+- A query de catálogo que conta funções SECURITY DEFINER public executáveis por anon/authenticated devolveu 0/0. A migration atual moveu implementações privilegiadas para private; este resultado reduz o risco anteriormente observado. Não substitui auditoria lógica individual de todas as RPCs privadas.
+- Supabase Performance Advisor: 228 foreign keys sem índice de cobertura (nível informativo). Sem alteração de índices.
+- Logs Supabase 24h disponíveis: 17 498 edge, 7 655 postgres, 1 642 auth, 324 pgbouncer, 270 workflow, 243 realtime, 135 postgrest, 109 storage e 79 auth audit. Uma contagem textual genérica de “error” não foi usada como métrica de erro, por não distinguir mensagens, severidade e contexto.
+
+### Estado atualizado dos findings
+- F-001 — RESOLVIDO; migration presente em produção e leitura anon de services passou (7 linhas). Limitação: locations sem registos; caminho positivo de localização elegível não exercitado.
+- F-002 — Informativa / EM INVESTIGAÇÃO.
+- F-003 — Alta / ABERTO; 442 migrations atuais, reconciliação completa por versão/conteúdo ainda não concluída.
+- F-004 — RESOLVIDO.
+- F-005 — Média / EM INVESTIGAÇÃO; 228 FKs sem índice.
+- F-006 — Média / NÃO REPRODUZIDO recentemente / evidência insuficiente; logs agregados não permitiram confirmar a causa.
+- F-007 — Média / EM CORREÇÃO; patch em main e CI/E2E success, mas deployment de produção observado não contém o HEAD atual.
+- F-008 — Média / EM CORREÇÃO; proteção contra perfis ambíguos em main e CI/E2E success, mas deployment de produção observado não contém o HEAD atual; dados duplicados não foram novamente consultados.
+- F-009 — Alta / BLOQUEADO À ESPERA DE AUTORIZAÇÃO.
+- F-010 — Informativa / NÃO VERIFICADO.
+- F-011 — RESOLVIDO; masking presente no workflow e log E2E inspecionado sem valor não mascarado.
+- F-012 — Média / ABERTO; deployment de produção está atrás do HEAD atual de main.
+
+**Estado global: INCOMPLETA.** Não foram executados deploys, merges, migrations, DDL/DML, alterações de grants/policies, configuração, secrets ou permissões.
