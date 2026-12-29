@@ -505,13 +505,24 @@ async function main() {
       admin.from('barbershop_plan_assignments').select('plan,plan_catalog_id').eq('barbershop_id', ownerBarbershopId).single(),
       admin.from('services').select('id,name,price,duration').eq('barbershop_id', ownerBarbershopId).eq('name', 'Serviço E2E Admin').single(),
       admin.from('barbershops').select('weekly_schedule').eq('id', ownerBarbershopId).single(),
-      admin.from('professionals').select('id,name,active').eq('barbershop_id', ownerBarbershopId).limit(1).single(),
+      admin
+        .from('professionals')
+        .select('id,name,active,weekly_schedule,buffer_minutes,accepts_multiple_services')
+        .eq('barbershop_id', ownerBarbershopId)
+        .limit(1)
+        .single(),
     ]);
     assert.ifError(ownerProfile.error);
     assert.ifError(assignment.error);
     assert.ifError(firstService.error);
     assert.ifError(savedSchedule.error);
     assert.ifError(firstProfessional.error);
+    const { data: firstProfessionalServices, error: firstProfessionalServicesError } = await admin
+      .from('professional_service_assignments')
+      .select('service_id')
+      .eq('barbershop_id', ownerBarbershopId)
+      .eq('professional_id', firstProfessional.data.id);
+    assert.ifError(firstProfessionalServicesError);
     assert.deepEqual(savedSchedule.data.weekly_schedule, weeklySchedule);
     report('Provisioning atomically persisted the weekly opening hours before access handoff.');
 
@@ -543,7 +554,7 @@ async function main() {
       bufferMinutes: firstProfessional.data.buffer_minutes ?? null,
       acceptsMultipleServices:
         firstProfessional.data.accepts_multiple_services !== false,
-      serviceIds: firstProfessional.data.service_ids ?? [],
+      serviceIds: (firstProfessionalServices ?? []).map((item) => item.service_id),
       reason: 'Automated E2E platform admin update',
     };
     const deactivateProfessional = assertStatus(
