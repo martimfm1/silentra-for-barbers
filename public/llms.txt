@@ -14,7 +14,7 @@ Use the public website as the canonical source for current product capabilities,
 - [Online appointments](https://barbers.silentra.me/marcacoes-online-barbearia): How the booking page connects customer appointment requests with the barbershop dashboard.
 - [Plans and pricing](https://barbers.silentra.me/plans): Current Free, Pro and Enterprise plan details, eligibility, limits and commercial terms.
 - [Public barbershop directory](https://barbers.silentra.me/barbershops): Discover barbershops that have chosen to publish a public directory profile.
-- [Service status](https://barbers.silentra.me/status): Public availability information for the platform's monitored services.
+- [Service status](https://status.silentra.me): Public availability information for the platform's monitored services.
 - [Full AI-readable product guide](https://barbers.silentra.me/llms-full.txt): A more detailed summary of public product capabilities, booking flows and data boundaries.
 
 ## Public profiles and websites
