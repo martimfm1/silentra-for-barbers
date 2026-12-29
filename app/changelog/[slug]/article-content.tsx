@@ -1,11 +1,11 @@
+import { Fragment, type ReactNode } from 'react';
+
 type ContentBlock =
   | { type: 'heading'; text: string }
   | { type: 'paragraph'; text: string }
   | { type: 'list'; items: string[] }
   | { type: 'quote'; text: string }
   | { type: 'callout'; label: string; text: string };
-
-import { Fragment, type ReactNode } from 'react';
 
 const CALLOUT_LABELS: Record<string, string> = {
   nota: 'Nota',
@@ -125,7 +125,7 @@ function parseContent(content: string): ContentBlock[] {
 }
 
 function renderInlineMarkdown(value: string): ReactNode {
-  const tokens = value.split(/(\\*\\*[^*]+\\*\\*|(?<!\\*)\\*[^*]+\\*|\x60[^\x60]+\x60)/g);
+  const tokens = value.split(/(\*\*[^*]+\*\*|\*(?!\*)[^*]+\*|\x60[^\x60]+\x60)/g);
 
   return tokens.map((token, index) => {
     if (token.startsWith('**') && token.endsWith('**')) {
@@ -156,15 +156,15 @@ export function ChangelogArticleContent({
   const hasHeadings = blocks.some((block) => block.type === 'heading');
 
   return (
-    <div className="mx-auto mt-10 w-full max-w-[42rem]">
-      <div className="mb-6 flex items-center gap-3">
+    <div className={compact ? "w-full max-w-none" : "mx-auto mt-10 w-full max-w-[42rem]"}>
+      {!compact ? <div className="mb-6 flex items-center gap-3">
         <span aria-hidden="true" className="h-px w-8 bg-emerald-300/55" />
         <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-200/75">
           {isEnglish ? 'The details' : 'Os detalhes'}
         </p>
-      </div>
+      </div> : null}
 
-      <div className="space-y-6 text-[15px] leading-[1.9] text-zinc-300 sm:text-base">
+      <div className={compact ? "space-y-4 text-sm leading-7 text-zinc-300" : "space-y-6 text-[15px] leading-[1.9] text-zinc-300 sm:text-base"}>
         {!hasHeadings ? (
           <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
             {isEnglish ? 'What changed?' : 'O que mudou?'}
@@ -186,7 +186,7 @@ export function ChangelogArticleContent({
           if (block.type === 'paragraph') {
             return (
               <p key={index} className="whitespace-pre-line">
-                {block.text}
+                {renderInlineMarkdown(block.text)}
               </p>
             );
           }
