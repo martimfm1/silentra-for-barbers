@@ -229,3 +229,17 @@ Não foram executadas migrations, SQL de escrita, DDL/DML, alterações de grant
 5. F-009: obter autorização específica para alterar `SENTRY_AUTH_TOKEN` para Secret write-only e coordenar rotação de menor privilégio; validar source maps e rollback.
 6. F-002/F-005/F-006/F-010 e áreas críticas por verificar continuam pendentes de evidência ou acesso read-only adequado.
 7. Não declarar auditoria concluída enquanto existirem findings abertos/bloqueados ou áreas críticas não verificadas.
+
+
+## Plano de trabalho — atualização 2026-12-29 11:55 UTC
+
+1. Aguardar CI #8156, E2E #3170 e deployment `dpl_BVkvXk62eq2CFVECYZnBqTeTJyw7` do SHA `1fe55b...`. Se falhar, corrigir numa branch nova a partir do HEAD main vigente e repetir os testes.
+2. Quando READY, confirmar alias `barbers.silentra.me` e executar smoke/runtime com acesso HTTP válido; só então atualizar F-012 e validar F-007/F-008 em ambiente aplicável.
+3. Warning `@tsparticles/engine@4.4.0`: não alterar dependências; a instalação CI passou e o build anterior concluiu READY. Se voltar a aparecer, obter log integral e reproduzir com a mesma versão de pnpm/node antes de mudar a dependência.
+4. F-003: obter árvore/lista completa dos ficheiros `supabase/migrations` do HEAD atual e comparar os 442 registos de produção por versão, nome e conteúdo. Não reescrever histórico nem aplicar reparações.
+5. F-009: permanece bloqueado; requer autorização específica para alterar `SENTRY_AUTH_TOKEN` para Secret write-only e coordenar rotação no Sentry/Vercel. Não extrair valor.
+6. F-002: validar schemas Data API e consumidores reais de pg_net; não alterar grants sem prova e autorização específica.
+7. F-005/F-006: recolher workload, EXPLAIN/BUFFERS, métricas e traces atuais; não criar/remover índices sem evidência.
+8. F-010: obter acesso read-only administrativo ao GitHub para validar branch protection completa; não alterar rulesets sem autorização.
+9. Completar Auth/MFA live settings, session revocation, Storage cross-tenant, webhooks/replay, cron/outbox e backups/PITR.
+10. Não declarar auditoria concluída enquanto houver findings abertos/bloqueados ou áreas críticas não verificadas.
