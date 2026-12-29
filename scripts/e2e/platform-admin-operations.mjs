@@ -538,10 +538,19 @@ async function main() {
       .eq('barbershop_id', ownerBarbershopId);
     assert.ifError(activateProAssignmentError);
 
+    const professionalUpdateDefaults = {
+      weeklySchedule: firstProfessional.data.weekly_schedule ?? null,
+      bufferMinutes: firstProfessional.data.buffer_minutes ?? null,
+      acceptsMultipleServices:
+        firstProfessional.data.accepts_multiple_services !== false,
+      serviceIds: firstProfessional.data.service_ids ?? [],
+      reason: 'Automated E2E platform admin update',
+    };
     const deactivateProfessional = assertStatus(
       await adminRequest('PATCH', '/api/silentra-admin/professionals', {
         barbershopId: ownerBarbershopId,
         professionalId: firstProfessional.data.id,
+        ...professionalUpdateDefaults,
         name: 'Profissional E2E ' + runId,
         active: false,
       }),
@@ -553,6 +562,7 @@ async function main() {
       await adminRequest('PATCH', '/api/silentra-admin/professionals', {
         barbershopId: ownerBarbershopId,
         professionalId: firstProfessional.data.id,
+        ...professionalUpdateDefaults,
         name: 'Profissional E2E ' + runId,
         active: true,
       }),
@@ -564,7 +574,9 @@ async function main() {
       await adminRequest('PATCH', '/api/silentra-admin/professionals', {
         barbershopId: ownerBarbershopId,
         professionalId: firstProfessional.data.id,
+        ...professionalUpdateDefaults,
         name: 'Profissional E2E Renomeado ' + runId,
+        active: true,
       }),
       200,
       'Rename a professional from the platform admin',
