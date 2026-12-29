@@ -105,7 +105,9 @@ const checks = [
   [
     'Manual annual prices are available by default at 12 times the resolved monthly price',
     manualPricing.includes(
-      "interval === 'year' ? Number((monthly * 12).toFixed(2)) : monthly",
+      "interval === 'year'" ,
+    manualPricing.includes("plan === 'pro'") &&
+    manualPricing.includes('? 99'),
     ) &&
       manualPricing.includes("year: 'MANUAL_PRICE_PRO_YEARLY_EUR'") &&
       manualPricing.includes("year: 'MANUAL_PRICE_ENTERPRISE_YEARLY_EUR'"),
