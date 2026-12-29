@@ -69,12 +69,14 @@ async function PATCH__unobserved(
       );
     }
 
-    const { error: barbershopError } = await supabase
+    const { data: updatedBarbershop, error: barbershopError } = await supabase
       .from('barbershops')
       .update({ address })
-      .eq('id', barbershopId);
+      .eq('id', barbershopId)
+      .select('id')
+      .maybeSingle();
 
-    if (barbershopError) {
+    if (barbershopError || !updatedBarbershop) {
       console.error('[BARBERSHOP_LOCATION_ADDRESS_UPDATE]', barbershopError);
       return NextResponse.json(
         { error: 'Não foi possível atualizar a morada.' },
@@ -82,12 +84,14 @@ async function PATCH__unobserved(
       );
     }
 
-    const { error: shopError } = await supabase
+    const { data: updatedShop, error: shopError } = await supabase
       .from('shops')
       .update({ lat: body.latitude, lng: body.longitude })
-      .eq('barbershop_id', barbershopId);
+      .eq('barbershop_id', barbershopId)
+      .select('id')
+      .maybeSingle();
 
-    if (shopError) {
+    if (shopError || !updatedShop) {
       console.error('[BARBERSHOP_LOCATION_COORDINATES_UPDATE]', shopError);
       return NextResponse.json(
         {

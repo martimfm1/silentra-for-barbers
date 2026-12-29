@@ -31,6 +31,10 @@ const [
   crmManagementPage,
   crmInsightsMigration,
   e2eScript,
+  barbershopLocationApi,
+  barbershopAvatarApi,
+  barbershopQrApi,
+  supportAdminApi,
 ] = await Promise.all([
   read('app/dashboard/clientes/page.tsx'),
   read('app/dashboard/_components/cards/ClientsListCard.tsx'),
@@ -66,6 +70,10 @@ const [
   read('app/dashboard/crm/page.tsx'),
   read('supabase/migrations/20261206214902_crm_client_visit_preferences.sql'),
   read('scripts/e2e/booking-tenant-isolation.mjs'),
+  read('app/api/barbershops/[barbershopId]/location/route.ts'),
+  read('app/api/barbershops/avatar/route.ts'),
+  read('app/api/barbershops/qr-code/route.ts'),
+  read('app/api/silentra-admin/support/route.ts'),
 ]);
 
 // The standard clients page provides server-side search and pagination.
@@ -261,9 +269,23 @@ assert.match(e2eScript, /CRM visit insights tenant isolation/);
 assert.match(e2eScript, /returnStatus, 'insufficient_data'/);
 assert.match(e2eScript, /medianIntervalDays, null/);
 
-// Client editing persists style notes and retains the tenant-scoped profile data.
+// Client editing must verify the persisted row and use an authorized tenant-scoped API.
 assert.match(clientsService, /style_notes\?: string/);
 assert.match(clientsHook, /style_notes: editingClient\.style_notes/);
+assert.match(clientDetailApi, /async function PATCH__unobserved/);
+assert.match(clientDetailApi, /requireModuleContext\('clients', 'clients\.manage', req\)/);
+assert.match(clientDetailApi, /if \(!updatedClient\)/);
+assert.match(clientsService, /method: 'PATCH'/);
+assert.match(clientsService, /O servidor não confirmou a atualização do cliente/);
+assert.match(clientsHook, /if \(!data\?\.id\)/);
+assert.match(clientsHook, /if \(!data\?\.length\)/);
+assert.match(clientsService, /\.select\('id'\)[\s\S]*?\.maybeSingle\(\)/);
+assert.match(barbershopLocationApi, /\.select\('id'\)[\s\S]*?\.maybeSingle\(\)/);
+assert.match(barbershopAvatarApi, /if \(error \|\| !updatedBarbershop\)/);
+assert.match(barbershopQrApi, /!updatedShop/);
+assert.match(barbershopQrApi, /!updatedBarbershop/);
+assert.match(supportAdminApi, /if \(!updatedConversation\)/);
+assert.match(bookingDrawer, /setEmail\(\(current\) => profile\.email\?\.trim\(\) \|\| current\)/);
 
 // Legacy note rows remain tenant-scoped for retention/export; the active CRM has no notes UI or write endpoint.
 assert.match(migration, /create table if not exists public\.client_notes/i);

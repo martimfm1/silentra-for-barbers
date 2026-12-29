@@ -97,8 +97,37 @@ export const clientsService = {
   },
 
   async updateClient(id: string, clientData: UpdateClientPayload) {
-    const supabase = createClient();
-    return await supabase.from('users').update(clientData).eq('id', id);
+    const response = await fetch(
+      `/api/crm/clients/${encodeURIComponent(id)}`,
+      {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(clientData),
+      },
+    );
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      return {
+        data: null,
+        error: new Error(
+          typeof result?.error === 'string'
+            ? result.error
+            : 'Não foi possível guardar as alterações do cliente.',
+        ),
+      };
+    }
+    if (!result?.client?.id) {
+      return {
+        data: null,
+        error: new Error('O servidor não confirmou a atualização do cliente.'),
+      };
+    }
+    return { data: result.client, error: null };
   },
 
   async deleteClient(id: string) {
@@ -119,7 +148,20 @@ export const clientsService = {
         ),
       };
     }
-    return await supabase.from('users').delete().eq('id', id);
+    const { data, error } = await supabase
+      .from('users')
+      .delete()
+      .eq('id', id)
+      .select('id')
+      .maybeSingle();
+    if (error) return { data: null, error };
+    if (!data) {
+      return {
+        data: null,
+        error: new Error('Cliente não encontrado ou sem permissões para o remover.'),
+      };
+    }
+    return { data, error: null };
   },
 
   async getClientNotes(barbershopId: string, clientId: string) {

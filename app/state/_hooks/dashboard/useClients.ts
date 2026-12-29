@@ -47,8 +47,11 @@ export function useClients(
         barbershop_id: barbershopId,
         role: 'client',
       };
-      const { error } = await clientsService.createClient(payload);
+      const { data, error } = await clientsService.createClient(payload);
       if (error) throw error;
+      if (!data?.length) {
+        throw new Error('O servidor não confirmou a criação do cliente.');
+      }
       captureProductEvent('client_created');
       haptic('success');
       toast.success('Cliente adicionado com sucesso!');
@@ -70,7 +73,7 @@ export function useClients(
     if (!editingClient) return;
     setLoading(true);
     try {
-      const { error } = await clientsService.updateClient(editingClient.id, {
+      const { data, error } = await clientsService.updateClient(editingClient.id, {
         name_complete: editingClient.name_complete.trim(),
         num_phone: editingClient.num_phone.trim(),
         email: editingClient.email?.trim() || '',
@@ -78,6 +81,9 @@ export function useClients(
         style_notes: editingClient.style_notes?.trim() || '',
       });
       if (error) throw error;
+      if (!data?.id) {
+        throw new Error('O servidor não confirmou a atualização do cliente.');
+      }
       haptic('success');
       toast.success('Cliente editado com sucesso!');
       setEditingClient(null);

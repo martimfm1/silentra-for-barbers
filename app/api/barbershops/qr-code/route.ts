@@ -161,20 +161,31 @@ async function PATCH__unobserved(request: Request) {
         return jsonError('Nao foi possivel preservar o URL antigo.', 500);
     }
 
-    const [{ error: shopUpdateError }, { error: textUpdateError }] =
-      await Promise.all([
-        tenant.admin
-          .from('shops')
-          .update({ slug, custom_slug: slug })
-          .eq('id', currentShop.id)
-          .eq('barbershop_id', tenant.barbershopId),
-        tenant.admin
-          .from('barbershops')
-          .update({ qr_code_text: text || null })
-          .eq('id', tenant.barbershopId),
-      ]);
+    const [
+      { data: updatedShop, error: shopUpdateError },
+      { data: updatedBarbershop, error: textUpdateError },
+    ] = await Promise.all([
+      tenant.admin
+        .from('shops')
+        .update({ slug, custom_slug: slug })
+        .eq('id', currentShop.id)
+        .eq('barbershop_id', tenant.barbershopId)
+        .select('id')
+        .maybeSingle(),
+      tenant.admin
+        .from('barbershops')
+        .update({ qr_code_text: text || null })
+        .eq('id', tenant.barbershopId)
+        .select('id')
+        .maybeSingle(),
+    ]);
 
-    if (shopUpdateError || textUpdateError) {
+    if (
+      shopUpdateError ||
+      textUpdateError ||
+      !updatedShop ||
+      !updatedBarbershop
+    ) {
       console.error('[BARBERSHOP_QR_CODE_SAVE]', {
         shop: shopUpdateError?.code ?? null,
         text: textUpdateError?.code ?? null,

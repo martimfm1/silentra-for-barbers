@@ -1420,7 +1420,7 @@ export function BookingDrawerCanonical({
         birthDate?: string;
       };
       setName((current) => current.trim() || profile.name?.trim() || '');
-      setEmail((current) => current.trim() || profile.email?.trim() || '');
+      setEmail((current) => profile.email?.trim() || current);
       setPhone((current) => current.trim() || profile.phone?.trim() || '');
       setBirthDate(
         (current) =>

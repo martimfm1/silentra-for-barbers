@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/client';
+import { clientsService, type UpdateClientPayload } from '@/app/dashboard/_services/clients.service';
 import { insertRecord, listRecords, updateRecord } from '@/lib/db';
 import type { Appointment, Client } from '@/types';
 
@@ -494,8 +495,8 @@ export const appointmentService = {
     });
   },
 
-  async updateClient(id: string, updates: Partial<Client>) {
-    return updateRecord<Client>(supabase, 'users', id, updates);
+  async updateClient(id: string, updates: UpdateClientPayload) {
+    return clientsService.updateClient(id, updates);
   },
 
   async addClientFromCompletedAppointment(
