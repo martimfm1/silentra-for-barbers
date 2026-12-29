@@ -754,10 +754,11 @@ export function MyBookingsPage({
                       onChange={setCode}
                       autoFocus
                       ariaLabel={copy('codeField')}
+                      length={8}
                     />
                   </label>
                   <button
-                    disabled={loading || code.length !== 6}
+                    disabled={loading || code.length !== 8}
                     className="min-h-12 w-full rounded-xl bg-emerald-300 px-5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/40 disabled:opacity-50"
                   >
                     {loading ? copy('confirming') : copy('confirmEmail')}
