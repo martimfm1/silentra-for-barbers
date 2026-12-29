@@ -54,7 +54,7 @@ jobs:
       HCAPTCHA_SECRET_KEY: 0x0000000000000000000000000000000000000000
     steps:
       - name: Checkout
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -65,7 +65,7 @@ jobs:
           run_install: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@66f83c8206e0997178c8fd7bf1da9efccf5dd388 # pinned actions/setup-node commit
+        uses: actions/setup-node@ebcb37d84df9ac7f6d8499870d7b519060d3c7f1 # pinned actions/setup-node commit
         with:
           node-version: 24
           cache: pnpm
