@@ -715,14 +715,14 @@ async function main() {
     const beforeRevokeDetails = assertStatus(
       await adminRequest(
         'GET',
-        '/api/silentra-admin/shop?barbershopId=' + encodeURIComponent(ownerBarbershopId),
+        '/api/silentra-admin/members?barbershopId=' + encodeURIComponent(ownerBarbershopId),
       ),
       200,
       'Load existing organization members before access revocation',
     );
     assert.ok(
       beforeRevokeDetails.members?.some((member) => member.id === staffUserId),
-      'Existing staff must be listed in organization details.',
+      'Existing staff must be listed without exposing personal account details.',
     );
     report('Admin can inspect current team members and roles on an existing organization.');
 
