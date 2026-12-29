@@ -305,3 +305,12 @@ No destructive or permission-changing database operation is part of this iterati
 6. **F-009:** rotação manual do token via UI Sentry/Vercel; nunca expor o valor do secret.
 7. **F-010:** verificar branch rules/protection através de owner/admin com acesso suficiente; não inferir ausência de proteção a partir do 403.
 8. **Deploy:** confirmar deployment Vercel do HEAD `a7e1c0c` e smoke test live antes de encerrar findings de runtime.
+
+
+## Addendum 2026-12-29 13:45 UTC — plano pós-merge
+1. Acompanhar deployment `dpl_GHVVEQyphG8qTLQEzyH9wgGxNqgg` até READY; validar health/login/MFA e fluxos Admin em preview/production antes de considerar F-006 ou o login resolvidos em runtime.
+2. Após publicação, comparar logs Auth `user_not_found` com baseline e validar que o high-risk search não faz lookups com IDs órfãos.
+3. PR #748 mantém-se draft até revisão integral das migrations e autorização explícita de rollout DDL.
+4. PR #759 mantém-se draft: a promoção anual com Stripe não está alinhada com o fluxo de pagamentos manuais pretendido.
+5. F-013/F-002/F-003 permanecem bloqueados até autorização específica para migration/DDL/grants/reconciliação de histórico na DB live.
+6. F-009: rotação manual do token via UI Sentry/Vercel. F-010: confirmar branch protection com owner/admin que tenha acesso suficiente.
