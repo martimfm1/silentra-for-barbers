@@ -205,3 +205,12 @@ The audit remains open; findings requiring database writes, permissions, secrets
 - PR #759 continua sem merge: CI falhou no contrato QA de faturação manual; a branch também adiciona validação de preço anual Stripe. Não integrar até alinhar a implementação com o fluxo manual pretendido e passar CI.
 - F-013 (trigger na eliminação Auth), F-002 (privilégios pg_net) e F-003 (migration drift) continuam bloqueados por falta de autorização específica para DDL/grants/reconciliação de histórico em produção. F-009 continua bloqueado por limitações do conector para rotação do token; F-010 continua por verificar por falta de permissão de leitura da proteção da branch.
 - F-006 recebe remediação de código em PR #761, ainda não validada. Mantém-se aberto até CI/E2E e nova medição/correlação de logs.
+
+
+## Addendum 2026-12-29 13:32 UTC — segundo merge e PRs rebasados
+- PR #762 foi integrado na `main` por squash no commit `a7e1c0c22ba2ced187dd8ecd0d90089590f12706`. Dependency Review e CI passaram. Inclui Dependabot, Dependency Review, SECURITY.md, remoção da exceção GHSA antiga e QA de auditoria sem allowlist de advisories ignorados. O workflow CodeQL avançado duplicado foi removido; o setup default do GitHub está ativo.
+- PRs #760/#761 foram fechados porque ficaram divergidos após #762. Foram recriados a partir do novo HEAD como PR #764 (login/session sync) e #765 (Auth lookups órfãos). Ambos aguardam CI/E2E e Dependency Review.
+- PR #748 e #759 foram convertidos para draft: #748 contém migrations ainda sem revisão/autorizações para rollout; #759 falhou QA de faturação manual e ainda contém alterações à validação de preço Stripe anual.
+- PRs #754, #756 e #757 permanecem fechados como substituídos. PRs #758 e #762 estão merged.
+- Vercel continua sem deployment observado para os merges recentes; último deployment de produção observado permanece no SHA `6d6e7e6717ec190f927eeac7ff342d258adbcc1c`. Não declarar runtime em produção.
+- Nenhum finding foi fechado por estes merges. F-013, F-002 e F-003 continuam sem autorização para DDL/grants/reconciliação live; F-006 aguarda validação do PR #765 e nova evidência; F-009/F-010 continuam bloqueados.
