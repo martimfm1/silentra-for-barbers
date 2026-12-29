@@ -5,6 +5,8 @@ type ContentBlock =
   | { type: 'quote'; text: string }
   | { type: 'callout'; label: string; text: string };
 
+import { Fragment, type ReactNode } from 'react';
+
 const CALLOUT_LABELS: Record<string, string> = {
   nota: 'Nota',
   importante: 'Importante',
@@ -122,12 +124,31 @@ function parseContent(content: string): ContentBlock[] {
   return blocks;
 }
 
+function renderInlineMarkdown(value: string): ReactNode {
+  const tokens = value.split(/(\\*\\*[^*]+\\*\\*|(?<!\\*)\\*[^*]+\\*|\x60[^\x60]+\x60)/g);
+
+  return tokens.map((token, index) => {
+    if (token.startsWith('**') && token.endsWith('**')) {
+      return <strong key={index} className="font-semibold text-zinc-100">{token.slice(2, -2)}</strong>;
+    }
+    if (token.startsWith('*') && token.endsWith('*')) {
+      return <em key={index}>{token.slice(1, -1)}</em>;
+    }
+    if (token.startsWith('`') && token.endsWith('`')) {
+      return <code key={index} className="rounded-md border border-white/10 bg-white/[0.06] px-1.5 py-0.5 font-mono text-[0.9em] text-emerald-200">{token.slice(1, -1)}</code>;
+    }
+    return <Fragment key={index}>{token}</Fragment>;
+  });
+}
+
 export function ChangelogArticleContent({
   content,
   isEnglish,
+  compact = false,
 }: {
   content: string;
   isEnglish: boolean;
+  compact?: boolean;
 }) {
   const blocks = parseContent(content);
   if (!blocks.length) return null;
@@ -155,7 +176,7 @@ export function ChangelogArticleContent({
             return (
               <h2
                 key={index}
-                className="pt-4 text-xl font-semibold leading-snug tracking-tight text-white sm:pt-6 sm:text-2xl"
+                className={compact ? "pt-2 text-base font-semibold leading-snug tracking-tight text-white" : "pt-4 text-xl font-semibold leading-snug tracking-tight text-white sm:pt-6 sm:text-2xl"}
               >
                 {block.text}
               </h2>
@@ -179,7 +200,7 @@ export function ChangelogArticleContent({
                       aria-hidden="true"
                       className="mt-[0.82em] size-1.5 shrink-0 rounded-full bg-emerald-300/75"
                     />
-                    <span>{item}</span>
+                    <span>{renderInlineMarkdown(item)}</span>
                   </li>
                 ))}
               </ul>
