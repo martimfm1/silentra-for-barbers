@@ -194,6 +194,12 @@ type ShopDetails = {
     effective: 'free' | 'pro' | 'enterprise';
     source: string;
   };
+  members: Array<{
+    id: string;
+    role: string;
+    display_name: string;
+    active: boolean | null;
+  }>;
 };
 
 const navGroups: NavGroup[] = [
@@ -406,6 +412,8 @@ export default function SilentraAdminCommandCenter({
   const [selectedShop, setSelectedShop] = useState<Shop | null>(null);
   const [details, setDetails] = useState<ShopDetails | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [memberToRemoveId, setMemberToRemoveId] = useState<string | null>(null);
+  const [removingMemberId, setRemovingMemberId] = useState<string | null>(null);
   const [reason, setReason] = useState('');
   const [savingAction, setSavingAction] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -571,26 +579,42 @@ export default function SilentraAdminCommandCenter({
     setPlanReason('');
     setPlanExpiry('');
     setSelectedPlanOfferId('');
+    setMemberToRemoveId(null);
     setFeedback(null);
     try {
-      const response = await fetch(
-        '/api/silentra-admin/shop?barbershopId=' + encodeURIComponent(shop.id),
-        { cache: 'no-store' },
-      );
+      const [response, membersResponse] = await Promise.all([
+        fetch(
+          '/api/silentra-admin/shop?barbershopId=' + encodeURIComponent(shop.id),
+          { cache: 'no-store' },
+        ),
+        fetch(
+          '/api/silentra-admin/members?barbershopId=' + encodeURIComponent(shop.id),
+          { cache: 'no-store' },
+        ),
+      ]);
       const payload = (await response.json()) as {
         shop?: ShopDetails['shop'];
         professionals?: ShopDetails['professionals'];
         plan?: ShopDetails['plan'];
         error?: string;
       };
+      const membersPayload = (await membersResponse.json()) as {
+        members?: ShopDetails['members'];
+        error?: string;
+      };
       if (!response.ok || !payload.shop || !payload.plan)
         throw new Error(
           payload.error || 'Não foi possível abrir a organização.',
+        );
+      if (!membersResponse.ok || !membersPayload.members)
+        throw new Error(
+          membersPayload.error || 'Não foi possível carregar os acessos da organização.',
         );
       setDetails({
         shop: payload.shop,
         professionals: payload.professionals ?? [],
         plan: payload.plan,
+        members: membersPayload.members,
       });
     } catch (openError) {
       setFeedback(
@@ -602,6 +626,50 @@ export default function SilentraAdminCommandCenter({
       setDetailLoading(false);
     }
   }, []);
+
+  const removeMemberAccess = useCallback(
+    async (memberId: string) => {
+      if (!selectedShop) return;
+      setRemovingMemberId(memberId);
+      setFeedback(null);
+      try {
+        const response = await fetch('/api/silentra-admin/members', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            barbershopId: selectedShop.id,
+            userId: memberId,
+          }),
+        });
+        const payload = (await response.json()) as {
+          ok?: boolean;
+          error?: string;
+        };
+        if (!response.ok || !payload.ok)
+          throw new Error(payload.error || 'Não foi possível revogar o acesso.');
+        setDetails((current) =>
+          current
+            ? {
+                ...current,
+                members: current.members.filter((member) => member.id !== memberId),
+              }
+            : current,
+        );
+        setMemberToRemoveId(null);
+        setFeedback('Acesso revogado e registado na auditoria.');
+        await load(search);
+      } catch (removeError) {
+        setFeedback(
+          removeError instanceof Error
+            ? removeError.message
+            : 'Erro ao revogar o acesso.',
+        );
+      } finally {
+        setRemovingMemberId(null);
+      }
+    },
+    [load, search, selectedShop],
+  );
 
   const assignPlan = useCallback(async () => {
     if (!selectedShop || !selectedPlanOfferId) {
@@ -1954,6 +2022,84 @@ export default function SilentraAdminCommandCenter({
                   ) : (
                     <p className="mt-3 text-xs text-zinc-400">
                       Ainda não existem profissionais nesta barbearia.
+                    </p>
+                  )}
+                </section>
+
+                <section className="mt-4 rounded-2xl border border-white/[0.06] bg-[#101010] p-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <h3 className="text-xs font-semibold text-zinc-200">Acessos à organização</h3>
+                      <p className="mt-1 text-[10px] leading-5 text-zinc-400">
+                        Mostra apenas identificador interno, papel e nome público do profissional. Emails, telefones e dados pessoais das contas não são apresentados.
+                      </p>
+                    </div>
+                    <span className="rounded-full border border-white/10 px-2 py-1 text-[10px] text-zinc-300">
+                      {details.members.length}
+                    </span>
+                  </div>
+                  {details.members.length ? (
+                    <div className="mt-3 divide-y divide-white/[0.06]">
+                      {details.members.map((member) => {
+                        const roleLabel =
+                          member.role === 'owner' ? 'Proprietário' :
+                          member.role === 'admin' ? 'Administrador' :
+                          member.role === 'manager' ? 'Gestor' :
+                          member.role === 'professional' || member.role === 'barber' ? 'Profissional' :
+                          member.role === 'reception' || member.role === 'receptionist' ? 'Receção' :
+                          member.role === 'staff' ? 'Equipa' : member.role;
+                        return (
+                          <div key={member.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                            <div className="min-w-0">
+                              <p className="truncate text-xs font-medium text-zinc-200">
+                                {member.display_name || 'Membro'}
+                              </p>
+                              <p className="mt-1 text-[10px] text-zinc-400">
+                                {roleLabel}
+                                <span className="mx-1.5">·</span>
+                                {member.active === false ? 'Perfil inativo' : 'Acesso ativo'}
+                              </p>
+                            </div>
+                            {member.role === 'owner' ? (
+                              <span className="shrink-0 rounded-lg border border-white/10 px-2.5 py-1.5 text-[10px] text-zinc-400">
+                                Acesso protegido
+                              </span>
+                            ) : memberToRemoveId === member.id ? (
+                              <div className="flex shrink-0 items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => setMemberToRemoveId(null)}
+                                  disabled={removingMemberId === member.id}
+                                  className="rounded-lg border border-white/10 px-2.5 py-1.5 text-[10px] text-zinc-300 disabled:opacity-40"
+                                >
+                                  Cancelar
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => void removeMemberAccess(member.id)}
+                                  disabled={Boolean(removingMemberId)}
+                                  className="rounded-lg border border-rose-300/20 bg-rose-300/[0.08] px-2.5 py-1.5 text-[10px] font-semibold text-rose-200 disabled:opacity-40"
+                                >
+                                  {removingMemberId === member.id ? 'A revogar…' : 'Confirmar'}
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setMemberToRemoveId(member.id)}
+                                disabled={Boolean(removingMemberId)}
+                                className="shrink-0 rounded-lg border border-white/10 px-2.5 py-1.5 text-[10px] font-semibold text-zinc-300 hover:border-rose-300/25 hover:text-rose-200 disabled:opacity-40"
+                              >
+                                Revogar acesso
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="mt-3 text-xs text-zinc-400">
+                      Não existem membros com acesso a esta organização.
                     </p>
                   )}
                 </section>
