@@ -191,6 +191,13 @@ async function POST__unobserved(request: Request) {
       );
     }
 
+    if (intent.plan !== PLANS.PRO) {
+      throw new BillingError(
+        'O Stripe Checkout está disponível apenas para o plano Pro.',
+        'INVALID_PRICE',
+      );
+    }
+
     const tenant = await BarbershopStripeService.getTenantContext(user.id);
     if (intent.barbershopId !== tenant.barbershopId) {
       throw new BillingError(
