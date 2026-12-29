@@ -362,3 +362,22 @@ O patch `ffcd57c626eacec6cf5edc6985ccbbfe85f88012` usa `::add-mask::` antes de e
 - 105 tabelas RLS sem policies identificadas pelo advisor, mas 0 com grants de tabela a anon/authenticated na query de catálogo. Não é exposição confirmada.
 - Zero funções SECURITY DEFINER em public com EXECUTE para anon ou authenticated na query atual.
 - Schema net: 12 funções com EXECUTE para anon e USAGE, mas não consta dos schemas expostos em config; risco de caminho remoto não demonstrado.
+
+
+## Atualização — 2026-12-29 11:10 UTC
+
+### F-012 — divergência main/produção
+- Severidade: Média; estado mantém-se ABERTO até validação pós-deploy; confiança alta.
+- Main confirmado: `28e7902353cb076d221abf81188e816bd08e6072`.
+- Deployment anterior: `fc6e60290024fc694e05e5988a19c3b0786f28f8`.
+- Compare GitHub: main 5 commits ahead, 0 behind.
+- Foi iniciado deployment Vercel de produção para o SHA atual: `dpl_FrGD28BjC3P2Tnw9UTL9b6ByZCwP`; estado BUILDING na última consulta. Não considerar resolvido antes de READY, confirmação de `barbers.silentra.me` no deployment e smoke/runtime.
+
+### F-007/F-008 — estado de código
+As correções estão presentes no HEAD atual de main e CI/E2E #8134/#3149 passaram conforme evidência da execução anterior. Ainda não são consideradas validadas em produção; dependem do deployment iniciado e de testes runtime pós-release.
+
+### F-009 — secret Sentry
+Mantém-se bloqueado à espera de autorização específica para alterar a visibilidade de `SENTRY_AUTH_TOKEN` e coordenar eventual rotação. A instrução geral para corrigir e publicar não foi usada para alterar/rodar uma credencial sem confirmação do âmbito exato.
+
+### F-003 — migrations
+A produção reporta 442 entradas e a última versão `20261229003000`; a reconciliação completa por nome e conteúdo/checksum continua pendente. Não editar histórico nem aplicar migrations de reparação.
