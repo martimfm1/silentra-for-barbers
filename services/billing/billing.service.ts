@@ -114,70 +114,87 @@ export class BillingService {
 
   static async isEligibleForProTrial(userId: string): Promise<boolean> {
     const database = createAdminClient();
-    const { data, error } = await database
-      .from('subscriptions')
-      .select('id')
-      .eq('user_id', userId)
-      .limit(1);
+    const [
+      subscriptions,
+      manualRequests,
+      billingAccount,
+      legacyCustomer,
+      profile,
+    ] = await Promise.all([
+      database.from('subscriptions').select('id').eq('user_id', userId).limit(1),
+      database
+        .from('subscription_requests')
+        .select('id')
+        .eq('user_id', userId)
+        .limit(1),
+      database
+        .from('barbershop_billing_accounts')
+        .select('barbershop_id')
+        .eq('billing_owner_user_id', userId)
+        .limit(1),
+      database
+        .from('customers')
+        .select('user_id')
+        .eq('user_id', userId)
+        .limit(1),
+      database
+        .from('users')
+        .select('barbershop_id')
+        .eq('id', userId)
+        .maybeSingle(),
+    ]);
 
-    if (error)
+    const results = [
+      subscriptions,
+      manualRequests,
+      billingAccount,
+      legacyCustomer,
+      profile,
+    ];
+    if (results.some((result) => result.error)) {
       throw new BillingError(
         'Could not verify trial eligibility.',
         'DB_READ_FAILED',
-        { userId },
       );
+    }
 
-    const { data: manualRequests, error: manualRequestsError } = await database
-      .from('subscription_requests')
-      .select('id')
-      .eq('user_id', userId)
-      .limit(1);
+    if (
+      subscriptions.data?.length ||
+      manualRequests.data?.length ||
+      billingAccount.data?.length ||
+      legacyCustomer.data?.length
+    ) {
+      return false;
+    }
 
-    if (manualRequestsError)
-      throw new BillingError(
-        'Could not verify manual billing history for trial eligibility.',
-        'DB_READ_FAILED',
-        { userId },
-      );
+    const barbershopId = profile.data?.barbershop_id;
+    if (barbershopId) {
+      const [shopSubscriptions, planAssignments] = await Promise.all([
+        database
+          .from('subscriptions')
+          .select('id')
+          .eq('barbershop_id', barbershopId)
+          .limit(1),
+        database
+          .from('barbershop_plan_assignments')
+          .select('barbershop_id')
+          .eq('barbershop_id', barbershopId)
+          .limit(1),
+      ]);
 
-    // Local subscriptions and manual requests are permanent history signals.
-    // Stripe records are checked as an independent second source.
-    // Clearing or desynchronizing local rows can never restore the new-member offer.
-    const { data: account, error: accountError } = await database
-      .from('barbershop_billing_accounts')
-      .select('stripe_customer_id')
-      .eq('billing_owner_user_id', userId)
-      .maybeSingle();
+      if (shopSubscriptions.error || planAssignments.error) {
+        throw new BillingError(
+          'Could not verify barbershop trial eligibility.',
+          'DB_READ_FAILED',
+        );
+      }
 
-    if (accountError)
-      throw new BillingError(
-        'Could not verify Stripe billing history.',
-        'DB_READ_FAILED',
-        { userId },
-      );
+      if (shopSubscriptions.data?.length || planAssignments.data?.length) {
+        return false;
+      }
+    }
 
-    if (!account?.stripe_customer_id)
-      return data.length === 0 && manualRequests.length === 0;
-
-    const stripe = getStripeClient();
-    const [subscriptions, invoices] = await Promise.all([
-      stripe.subscriptions.list({
-        customer: account.stripe_customer_id,
-        status: 'all',
-        limit: 1,
-      }),
-      stripe.invoices.list({
-        customer: account.stripe_customer_id,
-        limit: 1,
-      }),
-    ]);
-
-    return (
-      data.length === 0 &&
-      manualRequests.length === 0 &&
-      subscriptions.data.length === 0 &&
-      invoices.data.length === 0
-    );
+    return true;
   }
 
   private static async resolvePromotionCodeId(
@@ -271,6 +288,7 @@ export class BillingService {
         address: 'auto',
       },
       phone_number_collection: { enabled: true },
+      tax_id_collection: { enabled: true },
     });
     if (!session.url)
       throw new BillingError(
