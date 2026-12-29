@@ -35,6 +35,11 @@ const supabaseServer = read('lib/supabase/server.ts');
 assert.match(loginRoute, /EMAIL_NOT_CONFIRMED/);
 assert.match(loginRoute, /INVALID_CREDENTIALS/);
 assert.match(loginRoute, /barbershopId: profile\.barbershop_id/);
+assert.match(loginRoute, /!authData\.session/);
+assert.match(loginRoute, /session: \{[\s\S]*access_token: authData\.session\.access_token[\s\S]*refresh_token: authData\.session\.refresh_token/);
+assert.match(handlers, /supabase\.auth\.setSession\(/);
+assert.match(handlers, /result\.session\.access_token/);
+assert.match(handlers, /result\.session\.refresh_token/);
 assert.match(
   loginRoute,
   /Keep unknown accounts and incorrect passwords indistinguishable/,
