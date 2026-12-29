@@ -287,3 +287,12 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 
 ### Secret blocker
 - `SENTRY_AUTH_TOKEN` Vercel env record remains integration-managed, encrypted, and flagged `readable-secret`. The Vercel integration has `secretRotation=false`; Sentry connector has no token creation tool. User authorized rotation, but available APIs cannot create the required credential or convert this integration-owned variable to Sensitive. No secret mutation was performed.
+
+
+## Follow-up — 2026-12-29 12:20 UTC
+
+- PR #756 CI #8159: **success**, every essential step passed.
+- E2E #3173: disposable Supabase startup, all repo migrations, pgTAP waitlist/tenant/DST checks, local-only credential export and Playwright install passed. App build is currently running; synthetic authenticated journeys remain pending.
+- Migration inventory at main SHA `1fe55b770c654aeb8fde150f1ada8dd2e3a8a356`: repo 430 SQL migration files; Supabase history 442 rows; exact version+name 263; same name/different version 165; DB names without exact file name 14; repo names without exact DB name 2. Two likely name-variant pairs leave 12 DB history rows without identifiable current repo files. Five migration names are duplicated in DB history. No checksums are exposed by the history API.
+- GitHub branch protection endpoint: 403 Resource not accessible by integration. F-010 cannot be confirmed through current connector permissions.
+- No production DB mutation, migration repair, merge or deployment of PR #756.
