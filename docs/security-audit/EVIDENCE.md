@@ -301,3 +301,18 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - Vercel: deployment `dpl_FrGD28BjC3P2Tnw9UTL9b6ByZCwP`, target production, GitHub `main`, SHA `28e7902353cb076d221abf81188e816bd08e6072`. Estado BUILDING na última observação; domínio customizado ainda não confirmado no novo deployment.
 - Logs iniciais de build: clone concluído, dependências instaladas com pnpm 12.29.0, lockfile passou supply-chain policies. O script de instalação `@tsparticles/engine@4.4.0` imprimiu `TypeError: w.detector is not a function`; o processo de instalação terminou e a pipeline avançou para `tsc --noEmit`. Resultado final do build ainda não disponível.
 - Não foram consultados valores de variáveis de ambiente, tokens, credenciais ou dados pessoais. Não foi feita qualquer alteração em Supabase, secrets, código ou permissões.
+
+
+## Evidência — 2026-12-29 11:55 UTC
+
+- Baseline lida novamente nos cinco ficheiros da branch documental antes de qualquer ação.
+- GitHub `fetch_commit(main)` confirmou `1fe55b770c654aeb8fde150f1ada8dd2e3a8a356`, mensagem merge PR #726. Compare com SHA `28e7902...`: ahead_by 60, behind_by 0.
+- Criada branch `security/remediate-open-findings-2026-12-29` diretamente do SHA `1fe55b...`.
+- Workflow CI run #8156: install dependencies success, lint success, production build in_progress na última observação. Isolated E2E #3170: disposable Supabase a iniciar, etapas seguintes pendentes.
+- Vercel deployment de produção `dpl_BVkvXk62eq2CFVECYZnBqTeTJyw7`, SHA `1fe55b...`, estado BUILDING; alias customizado ainda não atribuído.
+- Deployment anterior `dpl_FrGD28BjC3P2Tnw9UTL9b6ByZCwP` READY com alias `barbers.silentra.me`, mas SHA `28e7902...`, não o HEAD atual.
+- Verificação de código atual: `lib/internal/platform-maintenance.ts` contém AbortSignal.timeout(2500), cache 3000ms, fallback unavailable e log sem headers/URL/secrets. `app/page.tsx` verifica `maintenance.active` e o fallback não lança exceção. Provisioning GET/POST consulta até 2 profiles e 2 Auth matches; casos ambíguos devolvem status ambíguo/409 sem seleção arbitrária.
+- Supabase list_migrations read-only: 442 entradas; última `20261229003000_move_authenticated_security_definer_rpcs_to_private`.
+- Aviso anterior de tsParticles não impediu build anterior de completar READY; CI #8156 instalou dependências com sucesso. Logs de build atuais não foram recuperados, pelo que a ausência do warning no deployment atual não está provada.
+- Smoke HTTP não executado: resolução DNS do domínio falhou no ambiente desta sessão. A API de logs runtime devolveu zero logs para filtros da janela e deployment, o que não é evidência de ausência de erros.
+- Nenhuma alteração de produção, migration, SQL de escrita, secrets, grants/policies, permissões ou dados.
