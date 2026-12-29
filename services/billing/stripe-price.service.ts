@@ -71,16 +71,17 @@ export class StripePriceService {
       );
     }
 
-    // The currently sellable self-service offer is Pro at exactly €9.90/month.
-    // Fail closed if a dashboard/configuration change points this environment
-    // at a different amount; discounts remain separate Stripe promotion codes.
+    // Pro pricing is fixed for self-service: €9.90/month or €99/year.
+    // Fail closed when Stripe's configured recurring price drifts from the
+    // public offer; annual billing therefore includes the two-month discount.
     if (
       plan === PLANS.PRO &&
-      interval === 'month' &&
-      price.unit_amount !== 990
+      price.unit_amount !== (interval === 'year' ? 9900 : 990)
     ) {
       throw new BillingError(
-        'O preço mensal do plano Pro tem de ser exatamente 9,90 EUR.',
+        interval === 'year'
+          ? 'O preço anual do plano Pro tem de ser exatamente 99,00 EUR.'
+          : 'O preço mensal do plano Pro tem de ser exatamente 9,90 EUR.',
         'INVALID_PRICE',
       );
     }
