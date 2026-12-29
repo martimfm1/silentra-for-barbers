@@ -427,3 +427,20 @@ A produção reporta 442 entradas e a última versão `20261229003000`; a reconc
 
 - **RLS advisor / no-policy tables:** 105 public tables have RLS enabled and no policies. Effective privileges for anon/authenticated are zero for SELECT/INSERT/UPDATE/DELETE across all 105. Classify as safe default-deny, not a data exposure; no policy should be added merely to silence the advisor.
 - **F-002 pg_net:** live catalog shows PUBLIC USAGE on schema `net` and PUBLIC EXECUTE on `net.http_post/get/delete` via default ACL. No direct anon/auth grants on those functions. Five active pg_cron jobs invoke `net.http_post` and run as `postgres`. Checked-in PostgREST config does not expose `net`; live Data API exposed schemas could not be verified via current DB setting. This is a least-privilege issue with no demonstrated REST path, not proof of unauthenticated remote access. Keep open pending live schema verification and a controlled, approved privilege plan.
+
+
+## F-013 — Eliminação de identidade Auth falha ao sincronizar barbearia — ABERTO / confirmado
+
+**Severidade: Média (operação administrativa falha; impacto confirmado em pelo menos duas tentativas).**
+
+- Supabase Auth logs registam duas tentativas `DELETE /auth/v1/admin/users/:id` com HTTP 500, ambas para a mesma identidade, com `ERROR: permission denied for table shops (SQLSTATE 42501)`.
+- A FK `public.barbershops.created_by -> auth.users(id)` usa `ON DELETE SET NULL`. A tabela `public.barbershops` tem o trigger `trigger_sync_barbershop_details` (`AFTER INSERT OR UPDATE`) que chama `public.sync_barbershop_details_to_shops()`.
+- A função executa `UPDATE public.shops` mas está como SECURITY INVOKER. A tabela `public.shops` tem RLS ativo e o role interno de Supabase Auth não tem privilégios de tabela; o trigger falha durante o update provocado pelo FK, abortando a eliminação Auth.
+- A função pertence a `postgres`, e RLS em `public.shops` não está FORCE. A correção proposta é uma migration controlada para tornar esta função SECURITY DEFINER, fixar `search_path = ''` e manter referências totalmente qualificadas, sem conceder permissões adicionais ao role Auth.
+- **Não corrigido em produção:** não foi criada/aplicada migration nem alterado DDL. Requer autorização explícita. Validar numa base descartável a eliminação de utilizador com `created_by` ligado, sincronização da linha `shops`, ausência de efeitos laterais e preservação dos restantes dados.
+
+### F-006 — evidência operacional adicional — 2026-12-29
+
+- Edge logs (últimas 24h): 16,025 respostas 200, p95 origin 267 ms; 1,927 respostas 201, p95 27 ms; 153 respostas 404, p95 470 ms; 2 respostas 500, p95 63.7 ms.
+- 152 respostas Auth Admin `user_not_found` ocorreram em lookups `/admin/users/:id`; 22 respostas `/user` foram 403 `user_not_found`, compatíveis com sessões de identidades apagadas. A base tem 53 perfis client sem ligação Auth e sem correspondência atual por ID, mas não foi feita correlação individual entre esses perfis e todos os eventos. Investigar o lookup em `app/api/silentra-admin/high-risk/route.ts` antes de classificar como erro funcional.
+- F-006 permanece aberto para workload/EXPLAIN e correlação de erros de aplicação. Não há evidência suficiente para concluir que os p95 do gateway representam latência end-to-end.
