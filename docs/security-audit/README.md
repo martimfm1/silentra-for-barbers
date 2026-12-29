@@ -168,3 +168,12 @@ Nenhuma migration, SQL de escrita, DDL/DML, grant/policy, secret, configuração
 - Sentry returned no unresolved issues in the last seven days. The production SDK warning about ignored `beforeSendTransaction` led to the remediation in PR #756; do not close this item until CI and deployed runtime confirm the warning is gone and consent filtering is effective.
 
 The audit remains open; findings requiring database writes, permissions, secrets, branch protection, migration reconciliation, or workload validation are not closed by this iteration.
+
+
+## Follow-up — 2026-12-29 12:20 UTC
+
+- PR #756 CI run #8159 completed successfully across all 13 essential steps: lint, production build, design/accessibility, API/security, core regressions, production server and smoke test.
+- Isolated E2E run #3173 has passed disposable Supabase startup, all 430 repository migrations, pgTAP waitlist/tenant/DST tests, local credential setup and Playwright installation. Application build is in progress; authenticated journeys have not run yet.
+- Full migration inventory comparison: 430 SQL files in the exact main tree SHA `1fe55b770c654aeb8fde150f1ada8dd2e3a8a356`; 442 rows in Supabase migration history. 263 entries match both version and name; 165 share a name but have a different version; 14 DB rows have no exact filename name match; 2 repository files have no exact DB name match. Two of those appear to be naming variants of one another (manual booking auto-confirmation and production hardening); 12 DB history entries remain without an identifiable current repository file. Five migration names occur multiple times in DB history. The history table provides no SQL checksums, so exact content equivalence cannot be proven from this source.
+- GitHub branch-protection GET endpoint returned 403 `Resource not accessible by integration`; F-010 remains unverified.
+- No migration repair, migration application to production, database writes, policy/grant changes, merge or deployment of PR #756 occurred.
