@@ -225,6 +225,14 @@ assert.match(e2e, /Customer PII endpoints are denied/);
 assert.match(memberManagementRoute, /requirePlatformAdmin\(\)/);
 assert.match(memberManagementRoute, /assertSameOrigin\(request\)/);
 assert.match(memberManagementRoute, /platform_admin_remove_barbershop_member/);
+assert.match(memberManagementRoute, /export const GET/);
+assert.match(memberManagementRoute, /select\('id,role'\)/);
+assert.match(memberManagementRoute, /select\('user_id,name,active'\)/);
+assert.doesNotMatch(
+  memberManagementRoute,
+  /select\([^\n]*(?:email|name_complete|num_phone|commission_percentage)/,
+  'The platform-admin member directory must not expose personal or commission data.',
+);
 assert.match(migrationMemberRevocation, /platform_admin_remove_barbershop_member/);
 assert.match(migrationMemberRevocation, /OWNER_ACCESS_IMMUTABLE/);
 assert.match(migrationMemberRevocation, /enterprise_member_scopes/);
