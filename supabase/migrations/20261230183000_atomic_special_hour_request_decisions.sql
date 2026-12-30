@@ -19,6 +19,7 @@ declare
   v_professional_buffer integer;
   v_start timestamptz;
   v_end timestamptz;
+  v_timezone text := 'Europe/Lisbon';
   v_conflict boolean;
 begin
   if p_request_id is null or p_barbershop_id is null or p_responded_by is null
@@ -104,10 +105,53 @@ begin
       raise exception using errcode = '23503', message = 'SPECIAL_HOUR_REQUEST_RESOURCE_UNAVAILABLE';
     end if;
 
+    if v_request.location_id is not null then
+      select location.timezone
+        into v_timezone
+      from public.locations location
+      where location.id = v_request.location_id
+        and location.parent_barbershop_id = p_barbershop_id
+        and location.active = true
+        and location.booking_enabled = true
+      for share;
+      if not found then
+        raise exception using errcode = '23503', message = 'SPECIAL_HOUR_REQUEST_RESOURCE_UNAVAILABLE';
+      end if;
+    end if;
+
     v_start := v_request.requested_at;
     v_end := v_start + pg_catalog.make_interval(
       mins => v_service_duration + greatest(v_service_buffer, v_professional_buffer)
     );
+
+    select exists (
+      select 1
+      from public.schedule_blocks block
+      where block.barbershop_id = p_barbershop_id
+        and (block.location_id is null or block.location_id = v_request.location_id)
+        and block.date between
+          (v_start at time zone v_timezone)::date
+          and (v_end at time zone v_timezone)::date
+        and (v_request.professional_id is null or block.professional_id is null or block.professional_id = v_request.professional_id)
+        and v_start < (
+          case
+            when block.start_time is null or block.end_time is null
+              then ((block.date + 1)::timestamp at time zone v_timezone)
+            else ((block.date + block.end_time) at time zone v_timezone)
+          end
+        )
+        and v_end > (
+          case
+            when block.start_time is null or block.end_time is null
+              then (block.date::timestamp at time zone v_timezone)
+            else ((block.date + block.start_time) at time zone v_timezone)
+          end
+        )
+    ) into v_conflict;
+
+    if v_conflict then
+      raise exception using errcode = '23P01', message = 'SPECIAL_HOUR_REQUEST_CONFLICT';
+    end if;
 
     select exists (
       select 1
