@@ -104,28 +104,19 @@ assert.ok(drawer.includes('customerSuggestion?.customerName'));
 assert.ok(drawer.includes('profileSuggestionCustomer'));
 assert.ok(drawer.includes('profileSuggestionNameUnavailable'));
 
-assert.ok(
-  drawer.includes(
-    "<Dialog\n        open={Boolean(customerSuggestion) && (customerState === 'suggestion' || customerProfileConfirming)}",
-  ),
-);
-assert.ok(drawer.includes('<DialogContent'));
-assert.ok(drawer.includes('onOpenChange={(open) => {'));
-assert.ok(
-  drawer.includes(
-    'if (!open && !customerProfileConfirming) declineCustomerProfile();',
-  ),
-);
-assert.ok(drawer.includes('</Drawer>\n\n      <Dialog'));
-assert.ok(drawer.includes('<DialogTitle'));
-assert.ok(drawer.includes('<DialogDescription'));
-assert.ok(drawer.includes('showCloseButton={!customerProfileConfirming}'));
+assert.equal(drawer.includes("from '@/components/ui/dialog'"), false);
+assert.equal(drawer.includes('<Dialog'), false);
+assert.ok(drawer.includes('aria-busy={customerProfileConfirming}'));
+assert.ok(drawer.includes('confirmationTimedOut = true'));
+assert.ok(drawer.includes('}, 15_000)'));
+assert.ok(drawer.includes('Confirmation timed out. Please try again.'));
+assert.ok(drawer.includes('dismissible={!customerProfileConfirming}'));
+assert.ok(drawer.includes('if (!open && !customerProfileConfirming) onClose();'));
 assert.ok(drawer.includes('setCustomerProfileConfirming(true)'));
 assert.ok(drawer.includes('setCustomerProfileConfirming(false)'));
-assert.equal(
-  drawer.includes("customerState === 'suggestion' && customerSuggestion && ("),
-  false,
-  'The customer identity suggestion must not render inside the booking drawer.',
+assert.ok(
+  drawer.includes('{!waitlistOnly && customerSuggestion && ('),
+  'The customer identity confirmation must render inline in the booking drawer.',
 );
 assert.ok(
   drawer.includes(
@@ -156,5 +147,5 @@ assert.match(
 );
 
 console.log(
-  'Client matching contracts passed: customer lookup and deduplication are scoped to the selected barbershop.',
+  'Client matching contracts passed: identity confirmation stays inside the booking drawer and customer lookup remains scoped to the selected barbershop.',
 );

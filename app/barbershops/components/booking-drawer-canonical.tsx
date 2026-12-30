@@ -27,13 +27,6 @@ import {
   DrawerDescription,
   DrawerTitle,
 } from '@/components/ui/drawer';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -1398,6 +1391,11 @@ export function BookingDrawerCanonical({
     customerControllerRef.current?.abort();
     const controller = new AbortController();
     customerControllerRef.current = controller;
+    let confirmationTimedOut = false;
+    const timeout = window.setTimeout(() => {
+      confirmationTimedOut = true;
+      controller.abort();
+    }, 15_000);
     setCustomerProfileConfirming(true);
     setCustomerState('checking');
 
@@ -1419,7 +1417,6 @@ export function BookingDrawerCanonical({
         if (response.status === 410 || response.status === 404) {
           setCustomerSuggestion(null);
           setCustomerState('new');
-          setCustomerProfileConfirming(false);
           toast.error(message);
           return;
         }
@@ -1447,17 +1444,31 @@ export function BookingDrawerCanonical({
       setCustomerState('matched');
       setCustomerDetailsEditing(!canUseStoredProfile);
       setAccountAutofilled(canUseStoredProfile);
-      setCustomerProfileConfirming(false);
       toast.success(t('bookingDrawer.profileAutofilled'));
     } catch (reason) {
-      if (reason instanceof Error && reason.name === 'AbortError') return;
+      if (reason instanceof Error && reason.name === 'AbortError') {
+        if (confirmationTimedOut) {
+          setCustomerState('suggestion');
+          toast.error(
+            locale === 'pt'
+              ? 'A confirmação demorou demasiado. Tenta novamente.'
+              : 'Confirmation timed out. Please try again.',
+          );
+        }
+        return;
+      }
       setCustomerState('suggestion');
-      setCustomerProfileConfirming(false);
       toast.error(
         reason instanceof Error
           ? reason.message
           : t('bookingDrawer.verifyCustomerError'),
       );
+    } finally {
+      window.clearTimeout(timeout);
+      if (customerControllerRef.current === controller) {
+        customerControllerRef.current = null;
+      }
+      setCustomerProfileConfirming(false);
     }
   }
 
@@ -1890,7 +1901,15 @@ export function BookingDrawerCanonical({
   return (
     <>
       {/* Keep Vaul modal mode stable across customer-lookup state changes. */}
-      <Drawer open={isOpen} modal repositionInputs={false} onOpenChange={(open) => !open && onClose()}>
+      <Drawer
+        open={isOpen}
+        modal
+        repositionInputs={false}
+        dismissible={!customerProfileConfirming}
+        onOpenChange={(open) => {
+          if (!open && !customerProfileConfirming) onClose();
+        }}
+      >
         <DrawerContent
           data-booking-theme={appearance}
           data-booking-color-scheme={colorScheme}
@@ -3337,6 +3356,88 @@ export function BookingDrawerCanonical({
                     )}
                   </div>
 
+                  {!waitlistOnly && customerSuggestion && (
+                    <section
+                      aria-labelledby="booking-customer-profile-confirmation-title"
+                      aria-busy={customerProfileConfirming}
+                      aria-live="polite"
+                      className={`rounded-2xl border p-4 ${
+                        appearance === 'agenda'
+                          ? 'border-[#e8e7e2] bg-[#f8f8f6]'
+                          : 'border-white/10 bg-white/[0.035]'
+                      }`}
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-400/[.08] text-emerald-500">
+                          <UserRound className="size-5" aria-hidden="true" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <h3
+                            id="booking-customer-profile-confirmation-title"
+                            className={`text-sm font-semibold ${
+                              appearance === 'agenda' ? 'text-[#171717]' : 'text-zinc-100'
+                            }`}
+                          >
+                            {t('bookingDrawer.profileSuggestionCustomer')}
+                          </h3>
+                          <p className="mt-1 text-xs leading-5 text-zinc-400">
+                            {customerSuggestion.matchedBy === 'email'
+                              ? t('bookingDrawer.profileSuggestionEmail')
+                              : t('bookingDrawer.profileSuggestionPhone')}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.025] p-3">
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
+                          {t('bookingDrawer.profileSuggestionCustomer')}
+                        </p>
+                        <p className="mt-1 break-words text-base font-semibold text-zinc-100">
+                          {customerSuggestion.customerName ||
+                            t('bookingDrawer.profileSuggestionNameUnavailable')}
+                        </p>
+                        {customerSuggestion.customerEmailHint ? (
+                          <p className="mt-2 text-sm text-zinc-400">
+                            {locale === 'en' ? 'Saved email:' : 'Email guardado:'}{' '}
+                            <span className="font-medium text-zinc-300">
+                              {customerSuggestion.customerEmailHint}
+                            </span>
+                          </p>
+                        ) : null}
+                      </div>
+
+                      <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          disabled={customerProfileConfirming}
+                          onClick={declineCustomerProfile}
+                          className="min-h-11 w-full sm:w-auto"
+                        >
+                          {t('bookingDrawer.profileReject')}
+                        </Button>
+                        <Button
+                          type="button"
+                          disabled={customerProfileConfirming}
+                          onClick={() => void confirmCustomerProfile()}
+                          className="min-h-11 w-full sm:w-auto"
+                        >
+                          {customerProfileConfirming ? (
+                            <Loader2
+                              className="mr-2 size-4 animate-spin"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <CheckCircle2 className="mr-2 size-4" aria-hidden="true" />
+                          )}
+                          {customerProfileConfirming
+                            ? t('bookingDrawer.checkingDetails')
+                            : t('bookingDrawer.profileConfirm')}
+                        </Button>
+                      </div>
+                    </section>
+                  )}
+
                   {!waitlistOnly && customerProfileReady &&
                     prepaymentPolicyPending &&
                     !manualPrepayment?.enabled && (
@@ -3806,83 +3907,6 @@ export function BookingDrawerCanonical({
         </DrawerContent>
       </Drawer>
 
-      <Dialog
-        open={
-          Boolean(customerSuggestion) &&
-          (customerState === 'suggestion' || customerProfileConfirming)
-        }
-        onOpenChange={(open) => {
-          if (!open && !customerProfileConfirming) declineCustomerProfile();
-        }}
-      >
-        <DialogContent
-          showCloseButton={!customerProfileConfirming}
-          data-booking-theme={appearance}
-          className={`w-[calc(100%-2rem)] max-w-md gap-5 rounded-3xl border p-5 shadow-[0_30px_100px_rgba(0,0,0,0.28)] sm:p-6 ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#171717]' : 'border-white/10 bg-[#101010] text-zinc-100 shadow-[0_30px_100px_rgba(0,0,0,0.72)]'}`}
-        >
-          <DialogHeader className="pr-7 text-left">
-            <div className="mb-1 flex size-12 items-center justify-center rounded-2xl border border-emerald-300/20 bg-emerald-300/[0.09] text-emerald-200">
-              <UserRound className="size-5" aria-hidden="true" />
-            </div>
-            <DialogTitle className="text-lg font-semibold text-white">
-              {t('bookingDrawer.profileSuggestionCustomer')}
-            </DialogTitle>
-            <DialogDescription className="leading-6 text-zinc-400">
-              {customerSuggestion?.matchedBy === 'email'
-                ? t('bookingDrawer.profileSuggestionEmail')
-                : t('bookingDrawer.profileSuggestionPhone')}
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="rounded-2xl border border-white/[0.09] bg-white/[0.035] p-4">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
-              {t('bookingDrawer.profileSuggestionCustomer')}
-            </p>
-            <p className="mt-1 break-words text-base font-semibold text-zinc-100">
-              {customerSuggestion?.customerName ||
-                t('bookingDrawer.profileSuggestionNameUnavailable')}
-            </p>
-            {customerSuggestion?.customerEmailHint ? (
-              <p className="mt-2 text-sm text-zinc-400">
-                {locale === 'en' ? 'Saved email:' : 'Email guardado:'}{' '}
-                <span className="font-medium text-zinc-300">
-                  {customerSuggestion.customerEmailHint}
-                </span>
-              </p>
-            ) : null}
-          </div>
-
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={customerProfileConfirming}
-              onClick={declineCustomerProfile}
-              className="min-h-11 w-full sm:w-auto"
-            >
-              {t('bookingDrawer.profileReject')}
-            </Button>
-            <Button
-              type="button"
-              disabled={customerProfileConfirming}
-              onClick={() => void confirmCustomerProfile()}
-              className="min-h-11 w-full sm:w-auto"
-            >
-              {customerProfileConfirming ? (
-                <Loader2
-                  className="mr-2 size-4 animate-spin"
-                  aria-hidden="true"
-                />
-              ) : (
-                <CheckCircle2 className="mr-2 size-4" aria-hidden="true" />
-              )}
-              {customerProfileConfirming
-                ? t('bookingDrawer.checkingDetails')
-                : t('bookingDrawer.profileConfirm')}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
     </>
   );
 }
