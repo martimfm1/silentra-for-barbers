@@ -14,15 +14,18 @@ assert.deepEqual(Object.keys(CLOUDFLARE_CRON_JOBS), [
 assert.deepEqual(resolveCloudflareCronJob('0 0 * * *'), {
   path: '/api/cron/publish-changelog',
   secret: 'CRON_SECRET',
+  monitorSlug: 'silentra-for-barbers-publish-changelog',
 });
 assert.deepEqual(resolveCloudflareCronJob('10 1 * * *'), {
   path: '/api/cron/import-changelog',
   secret: 'CRON_SECRET',
+  monitorSlug: 'silentra-for-barbers-import-changelog',
 });
 const enterpriseJob = resolveCloudflareCronJob('15 8 * * *');
 assert.deepEqual(enterpriseJob, {
   path: '/api/cron/enterprise-periodic-reports',
   secret: 'ENTERPRISE_REPORTS_CRON_SECRET',
+  monitorSlug: 'silentra-for-barbers-enterprise-periodic-reports',
 });
 assert.equal(resolveCloudflareCronJob('* * * * *'), null);
 
