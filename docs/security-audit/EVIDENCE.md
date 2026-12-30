@@ -626,3 +626,20 @@ Consultas read-only:
 - SELECT de current_setting('pgrst.db_schemas', true) e current_setting('pgrst.db_extra_search_path', true) devolveu NULL.
 - Isto não confirma a configuração efetiva PostgREST. net ausente em supabase/config.toml é evidência versionada, não leitura de configuração live.
 - Sem REVOKE/GRANT ou alteração da extensão.
+
+
+## Resultado da pipeline — PR #799 — 2026-12-30
+
+- Commit validado: dd3c0aab1fde34d85b927b3ecff8b61f43b6211d; CI run 52864541370; job 163654273554.
+- Conclusão Essential CI: SUCCESS. Passaram setup, instalação, lint, production build, design/UX/accessibility contracts, API/security checks, Core product/billing/Admin regressions, start production server, readiness e smoke.
+- Log API audit: 293 route handlers reviewed.
+- Log static security audit: 1472 tracked source files checked.
+- Contrato public booking visibility / maintenance fail-open passou.
+- Product contract checks: 169 passed.
+- New Year 2027 date-boundary e manual integration checks passaram.
+- Manual payment contract checks: 43 passed; modo por defeito MANUAL confirmado pela QA.
+- Smoke no servidor local da pipeline: 17/17 rotas. GET /, /login, /plans, /software-gestao-barbearia, /agenda-online-barbearia, /api/health e /api/public/status responderam 200; rotas dashboard redirecionaram para /login; /status redirecionou para status.silentra.me.
+- /api/health/database devolveu 503 durante este smoke. A pipeline tinha NEXT_PUBLIC_SUPABASE_URL=https://ci.invalid.supabase.co e anon key placeholder, pelo que não se trata de um teste de conectividade à base de dados real.
+- Build log incluiu warnings Sentry "No auth token provided", sem criar release nem upload de source maps. Ambiente CI não permite concluir se o deployment de produção tem a variável configurada.
+- Check runs do commit: CodeQL SUCCESS, Dependency Review SUCCESS, Essential CI SUCCESS, Analyze Actions SUCCESS, Analyze JS/TS SUCCESS, Supabase Preview SKIPPED.
+- PR #799 permanece open/draft/unmerged; base main 87128f.... Sem merge, deploy ou operação de produção.
