@@ -40,15 +40,12 @@ async function GET__unobserved(request: Request) {
   try {
     const access = await authorize(request);
     if ('response' in access) return access.response;
-    const now = new Date().toISOString();
-    await (access.tenant.admin as any).from('special_hour_requests').update({status:'expired',updated_at:now})
-      .eq('barbershop_id',access.tenant.barbershopId).eq('status','pending').lte('expires_at',now);
     const { searchParams } = new URL(request.url);
     const status = searchParams.get('status');
-    if (status && !['pending','accepted','declined','expired'].includes(status))
+    if (status && !['pending','accepted','declined','expired','confirmed'].includes(status))
       return NextResponse.json({success:false,error:'Estado inválido.'},{status:400});
     let query = access.tenant.admin.from('special_hour_requests')
-      .select('id,shop_id,location_id,service_id,professional_id,requested_at,customer_name,customer_phone,customer_email,customer_note,status,expires_at,responded_at,created_at,services(name),professionals(name),locations(name)')
+      .select('id,shop_id,location_id,service_id,professional_id,requested_at,customer_name,customer_phone,customer_email,customer_note,status,expires_at,responded_at,created_at,services(name),professionals(name),locations(name,timezone)')
       .eq('barbershop_id',access.tenant.barbershopId).order('created_at',{ascending:false}).limit(250);
     if (status) query = query.eq('status',status);
     const { data,error } = await query;
