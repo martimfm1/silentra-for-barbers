@@ -571,3 +571,12 @@ Essential CI no head dd3c0aab1fde34d85b927b3ecff8b61f43b6211d terminou SUCCESS. 
 Limites importantes: a pipeline usou NEXT_PUBLIC_SUPABASE_URL e anon key de placeholder; /api/health/database respondeu 503. Este resultado não valida a ligação Supabase real nem a produção. O build também avisou que não existia Sentry auth token e não criou release/source maps nesta execução; não inferir a configuração do deployment real. CodeQL, Dependency Review, Analyze JS/TS e Analyze Actions SUCCESS; Supabase Preview SKIPPED.
 
 PR #799 permanece draft, aberto e unmerged. F-007 continua EM VALIDAÇÃO até smoke/runtime independente da homepage em produção e integração autorizada. A produção permanece no commit main 87128f..., sem a alteração do PR.
+
+
+## Observabilidade e workload — atualização 2026-12-30
+
+F-006: Sentry mostra zero issues unresolved level:error nos últimos 7 dias. Quatro grupos históricos desse intervalo estão todos resolved. O erro de checkout (2 ocorrências, 03:36 UTC de 30-12) era compatível com o UI antigo a permitir applyPromotionCode mesmo quando a sessão Stripe não aceitava códigos. O commit 9ba953c46d073032652c61da27955b9367ecdb0d, às 03:42:59 UTC, passou a esconder os controlos quando a resposta da sessão não autoriza promoções; o código atual recebe allowPromotionCodes do backend e guarda a condição. Outros erros resolved: insertBefore em /agendadovictor (1), hydration da homepage (6, última em 24-12) e downtime monitor (1, 24-12). Vercel não encontrou runtime errors em 24h; logs error/fatal agrupados em 30m vazios. Retenção de logs individuais limitada a uma hora no plano Hobby.
+
+Supabase logs nas últimas 24h não mostram respostas 5xx nas fontes edge, PostgREST, Auth e Storage; também não foi encontrada a palavra error nas mensagens Postgres, workflow, Auth, Storage e PostgREST consultadas. Esta evidência reduz a urgência imediata, mas não cobre todos os percursos, browsers ou métricas de latência.
+
+F-005: pg_stat_statements stats_reset = 2026-12-15 00:51:22 UTC. Desde esse reset, chamadas mais frequentes incluem global maintenance (22.966; média 11,20 ms), MB WAY expiry (4.596; 47,61 ms), booking completion (2.298; 50,61 ms). get_platform_admin_reports tem 59 chamadas e média 462,59 ms. Crons de maintenance, MB WAY e booking completion estão agendados a cada minuto, 5 minutos e 10 minutos, respetivamente; contadores são compatíveis com cadência, mas não bastam para concluir indexação/latência. F-005 continua aberto.
