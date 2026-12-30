@@ -17,19 +17,26 @@ Supabase configuration, or Vercel deployment settings as part of this work.
 ## Candidate toolchain (30 December 2026)
 
 - Next.js in the repository: `16.5.3`.
-- Candidate OpenNext adapter: `@opennextjs/cloudflare@1.21.1`. Its release raises
-  the supported Next.js floor to `16.5.2`, so the repository version clears the
-  declared minimum.
-- Candidate Wrangler: `4.177.0`.
-- These are exact candidate pins, not installed dependencies yet. Add them with
-  pnpm `12.29.0` and commit the resulting `pnpm-lock.yaml`; do not use floating
-  `latest` versions or hand-edit the lockfile.
+- OpenNext adapter: `@opennextjs/cloudflare@1.21.2`. Its peer dependency range
+  includes Next.js `16.5.3` (minimum `16.5.2` for the Next 16 line).
+- Wrangler: `4.177.0`.
+- Both are now pinned in `devDependencies`. The lockfile is being generated
+  with the repository's pinned pnpm `12.29.0`; do not hand-edit it or use
+  floating `latest` versions.
+- The Cloudflare adapter is a better fit than a full rewrite for maintaining
+  this existing Next.js application. Cloudflare's own framework guide currently
+  recommends vinext for new projects and OpenNext for existing projects.
 
-The OpenNext docs describe Node.js Proxy support as experimental since 1.20.3
-and 1.21.1 contains additional Next.js 16.5 Proxy-bundling fixes. Cloudflare's
-feature matrix still says Node.js in Middleware is not yet supported. This
-documentation gap is unresolved: the repository's `proxy.ts` remains a hard
-runtime gate until exercised in the actual Workers preview.
+The OpenNext Cloudflare feature matrix describes Node.js Proxy support as
+experimental since adapter 1.20.3. Adapter 1.21.2 (18 Dec 2026) includes
+additional fixes for Node.js Proxy bundling, including reduced bundle size for
+apps with many route handlers. Cloudflare's own framework page (last updated
+12 Oct 2026) still lists Node.js Middleware as unsupported. These sources are
+not aligned. Treat `proxy.ts` as a high-risk experimental compatibility gate:
+the only acceptable evidence is a successful OpenNext build and an actual
+Workers preview exercising Supabase session refresh, cookies, CSP, MFA and
+maintenance mode. Do not silently downgrade this security boundary to legacy
+Edge Middleware just to make a build pass.
 
 ## Safety constraints
 
@@ -78,8 +85,9 @@ weaken the current server-side metadata-removal guarantee for sensitive photos.
 - [x] OpenNext configuration added.
 - [x] Initial repository CI and Dependency Review pass for the scaffolding.
 - [x] Candidate adapter and Wrangler versions checked against current docs.
-- [ ] Add pinned adapter and Wrangler dependencies, updating pnpm-lock.yaml.
-- [ ] Add preview/type-generation scripts.
+- [x] Pin OpenNext adapter and Wrangler versions.
+- [x] Add build/preview/type-generation scripts (no deploy script).
+- [ ] Generate and commit pnpm-lock.yaml with pnpm 12.29.0.
 - [ ] Run compatibility and Worker builds.
 - [ ] Validate Node.js Proxy support in the actual Worker runtime.
 - [ ] Implement and test a server-side image processing replacement.
