@@ -181,16 +181,16 @@ jobs:
           nextauth_secret="$(openssl rand -hex 32)"
           echo "::add-mask::$nextauth_secret"
           {
-            printf 'NEXT_PUBLIC_SUPABASE_URL=%s\\n' "$NEXT_PUBLIC_SUPABASE_URL"
-            printf 'NEXT_PUBLIC_SUPABASE_ANON_KEY=%s\\n' "$NEXT_PUBLIC_SUPABASE_ANON_KEY"
-            printf 'SUPABASE_SERVICE_ROLE_KEY=%s\\n' "$SUPABASE_SERVICE_ROLE_KEY"
-            printf 'RATE_LIMIT_SECRET=%s\\n' "$RATE_LIMIT_SECRET"
-            printf 'SILENTRA_PLATFORM_ADMIN_EMAIL=%s\\n' "$SILENTRA_PLATFORM_ADMIN_EMAIL"
-            printf 'NEXT_PUBLIC_HCAPTCHA_SITE_KEY=%s\\n' "$NEXT_PUBLIC_HCAPTCHA_SITE_KEY"
-            printf 'HCAPTCHA_SECRET_KEY=%s\\n' "$HCAPTCHA_SECRET_KEY"
-            printf 'NEXTAUTH_SECRET=%s\\n' "$nextauth_secret"
-            printf 'NEXTAUTH_URL=http://127.0.0.1:8787\\n'
-            printf 'NEXT_PUBLIC_SITE_URL=http://127.0.0.1:8787\\n'
+            printf 'NEXT_PUBLIC_SUPABASE_URL=%s\n' "$NEXT_PUBLIC_SUPABASE_URL"
+            printf 'NEXT_PUBLIC_SUPABASE_ANON_KEY=%s\n' "$NEXT_PUBLIC_SUPABASE_ANON_KEY"
+            printf 'SUPABASE_SERVICE_ROLE_KEY=%s\n' "$SUPABASE_SERVICE_ROLE_KEY"
+            printf 'RATE_LIMIT_SECRET=%s\n' "$RATE_LIMIT_SECRET"
+            printf 'SILENTRA_PLATFORM_ADMIN_EMAIL=%s\n' "$SILENTRA_PLATFORM_ADMIN_EMAIL"
+            printf 'NEXT_PUBLIC_HCAPTCHA_SITE_KEY=%s\n' "$NEXT_PUBLIC_HCAPTCHA_SITE_KEY"
+            printf 'HCAPTCHA_SECRET_KEY=%s\n' "$HCAPTCHA_SECRET_KEY"
+            printf 'NEXTAUTH_SECRET=%s\n' "$nextauth_secret"
+            printf 'NEXTAUTH_URL=http://127.0.0.1:8787\n'
+            printf 'NEXT_PUBLIC_SITE_URL=http://127.0.0.1:8787\n'
           } > .dev.vars
 
       - name: Build and start OpenNext Worker against disposable Supabase
