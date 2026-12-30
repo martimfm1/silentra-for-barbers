@@ -25,6 +25,7 @@
     "binding": "IMAGES"
   },
   "vars": {
-    "SENTRY_ENVIRONMENT": "staging"
+    "SENTRY_ENVIRONMENT": "staging",
+    "SILENTRA_DISABLE_VERCEL_TELEMETRY": "true"
   }
 }
