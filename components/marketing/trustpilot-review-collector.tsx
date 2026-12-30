@@ -21,7 +21,7 @@ export function TrustpilotReviewCollector() {
 
     const loadWidget = () => {
       if (window.Trustpilot?.loadFromElement) {
-        window.Trustpilot.loadFromElement(widget);
+        window.Trustpilot.loadFromElement(widget, true);
       }
     };
 
@@ -57,13 +57,13 @@ export function TrustpilotReviewCollector() {
   return (
     <div
       ref={widgetRef}
-      className="trustpilot-widget mx-auto w-full max-w-[240px] bg-transparent"
-      style={{ backgroundColor: "transparent" }}
+      className="trustpilot-widget mx-auto w-full max-w-[240px] bg-[#0B0B0C]"
       data-locale="en-US"
       data-template-id="56278e9abfbbba0bdcd568bc"
       data-businessunit-id="6b3474b4881e5da30f3bbeb9"
       data-style-height="52px"
       data-style-width="100%"
+      data-theme="dark"
     >
       <a
         href="https://www.trustpilot.com/review/barbers.silentra.me"
