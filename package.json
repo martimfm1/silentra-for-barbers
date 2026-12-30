@@ -124,7 +124,10 @@
     "qa:enterprise-pricing-customer-experience": "node scripts/qa/enterprise-pricing-customer-experience.mjs",
     "qa:reviews": "node scripts/qa/reviews.mjs",
     "qa:silentra-admin-workflows": "node scripts/qa/silentra-admin-workflows.mjs",
-    "qa:stripe-billing": "node scripts/qa/stripe-billing.mjs"
+    "qa:stripe-billing": "node scripts/qa/stripe-billing.mjs",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "pnpm cf:build && opennextjs-cloudflare preview",
+    "cf:typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1197.0",
@@ -190,7 +193,9 @@
     "supabase": "^2.106.0",
     "tailwindcss": "^4",
     "tsx": "^4.23.16",
-    "typescript": "^5"
+    "typescript": "^5",
+    "@opennextjs/cloudflare": "1.21.2",
+    "wrangler": "4.177.0"
   },
   "packageManager": "pnpm@12.29.0"
 }
