@@ -504,3 +504,17 @@ Query read-only: PostgreSQL 17.12, 175 tabelas public com RLS e zero sem RLS; 44
 - Vercel runtime errors: nenhuma ocorrência agregada na janela de 24h consultada. Isto não prova ausência de falhas fora da janela nem valida por si só F-006/F-007/F-008.
 - PR #792: Dependency Review passou; CI #52764407762 continua IN_PROGRESS no step Lint; build, QA, API/security, regressões e smoke ainda pendentes. Não marcar F-007 resolvido.
 - O PR #792 continua draft e não foi merged/deployed. Nenhuma escrita em produção, alteração de permissions, secrets, migrations ou grants.
+
+
+## Atualização de estado — 2026-12-30 22:12 UTC
+
+### F-007 — lookup de manutenção na homepage
+A main atual `1dd21d2156324abe3c56f3fadcc508acdecfb765` ainda contém a chamada `getPlatformMaintenanceState()` sem catch local em `app/page.tsx`. A correção foi reaplicada numa branch nova criada desse HEAD, PR draft #796 (head `dc03f32c125403a84aadbb581d761f84a863e09b`). O código captura exceções inesperadas, regista apenas o marcador estável `[PLATFORM_MAINTENANCE_HOMEPAGE_UNAVAILABLE]` e continua a homepage; a página de manutenção só é apresentada quando `maintenance.active` é verdadeiro. O contrato QA exige o catch e a condição de estado ativo.
+
+**Estado:** EM CORREÇÃO. Não marcar resolvido: no momento da recolha, o PR #796 ainda não tinha CI/E2E/status checks associados e não foi validado em runtime.
+
+### Atualização do PR anterior
+O PR #792 ficou baseado no SHA antigo `d9bd0319129515bb2b909bc1881f30f3fb9a044e`, anterior ao HEAD atual de main. A CI #8498 terminou com falha no Lint; Dependency Review passou. Foi substituído operacionalmente pelo PR #796, sem merge do PR antigo.
+
+### F-013 / F-010
+F-013 mantém-se ABERTO/confirmado. A migration SECURITY DEFINER continua bloqueada: a autorização específica anterior foi recusada; não criar migration nem executar DDL. F-010 mantém-se ABERTO/confirmado; não alterar ruleset/branch protection sem autorização específica.
