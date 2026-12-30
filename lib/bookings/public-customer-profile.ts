@@ -105,20 +105,19 @@ export async function findPublicBookingCustomerByPhone(input: {
   if (normalizedPhone.length < 7) return null;
 
   const admin = createAdminClient();
-  const { data, error } = await admin
-    .from('users')
-    .select('id,birth_date,num_phone')
-    .eq('barbershop_id', input.barbershopId)
-    .eq('role', 'client')
-    .limit(100);
+  const { data, error } = await admin.rpc('lookup_public_booking_customer', {
+    p_barbershop_id: input.barbershopId,
+    p_email: null,
+    p_phone: normalizedPhone,
+  });
 
   if (error) throw error;
 
-  const matches = (data ?? []).filter(
-    (user) => normalizePublicBookingPhone(String(user.num_phone ?? '')) === normalizedPhone,
-  );
+  const customer = Array.isArray(data) ? data[0] : data;
+  if (!customer?.customer_id) return null;
 
-  // Ambiguous phone numbers must never silently select another customer's record.
-  if (matches.length !== 1) return null;
-  return { id: matches[0].id, birthDate: matches[0].birth_date ?? null };
+  return {
+    id: customer.customer_id,
+    birthDate: customer.customer_birth_date ?? null,
+  };
 }
