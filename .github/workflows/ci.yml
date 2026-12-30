@@ -52,6 +52,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Cloudflare migration staging guardrails
+        run: pnpm qa:cloudflare-migration
+
       - name: Lint
         run: pnpm lint
 
