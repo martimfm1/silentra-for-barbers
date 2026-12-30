@@ -261,9 +261,6 @@ jobs:
             kill "$(cat /tmp/silentra-e2e-cloudflare.pid)" 2>/dev/null || true
           fi
 
-      - name: Stop and discard the local Supabase stack
-        if: always()
-        run: pnpm exec supabase stop --no-backup
 
       - name: Show production server logs after E2E failure
         if: failure()
