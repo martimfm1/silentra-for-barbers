@@ -197,6 +197,19 @@ async function GET__unobserved(request: Request) {
           ? session.subscription
           : session.subscription?.id;
 
+      if (!complete || !paid || !subscriptionId) {
+        return NextResponse.json(
+          {
+            success: false,
+            checkoutStatus: session.status,
+            paymentStatus: session.payment_status,
+            subscription: null,
+            plan: null,
+          },
+          { status: 202, headers: { 'Cache-Control': 'no-store' } },
+        );
+      }
+
       if (complete && paid && subscriptionId) {
         const stripeSubscription =
           typeof session.subscription === 'string'
