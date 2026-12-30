@@ -38,6 +38,28 @@ assert.match(embeddedCheckout, /mode: 'subscription'/);
 assert.match(embeddedCheckout, /idempotencyKey:/);
 assert.match(embeddedCheckout, /barbershop_id: tenant\.barbershopId/);
 assert.match(embeddedCheckout, /allow_promotion_codes: allowPromotionCodes/);
+assert.match(embeddedCheckout, /checkoutAttemptId: string/);
+assert.match(embeddedCheckout, /checkoutAttemptId/);
+assert.match(
+  embeddedCheckout,
+  /idempotencyKey: `checkout-elements:[^\n]*\$\{checkoutAttemptId\}/,
+);
+assert.match(
+  embeddedCheckout,
+  /4\[0-9a-f\]\{3\}\[89ab\]\[0-9a-f\]\{3\}/i,
+);
+assert.match(
+  customCheckout,
+  /const checkoutAttemptId = checkoutAttemptIdRef\.current/,
+);
+assert.match(
+  customCheckout,
+  /body: JSON\.stringify\(\{ checkoutToken, checkoutAttemptId \}\)/,
+);
+assert.match(
+  embeddedCheckoutClient,
+  /const checkoutAttemptId = crypto\.randomUUID\(\)/,
+);
 assert.match(
   embeddedCheckout,
   /allowPromotionCodes: session\.allow_promotion_codes === true/,
