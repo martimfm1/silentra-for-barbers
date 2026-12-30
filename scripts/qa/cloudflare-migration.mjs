@@ -29,7 +29,7 @@ assert.equal(
   undefined,
   'Do not add an unattended Cloudflare deploy command during the migration experiment',
 );
-assert.match(proxySource, /export async function proxy\\(/);
+assert.match(proxySource, /export async function proxy\(/);
 
 let wrangler;
 try {
