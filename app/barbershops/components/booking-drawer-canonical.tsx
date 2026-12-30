@@ -3458,19 +3458,6 @@ export function BookingDrawerCanonical({
 
                   {!waitlistOnly && (
                     <>
-                      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/[0.025] p-3 text-xs leading-5 text-zinc-400">
-                        <input
-                          type="checkbox"
-                          checked={marketingEmailConsent}
-                          onChange={(event) => setMarketingEmailConsent(event.target.checked)}
-                          className="mt-0.5 size-4 shrink-0 accent-emerald-600"
-                        />
-                        <span>
-                          {locale === 'en'
-                            ? 'I agree to receive marketing emails from this barbershop. I can unsubscribe at any time.'
-                            : 'Aceito receber emails de marketing desta barbearia. Posso cancelar a qualquer momento.'}
-                        </span>
-                      </label>
                       <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/[0.025] p-3 text-xs leading-5 text-zinc-200">
                         <input
                           type="checkbox"
@@ -3491,6 +3478,19 @@ export function BookingDrawerCanonical({
                           >
                             {locale === 'en' ? 'Read the Booking Policy' : 'Consultar a Política de Reservas'}
                           </a>
+                        </span>
+                      </label>
+                      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/[0.025] p-3 text-xs leading-5 text-zinc-400">
+                        <input
+                          type="checkbox"
+                          checked={marketingEmailConsent}
+                          onChange={(event) => setMarketingEmailConsent(event.target.checked)}
+                          className="mt-0.5 size-4 shrink-0 accent-emerald-600"
+                        />
+                        <span>
+                          {locale === 'en'
+                            ? 'I agree to receive marketing emails from this barbershop. I can unsubscribe at any time.'
+                            : 'Aceito receber emails de marketing desta barbearia. Posso cancelar a qualquer momento.'}
                         </span>
                       </label>
                     </>
