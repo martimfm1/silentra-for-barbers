@@ -463,7 +463,7 @@ async function POST__unobserved(request: Request) {
 
     const { data: customer, error: customerError } = await admin
       .from('users')
-      .select('name_complete,email')
+      .select('name_complete,email,birth_date')
       .eq('id', tokenPayload.customerId)
       .eq('barbershop_id', tokenPayload.barbershopId)
       .eq('role', 'client')
@@ -487,6 +487,7 @@ async function POST__unobserved(request: Request) {
         profile: {
           name: customer.name_complete ?? '',
           hasEmail: typeof customer.email === 'string' && EMAIL_PATTERN.test(customer.email),
+          hasBirthDate: Boolean(customer.birth_date),
         },
       },
       { headers: { 'Cache-Control': 'no-store' } },
