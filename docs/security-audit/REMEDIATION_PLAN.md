@@ -485,3 +485,10 @@ A análise read-only adicional elevou a preocupação sobre os grants live:
 2. **F-009:** build CI sem SENTRY_AUTH_TOKEN não cria release nem envia source maps; isso não prova ausência no ambiente de produção. Continuar bloqueado para rotação/inspeção de secrets até autorização específica; não imprimir nem consultar valores.
 3. **Restantes findings:** manter F-003, F-002 e F-014 abertos conforme evidência acima; F-010 bloqueado, F-013 sem DDL, F-005/F-006/F-008 e áreas críticas por verificar.
 4. Não fazer merge, deploy, migrations, SQL de escrita, DDL, ACL/policy/grant, secrets ou alterações de ruleset sem autorização específica. Auditoria/release não certificados.
+
+
+## Próximos passos — F-006 / F-005 — 2026-12-30
+
+1. **F-006:** manter observação de Sentry e Vercel; o issue de promoção foi corrigido no código após duas ocorrências e os outros grupos identificados estão resolved. Confirmar source maps numa build/release autorizada e testar a homepage e /agendadovictor em browsers/dispositivos representativos; logs Vercel Hobby individuais só retêm uma hora.
+2. **F-005:** recolher EXPLAIN (preferencialmente sem executar workloads pesados em produção) e planos reais para os statements críticos, relacionar com os 228 FKs sem índice de cobertura, tamanho de tabelas, seletividade e uso de índices desde o reset de 15-12. Separar índices a adicionar de índices não usados; nunca remover por contagem agregada isolada.
+3. Sem CREATE/DROP INDEX nem migrations em produção; quaisquer alterações de schema requerem autorização específica e plano de rollback.
