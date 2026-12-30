@@ -1,4 +1,4 @@
-export type ResearchStatus = 'confirmed' | 'not-found' | 'not-available' | 'to-research';
+export type ResearchStatus = 'confirmed' | 'partial' | 'not-found' | 'not-available' | 'to-research';
 export type Competitor = {
   slug: string; name: string; descriptor: string; website: string;
   researchStatus: ResearchStatus; summary: string; pricingNote: string;
@@ -8,6 +8,7 @@ export type Competitor = {
 };
 const C: ResearchStatus = 'confirmed';
 const N: ResearchStatus = 'not-available';
+const P: ResearchStatus = 'partial';
 const R: ResearchStatus = 'to-research';
 export const competitors: Competitor[] = [
 {
@@ -61,10 +62,28 @@ export const competitors: Competitor[] = [
  features:{'online-booking':C,'booking-page':C,'client-management':C,waitlist:R,'email-sms-reminders':C,'marketing-campaigns':C,loyalty:R,reviews:C,'team-management':C,reports:C,inventory:C,commissions:R,'multi-location':C,pos:R,api:R}
 }
 ];
+export const silentraFeatureEvidence: Record<string, { status: ResearchStatus; note: string }> = {
+  'online-booking': { status: C, note: 'Disponível nos planos Free, Pro e Enterprise.' },
+  'booking-page': { status: C, note: 'Página pública de reservas incluída nos três planos.' },
+  'client-management': { status: C, note: 'Gestão básica de clientes no Free; CRM avançado no Pro e Enterprise.' },
+  waitlist: { status: C, note: 'Lista de espera e recuperação automática de vagas exclusivas do Enterprise. Convites por email; janela pública de 14 dias e prioridade de 20 minutos.' },
+  loyalty: { status: C, note: 'Programa de fidelização disponível no Pro e Enterprise.' },
+  reviews: { status: C, note: 'Gestão de avaliações e página pública de avaliações disponíveis. Restrições de acesso por localização documentadas na API.' },
+  'email-sms-reminders': { status: P, note: 'Lembretes automáticos por email no Pro e Enterprise. SMS não está atualmente ativado na plataforma.' },
+  'marketing-campaigns': { status: P, note: 'Campanhas e automações de email no Pro e Enterprise. O canal SMS depende da ativação da integração Twilio e permanece desativado.' },
+  'team-management': { status: C, note: 'Free: 1 profissional; Pro: até 5; Enterprise: sem limite de profissionais.' },
+  reports: { status: C, note: 'Analytics avançado no Pro; relatórios empresariais no Enterprise.' },
+  commissions: { status: C, note: 'Gestão de comissões no Enterprise.' },
+  inventory: { status: C, note: 'Gestão de stock no Enterprise, com movimentos, fornecedores, compras, reservas e transferências.' },
+  pos: { status: C, note: 'Ponto de venda no Enterprise, com catálogo, sessões de caixa e operações de venda.' },
+  'multi-location': { status: C, note: 'Gestão de múltiplas localizações no Enterprise.' },
+  api: { status: P, note: 'Existem integrações de marcações Enterprise e endpoints versionados de integração; uma API pública genérica/documentação pública completa não foi confirmada.' },
+};
+
 export const comparisonCategories = [
  {title:'Marcações e agenda',features:[{id:'online-booking',label:'Marcações online 24/7'},{id:'booking-page',label:'Página pública de reservas'},{id:'client-management',label:'Gestão de clientes / CRM'},{id:'waitlist',label:'Lista de espera automática'}]},
  {title:'Clientes e fidelização',features:[{id:'loyalty',label:'Programa de fidelização'},{id:'reviews',label:'Avaliações e satisfação'}]},
- {title:'Comunicação e crescimento',features:[{id:'email-sms-reminders',label:'Confirmações e lembretes por email / SMS'},{id:'marketing-campaigns',label:'Campanhas de marketing'}]},
+ {title:'Comunicação e crescimento',features:[{id:'email-sms-reminders',label:'Confirmações e lembretes automáticos'},{id:'marketing-campaigns',label:'Campanhas de marketing'}]},
  {title:'Operação e gestão',features:[{id:'team-management',label:'Gestão de equipa e permissões'},{id:'reports',label:'Relatórios e estatísticas'},{id:'commissions',label:'Gestão de comissões'},{id:'inventory',label:'Gestão de stock'},{id:'pos',label:'POS, caixa e pagamentos'},{id:'multi-location',label:'Múltiplas localizações'},{id:'api',label:'API / integrações'}]}
 ] as const;
-export const statusLabels: Record<ResearchStatus,string> = {confirmed:'Confirmado','not-found':'Não encontrado','not-available':'Não disponível','to-research':'Por investigar'};
+export const statusLabels: Record<ResearchStatus,string> = {confirmed:'Confirmado',partial:'Parcial / condicionado','not-found':'Não encontrado','not-available':'Não disponível','to-research':'Por investigar'};
