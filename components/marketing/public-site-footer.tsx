@@ -1,0 +1,34 @@
+'use client';
+
+import type { ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
+
+const PUBLIC_FOOTER_PATHS = new Set([
+  '/',
+  '/plans',
+  '/enterprise',
+  '/barbershops',
+  '/software-gestao-barbearia',
+  '/agenda-online-barbearia',
+  '/marcacoes-online-barbearia',
+  '/instalar',
+  '/changelog',
+  '/legal',
+  '/terms',
+  '/privacy',
+  '/cookies',
+  '/booking-terms',
+  '/billing-policy',
+  '/acceptable-use',
+  '/dpa',
+  '/subprocessors',
+]);
+
+export function PublicSiteFooter({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const isPublicRoute =
+    PUBLIC_FOOTER_PATHS.has(pathname) || pathname.startsWith('/changelog/');
+
+  if (!isPublicRoute) return null;
+  return <>{children}</>;
+}
