@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight, Check, CircleHelp, Minus, ShieldCheck } from 'lucide-react';
@@ -196,7 +197,7 @@ export default async function CompetitorPage({ params }: Props) {
   );
 }
 
-function FragmentCategory({ title, children }: { title: string; children: React.ReactNode }) {
+function FragmentCategory({ title, children }: { title: string; children: ReactNode }) {
   return (
     <>
       <tr className="bg-white/[0.025]">
