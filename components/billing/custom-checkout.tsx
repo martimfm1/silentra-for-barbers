@@ -122,9 +122,12 @@ const PLAN_COPY_EN = {
   },
 } as const;
 
-type CheckoutFormProps = { plan: keyof typeof PLAN_COPY };
+type CheckoutFormProps = {
+  plan: keyof typeof PLAN_COPY;
+  allowPromotionCodes: boolean;
+};
 
-function CheckoutForm({ plan }: CheckoutFormProps) {
+function CheckoutForm({ plan, allowPromotionCodes }: CheckoutFormProps) {
   const router = useRouter();
   const { locale } = useLanguage();
   const english = locale === 'en';
@@ -136,7 +139,12 @@ function CheckoutForm({ plan }: CheckoutFormProps) {
 
   const applyPromotion = async () => {
     setPromotionError(null);
-    if (checkoutState.type !== 'success' || !promotionCode.trim()) return;
+    if (
+      !allowPromotionCodes ||
+      checkoutState.type !== 'success' ||
+      !promotionCode.trim()
+    )
+      return;
     if (promotionCode.trim().toUpperCase() === 'TRIALPRO') {
       setPromotionError(
         english
@@ -159,7 +167,7 @@ function CheckoutForm({ plan }: CheckoutFormProps) {
 
   const removePromotion = async () => {
     setPromotionError(null);
-    if (checkoutState.type !== 'success') return;
+    if (!allowPromotionCodes || checkoutState.type !== 'success') return;
     const response = await checkoutState.checkout.removePromotionCode();
     if (response.type === 'error') {
       setPromotionError(response.error.message);
@@ -337,6 +345,7 @@ function CheckoutForm({ plan }: CheckoutFormProps) {
           <PaymentElement options={{ layout: 'accordion' }} />
         </div>
       </section>
+      {allowPromotionCodes ? (
       <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#191919]">
         <div className="px-4 py-4 sm:px-5">
           <div className="flex items-start justify-between gap-4">
@@ -397,6 +406,7 @@ function CheckoutForm({ plan }: CheckoutFormProps) {
           ) : null}
         </div>
       </section>
+      ) : null}
       <div className="rounded-xl border border-white/8 bg-[#151515] p-4 text-xs leading-5 text-zinc-400">
         <div className="flex gap-3">
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-300" />
@@ -459,6 +469,7 @@ export function CustomCheckout({
   const { locale } = useLanguage();
   const english = locale === 'en';
   const [clientSecret, setClientSecret] = useState<string | null>(null);
+  const [allowPromotionCodes, setAllowPromotionCodes] = useState(false);
   const [initializationError, setInitializationError] = useState<string | null>(
     null,
   );
@@ -505,7 +516,10 @@ export function CustomCheckout({
               ? 'Stripe did not return a valid checkout session.'
               : 'O Stripe não devolveu uma sessão de checkout válida.',
           );
-        if (!cancelled) setClientSecret(body.clientSecret as string);
+        if (!cancelled) {
+          setAllowPromotionCodes(body.allowPromotionCodes === true);
+          setClientSecret(body.clientSecret as string);
+        }
       } catch (error) {
         if (!cancelled) {
           initializedKey.current = null;
@@ -631,7 +645,7 @@ export function CustomCheckout({
           </Link>
         </aside>
         <div className="min-w-0">
-          <CheckoutForm plan={plan} />
+          <CheckoutForm plan={plan} allowPromotionCodes={allowPromotionCodes} />
         </div>
       </div>
     </CheckoutElementsProvider>
