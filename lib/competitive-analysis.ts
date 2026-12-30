@@ -16,9 +16,9 @@ export const competitors: Competitor[] = [
  summary:'O Booksy apresenta uma subscrição única com todas as funcionalidades incluídas, incluindo ferramentas de marketing, gestão de equipa, marketplace e relatórios. A oferta portuguesa inclui lista de espera automática, fidelização e controlo de stock.',
  pricingNote:'Preço publicado em Portugal: 29,99 €/mês + IVA para o titular e 8 €/mês + IVA por cada membro adicional. Teste gratuito de 7 dias, sem cartão. Sem comissão sobre marcações, segundo o preçário oficial.',
  priceHeadline:'29,99 €/mês + IVA',
- priceDetails:['Titular: 29,99 €/mês + IVA.','Cada membro adicional: 8 €/mês + IVA.','Teste gratuito de 7 dias, sem cartão.','Marketing por SMS e email, confirmações e lembretes automáticos incluídos; não publicamos uma quota fixa sem confirmação contratual.','Sem fidelização e sem comissão de marcação, segundo o preçário oficial.'],
+ priceDetails:['Titular: 29,99 €/mês + IVA.','Cada membro adicional: 8 €/mês + IVA.','Teste gratuito de 7 dias, sem cartão.','Inclui 500 SMS de marketing por mês; confirmações e lembretes automáticos por SMS sem limite adicional, segundo o preçário oficial.','Sem fidelização e sem comissão de marcação, segundo o preçário oficial.'],
  lastVerified:'2026-12-30',
- sources:[{label:'Preçário oficial Booksy Portugal',url:'https://biz.booksy.com/pt-pt/precario'},{label:'Funcionalidades Booksy',url:'https://biz.booksy.com/pt-pt/funcionalidades'}],
+ sources:[{label:'Preçário oficial Booksy Portugal',url:'https://biz.booksy.com/pt-pt/precario'},{label:'Funcionalidades Booksy',url:'https://biz.booksy.com/pt-pt/funcionalidades'},{label:'Preçário e quotas de SMS Booksy',url:'https://biz.booksy.com/pt-pt/precario'}],
  features:{'online-booking':C,'booking-page':C,'client-management':C,waitlist:C,'email-sms-reminders':C,'marketing-campaigns':C,loyalty:C,reviews:C,'team-management':C,reports:C,inventory:C,commissions:C,'multi-location':R,pos:R,api:R}
 },
 {
@@ -48,7 +48,7 @@ export const competitors: Competitor[] = [
  priceHeadline:'Desde R$ 79,90/mês (Brasil)',
  priceDetails:['Mensal: 1 profissional R$ 79,90; 2–5 R$ 109,90; 6–15 R$ 164,50; mais de 15 R$ 219,90.','Semestral: 15% de desconto; anual: 30% de desconto. Os valores totais são pagos antecipadamente ou em prestações, conforme o método disponível.','Teste gratuito de 30 dias com todas as funcionalidades.','Os escalões variam pelo número de profissionais, não pelas funcionalidades.','Disponibilidade e preço para Portugal não confirmados.'],
  lastVerified:'2026-12-30',
- sources:[{label:'Website e preços oficiais AppBarber',url:'https://appbarber.com.br/'},{label:'Planos e preços — centro de ajuda oficial',url:'https://appbarber-appbeleza.zendesk.com/hc/pt-br/articles/360001701331-Planos-e-Pre%C3%A7os-do-Sistema'}],
+ sources:[{label:'Website e funcionalidades AppBarber',url:'https://appbarber.com.br/funcionalidades/'},{label:'Lista de espera automática — ajuda oficial',url:'https://appbarber-appbeleza.zendesk.com/hc/pt-br/articles/360001576351-Como-funciona-a-Lista-de-Espera'},{label:'Planos e preços — centro de ajuda oficial',url:'https://appbarber-appbeleza.zendesk.com/hc/pt-br/articles/360001701331-Planos-e-Pre%C3%A7os-do-Sistema'}],
  features:{'online-booking':C,'booking-page':C,'client-management':C,waitlist:C,'email-sms-reminders':C,'marketing-campaigns':C,loyalty:C,reviews:C,'team-management':C,reports:C,inventory:C,commissions:R,'multi-location':R,pos:C,api:R}
 },
 {
@@ -56,7 +56,7 @@ export const competitors: Competitor[] = [
  summary:'O Treatwell Connect combina agenda, equipa, stock, avaliações, campanhas e marketplace. O modelo comercial distingue clientes novos adquiridos pelo marketplace, clientes recorrentes e reservas feitas nos canais próprios.',
  pricingNote:'Portugal: 29 €/mês + IVA no plano mensal, ou oferta de adesão de 159 € + IVA pelos primeiros 12 meses, seguida de 29 €/mês + IVA. Comissão de 25% + IVA apenas na primeira marcação de novo cliente do marketplace; pré-pagamentos online têm taxa de 2% + IVA.',
  priceHeadline:'29 €/mês + IVA',
- priceDetails:['Plano mensal: 29 €/mês + IVA.','Oferta anual: 159 € + IVA pelos primeiros 12 meses; depois 29 €/mês + IVA, com aviso de cancelamento de 60 dias.','25% + IVA na primeira marcação de novo cliente proveniente do marketplace.','0% em clientes fiéis e em reservas feitas nos canais próprios.','Pré-pagamentos online: 2% + IVA.','Inclui equipa ilimitada, SMS de lembrete, stock, relatórios e marketplace.'],
+ priceDetails:['Plano mensal: 29 €/mês + IVA.','Oferta anual: 159 € + IVA pelos primeiros 12 meses; depois 29 €/mês + IVA, com aviso de cancelamento de 60 dias.','25% + IVA na primeira marcação de novo cliente proveniente do marketplace.','0% em clientes fiéis e em reservas feitas nos canais próprios. Um cliente só volta a ser considerado novo após 365 dias sem marcação Treatwell.','Pré-pagamentos online: 2% + IVA.','Inclui equipa ilimitada, SMS de lembrete, stock, relatórios e marketplace.'],
  lastVerified:'2026-12-30',
  sources:[{label:'Preços e comissões Treatwell Portugal',url:'https://www.treatwell.pt/partners/precos/'},{label:'Treatwell Portugal',url:'https://www.treatwell.pt/'}],
  features:{'online-booking':C,'booking-page':C,'client-management':C,waitlist:R,'email-sms-reminders':C,'marketing-campaigns':C,loyalty:R,reviews:C,'team-management':C,reports:C,inventory:C,commissions:R,'multi-location':C,pos:R,api:R}
