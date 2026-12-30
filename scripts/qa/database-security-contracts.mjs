@@ -471,6 +471,12 @@ assert.match(
 const barbershopReadHardening = await read(
   'supabase/migrations/20261122154328_restrict_public_barbershop_read.sql',
 );
+const barbershopDashboardView = await read(
+  'supabase/migrations/20261230233000_create_tenant_scoped_barbershop_dashboard_settings_view.sql',
+);
+const barbershopDashboardRls = await read(
+  'supabase/migrations/20261230234500_enforce_rls_on_barbershop_dashboard_view.sql',
+);
 const publicProfileResolver = await read('lib/barbershops/public-profile.ts');
 const enterpriseLandingPage = await read('app/site/[slug]/page.tsx');
 const publicBookingAvailability = await read(
@@ -548,9 +554,20 @@ assert.ok(
   'The legacy customer service must not retain broad direct barbershop config reads or writes.',
 );
 assert.ok(
-  barbershopSettingsService.includes(".from('barbershops')") &&
-    barbershopSettingsService.includes('.select('),
-  'The dashboard settings service must use explicit authenticated column reads.',
+  barbershopSettingsService.includes(
+    ".from('barbershop_dashboard_settings' as any)",
+  ) &&
+    barbershopSettingsService.includes('.select(') &&
+    barbershopDashboardView.includes('with (security_barrier = true)') &&
+    barbershopDashboardView.includes('actor.barbershop_id = b.id') &&
+    barbershopDashboardView.includes(
+      '(select private.current_session_meets_mfa_assurance())',
+    ) &&
+    barbershopDashboardView.includes(
+      'grant select on table public.barbershop_dashboard_settings to authenticated;',
+    ) &&
+    barbershopDashboardRls.includes('security_invoker = true'),
+  'The dashboard settings service must use the explicit-column, tenant-scoped, MFA-protected authenticated settings view.',
 );
 assert.ok(
   !barbershopSettingsService.includes(".select('*')"),
