@@ -6,11 +6,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function ConfirmSpecialHourPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ token?: string }>;
-}) {
-  const { token = '' } = await searchParams;
-  return <ConfirmSpecialHourBooking token={token} />;
+export default function ConfirmSpecialHourPage() {
+  return <ConfirmSpecialHourBooking />;
 }
