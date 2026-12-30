@@ -1,5 +1,10 @@
 import * as Sentry from '@sentry/nextjs';
 import {
+  runWithCronMonitor,
+  type CronMonitorClient,
+  type CronMonitorOptions,
+} from './cron-monitor';
+import {
   COOKIE_CONSENT_COOKIE,
   parseCookieConsent,
 } from '@/lib/privacy/cookie-consent';
@@ -142,7 +147,8 @@ export function initializeSentry(dsn: string | undefined) {
     enabled: true,
     integrations,
     environment:
-      process.env.NODE_ENV === 'production' ? 'production' : 'development',
+      process.env.SENTRY_ENVIRONMENT?.trim() ||
+      (process.env.NODE_ENV === 'production' ? 'production' : 'development'),
     dataCollection: {
       userInfo: false,
       cookies: false,
@@ -245,4 +251,26 @@ export function captureException(
       action: context.action,
     },
   });
+}
+
+
+/**
+ * Records a scheduled job using the already-initialized Next.js Sentry client.
+ * Cron check-ins only include monitor metadata and never request/customer data.
+ */
+export function withSentryCronMonitor<T>(
+  monitorSlug: string,
+  cronExpression: string,
+  operation: () => Promise<T>,
+  options: Omit<CronMonitorOptions<T>, 'enabled'> = {},
+): Promise<T> {
+  const enabled = isSentryEnabled() && Boolean(Sentry.getClient());
+
+  return runWithCronMonitor(
+    Sentry as unknown as CronMonitorClient,
+    monitorSlug,
+    cronExpression,
+    operation,
+    { ...options, enabled },
+  );
 }
