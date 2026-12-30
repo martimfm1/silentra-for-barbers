@@ -385,20 +385,9 @@ async function POST__unobserved(request: Request) {
     }
 
     if (action === 'lookup') {
-      const lookupBy =
-        payload.lookupBy === 'email' ? 'email' : payload.lookupBy;
-      const value =
-        normalizeText(payload.value, lookupBy === 'email' ? 254 : 30) ?? '';
-      const normalizedEmail = lookupBy === 'email' ? value.toLowerCase() : '';
-      const normalizedPhone = lookupBy === 'phone' ? value : '';
+      const normalizedPhone = normalizeText(payload.value, 30) ?? '';
 
-      if (
-        !['email', 'phone'].includes(String(lookupBy)) ||
-        (lookupBy === 'email' &&
-          (!EMAIL_PATTERN.test(normalizedEmail) ||
-            normalizedEmail.length > 254)) ||
-        (lookupBy === 'phone' && normalizedPhone.replace(/\D/g, '').length < 7)
-      ) {
+      if (normalizedPhone.replace(/\D/g, '').length < 7) {
         return NextResponse.json(
           { success: false, error: 'Indica um email ou telemóvel válido.' },
           { status: 400 },
@@ -409,8 +398,8 @@ async function POST__unobserved(request: Request) {
         'lookup_public_booking_customer',
         {
           p_barbershop_id: shop.barbershop_id,
-          p_email: lookupBy === 'email' ? normalizedEmail : null,
-          p_phone: lookupBy === 'phone' ? normalizedPhone : null,
+          p_email: null,
+          p_phone: normalizedPhone,
         },
       );
       if (error) {
@@ -449,7 +438,7 @@ async function POST__unobserved(request: Request) {
         {
           success: true,
           matched: true,
-          matchedBy: lookupBy,
+          matchedBy: 'phone',
           customerName: displayCustomerName || null,
           lookupToken,
           expiresInSeconds: LOOKUP_TOKEN_TTL_SECONDS,
