@@ -125,8 +125,8 @@ async function main() {
     assert.ok(source.includes(slug), `${file} must use its stable Sentry monitor slug`);
     assert.ok(source.includes(schedule), `${file} must preserve its UTC schedule`);
     const authorizationIndex = Math.max(
-      source.indexOf('if (!hasValidCronSecret(request'),
-      source.indexOf('if (!authorized(request))'),
+      source.lastIndexOf('if (!hasValidCronSecret(request'),
+      source.lastIndexOf('if (!authorized(request))'),
     );
     const monitorIndex = source.indexOf('withSentryCronMonitor(');
     assert.ok(authorizationIndex >= 0 && monitorIndex > authorizationIndex);
