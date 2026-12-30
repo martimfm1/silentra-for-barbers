@@ -560,3 +560,40 @@ Consultas read-only:
 - Ruleset API GET ID 17378179: active, default branch, regras `deletion` e `non_fast_forward`, bypass actors vazio e current_user_can_bypass=never. GET branch protection clássico deu HTTP 403.
 - PR #796 GET: open, draft, unmerged; head 4cd0448..., base SHA 1dd21d2..., main atual 2743698.... Check runs: Essential CI SUCCESS, CodeQL SUCCESS, Dependency Review SUCCESS; Supabase Preview SKIPPED. Nenhum Isolated authenticated E2E observado.
 - Nenhuma escrita em Supabase/GitHub, alteração de ACL, migration, secret, ruleset, merge ou deploy.
+
+ 
+## Evidência e reconciliação — 2026-12-30 (main 87128f)
+
+### F-003 — contagens
+- Árvore Git main `87128fcef4d4c8816496c3f3f7128262abf00046`: 442 ficheiros SQL em `supabase/migrations`.
+- Ledger live `supabase_migrations.schema_migrations`: 451 entradas.
+- 274 timestamps/versões exatos; 167 nomes lógicos repetidos com versão live diferente; 10 entradas sem ficheiro com o mesmo nome lógico nem timestamp local.
+- Live:
+  - `20261109131450` — `20261109123000_manual_booking_auto_confirmation`
+  - `20261109131524` — `fix_manual_booking_phone_normalization`
+  - `20261228000234` — `harden_security_definer_search_paths`
+  - `20261228000535` — `harden_remaining_security_definer_search_paths`
+  - `20261228001409` — `enforce_team_seat_limits_on_enterprise_invites`
+  - `20261228001739` — `sync_enterprise_professional_invite_acceptance`
+  - `20261228002231` — `restrict_pg_net_to_privileged_roles`
+  - `20261228002247` — `explicitly_revoke_pg_net_public_access`
+  - `20261228024214` — `remove_legacy_tenant_wide_write_policies`
+  - `20261228024239` — `restore_tenant_write_policies_with_restrictive_guards`
+- Prova de convergência: migration `20261228025702_reconcile_production_rpc_hardening.sql` contém definições finais das funções hardening (search_path vazio), `enterprise_create_team_invite` com limite de seats, `enterprise_accept_team_invite` a sincronizar apenas profissionais elegíveis e `sync_barber_professional` com search_path vazio.
+- Prova de convergência booking: `20261206203000_enterprise_location_booking_foundation.sql` define `create_booking_atomic` com telefone normalizado por `regexp_replace(...,'[^0-9]','g')`; a definição live contém a mesma normalização.
+- Prova dos guards: `20261203170000_harden_storage_and_module_write_permissions.sql` cria policies RESTRICTIVE `member_permission_guard_insert/update/delete` para services e professionals; `20261202211956_enforce_mfa_assurance_for_authenticated_rls.sql` cria `mfa_assurance_required` RESTRICTIVE em professionals e outras tabelas.
+- As duas migrations de policies live 24214/24239 removem e voltam a criar permissive policies tenant com nomes antigos. Main tem policies tenant canónicas no `20260812170000_database_rls_canonicalization.sql`; produção tem políticas permissivas antigas e os guards RESTRICTIVE. A query live confirma as permissive e restrictive lado a lado. Não foi demonstrada equivalência do helper tenant em todos os cenários. O par continua uma divergência real no histórico de fonte, ainda sem prova de bypass devido aos guards restritivos.
+- As duas migrations pg_net de revoke não devem ser restauradas como SQL aplicável: Supabase platform-managed ACL, não exposição `net` por defeito, worker/cron usam postgres; revogar como postgres não corrige e pode quebrar a extensão.
+
+### F-014 — MFA
+- `public.set_special_hour_requests_enabled(uuid,boolean)`: owner postgres, SECURITY DEFINER, search_path=public, EXECUTE authenticated; corpo valida auth.uid(), tenant e owner/admin, depois UPDATE em barbershops.
+- `private.current_session_meets_mfa_assurance()`: SECURITY DEFINER, search_path vazio; quando existe fator MFA verificado, exige JWT AAL2.
+- `barbershops` tem policy UPDATE owner/admin e policy ALL RESTRICTIVE `mfa_assurance_required`.
+- `authenticated` não tem SELECT/UPDATE nem update column privilege em `public.barbershops`, pelo que trocar o RPC para SECURITY INVOKER faria falhar a operação em vez de passar por RLS.
+- Supabase Security Advisor alerta `authenticated_security_definer_function_executable` nesta função. Não houve teste runtime AAL1/AAL2.
+
+### F-007 / PR #799
+- Branch `security/remediation-2026-12-30-main-87128-f007`, head `5c14f6fcd48d08803b8a2b1719a30ad6bc60e8d5`, base main `87128fcef4d4c8816496c3f3f7128262abf00046`.
+- PR #799 open/draft/unmerged. CodeQL SUCCESS, Dependency Review SUCCESS, Analyze JS/TS SUCCESS, Analyze Actions SUCCESS, Essential CI IN_PROGRESS, Supabase Preview SKIPPED.
+- Vercel deployment `dpl_2P14MZ9DqQjWTnXazzVNgNp1VPug` READY, main SHA 87128f..., alias `barbers.silentra.me`. Não inclui PR #799.
+- Nenhum SQL de escrita, migration, DDL, grant, secret, ruleset, merge ou deploy foi executado.
