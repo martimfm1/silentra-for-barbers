@@ -486,3 +486,13 @@ Query read-only ao catálogo confirma `public.sync_barbershop_details_to_shops()
 
 ### Snapshot de segurança Supabase
 Query read-only: PostgreSQL 17.12, 175 tabelas public com RLS e zero sem RLS; 442 migrations registadas, máximo `20261229003000`; anon USAGE em `net` e EXECUTE nas três funções HTTP consultadas. Advisors: 105 RLS/no-policy, 228 FKs sem índice, 217 índices não utilizados (todos INFO). Não inferir exposição a partir do advisor; não alterar grants/índices sem análise e autorização.
+
+
+## Evidência — 2026-12-30 13:55 UTC
+
+- Código de main: `app/page.tsx` chamava `getPlatformMaintenanceState()` sem catch no render da homepage. Embora o helper e o proxy tenham fallback, uma exceção inesperada que escapasse do helper podia propagar-se e falhar a homepage.
+- Correção proposta no PR #792: try/catch local com comportamento fail-open e log apenas de código estável, sem incluir erro, URL, headers ou segredo. O estado de manutenção só é aplicado quando a leitura devolve `active=true`.
+- `scripts/qa/public-booking-maintenance.mjs` reforçado para exigir o catch e a condição `maintenance.active`.
+- HEAD base confirmado: `d9bd0319129515bb2b909bc1881f30f3fb9a044e`; head PR: `13243ae604f965fee0fb7f3ab0f1d46324708330`.
+- PR #792 está draft. Na recolha inicial ainda não havia status checks publicados; validação final pendente. Não inferir sucesso a partir da ausência de checks.
+- Não foram executadas alterações em produção.
