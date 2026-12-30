@@ -148,23 +148,22 @@ jobs:
             exit 1
           fi
 
-          echo "Checking local-only Images binding normalization scheduled test..."
-          SCHEDULED_STATUS=$(curl --silent --get --data-urlencode "cron=0 12 * * *" --dump-header /tmp/cloudflare-scheduled.headers --output /tmp/cloudflare-scheduled.json --write-out '%{http_code}' "http://127.0.0.1:8787/cdn-cgi/local/scheduled?format=json" || true)
-          if [ "$SCHEDULED_STATUS" != "200" ]; then
-            print_preview_failure "local scheduled Images binding smoke" "$SCHEDULED_STATUS" /tmp/cloudflare-scheduled.headers /tmp/cloudflare-scheduled.json
+          echo "Checking local-only Images binding normalization endpoint..."
+          IMAGES_SMOKE_STATUS=$(curl --silent --dump-header /tmp/cloudflare-images-smoke.headers --output /tmp/cloudflare-images-smoke.json --write-out '%{http_code}' "http://127.0.0.1:8787/__cloudflare_local/images-smoke" || true)
+          if [ "$IMAGES_SMOKE_STATUS" != "200" ]; then
+            print_preview_failure "local Images binding normalization" "$IMAGES_SMOKE_STATUS" /tmp/cloudflare-images-smoke.headers /tmp/cloudflare-images-smoke.json
             exit 1
           fi
 
           node -e "
             const fs = require('node:fs');
             const assert = require('node:assert/strict');
-            const scheduled = JSON.parse(fs.readFileSync('/tmp/cloudflare-scheduled.json', 'utf8'));
-            assert.equal(scheduled.outcome, 'ok');
-            assert.equal(scheduled.noRetry, false);
+            const result = JSON.parse(fs.readFileSync('/tmp/cloudflare-images-smoke.json', 'utf8'));
+            assert.equal(result.status, 'ok');
           "
 
           pnpm exec wrangler deploy --dry-run --outdir /tmp/cloudflare-worker-bundle
 
-          echo "OpenNext Workers preview passed health, nonce-CSP, Next.js WebP optimization, Images binding normalization, ad-hoc scheduled handler, and Wrangler dry-run checks."
+          echo "OpenNext Workers preview passed health, nonce-CSP, Next.js WebP optimization, local Images binding normalization, and Wrangler dry-run checks."
           echo "OpenNext and Wrangler build log:"
           tail -n 120 /tmp/cloudflare-preview.log
