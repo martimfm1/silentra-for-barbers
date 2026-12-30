@@ -34,11 +34,12 @@ export function EmbeddedStripeCheckout() {
     }
 
     let cancelled = false;
+    const checkoutAttemptId = crypto.randomUUID();
 
     void fetch('/api/stripe/embedded-checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ checkoutToken }),
+      body: JSON.stringify({ checkoutToken, checkoutAttemptId }),
     })
       .then(async (response) => {
         const body = await response.json().catch(() => ({}));
