@@ -8,7 +8,7 @@
 
 [**Visitar a Silentra**](https://barbers.silentra.me/) · [Ver funcionalidades](https://barbers.silentra.me/software-gestao-barbearia) · [Comparar planos](https://barbers.silentra.me/plans)
 
-[Website](https://barbers.silentra.me/) · [Planos](https://barbers.silentra.me/plans) · [Encontrar barbearias](https://barbers.silentra.me/barbershops) · [Estado da plataforma](https://barbers.silentra.me/status)
+[Website](https://barbers.silentra.me/) · [Planos](https://barbers.silentra.me/plans) · [Encontrar barbearias](https://barbers.silentra.me/barbershops) · [Estado da plataforma](https://status.silentra.me)
 
 </div>
 
@@ -360,7 +360,7 @@ As opções disponíveis dependem da subscrição e do método de faturação. C
 <details>
 <summary><strong>Como sei se a plataforma está operacional?</strong></summary>
 
-Consulta a [página pública de estado](https://barbers.silentra.me/status) para ver a informação de disponibilidade monitorizada pela Silentra.
+Consulta a [página pública de estado](https://status.silentra.me) para ver a informação de disponibilidade monitorizada pela Silentra.
 </details>
 
 ---
@@ -376,7 +376,7 @@ Consulta a [página pública de estado](https://barbers.silentra.me/status) para
 | [Diretório de barbearias](https://barbers.silentra.me/barbershops)                | Descobrir barbearias com perfil público        |
 | [Marketplace](https://barbers.silentra.me/marketplace)                            | Descobrir produtos publicados por barbearias   |
 | [Marcações do cliente](https://barbers.silentra.me/my-bookings)                   | Área dedicada à consulta de marcações          |
-| [Estado da plataforma](https://barbers.silentra.me/status)                        | Consultar o estado dos serviços monitorizados  |
+| [Estado da plataforma](https://status.silentra.me)                        | Consultar o estado dos serviços monitorizados  |
 
 ## Contacto
 

@@ -1,32 +1,35 @@
 # Public status page
 
-The public status page is available at:
+The independent public status page is hosted by Phare:
 
-- https://barbers.silentra.me/status
-- JSON endpoint: https://barbers.silentra.me/api/public/status
+- Public status page: https://status.silentra.me
+- Phare-hosted origin: https://silentra.status.phare.io
+- Legacy application route: https://barbers.silentra.me/status (redirects to the public status page)
 
-## Monitored components
+## Monitoring scope
 
-The page deliberately monitors only Silentra for Barbers infrastructure:
+Configure the following independent HTTP monitors in Phare:
 
-- **APIs da Silentra:** the application makes a server-side request to its internal `/api/health` endpoint. A response time of two seconds or more is shown as degraded performance.
-- **Base de dados:** a read-only query to the primary Supabase REST table verifies that the platform can reach its database. No rows or customer information are included in the public response.
+| Component | URL | Expected result |
+| --- | --- | --- |
+| Website | https://barbers.silentra.me/ | HTTP 2xx |
+| Application API | https://barbers.silentra.me/api/health | HTTP 200 and JSON status `healthy` |
+| Primary database | https://barbers.silentra.me/api/health/database | HTTP 200 and JSON status `healthy` |
 
-No third-party provider status pages, payment processors, email providers, hosting vendor incidents or external maintenance windows are displayed.
+The database health endpoint performs a read-only Supabase REST request using server-side credentials. It returns only a generic health result and timestamp; it never exposes credentials, table contents, customer information or database error details. It returns HTTP 503 when the database cannot be reached or the required server configuration is unavailable, allowing an external uptime monitor to detect the failure.
 
-The public API response is cached by the CDN for 30 seconds with a 2-minute stale-while-revalidate window. The page refreshes its view every 60 seconds. A timeout or confirmed server-side failure is reported as an outage; missing credentials, invalid configuration or an unexpected health response are reported as unknown rather than operational.
+The API health endpoint confirms that the application server can respond. The website monitor checks public page availability. The database monitor independently checks connectivity to the primary database.
 
-## Important scope
+Phare monitor creation, check intervals, retry thresholds, notification channels and component mapping are configured in the Phare dashboard. Those external settings are not managed by this repository.
 
-This is a current infrastructure status view, not an independent uptime-monitoring service. It does not calculate historical uptime percentages or guarantee that every individual API route or customer workflow is healthy.
+## Legacy status endpoint
 
-The status page is served by the same Silentra for Barbers deployment. A full application or hosting outage may therefore also affect access to the page.
+The existing read-only JSON endpoint remains available at:
 
-## Required environment
+- https://barbers.silentra.me/api/public/status
 
-The database check requires:
+It provides a combined snapshot of the application API and database for diagnostics and compatibility. It is not the independent uptime monitor and should not replace the dedicated Phare checks. The old in-app status page has been retired; `/status` redirects to Phare.
 
-- `NEXT_PUBLIC_SUPABASE_URL`
-- `SUPABASE_SERVICE_ROLE_KEY`
+## Security
 
-The service-role key is only used server-side and is never included in the public response.
+The database health route uses `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` server-side only. The service-role key must never be exposed to the browser or included in the health response. Keep all health responses minimal and uncached.

@@ -4,6 +4,8 @@ import path from 'node:path';
 const root = path.resolve('app/api');
 const publicRoutePatterns = [
   /\/health\/route\.ts$/,
+  // Public read-only database connectivity probe for the independent status monitor.
+  /\/health\/database\/route\.ts$/,
   /\/public\/status\/route\.ts$/,
   // Deliberately public, read-only global maintenance notice for the platform banner.
   /\/maintenance-notice\/route\.ts$/,

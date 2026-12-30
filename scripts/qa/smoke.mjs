@@ -4,6 +4,9 @@ const baseUrl = (process.env.QA_BASE_URL || 'http://127.0.0.1:3000').replace(
   /\/$/,
   '',
 );
+const usesCiPlaceholderSupabase =
+  process.env.NEXT_PUBLIC_SUPABASE_URL === 'https://ci.invalid.supabase.co' &&
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY === 'ci-anon-key-placeholder';
 
 const routes = [
   '/',
@@ -12,6 +15,7 @@ const routes = [
   '/software-gestao-barbearia',
   '/agenda-online-barbearia',
   '/api/health',
+  '/api/health/database',
   '/status',
   '/api/public/status',
   '/dashboard',
@@ -48,11 +52,20 @@ async function checkRoute(route) {
   const location = response.headers.get('location');
   const allowedRedirect = expectedPrivateRedirects.has(route) && location;
 
-  assert(response.status < 500, `${route}: respondeu ${response.status}`);
+  const expectedCiDatabaseFailure =
+    route === '/api/health/database' &&
+    usesCiPlaceholderSupabase &&
+    response.status === 503;
+
+  assert(
+    response.status < 500 || expectedCiDatabaseFailure,
+    `${route}: respondeu ${response.status}`,
+  );
 
   assert(
     response.status === 200 ||
       allowedRedirect ||
+      expectedCiDatabaseFailure ||
       (response.status >= 300 && response.status < 400),
     `${route}: estado inesperado ${response.status}${location ? ` -> ${location}` : ''}`,
   );
@@ -137,6 +150,40 @@ async function checkRoute(route) {
     assert(
       payload.components.some((item) => item.id === 'database'),
       '/api/public/status: base de dados em falta',
+    );
+  }
+
+  if (route === '/api/health/database') {
+    const payload = await response.json();
+    const cacheControl = response.headers.get('cache-control') ?? '';
+    assert(
+      cacheControl.includes('no-store'),
+      '/api/health/database: resposta deve ser no-store',
+    );
+
+    if (usesCiPlaceholderSupabase) {
+      assert(
+        response.status === 503 &&
+          payload?.ok === false &&
+          payload?.status === 'unhealthy',
+        '/api/health/database: com credenciais CI fictícias deve indicar unhealthy/503',
+      );
+    } else {
+      assert(
+        response.status === 200,
+        `/api/health/database: esperado 200, recebido ${response.status}`,
+      );
+      assert(payload?.ok === true, '/api/health/database: payload inválido');
+      assert(payload?.status === 'healthy', '/api/health/database: status inválido');
+    }
+  }
+
+  if (route === '/status') {
+    assert(response.status === 307, `/status: esperado redirect 307, recebido ${response.status}`);
+    assert(
+      location === 'https://status.silentra.me' ||
+        location === 'https://status.silentra.me/',
+      `/status: destino inesperado ${location ?? '(em falta)'}`,
     );
   }
 
