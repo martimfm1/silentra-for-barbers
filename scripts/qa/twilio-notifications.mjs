@@ -201,7 +201,7 @@ assert.match(docs, /Não são feitos pedidos à API Twilio enquanto `SILENTRA_TW
 assert.match(docs, /Free e Enterprise: sem acesso a SMS nem a pacotes adicionais/);
 assert.match(docs, /12 Content SIDs Utility/);
 assert.match(docs, /Sender Pool/);
-assert.match(docs, /estado Approved/);
+assert.ok(docs.includes('estado `Approved`'));
 assert.match(docs, /idioma da barbearia/);
 
 console.log(
