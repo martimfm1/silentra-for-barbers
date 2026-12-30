@@ -14,6 +14,23 @@ Supabase configuration, or Vercel deployment settings as part of this work.
 - Do not introduce production R2, Images, Queues, or Durable Objects until the
   application's caching and image-processing requirements have been audited.
 
+## Candidate toolchain (30 December 2026)
+
+- Next.js in the repository: `16.5.3`.
+- Candidate OpenNext adapter: `@opennextjs/cloudflare@1.21.1`. Its release raises
+  the supported Next.js floor to `16.5.2`, so the repository version clears the
+  declared minimum.
+- Candidate Wrangler: `4.177.0`.
+- These are exact candidate pins, not installed dependencies yet. Add them with
+  pnpm `12.29.0` and commit the resulting `pnpm-lock.yaml`; do not use floating
+  `latest` versions or hand-edit the lockfile.
+
+The OpenNext docs describe Node.js Proxy support as experimental since 1.20.3
+and 1.21.1 contains additional Next.js 16.5 Proxy-bundling fixes. Cloudflare's
+feature matrix still says Node.js in Middleware is not yet supported. This
+documentation gap is unresolved: the repository's `proxy.ts` remains a hard
+runtime gate until exercised in the actual Workers preview.
+
 ## Safety constraints
 
 - The Worker name is deliberately `silentra-for-barbers-staging`.
@@ -23,16 +40,32 @@ Supabase configuration, or Vercel deployment settings as part of this work.
 - Never commit `.env`, `.dev.vars`, API keys, tokens, or credentials.
 - Do not run a production deployment from this branch.
 
+## Image-processing compatibility contract
+
+The current app uses Sharp in three server routes. Any Workers-compatible
+replacement must preserve authorization, rate limits, validation, metadata
+removal, output format, and Supabase Storage behavior.
+
+| Route | Existing contract to preserve |
+| --- | --- |
+| `POST /api/barbershops/image-convert` | Owner/admin only; JPEG or PNG; 4 MB max; 2.5 MP and 1600 px per-dimension limits; rate-limited; rotate from orientation, resize inside 1400×1400 without enlargement, encode WebP at quality 85. |
+| `POST /api/barbershops/media-upload` | Authenticated tenant upload; expects validated WebP; 4 MB max; 2.5 MP and 1600 px per-dimension limits; stores the normalized image in the existing Supabase Storage bucket and updates the professional avatar when applicable. |
+| `POST /api/crm/clients/:clientId/reference-photos` | Advanced CRM authorization and explicit consent; JPEG/PNG/WebP; 2 MB max; magic-byte validation; 2.5 MP and 1600 px per-dimension limits; still images only; server-side re-encode to WebP at quality 85 to strip EXIF/GPS; private Supabase Storage with short-lived signed URLs. |
+
+Do not replace the CRM re-encode with client-side-only processing: that would
+weaken the current server-side metadata-removal guarantee for sensitive photos.
+
 ## Compatibility gates
 
-1. Confirm the selected OpenNext version supports the repository's exact
-   Next.js 16 version and Node.js Proxy behavior.
+1. Install exact adapter and Wrangler versions and update the lockfile with the
+   repository's pinned pnpm version.
 2. Build the application with the existing production build command.
 3. Build the OpenNext Worker and run it locally with Wrangler.
-4. Verify Supabase session refresh, cookies, redirects, CSP nonce handling,
-   MFA, dashboard/API authorization, and maintenance mode.
-5. Inventory and resolve Node.js APIs and native dependencies. Sharp is known
-   to be used by image upload/conversion and client reference-photo routes.
+4. Prove `proxy.ts` behavior in Workers, including Supabase session refresh,
+   cookies, redirects, CSP nonce handling, MFA, dashboard/API authorization,
+   and maintenance mode.
+5. Resolve Sharp and other native dependencies without weakening the image
+   processing contract above.
 6. Verify all existing API routes, webhooks, exports, cron workloads,
    observability, PWA behavior, and booking flows.
 7. Compare performance and error rates with the Vercel baseline before any
@@ -43,18 +76,16 @@ Supabase configuration, or Vercel deployment settings as part of this work.
 - [x] Isolated migration branch created.
 - [x] Staging-only Wrangler configuration added.
 - [x] OpenNext configuration added.
+- [x] Initial repository CI and Dependency Review pass for the scaffolding.
+- [x] Candidate adapter and Wrangler versions checked against current docs.
 - [ ] Add pinned adapter and Wrangler dependencies, updating pnpm-lock.yaml.
 - [ ] Add preview/type-generation scripts.
 - [ ] Run compatibility and Worker builds.
-- [ ] Validate Node.js Proxy support against the selected adapter version.
-- [ ] Implement image processing replacement strategy.
+- [ ] Validate Node.js Proxy support in the actual Worker runtime.
+- [ ] Implement and test a server-side image processing replacement.
 - [ ] Validate observability and scheduled jobs.
 - [ ] Complete functional, security, and load testing.
 
-## Important implementation note
-
-OpenNext's Cloudflare documentation lists Node.js Middleware support as
-experimental from adapter version 1.20.3, while Cloudflare's framework guide
-has also documented this area as unsupported. Treat `proxy.ts` as a hard
-compatibility gate and prove it in the actual Worker runtime; do not assume
-that a successful Next.js build means the Proxy is working.
+A successful Next.js or OpenNext build alone is not evidence that the full app
+is ready for Cloudflare. Production remains on Vercel until every gate above
+has been passed and a separately reviewed cutover plan is approved.
