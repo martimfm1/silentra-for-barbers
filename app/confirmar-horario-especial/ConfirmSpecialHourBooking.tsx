@@ -1,17 +1,22 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CheckCircle2, Clock3, Loader2 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 
-type Props = { token: string };
-
-export default function ConfirmSpecialHourBooking({ token }: Props) {
+export default function ConfirmSpecialHourBooking() {
   const { locale } = useLanguage();
   const en = locale === 'en';
+  const [token, setToken] = useState('');
   const [loading, setLoading] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const value = new URLSearchParams(window.location.hash.slice(1)).get('token') ?? '';
+    setToken(value);
+    window.history.replaceState(null, '', window.location.pathname);
+  }, []);
 
   const confirm = async () => {
     if (!/^[a-f0-9]{64}$/.test(token) || loading || confirmed) return;
