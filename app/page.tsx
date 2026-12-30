@@ -94,19 +94,21 @@ export default async function LandingPage() {
   const requestHeaders = await headers();
   const maintenanceBypass =
     requestHeaders.get('x-silentra-maintenance-bypass') === 'true';
+  let maintenanceActive = false;
+  let maintenanceNotice: Awaited<ReturnType<typeof getPlatformMaintenanceState>>['notice'] = null;
   if (!maintenanceBypass) {
     try {
       const maintenance = await getPlatformMaintenanceState();
-      if (maintenance.active) {
-        return (
-          <PlatformMaintenancePage notice={maintenance.notice} locale={locale} />
-        );
-      }
+      maintenanceActive = maintenance.active;
+      maintenanceNotice = maintenance.notice;
     } catch {
       // Maintenance is an availability control, not a reason to take the public
       // homepage offline when its control plane unexpectedly fails.
       console.error('[PLATFORM_MAINTENANCE_HOMEPAGE_UNAVAILABLE]');
     }
+  }
+  if (maintenanceActive) {
+    return <PlatformMaintenancePage notice={maintenanceNotice} locale={locale} />;
   }
 
   return (
