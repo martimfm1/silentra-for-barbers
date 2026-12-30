@@ -127,6 +127,19 @@ jobs:
             exit 1
           fi
 
+          curl --silent --show-error --fail \
+            -H 'Accept: image/webp' \
+            --dump-header /tmp/cloudflare-next-image.headers \
+            --output /tmp/cloudflare-next-image.webp \
+            'http://127.0.0.1:8787/_next/image?url=%2Ficon-192.png&w=64&q=75'
+
+          if ! grep -Eiq '^content-type: image/webp' /tmp/cloudflare-next-image.headers; then
+            cat /tmp/cloudflare-preview.log
+            cat /tmp/cloudflare-next-image.headers
+            echo "Next.js image optimization did not return WebP through the Images binding."
+            exit 1
+          fi
+
           curl --silent --show-error --fail --get \
             --data-urlencode "cron=0 12 * * *" \
             "http://127.0.0.1:8787/cdn-cgi/local/scheduled?format=json" \
@@ -142,6 +155,6 @@ jobs:
 
           pnpm exec wrangler deploy --dry-run --outdir /tmp/cloudflare-worker-bundle
 
-          echo "OpenNext Workers preview passed health, nonce-CSP, real Images binding normalization, ad-hoc scheduled handler, and Wrangler dry-run checks."
+          echo "OpenNext Workers preview passed health, nonce-CSP, Next.js WebP optimization, Images binding normalization, ad-hoc scheduled handler, and Wrangler dry-run checks."
           echo "OpenNext and Wrangler build log:"
           tail -n 120 /tmp/cloudflare-preview.log
