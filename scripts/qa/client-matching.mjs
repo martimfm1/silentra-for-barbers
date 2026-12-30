@@ -69,6 +69,14 @@ assert.ok(drawer.includes('customerTermsAccepted: termsAccepted'));
 assert.ok(drawer.includes("Aceito os termos e condições."));
 assert.ok(drawer.includes('checked={termsAccepted}'));
 assert.ok(drawer.includes('Aceito receber emails de marketing desta barbearia.'));
+assert.ok(
+  drawer.indexOf('Aceito receber emails de marketing desta barbearia.') >
+    drawer.indexOf('Aceito os termos e condições.'),
+);
+assert.ok(
+  drawer.indexOf('Aceito receber emails de marketing desta barbearia.') <
+    drawer.indexOf('sticky bottom-0 z-10 -mx-4 mt-5 border-t'),
+);
 assert.ok(drawer.includes("customerState === 'suggestion'"));
 assert.ok(drawer.includes('confirmCustomerProfile'));
 assert.ok(drawer.includes('declineCustomerProfile'));
