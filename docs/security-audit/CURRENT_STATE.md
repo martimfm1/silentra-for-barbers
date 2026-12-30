@@ -362,3 +362,15 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - Não foram revalidados nesta execução: logs runtime de 24h, Auth/MFA live settings, sessão/refresh revocation em produção, Storage cross-tenant, webhooks/replay, cron/outbox, backups/PITR, source maps/secret rotation e migration checksums.
 - Nenhuma alteração de código, migration, SQL de escrita, grants/policies, configuração, secret, dados, permissões, merge ou deploy foi executada.
 - Estado global: INCOMPLETA.
+
+
+## Atualização — 2026-12-30 13:55 UTC
+
+- HEAD main revalidado: `d9bd0319129515bb2b909bc1881f30f3fb9a044e`.
+- Branch de correção nova: `security/remediation-2026-12-30`, criada diretamente desse SHA.
+- PR draft #792: `fix(security): make homepage maintenance lookup fail-open`; head `13243ae604f965fee0fb7f3ab0f1d46324708330`.
+- F-007: corrigido o caminho de exceção inesperada na homepage. A homepage passa a continuar em fail-open e só apresenta manutenção quando o estado foi efetivamente confirmado como ativo. Contrato QA atualizado. Validação CI/E2E ainda pendente; estado permanece EM CORREÇÃO.
+- F-006: o código atual da main já evita enviar IDs de perfil CRM como fallback ao Auth Admin. Falta validação runtime/métricas atuais para fechar o finding.
+- F-008: o código atual da main já trata resultados duplicados como ambíguos, sem escolher um perfil. Falta validação runtime e eventual reconciliação de dados, que não foi autorizada.
+- F-010: permanece NÃO VERIFICADO/BLOQUEADO para alteração; não foram alteradas regras de branch. F-013: continua confirmado; migration SECURITY DEFINER não criada nem aplicada porque requer autorização específica.
+- F-002/F-003/F-005/F-009 e áreas críticas mantêm-se pendentes. Nenhum merge, deploy, SQL/migration, grant, secret ou alteração de permissões foi executado.
