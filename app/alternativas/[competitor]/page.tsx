@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight, Check, CircleHelp, Minus } from 'lucide-react';
 import { SiteNavbar } from '@/components/site-navbar';
-import { comparisonCategories, competitors, statusLabels, type ResearchStatus } from '@/lib/competitive-analysis';
+import { comparisonCategories, competitors, silentraFeatureEvidence, statusLabels, type ResearchStatus } from '@/lib/competitive-analysis';
 
 type Props = { params: Promise<{ competitor: string }> };
 
@@ -75,7 +75,7 @@ export default async function CompetitorPage({ params }: Props) {
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-light)]">Matriz de funcionalidades</p>
               <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">O que cada plataforma oferece</h2>
             </div>
-            <p className="text-xs text-[var(--text-secondary)]">Estado dos dados: investigação inicial</p>
+            <p className="text-xs text-[var(--text-secondary)]">Estado dos dados: auditoria do produto + fontes públicas</p>
           </div>
           <div className="overflow-hidden rounded-2xl border border-white/10">
             <div className="grid grid-cols-[minmax(0,1fr)_112px_112px] gap-3 bg-white/[0.045] px-4 py-4 text-xs font-semibold sm:grid-cols-[minmax(0,1fr)_160px_160px] sm:px-6">
@@ -94,7 +94,7 @@ export default async function CompetitorPage({ params }: Props) {
               </div>
             ))}
           </div>
-          <p className="mt-3 text-xs leading-5 text-[var(--text-secondary)]">As funcionalidades da Silentra ficam por validar individualmente nesta fase. Os estados dos concorrentes baseiam-se nas fontes oficiais ligadas abaixo. «Por investigar» não deve ser interpretado como ausência da funcionalidade.</p>
+          <p className="mt-3 text-xs leading-5 text-[var(--text-secondary)]">A coluna Silentra reflete a auditoria do código e das regras de planos. «Parcial / condicionado» identifica limitações concretas, como canais ainda desativados ou funcionalidades exclusivas de determinados planos. A coluna do concorrente usa fontes oficiais ligadas abaixo; «Por investigar» não significa «não disponível».</p>
         </section>
 
         <section className="mt-16 grid gap-8 border-t border-white/10 pt-10 md:grid-cols-2">
