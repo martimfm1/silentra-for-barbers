@@ -399,3 +399,12 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - F-010: ABERTO/confirmado; nenhuma alteração ao ruleset/branch protection autorizada ou executada.
 - F-002/F-003/F-005/F-009 e áreas críticas permanecem pendentes conforme os findings e limitações já registados.
 - Estado global: INCOMPLETA; não declarar release pronto para produção.
+
+
+### Follow-up CI — 2026-12-30 22:13 UTC
+
+- PR #796 Dependency Review #360: success.
+- CI #8589: in progress; dependências instaladas com sucesso, Lint em execução, build/QA/security/regressões/smoke pendentes.
+- Não foi devolvido workflow Isolated authenticated E2E para o head #796.
+- Vercel Deployments status check: success, sem evidência de production deployment/alias.
+- PR #796 continua draft, sem merge ou deploy. F-007 continua EM CORREÇÃO.
