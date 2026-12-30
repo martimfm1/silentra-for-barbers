@@ -6,76 +6,59 @@ import { currentTerms } from '@/lib/legal/current-terms';
 const CANONICAL_URL = 'https://barbers.silentra.me/terms';
 
 export const metadata: Metadata = {
-  title: 'Termos e Condições',
+  title: 'Termos e Condições | Silentra for Barbers',
   description:
-    'Termos de utilização da plataforma Silentra for Barbers, incluindo acesso, reservas, responsabilidade, comunicação e suporte.',
-  alternates: {
-    canonical: CANONICAL_URL,
-  },
+    'Regras de utilização da plataforma, contas, planos, reservas, faturação, dados pessoais e responsabilidades.',
+  alternates: { canonical: CANONICAL_URL },
   openGraph: {
     title: 'Termos e Condições | Silentra for Barbers',
     description:
-      'Termos de utilização da plataforma Silentra for Barbers, incluindo acesso, reservas, responsabilidade, comunicação e suporte.',
+      'Condições de utilização da plataforma de gestão e reservas para barbearias.',
     url: CANONICAL_URL,
-    siteName: 'Silentra',
+    siteName: 'Silentra for Barbers',
     locale: 'pt_PT',
     type: 'website',
   },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  robots: { index: true, follow: true },
 };
 
 export default function TermsPage() {
   return (
     <LegalDocumentPage
-      pageLabel={{ pt: 'Termos & condições', en: 'Terms & conditions' }}
-      title={{
-        pt: 'Termos e Condições',
-        en: 'Terms and Conditions',
-      }}
+      pageLabel={{ pt: 'Termos', en: 'Terms' }}
+      title={{ pt: 'Termos e Condições', en: 'Terms and Conditions' }}
       subtitle={{
-        pt: 'Um contrato claro, pensado para proteger a plataforma, os barbeiros e os clientes finais sem linguagem jurídica desnecessariamente pesada.',
-        en: 'A clear agreement designed to protect the platform, barbers, and end customers without unnecessary legal noise.',
+        pt: 'As regras que se aplicam às contas profissionais e à utilização da Silentra for Barbers.',
+        en: 'The rules that apply to professional accounts and use of Silentra for Barbers.',
       }}
       documentByLocale={currentTerms}
       highlights={[
         {
-          label: {
-            pt: 'Âmbito',
-            en: 'Scope',
-          },
+          label: { pt: 'Plataforma tecnológica', en: 'Technology platform' },
           value: {
-            pt: 'Uso da plataforma SaaS, marketplace público e comunicações operacionais.',
-            en: 'SaaS platform use, public marketplace, and operational communications.',
+            pt: 'A Silentra disponibiliza software; o serviço de barbearia é prestado diretamente pela barbearia.',
+            en: 'Silentra provides software; the barbershop service is provided directly by the barbershop.',
           },
-          icon: <Scale className="size-4" />,
+          icon: <Scale className="size-4 text-emerald-300" />,
         },
         {
-          label: {
-            pt: 'Responsabilidade',
-            en: 'Responsibility',
-          },
+          label: { pt: 'Reservas', en: 'Bookings' },
           value: {
-            pt: 'A Silentra fornece tecnologia; a barbearia continua responsável pelo serviço prestado.',
-            en: 'Silentra provides the technology; the barbershop remains responsible for the service delivered.',
+            pt: 'A barbearia define disponibilidade, preços, confirmação e condições da marcação.',
+            en: 'The barbershop sets availability, prices, confirmation, and booking conditions.',
           },
-          icon: <ShieldCheck className="size-4" />,
+          icon: <ShieldCheck className="size-4 text-emerald-300" />,
         },
         {
-          label: {
-            pt: 'Utilizadores',
-            en: 'Users',
-          },
+          label: { pt: 'Utilizadores', en: 'Users' },
           value: {
-            pt: 'Destinado a profissionais e representantes autorizados de barbearias.',
-            en: 'Intended for professionals and authorized barbershop representatives.',
+            pt: 'Contas para proprietários, profissionais e representantes autorizados.',
+            en: 'Accounts for owners, professionals, and authorized representatives.',
           },
-          icon: <UsersRound className="size-4" />,
+          icon: <UsersRound className="size-4 text-emerald-300" />,
         },
       ]}
-      supportLabel={{ pt: 'Suporte legal', en: 'Legal support' }}
+      supportLabel={{ pt: 'Questões sobre os Termos', en: 'Terms questions' }}
       supportValue="support@silentra.me"
       backLabel={{ pt: 'Voltar ao centro legal', en: 'Back to legal centre' }}
     />
