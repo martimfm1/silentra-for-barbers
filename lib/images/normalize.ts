@@ -89,7 +89,7 @@ async function getCloudflareImagesBinding(): Promise<CloudflareImagesBinding | n
   // Vercel and ordinary Node.js development do not expose an OpenNext context.
   if (!runtimeContext) return null;
 
-  const { getCloudflareContext } = await import('@opennextjs/cloudflare');
+  const { getCloudflareContext } = await import('@opennextjs/cloudflare/cloudflare-context');
   const context = getCloudflareContext();
   const binding = (
     context.env as unknown as { IMAGES?: CloudflareImagesBinding }
