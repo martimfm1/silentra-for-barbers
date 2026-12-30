@@ -112,6 +112,7 @@ type Config = {
   customer_reschedule_limit: number;
   require_birth_date: boolean;
   allow_online_bookings: boolean;
+  allow_special_hour_requests: boolean;
   is_public_in_directory: boolean;
   auto_reminders: boolean;
   auto_reminders_two_hours: boolean;
@@ -149,6 +150,7 @@ const normalize = (v: Partial<Config>): Config => ({
   ),
   require_birth_date: v.require_birth_date !== false,
   allow_online_bookings: v.allow_online_bookings ?? true,
+  allow_special_hour_requests: v.allow_special_hour_requests === true,
   is_public_in_directory: v.is_public_in_directory ?? true,
   auto_reminders: v.auto_reminders === true,
   auto_reminders_two_hours: v.auto_reminders_two_hours === true,
@@ -1212,6 +1214,21 @@ export default function SettingsPageOrganized() {
                               <p className="text-xs leading-5 text-zinc-400">
                                 {t('settingsPage.mbwayWhatsappNotice')}
                               </p>
+                            </div>
+                            <div className="border-t border-white/[.07] pt-4">
+                              <SettingsToggleRow
+                                title={locale === 'en' ? 'Special hours' : 'Horários especiais'}
+                                description={locale === 'en'
+                                  ? 'Allow customers to request appointments outside your regular opening hours. You can accept or decline each request; requests expire after 2 hours.'
+                                  : 'Permite que os clientes peçam marcações fora do horário habitual. Podes aceitar ou recusar cada pedido; os pedidos expiram ao fim de 2 horas.'}
+                                control={
+                                  <Switch
+                                    checked={config.allow_special_hour_requests}
+                                    onCheckedChange={(value) => set({ allow_special_hour_requests: value })}
+                                    aria-label={locale === 'en' ? 'Enable special hours' : 'Ativar horários especiais'}
+                                  />
+                                }
+                              />
                             </div>
                             {!canManualMbway && (
                               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[.07] pt-4">
