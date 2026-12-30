@@ -236,7 +236,7 @@ export const termsAndConditions: Record<'pt' | 'en', TermsDocument> = {
         title: '8. Personal data and DPA',
         paragraphs: [
           'Use of the platform is subject to the Privacy Policy and Cookie Policy. Controller and processor roles depend on the specific purpose of each operation.',
-          'The barbershop is generally the controller of its customers’ and professionals’ personal data. Where the service processes that data on the barbershop’s behalf, the parties must follow the Data Processing Addendum (DPA), including documented instructions, confidentiality, security, subprocessors, and assistance with data-subject requests.',
+          'The barbershop is generally the controller of its customers’ and professionals’ personal data. Before the service processes that data on the barbershop’s behalf, the parties must establish a Data Processing Addendum (DPA) and documented instructions covering confidentiality, security, subprocessors, and assistance with data-subject requests. Publishing a DPA template does not replace identifying the parties or accepting the agreement.',
           'The barbershop must inform data subjects about processing, determine lawful bases, limit data to what is necessary, keep information accurate, and respond to data-subject requests when acting as controller.',
           'Do not enter sensitive information or third-party data without permission and a lawful basis. Access to data must be limited to team members who need it for their role.',
         ],
