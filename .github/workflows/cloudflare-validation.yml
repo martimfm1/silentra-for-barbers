@@ -18,7 +18,6 @@ on:
       - pnpm-workspace.yaml
       - scripts/qa/cloudflare-migration.mjs
       - scripts/qa/cloudflare-cron-routing.ts
-      - lib/cloudflare/sentry-cron.ts
       - scripts/qa/cloudflare-sentry-cron.ts
       - tsconfig.json
       - wrangler.jsonc
