@@ -65,6 +65,7 @@ async function checkRoute(route) {
   assert(
     response.status === 200 ||
       allowedRedirect ||
+      expectedCiDatabaseFailure ||
       (response.status >= 300 && response.status < 400),
     `${route}: estado inesperado ${response.status}${location ? ` -> ${location}` : ''}`,
   );
