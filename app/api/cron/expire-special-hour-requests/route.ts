@@ -26,7 +26,7 @@ async function GET__unobserved(request:Request) {
     const admin=createAdminClient();
     const now=new Date().toISOString();
     const {data:expired,error:readError}=await (admin as any).from('special_hour_requests')
-      .select('id,customer_name,customer_email,requested_at,barbershop_id')
+      .select('id,customer_name,customer_email,requested_at,barbershop_id,locations(timezone)')
       .eq('status','pending').lte('expires_at',now).order('expires_at',{ascending:true}).limit(250);
     if(readError) throw readError;
     const ids=(expired??[]).map((item:any)=>item.id);
@@ -37,7 +37,9 @@ async function GET__unobserved(request:Request) {
     const expiredIds=new Set((updated??[]).map((item:any)=>item.id));
     const notifications=(expired??[]).filter((item:any)=>expiredIds.has(item.id)).map(async(item:any)=>{
       try {
-        const formatted=new Intl.DateTimeFormat('pt-PT',{dateStyle:'full',timeStyle:'short',timeZone:'Europe/Lisbon'}).format(new Date(item.requested_at));
+        const location=Array.isArray(item.locations)?item.locations[0]:item.locations;
+        const timeZone=typeof location?.timezone==='string'&&location.timezone?location.timezone:'Europe/Lisbon';
+        const formatted=new Intl.DateTimeFormat('pt-PT',{dateStyle:'full',timeStyle:'short',timeZone}).format(new Date(item.requested_at));
         const safeName=escapeHtml(String(item.customer_name??''));
         await sendEmail({
           to:item.customer_email,
