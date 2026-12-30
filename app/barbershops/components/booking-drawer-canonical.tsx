@@ -298,6 +298,7 @@ export function BookingDrawerCanonical({
   const [birthDate, setBirthDate] = useState('');
   const [customerNote, setCustomerNote] = useState('');
   const [accountAutofilled, setAccountAutofilled] = useState(false);
+  const [customerDetailsEditing, setCustomerDetailsEditing] = useState(false);
   const [marketingEmailConsent, setMarketingEmailConsent] = useState(false);
   const [customerState, setCustomerState] = useState<CustomerState>('idle');
   const [customerLookupField, setCustomerLookupField] =
@@ -1204,23 +1205,12 @@ export function BookingDrawerCanonical({
     step,
   ]);
 
-  const customerLookupValue =
-    customerLookupField === 'email'
-      ? email.trim().toLowerCase()
-      : customerLookupField === 'phone'
-        ? phone.trim()
-        : '';
+  const customerLookupValue = phone.trim();
 
   useEffect(() => {
     if (!isOpen || step !== 4 || !shop) return;
-    const lookupField = customerLookupField;
-    const normalizedEmail = lookupField === 'email' ? customerLookupValue : '';
-    const normalizedPhone = lookupField === 'phone' ? customerLookupValue : '';
-    const validLookup =
-      lookupField === 'email'
-        ? EMAIL_PATTERN.test(normalizedEmail)
-        : lookupField === 'phone' &&
-          normalizedPhone.replace(/\D/g, '').length >= 7;
+    const normalizedPhone = customerLookupValue;
+    const validLookup = normalizedPhone.replace(/\D/g, '').length >= 7;
 
     if (!validLookup) {
       customerControllerRef.current?.abort();
@@ -1242,8 +1232,8 @@ export function BookingDrawerCanonical({
         body: JSON.stringify({
           action: 'lookup',
           shopId: shop.id,
-          lookupBy: lookupField,
-          value: customerLookupValue,
+          lookupBy: 'phone',
+          value: normalizedPhone,
         }),
       })
         .then(async (response) => {
@@ -1289,7 +1279,7 @@ export function BookingDrawerCanonical({
       window.clearTimeout(timeout);
       customerControllerRef.current?.abort();
     };
-  }, [customerLookupField, customerLookupValue, isOpen, shop?.id, step]);
+  }, [customerLookupValue, isOpen, shop?.id, step]);
 
   useEffect(() => {
     if (!isOpen || step !== 4 || !shop || !service || !hasScopedPrepayment) {
@@ -1429,6 +1419,8 @@ export function BookingDrawerCanonical({
       );
       setCustomerSuggestion(null);
       setCustomerState('matched');
+      setCustomerDetailsEditing(false);
+      setAccountAutofilled(true);
       setCustomerProfileConfirming(false);
       toast.success(t('bookingDrawer.profileAutofilled'));
     } catch (reason) {
@@ -1447,6 +1439,7 @@ export function BookingDrawerCanonical({
     if (customerProfileConfirming) return;
     setCustomerSuggestion(null);
     setCustomerState('new');
+    setCustomerDetailsEditing(true);
   }
 
   const canContinueOne = Boolean(
@@ -3037,15 +3030,6 @@ export function BookingDrawerCanonical({
                 ) : null}
                 <div className="space-y-4">
                   <label className="grid gap-1.5 text-xs text-zinc-400">
-                    <span>{t('bookingDrawer.name')} *</span>
-                    <Input
-                      value={name}
-                      onChange={(event) => setName(event.target.value)}
-                      autoComplete="name"
-                      placeholder={t('bookingDrawer.yourName')}
-                    />
-                  </label>
-                  <label className="grid gap-1.5 text-xs text-zinc-400">
                     <span>{t('bookingDrawer.phone')} *</span>
                     <div className="relative">
                       <Phone
@@ -3067,7 +3051,30 @@ export function BookingDrawerCanonical({
                       />
                     </div>
                   </label>
-                  <label className="grid gap-1.5 text-xs text-zinc-400">
+                  {customerState === 'matched' && !customerDetailsEditing ? (
+                    <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.05] p-3">
+                      <p className="flex min-w-0 items-center gap-2 text-xs leading-5 text-emerald-200">
+                        <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
+                        <span className="truncate">{locale === 'en' ? 'Your details are confirmed.' : 'Os teus dados estão confirmados.'}</span>
+                      </p>
+                      <Button type="button" variant="outline" size="sm" onClick={() => setCustomerDetailsEditing(true)} className="shrink-0">
+                        {locale === 'en' ? 'Edit details' : 'Alterar dados'}
+                      </Button>
+                    </div>
+                  ) : null}
+                  {(customerState !== 'matched' || customerDetailsEditing) && (
+                    <>
+<label className="grid gap-1.5 text-xs text-zinc-400">
+                    <span>{t('bookingDrawer.name')} *</span>
+                    <Input
+                      value={name}
+                      onChange={(event) => setName(event.target.value)}
+                      autoComplete="name"
+                      placeholder={t('bookingDrawer.yourName')}
+                    />
+                  </label>
+                  
+<label className="grid gap-1.5 text-xs text-zinc-400">
                     <span>{t('bookingDrawer.email')} *</span>
                     <div className="relative">
                       <Mail
@@ -3089,22 +3096,7 @@ export function BookingDrawerCanonical({
                       />
                     </div>
                   </label>
-                  {!waitlistOnly && (
-                    <label className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.025] p-3 text-xs leading-5 text-zinc-400">
-                      <input
-                        type="checkbox"
-                        checked={marketingEmailConsent}
-                        onChange={(event) =>
-                          setMarketingEmailConsent(event.target.checked)
-                        }
-                        className="mt-0.5 size-4 shrink-0 accent-emerald-600"
-                      />
-                      <span>
-                        {locale === 'en'
-                          ? 'I agree to receive news, offers and birthday campaigns by email from this barbershop. I can unsubscribe at any time.'
-                          : 'Aceito receber novidades, ofertas e campanhas de aniversário por email desta barbearia. Posso cancelar a subscrição a qualquer momento.'}
-                      </span>
-                    </label>
+                    </>
                   )}
                   {!waitlistOnly && requireBirthDate && (
                     <label className="grid gap-1.5 text-xs text-zinc-400">
@@ -3336,6 +3328,23 @@ export function BookingDrawerCanonical({
                           : 'This service requires prepayment, but the barbershop has not configured MB WAY. Contact the shop to complete your booking.'}
                       </div>
                     )}
+
+
+                  {!waitlistOnly && (
+                    <label className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.025] p-3 text-xs leading-5 text-zinc-400">
+                      <input
+                        type="checkbox"
+                        checked={marketingEmailConsent}
+                        onChange={(event) => setMarketingEmailConsent(event.target.checked)}
+                        className="mt-0.5 size-4 shrink-0 accent-emerald-600"
+                      />
+                      <span>
+                        {locale === 'en'
+                          ? 'I agree to receive marketing emails from this barbershop. I can unsubscribe at any time.'
+                          : 'Aceito receber emails de marketing desta barbearia. Posso cancelar a qualquer momento.'}
+                      </span>
+                    </label>
+                  )}
 
                   {!waitlistOnly ? (
                     <div className="space-y-2">
