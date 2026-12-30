@@ -205,8 +205,8 @@ begin
 
   v_phone_digits := pg_catalog.regexp_replace(coalesce(v_request.customer_phone, ''), '[^0-9]', '', 'g');
   v_phone := case
-    when pg_catalog.left(v_phone_digits, 2) = '00' then pg_catalog.substring(v_phone_digits from 3)
-    when pg_catalog.left(v_phone_digits, 3) = '351' and pg_catalog.length(v_phone_digits) = 12 then pg_catalog.substring(v_phone_digits from 4)
+    when pg_catalog.left(v_phone_digits, 2) = '00' then pg_catalog.substr(v_phone_digits, 3)
+    when pg_catalog.left(v_phone_digits, 3) = '351' and pg_catalog.length(v_phone_digits) = 12 then pg_catalog.substr(v_phone_digits, 4)
     else v_phone_digits
   end;
 
@@ -221,10 +221,10 @@ begin
       and (
         case
           when pg_catalog.left(pg_catalog.regexp_replace(coalesce(client.num_phone, ''), '[^0-9]', '', 'g'), 2) = '00'
-            then pg_catalog.substring(pg_catalog.regexp_replace(coalesce(client.num_phone, ''), '[^0-9]', '', 'g') from 3)
+            then pg_catalog.substr(pg_catalog.regexp_replace(coalesce(client.num_phone, ''), '[^0-9]', '', 'g'), 3)
           when pg_catalog.left(pg_catalog.regexp_replace(coalesce(client.num_phone, ''), '[^0-9]', '', 'g'), 3) = '351'
             and pg_catalog.length(pg_catalog.regexp_replace(coalesce(client.num_phone, ''), '[^0-9]', '', 'g')) = 12
-            then pg_catalog.substring(pg_catalog.regexp_replace(coalesce(client.num_phone, ''), '[^0-9]', '', 'g') from 4)
+            then pg_catalog.substr(pg_catalog.regexp_replace(coalesce(client.num_phone, ''), '[^0-9]', '', 'g'), 4)
           else pg_catalog.regexp_replace(coalesce(client.num_phone, ''), '[^0-9]', '', 'g')
         end
       ) = v_phone
