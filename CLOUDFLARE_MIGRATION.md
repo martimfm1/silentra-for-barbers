@@ -11,7 +11,8 @@ Supabase configuration, or Vercel deployment settings as part of this work.
 - Use Wrangler for local Workers preview and staging deployment.
 - Keep Supabase as the database, authentication, and existing storage provider.
 - Keep Sentry and PostHog while validating their Workers runtime integrations.
-- Vercel Analytics and Speed Insights keep their existing production behaviour on Vercel; the Worker opts out explicitly with `SILENTRA_DISABLE_VERCEL_TELEMETRY=true`. Google Tag Manager remains consent-gated independently.
+- Vercel Analytics and Speed Insights keep their existing production behaviour on Vercel; the Worker opts out explicitly with `SILENTRA_DISABLE_VERCEL_TELEMETRY=true`.
+- The Worker sets `SILENTRA_DISABLE_POSTHOG_LOG_EXPORT=true` to skip the optional Node/OpenTelemetry OTLP log exporter; consent-aware PostHog events and exception capture remain enabled through `fetch`. Google Tag Manager remains consent-gated independently.
 - The isolated Wrangler config includes the Cloudflare Images binding for local
   compatibility testing. No production Worker, domain, Images workload, R2
   bucket, Queue, or Durable Object has been provisioned or activated.
