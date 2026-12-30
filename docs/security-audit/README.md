@@ -235,3 +235,11 @@ Supabase live continua ACTIVE_HEALTHY, PostgreSQL 17.12. Read-only catalog: 175 
 ## Campanha de correção — 2026-12-30 13:55 UTC
 
 Foi criada a branch nova `security/remediation-2026-12-30` diretamente do HEAD main `d9bd0319129515bb2b909bc1881f30f3fb9a044e`. PR draft #792: https://github.com/martimfm1/silentra-for-barbers/pull/792. A alteração cobre o fail-open da homepage para falhas inesperadas no lookup de manutenção e reforça o contrato QA. O PR aguarda CI e revisão; não foi feito merge ou deploy. Nenhuma operação de produção, migration, alteração de permissões ou secrets foi executada.
+
+
+## Follow-up de validação — 2026-12-30 13:57 UTC
+
+- Vercel Production deployment `dpl_BKSa41vX6zAdRzkGUCiytfdGsfjb` confirmado READY, branch `main`, SHA `d9bd0319129515bb2b909bc1881f30f3fb9a044e`; alias `barbers.silentra.me` associado. F-012 pode ser considerado resolvido quanto ao alinhamento SHA/deployment, mantendo smoke HTTP independente como limitação.
+- Vercel runtime errors: nenhuma ocorrência agregada na janela de 24h consultada. Isto não prova ausência de falhas fora da janela nem valida por si só F-006/F-007/F-008.
+- PR #792: Dependency Review passou; CI #52764407762 continua IN_PROGRESS no step Lint; build, QA, API/security, regressões e smoke ainda pendentes. Não marcar F-007 resolvido.
+- O PR #792 continua draft e não foi merged/deployed. Nenhuma escrita em produção, alteração de permissions, secrets, migrations ou grants.
