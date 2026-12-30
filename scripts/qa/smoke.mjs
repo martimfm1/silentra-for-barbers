@@ -4,6 +4,9 @@ const baseUrl = (process.env.QA_BASE_URL || 'http://127.0.0.1:3000').replace(
   /\/$/,
   '',
 );
+const usesCiPlaceholderSupabase =
+  process.env.CI === 'true' &&
+  process.env.NEXT_PUBLIC_SUPABASE_URL === 'https://ci.invalid.supabase.co';
 
 const routes = [
   '/',
@@ -82,9 +85,9 @@ async function checkRoute(route) {
     );
 
     const html = await response.text();
-    const scripts = [...html.matchAll(/<script\b([^>]*)>/gi)];
+    const scripts = [...html.matchAll(/<script\\b([^>]*)>/gi)];
     const executableScriptsWithoutNonce = scripts.filter(
-      ([, attributes]) => !/\bnonce\s*=/.test(attributes),
+      ([, attributes]) => !/\\bnonce\\s*=/.test(attributes),
     );
     assert(
       executableScriptsWithoutNonce.length === 0,
@@ -105,7 +108,7 @@ async function checkRoute(route) {
   ) {
     const html = await response.text();
     const structuredDataScripts = [
-      ...html.matchAll(/<script type="application\/ld\+json"([^>]*)>/gi),
+      ...html.matchAll(/<script type="application\\/ld\\+json"([^>]*)>/gi),
     ];
     assert(
       structuredDataScripts.length > 0,
@@ -113,7 +116,7 @@ async function checkRoute(route) {
     );
     assert(
       structuredDataScripts.every(([, attributes]) =>
-        /\bnonce\s*=/.test(attributes),
+        /\\bnonce\\s*=/.test(attributes),
       ),
       route + ': JSON-LD script does not carry the request nonce',
     );
@@ -142,13 +145,28 @@ async function checkRoute(route) {
   }
 
   if (route === '/api/health/database') {
-    assert(
-      response.status === 200,
-      `/api/health/database: esperado 200, recebido ${response.status}`,
-    );
     const payload = await response.json();
-    assert(payload?.ok === true, '/api/health/database: payload inválido');
-    assert(payload?.status === 'healthy', '/api/health/database: status inválido');
+    const cacheControl = response.headers.get('cache-control') ?? '';
+    assert(
+      cacheControl.includes('no-store'),
+      '/api/health/database: resposta deve ser no-store',
+    );
+
+    if (usesCiPlaceholderSupabase) {
+      assert(
+        response.status === 503 &&
+          payload?.ok === false &&
+          payload?.status === 'unhealthy',
+        '/api/health/database: com credenciais CI fictícias deve indicar unhealthy/503',
+      );
+    } else {
+      assert(
+        response.status === 200,
+        `/api/health/database: esperado 200, recebido ${response.status}`,
+      );
+      assert(payload?.ok === true, '/api/health/database: payload inválido');
+      assert(payload?.status === 'healthy', '/api/health/database: status inválido');
+    }
   }
 
   if (route === '/status') {
@@ -193,7 +211,7 @@ async function main() {
 
   if (process.exitCode === 1) throw new Error('Smoke QA falhou.');
 
-  console.log(`\n${results.length}/${routes.length} rotas verificadas.`);
+  console.log(`\\n${results.length}/${routes.length} rotas verificadas.`);
 }
 
 await main();
