@@ -162,14 +162,14 @@ export const billingPolicy: LocalizedPolicy = {
         title: '2. Métodos de pagamento',
         paragraphs: [
           'Quando o checkout Stripe está ativo, os pagamentos recorrentes são processados pela Stripe, de acordo com as condições que o checkout apresenta. Os dados completos do cartão são tratados pelo prestador de pagamentos e não são guardados pela Silentra como número completo de cartão.',
-          'Quando o modo de pagamento manual está ativo, a Silentra pode disponibilizar instruções para transferência ou MB WAY. Um pedido ou comprovativo enviado não significa que o pagamento esteja confirmado: o acesso pago só é ativado após verificação e registo do recebimento pela Silentra.',
+          'O pagamento manual é o modo predefinido para novos pedidos de subscrição. As instruções são apresentadas no fluxo de faturação; o acesso pago só é ativado depois de o montante ser recebido e o pedido validado. A Stripe pode continuar a processar subscrições existentes originalmente criadas através da Stripe ou um fluxo em que esse método esteja expressamente ativado.',
           'A data de início ou renovação do acesso e a eventual necessidade de confirmação manual são indicadas na área de faturação ou nas instruções do pedido.',
         ],
       },
       {
         title: '3. Renovação e cancelamento',
         paragraphs: [
-          'Para subscrições recorrentes, a periodicidade e a próxima cobrança são as apresentadas no checkout e na área de faturação. É tua responsabilidade consultar a data de renovação e cancelar antes da cobrança seguinte caso não pretendas continuar.',
+          'Nos pedidos pagos manualmente, a renovação exige um novo pagamento e a confirmação correspondente; não é efetuada uma cobrança automática de cartão pela plataforma. Nas subscrições Stripe existentes ou em fluxos expressamente ativados, a renovação segue a periodicidade e as condições apresentadas no checkout e na área de faturação.',
           'Quando a opção de cancelamento está disponível na área de faturação, podes solicitar o cancelamento através desse fluxo. A página deve indicar se o acesso termina imediatamente ou no fim do período já pago. Guarda a confirmação do cancelamento.',
           'Se não conseguires cancelar online, contacta support@silentra.me antes da próxima data de cobrança. O contacto não substitui o pedido de cancelamento quando a área de faturação disponibiliza um fluxo funcional, mas permite comunicar uma falha técnica.',
         ],
@@ -229,14 +229,14 @@ export const billingPolicy: LocalizedPolicy = {
         title: '2. Payment methods',
         paragraphs: [
           'When Stripe checkout is enabled, recurring payments are processed by Stripe under the conditions shown at checkout. Full card details are handled by the payment provider and are not stored by Silentra as a complete card number.',
-          'When manual payment mode is enabled, Silentra may provide bank-transfer or MB WAY instructions. A request or submitted proof does not mean payment is confirmed: paid access is activated only after Silentra verifies and records receipt.',
+          'Manual payment is the default mode for new subscription requests. Instructions are shown in the billing flow; paid access is activated only after the amount is received and the request is validated. Stripe may continue to process existing subscriptions originally created through Stripe or a flow where that method is expressly enabled.',
           'The access start or renewal date and any manual confirmation requirement are shown in the billing area or in the payment instructions.',
         ],
       },
       {
         title: '3. Renewal and cancellation',
         paragraphs: [
-          'For recurring subscriptions, the billing interval and next charge are those shown at checkout and in the billing area. You should check the renewal date and cancel before the next charge if you do not wish to continue.',
+          'For manually paid subscriptions, renewal requires a new payment and corresponding confirmation; the platform does not automatically charge a card. Existing Stripe subscriptions or expressly enabled flows renew according to the interval and conditions shown at checkout and in the billing area.',
           'When cancellation is available in the billing area, you may request it through that flow. The page should indicate whether access ends immediately or at the end of the already-paid period. Keep the cancellation confirmation.',
           'If you cannot cancel online, contact support@silentra.me before the next billing date. Contacting support does not replace the cancellation request where a functional billing cancellation flow is available, but it allows you to report a technical failure.',
         ],
@@ -365,12 +365,12 @@ export const dataProcessingAddendum: LocalizedPolicy = {
   en: {
     lastUpdated: EN_DATE,
     intro:
-      'This Data Processing Addendum (DPA) applies when a barbershop or professional entity uses Silentra to process customer or professional personal data on its behalf. The barbershop is generally the controller and Silentra the processor for those operations. The parties must accept this addendum before the processing begins.',
+      'This Data Processing Addendum (DPA) is a contractual template for situations where the service processes personal data on behalf of a barbershop. The barbershop is generally the controller and the Silentra for Barbers service operator acts as processor for those operations. The template binds the parties only after they are identified, applicable instructions and annexes are defined, and the agreement is accepted by authorized representatives.',
     sections: [
       {
         title: '1. Parties, scope, and duration',
         paragraphs: [
-          'The controller is the entity that controls the account and uses the platform to manage its barbershop. The processor is the entity operating and providing Silentra for Barbers, whose full legal identity must appear in the applicable contract, checkout, or commercial information.',
+          'The controller is the entity that controls the account and uses the platform to manage its barbershop. The processor is the natural or legal person that actually operates and provides Silentra for Barbers, as identified in the agreement concluded between the parties.',
           'This DPA covers personal data processed by Silentra on the barbershop’s documented instructions to provide, host, maintain, protect, and support the contracted features. It does not cover processing for which Silentra independently determines purposes and means as controller, as described in the Privacy Policy.',
           'The term corresponds to the account and relevant services, including the time needed for export, return, deletion, or legally required retention after termination.',
         ],
