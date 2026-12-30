@@ -362,7 +362,13 @@ const localeAwareSources = {
     'Confirming your subscription…',
     'formatMoney( payload.promotion.discountAmount, payload.promotion.currency, locale,',
   ],
-  'app/checkout/error/page.tsx': ['useLanguage()', 'Checkout not completed'],
+  'app/checkout/error/page.tsx': [
+    'useLanguage()',
+    'payment_failed',
+    'confirmation_pending',
+    'Pagamento não aceite',
+    'Confirmação pendente',
+  ],
   'app/api/stripe/embedded-checkout/route.ts': [
     'cookies()',
     'locale: checkoutLocale',
