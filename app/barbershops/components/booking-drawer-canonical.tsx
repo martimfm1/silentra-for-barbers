@@ -3134,6 +3134,7 @@ export function BookingDrawerCanonical({
                         size="sm"
                         onClick={() => {
                           setCustomerProfileLookupToken(null);
+                          setAccountAutofilled(false);
                           setCustomerDetailsEditing(true);
                         }}
                         className="shrink-0"
