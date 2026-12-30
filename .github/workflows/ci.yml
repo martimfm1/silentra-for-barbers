@@ -94,6 +94,7 @@ jobs:
           pnpm qa:csrf
           pnpm qa:env-contract
           pnpm qa:deps
+          pnpm qa:client-reference-photos
           pnpm qa:e2e-safety
 
       - name: Core product, billing campaign and Admin regression checks
