@@ -26,10 +26,12 @@ assert.match(
   'The homepage must fail open when the maintenance control plane throws.',
 );
 assert.match(homepage, /if \(maintenanceActive\)/);
+const maintenanceLookupTry = homepage.match(/try \{([\s\S]*?)\} catch \{/);
+assert.ok(maintenanceLookupTry, 'The homepage maintenance lookup must handle unexpected failures.');
 assert.doesNotMatch(
-  homepage,
-  /try \{[\s\S]*?<PlatformMaintenancePage/,
-  'Do not construct JSX inside the maintenance lookup try/catch.',
+  maintenanceLookupTry[1],
+  /<\\s*[A-Z]/,
+  'Do not construct JSX inside the maintenance lookup try block.',
 );
 assert.match(proxy, /catch \(error\)[\s\S]*?PLATFORM_MAINTENANCE_PROXY/);
 
