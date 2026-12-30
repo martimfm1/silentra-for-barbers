@@ -550,3 +550,15 @@ A análise read-only adicional elevou a preocupação sobre os grants live:
 - F-014: SECURITY DEFINER `set_special_hour_requests_enabled` continua sem chamada explícita a `private.current_session_meets_mfa_assurance()`. SECURITY INVOKER não é correção direta: authenticated não tem SELECT/UPDATE nem column UPDATE em `public.barbershops`. Correção candidata é validação explícita AAL/MFA dentro do RPC mantendo a autorização tenant/role e search_path vazio; requer migration e testes AAL1/AAL2. Nenhuma escrita executada.
 - F-007: PR draft #799 aberto; Essential CI ainda IN_PROGRESS; CodeQL, Dependency Review e análise JS/TS/Actions SUCCESS; Supabase Preview SKIPPED. Vercel main SHA 87128f READY e alias barbers.silentra.me confirmado, mas não inclui a correção do PR.
 - Auditoria e release continuam incompletos.
+
+
+## Atualização de estado — 2026-12-30 (continuação)
+
+- Main permanece em 87128fcef4d4c8816496c3f3f7128262abf00046.
+- Branch documental permanece audit/security-baseline-2026-12-28; HEAD anterior à presente atualização: beace75afa9b11adeb5402f3a6d31b2c7c4c463e.
+- PR #799 permanece open/draft/unmerged, agora no head dd3c0aab1fde34d85b927b3ecff8b61f43b6211d, base main 87128f....
+- O Essential CI falhou inicialmente devido a uma expectativa antiga em scripts/qa/database-security-contracts.mjs: o serviço já usa a view barbershop_dashboard_settings, não a tabela base. A verificação foi alinhada com a arquitetura atual e agora valida tenant, MFA, allowlist de colunas e permissões da view. A nova CI permanece IN_PROGRESS no build de produção na última consulta; lint e instalação passaram. Os restantes checks de segurança/análise indicados no README passaram; Supabase Preview skipped.
+- F-003 recebeu evidência read-only adicional sobre a equivalência do tenant lookup e a aplicação AND dos guards RESTRICTIVE. Continua aberto para validação funcional completa e reconciliação histórica.
+- F-002 continua não verificado quanto à configuração PostgREST efetiva; os parâmetros consultados por current_setting devolveram NULL.
+- Vercel production continua READY para o SHA main 87128f... e alias barbers.silentra.me; não inclui o PR. Não foi possível confirmar smoke HTTP independente.
+- Nenhuma ação restrita foi executada: sem writes SQL/produção, migrations/DDL, ACL/policies/grants, secrets, ruleset, merge ou deploy. O estado global mantém-se incompleto.
