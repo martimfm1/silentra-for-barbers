@@ -5,6 +5,10 @@ import {
   resolveCloudflareCronSecret,
   type CloudflareCronEnvironment,
 } from './lib/cloudflare/cron-routing';
+import {
+  normalizeWithCloudflareImages,
+  type CloudflareImagesBinding,
+} from './lib/images/normalize';
 
 type ScheduledController = {
   cron: string;
@@ -12,13 +16,82 @@ type ScheduledController = {
 };
 
 type CronWorkerEnvironment = CloudflareCronEnvironment &
-  Record<string, unknown>;
+  Record<string, unknown> & {
+    CF_LOCAL_TESTS?: string;
+    IMAGES?: CloudflareImagesBinding;
+  };
+
+const LOCAL_IMAGES_SMOKE_CRON = '0 12 * * *';
+const LOCAL_IMAGES_SMOKE_PNG =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC';
+
+async function runLocalImagesSmokeTest(env: CronWorkerEnvironment) {
+  if (!env.IMAGES) {
+    throw new Error('The local Cloudflare Images binding is unavailable.');
+  }
+
+  const source = Uint8Array.from(
+    atob(LOCAL_IMAGES_SMOKE_PNG),
+    (character) => character.charCodeAt(0),
+  );
+
+  const normalized = await normalizeWithCloudflareImages(
+    source,
+    {
+      expectedFormat: 'png',
+      maxImagePixels: 1,
+      maxImageDimension: 1,
+      width: 1,
+      height: 1,
+      fit: 'scale-down',
+    },
+    env.IMAGES,
+  );
+
+  if (
+    normalized.format !== 'png' ||
+    normalized.width !== 1 ||
+    normalized.height !== 1 ||
+    normalized.bytes.length < 20 ||
+    String.fromCharCode(...normalized.bytes.subarray(0, 4)) !== 'RIFF' ||
+    String.fromCharCode(...normalized.bytes.subarray(8, 12)) !== 'WEBP'
+  ) {
+    throw new Error('The local Cloudflare Images normalization smoke test failed.');
+  }
+
+  const outputInfo = await env.IMAGES.info(
+    new Blob([Uint8Array.from(normalized.bytes)]).stream(),
+  );
+  if (
+    !['webp', 'image/webp'].includes(outputInfo.format) ||
+    outputInfo.width !== 1 ||
+    outputInfo.height !== 1
+  ) {
+    throw new Error('Cloudflare Images did not return a valid 1x1 WebP image.');
+  }
+
+  console.log('[CLOUDFLARE_IMAGES_SMOKE_PASSED]', {
+    inputFormat: normalized.format,
+    outputFormat: outputInfo.format,
+    width: outputInfo.width,
+    height: outputInfo.height,
+    outputBytes: normalized.bytes.length,
+  });
+}
 
 async function runScheduledCron(
   controller: ScheduledController,
   env: CronWorkerEnvironment,
   ctx: unknown,
 ) {
+  if (
+    controller.cron === LOCAL_IMAGES_SMOKE_CRON &&
+    env.CF_LOCAL_TESTS === 'true'
+  ) {
+    await runLocalImagesSmokeTest(env);
+    return;
+  }
+
   const job = resolveCloudflareCronJob(controller.cron);
   if (!job) {
     console.warn('[CLOUDFLARE_CRON_IGNORED]', {
