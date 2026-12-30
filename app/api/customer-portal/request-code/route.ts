@@ -2,7 +2,10 @@ import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
-import { normalizePortalEmail } from '@/lib/customer-booking-portal';
+import {
+  isCustomerAuthProfile,
+  normalizePortalEmail,
+} from '@/lib/customer-booking-portal';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isResendEmailConfigured } from '@/lib/email/resend';
 import {
@@ -99,11 +102,13 @@ async function POST__unobserved(request: Request) {
     // Otherwise Supabase routes brand-new/unconfirmed users through the signup
     // confirmation template (a link) instead of the passwordless OTP template.
     const admin = createAdminClient();
-    const { error: createUserError } = await admin.auth.admin.createUser({
-      email,
-      email_confirm: true,
-      user_metadata: { account_origin: 'customer_portal' },
-    });
+    const { data: createdIdentity, error: createUserError } =
+      await admin.auth.admin.createUser({
+        email,
+        email_confirm: true,
+        user_metadata: { account_origin: 'customer_portal' },
+      });
+    let authUserId = createdIdentity.user?.id ?? null;
 
     if (createUserError) {
       const { data: users, error: usersError } =
@@ -123,6 +128,7 @@ async function POST__unobserved(request: Request) {
         });
         return genericResponse;
       }
+      authUserId = existingUser.id;
 
       if (
         !existingUser.email_confirmed_at &&
@@ -144,6 +150,12 @@ async function POST__unobserved(request: Request) {
           return genericResponse;
         }
       }
+    }
+
+    // Do not issue customer OTPs to professional identities. A distinct
+    // role boundary prevents /my-bookings from becoming an alternate /login.
+    if (!authUserId || !(await isCustomerAuthProfile(authUserId))) {
+      return genericResponse;
     }
 
     if (!isResendEmailConfigured()) {
