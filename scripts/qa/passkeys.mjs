@@ -11,6 +11,7 @@ const accountSecurity = read(
 const loginPage = read('app/login/page.tsx');
 const authHandlers = read('app/login/services/auth-handles.ts');
 const sessionRoute = read('app/api/auth/passkey/session/route.ts');
+const accountTypes = read('lib/auth/account-type.ts');
 const search = read('app/dashboard/settings/settings-search.tsx');
 
 assert.match(client, /experimental:\s*\{\s*passkey:\s*true\s*\}/);
@@ -42,10 +43,12 @@ assert.match(
 );
 assert.match(authHandlers, /\/api\/auth\/passkey\/session/);
 assert.match(authHandlers, /sanitizeInviteRedirect/);
-assert.match(
-  authHandlers,
-  /result\.user\?\.role === 'client'[\s\S]*'\/my-bookings'/,
-);
+assert.match(authHandlers, /PROFESSIONAL_ACCOUNT_REQUIRED/);
+assert.match(authHandlers, /sessionUrl\.searchParams\.set\('redirect', safeNext\)/);
+assert.match(sessionRoute, /isProfessionalAccountRole\(profile\.role\)/);
+assert.match(sessionRoute, /isProfessionalInviteRedirect\(redirect\)/);
+assert.match(sessionRoute, /PROFESSIONAL_ACCOUNT_REQUIRED/);
+assert.match(accountTypes, /PROFESSIONAL_ACCOUNT_ROLES/);
 assert.match(sessionRoute, /supabase\.auth\.getUser\(\)/);
 assert.match(sessionRoute, /getAuthenticatorAssuranceLevel\(\)/);
 assert.match(sessionRoute, /mfaRequired/);

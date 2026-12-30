@@ -284,10 +284,11 @@ const requestValidationChecks = [
     file: 'app/api/auth/login/route.ts',
     markers: [
       'readJsonObject(request',
-      "allowedKeys: ['email', 'password', 'captchaToken']",
+      "allowedKeys: ['email', 'password', 'captchaToken', 'redirect']",
       'signInWithPassword',
+      'sanitizeInviteRedirect(body.redirect)',
     ],
-    label: 'Login request validation',
+    label: 'Login request validation and safe invitation redirect',
   },
   {
     file: 'app/api/auth/reset-password/route.ts',
@@ -539,8 +540,9 @@ const requestValidationChecks = [
       "allowedKeys: ['email']",
       'consumePublicRateLimit',
       'normalizePortalEmail',
+      'isCustomerAuthProfile(authUserId)',
     ],
-    label: 'Customer portal Supabase OTP request validation and rate limiting',
+    label: 'Customer portal OTP request validates customer account role and rate limits',
   },
   {
     file: 'app/api/customer-portal/verify-code/route.ts',
@@ -550,11 +552,13 @@ const requestValidationChecks = [
       'normalizePortalEmail',
       "bodyResult.value.clientPlatform ?? 'web'",
       'auth.verifyOtp({',
+      'isCustomerAuthProfile(data.user.id)',
+      "auth.signOut({ scope: 'local' })",
       'mfaRequired',
       "'Cache-Control': 'no-store'",
     ],
     label:
-      'Customer portal OTP verification is backed by Supabase Auth and checks the MFA assurance level',
+      'Customer portal OTP verification requires a customer role and checks the MFA assurance level',
   },
   {
     file: 'app/api/customer-portal/appointments/route.ts',
