@@ -41,12 +41,8 @@ begin
 
   if not found or v_request.status <> 'pending'
     or v_request.expires_at <= pg_catalog.now() then
-    if found and v_request.status = 'pending'
-      and v_request.expires_at <= pg_catalog.now() then
-      update public.special_hour_requests
-      set status = 'expired', updated_at = pg_catalog.now()
-      where id = p_request_id and barbershop_id = p_barbershop_id;
-    end if;
+    -- Leave expired pending rows for the scheduled expiry worker so it can
+    -- notify the customer before changing the status.
     raise exception using errcode = 'P0001', message = 'SPECIAL_HOUR_REQUEST_NOT_PENDING';
   end if;
 
