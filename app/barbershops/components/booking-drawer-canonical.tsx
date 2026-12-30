@@ -311,6 +311,9 @@ export function BookingDrawerCanonical({
     'idle' | 'loading' | 'ready' | 'error'
   >('idle');
   const [waitlistOnly, setWaitlistOnly] = useState(false);
+  const [specialHourEnabled, setSpecialHourEnabled] = useState(false);
+  const [specialHourMode, setSpecialHourMode] = useState(false);
+  const [specialHourTime, setSpecialHourTime] = useState('18:00');
   const [waitlistConsent, setWaitlistConsent] = useState(false);
   const [waitlistAnyProfessional, setWaitlistAnyProfessional] = useState(false);
   const [waitlistTimeWindow, setWaitlistTimeWindow] = useState<
@@ -373,6 +376,34 @@ export function BookingDrawerCanonical({
       void subscription.unsubscribe();
     };
   }, [isOpen, shop?.barbershop_id]);
+
+  useEffect(() => {
+    if (!isOpen || !shop?.id) {
+      setSpecialHourEnabled(false);
+      setSpecialHourMode(false);
+      return;
+    }
+    const controller = new AbortController();
+    void fetch(`/api/shops/${shop.id}/special-hour-settings`, {
+      signal: controller.signal,
+      cache: 'no-store',
+    })
+      .then((response) => response.ok ? response.json() : null)
+      .then((data) => {
+        if (!controller.signal.aborted)
+          setSpecialHourEnabled(data?.success === true && data.enabled === true);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setSpecialHourEnabled(false);
+      });
+    return () => controller.abort();
+  }, [isOpen, shop?.id]);
+
+  useEffect(() => {
+    if (isOpen) return;
+    setSpecialHourMode(false);
+    setSpecialHourTime('18:00');
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -1565,18 +1596,19 @@ export function BookingDrawerCanonical({
     const birthDateIso = birthDateToIso(birthDate);
     if (
       !waitlistOnly &&
+      !specialHourMode &&
       requireBirthDate &&
       !birthDateIso &&
       !customerProfileLookupToken
     )
       return toast.error(t('bookingDrawer.validBirthDate'));
-    if (!waitlistOnly && prepaymentPolicyPending)
+    if (!waitlistOnly && !specialHourMode && prepaymentPolicyPending)
       return toast.error(
         locale === 'pt'
           ? 'Confirma o teu telemóvel para verificarmos as condições de pré-pagamento.'
           : 'Confirm your phone number so we can verify the prepayment terms.',
       );
-    if (!waitlistOnly && prepaymentIsMandatory && !manualPrepayment?.enabled)
+    if (!waitlistOnly && !specialHourMode && prepaymentIsMandatory && !manualPrepayment?.enabled)
       return toast.error(
         locale === 'pt'
           ? 'A barbearia ainda não tem o pré-pagamento MB WAY disponível. Contacta a barbearia antes de reservar.'
@@ -1599,13 +1631,13 @@ export function BookingDrawerCanonical({
       ((!customerProfileLookupToken || waitlistOnly) && (!name.trim() || !email.trim()))
     )
       return toast.error(t('bookingDrawer.requiredFields'));
-    if (!waitlistOnly && prepaymentPolicyPending)
+    if (!waitlistOnly && !specialHourMode && prepaymentPolicyPending)
       return toast.error(
         locale === 'pt'
           ? 'Confirma o teu telemóvel para verificarmos as condições de pré-pagamento.'
           : 'Confirm your phone number so we can verify the prepayment terms.',
       );
-    if (!waitlistOnly && prepaymentIsMandatory && !manualPrepayment?.enabled)
+    if (!waitlistOnly && !specialHourMode && prepaymentIsMandatory && !manualPrepayment?.enabled)
       return toast.error(
         locale === 'pt'
           ? 'A barbearia ainda não tem o pré-pagamento MB WAY disponível. Contacta a barbearia antes de reservar.'
@@ -1620,6 +1652,7 @@ export function BookingDrawerCanonical({
     const birthDateIso = birthDateToIso(birthDate);
     if (
       !waitlistOnly &&
+      !specialHourMode &&
       requireBirthDate &&
       !birthDateIso &&
       !customerProfileLookupToken
@@ -1634,7 +1667,21 @@ export function BookingDrawerCanonical({
     setSubmitting(true);
     setError('');
     try {
-      const bookingPayload = waitlistOnly
+      const bookingPayload = specialHourMode
+        ? {
+            shopId: shop.id,
+            ...(selectedLocationId ? { locationId: selectedLocationId } : {}),
+            serviceId: service.id,
+            professionalId: professional?.id,
+            date: currentDay.dateStr,
+            slot: selectedSlot,
+            customerName: name.trim(),
+            customerPhone: phone.trim(),
+            customerEmail: email.trim(),
+            customerNote: customerNote.trim(),
+            customerTermsAccepted: termsAccepted,
+          }
+        : waitlistOnly
         ? {
             serviceId: service.id,
             professionalId: waitlistAnyProfessional
@@ -1707,11 +1754,13 @@ export function BookingDrawerCanonical({
         bookingHeaders['Idempotency-Key'] = bookingIdempotencyRef.current.key;
       }
       const response = await fetch(
-        integrationKey
-          ? `/api/v1/booking-integrations/${encodeURIComponent(integrationKey)}/${waitlistOnly ? 'waitlist' : 'bookings'}`
-          : waitlistOnly
-            ? `/api/shops/${shop.id}/waitlist`
-            : '/api/bookings',
+        specialHourMode
+          ? '/api/special-hour-requests'
+          : integrationKey
+            ? `/api/v1/booking-integrations/${encodeURIComponent(integrationKey)}/${waitlistOnly ? 'waitlist' : 'bookings'}`
+            : waitlistOnly
+              ? `/api/shops/${shop.id}/waitlist`
+              : '/api/bookings',
         {
           method: 'POST',
           headers: bookingHeaders,
@@ -1733,6 +1782,20 @@ export function BookingDrawerCanonical({
           locale === 'en'
             ? 'You are on the waitlist.'
             : 'Ficaste na lista de espera.',
+        );
+        setStep(5);
+        return;
+      }
+      if (specialHourMode) {
+        setPaymentInstructions(null);
+        setBookingReceipt({
+          id: typeof responseData.request?.id === 'string' ? responseData.request.id : null,
+          status: 'pending',
+        });
+        toast.success(
+          locale === 'en'
+            ? 'Special-hour request sent.'
+            : 'Pedido de horário especial enviado.',
         );
         setStep(5);
         return;
@@ -2063,7 +2126,11 @@ export function BookingDrawerCanonical({
                         ? locale === 'en'
                           ? 'You are on the waitlist'
                           : 'Estás na lista de espera'
-                        : bookingConfirmed
+                        : specialHourMode
+                          ? locale === 'en'
+                            ? 'Special-hour request sent'
+                            : 'Pedido de horário especial enviado'
+                          : bookingConfirmed
                           ? t('bookingDrawer.bookingConfirmed')
                           : locale === 'en'
                             ? 'Request received — awaiting confirmation'
@@ -2099,7 +2166,11 @@ export function BookingDrawerCanonical({
                                 ? locale === 'en'
                                   ? 'The barbershop may contact you if a suitable opening becomes available.'
                                   : 'A barbearia poderá contactar-te se surgir uma vaga adequada.'
-                                : bookingConfirmed
+                                : specialHourMode
+                                  ? locale === 'en'
+                                    ? 'The barber has up to 2 hours to accept or decline. This request is not a confirmed appointment.'
+                                    : 'O barbeiro tem até 2 horas para aceitar ou recusar. Este pedido ainda não é uma marcação confirmada.'
+                                  : bookingConfirmed
                                   ? locale === 'en'
                                     ? 'The barbershop has confirmed your appointment.'
                                     : 'A barbearia confirmou a tua marcação.'
@@ -2848,11 +2919,42 @@ export function BookingDrawerCanonical({
                               type="button"
                               onClick={() => {
                                 setSelectedSlot(recommendedSlot);
+                                setSpecialHourMode(false);
                               }}
                               className="min-h-9 shrink-0 rounded-lg bg-emerald-600 px-3 text-xs font-semibold text-white shadow-sm shadow-emerald-900/10 transition hover:bg-emerald-700"
                             >
                               {locale === 'pt' ? 'Escolher' : 'Select'}
                             </button>
+                          </div>
+                        ) : null}
+                        {specialHourEnabled &&
+                        !integrationKey &&
+                        serviceQuantityTotal === 1 &&
+                        selectedServiceIds.length === 1 ? (
+                          <div className="rounded-xl border border-emerald-400/20 bg-emerald-400/[0.035] p-3 text-left">
+                            <p className="text-sm font-semibold text-zinc-100">
+                              {locale === 'pt' ? 'Precisas de outro horário?' : 'Need a different time?'}
+                            </p>
+                            <p className="mt-1 text-xs leading-5 text-zinc-400">
+                              {locale === 'pt'
+                                ? 'Pede ao barbeiro para te receber fora do horário habitual. A resposta pode demorar até 2 horas.'
+                                : 'Ask the barber to see you outside regular hours. Replies can take up to 2 hours.'}
+                            </p>
+                            {specialHourMode ? (
+                              <div className="mt-3 space-y-3">
+                                <label className="block text-xs font-medium text-zinc-300" htmlFor="special-hour-time">
+                                  {locale === 'pt' ? 'Hora pretendida' : 'Requested time'}
+                                </label>
+                                <Input id="special-hour-time" type="time" value={specialHourTime} onChange={(event) => setSpecialHourTime(event.target.value)} className="min-h-11" />
+                                <Button type="button" className="w-full" disabled={!/^([01]\d|2[0-3]):[0-5]\d$/.test(specialHourTime)} onClick={() => { setSelectedSlot(specialHourTime); setWaitlistOnly(false); setStep(4); }}>
+                                  {locale === 'pt' ? 'Pedir este horário' : 'Request this time'}
+                                </Button>
+                              </div>
+                            ) : (
+                              <Button type="button" variant="outline" className="mt-3 min-h-10 w-full border-emerald-400/20 text-emerald-200 hover:bg-emerald-400/[0.06]" onClick={() => { setSpecialHourMode(true); setWaitlistOnly(false); setSelectedSlot(null); }}>
+                                {locale === 'pt' ? 'Pedir horário especial' : 'Request special hours'}
+                              </Button>
+                            )}
                           </div>
                         ) : null}
                         {slotPeriods.map((period) => (
@@ -2884,6 +2986,7 @@ export function BookingDrawerCanonical({
                                   aria-pressed={selectedSlot === slot}
                                   onClick={() => {
                                     setSelectedSlot(slot);
+                                    setSpecialHourMode(false);
                                   }}
                                   className={`min-h-11 rounded-xl border px-2 text-sm font-semibold tabular-nums transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selectedSlot === slot ? 'border-emerald-300 bg-emerald-300 text-zinc-950 shadow-[0_6px_20px_rgba(52,211,153,0.12)]' : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-emerald-300/35 hover:bg-emerald-300/[0.05]'}`}
                                 >
@@ -2916,6 +3019,60 @@ export function BookingDrawerCanonical({
                             ? 'Escolhe outro dia para veres as próximas disponibilidades.'
                             : 'Choose another day to see the next available times.'}
                         </p>
+                        {specialHourEnabled &&
+                        !integrationKey &&
+                        serviceQuantityTotal === 1 &&
+                        selectedServiceIds.length === 1 ? (
+                          <div className="mt-4 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.035] p-3 text-left">
+                            <p className="text-sm font-semibold text-zinc-100">
+                              {locale === 'pt' ? 'Precisas de outro horário?' : 'Need a different time?'}
+                            </p>
+                            <p className="mt-1 text-xs leading-5 text-zinc-400">
+                              {locale === 'pt'
+                                ? 'Pede ao barbeiro para te receber fora do horário habitual. A resposta pode demorar até 2 horas.'
+                                : 'Ask the barber to see you outside regular hours. Replies can take up to 2 hours.'}
+                            </p>
+                            {specialHourMode ? (
+                              <div className="mt-3 space-y-3">
+                                <label className="block text-xs font-medium text-zinc-300" htmlFor="special-hour-time">
+                                  {locale === 'pt' ? 'Hora pretendida' : 'Requested time'}
+                                </label>
+                                <Input
+                                  id="special-hour-time"
+                                  type="time"
+                                  value={specialHourTime}
+                                  onChange={(event) => setSpecialHourTime(event.target.value)}
+                                  className="min-h-11"
+                                />
+                                <Button
+                                  type="button"
+                                  className="w-full"
+                                  disabled={!/^([01]\d|2[0-3]):[0-5]\d$/.test(specialHourTime)}
+                                  onClick={() => {
+                                    setSelectedSlot(specialHourTime);
+                                    setWaitlistOnly(false);
+                                    setStep(4);
+                                  }}
+                                >
+                                  {locale === 'pt' ? 'Pedir este horário' : 'Request this time'}
+                                </Button>
+                              </div>
+                            ) : (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                className="mt-3 min-h-10 w-full border-emerald-400/20 text-emerald-200 hover:bg-emerald-400/[0.06]"
+                                onClick={() => {
+                                  setSpecialHourMode(true);
+                                  setWaitlistOnly(false);
+                                  setSelectedSlot(null);
+                                }}
+                              >
+                                {locale === 'pt' ? 'Pedir horário especial' : 'Request special hours'}
+                              </Button>
+                            )}
+                          </div>
+                        ) : null}
                         {shopPlan === 'enterprise' &&
                         serviceQuantityTotal === 1 ? (
                           <Button
@@ -2924,6 +3081,7 @@ export function BookingDrawerCanonical({
                             className="mt-4 min-h-10 border-emerald-400/20 text-emerald-200 hover:bg-emerald-400/[0.06]"
                             onClick={() => {
                               setWaitlistOnly(true);
+                              setSpecialHourMode(false);
                               setWaitlistConsent(false);
                               setStep(4);
                             }}
@@ -3714,9 +3872,9 @@ export function BookingDrawerCanonical({
                       {bookingReceipt?.id ? (
                         <div className="mt-3 space-y-1 break-all border-t border-white/10 pt-3 text-[11px] text-zinc-500">
                           <p>
-                            {locale === 'en'
-                              ? 'Booking reference'
-                              : 'Referência da marcação'}
+                            {specialHourMode
+                              ? locale === 'en' ? 'Request reference' : 'Referência do pedido'
+                              : locale === 'en' ? 'Booking reference' : 'Referência da marcação'}
                             :{' '}
                             <span className="font-mono text-zinc-300">
                               {bookingReceipt.id}

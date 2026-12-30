@@ -110,6 +110,16 @@ function notificationCopy(
         description: 'O estado do plano ou da subscrição foi atualizado.',
         action: 'Ver plano',
       },
+      'special_hour.requested': {
+        title: 'Pedido de horário especial',
+        description: 'Um cliente pediu uma marcação fora do horário habitual.',
+        action: 'Ver pedidos',
+      },
+      'special_hour.updated': {
+        title: 'Pedido de horário especial atualizado',
+        description: 'O estado de um pedido de horário especial foi alterado.',
+        action: 'Ver pedidos',
+      },
       'billing.alert': {
         title: customTitle || 'Atualização de faturação',
         description:
@@ -179,6 +189,16 @@ function notificationCopy(
         description: 'Your plan or subscription status has changed.',
         action: 'View plan',
       },
+      'special_hour.requested': {
+        title: 'Special-hour request',
+        description: 'A customer requested an appointment outside regular hours.',
+        action: 'View requests',
+      },
+      'special_hour.updated': {
+        title: 'Special-hour request updated',
+        description: 'A special-hour request status has changed.',
+        action: 'View requests',
+      },
       'billing.alert': {
         title: customTitle || 'Billing update',
         description:
@@ -206,8 +226,10 @@ function notificationCopy(
       ? customHref || '/dashboard/billing'
       : notification.type === 'platform.announcement'
         ? customHref || '/dashboard'
-        : notification.type === 'subscription.updated'
-          ? '/dashboard/billing'
+        : notification.type.startsWith('special_hour.')
+          ? '/dashboard/horarios-especiais'
+          : notification.type === 'subscription.updated'
+            ? '/dashboard/billing'
           : notification.type === 'review.received'
             ? '/dashboard/reviews'
             : notification.type === 'payment.received' ||
@@ -235,6 +257,8 @@ function NotificationIcon({
       ? notification.metadata.paymentStatus
       : null;
   const type = notification.type;
+  if (type.startsWith('special_hour.'))
+    return <CalendarClock className={className} />;
   if (type === 'appointment.created')
     return <CalendarCheck className={className} />;
   if (type === 'appointment.cancelled')

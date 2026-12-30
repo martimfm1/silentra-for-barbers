@@ -39,6 +39,8 @@ export type DashboardNotificationType =
   | 'payment.voided'
   | 'payment.updated'
   | 'subscription.updated'
+  | 'special_hour.requested'
+  | 'special_hour.updated'
   | 'billing.alert'
   | 'platform.announcement';
 
@@ -115,6 +117,7 @@ function destination(item: DashboardNotification) {
       : '/dashboard';
   }
   if (item.type === 'review.received') return '/dashboard/reviews';
+  if (item.type.startsWith('special_hour.')) return '/dashboard/horarios-especiais';
   if (
     ['payment.received', 'payment.refunded', 'payment.voided'].includes(
       item.type,
@@ -187,6 +190,8 @@ function presentToast(item: DashboardNotification, locale: 'pt' | 'en') {
           'Plan updated',
           'Your subscription status has changed.',
         ],
+        'special_hour.requested': ['Special-hour request', 'A customer asked for an appointment outside regular hours.'],
+        'special_hour.updated': ['Special-hour request updated', 'A special-hour request status has changed.'],
         'billing.alert': [
           typeof item.metadata.title === 'string'
             ? item.metadata.title
@@ -259,6 +264,8 @@ function presentToast(item: DashboardNotification, locale: 'pt' | 'en') {
           'Plano atualizado',
           'O estado do teu plano ou subscrição foi alterado.',
         ],
+        'special_hour.requested': ['Pedido de horário especial', 'Um cliente pediu uma marcação fora do horário habitual.'],
+        'special_hour.updated': ['Pedido de horário especial atualizado', 'O estado de um pedido de horário especial foi alterado.'],
         'billing.alert': [
           typeof item.metadata.title === 'string'
             ? item.metadata.title
@@ -278,7 +285,9 @@ function presentToast(item: DashboardNotification, locale: 'pt' | 'en') {
       };
   const [title, description] = messages[item.type];
   const icon =
-    item.type === 'appointment.created' ? (
+    item.type.startsWith('special_hour.') ? (
+      <CalendarClock className="size-5" />
+    ) : item.type === 'appointment.created' ? (
       <CalendarPlus className="size-5" />
     ) : item.type === 'appointment.cancelled' ? (
       <CalendarX className="size-5" />
@@ -345,7 +354,7 @@ function category(
   | 'subscription'
   | 'billing'
   | 'announcements' {
-  if (type.startsWith('appointment.')) return 'appointments';
+  if (type.startsWith('appointment.') || type.startsWith('special_hour.')) return 'appointments';
   if (type === 'review.received') return 'reviews';
   if (type.startsWith('payment.')) return 'payments';
   if (type === 'billing.alert') return 'billing';
