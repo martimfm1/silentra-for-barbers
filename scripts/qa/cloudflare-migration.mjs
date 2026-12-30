@@ -57,6 +57,11 @@ assert.equal(
   'staging',
   'The isolated Worker must never share production Sentry monitor slugs',
 );
+assert.equal(
+  wrangler.vars?.SILENTRA_DISABLE_VERCEL_TELEMETRY,
+  'true',
+  'Cloudflare must not send telemetry to Vercel services',
+);
 assert.deepEqual(wrangler.triggers?.crons, [
   '0 0 * * *',
   '10 1 * * *',
