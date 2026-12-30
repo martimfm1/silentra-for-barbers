@@ -10,12 +10,14 @@ on:
       - lib/**
       - services/**
       - proxy.ts
+      - worker.ts
       - next.config.ts
       - open-next.config.ts
       - package.json
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
       - scripts/qa/cloudflare-migration.mjs
+      - scripts/qa/cloudflare-cron-routing.ts
       - tsconfig.json
       - wrangler.jsonc
       - .github/workflows/cloudflare-validation.yml
@@ -58,7 +60,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Validate isolated staging configuration
-        run: pnpm qa:cloudflare-migration
+        run: pnpm qa:cloudflare-migration && pnpm qa:cloudflare-cron-routing
 
       - name: Confirm pinned toolchain
         run: pnpm cf:versions
