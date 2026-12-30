@@ -63,6 +63,9 @@ jobs:
       - name: Confirm pinned toolchain
         run: pnpm cf:versions
 
+      - name: Generate Cloudflare Worker types
+        run: pnpm cf:typegen
+
       - name: Build and start the local Workers preview
         shell: bash
         run: |
@@ -117,4 +120,8 @@ jobs:
             exit 1
           fi
 
-          echo "OpenNext Workers preview passed health and nonce-CSP smoke checks."
+          pnpm exec wrangler deploy --dry-run --outdir /tmp/cloudflare-worker-bundle
+
+          echo "OpenNext Workers preview passed health, nonce-CSP, and Wrangler dry-run checks."
+          echo "OpenNext and Wrangler build log:"
+          tail -n 120 /tmp/cloudflare-preview.log
