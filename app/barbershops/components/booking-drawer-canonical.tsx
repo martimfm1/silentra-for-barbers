@@ -1530,8 +1530,8 @@ export function BookingDrawerCanonical({
     if (!waitlistOnly && prepaymentPolicyPending)
       return toast.error(
         locale === 'pt'
-          ? 'Confirma o email e o telemóvel para verificarmos as condições de pré-pagamento.'
-          : 'Confirm your email and phone so we can verify the prepayment terms.',
+          ? 'Confirma o teu telemóvel para verificarmos as condições de pré-pagamento.'
+          : 'Confirm your phone number so we can verify the prepayment terms.',
       );
     if (!waitlistOnly && prepaymentIsMandatory && !manualPrepayment?.enabled)
       return toast.error(
@@ -1559,8 +1559,8 @@ export function BookingDrawerCanonical({
     if (!waitlistOnly && prepaymentPolicyPending)
       return toast.error(
         locale === 'pt'
-          ? 'Confirma o email e o telemóvel para verificarmos as condições de pré-pagamento.'
-          : 'Confirm your email and phone so we can verify the prepayment terms.',
+          ? 'Confirma o teu telemóvel para verificarmos as condições de pré-pagamento.'
+          : 'Confirm your phone number so we can verify the prepayment terms.',
       );
     if (!waitlistOnly && prepaymentIsMandatory && !manualPrepayment?.enabled)
       return toast.error(
@@ -3229,8 +3229,8 @@ export function BookingDrawerCanonical({
                     !manualPrepayment?.enabled && (
                       <div className="rounded-2xl border border-amber-400/20 bg-amber-400/[.05] p-4 text-xs leading-5 text-amber-100">
                         {locale === 'pt'
-                          ? 'Este serviço tem condições de pré-pagamento para determinados clientes. Introduz email e telemóvel válidos para verificarmos se se aplicam. A barbearia terá de ativar o MB WAY para concluir uma reserva que exija pagamento.'
-                          : 'This service has prepayment terms for selected customers. Enter a valid email and phone so we can check whether they apply. The barbershop must enable MB WAY to complete a booking that requires payment.'}
+                          ? 'Este serviço tem condições de pré-pagamento para determinados clientes. Introduz um telemóvel válido para verificarmos se se aplicam. A barbearia terá de ativar o MB WAY para concluir uma reserva que exija pagamento.'
+                          : 'This service has prepayment terms for selected customers. Enter a valid phone number so we can check whether they apply. The barbershop must enable MB WAY to complete a booking that requires payment.'}
                         {prepaymentPreviewStatus === 'loading' && (
                           <span className="mt-2 flex items-center gap-2 text-amber-200">
                             <Loader2
@@ -3258,8 +3258,8 @@ export function BookingDrawerCanonical({
                         {prepaymentPolicyPending ? (
                           <div className="p-4 text-xs leading-5 text-zinc-400">
                             {locale === 'pt'
-                              ? 'Um ou mais serviços podem exigir pré-pagamento. Introduz email e telemóvel válidos para confirmar as condições.'
-                              : 'One or more services may require prepayment. Enter a valid email and phone to check the terms.'}
+                              ? 'Um ou mais serviços podem exigir pré-pagamento. Introduz um telemóvel válido para confirmar as condições.'
+                              : 'One or more services may require prepayment. Enter a valid phone number to check the terms.'}
                             {prepaymentPreviewStatus === 'loading' && (
                               <span className="mt-2 flex items-center gap-2 text-emerald-200">
                                 <Loader2
@@ -3676,9 +3676,13 @@ export function BookingDrawerCanonical({
                           : 'Add to calendar'}
                       </Button>
                     ) : null}
-                    {bookingReceipt?.id && email.trim() ? (
+                    {bookingReceipt?.id ? (
                       <a
-                        href={`/my-bookings?email=${encodeURIComponent(email.trim())}`}
+                        href={
+                          email.trim()
+                            ? `/my-bookings?email=${encodeURIComponent(email.trim())}`
+                            : '/my-bookings'
+                        }
                         className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-zinc-100 transition hover:bg-white/[0.08]"
                       >
                         {locale === 'en'
@@ -3688,9 +3692,13 @@ export function BookingDrawerCanonical({
                       </a>
                     ) : null}
                     <p className="mt-2 text-center text-[11px] leading-5 text-zinc-500">
-                      {locale === 'en'
-                        ? 'Use the same email to access your bookings. We will send a one-time code to verify it.'
-                        : 'Usa o mesmo email para consultar as tuas marcações. Enviaremos um código de utilização única para o confirmar.'}
+                      {customerProfileLookupToken
+                        ? locale === 'en'
+                          ? 'Your booking details were sent to the email saved in your barbershop profile.'
+                          : 'Enviámos os detalhes da marcação para o email guardado no teu perfil da barbearia.'
+                        : locale === 'en'
+                          ? 'Use the same email to access your bookings. We will send a one-time code to verify it.'
+                          : 'Usa o mesmo email para consultar as tuas marcações. Enviaremos um código de utilização única para o confirmar.'}
                     </p>
                   </>
                 ) : null}
