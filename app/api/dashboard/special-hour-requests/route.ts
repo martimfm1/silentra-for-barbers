@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { UUID_PATTERN } from '@/lib/validation';
+import { sendEmail } from '@/lib/email/transport';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 
 const ROLES = ['owner','admin','manager','barber','receptionist','staff'] as const;
@@ -64,12 +65,31 @@ async function PATCH__unobserved(request: Request) {
       .update({status:decision,responded_by:access.tenant.userId,responded_at:now,updated_at:now})
       .eq('id',id).eq('barbershop_id',access.tenant.barbershopId)
       .eq('status','pending').gt('expires_at',now)
-      .select('id,status,requested_at,customer_email,customer_name,expires_at').maybeSingle();
+      .select('id,status,requested_at,customer_email,customer_name,expires_at,barbershop_id').maybeSingle();
     if (error) throw error;
     if (!data) {
       await access.tenant.admin.from('special_hour_requests').update({status:'expired',updated_at:now})
         .eq('id',id).eq('barbershop_id',access.tenant.barbershopId).eq('status','pending').lte('expires_at',now);
       return NextResponse.json({success:false,error:'Este pedido já expirou ou foi respondido.'},{status:409});
+    }
+    try {
+      const [{data:shop},{data:requestDetails}] = await Promise.all([
+        access.tenant.admin.from('barbershops').select('name').eq('id',data.barbershop_id).maybeSingle(),
+        access.tenant.admin.from('special_hour_requests')
+          .select('requested_at,services(name),professionals(name)')
+          .eq('id',id).eq('barbershop_id',access.tenant.barbershopId).maybeSingle(),
+      ]);
+      const en = request.headers.get('accept-language')?.toLowerCase().includes('en') ?? false;
+      const formatted = new Intl.DateTimeFormat(en?'en-GB':'pt-PT',{dateStyle:'full',timeStyle:'short',timeZone:'Europe/Lisbon'}).format(new Date(data.requested_at));
+      const subject = decision==='accepted'
+        ? (en?'Your special-hour request was accepted':'O teu pedido de horário especial foi aceite')
+        : (en?'Your special-hour request was declined':'O teu pedido de horário especial foi recusado');
+      const serviceRelation = Array.isArray(requestDetails?.services)?requestDetails.services[0]:requestDetails?.services;
+      const professionalRelation = Array.isArray(requestDetails?.professionals)?requestDetails.professionals[0]:requestDetails?.professionals;
+      const htmlContent = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#18181b"><h2>${subject}</h2><p>${en?'Hello':'Olá'} ${data.customer_name},</p><p>${decision==='accepted'?(en?'The barber can receive you at the requested time.':'O barbeiro tem disponibilidade para te receber no horário pedido.'):(en?'Unfortunately, the barber cannot receive you at that time.':'Infelizmente, o barbeiro não te consegue receber nesse horário.')}</p><p><strong>${formatted}</strong></p><p>${serviceRelation?.name??''} · ${professionalRelation?.name??''}</p><p>${shop?.name??'Silentra for Barbers'}</p><p style="color:#71717a;font-size:12px">${en?'This response does not create a confirmed appointment.':'Esta resposta não cria uma marcação confirmada.'}</p></div>`;
+      await sendEmail({to:data.customer_email,toName:data.customer_name,subject,htmlContent,textContent:`${subject}\n${formatted}\n${serviceRelation?.name??''} · ${professionalRelation?.name??''}\n${en?'This is not a confirmed appointment.':'Esta resposta não é uma marcação confirmada.'}`});
+    } catch (notificationError) {
+      console.error('[SPECIAL_HOUR_CUSTOMER_EMAIL_ERROR]',notificationError instanceof Error?notificationError.name:'UNKNOWN');
     }
     return NextResponse.json({success:true,request:data},{headers:{'Cache-Control':'no-store'}});
   } catch (error) {
