@@ -38,6 +38,8 @@ export async function FooterSection() {
       title: pt ? 'Recursos e suporte' : 'Resources and support',
       links: [
         { label: pt ? 'Novidades da plataforma' : 'Product updates', href: '/changelog' },
+        { label: pt ? 'Centro de Ajuda' : 'Help Centre', href: '/help' },
+        { label: pt ? 'Segurança' : 'Security', href: '/security' },
         { label: pt ? 'Estado da plataforma' : 'Platform status', href: 'https://status.silentra.me', external: true },
         { label: pt ? 'Contactar suporte' : 'Contact support', href: 'mailto:support@silentra.me', external: true },
         { label: 'Instagram', href: 'https://instagram.com/silentra.barbers', external: true },
