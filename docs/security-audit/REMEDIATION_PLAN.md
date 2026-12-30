@@ -348,3 +348,8 @@ undefined
 6. **F-003/F-002/F-005:** continuar inventário e análise read-only. Não reparar migration history, revogar grants nem criar/remover índices sem plano validado e autorização específica.
 7. **F-006 e áreas críticas:** recolher evidência runtime atual, Storage cross-tenant, Auth/MFA/session revocation, webhooks/replay, cron/outbox e backups/PITR.
 8. Manter a auditoria aberta e o release bloqueado enquanto existirem findings não verificados, em correção, bloqueados ou validação pós-deploy pendente.
+
+
+### Gate de validação — PR #796 — 2026-12-30 22:13 UTC
+
+Aguardar conclusão de CI #8589, especialmente lint, build, QA, API/security, regressões e smoke. Dependency Review #360 passou. Confirmar se o workflow E2E isolado é disparado para este PR; se não for, executar/obter validação E2E relevante antes de pedir aprovação. Não promover o PR enquanto os gates estiverem pendentes.
