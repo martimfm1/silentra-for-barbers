@@ -167,7 +167,42 @@ async function runScheduledCron(
 }
 
 const cloudflareWorker = {
-  fetch: handler.fetch,
+  async fetch(
+    request: Request,
+    env: CronWorkerEnvironment,
+    ctx: unknown,
+  ) {
+    const url = new URL(request.url);
+    if (
+      request.method === 'GET' &&
+      url.pathname === '/__cloudflare_local/images-smoke' &&
+      env.CF_LOCAL_TESTS === 'true'
+    ) {
+      try {
+        await runLocalImagesSmokeTest(env);
+        return Response.json({ status: 'ok' });
+      } catch (error) {
+        console.error('[CLOUDFLARE_IMAGES_HTTP_SMOKE_ERROR]', {
+          name: error instanceof Error ? error.name : 'UNKNOWN',
+          message:
+            error instanceof Error ? error.message.slice(0, 500) : 'Unknown error',
+          stack:
+            error instanceof Error
+              ? error.stack?.slice(0, 1600)
+              : undefined,
+        });
+        return Response.json(
+          {
+            error:
+              error instanceof Error ? error.message.slice(0, 500) : 'Unknown error',
+          },
+          { status: 500 },
+        );
+      }
+    }
+
+    return handler.fetch(request, env, ctx);
+  },
 
   async scheduled(
     controller: ScheduledController,
