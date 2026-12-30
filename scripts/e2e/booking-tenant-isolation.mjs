@@ -2398,7 +2398,7 @@ async function main() {
         customerPhone: '912345678',
         customerEmail: 'customer-capability-' + runId + '@e2e.invalid',
         customerTermsAccepted: true,
-      customerBirthDate: '1990-02-03',
+        customerBirthDate: '1990-02-03',
       },
     );
     assertStatus(
