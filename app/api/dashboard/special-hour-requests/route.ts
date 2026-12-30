@@ -97,7 +97,7 @@ async function PATCH__unobserved(request: Request) {
           .update({ confirmation_token_hash: tokenHash, confirmation_expires_at: confirmationExpiresAt })
           .eq('id', id).eq('barbershop_id', access.tenant.barbershopId).eq('status', 'accepted');
         if (tokenError) throw tokenError;
-        confirmationUrl = `https://barbers.silentra.me/confirmar-horario-especial?token=${rawToken}`;
+        confirmationUrl = `https://barbers.silentra.me/confirmar-horario-especial#token=${rawToken}`;
       } catch (tokenError) {
         console.error('[SPECIAL_HOUR_CONFIRMATION_TOKEN_ERROR]', tokenError instanceof Error ? tokenError.name : 'UNKNOWN');
       }
