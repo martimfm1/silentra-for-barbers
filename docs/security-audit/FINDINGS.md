@@ -523,3 +523,10 @@ F-013 mantém-se ABERTO/confirmado. A migration SECURITY DEFINER continua bloque
 ### F-007 — atualização CI — 2026-12-30 22:13 UTC
 
 PR #796 Dependency Review #360 passou. CI #8589 está em execução, com Lint em curso e restantes steps pendentes. Não existe ainda workflow Isolated authenticated E2E associado ao head consultado. O check Vercel Deployments está success, mas não prova deployment production. Estado permanece EM CORREÇÃO.
+
+
+### F-013 — revisão da hipótese — 2026-12-30 22:16 UTC
+
+A inspeção read-only da definição e trigger altera a hipótese inicial: `sync_barbershop_details_to_shops()` é SECURITY INVOKER, owner postgres, `search_path=public`, e executa UPDATE em `public.shops` com campos de `NEW`. O trigger associado é `AFTER INSERT OR UPDATE` em `public.barbershops`; não dispara em DELETE nem é invocado diretamente por eliminação de Auth. O role authenticated tem privilégio UPDATE em shops; anon não. A policy UPDATE de shops restringe a owner/admin do mesmo tenant e exige MFA via policy restritiva.
+
+**Estado:** ABERTO / EM INVESTIGAÇÃO. A hipótese anterior de falha no fluxo de eliminação Auth não é sustentada pelo trigger observado. Ainda é necessário verificar se o contexto RLS do caller e a transação real podem causar falha em inserts/updates de barbershops, e se o comportamento esperado requer atualização de shops quando não existe linha correspondente. Não recomendar SECURITY DEFINER sem reprodução e análise de segurança. Sem migration/DDL.
