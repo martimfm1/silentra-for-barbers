@@ -66,16 +66,24 @@ assert.ok(drawer.includes('Boolean(profile.name?.trim())'));
 assert.ok(drawer.includes('Encontrámos o teu perfil, mas faltam dados. Completa os campos abaixo.'));
 assert.ok(drawer.includes('customerProfileLookupToken'));
 assert.ok(drawer.includes('customerTermsAccepted: termsAccepted'));
-assert.ok(drawer.includes("Aceito os termos e condições."));
+assert.ok(drawer.includes('Aceito a Política de Reservas'));
 assert.ok(drawer.includes('checked={termsAccepted}'));
-assert.ok(drawer.includes('Aceito receber emails de marketing desta barbearia.'));
+assert.ok(drawer.includes('customerDetailsVisible'));
+assert.ok(drawer.includes('customerProfileReady'));
+assert.ok(drawer.includes('!customerProfileReady ||'));
+assert.ok(drawer.includes('customerProfileEmailHint'));
+assert.ok(drawer.includes('customerProfileHasBirthDate'));
+assert.ok(drawer.includes('repositionInputs={false}'));
+assert.ok(drawer.includes('type="tel"'));
+assert.equal(drawer.includes("t('bookingDrawer.profileIdle')"), false);
+assert.equal(drawer.includes('Aceito receber emails de marketing desta barbearia.'), false);
+assert.equal(drawer.includes('customerMarketingEmailConsent: marketingEmailConsent'), false);
 assert.ok(
-  drawer.indexOf('Aceito receber emails de marketing desta barbearia.') >
-    drawer.indexOf('Aceito os termos e condições.'),
+  drawer.indexOf('Um ou mais serviços podem exigir pré-pagamento') < drawer.indexOf('Aceito a Política de Reservas'),
+  'MB WAY prepayment must sit above the Booking Policy checkbox.',
 );
 assert.ok(
-  drawer.indexOf('Aceito receber emails de marketing desta barbearia.') <
-    drawer.indexOf('sticky bottom-0 z-10 -mx-4 mt-5 border-t'),
+  drawer.indexOf('Aceito a Política de Reservas') < drawer.lastIndexOf('sticky bottom-0 z-10 -mx-4 mt-5 border-t'),
 );
 assert.ok(drawer.includes("customerState === 'suggestion'"));
 assert.ok(drawer.includes('confirmCustomerProfile'));

@@ -1286,8 +1286,6 @@ export const ptCopy = {
       'Não encontrámos um cliente com este contacto. Podes continuar normalmente.',
     profileError:
       'Não foi possível verificar o perfil agora. Podes continuar normalmente.',
-    profileIdle:
-      'Introduz o email ou telemóvel para verificarmos se já és cliente desta barbearia.',
     chooseBarber: 'Escolhe primeiro o barbeiro.',
     chooseOpenDay: 'Escolhe um dia em que a barbearia esteja aberta.',
     chooseService: 'Escolhe o serviço.',

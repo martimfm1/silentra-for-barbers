@@ -301,7 +301,8 @@ export function BookingDrawerCanonical({
   const [accountAutofilled, setAccountAutofilled] = useState(false);
   const [customerDetailsEditing, setCustomerDetailsEditing] = useState(false);
   const [customerProfileLookupToken, setCustomerProfileLookupToken] = useState<string | null>(null);
-  const [marketingEmailConsent, setMarketingEmailConsent] = useState(false);
+  const [customerProfileEmailHint, setCustomerProfileEmailHint] = useState<string | null>(null);
+  const [customerProfileHasBirthDate, setCustomerProfileHasBirthDate] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [customerState, setCustomerState] = useState<CustomerState>('idle');
   const [customerSuggestion, setCustomerSuggestion] =
@@ -779,9 +780,10 @@ export function BookingDrawerCanonical({
     setBirthDate('');
     setCustomerNote('');
     setAccountAutofilled(false);
-    setMarketingEmailConsent(false);
     setTermsAccepted(false);
     setCustomerProfileLookupToken(null);
+    setCustomerProfileEmailHint(null);
+    setCustomerProfileHasBirthDate(false);
     setCustomerDetailsEditing(false);
     setCustomerState('idle');
     setCustomerSuggestion(null);
@@ -1212,6 +1214,16 @@ export function BookingDrawerCanonical({
   ]);
 
   const customerLookupValue = phone.trim();
+  const customerProfileReady =
+    waitlistOnly ||
+    customerState === 'new' ||
+    customerState === 'error' ||
+    customerState === 'matched';
+  const customerDetailsVisible =
+    waitlistOnly ||
+    customerState === 'new' ||
+    customerState === 'error' ||
+    (customerState === 'matched' && customerDetailsEditing);
 
   useEffect(() => {
     if (!isOpen || step !== 4 || !shop) return;
@@ -1424,6 +1436,8 @@ export function BookingDrawerCanonical({
         profile.hasEmail === true &&
         (!requireBirthDate || profile.hasBirthDate === true);
       setName(profile.name?.trim() || customerSuggestion.customerName || '');
+      setCustomerProfileEmailHint(customerSuggestion.customerEmailHint);
+      setCustomerProfileHasBirthDate(profile.hasBirthDate === true);
       setEmail('');
       setBirthDate('');
       setCustomerProfileLookupToken(
@@ -1451,6 +1465,8 @@ export function BookingDrawerCanonical({
     if (customerProfileConfirming) return;
     setCustomerSuggestion(null);
     setCustomerProfileLookupToken(null);
+    setCustomerProfileEmailHint(null);
+    setCustomerProfileHasBirthDate(false);
     setCustomerState('new');
     setCustomerDetailsEditing(true);
   }
@@ -1656,7 +1672,6 @@ export function BookingDrawerCanonical({
               ? { customerProfileLookupToken }
               : {}),
             customerTermsAccepted: termsAccepted,
-            customerMarketingEmailConsent: marketingEmailConsent,
             prepayment: prepaymentActionSelected,
           };
       const serializedBookingPayload = JSON.stringify(bookingPayload);
@@ -1875,7 +1890,7 @@ export function BookingDrawerCanonical({
   return (
     <>
       {/* Keep Vaul modal mode stable across customer-lookup state changes. */}
-      <Drawer open={isOpen} modal onOpenChange={(open) => !open && onClose()}>
+      <Drawer open={isOpen} modal repositionInputs={false} onOpenChange={(open) => !open && onClose()}>
         <DrawerContent
           data-booking-theme={appearance}
           data-booking-color-scheme={colorScheme}
@@ -2101,7 +2116,7 @@ export function BookingDrawerCanonical({
           <div
             ref={scrollAreaRef}
             data-booking-scroll-area
-            className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-5 [-webkit-overflow-scrolling:touch] sm:px-5 sm:pb-5"
+            className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain scroll-pb-28 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-5 [-webkit-overflow-scrolling:touch] sm:px-5 sm:pb-5"
           >
             {error ? (
               <div
@@ -2988,7 +3003,7 @@ export function BookingDrawerCanonical({
                 </div>
                 {!waitlistOnly && service ? (
                   <div
-                    className="mb-4 rounded-2xl border border-emerald-400/15 bg-emerald-400/[0.035] p-4"
+                    className={`mb-4 rounded-2xl border p-4 shadow-sm ${appearance === 'agenda' ? 'border-[#b8d8c6] bg-[#eff8f2]' : 'border-emerald-300/30 bg-[#17251e] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]'}`}
                     role="note"
                     aria-label={
                       locale === 'en'
@@ -2998,22 +3013,22 @@ export function BookingDrawerCanonical({
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-300">
+                        <p className={appearance === 'agenda' ? 'text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-800' : 'text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-300'}>
                           {locale === 'en'
                             ? 'Booking summary'
                             : 'Resumo da marcação'}
                         </p>
-                        <p className="mt-1 truncate text-sm font-semibold text-zinc-100">
+                        <p className={appearance === 'agenda' ? 'mt-1 truncate text-sm font-semibold text-[#193b29]' : 'mt-1 truncate text-sm font-semibold text-zinc-100'}>
                           {selectedServices
                             .map((item) => item.name)
                             .join(' + ')}
                         </p>
-                        <p className="mt-1 text-xs text-zinc-400">
+                        <p className={appearance === 'agenda' ? 'mt-1 text-xs text-[#405849]' : 'mt-1 text-xs text-zinc-300'}>
                           {professional?.name ? `${professional.name} · ` : ''}
                           {serviceTotalDuration}{' '}
                           {locale === 'en' ? 'min' : 'min'}
                           {effectiveProfessionalBuffer > 0 ? (
-                            <span className="ml-1 text-amber-300">
+                            <span className={appearance === 'agenda' ? 'ml-1 text-amber-800' : 'ml-1 text-amber-300'}>
                               · + {effectiveProfessionalBuffer}{' '}
                               {locale === 'en'
                                 ? 'min buffer'
@@ -3022,7 +3037,7 @@ export function BookingDrawerCanonical({
                           ) : null}
                         </p>
                       </div>
-                      <p className="shrink-0 text-sm font-semibold tabular-nums text-emerald-200">
+                      <p className={appearance === 'agenda' ? 'shrink-0 text-sm font-bold tabular-nums text-emerald-800' : 'shrink-0 text-sm font-bold tabular-nums text-emerald-300'}>
                         {new Intl.NumberFormat(
                           locale === 'en' ? 'en-GB' : 'pt-PT',
                           {
@@ -3032,9 +3047,9 @@ export function BookingDrawerCanonical({
                         ).format(serviceTotalPrice)}
                       </p>
                     </div>
-                    <div className="mt-3 space-y-2 border-t border-white/[0.08] pt-3 text-xs leading-5 text-zinc-300">
+                    <div className={appearance === 'agenda' ? 'mt-3 space-y-2 border-t border-[#cbded2] pt-3 text-xs leading-5 text-[#3d5145]' : 'mt-3 space-y-2 border-t border-white/[0.14] pt-3 text-xs leading-5 text-zinc-300'}>
                       <p>
-                        <span className="font-semibold text-zinc-100">
+                        <span className={appearance === 'agenda' ? 'font-semibold text-[#193b29]' : 'font-semibold text-zinc-100'}>
                           {locale === 'en' ? 'Cancellation:' : 'Cancelamento:'}
                         </span>{' '}
                         {safeCancellationWindowHours === 0
@@ -3047,7 +3062,7 @@ export function BookingDrawerCanonical({
                       </p>
                       {safeMinimumBookingNoticeMinutes > 0 ? (
                         <p>
-                          <span className="font-semibold text-zinc-100">
+                          <span className={appearance === 'agenda' ? 'font-semibold text-[#193b29]' : 'font-semibold text-zinc-100'}>
                             {locale === 'en'
                               ? 'Minimum notice:'
                               : 'Antecedência mínima:'}
@@ -3077,6 +3092,7 @@ export function BookingDrawerCanonical({
                       />
                       <Input
                         className="pl-10"
+                        type="tel"
                         value={phone}
                         onChange={(event) => {
                           setPhone(event.target.value);
@@ -3084,6 +3100,8 @@ export function BookingDrawerCanonical({
                           setEmail('');
                           setBirthDate('');
                           setCustomerProfileLookupToken(null);
+                          setCustomerProfileEmailHint(null);
+                          setCustomerProfileHasBirthDate(false);
                           setCustomerDetailsEditing(false);
                           setCustomerSuggestion(null);
                           setCustomerState('idle');
@@ -3095,17 +3113,28 @@ export function BookingDrawerCanonical({
                     </div>
                   </label>
                   {customerState === 'matched' && !customerDetailsEditing ? (
-                    <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.05] p-3">
-                      <p className="flex min-w-0 items-center gap-2 text-xs leading-5 text-emerald-200">
-                        <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
-                        <span className="truncate">{locale === 'en' ? 'Your details are confirmed.' : 'Os teus dados estão confirmados.'}</span>
-                      </p>
+                    <div className={`flex items-start justify-between gap-3 rounded-xl border p-3 ${appearance === 'agenda' ? 'border-[#b8d8c6] bg-[#eff8f2]' : 'border-emerald-400/20 bg-emerald-400/[0.05]'}`}>
+                      <div className="min-w-0 flex-1">
+                        <p className={`flex items-center gap-2 text-xs font-semibold leading-5 ${appearance === 'agenda' ? 'text-emerald-800' : 'text-emerald-200'}`}>
+                          <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
+                          <span>{locale === 'en' ? 'Your details are confirmed.' : 'Os teus dados estão confirmados.'}</span>
+                        </p>
+                        <div className={`mt-2 grid gap-x-4 gap-y-1 text-[11px] leading-4 sm:grid-cols-2 ${appearance === 'agenda' ? 'text-[#405849]' : 'text-zinc-300'}`}>
+                          <p><span className="font-semibold">{locale === 'en' ? 'Name:' : 'Nome:'}</span> {name}</p>
+                          <p><span className="font-semibold">{locale === 'en' ? 'Phone:' : 'Telemóvel:'}</span> {phone}</p>
+                          <p><span className="font-semibold">{locale === 'en' ? 'Email:' : 'Email:'}</span> {customerProfileEmailHint || (locale === 'en' ? 'Saved in profile' : 'Guardado no perfil')}</p>
+                          {customerProfileHasBirthDate ? (
+                            <p>{locale === 'en' ? 'Date of birth saved in profile' : 'Data de nascimento guardada no perfil'}</p>
+                          ) : null}
+                        </div>
+                      </div>
                       <Button
                         type="button"
                         variant="outline"
                         size="sm"
                         onClick={() => {
                           setCustomerProfileLookupToken(null);
+                          setAccountAutofilled(false);
                           setCustomerDetailsEditing(true);
                         }}
                         className="shrink-0"
@@ -3114,7 +3143,7 @@ export function BookingDrawerCanonical({
                       </Button>
                     </div>
                   ) : null}
-                  {(customerState !== 'matched' || customerDetailsEditing || waitlistOnly) && (
+                  {customerDetailsVisible && (
                     <>
 <label className="grid gap-1.5 text-xs text-zinc-400">
                     <span>{t('bookingDrawer.name')} *</span>
@@ -3141,7 +3170,7 @@ export function BookingDrawerCanonical({
                           setEmail(event.target.value);
                           setCustomerProfileLookupToken(null);
                           setCustomerSuggestion(null);
-                          setCustomerState('idle');
+                          setCustomerState('new');
                         }}
                         autoComplete="email"
                         placeholder="nome@email.com"
@@ -3152,7 +3181,7 @@ export function BookingDrawerCanonical({
                   )}
                   {!waitlistOnly &&
                     requireBirthDate &&
-                    (customerState !== 'matched' || customerDetailsEditing) && (
+                    customerDetailsVisible && (
                     <label className="grid gap-1.5 text-xs text-zinc-400">
                       <span>{t('bookingDrawer.birthDate')} *</span>
                       <Input
@@ -3240,13 +3269,81 @@ export function BookingDrawerCanonical({
                     </label>
                   )}
 
-                  {!waitlistOnly &&
+                  {!waitlistOnly && customerProfileReady ? (
+                    <div className="space-y-2">
+                    <label htmlFor="public-booking-customer-note" className={appearance === 'agenda' ? 'text-sm font-medium text-[#292929]' : 'text-sm font-medium text-zinc-100'}>
+                      {locale === 'pt' ? 'Nota sobre o serviço (opcional)' : 'Note about the service (optional)'}
+                    </label>
+                    <textarea
+                      id="public-booking-customer-note"
+                      value={customerNote}
+                      onChange={(event) => setCustomerNote(event.target.value.slice(0, 500))}
+                      maxLength={500}
+                      rows={3}
+                      placeholder={locale === 'pt' ? 'Ex.: preferência de corte, detalhes ou algum pedido especial…' : 'E.g. haircut preference, details or a special request…'}
+                      className={`min-h-24 w-full resize-y rounded-xl border px-3 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#292929] placeholder:text-[#8b8b83]' : 'border-white/10 bg-white/[0.025] text-zinc-100 placeholder:text-zinc-500'}`}
+                    />
+                    <p className="text-right text-xs text-zinc-500">{customerNote.length}/500</p>
+                    </div>
+                  ) : null}
+
+
+                  {accountAutofilled && customerProfileReady ? (
+                    <p
+                      className="flex items-start gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.06] px-3 py-3 text-sm leading-5 text-emerald-100"
+                      role="status"
+                    >
+                      <CheckCircle2
+                        className="mt-0.5 size-4 shrink-0"
+                        aria-hidden="true"
+                      />
+                      {locale === 'en'
+                        ? 'Your barbershop profile was recognised. Its saved details will be used for this booking.'
+                        : 'O teu perfil foi reconhecido. Vamos utilizar os dados guardados na barbearia para esta marcação.'}
+                    </p>
+                  ) : null}
+                  <div
+                    className={`rounded-xl border border-white/10 bg-white/[0.02] p-3 ${customerState === 'suggestion' || customerState === 'idle' ? 'hidden' : ''}`}
+                    aria-live="polite"
+                  >
+                    {customerState === 'checking' && (
+                      <p className="flex items-center gap-2 text-xs text-zinc-400">
+                        <Loader2
+                          className="size-3.5 animate-spin"
+                          aria-hidden="true"
+                        />
+                        {t('bookingDrawer.checkingDetails')}
+                      </p>
+                    )}
+                    {customerState === 'matched' && (
+                      <p className="flex items-center gap-2 text-xs text-emerald-300">
+                        <CheckCircle2 className="size-3.5" aria-hidden="true" />
+                        {customerDetailsEditing && !accountAutofilled
+                          ? locale === 'pt'
+                            ? 'Encontrámos o teu perfil, mas faltam dados. Completa os campos abaixo.'
+                            : 'We found your profile, but some details are missing. Complete the fields below.'
+                          : t('bookingDrawer.profileAutofilled')}
+                      </p>
+                    )}
+                    {customerState === 'new' && (
+                      <p className="text-xs text-zinc-500">
+                        {t('bookingDrawer.profileNew')}
+                      </p>
+                    )}
+                    {customerState === 'error' && (
+                      <p className="text-xs text-amber-300">
+                        {t('bookingDrawer.profileError')}
+                      </p>
+                    )}
+                  </div>
+
+                  {!waitlistOnly && customerProfileReady &&
                     prepaymentPolicyPending &&
                     !manualPrepayment?.enabled && (
                       <div className="rounded-2xl border border-amber-400/20 bg-amber-400/[.05] p-4 text-xs leading-5 text-amber-100">
                         {locale === 'pt'
-                          ? 'Este serviço tem condições de pré-pagamento para determinados clientes. Introduz um telemóvel válido para verificarmos se se aplicam. A barbearia terá de ativar o MB WAY para concluir uma reserva que exija pagamento.'
-                          : 'This service has prepayment terms for selected customers. Enter a valid phone number so we can check whether they apply. The barbershop must enable MB WAY to complete a booking that requires payment.'}
+                          ? 'Este serviço tem condições de pré-pagamento para determinados clientes. Completa o email nos dados acima para verificarmos se se aplicam. A barbearia terá de ativar o MB WAY para concluir uma reserva que exija pagamento.'
+                          : 'This service has prepayment terms for selected customers. Complete the email field above so we can check whether they apply. The barbershop must enable MB WAY to complete a booking that requires payment.'}
                         {prepaymentPreviewStatus === 'loading' && (
                           <span className="mt-2 flex items-center gap-2 text-amber-200">
                             <Loader2
@@ -3268,14 +3365,14 @@ export function BookingDrawerCanonical({
                       </div>
                     )}
 
-                  {!waitlistOnly &&
+                  {!waitlistOnly && customerProfileReady &&
                     manualPrepayment?.enabled && (
                       <div className="overflow-hidden rounded-2xl border border-emerald-400/20 bg-emerald-400/[.035]">
                         {prepaymentPolicyPending ? (
                           <div className="p-4 text-xs leading-5 text-zinc-400">
                             {locale === 'pt'
-                              ? 'Um ou mais serviços podem exigir pré-pagamento. Introduz um telemóvel válido para confirmar as condições.'
-                              : 'One or more services may require prepayment. Enter a valid phone number to check the terms.'}
+                              ? 'Um ou mais serviços podem exigir pré-pagamento. Completa o email nos dados acima para confirmar as condições.'
+                              : 'One or more services may require prepayment. Complete the email field above to check the terms.'}
                             {prepaymentPreviewStatus === 'loading' && (
                               <span className="mt-2 flex items-center gap-2 text-emerald-200">
                                 <Loader2
@@ -3370,7 +3467,7 @@ export function BookingDrawerCanonical({
                         )}
                       </div>
                     )}
-                  {!waitlistOnly &&
+                  {!waitlistOnly && customerProfileReady &&
                     prepaymentIsMandatory &&
                     !manualPrepayment?.enabled && (
                       <div
@@ -3383,80 +3480,7 @@ export function BookingDrawerCanonical({
                       </div>
                     )}
 
-                  {!waitlistOnly ? (
-                    <div className="space-y-2">
-                    <label htmlFor="public-booking-customer-note" className={appearance === 'agenda' ? 'text-sm font-medium text-[#292929]' : 'text-sm font-medium text-zinc-100'}>
-                      {locale === 'pt' ? 'Nota sobre o serviço (opcional)' : 'Note about the service (optional)'}
-                    </label>
-                    <textarea
-                      id="public-booking-customer-note"
-                      value={customerNote}
-                      onChange={(event) => setCustomerNote(event.target.value.slice(0, 500))}
-                      maxLength={500}
-                      rows={3}
-                      placeholder={locale === 'pt' ? 'Ex.: preferência de corte, detalhes ou algum pedido especial…' : 'E.g. haircut preference, details or a special request…'}
-                      className={`min-h-24 w-full resize-y rounded-xl border px-3 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#292929] placeholder:text-[#8b8b83]' : 'border-white/10 bg-white/[0.025] text-zinc-100 placeholder:text-zinc-500'}`}
-                    />
-                    <p className="text-right text-xs text-zinc-500">{customerNote.length}/500</p>
-                    </div>
-                  ) : null}
-
-
-                  {accountAutofilled ? (
-                    <p
-                      className="flex items-start gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.06] px-3 py-3 text-sm leading-5 text-emerald-100"
-                      role="status"
-                    >
-                      <CheckCircle2
-                        className="mt-0.5 size-4 shrink-0"
-                        aria-hidden="true"
-                      />
-                      {locale === 'en'
-                        ? 'Your barbershop profile was recognised. Its saved details will be used for this booking.'
-                        : 'O teu perfil foi reconhecido. Vamos utilizar os dados guardados na barbearia para esta marcação.'}
-                    </p>
-                  ) : null}
-                  <div
-                    className={`rounded-xl border border-white/10 bg-white/[0.02] p-3 ${customerState === 'suggestion' ? 'hidden' : ''}`}
-                    aria-live="polite"
-                  >
-                    {customerState === 'checking' && (
-                      <p className="flex items-center gap-2 text-xs text-zinc-400">
-                        <Loader2
-                          className="size-3.5 animate-spin"
-                          aria-hidden="true"
-                        />
-                        {t('bookingDrawer.checkingDetails')}
-                      </p>
-                    )}
-                    {customerState === 'matched' && (
-                      <p className="flex items-center gap-2 text-xs text-emerald-300">
-                        <CheckCircle2 className="size-3.5" aria-hidden="true" />
-                        {customerDetailsEditing && !accountAutofilled
-                          ? locale === 'pt'
-                            ? 'Encontrámos o teu perfil, mas faltam dados. Completa os campos abaixo.'
-                            : 'We found your profile, but some details are missing. Complete the fields below.'
-                          : t('bookingDrawer.profileAutofilled')}
-                      </p>
-                    )}
-                    {customerState === 'new' && (
-                      <p className="text-xs text-zinc-500">
-                        {t('bookingDrawer.profileNew')}
-                      </p>
-                    )}
-                    {customerState === 'error' && (
-                      <p className="text-xs text-amber-300">
-                        {t('bookingDrawer.profileError')}
-                      </p>
-                    )}
-                    {customerState === 'idle' && (
-                      <p className="text-xs text-zinc-600">
-                        {t('bookingDrawer.profileIdle')}
-                      </p>
-                    )}
-                  </div>
-
-                  {!waitlistOnly && (
+                  {!waitlistOnly && customerProfileReady && (
                     <>
                       <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/[0.025] p-3 text-xs leading-5 text-zinc-200">
                         <input
@@ -3468,8 +3492,8 @@ export function BookingDrawerCanonical({
                         />
                         <span>
                           {locale === 'en'
-                            ? 'I accept the booking terms and conditions.'
-                            : 'Aceito os termos e condições.'}{' '}
+                            ? 'I accept the Booking Policy and understand that my contact details will be used to manage this booking and send booking-related messages.'
+                            : 'Aceito a Política de Reservas e reconheço que os meus contactos serão utilizados para gerir esta marcação e enviar comunicações relacionadas com a mesma.'}{' '}
                           <a
                             href="/booking-terms"
                             target="_blank"
@@ -3478,19 +3502,6 @@ export function BookingDrawerCanonical({
                           >
                             {locale === 'en' ? 'Read the Booking Policy' : 'Consultar a Política de Reservas'}
                           </a>
-                        </span>
-                      </label>
-                      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/[0.025] p-3 text-xs leading-5 text-zinc-400">
-                        <input
-                          type="checkbox"
-                          checked={marketingEmailConsent}
-                          onChange={(event) => setMarketingEmailConsent(event.target.checked)}
-                          className="mt-0.5 size-4 shrink-0 accent-emerald-600"
-                        />
-                        <span>
-                          {locale === 'en'
-                            ? 'I agree to receive marketing emails from this barbershop. I can unsubscribe at any time.'
-                            : 'Aceito receber emails de marketing desta barbearia. Posso cancelar a qualquer momento.'}
                         </span>
                       </label>
                     </>
@@ -3503,7 +3514,8 @@ export function BookingDrawerCanonical({
                       disabled={
                         submitting ||
                         (!waitlistOnly &&
-                          (prepaymentPolicyPending ||
+                          (!customerProfileReady ||
+                            prepaymentPolicyPending ||
                             (prepaymentIsMandatory &&
                               !manualPrepayment?.enabled)))
                       }
