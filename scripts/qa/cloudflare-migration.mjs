@@ -3,14 +3,33 @@ import { readFile } from 'node:fs/promises';
 
 const read = (path) => readFile(new URL(`../../${path}`, import.meta.url), 'utf8');
 
-const [wranglerSource, gitignore, devVarsExample, openNextConfig, migrationDoc] =
+const [wranglerSource, gitignore, devVarsExample, openNextConfig, migrationDoc, packageSource, proxySource] =
   await Promise.all([
     read('wrangler.jsonc'),
     read('.gitignore'),
     read('.dev.vars.example'),
     read('open-next.config.ts'),
     read('CLOUDFLARE_MIGRATION.md'),
+    read('package.json'),
+    read('proxy.ts'),
   ]);
+
+const packageJson = JSON.parse(packageSource);
+assert.equal(packageJson.packageManager, 'pnpm@12.29.0');
+assert.equal(packageJson.devDependencies?.['@opennextjs/cloudflare'], '1.21.2');
+assert.equal(packageJson.devDependencies?.wrangler, '4.177.0');
+assert.equal(packageJson.scripts?.['cf:build'], 'opennextjs-cloudflare build');
+assert.equal(
+  packageJson.scripts?.['cf:preview'],
+  'pnpm cf:build && opennextjs-cloudflare preview',
+);
+assert.equal(packageJson.scripts?.['cf:typegen'], 'wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts');
+assert.equal(
+  packageJson.scripts?.['cf:deploy'],
+  undefined,
+  'Do not add an unattended Cloudflare deploy command during the migration experiment',
+);
+assert.match(proxySource, /export async function proxy\\(/);
 
 let wrangler;
 try {
