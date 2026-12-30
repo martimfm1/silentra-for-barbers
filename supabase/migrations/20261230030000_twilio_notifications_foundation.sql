@@ -51,6 +51,7 @@ create table if not exists public.notification_messages (
   template_key text,
   template_language text not null default 'pt'
     check (template_language in ('pt', 'en')),
+  booking_terms_version text not null,
   template_content_sid text,
   status text not null default 'queued'
     check (status in ('queued', 'accepted', 'sent', 'delivered', 'read', 'undelivered', 'failed', 'unknown', 'cancelled')),
