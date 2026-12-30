@@ -1596,6 +1596,7 @@ export function BookingDrawerCanonical({
     const birthDateIso = birthDateToIso(birthDate);
     if (
       !waitlistOnly &&
+      !specialHourMode &&
       requireBirthDate &&
       !birthDateIso &&
       !customerProfileLookupToken
@@ -1651,6 +1652,7 @@ export function BookingDrawerCanonical({
     const birthDateIso = birthDateToIso(birthDate);
     if (
       !waitlistOnly &&
+      !specialHourMode &&
       requireBirthDate &&
       !birthDateIso &&
       !customerProfileLookupToken
@@ -1677,6 +1679,7 @@ export function BookingDrawerCanonical({
             customerPhone: phone.trim(),
             customerEmail: email.trim(),
             customerNote: customerNote.trim(),
+            customerTermsAccepted: termsAccepted,
           }
         : waitlistOnly
         ? {
@@ -2923,6 +2926,35 @@ export function BookingDrawerCanonical({
                             </button>
                           </div>
                         ) : null}
+                        {specialHourEnabled &&
+                        serviceQuantityTotal === 1 &&
+                        selectedServiceIds.length === 1 ? (
+                          <div className="rounded-xl border border-emerald-400/20 bg-emerald-400/[0.035] p-3 text-left">
+                            <p className="text-sm font-semibold text-zinc-100">
+                              {locale === 'pt' ? 'Precisas de outro horário?' : 'Need a different time?'}
+                            </p>
+                            <p className="mt-1 text-xs leading-5 text-zinc-400">
+                              {locale === 'pt'
+                                ? 'Pede ao barbeiro para te receber fora do horário habitual. A resposta pode demorar até 2 horas.'
+                                : 'Ask the barber to see you outside regular hours. Replies can take up to 2 hours.'}
+                            </p>
+                            {specialHourMode ? (
+                              <div className="mt-3 space-y-3">
+                                <label className="block text-xs font-medium text-zinc-300" htmlFor="special-hour-time">
+                                  {locale === 'pt' ? 'Hora pretendida' : 'Requested time'}
+                                </label>
+                                <Input id="special-hour-time" type="time" value={specialHourTime} onChange={(event) => setSpecialHourTime(event.target.value)} className="min-h-11" />
+                                <Button type="button" className="w-full" disabled={!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(specialHourTime)} onClick={() => { setSelectedSlot(specialHourTime); setWaitlistOnly(false); setStep(4); }}>
+                                  {locale === 'pt' ? 'Pedir este horário' : 'Request this time'}
+                                </Button>
+                              </div>
+                            ) : (
+                              <Button type="button" variant="outline" className="mt-3 min-h-10 w-full border-emerald-400/20 text-emerald-200 hover:bg-emerald-400/[0.06]" onClick={() => { setSpecialHourMode(true); setWaitlistOnly(false); setSelectedSlot(null); }}>
+                                {locale === 'pt' ? 'Pedir horário especial' : 'Request special hours'}
+                              </Button>
+                            )}
+                          </div>
+                        ) : null}
                         {slotPeriods.map((period) => (
                           <section
                             key={period.key}
@@ -2952,6 +2984,7 @@ export function BookingDrawerCanonical({
                                   aria-pressed={selectedSlot === slot}
                                   onClick={() => {
                                     setSelectedSlot(slot);
+                                    setSpecialHourMode(false);
                                   }}
                                   className={`min-h-11 rounded-xl border px-2 text-sm font-semibold tabular-nums transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selectedSlot === slot ? 'border-emerald-300 bg-emerald-300 text-zinc-950 shadow-[0_6px_20px_rgba(52,211,153,0.12)]' : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-emerald-300/35 hover:bg-emerald-300/[0.05]'}`}
                                 >
@@ -3045,6 +3078,7 @@ export function BookingDrawerCanonical({
                             className="mt-4 min-h-10 border-emerald-400/20 text-emerald-200 hover:bg-emerald-400/[0.06]"
                             onClick={() => {
                               setWaitlistOnly(true);
+                              setSpecialHourMode(false);
                               setWaitlistConsent(false);
                               setStep(4);
                             }}
