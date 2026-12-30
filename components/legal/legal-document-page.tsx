@@ -72,14 +72,6 @@ const ui = {
     searchPlaceholder: 'Ex.: pagamentos, dados, cancelamento…',
     sections: 'secções',
     noResults: 'Não foram encontradas secções com esse termo.',
-    entity: 'Entidade responsável pela plataforma',
-    entityName: 'Denominação legal',
-    entityAddress: 'Morada',
-    entityTaxId: 'NIF',
-    entityRegistration: 'N.º de registo (se aplicável)',
-    entityPhone: 'Telefone',
-    entityMissing:
-      'A identificação da entidade exploradora ainda não está configurada. Antes da publicação, adiciona a denominação legal, a morada geográfica e o NIF oficiais.',
     supportHint:
       'Para pedidos, esclarecimentos ou exercício de direitos, utiliza o contacto indicado. Não envies palavras-passe, códigos de autenticação ou dados de cartão por email.',
     allDocuments: 'Todos os documentos',
@@ -96,14 +88,6 @@ const ui = {
     searchPlaceholder: 'E.g. payments, data, cancellation…',
     sections: 'sections',
     noResults: 'No sections match that search.',
-    entity: 'Platform operator',
-    entityName: 'Legal name',
-    entityAddress: 'Address',
-    entityTaxId: 'Tax number',
-    entityRegistration: 'Registration no. (if applicable)',
-    entityPhone: 'Phone',
-    entityMissing:
-      'The platform operator’s legal identity is not configured yet. Add the official legal name, geographic address, and tax number before making the platform public.',
     supportHint:
       'For requests, questions, or to exercise your rights, use the contact below. Do not email passwords, authentication codes, or card details.',
     allDocuments: 'All documents',
@@ -145,19 +129,6 @@ export function LegalDocumentPage({
     [activeLocale, document.sections, query],
   );
 
-  const entityName = (process.env.NEXT_PUBLIC_LEGAL_ENTITY_NAME || '').trim();
-  const entityAddress = (
-    process.env.NEXT_PUBLIC_LEGAL_ENTITY_ADDRESS || ''
-  ).trim();
-  const entityTaxId = (
-    process.env.NEXT_PUBLIC_LEGAL_ENTITY_TAX_ID || ''
-  ).trim();
-  const entityRegistration = (
-    process.env.NEXT_PUBLIC_LEGAL_ENTITY_REGISTRATION || ''
-  ).trim();
-  const entityPhone = (process.env.NEXT_PUBLIC_LEGAL_ENTITY_PHONE || '').trim();
-  const hasLegalIdentity = Boolean(entityName && entityAddress && entityTaxId);
-
   return (
     <main className="min-h-screen bg-[#09090b] text-zinc-100 antialiased">
       <div className="pointer-events-none fixed inset-x-0 top-0 h-80 bg-transparent" />
@@ -170,7 +141,7 @@ export function LegalDocumentPage({
             <ArrowLeft className="size-4" aria-hidden="true" />
             {backLabel[activeLocale]}
           </Link>
-          <span className="inline-flex min-h-11 items-center gap-2 rounded-full border border-violet-400/20 bg-violet-400/[0.07] px-3 text-xs font-medium text-violet-200">
+          <span className="inline-flex min-h-11 items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.07] px-3 text-xs font-medium text-emerald-200">
             <ShieldCheck className="size-3.5" aria-hidden="true" />
             {pageLabel[activeLocale]}
           </span>
@@ -179,7 +150,7 @@ export function LegalDocumentPage({
         <header className="rounded-3xl border border-white/10 bg-[#191919] p-5 shadow-black/20 sm:p-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-violet-300">
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-emerald-300">
                 {copy.introBadge}
               </p>
               <h1 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl lg:text-5xl">
@@ -201,7 +172,7 @@ export function LegalDocumentPage({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-medium text-zinc-200 transition hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 print:hidden"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-medium text-zinc-200 transition hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 print:hidden"
             >
               <Printer className="size-4" aria-hidden="true" />
               {copy.print}
@@ -220,7 +191,7 @@ export function LegalDocumentPage({
             >
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-zinc-500">
                 {highlight.icon ? (
-                  <span className="text-violet-300 [&>svg]:size-4">
+                  <span className="text-emerald-300 [&>svg]:size-4">
                     {highlight.icon}
                   </span>
                 ) : null}
@@ -239,7 +210,7 @@ export function LegalDocumentPage({
               <p className="text-sm leading-7 text-zinc-300">
                 {document.intro}
               </p>
-              <label className="mt-5 flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-black/20 px-3 focus-within:border-violet-400/60 focus-within:ring-2 focus-within:ring-violet-400/20">
+              <label className="mt-5 flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-black/20 px-3 focus-within:border-emerald-400/60 focus-within:ring-2 focus-within:ring-emerald-400/20">
                 <Search
                   className="size-4 shrink-0 text-zinc-500"
                   aria-hidden="true"
@@ -256,7 +227,7 @@ export function LegalDocumentPage({
                   <button
                     type="button"
                     onClick={() => setSearch('')}
-                    className="rounded-md px-2 py-1 text-xs text-zinc-400 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                    className="rounded-md px-2 py-1 text-xs text-zinc-400 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                   >
                     {activeLocale === 'pt' ? 'Limpar' : 'Clear'}
                   </button>
@@ -300,7 +271,7 @@ export function LegalDocumentPage({
             >
               <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
                 <FileText
-                  className="size-4 text-violet-300"
+                  className="size-4 text-emerald-300"
                   aria-hidden="true"
                 />
                 {copy.contents}
@@ -314,7 +285,7 @@ export function LegalDocumentPage({
                     <li key={section.title}>
                       <a
                         href={`#${sectionId(index)}`}
-                        className="block rounded-lg px-2 py-2 text-xs leading-5 text-zinc-400 hover:bg-[#202020] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                        className="block rounded-lg px-2 py-2 text-xs leading-5 text-zinc-400 hover:bg-[#202020] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                       >
                         {section.title}
                       </a>
@@ -327,7 +298,7 @@ export function LegalDocumentPage({
                   <li key={section.title}>
                     <a
                       href={`#${sectionId(index)}`}
-                      className="block rounded-lg px-2 py-2 text-xs leading-5 text-zinc-400 transition hover:bg-[#202020] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                      className="block rounded-lg px-2 py-2 text-xs leading-5 text-zinc-400 transition hover:bg-[#202020] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                     >
                       {section.title}
                     </a>
@@ -345,7 +316,7 @@ export function LegalDocumentPage({
               </p>
               <a
                 href={`mailto:${supportValue}`}
-                className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-zinc-100 hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-zinc-100 hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
               >
                 <Mail className="size-4" aria-hidden="true" />
                 {supportValue}
@@ -355,47 +326,7 @@ export function LegalDocumentPage({
               </p>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-[#191919] p-4">
-              <h2 className="text-sm font-semibold text-white">
-                {copy.entity}
-              </h2>
-              {hasLegalIdentity ? (
-                <dl className="mt-3 space-y-3 text-xs">
-                  <div>
-                    <dt className="text-zinc-500">{copy.entityName}</dt>
-                    <dd className="mt-1 text-zinc-200">{entityName}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-zinc-500">{copy.entityAddress}</dt>
-                    <dd className="mt-1 text-zinc-200">{entityAddress}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-zinc-500">{copy.entityTaxId}</dt>
-                    <dd className="mt-1 text-zinc-200">{entityTaxId}</dd>
-                  </div>
-                  {entityRegistration ? (
-                    <div>
-                      <dt className="text-zinc-500">
-                        {copy.entityRegistration}
-                      </dt>
-                      <dd className="mt-1 text-zinc-200">
-                        {entityRegistration}
-                      </dd>
-                    </div>
-                  ) : null}
-                  {entityPhone ? (
-                    <div>
-                      <dt className="text-zinc-500">{copy.entityPhone}</dt>
-                      <dd className="mt-1 text-zinc-200">{entityPhone}</dd>
-                    </div>
-                  ) : null}
-                </dl>
-              ) : (
-                <p className="mt-2 text-xs leading-5 text-amber-200/90">
-                  {copy.entityMissing}
-                </p>
-              )}
-            </div>
+
           </aside>
         </div>
 
@@ -409,7 +340,7 @@ export function LegalDocumentPage({
             <Link
               key={link.href}
               href={link.href}
-              className="rounded-lg border border-white/10 px-3 py-2 transition hover:border-white/20 hover:bg-[#202020] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+              className="rounded-lg border border-white/10 px-3 py-2 transition hover:border-white/20 hover:bg-[#202020] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
             >
               {link[activeLocale]}
             </Link>
