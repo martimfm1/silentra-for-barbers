@@ -52,6 +52,11 @@ assert.equal(
 );
 assert.equal(wrangler.main, 'worker.ts');
 assert.equal(wrangler.images?.binding, 'IMAGES');
+assert.equal(
+  wrangler.vars?.SENTRY_ENVIRONMENT,
+  'staging',
+  'The isolated Worker must never share production Sentry monitor slugs',
+);
 assert.deepEqual(wrangler.triggers?.crons, [
   '0 0 * * *',
   '10 1 * * *',
