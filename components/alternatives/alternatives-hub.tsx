@@ -154,7 +154,7 @@ export function AlternativesHub() {
 
       <footer className="border-t border-white/10 px-5 py-7 sm:px-8 lg:px-12">
         <div className="mx-auto flex max-w-[88rem] flex-wrap items-center justify-between gap-3 text-[11px] text-white/30">
-          <span>Silentra for Barbers · Comparações verificadas a {new Date('2026-12-30T12:00:00Z').toLocaleDateString('pt-PT')}</span>
+          <span>Silentra for Barbers · Comparações verificadas em {alternatives[0]?.lastVerified ?? 'data não indicada'}</span>
           <Link href="#top" className="inline-flex items-center gap-2 transition-colors hover:text-white/70">Voltar ao início <ArrowDown size={13} aria-hidden="true" /></Link>
         </div>
       </footer>
