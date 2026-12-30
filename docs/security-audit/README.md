@@ -252,3 +252,12 @@ A baseline documental foi relida antes da nova iteração. HEAD de `main` confir
 Foi criada `security/remediation-2026-12-30-main-1dd21d2` diretamente do HEAD atual e aberto PR draft #796: https://github.com/martimfm1/silentra-for-barbers/pull/796. A alteração aplica fail-open local na homepage para exceções inesperadas do lookup de manutenção e reforça o contrato QA. Head atual: `dc03f32c125403a84aadbb581d761f84a863e09b`. À recolha, ainda não havia CI/E2E/status checks associados ao head do PR #796; não declarar validado.
 
 Nenhuma alteração de produção, migration, SQL de escrita, grants/policies, secret, permissões, merge ou deploy foi executada. F-013 continua sem autorização para migration/DDL; F-010 sem autorização para alterar ruleset. Auditoria e preparação de release permanecem incompletas.
+
+
+### Estado CI — PR #796 — 2026-12-30 22:13 UTC
+
+- Dependency Review #360: success.
+- CI #8589: in progress; install dependencies passou, Lint em execução, restantes steps pendentes.
+- Não existe ainda workflow Isolated authenticated E2E associado ao head consultado.
+- Vercel Deployments status check: success (apenas check de integração/deployment; não prova produção READY nem publicação do alias).
+- PR permanece draft e não merged. F-007 permanece EM CORREÇÃO.
