@@ -56,7 +56,7 @@ async function POST__unobserved(request: Request) {
       if (message.includes('SPECIAL_HOUR_CONFIRMATION_EXPIRED')) {
         return NextResponse.json({ success: false, error: 'Este link expirou ou já foi utilizado.' }, { status: 409 });
       }
-      if (message.includes('SPECIAL_HOUR_CONFIRMATION_CONFLICT')) {
+      if (error?.code === '23P01' || message.includes('SPECIAL_HOUR_CONFIRMATION_CONFLICT') || message.includes('BOOKING_CONFLICT')) {
         return NextResponse.json({ success: false, error: 'O horário deixou de estar disponível. Contacta a barbearia.' }, { status: 409 });
       }
       if (message.includes('SPECIAL_HOUR_CONFIRMATION_INVALID')) {
