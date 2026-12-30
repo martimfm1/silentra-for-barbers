@@ -11,7 +11,7 @@ type LocalizedPolicy = Record<'pt' | 'en', PolicyDocument>;
 const PT_DATE = '30 de dezembro de 2026';
 const EN_DATE = 'December 30, 2026';
 
-export const BOOKING_POLICY_VERSION = '2026-12-30';
+export const BOOKING_POLICY_VERSION = '2026-12-30-v2-communications';
 
 export const bookingPolicy: LocalizedPolicy = {
   pt: {
@@ -57,7 +57,7 @@ export const bookingPolicy: LocalizedPolicy = {
         paragraphs: [
           'Para criar e gerir a marcação, a página pode pedir o teu nome e um meio de contacto, bem como o serviço, profissional e horário pretendidos. A data de nascimento ou outros dados adicionais só devem ser fornecidos quando solicitados e necessários para a funcionalidade explicada.',
           'Os dados da marcação são disponibilizados à barbearia escolhida para esta poder organizar e prestar o serviço, contactar-te, gerir alterações e cumprir as suas obrigações. A Política de Privacidade explica os papéis da barbearia e da Silentra.',
-          'Ao aceitares esta Política, compreendes que a barbearia pode usar o contacto fornecido para comunicações estritamente relacionadas com a reserva e a prestação do serviço, incluindo confirmação, alterações, cancelamento e lembretes. Esta aceitação não é consentimento para marketing; mensagens promocionais só podem ser enviadas quando exista consentimento separado, opcional e válido.',
+          'Ao aceitares esta Política, optas por receber da barbearia comunicações transacionais estritamente relacionadas com esta reserva e a prestação do serviço, incluindo pedidos, confirmações, alterações, cancelamentos e lembretes, através do email e do número de telefone fornecidos. Quando a barbearia tiver esses canais ativos, as notificações podem ser enviadas por email, SMS ou WhatsApp. Esta aceitação não é consentimento para marketing; mensagens promocionais só podem ser enviadas quando exista consentimento separado, opcional e válido.',
           'Se não existirem horários adequados, poderás pedir para entrar na lista de espera. Este pedido não é uma marcação, não bloqueia um horário e não garante disponibilidade. Ao aceitares o aviso específico, autorizas a barbearia selecionada a contactar-te sobre uma vaga para o serviço e data indicados; esse consentimento não abrange marketing.',
           'Não introduzas informação sensível ou dados de outras pessoas sem autorização. Se fizeres uma reserva em nome de outra pessoa, assegura-te de que tens autorização para fornecer os respetivos dados.',
         ],
@@ -121,7 +121,7 @@ export const bookingPolicy: LocalizedPolicy = {
         paragraphs: [
           'To create and manage the booking, the page may ask for your name and a contact method, as well as the requested service, professional, and time. Date of birth or other additional data should only be provided when requested and needed for the feature explained.',
           'Booking data is made available to the selected barbershop so it can arrange and provide the service, contact you, manage changes, and meet its obligations. The Privacy Policy explains the roles of the barbershop and Silentra.',
-          'By accepting this Policy, you understand that the barbershop may use the contact details provided for communications strictly related to the booking and delivery of the service, including confirmation, changes, cancellation, and reminders. This acceptance is not marketing consent; promotional messages may only be sent where separate, optional, and valid consent exists.',
+          'By accepting this Policy, you opt in to receive transactional communications from the barbershop that are strictly related to this booking and delivery of the service, including requests, confirmations, changes, cancellations, and reminders, using the email address and phone number provided. Where the barbershop has those channels enabled, notifications may be sent by email, SMS, or WhatsApp. This acceptance is not marketing consent; promotional messages may only be sent where separate, optional, and valid consent exists.',
           'If no suitable times are available, you may ask to join the waitlist. This request is not an appointment, does not hold a time, and does not guarantee availability. By accepting the specific notice, you allow the selected barbershop to contact you about an opening for the stated service and date; this consent does not cover marketing.',
           'Do not enter sensitive information or another person’s data without authorization. If you book on behalf of someone else, ensure you are authorized to provide their details.',
         ],
@@ -475,6 +475,7 @@ export const subprocessorsPolicy: LocalizedPolicy = {
         title: '4. Email e comunicações',
         paragraphs: [
           'Resend — envio de email transacional e operacional, incluindo mensagens relacionadas com contas, reservas, notificações, faturação e suporte. Pode tratar o endereço de email, o nome do destinatário e metadados de entrega.',
+          'Twilio — entrega de comunicações transacionais por WhatsApp e SMS em nome das barbearias, apenas quando estes canais estão configurados e ativos. Pode tratar o número de telefone, o conteúdo e as variáveis do template e metadados técnicos de entrega. Este fornecedor não é utilizado para campanhas de marketing.',
         ],
       },
       {
@@ -534,6 +535,7 @@ export const subprocessorsPolicy: LocalizedPolicy = {
         title: '4. Email and communications',
         paragraphs: [
           'Resend — sending transactional and operational email, including account, booking, notification, billing, and support messages. It may process email address, recipient name, and delivery metadata.',
+          'Twilio — delivering transactional WhatsApp and SMS communications on behalf of barbershops, only when these channels are configured and enabled. It may process the phone number, message content and template variables, and technical delivery metadata. This provider is not used for marketing campaigns.',
         ],
       },
       {

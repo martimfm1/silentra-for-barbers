@@ -11,6 +11,7 @@ import { NextResponse } from 'next/server';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 import { sendBookingConfirmationEmail } from '@/lib/email/booking-confirmation';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
+import { dispatchAppointmentWhatsApp } from '@/lib/notifications/twilio/dispatch';
 import { dispatchAppointmentAutomations } from '@/lib/automations/dispatch-appointment';
 
 const CONFIRM_ROLES = [
@@ -113,7 +114,7 @@ async function POST__unobserved(
     const { data: appointment, error: appointmentError } = await admin
       .from('appointments')
       .select(
-        'id,status,barbershop_id,date_hour,duration_minutes,manual_name,manual_email,client_id,service_id,payment_status,payment_expires_at',
+        'id,status,barbershop_id,date_hour,duration_minutes,manual_name,manual_email,manual_phone,client_id,service_id,payment_status,payment_expires_at',
       )
       .eq('id', appointmentId)
       .eq('barbershop_id', barbershopId)
@@ -200,7 +201,7 @@ async function POST__unobserved(
     ] = await Promise.all([
       admin
         .from('barbershops')
-        .select('name,address')
+        .select('name,address,default_language')
         .eq('id', barbershopId)
         .maybeSingle(),
       appointment.service_id
@@ -227,12 +228,14 @@ async function POST__unobserved(
 
     let clientRelation: {
       name_complete?: string | null;
+      num_phone?: string | null;
     } | null = null;
     if (appointment.client_id) {
       const { data: client, error: clientError } = await admin
         .from('users')
-        .select('name_complete')
+        .select('name_complete,num_phone')
         .eq('id', appointment.client_id)
+        .eq('barbershop_id', barbershopId)
         .maybeSingle();
       if (clientError)
         console.error(
@@ -369,6 +372,61 @@ async function POST__unobserved(
           '[APPOINTMENT_CONFIRM_CUSTOMER_PUSH_ERROR]',
           pushError instanceof Error ? pushError.name : 'UNKNOWN',
         );
+      }
+    }
+
+    const whatsappLanguage =
+      barbershop.default_language === 'en' ? 'en' : 'pt';
+    const recipientPhone =
+      appointment.manual_phone?.trim() || clientRelation?.num_phone?.trim() || '';
+    if (recipientPhone) {
+      const whatsappDate = new Intl.DateTimeFormat(
+        whatsappLanguage === 'en' ? 'en-GB' : 'pt-PT',
+        {
+          timeZone: 'Europe/Lisbon',
+          dateStyle: 'medium',
+        },
+      ).format(new Date(appointment.date_hour));
+      const whatsappTime = new Intl.DateTimeFormat(
+        whatsappLanguage === 'en' ? 'en-GB' : 'pt-PT',
+        {
+          timeZone: 'Europe/Lisbon',
+          hour: '2-digit',
+          minute: '2-digit',
+          hourCycle: 'h23',
+        },
+      ).format(new Date(appointment.date_hour));
+      try {
+        await dispatchAppointmentWhatsApp({
+          admin,
+          barbershopId,
+          appointmentId,
+          phone: recipientPhone,
+          template: 'booking_confirmation',
+          language: whatsappLanguage,
+          templateVariables: {
+            '1': recipientName,
+            '2': service?.name || (whatsappLanguage === 'en' ? 'Appointment' : 'Serviço'),
+            '3': whatsappLanguage === 'en' ? 'To be assigned' : 'A definir',
+            '4': whatsappDate,
+            '5': whatsappTime,
+            '6': barbershop.name,
+            '7': barbershop.address || (whatsappLanguage === 'en' ? 'Address on request' : 'Endereço sob consulta'),
+          },
+          smsFallbackBody:
+            whatsappLanguage === 'en'
+              ? `Your appointment at ${barbershop.name} is confirmed: ${service?.name || 'Appointment'}, ${whatsappDate} at ${whatsappTime}.`
+              : `A tua marcação na ${barbershop.name} foi confirmada: ${service?.name || 'Serviço'}, ${whatsappDate} às ${whatsappTime}.`,
+          idempotencyKey: `booking-confirmation:${appointment.id}`,
+        });
+      } catch (notificationError) {
+        console.error('[APPOINTMENT_CONFIRM_TWILIO_ERROR]', {
+          appointmentId,
+          error:
+            notificationError instanceof Error
+              ? notificationError.name
+              : 'UNKNOWN',
+        });
       }
     }
 

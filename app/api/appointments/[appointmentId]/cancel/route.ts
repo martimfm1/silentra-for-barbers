@@ -11,6 +11,7 @@ import { requireTenantAuthorization } from '@/services/modules/tenant-authorizat
 import { dispatchAppointmentAutomations } from '@/lib/automations/dispatch-appointment';
 import { sendAppointmentCancellationEmail } from '@/lib/email/appointment-cancellation';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
+import { dispatchAppointmentWhatsApp } from '@/lib/notifications/twilio/dispatch';
 import {
   classifyEmailDelivery,
   recordAppointmentNotificationDelivery,
@@ -114,7 +115,7 @@ async function DELETE__unobserved(
 
     const { data: cancellingUser } = await tenant.admin
       .from('users')
-      .select('name_complete')
+      .select('name_complete,num_phone')
       .eq('id', tenant.userId)
       .eq('barbershop_id', tenant.barbershopId)
       .maybeSingle();
@@ -144,7 +145,7 @@ async function DELETE__unobserved(
       .eq('barbershop_id', tenant.barbershopId)
       .in('status', ['pending', 'scheduled'])
       .select(
-        'id,date_hour,client_id,manual_email,manual_name,service_id,professional_id,payment_status',
+        'id,date_hour,client_id,manual_email,manual_name,manual_phone,service_id,professional_id,payment_status',
       )
       .maybeSingle();
 
@@ -177,7 +178,7 @@ async function DELETE__unobserved(
       await Promise.all([
         tenant.admin
           .from('barbershops')
-          .select('name,default_language')
+          .select('name,address,default_language')
           .eq('id', tenant.barbershopId)
           .maybeSingle(),
         appointment.service_id
@@ -199,7 +200,7 @@ async function DELETE__unobserved(
         appointment.client_id
           ? tenant.admin
               .from('users')
-              .select('name_complete')
+              .select('name_complete,num_phone')
               .eq('id', appointment.client_id)
               .eq('barbershop_id', tenant.barbershopId)
               .maybeSingle()
@@ -226,6 +227,52 @@ async function DELETE__unobserved(
           language,
         })
       : null;
+
+    const customerPhone =
+      appointment.manual_phone?.trim() || clientResult.data?.num_phone?.trim() || '';
+    if (customerPhone) {
+      const cancelledDate = new Intl.DateTimeFormat(
+        language === 'en' ? 'en-GB' : 'pt-PT',
+        { timeZone: 'Europe/Lisbon', dateStyle: 'medium' },
+      ).format(new Date(appointment.date_hour));
+      const cancelledTime = new Intl.DateTimeFormat(
+        language === 'en' ? 'en-GB' : 'pt-PT',
+        { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' },
+      ).format(new Date(appointment.date_hour));
+      const serviceName = serviceResult.data?.name?.trim() || 'Serviço';
+      try {
+        await dispatchAppointmentWhatsApp({
+          admin: tenant.admin,
+          barbershopId: tenant.barbershopId,
+          appointmentId: appointment.id,
+          phone: customerPhone,
+          template: 'cancellation',
+          language,
+          templateVariables: {
+            '1': customerName,
+            '2': serviceName,
+            '3': professionalResult.data?.name?.trim() || 'A definir',
+            '4': cancelledDate,
+            '5': cancelledTime,
+            '6': barbershopName,
+            '7': shopResult.data?.address?.trim() || '',
+          },
+          smsFallbackBody:
+            language === 'en'
+              ? `Your appointment at ${barbershopName} for ${serviceName} on ${cancelledDate} at ${cancelledTime} has been cancelled.`
+              : `A tua marcação na ${barbershopName} de ${serviceName}, em ${cancelledDate} às ${cancelledTime}, foi cancelada.`,
+          idempotencyKey: `booking-cancellation:${appointment.id}`,
+        });
+      } catch (notificationError) {
+        console.error('[APPOINTMENT_CANCELLATION_TWILIO_ERROR]', {
+          appointmentId: appointment.id,
+          error:
+            notificationError instanceof Error
+              ? notificationError.name
+              : 'UNKNOWN',
+        });
+      }
+    }
 
     let pushDelivery = customerEmail
       ? unknownCustomerWebPushDelivery()

@@ -3579,8 +3579,8 @@ export function BookingDrawerCanonical({
                         />
                         <span>
                           {locale === 'en'
-                            ? 'I accept the Booking Policy and understand that my contact details will be used to manage this booking and send booking-related messages.'
-                            : 'Aceito a Política de Reservas e reconheço que os meus contactos serão utilizados para gerir esta marcação e enviar comunicações relacionadas com a mesma.'}{' '}
+                            ? 'By ticking this box, I accept the Booking Policy and opt in to receive transactional notifications about this booking by email and, when enabled, by SMS or WhatsApp using the contact details provided. This is not marketing consent.'
+                            : 'Ao marcar esta opção, aceito a Política de Reservas e opto por receber notificações transacionais sobre esta marcação por email e, quando ativos, por SMS ou WhatsApp, através dos contactos fornecidos. Esta aceitação não é consentimento para marketing.'}{' '}
                           <a
                             href="/booking-terms"
                             target="_blank"
