@@ -259,6 +259,56 @@ jobs:
           echo "OpenNext Worker did not become healthy against disposable Supabase."
           exit 1
 
+      - name: Verify database-backed sitemap ISR uses persistent Worker cache
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          FIRST_STATUS=$(curl --silent --max-time 20 \
+            --dump-header /tmp/silentra-e2e-sitemap-first.headers \
+            --output /tmp/silentra-e2e-sitemap-first.xml \
+            --write-out '%{http_code}' \
+            http://127.0.0.1:8787/sitemap.xml || true)
+
+          if [ "$FIRST_STATUS" != "200" ]; then
+            cat /tmp/silentra-e2e-cloudflare.log
+            cat /tmp/silentra-e2e-sitemap-first.headers || true
+            head -c 8192 /tmp/silentra-e2e-sitemap-first.xml || true
+            echo "Cloudflare sitemap ISR returned HTTP ${FIRST_STATUS}."
+            exit 1
+          fi
+
+          if ! grep -Eiq '^content-type:.*(application/xml|text/xml)' /tmp/silentra-e2e-sitemap-first.headers; then
+            cat /tmp/silentra-e2e-sitemap-first.headers
+            echo "The sitemap response did not use an XML content type."
+            exit 1
+          fi
+
+          if ! grep -Eiq '^cache-control:.*s-maxage=3600' /tmp/silentra-e2e-sitemap-first.headers; then
+            cat /tmp/silentra-e2e-sitemap-first.headers
+            echo "The sitemap response did not advertise its one-hour ISR window."
+            exit 1
+          fi
+
+          if ! grep -q '<urlset' /tmp/silentra-e2e-sitemap-first.xml; then
+            head -c 8192 /tmp/silentra-e2e-sitemap-first.xml
+            echo "The sitemap did not return a valid urlset document."
+            exit 1
+          fi
+
+          SECOND_STATUS=$(curl --silent --max-time 20 \
+            --output /tmp/silentra-e2e-sitemap-second.xml \
+            --write-out '%{http_code}' \
+            http://127.0.0.1:8787/sitemap.xml || true)
+
+          if [ "$SECOND_STATUS" != "200" ] || ! cmp -s /tmp/silentra-e2e-sitemap-first.xml /tmp/silentra-e2e-sitemap-second.xml; then
+            cat /tmp/silentra-e2e-cloudflare.log
+            echo "Repeated sitemap requests did not return the same cached ISR document."
+            exit 1
+          fi
+
+          echo "Cloudflare sitemap returned XML with a one-hour ISR window and a stable cached second response."
+
       - name: Run synthetic onboarding, invite, booking and tenant-isolation journeys on Cloudflare Workers
         env:
           E2E_BASE_URL: http://127.0.0.1:8787
