@@ -23,5 +23,8 @@
   },
   "images": {
     "binding": "IMAGES"
+  },
+  "vars": {
+    "SENTRY_ENVIRONMENT": "staging"
   }
 }
