@@ -314,3 +314,17 @@ No destructive or permission-changing database operation is part of this iterati
 4. PR #759 mantém-se draft: a promoção anual com Stripe não está alinhada com o fluxo de pagamentos manuais pretendido.
 5. F-013/F-002/F-003 permanecem bloqueados até autorização específica para migration/DDL/grants/reconciliação de histórico na DB live.
 6. F-009: rotação manual do token via UI Sentry/Vercel. F-010: confirmar branch protection com owner/admin que tenha acesso suficiente.
+
+
+## Plano atualizado — 2026-12-30 10:49 UTC
+
+1. **F-010 (prioridade alta de governance):** preparar proposta de ruleset para exigir pull request, pelo menos uma aprovação e checks CI/Vercel obrigatórios, com bypass restrito. Impacto: bloqueia push direto e merge sem validação; risco operacional: pode bloquear hotfixes/automação se checks forem mal escolhidos. Testar primeiro em ruleset de teste/preview; rollback: desativar/reverter o ruleset após aprovação. Não alterar sem autorização específica.
+2. **F-013:** migration proposta para SECURITY DEFINER com `search_path = ''` e referências qualificadas; validar em Supabase descartável (delete Auth com FK SET NULL, trigger, sincronização shops e ausência de privilégios adicionais). Só aplicar em produção após autorização explícita. Rollback deve restaurar a função anterior, também testado em DB descartável.
+3. **F-012:** deployment está alinhado com main e READY; executar smoke independente de homepage, maintenance endpoint, login e booking público quando DNS/HTTP estiver acessível. Não fazer novo deploy.
+4. **F-003:** reconciliar 442 migrations live com a árvore de migrations do HEAD atual, versão/nome/checksum e proveniência; não reparar histórico nem aplicar migrations.
+5. **F-002:** obter configuração efetiva de schemas PostgREST e inventário de consumidores de pg_net; avaliar revogação mínima de PUBLIC USAGE/EXECUTE sem interromper jobs postgres. Exige autorização específica.
+6. **F-009:** concluir rotação/armazenamento Sensitive de SENTRY_AUTH_TOKEN pela UI suportada; nunca partilhar o valor. Validar upload de source maps e revogação do token antigo.
+7. **F-005/F-006 e áreas críticas:** recolher workload/EXPLAIN, logs correlacionados, Auth/MFA, Storage cross-tenant, webhooks/replay, cron/outbox, backups/PITR. Ausência de dados não equivale a segurança.
+8. Manter auditoria aberta enquanto existirem findings ABERTO/EM INVESTIGAÇÃO/BLOQUEADO/NÃO VERIFICADO ou validação pós-deploy pendente.
+
+Sem alterações de produção, código, permissões ou secrets nesta iteração.
