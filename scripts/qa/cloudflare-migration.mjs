@@ -63,6 +63,9 @@ assert.match(workerSource, /CF_LOCAL_TESTS === 'true'/);
 assert.match(workerSource, /__cloudflare_local\/images-smoke/);
 assert.match(workerSource, /normalizeWithCloudflareImages\(/);
 assert.match(workerSource, /LOCAL_IMAGES_SMOKE_CRON/);
+assert.match(workerSource, /env\.ASSETS\.fetch/);
+assert.match(workerSource, /icon-192\.png/);
+assert.doesNotMatch(workerSource, /LOCAL_IMAGES_SMOKE_PNG/);
 assert.ok(
   !wrangler.triggers.crons.includes('0 12 * * *'),
   'The local-only Images smoke schedule must never be configured as a real Cron Trigger',
