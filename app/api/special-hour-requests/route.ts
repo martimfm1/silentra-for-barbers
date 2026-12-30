@@ -13,7 +13,7 @@ async function POST__unobserved(request: Request) {
   try {
     const parsed = await readJsonObject(request, {
       maxBytes: 8 * 1024,
-      allowedKeys: ['shopId','locationId','serviceId','professionalId','date','slot','customerName','customerPhone','customerEmail','customerNote'],
+      allowedKeys: ['shopId','locationId','serviceId','professionalId','date','slot','customerName','customerPhone','customerEmail','customerNote','customerTermsAccepted'],
     });
     if (!parsed.ok) return parsed.response;
     const body = parsed.value;
@@ -30,7 +30,7 @@ async function POST__unobserved(request: Request) {
     if (!UUID_PATTERN.test(shopId) || (locationId && !UUID_PATTERN.test(locationId)) ||
         !UUID_PATTERN.test(serviceId) || !UUID_PATTERN.test(professionalId) ||
         !isSafePublicBookingDate(date) || !isValidTime(slot) ||
-        !customerName || !customerPhone || !EMAIL_PATTERN.test(customerEmail) ||
+        !customerName || !customerPhone || !EMAIL_PATTERN.test(customerEmail) || body.customerTermsAccepted !== true ||
         (body.customerNote !== undefined && typeof body.customerNote !== 'string')) {
       return NextResponse.json({ success:false, error:'Confirma os dados e escolhe uma data e hora válidas.' }, { status:400 });
     }
@@ -83,7 +83,7 @@ async function POST__unobserved(request: Request) {
 
     const { data: created, error: insertError } = await admin.from('special_hour_requests').insert({
       shop_id: shopId, barbershop_id: shop.barbershop_id, location_id: locationId,
-      service_id: serviceId, professional_id: professionalId, requested_at: requestedAt,
+      service_id: serviceId, professional_id: professionalId, requested_at: requestedAt.toISOString(),
       customer_name: customerName, customer_phone: customerPhone, customer_email: customerEmail,
       customer_note: customerNote, status:'pending',
     }).select('id,expires_at').single();
