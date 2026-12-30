@@ -456,3 +456,14 @@ A análise read-only adicional elevou a preocupação sobre os grants live:
 5. **F-007 / PR #796.** O PR está baseado num SHA anterior ao HEAD main atual e não tem E2E autenticado associado. Não rebasear/mergear o PR antigo. Se a correção continuar necessária após comparar o diff com main, criar nova branch diretamente do HEAD `2743698353c07042589977b78dcdbd9c51ec0f6d`, repetir CI e executar E2E autenticado. Manter F-007 em validação até runtime independente.
 6. Manter F-013, F-009, F-005, F-006, Storage, Auth/session revocation, webhooks/replay, cron/outbox e backups/PITR nos estados pendentes já registados. Nenhuma destas limitações é resolvida por CI verde.
 7. Nenhum merge, deploy, migration, SQL de escrita, alteração de ACL/policies/grants, secret ou ruleset nesta iteração. Manter auditoria e release não concluídos.
+
+ 
+## Plano revisto — 2026-12-30 (main 87128f)
+
+1. **F-007 / PR #799:** manter draft. A correção de fail-open está em branch nova baseada no HEAD 87128f. Aguardar Essential CI; CodeQL, Dependency Review e Analyze JS/TS/Actions passaram. Supabase Preview skipped. Rever diff e concluir CI antes de qualquer pedido de aprovação. Não fazer merge/deploy. O deployment atual da main está READY com alias barbers.silentra.me, mas não contém a correção.
+2. **F-014 — Horário Especial/MFA:** não converter simplesmente para SECURITY INVOKER: authenticated não tem SELECT/UPDATE na tabela barbershops. Preparar migration candidata que mantém SECURITY DEFINER e as validações tenant/owner-admin, chama explicitamente `private.current_session_meets_mfa_assurance()` e usa search_path vazio. Testar AAL1 bloqueado quando factor verificado, AAL2 permitido, sem fator MFA compatível com o helper atual, tenant errado e papel errado. Não aplicar migration ou DDL sem autorização específica.
+3. **F-003 — histórico:** preservar 451 registos live/442 ficheiros main; 274 exatos, 167 nome/versão divergentes, 10 sem slug/versão correspondentes. Não efetuar repair. Para o par 24214/24239, comparar helper tenant, políticas permissivas e guards restritivos em base descartável antes de concluir equivalência. Os guards RESTRICTIVE estão presentes tanto na migration rastreada quanto em produção. Não introduzir retroativamente os dois ficheiros sem plano de rollout e aprovação.
+4. **F-002:** não executar REVOKE/GRANT nem mexer no pg_net; confirmar por configuração efetiva do projeto que `net` não está exposto via Data API. Os roles cliente continuam NOLOGIN e os consumidores pg_net usam postgres.
+5. **F-010/F-009:** ruleset/proteção e rotação Sentry continuam bloqueados por autorização/acesso; não alterar.
+6. Manter Storage, Auth/session revocation, webhooks/replay, cron/outbox, backups/PITR e runtime (F-006/F-008/F-013) pendentes até evidência integral.
+7. Nenhuma migration, SQL de escrita, DDL, grant/policy, secret, ruleset, merge ou deploy nesta iteração. Auditoria/release não certificados.
