@@ -20,9 +20,9 @@ Supabase configuration, or Vercel deployment settings as part of this work.
 - OpenNext adapter: `@opennextjs/cloudflare@1.21.2`. Its peer dependency range
   includes Next.js `16.5.3` (minimum `16.5.2` for the Next 16 line).
 - Wrangler: `4.177.0`.
-- Both are now pinned in `devDependencies`. The lockfile is being generated
-  with the repository's pinned pnpm `12.29.0`; do not hand-edit it or use
-  floating `latest` versions.
+- Both are pinned in `devDependencies`, and `pnpm-lock.yaml` has been generated
+  and committed using pnpm `12.29.0`. Keep it frozen in CI; do not hand-edit it
+  or use floating `latest` versions.
 - The Cloudflare adapter is a better fit than a full rewrite for maintaining
   this existing Next.js application. Cloudflare's own framework guide currently
   recommends vinext for new projects and OpenNext for existing projects.
@@ -47,6 +47,26 @@ Edge Middleware just to make a build pass.
 - Never commit `.env`, `.dev.vars`, API keys, tokens, or credentials.
 - Do not run a production deployment from this branch.
 
+## Scheduled jobs to migrate
+
+The current `vercel.json` defines three GET jobs. Cloudflare Cron Triggers use
+UTC and invoke a `scheduled()` handler; keep the exact schedules and preserve
+the route-level secret checks until a separately tested handler replacement is
+ready.
+
+| Current route | UTC schedule | Existing authentication |
+| --- | --- | --- |
+| `/api/cron/publish-changelog` | `0 0 * * *` | `CRON_SECRET` |
+| `/api/cron/import-changelog` | `10 1 * * *` | `CRON_SECRET` |
+| `/api/cron/enterprise-periodic-reports` | `15 8 * * *` | `ENTERPRISE_REPORTS_CRON_SECRET`, falling back to `CRON_SECRET` |
+
+Do not put cron credentials in `wrangler.jsonc` or commit them. Store them as
+Worker secrets. The current routes use timing-safe secret comparison. A
+scheduled-handler wrapper or dedicated cron Worker must invoke the existing
+server-side job logic without making these endpoints public or weakening their
+authentication. Sentry Cron check-ins must also be validated because automatic
+Vercel Cron monitors do not transfer to Cloudflare.
+
 ## Image-processing compatibility contract
 
 The current app uses Sharp in three server routes. Any Workers-compatible
@@ -64,19 +84,19 @@ weaken the current server-side metadata-removal guarantee for sensitive photos.
 
 ## Compatibility gates
 
-1. Install exact adapter and Wrangler versions and update the lockfile with the
-   repository's pinned pnpm version.
+1. Keep the exact adapter/Wrangler pins and lockfile frozen in CI.
 2. Build the application with the existing production build command.
 3. Build the OpenNext Worker and run it locally with Wrangler.
-4. Prove `proxy.ts` behavior in Workers, including Supabase session refresh,
-   cookies, redirects, CSP nonce handling, MFA, dashboard/API authorization,
-   and maintenance mode.
+4. Extend the successful basic Proxy smoke test to Supabase session refresh,
+   cookies, redirects, MFA, dashboard/API authorization, and maintenance mode.
 5. Resolve Sharp and other native dependencies without weakening the image
    processing contract above.
-6. Verify all existing API routes, webhooks, exports, cron workloads,
-   observability, PWA behavior, and booking flows.
-7. Compare performance and error rates with the Vercel baseline before any
-   production cutover.
+6. Implement and test the three scheduled jobs, including secrets and Sentry
+   Cron monitoring.
+7. Verify all API routes, webhooks, exports, observability, PWA behavior, and
+   booking flows.
+8. Compare bundle size, performance, and error rates with the Vercel baseline
+   before any production cutover.
 
 ## Current setup status
 
@@ -87,11 +107,15 @@ weaken the current server-side metadata-removal guarantee for sensitive photos.
 - [x] Candidate adapter and Wrangler versions checked against current docs.
 - [x] Pin OpenNext adapter and Wrangler versions.
 - [x] Add build/preview/type-generation scripts (no deploy script).
-- [ ] Generate and commit pnpm-lock.yaml with pnpm 12.29.0.
-- [ ] Run compatibility and Worker builds.
-- [ ] Validate Node.js Proxy support in the actual Worker runtime.
+- [x] Generate and commit pnpm-lock.yaml with pnpm 12.29.0.
+- [x] Run OpenNext build and local Workers preview.
+- [x] Smoke-test `/api/health` and the root document's nonce-based CSP in the
+  actual Workers preview.
+- [ ] Validate authenticated Proxy behavior (Supabase refresh, MFA, protected
+  APIs, and maintenance mode) in the Worker runtime.
 - [ ] Implement and test a server-side image processing replacement.
-- [ ] Validate observability and scheduled jobs.
+- [ ] Migrate and validate cron triggers, secrets, and Sentry Cron check-ins.
+- [ ] Validate Sentry, PostHog, and image optimization on Cloudflare.
 - [ ] Complete functional, security, and load testing.
 
 A successful Next.js or OpenNext build alone is not evidence that the full app
