@@ -562,3 +562,12 @@ A análise read-only adicional elevou a preocupação sobre os grants live:
 - F-002 continua não verificado quanto à configuração PostgREST efetiva; os parâmetros consultados por current_setting devolveram NULL.
 - Vercel production continua READY para o SHA main 87128f... e alias barbers.silentra.me; não inclui o PR. Não foi possível confirmar smoke HTTP independente.
 - Nenhuma ação restrita foi executada: sem writes SQL/produção, migrations/DDL, ACL/policies/grants, secrets, ruleset, merge ou deploy. O estado global mantém-se incompleto.
+
+
+## Resultado CI — 2026-12-30
+
+Essential CI no head dd3c0aab1fde34d85b927b3ecff8b61f43b6211d terminou SUCCESS. Production build, lint, design/UX/accessibility contracts, API/security checks, product/billing/Admin regressions e CI-local smoke terminaram com sucesso. A auditoria API cobriu 293 route handlers; a auditoria estática 1472 ficheiros; 169 product contracts e 43 checks de pagamentos manuais passaram. Smoke test verificou 17/17 rotas no servidor local da pipeline.
+
+Limites importantes: a pipeline usou NEXT_PUBLIC_SUPABASE_URL e anon key de placeholder; /api/health/database respondeu 503. Este resultado não valida a ligação Supabase real nem a produção. O build também avisou que não existia Sentry auth token e não criou release/source maps nesta execução; não inferir a configuração do deployment real. CodeQL, Dependency Review, Analyze JS/TS e Analyze Actions SUCCESS; Supabase Preview SKIPPED.
+
+PR #799 permanece draft, aberto e unmerged. F-007 continua EM VALIDAÇÃO até smoke/runtime independente da homepage em produção e integração autorizada. A produção permanece no commit main 87128f..., sem a alteração do PR.
