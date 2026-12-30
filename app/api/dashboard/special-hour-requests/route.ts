@@ -6,7 +6,15 @@ import { sendEmail } from '@/lib/email/transport';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 
 const ROLES = ['owner','admin','manager','barber','receptionist','staff'] as const;
-const HTML_ENTITIES: Record<string,string> = { '&':'&amp;', '<':'&lt;', '>':'&gt;', '\"':'&quot;', \"'\":'&#39;' };\nconst escapeHtml = (value:string) => value.replace(/[&<>\"']/g,(character)=>HTML_ENTITIES[character] ?? character);
+const HTML_ENTITIES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+const escapeHtml = (value: string) =>
+  value.replace(/[&<>"']/g, (character) => HTML_ENTITIES[character] ?? character);
 
 async function authorize(request: Request) {
   const tenant = await requireTenantAuthorization(request, ROLES);
