@@ -78,7 +78,7 @@ invokes the route. Each run sends an `in_progress` check-in followed by `ok` or
 `error` and flushes the completion event. Only the monitor slug and state
 are sent; no request, customer, report, or secret data is attached.
 
-| Sentry monitor slug | UTC schedule | Success condition |
+| Production Sentry monitor slug | UTC schedule | Success condition |
 | --- | --- | --- |
 | `silentra-for-barbers-publish-changelog` | `0 0 * * *` | HTTP 200 |
 | `silentra-for-barbers-import-changelog` | `10 1 * * *` | HTTP 200 |
