@@ -377,3 +377,15 @@ A análise read-only adicional elevou a preocupação sobre os grants live:
 - **F-007 / PR #799:** nova branch `security/remediation-2026-12-30-main-87128-f007` criada diretamente do SHA main acima. PR draft #799: https://github.com/martimfm1/silentra-for-barbers/pull/799; head `5c14f6fcd48d08803b8a2b1719a30ad6bc60e8d5`. CodeQL, Dependency Review, Analyze JS/TS e Analyze Actions passaram; Essential CI permanecia IN_PROGRESS na última leitura. Supabase Preview foi SKIPPED. Sem merge/deploy. PR #796 permanece obsoleto e não foi reutilizado.
 - Vercel deployment main `dpl_2P14MZ9DqQjWTnXazzVNgNp1VPug` ficou READY para SHA `87128f...` e tem alias `barbers.silentra.me`. É a main atual, não inclui o PR #799, portanto não fecha F-007.
 - Nenhuma migration, DDL, SQL de escrita, grants/policies, secret, ruleset, merge ou deploy foi executado nesta iteração.
+
+
+## Execução adicional — 2026-12-30 (PR #799 / F-003 / F-002)
+
+A branch de auditoria foi relida antes desta continuação. Main continua em 87128fcef4d4c8816496c3f3f7128262abf00046; a baseline documental continua em beace75afa9b11adeb5402f3a6d31b2c7c4c463e.
+
+- PR draft #799: o primeiro Essential CI falhou num contrato QA desatualizado, não na correção F-007. O serviço de definições usa a view tenant-scoped barbershop_dashboard_settings, não a tabela base barbershops. O contrato foi atualizado para verificar a view, a seleção explícita de colunas, o isolamento por utilizador/tenant, MFA e permissões.
+- Novo head do PR: dd3c0aab1fde34d85b927b3ecff8b61f43b6211d. No último estado consultado, Essential CI continuava em execução no build de produção; setup, instalação e lint passaram. CodeQL, Dependency Review, Analyze JS/TS e Analyze Actions passaram. Supabase Preview foi skipped porque preview branches estão desativadas.
+- F-003: nova leitura read-only confirmou que o helper live antigo e a implementação rastreada atual obtêm o tenant através de users.id = auth.uid(); users.id é chave primária. As permissive tenant policies live de services/professionals coexistem com guards RESTRICTIVE de permissões de módulo e MFA. A equivalência funcional é suportada ao nível do predicado, mas a divergência histórica, o helper current_barbershop_id() com search_path=public na cadeia e a ausência de teste descartável completo mantêm o finding aberto.
+- F-002: current_setting('pgrst.db_schemas', true) e current_setting('pgrst.db_extra_search_path', true) devolveram NULL nesta sessão; isto não confirma a configuração efetiva da Data API. Não executar REVOKE/GRANT sobre pg_net.
+- Produção Vercel continua READY no SHA main 87128f..., com alias barbers.silentra.me. Não inclui o PR #799. O smoke HTTP independente não foi confirmado.
+- Sem merge, deploy, migration, SQL de escrita, DDL/DML, grants/policies, secrets ou alterações de ruleset. Auditoria e release não concluídas.
