@@ -638,3 +638,30 @@ Ruleset ativo 17378179 contém apenas bloqueio de deletion e non-fast-forward; n
 ### F-007 — PR #796
 **Estado:** EM VALIDAÇÃO.
 CI #8594, CodeQL e Dependency Review passaram, mas Supabase Preview foi skipped e não há E2E autenticado. O PR continua draft/open e baseia-se no SHA antigo 1dd21d2..., enquanto main é 2743698.... Não integrar; qualquer continuação deve partir do HEAD main atual numa branch nova depois da revisão do diff.
+
+ 
+## Atualização — 2026-12-30 (F-003/F-014/F-007)
+
+### F-003 — migrações live vs main
+**Estado:** ABERTO — divergência histórica parcialmente reconciliada, equivalência funcional incompleta.
+
+Contagem no HEAD main `87128fcef4d4c8816496c3f3f7128262abf00046`: 442 ficheiros de migration; ledger live: 451 entradas. 274 versões exatamente correspondentes; 167 nomes lógicos coincidentes com timestamps diferentes; 10 registos sem ficheiro com o mesmo nome lógico nem versão local.
+
+Classificação dos 10 casos:
+- Manual booking/phone normalization (2): a cadeia rastreada atual contém a funcionalidade final; a função live `create_booking_atomic` usa normalização `[^0-9]`, presente na definição rastreada posterior `20261206203000_enterprise_location_booking_foundation.sql`. Histórico/versões ainda diferem.
+- Security definer search_path + Enterprise seat/invite sync (4): o estado final está coberto pela migration rastreada `20261228025702_reconcile_production_rpc_hardening.sql`; não há os ficheiros originais individuais.
+- pg_net grants (2): reintroduzir as revogações seria inadequado face ao modelo gerido da Supabase. Mantém-se a divergência histórica, sem remediação ACL.
+- Tenant policies professionals/services (2): live tem policies permissivas tenant com nomes antigos, juntamente com guards RESTRICTIVE de módulo/MFA. Main tem policies tenant canónicas e os mesmos tipos de guards restritivos. A equivalência dos predicados e efeitos sobre todos os membros ainda não foi provada; manter aberto.
+
+### F-014 — MFA no RPC Horário Especial
+**Estado:** ABERTO, severidade Média provisória.
+`set_special_hour_requests_enabled` continua SECURITY DEFINER, authenticated EXECUTE, owner postgres; valida tenant e owner/admin, mas não chama o helper MFA. A função contorna RLS ao atualizar barbershops. Conversão simples para SECURITY INVOKER não é viável porque authenticated não tem SELECT/UPDATE/column UPDATE em barbershops. Correção candidata: chamada explícita ao helper MFA dentro da função, com search_path vazio e referências qualificadas; testar sessão com factor verificado em AAL1 (deve recusar) e AAL2 (deve permitir), mais sessão sem fator, tenant diferente e papel não autorizado. Requer migration; sem autorização nova, não aplicar.
+
+### F-007 — PR #799
+**Estado:** EM CORREÇÃO / CI PENDENTE.
+Nova branch baseada diretamente no main 87128f; PR draft #799, head 5c14f6f..., 2 ficheiros. Essential CI IN_PROGRESS na última leitura; CodeQL, Dependency Review, Analyze JS/TS e Analyze Actions SUCCESS; Supabase Preview SKIPPED. Vercel main SHA 87128f READY e alias barbers.silentra.me, mas a correção ainda não está em main/produção. Não integrar nem publicar.
+
+### F-002 e F-010
+F-002 mantém avaliação residual sem exploração demonstrada e depende de confirmação da configuração efetiva de exposição PostgREST. Não revogar grants pg_net. F-010 permanece aberto: ruleset ativo só contém deletion/non-fast-forward; branch protection clássica não acessível (403).
+
+Sem alteração de produção, DDL/migration, grants/policies, secrets, ruleset, merge ou deploy.
