@@ -322,6 +322,10 @@ async function POST__unobserved(request: Request) {
     const newYear2027Active =
       (await isNewYear2027CampaignEnabled()) &&
       isNewYear2027CampaignActive();
+    const allowPromotionCodes =
+      newYear2027Active &&
+      requestedPlan === PLANS.PRO &&
+      intent.interval === 'month';
     const isNewMemberProOffer =
       requestedPlan === PLANS.PRO &&
       intent.interval === 'month' &&
@@ -355,10 +359,7 @@ async function POST__unobserved(request: Request) {
         client_reference_id: tenant.barbershopId,
         // NEW2027 must not be redeemable before its Lisbon campaign window.
         // During the campaign, it replaces (rather than stacks with) TRIALPRO.
-        allow_promotion_codes:
-          newYear2027Active &&
-          requestedPlan === PLANS.PRO &&
-          intent.interval === 'month',
+        allow_promotion_codes: allowPromotionCodes,
         metadata: {
           app: 'silentra-for-barbers',
           user_id: tenant.userId,
@@ -392,7 +393,7 @@ async function POST__unobserved(request: Request) {
         locale: checkoutLocale,
       },
       {
-        idempotencyKey: `checkout-elements:${tenant.barbershopId}:${intent.jti}:${bucket}`,
+        idempotencyKey: `checkout-elements:${tenant.barbershopId}:${intent.jti}:${bucket}:${allowPromotionCodes ? 'promotions' : 'no-promotions'}`,
       },
     );
 
@@ -407,6 +408,7 @@ async function POST__unobserved(request: Request) {
       {
         clientSecret: session.client_secret,
         sessionId: session.id,
+        allowPromotionCodes: session.allow_promotion_codes === true,
         planChange: previousSubscriptionId
           ? { previousSubscriptionId, targetPlan: requestedPlan }
           : null,
