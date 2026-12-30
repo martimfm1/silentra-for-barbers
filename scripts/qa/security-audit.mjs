@@ -286,8 +286,8 @@ const requestValidationChecks = [
       'readJsonObject(request',
       "allowedKeys: ['email', 'password', 'captchaToken', 'redirect']",
       'signInWithPassword',
+      'sanitizeInviteRedirect(body.redirect)',
     ],
-    'sanitizeInviteRedirect(body.redirect)',
     label: 'Login request validation and safe invitation redirect',
   },
   {
