@@ -58,6 +58,8 @@ const legalLinks = [
     en: 'Data Processing Addendum',
   },
   { href: '/subprocessors', pt: 'Subprocessadores', en: 'Subprocessors' },
+  { href: '/security', pt: 'Segurança', en: 'Security' },
+  { href: '/help', pt: 'Centro de Ajuda', en: 'Help Centre' },
 ] as const;
 
 const ui = {
