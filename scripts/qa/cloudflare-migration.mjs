@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 
 const read = (path) => readFile(new URL(`../../${path}`, import.meta.url), 'utf8');
 
-const [wranglerSource, gitignore, devVarsExample, openNextConfig, migrationDoc, packageSource, proxySource, workerSource, cronRoutingSource] =
+const [wranglerSource, gitignore, devVarsExample, openNextConfig, migrationDoc, packageSource, proxySource, workerSource, cronRoutingSource, sitemapSource] =
   await Promise.all([
     read('wrangler.jsonc'),
     read('.gitignore'),
@@ -14,6 +14,7 @@ const [wranglerSource, gitignore, devVarsExample, openNextConfig, migrationDoc, 
     read('proxy.ts'),
     read('worker.ts'),
     read('lib/cloudflare/cron-routing.ts'),
+    read('app/sitemap.ts'),
   ]);
 
 const packageJson = JSON.parse(packageSource);
@@ -123,7 +124,52 @@ assert.deepEqual(
   'The committed .dev.vars example must not contain credentials',
 );
 
-assert.match(openNextConfig, /defineCloudflareConfig\(\)/);
+assert.match(openNextConfig, /incrementalCache:\s*r2IncrementalCache/);
+assert.match(openNextConfig, /queue:\s*doQueue/);
+assert.match(
+  sitemapSource,
+  /export const revalidate = 3600/,
+  'The hourly DB-backed sitemap requires persistent Next.js ISR caching.',
+);
+assert.deepEqual(
+  wrangler.r2_buckets,
+  [
+    {
+      binding: 'NEXT_INC_CACHE_R2_BUCKET',
+      bucket_name: 'silentra-for-barbers-staging-next-cache',
+    },
+  ],
+);
+assert.deepEqual(
+  wrangler.services,
+  [
+    {
+      binding: 'WORKER_SELF_REFERENCE',
+      service: 'silentra-for-barbers-staging',
+    },
+  ],
+);
+assert.ok(
+  wrangler.durable_objects?.bindings?.some(
+    (binding) =>
+      binding.name === 'NEXT_CACHE_DO_QUEUE' &&
+      binding.class_name === 'DOQueueHandler',
+  ),
+  'Time-based ISR requires the Durable Object revalidation queue.',
+);
+assert.ok(
+  wrangler.migrations?.some(
+    (migration) =>
+      migration.tag === 'v1' &&
+      migration.new_sqlite_classes?.includes('DOQueueHandler'),
+  ),
+  'The Durable Object queue class must have a SQLite migration.',
+);
+assert.equal(
+  wrangler.d1_databases,
+  undefined,
+  'No on-demand revalidation exists, so do not provision a tag cache.',
+);
 assert.match(
   migrationDoc,
   /Vercel remains the production platform/i,
