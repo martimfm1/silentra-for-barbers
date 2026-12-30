@@ -17,6 +17,8 @@ const subscriptionRoute = read('app/api/stripe/subscription/route.ts');
 const checkoutSuccessPage = read('app/checkout/success/page.tsx');
 const checkoutErrorPage = read('app/checkout/error/page.tsx');
 const embeddedCheckoutClient = read('components/billing/embedded-stripe-checkout.tsx');
+const billingPage = read('app/dashboard/billing/page.tsx');
+const checkoutPage = read('app/checkout/page.tsx');
 
 assert.match(paymentModeRoute, /requirePlatformAdmin\(\)/);
 assert.match(paymentModeRoute, /PaymentModeService\.setPaymentMode\(nextMode, user\.id\)/);
@@ -127,5 +129,16 @@ assert.doesNotMatch(portalMethod, /getOrCreateCustomer/);
 
 assert.match(billingHub, /subscription\?\.payment_method === 'STRIPE'/);
 assert.match(billingHub, /\/api\/stripe\/customer-portal/);
+assert.ok(
+  billingPage.includes('/checkout/success?session_id=') &&
+    billingPage.includes('/checkout/error?reason=confirmation_pending') &&
+    billingPage.includes("body.success === true && body.stripeSubscriptionId"),
+  'Billing return redirects must verify the Stripe result before showing success.',
+);
+assert.ok(
+  checkoutPage.includes('/checkout/success?session_id=') &&
+    checkoutPage.includes('/checkout/error?reason=confirmation_pending'),
+  'Legacy checkout return URLs must use the same verified success and error states.',
+);
 
 console.log('[STRIPE_BILLING_QA] admin-controlled mode, Pro-only checkout, price validation, webhook idempotency and Stripe-only portal passed.');
