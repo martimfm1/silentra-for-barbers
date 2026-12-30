@@ -47,7 +47,7 @@ type CloudflareImageInfo = {
 };
 
 type CloudflareImageTransformationResult = {
-  image(): ReadableStream<Uint8Array>;
+  response(): Response;
 };
 
 type CloudflareImageTransformer = {
@@ -229,8 +229,14 @@ export async function normalizeWithCloudflareImages(
         anim: false,
       });
 
+    const transformedResponse = transformed.response();
+    if (!transformedResponse.ok) {
+      throw new Error(
+        `Cloudflare Images returned HTTP ${transformedResponse.status}.`,
+      );
+    }
     const transformedBytes = new Uint8Array(
-      await new Response(transformed.image()).arrayBuffer(),
+      await transformedResponse.arrayBuffer(),
     );
     const bytes = stripWebpMetadata(transformedBytes);
     if (bytes.length === 0) {
