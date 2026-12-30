@@ -19,18 +19,16 @@ export async function findPublicBookingCustomer(input: {
   phone: string;
 }): Promise<PublicCustomerProfile | null> {
   const admin = createAdminClient();
-  const normalizedEmail = input.email.trim().toLowerCase();
   const normalizedPhone = normalizePublicBookingPhone(input.phone);
 
-  if (!normalizedEmail || normalizedPhone.length < 7) return null;
+  if (normalizedPhone.length < 7) return null;
 
   const { data, error } = await admin
     .from('users')
     .select('id,birth_date,num_phone')
     .eq('barbershop_id', input.barbershopId)
     .eq('role', 'client')
-    .eq('email', normalizedEmail)
-    .limit(20);
+    .limit(100);
 
   if (error) throw error;
 
