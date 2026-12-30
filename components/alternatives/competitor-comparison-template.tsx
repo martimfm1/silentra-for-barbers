@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Clock3, ExternalLink, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Clock3, ExternalLink, ShieldCheck } from 'lucide-react';
 import type { CompetitorComparison } from '@/data/alternatives';
 import { alternativesBySlug } from '@/data/alternatives';
 import { ComparisonTable } from '@/components/alternatives/comparison-table';
