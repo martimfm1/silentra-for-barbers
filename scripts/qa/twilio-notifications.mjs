@@ -151,9 +151,9 @@ assert.match(observability, /TWILIO_WHATSAPP_TEMPLATE_RESCHEDULED_EN/);
 assert.match(observability, /TWILIO_WHATSAPP_TEMPLATE_BOOKING_CONFIRMATION_PT/);
 assert.match(observability, /notification_webhook_events/);
 assert.match(observability, /TWILIO_STATUS_CALLBACK_URL/);
-assert.match(observability, /!callback\\.username/);
-assert.match(observability, /!callback\\.search/);
-assert.match(observability, /!callback\\.hash/);
+assert.ok(observability.includes('!callback.username'));
+assert.ok(observability.includes('!callback.search'));
+assert.ok(observability.includes('!callback.hash'));
 assert.ok(
   observability.includes(
     '!/^\\+[1-9]\\d{6,14}$/.test(configuration.whatsappFrom)',
