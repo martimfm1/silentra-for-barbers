@@ -47,6 +47,7 @@ const publicLinks: SiteNavbarLink[] = [
     group: 'pro',
   },
   { href: '/plans', label: 'Planos', group: 'pro' },
+  { href: '/alternativas', label: 'Comparar plataformas', group: 'pro' },
 ];
 
 const ease = [0.22, 1, 0.36, 1] as const;

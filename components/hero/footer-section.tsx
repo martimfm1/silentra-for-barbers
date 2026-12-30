@@ -22,6 +22,7 @@ export async function FooterSection() {
         { label: pt ? 'Agenda online' : 'Online calendar', href: '/agenda-online-barbearia' },
         { label: pt ? 'Marcações online' : 'Online bookings', href: '/marcacoes-online-barbearia' },
         { label: pt ? 'Planos e preços' : 'Plans and pricing', href: '/plans' },
+        { label: pt ? 'Comparar plataformas' : 'Compare platforms', href: '/alternativas' },
         { label: 'Enterprise', href: '/enterprise' },
       ],
     },
@@ -32,6 +33,16 @@ export async function FooterSection() {
         { label: pt ? 'Entrar na plataforma' : 'Sign in', href: '/login' },
         { label: pt ? 'Instalar aplicação' : 'Install the app', href: '/instalar' },
         { label: pt ? 'Encontrar barbearias' : 'Find a barbershop', href: '/barbershops' },
+      ],
+    },
+    {
+      title: pt ? 'Comparar' : 'Compare',
+      links: [
+        { label: 'Booksy', href: '/alternativas/booksy' },
+        { label: 'BUK', href: '/alternativas/buk' },
+        { label: 'Fresha', href: '/alternativas/fresha' },
+        { label: 'AppBarber', href: '/alternativas/appbarber' },
+        { label: 'Treatwell', href: '/alternativas/treatwell' },
       ],
     },
     {
@@ -110,7 +121,7 @@ export async function FooterSection() {
 
         <nav
           aria-label={pt ? 'Navegação do rodapé' : 'Footer navigation'}
-          className="mt-10 grid grid-cols-2 gap-x-6 gap-y-9 sm:grid-cols-3 lg:grid-cols-5 lg:gap-8"
+          className="mt-10 grid grid-cols-2 gap-x-6 gap-y-9 sm:grid-cols-3 lg:grid-cols-6 lg:gap-8"
         >
           {groups.map((group) => (
             <section key={group.title} className="min-w-0">
