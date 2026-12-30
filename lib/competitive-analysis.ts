@@ -16,7 +16,7 @@ export const competitors: Competitor[] = [
  summary:'O Booksy apresenta uma subscrição única com todas as funcionalidades incluídas, incluindo ferramentas de marketing, gestão de equipa, marketplace e relatórios. A oferta portuguesa inclui lista de espera automática, fidelização e controlo de stock.',
  pricingNote:'Preço publicado em Portugal: 29,99 €/mês + IVA para o titular e 8 €/mês + IVA por cada membro adicional. Teste gratuito de 7 dias, sem cartão. Sem comissão sobre marcações, segundo o preçário oficial.',
  priceHeadline:'29,99 €/mês + IVA',
- priceDetails:['Titular: 29,99 €/mês + IVA.','Cada membro adicional: 8 €/mês + IVA.','Teste gratuito de 7 dias, sem cartão.','500 SMS de marketing gratuitos por mês; confirmações e lembretes incluídos.','Sem fidelização e sem comissão de marcação, segundo o preçário oficial.'],
+ priceDetails:['Titular: 29,99 €/mês + IVA.','Cada membro adicional: 8 €/mês + IVA.','Teste gratuito de 7 dias, sem cartão.','Marketing por SMS e email, confirmações e lembretes automáticos incluídos; não publicamos uma quota fixa sem confirmação contratual.','Sem fidelização e sem comissão de marcação, segundo o preçário oficial.'],
  lastVerified:'2026-12-30',
  sources:[{label:'Preçário oficial Booksy Portugal',url:'https://biz.booksy.com/pt-pt/precario'},{label:'Funcionalidades Booksy',url:'https://biz.booksy.com/pt-pt/funcionalidades'}],
  features:{'online-booking':C,'booking-page':C,'client-management':C,waitlist:C,'email-sms-reminders':C,'marketing-campaigns':C,loyalty:C,reviews:C,'team-management':C,reports:C,inventory:C,commissions:C,'multi-location':R,pos:R,api:R}
