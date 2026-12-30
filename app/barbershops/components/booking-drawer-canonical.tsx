@@ -3514,7 +3514,8 @@ export function BookingDrawerCanonical({
                       disabled={
                         submitting ||
                         (!waitlistOnly &&
-                          (prepaymentPolicyPending ||
+                          (!customerProfileReady ||
+                            prepaymentPolicyPending ||
                             (prepaymentIsMandatory &&
                               !manualPrepayment?.enabled)))
                       }
