@@ -1,8 +1,12 @@
 import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
 import { createClient } from '@/lib/supabase/server';
+import {
+  isProfessionalAccountRole,
+  isProfessionalInviteRedirect,
+} from '@/lib/auth/account-type';
 
-async function GET__unobserved(_request: Request) {
+async function GET__unobserved(request: Request) {
   try {
     const supabase = await createClient();
     const { data: userData, error: userError } = await supabase.auth.getUser();
@@ -47,6 +51,28 @@ async function GET__unobserved(_request: Request) {
     }
 
     const profile = profileResult.data;
+    const redirect = new URL(request.url).searchParams.get('redirect');
+    const isProfessionalAccount = Boolean(
+      profile && isProfessionalAccountRole(profile.role),
+    );
+    const isInvitedCustomer =
+      profile?.role === 'client' && isProfessionalInviteRedirect(redirect);
+
+    if (!isProfessionalAccount && !isInvitedCustomer) {
+      const { error: signOutError } = await supabase.auth.signOut({
+        scope: 'local',
+      });
+      if (signOutError) {
+        console.error('[PASSKEY_REJECTED_ACCOUNT_SIGNOUT_FAILED]', {
+          code: signOutError.code ?? 'UNKNOWN',
+        });
+      }
+      return NextResponse.json(
+        { code: 'PROFESSIONAL_ACCOUNT_REQUIRED' },
+        { status: 403, headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
+
     const mfaRequired =
       assuranceResult.data.nextLevel === 'aal2' &&
       assuranceResult.data.currentLevel !== 'aal2';
