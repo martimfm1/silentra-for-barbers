@@ -113,7 +113,7 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
         paragraphs: [
           'Nos termos do RGPD, podes solicitar acesso aos teus dados, retificação, apagamento, limitação do tratamento, portabilidade, oposição ao tratamento baseado em interesses legítimos e retirada do consentimento quando o tratamento se baseie nele. Estes direitos estão sujeitos às condições e exceções previstas na lei.',
           'Quando os dados dizem respeito a uma reserva ou a um perfil de cliente gerido por uma barbearia, a barbearia é normalmente a responsável pelo tratamento. Nesse caso, deves dirigir o pedido à barbearia; o serviço pode encaminhar o pedido e prestar a assistência necessária ao abrigo da DPA.',
-          'Para dados tratados na gestão da conta, faturação, segurança ou analytics do serviço, envia o pedido para support@silentra.me. Podemos pedir informação adicional estritamente necessária para confirmar a identidade do requerente.',
+          'Para pedidos de exercício de direitos relativos a dados tratados na gestão da conta, faturação, segurança ou analytics do serviço, envia o pedido para support@silentra.me. Podemos pedir informação adicional estritamente necessária para confirmar a identidade do requerente.',
           'O prazo normal de resposta é de um mês a contar da receção do pedido. Em caso de complexidade ou de pluralidade de pedidos, pode ser prorrogado até dois meses adicionais, com comunicação dos motivos dentro do primeiro mês.',
           'Podes apresentar reclamação à Comissão Nacional de Proteção de Dados (CNPD), sem prejuízo de poderes contactar a autoridade de controlo competente no teu local de residência, trabalho ou onde ocorreu a alegada infração.',
         ],
