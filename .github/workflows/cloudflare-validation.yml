@@ -10,6 +10,7 @@ on:
       - lib/**
       - services/**
       - proxy.ts
+      - instrumentation.ts
       - worker.ts
       - next.config.ts
       - open-next.config.ts
