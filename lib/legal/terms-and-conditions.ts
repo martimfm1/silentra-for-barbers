@@ -1,4 +1,4 @@
-import type { LegalSection } from '@/lib/legal/terms-and-conditions';
+export type LegalSection = { title: string; paragraphs: string[] };
 
 export type TermsDocument = {
   lastUpdated: string;
