@@ -106,6 +106,7 @@ const customerExperienceItems: SidebarItem[] = [
     icon: Clock3,
     feature: 'waitlist',
   },
+  { href: '/dashboard/horarios-especiais', label: 'Horários especiais', icon: CalendarDays },
   {
     href: '/dashboard/loyalty',
     label: 'Fidelização',
@@ -191,6 +192,7 @@ const englishLabels: Record<string, string> = {
   'Automações de clientes': 'Customer automations',
   'QR Code': 'QR code',
   'Lista de espera': 'Waitlist',
+  'Horários especiais': 'Special hours',
   Relatórios: 'Reports',
   'Painel Enterprise': 'Enterprise dashboard',
   Fidelização: 'Loyalty',
