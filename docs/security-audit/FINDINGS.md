@@ -699,3 +699,14 @@ current_setting('pgrst.db_schemas', true) e current_setting('pgrst.db_extra_sear
 Permanece ABERTO, severidade Média provisória. Não foi feita alteração DDL/migration. Mantém-se a correção candidata com verificação explícita MFA no SECURITY DEFINER, search_path vazio e testes AAL1/AAL2; a simples conversão para SECURITY INVOKER não é viável devido aos privilégios ausentes de authenticated na tabela base.
 
 Sem merge, deploy, migration, escrita SQL, alteração de ACL, secret ou ruleset.
+
+
+## Atualização CI — F-007 — 2026-12-30
+
+**Estado:** EM VALIDAÇÃO — CI verde; runtime de produção ainda não verificado.
+
+O Essential CI do PR #799 no head dd3c0aab1fde34d85b927b3ecff8b61f43b6211d terminou SUCCESS. Build production, lint, design/UX/accessibility, API/security, regressões product/billing/Admin e smoke local passaram. Foram verificados 293 route handlers, 1472 ficheiros de segurança estática, 169 contratos de produto e 43 checks de pagamentos manuais. O smoke local passou 17/17 rotas.
+
+O smoke foi executado no servidor Next local da pipeline com configuração Supabase placeholder; /api/health/database devolveu 503. Não é prova de conectividade real nem de produção. O deployment Vercel de produção continua no SHA main 87128f... e não inclui o PR. Não fechar F-007 sem smoke/runtime independente em produção e integração autorizada.
+
+O build CI emitiu warnings do Sentry por ausência de auth token e não criou release nem source maps nesta execução. Não inferir que o token do deployment de produção está ausente; F-009 mantém-se bloqueado pela autorização para rotação.
