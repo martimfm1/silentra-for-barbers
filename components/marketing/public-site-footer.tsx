@@ -13,6 +13,8 @@ const PUBLIC_FOOTER_PATHS = new Set([
   '/marcacoes-online-barbearia',
   '/instalar',
   '/changelog',
+  '/help',
+  '/security',
   '/legal',
   '/terms',
   '/privacy',
