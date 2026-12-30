@@ -102,7 +102,7 @@ jobs:
 
           HEALTH_READY=0
           for attempt in $(seq 1 120); do
-            HEALTH_STATUS=$(curl --silent --output /tmp/cloudflare-health.json --write-out '%{http_code}' \
+            HEALTH_STATUS=$(curl --silent --max-time 10 --output /tmp/cloudflare-health.json --write-out '%{http_code}' \
               http://127.0.0.1:8787/api/health || true)
             if [ "$HEALTH_STATUS" = "200" ]; then
               HEALTH_READY=1
@@ -131,7 +131,7 @@ jobs:
           "
 
           echo "Checking root document and nonce CSP..."
-          HOME_STATUS=$(curl --silent --dump-header /tmp/cloudflare-home.headers --output /tmp/cloudflare-home.html --write-out '%{http_code}' http://127.0.0.1:8787/ || true)
+          HOME_STATUS=$(curl --silent --max-time 15 --dump-header /tmp/cloudflare-home.headers --output /tmp/cloudflare-home.html --write-out '%{http_code}' http://127.0.0.1:8787/ || true)
           if [ "$HOME_STATUS" != "200" ]; then
             print_preview_failure "root document" "$HOME_STATUS" /tmp/cloudflare-home.headers /tmp/cloudflare-home.html
             exit 1
@@ -142,14 +142,14 @@ jobs:
           fi
 
           echo "Checking Next.js image optimization through the Images binding..."
-          IMAGE_STATUS=$(curl --silent -H 'Accept: image/webp' --dump-header /tmp/cloudflare-next-image.headers --output /tmp/cloudflare-next-image.webp --write-out '%{http_code}' 'http://127.0.0.1:8787/_next/image?url=%2Ficon-192.png&w=64&q=75' || true)
+          IMAGE_STATUS=$(curl --silent --max-time 20 -H 'Accept: image/webp' --dump-header /tmp/cloudflare-next-image.headers --output /tmp/cloudflare-next-image.webp --write-out '%{http_code}' 'http://127.0.0.1:8787/_next/image?url=%2Ficon-192.png&w=64&q=75' || true)
           if [ "$IMAGE_STATUS" != "200" ] || ! grep -Eiq '^content-type: image/webp' /tmp/cloudflare-next-image.headers; then
             print_preview_failure "Next.js image optimization" "$IMAGE_STATUS" /tmp/cloudflare-next-image.headers /tmp/cloudflare-next-image.webp
             exit 1
           fi
 
           echo "Checking local-only Images binding normalization endpoint..."
-          IMAGES_SMOKE_STATUS=$(curl --silent --dump-header /tmp/cloudflare-images-smoke.headers --output /tmp/cloudflare-images-smoke.json --write-out '%{http_code}' "http://127.0.0.1:8787/__cloudflare_local/images-smoke" || true)
+          IMAGES_SMOKE_STATUS=$(curl --silent --max-time 20 --dump-header /tmp/cloudflare-images-smoke.headers --output /tmp/cloudflare-images-smoke.json --write-out '%{http_code}' "http://127.0.0.1:8787/__cloudflare_local/images-smoke" || true)
           if [ "$IMAGES_SMOKE_STATUS" != "200" ]; then
             print_preview_failure "local Images binding normalization" "$IMAGES_SMOKE_STATUS" /tmp/cloudflare-images-smoke.headers /tmp/cloudflare-images-smoke.json
             exit 1
