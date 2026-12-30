@@ -20,6 +20,8 @@ on:
       - scripts/qa/cloudflare-cron-routing.ts
       - tsconfig.json
       - wrangler.jsonc
+      - lib/images/**
+      - scripts/qa/webp-sanitizer.ts
       - .github/workflows/cloudflare-validation.yml
 
 permissions:
@@ -60,7 +62,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Validate isolated staging configuration
-        run: pnpm qa:cloudflare-migration && pnpm qa:cloudflare-cron-routing
+        run: pnpm qa:cloudflare-migration && pnpm qa:cloudflare-cron-routing && pnpm qa:webp-sanitizer
 
       - name: Confirm pinned toolchain
         run: pnpm cf:versions
