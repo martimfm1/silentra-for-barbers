@@ -20,6 +20,7 @@ import { sendBookingConfirmationEmail } from '@/lib/email/booking-confirmation';
 import { notifyBarbersOfNewBooking } from '@/lib/email/barber-booking-notification';
 import { sendEmail } from '@/lib/email/transport';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
+import { dispatchAppointmentWhatsApp } from '@/lib/notifications/twilio/dispatch';
 import { dispatchAppointmentAutomations } from '@/lib/automations/dispatch-appointment';
 import {
   findPublicBookingCustomer,
@@ -323,7 +324,7 @@ async function POST__unobserved(request: Request) {
     const { data: shop, error: shopError } = await admin
       .from('shops')
       .select(
-        `barbershop_id,is_active,barbershops(name,address,opening_time,closing_time,lunch_start,lunch_end,closed_days,weekly_schedule,minimum_booking_notice_minutes,require_birth_date,phone,mbway_enabled,mbway_phone)`,
+        `barbershop_id,is_active,barbershops(name,address,default_language,opening_time,closing_time,lunch_start,lunch_end,closed_days,weekly_schedule,minimum_booking_notice_minutes,require_birth_date,phone,mbway_enabled,mbway_phone)`,
       )
       .eq('id', shopId)
       .maybeSingle();
@@ -794,7 +795,7 @@ async function POST__unobserved(request: Request) {
         ? await admin
             .from('professionals')
             .select(
-              'id,weekly_schedule,buffer_minutes,accepts_multiple_services',
+              'id,name,weekly_schedule,buffer_minutes,accepts_multiple_services',
             )
             .eq('id', normalizedProfessionalId)
             .eq('barbershop_id', barbershopId)
@@ -1841,6 +1842,51 @@ async function POST__unobserved(request: Request) {
         console.error('[BOOKING_REQUEST_EMAIL_ERROR]', {
           appointmentId: appointment.id,
           error: error instanceof Error ? error.message : 'UNKNOWN',
+        });
+      }
+    }
+
+    if (!isPrepayment) {
+      const whatsappTemplate =
+        appointment.status === 'scheduled'
+          ? 'booking_confirmation'
+          : 'booking_request';
+      const whatsappLanguage =
+        shopRelation?.default_language === 'en' ? 'en' : 'pt';
+      try {
+        await dispatchAppointmentWhatsApp({
+          admin,
+          barbershopId,
+          appointmentId: appointment.id,
+          phone,
+          template: whatsappTemplate,
+          language: whatsappLanguage,
+          templateVariables: {
+            '1': name,
+            '2': bookingServiceNames,
+            '3': selectedProfessional?.name ?? 'A definir',
+            '4': bookingDate,
+            '5': bookingTime,
+            '6': barbershopName,
+            '7': barbershopAddress,
+          },
+          smsFallbackBody:
+            whatsappLanguage === 'en'
+              ? appointment.status === 'scheduled'
+                ? `Your appointment at ${barbershopName} is confirmed: ${bookingServiceNames}, ${bookingDate} at ${bookingTime}.`
+                : `We received your booking request at ${barbershopName}: ${bookingServiceNames}, ${bookingDate} at ${bookingTime}. Please wait for confirmation.`
+              : appointment.status === 'scheduled'
+                ? `A tua marcação na ${barbershopName} foi confirmada: ${bookingServiceNames}, ${bookingDate} às ${bookingTime}.`
+                : `Recebemos o teu pedido de marcação na ${barbershopName}: ${bookingServiceNames}, ${bookingDate} às ${bookingTime}. Aguarda a confirmação.`,
+          idempotencyKey: `booking:${appointment.id}:${whatsappTemplate}`,
+        });
+      } catch (notificationError) {
+        console.error('[BOOKING_TWILIO_NOTIFICATION_ERROR]', {
+          appointmentId: appointment.id,
+          error:
+            notificationError instanceof Error
+              ? notificationError.name
+              : 'UNKNOWN',
         });
       }
     }

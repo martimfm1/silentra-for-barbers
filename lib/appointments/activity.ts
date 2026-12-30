@@ -52,7 +52,7 @@ export async function recordAppointmentActivity(
   }
 }
 
-export type AppointmentNotificationChannel = 'email' | 'push';
+export type AppointmentNotificationChannel = 'email' | 'push' | 'whatsapp' | 'sms';
 export type AppointmentNotificationStatus =
   | 'accepted'
   | 'failed'
@@ -139,7 +139,7 @@ export async function recordAppointmentNotificationDelivery(
     channel: AppointmentNotificationChannel;
     type: AppointmentNotificationType;
     status: AppointmentNotificationStatus;
-    provider: 'resend' | 'web_push';
+    provider: 'resend' | 'web_push' | 'twilio';
     attemptedCount?: number;
     sentCount?: number;
     failedCount?: number;

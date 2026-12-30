@@ -84,6 +84,9 @@ jobs:
           pnpm qa:realtime
           pnpm qa:csrf
           pnpm qa:env-contract
+          pnpm qa:legal
+          pnpm qa:twilio-notifications
+          pnpm qa:twilio-sms-segments
           pnpm qa:deps
           pnpm qa:e2e-safety
 

@@ -19,6 +19,7 @@ import {
   sendCustomerAppointmentRescheduledEmail,
 } from '@/lib/email/appointment-change-notifications';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
+import { dispatchAppointmentWhatsApp } from '@/lib/notifications/twilio/dispatch';
 import {
   classifyEmailDelivery,
   recordAppointmentNotificationDelivery,
@@ -197,7 +198,7 @@ async function PATCH__unobserved(
     const { data: appointment, error: appointmentError } = await admin
       .from('appointments')
       .select(
-        'id,status,date_hour,duration_minutes,buffer_minutes,location_id,professional_id,service_id,service_price,manual_email,manual_name,client_id,payment_status,payment_amount,services(id,name,price,duration,buffer_minutes),appointment_service_items(service_id,service_name,service_price,duration_minutes,buffer_minutes,position),professionals(id,name,active,weekly_schedule,buffer_minutes)',
+        'id,status,date_hour,duration_minutes,buffer_minutes,location_id,professional_id,service_id,service_price,manual_email,manual_name,manual_phone,client_id,payment_status,payment_amount,services(id,name,price,duration,buffer_minutes),appointment_service_items(service_id,service_name,service_price,duration_minutes,buffer_minutes,position),professionals(id,name,active,weekly_schedule,buffer_minutes)',
       )
       .eq('id', appointmentId)
       .eq('barbershop_id', barbershopId)
@@ -1061,7 +1062,7 @@ async function PATCH__unobserved(
       appointment.client_id
         ? admin
             .from('users')
-            .select('name_complete,email')
+            .select('name_complete,email,num_phone')
             .eq('id', appointment.client_id)
             .eq('barbershop_id', barbershopId)
             .maybeSingle()
@@ -1082,6 +1083,57 @@ async function PATCH__unobserved(
       appointment.manual_name?.trim() ||
       client?.name_complete?.trim() ||
       'Cliente';
+    const recipientPhone =
+      appointment.manual_phone?.trim() || client?.num_phone?.trim() || '';
+    if (recipientPhone) {
+      const language = shop?.default_language === 'en' ? 'en' : 'pt';
+      const serviceName =
+        (appointment.appointment_service_items ?? [])
+          .slice()
+          .sort((a: any, b: any) => a.position - b.position)
+          .map((item: any) => item.service_name)
+          .join(' + ') || String(selectedService.name || 'Serviço').trim();
+      const newBookingDate = new Intl.DateTimeFormat(
+        language === 'en' ? 'en-GB' : 'pt-PT',
+        { timeZone, dateStyle: 'medium' },
+      ).format(new Date(updated.date_hour));
+      const newBookingTime = new Intl.DateTimeFormat(
+        language === 'en' ? 'en-GB' : 'pt-PT',
+        { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' },
+      ).format(new Date(updated.date_hour));
+      try {
+        await dispatchAppointmentWhatsApp({
+          admin,
+          barbershopId,
+          appointmentId: appointment.id,
+          phone: recipientPhone,
+          template: 'rescheduled',
+          language,
+          templateVariables: {
+            '1': recipientName,
+            '2': serviceName,
+            '3': String(selectedProfessional?.name || 'Sem preferência'),
+            '4': newBookingDate,
+            '5': newBookingTime,
+            '6': String(shop?.name || 'A tua barbearia').trim(),
+            '7': targetLocation?.address ?? shop?.address ?? '',
+          },
+          smsFallbackBody:
+            language === 'en'
+              ? `Your appointment at ${String(shop?.name || 'the barbershop').trim()} has been changed to ${newBookingDate} at ${newBookingTime}.`
+              : `A tua marcação na ${String(shop?.name || 'barbearia').trim()} foi alterada para ${newBookingDate} às ${newBookingTime}.`,
+          idempotencyKey: `booking-rescheduled:${appointment.id}:${updated.date_hour}:${nextServiceId}:${nextProfessionalId ?? 'none'}:${nextLocationId ?? 'none'}`,
+        });
+      } catch (notificationError) {
+        console.error('[APPOINTMENT_RESCHEDULE_TWILIO_ERROR]', {
+          appointmentId: appointment.id,
+          error:
+            notificationError instanceof Error
+              ? notificationError.name
+              : 'UNKNOWN',
+        });
+      }
+    }
     let notificationSent = false;
     let emailDeliveryStatus:
       'accepted' | 'failed' | 'unknown' | 'no_recipient' = recipientEmail

@@ -83,6 +83,17 @@ const specializedGuards = [
     markers: ['handleResendWebhook'],
   },
   {
+    // Twilio status callbacks are authenticated with the provider's
+    // request signature and the account-specific auth token.
+    pattern: /\/webhooks\/twilio\/status\/route\.ts$/,
+    markers: [
+      'verifyTwilioSignature',
+      'resolveTwilioAuthTokenForAccount',
+      'timingSafeEqual',
+      ".eq('sender_account_sid', accountSid)",
+    ],
+  },
+  {
     pattern: /\/check-in\/\[token\]\/route\.ts$/,
     markers: [
       'TOKEN_PATTERN',

@@ -4,9 +4,11 @@ import { withApiObservability } from '@/lib/observability/api';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email/transport';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
+import { dispatchAppointmentWhatsApp } from '@/lib/notifications/twilio/dispatch';
 import {
   classifyEmailDelivery,
   recordAppointmentNotificationDelivery,
+  noRecipientCustomerWebPushDelivery,
   summarizeCustomerWebPushDelivery,
   unknownCustomerWebPushDelivery,
 } from '@/lib/appointments/activity';
@@ -111,7 +113,7 @@ async function GET__unobserved(request: Request) {
         const { data: appointment, error: appointmentError } = await admin
           .from('appointments')
           .select(
-            'id,barbershop_id,client_id,status,date_hour,manual_name,manual_email,services(name,duration),professionals(name)',
+            'id,barbershop_id,client_id,status,date_hour,manual_name,manual_email,manual_phone,services(name,duration),professionals(name)',
           )
           .eq('id', event.appointment_id)
           .eq('barbershop_id', event.barbershop_id)
@@ -168,7 +170,7 @@ async function GET__unobserved(request: Request) {
         const { data: client, error: clientError } = appointment.client_id
           ? await admin
               .from('users')
-              .select('name_complete')
+              .select('name_complete,num_phone')
               .eq('id', appointment.client_id)
               .eq('barbershop_id', event.barbershop_id)
               .maybeSingle()
@@ -185,7 +187,11 @@ async function GET__unobserved(request: Request) {
         }
 
         const recipient = appointment.manual_email?.trim().toLowerCase() || '';
-        if (!recipient) {
+        if (
+          !recipient &&
+          !appointment.manual_phone?.trim() &&
+          !client?.num_phone?.trim()
+        ) {
           await recordAppointmentNotificationDelivery(admin, {
             barbershopId: event.barbershop_id,
             appointmentId: appointment.id,
@@ -261,83 +267,142 @@ async function GET__unobserved(request: Request) {
         const footer = isEnglish
           ? 'If you need to change your booking, please contact the barbershop.'
           : 'Se precisares de alterar a marcação, contacta diretamente a barbearia.';
-        const result = await sendEmail({
-          to: recipient,
-          toName: name,
-          senderName: shopName,
-          subject,
-          htmlContent: `<!doctype html><html lang="${isEnglish ? 'en' : 'pt-PT'}"><body style="font-family:Arial,sans-serif;line-height:1.6;color:#18181b"><h1>${isEnglish ? 'Appointment reminder' : 'Lembrete de marcação'}</h1><p>${greeting} ${escapeHtml(name)},</p><p>${intro}</p>${details}<p>${footer}</p><p>${escapeHtml(shopName)}</p></body></html>`,
-          ...(isEnglish ? {} : {
-            templateId: 'appointment-reminder',
-            templateVariables: {
-              CUSTOMER_NAME: name,
-              BARBERSHOP_NAME: shopName,
-              SERVICE_NAME: service?.name ?? 'Marcação',
-              PROFESSIONAL_NAME: professional?.name ?? 'A definir',
-              BOOKING_DATE: date.date,
-              BOOKING_TIME: date.time,
-              BARBERSHOP_ADDRESS: shop.address ?? 'Contacta a barbearia.',
-              REMINDER_MESSAGE: intro,
-              REMINDER_WINDOW: isTwoHourReminder ? '2 horas' : '24 horas',
-            },
-          }),
-          // The outbox event UUID is stable across worker retries. Resend
-          // deduplicates this exact email request for its 30-minute TTL.
-          idempotencyKey: event.id,
-        });
-        if (!result.success) {
+        if (recipient) {
+          const result = await sendEmail({
+            to: recipient,
+            toName: name,
+            senderName: shopName,
+            subject,
+            htmlContent: `<!doctype html><html lang="${isEnglish ? 'en' : 'pt-PT'}"><body style="font-family:Arial,sans-serif;line-height:1.6;color:#18181b"><h1>${isEnglish ? 'Appointment reminder' : 'Lembrete de marcação'}</h1><p>${greeting} ${escapeHtml(name)},</p><p>${intro}</p>${details}<p>${footer}</p><p>${escapeHtml(shopName)}</p></body></html>`,
+            ...(isEnglish ? {} : {
+              templateId: 'appointment-reminder',
+              templateVariables: {
+                CUSTOMER_NAME: name,
+                BARBERSHOP_NAME: shopName,
+                SERVICE_NAME: service?.name ?? 'Marcação',
+                PROFESSIONAL_NAME: professional?.name ?? 'A definir',
+                BOOKING_DATE: date.date,
+                BOOKING_TIME: date.time,
+                BARBERSHOP_ADDRESS: shop.address ?? 'Contacta a barbearia.',
+                REMINDER_MESSAGE: intro,
+                REMINDER_WINDOW: isTwoHourReminder ? '2 horas' : '24 horas',
+              },
+            }),
+            // The outbox event UUID is stable across worker retries. Resend
+            // deduplicates this exact email request for its 30-minute TTL.
+            idempotencyKey: event.id,
+          });
+          if (!result.success) {
+            await recordAppointmentNotificationDelivery(admin, {
+              barbershopId: event.barbershop_id,
+              appointmentId: appointment.id,
+              channel: 'email',
+              type: 'appointment_reminder',
+              provider: 'resend',
+              status: classifyEmailDelivery(result),
+              attemptedCount: 1,
+              failedCount: classifyEmailDelivery(result) === 'failed' ? 1 : 0,
+              errorCode: result.errorCode ?? 'EMAIL_SEND_FAILED',
+            });
+            throw new Error(result.error || 'Email delivery failed');
+          }
+  
           await recordAppointmentNotificationDelivery(admin, {
             barbershopId: event.barbershop_id,
             appointmentId: appointment.id,
             channel: 'email',
             type: 'appointment_reminder',
             provider: 'resend',
-            status: classifyEmailDelivery(result),
+            status: 'accepted',
             attemptedCount: 1,
-            failedCount: classifyEmailDelivery(result) === 'failed' ? 1 : 0,
-            errorCode: result.errorCode ?? 'EMAIL_SEND_FAILED',
+            sentCount: 1,
           });
-          throw new Error(result.error || 'Email delivery failed');
+  
+            if (result.deduplicated) deduplicated += 1;
+          else sent += 1;
+        } else {
+          await recordAppointmentNotificationDelivery(admin, {
+            barbershopId: event.barbershop_id,
+            appointmentId: appointment.id,
+            channel: 'email',
+            type: 'appointment_reminder',
+            provider: 'resend',
+            status: 'no_recipient',
+          });
         }
 
-        await recordAppointmentNotificationDelivery(admin, {
-          barbershopId: event.barbershop_id,
-          appointmentId: appointment.id,
-          channel: 'email',
-          type: 'appointment_reminder',
-          provider: 'resend',
-          status: 'accepted',
-          attemptedCount: 1,
-          sentCount: 1,
-        });
-
-        // Persist delivery before the best-effort push. This prevents a push
-        // failure from replaying a successfully accepted transactional email.
+        // Persist delivery before best-effort channels. Provider failures must
+        // never replay an email that Resend already accepted.
         await complete();
-        if (result.deduplicated) deduplicated += 1;
-        else sent += 1;
 
-        let pushDelivery = unknownCustomerWebPushDelivery();
-        try {
-          const pushResult = await sendWebPushToCustomerEmail(recipient, {
-            title: isEnglish ? 'Appointment reminder' : 'Lembrete de marcação',
-            body:
-              (service?.name || (isEnglish ? 'Appointment' : 'Marcação')) +
-              ' · ' +
-              date.date +
-              ' · ' +
-              date.time,
-            url: '/my-bookings',
-            tag: 'appointment-reminder-' + appointment.id + '-' + reminderType,
-          });
-          pushDelivery = summarizeCustomerWebPushDelivery(pushResult);
-        } catch (pushError) {
-          pushDelivery = unknownCustomerWebPushDelivery();
-          console.error(
-            '[CUSTOMER_APPOINTMENT_REMINDER_PUSH_ERROR]',
-            pushError instanceof Error ? pushError.name : 'UNKNOWN',
-          );
+        const recipientPhone =
+          appointment.manual_phone?.trim() || client?.num_phone?.trim() || '';
+        if (recipientPhone) {
+          try {
+            const reminderText =
+              isTwoHourReminder
+                ? (isEnglish
+                    ? `Your appointment at ${shopName} is in about 2 hours: ${service?.name ?? 'Appointment'} on ${date.date} at ${date.time}.`
+                    : `A tua marcação na ${shopName} é daqui a cerca de 2 horas: ${service?.name ?? 'Serviço'}, ${date.date} às ${date.time}.`)
+                : (isEnglish
+                    ? `Reminder from ${shopName}: ${service?.name ?? 'Appointment'} on ${date.date} at ${date.time}.`
+                    : `Lembrete da ${shopName}: ${service?.name ?? 'Marcação'}, ${date.date} às ${date.time}.`);
+            await dispatchAppointmentWhatsApp({
+              admin,
+              barbershopId: event.barbershop_id,
+              appointmentId: appointment.id,
+              phone: recipientPhone,
+              template: isTwoHourReminder ? 'reminder_2h' : 'reminder_24h',
+              language,
+              templateVariables: {
+                '1': name,
+                '2': service?.name ?? (isEnglish ? 'Appointment' : 'Marcação'),
+                '3': professional?.name ?? (isEnglish ? 'Any professional' : 'A definir'),
+                '4': date.date,
+                '5': date.time,
+                '6': shopName,
+                '7': shop.address ?? '',
+              },
+              smsFallbackBody: reminderText,
+              idempotencyKey: `appointment-reminder:${appointment.id}:${reminderType}:${event.scheduled_for}`,
+            });
+          } catch (notificationError) {
+            console.error('[APPOINTMENT_REMINDER_TWILIO_ERROR]', {
+              appointmentId: appointment.id,
+              error:
+                notificationError instanceof Error
+                  ? notificationError.name
+                  : 'UNKNOWN',
+            });
+          }
         }
+
+        let pushDelivery = noRecipientCustomerWebPushDelivery();
+        if (recipient) {
+          pushDelivery = unknownCustomerWebPushDelivery();
+          try {
+            const pushResult = await sendWebPushToCustomerEmail(recipient, {
+              title: isEnglish ? 'Appointment reminder' : 'Lembrete de marcação',
+              body:
+                (service?.name || (isEnglish ? 'Appointment' : 'Marcação')) +
+                ' · ' +
+                date.date +
+                ' · ' +
+                date.time,
+              url: '/my-bookings',
+              tag: 'appointment-reminder-' + appointment.id + '-' + reminderType,
+            });
+            pushDelivery = summarizeCustomerWebPushDelivery(pushResult);
+          } catch (pushError) {
+            pushDelivery = unknownCustomerWebPushDelivery();
+            console.error(
+              '[CUSTOMER_APPOINTMENT_REMINDER_PUSH_ERROR]',
+              pushError instanceof Error ? pushError.name : 'UNKNOWN',
+            );
+          }
+  
+        }
+
         await recordAppointmentNotificationDelivery(admin, {
           barbershopId: event.barbershop_id,
           appointmentId: appointment.id,

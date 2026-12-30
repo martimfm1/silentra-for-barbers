@@ -67,6 +67,7 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
           'As notificações push dependem da autorização do utilizador no dispositivo e podem ser desativadas nas definições do navegador ou sistema operativo. O endpoint e as chaves técnicas são utilizados para encaminhar as notificações para o dispositivo subscrito.',
           'A sincronização iCalendar utiliza um endereço privado baseado num token. Qualquer pessoa que obtenha esse endereço pode consultar os eventos incluídos no feed. Não publiques nem reencaminhes o endereço. Podes revogar ou renovar o token nas opções da funcionalidade.',
           'As mensagens promocionais enviadas por uma barbearia são da responsabilidade dessa barbearia. Esta deve possuir um fundamento jurídico válido para cada canal, obter consentimento quando exigido, respeitar oposições e cancelamentos de subscrição e identificar claramente a natureza comercial da mensagem.',
+          'Quando as notificações transacionais por WhatsApp ou SMS estão ativas, a Silentra utiliza a Twilio para entregar mensagens em nome da barbearia. O número de telefone, o conteúdo e as variáveis do template e os metadados técnicos de entrega são transmitidos à Twilio. Este fluxo limita-se a comunicações sobre reservas e não é utilizado para marketing.',
         ],
       },
       {
@@ -83,7 +84,7 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
         title: '7. Fornecedores e destinatários',
         paragraphs: [
           'Para alojar e operar a plataforma, podem ser utilizados Vercel (alojamento, infraestrutura e, quando autorizado, analytics e métricas de desempenho) e Supabase (base de dados, autenticação e armazenamento). AWS S3 pode ser utilizado para armazenamento de ficheiros quando essa configuração esteja ativa.',
-          'Resend é utilizado para o envio de email transacional e operacional. Mapbox pode ser utilizado para pesquisa ou geocodificação de moradas e CARTO para apresentação de mapas do diretório. A disponibilidade concreta destas funções depende da página e da configuração utilizada.',
+          'Resend é utilizado para o envio de email transacional e operacional. Twilio pode ser utilizado para a entrega de comunicações transacionais por WhatsApp e SMS quando estes canais estão ativos. Para este efeito, pode tratar números de telefone, conteúdo de mensagens e metadados de entrega. Mapbox pode ser utilizado para pesquisa ou geocodificação de moradas e CARTO para apresentação de mapas do diretório. A disponibilidade concreta destas funções depende da página e da configuração utilizada.',
           'Stripe pode tratar pagamentos de subscrições existentes ou fluxos de pagamento expressamente ativados. O modo de faturação manual é o modo predefinido da plataforma; nesse fluxo, os dados do pedido e de faturação são tratados para validação do pagamento e gestão da subscrição.',
           'PostHog e Sentry podem receber dados de utilização, diagnóstico e desempenho apenas nos termos da categoria de consentimento de estatísticas. Google Tag Manager e Whop podem intervir quando a categoria de marketing e as restantes condições de consentimento aplicáveis estejam autorizadas.',
           'Os fornecedores recebem apenas os dados necessários à função que prestam, de acordo com as configurações e os contratos aplicáveis. Alguns fornecedores podem atuar como responsáveis autónomos para operações próprias, como prevenção de fraude ou cumprimento de obrigações legais.',
@@ -93,7 +94,7 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
       {
         title: '8. Transferências internacionais',
         paragraphs: [
-          'Alguns fornecedores tecnológicos podem tratar dados em países fora do Espaço Económico Europeu. A localização do tratamento depende do serviço, da região e das definições efetivamente ativas em cada conta de fornecedor.',
+          'Alguns fornecedores tecnológicos, incluindo fornecedores de comunicações como a Twilio quando estes canais estão ativos, podem tratar dados em países fora do Espaço Económico Europeu. A localização do tratamento depende do serviço, da região e das definições efetivamente ativas em cada conta de fornecedor.',
           'Quando uma transferência internacional está sujeita ao RGPD, deve ser utilizada uma base de transferência válida, como uma decisão de adequação ou garantias adequadas previstas nos artigos 46.º e seguintes do RGPD, acompanhadas das medidas adicionais que sejam necessárias.',
           'Podes solicitar informação adicional sobre os fornecedores utilizados numa funcionalidade concreta através de support@silentra.me.',
         ],
@@ -206,6 +207,7 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
           'Push notifications depend on permission granted in the device and may be disabled in browser or operating-system settings. The endpoint and technical keys are used to route notifications to the subscribed device.',
           'iCalendar synchronization uses a private address based on a token. Anyone who obtains that address can view the events included in the feed. Do not publish or forward the address. You can revoke or rotate the token in the feature settings.',
           'Promotional messages sent by a barbershop are that barbershop’s responsibility. It must have a valid lawful basis for each channel, obtain consent where required, respect objections and unsubscribe requests, and clearly identify the commercial nature of the message.',
+          'When transactional WhatsApp or SMS notifications are enabled, Silentra uses Twilio to deliver messages on the barbershop’s behalf. The phone number, message content and template variables, and technical delivery metadata are transmitted to Twilio. This flow is limited to booking-related communications and is not used for marketing.',
         ],
       },
       {
@@ -222,7 +224,7 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
         title: '7. Providers and recipients',
         paragraphs: [
           'To host and operate the platform, Vercel may be used for hosting, infrastructure and, when authorized, analytics and performance measurements; Supabase for database, authentication, and storage; and AWS S3 for file storage when that configuration is enabled.',
-          'Resend is used to send transactional and operational email. Mapbox may be used for address search or geocoding and CARTO for displaying directory maps. The actual availability of these features depends on the page and configuration used.',
+          'Resend is used to send transactional and operational email. Twilio may be used to deliver transactional WhatsApp and SMS communications when these channels are enabled. For this purpose, it may process phone numbers, message content, and delivery metadata. Mapbox may be used for address search or geocoding and CARTO for displaying directory maps. The actual availability of these features depends on the page and configuration used.',
           'Stripe may process existing subscription payments or expressly enabled payment flows. Manual billing is the platform’s default mode; in that flow, request and billing data is processed to verify payment and manage the subscription.',
           'PostHog and Sentry may receive usage, diagnostics, and performance data only under the analytics-consent category. Google Tag Manager and Whop may be involved when the marketing category and other applicable consent conditions are authorized.',
           'Providers receive only the data needed for their function, according to active configurations and applicable agreements. Some providers may act as independent controllers for their own operations, such as fraud prevention or legal compliance.',
@@ -232,7 +234,7 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
       {
         title: '8. International transfers',
         paragraphs: [
-          'Some technology providers may process data in countries outside the European Economic Area. Processing location depends on the service, region, and settings actually enabled in each provider account.',
+          'Some technology providers, including communications providers such as Twilio when these channels are enabled, may process data in countries outside the European Economic Area. Processing location depends on the service, region, and settings actually enabled in each provider account.',
           'Where an international transfer is subject to the GDPR, a valid transfer mechanism must be used, such as an adequacy decision or appropriate safeguards under Articles 46 et seq. GDPR, together with additional measures where necessary.',
           'You may request further information about the providers used for a particular feature through support@silentra.me.',
         ],

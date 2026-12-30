@@ -42,10 +42,13 @@ export default function SubprocessorsPage() {
           icon: <Cloud className="size-4" />,
         },
         {
-          label: { pt: 'Pagamentos e email', en: 'Payments and email' },
+          label: {
+            pt: 'Pagamentos e comunicações',
+            en: 'Payments and communications',
+          },
           value: {
-            pt: 'A faturação manual é o modo predefinido; Stripe pode continuar em subscrições existentes. Resend envia email operacional.',
-            en: 'Manual billing is the default; Stripe may remain in use for existing subscriptions. Resend sends operational email.',
+            pt: 'A faturação manual é o modo predefinido; Stripe pode continuar em subscrições existentes. Resend envia email operacional; Twilio entrega mensagens transacionais por WhatsApp/SMS quando os canais estão ativos.',
+            en: 'Manual billing is the default; Stripe may remain in use for existing subscriptions. Resend sends operational email; Twilio delivers transactional WhatsApp/SMS when those channels are enabled.',
           },
           icon: <CreditCard className="size-4" />,
         },
