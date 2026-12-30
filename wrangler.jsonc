@@ -26,7 +26,8 @@
   },
   "vars": {
     "SENTRY_ENVIRONMENT": "staging",
-    "SILENTRA_DISABLE_VERCEL_TELEMETRY": "true"
+    "SILENTRA_DISABLE_VERCEL_TELEMETRY": "true",
+    "SILENTRA_DISABLE_POSTHOG_LOG_EXPORT": "true"
   },
   "r2_buckets": [
     {
