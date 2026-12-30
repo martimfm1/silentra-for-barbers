@@ -210,14 +210,14 @@ begin
     else v_phone_digits
   end;
 
-  if nullif(pg_catalog.trim(coalesce(v_request.customer_email, '')), '') is not null
+  if nullif(pg_catalog.btrim(coalesce(v_request.customer_email, '')), '') is not null
     and pg_catalog.length(v_phone) >= 7 then
     select client.id
       into v_client_id
     from public.users client
     where client.barbershop_id = v_request.barbershop_id
       and client.role = 'client'
-      and pg_catalog.lower(pg_catalog.trim(coalesce(client.email, ''))) = pg_catalog.lower(pg_catalog.trim(v_request.customer_email))
+      and pg_catalog.lower(pg_catalog.btrim(coalesce(client.email, ''))) = pg_catalog.lower(pg_catalog.btrim(v_request.customer_email))
       and (
         case
           when pg_catalog.left(pg_catalog.regexp_replace(coalesce(client.num_phone, ''), '[^0-9]', '', 'g'), 2) = '00'
@@ -241,9 +241,9 @@ begin
     v_request.barbershop_id, v_request.location_id, v_client_id,
     v_request.service_id, v_request.professional_id, v_request.requested_at,
     'scheduled'::public.appointment_status,
-    nullif(pg_catalog.left(pg_catalog.trim(v_request.customer_name), 120), ''),
-    nullif(pg_catalog.left(pg_catalog.trim(v_request.customer_phone), 40), ''),
-    pg_catalog.lower(nullif(pg_catalog.left(pg_catalog.trim(v_request.customer_email), 254), '')),
+    nullif(pg_catalog.left(pg_catalog.btrim(v_request.customer_name), 120), ''),
+    nullif(pg_catalog.left(pg_catalog.btrim(v_request.customer_phone), 40), ''),
+    pg_catalog.lower(nullif(pg_catalog.left(pg_catalog.btrim(v_request.customer_email), 254), '')),
     v_duration, v_buffer
   )
   returning * into v_appointment;
