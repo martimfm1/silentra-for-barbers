@@ -2919,6 +2919,7 @@ export function BookingDrawerCanonical({
                               type="button"
                               onClick={() => {
                                 setSelectedSlot(recommendedSlot);
+                                setSpecialHourMode(false);
                               }}
                               className="min-h-9 shrink-0 rounded-lg bg-emerald-600 px-3 text-xs font-semibold text-white shadow-sm shadow-emerald-900/10 transition hover:bg-emerald-700"
                             >
@@ -2927,6 +2928,7 @@ export function BookingDrawerCanonical({
                           </div>
                         ) : null}
                         {specialHourEnabled &&
+                        !integrationKey &&
                         serviceQuantityTotal === 1 &&
                         selectedServiceIds.length === 1 ? (
                           <div className="rounded-xl border border-emerald-400/20 bg-emerald-400/[0.035] p-3 text-left">
