@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation';
+import { permanentRedirect } from 'next/navigation';
 import { alternativesBySlug } from '@/data/alternatives';
 
 type Props = {
@@ -7,7 +7,7 @@ type Props = {
 
 export default async function LegacyCompetitorPage({ params }: Props) {
   const { competitor } = await params;
-  redirect(
+  permanentRedirect(
     alternativesBySlug[competitor]
       ? `/alternatives/${competitor}`
       : '/alternatives',
