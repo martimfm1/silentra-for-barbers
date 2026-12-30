@@ -1337,6 +1337,7 @@ async function createPublicBooking(
       customerName: 'Cliente E2E ' + label,
       customerPhone: '912345678',
       customerEmail: 'customer-' + label + '-' + runId + '@e2e.invalid',
+      customerTermsAccepted: true,
       customerBirthDate: '1990-02-03',
       ...(prepayment ? { prepayment: true } : {}),
     },
@@ -1869,6 +1870,7 @@ async function main() {
       customerName: 'Concurrent Waitlist Booking ' + label + ' ' + runId,
       customerPhone: '912345678',
       customerEmail: 'waitlist-race-' + label + '-' + runId + '@e2e.invalid',
+      customerTermsAccepted: true,
       customerBirthDate: '1990-02-03',
     });
     const bookingRace = await Promise.all([
@@ -2395,7 +2397,8 @@ async function main() {
         customerName: 'Cliente E2E serviço incompatível',
         customerPhone: '912345678',
         customerEmail: 'customer-capability-' + runId + '@e2e.invalid',
-        customerBirthDate: '1990-02-03',
+        customerTermsAccepted: true,
+      customerBirthDate: '1990-02-03',
       },
     );
     assertStatus(
@@ -4368,6 +4371,7 @@ async function main() {
       customerName: 'Cliente E2E Conflito ' + runId,
       customerPhone: '912345678',
       customerEmail: 'conflict-' + runId + '@e2e.invalid',
+      customerTermsAccepted: true,
       customerBirthDate: '1990-02-03',
     });
     assertStatus(
