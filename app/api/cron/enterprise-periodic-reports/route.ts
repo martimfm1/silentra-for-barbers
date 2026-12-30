@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
+import { withSentryCronMonitor } from '@/lib/observability/sentry';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email/transport';
 import { resolveLocationAccessScope } from '@/services/modules/location-authorization';
@@ -932,11 +933,26 @@ async function GET__unobserved(request: Request) {
   }
 }
 
+async function GET__monitored(request: Request) {
+  if (!authorized(request)) return GET__unobserved(request);
+
+  return withSentryCronMonitor(
+    'silentra-for-barbers-enterprise-periodic-reports',
+    '15 8 * * *',
+    () => GET__unobserved(request),
+    {
+      // The route intentionally returns HTTP 207 for a partial delivery
+      // failure; report that run as failed to Sentry without changing its API.
+      isSuccessful: (response) => response.status === 200,
+    },
+  );
+}
+
 export const GET = withApiObservability(
   '/api/cron/enterprise-periodic-reports',
-  GET__unobserved,
+  GET__monitored,
 );
 export const POST = withApiObservability(
   '/api/cron/enterprise-periodic-reports',
-  GET__unobserved,
+  GET__monitored,
 );
