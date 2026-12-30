@@ -411,6 +411,7 @@ export const alternatives: CompetitorComparison[] = [
       { label: 'Países com processamento Square', url: 'https://developer.squareup.com/docs/international-development' },
       { label: 'Preços Square Appointments — Irlanda', url: 'https://squareup.com/ie/en/appointments/pricing' },
       { label: 'Funcionalidades Square Appointments', url: 'https://squareup.com/gb/en/appointments/features' },
+      { label: 'Sincronização de calendário com Google Calendar (Plus e Premium)', url: 'https://squareup.com/help/us/en/article/5387-sync-your-personal-calendar-with-square-appointments' },
     ],
     relatedSlugs: ['agendapro', 'calendly', 'whatsapp', 'booksy'],
   },
