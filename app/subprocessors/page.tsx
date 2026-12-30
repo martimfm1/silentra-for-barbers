@@ -36,24 +36,24 @@ export default function SubprocessorsPage() {
         {
           label: { pt: 'Serviços essenciais', en: 'Core providers' },
           value: {
-            pt: 'Vercel e Supabase suportam a plataforma; Mapbox pesquisa moradas e CARTO apresenta os mapas.',
-            en: 'Vercel and Supabase run the platform; Mapbox searches addresses and CARTO displays maps.',
+            pt: 'Vercel e Supabase suportam a plataforma; Mapbox e CARTO podem ser utilizados para pesquisa de moradas e mapas.',
+            en: 'Vercel and Supabase run the platform; Mapbox and CARTO may be used for address search and maps.',
           },
           icon: <Cloud className="size-4" />,
         },
         {
           label: { pt: 'Pagamentos e email', en: 'Payments and email' },
           value: {
-            pt: 'Stripe processa faturação; Resend envia email operacional.',
-            en: 'Stripe handles billing; Resend sends operational email.',
+            pt: 'A faturação manual é o modo predefinido; Stripe pode continuar em subscrições existentes. Resend envia email operacional.',
+            en: 'Manual billing is the default; Stripe may remain in use for existing subscriptions. Resend sends operational email.',
           },
           icon: <CreditCard className="size-4" />,
         },
         {
           label: { pt: 'Consentimento', en: 'Consent' },
           value: {
-            pt: 'Estatísticas e marketing dependem das categorias de cookies escolhidas.',
-            en: 'Analytics and marketing depend on the selected cookie categories.',
+            pt: 'Vercel Analytics, PostHog e Sentry dependem de estatísticas; Whop e Google Tag Manager dependem das escolhas de consentimento.',
+            en: 'Vercel Analytics, PostHog, and Sentry depend on analytics consent; Whop and Google Tag Manager depend on the applicable consent choices.',
           },
           icon: <ShieldCheck className="size-4" />,
         },
