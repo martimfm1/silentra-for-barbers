@@ -122,8 +122,21 @@ jobs:
             exit 1
           fi
 
+          curl --silent --show-error --fail --get \
+            --data-urlencode "cron=0 12 * * *" \
+            "http://127.0.0.1:8787/cdn-cgi/local/scheduled?format=json" \
+            --output /tmp/cloudflare-scheduled.json
+
+          node -e "
+            const fs = require('node:fs');
+            const assert = require('node:assert/strict');
+            const scheduled = JSON.parse(fs.readFileSync('/tmp/cloudflare-scheduled.json', 'utf8'));
+            assert.equal(scheduled.outcome, 'ok');
+            assert.equal(scheduled.noRetry, false);
+          "
+
           pnpm exec wrangler deploy --dry-run --outdir /tmp/cloudflare-worker-bundle
 
-          echo "OpenNext Workers preview passed health, nonce-CSP, and Wrangler dry-run checks."
+          echo "OpenNext Workers preview passed health, nonce-CSP, ad-hoc scheduled handler, and Wrangler dry-run checks."
           echo "OpenNext and Wrangler build log:"
           tail -n 120 /tmp/cloudflare-preview.log
