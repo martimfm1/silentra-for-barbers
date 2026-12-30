@@ -89,7 +89,7 @@ async function getCloudflareImagesBinding(): Promise<CloudflareImagesBinding | n
   // Vercel and ordinary Node.js development do not expose an OpenNext context.
   if (!runtimeContext) return null;
 
-  const { getCloudflareContext } = await import('@opennextjs/cloudflare');
+  const { getCloudflareContext } = await import('@opennextjs/cloudflare/api/cloudflare-context');
   const context = getCloudflareContext();
   const binding = (
     context.env as unknown as { IMAGES?: CloudflareImagesBinding }
@@ -147,13 +147,26 @@ function assertNotAnimated(
   input: Uint8Array,
   options: ImageNormalizationOptions,
 ): void {
-  if (
-    options.rejectAnimated &&
-    isAnimatedImage(FORMAT_TO_MIME[options.expectedFormat] as
-      | 'image/jpeg'
-      | 'image/png'
-      | 'image/webp', input)
-  ) {
+  if (!options.rejectAnimated) return;
+
+  let animated: boolean;
+  try {
+    animated = isAnimatedImage(
+      FORMAT_TO_MIME[options.expectedFormat] as
+        | 'image/jpeg'
+        | 'image/png'
+        | 'image/webp',
+      input,
+    );
+  } catch (error) {
+    throw new ImageNormalizationError(
+      'decode',
+      'The image container is invalid.',
+      { cause: error },
+    );
+  }
+
+  if (animated) {
     throw new ImageNormalizationError(
       'animated',
       'Animated images are not supported.',
