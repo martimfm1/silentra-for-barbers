@@ -31,7 +31,7 @@ async function GET__unobserved(request: Request) {
     const access = await authorize(request);
     if ('response' in access) return access.response;
     const now = new Date().toISOString();
-    await access.tenant.admin.from('special_hour_requests').update({status:'expired',updated_at:now})
+    await (access.tenant.admin as any).from('special_hour_requests').update({status:'expired',updated_at:now})
       .eq('barbershop_id',access.tenant.barbershopId).eq('status','pending').lte('expires_at',now);
     const { searchParams } = new URL(request.url);
     const status = searchParams.get('status');
