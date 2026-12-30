@@ -29,7 +29,7 @@ export function BarbershopVisibilitySetting() {
     setLoading(true);
     const supabase = createClient();
     const { data, error } = await supabase
-      .from('barbershops')
+      .from('barbershop_dashboard_settings' as any)
       .select('is_public_in_directory')
       .eq('id', barbershopId)
       .single();
