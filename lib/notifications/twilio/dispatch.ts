@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { createHash } from 'node:crypto';
+import { BOOKING_POLICY_VERSION } from '@/lib/legal/additional-policies';
 import type { createAdminClient } from '@/lib/supabase/admin';
 import {
   recordAppointmentNotificationDelivery,
@@ -51,7 +52,49 @@ function getAppointmentNotificationType(
 }
 
 export type AppointmentWhatsAppDispatchResult =
-  | { status: 'disabled' | 'not_configured' | 'duplicate' | 'sent' | 'unknown' | 'sms_fallback_sent' | 'sms_fallback_blocked' };
+  | {
+      status:
+        | 'disabled'
+        | 'not_configured'
+        | 'consent_required'
+        | 'duplicate'
+        | 'sent'
+        | 'unknown'
+        | 'sms_fallback_sent'
+        | 'sms_fallback_blocked';
+    };
+
+async function hasCurrentBookingCommunicationConsent(
+  admin: AdminClient,
+  barbershopId: string,
+  appointmentId: string,
+): Promise<boolean> {
+  const { data, error } = await admin
+    .from('audit_logs')
+    .select('metadata')
+    .eq('barbershop_id', barbershopId)
+    .eq('entity_type', 'appointment')
+    .eq('entity_id', appointmentId)
+    .eq('action', 'appointment.created')
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error('Could not verify the booking communication consent.');
+  }
+  if (!data?.metadata || typeof data.metadata !== 'object' || Array.isArray(data.metadata)) {
+    return false;
+  }
+
+  const metadata = data.metadata as Record<string, unknown>;
+  return (
+    metadata.bookingTermsAccepted === true &&
+    metadata.bookingTermsVersion === BOOKING_POLICY_VERSION &&
+    typeof metadata.bookingTermsAcceptedAt === 'string' &&
+    metadata.bookingTermsAcceptedAt.length > 0
+  );
+}
 
 function getCentralTemplateContentSid(
   template: AppointmentWhatsAppTemplate,
@@ -102,6 +145,7 @@ async function createMessageRecord(input: {
       idempotency_key: input.idempotencyKey,
       template_key: input.templateKey ?? null,
       template_language: input.templateLanguage ?? 'pt',
+      booking_terms_version: BOOKING_POLICY_VERSION,
       template_content_sid: input.templateContentSid ?? null,
       sender_mode: input.senderMode,
       sender_account_sid: input.senderAccountSid,
@@ -338,6 +382,16 @@ export async function dispatchAppointmentWhatsApp(input: {
   idempotencyKey: string;
 }): Promise<AppointmentWhatsAppDispatchResult> {
   if (!areTwilioNotificationsEnabled()) return { status: 'disabled' };
+  if (
+    !(await hasCurrentBookingCommunicationConsent(
+      input.admin,
+      input.barbershopId,
+      input.appointmentId,
+    ))
+  ) {
+    return { status: 'consent_required' };
+  }
+
   const phone = input.phone?.trim() ?? '';
   if (!isE164(phone)) return { status: 'not_configured' };
 
