@@ -710,3 +710,24 @@ O Essential CI do PR #799 no head dd3c0aab1fde34d85b927b3ecff8b61f43b6211d termi
 O smoke foi executado no servidor Next local da pipeline com configuração Supabase placeholder; /api/health/database devolveu 503. Não é prova de conectividade real nem de produção. O deployment Vercel de produção continua no SHA main 87128f... e não inclui o PR. Não fechar F-007 sem smoke/runtime independente em produção e integração autorizada.
 
 O build CI emitiu warnings do Sentry por ausência de auth token e não criou release nem source maps nesta execução. Não inferir que o token do deployment de produção está ausente; F-009 mantém-se bloqueado pela autorização para rotação.
+
+
+## Atualização — runtime Sentry/Vercel e workload SQL — 2026-12-30
+
+### F-006 — runtime errors / latência
+**Estado:** SEM ERROS ATIVOS OBSERVADOS NESTA AMOSTRA; finding permanece ABERTO para latência, cobertura e validação runtime.
+
+Sentry: zero issues unresolved level:error nos últimos 7 dias. Quatro issues resolvidos no período:
+- SILENTRA-FOR-BARBERS-S: erro de promo code no checkout, duas ocorrências às 03:36 UTC de 30-12. No release 6571051... o formulário chamava applyPromotionCode mesmo quando allow_promotion_codes da sessão era false. Commit 9ba953c46d073032652c61da27955b9367ecdb0d (03:42:59 UTC) passou a esconder os controlos quando a sessão não permite promoções; a implementação atual condiciona a UI ao booleano devolvido pela sessão. Issue resolved.
+- SILENTRA-FOR-BARBERS-R: NotFoundError insertBefore em /agendadovictor, uma ocorrência em 28-12, resolved.
+- SILENTRA-FOR-BARBERS-G: hydration error na homepage, seis ocorrências entre 17-11 e 24-12, resolved.
+- SILENTRA-FOR-BARBERS-Q: downtime monitor, uma ocorrência em 24-12, resolved.
+
+Vercel: get_runtime_errors sem resultados nas últimas 24h; runtime logs error/fatal vazios em 30m. Hobby retém apenas uma hora de logs individuais. Supabase: nenhuma resposta 5xx nas fontes edge_logs, postgrest_logs, auth_logs e storage_logs na janela de 24h consultada; nenhuma mensagem "error" nas fontes Postgres/workflow/Auth/Storage/PostgREST consultadas. Não é uma garantia contra erros em todos os clientes/rotas.
+
+O Sentry não aplicou source maps a alguns chunks do evento de checkout, deixando frames minificados. Isto não prova que o SENTRY_AUTH_TOKEN esteja ausente em produção. A build CI avisou que não tinha auth token, pelo que não criou release/source maps nessa execução. F-009 continua bloqueado para rotação/inspeção de secrets.
+
+### F-005 — indexes
+**Estado:** ABERTO — workload inicial revisto; sem mudança de schema aprovada.
+
+pg_stat_statements stats_reset em 2026-12-15 00:51 UTC; métricas são acumuladas desde esse momento. Entre os top statements: process_platform_maintenance_schedule 22.966 chamadas / média 11,20 ms; expire_manual_mbway_prepayments 4.596 / 47,61 ms; process_automatic_booking_completion 2.298 / 50,61 ms; get_platform_admin_reports 59 / 462,59 ms. Os crons correspondentes correm em cada minuto, 5 minutos e 10 minutos. Estes contadores não demonstram por si só que faltem índices nem sustentam DROP/CREATE. Os 228 FKs sem índice de cobertura e 220 índices sem scans permanecem candidatos a revisão individual com planos, tamanho da tabela, selectividade, uso e impacto das escritas.
