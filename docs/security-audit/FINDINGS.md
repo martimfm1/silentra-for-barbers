@@ -518,3 +518,8 @@ O PR #792 ficou baseado no SHA antigo `d9bd0319129515bb2b909bc1881f30f3fb9a044e`
 
 ### F-013 / F-010
 F-013 mantém-se ABERTO/confirmado. A migration SECURITY DEFINER continua bloqueada: a autorização específica anterior foi recusada; não criar migration nem executar DDL. F-010 mantém-se ABERTO/confirmado; não alterar ruleset/branch protection sem autorização específica.
+
+
+### F-007 — atualização CI — 2026-12-30 22:13 UTC
+
+PR #796 Dependency Review #360 passou. CI #8589 está em execução, com Lint em curso e restantes steps pendentes. Não existe ainda workflow Isolated authenticated E2E associado ao head consultado. O check Vercel Deployments está success, mas não prova deployment production. Estado permanece EM CORREÇÃO.
