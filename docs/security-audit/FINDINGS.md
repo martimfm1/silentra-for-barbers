@@ -614,3 +614,27 @@ A análise read-only adicional elevou a preocupação sobre os grants live:
 - `storage.objects` e `storage.buckets` têm RLS ativa. A única policy devolvida em `storage` é SELECT público limitado a buckets `avatar` e `banner`; não há policy client-side para buckets privados nem para escrita direta.
 - Rotas analisadas: CRM reference photos usa `requireModuleContext`, valida cliente no barbershop atual, consentimento ativo, grava em path derivado de `barbershopId/clientId`, e emite signed URLs de 300s; customer portal filtra por `auth_user_id` e emite URLs de 300s; media upload valida tenant/profissional e deriva o path a partir do `barbershopId`, usando admin client no servidor.
 - A amostra não demonstra cross-tenant exposure nos três fluxos analisados. A auditoria Storage permanece PARCIAL: falta inventário de todos os endpoints, buckets, signed URL lifecycle, objetos órfãos e validação runtime negativa entre tenants. Não alterar policies/grants.
+
+ 
+## Atualização de findings — 2026-12-30 (continuação read-only)
+
+### F-002 — pg_net: reduzir severidade e corrigir plano
+**Estado:** EM INVESTIGAÇÃO — risco de exposição não demonstrado. **Severidade residual: Baixa/condicional.**
+
+Os grants PUBLIC e USAGE para anon/authenticated continuam visíveis no catálogo live. A documentação oficial atual da Supabase esclarece que são grants padrão/geridos pela plataforma: `net` não é exposto pela Data API por defeito; anon/authenticated são NOLOGIN; o worker usa role postgres; e os grants de objetos, pertencentes a supabase_admin, não podem ser revogados pelo role postgres. O script da extensão volta a aplicar grants em CREATE EXTENSION. O event trigger `issue_pg_net_access` reintroduz explicitamente USAGE no schema. A configuração versionada expõe apenas public/graphql_public. A configuração efetiva de produção não foi lida, pelo que a garantia deve ser verificada pelo owner no Dashboard/Management API. Não há exploração demonstrada, nem justificar a severidade Alta anterior; não tentar REVOKE/GRANT. Esta nota substitui as recomendações de revogação das entradas anteriores, preservando o histórico.
+
+### F-014 — novo: RPC SECURITY DEFINER pode contornar MFA
+**Estado:** ABERTO. **Severidade: Média (provisória).**
+`public.set_special_hour_requests_enabled(uuid,boolean)` executa como postgres (BYPASSRLS), autoriza authenticated, valida auth.uid(), tenant e role owner/admin, mas não verifica MFA/AAL. A policy restritiva de `barbershops` exige `private.current_session_meets_mfa_assurance()`, que exige AAL2 quando o utilizador tem fator MFA verificado. O RPC faz UPDATE sob SECURITY DEFINER e contorna a policy sem repetir a condição MFA. Supabase Security Advisor também sinaliza o SECURITY DEFINER executável por authenticated. Ainda falta teste runtime em AAL1/AAL2. Correção candidata: SECURITY INVOKER para herdar RLS (ou validação explícita do helper MFA, mantendo contexto cuidadosamente qualificado) e search_path vazio; adicionar teste pgTAP/runtime de MFA e autorização tenant.
+
+### F-003 — atualização da reconciliação
+**Estado:** ABERTO.
+Main: 442 ficheiros SQL. Ledger live: 451 entradas. Correspondências por versão exata: 274; mesmo nome com versão/timestamp diferente: 167; 11 registos sem ficheiro de mesmo nome. A discrepância não prova migrations perdidas: nomes históricos e timestamps foram alterados. Continuar reconciliação por statement/content hash e Git history, sem repair/DDL.
+
+### F-010 — regras de branch
+**Estado:** ABERTO / BLOQUEADO para alterações de configuração.
+Ruleset ativo 17378179 contém apenas bloqueio de deletion e non-fast-forward; não requer PR, approvals ou checks. A branch protection clássica não pôde ser lida (403). Requer autorização para desenhar/aplicar um ruleset que exija PR, uma aprovação e CI obrigatório, com bypass limitado.
+
+### F-007 — PR #796
+**Estado:** EM VALIDAÇÃO.
+CI #8594, CodeQL e Dependency Review passaram, mas Supabase Preview foi skipped e não há E2E autenticado. O PR continua draft/open e baseia-se no SHA antigo 1dd21d2..., enquanto main é 2743698.... Não integrar; qualquer continuação deve partir do HEAD main atual numa branch nova depois da revisão do diff.
