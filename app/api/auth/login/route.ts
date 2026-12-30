@@ -7,6 +7,7 @@ import {
   isProfessionalAccountRole,
   isProfessionalInviteRedirect,
 } from '@/lib/auth/account-type';
+import { sanitizeInviteRedirect } from '@/lib/auth/email-confirmation';
 
 const LOGIN_RATE_WINDOW_SECONDS = 15 * 60;
 const LOGIN_EMAIL_LIMIT = 5;
@@ -114,9 +115,10 @@ async function POST__unobserved(request: Request) {
     const isProfessionalAccount = Boolean(
       profile && isProfessionalAccountRole(profile.role),
     );
+    const safeProfessionalRedirect = sanitizeInviteRedirect(body.redirect);
     const isInvitedCustomer =
       profile?.role === 'client' &&
-      isProfessionalInviteRedirect(body.redirect);
+      isProfessionalInviteRedirect(safeProfessionalRedirect);
 
     if (!isProfessionalAccount && !isInvitedCustomer) {
       const { error: signOutError } = await supabase.auth.signOut({
