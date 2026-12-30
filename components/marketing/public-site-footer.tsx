@@ -24,13 +24,13 @@ const PUBLIC_FOOTER_PATHS = new Set([
   '/acceptable-use',
   '/dpa',
   '/subprocessors',
-  '/alternativas',
+  '/alternatives',
 ]);
 
 export function PublicSiteFooter({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const isPublicRoute =
-    PUBLIC_FOOTER_PATHS.has(pathname) || pathname.startsWith('/changelog/') || pathname.startsWith('/alternativas/');
+    PUBLIC_FOOTER_PATHS.has(pathname) || pathname.startsWith('/changelog/') || pathname.startsWith('/alternatives/');
 
   if (!isPublicRoute) return null;
   return <>{children}</>;

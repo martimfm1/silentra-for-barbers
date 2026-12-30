@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getPublicProfileById } from '@/lib/barbershops/public-profile';
+import { alternatives } from '@/data/alternatives';
 
 const SITE_URL = 'https://barbers.silentra.me';
 const AGENDA_DO_VICTOR_SHOP_SLUG = 'silveira-salon-6f1e9637';
@@ -91,6 +92,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: now,
       changeFrequency: 'monthly' as const,
       priority: 0.2,
+    })),
+    ...[
+      '/alternatives',
+      ...alternatives.map((alternative) => `/alternatives/${alternative.slug}`),
+    ].map((path) => ({
+      url: `${SITE_URL}${path}`,
+      lastModified: now,
+      changeFrequency: 'weekly' as const,
+      priority: path === '/alternatives' ? 0.8 : 0.65,
     })),
   ];
 

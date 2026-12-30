@@ -239,7 +239,7 @@ export function SiteNavbar() {
       },
       {
         label: locale === 'pt' ? 'Comparar plataformas' : 'Compare platforms',
-        href: '/alternativas',
+        href: '/alternatives',
         group: 'pro',
       },
       {
