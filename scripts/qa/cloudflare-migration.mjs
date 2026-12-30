@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 
 const read = (path) => readFile(new URL(`../../${path}`, import.meta.url), 'utf8');
 
-const [wranglerSource, gitignore, devVarsExample, openNextConfig, migrationDoc, packageSource, proxySource, workerSource, cronRoutingSource, sitemapSource] =
+const [wranglerSource, gitignore, devVarsExample, openNextConfig, migrationDoc, packageSource, proxySource, workerSource, cronRoutingSource, sitemapSource, instrumentationSource] =
   await Promise.all([
     read('wrangler.jsonc'),
     read('.gitignore'),
@@ -15,6 +15,7 @@ const [wranglerSource, gitignore, devVarsExample, openNextConfig, migrationDoc, 
     read('worker.ts'),
     read('lib/cloudflare/cron-routing.ts'),
     read('app/sitemap.ts'),
+    read('instrumentation.ts'),
   ]);
 
 const packageJson = JSON.parse(packageSource);
@@ -62,6 +63,16 @@ assert.equal(
   wrangler.vars?.SILENTRA_DISABLE_VERCEL_TELEMETRY,
   'true',
   'Cloudflare must not send telemetry to Vercel services',
+);
+assert.equal(
+  wrangler.vars?.SILENTRA_DISABLE_POSTHOG_LOG_EXPORT,
+  'true',
+  'Cloudflare must not initialise the Node-specific PostHog OpenTelemetry log exporter.',
+);
+assert.match(
+  instrumentationSource,
+  /SILENTRA_DISABLE_POSTHOG_LOG_EXPORT === 'true'/,
+  'The optional PostHog OTLP exporter must be disabled on Workers.',
 );
 assert.deepEqual(wrangler.triggers?.crons, [
   '0 0 * * *',
