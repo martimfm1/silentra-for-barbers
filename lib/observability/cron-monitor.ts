@@ -26,6 +26,27 @@ export type CronMonitorOptions<T> = {
 
 const CHECK_IN_FLUSH_TIMEOUT_MS = 2_000;
 
+export function resolveCronMonitorSlug(
+  baseSlug: string,
+  environment: string,
+): string {
+  const normalizedEnvironment =
+    environment
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'development';
+
+  if (normalizedEnvironment === 'production') return baseSlug;
+
+  const prefix = 'silentra-for-barbers-';
+  if (baseSlug.startsWith(prefix)) {
+    return `${prefix}${normalizedEnvironment}-${baseSlug.slice(prefix.length)}`;
+  }
+
+  return `${baseSlug}-${normalizedEnvironment}`;
+}
+
 export function createCronMonitorSchedule(
   cronExpression: string,
 ): CronMonitorSchedule {
