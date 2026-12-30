@@ -104,9 +104,9 @@ export const comparisonCategories = [
     features: [
       { label: 'Gestão de equipa', silentra: 'confirmed' as const },
       { label: 'Relatórios e estatísticas', silentra: 'confirmed' as const },
-      { label: 'POS e pagamentos presenciais', silentra: 'confirmed' as const },
-      { label: 'Gestão de stock', silentra: 'confirmed' as const },
-      { label: 'Múltiplas localizações', silentra: 'confirmed' as const },
+      { label: 'POS e pagamentos presenciais', silentra: 'to-research' as const },
+      { label: 'Gestão de stock', silentra: 'to-research' as const },
+      { label: 'Múltiplas localizações', silentra: 'to-research' as const },
     ],
   },
 ] as const;
