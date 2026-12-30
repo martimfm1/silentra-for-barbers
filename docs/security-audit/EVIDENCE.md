@@ -527,3 +527,36 @@ A análise read-only adicional elevou a preocupação sobre os grants live:
 - `storage.objects` e `storage.buckets` têm RLS ativa. A única policy devolvida em `storage` é SELECT público limitado a buckets `avatar` e `banner`; não há policy client-side para buckets privados nem para escrita direta.
 - Rotas analisadas: CRM reference photos usa `requireModuleContext`, valida cliente no barbershop atual, consentimento ativo, grava em path derivado de `barbershopId/clientId`, e emite signed URLs de 300s; customer portal filtra por `auth_user_id` e emite URLs de 300s; media upload valida tenant/profissional e deriva o path a partir do `barbershopId`, usando admin client no servidor.
 - A amostra não demonstra cross-tenant exposure nos três fluxos analisados. A auditoria Storage permanece PARCIAL: falta inventário de todos os endpoints, buckets, signed URL lifecycle, objetos órfãos e validação runtime negativa entre tenants. Não alterar policies/grants.
+
+ 
+## Evidência read-only — 2026-12-30 (continuação)
+
+### F-002 — pg_net / Supabase
+Consultas SELECT ao catálogo de produção confirmaram:
+- extensão pg_net v0.20.4 registada em `extensions`, owner supabase_admin, objetos de funções/tabelas no schema `net`;
+- `net` USAGE efetivo para PUBLIC, anon, authenticated, service_role, postgres e supabase_functions_admin;
+- funções net com `proacl=NULL`, EXECUTE efetivo por anon/authenticated;
+- `http_request_queue` e `_http_response` com RLS off e ACL PUBLIC `arwdDxtm`; sequência com ACL PUBLIC `rwU`;
+- event trigger `issue_pg_net_access` (ddl_command_end, CREATE EXTENSION) aponta para `extensions.grant_pg_net_access()`. O corpo desta função concede USAGE de net a supabase_functions_admin, postgres, anon, authenticated e service_role;
+- `pg_net.username=postgres`, setting vindo de configuração do servidor. Cinco cron jobs conhecidos com chamadas pg_net usam `username=postgres`.
+- `anon` e `authenticated` têm `rolcanlogin=false`; `authenticator` tem LOGIN e SET ROLE para anon/authenticated/service_role, comportamento de gateway PostgREST. A documentação Supabase informa que net não é exposto na Data API por defeito e os roles cliente não se ligam diretamente.
+- `supabase/config.toml` em main lista schemas de API `public`, `graphql_public`; não foi possível ler a configuração efetiva PostgREST/Data API da produção.
+- `pg_default_acl` para funções supabase_admin em schemas extensions/public não concede a anon/authenticated; a EXECUTE em funções net decorre do ACL default PostgreSQL (proacl NULL). As tabelas PUBLIC resultam dos grants incorporados na instalação da extensão, conforme a KB oficial.
+- Referências: https://supabase.com/docs/guides/database/extensions/pg_net (atualizada em 2026-12-28); https://supabase.com/kb/troubleshooting/revoking-access-to-pg_net-objects-has-no-effect-0bbc16 (atualizada em 2026-11-04). A KB diz que os objetos pertencem a supabase_admin, REVOKE como postgres não tem efeito, os grants são reaplicados em CREATE EXTENSION e remover os grants PUBLIC às tabelas quebra chamadas feitas por postgres.
+- Não foi executada chamada HTTP, teste de exploração ou alteração de ACL.
+
+### F-014 — RPC e MFA
+Consultas read-only:
+- `pg_get_functiondef('public.set_special_hour_requests_enabled(uuid,boolean)')` revelou SECURITY DEFINER, owner postgres, search_path=public; o corpo só verifica auth.uid(), tenant e owner/admin, depois atualiza barbershops.
+- `has_function_privilege`: authenticated EXECUTE true; anon false.
+- `pg_roles`: postgres BYPASSRLS true; authenticated BYPASSRLS false.
+- `pg_policies`: barbershops tem policy UPDATE owner/admin e policy ALL restritiva `mfa_assurance_required` via `private.current_session_meets_mfa_assurance()`.
+- Definição do helper MFA: se o utilizador tem fator verificado, exige JWT aal=aal2; sem fator verificado, permite a sessão autenticada.
+- Security Advisor reportou WARN `authenticated_security_definer_function_executable` para este RPC.
+- O teste `supabase/tests/special_hour_requests_security.test.sql` não inclui assertions de MFA/AAL para esta função. Não foi realizado teste runtime de sessão AAL1/AAL2.
+
+### F-003 / F-010 / F-007
+- Main HEAD `2743698353c07042589977b78dcdbd9c51ec0f6d`; árvore tem 442 migrations SQL; Supabase ledger tem 451 entradas. 274 versões exatas, 167 nomes com versão divergente, 11 nomes live sem ficheiro com o mesmo slug; 1 ficheiro local com provável registo de nome histórico. Comparação não prova migration em falta.
+- Ruleset API GET ID 17378179: active, default branch, regras `deletion` e `non_fast_forward`, bypass actors vazio e current_user_can_bypass=never. GET branch protection clássico deu HTTP 403.
+- PR #796 GET: open, draft, unmerged; head 4cd0448..., base SHA 1dd21d2..., main atual 2743698.... Check runs: Essential CI SUCCESS, CodeQL SUCCESS, Dependency Review SUCCESS; Supabase Preview SKIPPED. Nenhum Isolated authenticated E2E observado.
+- Nenhuma escrita em Supabase/GitHub, alteração de ACL, migration, secret, ruleset, merge ou deploy.
