@@ -96,28 +96,3 @@ export async function findPublicBookingCustomer(input: {
   if (!match) return null;
   return { id: match.id, birthDate: match.birth_date ?? null };
 }
-
-export async function findPublicBookingCustomerByPhone(input: {
-  barbershopId: string;
-  phone: string;
-}): Promise<PublicCustomerProfile | null> {
-  const normalizedPhone = normalizePublicBookingPhone(input.phone);
-  if (normalizedPhone.length < 7) return null;
-
-  const admin = createAdminClient();
-  const { data, error } = await admin.rpc('lookup_public_booking_customer', {
-    p_barbershop_id: input.barbershopId,
-    p_email: null,
-    p_phone: normalizedPhone,
-  });
-
-  if (error) throw error;
-
-  const customer = Array.isArray(data) ? data[0] : data;
-  if (!customer?.customer_id) return null;
-
-  return {
-    id: customer.customer_id,
-    birthDate: customer.customer_birth_date ?? null,
-  };
-}
