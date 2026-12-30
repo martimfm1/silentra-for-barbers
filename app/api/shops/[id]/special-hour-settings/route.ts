@@ -8,7 +8,7 @@ async function GET__unobserved(_request: Request,{params}:{params:Promise<{id:st
     const {id}=await params;
     if(!UUID_PATTERN.test(id)) return NextResponse.json({success:false,error:'Barbearia inválida.'},{status:400});
     const admin=createAdminClient();
-    const {data,error}=await admin.from('shops')
+    const {data,error}=await (admin as any).from('shops')
       .select('is_active,barbershops(allow_special_hour_requests)')
       .eq('id',id).maybeSingle();
     if(error) throw error;
