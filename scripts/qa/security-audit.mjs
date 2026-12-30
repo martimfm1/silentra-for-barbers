@@ -284,10 +284,11 @@ const requestValidationChecks = [
     file: 'app/api/auth/login/route.ts',
     markers: [
       'readJsonObject(request',
-      "allowedKeys: ['email', 'password', 'captchaToken']",
+      "allowedKeys: ['email', 'password', 'captchaToken', 'redirect']",
       'signInWithPassword',
     ],
-    label: 'Login request validation',
+    'sanitizeInviteRedirect(body.redirect)',
+    label: 'Login request validation and safe invitation redirect',
   },
   {
     file: 'app/api/auth/reset-password/route.ts',
