@@ -1391,6 +1391,11 @@ export function BookingDrawerCanonical({
     customerControllerRef.current?.abort();
     const controller = new AbortController();
     customerControllerRef.current = controller;
+    let confirmationTimedOut = false;
+    const timeout = window.setTimeout(() => {
+      confirmationTimedOut = true;
+      controller.abort();
+    }, 15_000);
     setCustomerProfileConfirming(true);
     setCustomerState('checking');
 
@@ -1412,7 +1417,6 @@ export function BookingDrawerCanonical({
         if (response.status === 410 || response.status === 404) {
           setCustomerSuggestion(null);
           setCustomerState('new');
-          setCustomerProfileConfirming(false);
           toast.error(message);
           return;
         }
@@ -1440,17 +1444,31 @@ export function BookingDrawerCanonical({
       setCustomerState('matched');
       setCustomerDetailsEditing(!canUseStoredProfile);
       setAccountAutofilled(canUseStoredProfile);
-      setCustomerProfileConfirming(false);
       toast.success(t('bookingDrawer.profileAutofilled'));
     } catch (reason) {
-      if (reason instanceof Error && reason.name === 'AbortError') return;
+      if (reason instanceof Error && reason.name === 'AbortError') {
+        if (confirmationTimedOut) {
+          setCustomerState('suggestion');
+          toast.error(
+            locale === 'pt'
+              ? 'A confirmação demorou demasiado. Tenta novamente.'
+              : 'Confirmation timed out. Please try again.',
+          );
+        }
+        return;
+      }
       setCustomerState('suggestion');
-      setCustomerProfileConfirming(false);
       toast.error(
         reason instanceof Error
           ? reason.message
           : t('bookingDrawer.verifyCustomerError'),
       );
+    } finally {
+      window.clearTimeout(timeout);
+      if (customerControllerRef.current === controller) {
+        customerControllerRef.current = null;
+      }
+      setCustomerProfileConfirming(false);
     }
   }
 
