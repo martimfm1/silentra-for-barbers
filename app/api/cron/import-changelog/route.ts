@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { hasValidCronSecret } from '@/lib/security/secret-comparison';
 import { withApiObservability } from '@/lib/observability/api';
-import { withSentryCronMonitor } from '@/lib/observability/sentry';
+import { withSentryCronMonitor } from '@/lib/observability/sentry-cron';
 import { importMergedPullRequestChangelogDrafts } from '@/services/changelog/github-import';
 
 export const runtime = 'nodejs';
