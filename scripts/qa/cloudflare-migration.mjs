@@ -51,6 +51,7 @@ assert.equal(
   'Cloudflare migration must use the isolated staging Worker name',
 );
 assert.equal(wrangler.main, 'worker.ts');
+assert.equal(wrangler.images?.binding, 'IMAGES');
 assert.deepEqual(wrangler.triggers?.crons, [
   '0 0 * * *',
   '10 1 * * *',
@@ -58,6 +59,13 @@ assert.deepEqual(wrangler.triggers?.crons, [
 ]);
 assert.match(workerSource, /import \{ default as handler \} from '\.\/\.open-next\/worker\.js'/);
 assert.match(workerSource, /async scheduled\(/);
+assert.match(workerSource, /CF_LOCAL_TESTS === 'true'/);
+assert.match(workerSource, /normalizeWithCloudflareImages\(/);
+assert.match(workerSource, /LOCAL_IMAGES_SMOKE_CRON/);
+assert.ok(
+  !wrangler.triggers.crons.includes('0 12 * * *'),
+  'The local-only Images smoke schedule must never be configured as a real Cron Trigger',
+);
 assert.match(workerSource, /x-cron-secret/);
 assert.match(workerSource, /handler\.fetch\(request, env, ctx\)/);
 assert.match(cronRoutingSource, /ENTERPRISE_REPORTS_CRON_SECRET/);
