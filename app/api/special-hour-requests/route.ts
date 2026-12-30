@@ -78,6 +78,18 @@ async function POST__unobserved(request: Request) {
       if (!locationService) {
         return NextResponse.json({ success:false, error:'Este serviço não está disponível nesta localização.' }, { status:409 });
       }
+      const { data: professionalAssignment, error: professionalLocationError } = await admin
+        .from('professional_locations')
+        .select('id')
+        .eq('barbershop_id', shop.barbershop_id)
+        .eq('location_id', locationId)
+        .eq('professional_id', professionalId)
+        .eq('active', true)
+        .maybeSingle();
+      if (professionalLocationError) throw professionalLocationError;
+      if (!professionalAssignment) {
+        return NextResponse.json({ success:false, error:'Este barbeiro não trabalha nesta localização.' }, { status:409 });
+      }
     }
 
     const [{ data: service, error: serviceError }, { data: professional, error: professionalError }] = await Promise.all([
