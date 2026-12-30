@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { hasValidCronSecret } from '@/lib/security/secret-comparison';
 import { withApiObservability } from '@/lib/observability/api';
+import { withSentryCronMonitor } from '@/lib/observability/sentry';
 import { importMergedPullRequestChangelogDrafts } from '@/services/changelog/github-import';
 
 export const runtime = 'nodejs';
@@ -34,7 +35,19 @@ async function GET__unobserved(request: Request) {
   }
 }
 
+async function GET__monitored(request: Request) {
+  if (!hasValidCronSecret(request, process.env.CRON_SECRET)) {
+    return GET__unobserved(request);
+  }
+
+  return withSentryCronMonitor(
+    'silentra-for-barbers-import-changelog',
+    '10 1 * * *',
+    () => GET__unobserved(request),
+  );
+}
+
 export const GET = withApiObservability(
   '/api/cron/import-changelog',
-  GET__unobserved,
+  GET__monitored,
 );
