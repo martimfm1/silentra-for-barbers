@@ -1293,8 +1293,12 @@ export function BookingDrawerCanonical({
       return;
     }
 
+    const normalizedEmail = email.trim().toLowerCase();
     const normalizedPhone = phone.trim();
-    if (normalizedPhone.replace(/\D/g, '').length < 7) {
+    if (
+      (!customerProfileLookupToken && !EMAIL_PATTERN.test(normalizedEmail)) ||
+      normalizedPhone.replace(/\D/g, '').length < 7
+    ) {
       setPrepaymentPreview(null);
       setPrepaymentPreviewStatus('idle');
       return;
@@ -1307,6 +1311,7 @@ export function BookingDrawerCanonical({
       selectedBundle?.id ?? '',
       selectedBundle?.price ?? '',
       selectedBundle?.serviceIds.join(',') ?? '',
+      customerProfileLookupToken ?? normalizedEmail,
       normalizedPhone.replace(/\D/g, ''),
     ].join('|');
     const controller = new AbortController();
@@ -1323,6 +1328,9 @@ export function BookingDrawerCanonical({
           serviceIds: selectedServiceIds,
           serviceQuantities,
           ...(selectedBundle ? { bundleId: selectedBundle.id, bundlePrice: selectedBundle.price, bundleServiceIds: selectedBundle.serviceIds } : {}),
+          ...(customerProfileLookupToken
+            ? { lookupToken: customerProfileLookupToken }
+            : { email: normalizedEmail }),
           phone: normalizedPhone,
         }),
       })
@@ -1359,6 +1367,7 @@ export function BookingDrawerCanonical({
       controller.abort();
     };
   }, [
+    customerProfileLookupToken,
     email,
     isOpen,
     phone,
