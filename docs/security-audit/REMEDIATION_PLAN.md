@@ -467,3 +467,13 @@ A análise read-only adicional elevou a preocupação sobre os grants live:
 5. **F-010/F-009:** ruleset/proteção e rotação Sentry continuam bloqueados por autorização/acesso; não alterar.
 6. Manter Storage, Auth/session revocation, webhooks/replay, cron/outbox, backups/PITR e runtime (F-006/F-008/F-013) pendentes até evidência integral.
 7. Nenhuma migration, SQL de escrita, DDL, grant/policy, secret, ruleset, merge ou deploy nesta iteração. Auditoria/release não certificados.
+
+
+## Plano atualizado — 2026-12-30 (continuação)
+
+1. **F-007 / PR #799:** aguardar conclusão da Essential CI no head dd3c0aab1fde34d85b927b3ecff8b61f43b6211d. A falha anterior era uma asserção desatualizada sobre o dashboard settings service; o contrato agora valida a view tenant-scoped, o filtro tenant/user, MFA e grants. Confirmar que o passo API/security passa após o build. Depois exigir runtime smoke adequado sem merge/deploy. Manter o PR draft e não integrar/publicar.
+2. **F-003:** manter reconciliação histórica aberta. O helper live e o helper de tenant da fonte rastreada selecionam users.barbershop_id por id=auth.uid() e users.id é PK; guards RESTRICTIVE de módulo e MFA confirmados live. Investigar apenas a diferença residual search_path=public no helper rastreado e validar comportamento de todas as operações/roles em DB descartável quando existir ambiente e autorização apropriados. Não executar repair nem alterações live.
+3. **F-002:** obter confirmação da configuração PostgREST efetiva via Dashboard/Management API (a sessão SQL não expôs os parâmetros pgrst.db_schemas/pgrst.db_extra_search_path). Preservar net fora de schemas Data API; não tentar REVOKE/GRANT nem recriar extensão.
+4. **F-014:** preparar a especificação de migration e matriz de testes MFA, mas não escrever/aplicar DDL sem autorização específica. A correção deve manter tenant + owner/admin e adicionar chamada explícita ao helper MFA, usar search_path vazio e testar AAL1/AAL2/sem fator/tenant e role incorretos.
+5. Manter F-009, F-010, F-013, F-005, F-006, F-008, Storage, session revocation, webhooks/replay, cron/outbox e backups/PITR nos estados atuais. Não aceder a secrets, não mudar ruleset e não executar DDL proibido.
+6. Nenhuma operação de produção, merge ou deploy autorizada nesta continuação. Auditoria e release mantêm-se abertas.
