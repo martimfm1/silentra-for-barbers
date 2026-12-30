@@ -41,6 +41,10 @@ declare
   v_service public.services;
   v_professional public.professionals;
   v_appointment public.appointments;
+  v_client_id uuid;
+  v_timezone text := 'Europe/Lisbon';
+  v_phone_digits text;
+  v_phone text;
   v_duration integer;
   v_buffer integer;
   v_start timestamptz;
@@ -133,6 +137,29 @@ begin
     raise exception using errcode = 'P0001', message = 'SPECIAL_HOUR_CONFIRMATION_UNAVAILABLE';
   end if;
 
+  if v_request.location_id is not null then
+    select location.timezone
+      into v_timezone
+    from public.locations location
+    where location.id = v_request.location_id
+      and location.parent_barbershop_id = v_request.barbershop_id
+      and location.active = true
+      and location.booking_enabled = true
+    for share;
+    if not found then
+      raise exception using errcode = 'P0001', message = 'SPECIAL_HOUR_CONFIRMATION_UNAVAILABLE';
+    end if;
+    if not exists (
+      select 1 from public.professional_locations assignment
+      where assignment.barbershop_id = v_request.barbershop_id
+        and assignment.location_id = v_request.location_id
+        and assignment.professional_id = v_request.professional_id
+        and assignment.active = true
+    ) then
+      raise exception using errcode = 'P0001', message = 'SPECIAL_HOUR_CONFIRMATION_UNAVAILABLE';
+    end if;
+  end if;
+
   v_duration := greatest(1, least(coalesce(v_service.duration, 30), 1440));
   v_buffer := greatest(0, least(coalesce(v_professional.buffer_minutes, v_service.buffer_minutes, 0), 120));
   v_start := v_request.requested_at;
@@ -167,39 +194,58 @@ begin
       updated_at = pg_catalog.now()
   where id = v_request.id;
 
+  -- Do not call create_booking_atomic here: that RPC deliberately enforces
+  -- normal opening hours. This approved request is the explicit exception.
+  -- Keep the same tenant lock, location context, buffer snapshot and database
+  -- triggers (including schedule-block and overlap guards).
   if v_request.location_id is not null then
-    v_appointment := public.create_booking_for_location_atomic(
-      v_request.barbershop_id,
-      v_request.location_id,
-      v_request.service_id,
-      v_request.professional_id,
-      v_request.requested_at,
-      v_duration,
-      v_request.customer_name,
-      v_request.customer_phone,
-      v_request.customer_email,
-      null,
-      'scheduled'
-    );
-  else
-    v_appointment := public.create_booking_atomic(
-      v_request.barbershop_id,
-      v_request.service_id,
-      v_request.professional_id,
-      v_request.requested_at,
-      v_duration,
-      v_request.customer_name,
-      v_request.customer_phone,
-      v_request.customer_email,
-      null,
-      'scheduled'
-    );
+    perform pg_catalog.set_config('app.booking_location_id', v_request.location_id::text, true);
+    perform pg_catalog.set_config('app.booking_timezone', v_timezone, true);
   end if;
 
-  update public.appointments
-  set buffer_minutes = v_buffer
-  where id = v_appointment.id
-    and barbershop_id = v_request.barbershop_id
+  v_phone_digits := pg_catalog.regexp_replace(coalesce(v_request.customer_phone, ''), '[^0-9]', '', 'g');
+  v_phone := case
+    when pg_catalog.left(v_phone_digits, 2) = '00' then pg_catalog.substring(v_phone_digits from 3)
+    when pg_catalog.left(v_phone_digits, 3) = '351' and pg_catalog.length(v_phone_digits) = 12 then pg_catalog.substring(v_phone_digits from 4)
+    else v_phone_digits
+  end;
+
+  if nullif(pg_catalog.trim(coalesce(v_request.customer_email, '')), '') is not null
+    and pg_catalog.length(v_phone) >= 7 then
+    select client.id
+      into v_client_id
+    from public.users client
+    where client.barbershop_id = v_request.barbershop_id
+      and client.role = 'client'
+      and pg_catalog.lower(pg_catalog.trim(coalesce(client.email, ''))) = pg_catalog.lower(pg_catalog.trim(v_request.customer_email))
+      and (
+        case
+          when pg_catalog.left(pg_catalog.regexp_replace(coalesce(client.num_phone, ''), '[^0-9]', '', 'g'), 2) = '00'
+            then pg_catalog.substring(pg_catalog.regexp_replace(coalesce(client.num_phone, ''), '[^0-9]', '', 'g') from 3)
+          when pg_catalog.left(pg_catalog.regexp_replace(coalesce(client.num_phone, ''), '[^0-9]', '', 'g'), 3) = '351'
+            and pg_catalog.length(pg_catalog.regexp_replace(coalesce(client.num_phone, ''), '[^0-9]', '', 'g')) = 12
+            then pg_catalog.substring(pg_catalog.regexp_replace(coalesce(client.num_phone, ''), '[^0-9]', '', 'g') from 4)
+          else pg_catalog.regexp_replace(coalesce(client.num_phone, ''), '[^0-9]', '', 'g')
+        end
+      ) = v_phone
+    order by client.created_at asc
+    limit 1;
+  end if;
+
+  insert into public.appointments (
+    barbershop_id, location_id, client_id, service_id, professional_id,
+    date_hour, status, manual_name, manual_phone, manual_email,
+    duration_minutes, buffer_minutes
+  )
+  values (
+    v_request.barbershop_id, v_request.location_id, v_client_id,
+    v_request.service_id, v_request.professional_id, v_request.requested_at,
+    'scheduled'::public.appointment_status,
+    nullif(pg_catalog.left(pg_catalog.trim(v_request.customer_name), 120), ''),
+    nullif(pg_catalog.left(pg_catalog.trim(v_request.customer_phone), 40), ''),
+    pg_catalog.lower(nullif(pg_catalog.left(pg_catalog.trim(v_request.customer_email), 254), '')),
+    v_duration, v_buffer
+  )
   returning * into v_appointment;
 
   update public.special_hour_requests
