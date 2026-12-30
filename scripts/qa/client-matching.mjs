@@ -10,6 +10,8 @@ const [
   customerLookupMigration,
   packageJson,
   workflow,
+  bookingRoute,
+  integrationRoute,
 ] = await Promise.all([
   readFile('app/api/bookings/customer-profile/route.ts', 'utf8'),
   readFile('app/dashboard/_services/appointments.service.ts', 'utf8'),
@@ -22,6 +24,8 @@ const [
   ),
   readFile('package.json', 'utf8').then(JSON.parse),
   readFile('.github/workflows/ci.yml', 'utf8'),
+  readFile('app/api/bookings/route.ts', 'utf8'),
+  readFile('app/api/v1/booking-integrations/[publicKey]/bookings/route.ts', 'utf8'),
 ]);
 
 assert.match(
@@ -45,16 +49,28 @@ assert.ok(customerLookupMigration.includes('from public, anon, authenticated'));
 assert.ok(customerLookupMigration.includes('to service_role'));
 assert.match(helper, /\.eq\('barbershop_id', input\.barbershopId\)/);
 assert.match(helper, /normalizePublicBookingPhone/);
-assert.ok(drawer.includes("setCustomerLookupField('phone')"));
-assert.equal(drawer.includes("setCustomerLookupField('email')"), false);
 assert.ok(drawer.includes("lookupBy: 'phone'"));
+assert.equal(drawer.includes('setCustomerLookupField'), false);
 assert.ok(drawer.includes('customerDetailsEditing'));
+assert.ok(drawer.includes('customerProfileLookupToken'));
+assert.ok(drawer.includes('customerTermsAccepted: termsAccepted'));
+assert.ok(drawer.includes("Aceito os termos e condições."));
+assert.ok(drawer.includes('checked={termsAccepted}'));
+assert.ok(drawer.includes('Aceito receber emails de marketing desta barbearia.'));
 assert.ok(drawer.includes("customerState === 'suggestion'"));
 assert.ok(drawer.includes('confirmCustomerProfile'));
 assert.ok(drawer.includes('declineCustomerProfile'));
 assert.ok(drawer.includes('profileSuggestionEmail'));
 assert.ok(drawer.includes('profileSuggestionPhone'));
 assert.ok(profileRoute.includes('customerName: displayCustomerName || null'));
+assert.ok(profileRoute.includes('hasEmail:'));
+assert.ok(profileRoute.includes('hasBirthDate:'));
+assert.equal(profileRoute.includes('email: customer.email ??'), false);
+assert.ok(bookingRoute.includes('customerTermsAccepted !== true'));
+assert.ok(bookingRoute.includes('bookingTermsAcceptedAt:'));
+assert.ok(bookingRoute.includes('verifyPublicBookingCustomerLookupToken'));
+assert.ok(integrationRoute.includes("'customerProfileLookupToken'"));
+assert.ok(integrationRoute.includes("'customerTermsAccepted'"));
 assert.ok(profileRoute.includes('.slice(0, 80)'));
 assert.ok(drawer.includes('customerSuggestion?.customerName'));
 assert.ok(drawer.includes('profileSuggestionCustomer'));
