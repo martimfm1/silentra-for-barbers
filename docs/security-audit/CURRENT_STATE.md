@@ -415,3 +415,13 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - CI #8589 do PR #796 falhou no Lint devido a `react-hooks/error-boundaries`: JSX de `PlatformMaintenancePage` estava dentro de try/catch. Correção aplicada na mesma branch, com estado calculado dentro do try/catch e JSX renderizado depois. Novo head `a22ba56efb9a1e09ab7ef5aaf30c3d152536c618`; CI do novo head ainda não apareceu na consulta.
 - F-013: catálogo live confirma função `SECURITY INVOKER`, owner postgres, search_path public, executa UPDATE em shops com valores de NEW; trigger AFTER INSERT OR UPDATE na tabela barbershops. Não é trigger de DELETE nem está diretamente associado a eliminação de Auth. Privilégio UPDATE autenticado existe; anon não tem UPDATE. Policies exigem owner/admin do mesmo tenant e MFA. A hipótese de falha durante Auth delete fica sem suporte nesta evidência.
 - F-013 mantém-se em investigação; não alterar para SECURITY DEFINER sem uma reprodução que demonstre falha real e análise de RLS. Sem DDL/migration.
+
+
+## Follow-up — correção do contrato QA — 2026-12-30 22:xx UTC
+
+- A CI #8590 do PR draft #796 terminou com **failure** no job Essential CI, step API and security checks. O build de produção e os contratos de design/acessibilidade executaram; a falha concreta ocorreu em qa:public-booking-maintenance.
+- Causa: a assertion QA usava uma regex global que atravessava o catch e encontrava o JSX corretamente renderizado depois do bloco. Portanto, era um falso positivo do teste; não demonstrava JSX dentro do try/catch.
+- Correção aplicada em scripts/qa/public-booking-maintenance.mjs: o teste agora extrai apenas o corpo do bloco try até ao respetivo catch e verifica que esse corpo não contém JSX. Commit: 4cd04485e56655821fcbbf5a4ff7366dfe26bd1e.
+- PR #796 continua draft/open, head atualizado para esse commit, base main 1dd21d2156324abe3c56f3fadcc508acdecfb765; main não avançou na consulta. O commit novo ainda não tinha workflows/status checks associados no instante da recolha.
+- F-007 permanece EM CORREÇÃO até CI completa, E2E relevante, revisão do diff e validação runtime independente. Vercel status check success anterior não é prova de publicação em produção.
+- Nenhuma migration, DDL, SQL de escrita, alteração de grants/policies, secret, ruleset, merge ou deploy foi executado. F-013 e F-010 mantêm os bloqueios de autorização já documentados.
