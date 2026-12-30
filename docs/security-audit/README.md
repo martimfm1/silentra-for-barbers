@@ -261,3 +261,11 @@ Nenhuma alteração de produção, migration, SQL de escrita, grants/policies, s
 - Não existe ainda workflow Isolated authenticated E2E associado ao head consultado.
 - Vercel Deployments status check: success (apenas check de integração/deployment; não prova produção READY nem publicação do alias).
 - PR permanece draft e não merged. F-007 permanece EM CORREÇÃO.
+
+
+## Iteração de correção e investigação — 2026-12-30 22:16 UTC
+
+- CI #8589 do PR #796 falhou no Lint: regra `react-hooks/error-boundaries` proíbe construir JSX dentro de try/catch. O log foi consultado; falha localizada em `app/page.tsx` na renderização de `PlatformMaintenancePage`.
+- Correção aplicada na mesma branch: o try/catch agora apenas lê estado e atribui variáveis; JSX é construído fora do bloco. QA reforçado para impedir JSX dentro do try/catch. Novo head `a22ba56efb9a1e09ab7ef5aaf30c3d152536c618`. Aguardar nova CI; ainda sem resultado para o novo head.
+- F-013 read-only: definição da função confirma `SECURITY INVOKER`, owner `postgres`, `search_path=public`, e apenas UPDATE em `public.shops` usando `NEW`. Trigger é `AFTER INSERT OR UPDATE` em `public.barbershops`, não DELETE. Authenticated tem privilégio UPDATE na tabela shops; anon não. Policies de shops restringem UPDATE a owner/admin do tenant e exigem MFA. A hipótese anterior sobre eliminação de Auth não é sustentada por este trigger.
+- F-013 permanece aberto para revisão da semântica de RLS/trigger e teste de comportamento; não há evidência suficiente para propor SECURITY DEFINER como correção. Nenhuma migration/DDL foi criada ou aplicada.
