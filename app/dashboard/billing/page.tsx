@@ -16,13 +16,40 @@ export default function BillingPage() {
     const checkout = params.get('checkout');
     const sessionId = params.get('session_id');
 
-    if (checkout === 'return' && sessionId) {
+    if (checkout === 'return') {
+      if (!sessionId) {
+        window.location.replace(
+          '/checkout/error?reason=confirmation_pending',
+        );
+        return;
+      }
+
       void fetch(
         `/api/stripe/subscription?session_id=${encodeURIComponent(sessionId)}`,
         { cache: 'no-store' },
-      ).finally(() => {
-        window.location.replace('/dashboard/billing');
-      });
+      )
+        .then(async (response) => {
+          const body = await response.json().catch(() => ({}));
+          if (response.ok && response.status !== 202) {
+            window.location.replace(
+              `/checkout/success?session_id=${encodeURIComponent(sessionId)}`,
+            );
+            return;
+          }
+          const reason =
+            body.checkoutStatus === 'expired'
+              ? 'session_expired'
+              : 'confirmation_pending';
+          const params = new URLSearchParams({ reason, session_id: sessionId });
+          window.location.replace(`/checkout/error?${params.toString()}`);
+        })
+        .catch(() => {
+          const params = new URLSearchParams({
+            reason: 'confirmation_pending',
+            session_id: sessionId,
+          });
+          window.location.replace(`/checkout/error?${params.toString()}`);
+        });
       return;
     }
 
@@ -31,9 +58,22 @@ export default function BillingPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         cache: 'no-store',
-      }).finally(() => {
-        window.location.replace('/checkout/success');
-      });
+      })
+        .then(async (response) => {
+          const body = await response.json().catch(() => ({}));
+          if (response.ok && body.success === true && body.stripeSubscriptionId) {
+            window.location.replace('/checkout/success');
+            return;
+          }
+          window.location.replace(
+            '/checkout/error?reason=confirmation_pending',
+          );
+        })
+        .catch(() => {
+          window.location.replace(
+            '/checkout/error?reason=confirmation_pending',
+          );
+        });
       return;
     }
 
