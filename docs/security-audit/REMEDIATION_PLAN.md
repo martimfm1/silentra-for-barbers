@@ -477,3 +477,11 @@ A análise read-only adicional elevou a preocupação sobre os grants live:
 4. **F-014:** preparar a especificação de migration e matriz de testes MFA, mas não escrever/aplicar DDL sem autorização específica. A correção deve manter tenant + owner/admin e adicionar chamada explícita ao helper MFA, usar search_path vazio e testar AAL1/AAL2/sem fator/tenant e role incorretos.
 5. Manter F-009, F-010, F-013, F-005, F-006, F-008, Storage, session revocation, webhooks/replay, cron/outbox e backups/PITR nos estados atuais. Não aceder a secrets, não mudar ruleset e não executar DDL proibido.
 6. Nenhuma operação de produção, merge ou deploy autorizada nesta continuação. Auditoria e release mantêm-se abertas.
+
+
+## Plano após CI verde — 2026-12-30
+
+1. **F-007 / PR #799:** CI verde no head dd3c0aab1fde34d85b927b3ecff8b61f43b6211d. O smoke da pipeline validou 17/17 rotas no servidor local, mas usou URL/chave Supabase placeholder e recebeu 503 em /api/health/database. Não equivale a runtime real nem smoke de produção. Manter F-007 em validação até confirmar comportamento fail-open com prova runtime independente e obter autorização para integrar/publicar.
+2. **F-009:** build CI sem SENTRY_AUTH_TOKEN não cria release nem envia source maps; isso não prova ausência no ambiente de produção. Continuar bloqueado para rotação/inspeção de secrets até autorização específica; não imprimir nem consultar valores.
+3. **Restantes findings:** manter F-003, F-002 e F-014 abertos conforme evidência acima; F-010 bloqueado, F-013 sem DDL, F-005/F-006/F-008 e áreas críticas por verificar.
+4. Não fazer merge, deploy, migrations, SQL de escrita, DDL, ACL/policy/grant, secrets ou alterações de ruleset sem autorização específica. Auditoria/release não certificados.
