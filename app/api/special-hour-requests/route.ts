@@ -17,7 +17,7 @@ async function POST__unobserved(request: Request) {
     if (!parsed.ok) return parsed.response;
     const body = parsed.value;
     const shopId = typeof body.shopId === 'string' ? body.shopId : '';
-    const locationId = typeof body.locationId === 'string' && body.locationId ? body.locationId : null;
+    let locationId = typeof body.locationId === 'string' && body.locationId ? body.locationId : null;
     const serviceId = typeof body.serviceId === 'string' ? body.serviceId : '';
     const professionalId = typeof body.professionalId === 'string' ? body.professionalId : '';
     const date = typeof body.date === 'string' ? body.date : '';
@@ -49,21 +49,39 @@ async function POST__unobserved(request: Request) {
 
     const { data: shop, error: shopError } = await (admin as any)
       .from('shops')
-      .select('id,barbershop_id,is_active,barbershops(allow_special_hour_requests)')
+      .select('id,barbershop_id,is_active,public_profile_enabled,slug,barbershops(allow_special_hour_requests)')
       .eq('id', shopId).maybeSingle();
     const settings = Array.isArray(shop?.barbershops) ? shop.barbershops[0] : shop?.barbershops;
     if (shopError) throw shopError;
-    if (!shop?.is_active || !shop.barbershop_id || settings?.allow_special_hour_requests !== true) {
+    if (!shop?.is_active || shop.public_profile_enabled !== true || !shop.slug || !shop.barbershop_id || settings?.allow_special_hour_requests !== true) {
       return NextResponse.json({ success:false, error:'Os pedidos de horário especial não estão disponíveis nesta barbearia.' }, { status:404 });
     }
 
     let timeZone = 'Europe/Lisbon';
+    if (!locationId) {
+      const { data: activeLocations, error: locationsError } = await admin.from('locations')
+        .select('id,public_visibility,booking_enabled')
+        .eq('parent_barbershop_id', shop.barbershop_id)
+        .eq('active', true);
+      if (locationsError) throw locationsError;
+      const publicLocations = (activeLocations ?? []).filter((item) =>
+        item.public_visibility === true && item.booking_enabled === true
+      );
+      if (publicLocations.length === 1) {
+        locationId = publicLocations[0].id;
+      } else if ((activeLocations ?? []).length > 0) {
+        return NextResponse.json(
+          { success:false, error:'Seleciona uma localização pública para enviar o pedido.' },
+          { status:409 }
+        );
+      }
+    }
     if (locationId) {
       const { data: location, error } = await admin.from('locations')
-        .select('id,timezone,active,booking_enabled,parent_barbershop_id')
+        .select('id,timezone,active,public_visibility,booking_enabled,parent_barbershop_id')
         .eq('id', locationId).eq('parent_barbershop_id', shop.barbershop_id).maybeSingle();
       if (error) throw error;
-      if (!location || location.active !== true || location.booking_enabled === false)
+      if (!location || location.active !== true || location.public_visibility !== true || location.booking_enabled !== true)
         return NextResponse.json({ success:false, error:'Localização indisponível.' }, { status:404 });
       timeZone = location.timezone || timeZone;
       const { data: locationService, error: locationServiceError } = await admin
