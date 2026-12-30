@@ -72,6 +72,13 @@ export default function CheckoutSuccessPage() {
     const run = async () => {
       const params = new URLSearchParams(window.location.search);
       const sessionId = params.get('session_id')?.trim() || null;
+      const redirectToCheckoutError = (
+        reason: 'session_expired' | 'confirmation_pending',
+      ) => {
+        const errorParams = new URLSearchParams({ reason });
+        if (sessionId) errorParams.set('session_id', sessionId);
+        window.location.replace(`/checkout/error?${errorParams.toString()}`);
+      };
 
       for (let attempt = 0; attempt < 6 && !cancelled; attempt += 1) {
         try {
@@ -101,6 +108,15 @@ export default function CheckoutSuccessPage() {
           const promotionBody = await promotionResponse
             .json()
             .catch(() => ({}));
+
+          if (
+            sessionId &&
+            subscriptionResponse.status === 202 &&
+            subscriptionBody.checkoutStatus === 'expired'
+          ) {
+            redirectToCheckoutError('session_expired');
+            return;
+          }
 
           if (subscriptionResponse.ok) {
             const subscription = subscriptionBody.subscription;
@@ -160,28 +176,13 @@ export default function CheckoutSuccessPage() {
             continue;
           }
 
-          if (!cancelled) {
-            setPayload({
-              error:
-                subscriptionBody.error ||
-                'A subscrição ainda não está disponível para confirmação.',
-            });
-            setLoading(false);
-          }
+          if (!cancelled) redirectToCheckoutError('confirmation_pending');
         } catch (error) {
           if (attempt < 5) {
             await new Promise((resolve) => window.setTimeout(resolve, 1000));
             continue;
           }
-          if (!cancelled) {
-            setPayload({
-              error:
-                error instanceof Error
-                  ? error.message
-                  : 'Não foi possível confirmar a subscrição.',
-            });
-            setLoading(false);
-          }
+          if (!cancelled) redirectToCheckoutError('confirmation_pending');
         }
       }
     };
