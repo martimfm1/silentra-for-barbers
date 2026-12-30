@@ -101,6 +101,27 @@ already initialized Next.js Sentry client and silently falls back to running
 the business job if monitoring is unavailable. Actual staging executions
 still require the Worker cron secrets and staging Supabase access.
 
+## Next.js ISR and persistent cache
+
+The app's `app/sitemap.ts` exports `revalidate = 3600` and reads the
+database-backed public profile list. This is time-based ISR, not just an HTTP
+`Cache-Control` header, so the Workers configuration explicitly uses:
+
+- R2 incremental cache (`NEXT_INC_CACHE_R2_BUCKET`) for persistent generated
+  sitemap content across isolates and deployments.
+- Durable Object queue (`NEXT_CACHE_DO_QUEUE` / `DOQueueHandler`) to coordinate
+  and de-duplicate hourly revalidation.
+- A self service binding (`WORKER_SELF_REFERENCE`) for OpenNext revalidation.
+- No D1/DO tag cache: current application code contains no
+  `revalidateTag` or `revalidatePath` calls.
+
+The staging configuration declares the R2 bucket name
+`silentra-for-barbers-staging-next-cache` but does not create it or provision
+any Cloudflare resource. Local Wrangler preview uses the local R2/DO emulators.
+Before a remote staging deployment, the bucket must be created in the Cloudflare
+account and the Worker bindings/migration reviewed. Do not point the staging
+Worker at a production cache bucket.
+
 ## Image-processing compatibility contract
 
 The current app uses Sharp in three server routes. Any Workers-compatible
@@ -148,7 +169,8 @@ cost profile.
 ## Compatibility gates
 
 1. Keep the exact adapter/Wrangler pins and lockfile frozen in CI.
-2. Build the application with the existing production build command.
+2. Provision and verify the dedicated staging R2 cache bucket before remote staging; keep it separate from production.
+3. Build the application with the existing production build command.
 3. Build the OpenNext Worker and run it locally with Wrangler.
 4. Extend the successful basic Proxy smoke test to Supabase session refresh,
    cookies, redirects, MFA, dashboard/API authorization, and maintenance mode.
