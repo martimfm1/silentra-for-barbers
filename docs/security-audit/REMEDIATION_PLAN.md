@@ -361,3 +361,13 @@ Aguardar conclusão de CI #8589, especialmente lint, build, QA, API/security, re
 2. **F-013:** suspender proposta SECURITY DEFINER. Confirmar caller paths de INSERT/UPDATE em barbershops, contexto de role/RLS/MFA, existência de shops row e eventuais FK/trigger adjacentes; procurar evidência runtime correlacionada. Só propor migration se existir falha reproduzível e privilégio mínimo demonstrado. A autorização anterior para migration continua recusada.
 3. **F-010/F-009/F-002/F-003:** manter limites de autorização descritos; nenhuma alteração de ruleset, secrets, grants ou migration history.
 4. Manter release não pronto até CI/E2E/smoke e findings críticos verificados.
+
+
+## Follow-up — correção do contrato QA — 2026-12-30 22:xx UTC
+
+- A CI #8590 do PR draft #796 terminou com **failure** no job Essential CI, step API and security checks. O build de produção e os contratos de design/acessibilidade executaram; a falha concreta ocorreu em qa:public-booking-maintenance.
+- Causa: a assertion QA usava uma regex global que atravessava o catch e encontrava o JSX corretamente renderizado depois do bloco. Portanto, era um falso positivo do teste; não demonstrava JSX dentro do try/catch.
+- Correção aplicada em scripts/qa/public-booking-maintenance.mjs: o teste agora extrai apenas o corpo do bloco try até ao respetivo catch e verifica que esse corpo não contém JSX. Commit: 4cd04485e56655821fcbbf5a4ff7366dfe26bd1e.
+- PR #796 continua draft/open, head atualizado para esse commit, base main 1dd21d2156324abe3c56f3fadcc508acdecfb765; main não avançou na consulta. O commit novo ainda não tinha workflows/status checks associados no instante da recolha.
+- F-007 permanece EM CORREÇÃO até CI completa, E2E relevante, revisão do diff e validação runtime independente. Vercel status check success anterior não é prova de publicação em produção.
+- Nenhuma migration, DDL, SQL de escrita, alteração de grants/policies, secret, ruleset, merge ou deploy foi executado. F-013 e F-010 mantêm os bloqueios de autorização já documentados.
