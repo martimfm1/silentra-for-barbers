@@ -657,4 +657,17 @@ assert.ok(
   'MFA E2E must verify that the customer session-revocation endpoint removes all linked portal sessions.',
 );
 
+assert.ok(
+  workflow.includes('Verify database-backed sitemap ISR uses persistent Worker cache'),
+  'Worker E2E must exercise database-backed sitemap ISR.',
+);
+assert.ok(
+  workflow.includes('s-maxage=3600'),
+  'Worker E2E must verify the one-hour ISR cache window.',
+);
+assert.ok(
+  workflow.includes('cmp -s /tmp/silentra-e2e-sitemap-first.xml /tmp/silentra-e2e-sitemap-second.xml'),
+  'Worker E2E must verify stable cached sitemap output.',
+);
+
 console.log('Isolated authenticated E2E safety contracts passed.');
