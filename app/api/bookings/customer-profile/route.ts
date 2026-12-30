@@ -406,7 +406,7 @@ async function POST__unobserved(request: Request) {
 
       if (normalizedPhone.replace(/\D/g, '').length < 7) {
         return NextResponse.json(
-          { success: false, error: 'Indica um email ou telemóvel válido.' },
+          { success: false, error: 'Indica um número de telemóvel válido.' },
           { status: 400 },
         );
       }
