@@ -499,3 +499,39 @@ A análise read-only adicional elevou a preocupação sobre os grants live:
 - `storage.objects` e `storage.buckets` têm RLS ativa. A única policy devolvida em `storage` é SELECT público limitado a buckets `avatar` e `banner`; não há policy client-side para buckets privados nem para escrita direta.
 - Rotas analisadas: CRM reference photos usa `requireModuleContext`, valida cliente no barbershop atual, consentimento ativo, grava em path derivado de `barbershopId/clientId`, e emite signed URLs de 300s; customer portal filtra por `auth_user_id` e emite URLs de 300s; media upload valida tenant/profissional e deriva o path a partir do `barbershopId`, usando admin client no servidor.
 - A amostra não demonstra cross-tenant exposure nos três fluxos analisados. A auditoria Storage permanece PARCIAL: falta inventário de todos os endpoints, buckets, signed URL lifecycle, objetos órfãos e validação runtime negativa entre tenants. Não alterar policies/grants.
+
+ 
+## Estado atual adicional — recolha read-only de 2026-12-30
+
+### Código e baseline
+- `main` HEAD: `2743698353c07042589977b78dcdbd9c51ec0f6d`.
+- Supabase produção: PostgreSQL 17.12.0.002, projeto ACTIVE_HEALTHY na região eu-west-1.
+- Ledger live: 451 migrations; árvore de `main`: 442 ficheiros SQL.
+
+### F-002 — pg_net: reclassificação
+- `pg_net` v0.20.4 está registado em `extensions`; os objetos membros continuam no schema `net`, owner `supabase_admin`.
+- `net` tem USAGE por PUBLIC, anon, authenticated, service_role e roles internos. As funções têm ACL NULL/default, com EXECUTE efetivo por PUBLIC. As tabelas `http_request_queue` e `_http_response` têm ACL explícita PUBLIC com todos os privilégios; RLS está desativada. Estes grants são confirmados no catálogo, mas não são prova de que a API pública os exponha.
+- Event trigger ativo `issue_pg_net_access` chama `extensions.grant_pg_net_access()` em CREATE EXTENSION e concede USAGE de `net` a anon/authenticated e roles internas. O script oficial da extensão também aplica grants PUBLIC às tabelas; a documentação Supabase explica que estes grants são geridos pela plataforma e que REVOKE como postgres não tem efeito, porque os objetos pertencem a supabase_admin.
+- `anon` e `authenticated` são NOLOGIN; `pg_net.username=postgres`. Os cinco cron jobs identificados usam postgres. O `supabase/config.toml` versionado expõe apenas `public` e `graphql_public`; a configuração efetiva PostgREST/Data API de produção não foi obtida via ferramentas disponíveis.
+- Documentação consultada: https://supabase.com/docs/guides/database/extensions/pg_net e https://supabase.com/kb/troubleshooting/revoking-access-to-pg_net-objects-has-no-effect-0bbc16.
+- Conclusão corrigida: não há exposição remota demonstrada; o desenho documentado é seguro desde que `net` permaneça não exposto e os logins SQL continuem confiáveis. Não executar REVOKE/GRANT, nem tentar contrariar ACLs geridos por supabase_admin. F-002 permanece em investigação apenas para confirmar a configuração efetiva de exposição.
+  
+### F-014 — RPC de configuração do Horário Especial
+- A função `public.set_special_hour_requests_enabled(uuid,boolean)` está no schema public, owner postgres, SECURITY DEFINER, search_path=public; authenticated tem EXECUTE e anon não.
+- O corpo verifica autenticação, pertença do user à barbearia e role owner/admin; não verifica o nível MFA via `private.current_session_meets_mfa_assurance()`.
+- `public.barbershops` tem policy restritiva `mfa_assurance_required` para UPDATE/ALL. O helper verifica AAL2 quando existem fatores verificados; postgres tem BYPASSRLS. A função SECURITY DEFINER contorna a policy e não replica explicitamente o controlo MFA.
+- Security Advisor Supabase em 2026-12-30 reportou um WARN `authenticated_security_definer_function_executable` nesta função. O teste pgTAP existente valida permissões e restantes contratos de Special Hours, mas não testa AAL1/AAL2 para esta configuração.
+- Classificação provisória: F-014 ABERTO, severidade Média; testar AAL1 com fator verificado (deve falhar) e AAL2 (deve passar), sem alterar produção.
+
+### F-003 — reconciliação de migrations
+- 442 ficheiros em main / 451 entradas live.
+- 274 correspondências exatas de versão; 167 correspondências de nome com versão diferente; 11 registos sem ficheiro com o mesmo nome. Existe uma situação inversa com nome histórico/versão divergente.
+- Não interpretar os 9 registos de diferença como migrations perdidas; há vários casos de timestamps alterados e nomes legados. Reconciliar statement SQL, conteúdo atual, git history e idempotency/proveniência antes de qualquer repair.
+
+### F-010 — GitHub ruleset
+- Ruleset ativo ID 17378179, target branch default, contém somente `deletion` e `non_fast_forward`. Não exige pull request, aprovação ou checks.
+- Endpoint de branch protection clássica devolveu 403; esse aspeto permanece não verificado. Não modificar ruleset sem autorização.
+
+### PR #796 / F-007
+- PR continua draft/open, head `4cd04485e56655821fcbbf5a4ff7366dfe26bd1e`, base antiga `1dd21d2156324abe3c56f3fadcc508acdecfb765`; main atual `2743698353c07042589977b78dcdbd9c51ec0f6d`.
+- Essential CI #8594, CodeQL e Dependency Review passaram. Supabase Preview foi skipped; não há E2E autenticado associado ao SHA. F-007 não está fechado.
