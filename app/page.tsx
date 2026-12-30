@@ -95,11 +95,18 @@ export default async function LandingPage() {
   const maintenanceBypass =
     requestHeaders.get('x-silentra-maintenance-bypass') === 'true';
   if (!maintenanceBypass) {
-    const maintenance = await getPlatformMaintenanceState();
-    if (maintenance.active) {
-      return (
-        <PlatformMaintenancePage notice={maintenance.notice} locale={locale} />
-      );
+    try {
+      const maintenance = await getPlatformMaintenanceState();
+      if (maintenance.active) {
+        return (
+          <PlatformMaintenancePage notice={maintenance.notice} locale={locale} />
+        );
+      }
+    } catch {
+      // A maintenance-control-plane outage must not turn the public homepage
+      // into a 500. The proxy uses the same fail-open policy; never infer that
+      // maintenance is active when its state cannot be verified.
+      console.warn('[PLATFORM_MAINTENANCE_HOMEPAGE_UNAVAILABLE]');
     }
   }
 
