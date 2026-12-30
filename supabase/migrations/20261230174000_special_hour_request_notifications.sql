@@ -14,6 +14,8 @@ alter table public.dashboard_notifications
     'payment.voided',
     'payment.updated',
     'subscription.updated',
+    'billing.alert',
+    'platform.announcement',
     'special_hour.requested',
     'special_hour.updated'
   ));
@@ -30,6 +32,11 @@ set search_path = ''
 as $function$
   select case
     when (select auth.uid()) is null or p_barbershop_id is null then false
+    when p_type = 'platform.announcement' then true
+    when p_type = 'billing.alert' then
+      private.user_has_barbershop_permission(
+        (select auth.uid()), p_barbershop_id, array['billing']::text[]
+      )
     when p_type like 'appointment.%' or p_type like 'special_hour.%' then
       private.user_has_barbershop_permission(
         (select auth.uid()),
