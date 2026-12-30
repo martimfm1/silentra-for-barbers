@@ -1,0 +1,119 @@
+name: Cloudflare Workers compatibility
+
+on:
+  push:
+    branches:
+      - migration/cloudflare-workers
+    paths:
+      - app/**
+      - components/**
+      - lib/**
+      - services/**
+      - proxy.ts
+      - next.config.ts
+      - open-next.config.ts
+      - package.json
+      - pnpm-lock.yaml
+      - scripts/qa/cloudflare-migration.mjs
+      - tsconfig.json
+      - wrangler.jsonc
+      - .github/workflows/cloudflare-validation.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_PUBLIC_SUPABASE_URL: https://ci.invalid.supabase.co
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-anon-key-placeholder
+
+jobs:
+  preview:
+    name: OpenNext build and Workers runtime smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@5eea8caf49c844361c1e9ddc1324e179c54b58e9
+        with:
+          version: 12.29.0
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@ebcb37d84df9ac7f6d8499870d7b519060d3c7f1
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate isolated staging configuration
+        run: pnpm qa:cloudflare-migration
+
+      - name: Confirm pinned toolchain
+        run: pnpm cf:versions
+
+      - name: Build and start the local Workers preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          pnpm cf:preview > /tmp/cloudflare-preview.log 2>&1 &
+          PREVIEW_PID=$!
+          cleanup() {
+            kill "$PREVIEW_PID" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          HEALTH_READY=0
+          for attempt in $(seq 1 90); do
+            if curl --silent --show-error --fail \
+              http://127.0.0.1:8787/api/health \
+              --output /tmp/cloudflare-health.json; then
+              HEALTH_READY=1
+              break
+            fi
+
+            if ! kill -0 "$PREVIEW_PID" 2>/dev/null; then
+              cat /tmp/cloudflare-preview.log
+              exit 1
+            fi
+
+            sleep 2
+          done
+
+          if [ "$HEALTH_READY" -ne 1 ]; then
+            cat /tmp/cloudflare-preview.log
+            echo "Workers preview did not become healthy."
+            exit 1
+          fi
+
+          node -e "
+            const fs = require('node:fs');
+            const assert = require('node:assert/strict');
+            const health = JSON.parse(fs.readFileSync('/tmp/cloudflare-health.json', 'utf8'));
+            assert.equal(health.status, 'healthy');
+            assert.equal(health.service, 'silentra-for-barbers');
+          "
+
+          curl --silent --show-error --fail \
+            --dump-header /tmp/cloudflare-home.headers \
+            --output /tmp/cloudflare-home.html \
+            http://127.0.0.1:8787/
+
+          if ! grep -Eiq '^content-security-policy:.*nonce-' /tmp/cloudflare-home.headers; then
+            cat /tmp/cloudflare-preview.log
+            cat /tmp/cloudflare-home.headers
+            echo "The Next.js proxy did not emit the nonce-based CSP header."
+            exit 1
+          fi
+
+          echo "OpenNext Workers preview passed health and nonce-CSP smoke checks."
