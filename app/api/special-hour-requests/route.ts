@@ -7,7 +7,6 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { isSafePublicBookingDate, isValidTime, normalizeText, UUID_PATTERN } from '@/lib/validation';
 import { toZonedDateTimeUtc } from '@/lib/bookings/time-zone';
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const EMAIL_PATTERN = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
 
 async function POST__unobserved(request: Request) {
   try {
