@@ -20,7 +20,10 @@ function maskCustomerEmail(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   const email = value.trim().toLowerCase();
   if (!EMAIL_PATTERN.test(email)) return null;
-  const [localPart, domainPart] = email.split('@');
+  const separatorIndex = email.lastIndexOf('@');
+  if (separatorIndex < 1) return null;
+  const localPart = email.slice(0, separatorIndex);
+  const domainPart = email.slice(separatorIndex + 1);
   const domainLabels = domainPart.split('.');
   const domainName = domainLabels[0] ?? '';
   const domainSuffix = domainLabels.slice(1).join('.');
