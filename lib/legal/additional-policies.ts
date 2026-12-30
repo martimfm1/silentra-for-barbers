@@ -282,6 +282,7 @@ export const billingPolicy: LocalizedPolicy = {
 };
 
 export const dataProcessingAddendum: LocalizedPolicy = {
+
   pt: {
     lastUpdated: PT_DATE,
     intro:
