@@ -68,14 +68,14 @@ assert.deepEqual(wrangler.triggers?.crons, [
   '10 1 * * *',
   '15 8 * * *',
 ]);
-assert.match(workerSource, /import \{ default as handler \} from '\.\/\.open-next\/worker\.js'/);
-assert.match(
-  workerSource,
-  /export \\{ DOQueueHandler \\} from '\\.\\/\\.build\\/durable-objects\\/queue\\.js'/,
+assert.match(workerSource, /import \\{ default as handler \\} from '\\.\\/\\.open-next\\/worker\\.js'/);
+assert.ok(
+  workerSource.includes("export { DOQueueHandler } from './.build/durable-objects/queue.js'"),
+  'The configured Durable Object class must be exported from OpenNext’s generated queue module.',
 );
-assert.match(
-  workerSource,
-  /export \\{ DOShardedTagCache \\} from '\\.\\/\\.build\\/durable-objects\\/sharded-tag-cache\\.js'/,
+assert.ok(
+  workerSource.includes("export { DOShardedTagCache } from './.build/durable-objects/sharded-tag-cache.js'"),
+  'Keep the OpenNext sharded tag cache class available when enabled later.',
 );
 assert.match(workerSource, /async scheduled\(/);
 assert.match(workerSource, /CF_LOCAL_TESTS === 'true'/);
