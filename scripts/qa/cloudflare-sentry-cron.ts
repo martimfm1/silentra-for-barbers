@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   createCronMonitorSchedule,
+  resolveCronMonitorSlug,
   runWithCronMonitor,
   type CronMonitorClient,
 } from '../../lib/observability/cron-monitor';
@@ -22,6 +23,28 @@ async function main() {
       return true;
     },
   };
+
+  assert.equal(
+    resolveCronMonitorSlug(
+      'silentra-for-barbers-publish-changelog',
+      'production',
+    ),
+    'silentra-for-barbers-publish-changelog',
+  );
+  assert.equal(
+    resolveCronMonitorSlug(
+      'silentra-for-barbers-publish-changelog',
+      'staging',
+    ),
+    'silentra-for-barbers-staging-publish-changelog',
+  );
+  assert.equal(
+    resolveCronMonitorSlug(
+      'silentra-for-barbers-import-changelog',
+      ' Preview / 124 ',
+    ),
+    'silentra-for-barbers-preview-124-import-changelog',
+  );
 
   assert.deepEqual(createCronMonitorSchedule('0 0 * * *'), {
     schedule: { type: 'crontab', value: '0 0 * * *' },
