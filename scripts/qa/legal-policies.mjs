@@ -56,7 +56,7 @@ for (const source of [privacy, cookies, extraPolicies, acceptableUse]) {
     'Every policy must include English copy.',
   );
 }
-assert.match(privacy, /pedidos de direitos|data-subject requests/i);
+assert.match(privacy, /pedidos de exercício de direitos|data-subject requests/i);
 assert.match(privacy, /um mês|one-month period/i);
 assert.match(privacy, /CNPD/);
 assert.match(
@@ -107,7 +107,7 @@ assert.match(loginPage, /href="\/privacy"/);
 assert.match(loginPage, /acceptedTerms/);
 assert.match(footer, /href: '\/help'/);
 assert.match(footer, /href: '\/security'/);
-assert.match(footer, /href="\/legal"/);
+assert.match(footer, /href: '\/legal'/);
 assert.match(sitemap, /\/booking-terms/);
 assert.match(sitemap, /\/billing-policy/);
 assert.match(sitemap, /\/acceptable-use/);
