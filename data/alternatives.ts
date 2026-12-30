@@ -134,7 +134,7 @@ export const alternatives: CompetitorComparison[] = [
     painPoints: [
       { title: 'Preço por equipa', competitor: 'A página em português apresenta valores em USD: 19,95 USD/mês no plano Independente e 14,95 USD por membro reservável/mês no Equipa.', silentra: 'Os planos Free e Pro têm limites explícitos por número de profissionais e são apresentados em euros no mercado português.' },
       { title: 'Marketplace', competitor: 'A tabela de preços apresenta uma taxa de aquisição de novo cliente em alguns mercados. A própria ajuda da Fresha indica que essa taxa não se aplica atualmente a empresas em Portugal.', silentra: 'A Silentra não tem marketplace nem taxa de aquisição. O link de marcação pertence à presença digital da barbearia.' },
-      { title: 'Funcionalidades extra', competitor: 'Algumas ferramentas, como fidelização e outras extensões, podem ser complementos pagos.', silentra: 'As funcionalidades variam por plano; o que está incluído em cada nível deve ser consultado antes de escolher.' },
+      { title: 'Funcionalidades extra', competitor: 'A fidelização surge como complemento pago: US$ 14,95/mês no plano Independente ou US$ 59,95 por local/mês no Equipa. Outros add-ons também podem alterar o custo total.', silentra: 'As funcionalidades variam por plano; o que está incluído em cada nível deve ser consultado antes de escolher.' },
       { title: 'Pagamentos', competitor: 'A Fresha inclui ferramentas de pagamento, mas as taxas e a disponibilidade dependem do país e do método utilizado.', silentra: 'A Silentra não exige que uses um processador de pagamentos específico para aceitar uma marcação.' },
     ],
     comparisonRows: [
@@ -145,7 +145,7 @@ export const alternatives: CompetitorComparison[] = [
       { feature: 'Agenda, CRM e gestão de equipa', silentra: true, competitor: true },
       { feature: 'POS e inventário', silentra: 'Enterprise', competitor: true },
       { feature: 'Lembretes automáticos', silentra: 'Email no Pro e Enterprise; SMS desativado', competitor: 'Email, app e opções de SMS/WhatsApp conforme país e plano' },
-      { feature: 'Fidelização', silentra: 'Pro e Enterprise', competitor: 'Complemento pago, segundo a tabela de preços' },
+      { feature: 'Fidelização', silentra: 'Pro e Enterprise', competitor: 'Add-on: US$ 14,95/mês (Independente) ou US$ 59,95/local/mês (Equipa)' },
       { feature: 'Taxa marketplace em Portugal', silentra: 'Não aplicável; sem marketplace', competitor: 'A ajuda Fresha indica que a taxa de novo cliente não se aplica atualmente em Portugal' },
     ],
     migrationSteps: [
@@ -346,8 +346,8 @@ export const alternatives: CompetitorComparison[] = [
       description: 'Compara Silentra e AgendaPro em marcações, CRM, WhatsApp, inventário, comissões de equipa e disponibilidade de preços para Portugal.',
     },
     website: 'https://agendapro.com/en/planes',
-    pricingSummary: 'Planos publicados desde 19 USD/mês; preços em USD e região de oferta a confirmar.',
-    marketNote: 'A página pública consultada apresenta preços em dólares e não confirma uma tabela de preços portuguesa.',
+    pricingSummary: 'Preços publicados em USD: Individual desde 19; Essential 29; Premium 59; Pro 199 por mês. Não é uma oferta portuguesa confirmada.',
+    marketNote: 'A página pública apresenta preços em USD e identifica o foco em negócios da América Latina. Não confirma uma tabela ou condições comerciais específicas para Portugal.',
     lastVerified: '2026-12-30',
     sources: [
       { label: 'Planos e preços AgendaPro', url: 'https://agendapro.com/en/planes' },
