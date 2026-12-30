@@ -19,6 +19,8 @@ const requiredPages = [
   'app/acceptable-use/page.tsx',
   'app/dpa/page.tsx',
   'app/subprocessors/page.tsx',
+  'app/help/page.tsx',
+  'app/security/page.tsx',
 ];
 for (const file of requiredPages) mustExist(file);
 
@@ -37,11 +39,10 @@ const bookingPage = read('app/barbershops/[slug]/pro-booking-page.tsx');
 const loginPage = read('app/login/page.tsx');
 const footer = read('components/hero/footer-section.tsx');
 const sitemap = read('app/sitemap.ts');
-const env = read('.env.example');
 
-assert.match(terms, /TERMS_LAST_UPDATED = '1 de novembro de 2026'/);
-assert.match(terms, /lastUpdated: 'November 1, 2026'/);
-assert.match(currentTerms, /currentTermsFeatureSections/);
+assert.match(terms, /TERMS_LAST_UPDATED = '30 de dezembro de 2026'/);
+assert.match(terms, /lastUpdated: 'December 30, 2026'/);
+assert.match(currentTerms, /currentTerms = termsAndConditions/);
 assert.match(drawer, /currentTerms/);
 assert.doesNotMatch(drawer, /August 16, 2026/);
 
@@ -64,7 +65,7 @@ assert.match(
 );
 assert.match(
   privacy,
-  /Não existe um único prazo de eliminação|There is no single deletion period/i,
+  /prazo único de conservação não é aplicado|A single retention period is not used/i,
 );
 
 assert.match(extraPolicies, /bookingPolicy/);
@@ -82,14 +83,18 @@ assert.match(extraPolicies, /Mapbox/);
 assert.match(extraPolicies, /CARTO/);
 assert.match(privacy, /Mapbox/);
 assert.match(privacy, /CARTO/);
+assert.match(privacy, /PostHog/);
+assert.match(privacy, /Sentry/);
+assert.match(privacy, /PostHog pode recolher interações|PostHog may collect interactions/i);
+assert.match(terms, /modo predefinido|default mode/i);
+assert.match(terms, /MB WAY/);
 assert.match(acceptableUse, /scraping abusivo|abusive scraping/i);
 
-assert.match(consent, /COOKIE_CONSENT_VERSION = 2/);
+assert.match(consent, /COOKIE_CONSENT_VERSION = 3/);
 assert.match(documentPage, /window\.print\(\)/);
 assert.match(documentPage, /type="search"/);
-assert.match(documentPage, /NEXT_PUBLIC_LEGAL_ENTITY_NAME/);
-assert.match(documentPage, /NEXT_PUBLIC_LEGAL_ENTITY_ADDRESS/);
-assert.match(documentPage, /NEXT_PUBLIC_LEGAL_ENTITY_TAX_ID/);
+assert.doesNotMatch(documentPage, /NEXT_PUBLIC_LEGAL_ENTITY_/);
+assert.doesNotMatch(documentPage, /entityMissing|entityTaxId|entityAddress/);
 assert.match(documentPage, /supportValue/);
 assert.doesNotMatch(documentPage, /silentra\.contact@gmail\.com/);
 assert.match(legalCentre, /\/booking-terms/);
@@ -100,21 +105,18 @@ assert.match(legalCentre, /\/subprocessors/);
 assert.match(bookingPage, /href="\/booking-terms"/);
 assert.match(loginPage, /href="\/privacy"/);
 assert.match(loginPage, /acceptedTerms/);
+assert.match(footer, /href: '\/help'/);
+assert.match(footer, /href: '\/security'/);
 assert.match(footer, /href="\/legal"/);
 assert.match(sitemap, /\/booking-terms/);
 assert.match(sitemap, /\/billing-policy/);
 assert.match(sitemap, /\/acceptable-use/);
 assert.match(sitemap, /\/dpa/);
 assert.match(sitemap, /\/subprocessors/);
-for (const variable of [
-  'NEXT_PUBLIC_LEGAL_ENTITY_NAME',
-  'NEXT_PUBLIC_LEGAL_ENTITY_ADDRESS',
-  'NEXT_PUBLIC_LEGAL_ENTITY_TAX_ID',
-  'NEXT_PUBLIC_LEGAL_ENTITY_REGISTRATION',
-  'NEXT_PUBLIC_LEGAL_ENTITY_PHONE',
-]) {
-  assert.match(env, new RegExp(variable));
-}
+assert.match(read('app/help/page.tsx'), /\/booking-terms/);
+assert.match(read('app/help/page.tsx'), /\/billing-policy/);
+assert.match(read('app/security/page.tsx'), /Row Level Security/);
+assert.match(read('app/security/page.tsx'), /support@silentra\.me/);
 
 const publicLegalSources = [
   terms,
@@ -127,6 +129,8 @@ const publicLegalSources = [
   read('app/terms/page.tsx'),
   read('app/privacy/page.tsx'),
   read('app/cookies/page.tsx'),
+  read('app/help/page.tsx'),
+  read('app/security/page.tsx'),
 ];
 for (const source of publicLegalSources) {
   assert.doesNotMatch(source, /silentra\.contact@gmail\.com/);
