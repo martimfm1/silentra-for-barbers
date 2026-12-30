@@ -328,3 +328,4 @@ No destructive or permission-changing database operation is part of this iterati
 8. Manter auditoria aberta enquanto existirem findings ABERTO/EM INVESTIGAÇÃO/BLOQUEADO/NÃO VERIFICADO ou validação pós-deploy pendente.
 
 Sem alterações de produção, código, permissões ou secrets nesta iteração.
+undefined
