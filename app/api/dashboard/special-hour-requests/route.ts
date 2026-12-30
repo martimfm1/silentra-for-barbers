@@ -74,7 +74,7 @@ async function PATCH__unobserved(request: Request) {
     if (decision === 'accepted') {
       const { data: candidate, error: candidateError } = await (access.tenant.admin as any)
         .from('special_hour_requests')
-        .select('requested_at,professional_id,services(duration,buffer_minutes)')
+        .select('requested_at,professional_id,services(duration,buffer_minutes),professionals(buffer_minutes)')
         .eq('id',id).eq('barbershop_id',access.tenant.barbershopId)
         .eq('status','pending').gt('expires_at',now).maybeSingle();
       if (candidateError) throw candidateError;
@@ -82,7 +82,7 @@ async function PATCH__unobserved(request: Request) {
         return NextResponse.json({success:false,error:'Este pedido já expirou ou foi respondido.'},{status:409});
       const service = Array.isArray(candidate.services)?candidate.services[0]:candidate.services;
       const duration = Math.min(Math.max(Number(service?.duration??30),1),1440);
-      const buffer = Math.min(Math.max(Number(service?.buffer_minutes??0),0),120);
+      const professional = Array.isArray(candidate.professionals)?candidate.professionals[0]:candidate.professionals;\n      const buffer = Math.min(Math.max(Number(professional?.buffer_minutes??service?.buffer_minutes??0),0),120);
       const start = new Date(candidate.requested_at).getTime();
       const end = start + (duration+buffer)*60_000;
       const from = new Date(start-28*60*60_000).toISOString();
