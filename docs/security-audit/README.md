@@ -223,3 +223,10 @@ The audit remains open; findings requiring database writes, permissions, secrets
 - Foi iniciada manualmente uma deployment Vercel target production para o SHA da main: `dpl_GHVVEQyphG8qTLQEzyH9wgGxNqgg`, URL `silentra-for-barbers-cn3of36t3-silentra-for-barbers.vercel.app`. Estado observado: BUILDING. Não atribuir ainda o alias `barbers.silentra.me` nem declarar live até READY e smoke test.
 - Os quatro PRs #758/#762/#764/#765 estão merged. PR #748 e #759 permanecem draft e bloqueados pelos motivos anteriormente descritos.
 - Nenhuma migration, DDL, DML, RLS/policy/grant, secret ou dado da DB live foi alterado. Findings F-013, F-002 e F-003 continuam dependentes de autorização específica; F-006 aguarda confirmação runtime após publicação.
+
+
+## Execução — 2026-12-30 10:49 UTC
+
+A baseline foi lida antes da recolha. Main confirmado em `d9bd0319129515bb2b909bc1881f30f3fb9a044e`; CI push #8488 e os dois checks de commit (Vercel Deployments e Vercel deployment) estão success. Deployment production `dpl_BKSa41vX6zAdRzkGUCiytfdGsfjb` está READY, contém exatamente esse SHA e tem o alias `barbers.silentra.me`. A tentativa de smoke HTTP/DNS nesta execução falhou por indisponibilidade de resolução DNS no ambiente de auditoria; não se inferiu indisponibilidade do serviço. F-012 passa a RESOLVIDO — A VALIDAR até smoke independente.
+
+Supabase live continua ACTIVE_HEALTHY, PostgreSQL 17.12. Read-only catalog: 175 tabelas public, todas com RLS, zero sem RLS; migration history 442 linhas, versão máxima `20261229003000`; `sync_barbershop_details_to_shops()` continua SECURITY INVOKER e trigger presente; anon mantém USAGE no schema net e EXECUTE em três funções HTTP consultadas. Advisor: 105 RLS/no-policy, 228 FKs sem índice e 217 índices sem utilização (INFO). F-013 permanece confirmado. Ruleset ativo de main foi lido integralmente: apenas deletion e non_fast_forward, sem required reviews/status checks; branch protection API reporta enforcement off. F-010 passa a ABERTO/Média/confirmado. Sem writes, alterações de código, migrations, secrets, permissões, merge ou deploy nesta execução. Auditoria incompleta.
