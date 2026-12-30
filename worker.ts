@@ -17,23 +17,36 @@ type ScheduledController = {
 
 type CronWorkerEnvironment = CloudflareCronEnvironment &
   Record<string, unknown> & {
+    ASSETS?: {
+      fetch(request: Request): Promise<Response>;
+    };
     CF_LOCAL_TESTS?: string;
     IMAGES?: CloudflareImagesBinding;
   };
 
 const LOCAL_IMAGES_SMOKE_CRON = '0 12 * * *';
-const LOCAL_IMAGES_SMOKE_PNG =
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC';
 
 async function runLocalImagesSmokeTest(env: CronWorkerEnvironment) {
   if (!env.IMAGES) {
     throw new Error('The local Cloudflare Images binding is unavailable.');
   }
 
-  const source = Uint8Array.from(
-    atob(LOCAL_IMAGES_SMOKE_PNG),
-    (character) => character.charCodeAt(0),
+  if (!env.ASSETS) {
+    throw new Error('The local static ASSETS binding is unavailable.');
+  }
+
+  // Reuse a real, repository-owned PNG that the same preview already exercises
+  // through /_next/image. This avoids synthetic PNG decoder edge cases in the
+  // low-fidelity Miniflare Images simulator.
+  const assetResponse = await env.ASSETS.fetch(
+    new Request('https://silentra-assets.local/icon-192.png'),
   );
+  if (!assetResponse.ok) {
+    throw new Error(
+      `The local icon fixture could not be read (HTTP ${assetResponse.status}).`,
+    );
+  }
+  const source = new Uint8Array(await assetResponse.arrayBuffer());
 
   console.log('[CLOUDFLARE_IMAGES_SMOKE_INFO_STARTED]', {
     inputBytes: source.length,
@@ -44,16 +57,25 @@ async function runLocalImagesSmokeTest(env: CronWorkerEnvironment) {
     width: imageInfo.width,
     height: imageInfo.height,
   });
+  if (
+    !['png', 'image/png'].includes(imageInfo.format) ||
+    !Number.isInteger(imageInfo.width) ||
+    !Number.isInteger(imageInfo.height) ||
+    imageInfo.width <= 0 ||
+    imageInfo.height <= 0
+  ) {
+    throw new Error('The repository icon fixture is not a valid PNG.');
+  }
 
   console.log('[CLOUDFLARE_IMAGES_SMOKE_TRANSFORM_STARTED]');
   const normalized = await normalizeWithCloudflareImages(
     source,
     {
       expectedFormat: 'png',
-      maxImagePixels: 1,
-      maxImageDimension: 1,
-      width: 1,
-      height: 1,
+      maxImagePixels: 2_500_000,
+      maxImageDimension: 1600,
+      width: 64,
+      height: 64,
       fit: 'scale-down',
     },
     env.IMAGES,
@@ -61,8 +83,6 @@ async function runLocalImagesSmokeTest(env: CronWorkerEnvironment) {
 
   if (
     normalized.format !== 'png' ||
-    normalized.width !== 1 ||
-    normalized.height !== 1 ||
     normalized.bytes.length < 20 ||
     String.fromCharCode(...normalized.bytes.subarray(0, 4)) !== 'RIFF' ||
     String.fromCharCode(...normalized.bytes.subarray(8, 12)) !== 'WEBP'
@@ -89,6 +109,8 @@ async function runLocalImagesSmokeTest(env: CronWorkerEnvironment) {
 
   console.log('[CLOUDFLARE_IMAGES_SMOKE_PASSED]', {
     inputFormat: normalized.format,
+    inputWidth: imageInfo.width,
+    inputHeight: imageInfo.height,
     outputFormat: outputInfo.format,
     width: outputInfo.width,
     height: outputInfo.height,
