@@ -220,7 +220,7 @@ assert.ok(dashboardHomePage.includes('bg-[#36E6A0]'));
 assert.doesNotMatch(dashboardTeamPage, /bg-zinc-950/);
 assert.doesNotMatch(publicCheckinPage, /bg-zinc-950|bg-white\/|bg-black\/|text-zinc-500|glassmorphism|backdrop-blur/);
 assert.doesNotMatch(emailConfirmedPage, /StarfieldBackground|glassmorphism|bg-white\b/);
-assert.ok(platformStatusPage.includes('bg-[#101010]'));
+assert.ok(platformStatusPage.includes("redirect('https://status.silentra.me')"), 'The legacy status route must redirect to the hosted Phare status page.');
 assert.doesNotMatch(publicSalesPage, /bg-gradient|radial-gradient|glassmorphism|bg-zinc-950|bg-white\/|bg-white\b|text-zinc-500/);
 assert.doesNotMatch(publicLoyaltyLandingPage, /bg-zinc-950|text-zinc-500/);
 
