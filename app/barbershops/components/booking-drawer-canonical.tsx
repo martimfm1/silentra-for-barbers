@@ -301,8 +301,6 @@ export function BookingDrawerCanonical({
   const [customerDetailsEditing, setCustomerDetailsEditing] = useState(false);
   const [marketingEmailConsent, setMarketingEmailConsent] = useState(false);
   const [customerState, setCustomerState] = useState<CustomerState>('idle');
-  const [customerLookupField, setCustomerLookupField] =
-    useState<CustomerLookupField | null>(null);
   const [customerSuggestion, setCustomerSuggestion] =
     useState<CustomerSuggestion | null>(null);
   const [customerProfileConfirming, setCustomerProfileConfirming] =
@@ -3041,7 +3039,6 @@ export function BookingDrawerCanonical({
                         value={phone}
                         onChange={(event) => {
                           setPhone(event.target.value);
-                          setCustomerLookupField('phone');
                           setCustomerSuggestion(null);
                           setCustomerState('idle');
                         }}
@@ -3329,23 +3326,6 @@ export function BookingDrawerCanonical({
                       </div>
                     )}
 
-
-                  {!waitlistOnly && (
-                    <label className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.025] p-3 text-xs leading-5 text-zinc-400">
-                      <input
-                        type="checkbox"
-                        checked={marketingEmailConsent}
-                        onChange={(event) => setMarketingEmailConsent(event.target.checked)}
-                        className="mt-0.5 size-4 shrink-0 accent-emerald-600"
-                      />
-                      <span>
-                        {locale === 'en'
-                          ? 'I agree to receive marketing emails from this barbershop. I can unsubscribe at any time.'
-                          : 'Aceito receber emails de marketing desta barbearia. Posso cancelar a qualquer momento.'}
-                      </span>
-                    </label>
-                  )}
-
                   {!waitlistOnly ? (
                     <div className="space-y-2">
                     <label htmlFor="public-booking-customer-note" className={appearance === 'agenda' ? 'text-sm font-medium text-[#292929]' : 'text-sm font-medium text-zinc-100'}>
@@ -3363,6 +3343,24 @@ export function BookingDrawerCanonical({
                     <p className="text-right text-xs text-zinc-500">{customerNote.length}/500</p>
                     </div>
                   ) : null}
+
+
+                  {!waitlistOnly && (
+                    <label className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.025] p-3 text-xs leading-5 text-zinc-400">
+                      <input
+                        type="checkbox"
+                        checked={marketingEmailConsent}
+                        onChange={(event) => setMarketingEmailConsent(event.target.checked)}
+                        className="mt-0.5 size-4 shrink-0 accent-emerald-600"
+                      />
+                      <span>
+                        {locale === 'en'
+                          ? 'I agree to receive marketing emails from this barbershop. I can unsubscribe at any time.'
+                          : 'Aceito receber emails de marketing desta barbearia. Posso cancelar a qualquer momento.'}
+                      </span>
+                    </label>
+                  )}
+
 
                   {accountAutofilled ? (
                     <p
