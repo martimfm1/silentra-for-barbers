@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
-import sharp from 'sharp';
+import {
+  ImageNormalizationError,
+  normalizeImageToWebp,
+} from '@/lib/images/normalize';
 import { withApiObservability } from '@/lib/observability/api';
 import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
@@ -129,44 +132,37 @@ async function POST__unobserved(request: Request) {
       );
     }
 
-    const input = Buffer.from(await image.arrayBuffer());
-    const metadata = await sharp(input, {
-      failOn: 'error',
-      limitInputPixels: MAX_IMAGE_PIXELS,
-    }).metadata();
-
-    if (
-      metadata.format !== 'webp' ||
-      !metadata.width ||
-      !metadata.height ||
-      metadata.width > MAX_IMAGE_DIMENSION ||
-      metadata.height > MAX_IMAGE_DIMENSION ||
-      metadata.width * metadata.height > MAX_IMAGE_PIXELS
-    ) {
-      return NextResponse.json(
-        {
-          error:
-            'O conteúdo enviado não é uma imagem WebP válida ou excede as dimensões permitidas.',
-        },
-        { status: 422 },
-      );
-    }
-
     const maxWidth =
       bucket === 'avatar' ? 400 : bucket === 'professional' ? 640 : 1400;
-    const webp = await sharp(input, {
-      failOn: 'error',
-      limitInputPixels: MAX_IMAGE_PIXELS,
-    })
-      .rotate()
-      .resize({
-        width: maxWidth,
-        height: maxWidth,
-        fit: bucket === 'professional' ? 'cover' : 'inside',
-        withoutEnlargement: true,
-      })
-      .webp({ quality: 85, effort: 4 })
-      .toBuffer();
+    let webp: Uint8Array;
+    try {
+      const normalized = await normalizeImageToWebp(
+        new Uint8Array(await image.arrayBuffer()),
+        {
+          expectedFormat: 'webp',
+          maxImagePixels: MAX_IMAGE_PIXELS,
+          maxImageDimension: MAX_IMAGE_DIMENSION,
+          width: maxWidth,
+          height: maxWidth,
+          fit: bucket === 'professional' ? 'crop' : 'scale-down',
+        },
+      );
+      webp = normalized.bytes;
+    } catch (error) {
+      if (
+        error instanceof ImageNormalizationError &&
+        (error.reason === 'format' || error.reason === 'dimensions')
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              'O conteúdo enviado não é uma imagem WebP válida ou excede as dimensões permitidas.',
+          },
+          { status: 422 },
+        );
+      }
+      throw error;
+    }
 
     if (!webp.length) {
       return NextResponse.json(
