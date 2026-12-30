@@ -68,8 +68,14 @@ assert.ok(
 );
 assert.ok(
   checkoutSuccessPage.includes("subscriptionBody.checkoutStatus === 'expired'") &&
-    checkoutSuccessPage.includes("redirectToCheckoutError('confirmation_pending')"),
-  'The success page must route expired and unconfirmed sessions to explicit error states.',
+    checkoutSuccessPage.includes("redirectToCheckoutError('confirmation_pending')") &&
+    checkoutSuccessPage.includes("params.get('legacy') === 'plan-change'") &&
+    checkoutSuccessPage.includes('SILENTRA'),
+  'The success page must require a verified session (or an explicitly finalized legacy plan change), route pending sessions to error, and retain Silentra branding.',
+);
+assert.ok(
+  billingPage.includes('/checkout/success?legacy=plan-change'),
+  'Legacy plan-change success must use the explicitly finalized success state.',
 );
 assert.ok(
   checkoutErrorPage.includes("'payment_failed'") &&
