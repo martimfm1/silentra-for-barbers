@@ -25,7 +25,7 @@ alter table public.special_hour_requests
   add constraint special_hour_requests_appointment_fkey
   foreign key (barbershop_id, appointment_id)
   references public.appointments(barbershop_id, id)
-  on delete set null;
+  on delete set null (appointment_id);
 
 create or replace function public.confirm_special_hour_request_atomic(
   p_token_hash text
@@ -119,6 +119,16 @@ begin
       and location.parent_barbershop_id = v_request.barbershop_id
       and location.active = true
       and location.booking_enabled = true
+  ) then
+    raise exception using errcode = 'P0001', message = 'SPECIAL_HOUR_CONFIRMATION_UNAVAILABLE';
+  end if;
+
+  if v_request.location_id is not null and not exists (
+    select 1 from public.location_services assignment
+    where assignment.barbershop_id = v_request.barbershop_id
+      and assignment.location_id = v_request.location_id
+      and assignment.service_id = v_request.service_id
+      and assignment.active = true
   ) then
     raise exception using errcode = 'P0001', message = 'SPECIAL_HOUR_CONFIRMATION_UNAVAILABLE';
   end if;
