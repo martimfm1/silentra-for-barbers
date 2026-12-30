@@ -49,14 +49,6 @@ export interface CompetitorComparison {
   relatedSlugs: string[];
 }
 
-const silentraRows = {
-  directBooking: 'Página pública de reservas, acessível por link',
-  mobile: 'Experiência web responsiva e instalável como PWA',
-  reminders: 'Email automático nos planos Pro e Enterprise; SMS desativado',
-  crm: 'Gestão de clientes; CRM avançado no Pro e Enterprise',
-  fees: '0% de comissão da Silentra por marcação',
-};
-
 export const alternatives: CompetitorComparison[] = [
   {
     slug: 'booksy',
