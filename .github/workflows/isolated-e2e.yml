@@ -99,7 +99,17 @@ jobs:
             throw new Error('Unexpected local Supabase captcha setting; refusing unsafe replacement.');
           }
           const localCaptchaSection = captchaSection.replace(/^enabled = true$/m, 'enabled = false');
-          const withPorts = config.slice(0, start) + dbSection + config.slice(end);
+          const redirectBaseline = 'additional_redirect_urls = ["http://127.0.0.1:3000"]';
+          if (!config.includes(redirectBaseline)) {
+            throw new Error('Unexpected Supabase redirect baseline; refusing unsafe replacement.');
+          }
+          // The committed local config stays Node-only; add the Workers origin
+          // only inside this disposable E2E checkout.
+          const withWorkerRedirect = config.replace(
+            redirectBaseline,
+            'additional_redirect_urls = ["http://127.0.0.1:3000", "http://127.0.0.1:8787"]',
+          );
+          const withPorts = withWorkerRedirect.slice(0, start) + dbSection + withWorkerRedirect.slice(end);
           const next = withPorts.slice(0, authCaptchaStart) + localCaptchaSection + withPorts.slice(authCaptchaEnd);
           fs.writeFileSync(path, next);
           NODE
