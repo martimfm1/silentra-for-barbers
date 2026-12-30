@@ -125,9 +125,16 @@ const PLAN_COPY_EN = {
 type CheckoutFormProps = {
   plan: keyof typeof PLAN_COPY;
   allowPromotionCodes: boolean;
+  checkoutToken: string;
+  sessionId: string;
 };
 
-function CheckoutForm({ plan, allowPromotionCodes }: CheckoutFormProps) {
+function CheckoutForm({
+  plan,
+  allowPromotionCodes,
+  checkoutToken,
+  sessionId,
+}: CheckoutFormProps) {
   const router = useRouter();
   const { locale } = useLanguage();
   const english = locale === 'en';
@@ -135,7 +142,19 @@ function CheckoutForm({ plan, allowPromotionCodes }: CheckoutFormProps) {
   const [promotionCode, setPromotionCode] = useState('');
   const [promotionError, setPromotionError] = useState<string | null>(null);
   const [promotionApplied, setPromotionApplied] = useState(false);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const checkoutErrorUrl = (
+    reason: 'payment_failed' | 'confirmation_pending',
+  ) => {
+    const params = new URLSearchParams({
+      reason,
+      intent: checkoutToken,
+      session_id: sessionId,
+    });
+    return `/checkout/error?${params.toString()}`;
+  };
 
   const applyPromotion = async () => {
     setPromotionError(null);
@@ -180,26 +199,43 @@ function CheckoutForm({ plan, allowPromotionCodes }: CheckoutFormProps) {
     event.preventDefault();
     if (checkoutState.type !== 'success' || submitting) return;
     setSubmitting(true);
+    setPaymentError(null);
     setPromotionError(null);
     try {
       const result = await checkoutState.checkout.confirm({
         redirect: 'if_required',
       });
       if (result.type === 'error') {
-        setPromotionError(result.error.message);
-        setSubmitting(false);
+        const errorType =
+          'type' in result.error && typeof result.error.type === 'string'
+            ? result.error.type
+            : null;
+
+        if (errorType === 'validation_error') {
+          setPaymentError(
+            english
+              ? 'Check the required billing and payment details, then try again.'
+              : 'Confirma os dados de faturação e pagamento obrigatórios e tenta novamente.',
+          );
+          setSubmitting(false);
+          return;
+        }
+
+        router.replace(
+          checkoutErrorUrl(
+            errorType === 'card_error'
+              ? 'payment_failed'
+              : 'confirmation_pending',
+          ),
+        );
         return;
       }
-      router.push('/dashboard/billing?checkout=success');
-    } catch (error) {
-      setPromotionError(
-        error instanceof Error
-          ? error.message
-          : english
-            ? 'Could not confirm the subscription.'
-            : 'Não foi possível confirmar a subscrição.',
+
+      router.replace(
+        `/checkout/success?session_id=${encodeURIComponent(sessionId)}`,
       );
-      setSubmitting(false);
+    } catch {
+      router.replace(checkoutErrorUrl('confirmation_pending'));
     }
   };
 
@@ -417,6 +453,14 @@ function CheckoutForm({ plan, allowPromotionCodes }: CheckoutFormProps) {
           </p>
         </div>
       </div>
+      {paymentError ? (
+        <p
+          role="alert"
+          className="rounded-xl border border-red-400/20 bg-red-400/[0.05] px-4 py-3 text-sm leading-6 text-red-200"
+        >
+          {paymentError}
+        </p>
+      ) : null}
       <div className="sticky bottom-0 z-10 -mx-4 border-t border-white/8 bg-[#101010] px-4 py-3  sm:static sm:m-0 sm:border-0 sm:bg-transparent sm:p-0 sm:pt-1">
         <button
           aria-label={
@@ -469,6 +513,7 @@ export function CustomCheckout({
   const { locale } = useLanguage();
   const english = locale === 'en';
   const [clientSecret, setClientSecret] = useState<string | null>(null);
+  const [sessionId, setSessionId] = useState<string | null>(null);
   const [allowPromotionCodes, setAllowPromotionCodes] = useState(false);
   const [initializationError, setInitializationError] = useState<string | null>(
     null,
@@ -510,15 +555,22 @@ export function CustomCheckout({
           error.code = backendError.code;
           throw error;
         }
-        if (!body.clientSecret)
+        if (
+          typeof body.clientSecret !== 'string' ||
+          typeof body.sessionId !== 'string' ||
+          !body.clientSecret ||
+          !body.sessionId
+        ) {
           throw new Error(
             englishRef.current
               ? 'Stripe did not return a valid checkout session.'
               : 'O Stripe não devolveu uma sessão de checkout válida.',
           );
+        }
         if (!cancelled) {
           setAllowPromotionCodes(body.allowPromotionCodes === true);
-          setClientSecret(body.clientSecret as string);
+          setSessionId(body.sessionId);
+          setClientSecret(body.clientSecret);
         }
       } catch (error) {
         if (!cancelled) {
@@ -561,7 +613,7 @@ export function CustomCheckout({
         </button>
       </div>
     );
-  if (!clientSecret)
+  if (!clientSecret || !sessionId)
     return (
       <div className="mx-auto grid min-h-[540px] max-w-6xl place-items-center rounded-2xl border border-white/8 bg-[#191919] px-6 text-center">
         <div>
@@ -645,7 +697,12 @@ export function CustomCheckout({
           </Link>
         </aside>
         <div className="min-w-0">
-          <CheckoutForm plan={plan} allowPromotionCodes={allowPromotionCodes} />
+          <CheckoutForm
+            plan={plan}
+            allowPromotionCodes={allowPromotionCodes}
+            checkoutToken={checkoutToken}
+            sessionId={sessionId}
+          />
         </div>
       </div>
     </CheckoutElementsProvider>
