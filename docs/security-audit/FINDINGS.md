@@ -471,3 +471,18 @@ A produção reporta 442 entradas e a última versão `20261229003000`; a reconc
 - F-013: continua confirmado, sem correção live; migration SECURITY DEFINER ainda sem autorização específica.
 - F-002/F-003: continuam sem alteração live; revogações/grants e migration repair exigem aprovação específica.
 - F-009/F-010 continuam bloqueados por limitações do conector/permissões. Nenhum finding foi encerrado exclusivamente por merge.
+
+
+## Revalidação — 2026-12-30 10:49 UTC
+
+### F-010 — ABERTO / Média / confirmado
+A consulta atual ao ruleset ativo `main` (ID 17378179) confirmou que as únicas regras são `deletion` e `non_fast_forward`. A branch API indica `protection.enabled=false` e required status checks enforcement `off`. Não há regras de PR obrigatório, approvals ou required checks no ruleset observado. Impacto: pushes diretos/alterações sem review e sem CI obrigatório não estão bloqueados por estas regras. Confiança alta quanto ao ruleset observado; não foi possível provar se existem controles externos adicionais fora do ruleset. Próximo passo: autorização explícita para configurar PR obrigatório, approvals e checks mínimos; não alterar durante auditoria.
+
+### F-012 — RESOLVIDO — A VALIDAR
+Em 2026-12-30, deployment production READY `dpl_BKSa41vX6zAdRzkGUCiytfdGsfjb` corresponde exatamente ao HEAD main `d9bd0319129515bb2b909bc1881f30f3fb9a044e` e lista o alias `barbers.silentra.me`, sem aliasError. O mismatch de SHA foi eliminado. Falta smoke HTTP pós-deploy: tentativa de resolução DNS/HTTP falhou temporariamente no ambiente de auditoria. Não declarar totalmente validado até smoke independente.
+
+### F-013 — revalidação 2026-12-30
+Query read-only ao catálogo confirma `public.sync_barbershop_details_to_shops()` com `prosecdef=false` e trigger `trigger_sync_barbershop_details` presente em `public.barbershops`. A causa-raiz permanece ativa em produção; finding continua ABERTO/confirmado, Média. Migration SECURITY DEFINER com search_path vazio continua a exigir autorização específica antes de qualquer DDL live.
+
+### Snapshot de segurança Supabase
+Query read-only: PostgreSQL 17.12, 175 tabelas public com RLS e zero sem RLS; 442 migrations registadas, máximo `20261229003000`; anon USAGE em `net` e EXECUTE nas três funções HTTP consultadas. Advisors: 105 RLS/no-policy, 228 FKs sem índice, 217 índices não utilizados (todos INFO). Não inferir exposição a partir do advisor; não alterar grants/índices sem análise e autorização.
