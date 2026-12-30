@@ -665,3 +665,37 @@ Nova branch baseada diretamente no main 87128f; PR draft #799, head 5c14f6f..., 
 F-002 mantém avaliação residual sem exploração demonstrada e depende de confirmação da configuração efetiva de exposição PostgREST. Não revogar grants pg_net. F-010 permanece aberto: ruleset ativo só contém deletion/non-fast-forward; branch protection clássica não acessível (403).
 
 Sem alteração de produção, DDL/migration, grants/policies, secrets, ruleset, merge ou deploy.
+
+
+## Atualização — 2026-12-30 (revalidação F-003 / F-007 / F-002)
+
+### F-007 — homepage fail-open / PR #799
+**Estado:** EM CORREÇÃO — CI em execução; runtime não verificado.
+
+O primeiro Essential CI do PR #799 falhou em scripts/qa/database-security-contracts.mjs:550. A asserção exigia que app/dashboard/_services/barbershop.service.ts lesse diretamente de barbershops. A implementação atual lê da view tenant-scoped barbershop_dashboard_settings com seleção explícita de colunas; a asserção estava desatualizada relativamente à migration já existente 20261230233000_create_tenant_scoped_barbershop_dashboard_settings_view.sql. A QA foi corrigida no commit dd3c0aab1fde34d85b927b3ecff8b61f43b6211d para verificar acesso à view, filtro por utilizador/tenant, exigência MFA e privilégios autenticados exclusivos. Isto não afrouxa a política.
+
+Na última consulta ao novo head, Essential CI estava IN_PROGRESS no build de produção; setup, instalação e lint passaram. CodeQL, Dependency Review, Analyze JS/TS e Analyze Actions passaram; Supabase Preview foi skipped. O PR permanece draft e não merged. Não existe runtime smoke independente da homepage; F-007 não está resolvido.
+
+### F-003 — migrações e tenant policies
+**Estado:** ABERTO — equivalência do predicado tenant melhor sustentada; reconciliação histórica e teste comportamental integral pendentes.
+
+Consultas read-only em produção:
+- public.get_my_barbershop_id() live é RETURNS text, SECURITY INVOKER, search_path='', e delega em private._impl_get_my_barbershop_id().
+- A implementação privada é SECURITY DEFINER, search_path='', e seleciona public.users.barbershop_id por id=auth.uid().
+- users.id é PRIMARY KEY.
+- A cadeia rastreada atual ainda contém public.current_barbershop_id() RETURNS uuid, SECURITY DEFINER, search_path=public, que seleciona o mesmo users.barbershop_id por u.id=auth.uid(); get_my_barbershop_id() é um wrapper para esse helper na migration canónica.
+- Produção tem permissive tenant policies antigas em services e professionals, usando get_my_barbershop_id() = barbershop_id. Também tem guards RESTRICTIVE de módulo para INSERT/UPDATE/DELETE e guards RESTRICTIVE MFA. O modelo RESTRICTIVE combina com a permissive tenant policy por AND.
+- private.has_barbershop_permission é SECURITY DEFINER com search_path vazio e confirma simultaneamente utilizador autenticado, tenant e permissões adequadas. private.current_session_meets_mfa_assurance exige AAL2 quando existe fator MFA verificado.
+- Roles anon/authenticated/service_role não têm CREATE em schema public; authenticated não tem CREATE em private.
+
+A evidência apoia equivalência do tenant lookup ao nível do valor devolvido, com diferenças de wrapper/return type e configuração do helper na cadeia histórica. Não foi executado teste negativo/integrado de todos os papéis, tenants e operações numa base descartável. Não marcar resolvido e não efetuar migration repair.
+
+### F-002 — exposição efetiva de pg_net
+**Estado:** EM INVESTIGAÇÃO (risco condicional; exposição Data API não confirmada).
+
+current_setting('pgrst.db_schemas', true) e current_setting('pgrst.db_extra_search_path', true) devolveram NULL na sessão SQL usada. Isto não prova quais os schemas efetivamente expostos pelo PostgREST. A configuração versionada continua a excluir net; é necessária confirmação no Dashboard/Management API. Não fazer REVOKE/GRANT nem recriar a extensão.
+
+### F-014 — MFA no RPC Horário Especial
+Permanece ABERTO, severidade Média provisória. Não foi feita alteração DDL/migration. Mantém-se a correção candidata com verificação explícita MFA no SECURITY DEFINER, search_path vazio e testes AAL1/AAL2; a simples conversão para SECURITY INVOKER não é viável devido aos privilégios ausentes de authenticated na tabela base.
+
+Sem merge, deploy, migration, escrita SQL, alteração de ACL, secret ou ruleset.
