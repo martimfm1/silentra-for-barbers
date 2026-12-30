@@ -286,12 +286,12 @@ export const dataProcessingAddendum: LocalizedPolicy = {
   pt: {
     lastUpdated: PT_DATE,
     intro:
-      'Esta Adenda de Tratamento de Dados («DPA») aplica-se quando uma barbearia ou entidade profissional utiliza a Silentra para tratar dados pessoais de clientes ou profissionais por sua conta. A barbearia é normalmente o responsável pelo tratamento e a Silentra o subcontratante para essas operações. Esta adenda deve ser aceite pelas partes antes de o tratamento começar.',
+      'Esta Adenda de Tratamento de Dados («DPA») é um modelo contratual para situações em que o serviço trata dados pessoais de clientes ou profissionais por conta de uma barbearia. A barbearia é normalmente o responsável pelo tratamento e o operador do serviço Silentra for Barbers atua como subcontratante nessas operações. O modelo só vincula as partes quando estas estejam identificadas, as instruções e anexos aplicáveis estejam definidos e o acordo seja aceite por representantes com poderes para o fazer.',
     sections: [
       {
         title: '1. Partes, âmbito e duração',
         paragraphs: [
-          'O responsável pelo tratamento é a entidade que controla a conta e utiliza a plataforma para gerir a sua barbearia. O subcontratante é a entidade que explora e presta o serviço Silentra for Barbers, cuja identificação legal completa deve constar do contrato, checkout ou informação comercial aplicável.',
+          'O responsável pelo tratamento é a entidade que controla a conta e utiliza a plataforma para gerir a sua barbearia. O subcontratante é a pessoa singular ou coletiva que efetivamente explora e presta o serviço Silentra for Barbers, tal como identificada no acordo celebrado entre as partes.',
           'A DPA cobre o tratamento de dados pessoais que a Silentra efetua por instruções documentadas da barbearia para prestar, alojar, manter, proteger e suportar as funcionalidades contratadas. Não cobre os tratamentos em que a Silentra determine autonomamente as finalidades e meios como responsável pelo tratamento, descritos na Política de Privacidade.',
           'A duração corresponde à vigência da conta e dos serviços relevantes, incluindo o período necessário para exportação, devolução, eliminação ou conservação legal após o encerramento.',
         ],
