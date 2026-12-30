@@ -108,7 +108,7 @@ assert.equal(
 );
 assert.ok(
   drawer.includes(
-    "setName((current) => current.trim() || profile.name?.trim() || '')",
+    "setName(profile.name?.trim() || customerSuggestion.customerName || '')",
   ),
 );
 assert.match(
