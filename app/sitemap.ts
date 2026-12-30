@@ -84,6 +84,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       '/acceptable-use',
       '/dpa',
       '/subprocessors',
+      '/help',
+      '/security',
     ].map((path) => ({
       url: `${SITE_URL}${path}`,
       lastModified: now,
