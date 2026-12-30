@@ -60,6 +60,7 @@ assert.deepEqual(wrangler.triggers?.crons, [
 assert.match(workerSource, /import \{ default as handler \} from '\.\/\.open-next\/worker\.js'/);
 assert.match(workerSource, /async scheduled\(/);
 assert.match(workerSource, /CF_LOCAL_TESTS === 'true'/);
+assert.match(workerSource, /__cloudflare_local\/images-smoke/);
 assert.match(workerSource, /normalizeWithCloudflareImages\(/);
 assert.match(workerSource, /LOCAL_IMAGES_SMOKE_CRON/);
 assert.ok(
