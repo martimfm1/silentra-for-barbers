@@ -72,13 +72,14 @@ A consola Silentra Admin inclui uma verificação de prontidão Twilio na secç�
 
 1. Na conta Twilio, adicionar saldo e validar a conta/remetentes para SMS e WhatsApp. Se usares Messaging Service, adicionar pelo menos um número SMS elegível ao respetivo Sender Pool; se usares `TWILIO_SMS_FROM`, confirmar que o número pertence à mesma conta/subconta usada nas credenciais.
 2. Configurar na Vercel `TWILIO_ACCOUNT_SID` e `TWILIO_AUTH_TOKEN`.
-3. Configurar `TWILIO_WHATSAPP_FROM` e os 12 Content SIDs Utility aprovados (seis eventos × PT/EN).
-4. Configurar `TWILIO_SMS_MESSAGING_SERVICE_SID` ou `TWILIO_SMS_FROM`.
-5. Configurar `TWILIO_STATUS_CALLBACK_URL=https://barbers.silentra.me/api/webhooks/twilio/status`.
-6. Gerar e guardar `TWILIO_CREDENTIALS_ENCRYPTION_KEY` (32 bytes) para futuras ligações próprias.
-7. Aplicar a migration `20261230030000_twilio_notifications_foundation.sql` na base de dados de produção.
-8. Confirmar que o diagnóstico Twilio está pronto e fazer um envio controlado para números internos.
-9. Só depois alterar `SILENTRA_TWILIO_NOTIFICATIONS_ENABLED=true` e promover o deploy correspondente.
+3. Criar os 12 templates Utility (seis eventos × PT/EN) na WABA correcta, obter aprovação da Meta e configurar os Content SIDs. Só enviar templates no estado `Approved`; manter a mesma ordem dos placeholders `{{1}}` a `{{7}}` em PT e EN.
+4. Configurar `TWILIO_WHATSAPP_FROM`.
+5. Configurar `TWILIO_SMS_MESSAGING_SERVICE_SID` ou `TWILIO_SMS_FROM`.
+6. Configurar `TWILIO_STATUS_CALLBACK_URL=https://barbers.silentra.me/api/webhooks/twilio/status`.
+7. Gerar e guardar `TWILIO_CREDENTIALS_ENCRYPTION_KEY` (32 bytes) para futuras ligações próprias.
+8. Aplicar a migration `20261230030000_twilio_notifications_foundation.sql` na base de dados de produção.
+9. Confirmar que o diagnóstico Twilio está pronto e fazer um envio controlado para números internos.
+10. Só depois alterar `SILENTRA_TWILIO_NOTIFICATIONS_ENABLED=true` e promover o deploy correspondente.
 
 A aplicação não consegue garantir saldo, aprovação dos números, aprovação dos templates Utility ou a validade comercial da conta sem uma verificação no painel/na API do fornecedor. Estas verificações externas são obrigatórias antes do primeiro envio.
 
