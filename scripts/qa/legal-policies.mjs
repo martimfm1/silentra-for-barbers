@@ -61,11 +61,11 @@ assert.match(privacy, /um mês|one-month period/i);
 assert.match(privacy, /CNPD/);
 assert.match(
   privacy,
-  /decisões exclusivamente automatizadas|solely on automated processing/i,
+  /decisões automatizadas|solely automated decisions/i,
 );
 assert.match(
   privacy,
-  /prazo único de conservação não é aplicado|A single retention period is not used/i,
+  /prazo único para todas as categorias|A single retention period is not used/i,
 );
 
 assert.match(extraPolicies, /bookingPolicy/);
