@@ -643,3 +643,29 @@ Consultas read-only:
 - Build log incluiu warnings Sentry "No auth token provided", sem criar release nem upload de source maps. Ambiente CI não permite concluir se o deployment de produção tem a variável configurada.
 - Check runs do commit: CodeQL SUCCESS, Dependency Review SUCCESS, Essential CI SUCCESS, Analyze Actions SUCCESS, Analyze JS/TS SUCCESS, Supabase Preview SKIPPED.
 - PR #799 permanece open/draft/unmerged; base main 87128f.... Sem merge, deploy ou operação de produção.
+
+
+## Runtime e query workload — evidência 2026-12-30
+
+### Sentry
+- Organização silentra, região DE; projeto silentra-for-barbers.
+- Pesquisa level:error, período 7d: quatro issues, todas resolved; pesquisa is:unresolved level:error, 7d: zero resultados.
+- SILENTRA-FOR-BARBERS-S: IntegrationError applyPromotionCode sem allow_promotion_codes; firstSeen/lastSeen 2026-12-30 03:36:13–03:36:14 UTC; duas ocorrências; release 6571051d4b35036bc5c77b4551fca518b60d332f. Release criado 02:56:33, deploy concluído 02:59:02. Commit 9ba953c46d073032652c61da27955b9367ecdb0d às 03:42:59 alterou o componente para condicionar o campo de promoção a allowPromotionCodes. Main atual recebe a flag da resposta do endpoint Stripe e esconde o controlo quando falsa.
+- SILENTRA-FOR-BARBERS-R: insertBefore NotFoundError, path /agendadovictor, 1 ocorrência, 2026-12-28 18:19:13 UTC, resolved.
+- SILENTRA-FOR-BARBERS-G: hydration error na homepage, 6 ocorrências, última em 2026-12-24 21:24:54 UTC, resolved.
+- SILENTRA-FOR-BARBERS-Q: downtime monitor, 1 ocorrência em 2026-12-24 21:15:44 UTC, resolved.
+- O evento de checkout não tinha source maps aplicados para alguns chunks; frames ficaram minificados. Não inferir estado de production SENTRY_AUTH_TOKEN a partir da build CI.
+
+### Vercel / Supabase runtime
+- Vercel get_runtime_errors, since 24h: "No runtime errors found".
+- Vercel get_runtime_logs, environment production, since 30m, levels error/fatal: sem grupos/linhas.
+- Pedido de logs individuais para 24h foi recusado porque Hobby retém apenas uma hora; não interpretar como zero logs nessa janela alargada.
+- Supabase query_logs, janela default 24h: nenhuma linha com response.status_code LIKE '5%' nas fontes edge_logs, postgrest_logs, auth_logs e storage_logs.
+- Query event_message com "error" não devolveu linhas nas fontes postgres_logs, workflow_run_logs, auth_logs, storage_logs e postgrest_logs.
+- A janela e as fontes consultadas não equivalem a observabilidade completa da aplicação.
+
+### F-005 — pg_stat_statements / cron
+- pg_stat_statements_info.stats_reset = 2026-12-15 00:51:22.684267+00.
+- Top statements observados desde reset: process_platform_maintenance_schedule 22.966 calls, total 257.310,4 ms, mean 11,20 ms; expire_manual_mbway_prepayments 4.596 calls, total 218.830,6 ms, mean 47,61 ms; process_automatic_booking_completion 2.298 calls, total 116.309,1 ms, mean 50,61 ms; get_platform_admin_reports 59 calls, total 27.293 ms, mean 462,59 ms.
+- Cron entries: silentra-global-maintenance-scheduler * * * * *; silentra-mbway-prepayment-expiry */5 * * * *; silentra-booking-completion */10 * * * *.
+- Dados cumulativos não indicam p95 nem carga por janela, e não bastam para justificar index changes.
