@@ -100,8 +100,9 @@ function buildWebp(chunks: WebpChunk[]): Uint8Array {
  */
 export function stripWebpMetadata(input: Uint8Array): Uint8Array {
   const chunks = parseWebpChunks(input);
-  const extendedHeader = chunks[0]?.type === 'VP8X' ? chunks[0] : null;
-  if (chunks.some((chunk) => chunk.type === 'VP8X') && !extendedHeader) {
+  const extendedHeaders = chunks.filter((chunk) => chunk.type === 'VP8X');
+  const extendedHeader = extendedHeaders[0] ?? null;
+  if (extendedHeaders.length > 1 || (extendedHeader && chunks[0] !== extendedHeader)) {
     throw new Error('WebP extended header must be the first chunk.');
   }
 
