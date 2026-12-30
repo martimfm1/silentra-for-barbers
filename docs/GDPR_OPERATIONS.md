@@ -91,7 +91,7 @@ Documentação pública criada:
 
 Limitações que permanecem:
 
-- A identificação pública da entidade exploradora tem de ser configurada com a denominação legal, morada geográfica e NIF em `NEXT_PUBLIC_LEGAL_ENTITY_NAME`, `NEXT_PUBLIC_LEGAL_ENTITY_ADDRESS` e `NEXT_PUBLIC_LEGAL_ENTITY_TAX_ID`. Quando aplicável, configurar também o número de registo em `NEXT_PUBLIC_LEGAL_ENTITY_REGISTRATION` e o telefone em `NEXT_PUBLIC_LEGAL_ENTITY_PHONE`. Não inventar estes dados.
+- A informação pública deve identificar corretamente a pessoa singular ou coletiva que efetivamente explora o serviço, com os elementos exigidos pelo artigo 10.º do Decreto-Lei n.º 7/2004. Não declarar uma sociedade, registo ou dados fiscais que não existam. Enquanto essa identidade legal estiver omissa, a documentação pública não pode ser apresentada como plenamente conforme com esse requisito.
 - O DPA publicado é um modelo de trabalho; deve ser revisto, completado com a identificação das partes e aceite antes de servir como acordo contratual.
 - A lista de subprocessadores deve ser reconciliada com todos os fornecedores e etiquetas realmente ativos, contratos, localizações e mecanismos de transferência.
 - Os pedidos de exportação e eliminação continuam a ser tratados manualmente. Não anunciar uma função automática até estar implementada, testada e documentada.
