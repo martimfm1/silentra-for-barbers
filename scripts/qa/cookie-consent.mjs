@@ -87,6 +87,11 @@ assert.match(layout, /parseCookieConsent/);
 assert.match(layout, /allowMarketing \? \(/);
 assert.match(layout, /allowAnalytics && allowMarketing \? \(/);
 assert.match(layout, /enableVercelTelemetry && allowAnalytics/);
+assert.match(
+  layout,
+  /process\.env\.NODE_ENV === 'production' && process\.env\.VERCEL === '1'/,
+  'Vercel Analytics and Speed Insights must be limited to production Vercel deployments.',
+);
 assert.match(layout, /GOOGLE_TAG_MANAGER_ID/);
 assert.match(consentedAnalytics, /gtmId=\{GOOGLE_TAG_MANAGER_ID\}/);
 assert.doesNotMatch(layout, /from ['"]@next\/third-parties\/google['"]/);
