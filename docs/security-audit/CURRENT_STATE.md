@@ -535,3 +535,18 @@ A análise read-only adicional elevou a preocupação sobre os grants live:
 ### PR #796 / F-007
 - PR continua draft/open, head `4cd04485e56655821fcbbf5a4ff7366dfe26bd1e`, base antiga `1dd21d2156324abe3c56f3fadcc508acdecfb765`; main atual `2743698353c07042589977b78dcdbd9c51ec0f6d`.
 - Essential CI #8594, CodeQL e Dependency Review passaram. Supabase Preview foi skipped; não há E2E autenticado associado ao SHA. F-007 não está fechado.
+
+ 
+## Estado adicional — 2026-12-30 (main 87128f)
+
+- Main HEAD: `87128fcef4d4c8816496c3f3f7128262abf00046`. Supabase produção continua saudável (PG 17.12.0.002); queries realizadas nesta iteração foram SELECT-only.
+- Migrations: 442 ficheiros no repositório, 451 entradas live; 274 versões exatas, 167 nomes com versão divergente e 10 registos sem correspondência exata de versão/nome. Ver a reconciliação detalhada em FINDINGS/EVIDENCE. Não executar repair ou db push.
+- Ficheiros rastreados que reproduzem estado final de parte do histórico divergente:
+  - `20261228025702_reconcile_production_rpc_hardening.sql` consolida as definições SECURITY DEFINER com search_path vazio, limites de seats Enterprise e sync de profissional em convites.
+  - `20261206203000_enterprise_location_booking_foundation.sql` contém a implementação final de `create_booking_atomic` com normalização de dígitos coerente com a função live.
+  - `20261203170000_harden_storage_and_module_write_permissions.sql` cria guards RESTRICTIVE de permissões de módulo para services/professionals e outras tabelas.
+  - `20261202211956_enforce_mfa_assurance_for_authenticated_rls.sql` cria guards MFA RESTRICTIVE.
+- A diferença principal ainda aberta é o par live `20261228024214` / `20261228024239`: produção mantém policies tenant permissivas com os nomes antigos `Permitir ...`, enquanto main tem policies tenant canónicas com nomes diferentes. Os guards RESTRICTIVE atuais estão presentes e limitam as operações, mas não foi demonstrada equivalência comportamental completa entre helpers `get_my_barbershop_id()` e `current_barbershop_id()`. F-003 permanece ABERTO até comparação funcional/pgTAP de uma base descartável autorizada.
+- F-014: SECURITY DEFINER `set_special_hour_requests_enabled` continua sem chamada explícita a `private.current_session_meets_mfa_assurance()`. SECURITY INVOKER não é correção direta: authenticated não tem SELECT/UPDATE nem column UPDATE em `public.barbershops`. Correção candidata é validação explícita AAL/MFA dentro do RPC mantendo a autorização tenant/role e search_path vazio; requer migration e testes AAL1/AAL2. Nenhuma escrita executada.
+- F-007: PR draft #799 aberto; Essential CI ainda IN_PROGRESS; CodeQL, Dependency Review e análise JS/TS/Actions SUCCESS; Supabase Preview SKIPPED. Vercel main SHA 87128f READY e alias barbers.silentra.me confirmado, mas não inclui a correção do PR.
+- Auditoria e release continuam incompletos.
