@@ -39,7 +39,7 @@ export const competitors: Competitor[] = [
  priceDetails:['Independente: 19,95 USD/mês para um membro reservável.','Equipa: 14,95 USD por membro reservável/mês.','Teste gratuito de 7 dias.','Inclui 100 mensagens e 50 emails de marketing gratuitos no plano base, com quotas adicionais por membro no Team.','Marketplace: comissão única de 20% sobre novos clientes, mínimo de 6 USD; clientes recorrentes sem essa comissão.','Pagamentos online: 2,79% + 0,20 USD; presenciais: 2,29% + 0,20 USD, segundo a tabela publicada.','Fidelização é um complemento pago: 14,95 USD/mês no plano Independente ou 59,95 USD/local/mês no Equipa. Outros complementos incluem Insights, Website Inteligente e Conector de dados. Tarifas não incluem impostos locais.'],
  lastVerified:'2026-12-30',
  sources:[{label:'Preços oficiais Fresha Portugal',url:'https://www.fresha.com/pt-PT/pricing'}],
- features:{'online-booking':C,'booking-page':C,'client-management':C,waitlist:C,'email-sms-reminders':C,'marketing-campaigns':C,loyalty:P,reviews:C,'team-management':C,reports:C,inventory:C,commissions:C,'multi-location':R,pos:C,api:R}
+ features:{'online-booking':C,'booking-page':C,'client-management':C,waitlist:C,'email-sms-reminders':C,'marketing-campaigns':C,loyalty:P,reviews:C,'team-management':C,reports:C,inventory:C,commissions:N,'multi-location':R,pos:C,api:R}
 },
 {
  slug:'appbarber',name:'AppBarber',descriptor:'Software de gestão e operação desenvolvido especificamente para barbearias.',website:'https://appbarber.com.br/',researchStatus:C,
@@ -49,7 +49,7 @@ export const competitors: Competitor[] = [
  priceDetails:['Mensal: 1 profissional R$ 79,90; 2–5 R$ 109,90; 6–15 R$ 164,50; mais de 15 R$ 219,90.','Semestral: 15% de desconto; anual: 30% de desconto. Os valores totais são pagos antecipadamente ou em prestações, conforme o método disponível.','Teste gratuito de 30 dias com todas as funcionalidades.','Os escalões variam pelo número de profissionais, não pelas funcionalidades.','Disponibilidade e preço para Portugal não confirmados.'],
  lastVerified:'2026-12-30',
  sources:[{label:'Website e preços oficiais AppBarber',url:'https://appbarber.com.br/'},{label:'Planos e preços — centro de ajuda oficial',url:'https://appbarber-appbeleza.zendesk.com/hc/pt-br/articles/360001701331-Planos-e-Pre%C3%A7os-do-Sistema'}],
- features:{'online-booking':C,'booking-page':C,'client-management':C,waitlist:C,'email-sms-reminders':C,'marketing-campaigns':C,loyalty:C,reviews:C,'team-management':C,reports:C,inventory:C,commissions:C,'multi-location':R,pos:C,api:C}
+ features:{'online-booking':C,'booking-page':C,'client-management':C,waitlist:C,'email-sms-reminders':C,'marketing-campaigns':C,loyalty:C,reviews:C,'team-management':C,reports:C,inventory:C,commissions:R,'multi-location':R,pos:C,api:R}
 },
 {
  slug:'treatwell',name:'Treatwell',descriptor:'Marketplace de reservas e software para salões e barbearias.',website:'https://www.treatwell.pt/partners/',researchStatus:C,
