@@ -6,6 +6,8 @@ import './silentra-responsive.css';
 import './silentra-design-system.css';
 import { cn } from '@/lib/utils';
 import { ClientShell } from '@/components/client-shell';
+import { FooterSection } from '@/components/hero/footer-section';
+import { PublicSiteFooter } from '@/components/marketing/public-site-footer';
 import { MotionConfig } from 'motion/react';
 import { PlatformMaintenanceBanner } from '@/components/platform-maintenance-banner';
 import { ProductionLogGuard } from '@/app/production-log-guard';
@@ -150,6 +152,9 @@ export default async function RootLayout({
             reducedMotion="user"
           >
             <ClientShell>{children}</ClientShell>
+            <PublicSiteFooter>
+              <FooterSection />
+            </PublicSiteFooter>
           </MotionConfig>
         </LanguageProvider>
       </body>
