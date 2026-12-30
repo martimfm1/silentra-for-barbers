@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, ExternalLink, Search } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { SiteNavbar } from '@/components/site-navbar';
 import { competitors } from '@/lib/competitive-analysis';
 
