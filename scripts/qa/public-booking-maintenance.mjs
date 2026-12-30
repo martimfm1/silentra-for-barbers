@@ -20,7 +20,12 @@ assert.match(
   /cachedState = unavailable;\s*cachedAt = Date\.now\(\);[\s\S]*?return unavailable;/,
   'An upstream maintenance lookup failure must be cached briefly as unavailable and fail open.',
 );
-assert.match(homepage, /const maintenance = await getPlatformMaintenanceState\(\)/);
+assert.match(
+  homepage,
+  /try \{[\s\S]*?const maintenance = await getPlatformMaintenanceState\(\)[\s\S]*?catch \{[\s\S]*?PLATFORM_MAINTENANCE_HOMEPAGE_UNAVAILABLE/,
+  'The homepage must fail open when the maintenance control plane throws.',
+);
+assert.match(homepage, /if \(maintenance\.active\)/);
 assert.match(proxy, /catch \(error\)[\s\S]*?PLATFORM_MAINTENANCE_PROXY/);
 
 console.log('PASS public booking visibility and maintenance fail-open contracts');
