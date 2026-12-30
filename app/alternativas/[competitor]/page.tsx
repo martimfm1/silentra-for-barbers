@@ -165,7 +165,7 @@ export default async function CompetitorPage({ params }: Props) {
               </div>
               <div className="divide-y divide-white/10 border-y border-white/10">
                 {competitor.sources.map((source, i) => (
-                  <a key={source.url} href={source.url} target="_blank" rel="noreferrer" className="group flex items-center justify-between gap-5 py-4 text-sm text-white/65 transition-colors hover:text-white">
+                  <a key={`${source.url}-${i}`} href={source.url} target="_blank" rel="noreferrer" className="group flex items-center justify-between gap-5 py-4 text-sm text-white/65 transition-colors hover:text-white">
                     <span className="flex min-w-0 items-center gap-4"><span className="font-mono text-[10px] text-white/30">{String(i + 1).padStart(2, '0')}</span><span>{source.label}</span></span>
                     <ArrowUpRight size={16} className="shrink-0 text-white/35 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-emerald-300" />
                   </a>
