@@ -14,6 +14,7 @@ on:
       - open-next.config.ts
       - package.json
       - pnpm-lock.yaml
+      - pnpm-workspace.yaml
       - scripts/qa/cloudflare-migration.mjs
       - tsconfig.json
       - wrangler.jsonc
