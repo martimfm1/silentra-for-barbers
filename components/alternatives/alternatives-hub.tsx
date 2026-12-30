@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowDown, ArrowRight, ArrowUpRight, CheckCircle2, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, CheckCircle2, Clock3, ShieldCheck, Sparkles } from 'lucide-react';
 import { SiteNavbar } from '@/components/site-navbar';
 import { AlternativeCardGrid } from '@/components/alternatives/alternative-card-grid';
 import { FAQAccordion } from '@/components/alternatives/faq-accordion';
