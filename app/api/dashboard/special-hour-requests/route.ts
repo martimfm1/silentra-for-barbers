@@ -3,6 +3,7 @@ import { withApiObservability } from '@/lib/observability/api';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { UUID_PATTERN } from '@/lib/validation';
 import { sendEmail } from '@/lib/email/transport';
+import { getReservedAppointmentMinutes } from '@/lib/bookings/appointment-capacity';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 
 const ROLES = ['owner','admin','manager','barber','receptionist','staff'] as const;
@@ -70,7 +71,53 @@ async function PATCH__unobserved(request: Request) {
     if (!UUID_PATTERN.test(id) || !['accepted','declined'].includes(decision))
       return NextResponse.json({success:false,error:'Dados inválidos.'},{status:400});
     const now = new Date().toISOString();
-    const { data,error } = await access.tenant.admin.from('special_hour_requests')
+    if (decision === 'accepted') {
+      const { data: candidate, error: candidateError } = await (access.tenant.admin as any)
+        .from('special_hour_requests')
+        .select('requested_at,professional_id,services(duration,buffer_minutes)')
+        .eq('id',id).eq('barbershop_id',access.tenant.barbershopId)
+        .eq('status','pending').gt('expires_at',now).maybeSingle();
+      if (candidateError) throw candidateError;
+      if (!candidate)
+        return NextResponse.json({success:false,error:'Este pedido já expirou ou foi respondido.'},{status:409});
+      const service = Array.isArray(candidate.services)?candidate.services[0]:candidate.services;
+      const duration = Math.min(Math.max(Number(service?.duration??30),1),1440);
+      const buffer = Math.min(Math.max(Number(service?.buffer_minutes??0),0),120);
+      const start = new Date(candidate.requested_at).getTime();
+      const end = start + (duration+buffer)*60_000;
+      const from = new Date(start-28*60*60_000).toISOString();
+      const to = new Date(end).toISOString();
+      const { data: appointments, error: appointmentsError } = await access.tenant.admin
+        .from('appointments')
+        .select('date_hour,duration_minutes,buffer_minutes,services(duration,buffer_minutes)')
+        .eq('barbershop_id',access.tenant.barbershopId)
+        .eq('professional_id',candidate.professional_id)
+        .in('status',['pending','scheduled'])
+        .gte('date_hour',from).lt('date_hour',to);
+      if (appointmentsError) throw appointmentsError;
+      const appointmentConflict = (appointments??[]).some((appointment:any)=>{
+        const appointmentStart = new Date(appointment.date_hour).getTime();
+        const appointmentEnd = appointmentStart + getReservedAppointmentMinutes(appointment)*60_000;
+        return start < appointmentEnd && end > appointmentStart;
+      });
+      const { data: acceptedRequests, error: acceptedError } = await (access.tenant.admin as any)
+        .from('special_hour_requests')
+        .select('requested_at,services(duration,buffer_minutes)')
+        .eq('barbershop_id',access.tenant.barbershopId)
+        .eq('professional_id',candidate.professional_id)
+        .eq('status','accepted').neq('id',id)
+        .gte('requested_at',from).lt('requested_at',to);
+      if (acceptedError) throw acceptedError;
+      const acceptedConflict = (acceptedRequests??[]).some((other:any)=>{
+        const otherService=Array.isArray(other.services)?other.services[0]:other.services;
+        const otherStart=new Date(other.requested_at).getTime();
+        const otherEnd=otherStart+(Math.min(Math.max(Number(otherService?.duration??30),1),1440)+Math.min(Math.max(Number(otherService?.buffer_minutes??0),0),120))*60_000;
+        return start<otherEnd&&end>otherStart;
+      });
+      if (appointmentConflict || acceptedConflict)
+        return NextResponse.json({success:false,error:'Este horário já tem um conflito na agenda ou com outro pedido aceite.'},{status:409});
+    }
+    const { data,error } = await (access.tenant.admin as any).from('special_hour_requests')
       .update({status:decision,responded_by:access.tenant.userId,responded_at:now,updated_at:now})
       .eq('id',id).eq('barbershop_id',access.tenant.barbershopId)
       .eq('status','pending').gt('expires_at',now)
