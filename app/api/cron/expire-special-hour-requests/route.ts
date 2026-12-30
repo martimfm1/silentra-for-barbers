@@ -3,6 +3,7 @@ import { withApiObservability } from '@/lib/observability/api';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email/transport';
 
+const escapeHtml = (value:string) => value.replace(/[&<>\"']/g,(character)=>({ '&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;' }[character] ?? character));
 function authorized(request:Request) {
   const expected=process.env.CRON_SECRET;
   return Boolean(expected) && (
@@ -28,12 +29,13 @@ async function GET__unobserved(request:Request) {
     const notifications=(expired??[]).filter((item:any)=>expiredIds.has(item.id)).map(async(item:any)=>{
       try {
         const formatted=new Intl.DateTimeFormat('pt-PT',{dateStyle:'full',timeStyle:'short',timeZone:'Europe/Lisbon'}).format(new Date(item.requested_at));
+        const safeName=escapeHtml(String(item.customer_name??''));
         await sendEmail({
           to:item.customer_email,
           toName:item.customer_name,
           subject:'O teu pedido de horário especial expirou',
-          htmlContent:`<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#18181b"><h2>O pedido expirou</h2><p>Olá ${item.customer_name},</p><p>O barbeiro não respondeu ao teu pedido de horário especial dentro do prazo de 2 horas.</p><p><strong>${formatted}</strong></p><p>Podes enviar um novo pedido ou escolher um horário disponível na agenda.</p><p style="font-size:12px;color:#71717a">Silentra for Barbers</p></div>`,
-          textContent:`Olá ${item.customer_name}, o teu pedido de horário especial para ${formatted} expirou porque não recebeu resposta dentro de 2 horas.`,
+          htmlContent:`<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#18181b"><h2>O pedido expirou</h2><p>Olá ${safeName},</p><p>O barbeiro não respondeu ao teu pedido de horário especial dentro do prazo de 2 horas.</p><p><strong>${formatted}</strong></p><p>Podes enviar um novo pedido ou escolher um horário disponível na agenda.</p><p style="font-size:12px;color:#71717a">Silentra for Barbers</p></div>`,
+          textContent:`Olá ${String(item.customer_name??'')}, o teu pedido de horário especial para ${formatted} expirou porque não recebeu resposta dentro de 2 horas.`,
         });
       } catch(error) {
         console.error('[SPECIAL_HOUR_EXPIRY_EMAIL_ERROR]',error instanceof Error?error.name:'UNKNOWN');
