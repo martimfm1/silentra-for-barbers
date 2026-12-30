@@ -70,6 +70,8 @@ assert.ok(drawer.includes('Aceito a Política de Reservas'));
 assert.ok(drawer.includes('checked={termsAccepted}'));
 assert.ok(drawer.includes('customerDetailsVisible'));
 assert.ok(drawer.includes('customerProfileReady'));
+assert.equal(drawer.includes('O teu perfil foi reconhecido. Vamos utilizar os dados guardados na barbearia para esta marcação.'), false);
+assert.ok(drawer.includes("t('bookingDrawer.profileAutofilled')"));
 assert.ok(drawer.includes('!customerProfileReady ||'));
 assert.ok(drawer.includes('customerProfileEmailHint'));
 assert.ok(drawer.includes('customerProfileHasBirthDate'));
