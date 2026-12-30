@@ -13,6 +13,10 @@ const prices = read('services/billing/stripe-price.service.ts');
 const stripeServer = read('lib/stripe/server.ts');
 const billingHub = read('components/billing/BillingHub.tsx');
 const customCheckout = read('components/billing/custom-checkout.tsx');
+const subscriptionRoute = read('app/api/stripe/subscription/route.ts');
+const checkoutSuccessPage = read('app/checkout/success/page.tsx');
+const checkoutErrorPage = read('app/checkout/error/page.tsx');
+const embeddedCheckoutClient = read('components/billing/embedded-stripe-checkout.tsx');
 
 assert.match(paymentModeRoute, /requirePlatformAdmin\(\)/);
 assert.match(paymentModeRoute, /PaymentModeService\.setPaymentMode\(nextMode, user\.id\)/);
@@ -47,6 +51,36 @@ assert.match(
   /!allowPromotionCodes \|\|\s*checkoutState\.type !== 'success'/,
 );
 assert.match(customCheckout, /allowPromotionCodes=\{allowPromotionCodes\}/);
+assert.ok(
+  customCheckout.includes('sessionId: string') &&
+    customCheckout.includes('/checkout/success?session_id=') &&
+    customCheckout.includes("checkoutErrorUrl('confirmation_pending')") &&
+    customCheckout.includes("errorType === 'validation_error'"),
+  'Custom Checkout must route successful sessions to the session-aware success page and distinguish validation from payment outcomes.',
+);
+assert.ok(
+  subscriptionRoute.includes('if (!complete || !paid || !subscriptionId)') &&
+    subscriptionRoute.includes('checkoutStatus: session.status') &&
+    subscriptionRoute.includes('status: 202'),
+  'An incomplete or unpaid Checkout Session must never fall through to an older active subscription.',
+);
+assert.ok(
+  checkoutSuccessPage.includes("subscriptionBody.checkoutStatus === 'expired'") &&
+    checkoutSuccessPage.includes("redirectToCheckoutError('confirmation_pending')"),
+  'The success page must route expired and unconfirmed sessions to explicit error states.',
+);
+assert.ok(
+  checkoutErrorPage.includes("'payment_failed'") &&
+    checkoutErrorPage.includes("'confirmation_pending'") &&
+    checkoutErrorPage.includes('state.sessionId') &&
+    checkoutErrorPage.includes('state.intent'),
+  'The checkout error page must localize failure/pending states and provide safe session-aware recovery links.',
+);
+assert.ok(
+  embeddedCheckoutClient.includes('/checkout/success?session_id=') &&
+    !embeddedCheckoutClient.includes("router.push('/checkout/success')"),
+  'Embedded Checkout must redirect with its exact session ID and must not claim success unconditionally.',
+);
 
 assert.match(prices, /!price\.active/);
 assert.match(prices, /price\.type !== 'recurring'/);
