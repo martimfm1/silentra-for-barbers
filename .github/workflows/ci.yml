@@ -55,6 +55,9 @@ jobs:
       - name: Cloudflare migration staging guardrails
         run: pnpm qa:cloudflare-migration
 
+      - name: Cloudflare cron routing contracts
+        run: pnpm qa:cloudflare-cron-routing
+
       - name: Lint
         run: pnpm lint
 
