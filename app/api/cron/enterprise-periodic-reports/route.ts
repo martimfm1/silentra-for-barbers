@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
-import { withSentryCronMonitor } from '@/lib/observability/sentry';
+import { withSentryCronMonitor } from '@/lib/observability/sentry-cron';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email/transport';
 import { resolveLocationAccessScope } from '@/services/modules/location-authorization';
