@@ -28,9 +28,6 @@ const birthdayMarketing = read('lib/marketing/birthday-delivery.ts');
 const crypto = read('lib/notifications/twilio/crypto.ts');
 const legacySms = read('lib/notifications/providers/sms.ts');
 const oldSmsTransport = read('lib/sms/twilio.ts');
-const marketingSms = read('lib/marketing/email-provider.ts');
-const marketingDispatcher = read('lib/marketing/dispatcher.ts');
-const birthdayMarketing = read('lib/marketing/birthday-delivery.ts');
 
 assert.match(
   config,
