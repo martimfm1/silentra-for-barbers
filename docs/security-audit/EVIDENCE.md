@@ -395,3 +395,14 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - Supabase issues/advisors: RLS enabled/no policy 105; unindexed FKs 228; unused indexes 217. Todos INFO. Não foi feita análise de workload para índices.
 - Supabase extension list confirma pg_net 0.20.4 no schema extensions. A query de privilégios prova concessão efetiva a anon, mas não prova que net esteja exposto via PostgREST live.
 - Todas as queries SQL foram SELECT read-only. Nenhum dado pessoal, secret ou valor de credencial foi consultado/registado.
+
+
+## Plano de correção — atualização 2026-12-30 13:55 UTC
+
+1. PR #792: aguardar CI, QA `qa:public-booking-maintenance` e E2E relevante; rever o diff e só depois considerar F-007 RESOLVIDO — A VALIDAR. O finding só pode ficar RESOLVIDO após verificação independente no ambiente aplicável.
+2. F-013: preparar e testar migration SECURITY DEFINER com `search_path = ''` apenas após autorização explícita específica para criar migration/DDL; não aplicar em produção sem autorização de aplicação separada.
+3. F-010: não modificar ruleset/branch protection sem autorização específica para exigir PR, aprovação e checks; confirmar antes os nomes reais dos checks obrigatórios.
+4. F-009: rotação e alteração de visibilidade do token Sentry permanecem bloqueadas até autorização específica e capacidade segura de rotação. Nunca ler ou registar valores.
+5. F-003: continuar reconciliação read-only de versões, nomes, checksums e proveniência; não reparar o histórico nem executar migrations.
+6. F-002/F-005/F-006/F-008: obter evidência runtime e workload atual; não alterar grants, índices ou dados sem justificação e autorização específica.
+7. Manter auditoria aberta enquanto existirem findings não verificados, em correção, bloqueados ou áreas críticas sem evidência.
