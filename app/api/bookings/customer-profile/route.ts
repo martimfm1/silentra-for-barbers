@@ -10,12 +10,35 @@ import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getClientIp } from '@/lib/security/public-rate-limit';
 import { normalizeText, UUID_PATTERN } from '@/lib/validation';
-import { findPublicBookingCustomer } from '@/lib/bookings/public-customer-profile';
+import {
+  findPublicBookingCustomer,
+  normalizePublicBookingPhone,
+} from '@/lib/bookings/public-customer-profile';
 import { readJsonObject } from '@/lib/security/request-validation';
 
 export const runtime = 'nodejs';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function maskCustomerEmail(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const email = value.trim().toLowerCase();
+  if (!EMAIL_PATTERN.test(email)) return null;
+  const separatorIndex = email.lastIndexOf('@');
+  if (separatorIndex < 1) return null;
+  const localPart = email.slice(0, separatorIndex);
+  const domainPart = email.slice(separatorIndex + 1);
+  const domainLabels = domainPart.split('.');
+  const domainName = domainLabels[0] ?? '';
+  const domainSuffix = domainLabels.slice(1).join('.');
+  return (
+    localPart.slice(0, 1) +
+    '•••@' +
+    domainName.slice(0, 1) +
+    '•••' +
+    (domainSuffix ? '.' + domainSuffix : '')
+  );
+}
+
 const LOOKUP_TOKEN_TTL_SECONDS = 5 * 60;
 const LOOKUP_RATE_LIMIT = 30;
 const LOOKUP_RATE_WINDOW_SECONDS = 10 * 60;
@@ -225,6 +248,27 @@ async function POST__unobserved(request: Request) {
       const submittedBundleServiceIds = Array.isArray(payload.bundleServiceIds) ? payload.bundleServiceIds.filter((id): id is string => typeof id === 'string') : [];
       const email = normalizeText(payload.email, 254)?.toLowerCase() ?? '';
       const phone = normalizeText(payload.phone, 30) ?? '';
+      const lookupToken =
+        typeof payload.lookupToken === 'string' ? payload.lookupToken : '';
+      const tokenPayload = lookupToken ? verifyLookupToken(lookupToken) : null;
+      if (
+        (payload.lookupToken !== undefined &&
+          (typeof payload.lookupToken !== 'string' ||
+            payload.lookupToken.length > 2048)) ||
+        (lookupToken &&
+          (!tokenPayload ||
+            tokenPayload.shopId !== shopId ||
+            tokenPayload.barbershopId !== shop.barbershop_id))
+      ) {
+        return NextResponse.json(
+          {
+            success: false,
+            code: 'CUSTOMER_PROFILE_CONFIRMATION_EXPIRED',
+            error: 'A confirmação do perfil expirou. Introduz novamente o teu telemóvel.',
+          },
+          { status: 410 },
+        );
+      }
       if (
         normalizedServiceIds.length < 1 ||
         normalizedServiceIds.length > 10 ||
@@ -233,13 +277,13 @@ async function POST__unobserved(request: Request) {
         totalQuantity < 1 || totalQuantity > 10 ||
         Object.keys(rawQuantities).some((id) => !normalizedServiceIds.includes(id)) ||
         (bundleId && (!UUID_PATTERN.test(bundleId) || !Number.isFinite(bundlePrice) || !submittedBundleServiceIds.length || submittedBundleServiceIds.some((id) => !normalizedServiceIds.includes(id)))) ||
-        !EMAIL_PATTERN.test(email) ||
+        (!tokenPayload && !EMAIL_PATTERN.test(email)) ||
         phone.replace(/\D/g, '').length < 7
       ) {
         return NextResponse.json(
           {
             success: false,
-            error: 'Indica um email, telemóvel e serviço válidos.',
+            error: 'Indica um telemóvel e serviço válidos.',
           },
           { status: 400 },
         );
@@ -263,11 +307,41 @@ async function POST__unobserved(request: Request) {
         );
       }
 
-      const matchedCustomer = await findPublicBookingCustomer({
-        barbershopId: shop.barbershop_id,
-        email,
-        phone,
-      });
+      let matchedCustomer: { id: string; birthDate: string | null } | null = null;
+      if (tokenPayload) {
+        const { data: customer, error: customerError } = await admin
+          .from('users')
+          .select('id,birth_date,num_phone')
+          .eq('id', tokenPayload.customerId)
+          .eq('barbershop_id', shop.barbershop_id)
+          .eq('role', 'client')
+          .maybeSingle();
+        if (customerError) throw customerError;
+        if (
+          !customer ||
+          normalizePublicBookingPhone(String(customer.num_phone ?? '')) !==
+            normalizePublicBookingPhone(phone)
+        ) {
+          return NextResponse.json(
+            {
+              success: false,
+              code: 'CUSTOMER_PROFILE_CONFIRMATION_EXPIRED',
+              error: 'Não foi possível confirmar este perfil. Introduz novamente o teu telemóvel.',
+            },
+            { status: 410 },
+          );
+        }
+        matchedCustomer = {
+          id: customer.id,
+          birthDate: customer.birth_date ?? null,
+        };
+      } else {
+        matchedCustomer = await findPublicBookingCustomer({
+          barbershopId: shop.barbershop_id,
+          email,
+          phone,
+        });
+      }
       let hasCompletedVisit = false;
       if (matchedCustomer?.id) {
         const { data: previousVisit, error: previousVisitError } = await admin
@@ -385,22 +459,11 @@ async function POST__unobserved(request: Request) {
     }
 
     if (action === 'lookup') {
-      const lookupBy =
-        payload.lookupBy === 'email' ? 'email' : payload.lookupBy;
-      const value =
-        normalizeText(payload.value, lookupBy === 'email' ? 254 : 30) ?? '';
-      const normalizedEmail = lookupBy === 'email' ? value.toLowerCase() : '';
-      const normalizedPhone = lookupBy === 'phone' ? value : '';
+      const normalizedPhone = normalizeText(payload.value, 30) ?? '';
 
-      if (
-        !['email', 'phone'].includes(String(lookupBy)) ||
-        (lookupBy === 'email' &&
-          (!EMAIL_PATTERN.test(normalizedEmail) ||
-            normalizedEmail.length > 254)) ||
-        (lookupBy === 'phone' && normalizedPhone.replace(/\D/g, '').length < 7)
-      ) {
+      if (normalizedPhone.replace(/\D/g, '').length < 7) {
         return NextResponse.json(
-          { success: false, error: 'Indica um email ou telemóvel válido.' },
+          { success: false, error: 'Indica um número de telemóvel válido.' },
           { status: 400 },
         );
       }
@@ -409,8 +472,8 @@ async function POST__unobserved(request: Request) {
         'lookup_public_booking_customer',
         {
           p_barbershop_id: shop.barbershop_id,
-          p_email: lookupBy === 'email' ? normalizedEmail : null,
-          p_phone: lookupBy === 'phone' ? normalizedPhone : null,
+          p_email: null,
+          p_phone: normalizedPhone,
         },
       );
       if (error) {
@@ -438,6 +501,8 @@ async function POST__unobserved(request: Request) {
               .slice(0, 80)
           : '';
 
+      const customerEmailHint = maskCustomerEmail(customer.customer_email);
+
       const lookupToken = signLookupToken({
         shopId,
         barbershopId: shop.barbershop_id,
@@ -449,8 +514,9 @@ async function POST__unobserved(request: Request) {
         {
           success: true,
           matched: true,
-          matchedBy: lookupBy,
+          matchedBy: 'phone',
           customerName: displayCustomerName || null,
+          customerEmailHint,
           lookupToken,
           expiresInSeconds: LOOKUP_TOKEN_TTL_SECONDS,
         },
@@ -477,7 +543,7 @@ async function POST__unobserved(request: Request) {
 
     const { data: customer, error: customerError } = await admin
       .from('users')
-      .select('name_complete,email,num_phone,birth_date')
+      .select('name_complete,email,birth_date')
       .eq('id', tokenPayload.customerId)
       .eq('barbershop_id', tokenPayload.barbershopId)
       .eq('role', 'client')
@@ -500,9 +566,8 @@ async function POST__unobserved(request: Request) {
         success: true,
         profile: {
           name: customer.name_complete ?? '',
-          email: customer.email ?? '',
-          phone: customer.num_phone ?? '',
-          birthDate: customer.birth_date ?? '',
+          hasEmail: typeof customer.email === 'string' && EMAIL_PATTERN.test(customer.email),
+          hasBirthDate: Boolean(customer.birth_date),
         },
       },
       { headers: { 'Cache-Control': 'no-store' } },
