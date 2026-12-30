@@ -2946,7 +2946,7 @@ export function BookingDrawerCanonical({
                                   {locale === 'pt' ? 'Hora pretendida' : 'Requested time'}
                                 </label>
                                 <Input id="special-hour-time" type="time" value={specialHourTime} onChange={(event) => setSpecialHourTime(event.target.value)} className="min-h-11" />
-                                <Button type="button" className="w-full" disabled={!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(specialHourTime)} onClick={() => { setSelectedSlot(specialHourTime); setWaitlistOnly(false); setStep(4); }}>
+                                <Button type="button" className="w-full" disabled={!/^([01]\d|2[0-3]):[0-5]\d$/.test(specialHourTime)} onClick={() => { setSelectedSlot(specialHourTime); setWaitlistOnly(false); setStep(4); }}>
                                   {locale === 'pt' ? 'Pedir este horário' : 'Request this time'}
                                 </Button>
                               </div>
@@ -3047,7 +3047,7 @@ export function BookingDrawerCanonical({
                                 <Button
                                   type="button"
                                   className="w-full"
-                                  disabled={!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(specialHourTime)}
+                                  disabled={!/^([01]\d|2[0-3]):[0-5]\d$/.test(specialHourTime)}
                                   onClick={() => {
                                     setSelectedSlot(specialHourTime);
                                     setWaitlistOnly(false);
