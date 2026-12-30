@@ -339,3 +339,26 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - PR #765 integrado (`d6703650`): elimina o fallback de `profile.id` como Auth ID; recupera identidade pelo RPC existente e só aceita uma correspondência única. CI/E2E/Dependency Review verdes.
 - Deployment Vercel production criada para o SHA atual: `dpl_GHVVEQyphG8qTLQEzyH9wgGxNqgg`, estado BUILDING na última leitura. A deployment anterior READY continua no SHA `6d6e7e6717ec190f927eeac7ff342d258adbcc1c`; a nova ainda não foi validada live.
 - Sem alterações à DB live, migrations, permissões, secrets ou dados.
+
+
+## Revalidação operacional — 2026-12-30 10:49 UTC
+
+### GitHub e produção
+- HEAD main: `d9bd0319129515bb2b909bc1881f30f3fb9a044e` (commit 2026-12-30 04:14:19 UTC; assinatura GitHub verificada).
+- CI push #8488: completed/success. Commit statuses: Vercel Deployments success e Vercel project deployment success.
+- Vercel production deployment `dpl_BKSa41vX6zAdRzkGUCiytfdGsfjb`: READY, target production, SHA exatamente igual a main, alias `barbers.silentra.me`, aliasError null. F-012 passa a RESOLVIDO — A VALIDAR; falta smoke HTTP independente. DNS/HTTP não foi possível neste ambiente (resolver temporariamente indisponível), pelo que não se conclui que o site esteja offline.
+- Ruleset ativo main: apenas `deletion` e `non_fast_forward`; sem regra de pull request, approvals ou required status checks. Endpoint branch protection reporta enforcement off. F-010 passa a ABERTO, severidade Média, confiança alta para as regras observadas.
+
+### Supabase live — leituras
+- Projeto ACTIVE_HEALTHY; PostgreSQL 17.12.0.002.
+- Query read-only: 175 tabelas public, 175 com RLS, zero sem RLS.
+- Migration history: 442 linhas; versão máxima `20261229003000`. Reconciliação versão/nome/conteúdo com main não concluída (F-003 mantém-se).
+- `public.sync_barbershop_details_to_shops()` permanece SECURITY INVOKER; trigger `trigger_sync_barbershop_details` presente em `public.barbershops`. F-013 revalidado como ABERTO/confirmado, severidade Média.
+- Schema `net`: anon tem USAGE e EXECUTE nas três funções HTTP verificadas (`http_post/get/delete`). Configuração Data API efetiva continua sem prova; não há conclusão de explorabilidade. F-002 mantém-se em investigação.
+- Advisors INFO: 105 RLS/no-policy; 228 FKs sem índice de cobertura; 217 índices sem utilização registada. Sem alterações de índices.
+
+### Limitações e estado
+- Não foi possível recolher smoke HTTP externo devido a falha temporária de DNS no ambiente de auditoria.
+- Não foram revalidados nesta execução: logs runtime de 24h, Auth/MFA live settings, sessão/refresh revocation em produção, Storage cross-tenant, webhooks/replay, cron/outbox, backups/PITR, source maps/secret rotation e migration checksums.
+- Nenhuma alteração de código, migration, SQL de escrita, grants/policies, configuração, secret, dados, permissões, merge ou deploy foi executada.
+- Estado global: INCOMPLETA.
