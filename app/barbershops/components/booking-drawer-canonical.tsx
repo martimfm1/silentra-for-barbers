@@ -3386,23 +3386,6 @@ export function BookingDrawerCanonical({
                   ) : null}
 
 
-                  {!waitlistOnly && (
-                    <label className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.025] p-3 text-xs leading-5 text-zinc-400">
-                      <input
-                        type="checkbox"
-                        checked={marketingEmailConsent}
-                        onChange={(event) => setMarketingEmailConsent(event.target.checked)}
-                        className="mt-0.5 size-4 shrink-0 accent-emerald-600"
-                      />
-                      <span>
-                        {locale === 'en'
-                          ? 'I agree to receive marketing emails from this barbershop. I can unsubscribe at any time.'
-                          : 'Aceito receber emails de marketing desta barbearia. Posso cancelar a qualquer momento.'}
-                      </span>
-                    </label>
-                  )}
-
-
                   {accountAutofilled ? (
                     <p
                       className="flex items-start gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.06] px-3 py-3 text-sm leading-5 text-emerald-100"
@@ -3413,8 +3396,8 @@ export function BookingDrawerCanonical({
                         aria-hidden="true"
                       />
                       {locale === 'en'
-                        ? 'Your account details were filled in automatically. You can change them before booking.'
-                        : 'Os dados da tua conta foram preenchidos automaticamente. Podes alterá-los antes de confirmar.'}
+                        ? 'Your barbershop profile was recognised. Its saved details will be used for this booking.'
+                        : 'O teu perfil foi reconhecido. Vamos utilizar os dados guardados na barbearia para esta marcação.'}
                     </p>
                   ) : null}
                   <div
@@ -3453,7 +3436,48 @@ export function BookingDrawerCanonical({
                     )}
                   </div>
 
-                  <div className={`sticky bottom-0 z-10 -mx-4 mt-5 border-t px-4 py-3  sm:-mx-5 sm:px-5 ${stickyActionBarClass}`}>
+                  {!waitlistOnly && (
+                    <>
+                      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/[0.025] p-3 text-xs leading-5 text-zinc-400">
+                        <input
+                          type="checkbox"
+                          checked={marketingEmailConsent}
+                          onChange={(event) => setMarketingEmailConsent(event.target.checked)}
+                          className="mt-0.5 size-4 shrink-0 accent-emerald-600"
+                        />
+                        <span>
+                          {locale === 'en'
+                            ? 'I agree to receive marketing emails from this barbershop. I can unsubscribe at any time.'
+                            : 'Aceito receber emails de marketing desta barbearia. Posso cancelar a qualquer momento.'}
+                        </span>
+                      </label>
+                      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/[0.025] p-3 text-xs leading-5 text-zinc-200">
+                        <input
+                          type="checkbox"
+                          checked={termsAccepted}
+                          required
+                          onChange={(event) => setTermsAccepted(event.target.checked)}
+                          className="mt-0.5 size-4 shrink-0 accent-emerald-600"
+                        />
+                        <span>
+                          {locale === 'en'
+                            ? 'I accept the booking terms and conditions.'
+                            : 'Aceito os termos e condições.'}{' '}
+                          <a
+                            href="/booking-terms"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-medium text-emerald-300 underline underline-offset-2 hover:text-emerald-200"
+                          >
+                            {locale === 'en' ? 'Read the Booking Policy' : 'Consultar a Política de Reservas'}
+                          </a>
+                        </span>
+                      </label>
+                    </>
+                  )}
+
+
+                  <div className={`sticky bottom-0 z-10 -mx-4 mt-5 border-t px-4 py-3  sm:-mx-5 sm:px-5 ${stickyActionBarClass}`}
                     <Button
                       type="button"
                       disabled={
@@ -3652,7 +3676,7 @@ export function BookingDrawerCanonical({
                           : 'Add to calendar'}
                       </Button>
                     ) : null}
-                    {bookingReceipt?.id ? (
+                    {bookingReceipt?.id && email.trim() ? (
                       <a
                         href={`/my-bookings?email=${encodeURIComponent(email.trim())}`}
                         className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-zinc-100 transition hover:bg-white/[0.08]"
