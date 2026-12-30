@@ -3,6 +3,7 @@ import 'server-only';
 import * as Sentry from '@sentry/nextjs';
 import { isSentryEnabled } from './sentry';
 import {
+  resolveCronMonitorSlug,
   runWithCronMonitor,
   type CronMonitorClient,
   type CronMonitorOptions,
@@ -21,10 +22,17 @@ export function withSentryCronMonitor<T>(
   options: Omit<CronMonitorOptions<T>, 'enabled'> = {},
 ): Promise<T> {
   const enabled = isSentryEnabled() && Boolean(Sentry.getClient());
+  const environment =
+    process.env.SENTRY_ENVIRONMENT?.trim() ||
+    (process.env.NODE_ENV === 'production' ? 'production' : 'development');
+  const resolvedMonitorSlug = resolveCronMonitorSlug(
+    monitorSlug,
+    environment,
+  );
 
   return runWithCronMonitor(
     Sentry as unknown as CronMonitorClient,
-    monitorSlug,
+    resolvedMonitorSlug,
     cronExpression,
     operation,
     { ...options, enabled },
