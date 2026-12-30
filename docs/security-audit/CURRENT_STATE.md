@@ -382,3 +382,20 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - Vercel runtime errors: nenhuma ocorrência agregada na janela de 24h consultada. Isto não prova ausência de falhas fora da janela nem valida por si só F-006/F-007/F-008.
 - PR #792: Dependency Review passou; CI #52764407762 continua IN_PROGRESS no step Lint; build, QA, API/security, regressões e smoke ainda pendentes. Não marcar F-007 resolvido.
 - O PR #792 continua draft e não foi merged/deployed. Nenhuma escrita em produção, alteração de permissions, secrets, migrations ou grants.
+
+
+## Revalidação e remediação — 2026-12-30 22:12 UTC
+
+### GitHub
+- HEAD de `main` confirmado pela branch API: `1dd21d2156324abe3c56f3fadcc508acdecfb765`, commit `feat: implement special-hour requests`, assinatura verificada.
+- PR #792: draft, head `13243ae604f965fee0fb7f3ab0f1d46324708330`, base SHA antigo `d9bd0319129515bb2b909bc1881f30f3fb9a044e`. Dependency Review success; CI run #8498 terminou failure no step Lint. PR não foi integrado nem publicado.
+- Nova branch `security/remediation-2026-12-30-main-1dd21d2`, criada diretamente do HEAD atual. PR draft #796, head `dc03f32c125403a84aadbb581d761f84a863e09b`, base main SHA `1dd21d2156324abe3c56f3fadcc508acdecfb765`.
+- PR #796 altera apenas `app/page.tsx` e `scripts/qa/public-booking-maintenance.mjs`: captura exceção inesperada do lookup de manutenção, mantém a homepage em fail-open e reforça a assertion QA. Ainda sem CI/E2E/status checks associados no momento da recolha.
+- Não houve merge, deploy, alterações de regras de proteção ou writes de produção.
+
+### Estado da remediação
+- F-007: EM CORREÇÃO; PR #796 substitui a proposta obsoleta #792. Exige CI, QA, E2E relevante, revisão do diff e validação runtime independente antes de fechar.
+- F-013: ABERTO/confirmado e BLOQUEADO para migration/DDL, pois a autorização específica anterior foi recusada. Apenas investigação read-only permitida.
+- F-010: ABERTO/confirmado; nenhuma alteração ao ruleset/branch protection autorizada ou executada.
+- F-002/F-003/F-005/F-009 e áreas críticas permanecem pendentes conforme os findings e limitações já registados.
+- Estado global: INCOMPLETA; não declarar release pronto para produção.
