@@ -167,6 +167,46 @@ async function POST__unobserved(request: Request) {
       );
     }
 
+    // Supabase's Auth trigger deliberately creates every new profile as a
+    // customer to prevent role escalation through editable Auth metadata.
+    // This endpoint is the trusted professional-registration boundary: promote
+    // only a provably new identity, and never convert an existing customer.
+    const isNewAuthIdentity =
+      Boolean(data.session) || (data.user.identities?.length ?? 0) > 0;
+
+    if (isNewAuthIdentity) {
+      const admin = createAdminClient();
+      const { data: professionalProfile, error: promotionError } = await admin
+        .from('users')
+        .update({ role: 'owner' })
+        .eq('id', data.user.id)
+        .eq('role', 'client')
+        .is('barbershop_id', null)
+        .select('id')
+        .maybeSingle();
+
+      if (promotionError || !professionalProfile) {
+        const { error: rollbackError } = await admin.auth.admin.deleteUser(
+          data.user.id,
+        );
+        if (rollbackError) {
+          console.error('[REGISTER_PROFESSIONAL_ROLLBACK_FAILED]', {
+            code: rollbackError.code ?? 'UNKNOWN',
+          });
+        }
+        console.error('[REGISTER_PROFESSIONAL_PROFILE_PROMOTION_FAILED]', {
+          code: promotionError?.code ?? 'PROFILE_NOT_FOUND',
+        });
+        return NextResponse.json(
+          {
+            error:
+              'Não foi possível preparar a conta profissional. Tenta novamente mais tarde.',
+          },
+          { status: 500, headers: { 'Cache-Control': 'no-store' } },
+        );
+      }
+    }
+
     // Persist attribution only when the visitor previously granted marketing consent.
     // Attribution is best-effort: a tracking failure must never block account creation.
     try {
