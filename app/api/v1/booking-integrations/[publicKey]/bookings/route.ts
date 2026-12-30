@@ -37,6 +37,8 @@ export async function POST(
       'customerPhone',
       'customerEmail',
       'customerBirthDate',
+      'customerProfileLookupToken',
+      'customerTermsAccepted',
       'customerMarketingEmailConsent',
       'customerNote',
       'prepayment',
