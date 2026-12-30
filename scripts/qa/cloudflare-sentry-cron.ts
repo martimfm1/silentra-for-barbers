@@ -102,7 +102,11 @@ async function main() {
     'A 207 multi-status response must be reported as a partial failure.',
   );
 
-  const sentryServerModule = readFileSync('lib/observability/sentry.ts', 'utf8');
+  const sentryServerModule = readFileSync(
+    'lib/observability/sentry-cron.ts',
+    'utf8',
+  );
+  assert.match(sentryServerModule, /^import 'server-only';/);
   for (const [file, slug, schedule] of [
     [
       'app/api/cron/publish-changelog/route.ts',
