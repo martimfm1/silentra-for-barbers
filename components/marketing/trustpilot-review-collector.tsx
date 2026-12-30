@@ -21,7 +21,7 @@ export function TrustpilotReviewCollector() {
 
     const loadWidget = () => {
       if (window.Trustpilot?.loadFromElement) {
-        window.Trustpilot.loadFromElement(widget, true);
+        window.Trustpilot.loadFromElement(widget);
       }
     };
 
@@ -63,7 +63,6 @@ export function TrustpilotReviewCollector() {
       data-businessunit-id="6b3474b4881e5da30f3bbeb9"
       data-style-height="52px"
       data-style-width="100%"
-      data-theme="dark"
     >
       <a
         href="https://www.trustpilot.com/review/barbers.silentra.me"
