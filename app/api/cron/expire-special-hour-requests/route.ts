@@ -53,7 +53,53 @@ async function GET__unobserved(request:Request) {
       }
     });
     await Promise.all(notifications);
-    return NextResponse.json({success:true,expired:expiredIds.size});
+
+    const { data: unconfirmed, error: unconfirmedReadError } = await (admin as any)
+      .from('special_hour_requests')
+      .select('id,customer_name,customer_email,requested_at,locations(timezone)')
+      .eq('status', 'accepted')
+      .not('confirmation_expires_at', 'is', null)
+      .lte('confirmation_expires_at', now)
+      .order('confirmation_expires_at', { ascending: true })
+      .limit(250);
+    if (unconfirmedReadError) throw unconfirmedReadError;
+    const unconfirmedIds = (unconfirmed ?? []).map((item: any) => item.id);
+    let expiredConfirmations = 0;
+    if (unconfirmedIds.length > 0) {
+      const { data: expiredAccepted, error: expireAcceptedError } = await (admin as any)
+        .from('special_hour_requests')
+        .update({
+          status: 'expired',
+          confirmation_token_hash: null,
+          updated_at: now,
+        })
+        .in('id', unconfirmedIds)
+        .eq('status', 'accepted')
+        .lte('confirmation_expires_at', now)
+        .select('id');
+      if (expireAcceptedError) throw expireAcceptedError;
+      expiredConfirmations = expiredAccepted?.length ?? 0;
+      const expiredConfirmationIds = new Set((expiredAccepted ?? []).map((item: any) => item.id));
+      await Promise.all((unconfirmed ?? []).filter((item: any) => expiredConfirmationIds.has(item.id)).map(async (item: any) => {
+        try {
+          const location = Array.isArray(item.locations) ? item.locations[0] : item.locations;
+          const timeZone = typeof location?.timezone === 'string' && location.timezone ? location.timezone : 'Europe/Lisbon';
+          const formatted = new Intl.DateTimeFormat('pt-PT', { dateStyle: 'full', timeStyle: 'short', timeZone })
+            .format(new Date(item.requested_at));
+          await sendEmail({
+            to: item.customer_email,
+            toName: item.customer_name,
+            subject: 'O prazo para confirmar a tua marcação terminou',
+            htmlContent: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#18181b"><h2>O prazo de confirmação terminou</h2><p>Olá ${escapeHtml(String(item.customer_name ?? ''))},</p><p>O horário especial aprovado para <strong>${formatted}</strong> já não está reservado porque a marcação não foi confirmada dentro de 24 horas.</p><p>Podes enviar um novo pedido à barbearia.</p><p style="font-size:12px;color:#71717a">Silentra for Barbers</p></div>`,
+            textContent: `Olá ${String(item.customer_name ?? '')}, o prazo de 24 horas para confirmar o horário especial de ${formatted} terminou. Envia um novo pedido à barbearia se ainda pretendes marcar.`,
+          });
+        } catch (emailError) {
+          console.error('[SPECIAL_HOUR_CONFIRMATION_EXPIRY_EMAIL_ERROR]', emailError instanceof Error ? emailError.name : 'UNKNOWN');
+        }
+      }));
+    }
+
+    return NextResponse.json({success:true,expired:expiredIds.size,expiredConfirmations});
   } catch(error) {
     console.error('[SPECIAL_HOUR_EXPIRY_CRON_ERROR]',error instanceof Error?error.message:'UNKNOWN');
     return NextResponse.json({success:false,error:'Could not expire special-hour requests.'},{status:503});
