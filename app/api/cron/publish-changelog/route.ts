@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { hasValidCronSecret } from '@/lib/security/secret-comparison';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { withApiObservability } from '@/lib/observability/api';
-import { withSentryCronMonitor } from '@/lib/observability/sentry';
+import { withSentryCronMonitor } from '@/lib/observability/sentry-cron';
 import { notifyPublishedChangelog } from '@/services/changelog/publish-notifications';
 
 export const runtime = 'nodejs';
