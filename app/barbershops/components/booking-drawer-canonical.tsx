@@ -301,6 +301,8 @@ export function BookingDrawerCanonical({
   const [accountAutofilled, setAccountAutofilled] = useState(false);
   const [customerDetailsEditing, setCustomerDetailsEditing] = useState(false);
   const [customerProfileLookupToken, setCustomerProfileLookupToken] = useState<string | null>(null);
+  const [customerProfileEmailHint, setCustomerProfileEmailHint] = useState<string | null>(null);
+  const [customerProfileHasBirthDate, setCustomerProfileHasBirthDate] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [customerState, setCustomerState] = useState<CustomerState>('idle');
   const [customerSuggestion, setCustomerSuggestion] =
@@ -780,6 +782,8 @@ export function BookingDrawerCanonical({
     setAccountAutofilled(false);
     setTermsAccepted(false);
     setCustomerProfileLookupToken(null);
+    setCustomerProfileEmailHint(null);
+    setCustomerProfileHasBirthDate(false);
     setCustomerDetailsEditing(false);
     setCustomerState('idle');
     setCustomerSuggestion(null);
@@ -1432,6 +1436,8 @@ export function BookingDrawerCanonical({
         profile.hasEmail === true &&
         (!requireBirthDate || profile.hasBirthDate === true);
       setName(profile.name?.trim() || customerSuggestion.customerName || '');
+      setCustomerProfileEmailHint(customerSuggestion.customerEmailHint);
+      setCustomerProfileHasBirthDate(profile.hasBirthDate === true);
       setEmail('');
       setBirthDate('');
       setCustomerProfileLookupToken(
@@ -1459,6 +1465,8 @@ export function BookingDrawerCanonical({
     if (customerProfileConfirming) return;
     setCustomerSuggestion(null);
     setCustomerProfileLookupToken(null);
+    setCustomerProfileEmailHint(null);
+    setCustomerProfileHasBirthDate(false);
     setCustomerState('new');
     setCustomerDetailsEditing(true);
   }
@@ -3092,6 +3100,8 @@ export function BookingDrawerCanonical({
                           setEmail('');
                           setBirthDate('');
                           setCustomerProfileLookupToken(null);
+                          setCustomerProfileEmailHint(null);
+                          setCustomerProfileHasBirthDate(false);
                           setCustomerDetailsEditing(false);
                           setCustomerSuggestion(null);
                           setCustomerState('idle');
@@ -3103,11 +3113,21 @@ export function BookingDrawerCanonical({
                     </div>
                   </label>
                   {customerState === 'matched' && !customerDetailsEditing ? (
-                    <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.05] p-3">
-                      <p className="flex min-w-0 items-center gap-2 text-xs leading-5 text-emerald-200">
-                        <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
-                        <span className="truncate">{locale === 'en' ? 'Your details are confirmed.' : 'Os teus dados estão confirmados.'}</span>
-                      </p>
+                    <div className={`flex items-start justify-between gap-3 rounded-xl border p-3 ${appearance === 'agenda' ? 'border-[#b8d8c6] bg-[#eff8f2]' : 'border-emerald-400/20 bg-emerald-400/[0.05]'}`}>
+                      <div className="min-w-0 flex-1">
+                        <p className={`flex items-center gap-2 text-xs font-semibold leading-5 ${appearance === 'agenda' ? 'text-emerald-800' : 'text-emerald-200'}`}>
+                          <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
+                          <span>{locale === 'en' ? 'Your details are confirmed.' : 'Os teus dados estão confirmados.'}</span>
+                        </p>
+                        <div className={`mt-2 grid gap-x-4 gap-y-1 text-[11px] leading-4 sm:grid-cols-2 ${appearance === 'agenda' ? 'text-[#405849]' : 'text-zinc-300'}`}>
+                          <p><span className="font-semibold">{locale === 'en' ? 'Name:' : 'Nome:'}</span> {name}</p>
+                          <p><span className="font-semibold">{locale === 'en' ? 'Phone:' : 'Telemóvel:'}</span> {phone}</p>
+                          <p><span className="font-semibold">{locale === 'en' ? 'Email:' : 'Email:'}</span> {customerProfileEmailHint || (locale === 'en' ? 'Saved in profile' : 'Guardado no perfil')}</p>
+                          {customerProfileHasBirthDate ? (
+                            <p>{locale === 'en' ? 'Date of birth saved in profile' : 'Data de nascimento guardada no perfil'}</p>
+                          ) : null}
+                        </div>
+                      </div>
                       <Button
                         type="button"
                         variant="outline"
