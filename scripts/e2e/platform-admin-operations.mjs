@@ -13,10 +13,12 @@ const runId = randomUUID().replaceAll('-', '').slice(0, 12);
 const ownerEmail = 'admin-owner-' + runId + '@e2e.invalid';
 const staffEmail = 'admin-staff-' + runId + '@e2e.invalid';
 const globalClientEmail = 'admin-client-' + runId + '@e2e.invalid';
+const duplicateProfileAuthEmail = 'admin-duplicate-profile-' + runId + '@e2e.invalid';
 const adminPassword = 'E2E-' + randomUUID() + '-Aa9!';
 const ownerPassword = 'E2E-' + randomUUID() + '-Aa9!';
 const staffPassword = 'E2E-' + randomUUID() + '-Aa9!';
 const globalClientPassword = 'E2E-' + randomUUID() + '-Aa9!';
+const duplicateProfileAuthPassword = 'E2E-' + randomUUID() + '-Aa9!';
 const weeklySchedule = {
   monday: {
     day_off: false,
@@ -70,6 +72,7 @@ let ownerUserId = null;
 let staffUserId = null;
 let staffProfessionalId = null;
 let globalClientUserId = null;
+let duplicateProfileAuthUserId = null;
 let ownerBarbershopId = null;
 let planId = null;
 let adminAccessToken = null;
@@ -205,7 +208,21 @@ async function cleanup() {
     errors.push(error);
   }
 
-  for (const userId of [ownerUserId, staffUserId, globalClientUserId, adminUserId].filter(Boolean)) {
+  if (duplicateProfileAuthUserId) {
+    const { error } = await admin
+      .from('users')
+      .delete()
+      .eq('id', duplicateProfileAuthUserId);
+    if (error) errors.push(error);
+  }
+
+  for (const userId of [
+    ownerUserId,
+    staffUserId,
+    globalClientUserId,
+    duplicateProfileAuthUserId,
+    adminUserId,
+  ].filter(Boolean)) {
     const { error } = await admin.auth.admin.deleteUser(userId);
     if (error && error.code !== 'user_not_found') errors.push(error);
   }
@@ -438,6 +455,99 @@ async function main() {
       { onConflict: 'id' },
     );
     assert.ifError(ownerProfileError);
+
+    // Reproduce the legacy duplicate-profile condition without creating a
+    // second Auth identity for the same email. The extra synthetic Auth user
+    // has its own unique Auth email, while its profile row deliberately
+    // carries the existing owner's email, matching the inconsistent legacy
+    // state that caused PGRST116 in production.
+    duplicateProfileAuthUserId = await createSyntheticAuthUser(
+      duplicateProfileAuthEmail,
+      duplicateProfileAuthPassword,
+      'E2E Duplicate Profile ' + runId,
+    );
+    const { error: duplicateProfileInsertError } = await admin.from('users').upsert(
+      {
+        id: duplicateProfileAuthUserId,
+        name_complete: 'E2E Duplicate Profile ' + runId,
+        name: 'E2E Duplicate Profile ' + runId,
+        email: ownerEmail,
+        role: 'client',
+        barbershop_id: null,
+      },
+      { onConflict: 'id' },
+    );
+    assert.ifError(duplicateProfileInsertError);
+
+    const ambiguousLookup = assertStatus(
+      await adminRequest(
+        'GET',
+        '/api/silentra-admin/provisioning?email=' + encodeURIComponent(ownerEmail),
+      ),
+      200,
+      'Detect duplicated profiles during assisted provisioning lookup',
+    );
+    assert.equal(ambiguousLookup.status, 'ambiguous');
+    assert.equal(ambiguousLookup.recommendedMode, null);
+    assert.equal(ambiguousLookup.canProvision, false);
+
+    const ambiguousProvisionResponse = await adminRequest(
+      'POST',
+      '/api/silentra-admin/provisioning',
+      {
+        accountMode: 'existing',
+        ownerName: 'E2E Assisted Owner ' + runId,
+        email: ownerEmail,
+        phone: '',
+        barbershopName: 'E2E Duplicated Profile ' + runId,
+        address: 'Rua de Teste E2E, 1',
+        city: 'Porto',
+        weeklySchedule,
+        plan: 'pro',
+        planCatalogId: planId,
+        serviceName: '',
+        servicePrice: '',
+        serviceDuration: '',
+      },
+    );
+    const ambiguousProvision = assertStatus(
+      ambiguousProvisionResponse,
+      409,
+      'Reject assisted provisioning when the profile email is ambiguous',
+    );
+    assert.equal(ambiguousProvision.code, 'PROFILE_LOOKUP_AMBIGUOUS');
+
+    const [{ data: duplicateProfiles, error: duplicateProfilesError }, { data: createdShops, error: createdShopsError }] =
+      await Promise.all([
+        admin
+          .from('users')
+          .select('id,barbershop_id')
+          .eq('email', ownerEmail)
+          .limit(2),
+        admin
+          .from('barbershops')
+          .select('id')
+          .eq('created_by', ownerUserId)
+          .limit(1),
+      ]);
+    assert.ifError(duplicateProfilesError);
+    assert.ifError(createdShopsError);
+    assert.equal(duplicateProfiles.length, 2);
+    assert.ok(duplicateProfiles.every((profile) => profile.barbershop_id === null));
+    assert.equal(createdShops.length, 0);
+    report('Duplicate profile emails return an explicit ambiguous state and HTTP 409 without provisioning or selecting either profile.');
+
+    const duplicateProfileUserId = duplicateProfileAuthUserId;
+    const { error: removeDuplicateProfileError } = await admin
+      .from('users')
+      .delete()
+      .eq('id', duplicateProfileUserId);
+    assert.ifError(removeDuplicateProfileError);
+    const { error: removeDuplicateAuthError } = await admin.auth.admin.deleteUser(
+      duplicateProfileUserId,
+    );
+    assert.ifError(removeDuplicateAuthError);
+    duplicateProfileAuthUserId = null;
 
     const closedScheduleRpc = await admin.rpc(
       'platform_admin_create_barbershop_for_owner_with_catalog',
