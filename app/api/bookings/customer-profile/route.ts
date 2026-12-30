@@ -10,7 +10,7 @@ import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getClientIp } from '@/lib/security/public-rate-limit';
 import { normalizeText, UUID_PATTERN } from '@/lib/validation';
-import { findPublicBookingCustomer } from '@/lib/bookings/public-customer-profile';
+import { findPublicBookingCustomerByPhone } from '@/lib/bookings/public-customer-profile';
 import { readJsonObject } from '@/lib/security/request-validation';
 
 export const runtime = 'nodejs';
@@ -223,7 +223,6 @@ async function POST__unobserved(request: Request) {
       const bundleId = typeof payload.bundleId === 'string' ? payload.bundleId : null;
       const bundlePrice = typeof payload.bundlePrice === 'number' ? payload.bundlePrice : null;
       const submittedBundleServiceIds = Array.isArray(payload.bundleServiceIds) ? payload.bundleServiceIds.filter((id): id is string => typeof id === 'string') : [];
-      const email = normalizeText(payload.email, 254)?.toLowerCase() ?? '';
       const phone = normalizeText(payload.phone, 30) ?? '';
       if (
         normalizedServiceIds.length < 1 ||
@@ -233,13 +232,12 @@ async function POST__unobserved(request: Request) {
         totalQuantity < 1 || totalQuantity > 10 ||
         Object.keys(rawQuantities).some((id) => !normalizedServiceIds.includes(id)) ||
         (bundleId && (!UUID_PATTERN.test(bundleId) || !Number.isFinite(bundlePrice) || !submittedBundleServiceIds.length || submittedBundleServiceIds.some((id) => !normalizedServiceIds.includes(id)))) ||
-        !EMAIL_PATTERN.test(email) ||
         phone.replace(/\D/g, '').length < 7
       ) {
         return NextResponse.json(
           {
             success: false,
-            error: 'Indica um email, telemóvel e serviço válidos.',
+            error: 'Indica um telemóvel e serviço válidos.',
           },
           { status: 400 },
         );
@@ -263,9 +261,8 @@ async function POST__unobserved(request: Request) {
         );
       }
 
-      const matchedCustomer = await findPublicBookingCustomer({
+      const matchedCustomer = await findPublicBookingCustomerByPhone({
         barbershopId: shop.barbershop_id,
-        email,
         phone,
       });
       let hasCompletedVisit = false;
@@ -466,7 +463,7 @@ async function POST__unobserved(request: Request) {
 
     const { data: customer, error: customerError } = await admin
       .from('users')
-      .select('name_complete,email,num_phone,birth_date')
+      .select('name_complete,email')
       .eq('id', tokenPayload.customerId)
       .eq('barbershop_id', tokenPayload.barbershopId)
       .eq('role', 'client')
@@ -489,9 +486,7 @@ async function POST__unobserved(request: Request) {
         success: true,
         profile: {
           name: customer.name_complete ?? '',
-          email: customer.email ?? '',
-          phone: customer.num_phone ?? '',
-          birthDate: customer.birth_date ?? '',
+          hasEmail: typeof customer.email === 'string' && EMAIL_PATTERN.test(customer.email),
         },
       },
       { headers: { 'Cache-Control': 'no-store' } },
