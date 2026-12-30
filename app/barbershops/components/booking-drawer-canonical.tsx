@@ -1420,6 +1420,7 @@ export function BookingDrawerCanonical({
         hasBirthDate?: boolean;
       };
       const canUseStoredProfile =
+        Boolean(profile.name?.trim()) &&
         profile.hasEmail === true &&
         (!requireBirthDate || profile.hasBirthDate === true);
       setName(profile.name?.trim() || customerSuggestion.customerName || '');
@@ -3431,7 +3432,11 @@ export function BookingDrawerCanonical({
                     {customerState === 'matched' && (
                       <p className="flex items-center gap-2 text-xs text-emerald-300">
                         <CheckCircle2 className="size-3.5" aria-hidden="true" />
-                        {t('bookingDrawer.profileAutofilled')}
+                        {customerDetailsEditing && !accountAutofilled
+                          ? locale === 'pt'
+                            ? 'Encontrámos o teu perfil, mas faltam dados. Completa os campos abaixo.'
+                            : 'We found your profile, but some details are missing. Complete the fields below.'
+                          : t('bookingDrawer.profileAutofilled')}
                       </p>
                     )}
                     {customerState === 'new' && (
