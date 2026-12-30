@@ -173,7 +173,7 @@ begin
      and appointment_service.barbershop_id = appointment.barbershop_id
     where appointment.barbershop_id = v_request.barbershop_id
       and appointment.professional_id = v_request.professional_id
-      and appointment.status in ('pending', 'scheduled', 'confirmed')
+      and appointment.status in ('pending', 'scheduled')
       and appointment.date_hour < v_end
       and appointment.date_hour + pg_catalog.make_interval(
         mins => greatest(1, least(coalesce(appointment.duration_minutes, appointment_service.duration, 30), 1440))
