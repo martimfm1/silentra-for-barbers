@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 
 const read = (path) => readFile(new URL(`../../${path}`, import.meta.url), 'utf8');
 
-const [wranglerSource, gitignore, devVarsExample, openNextConfig, migrationDoc, packageSource, proxySource] =
+const [wranglerSource, gitignore, devVarsExample, openNextConfig, migrationDoc, packageSource, proxySource, workerSource, cronRoutingSource] =
   await Promise.all([
     read('wrangler.jsonc'),
     read('.gitignore'),
@@ -12,6 +12,8 @@ const [wranglerSource, gitignore, devVarsExample, openNextConfig, migrationDoc, 
     read('CLOUDFLARE_MIGRATION.md'),
     read('package.json'),
     read('proxy.ts'),
+    read('worker.ts'),
+    read('lib/cloudflare/cron-routing.ts'),
   ]);
 
 const packageJson = JSON.parse(packageSource);
@@ -24,6 +26,10 @@ assert.equal(
   'pnpm cf:build && opennextjs-cloudflare preview',
 );
 assert.equal(packageJson.scripts?.['cf:typegen'], 'wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts');
+assert.equal(
+  packageJson.scripts?.['qa:cloudflare-cron-routing'],
+  'tsx scripts/qa/cloudflare-cron-routing.ts',
+);
 assert.equal(
   packageJson.scripts?.['cf:deploy'],
   undefined,
@@ -44,7 +50,18 @@ assert.equal(
   'silentra-for-barbers-staging',
   'Cloudflare migration must use the isolated staging Worker name',
 );
-assert.equal(wrangler.main, '.open-next/worker.js');
+assert.equal(wrangler.main, 'worker.ts');
+assert.deepEqual(wrangler.triggers?.crons, [
+  '0 0 * * *',
+  '10 1 * * *',
+  '15 8 * * *',
+]);
+assert.match(workerSource, /import \{ default as handler \} from '\.\/\.open-next\/worker\.js'/);
+assert.match(workerSource, /async scheduled\(/);
+assert.match(workerSource, /x-cron-secret/);
+assert.match(workerSource, /handler\.fetch\(request, env, ctx\)/);
+assert.match(cronRoutingSource, /ENTERPRISE_REPORTS_CRON_SECRET/);
+assert.match(cronRoutingSource, /env\.CRON_SECRET/);
 assert.equal(wrangler.workers_dev, true);
 assert.ok(
   Array.isArray(wrangler.compatibility_flags) &&
