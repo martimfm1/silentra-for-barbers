@@ -35,6 +35,17 @@ async function runLocalImagesSmokeTest(env: CronWorkerEnvironment) {
     (character) => character.charCodeAt(0),
   );
 
+  console.log('[CLOUDFLARE_IMAGES_SMOKE_INFO_STARTED]', {
+    inputBytes: source.length,
+  });
+  const imageInfo = await env.IMAGES.info(new Blob([source]).stream());
+  console.log('[CLOUDFLARE_IMAGES_SMOKE_INFO_COMPLETED]', {
+    format: imageInfo.format,
+    width: imageInfo.width,
+    height: imageInfo.height,
+  });
+
+  console.log('[CLOUDFLARE_IMAGES_SMOKE_TRANSFORM_STARTED]');
   const normalized = await normalizeWithCloudflareImages(
     source,
     {
@@ -58,6 +69,12 @@ async function runLocalImagesSmokeTest(env: CronWorkerEnvironment) {
   ) {
     throw new Error('The local Cloudflare Images normalization smoke test failed.');
   }
+
+  console.log('[CLOUDFLARE_IMAGES_SMOKE_SANITIZER_COMPLETED]', {
+    outputBytes: normalized.bytes.length,
+    riff: String.fromCharCode(...normalized.bytes.subarray(0, 4)),
+    webp: String.fromCharCode(...normalized.bytes.subarray(8, 12)),
+  });
 
   const outputInfo = await env.IMAGES.info(
     new Blob([Uint8Array.from(normalized.bytes)]).stream(),
@@ -157,7 +174,21 @@ const cloudflareWorker = {
     env: CronWorkerEnvironment,
     ctx: unknown,
   ) {
-    await runScheduledCron(controller, env, ctx);
+    try {
+      await runScheduledCron(controller, env, ctx);
+    } catch (error) {
+      console.error('[CLOUDFLARE_SCHEDULED_HANDLER_ERROR]', {
+        cron: controller.cron,
+        name: error instanceof Error ? error.name : 'UNKNOWN',
+        message:
+          error instanceof Error ? error.message.slice(0, 500) : 'Unknown error',
+        stack:
+          error instanceof Error
+            ? error.stack?.slice(0, 1600)
+            : undefined,
+      });
+      throw error;
+    }
   },
 };
 
