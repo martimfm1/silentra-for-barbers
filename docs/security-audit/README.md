@@ -243,3 +243,12 @@ Foi criada a branch nova `security/remediation-2026-12-30` diretamente do HEAD m
 - Vercel runtime errors: nenhuma ocorrência agregada na janela de 24h consultada. Isto não prova ausência de falhas fora da janela nem valida por si só F-006/F-007/F-008.
 - PR #792: Dependency Review passou; CI #52764407762 continua IN_PROGRESS no step Lint; build, QA, API/security, regressões e smoke ainda pendentes. Não marcar F-007 resolvido.
 - O PR #792 continua draft e não foi merged/deployed. Nenhuma escrita em produção, alteração de permissions, secrets, migrations ou grants.
+
+
+## Iteração de remediação — 2026-12-30 22:12 UTC
+
+A baseline documental foi relida antes da nova iteração. HEAD de `main` confirmado: `1dd21d2156324abe3c56f3fadcc508acdecfb765`. A branch anterior `security/remediation-2026-12-30` / PR #792 ficou baseada no SHA antigo `d9bd0319129515bb2b909bc1881f30f3fb9a044e`; a CI #8498 terminou com falha no step Lint e Dependency Review passou. Não reutilizar essa branch/PR.
+
+Foi criada `security/remediation-2026-12-30-main-1dd21d2` diretamente do HEAD atual e aberto PR draft #796: https://github.com/martimfm1/silentra-for-barbers/pull/796. A alteração aplica fail-open local na homepage para exceções inesperadas do lookup de manutenção e reforça o contrato QA. Head atual: `dc03f32c125403a84aadbb581d761f84a863e09b`. À recolha, ainda não havia CI/E2E/status checks associados ao head do PR #796; não declarar validado.
+
+Nenhuma alteração de produção, migration, SQL de escrita, grants/policies, secret, permissões, merge ou deploy foi executada. F-013 continua sem autorização para migration/DDL; F-010 sem autorização para alterar ruleset. Auditoria e preparação de release permanecem incompletas.
