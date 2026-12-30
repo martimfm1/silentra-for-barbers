@@ -1,28 +1,20 @@
 import assert from 'node:assert/strict';
 import {
-  withSentryCronCheckIn,
-  type SentryCronSdk,
-} from '../../lib/cloudflare/sentry-cron';
+  createCronMonitorSchedule,
+  runWithCronMonitor,
+  type CronMonitorClient,
+} from '../../lib/observability/cron-monitor';
 
 async function main() {
   const calls: {
-    checkIn: Parameters<SentryCronSdk['captureCheckIn']>[0];
-    config: Parameters<SentryCronSdk['captureCheckIn']>[1];
+    checkIn: Parameters<CronMonitorClient['captureCheckIn']>[0];
+    config: Parameters<CronMonitorClient['captureCheckIn']>[1];
   }[] = [];
   const flushes: number[] = [];
-  let initialized = false;
-
-  const sdk: SentryCronSdk = {
-    getClient: () => (initialized ? {} : null),
-    init: (options) => {
-      assert.equal(options.sendDefaultPii, false);
-      assert.equal(options.tracesSampleRate, 0);
-      assert.equal(options.defaultIntegrations, false);
-      initialized = true;
-    },
+  const client: CronMonitorClient = {
     captureCheckIn: (checkIn, config) => {
       calls.push({ checkIn, config });
-      return checkIn.status === 'in_progress' ? 'test-check-in-id' : undefined;
+      return checkIn.status === 'in_progress' ? 'check-in-1' : undefined;
     },
     flush: async (timeout) => {
       flushes.push(timeout);
@@ -30,34 +22,33 @@ async function main() {
     },
   };
 
-  let invokedWithoutDsn = false;
-  const localResult = await withSentryCronCheckIn(
-    {
-      dsn: '',
-      monitorSlug: 'silentra-for-barbers-test-job',
-      schedule: '0 0 * * *',
-      environment: 'staging',
-    },
+  assert.deepEqual(createCronMonitorSchedule('0 0 * * *'), {
+    schedule: { type: 'crontab', value: '0 0 * * *' },
+    timezone: 'UTC',
+    checkinMargin: 15,
+    maxRuntime: 14,
+  });
+
+  let disabledOperationRan = false;
+  const disabledResult = await runWithCronMonitor(
+    client,
+    'silentra-for-barbers-disabled',
+    '0 0 * * *',
     async () => {
-      invokedWithoutDsn = true;
+      disabledOperationRan = true;
       return 'local';
     },
-    async () => {
-      throw new Error('Sentry must not be loaded without a DSN.');
-    },
+    { enabled: false },
   );
-  assert.equal(localResult, 'local');
-  assert.equal(invokedWithoutDsn, true);
+  assert.equal(disabledResult, 'local');
+  assert.equal(disabledOperationRan, true);
+  assert.equal(calls.length, 0);
 
-  const successResult = await withSentryCronCheckIn(
-    {
-      dsn: 'https://public@example.ingest.sentry.io/123',
-      monitorSlug: 'silentra-for-barbers-publish-changelog',
-      schedule: '0 0 * * *',
-      environment: 'staging',
-    },
+  const successResult = await runWithCronMonitor(
+    client,
+    'silentra-for-barbers-publish-changelog',
+    '0 0 * * *',
     async () => 'published',
-    async () => sdk,
   );
   assert.equal(successResult, 'published');
   assert.deepEqual(
@@ -65,13 +56,7 @@ async function main() {
     ['in_progress', 'ok'],
   );
   assert.equal(calls[0]?.checkIn.monitorSlug, 'silentra-for-barbers-publish-changelog');
-  assert.equal(calls[1]?.checkIn.checkInId, 'test-check-in-id');
-  assert.deepEqual(calls[0]?.config, {
-    schedule: { type: 'crontab', value: '0 0 * * *' },
-    timezone: 'UTC',
-    checkinMargin: 15,
-    maxRuntime: 14,
-  });
+  assert.equal(calls[1]?.checkIn.checkInId, 'check-in-1');
   assert.equal(calls[0]?.config.timezone, 'UTC');
   assert.deepEqual(flushes, [2000]);
 
@@ -79,17 +64,13 @@ async function main() {
   flushes.length = 0;
   const expectedError = new Error('scheduled operation failed');
   await assert.rejects(
-    withSentryCronCheckIn(
-      {
-        dsn: 'https://public@example.ingest.sentry.io/123',
-        monitorSlug: 'silentra-for-barbers-import-changelog',
-        schedule: '10 1 * * *',
-        environment: 'staging',
-      },
+    runWithCronMonitor(
+      client,
+      'silentra-for-barbers-import-changelog',
+      '10 1 * * *',
       async () => {
         throw expectedError;
       },
-      async () => sdk,
     ),
     (error) => error === expectedError,
   );
@@ -97,25 +78,37 @@ async function main() {
     calls.map((item) => item.checkIn.status),
     ['in_progress', 'error'],
   );
-  assert.equal(calls[1]?.checkIn.checkInId, 'test-check-in-id');
+  assert.equal(calls[1]?.checkIn.checkInId, 'check-in-1');
   assert.deepEqual(flushes, [2000]);
 
   calls.length = 0;
   flushes.length = 0;
-  await withSentryCronCheckIn(
-    {
-      dsn: 'https://public@example.ingest.sentry.io/123',
-      monitorSlug: 'silentra-for-barbers-enterprise-periodic-reports',
-      schedule: '15 8 * * *',
-      environment: 'staging',
-    },
-    async () => 'reported',
-    async () => sdk,
+  await runWithCronMonitor(
+    client,
+    'silentra-for-barbers-enterprise-periodic-reports',
+    '15 8 * * *',
+    async () => new Response(null, { status: 207 }),
   );
-  assert.equal(calls[0]?.checkIn.monitorSlug, 'silentra-for-barbers-enterprise-periodic-reports');
-  assert.equal(calls[0]?.config.schedule.value, '15 8 * * *');
+  assert.deepEqual(
+    calls.map((item) => item.checkIn.status),
+    ['in_progress', 'error'],
+    'A 207 multi-status response is a partial failure by default.',
+  );
 
-  console.log('Cloudflare Sentry cron check-in lifecycle contracts passed.');
+  calls.length = 0;
+  await runWithCronMonitor(
+    client,
+    'silentra-for-barbers-enterprise-periodic-reports',
+    '15 8 * * *',
+    async () => new Response(null, { status: 207 }),
+    { isSuccessful: (response) => response.status !== 207 },
+  );
+  assert.deepEqual(
+    calls.map((item) => item.checkIn.status),
+    ['in_progress', 'error'],
+  );
+
+  console.log('Sentry cron monitor lifecycle contracts passed.');
 }
 
 main().catch((error: unknown) => {
