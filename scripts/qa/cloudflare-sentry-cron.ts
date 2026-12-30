@@ -89,11 +89,17 @@ async function main() {
     'silentra-for-barbers-enterprise-periodic-reports',
     '15 8 * * *',
     async () => new Response(null, { status: 207 }),
+    {
+      // The Enterprise endpoint intentionally returns 207 when any report
+      // delivery is partial; the route config marks anything other than 200
+      // as a failed scheduled run without changing its public HTTP contract.
+      isSuccessful: (response) => response.status === 200,
+    },
   );
   assert.deepEqual(
     calls.map((item) => item.checkIn.status),
     ['in_progress', 'error'],
-    'A 207 multi-status response is a partial failure by default.',
+    'A 207 multi-status response must be reported as a partial failure.',
   );
 
   const sentryServerModule = readFileSync('lib/observability/sentry.ts', 'utf8');
