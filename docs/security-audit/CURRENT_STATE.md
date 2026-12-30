@@ -408,3 +408,10 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - Não foi devolvido workflow Isolated authenticated E2E para o head #796.
 - Vercel Deployments status check: success, sem evidência de production deployment/alias.
 - PR #796 continua draft, sem merge ou deploy. F-007 continua EM CORREÇÃO.
+
+
+## Follow-up — CI e F-013 — 2026-12-30 22:16 UTC
+
+- CI #8589 do PR #796 falhou no Lint devido a `react-hooks/error-boundaries`: JSX de `PlatformMaintenancePage` estava dentro de try/catch. Correção aplicada na mesma branch, com estado calculado dentro do try/catch e JSX renderizado depois. Novo head `a22ba56efb9a1e09ab7ef5aaf30c3d152536c618`; CI do novo head ainda não apareceu na consulta.
+- F-013: catálogo live confirma função `SECURITY INVOKER`, owner postgres, search_path public, executa UPDATE em shops com valores de NEW; trigger AFTER INSERT OR UPDATE na tabela barbershops. Não é trigger de DELETE nem está diretamente associado a eliminação de Auth. Privilégio UPDATE autenticado existe; anon não tem UPDATE. Policies exigem owner/admin do mesmo tenant e MFA. A hipótese de falha durante Auth delete fica sem suporte nesta evidência.
+- F-013 mantém-se em investigação; não alterar para SECURITY DEFINER sem uma reprodução que demonstre falha real e análise de RLS. Sem DDL/migration.
