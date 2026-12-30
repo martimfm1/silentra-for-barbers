@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowDown, ArrowRight, ArrowUpRight, CheckCircle2, Clock3, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, CheckCircle2, ShieldCheck, Sparkles } from 'lucide-react';
 import { SiteNavbar } from '@/components/site-navbar';
 import { AlternativeCardGrid } from '@/components/alternatives/alternative-card-grid';
 import { FAQAccordion } from '@/components/alternatives/faq-accordion';
@@ -7,7 +7,7 @@ import { alternatives, generalAlternativeFaqs, quickDecisionRows } from '@/data/
 
 export function AlternativesHub() {
   return (
-    <main id="top" className="min-h-screen overflow-hidden bg-[#090b0a] text-white">
+    <main id="top" className="relative isolate min-h-screen overflow-hidden bg-[#090b0a] text-white">
       <SiteNavbar />
       <div className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[48rem] bg-[radial-gradient(ellipse_at_68%_0%,rgba(52,211,153,0.12),transparent_58%)]" />
 
