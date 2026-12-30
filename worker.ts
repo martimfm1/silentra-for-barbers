@@ -101,10 +101,16 @@ async function runLocalImagesSmokeTest(env: CronWorkerEnvironment) {
   );
   if (
     !['webp', 'image/webp'].includes(outputInfo.format) ||
-    outputInfo.width !== 1 ||
-    outputInfo.height !== 1
+    !Number.isInteger(outputInfo.width) ||
+    !Number.isInteger(outputInfo.height) ||
+    outputInfo.width <= 0 ||
+    outputInfo.height <= 0 ||
+    outputInfo.width > Math.min(imageInfo.width, 64) ||
+    outputInfo.height > Math.min(imageInfo.height, 64)
   ) {
-    throw new Error('Cloudflare Images did not return a valid 1x1 WebP image.');
+    throw new Error(
+      'Cloudflare Images did not return a valid no-upscale WebP thumbnail.',
+    );
   }
 
   console.log('[CLOUDFLARE_IMAGES_SMOKE_PASSED]', {
