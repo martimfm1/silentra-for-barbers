@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   createCronMonitorSchedule,
   runWithCronMonitor,
@@ -14,7 +15,7 @@ async function main() {
   const client: CronMonitorClient = {
     captureCheckIn: (checkIn, config) => {
       calls.push({ checkIn, config });
-      return checkIn.status === 'in_progress' ? 'check-in-1' : undefined;
+      return checkIn.status === 'in_progress' ? 'test-check-in-id' : undefined;
     },
     flush: async (timeout) => {
       flushes.push(timeout);
@@ -56,7 +57,7 @@ async function main() {
     ['in_progress', 'ok'],
   );
   assert.equal(calls[0]?.checkIn.monitorSlug, 'silentra-for-barbers-publish-changelog');
-  assert.equal(calls[1]?.checkIn.checkInId, 'check-in-1');
+  assert.equal(calls[1]?.checkIn.checkInId, 'test-check-in-id');
   assert.equal(calls[0]?.config.timezone, 'UTC');
   assert.deepEqual(flushes, [2000]);
 
@@ -78,7 +79,7 @@ async function main() {
     calls.map((item) => item.checkIn.status),
     ['in_progress', 'error'],
   );
-  assert.equal(calls[1]?.checkIn.checkInId, 'check-in-1');
+  assert.equal(calls[1]?.checkIn.checkInId, 'test-check-in-id');
   assert.deepEqual(flushes, [2000]);
 
   calls.length = 0;
@@ -95,18 +96,37 @@ async function main() {
     'A 207 multi-status response is a partial failure by default.',
   );
 
-  calls.length = 0;
-  await runWithCronMonitor(
-    client,
-    'silentra-for-barbers-enterprise-periodic-reports',
-    '15 8 * * *',
-    async () => new Response(null, { status: 207 }),
-    { isSuccessful: (response) => response.status !== 207 },
-  );
-  assert.deepEqual(
-    calls.map((item) => item.checkIn.status),
-    ['in_progress', 'error'],
-  );
+  const sentryServerModule = readFileSync('lib/observability/sentry.ts', 'utf8');
+  for (const [file, slug, schedule] of [
+    [
+      'app/api/cron/publish-changelog/route.ts',
+      'silentra-for-barbers-publish-changelog',
+      '0 0 * * *',
+    ],
+    [
+      'app/api/cron/import-changelog/route.ts',
+      'silentra-for-barbers-import-changelog',
+      '10 1 * * *',
+    ],
+    [
+      'app/api/cron/enterprise-periodic-reports/route.ts',
+      'silentra-for-barbers-enterprise-periodic-reports',
+      '15 8 * * *',
+    ],
+  ]) {
+    const source = readFileSync(file, 'utf8');
+    assert.match(source, /withSentryCronMonitor/);
+    assert.ok(source.includes(slug), `${file} must use its stable Sentry monitor slug`);
+    assert.ok(source.includes(schedule), `${file} must preserve its UTC schedule`);
+    const authorizationIndex = Math.max(
+      source.indexOf('if (!hasValidCronSecret(request'),
+      source.indexOf('if (!authorized(request))'),
+    );
+    const monitorIndex = source.indexOf('withSentryCronMonitor(');
+    assert.ok(authorizationIndex >= 0 && monitorIndex > authorizationIndex);
+  }
+  assert.match(sentryServerModule, /Sentry\.getClient\(\)/);
+  assert.match(sentryServerModule, /runWithCronMonitor/);
 
   console.log('Sentry cron monitor lifecycle contracts passed.');
 }
