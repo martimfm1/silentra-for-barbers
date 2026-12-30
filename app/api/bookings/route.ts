@@ -21,7 +21,12 @@ import { notifyBarbersOfNewBooking } from '@/lib/email/barber-booking-notificati
 import { sendEmail } from '@/lib/email/transport';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
 import { dispatchAppointmentAutomations } from '@/lib/automations/dispatch-appointment';
-import { findPublicBookingCustomer } from '@/lib/bookings/public-customer-profile';
+import {
+  findPublicBookingCustomer,
+  normalizePublicBookingPhone,
+  verifyPublicBookingCustomerLookupToken,
+} from '@/lib/bookings/public-customer-profile';
+import { BOOKING_POLICY_VERSION } from '@/lib/legal/additional-policies';
 import { getZonedWeekday, toZonedDateTimeUtc } from '@/lib/bookings/time-zone';
 import { isBeforeMinimumBookingNotice } from '@/lib/bookings/minimum-notice';
 import {
@@ -51,6 +56,8 @@ type BookingRequestBody = {
   customerPhone?: unknown;
   customerEmail?: unknown;
   customerBirthDate?: unknown;
+  customerProfileLookupToken?: unknown;
+  customerTermsAccepted?: unknown;
   customerMarketingEmailConsent?: unknown;
   customerNote?: unknown;
   prepayment?: unknown;
@@ -131,6 +138,8 @@ async function POST__unobserved(request: Request) {
         'customerPhone',
         'customerEmail',
         'customerBirthDate',
+        'customerProfileLookupToken',
+        'customerTermsAccepted',
         'customerMarketingEmailConsent',
         'customerNote',
         'prepayment',
@@ -155,6 +164,8 @@ async function POST__unobserved(request: Request) {
       customerPhone,
       customerEmail,
       customerBirthDate,
+      customerProfileLookupToken,
+      customerTermsAccepted,
       customerMarketingEmailConsent,
       customerNote,
       prepayment,
@@ -215,9 +226,30 @@ async function POST__unobserved(request: Request) {
         { success: false, error: 'Opção de pré-pagamento inválida.' },
         { status: 400 },
       );
-    const name = normalizeText(customerName, 120);
+    let name = normalizeText(customerName, 120);
     const phone = normalizeText(customerPhone, 30);
-    const email = normalizeText(customerEmail, 254)?.toLowerCase();
+    let email = normalizeText(customerEmail, 254)?.toLowerCase();
+    const profileLookupToken =
+      typeof customerProfileLookupToken === 'string'
+        ? customerProfileLookupToken
+        : '';
+    if (
+      (customerProfileLookupToken !== undefined &&
+        (typeof customerProfileLookupToken !== 'string' ||
+          customerProfileLookupToken.length > 2048)) ||
+      customerTermsAccepted !== true
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            customerTermsAccepted !== true
+              ? 'Aceita os termos e condições da marcação para continuar.'
+              : 'A confirmação do perfil do cliente é inválida.',
+        },
+        { status: 400 },
+      );
+    }
     const birthDateInput =
       typeof customerBirthDate === 'string' ? customerBirthDate.trim() : '';
     if (birthDateInput && !isValidBirthDate(birthDateInput))
@@ -256,10 +288,10 @@ async function POST__unobserved(request: Request) {
       ) ||
       new Set(normalizedServiceIds).size !== normalizedServiceIds.length ||
       normalizedServiceIds[0] !== service ||
-      !name ||
+      (!profileLookupToken && !name) ||
       !phone ||
-      !email ||
-      !EMAIL_PATTERN.test(email) ||
+      (!email && !profileLookupToken) ||
+      (email !== null && !EMAIL_PATTERN.test(email)) ||
       !isSafePublicBookingDate(bookingDate) ||
       !isValidTime(bookingTime) ||
       (normalizedProfessionalId && !UUID_PATTERN.test(normalizedProfessionalId))
@@ -303,6 +335,90 @@ async function POST__unobserved(request: Request) {
       );
     }
     const barbershopId = shop.barbershop_id;
+    let tokenMatchedCustomer: {
+      id: string;
+      name: string;
+      email: string;
+      birthDate: string | null;
+    } | null = null;
+
+    if (profileLookupToken) {
+      const tokenPayload =
+        verifyPublicBookingCustomerLookupToken(profileLookupToken);
+      if (
+        !tokenPayload ||
+        tokenPayload.shopId !== shopId ||
+        tokenPayload.barbershopId !== barbershopId
+      ) {
+        return NextResponse.json(
+          {
+            success: false,
+            code: 'CUSTOMER_PROFILE_CONFIRMATION_EXPIRED',
+            error: 'A confirmação do perfil expirou. Introduz novamente o teu telemóvel.',
+          },
+          { status: 410 },
+        );
+      }
+
+      const { data: matchedCustomer, error: matchedCustomerError } = await admin
+        .from('users')
+        .select('id,name_complete,email,num_phone,birth_date')
+        .eq('id', tokenPayload.customerId)
+        .eq('barbershop_id', barbershopId)
+        .eq('role', 'client')
+        .maybeSingle();
+
+      if (matchedCustomerError) throw matchedCustomerError;
+      if (
+        !matchedCustomer ||
+        normalizePublicBookingPhone(String(matchedCustomer.num_phone ?? '')) !==
+          normalizePublicBookingPhone(phone)
+      ) {
+        return NextResponse.json(
+          {
+            success: false,
+            code: 'CUSTOMER_PROFILE_CONFIRMATION_EXPIRED',
+            error: 'Não foi possível confirmar este perfil. Introduz os teus dados manualmente.',
+          },
+          { status: 410 },
+        );
+      }
+
+      const storedName = normalizeText(matchedCustomer.name_complete, 120);
+      const storedEmail = normalizeText(matchedCustomer.email, 254)?.toLowerCase();
+      if (!storedName || !storedEmail || !EMAIL_PATTERN.test(storedEmail)) {
+        return NextResponse.json(
+          {
+            success: false,
+            code: 'CUSTOMER_PROFILE_DETAILS_INCOMPLETE',
+            error: 'Este perfil precisa de ser atualizado. Introduz os teus dados manualmente.',
+          },
+          { status: 409 },
+        );
+      }
+
+      tokenMatchedCustomer = {
+        id: matchedCustomer.id,
+        name: storedName,
+        email: storedEmail,
+        birthDate: matchedCustomer.birth_date ?? null,
+      };
+      // Never send stored contact details back to the browser. The server uses
+      // the tenant-scoped profile only after the customer confirms its name.
+      name = storedName;
+      email = storedEmail;
+    }
+
+    if (!name || !email || !EMAIL_PATTERN.test(email)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Introduz um nome e um email válidos para concluir a marcação.',
+        },
+        { status: 400 },
+      );
+    }
+
     let integrationLocationIds: string[] | null = null;
     let integrationId: string | null = null;
     let integrationIdempotencyKey: string | null = null;
@@ -566,20 +682,30 @@ async function POST__unobserved(request: Request) {
       whatsappPhone: string;
     } | null = null;
     let birthDate: string | null = null;
-    let existingCustomerId: string | null = null;
+    let existingCustomerId: string | null = tokenMatchedCustomer?.id ?? null;
     try {
-      const existingCustomer = await findPublicBookingCustomer({
-        barbershopId,
-        email,
-        phone,
-      });
-      existingCustomerId = existingCustomer?.id ?? null;
-      if (
-        existingCustomer?.birthDate &&
-        isValidBirthDate(existingCustomer.birthDate)
-      ) {
-        birthDate = existingCustomer.birthDate;
-      } else if (birthDateInput && isValidBirthDate(birthDateInput)) {
+      if (tokenMatchedCustomer) {
+        birthDate =
+          tokenMatchedCustomer.birthDate &&
+          isValidBirthDate(tokenMatchedCustomer.birthDate)
+            ? tokenMatchedCustomer.birthDate
+            : null;
+      } else {
+        const existingCustomer = await findPublicBookingCustomer({
+          barbershopId,
+          email,
+          phone,
+        });
+        existingCustomerId = existingCustomer?.id ?? null;
+        if (
+          existingCustomer?.birthDate &&
+          isValidBirthDate(existingCustomer.birthDate)
+        ) {
+          birthDate = existingCustomer.birthDate;
+        }
+      }
+
+      if (!birthDate && birthDateInput && isValidBirthDate(birthDateInput)) {
         birthDate = birthDateInput;
       }
     } catch (error) {
@@ -1467,7 +1593,12 @@ async function POST__unobserved(request: Request) {
       actorType: 'customer',
       actorId: existingCustomerId,
       actorName: name,
-      metadata: { newStatus: appointment.status ?? 'pending' },
+      metadata: {
+        newStatus: appointment.status ?? 'pending',
+        bookingTermsAccepted: true,
+        bookingTermsVersion: BOOKING_POLICY_VERSION,
+        bookingTermsAcceptedAt: new Date().toISOString(),
+      },
     });
 
     if (marketingEmailConsent && email) {
