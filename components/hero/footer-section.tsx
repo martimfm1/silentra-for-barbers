@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { ArrowUpRight, Sparkles } from 'lucide-react';
+import { TrustpilotReviewCollector } from '@/components/marketing/trustpilot-review-collector';
 
 type FooterLink = {
   label: string;
@@ -140,6 +141,13 @@ export async function FooterSection() {
             </section>
           ))}
         </nav>
+
+        <div className="mt-10 flex flex-col items-center gap-3 border-t border-white/[0.08] py-7 text-center">
+          <p className="text-xs font-medium text-zinc-400">
+            {pt ? 'A tua experiência ajuda-nos a melhorar.' : 'Your experience helps us improve.'}
+          </p>
+          <TrustpilotReviewCollector />
+        </div>
 
         <div className="mt-10 flex flex-col gap-4 border-t border-white/[0.08] pt-6 text-xs text-zinc-600 sm:flex-row sm:items-center sm:justify-between">
           <p>
