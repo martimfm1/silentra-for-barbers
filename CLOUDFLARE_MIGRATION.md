@@ -84,14 +84,21 @@ are sent; no request, customer, report, or secret data is attached.
 | `silentra-for-barbers-import-changelog` | `10 1 * * *` | HTTP 200 |
 | `silentra-for-barbers-enterprise-periodic-reports` | `15 8 * * *` | HTTP 200 only; HTTP 207 marks partial delivery failure |
 
-The monitors are configured from the first check-in with a 15-minute missed
-check-in margin, 14-minute maximum runtime, and `UTC` timezone. Sentry creates
-or updates each monitor on that first check-in; no live monitor has been
-created in the account yet because no scheduled run has been executed through
-the migrated Worker. Set `SENTRY_DSN` as a Cloudflare Worker secret for staging runs. The route-level wrapper uses the
+Production uses the stable monitor slugs in the table. Non-production
+environments prefix the slug with the Sentry environment; for example,
+`SENTRY_ENVIRONMENT=staging` maps the publish job to
+`silentra-for-barbers-staging-publish-changelog`. The isolated
+`wrangler.jsonc` sets `SENTRY_ENVIRONMENT=staging`, preventing staging
+check-ins from sharing production monitor state.
+
+The monitors are created or updated from the first check-in with a 15-minute
+missed-check-in margin, 14-minute maximum runtime, and `UTC` timezone. No live
+monitor has been created in the account yet because no scheduled run has been
+executed through the migrated Worker. Set `SENTRY_DSN` as an encrypted
+Cloudflare Worker secret for staging runs. The route-level wrapper uses the
 already initialized Next.js Sentry client and silently falls back to running
 the business job if monitoring is unavailable. Actual staging executions
-still require the Worker secrets and staging Supabase access.
+still require the Worker cron secrets and staging Supabase access.
 
 ## Image-processing compatibility contract
 
