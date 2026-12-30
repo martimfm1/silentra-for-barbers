@@ -10,7 +10,10 @@ import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getClientIp } from '@/lib/security/public-rate-limit';
 import { normalizeText, UUID_PATTERN } from '@/lib/validation';
-import { findPublicBookingCustomerByPhone } from '@/lib/bookings/public-customer-profile';
+import {
+  findPublicBookingCustomer,
+  normalizePublicBookingPhone,
+} from '@/lib/bookings/public-customer-profile';
 import { readJsonObject } from '@/lib/security/request-validation';
 
 export const runtime = 'nodejs';
@@ -243,7 +246,29 @@ async function POST__unobserved(request: Request) {
       const bundleId = typeof payload.bundleId === 'string' ? payload.bundleId : null;
       const bundlePrice = typeof payload.bundlePrice === 'number' ? payload.bundlePrice : null;
       const submittedBundleServiceIds = Array.isArray(payload.bundleServiceIds) ? payload.bundleServiceIds.filter((id): id is string => typeof id === 'string') : [];
+      const email = normalizeText(payload.email, 254)?.toLowerCase() ?? '';
       const phone = normalizeText(payload.phone, 30) ?? '';
+      const lookupToken =
+        typeof payload.lookupToken === 'string' ? payload.lookupToken : '';
+      const tokenPayload = lookupToken ? verifyLookupToken(lookupToken) : null;
+      if (
+        (payload.lookupToken !== undefined &&
+          (typeof payload.lookupToken !== 'string' ||
+            payload.lookupToken.length > 2048)) ||
+        (lookupToken &&
+          (!tokenPayload ||
+            tokenPayload.shopId !== shopId ||
+            tokenPayload.barbershopId !== shop.barbershop_id))
+      ) {
+        return NextResponse.json(
+          {
+            success: false,
+            code: 'CUSTOMER_PROFILE_CONFIRMATION_EXPIRED',
+            error: 'A confirmação do perfil expirou. Introduz novamente o teu telemóvel.',
+          },
+          { status: 410 },
+        );
+      }
       if (
         normalizedServiceIds.length < 1 ||
         normalizedServiceIds.length > 10 ||
@@ -252,6 +277,7 @@ async function POST__unobserved(request: Request) {
         totalQuantity < 1 || totalQuantity > 10 ||
         Object.keys(rawQuantities).some((id) => !normalizedServiceIds.includes(id)) ||
         (bundleId && (!UUID_PATTERN.test(bundleId) || !Number.isFinite(bundlePrice) || !submittedBundleServiceIds.length || submittedBundleServiceIds.some((id) => !normalizedServiceIds.includes(id)))) ||
+        (!tokenPayload && !EMAIL_PATTERN.test(email)) ||
         phone.replace(/\D/g, '').length < 7
       ) {
         return NextResponse.json(
@@ -281,10 +307,41 @@ async function POST__unobserved(request: Request) {
         );
       }
 
-      const matchedCustomer = await findPublicBookingCustomerByPhone({
-        barbershopId: shop.barbershop_id,
-        phone,
-      });
+      let matchedCustomer: { id: string; birthDate: string | null } | null = null;
+      if (tokenPayload) {
+        const { data: customer, error: customerError } = await admin
+          .from('users')
+          .select('id,birth_date,num_phone')
+          .eq('id', tokenPayload.customerId)
+          .eq('barbershop_id', shop.barbershop_id)
+          .eq('role', 'client')
+          .maybeSingle();
+        if (customerError) throw customerError;
+        if (
+          !customer ||
+          normalizePublicBookingPhone(String(customer.num_phone ?? '')) !==
+            normalizePublicBookingPhone(phone)
+        ) {
+          return NextResponse.json(
+            {
+              success: false,
+              code: 'CUSTOMER_PROFILE_CONFIRMATION_EXPIRED',
+              error: 'Não foi possível confirmar este perfil. Introduz novamente o teu telemóvel.',
+            },
+            { status: 410 },
+          );
+        }
+        matchedCustomer = {
+          id: customer.id,
+          birthDate: customer.birth_date ?? null,
+        };
+      } else {
+        matchedCustomer = await findPublicBookingCustomer({
+          barbershopId: shop.barbershop_id,
+          email,
+          phone,
+        });
+      }
       let hasCompletedVisit = false;
       if (matchedCustomer?.id) {
         const { data: previousVisit, error: previousVisitError } = await admin
