@@ -12,6 +12,7 @@ const portal = read('services/billing/barbershop-stripe.service.ts');
 const prices = read('services/billing/stripe-price.service.ts');
 const stripeServer = read('lib/stripe/server.ts');
 const billingHub = read('components/billing/BillingHub.tsx');
+const customCheckout = read('components/billing/custom-checkout.tsx');
 
 assert.match(paymentModeRoute, /requirePlatformAdmin\(\)/);
 assert.match(paymentModeRoute, /PaymentModeService\.setPaymentMode\(nextMode, user\.id\)/);
@@ -30,6 +31,22 @@ assert.match(embeddedCheckout, /checkout\.sessions\.create\(/);
 assert.match(embeddedCheckout, /mode: 'subscription'/);
 assert.match(embeddedCheckout, /idempotencyKey:/);
 assert.match(embeddedCheckout, /barbershop_id: tenant\.barbershopId/);
+assert.match(embeddedCheckout, /allow_promotion_codes: allowPromotionCodes/);
+assert.match(
+  embeddedCheckout,
+  /allowPromotionCodes: session\.allow_promotion_codes === true/,
+);
+assert.match(
+  embeddedCheckout,
+  /\$\{allowPromotionCodes \? 'promotions' : 'no-promotions'\}/,
+);
+assert.match(customCheckout, /setAllowPromotionCodes\(body\.allowPromotionCodes === true\)/);
+assert.match(customCheckout, /\{allowPromotionCodes \? \(/);
+assert.match(
+  customCheckout,
+  /!allowPromotionCodes \|\|\s*checkoutState\.type !== 'success'/,
+);
+assert.match(customCheckout, /allowPromotionCodes=\{allowPromotionCodes\}/);
 
 assert.match(prices, /!price\.active/);
 assert.match(prices, /price\.type !== 'recurring'/);
