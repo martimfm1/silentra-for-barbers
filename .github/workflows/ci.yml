@@ -58,6 +58,9 @@ jobs:
       - name: Cloudflare cron routing contracts
         run: pnpm qa:cloudflare-cron-routing
 
+      - name: Cloudflare Sentry cron check-in contracts
+        run: pnpm qa:cloudflare-sentry-cron
+
       - name: WebP metadata sanitizer contracts
         run: pnpm qa:webp-sanitizer
 
