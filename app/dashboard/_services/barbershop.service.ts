@@ -10,6 +10,7 @@ export interface BarbershopConfigPayload {
   closed_days?: string;
   weekly_schedule?: WeeklySchedule | null;
   allow_online_bookings?: boolean;
+  allow_special_hour_requests?: boolean;
   auto_reminders?: boolean;
   auto_reminders_two_hours?: boolean;
   customer_reschedule_limit?: number;
@@ -41,7 +42,7 @@ export async function getBarbershopConfig(
     const { data: barberData, error: barberError } = await supabase
       .from('barbershops')
       .select(
-        'name, phone, address, opening_time, closing_time, lunch_start, lunch_end, closed_days, weekly_schedule, allow_online_bookings, auto_reminders, auto_reminders_two_hours, customer_reschedule_limit, auto_confirm_bookings, auto_confirm_manual_bookings, auto_complete_bookings, is_public_in_directory, time_limit_cancellation_hours, minimum_booking_notice_minutes, require_birth_date, default_language, mbway_enabled, periodic_reports_daily_enabled, periodic_reports_weekly_enabled, periodic_reports_monthly_enabled',
+        'name, phone, address, opening_time, closing_time, lunch_start, lunch_end, closed_days, weekly_schedule, allow_online_bookings, allow_special_hour_requests, auto_reminders, auto_reminders_two_hours, customer_reschedule_limit, auto_confirm_bookings, auto_confirm_manual_bookings, auto_complete_bookings, is_public_in_directory, time_limit_cancellation_hours, minimum_booking_notice_minutes, require_birth_date, default_language, mbway_enabled, periodic_reports_daily_enabled, periodic_reports_weekly_enabled, periodic_reports_monthly_enabled',
       )
       .eq('id', barbershopId)
       .single();
@@ -92,6 +93,7 @@ export async function getBarbershopConfig(
         lunch_end: barberData.lunch_end ?? undefined,
         closed_days: barberData.closed_days ?? undefined,
         allow_online_bookings: barberData.allow_online_bookings ?? undefined,
+        allow_special_hour_requests: barberData.allow_special_hour_requests === true,
         auto_reminders: barberData.auto_reminders ?? undefined,
         auto_reminders_two_hours: barberData.auto_reminders_two_hours === true,
         customer_reschedule_limit: Math.max(
@@ -185,6 +187,7 @@ export async function updateBarbershopConfig(
     const weeklySchedule = payload.weekly_schedule;
     const directoryVisibility = payload.is_public_in_directory;
     const manualAutoConfirm = payload.auto_confirm_manual_bookings;
+    const specialHourRequestsEnabled = payload.allow_special_hour_requests;
     const mbwayEnabled = payload.mbway_enabled;
     const mbwayPhone = payload.mbway_phone?.trim() ?? payload.mbway_phone;
     const popularServiceId = payload.popular_service_id;
@@ -207,11 +210,20 @@ export async function updateBarbershopConfig(
     delete barbershopPayload.auto_confirm_manual_bookings;
     delete barbershopPayload.mbway_enabled;
     delete barbershopPayload.mbway_phone;
+    delete barbershopPayload.allow_special_hour_requests;
 
     if (weeklySchedule !== undefined) {
       const { error } = await supabase.rpc('set_barbershop_weekly_schedule', {
         p_barbershop_id: barbershopId,
         p_weekly_schedule: weeklySchedule,
+      });
+      if (error) throw error;
+    }
+
+    if (specialHourRequestsEnabled !== undefined) {
+      const { error } = await supabase.rpc('set_special_hour_requests_enabled', {
+        p_barbershop_id: barbershopId,
+        p_enabled: specialHourRequestsEnabled,
       });
       if (error) throw error;
     }
@@ -323,6 +335,15 @@ export async function updateBarbershopConfig(
       );
     }
 
+    if (
+      specialHourRequestsEnabled !== undefined &&
+      result.data &&
+      result.data.allow_special_hour_requests !== specialHourRequestsEnabled
+    ) {
+      throw new Error(
+        'A opção de horários especiais não foi guardada. Atualiza as migrations e tenta novamente.',
+      );
+    }
     if (
       expectedTwoHourReminders !== undefined &&
       result.data &&
