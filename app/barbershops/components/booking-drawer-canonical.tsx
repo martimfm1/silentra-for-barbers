@@ -3480,7 +3480,7 @@ export function BookingDrawerCanonical({
                   )}
 
 
-                  <div className={`sticky bottom-0 z-10 -mx-4 mt-5 border-t px-4 py-3  sm:-mx-5 sm:px-5 ${stickyActionBarClass}`}
+                  <div className={`sticky bottom-0 z-10 -mx-4 mt-5 border-t px-4 py-3  sm:-mx-5 sm:px-5 ${stickyActionBarClass}`}>
                     <Button
                       type="button"
                       disabled={
