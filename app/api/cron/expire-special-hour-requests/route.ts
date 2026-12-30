@@ -3,7 +3,7 @@ import { withApiObservability } from '@/lib/observability/api';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email/transport';
 
-const escapeHtml = (value:string) => value.replace(/[&<>\"']/g,(character)=>({ '&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;' }[character] ?? character));
+const HTML_ENTITIES: Record<string,string> = { '&':'&amp;', '<':'&lt;', '>':'&gt;', '\"':'&quot;', \"'\":'&#39;' };\nconst escapeHtml = (value:string) => value.replace(/[&<>\"']/g,(character)=>HTML_ENTITIES[character] ?? character);
 function authorized(request:Request) {
   const expected=process.env.CRON_SECRET;
   return Boolean(expected) && (
