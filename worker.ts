@@ -5,7 +5,6 @@ import {
   resolveCloudflareCronSecret,
   type CloudflareCronEnvironment,
 } from './lib/cloudflare/cron-routing';
-import { withSentryCronCheckIn } from './lib/cloudflare/sentry-cron';
 import {
   normalizeWithCloudflareImages,
   type CloudflareImagesBinding,
@@ -173,33 +172,20 @@ async function runScheduledCron(
     scheduledTime: controller.scheduledTime,
   });
 
-  // OpenNext initializes process.env from Worker bindings before it invokes
-  // the Next.js route, so the existing constant-time route authentication is
-  // preserved without adding secrets to URLs or wrangler.jsonc.
-  const dsn = env.SENTRY_DSN?.trim() || env.NEXT_PUBLIC_SENTRY_DSN?.trim();
-  const environment = env.SENTRY_ENVIRONMENT?.trim() || 'staging';
-  const response = await withSentryCronCheckIn(
-    {
-      dsn,
-      environment,
-      monitorSlug: job.monitorSlug,
-      schedule: controller.cron,
-    },
-    async () => {
-      const result = await handler.fetch(request, env, ctx);
-      if (!result.ok) {
-        console.error('[CLOUDFLARE_CRON_FAILED]', {
-          cron: controller.cron,
-          path: job.path,
-          status: result.status,
-        });
-        throw new Error(
-          `Cloudflare cron route returned HTTP ${result.status}.`,
-        );
-      }
-      return result;
-    },
-  );
+  // OpenNext initialises Next instrumentation before the route. Sentry
+  // check-ins live inside the existing route so Vercel and Cloudflare use the
+  // same initialized SDK and monitor lifecycle.
+  const response = await handler.fetch(request, env, ctx);
+  if (!response.ok || response.status !== 200) {
+    console.error('[CLOUDFLARE_CRON_FAILED]', {
+      cron: controller.cron,
+      path: job.path,
+      status: response.status,
+    });
+    throw new Error(
+      `Cloudflare cron route returned HTTP ${response.status}.`,
+    );
+  }
 
   console.log('[CLOUDFLARE_CRON_COMPLETED]', {
     cron: controller.cron,
