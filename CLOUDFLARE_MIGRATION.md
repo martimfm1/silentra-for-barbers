@@ -11,8 +11,9 @@ Supabase configuration, or Vercel deployment settings as part of this work.
 - Use Wrangler for local Workers preview and staging deployment.
 - Keep Supabase as the database, authentication, and existing storage provider.
 - Keep Sentry and PostHog while validating their Workers runtime integrations.
-- Do not introduce production R2, Images, Queues, or Durable Objects until the
-  application's caching and image-processing requirements have been audited.
+- The isolated Wrangler config includes the Cloudflare Images binding for local
+  compatibility testing. No production Worker, domain, Images workload, R2
+  bucket, Queue, or Durable Object has been provisioned or activated.
 
 ## Candidate toolchain (30 December 2026)
 
@@ -87,6 +88,35 @@ removal, output format, and Supabase Storage behavior.
 Do not replace the CRM re-encode with client-side-only processing: that would
 weaken the current server-side metadata-removal guarantee for sensitive photos.
 
+## Image-processing implementation
+
+The three route handlers now call a shared server-side normalizer instead of
+statically importing Sharp. On Workers it uses the Cloudflare Images binding
+with private input bytes; on Vercel and ordinary Node.js it dynamically loads
+Sharp as the fallback. The existing authorization, tenant checks, rate limits,
+file-size limits, pixel/dimension caps, Supabase Storage buckets, consent flow,
+and signed URLs remain in their route handlers.
+
+The normalized output is always WebP at quality 85. The CRM route also rejects
+animated PNG/WebP and applies a strict RIFF/WebP sanitizer after encoding. The
+sanitizer rebuilds the container from the raster chunks only, dropping EXIF,
+XMP, ICC, C2PA/JUMBF and unknown non-image chunks, and clears the corresponding
+WebP metadata flags. This is deliberately stricter than relying on the Images
+binding's default metadata policy because the binding does not expose a
+`metadata: "none"` option.
+
+The same sanitizer is used for the Sharp fallback, so the privacy contract is
+identical across Vercel and Cloudflare. A unit QA test creates contaminated
+WebP fixtures, strips the metadata chunks, decodes the resulting file, and
+checks animation rejection. A separate local Worker smoke test is being added
+to exercise the real `IMAGES` binding with an in-memory 1×1 PNG; it does not
+upload or persist any file.
+
+The `IMAGES` binding also enables OpenNext's `next/image` optimization path.
+Its usage and transformation pricing must be reviewed before production
+cutover; the staging configuration alone does not establish a production
+cost profile.
+
 ## Compatibility gates
 
 1. Keep the exact adapter/Wrangler pins and lockfile frozen in CI.
@@ -94,8 +124,9 @@ weaken the current server-side metadata-removal guarantee for sensitive photos.
 3. Build the OpenNext Worker and run it locally with Wrangler.
 4. Extend the successful basic Proxy smoke test to Supabase session refresh,
    cookies, redirects, MFA, dashboard/API authorization, and maintenance mode.
-5. Resolve Sharp and other native dependencies without weakening the image
-   processing contract above.
+5. Validate the shared Images-binding normalizer in the actual Workers preview,
+   including metadata removal, no-upscale sizing, orientation, alpha and error
+   mapping. Keep Sharp dynamically loaded only for the Vercel/Node fallback.
 6. Validate the scheduled wrapper against a deployed staging Worker with real
    Worker secrets and staging Supabase credentials; add Sentry Cron check-ins
    and verify missed/failed run alerting.
@@ -119,7 +150,13 @@ weaken the current server-side metadata-removal guarantee for sensitive photos.
   actual Workers preview.
 - [ ] Validate authenticated Proxy behavior (Supabase refresh, MFA, protected
   APIs, and maintenance mode) in the Worker runtime.
-- [ ] Implement and test a server-side image processing replacement.
+- [x] Add a shared server-side image normalizer using the Cloudflare Images
+  binding on Workers and a dynamic Sharp fallback on Vercel/Node.
+- [x] Add strict WebP metadata removal and animated-image rejection for CRM
+  reference photos.
+- [x] Update route QA contracts and add WebP metadata sanitizer tests.
+- [ ] Pass the actual `IMAGES` binding normalization test in the local Worker
+  preview and verify `next/image` optimization behavior.
 - [x] Add the three UTC Cron Triggers and a custom `scheduled()` wrapper that
   dispatches to the existing protected API routes.
 - [x] Add QA coverage for cron mapping, unknown schedules, required secrets,
