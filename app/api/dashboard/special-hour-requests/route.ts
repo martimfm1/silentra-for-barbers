@@ -137,11 +137,11 @@ async function PATCH__unobserved(request: Request) {
           .eq('id',id).eq('barbershop_id',access.tenant.barbershopId).maybeSingle(),
       ]);
       const en = request.headers.get('accept-language')?.toLowerCase().includes('en') ?? false;
-      const formatted = new Intl.DateTimeFormat(en?'en-GB':'pt-PT',{dateStyle:'full',timeStyle:'short',timeZone}).format(new Date(data.requested_at));
       const serviceRelation = Array.isArray(requestDetails?.services)?requestDetails.services[0]:requestDetails?.services;
       const professionalRelation = Array.isArray(requestDetails?.professionals)?requestDetails.professionals[0]:requestDetails?.professionals;
       const locationRelation = Array.isArray(requestDetails?.locations)?requestDetails.locations[0]:requestDetails?.locations;
       const timeZone = typeof locationRelation?.timezone === 'string' && locationRelation.timezone ? locationRelation.timezone : 'Europe/Lisbon';
+      const formatted = new Intl.DateTimeFormat(en?'en-GB':'pt-PT',{dateStyle:'full',timeStyle:'short',timeZone}).format(new Date(data.requested_at));
       const safeName = escapeHtml(data.customer_name);
       const safeShopName = escapeHtml(shop?.name ?? 'Silentra for Barbers');
       const safeServiceName = escapeHtml(serviceRelation?.name ?? '');
