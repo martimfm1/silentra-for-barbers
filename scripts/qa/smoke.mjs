@@ -52,7 +52,15 @@ async function checkRoute(route) {
   const location = response.headers.get('location');
   const allowedRedirect = expectedPrivateRedirects.has(route) && location;
 
-  assert(response.status < 500, `${route}: respondeu ${response.status}`);
+  const expectedCiDatabaseFailure =
+    route === '/api/health/database' &&
+    usesCiPlaceholderSupabase &&
+    response.status === 503;
+
+  assert(
+    response.status < 500 || expectedCiDatabaseFailure,
+    `${route}: respondeu ${response.status}`,
+  );
 
   assert(
     response.status === 200 ||
@@ -172,7 +180,8 @@ async function checkRoute(route) {
   if (route === '/status') {
     assert(response.status === 307, `/status: esperado redirect 307, recebido ${response.status}`);
     assert(
-      location === 'https://status.silentra.me',
+      location === 'https://status.silentra.me' ||
+        location === 'https://status.silentra.me/',
       `/status: destino inesperado ${location ?? '(em falta)'}`,
     );
   }
