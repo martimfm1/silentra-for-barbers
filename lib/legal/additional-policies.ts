@@ -11,6 +11,8 @@ type LocalizedPolicy = Record<'pt' | 'en', PolicyDocument>;
 const PT_DATE = '1 de novembro de 2026';
 const EN_DATE = 'November 1, 2026';
 
+export const BOOKING_POLICY_VERSION = '2026-11-01';
+
 export const bookingPolicy: LocalizedPolicy = {
   pt: {
     lastUpdated: PT_DATE,
