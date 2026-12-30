@@ -22,7 +22,7 @@ const index = ['01', '02', '03', '04', '05'];
 
 export default function AlternativesPage() {
   return (
-    <main className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+    <main id="top" className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <SiteNavbar />
       <div className="relative isolate overflow-hidden">
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[42rem] bg-[radial-gradient(ellipse_at_68%_0%,rgba(52,211,153,0.10),transparent_55%)]" />
