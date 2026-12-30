@@ -336,3 +336,15 @@ undefined
 - Vercel runtime errors: nenhuma ocorrência agregada na janela de 24h consultada. Isto não prova ausência de falhas fora da janela nem valida por si só F-006/F-007/F-008.
 - PR #792: Dependency Review passou; CI #52764407762 continua IN_PROGRESS no step Lint; build, QA, API/security, regressões e smoke ainda pendentes. Não marcar F-007 resolvido.
 - O PR #792 continua draft e não foi merged/deployed. Nenhuma escrita em produção, alteração de permissions, secrets, migrations ou grants.
+
+
+## Plano atualizado — 2026-12-30 22:12 UTC
+
+1. **F-007 / PR #796:** aguardar CI, QA `qa:public-booking-maintenance`, E2E relevante e revisão do diff. Se falhar, obter os logs exatos, corrigir na mesma branch apenas se continuar baseada no HEAD esperado; caso a main avance, criar nova branch a partir do novo HEAD. Não fazer merge/deploy sem autorização. Após publicação autorizada, validar homepage e manutenção com smoke/runtime antes de fechar.
+2. **PR #792:** está obsoleto relativamente à main atual e a CI #8498 falhou no Lint. Não integrar; #796 é a proposta atual.
+3. **F-013:** continuar apenas investigação read-only. Não criar migration, executar DDL ou alterar produção enquanto não existir autorização específica nova.
+4. **F-010:** preparar proposta documentada de ruleset, mas não alterar proteção/required checks/approvals sem autorização específica.
+5. **F-009:** rotação de token permanece via UI Sentry/Vercel com gestão segura; nunca obter ou registar valores de secrets.
+6. **F-003/F-002/F-005:** continuar inventário e análise read-only. Não reparar migration history, revogar grants nem criar/remover índices sem plano validado e autorização específica.
+7. **F-006 e áreas críticas:** recolher evidência runtime atual, Storage cross-tenant, Auth/MFA/session revocation, webhooks/replay, cron/outbox e backups/PITR.
+8. Manter a auditoria aberta e o release bloqueado enquanto existirem findings não verificados, em correção, bloqueados ou validação pós-deploy pendente.
