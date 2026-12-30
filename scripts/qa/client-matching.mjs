@@ -70,6 +70,8 @@ assert.ok(drawer.includes('Aceito a Política de Reservas'));
 assert.ok(drawer.includes('checked={termsAccepted}'));
 assert.ok(drawer.includes('customerDetailsVisible'));
 assert.ok(drawer.includes('customerProfileReady'));
+assert.ok(drawer.includes('customerProfileEmailHint'));
+assert.ok(drawer.includes('customerProfileHasBirthDate'));
 assert.ok(drawer.includes('repositionInputs={false}'));
 assert.ok(drawer.includes('type="tel"'));
 assert.equal(drawer.includes("t('bookingDrawer.profileIdle')"), false);
