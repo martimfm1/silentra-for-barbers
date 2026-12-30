@@ -38,15 +38,17 @@ assert.match(embeddedCheckout, /mode: 'subscription'/);
 assert.match(embeddedCheckout, /idempotencyKey:/);
 assert.match(embeddedCheckout, /barbershop_id: tenant\.barbershopId/);
 assert.match(embeddedCheckout, /allow_promotion_codes: allowPromotionCodes/);
-assert.match(embeddedCheckout, /checkoutAttemptId: string/);
+assert.match(embeddedCheckout, /const checkoutAttemptId =/);
 assert.match(embeddedCheckout, /checkoutAttemptId/);
 assert.match(
   embeddedCheckout,
   /idempotencyKey: `checkout-elements:[^\n]*\$\{checkoutAttemptId\}/,
 );
-assert.match(
-  embeddedCheckout,
-  /4\[0-9a-f\]\{3\}\[89ab\]\[0-9a-f\]\{3\}/i,
+assert.ok(
+  embeddedCheckout.includes(
+    '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+  ) && embeddedCheckout.includes('CHECKOUT_INTENT_INVALID'),
+  'Checkout attempts must use a validated UUID before reaching Stripe idempotency.',
 );
 assert.match(
   customCheckout,
