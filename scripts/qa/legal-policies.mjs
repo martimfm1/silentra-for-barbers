@@ -79,7 +79,7 @@ assert.match(extraPolicies, /billingPolicy/);
 assert.match(extraPolicies, /dataProcessingAddendum/);
 assert.match(extraPolicies, /subprocessorsPolicy/);
 assert.match(extraPolicies, /BOOKING_POLICY_VERSION = '2026-12-30-v2-communications'/);
-assert.match(extraPolicies, /opto por receber/);
+assert.match(extraPolicies, /optas por receber/);
 assert.match(extraPolicies, /opt in to receive/);
 assert.match(bookingDrawer, /opto por receber notificações transacionais/);
 assert.match(bookingDrawer, /opt in to receive transactional notifications/);
