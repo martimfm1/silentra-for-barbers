@@ -78,40 +78,62 @@ jobs:
           node <<'NODE'
           const fs = require('node:fs');
           const path = 'supabase/config.toml';
-          const config = fs.readFileSync(path, 'utf8');
-          const start = config.indexOf('[db]\n');
-          const end = config.indexOf('\n[db.pooler]', start);
-          if (start < 0 || end < 0) throw new Error('Unable to locate the [db] section.');
-          const section = config.slice(start, end);
-          if (!/^port = 54322$/m.test(section) || !/^shadow_port = 54320$/m.test(section)) {
-            throw new Error('Unexpected Supabase database port defaults; refusing unsafe replacement.');
+          let config = fs.readFileSync(path, 'utf8');
+
+          function replaceSection(source, startHeader, endHeader, transform) {
+            const start = source.indexOf(startHeader);
+            const end = source.indexOf(endHeader, start + startHeader.length);
+            if (start < 0 || end < 0) {
+              throw new Error(`Unable to locate Supabase config section ${startHeader.trim()}.`);
+            }
+            return (
+              source.slice(0, start) +
+              transform(source.slice(start, end)) +
+              source.slice(end)
+            );
           }
-          const dbSection = section
-            .replace(/^port = 54322$/m, 'port = 56433')
-            .replace(/^shadow_port = 54320$/m, 'shadow_port = 56431');
-          const authCaptchaStart = config.indexOf('[auth.captcha]\n');
-          const authCaptchaEnd = config.indexOf('\n[auth.email]', authCaptchaStart);
-          if (authCaptchaStart < 0 || authCaptchaEnd < 0) {
-            throw new Error('Unable to locate the local Supabase [auth.captcha] section.');
-          }
-          const captchaSection = config.slice(authCaptchaStart, authCaptchaEnd);
-          if (!/^enabled = true$/m.test(captchaSection)) {
-            throw new Error('Unexpected local Supabase captcha setting; refusing unsafe replacement.');
-          }
-          const localCaptchaSection = captchaSection.replace(/^enabled = true$/m, 'enabled = false');
+
           const redirectBaseline = 'additional_redirect_urls = ["http://127.0.0.1:3000"]';
           if (!config.includes(redirectBaseline)) {
             throw new Error('Unexpected Supabase redirect baseline; refusing unsafe replacement.');
           }
-          // The committed local config stays Node-only; add the Workers origin
-          // only inside this disposable E2E checkout.
-          const withWorkerRedirect = config.replace(
+          config = config.replace(
             redirectBaseline,
             'additional_redirect_urls = ["http://127.0.0.1:3000", "http://127.0.0.1:8787"]',
           );
-          const withPorts = withWorkerRedirect.slice(0, start) + dbSection + withWorkerRedirect.slice(end);
-          const next = withPorts.slice(0, authCaptchaStart) + localCaptchaSection + withPorts.slice(authCaptchaEnd);
-          fs.writeFileSync(path, next);
+
+          config = replaceSection(config, '[db]\n', '\n[db.pooler]', (section) => {
+            if (!/^port = 54322$/m.test(section) || !/^shadow_port = 54320$/m.test(section)) {
+              throw new Error('Unexpected Supabase database port defaults; refusing unsafe replacement.');
+            }
+            return section
+              .replace(/^port = 54322$/m, 'port = 56433')
+              .replace(/^shadow_port = 54320$/m, 'shadow_port = 56431');
+          });
+
+          config = replaceSection(config, '[auth.captcha]\n', '\n[auth.email]', (section) => {
+            if (!/^enabled = true$/m.test(section)) {
+              throw new Error('Unexpected local Supabase captcha setting; refusing unsafe replacement.');
+            }
+            return section.replace(/^enabled = true$/m, 'enabled = false');
+          });
+
+          for (const required of [
+            'additional_redirect_urls = ["http://127.0.0.1:3000", "http://127.0.0.1:8787"]',
+            'port = 56433',
+            'shadow_port = 56431',
+            '[db.pooler]',
+            '[auth.captcha]',
+            '[auth.email]',
+            'enabled = false',
+          ]) {
+            if (!config.includes(required)) {
+              throw new Error(`Supabase test config validation failed: missing ${required}`);
+            }
+          }
+
+          fs.writeFileSync(path, config);
+          console.log('Disposable Supabase configuration patched and structurally validated.');
           NODE
 
       - name: Start disposable local Supabase
