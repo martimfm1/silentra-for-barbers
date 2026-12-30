@@ -49,10 +49,12 @@ Edge Middleware just to make a build pass.
 
 ## Scheduled jobs to migrate
 
-The current `vercel.json` defines three GET jobs. Cloudflare Cron Triggers use
-UTC and invoke a `scheduled()` handler; keep the exact schedules and preserve
-the route-level secret checks until a separately tested handler replacement is
-ready.
+The current `vercel.json` defines three GET jobs. The migration branch now
+configures the same UTC schedules in Wrangler and uses a custom `worker.ts`
+wrapper with a `scheduled()` handler. Each schedule dispatches internally to
+the existing Next.js GET route with its existing `x-cron-secret` check intact.
+OpenNext populates `process.env` from Worker bindings before invoking the
+route, so the existing route-level secret validation remains in force.
 
 | Current route | UTC schedule | Existing authentication |
 | --- | --- | --- |
@@ -60,12 +62,15 @@ ready.
 | `/api/cron/import-changelog` | `10 1 * * *` | `CRON_SECRET` |
 | `/api/cron/enterprise-periodic-reports` | `15 8 * * *` | `ENTERPRISE_REPORTS_CRON_SECRET`, falling back to `CRON_SECRET` |
 
-Do not put cron credentials in `wrangler.jsonc` or commit them. Store them as
-Worker secrets. The current routes use timing-safe secret comparison. A
-scheduled-handler wrapper or dedicated cron Worker must invoke the existing
-server-side job logic without making these endpoints public or weakening their
-authentication. Sentry Cron check-ins must also be validated because automatic
-Vercel Cron monitors do not transfer to Cloudflare.
+Do not put cron credentials in `wrangler.jsonc` or commit them. Store
+`CRON_SECRET` and `ENTERPRISE_REPORTS_CRON_SECRET` as Worker secrets. The
+current routes use timing-safe secret comparison. The Enterprise scheduled job
+prefers its dedicated secret and falls back to `CRON_SECRET`, matching the
+existing route contract. A local routing QA check covers schedule-to-route
+mapping, unknown schedules, missing secrets, and secret fallback. Real
+scheduled executions still require a Cloudflare staging Worker with actual
+secrets and staging Supabase access. Sentry Cron check-ins must also be
+validated because automatic Vercel Cron monitors do not transfer to Cloudflare.
 
 ## Image-processing compatibility contract
 
@@ -91,8 +96,9 @@ weaken the current server-side metadata-removal guarantee for sensitive photos.
    cookies, redirects, MFA, dashboard/API authorization, and maintenance mode.
 5. Resolve Sharp and other native dependencies without weakening the image
    processing contract above.
-6. Implement and test the three scheduled jobs, including secrets and Sentry
-   Cron monitoring.
+6. Validate the scheduled wrapper against a deployed staging Worker with real
+   Worker secrets and staging Supabase credentials; add Sentry Cron check-ins
+   and verify missed/failed run alerting.
 7. Verify all API routes, webhooks, exports, observability, PWA behavior, and
    booking flows.
 8. Compare bundle size, performance, and error rates with the Vercel baseline
@@ -114,7 +120,12 @@ weaken the current server-side metadata-removal guarantee for sensitive photos.
 - [ ] Validate authenticated Proxy behavior (Supabase refresh, MFA, protected
   APIs, and maintenance mode) in the Worker runtime.
 - [ ] Implement and test a server-side image processing replacement.
-- [ ] Migrate and validate cron triggers, secrets, and Sentry Cron check-ins.
+- [x] Add the three UTC Cron Triggers and a custom `scheduled()` wrapper that
+  dispatches to the existing protected API routes.
+- [x] Add QA coverage for cron mapping, unknown schedules, required secrets,
+  and Enterprise secret fallback.
+- [ ] Validate scheduled executions on a staging Worker with real secrets and
+  staging Supabase access; add Sentry Cron check-ins.
 - [ ] Validate Sentry, PostHog, and image optimization on Cloudflare.
 - [ ] Complete functional, security, and load testing.
 
