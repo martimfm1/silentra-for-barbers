@@ -5,8 +5,6 @@ allowBuilds:
   esbuild: true
   msw: true
   workerd: true
-  '@tanstack/react-table': true
-  posthog-js: true
   protobufjs: true
   puppeteer: true
   sharp: true
