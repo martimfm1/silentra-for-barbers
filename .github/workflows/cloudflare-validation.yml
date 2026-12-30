@@ -70,6 +70,9 @@ jobs:
       - name: Generate Cloudflare Worker types
         run: pnpm cf:typegen
 
+      - name: Enable the local-only Images binding smoke test
+        run: printf 'CF_LOCAL_TESTS=true\n' > .dev.vars
+
       - name: Build and start the local Workers preview
         shell: bash
         run: |
@@ -139,6 +142,6 @@ jobs:
 
           pnpm exec wrangler deploy --dry-run --outdir /tmp/cloudflare-worker-bundle
 
-          echo "OpenNext Workers preview passed health, nonce-CSP, ad-hoc scheduled handler, and Wrangler dry-run checks."
+          echo "OpenNext Workers preview passed health, nonce-CSP, real Images binding normalization, ad-hoc scheduled handler, and Wrangler dry-run checks."
           echo "OpenNext and Wrangler build log:"
           tail -n 120 /tmp/cloudflare-preview.log
