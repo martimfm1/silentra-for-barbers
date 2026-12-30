@@ -346,66 +346,66 @@ function CheckoutForm({ plan, allowPromotionCodes }: CheckoutFormProps) {
         </div>
       </section>
       {allowPromotionCodes ? (
-      <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#191919]">
-        <div className="px-4 py-4 sm:px-5">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h2 className="text-sm font-semibold text-white">
-                {english ? 'Promo code' : 'Código promocional'}
-              </h2>
-              <p className="mt-1 text-xs leading-5 text-zinc-400">
-                {english
-                  ? 'Have a code? Apply it before confirming your subscription.'
-                  : 'Tens um código? Aplica-o antes de confirmar a subscrição.'}
-              </p>
+        <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#191919]">
+          <div className="px-4 py-4 sm:px-5">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2 className="text-sm font-semibold text-white">
+                  {english ? 'Promo code' : 'Código promocional'}
+                </h2>
+                <p className="mt-1 text-xs leading-5 text-zinc-400">
+                  {english
+                    ? 'Have a code? Apply it before confirming your subscription.'
+                    : 'Tens um código? Aplica-o antes de confirmar a subscrição.'}
+                </p>
+              </div>
+              {promotionApplied ? (
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-300/15 bg-emerald-300/5 px-2.5 py-1 text-[11px] font-semibold text-emerald-200">
+                  <Check className="size-3" />
+                  {english ? 'Applied' : 'Aplicado'}
+                </span>
+              ) : null}
             </div>
-            {promotionApplied ? (
-              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-300/15 bg-emerald-300/5 px-2.5 py-1 text-[11px] font-semibold text-emerald-200">
-                <Check className="size-3" />
-                {english ? 'Applied' : 'Aplicado'}
-              </span>
+            <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+              <label className="sr-only" htmlFor="promotion-code">
+                {english ? 'Promo code' : 'Código promocional'}
+              </label>
+              <input
+                id="promotion-code"
+                value={promotionCode}
+                onChange={(event) => setPromotionCode(event.target.value)}
+                placeholder={english ? 'e.g. SILENTRA20' : 'Ex.: SILENTRA20'}
+                autoComplete="off"
+                className="min-h-11 flex-1 rounded-xl border border-white/10 bg-[#202020] px-3.5 text-sm text-white outline-none placeholder:text-zinc-400 transition focus:border-emerald-300/30 focus:ring-2 focus:ring-emerald-300/10 disabled:opacity-60"
+                disabled={promotionApplied || submitting}
+              />
+              {promotionApplied ? (
+                <button
+                  type="button"
+                  onClick={() => void removePromotion()}
+                  disabled={submitting}
+                  className="min-h-11 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-200 transition hover:bg-[#292929] disabled:opacity-50"
+                >
+                  {english ? 'Remove' : 'Remover'}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void applyPromotion()}
+                  disabled={submitting || !promotionCode.trim()}
+                  className="min-h-11 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-100 transition hover:bg-[#292929] disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  {english ? 'Apply' : 'Aplicar'}
+                </button>
+              )}
+            </div>
+            {promotionError ? (
+              <p role="alert" className="mt-2 text-xs leading-5 text-red-300">
+                {promotionError}
+              </p>
             ) : null}
           </div>
-          <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-            <label className="sr-only" htmlFor="promotion-code">
-              {english ? 'Promo code' : 'Código promocional'}
-            </label>
-            <input
-              id="promotion-code"
-              value={promotionCode}
-              onChange={(event) => setPromotionCode(event.target.value)}
-              placeholder={english ? 'e.g. SILENTRA20' : 'Ex.: SILENTRA20'}
-              autoComplete="off"
-              className="min-h-11 flex-1 rounded-xl border border-white/10 bg-[#202020] px-3.5 text-sm text-white outline-none placeholder:text-zinc-400 transition focus:border-emerald-300/30 focus:ring-2 focus:ring-emerald-300/10 disabled:opacity-60"
-              disabled={promotionApplied || submitting}
-            />
-            {promotionApplied ? (
-              <button
-                type="button"
-                onClick={() => void removePromotion()}
-                disabled={submitting}
-                className="min-h-11 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-200 transition hover:bg-[#292929] disabled:opacity-50"
-              >
-                {english ? 'Remove' : 'Remover'}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => void applyPromotion()}
-                disabled={submitting || !promotionCode.trim()}
-                className="min-h-11 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-100 transition hover:bg-[#292929] disabled:cursor-not-allowed disabled:opacity-45"
-              >
-                {english ? 'Apply' : 'Aplicar'}
-              </button>
-            )}
-          </div>
-          {promotionError ? (
-            <p role="alert" className="mt-2 text-xs leading-5 text-red-300">
-              {promotionError}
-            </p>
-          ) : null}
-        </div>
-      </section>
+        </section>
       ) : null}
       <div className="rounded-xl border border-white/8 bg-[#151515] p-4 text-xs leading-5 text-zinc-400">
         <div className="flex gap-3">
