@@ -9,7 +9,7 @@ export function AlternativesHub() {
   return (
     <main id="top" className="relative isolate min-h-screen overflow-hidden bg-[#090b0a] text-white">
       <SiteNavbar />
-      <div className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[48rem] bg-[radial-gradient(ellipse_at_68%_0%,rgba(52,211,153,0.12),transparent_58%)]" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[48rem] bg-[radial-gradient(ellipse_at_68%_0%,rgba(52,211,153,0.12),transparent_58%)]" />
 
       <section className="relative mx-auto grid max-w-[88rem] gap-12 px-5 pb-20 pt-24 sm:px-8 sm:pt-32 lg:grid-cols-[minmax(0,1.25fr)_minmax(19rem,0.75fr)] lg:items-end lg:gap-20 lg:px-12 lg:pb-24">
         <div>
