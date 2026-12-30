@@ -118,7 +118,7 @@ const specializedGuards = [
     // Public special-hour request creation: service-role access is constrained
     // by tenant ownership, feature opt-in, service/professional assignments,
     // strict payload validation and an IP/shop rate limit.
-    pattern: /\\/special-hour-requests\\/route\\.ts$/,
+    pattern: /\/special-hour-requests\/route\.ts$/,
     markers: [
       'createAdminClient',
       'consume_public_rate_limit',
@@ -133,7 +133,7 @@ const specializedGuards = [
   {
     // Public confirmation uses a one-time SHA-256 token, IP rate limit and
     // a service-only atomic RPC; it does not trust a client-supplied tenant ID.
-    pattern: /\\/special-hour-requests\\/confirm\\/route\\.ts$/,
+    pattern: /\/special-hour-requests\/confirm\/route\.ts$/,
     markers: [
       'createAdminClient',
       'consume_public_rate_limit',
