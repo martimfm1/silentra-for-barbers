@@ -82,7 +82,7 @@ export function AlternativesHub() {
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-200/75">01 / Hub de comparações</p>
             <h2 className="mt-3 text-3xl font-semibold tracking-[-0.055em] sm:text-4xl">Compara antes de escolher.</h2>
           </div>
-          <p className="max-w-md text-sm leading-6 text-white/45">Oito alternativas, oito contextos diferentes. Sem declarar um vencedor à força — a ferramenta certa depende da tua barbearia.</p>
+          <p className="max-w-md text-sm leading-6 text-white/45">Dez alternativas, dez contextos diferentes. Sem declarar um vencedor à força — a ferramenta certa depende da tua barbearia.</p>
         </div>
         <AlternativeCardGrid items={alternatives} />
       </section>
