@@ -5,8 +5,8 @@ const baseUrl = (process.env.QA_BASE_URL || 'http://127.0.0.1:3000').replace(
   '',
 );
 const usesCiPlaceholderSupabase =
-  process.env.CI === 'true' &&
-  process.env.NEXT_PUBLIC_SUPABASE_URL === 'https://ci.invalid.supabase.co';
+  process.env.NEXT_PUBLIC_SUPABASE_URL === 'https://ci.invalid.supabase.co' &&
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY === 'ci-anon-key-placeholder';
 
 const routes = [
   '/',
