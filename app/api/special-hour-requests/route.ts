@@ -70,12 +70,20 @@ async function POST__unobserved(request: Request) {
     }
 
     const [{ data: service, error: serviceError }, { data: professional, error: professionalError }] = await Promise.all([
-      admin.from('services').select('id').eq('id',serviceId).eq('barbershop_id',shop.barbershop_id).eq('is_active',true).maybeSingle(),
+      admin.from('services').select('id,duration,buffer_minutes').eq('id',serviceId).eq('barbershop_id',shop.barbershop_id).eq('is_active',true).maybeSingle(),
       admin.from('professionals').select('id').eq('id',professionalId).eq('barbershop_id',shop.barbershop_id).eq('active',true).maybeSingle(),
     ]);
     if (serviceError || professionalError) throw serviceError ?? professionalError;
     if (!service || !professional)
       return NextResponse.json({ success:false, error:'Serviço ou barbeiro indisponível.' }, { status:404 });
+    const { data: assignments, error: assignmentError } = await admin
+      .from('professional_service_assignments')
+      .select('service_id')
+      .eq('barbershop_id',shop.barbershop_id)
+      .eq('professional_id',professionalId);
+    if (assignmentError) throw assignmentError;
+    if ((assignments?.length ?? 0) > 0 && !assignments?.some((item) => item.service_id === serviceId))
+      return NextResponse.json({ success:false, error:'Este barbeiro não está associado ao serviço escolhido.' }, { status:409 });
 
     const requestedAt = toZonedDateTimeUtc(date, slot, timeZone);
     if (!requestedAt || new Date(requestedAt).getTime() <= Date.now())
