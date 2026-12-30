@@ -496,3 +496,11 @@ Query read-only: PostgreSQL 17.12, 175 tabelas public com RLS e zero sem RLS; 44
 - HEAD base confirmado: `d9bd0319129515bb2b909bc1881f30f3fb9a044e`; head PR: `13243ae604f965fee0fb7f3ab0f1d46324708330`.
 - PR #792 está draft. Na recolha inicial ainda não havia status checks publicados; validação final pendente. Não inferir sucesso a partir da ausência de checks.
 - Não foram executadas alterações em produção.
+
+
+## Follow-up de validação — 2026-12-30 13:57 UTC
+
+- Vercel Production deployment `dpl_BKSa41vX6zAdRzkGUCiytfdGsfjb` confirmado READY, branch `main`, SHA `d9bd0319129515bb2b909bc1881f30f3fb9a044e`; alias `barbers.silentra.me` associado. F-012 pode ser considerado resolvido quanto ao alinhamento SHA/deployment, mantendo smoke HTTP independente como limitação.
+- Vercel runtime errors: nenhuma ocorrência agregada na janela de 24h consultada. Isto não prova ausência de falhas fora da janela nem valida por si só F-006/F-007/F-008.
+- PR #792: Dependency Review passou; CI #52764407762 continua IN_PROGRESS no step Lint; build, QA, API/security, regressões e smoke ainda pendentes. Não marcar F-007 resolvido.
+- O PR #792 continua draft e não foi merged/deployed. Nenhuma escrita em produção, alteração de permissions, secrets, migrations ou grants.
