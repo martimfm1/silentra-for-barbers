@@ -446,54 +446,58 @@ export const subprocessorsPolicy: LocalizedPolicy = {
   pt: {
     lastUpdated: PT_DATE,
     intro:
-      'Esta página identifica os fornecedores tecnológicos conhecidos que podem tratar dados pessoais quando utilizas funcionalidades da Silentra. A utilização concreta depende da funcionalidade, da configuração da conta e das tuas escolhas de consentimento.',
+      'Esta página identifica os fornecedores tecnológicos que podem tratar dados pessoais quando utilizas a Silentra for Barbers. A intervenção concreta depende da funcionalidade, da configuração ativa e das preferências de consentimento. Um fornecedor indicado como condicional não é necessariamente utilizado em todos os pedidos ou contas.',
     sections: [
       {
         title: '1. Alojamento, infraestrutura e base de dados',
         paragraphs: [
           'Vercel — alojamento da aplicação, entrega de conteúdo e execução de funções da plataforma. Pode tratar dados técnicos de pedidos e registos operacionais necessários à prestação e segurança do serviço.',
-          'Supabase — base de dados, autenticação e armazenamento de ficheiros utilizados pela plataforma. Pode tratar dados de conta, barbearias, reservas, CRM, ficheiros e metadados técnicos de acordo com as funcionalidades utilizadas.',
-          'AWS S3 — armazenamento de objetos e ficheiros, apenas quando a integração S3 estiver configurada e for utilizada nesta implementação. Os dados transmitidos dependem do tipo de ficheiro e da funcionalidade que o utiliza.',
+          'Supabase — base de dados, autenticação e armazenamento de ficheiros utilizado pela plataforma. Pode tratar dados de conta, barbearias, reservas, CRM, ficheiros e metadados técnicos de acordo com as funcionalidades utilizadas.',
+          'AWS S3 — armazenamento de objetos e ficheiros quando a integração S3 está configurada e é utilizada. Os dados transmitidos dependem do tipo de ficheiro e da funcionalidade que o utiliza.',
         ],
       },
       {
         title: '2. Pesquisa de moradas e mapas',
         paragraphs: [
-          'Mapbox — pesquisa e geocodificação de moradas através da API do servidor. Quando utilizas o autocomplete, o texto da morada, código postal e localidade é enviado ao Mapbox. Se autorizares a localização do dispositivo, as coordenadas podem ser enviadas como proximidade para ordenar sugestões. O token Mapbox permanece no servidor.',
-          'CARTO — fornecimento dos mosaicos de mapa utilizados no diretório público de barbearias. O browser solicita as imagens correspondentes à área do mapa que está a visualizar; esses pedidos podem incluir o endereço IP, metadados técnicos e coordenadas dos mosaicos consultados. A localização do dispositivo não é guardada pela Silentra na base de dados.',
+          'Mapbox — pesquisa e geocodificação de moradas através da API do serviço. Quando utilizas o autocomplete, o texto da morada, código postal e localidade podem ser enviados ao Mapbox. Se autorizares a localização do dispositivo, as coordenadas podem ser usadas como referência de proximidade para ordenar sugestões.',
+          'CARTO — fornecimento dos mosaicos de mapa utilizados no diretório público. O navegador solicita as imagens correspondentes à área do mapa que está a visualizar; esses pedidos podem incluir endereço IP, metadados técnicos e coordenadas dos mosaicos consultados.',
         ],
       },
       {
         title: '3. Pagamentos e faturação',
         paragraphs: [
-          'Stripe — processamento de pagamentos de subscrições, estado de cobrança, faturas e eventos de faturação quando o checkout Stripe está ativo. Os dados de cartão são tratados pela Stripe de acordo com o seu serviço; a Silentra conserva identificadores e estado de subscrição necessários à gestão da conta.',
+          'A faturação manual é o modo predefinido para novos pedidos de subscrição. Nesse fluxo, os dados do pedido e de faturação são tratados para validação do pagamento e gestão da subscrição.',
+          'Stripe — pode tratar pagamentos, estado de cobrança e eventos de faturação de subscrições existentes originalmente criadas através da Stripe ou quando esse modo esteja expressamente ativado. Os dados completos do cartão são tratados pela Stripe, não sendo necessários para o fluxo de pagamento manual.',
         ],
       },
       {
         title: '4. Email e comunicações',
         paragraphs: [
-          'Resend — envio de email transacional e operacional, incluindo mensagens relacionadas com marcações, notificações e comunicações configuradas. Pode tratar o endereço de email, o nome do destinatário e metadados de entrega.',
+          'Resend — envio de email transacional e operacional, incluindo mensagens relacionadas com contas, reservas, notificações, faturação e suporte. Pode tratar o endereço de email, o nome do destinatário e metadados de entrega.',
         ],
       },
       {
-        title: '5. Estatísticas, desempenho e marketing',
+        title: '5. Estatísticas, desempenho, diagnóstico e marketing',
         paragraphs: [
-          'Vercel Analytics e Vercel Speed Insights — medição de utilização e desempenho, apenas quando a categoria de estatísticas está autorizada.',
-          'Whop — pixel de medição de campanhas e eventos, apenas quando a categoria de marketing está autorizada.',
+          'Vercel Analytics e Vercel Speed Insights — medição de utilização e desempenho, quando a categoria de estatísticas está autorizada.',
+          'PostHog — análise de produto, eventos de utilização e gravações de sessão com máscaras de texto e campos de entrada, quando a categoria de estatísticas está autorizada.',
+          'Sentry — diagnóstico de erros, desempenho e gravações de sessão com regras de máscara e filtragem, quando a categoria de estatísticas está autorizada.',
+          'Whop — pixel de medição de campanhas e eventos, quando a categoria de marketing está autorizada.',
           'Google Tag Manager — gestão de etiquetas de terceiros. É carregado apenas quando estatísticas e marketing estão ambas autorizadas, porque o contentor pode executar etiquetas de diferentes finalidades. A lista efetiva de etiquetas depende da configuração publicada no contentor e deve ser revista antes de cada alteração.',
         ],
       },
       {
         title: '6. Transferências internacionais',
         paragraphs: [
-          'A localização de tratamento pode variar por fornecedor, produto, região, suporte ou configuração da conta. Quando um fornecedor trate dados fora do Espaço Económico Europeu, a transferência deve estar coberta por um mecanismo permitido pelo RGPD, como uma decisão de adequação ou garantias apropriadas, incluindo cláusulas contratuais-tipo quando aplicável.',
-          'Esta página não substitui a consulta dos contratos e definições reais de cada fornecedor. Para obter informação sobre o mecanismo aplicável a um fornecedor ou conta específica, contacta support@silentra.me.',
+          'A localização de tratamento pode variar por fornecedor, produto, região e configuração da conta. Quando um fornecedor trata dados fora do Espaço Económico Europeu, a transferência deve estar coberta por um mecanismo permitido pelo RGPD, como uma decisão de adequação ou garantias adequadas, incluindo cláusulas contratuais-tipo quando aplicável.',
+          'A utilização de um fornecedor não significa que todos os dados sejam transferidos para fora do Espaço Económico Europeu. A região e as condições efetivas dependem do serviço e das definições contratadas.',
         ],
       },
       {
         title: '7. Alterações à lista',
         paragraphs: [
           'A lista pode ser atualizada quando novos fornecedores forem introduzidos, removidos ou substituídos. As barbearias que atuem como responsáveis pelo tratamento devem consultar esta página juntamente com a DPA e podem apresentar uma objeção fundamentada nos termos dessa adenda.',
+          'Para questões sobre os fornecedores associados a uma funcionalidade ou sobre privacidade, contacta support@silentra.me.',
         ],
       },
     ],
@@ -501,54 +505,58 @@ export const subprocessorsPolicy: LocalizedPolicy = {
   en: {
     lastUpdated: EN_DATE,
     intro:
-      'This page identifies known technology providers that may process personal data when you use Silentra features. Actual use depends on the feature, account configuration, and your consent choices.',
+      'This page identifies technology providers that may process personal data when you use Silentra for Barbers. Actual involvement depends on the feature, active configuration, and consent preferences. A provider marked as conditional is not necessarily used for every request or account.',
     sections: [
       {
         title: '1. Hosting, infrastructure, and database',
         paragraphs: [
           'Vercel — application hosting, content delivery, and execution of platform functions. It may process technical request data and operational logs needed to provide and secure the service.',
           'Supabase — database, authentication, and file storage used by the platform. It may process account, barbershop, booking, CRM, file, and technical metadata according to the features used.',
-          'AWS S3 — object and file storage, only when the S3 integration is configured and used in this deployment. The data transmitted depends on the file type and the feature using it.',
+          'AWS S3 — object and file storage when the S3 integration is configured and used. The data transmitted depends on the file type and the feature using it.',
         ],
       },
       {
         title: '2. Address search and maps',
         paragraphs: [
-          'Mapbox — address search and geocoding through the server API. When you use autocomplete, the address text, postal code, and city are sent to Mapbox. If you authorize device location, coordinates may be sent as proximity to rank suggestions. The Mapbox token remains on the server.',
-          'CARTO — map tiles used by the public barbershop directory. The browser requests the images corresponding to the map area being viewed; those requests may include IP address, technical metadata, and coordinates of the requested tiles. Silentra does not store the device location in its database.',
+          'Mapbox — address search and geocoding through the service API. When you use autocomplete, address text, postal code, and city may be sent to Mapbox. If you authorize device location, coordinates may be used as a proximity reference to rank suggestions.',
+          'CARTO — map tiles used in the public directory. The browser requests images corresponding to the map area being viewed; those requests may include IP address, technical metadata, and coordinates of the requested tiles.',
         ],
       },
       {
         title: '3. Payments and billing',
         paragraphs: [
-          'Stripe — processing subscription payments, billing state, invoices, and billing events when Stripe checkout is enabled. Card data is handled by Stripe under its service; Silentra retains the identifiers and subscription state needed to manage the account.',
+          'Manual billing is the default mode for new subscription requests. In that flow, request and billing data is processed to verify payment and manage the subscription.',
+          'Stripe — may process payments, billing status, and billing events for subscriptions originally created through Stripe or where that mode is expressly enabled. Full card details are handled by Stripe and are not required for the manual-payment flow.',
         ],
       },
       {
         title: '4. Email and communications',
         paragraphs: [
-          'Resend — sending transactional and operational email, including booking-related messages, notifications, and configured communications. It may process email address, recipient name, and delivery metadata.',
+          'Resend — sending transactional and operational email, including account, booking, notification, billing, and support messages. It may process email address, recipient name, and delivery metadata.',
         ],
       },
       {
-        title: '5. Analytics, performance, and marketing',
+        title: '5. Analytics, performance, diagnostics, and marketing',
         paragraphs: [
-          'Vercel Analytics and Vercel Speed Insights — usage and performance measurement, only when the analytics category is authorized.',
-          'Whop — campaign and event measurement pixel, only when the marketing category is authorized.',
+          'Vercel Analytics and Vercel Speed Insights — usage and performance measurement when the analytics category is authorized.',
+          'PostHog — product analytics, usage events, and session recordings with text and input masking when the analytics category is authorized.',
+          'Sentry — error, performance, and session-replay diagnostics with masking and filtering rules when the analytics category is authorized.',
+          'Whop — campaign and event measurement pixel when the marketing category is authorized.',
           'Google Tag Manager — third-party tag management. It loads only when both analytics and marketing are authorized because the container may run tags for different purposes. The actual tag list depends on the published container configuration and should be reviewed before each change.',
         ],
       },
       {
         title: '6. International transfers',
         paragraphs: [
-          'Processing location may vary by provider, product, region, support, or account configuration. Where a provider processes data outside the European Economic Area, the transfer must be covered by a GDPR-permitted mechanism, such as an adequacy decision or appropriate safeguards, including standard contractual clauses where applicable.',
-          'This page does not replace review of the actual contracts and settings of each provider. For information about the mechanism applicable to a specific provider or account, contact support@silentra.me.',
+          'Processing location may vary by provider, product, region, and account configuration. Where a provider processes data outside the European Economic Area, the transfer must be covered by a GDPR-permitted mechanism, such as an adequacy decision or appropriate safeguards, including standard contractual clauses where applicable.',
+          'Use of a provider does not mean that all data is transferred outside the European Economic Area. The region and actual conditions depend on the service and contracted settings.',
         ],
       },
       {
         title: '7. Changes to this list',
         paragraphs: [
           'This list may be updated when providers are added, removed, or replaced. Barbershops acting as controllers should review this page together with the DPA and may raise a reasoned objection under that addendum.',
+          'For questions about providers associated with a feature or about privacy, contact support@silentra.me.',
         ],
       },
     ],
