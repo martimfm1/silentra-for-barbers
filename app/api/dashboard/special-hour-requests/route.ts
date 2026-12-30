@@ -82,7 +82,7 @@ async function PATCH__unobserved(request: Request) {
         return NextResponse.json({success:false,error:'Este pedido já expirou ou foi respondido.'},{status:409});
       const service = Array.isArray(candidate.services)?candidate.services[0]:candidate.services;
       const duration = Math.min(Math.max(Number(service?.duration??30),1),1440);
-      const professional = Array.isArray(candidate.professionals)?candidate.professionals[0]:candidate.professionals;
+      const professional = candidate.professionals && Array.isArray(candidate.professionals) ? candidate.professionals[0] : candidate.professionals;
       const buffer = Math.min(Math.max(Number(professional?.buffer_minutes??service?.buffer_minutes??0),0),120);
       const start = new Date(candidate.requested_at).getTime();
       const end = start + (duration+buffer)*60_000;
