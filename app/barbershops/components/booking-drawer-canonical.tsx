@@ -540,7 +540,10 @@ export function BookingDrawerCanonical({
     shop?.id ?? '',
     selectedServiceIds.join(','),
     JSON.stringify(serviceQuantities),
-    email.trim().toLowerCase(),
+    selectedBundle?.id ?? '',
+    selectedBundle?.price ?? '',
+    selectedBundle?.serviceIds.join(',') ?? '',
+    customerProfileLookupToken ?? email.trim().toLowerCase(),
     phone.replace(/\D/g, ''),
   ].join('|');
   const hasScopedPrepayment = selectedServices.some(
