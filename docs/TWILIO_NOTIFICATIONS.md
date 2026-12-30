@@ -45,6 +45,7 @@ Os preços e tamanhos dos pacotes adicionais ainda não estão codificados como 
 - As mensagens são registadas sem guardar o telefone do destinatário nem o conteúdo.
 - O callback de estado usa `TWILIO_STATUS_CALLBACK_URL` (ou a origem pública da aplicação) e valida `X-Twilio-Signature` com o Auth Token da conta correspondente.
 - O estado `accepted` não significa entregue; o callback atualiza para `sent`, `delivered`, `read`, `undelivered` ou `failed`.
+- O dispatcher só envia quando existe um registo de aceitação da versão actual da Política de Reservas na auditoria da própria marcação; marcações antigas ou sem aceitação explícita ficam bloqueadas. A versão aceite fica guardada em cada mensagem para validar eventuais callbacks/fallbacks posteriores.
 - O dispatcher está ligado aos pedidos/confirmações de marcação, lembretes 24h/2h, cancelamentos e reagendamentos. Seleciona o template PT/EN pelo idioma da barbearia e mantém esse idioma guardado para callbacks/fallbacks posteriores. Os lembretes WhatsApp não dependem de existir email na marcação. Todos os eventos continuam sem enviar enquanto a flag global estiver desligada.
 
 ## Segurança e operação
