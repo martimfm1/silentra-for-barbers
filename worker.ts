@@ -182,22 +182,17 @@ const cloudflareWorker = {
         await runLocalImagesSmokeTest(env);
         return Response.json({ status: 'ok' });
       } catch (error) {
-        console.error('[CLOUDFLARE_IMAGES_HTTP_SMOKE_ERROR]', {
+        const cause = error instanceof Error ? error.cause : undefined;
+        const causeError = cause instanceof Error ? cause : null;
+        const details = {
           name: error instanceof Error ? error.name : 'UNKNOWN',
           message:
             error instanceof Error ? error.message.slice(0, 500) : 'Unknown error',
-          stack:
-            error instanceof Error
-              ? error.stack?.slice(0, 1600)
-              : undefined,
-        });
-        return Response.json(
-          {
-            error:
-              error instanceof Error ? error.message.slice(0, 500) : 'Unknown error',
-          },
-          { status: 500 },
-        );
+          causeName: causeError?.name ?? null,
+          causeMessage: causeError?.message.slice(0, 500) ?? null,
+        };
+        console.error('[CLOUDFLARE_IMAGES_HTTP_SMOKE_ERROR]', details);
+        return Response.json(details, { status: 500 });
       }
     }
 
