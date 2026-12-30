@@ -65,6 +65,7 @@ type CustomerSuggestion = {
   lookupToken: string;
   matchedBy: CustomerLookupField;
   customerName: string | null;
+  customerEmailHint: string | null;
 };
 type ServicePrepaymentPreview = {
   lookupKey: string;
@@ -1249,6 +1250,7 @@ export function BookingDrawerCanonical({
             matchedBy?: CustomerLookupField;
             lookupToken?: string;
             customerName?: string | null;
+            customerEmailHint?: string | null;
           };
         })
         .then((responseData) => {
@@ -1262,6 +1264,7 @@ export function BookingDrawerCanonical({
               lookupToken: responseData.lookupToken,
               matchedBy: responseData.matchedBy,
               customerName: responseData.customerName ?? null,
+              customerEmailHint: responseData.customerEmailHint ?? null,
             });
             setCustomerState('suggestion');
           } else {
@@ -3810,6 +3813,14 @@ export function BookingDrawerCanonical({
               {customerSuggestion?.customerName ||
                 t('bookingDrawer.profileSuggestionNameUnavailable')}
             </p>
+            {customerSuggestion?.customerEmailHint ? (
+              <p className="mt-2 text-sm text-zinc-400">
+                {locale === 'en' ? 'Saved email:' : 'Email guardado:'}{' '}
+                <span className="font-medium text-zinc-300">
+                  {customerSuggestion.customerEmailHint}
+                </span>
+              </p>
+            ) : null}
           </div>
 
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
