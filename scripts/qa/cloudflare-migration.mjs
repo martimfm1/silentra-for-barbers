@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const read = (path) => readFile(new URL(`../../${path}`, import.meta.url), 'utf8');
+
+const [wranglerSource, gitignore, devVarsExample, openNextConfig, migrationDoc] =
+  await Promise.all([
+    read('wrangler.jsonc'),
+    read('.gitignore'),
+    read('.dev.vars.example'),
+    read('open-next.config.ts'),
+    read('CLOUDFLARE_MIGRATION.md'),
+  ]);
+
+let wrangler;
+try {
+  // wrangler.jsonc intentionally stays valid JSON until comments are required.
+  wrangler = JSON.parse(wranglerSource);
+} catch (error) {
+  throw new Error(`wrangler.jsonc must remain parseable JSON: ${error.message}`);
+}
+
+assert.equal(
+  wrangler.name,
+  'silentra-for-barbers-staging',
+  'Cloudflare migration must use the isolated staging Worker name',
+);
+assert.equal(wrangler.main, '.open-next/worker.js');
+assert.equal(wrangler.workers_dev, true);
+assert.ok(
+  Array.isArray(wrangler.compatibility_flags) &&
+    wrangler.compatibility_flags.includes('nodejs_compat'),
+  'Workers must enable nodejs_compat',
+);
+assert.ok(
+  /^\d{4}-\d{2}-\d{2}$/.test(wrangler.compatibility_date ?? ''),
+  'A fixed compatibility_date is required',
+);
+assert.deepEqual(wrangler.assets, {
+  directory: '.open-next/assets',
+  binding: 'ASSETS',
+});
+assert.equal(wrangler.observability?.enabled, true);
+assert.equal(wrangler.route, undefined, 'Do not bind a production route');
+assert.equal(wrangler.routes, undefined, 'Do not bind production routes');
+assert.equal(wrangler.custom_domain, undefined, 'Do not bind a custom domain');
+
+for (const requiredPattern of [
+  /^\.open-next\/$/m,
+  /^\.wrangler\/$/m,
+  /^\.dev\.vars$/m,
+  /^\.dev\.vars\.\*$/m,
+  /^!\.dev\.vars\.example$/m,
+]) {
+  assert.match(gitignore, requiredPattern, 'Cloudflare build files and local secrets must be ignored');
+}
+
+const exampleLines = devVarsExample
+  .split(/\r?\n/)
+  .map((line) => line.trim())
+  .filter(Boolean);
+assert.deepEqual(
+  exampleLines,
+  ['NEXTJS_ENV=development'],
+  'The committed .dev.vars example must not contain credentials',
+);
+
+assert.match(openNextConfig, /defineCloudflareConfig\(\)/);
+assert.match(
+  migrationDoc,
+  /Vercel remains the production platform/i,
+  'The migration guide must explicitly preserve Vercel as production',
+);
+
+console.log('Cloudflare migration staging guardrails passed.');
