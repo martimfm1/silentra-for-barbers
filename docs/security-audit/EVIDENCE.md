@@ -597,3 +597,32 @@ Consultas read-only:
 - PR #799 open/draft/unmerged. CodeQL SUCCESS, Dependency Review SUCCESS, Analyze JS/TS SUCCESS, Analyze Actions SUCCESS, Essential CI IN_PROGRESS, Supabase Preview SKIPPED.
 - Vercel deployment `dpl_2P14MZ9DqQjWTnXazzVNgNp1VPug` READY, main SHA 87128f..., alias `barbers.silentra.me`. Não inclui PR #799.
 - Nenhum SQL de escrita, migration, DDL, grant, secret, ruleset, merge ou deploy foi executado.
+
+
+## Evidência — 2026-12-30 (F-003 / F-007 / F-002)
+
+### F-007 — resultado e correção do contrato CI
+- PR #799 head inicial 5c14f6fcd48d08803b8a2b1719a30ad6bc60e8d5; primeira falha Essential CI no passo pnpm qa:database-security.
+- Log identificou AssertionError em scripts/qa/database-security-contracts.mjs:550: contrato exigia .from('barbershops') para o dashboard settings service.
+- O ficheiro real app/dashboard/_services/barbershop.service.ts usa .from('barbershop_dashboard_settings' as any).select(<lista explícita>).
+- Migration já rastreada 20261230233000_create_tenant_scoped_barbershop_dashboard_settings_view.sql define view com security_barrier=true, seleção explícita de colunas, actor.id=(select auth.uid()), actor.barbershop_id=b.id, private.current_session_meets_mfa_assurance(), revoke a PUBLIC/anon/authenticated e grant SELECT a authenticated.
+- O contrato QA foi atualizado para verificar estes factos no commit dd3c0aab1fde34d85b927b3ecff8b61f43b6211d, blob 678b576b3f79d1f4bbda4f6884c456e53e21611e.
+- Nova CI: setup, dependências e lint success; build production IN_PROGRESS na última leitura. CodeQL, Dependency Review e Analyze Actions/JS-TS success; Supabase Preview skipped. PR open/draft/unmerged, base 87128f....
+- O deployment de produção Vercel dpl_2P14MZ9DqQjWTnXazzVNgNp1VPug está READY, target production, commit 87128f..., alias barbers.silentra.me. Não corresponde ao head do PR.
+- Nenhum smoke HTTP foi confirmado; nenhuma operação de publicação executada.
+
+### F-003 — SELECTs em produção e fonte rastreada
+- public.get_my_barbershop_id(): RETURNS text, SECURITY INVOKER, search_path='', body chama private._impl_get_my_barbershop_id().
+- private._impl_get_my_barbershop_id(): RETURNS text, SECURITY DEFINER, search_path='', body lê barbershop_id::text de public.users para id=auth.uid().
+- users.id é PRIMARY KEY.
+- public.current_barbershop_id() não foi encontrada no catálogo live consultado. A migration rastreada 20260812170000_database_rls_canonicalization.sql define-a RETURNS uuid, SECURITY DEFINER, search_path=public, lendo o mesmo campo e utilizador. A migration rastreada mais recente endurece get_my_barbershop_id() para implementação direta SECURITY DEFINER com search_path vazio e preserva o tipo text da história live.
+- Policies live em services e professionals: tenant policies PERMISSIVE antigas com get_my_barbershop_id(); guards de escrita RESTRICTIVE com private.has_barbershop_permission(...); guards MFA RESTRICTIVE com private.current_session_meets_mfa_assurance().
+- Fonte rastreada 20261203170000_harden_storage_and_module_write_permissions.sql constrói guards RESTRICTIVE de permissões de módulo para as mesmas tabelas; 20261202211956_enforce_mfa_assurance_for_authenticated_rls.sql cria guards MFA RESTRICTIVE.
+- Função live private.has_barbershop_permission: SECURITY DEFINER, search_path vazio, verifica auth.uid(), barbershop_id igual e permissões do owner/member. Helper MFA exige AAL2 para contas com fator verificado.
+- Consulta de privilégios de schema: anon/authenticated/service_role sem CREATE em public; authenticated sem CREATE em private.
+- A equivalência do tenant mapping é apoiada pelo PK e pelas expressões observadas. Diferenças no wrapper/tipo/search_path e ausência de teste funcional completo mantêm F-003 aberto.
+
+### F-002 — limite de configuração
+- SELECT de current_setting('pgrst.db_schemas', true) e current_setting('pgrst.db_extra_search_path', true) devolveu NULL.
+- Isto não confirma a configuração efetiva PostgREST. net ausente em supabase/config.toml é evidência versionada, não leitura de configuração live.
+- Sem REVOKE/GRANT ou alteração da extensão.
