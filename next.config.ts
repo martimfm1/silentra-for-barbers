@@ -53,6 +53,15 @@ const nextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      {
+        source: '/status',
+        destination: 'https://status.silentra.me',
+        permanent: false,
+      },
+    ];
+  },
   async rewrites() {
     return [
       // First-party PostHog reverse proxy: keep browser events and replay assets reliable
