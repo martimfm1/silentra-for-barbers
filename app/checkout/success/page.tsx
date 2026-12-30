@@ -72,6 +72,7 @@ export default function CheckoutSuccessPage() {
     const run = async () => {
       const params = new URLSearchParams(window.location.search);
       const sessionId = params.get('session_id')?.trim() || null;
+      const legacyPlanChange = params.get('legacy') === 'plan-change';
       const redirectToCheckoutError = (
         reason: 'session_expired' | 'confirmation_pending',
       ) => {
@@ -79,6 +80,11 @@ export default function CheckoutSuccessPage() {
         if (sessionId) errorParams.set('session_id', sessionId);
         window.location.replace(`/checkout/error?${errorParams.toString()}`);
       };
+
+      if (!sessionId && !legacyPlanChange) {
+        redirectToCheckoutError('confirmation_pending');
+        return;
+      }
 
       for (let attempt = 0; attempt < 6 && !cancelled; attempt += 1) {
         try {
@@ -261,6 +267,19 @@ export default function CheckoutSuccessPage() {
   return (
     <main className="min-h-screen bg-[#101010] px-4 py-12 text-white sm:px-6">
       <div className="mx-auto max-w-3xl">
+        <div className="mb-5 flex items-center gap-3">
+          <div className="flex size-10 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-200">
+            <ShieldCheck className="size-4" />
+          </div>
+          <div>
+            <p className="text-xs font-semibold tracking-[0.18em] text-white">
+              SILENTRA
+            </p>
+            <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-zinc-400">
+              {english ? 'For Barbers · Billing' : 'For Barbers · Faturação'}
+            </p>
+          </div>
+        </div>
         <div className="rounded-[2rem] border border-emerald-400/15 bg-[#191919] p-7 shadow-none sm:p-10">
           <div className="flex size-14 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-200">
             <CheckCircle2 className="size-7" />
