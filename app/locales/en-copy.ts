@@ -1276,8 +1276,6 @@ export const enCopy = {
     profileNew:
       "We couldn't find a customer with this contact. You can continue normally.",
     profileError: "We couldn't verify the profile right now. You can continue.",
-    profileIdle:
-      'Enter your email or phone number to check whether you are already a customer at this barbershop.',
     chooseBarber: 'Choose a barber first.',
     chooseOpenDay: 'Choose a day when the barbershop is open.',
     chooseService: 'Choose a service.',
