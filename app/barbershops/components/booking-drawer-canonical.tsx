@@ -3307,20 +3307,6 @@ export function BookingDrawerCanonical({
                   ) : null}
 
 
-                  {accountAutofilled && customerProfileReady ? (
-                    <p
-                      className="flex items-start gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.06] px-3 py-3 text-sm leading-5 text-emerald-100"
-                      role="status"
-                    >
-                      <CheckCircle2
-                        className="mt-0.5 size-4 shrink-0"
-                        aria-hidden="true"
-                      />
-                      {locale === 'en'
-                        ? 'Your barbershop profile was recognised. Its saved details will be used for this booking.'
-                        : 'O teu perfil foi reconhecido. Vamos utilizar os dados guardados na barbearia para esta marcação.'}
-                    </p>
-                  ) : null}
                   <div
                     className={`rounded-xl border border-white/10 bg-white/[0.02] p-3 ${customerState === 'suggestion' || customerState === 'idle' ? 'hidden' : ''}`}
                     aria-live="polite"
