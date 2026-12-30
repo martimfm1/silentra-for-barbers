@@ -1,3 +1,4 @@
+import { randomBytes, createHash } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
 import { readJsonObject } from '@/lib/security/request-validation';
@@ -86,6 +87,21 @@ async function PATCH__unobserved(request: Request) {
       throw error;
     }
     if (!data) return NextResponse.json({success:false,error:'Não foi possível atualizar o pedido.'},{status:409});
+    let confirmationUrl: string | null = null;
+    if (decision === 'accepted') {
+      try {
+        const rawToken = randomBytes(32).toString('hex');
+        const tokenHash = createHash('sha256').update(rawToken).digest('hex');
+        const confirmationExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+        const { error: tokenError } = await (access.tenant.admin as any).from('special_hour_requests')
+          .update({ confirmation_token_hash: tokenHash, confirmation_expires_at: confirmationExpiresAt })
+          .eq('id', id).eq('barbershop_id', access.tenant.barbershopId).eq('status', 'accepted');
+        if (tokenError) throw tokenError;
+        confirmationUrl = `https://barbers.silentra.me/confirmar-horario-especial?token=${rawToken}`;
+      } catch (tokenError) {
+        console.error('[SPECIAL_HOUR_CONFIRMATION_TOKEN_ERROR]', tokenError instanceof Error ? tokenError.name : 'UNKNOWN');
+      }
+    }
     try {
       const [{data:shop},{data:requestDetails}] = await Promise.all([
         access.tenant.admin.from('barbershops').select('name').eq('id',data.barbershop_id).maybeSingle(),
@@ -106,8 +122,19 @@ async function PATCH__unobserved(request: Request) {
       const subject = decision==='accepted'
         ? (en?'Your special-hour request was accepted':'O teu pedido de horário especial foi aceite')
         : (en?'Your special-hour request was declined':'O teu pedido de horário especial foi recusado');
-      const htmlContent = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#18181b"><h2>${subject}</h2><p>${en?'Hello':'Olá'} ${safeName},</p><p>${decision==='accepted'?(en?'The barber can receive you at the requested time.':'O barbeiro tem disponibilidade para te receber no horário pedido.'):(en?'Unfortunately, the barber cannot receive you at that time.':'Infelizmente, o barbeiro não te consegue receber nesse horário.')}</p><p><strong>${formatted}</strong></p><p>${safeServiceName} · ${safeProfessionalName}</p><p>${safeShopName}</p><p style="color:#71717a;font-size:12px">${en?'This response does not create a confirmed appointment.':'Esta resposta não cria uma marcação confirmada.'}</p></div>`;
-      await sendEmail({to:data.customer_email,toName:data.customer_name,subject,htmlContent,textContent:`${subject}\n${formatted}\n${serviceRelation?.name??''} · ${professionalRelation?.name??''}\n${en?'This is not a confirmed appointment.':'Esta resposta não é uma marcação confirmada.'}`});
+      const confirmationAction = confirmationUrl
+        ? `<p><a href="${confirmationUrl}" style="display:inline-block;background:#10b981;color:#052e24;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">${en?'Confirm appointment':'Confirmar marcação'}</a></p><p style="color:#71717a;font-size:12px">${en?'This link expires in 24 hours and can only be used once.':'Este link expira em 24 horas e só pode ser utilizado uma vez.'}</p>`
+        : decision === 'accepted'
+          ? `<p>${en?'Contact the barbershop to complete your booking.':'Contacta a barbearia para concluir a marcação.'}</p>`
+          : '';
+      const htmlContent = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#18181b"><h2>${subject}</h2><p>${en?'Hello':'Olá'} ${safeName},</p><p>${decision==='accepted'?(en?'The barber can receive you at the requested time.':'O barbeiro tem disponibilidade para te receber no horário pedido.'):(en?'Unfortunately, the barber cannot receive you at that time.':'Infelizmente, o barbeiro não te consegue receber nesse horário.')}</p><p><strong>${formatted}</strong></p><p>${safeServiceName} · ${safeProfessionalName}</p><p>${safeShopName}</p>${decision==='accepted' ? confirmationAction : ''}<p style="color:#71717a;font-size:12px">${decision==='accepted'?(en?'Your appointment is only confirmed after you use the link above.':'A marcação só fica confirmada depois de utilizares o link acima.'):(en?'This response does not create a confirmed appointment.':'Esta resposta não cria uma marcação confirmada.')}</p></div>`;
+      await sendEmail({
+        to:data.customer_email,
+        toName:data.customer_name,
+        subject,
+        htmlContent,
+        textContent:`${subject}\\n${formatted}\\n${serviceRelation?.name??''} · ${professionalRelation?.name??''}\\n${confirmationUrl ? `${en?'Confirm your appointment':'Confirma a tua marcação'}: ${confirmationUrl}` : decision==='accepted' ? (en?'Contact the barbershop to complete your booking.':'Contacta a barbearia para concluir a marcação.') : (en?'This is not a confirmed appointment.':'Esta resposta não é uma marcação confirmada.')}`,
+      });
     } catch (notificationError) {
       console.error('[SPECIAL_HOUR_CUSTOMER_EMAIL_ERROR]',notificationError instanceof Error?notificationError.name:'UNKNOWN');
     }
