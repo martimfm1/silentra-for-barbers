@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server';
 import {
   ImageNormalizationError,
   normalizeImageToWebp,
+  type SupportedInputImageFormat,
 } from '@/lib/images/normalize';
 import { withApiObservability } from '@/lib/observability/api';
 import { UUID_PATTERN } from '@/lib/validation';
@@ -22,7 +23,7 @@ const MAX_REQUEST_BYTES = MAX_FILE_BYTES + 64 * 1024;
 const SIGNED_URL_SECONDS = 300;
 const MAX_IMAGE_PIXELS = 2_500_000;
 const MAX_IMAGE_DIMENSION = 1600;
-const IMAGE_FORMATS = new Map([
+const IMAGE_FORMATS = new Map<string, SupportedInputImageFormat>([
   ['image/jpeg', 'jpeg'],
   ['image/png', 'png'],
   ['image/webp', 'webp'],
