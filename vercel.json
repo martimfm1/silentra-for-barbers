@@ -15,13 +15,16 @@
     {
       "path": "/api/cron/enterprise-periodic-reports",
       "schedule": "15 8 * * *"
-    },
-    {
-      "path": "/api/cron/expire-special-hour-requests",
-      "schedule": "*/5 * * * *"
     }
   ],
   "regions": [
     "dub1"
-  ]
+  ],
+  "schedules": {
+    "expire-special-hour-requests": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/cron/expire-special-hour-requests",
+      "requestMethod": "GET"
+    }
+  }
 }
