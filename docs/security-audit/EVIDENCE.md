@@ -383,3 +383,15 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - Vercel deployment `dpl_GHVVEQyphG8qTLQEzyH9wgGxNqgg` criada para main SHA `d6703650...`, target production, state BUILDING na última consulta. URL de deployment `silentra-for-barbers-cn3of36t3-silentra-for-barbers.vercel.app`.
 - Vercel deployment READY anterior ainda no SHA `6d6e7e6717ec190f927eeac7ff342d258adbcc1c`; ainda não foi verificado o alias de produção no novo SHA.
 - Nenhuma operação de escrita em Supabase live, grants, RLS/policies, migrations ou secrets.
+
+
+## Evidência — 2026-12-30 10:49 UTC
+
+- GitHub branch API: main SHA `d9bd0319129515bb2b909bc1881f30f3fb9a044e`; assinatura verificada; commit push CI run #8488 success. Commit status inclui checks Vercel success.
+- Vercel: deployment production `dpl_BKSa41vX6zAdRzkGUCiytfdGsfjb`, READY, source SHA igual a main, alias `barbers.silentra.me`, aliasError null. Tentativa de GET público não concluída: DNS resolver do ambiente de auditoria devolveu temporary failure. Isto é limitação de observabilidade, não prova de falha do origin.
+- GitHub ruleset API (ruleset 17378179): enforcement active, alvo default branch, regras exclusivamente deletion e non_fast_forward, sem pull_request/required_status_checks/required_reviews. Branch endpoint: protected=true, mas protection.enabled=false e required_status_checks enforcement off. F-010 reclassificado como risco confirmado de governança.
+- Supabase get_project: ACTIVE_HEALTHY, PostgreSQL 17.12.0.002, eu-west-1.
+- Supabase execute_sql (SELECT apenas): `public_tables=175`, `rls_tables=175`, `no_rls_tables=0`; `migration_rows=442`, `max_migration_version=20261229003000`; função de sincronização SECURITY DEFINER=false; trigger presente=1; anon_net_http_exec=3; anon_net_usage=1.
+- Supabase issues/advisors: RLS enabled/no policy 105; unindexed FKs 228; unused indexes 217. Todos INFO. Não foi feita análise de workload para índices.
+- Supabase extension list confirma pg_net 0.20.4 no schema extensions. A query de privilégios prova concessão efetiva a anon, mas não prova que net esteja exposto via PostgREST live.
+- Todas as queries SQL foram SELECT read-only. Nenhum dado pessoal, secret ou valor de credencial foi consultado/registado.
