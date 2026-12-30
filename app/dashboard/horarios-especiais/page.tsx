@@ -7,7 +7,7 @@ import { useLanguage } from '@/context/LanguageContext';
 
 type SpecialHourRequest = {
   id:string; requested_at:string; customer_name:string; customer_phone:string;
-  customer_email:string; customer_note:string|null; status:'pending'|'accepted'|'declined'|'expired';
+  customer_email:string; customer_note:string|null; status:'pending'|'accepted'|'declined'|'expired'|'confirmed';
   expires_at:string; services:{name?:string}|{name?:string}[]|null;
   professionals:{name?:string}|{name?:string}[]|null;
   locations:{name?:string}|{name?:string}[]|null;
@@ -61,13 +61,13 @@ export default function SpecialHourRequestsPage() {
     </header>
     <div className="grid gap-3 sm:grid-cols-3">
       <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4"><p className="text-xs text-zinc-500">{en?'Awaiting response':'A aguardar resposta'}</p><p className="mt-2 text-2xl font-semibold text-white tabular-nums">{pending.length}</p></div>
-      <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4"><p className="text-xs text-zinc-500">{en?'Accepted':'Aceites'}</p><p className="mt-2 text-2xl font-semibold text-white tabular-nums">{requests.filter(x=>x.status==='accepted').length}</p></div>
+      <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4"><p className="text-xs text-zinc-500">{en?'Accepted':'Aceites'}</p><p className="mt-2 text-2xl font-semibold text-white tabular-nums">{requests.filter(x=>x.status==='accepted'||x.status==='confirmed').length}</p></div>
       <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4"><p className="text-xs text-zinc-500">{en?'Declined or expired':'Recusados ou expirados'}</p><p className="mt-2 text-2xl font-semibold text-white tabular-nums">{requests.filter(x=>x.status==='declined'||x.status==='expired').length}</p></div>
     </div>
     {loading?<div className="rounded-2xl border border-white/10 p-8 text-center text-sm text-zinc-400">{en?'Loading requests…':'A carregar pedidos…'}</div>:requests.length===0?<div className="rounded-2xl border border-white/10 p-8 text-center"><Clock3 className="mx-auto size-6 text-zinc-500"/><p className="mt-3 text-sm font-medium text-zinc-200">{en?'No special-hour requests yet.':'Ainda não existem pedidos de horário especial.'}</p></div>:<div className="space-y-3">{requests.map(item=><article key={item.id} className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div><p className="text-base font-semibold text-white">{item.customer_name}</p><p className="mt-1 text-xs text-zinc-400">{dateLabel(item.requested_at)} · {relationName(item.services)|| (en?'Service':'Serviço')} · {relationName(item.professionals)|| (en?'Barber':'Barbeiro')}</p>{relationName(item.locations)?<p className="mt-1 text-xs text-zinc-500">{relationName(item.locations)}</p>:null}</div>
-        <span className={`rounded-full border px-2.5 py-1 text-[11px] font-medium ${item.status==='pending'?'border-amber-400/20 bg-amber-400/10 text-amber-300':item.status==='accepted'?'border-emerald-400/20 bg-emerald-400/10 text-emerald-300':'border-white/10 bg-white/[0.04] text-zinc-400'}`}>{item.status==='pending'?(en?'Pending':'Pendente'):item.status==='accepted'?(en?'Accepted':'Aceite'):item.status==='declined'?(en?'Declined':'Recusado'):(en?'Expired':'Expirado')}</span>
+        <span className={`rounded-full border px-2.5 py-1 text-[11px] font-medium ${item.status==='pending'?'border-amber-400/20 bg-amber-400/10 text-amber-300':(item.status==='accepted'||item.status==='confirmed')?'border-emerald-400/20 bg-emerald-400/10 text-emerald-300':'border-white/10 bg-white/[0.04] text-zinc-400'}`}>{item.status==='pending'?(en?'Pending':'Pendente'):item.status==='confirmed'?(en?'Confirmed':'Confirmada'):item.status==='accepted'?(en?'Accepted':'Aceite'):item.status==='declined'?(en?'Declined':'Recusado'):(en?'Expired':'Expirado')}</span>
       </div>
       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-400"><a href={`tel:${item.customer_phone}`} className="hover:text-white">{item.customer_phone}</a><a href={`mailto:${item.customer_email}`} className="hover:text-white">{item.customer_email}</a></div>
       {item.customer_note?<p className="mt-3 rounded-xl bg-black/20 p-3 text-sm text-zinc-300">{item.customer_note}</p>:null}
