@@ -291,7 +291,7 @@ async function POST__unobserved(request: Request) {
       (!profileLookupToken && !name) ||
       !phone ||
       (!email && !profileLookupToken) ||
-      (email !== null && !EMAIL_PATTERN.test(email)) ||
+      (email && !EMAIL_PATTERN.test(email)) ||
       !isSafePublicBookingDate(bookingDate) ||
       !isValidTime(bookingTime) ||
       (normalizedProfessionalId && !UUID_PATTERN.test(normalizedProfessionalId))
