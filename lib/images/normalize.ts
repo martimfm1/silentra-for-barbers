@@ -104,8 +104,22 @@ async function getCloudflareImagesBinding(): Promise<CloudflareImagesBinding | n
   return binding;
 }
 
-function isSupportedInputFormat(value: string): value is SupportedInputImageFormat {
-  return value === 'jpeg' || value === 'png' || value === 'webp';
+function normalizeInputFormat(
+  value: string,
+): SupportedInputImageFormat | null {
+  switch (value) {
+    case 'jpeg':
+    case 'image/jpeg':
+      return 'jpeg';
+    case 'png':
+    case 'image/png':
+      return 'png';
+    case 'webp':
+    case 'image/webp':
+      return 'webp';
+    default:
+      return null;
+  }
 }
 
 function assertImageDimensions(
@@ -166,13 +180,14 @@ export async function normalizeImageToWebp(
       );
     }
 
-    if (!isSupportedInputFormat(info.format)) {
+    const actualFormat = normalizeInputFormat(info.format);
+    if (!actualFormat) {
       throw new ImageNormalizationError(
         'format',
         'The uploaded file is not a supported raster image.',
       );
     }
-    if (info.format !== options.expectedFormat) {
+    if (actualFormat !== options.expectedFormat) {
       throw new ImageNormalizationError(
         'format',
         'The image content does not match its declared format.',
@@ -205,7 +220,7 @@ export async function normalizeImageToWebp(
 
       return {
         bytes,
-        format: info.format,
+        format: actualFormat,
         width: info.width,
         height: info.height,
       };
@@ -246,8 +261,7 @@ export async function normalizeImageToWebp(
 
   if (
     !metadata.format ||
-    !isSupportedInputFormat(metadata.format) ||
-    metadata.format !== options.expectedFormat
+    normalizeInputFormat(metadata.format) !== options.expectedFormat
   ) {
     throw new ImageNormalizationError(
       'format',
@@ -291,7 +305,7 @@ export async function normalizeImageToWebp(
 
     return {
       bytes,
-      format: metadata.format,
+      format: options.expectedFormat,
       width: metadata.width ?? 0,
       height: metadata.height ?? 0,
     };
