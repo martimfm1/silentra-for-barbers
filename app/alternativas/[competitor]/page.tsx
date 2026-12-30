@@ -77,15 +77,16 @@ export default async function CompetitorPage({ params }: Props) {
             </div>
             <p className="text-xs text-[var(--text-secondary)]">Estado dos dados: auditoria do produto + fontes públicas</p>
           </div>
-          <div className="overflow-hidden rounded-2xl border border-white/10">
-            <div className="grid grid-cols-[minmax(0,1fr)_112px_112px] gap-3 bg-white/[0.045] px-4 py-4 text-xs font-semibold sm:grid-cols-[minmax(0,1fr)_160px_160px] sm:px-6">
+          <div className="overflow-x-auto overscroll-x-contain rounded-2xl border border-white/10">
+            <div className="min-w-[620px]">
+            <div className="grid grid-cols-[minmax(0,1fr)_170px_170px] gap-3 bg-white/[0.045] px-6 py-4 text-xs font-semibold">
               <span>Funcionalidade</span><span>Silentra</span><span>{competitor.name}</span>
             </div>
             {comparisonCategories.map((category) => (
               <div key={category.title}>
                 <div className="border-t border-white/10 bg-white/[0.025] px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] sm:px-6">{category.title}</div>
                 {category.features.map((feature) => (
-                  <div key={feature.label} className="grid grid-cols-[minmax(0,1fr)_112px_112px] gap-3 border-t border-white/[0.07] px-4 py-4 text-sm sm:grid-cols-[minmax(0,1fr)_160px_160px] sm:px-6">
+                  <div key={feature.label} className="grid grid-cols-[minmax(0,1fr)_170px_170px] gap-3 border-t border-white/[0.07] px-6 py-4 text-sm">
                     <span className="leading-5">{feature.label}</span>
                     <div className="min-w-0">
                       <Status status={silentraFeatureEvidence[feature.id]?.status ?? "to-research"} />
@@ -96,8 +97,10 @@ export default async function CompetitorPage({ params }: Props) {
                 ))}
               </div>
             ))}
+            </div>
           </div>
-          <p className="mt-3 text-xs leading-5 text-[var(--text-secondary)]">A coluna Silentra reflete a auditoria do código e das regras de planos. «Parcial / condicionado» identifica limitações concretas, como canais ainda desativados ou funcionalidades exclusivas de determinados planos. A coluna do concorrente usa fontes oficiais ligadas abaixo; «Por investigar» não significa «não disponível».</p>
+          <p className="mt-3 text-xs leading-5 text-[var(--text-secondary)]">Em ecrãs pequenos, desliza horizontalmente na matriz para consultar as três colunas sem comprimir o texto.</p>
+          <p className="mt-2 text-xs leading-5 text-[var(--text-secondary)]">A coluna Silentra reflete a auditoria do código e das regras de planos. «Parcial / condicionado» identifica limitações concretas, como canais ainda desativados ou funcionalidades exclusivas de determinados planos. A coluna do concorrente usa fontes oficiais ligadas abaixo; «Por investigar» não significa «não disponível».</p>
         </section>
 
         <section className="mt-16 grid gap-8 border-t border-white/10 pt-10 md:grid-cols-2">
