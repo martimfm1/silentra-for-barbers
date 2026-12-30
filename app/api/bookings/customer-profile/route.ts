@@ -16,6 +16,23 @@ import { readJsonObject } from '@/lib/security/request-validation';
 export const runtime = 'nodejs';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function maskCustomerEmail(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const email = value.trim().toLowerCase();
+  if (!EMAIL_PATTERN.test(email)) return null;
+  const [localPart, domainPart] = email.split('@');
+  const domainLabels = domainPart.split('.');
+  const domainName = domainLabels[0] ?? '';
+  const domainSuffix = domainLabels.slice(1).join('.');
+  return (
+    localPart.slice(0, 1) +
+    '•••@' +
+    domainName.slice(0, 1) +
+    '•••' +
+    (domainSuffix ? '.' + domainSuffix : '')
+  );
+}
+
 const LOOKUP_TOKEN_TTL_SECONDS = 5 * 60;
 const LOOKUP_RATE_LIMIT = 30;
 const LOOKUP_RATE_WINDOW_SECONDS = 10 * 60;
@@ -424,6 +441,8 @@ async function POST__unobserved(request: Request) {
               .slice(0, 80)
           : '';
 
+      const customerEmailHint = maskCustomerEmail(customer.customer_email);
+
       const lookupToken = signLookupToken({
         shopId,
         barbershopId: shop.barbershop_id,
@@ -437,6 +456,7 @@ async function POST__unobserved(request: Request) {
           matched: true,
           matchedBy: 'phone',
           customerName: displayCustomerName || null,
+          customerEmailHint,
           lookupToken,
           expiresInSeconds: LOOKUP_TOKEN_TTL_SECONDS,
         },
