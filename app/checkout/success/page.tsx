@@ -177,7 +177,7 @@ export default function CheckoutSuccessPage() {
           }
 
           if (!cancelled) redirectToCheckoutError('confirmation_pending');
-        } catch (error) {
+        } catch {
           if (attempt < 5) {
             await new Promise((resolve) => window.setTimeout(resolve, 1000));
             continue;
