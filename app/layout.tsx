@@ -50,7 +50,11 @@ export default async function RootLayout({
   const storedLocale = cookieStore.get('locale')?.value;
   const initialLocale = storedLocale === 'en' ? 'en' : 'pt';
   const initialTranslations = getTranslationsForLocale(initialLocale);
-  const enableVercelTelemetry = process.env.NODE_ENV === 'production';
+  // Vercel system variables are available during build and runtime. Keep
+  // Vercel-specific beacons off Workers while preserving production telemetry
+  // on Vercel and the visitor's existing analytics consent requirement.
+  const enableVercelTelemetry =
+    process.env.NODE_ENV === 'production' && process.env.VERCEL === '1';
   const cookieConsent = parseCookieConsent(
     cookieStore.get(COOKIE_CONSENT_COOKIE)?.value,
   );
