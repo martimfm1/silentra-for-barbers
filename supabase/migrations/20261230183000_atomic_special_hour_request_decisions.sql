@@ -65,6 +65,45 @@ begin
       raise exception using errcode = '23503', message = 'SPECIAL_HOUR_REQUEST_RESOURCE_UNAVAILABLE';
     end if;
 
+    if exists (
+      select 1 from public.professional_service_assignments assignment
+      where assignment.barbershop_id = p_barbershop_id
+        and assignment.professional_id = v_request.professional_id
+    ) and not exists (
+      select 1 from public.professional_service_assignments assignment
+      where assignment.barbershop_id = p_barbershop_id
+        and assignment.professional_id = v_request.professional_id
+        and assignment.service_id = v_request.service_id
+    ) then
+      raise exception using errcode = '23503', message = 'SPECIAL_HOUR_REQUEST_RESOURCE_UNAVAILABLE';
+    end if;
+
+    if v_request.location_id is not null and (
+      not exists (
+        select 1 from public.locations location
+        where location.id = v_request.location_id
+          and location.parent_barbershop_id = p_barbershop_id
+          and location.active = true
+          and location.booking_enabled = true
+      )
+      or not exists (
+        select 1 from public.location_services assignment
+        where assignment.barbershop_id = p_barbershop_id
+          and assignment.location_id = v_request.location_id
+          and assignment.service_id = v_request.service_id
+          and assignment.active = true
+      )
+      or not exists (
+        select 1 from public.professional_locations assignment
+        where assignment.barbershop_id = p_barbershop_id
+          and assignment.location_id = v_request.location_id
+          and assignment.professional_id = v_request.professional_id
+          and assignment.active = true
+      )
+    ) then
+      raise exception using errcode = '23503', message = 'SPECIAL_HOUR_REQUEST_RESOURCE_UNAVAILABLE';
+    end if;
+
     v_start := v_request.requested_at;
     v_end := v_start + pg_catalog.make_interval(
       mins => v_service_duration + greatest(v_service_buffer, v_professional_buffer)
