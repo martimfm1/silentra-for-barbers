@@ -399,3 +399,14 @@ A branch de auditoria foi relida antes desta continuação. Main continua em 871
 - O build CI emitiu avisos Sentry sem auth token, indicando que esta execução não criou release nem enviou source maps. Isto não prova o estado da configuração Sentry no deployment de produção; F-009 permanece em aberto.
 - CodeQL, Dependency Review, Analyze JS/TS e Analyze Actions SUCCESS. Supabase Preview SKIPPED.
 - PR #799 continua open/draft/unmerged. Sem merge, deploy, migration, SQL de escrita, DDL, grants/policies, secrets ou alteração de ruleset. F-007 permanece EM VALIDAÇÃO até smoke/runtime independente de produção e integração autorizada.
+
+
+## Evidência adicional de runtime e workload — 2026-12-30
+
+- Sentry, projeto silentra-for-barbers: zero issues unresolved com level:error nos últimos 7 dias. Quatro grupos de erro no total foram encontrados e todos estão resolved.
+- O erro de checkout SILENTRA-FOR-BARBERS-S ocorreu duas vezes às 03:36 UTC em 30-12-2026, depois do release 6571051d4b35036bc5c77b4551fca518b60d332f. A causa foi chamar applyPromotionCode sem a sessão permitir códigos; o UI antigo não ocultava o campo. O commit 9ba953c46d073032652c61da27955b9367ecdb0d, às 03:42:59 UTC, introduziu a ocultação do controlo quando a sessão não permite promoções. O código atual confirma o estado vindo da sessão Stripe; o issue está resolvido.
+- Outros issues resolvidos: insertBefore em /agendadovictor (uma ocorrência em 28-12); hydration na homepage (seis ocorrências, última em 24-12); downtime monitor (uma ocorrência em 24-12). Sem prova de recorrência atual.
+- Vercel get_runtime_errors não encontrou erros nas últimas 24h; get_runtime_logs também não encontrou logs error/fatal nos últimos 30m. A retenção de runtime logs do plano Hobby não permite consultar mais de uma hora de logs individuais.
+- Logs Supabase das últimas 24h: nenhuma resposta 5xx nas fontes edge_logs, postgrest_logs, auth_logs e storage_logs; nenhuma mensagem com "error" nas fontes postgres_logs, workflow_run_logs, auth_logs, storage_logs e postgrest_logs. Âmbito limitado às fontes consultadas.
+- F-005: pg_stat_statements foi reiniciado em 2026-12-15 00:51 UTC. Contadores desde então incluem global maintenance scheduler 22.966 chamadas (média 11,20 ms), expiry MB WAY 4.596 (47,61 ms), automatic booking completion 2.298 (50,61 ms), e get_platform_admin_reports 59 (462,59 ms). Os crons observados executam a cada 1m, 5m e 10m, respetivamente. Counters não são uma amostra isolada de uma hora e não justificam isoladamente alterações a índices.
+- Auditoria permanece aberta: os findings de indexação precisam de plans/workload por tabela, e F-006 precisa de observação contínua de performance/latência e validação runtime mais ampla.
