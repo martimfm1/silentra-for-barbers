@@ -1,0 +1,49 @@
+name: Cloudflare lockfile refresh
+
+on:
+  push:
+    branches:
+      - migration/cloudflare-workers
+    paths:
+      - package.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-lockfile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  resolve-lockfile:
+    name: Resolve pinned Cloudflare dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@5eea8caf49c844361c1e9ddc1324e179c54b58e9
+        with:
+          version: 12.29.0
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@ebcb37d84df9ac7f6d8499870d7b519060d3c7f1
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Resolve lockfile without installing packages
+        run: pnpm install --lockfile-only --no-frozen-lockfile
+
+      - name: Upload generated lockfile
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: cloudflare-pnpm-lockfile-${{ github.sha }}
+          path: pnpm-lock.yaml
+          if-no-files-found: error
+          retention-days: 1
