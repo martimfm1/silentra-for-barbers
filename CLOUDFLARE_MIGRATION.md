@@ -67,11 +67,32 @@ Do not put cron credentials in `wrangler.jsonc` or commit them. Store
 `CRON_SECRET` and `ENTERPRISE_REPORTS_CRON_SECRET` as Worker secrets. The
 current routes use timing-safe secret comparison. The Enterprise scheduled job
 prefers its dedicated secret and falls back to `CRON_SECRET`, matching the
-existing route contract. A local routing QA check covers schedule-to-route
-mapping, unknown schedules, missing secrets, and secret fallback. Real
-scheduled executions still require a Cloudflare staging Worker with actual
-secrets and staging Supabase access. Sentry Cron check-ins must also be
-validated because automatic Vercel Cron monitors do not transfer to Cloudflare.
+existing route contract. A local routing QA check covers schedule-to-route mapping, unknown schedules,
+missing secrets, and Enterprise secret fallback.
+
+The three protected Next.js route handlers also run `withSentryCronMonitor` after
+validating their cron secret. This deliberately lives in the existing Next.js
+Sentry runtime rather than creating a second Sentry client in the Worker
+entrypoint, so the same monitor lifecycle works whether Vercel or Cloudflare
+invokes the route. Each run sends an `in_progress` check-in followed by `ok` or
+`error` and flushes the completion event. Only the monitor slug and state
+are sent; no request, customer, report, or secret data is attached.
+
+| Sentry monitor slug | UTC schedule | Success condition |
+| --- | --- | --- |
+| `silentra-for-barbers-publish-changelog` | `0 0 * * *` | HTTP 200 |
+| `silentra-for-barbers-import-changelog` | `10 1 * * *` | HTTP 200 |
+| `silentra-for-barbers-enterprise-periodic-reports` | `15 8 * * *` | HTTP 200 only; HTTP 207 marks partial delivery failure |
+
+The monitors are configured from the first check-in with a 15-minute missed
+check-in margin, 14-minute maximum runtime, and `UTC` timezone. Sentry creates
+or updates each monitor on that first check-in; no live monitor has been
+created in the account yet because no scheduled run has been executed through
+the migrated Worker. Set `SENTRY_DSN` as a Cloudflare Worker secret and
+`SENTRY_ENVIRONMENT=staging` for staging runs. The route-level wrapper uses the
+already initialized Next.js Sentry client and silently falls back to running
+the business job if monitoring is unavailable. Actual staging executions
+still require the Worker secrets and staging Supabase access.
 
 ## Image-processing compatibility contract
 
