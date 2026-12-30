@@ -36,10 +36,10 @@ export default function AlternativesPage() {
             <Link key={competitor.slug} href={`/alternativas/${competitor.slug}`} className="group rounded-2xl border border-white/10 bg-white/[0.025] p-6 transition-colors hover:border-white/20 hover:bg-white/[0.045]">
               <div className="flex items-start justify-between gap-4">
                 <span className="text-xs tabular-nums text-[var(--text-secondary)]">0{index + 1}</span>
-                <span className="rounded-full border border-white/10 px-2.5 py-1 text-[11px] text-[var(--text-secondary)]">Investigação em curso</span>
+                <span className="rounded-full border border-white/10 px-2.5 py-1 text-[11px] text-[var(--text-secondary)]">Fontes oficiais consultadas</span>
               </div>
               <h2 className="mt-9 text-2xl font-semibold tracking-tight">{competitor.name}</h2>
-              <p className="mt-3 min-h-14 text-sm leading-6 text-[var(--text-secondary)]">{competitor.descriptor}</p>
+              <p className="mt-3 min-h-14 text-sm leading-6 text-[var(--text-secondary)]">{competitor.descriptor}</p><p className="mt-4 text-sm font-semibold">{competitor.priceHeadline}</p><p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">{competitor.pricingNote}</p>
               <div className="mt-8 flex items-center justify-between border-t border-white/10 pt-4 text-sm">
                 <span className="text-[var(--text-secondary)]">Ver análise</span>
                 <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
