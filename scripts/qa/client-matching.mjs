@@ -62,6 +62,8 @@ assert.ok(drawer.includes('customerTermsAccepted: termsAccepted'));
 assert.ok(drawer.includes("lookupBy: 'phone'"));
 assert.equal(drawer.includes('setCustomerLookupField'), false);
 assert.ok(drawer.includes('customerDetailsEditing'));
+assert.ok(drawer.includes('Boolean(profile.name?.trim())'));
+assert.ok(drawer.includes('Encontrámos o teu perfil, mas faltam dados. Completa os campos abaixo.'));
 assert.ok(drawer.includes('customerProfileLookupToken'));
 assert.ok(drawer.includes('customerTermsAccepted: termsAccepted'));
 assert.ok(drawer.includes("Aceito os termos e condições."));
