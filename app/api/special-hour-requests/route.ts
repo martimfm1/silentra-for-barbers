@@ -81,7 +81,7 @@ async function POST__unobserved(request: Request) {
     if (!requestedAt || new Date(requestedAt).getTime() <= Date.now())
       return NextResponse.json({ success:false, error:'Escolhe um horário futuro válido.' }, { status:400 });
 
-    const { data: created, error: insertError } = await admin.from('special_hour_requests').insert({
+    const { data: created, error: insertError } = await (admin as any).from('special_hour_requests').insert({
       shop_id: shopId, barbershop_id: shop.barbershop_id, location_id: locationId,
       service_id: serviceId, professional_id: professionalId, requested_at: requestedAt.toISOString(),
       customer_name: customerName, customer_phone: customerPhone, customer_email: customerEmail,
