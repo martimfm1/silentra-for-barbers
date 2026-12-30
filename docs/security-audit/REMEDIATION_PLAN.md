@@ -353,3 +353,11 @@ undefined
 ### Gate de validação — PR #796 — 2026-12-30 22:13 UTC
 
 Aguardar conclusão de CI #8589, especialmente lint, build, QA, API/security, regressões e smoke. Dependency Review #360 passou. Confirmar se o workflow E2E isolado é disparado para este PR; se não for, executar/obter validação E2E relevante antes de pedir aprovação. Não promover o PR enquanto os gates estiverem pendentes.
+
+
+## Plano revisto — 2026-12-30 22:16 UTC
+
+1. **PR #796:** corrigir falha Lint observada no CI #8589 (JSX dentro de try/catch). A correção foi aplicada no head `a22ba56efb9a1e09ab7ef5aaf30c3d152536c618`; aguardar nova CI completa e E2E antes de considerar merge.
+2. **F-013:** suspender proposta SECURITY DEFINER. Confirmar caller paths de INSERT/UPDATE em barbershops, contexto de role/RLS/MFA, existência de shops row e eventuais FK/trigger adjacentes; procurar evidência runtime correlacionada. Só propor migration se existir falha reproduzível e privilégio mínimo demonstrado. A autorização anterior para migration continua recusada.
+3. **F-010/F-009/F-002/F-003:** manter limites de autorização descritos; nenhuma alteração de ruleset, secrets, grants ou migration history.
+4. Manter release não pronto até CI/E2E/smoke e findings críticos verificados.
