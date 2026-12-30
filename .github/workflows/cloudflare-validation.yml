@@ -84,17 +84,33 @@ jobs:
           }
           trap cleanup EXIT
 
+          print_preview_failure() {
+            local label="$1"
+            local status="$2"
+            local headers="$3"
+            local body="$4"
+            echo "Workers preview check failed: ${label} (HTTP ${status:-no response})."
+            [ -f "$headers" ] && cat "$headers"
+            if [ -f "$body" ]; then
+              echo "--- response body (first 8 KiB) ---"
+              head -c 8192 "$body" || true
+              echo
+            fi
+            echo "--- OpenNext/Wrangler preview log (last 200 lines) ---"
+            tail -n 200 /tmp/cloudflare-preview.log || true
+          }
+
           HEALTH_READY=0
-          for attempt in $(seq 1 90); do
-            if curl --silent --show-error --fail \
-              http://127.0.0.1:8787/api/health \
-              --output /tmp/cloudflare-health.json; then
+          for attempt in $(seq 1 120); do
+            HEALTH_STATUS=$(curl --silent --output /tmp/cloudflare-health.json --write-out '%{http_code}' \
+              http://127.0.0.1:8787/api/health || true)
+            if [ "$HEALTH_STATUS" = "200" ]; then
               HEALTH_READY=1
               break
             fi
 
             if ! kill -0 "$PREVIEW_PID" 2>/dev/null; then
-              cat /tmp/cloudflare-preview.log
+              print_preview_failure "health endpoint process exited" "$HEALTH_STATUS" /dev/null /tmp/cloudflare-health.json
               exit 1
             fi
 
@@ -102,8 +118,7 @@ jobs:
           done
 
           if [ "$HEALTH_READY" -ne 1 ]; then
-            cat /tmp/cloudflare-preview.log
-            echo "Workers preview did not become healthy."
+            print_preview_failure "health endpoint did not become ready" "$HEALTH_STATUS" /dev/null /tmp/cloudflare-health.json
             exit 1
           fi
 
@@ -115,35 +130,30 @@ jobs:
             assert.equal(health.service, 'silentra-for-barbers');
           "
 
-          curl --silent --show-error --fail \
-            --dump-header /tmp/cloudflare-home.headers \
-            --output /tmp/cloudflare-home.html \
-            http://127.0.0.1:8787/
-
+          echo "Checking root document and nonce CSP..."
+          HOME_STATUS=$(curl --silent --dump-header /tmp/cloudflare-home.headers --output /tmp/cloudflare-home.html --write-out '%{http_code}' http://127.0.0.1:8787/ || true)
+          if [ "$HOME_STATUS" != "200" ]; then
+            print_preview_failure "root document" "$HOME_STATUS" /tmp/cloudflare-home.headers /tmp/cloudflare-home.html
+            exit 1
+          fi
           if ! grep -Eiq '^content-security-policy:.*nonce-' /tmp/cloudflare-home.headers; then
-            cat /tmp/cloudflare-preview.log
-            cat /tmp/cloudflare-home.headers
-            echo "The Next.js proxy did not emit the nonce-based CSP header."
+            print_preview_failure "nonce-based CSP header missing" "$HOME_STATUS" /tmp/cloudflare-home.headers /tmp/cloudflare-home.html
             exit 1
           fi
 
-          curl --silent --show-error --fail \
-            -H 'Accept: image/webp' \
-            --dump-header /tmp/cloudflare-next-image.headers \
-            --output /tmp/cloudflare-next-image.webp \
-            'http://127.0.0.1:8787/_next/image?url=%2Ficon-192.png&w=64&q=75'
-
-          if ! grep -Eiq '^content-type: image/webp' /tmp/cloudflare-next-image.headers; then
-            cat /tmp/cloudflare-preview.log
-            cat /tmp/cloudflare-next-image.headers
-            echo "Next.js image optimization did not return WebP through the Images binding."
+          echo "Checking Next.js image optimization through the Images binding..."
+          IMAGE_STATUS=$(curl --silent -H 'Accept: image/webp' --dump-header /tmp/cloudflare-next-image.headers --output /tmp/cloudflare-next-image.webp --write-out '%{http_code}' 'http://127.0.0.1:8787/_next/image?url=%2Ficon-192.png&w=64&q=75' || true)
+          if [ "$IMAGE_STATUS" != "200" ] || ! grep -Eiq '^content-type: image/webp' /tmp/cloudflare-next-image.headers; then
+            print_preview_failure "Next.js image optimization" "$IMAGE_STATUS" /tmp/cloudflare-next-image.headers /tmp/cloudflare-next-image.webp
             exit 1
           fi
 
-          curl --silent --show-error --fail --get \
-            --data-urlencode "cron=0 12 * * *" \
-            "http://127.0.0.1:8787/cdn-cgi/local/scheduled?format=json" \
-            --output /tmp/cloudflare-scheduled.json
+          echo "Checking local-only Images binding normalization scheduled test..."
+          SCHEDULED_STATUS=$(curl --silent --get --data-urlencode "cron=0 12 * * *" --dump-header /tmp/cloudflare-scheduled.headers --output /tmp/cloudflare-scheduled.json --write-out '%{http_code}' "http://127.0.0.1:8787/cdn-cgi/local/scheduled?format=json" || true)
+          if [ "$SCHEDULED_STATUS" != "200" ]; then
+            print_preview_failure "local scheduled Images binding smoke" "$SCHEDULED_STATUS" /tmp/cloudflare-scheduled.headers /tmp/cloudflare-scheduled.json
+            exit 1
+          fi
 
           node -e "
             const fs = require('node:fs');
