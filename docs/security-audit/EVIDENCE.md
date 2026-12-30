@@ -432,3 +432,14 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - CI run #8589: in_progress. Job Essential CI: setup, checkout, pnpm, Node e install dependencies success; Lint in_progress; build, design/accessibility, API/security, regression, server e smoke pendentes.
 - A pesquisa de workflow runs no evento pull_request não devolveu Isolated authenticated E2E para o head #796.
 - Combined commit status apresenta Vercel Deployments success. Não foi interpretado como prova de deployment READY em produção.
+
+
+## Evidência adicional — F-013 — 2026-12-30 22:16 UTC
+
+Query read-only ao catálogo live:
+- Definição: `public.sync_barbershop_details_to_shops()`, owner `postgres`, `prosecdef=false` (SECURITY INVOKER), `proconfig={search_path=public}`.
+- Corpo da função executa UPDATE em `public.shops`, mapeando name, phone, address, opening/closing/lunch times, closed_days e updated_at a partir de `NEW`; retorna NEW.
+- Trigger: `trigger_sync_barbershop_details AFTER INSERT OR UPDATE ON public.barbershops FOR EACH ROW`; não é DELETE.
+- ACL: authenticated tem privilégio UPDATE em `public.shops`; anon não; service_role sim.
+- Policies de `shops`: UPDATE permissivo para owner/admin do mesmo barbershop; policy restritiva MFA obrigatória. SELECT público depende de public_profile_enabled, is_active e slug. Policies de `barbershops` restringem UPDATE a owner/admin e também exigem MFA.
+- Interpretação limitada: a hipótese anterior de que este trigger falha ao eliminar uma identidade Auth não é sustentada pelo evento do trigger. A presença de RLS ainda pode condicionar a atualização de shops conforme o caller. Não foi reproduzido erro runtime.
