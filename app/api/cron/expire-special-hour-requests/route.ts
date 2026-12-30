@@ -54,13 +54,14 @@ async function GET__unobserved(request:Request) {
     });
     await Promise.all(notifications);
 
+    const confirmationFallbackCutoff = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const confirmationExpiryFilter = `confirmation_expires_at.lte.${now},and(confirmation_expires_at.is.null,responded_at.lte.${confirmationFallbackCutoff})`;
     const { data: unconfirmed, error: unconfirmedReadError } = await (admin as any)
       .from('special_hour_requests')
       .select('id,customer_name,customer_email,requested_at,locations(timezone)')
       .eq('status', 'accepted')
-      .not('confirmation_expires_at', 'is', null)
-      .lte('confirmation_expires_at', now)
-      .order('confirmation_expires_at', { ascending: true })
+      .or(confirmationExpiryFilter)
+      .order('responded_at', { ascending: true })
       .limit(250);
     if (unconfirmedReadError) throw unconfirmedReadError;
     const unconfirmedIds = (unconfirmed ?? []).map((item: any) => item.id);
@@ -75,7 +76,7 @@ async function GET__unobserved(request:Request) {
         })
         .in('id', unconfirmedIds)
         .eq('status', 'accepted')
-        .lte('confirmation_expires_at', now)
+        .or(confirmationExpiryFilter)
         .select('id');
       if (expireAcceptedError) throw expireAcceptedError;
       expiredConfirmations = expiredAccepted?.length ?? 0;
