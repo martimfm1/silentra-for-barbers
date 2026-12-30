@@ -3020,6 +3020,7 @@ export function BookingDrawerCanonical({
                             : 'Choose another day to see the next available times.'}
                         </p>
                         {specialHourEnabled &&
+                        !integrationKey &&
                         serviceQuantityTotal === 1 &&
                         selectedServiceIds.length === 1 ? (
                           <div className="mt-4 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.035] p-3 text-left">
