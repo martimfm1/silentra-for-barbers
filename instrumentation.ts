@@ -11,6 +11,7 @@ let handlersRegistered = false;
 
 async function configurePostHogLogCapture() {
   if (process.env.NODE_ENV !== 'production') return;
+  if (process.env.SILENTRA_DISABLE_POSTHOG_LOG_EXPORT === 'true') return;
 
   const projectToken = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
   const posthogHost = process.env.NEXT_PUBLIC_POSTHOG_HOST;
