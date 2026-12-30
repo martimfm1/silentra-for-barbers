@@ -1,0 +1,306 @@
+import { Buffer } from 'node:buffer';
+
+import { isAnimatedImage, stripWebpMetadata } from './webp';
+
+export type SupportedInputImageFormat = 'jpeg' | 'png' | 'webp';
+export type CloudflareImageFit = 'scale-down' | 'crop';
+
+export type ImageNormalizationOptions = {
+  expectedFormat: SupportedInputImageFormat;
+  maxImagePixels: number;
+  maxImageDimension: number;
+  width: number;
+  height: number;
+  fit: CloudflareImageFit;
+  rejectAnimated?: boolean;
+};
+
+export type NormalizedImage = {
+  bytes: Uint8Array;
+  format: SupportedInputImageFormat;
+  width: number;
+  height: number;
+};
+
+export type ImageNormalizationFailure =
+  | 'decode'
+  | 'format'
+  | 'dimensions'
+  | 'animated'
+  | 'encode';
+
+export class ImageNormalizationError extends Error {
+  constructor(
+    readonly reason: ImageNormalizationFailure,
+    message: string,
+    options?: ErrorOptions,
+  ) {
+    super(message, options);
+    this.name = 'ImageNormalizationError';
+  }
+}
+
+type CloudflareImageInfo = {
+  format: string;
+  width: number;
+  height: number;
+};
+
+type CloudflareImageTransformationResult = {
+  image(): ReadableStream<Uint8Array>;
+};
+
+type CloudflareImageTransformer = {
+  transform(options: {
+    width: number;
+    height: number;
+    fit: CloudflareImageFit;
+  }): CloudflareImageTransformer;
+  output(options: {
+    format: 'image/webp';
+    quality: number;
+    anim: false;
+  }): Promise<CloudflareImageTransformationResult>;
+};
+
+type CloudflareImagesBinding = {
+  info(stream: ReadableStream<Uint8Array>): Promise<CloudflareImageInfo>;
+  input(stream: ReadableStream<Uint8Array>): CloudflareImageTransformer;
+};
+
+type CloudflareContextGlobal = typeof globalThis & {
+  [key: symbol]: unknown;
+};
+
+const FORMAT_TO_MIME: Record<SupportedInputImageFormat, string> = {
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+};
+
+function imageStream(input: Uint8Array): ReadableStream<Uint8Array> {
+  return new Blob([Uint8Array.from(input)]).stream();
+}
+
+async function getCloudflareImagesBinding(): Promise<CloudflareImagesBinding | null> {
+  const contextSymbol = Symbol.for('__cloudflare-context__');
+  const runtimeContext = (globalThis as CloudflareContextGlobal)[contextSymbol];
+
+  // Vercel and ordinary Node.js development do not expose an OpenNext context.
+  if (!runtimeContext) return null;
+
+  const { getCloudflareContext } = await import('@opennextjs/cloudflare');
+  const context = getCloudflareContext();
+  const binding = (
+    context.env as unknown as { IMAGES?: CloudflareImagesBinding }
+  ).IMAGES;
+
+  // Never fall back to Sharp inside Workers: a missing binding is a deployment
+  // configuration error, not a reason to run a native Node.js dependency.
+  if (!binding) {
+    throw new Error('The Cloudflare IMAGES binding is required in Workers.');
+  }
+
+  return binding;
+}
+
+function isSupportedInputFormat(value: string): value is SupportedInputImageFormat {
+  return value === 'jpeg' || value === 'png' || value === 'webp';
+}
+
+function assertImageDimensions(
+  width: number,
+  height: number,
+  options: ImageNormalizationOptions,
+): void {
+  if (
+    !Number.isInteger(width) ||
+    !Number.isInteger(height) ||
+    width <= 0 ||
+    height <= 0 ||
+    width > options.maxImageDimension ||
+    height > options.maxImageDimension ||
+    width * height > options.maxImagePixels
+  ) {
+    throw new ImageNormalizationError(
+      'dimensions',
+      'The image exceeds the allowed dimensions.',
+    );
+  }
+}
+
+function assertNotAnimated(
+  input: Uint8Array,
+  options: ImageNormalizationOptions,
+): void {
+  if (
+    options.rejectAnimated &&
+    isAnimatedImage(FORMAT_TO_MIME[options.expectedFormat] as
+      | 'image/jpeg'
+      | 'image/png'
+      | 'image/webp', input)
+  ) {
+    throw new ImageNormalizationError(
+      'animated',
+      'Animated images are not supported.',
+    );
+  }
+}
+
+export async function normalizeImageToWebp(
+  input: Uint8Array,
+  options: ImageNormalizationOptions,
+): Promise<NormalizedImage> {
+  assertNotAnimated(input, options);
+
+  const images = await getCloudflareImagesBinding();
+  if (images) {
+    let info: CloudflareImageInfo;
+    try {
+      info = await images.info(imageStream(input));
+    } catch (error) {
+      throw new ImageNormalizationError(
+        'decode',
+        'The image could not be decoded.',
+        { cause: error },
+      );
+    }
+
+    if (!isSupportedInputFormat(info.format)) {
+      throw new ImageNormalizationError(
+        'format',
+        'The uploaded file is not a supported raster image.',
+      );
+    }
+    if (info.format !== options.expectedFormat) {
+      throw new ImageNormalizationError(
+        'format',
+        'The image content does not match its declared format.',
+      );
+    }
+
+    assertImageDimensions(info.width, info.height, options);
+
+    try {
+      const transformed = await images
+        .input(imageStream(input))
+        .transform({
+          width: options.width,
+          height: options.height,
+          fit: options.fit,
+        })
+        .output({
+          format: 'image/webp',
+          quality: 85,
+          anim: false,
+        });
+
+      const transformedBytes = new Uint8Array(
+        await new Response(transformed.image()).arrayBuffer(),
+      );
+      const bytes = stripWebpMetadata(transformedBytes);
+      if (bytes.length === 0) {
+        throw new Error('The image binding returned an empty WebP image.');
+      }
+
+      return {
+        bytes,
+        format: info.format,
+        width: info.width,
+        height: info.height,
+      };
+    } catch (error) {
+      if (error instanceof ImageNormalizationError) throw error;
+      throw new ImageNormalizationError(
+        'encode',
+        'The image could not be normalized to WebP.',
+        { cause: error },
+      );
+    }
+  }
+
+  let sharp: typeof import('sharp').default;
+  try {
+    sharp = (await import('sharp')).default;
+  } catch (error) {
+    throw new Error(
+      'Sharp is unavailable outside the Cloudflare Workers runtime.',
+      { cause: error },
+    );
+  }
+
+  const source = Buffer.from(input);
+  let metadata: Awaited<ReturnType<ReturnType<typeof sharp>['metadata']>>;
+  try {
+    metadata = await sharp(source, {
+      failOn: 'error',
+      limitInputPixels: options.maxImagePixels,
+    }).metadata();
+  } catch (error) {
+    throw new ImageNormalizationError(
+      'decode',
+      'The image could not be decoded.',
+      { cause: error },
+    );
+  }
+
+  if (
+    !metadata.format ||
+    !isSupportedInputFormat(metadata.format) ||
+    metadata.format !== options.expectedFormat
+  ) {
+    throw new ImageNormalizationError(
+      'format',
+      'The image content does not match its declared format.',
+    );
+  }
+
+  assertImageDimensions(
+    metadata.width ?? 0,
+    metadata.height ?? 0,
+    options,
+  );
+
+  if (options.rejectAnimated && (metadata.pages ?? 1) !== 1) {
+    throw new ImageNormalizationError(
+      'animated',
+      'Animated images are not supported.',
+    );
+  }
+
+  try {
+    const fit = options.fit === 'crop' ? 'cover' : 'inside';
+    const webp = await sharp(source, {
+      failOn: 'error',
+      limitInputPixels: options.maxImagePixels,
+    })
+      .rotate()
+      .resize({
+        width: options.width,
+        height: options.height,
+        fit,
+        withoutEnlargement: true,
+      })
+      .webp({ quality: 85, effort: 4 })
+      .toBuffer();
+
+    const bytes = stripWebpMetadata(new Uint8Array(webp));
+    if (bytes.length === 0) {
+      throw new Error('The image optimizer returned an empty WebP image.');
+    }
+
+    return {
+      bytes,
+      format: metadata.format,
+      width: metadata.width ?? 0,
+      height: metadata.height ?? 0,
+    };
+  } catch (error) {
+    if (error instanceof ImageNormalizationError) throw error;
+    throw new ImageNormalizationError(
+      'encode',
+      'The image could not be normalized to WebP.',
+      { cause: error },
+    );
+  }
+}
