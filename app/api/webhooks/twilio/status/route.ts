@@ -11,6 +11,7 @@ import {
   type AppointmentWhatsAppTemplate,
 } from '@/lib/notifications/twilio/dispatch';
 import { areTwilioNotificationsEnabled } from '@/lib/notifications/twilio/config';
+import { BOOKING_POLICY_VERSION } from '@/lib/legal/additional-policies';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -138,7 +139,7 @@ async function POST__unobserved(request: Request) {
 
     const { data: message, error: lookupError } = await admin
       .from('notification_messages')
-      .select('id,barbershop_id,appointment_id,channel,idempotency_key,template_key,template_language,sender_account_sid,provider_message_sid,sms_fallback_attempted_at,status')
+      .select('id,barbershop_id,appointment_id,channel,idempotency_key,template_key,template_language,booking_terms_version,sender_account_sid,provider_message_sid,sms_fallback_attempted_at,status')
       .eq('id', notificationId)
       .eq('sender_account_sid', accountSid)
       .maybeSingle();
@@ -207,6 +208,7 @@ async function POST__unobserved(request: Request) {
     if (
       areTwilioNotificationsEnabled() &&
       statusAdvanced &&
+      message.booking_terms_version === BOOKING_POLICY_VERSION &&
       message.channel === 'whatsapp' &&
       (normalizedStatus === 'undelivered' || normalizedStatus === 'failed') &&
       !message.sms_fallback_attempted_at
