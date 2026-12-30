@@ -57,7 +57,8 @@ export function TrustpilotReviewCollector() {
   return (
     <div
       ref={widgetRef}
-      className="trustpilot-widget mx-auto w-full max-w-[240px]"
+      className="trustpilot-widget mx-auto w-full max-w-[240px] bg-transparent"
+      style={{ backgroundColor: "transparent" }}
       data-locale="en-US"
       data-template-id="56278e9abfbbba0bdcd568bc"
       data-businessunit-id="6b3474b4881e5da30f3bbeb9"
