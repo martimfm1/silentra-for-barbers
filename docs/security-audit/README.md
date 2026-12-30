@@ -389,3 +389,13 @@ A branch de auditoria foi relida antes desta continuação. Main continua em 871
 - F-002: current_setting('pgrst.db_schemas', true) e current_setting('pgrst.db_extra_search_path', true) devolveram NULL nesta sessão; isto não confirma a configuração efetiva da Data API. Não executar REVOKE/GRANT sobre pg_net.
 - Produção Vercel continua READY no SHA main 87128f..., com alias barbers.silentra.me. Não inclui o PR #799. O smoke HTTP independente não foi confirmado.
 - Sem merge, deploy, migration, SQL de escrita, DDL/DML, grants/policies, secrets ou alterações de ruleset. Auditoria e release não concluídas.
+
+
+## Resultado final do CI — PR #799 — 2026-12-30
+
+- Essential CI no head dd3c0aab1fde34d85b927b3ecff8b61f43b6211d terminou SUCCESS. Build production, lint, contratos design/UX/acessibilidade, API/segurança, regressões de produto/billing/Admin e smoke local passaram.
+- A auditoria API verificou 293 route handlers; a auditoria estática de segurança verificou 1472 ficheiros; os 169 contratos de produto e 43 checks de pagamentos manuais passaram.
+- Smoke no servidor Next local da CI verificou 17/17 rotas. A homepage, login, planos, páginas públicas e health passaram; rotas de dashboard redirecionaram para login. O endpoint /api/health/database devolveu 503 com URL/chave Supabase placeholders da CI, pelo que isto não valida conectividade à base de dados real nem produção.
+- O build CI emitiu avisos Sentry sem auth token, indicando que esta execução não criou release nem enviou source maps. Isto não prova o estado da configuração Sentry no deployment de produção; F-009 permanece em aberto.
+- CodeQL, Dependency Review, Analyze JS/TS e Analyze Actions SUCCESS. Supabase Preview SKIPPED.
+- PR #799 continua open/draft/unmerged. Sem merge, deploy, migration, SQL de escrita, DDL, grants/policies, secrets ou alteração de ruleset. F-007 permanece EM VALIDAÇÃO até smoke/runtime independente de produção e integração autorizada.
