@@ -85,7 +85,7 @@ export const termsAndConditions: Record<'pt' | 'en', TermsDocument> = {
         title: '8. Dados pessoais e DPA',
         paragraphs: [
           'A utilização da plataforma está sujeita à Política de Privacidade e à Política de Cookies. Os papéis de responsável pelo tratamento e subcontratante dependem da finalidade concreta de cada operação.',
-          'A barbearia é normalmente responsável pelo tratamento dos dados dos seus clientes e profissionais. Quando o serviço trata esses dados por conta da barbearia, as partes devem observar a Adenda de Tratamento de Dados (DPA), incluindo instruções documentadas, confidencialidade, segurança, subcontratantes ulteriores e assistência aos titulares.',
+          'A barbearia é normalmente responsável pelo tratamento dos dados dos seus clientes e profissionais. Antes de o serviço tratar esses dados por conta da barbearia, as partes devem estabelecer uma Adenda de Tratamento de Dados (DPA) e instruções documentadas que cubram confidencialidade, segurança, subprocessadores ulteriores e assistência aos titulares. A publicação de uma minuta de DPA não substitui a identificação das partes nem a aceitação do acordo.',
           'A barbearia deve informar os titulares sobre o tratamento, definir fundamentos jurídicos, limitar os dados ao necessário, manter a informação correta e responder a pedidos de direitos quando atuar como responsável pelo tratamento.',
           'Não introduzas informação sensível ou dados de terceiros sem autorização e fundamento legal. O acesso aos dados deve ser limitado aos membros da equipa que necessitem deles para as suas funções.',
         ],
