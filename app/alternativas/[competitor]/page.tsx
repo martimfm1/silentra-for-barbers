@@ -87,7 +87,10 @@ export default async function CompetitorPage({ params }: Props) {
                 {category.features.map((feature) => (
                   <div key={feature.label} className="grid grid-cols-[minmax(0,1fr)_112px_112px] gap-3 border-t border-white/[0.07] px-4 py-4 text-sm sm:grid-cols-[minmax(0,1fr)_160px_160px] sm:px-6">
                     <span className="leading-5">{feature.label}</span>
-                    <Status status="to-research" />
+                    <div className="min-w-0">
+                      <Status status={silentraFeatureEvidence[feature.id]?.status ?? "to-research"} />
+                      <p className="mt-1 text-[11px] leading-4 text-[var(--text-secondary)]">{silentraFeatureEvidence[feature.id]?.note}</p>
+                    </div>
                     <Status status={competitor.features[feature.id] ?? "to-research"} />
                   </div>
                 ))}
