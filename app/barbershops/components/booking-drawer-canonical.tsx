@@ -299,7 +299,9 @@ export function BookingDrawerCanonical({
   const [customerNote, setCustomerNote] = useState('');
   const [accountAutofilled, setAccountAutofilled] = useState(false);
   const [customerDetailsEditing, setCustomerDetailsEditing] = useState(false);
+  const [customerProfileLookupToken, setCustomerProfileLookupToken] = useState<string | null>(null);
   const [marketingEmailConsent, setMarketingEmailConsent] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [customerState, setCustomerState] = useState<CustomerState>('idle');
   const [customerSuggestion, setCustomerSuggestion] =
     useState<CustomerSuggestion | null>(null);
@@ -774,8 +776,10 @@ export function BookingDrawerCanonical({
     setCustomerNote('');
     setAccountAutofilled(false);
     setMarketingEmailConsent(false);
+    setTermsAccepted(false);
+    setCustomerProfileLookupToken(null);
+    setCustomerDetailsEditing(false);
     setCustomerState('idle');
-    setCustomerLookupField(null);
     setCustomerSuggestion(null);
     setCustomerProfileConfirming(false);
     setManualPrepayment(null);
@@ -1286,12 +1290,8 @@ export function BookingDrawerCanonical({
       return;
     }
 
-    const normalizedEmail = email.trim().toLowerCase();
     const normalizedPhone = phone.trim();
-    if (
-      !EMAIL_PATTERN.test(normalizedEmail) ||
-      normalizedPhone.replace(/\D/g, '').length < 7
-    ) {
+    if (normalizedPhone.replace(/\D/g, '').length < 7) {
       setPrepaymentPreview(null);
       setPrepaymentPreviewStatus('idle');
       return;
@@ -1304,7 +1304,6 @@ export function BookingDrawerCanonical({
       selectedBundle?.id ?? '',
       selectedBundle?.price ?? '',
       selectedBundle?.serviceIds.join(',') ?? '',
-      normalizedEmail,
       normalizedPhone.replace(/\D/g, ''),
     ].join('|');
     const controller = new AbortController();
@@ -1321,7 +1320,6 @@ export function BookingDrawerCanonical({
           serviceIds: selectedServiceIds,
           serviceQuantities,
           ...(selectedBundle ? { bundleId: selectedBundle.id, bundlePrice: selectedBundle.price, bundleServiceIds: selectedBundle.serviceIds } : {}),
-          email: normalizedEmail,
           phone: normalizedPhone,
         }),
       })
@@ -1403,22 +1401,22 @@ export function BookingDrawerCanonical({
 
       const profile = responseData.profile as {
         name?: string;
-        email?: string;
-        phone?: string;
-        birthDate?: string;
+        hasEmail?: boolean;
+        hasBirthDate?: boolean;
       };
-      setName((current) => current.trim() || profile.name?.trim() || '');
-      setEmail((current) => profile.email?.trim() || current);
-      setPhone((current) => current.trim() || profile.phone?.trim() || '');
-      setBirthDate(
-        (current) =>
-          current.trim() ||
-          (profile.birthDate ? birthDateToDisplay(profile.birthDate) : ''),
+      const canUseStoredProfile =
+        profile.hasEmail === true &&
+        (!requireBirthDate || profile.hasBirthDate === true);
+      setName(profile.name?.trim() || customerSuggestion.customerName || '');
+      setEmail('');
+      setBirthDate('');
+      setCustomerProfileLookupToken(
+        canUseStoredProfile ? customerSuggestion.lookupToken : null,
       );
       setCustomerSuggestion(null);
       setCustomerState('matched');
-      setCustomerDetailsEditing(false);
-      setAccountAutofilled(true);
+      setCustomerDetailsEditing(!canUseStoredProfile);
+      setAccountAutofilled(canUseStoredProfile);
       setCustomerProfileConfirming(false);
       toast.success(t('bookingDrawer.profileAutofilled'));
     } catch (reason) {
@@ -1436,6 +1434,7 @@ export function BookingDrawerCanonical({
   function declineCustomerProfile() {
     if (customerProfileConfirming) return;
     setCustomerSuggestion(null);
+    setCustomerProfileLookupToken(null);
     setCustomerState('new');
     setCustomerDetailsEditing(true);
   }
@@ -1497,9 +1496,12 @@ export function BookingDrawerCanonical({
   }
 
   function continueToReview() {
-    if (!name.trim() || !phone.trim() || !email.trim())
+    if (
+      !phone.trim() ||
+      ((!customerProfileLookupToken || waitlistOnly) && (!name.trim() || !email.trim()))
+    )
       return toast.error(t('bookingDrawer.requiredFields'));
-    if (!EMAIL_PATTERN.test(email.trim().toLowerCase()))
+    if (email.trim() && !EMAIL_PATTERN.test(email.trim().toLowerCase()))
       return toast.error(
         locale === 'pt'
           ? 'Introduz um email válido.'
@@ -1518,7 +1520,12 @@ export function BookingDrawerCanonical({
           : 'Aceita o aviso de contacto para entrares na lista de espera.',
       );
     const birthDateIso = birthDateToIso(birthDate);
-    if (!waitlistOnly && requireBirthDate && !birthDateIso)
+    if (
+      !waitlistOnly &&
+      requireBirthDate &&
+      !birthDateIso &&
+      !customerProfileLookupToken
+    )
       return toast.error(t('bookingDrawer.validBirthDate'));
     if (!waitlistOnly && prepaymentPolicyPending)
       return toast.error(
@@ -1544,7 +1551,10 @@ export function BookingDrawerCanonical({
       (!waitlistOnly && !selectedSlot)
     )
       return;
-    if (!name.trim() || !phone.trim() || !email.trim())
+    if (
+      !phone.trim() ||
+      ((!customerProfileLookupToken || waitlistOnly) && (!name.trim() || !email.trim()))
+    )
       return toast.error(t('bookingDrawer.requiredFields'));
     if (!waitlistOnly && prepaymentPolicyPending)
       return toast.error(
@@ -1565,8 +1575,19 @@ export function BookingDrawerCanonical({
           : 'Aceita o aviso de contacto para entrares na lista de espera.',
       );
     const birthDateIso = birthDateToIso(birthDate);
-    if (!waitlistOnly && requireBirthDate && !birthDateIso)
+    if (
+      !waitlistOnly &&
+      requireBirthDate &&
+      !birthDateIso &&
+      !customerProfileLookupToken
+    )
       return toast.error(t('bookingDrawer.validBirthDate'));
+    if (!waitlistOnly && !termsAccepted)
+      return toast.error(
+        locale === 'pt'
+          ? 'Aceita os termos e condições para concluir a marcação.'
+          : 'Please accept the booking terms to complete your appointment.',
+      );
     setSubmitting(true);
     setError('');
     try {
@@ -1615,6 +1636,10 @@ export function BookingDrawerCanonical({
             customerEmail: email.trim(),
             customerNote: customerNote.trim(),
             ...(birthDateIso ? { customerBirthDate: birthDateIso } : {}),
+            ...(customerProfileLookupToken
+              ? { customerProfileLookupToken }
+              : {}),
+            customerTermsAccepted: termsAccepted,
             customerMarketingEmailConsent: marketingEmailConsent,
             prepayment: prepaymentActionSelected,
           };
@@ -3039,6 +3064,11 @@ export function BookingDrawerCanonical({
                         value={phone}
                         onChange={(event) => {
                           setPhone(event.target.value);
+                          setName('');
+                          setEmail('');
+                          setBirthDate('');
+                          setCustomerProfileLookupToken(null);
+                          setCustomerDetailsEditing(false);
                           setCustomerSuggestion(null);
                           setCustomerState('idle');
                         }}
@@ -3054,12 +3084,21 @@ export function BookingDrawerCanonical({
                         <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
                         <span className="truncate">{locale === 'en' ? 'Your details are confirmed.' : 'Os teus dados estão confirmados.'}</span>
                       </p>
-                      <Button type="button" variant="outline" size="sm" onClick={() => setCustomerDetailsEditing(true)} className="shrink-0">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setCustomerProfileLookupToken(null);
+                          setCustomerDetailsEditing(true);
+                        }}
+                        className="shrink-0"
+                      >
                         {locale === 'en' ? 'Edit details' : 'Alterar dados'}
                       </Button>
                     </div>
                   ) : null}
-                  {(customerState !== 'matched' || customerDetailsEditing) && (
+                  {(customerState !== 'matched' || customerDetailsEditing || waitlistOnly) && (
                     <>
 <label className="grid gap-1.5 text-xs text-zinc-400">
                     <span>{t('bookingDrawer.name')} *</span>
@@ -3084,7 +3123,7 @@ export function BookingDrawerCanonical({
                         value={email}
                         onChange={(event) => {
                           setEmail(event.target.value);
-                          setCustomerLookupField('email');
+                          setCustomerProfileLookupToken(null);
                           setCustomerSuggestion(null);
                           setCustomerState('idle');
                         }}
@@ -3095,7 +3134,9 @@ export function BookingDrawerCanonical({
                   </label>
                     </>
                   )}
-                  {!waitlistOnly && requireBirthDate && (
+                  {!waitlistOnly &&
+                    requireBirthDate &&
+                    (customerState !== 'matched' || customerDetailsEditing) && (
                     <label className="grid gap-1.5 text-xs text-zinc-400">
                       <span>{t('bookingDrawer.birthDate')} *</span>
                       <Input
