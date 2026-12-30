@@ -43,7 +43,7 @@ begin
       and request.requested_at < v_end
       and request.requested_at + pg_catalog.make_interval(
         mins => greatest(1, least(coalesce(service.duration, 30), 1440))
-          + greatest(0, least(coalesce(professional.buffer_minutes, service.buffer_minutes, 0), 120))
+          + greatest(0, least(greatest(coalesce(professional.buffer_minutes, 0), coalesce(service.buffer_minutes, 0)), 120))
       ) > v_start
   ) into v_conflict;
 
