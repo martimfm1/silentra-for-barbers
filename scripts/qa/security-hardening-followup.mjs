@@ -181,7 +181,17 @@ assert.match(
   mediaUploadRoute,
   /tenant\.role === 'barber' && bucket !== 'professional'/,
 );
-assert.ok(mediaUploadRoute.includes("metadata.format !== 'webp'"));
+const imageNormalizer = read('lib/images/normalize.ts');
+assert.ok(mediaUploadRoute.includes("expectedFormat: 'webp'"));
+assert.ok(mediaUploadRoute.includes('normalizeImageToWebp'));
+assert.ok(mediaUploadRoute.includes('ImageNormalizationError'));
+assert.match(imageNormalizer, /case 'webp'/);
+assert.match(imageNormalizer, /actualFormat !== options\.expectedFormat/);
+assert.match(imageNormalizer, /maxImageDimension/);
+assert.match(imageNormalizer, /maxImagePixels/);
+assert.match(imageNormalizer, /stripWebpMetadata/);
+assert.match(imageNormalizer, /import\('sharp'\)/);
+assert.doesNotMatch(mediaUploadRoute, /import sharp from 'sharp'/);
 assert.ok(mediaUploadRoute.includes('tenant.admin.storage'));
 assert.ok(mediaUploadRoute.includes('tenant.barbershopId'));
 assert.ok(mediaUploadRoute.includes('consumePublicRateLimit'));
