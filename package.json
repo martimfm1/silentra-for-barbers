@@ -52,6 +52,7 @@
     "qa:marketing-conversion": "node scripts/qa/marketing-conversion.mjs",
     "qa:ai-search": "node scripts/qa/ai-search-visibility.mjs",
     "qa:status": "node scripts/qa/status-page.mjs",
+    "qa:cloudflare-migration": "node scripts/qa/cloudflare-migration.mjs",
     "qa:pwa": "node scripts/qa/pwa-installability.mjs",
     "qa:pwa-brand-selection": "node scripts/qa/pwa-brand-selection.mjs",
     "qa:support": "node scripts/qa/support-chat.mjs",
