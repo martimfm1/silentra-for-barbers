@@ -30,11 +30,13 @@ async function GET__unobserved(request:Request) {
       .eq('status','pending').lte('expires_at',now).order('expires_at',{ascending:true}).limit(250);
     if(readError) throw readError;
     const ids=(expired??[]).map((item:any)=>item.id);
-    if(ids.length===0) return NextResponse.json({success:true,expired:0});
-    const {data:updated,error:updateError}=await (admin as any).from('special_hour_requests')
-      .update({status:'expired',updated_at:now}).in('id',ids).eq('status','pending').lte('expires_at',now).select('id');
-    if(updateError) throw updateError;
-    const expiredIds=new Set((updated??[]).map((item:any)=>item.id));
+    let expiredIds = new Set<string>();
+    if(ids.length>0) {
+      const {data:updated,error:updateError}=await (admin as any).from('special_hour_requests')
+        .update({status:'expired',updated_at:now}).in('id',ids).eq('status','pending').lte('expires_at',now).select('id');
+      if(updateError) throw updateError;
+      expiredIds=new Set((updated??[]).map((item:any)=>item.id));
+    }
     const notifications=(expired??[]).filter((item:any)=>expiredIds.has(item.id)).map(async(item:any)=>{
       try {
         const location=Array.isArray(item.locations)?item.locations[0]:item.locations;
