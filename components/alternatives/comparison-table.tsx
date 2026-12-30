@@ -52,7 +52,10 @@ export function ComparisonTable({
           <tbody>
             {rows.map((row) => (
               <tr key={row.feature} className="border-b border-white/[0.07] align-top last:border-b-0 hover:bg-white/[0.018]">
-                <th scope="row" className="px-5 py-5 text-left text-sm font-medium text-white/80 sm:px-6">{row.feature}</th>
+                <th scope="row" className="px-5 py-5 text-left text-sm font-medium text-white/80 sm:px-6">
+                  {row.feature}
+                  {row.note ? <p className="mt-1 max-w-xs text-[11px] font-normal leading-5 text-white/40">{row.note}</p> : null}
+                </th>
                 <td className="px-5 py-5 sm:px-6"><CellValue value={row.silentra} /></td>
                 <td className="px-5 py-5 sm:px-6"><CellValue value={row.competitor} /></td>
               </tr>
