@@ -424,3 +424,11 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - O diff de aplicação envolve a chamada de manutenção num try/catch, usa o marcador estável `PLATFORM_MAINTENANCE_HOMEPAGE_UNAVAILABLE` sem serializar erro/request data e preserva a condição `maintenance.active`. O QA exige explicitamente o fallback.
 - Consulta de runs/status ao head #796 ainda não devolveu workflows nem status checks; a ausência de checks não é evidência de sucesso.
 - Nenhuma migration, SQL de escrita, grant, policy, secret, configuração, dados, regra de proteção, merge ou deploy foi alterado.
+
+
+## CI follow-up — PR #796 — 2026-12-30 22:13 UTC
+
+- Dependency Review run #360: completed/success.
+- CI run #8589: in_progress. Job Essential CI: setup, checkout, pnpm, Node e install dependencies success; Lint in_progress; build, design/accessibility, API/security, regression, server e smoke pendentes.
+- A pesquisa de workflow runs no evento pull_request não devolveu Isolated authenticated E2E para o head #796.
+- Combined commit status apresenta Vercel Deployments success. Não foi interpretado como prova de deployment READY em produção.
