@@ -174,6 +174,97 @@ jobs:
       - name: Run isolated Silentra Admin plans and assisted provisioning journey
         run: node scripts/e2e/platform-admin-operations.mjs
 
+      - name: Write local-only Cloudflare Worker variables
+        shell: bash
+        run: |
+          set -euo pipefail
+          nextauth_secret="$(openssl rand -hex 32)"
+          echo "::add-mask::$nextauth_secret"
+          {
+            printf 'NEXT_PUBLIC_SUPABASE_URL=%s\\n' "$NEXT_PUBLIC_SUPABASE_URL"
+            printf 'NEXT_PUBLIC_SUPABASE_ANON_KEY=%s\\n' "$NEXT_PUBLIC_SUPABASE_ANON_KEY"
+            printf 'SUPABASE_SERVICE_ROLE_KEY=%s\\n' "$SUPABASE_SERVICE_ROLE_KEY"
+            printf 'RATE_LIMIT_SECRET=%s\\n' "$RATE_LIMIT_SECRET"
+            printf 'SILENTRA_PLATFORM_ADMIN_EMAIL=%s\\n' "$SILENTRA_PLATFORM_ADMIN_EMAIL"
+            printf 'NEXT_PUBLIC_HCAPTCHA_SITE_KEY=%s\\n' "$NEXT_PUBLIC_HCAPTCHA_SITE_KEY"
+            printf 'HCAPTCHA_SECRET_KEY=%s\\n' "$HCAPTCHA_SECRET_KEY"
+            printf 'NEXTAUTH_SECRET=%s\\n' "$nextauth_secret"
+            printf 'NEXTAUTH_URL=http://127.0.0.1:8787\\n'
+            printf 'NEXT_PUBLIC_SITE_URL=http://127.0.0.1:8787\\n'
+          } > .dev.vars
+
+      - name: Build and start OpenNext Worker against disposable Supabase
+        shell: bash
+        run: |
+          set -euo pipefail
+          export NEXT_PUBLIC_SITE_URL=http://127.0.0.1:8787
+          export NEXTAUTH_URL=http://127.0.0.1:8787
+          pnpm cf:typegen
+          pnpm cf:preview > /tmp/silentra-e2e-cloudflare.log 2>&1 &
+          PREVIEW_PID=$!
+          echo "$PREVIEW_PID" > /tmp/silentra-e2e-cloudflare.pid
+
+          for attempt in $(seq 1 120); do
+            STATUS=$(curl --silent --max-time 10 --output /tmp/silentra-e2e-cloudflare-health.json --write-out '%{http_code}' http://127.0.0.1:8787/api/health || true)
+            if [ "$STATUS" = "200" ]; then
+              node -e "
+                const fs = require('node:fs');
+                const assert = require('node:assert/strict');
+                const health = JSON.parse(fs.readFileSync('/tmp/silentra-e2e-cloudflare-health.json', 'utf8'));
+                assert.equal(health.status, 'healthy');
+                assert.equal(health.service, 'silentra-for-barbers');
+              "
+              exit 0
+            fi
+            if ! kill -0 "$PREVIEW_PID" 2>/dev/null; then
+              cat /tmp/silentra-e2e-cloudflare.log
+              exit 1
+            fi
+            sleep 2
+          done
+
+          cat /tmp/silentra-e2e-cloudflare.log
+          echo "OpenNext Worker did not become healthy against disposable Supabase."
+          exit 1
+
+      - name: Run synthetic onboarding, invite, booking and tenant-isolation journeys on Cloudflare Workers
+        env:
+          E2E_BASE_URL: http://127.0.0.1:8787
+        run: node scripts/e2e/booking-tenant-isolation.mjs
+
+      - name: Run synthetic TOTP AAL1/AAL2 and PostgREST MFA assurance journey on Cloudflare Workers
+        env:
+          E2E_BASE_URL: http://127.0.0.1:8787
+        run: node scripts/e2e/customer-mfa-assurance.mjs
+
+      - name: Run isolated Silentra Admin plans and assisted provisioning journey on Cloudflare Workers
+        env:
+          E2E_BASE_URL: http://127.0.0.1:8787
+        run: node scripts/e2e/platform-admin-operations.mjs
+
+      - name: Show Cloudflare Worker logs after authenticated E2E failure
+        if: failure()
+        shell: bash
+        run: |
+          echo '--- local Cloudflare Worker log (last 300 lines) ---'
+          if [ -f /tmp/silentra-e2e-cloudflare.log ]; then
+            tail -n 300 /tmp/silentra-e2e-cloudflare.log
+          else
+            echo 'Cloudflare Worker log not found.'
+          fi
+
+      - name: Stop OpenNext Worker preview
+        if: always()
+        shell: bash
+        run: |
+          if [ -f /tmp/silentra-e2e-cloudflare.pid ]; then
+            kill "$(cat /tmp/silentra-e2e-cloudflare.pid)" 2>/dev/null || true
+          fi
+
+      - name: Stop and discard the local Supabase stack
+        if: always()
+        run: pnpm exec supabase stop --no-backup
+
       - name: Show production server logs after E2E failure
         if: failure()
         shell: bash
