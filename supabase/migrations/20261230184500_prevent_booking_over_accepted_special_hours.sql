@@ -12,7 +12,7 @@ declare
   v_conflict boolean;
 begin
   if new.barbershop_id is null
-    or new.status not in ('pending', 'scheduled', 'confirmed') then
+    or new.status not in ('pending', 'scheduled') then
     return new;
   end if;
 
