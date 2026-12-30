@@ -414,3 +414,13 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 - Vercel runtime errors: nenhuma ocorrência agregada na janela de 24h consultada. Isto não prova ausência de falhas fora da janela nem valida por si só F-006/F-007/F-008.
 - PR #792: Dependency Review passou; CI #52764407762 continua IN_PROGRESS no step Lint; build, QA, API/security, regressões e smoke ainda pendentes. Não marcar F-007 resolvido.
 - O PR #792 continua draft e não foi merged/deployed. Nenhuma escrita em produção, alteração de permissions, secrets, migrations ou grants.
+
+
+## Evidência — 2026-12-30 22:12 UTC
+
+- GitHub branch API confirmou `main` em `1dd21d2156324abe3c56f3fadcc508acdecfb765`; assinatura do commit verificada.
+- PR #792: head `13243ae604f965fee0fb7f3ab0f1d46324708330`, base SHA `d9bd0319129515bb2b909bc1881f30f3fb9a044e`; Dependency Review run #272 success; CI run #8498 failure, job Essential CI, step Lint. Os restantes passos foram skipped. Não foi obtido detalhe da mensagem do lint nesta recolha.
+- PR #796: branch nova criada diretamente de `1dd21d2156324abe3c56f3fadcc508acdecfb765`; head `dc03f32c125403a84aadbb581d761f84a863e09b`; draft, aberto, não merged. Alterações limitadas a `app/page.tsx` e `scripts/qa/public-booking-maintenance.mjs`.
+- O diff de aplicação envolve a chamada de manutenção num try/catch, usa o marcador estável `PLATFORM_MAINTENANCE_HOMEPAGE_UNAVAILABLE` sem serializar erro/request data e preserva a condição `maintenance.active`. O QA exige explicitamente o fallback.
+- Consulta de runs/status ao head #796 ainda não devolveu workflows nem status checks; a ausência de checks não é evidência de sucesso.
+- Nenhuma migration, SQL de escrita, grant, policy, secret, configuração, dados, regra de proteção, merge ou deploy foi alterado.
