@@ -62,7 +62,7 @@ export default function BillingPage() {
         .then(async (response) => {
           const body = await response.json().catch(() => ({}));
           if (response.ok && body.success === true && body.stripeSubscriptionId) {
-            window.location.replace('/checkout/success');
+            window.location.replace('/checkout/success?legacy=plan-change');
             return;
           }
           window.location.replace(
