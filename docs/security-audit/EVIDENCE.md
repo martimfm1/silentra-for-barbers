@@ -406,3 +406,11 @@ Não existem conclusões finais ainda. F-001 e F-007 continuam EM CORREÇÃO, n�
 5. F-003: continuar reconciliação read-only de versões, nomes, checksums e proveniência; não reparar o histórico nem executar migrations.
 6. F-002/F-005/F-006/F-008: obter evidência runtime e workload atual; não alterar grants, índices ou dados sem justificação e autorização específica.
 7. Manter auditoria aberta enquanto existirem findings não verificados, em correção, bloqueados ou áreas críticas sem evidência.
+
+
+## Follow-up de validação — 2026-12-30 13:57 UTC
+
+- Vercel Production deployment `dpl_BKSa41vX6zAdRzkGUCiytfdGsfjb` confirmado READY, branch `main`, SHA `d9bd0319129515bb2b909bc1881f30f3fb9a044e`; alias `barbers.silentra.me` associado. F-012 pode ser considerado resolvido quanto ao alinhamento SHA/deployment, mantendo smoke HTTP independente como limitação.
+- Vercel runtime errors: nenhuma ocorrência agregada na janela de 24h consultada. Isto não prova ausência de falhas fora da janela nem valida por si só F-006/F-007/F-008.
+- PR #792: Dependency Review passou; CI #52764407762 continua IN_PROGRESS no step Lint; build, QA, API/security, regressões e smoke ainda pendentes. Não marcar F-007 resolvido.
+- O PR #792 continua draft e não foi merged/deployed. Nenhuma escrita em produção, alteração de permissions, secrets, migrations ou grants.
