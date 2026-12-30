@@ -161,7 +161,8 @@ begin
   end if;
 
   v_duration := greatest(1, least(coalesce(v_service.duration, 30), 1440));
-  v_buffer := greatest(0, least(coalesce(v_professional.buffer_minutes, v_service.buffer_minutes, 0), 120));
+  -- Match the accepted-request reservation calculation: the stricter of the service and professional buffers must remain on the confirmed appointment.
+  v_buffer := greatest(0, least(greatest(coalesce(v_professional.buffer_minutes, 0), coalesce(v_service.buffer_minutes, 0)), 120));
   v_start := v_request.requested_at;
   v_end := v_start + pg_catalog.make_interval(mins => v_duration + v_buffer);
 
