@@ -18,7 +18,7 @@ export function CompetitorComparisonTemplate({ competitor }: { competitor: Compe
     .slice(0, 4);
 
   return (
-    <main id="top" className="min-h-screen overflow-hidden bg-[#090b0a] text-white">
+    <main id="top" className="relative isolate min-h-screen overflow-hidden bg-[#090b0a] text-white">
       <div className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[44rem] bg-[radial-gradient(ellipse_at_72%_0%,rgba(52,211,153,0.11),transparent_58%)]" />
       <div className="mx-auto max-w-[88rem] px-5 pb-20 pt-24 sm:px-8 sm:pt-28 lg:px-12 lg:pb-28">
         <nav aria-label="Breadcrumb">
