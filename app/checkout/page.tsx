@@ -46,31 +46,12 @@ export default async function CheckoutPage({
   );
 
   if (params.checkout === 'return') {
-    return (
-      <main className="min-h-screen bg-[#101010] px-4 py-10 text-zinc-50 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-xl rounded-2xl border border-emerald-400/20 bg-[#191919] p-7 text-center shadow-none sm:p-9">
-          <div className="mx-auto flex size-12 items-center justify-center rounded-full border border-emerald-400/20 bg-emerald-400/10 text-emerald-200">
-            ✓
-          </div>
-          <h1 className="mt-5 text-2xl font-semibold text-white">
-            {english
-              ? 'Subscription request received'
-              : 'Pedido de subscrição recebido'}
-          </h1>
-          <p className="mt-2 text-sm leading-6 text-zinc-400">
-            {english
-              ? 'Stripe has completed checkout. Your subscription status will sync automatically.'
-              : 'A Stripe terminou o processo de checkout. O estado da subscrição será sincronizado automaticamente.'}
-          </p>
-          <Link
-            href="/dashboard/billing"
-            className="mt-6 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010]"
-          >
-            {english ? 'Go to billing' : 'Ir para faturação'}
-          </Link>
-        </div>
-      </main>
-    );
+    if (params.session_id) {
+      redirect(
+        `/checkout/success?session_id=${encodeURIComponent(params.session_id)}`,
+      );
+    }
+    redirect('/checkout/error?reason=confirmation_pending');
   }
 
   const token = params.intent?.trim() ?? '';
