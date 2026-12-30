@@ -434,6 +434,8 @@ export const pt = {
       'Verifica a tua caixa de entrada. Se for necessário confirmar ou criar a conta, receberás um email com os próximos passos.',
     invalidCredentials:
       'Não foi possível iniciar sessão com estes dados. Confirma o email e a palavra-passe ou cria uma conta.',
+    professionalAccountRequired:
+      'Esta conta pertence à área de cliente. Usa “As minhas marcações” para consultar as tuas marcações. O acesso profissional requer uma conta profissional.',
     unconfirmedLogin:
       'O email associado a esta conta ainda não foi confirmado. Verifica a tua caixa de entrada ou pede um novo email de confirmação.',
     confirmed: 'Email confirmado com sucesso! Já podes iniciar sessão.',
