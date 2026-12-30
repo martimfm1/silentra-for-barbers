@@ -49,11 +49,11 @@ export const competitors: Competitor[] = [
     slug: 'appbarber',
     name: 'AppBarber',
     descriptor: 'Software de gestão e operação para barbearias.',
-    website: 'https://appbarber.com.br/',
+    website: 'https://www.appbarber.com.br/',
     researchStatus: 'to-research',
     summary: 'A análise detalhada dos módulos, planos e adequação ao mercado português do AppBarber está em preparação.',
     pricingNote: 'Preços e disponibilidade em Portugal por confirmar; não serão convertidos de outra moeda sem contexto.',
-    sources: [{ label: 'AppBarber — website oficial', url: 'https://appbarber.com.br/' }],
+    sources: [{ label: 'AppBarber — website oficial', url: 'https://www.appbarber.com.br/' }],
   },
   {
     slug: 'treatwell',
