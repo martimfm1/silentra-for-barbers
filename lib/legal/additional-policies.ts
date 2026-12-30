@@ -161,7 +161,7 @@ export const billingPolicy: LocalizedPolicy = {
       {
         title: '2. Métodos de pagamento',
         paragraphs: [
-          'Quando o checkout Stripe está ativo, os pagamentos recorrentes são processados pela Stripe, de acordo com as condições que o checkout apresenta. Os dados completos do cartão são tratados pelo prestador de pagamentos e não são guardados pela Silentra como número completo de cartão.',
+          'A Stripe pode processar subscrições existentes originalmente criadas através desse serviço ou subscrições em fluxos em que esse método esteja expressamente ativado. Os pagamentos são processados segundo as condições apresentadas no checkout. Os dados completos do cartão são tratados pela Stripe e não são guardados pela Silentra como número completo de cartão.',
           'O pagamento manual é o modo predefinido para novos pedidos de subscrição. As instruções são apresentadas no fluxo de faturação; o acesso pago só é ativado depois de o montante ser recebido e o pedido validado. A Stripe pode continuar a processar subscrições existentes originalmente criadas através da Stripe ou um fluxo em que esse método esteja expressamente ativado.',
           'A data de início ou renovação do acesso e a eventual necessidade de confirmação manual são indicadas na área de faturação ou nas instruções do pedido.',
         ],
