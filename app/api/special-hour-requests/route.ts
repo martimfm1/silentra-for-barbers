@@ -48,7 +48,7 @@ async function POST__unobserved(request: Request) {
       return NextResponse.json({ success:false, error:'Demasiados pedidos. Tenta novamente mais tarde.' }, { status: rateError ? 503 : 429 });
     }
 
-    const { data: shop, error: shopError } = await admin
+    const { data: shop, error: shopError } = await (admin as any)
       .from('shops')
       .select('id,barbershop_id,is_active,barbershops(allow_special_hour_requests)')
       .eq('id', shopId).maybeSingle();
