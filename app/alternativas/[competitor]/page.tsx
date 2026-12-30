@@ -56,16 +56,16 @@ export default async function CompetitorPage({ params }: Props) {
         <section className="mt-14 grid gap-4 md:grid-cols-3">
           <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
             <p className="text-xs uppercase tracking-wider text-[var(--text-secondary)]">Estado da investigação</p>
-            <p className="mt-3 text-lg font-medium">Em curso</p>
+            <p className="mt-3 text-lg font-medium">{competitor.researchStatus === "confirmed" ? "Fontes oficiais consultadas" : "Em curso"}</p>
             <p className="mt-2 text-sm text-[var(--text-secondary)]">Não publicamos conclusões sem evidência suficiente.</p>
           </div>
           <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
             <p className="text-xs uppercase tracking-wider text-[var(--text-secondary)]">Preços e condições</p>
-            <p className="mt-3 text-sm leading-6 text-[var(--text-secondary)]">{competitor.pricingNote}</p>
+            <p className="mt-3 text-lg font-semibold">{competitor.priceHeadline}</p><p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">{competitor.pricingNote}</p><ul className="mt-3 space-y-1.5">{competitor.priceDetails.map((detail) => <li key={detail} className="text-sm leading-6 text-[var(--text-secondary)]">• {detail}</li>)}</ul>
           </div>
           <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
             <p className="text-xs uppercase tracking-wider text-[var(--text-secondary)]">Critério editorial</p>
-            <p className="mt-3 text-sm leading-6 text-[var(--text-secondary)]">«Por investigar» não significa «não disponível». Só usamos «não disponível» quando existe confirmação explícita.</p>
+            <p className="mt-3 text-sm leading-6 text-[var(--text-secondary)]">Última verificação: {competitor.lastVerified}. «Por investigar» não significa «não disponível». Só usamos «não disponível» quando existe confirmação explícita.</p>
           </div>
         </section>
 
@@ -94,7 +94,7 @@ export default async function CompetitorPage({ params }: Props) {
               </div>
             ))}
           </div>
-          <p className="mt-3 text-xs leading-5 text-[var(--text-secondary)]">A matriz é um ponto de partida. As funcionalidades da Silentra são identificadas segundo o estado atual do produto; as do concorrente permanecem por investigar até serem confirmadas em documentação ou testes.</p>
+          <p className="mt-3 text-xs leading-5 text-[var(--text-secondary)]">As funcionalidades da Silentra ficam por validar individualmente nesta fase. Os estados dos concorrentes baseiam-se nas fontes oficiais ligadas abaixo. «Por investigar» não deve ser interpretado como ausência da funcionalidade.</p>
         </section>
 
         <section className="mt-16 grid gap-8 border-t border-white/10 pt-10 md:grid-cols-2">
