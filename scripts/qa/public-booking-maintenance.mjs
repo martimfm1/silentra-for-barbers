@@ -22,10 +22,15 @@ assert.match(
 );
 assert.match(
   homepage,
-  /try \{[\s\S]*?const maintenance = await getPlatformMaintenanceState\(\)[\s\S]*?catch \{[\s\S]*?PLATFORM_MAINTENANCE_HOMEPAGE_UNAVAILABLE/,
+  /let maintenanceActive = false;[\s\S]*?try \{[\s\S]*?const maintenance = await getPlatformMaintenanceState\(\)[\s\S]*?maintenanceActive = maintenance\.active;[\s\S]*?catch \{[\s\S]*?PLATFORM_MAINTENANCE_HOMEPAGE_UNAVAILABLE/,
   'The homepage must fail open when the maintenance control plane throws.',
 );
-assert.match(homepage, /if \(maintenance\.active\)/);
+assert.match(homepage, /if \(maintenanceActive\)/);
+assert.doesNotMatch(
+  homepage,
+  /try \{[\s\S]*?<PlatformMaintenancePage/,
+  'Do not construct JSX inside the maintenance lookup try/catch.',
+);
 assert.match(proxy, /catch \(error\)[\s\S]*?PLATFORM_MAINTENANCE_PROXY/);
 
 console.log('PASS public booking visibility and maintenance fail-open contracts');
