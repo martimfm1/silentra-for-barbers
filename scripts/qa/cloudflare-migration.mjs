@@ -68,7 +68,7 @@ assert.deepEqual(wrangler.triggers?.crons, [
   '10 1 * * *',
   '15 8 * * *',
 ]);
-assert.match(workerSource, /import \\{ default as handler \\} from '\\.\\/\\.open-next\\/worker\\.js'/);
+assert.ok(workerSource.includes("import { default as handler } from './.open-next/worker.js'"));
 assert.ok(
   workerSource.includes("export { DOQueueHandler } from './.build/durable-objects/queue.js'"),
   'The configured Durable Object class must be exported from OpenNext’s generated queue module.',
