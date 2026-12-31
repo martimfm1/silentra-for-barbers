@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Receipt, CreditCard, RefreshCw } from 'lucide-react';
 import { LegalDocumentPage } from '@/components/legal/legal-document-page';
 import { billingPolicy } from '@/lib/legal/additional-policies';
 
@@ -25,7 +24,6 @@ export const metadata: Metadata = {
 export default function BillingPolicyPage() {
   return (
     <LegalDocumentPage
-      pageLabel={{ pt: 'Subscrições', en: 'Subscriptions' }}
       title={{ pt: 'Política de Faturação', en: 'Billing Policy' }}
       subtitle={{
         pt: 'Como funcionam os pagamentos à Silentra, quando renova o plano e como pedir ajuda com a faturação.',
@@ -39,7 +37,6 @@ export default function BillingPolicyPage() {
             pt: 'Consulta o total e a data de renovação antes de confirmar no checkout.',
             en: 'Review the total and renewal date before confirming at checkout.',
           },
-          icon: <Receipt className="size-4" />,
         },
         {
           label: { pt: 'Pagamento manual', en: 'Manual payment' },
@@ -47,7 +44,6 @@ export default function BillingPolicyPage() {
             pt: 'O acesso pago só é ativado depois de a Silentra confirmar o recebimento.',
             en: 'Paid access is enabled only after Silentra confirms receipt.',
           },
-          icon: <CreditCard className="size-4" />,
         },
         {
           label: { pt: 'Cancelamento', en: 'Cancellation' },
@@ -55,12 +51,10 @@ export default function BillingPolicyPage() {
             pt: 'Usa o fluxo da área de faturação e guarda a confirmação.',
             en: 'Use the billing area flow and keep the confirmation.',
           },
-          icon: <RefreshCw className="size-4" />,
         },
       ]}
       supportLabel={{ pt: 'Suporte de faturação', en: 'Billing support' }}
       supportValue="support@silentra.me"
-      backLabel={{ pt: 'Voltar ao centro legal', en: 'Back to legal centre' }}
     />
   );
 }

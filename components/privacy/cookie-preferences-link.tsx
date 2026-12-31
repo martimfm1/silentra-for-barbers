@@ -1,6 +1,5 @@
 'use client';
 
-import { Settings2 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 
 export function CookiePreferencesLink() {
@@ -16,9 +15,8 @@ export function CookiePreferencesLink() {
       onClick={() =>
         window.dispatchEvent(new Event('silentra:open-cookie-preferences'))
       }
-      className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-emerald-300/20 bg-emerald-300/[0.07] px-4 py-2.5 text-sm font-semibold text-emerald-50 transition hover:border-emerald-200/35 hover:bg-emerald-300/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+      className="inline-flex min-h-12 items-center rounded-[var(--silentra-radius-control)] bg-[var(--color-primary)] px-5 text-base font-semibold text-[#101010] outline-none transition-colors hover:bg-[var(--color-light)] focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)]"
     >
-      <Settings2 className="size-4" aria-hidden="true" />
       {label}
     </button>
   );

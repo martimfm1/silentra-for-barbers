@@ -37,7 +37,7 @@ function DrawerOverlay({
     <DrawerPrimitive.Overlay
       data-slot="drawer-overlay"
       className={cn(
-        'fixed inset-0 z-50 bg-black/65 backdrop-blur-sm supports-backdrop-filter:backdrop-blur-md',
+        'fixed inset-0 z-[230] bg-black/65 backdrop-blur-sm supports-backdrop-filter:backdrop-blur-md',
         className,
       )}
       {...props}
@@ -56,7 +56,7 @@ function DrawerContent({
       <DrawerPrimitive.Content
         data-slot="drawer-content"
         className={cn(
-          'group/drawer-content fixed z-50 flex h-auto min-h-0 flex-col overflow-hidden border border-white/10 bg-[#191919] text-sm text-zinc-100 shadow-none  overscroll-contain will-change-transform [padding-bottom:env(safe-area-inset-bottom)] rounded-t-[var(--silentra-radius-dialog)] touch-pan-y data-[vaul-drawer-direction=bottom]:inset-x-0 data-[vaul-drawer-direction=bottom]:bottom-0 data-[vaul-drawer-direction=bottom]:mt-8 data-[vaul-drawer-direction=bottom]:max-h-[calc(100dvh_-_env(safe-area-inset-top))] data-[vaul-drawer-direction=left]:inset-y-0 data-[vaul-drawer-direction=left]:left-0 data-[vaul-drawer-direction=left]:w-[88%] data-[vaul-drawer-direction=right]:inset-y-0 data-[vaul-drawer-direction=right]:right-0 data-[vaul-drawer-direction=right]:w-[88%] data-[vaul-drawer-direction=top]:inset-x-0 data-[vaul-drawer-direction=top]:top-0 data-[vaul-drawer-direction=top]:mb-8 data-[vaul-drawer-direction=top]:max-h-[100dvh] data-[vaul-drawer-direction=left]:sm:max-w-sm data-[vaul-drawer-direction=right]:sm:max-w-sm sm:rounded-t-[var(--silentra-radius-dialog)]',
+          'group/drawer-content fixed z-[230] flex h-auto min-h-0 flex-col overflow-hidden border border-white/10 bg-[#191919] text-sm text-zinc-100 shadow-none  overscroll-contain will-change-transform [padding-bottom:env(safe-area-inset-bottom)] rounded-t-[var(--silentra-radius-dialog)] touch-pan-y data-[vaul-drawer-direction=bottom]:inset-x-0 data-[vaul-drawer-direction=bottom]:bottom-0 data-[vaul-drawer-direction=bottom]:mt-8 data-[vaul-drawer-direction=bottom]:max-h-[calc(100dvh_-_env(safe-area-inset-top))] data-[vaul-drawer-direction=left]:inset-y-0 data-[vaul-drawer-direction=left]:left-0 data-[vaul-drawer-direction=left]:w-[88%] data-[vaul-drawer-direction=right]:inset-y-0 data-[vaul-drawer-direction=right]:right-0 data-[vaul-drawer-direction=right]:w-[88%] data-[vaul-drawer-direction=top]:inset-x-0 data-[vaul-drawer-direction=top]:top-0 data-[vaul-drawer-direction=top]:mb-8 data-[vaul-drawer-direction=top]:max-h-[100dvh] data-[vaul-drawer-direction=left]:sm:max-w-sm data-[vaul-drawer-direction=right]:sm:max-w-sm sm:rounded-t-[var(--silentra-radius-dialog)]',
           className,
         )}
         {...props}

@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Database, Fingerprint, LockKeyhole, ShieldCheck } from 'lucide-react';
 import { LegalDocumentPage } from '@/components/legal/legal-document-page';
 import { privacyPolicy } from '@/lib/legal/privacy-policy';
 
@@ -25,7 +24,6 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <LegalDocumentPage
-      pageLabel={{ pt: 'Privacidade', en: 'Privacy' }}
       title={{ pt: 'Política de Privacidade', en: 'Privacy Policy' }}
       subtitle={{
         pt: 'Transparência sobre os dados utilizados pela plataforma, os motivos do tratamento e os direitos de quem utiliza o serviço.',
@@ -39,7 +37,6 @@ export default function PrivacyPage() {
             pt: 'A barbearia é normalmente responsável pelos dados dos seus clientes e a plataforma trata-os segundo as instruções aplicáveis.',
             en: 'The barbershop is generally controller of its customers’ data; the platform processes it under the applicable instructions.',
           },
-          icon: <Fingerprint className="size-5 text-emerald-300" />,
         },
         {
           label: { pt: 'Consentimento', en: 'Consent' },
@@ -47,7 +44,6 @@ export default function PrivacyPage() {
             pt: 'Analytics e marketing opcionais dependem das escolhas guardadas nas preferências de cookies.',
             en: 'Optional analytics and marketing depend on the choices saved in cookie preferences.',
           },
-          icon: <ShieldCheck className="size-5 text-emerald-300" />,
         },
         {
           label: { pt: 'Fornecedores', en: 'Service providers' },
@@ -55,12 +51,10 @@ export default function PrivacyPage() {
             pt: 'A plataforma utiliza fornecedores tecnológicos especializados, de acordo com cada funcionalidade e configuração.',
             en: 'The platform uses specialist technology providers according to each feature and configuration.',
           },
-          icon: <Database className="size-5 text-emerald-300" />,
         },
       ]}
       supportLabel={{ pt: 'Pedidos de privacidade', en: 'Privacy requests' }}
       supportValue="support@silentra.me"
-      backLabel={{ pt: 'Voltar ao centro legal', en: 'Back to legal centre' }}
     />
   );
 }
