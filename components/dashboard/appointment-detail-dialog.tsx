@@ -67,6 +67,7 @@ function activityLabel(action: string, isEnglish: boolean): string {
     'appointment.created': ['Marcação criada', 'Booking created'],
     'appointment.confirmed': ['Marcação confirmada', 'Booking confirmed'],
     'appointment.rescheduled': ['Marcação atualizada', 'Booking updated'],
+    'appointment.payment_reported': ['Pagamento MB WAY comunicado', 'MB WAY payment reported'],
     'appointment.cancelled': ['Marcação cancelada', 'Booking cancelled'],
     'appointment.completed': ['Atendimento concluído', 'Appointment completed'],
     'appointment.corrected': [
