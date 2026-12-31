@@ -9,6 +9,7 @@ const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const runId = randomUUID().replaceAll('-', '').slice(0, 12);
 const createdAuthUsers = [];
+const createdAuthUserLabels = new Map();
 const createdBarbershopIds = new Set();
 const browserContexts = [];
 const createdPortalEmails = new Set();
@@ -359,6 +360,7 @@ async function createIdentity(role, label) {
     'Could not create synthetic ' + label + ' Auth user.',
   );
   createdAuthUsers.push(data.user.id);
+  createdAuthUserLabels.set(data.user.id, label);
 
   const { error: profileError } = await admin.from('users').upsert(
     {
@@ -5466,6 +5468,10 @@ async function main() {
       if (error)
         console.error(
           'E2E cleanup failed for synthetic Auth user (' +
+            (createdAuthUserLabels.get(userId) || 'unknown-label') +
+            '; code=' +
+            (error.code || error.status || error.name || 'unknown') +
+            '; message=' +
             (error.message || 'unknown') +
             ').',
         );
