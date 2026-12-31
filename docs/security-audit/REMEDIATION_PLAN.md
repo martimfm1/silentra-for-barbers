@@ -492,3 +492,14 @@ A análise read-only adicional elevou a preocupação sobre os grants live:
 1. **F-006:** manter observação de Sentry e Vercel; o issue de promoção foi corrigido no código após duas ocorrências e os outros grupos identificados estão resolved. Confirmar source maps numa build/release autorizada e testar a homepage e /agendadovictor em browsers/dispositivos representativos; logs Vercel Hobby individuais só retêm uma hora.
 2. **F-005:** recolher EXPLAIN (preferencialmente sem executar workloads pesados em produção) e planos reais para os statements críticos, relacionar com os 228 FKs sem índice de cobertura, tamanho de tabelas, seletividade e uso de índices desde o reset de 15-12. Separar índices a adicionar de índices não usados; nunca remover por contagem agregada isolada.
 3. Sem CREATE/DROP INDEX nem migrations em produção; quaisquer alterações de schema requerem autorização específica e plano de rollback.
+
+
+## Plano de validação após o smoke de produção — 2026-12-31
+
+1. **F-007 / PR #799:** obter resultado final da Essential CI no head `cb7980beac76b7fe2685d0616c2ac2cda01517e1` (base main `1485d4a...`). Confirmar que os contratos de RLS novos da main e o fail-open passam em conjunto. Manter draft e sem merge até autorização. O smoke de produção 200 normal não substitui simulação controlada da falha inesperada.
+2. **F-008 / PR #800:** deixar a pipeline isolada concluir build e percursos autenticados. Confirmar no log a asserção de duplicate profiles, HTTP 409, nenhuma barbearia criada e cleanup da identidade/profile sintético. Se falhar, corrigir apenas o fixture descartável; não alterar dados live.
+3. **F-012:** deployment main atual READY e smoke de quatro rotas 200; continuar monitorização de erros e testes de fluxos funcionais sem operações de escrita.
+4. **F-005:** usar as métricas 233 strict-leading/224 any-order uncovered FKs e tamanhos reduzidos para priorizar monitorização, não indexação em massa. Obter EXPLAIN dos statements com média elevada e acompanhar crescimento/volume; qualquer índice requer migration/DDL autorizada.
+5. **F-002:** continua pendente confirmação do schema PostgREST efetivo via Management API/Dashboard; current_setting SQL devolveu NULL. Não alterar pg_net ACLs/extensão.
+6. **Restantes findings:** manter F-003 e F-014 abertos; F-009 rotação de secret bloqueada, apesar do upload de source maps do build; F-010 ruleset sem alterações; F-013 sem DDL. Auditoria/release não certificadas.
+7. Nenhum merge, deploy manual, escrita SQL, migration, DDL, ACL/policy/grant, secret ou ruleset foi alterado nesta execução.
