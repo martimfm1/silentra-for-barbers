@@ -74,7 +74,6 @@ export function CustomerHomePanel({
       (item) =>
         item.paymentMethod === 'mbway' &&
         item.paymentStatus === 'awaiting_review' &&
-        !item.paymentReportedAt &&
         Boolean(item.paymentExpiresAt) &&
         new Date(item.paymentExpiresAt ?? '').getTime() > Date.now(),
     ) ?? orderedUpcoming[0] ?? null;
