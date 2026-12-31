@@ -580,3 +580,14 @@ F-006: Sentry mostra zero issues unresolved level:error nos últimos 7 dias. Qua
 Supabase logs nas últimas 24h não mostram respostas 5xx nas fontes edge, PostgREST, Auth e Storage; também não foi encontrada a palavra error nas mensagens Postgres, workflow, Auth, Storage e PostgREST consultadas. Esta evidência reduz a urgência imediata, mas não cobre todos os percursos, browsers ou métricas de latência.
 
 F-005: pg_stat_statements stats_reset = 2026-12-15 00:51:22 UTC. Desde esse reset, chamadas mais frequentes incluem global maintenance (22.966; média 11,20 ms), MB WAY expiry (4.596; 47,61 ms), booking completion (2.298; 50,61 ms). get_platform_admin_reports tem 59 chamadas e média 462,59 ms. Crons de maintenance, MB WAY e booking completion estão agendados a cada minuto, 5 minutos e 10 minutos, respetivamente; contadores são compatíveis com cadência, mas não bastam para concluir indexação/latência. F-005 continua aberto.
+
+
+## Estado operacional — produção e PRs — 2026-12-31
+
+Main está em `1485d4a81eb9646d74bf601390069236affa52b9`. O deployment Vercel `dpl_5eTiozmVftPZpSG1P4ZnyQHtuAbB` está READY em production, com `barbers.silentra.me` atribuído. Smoke HTTP real devolveu 200 na homepage, login, `/api/health` (healthy) e `/api/health/database` (healthy). Source maps foram carregados no Sentry para Node.js e Edge. F-012 fica validado para deployment/rotas básicas, sem substituir testes funcionais mais amplos.
+
+PR #799 (F-007) foi alinhado à main atual, head `cb7980beac76b7fe2685d0616c2ac2cda01517e1`, base `1485d4a...`, open/draft/unmerged/mergeable. CodeQL, Dependency Review e análises JS/TS/Actions success; Essential CI ainda IN_PROGRESS. O smoke da produção não exercita o caminho de exceção inesperada do helper de manutenção, pelo que F-007 continua em validação.
+
+PR #800 (F-008), head `4ff88094be5271ecca7cac6fba27e906ca71346d`, base `1485d4a...`, open/draft/unmerged/mergeable. Essential CI/CodeQL/Dependency Review/Analyze JS-TS/Actions success. E2E autenticado local já arrancou Supabase descartável, aplicou migrations e passou pgTAP; build da app em execução. Ainda sem resultado do teste de perfil duplicado no último poll.
+
+F-005: nova leitura das 447 FKs públicas encontra 233 sem índice de prefixo esquerdo estrito e 224 sem cobertura das leading columns por qualquer ordem, em 107 tabelas. Nenhuma destas tabelas excede 1 MB ou 10.000 linhas estimadas; a maior tem 496 kB. Sem criação/remoção de índices; avaliar com plans e crescimento.
