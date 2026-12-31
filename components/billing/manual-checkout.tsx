@@ -374,8 +374,8 @@ export function ManualCheckout({
                 </p>
                 <p className="mt-1 text-xs leading-5 text-zinc-300">
                   {english
-                    ? 'Enter NEW2027 in the promo code field below to unlock €4.50/month for the first 3 paid months, then €9.90/month. New customers only; payments and renewals are confirmed manually.'
-                    : 'Introduz NEW2027 no campo de código promocional abaixo para ativar 4,50 €/mês nos primeiros 3 pagamentos e depois 9,90 €/mês. Exclusivo para novos clientes; os pagamentos e renovações são confirmados manualmente.'}
+                    ? 'Enter NEW2027 in the promo code field below to unlock €4.95/month for the first 3 paid months, then €9.90/month. New customers only; payments and renewals are confirmed manually.'
+                    : 'Introduz NEW2027 no campo de código promocional abaixo para ativar 4,95 €/mês nos primeiros 3 pagamentos e depois 9,90 €/mês. Exclusivo para novos clientes; os pagamentos e renovações são confirmados manualmente.'}
                 </p>
               </div>
             ) : null}
