@@ -5,10 +5,8 @@ import { withApiObservability } from '@/lib/observability/api';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-async function GET__unobserved(request: Request) {
-  const forceRefresh =
-    new URL(request.url).searchParams.get('fresh') === '1';
-  const state = await getPlatformMaintenanceState(forceRefresh);
+async function GET__unobserved() {
+  const state = await getPlatformMaintenanceState();
   const notice = state.notice;
   const startsAt = notice ? Date.parse(notice.starts_at) : Number.NaN;
   const endsAt = notice ? Date.parse(notice.ends_at) : Number.NaN;
@@ -35,9 +33,7 @@ async function GET__unobserved(request: Request) {
     },
     {
       headers: {
-        'Cache-Control': forceRefresh
-          ? 'private, no-store'
-          : 'public, s-maxage=10, stale-while-revalidate=30',
+        'Cache-Control': 'public, s-maxage=10, stale-while-revalidate=30',
       },
     },
   );
