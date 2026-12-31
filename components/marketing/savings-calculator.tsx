@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from 'react';
 import { useAnimePulse } from '@/hooks/use-anime-pulse';
-import { Calculator, TrendingDown } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 
 const PRO_MONTHLY_PRICE = 9.9;
@@ -46,47 +45,39 @@ export function SavingsCalculator() {
   return (
     <section
       id="calculadora-poupanca"
-      className="mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24"
+      className="scroll-mt-20 border-t border-[var(--border-subtle)]"
       aria-labelledby="savings-calculator-title"
     >
-      <div className="silentra-section-block relative grid gap-8 overflow-hidden rounded-[1.5rem] bg-[var(--bg-surface)] p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:items-center lg:p-10">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-2 lg:gap-16 lg:px-8">
         <div>
-          <div className="flex size-11 items-center justify-center rounded-xl border border-[color-mix(in_srgb,var(--color-primary)_20%,transparent)] bg-[color-mix(in_srgb,var(--color-primary)_10%,transparent)] text-[var(--color-light)]">
-            <Calculator className="size-5" />
-          </div>
-          <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--color-light)]/75">
-            {pt ? 'Faz as contas' : 'Run the numbers'}
-          </p>
           <h2
             id="savings-calculator-title"
-            className="mt-2 max-w-xl text-3xl font-semibold tracking-[-0.05em] text-[var(--text-primary)] sm:text-4xl"
+            className="max-w-[16ch] text-balance text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.04] tracking-[-0.05em]"
           >
             {pt
               ? 'Quanto pagas hoje pela tua agenda?'
               : 'How much do you pay for your booking software?'}
           </h2>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--text-secondary)]">
+          <p className="mt-6 max-w-[48ch] text-pretty text-base leading-7 text-[var(--text-secondary)]">
             {pt
-              ? 'Introduz o valor mensal que aparece na tua fatura atual. Compara-o com o Pro da Silentra, sem estimativas escondidas.'
-              : 'Enter the monthly amount on your current invoice. Compare it with Silentra Pro, with no hidden estimates.'}
-          </p>
-          <p className="mt-4 text-xs text-[var(--text-primary)]0">
+              ? 'Vê o valor na tua última fatura e compara com o Pro, que custa '
+              : 'Check the amount on your last invoice and compare it with Pro, which costs '}
+            {currency(PRO_MONTHLY_PRICE)}
             {pt
-              ? 'O cálculo usa o valor que introduzires e o preço mensal apresentado para o Pro. Não representa uma cotação de outros fornecedores.'
-              : 'The calculation uses your input and the listed Pro monthly price. It is not a quote from other providers.'}
+              ? ' por mês até 5 barbeiros.'
+              : ' per month for up to 5 barbers.'}
           </p>
         </div>
-        <div className="rounded-2xl border border-white/10 bg-[var(--bg-canvas)] p-5 sm:p-6">
+        <div>
           <label
             htmlFor="current-booking-cost"
-            className="text-sm font-medium text-[var(--text-primary)]"
+            className="text-sm text-[var(--text-secondary)]"
           >
             {pt
               ? 'Quanto pagas atualmente por mês?'
               : 'How much do you currently pay per month?'}
           </label>
-          <div className="mt-2 flex items-center rounded-xl border border-white/10 bg-[color-mix(in_srgb,var(--bg-surface)_90%,transparent)] px-4 focus-within:border-[color-mix(in_srgb,var(--color-primary)_45%,transparent)]">
-            <span className="text-sm text-[var(--text-primary)]0">€</span>
+          <div className="mt-2 flex items-baseline gap-3 border-b border-[var(--border-strong)] pb-2 transition-colors focus-within:border-[var(--color-primary)]">
             <input
               id="current-booking-cost"
               type="text"
@@ -95,69 +86,59 @@ export function SavingsCalculator() {
               maxLength={9}
               value={currentMonthlyCost}
               onChange={(event) => setCurrentMonthlyCost(event.target.value)}
-              placeholder={pt ? 'Ex.: 39,90' : 'e.g. 39.90'}
-              className="min-h-12 w-full bg-transparent px-3 text-lg font-semibold text-[var(--text-primary)] outline-none placeholder:text-[var(--text-secondary)]"
+              placeholder={pt ? '39,90' : '39.90'}
+              className="min-h-16 w-full min-w-0 bg-transparent text-5xl font-semibold tracking-[-0.05em] tabular-nums text-[var(--text-primary)] outline-none! placeholder:text-white/25 sm:text-6xl"
             />
-            <span className="text-xs text-[var(--text-primary)]0">
-              {pt ? '/ mês' : '/ month'}
+            <span className="shrink-0 text-base text-[var(--text-secondary)]">
+              {pt ? '€ por mês' : '€ per month'}
             </span>
           </div>
-          <div className="mt-5 flex items-center justify-between border-t border-white/8 pt-4 text-sm">
-            <span className="text-[var(--text-secondary)]">Silentra Pro</span>
-            <span className="font-semibold text-[var(--text-primary)]">
-              {currency(PRO_MONTHLY_PRICE)} / {pt ? 'mês' : 'month'}
-            </span>
-          </div>
-          {comparison ? (
-            <div
-              className="mt-4 rounded-xl border border-[color-mix(in_srgb,var(--color-primary)_20%,transparent)] bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)] p-4"
-              aria-live="polite"
-            >
-              {comparison.monthly > 0 ? (
+          <div aria-live="polite" className="mt-6 min-h-[5.5rem]">
+            {comparison ? (
+              comparison.monthly > 0 ? (
                 <>
-                  <div className="flex items-center gap-2 text-[var(--color-light)]">
-                    <TrendingDown className="size-4" />
-                    <span className="text-sm font-semibold">
-                      {pt ? 'Poupança estimada' : 'Estimated savings'}
+                  <p className="text-2xl font-semibold leading-snug tracking-[-0.03em]">
+                    {pt ? 'Pagarias menos ' : 'You would pay '}
+                    <span
+                      ref={yearlySavingsRef}
+                      className="inline-block text-[var(--color-primary)]"
+                    >
+                      {currency(comparison.yearly)}
                     </span>
-                  </div>
-                  <p className="mt-2 text-3xl font-semibold tracking-tight text-[var(--text-primary)]">
+                    {pt ? ' por ano.' : ' less per year.'}
+                  </p>
+                  <p className="mt-1 text-base text-[var(--text-secondary)]">
+                    {pt ? 'São ' : 'That is '}
                     <span ref={monthlySavingsRef} className="inline-block">
                       {currency(comparison.monthly)}
                     </span>
-                    <span className="ml-1 text-sm font-normal text-[var(--text-secondary)]">
-                      / {pt ? 'mês' : 'month'}
-                    </span>
-                  </p>
-                  <p className="mt-1 text-sm text-[var(--color-light)]/70">
-                    {pt ? 'Cerca de' : 'Around'}{' '}
-                    <span ref={yearlySavingsRef} className="inline-block">
-                      {currency(comparison.yearly)}
-                    </span>{' '}
-                    {pt ? 'por ano' : 'per year'}.
+                    {pt ? ' por mês.' : ' per month.'}
                   </p>
                 </>
-              ) : comparison.monthly === 0 ? (
-                <p className="text-sm font-medium text-[var(--text-primary)]">
-                  {pt
-                    ? 'O custo mensal é igual ao preço do Pro.'
-                    : 'The monthly cost matches the Pro price.'}
-                </p>
               ) : (
-                <p className="text-sm font-medium text-[var(--text-primary)]">
-                  {pt
-                    ? 'O valor introduzido é inferior ao preço mensal do Pro. O plano Free pode ser uma opção para começar.'
-                    : 'The amount entered is below the Pro monthly price. The Free plan may be a good place to start.'}
+                <p className="max-w-[44ch] text-base leading-7">
+                  {comparison.monthly === 0
+                    ? pt
+                      ? 'O custo mensal é igual ao preço do Pro.'
+                      : 'The monthly cost matches the Pro price.'
+                    : pt
+                      ? 'O valor introduzido é inferior ao preço mensal do Pro. O plano Free pode ser uma opção para começar.'
+                      : 'The amount entered is below the Pro monthly price. The Free plan may be a good place to start.'}
                 </p>
-              )}
-            </div>
-          ) : (
-            <p className="mt-4 text-xs leading-5 text-[var(--text-primary)]0">
-              {pt
-                ? 'Introduz o valor da tua fatura para veres a diferença.'
-                : 'Enter your current invoice amount to see the difference.'}
-            </p>
-          )}
+              )
+            ) : (
+              <p className="text-base leading-7 text-[var(--text-secondary)]">
+                {pt
+                  ? 'Introduz o valor da tua fatura para veres a diferença.'
+                  : 'Enter your current invoice amount to see the difference.'}
+              </p>
+            )}
+          </div>
+          <p className="mt-4 max-w-[60ch] text-pretty text-sm leading-6 text-[var(--text-secondary)]">
+            {pt
+              ? 'O cálculo usa o valor que introduzires e o preço mensal apresentado para o Pro. Não representa uma cotação de outros fornecedores.'
+              : 'The calculation uses your input and the listed Pro monthly price. It is not a quote from other providers.'}
+          </p>
         </div>
       </div>
     </section>

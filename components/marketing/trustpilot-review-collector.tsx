@@ -85,7 +85,7 @@ export function TrustpilotReviewCollector() {
         href={TRUSTPILOT_REVIEW_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/10 px-5 text-sm font-medium text-zinc-200 transition-colors hover:border-white/20 hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+        className="inline-flex min-h-11 items-center self-start rounded-md text-sm font-medium text-[var(--text-primary)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors hover:decoration-[var(--text-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] sm:self-center"
       >
         {locale === 'en' ? 'Review us on Trustpilot' : 'Avaliar no Trustpilot'}
       </a>
@@ -96,7 +96,7 @@ export function TrustpilotReviewCollector() {
     <div
       key={widgetLocale}
       ref={widgetRef}
-      className="trustpilot-widget mx-auto w-full max-w-[240px] bg-[#0B0B0C]"
+      className="trustpilot-widget w-full max-w-[240px] bg-[var(--bg-canvas)]"
       data-locale={widgetLocale}
       data-template-id="56278e9abfbbba0bdcd568bc"
       data-businessunit-id="6b3474b4881e5da30f3bbeb9"

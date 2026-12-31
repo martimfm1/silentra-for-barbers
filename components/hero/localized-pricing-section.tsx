@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { ArrowRight, Check, Crown, Sparkles } from 'lucide-react';
 import { PricingCta } from '@/components/hero/pricing-cta';
+import { TeamPrice } from '@/components/hero/team-price';
 import {
   getNewYear2027CampaignStatus,
   NEW_YEAR_2027_PRO_CAMPAIGN,
@@ -17,6 +17,9 @@ type Plan = {
   features: string[];
 };
 
+const textLink =
+  'inline-flex min-h-11 items-center rounded-md text-sm font-medium underline decoration-[var(--border-strong)] underline-offset-4 transition-colors hover:decoration-[var(--text-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]';
+
 export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
   const pt = locale === 'pt';
 
@@ -27,15 +30,13 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
           name: 'Barbers Free',
           price: '0 €',
           description:
-            'O essencial para começar a receber reservas e organizar a operação.',
+            'Para quem trabalha sozinho e quer receber marcações online.',
           features: [
-            'Agendamentos ilimitados',
-            'Clientes e serviços ilimitados',
-            'Página pública da barbearia',
-            'Reservas online',
+            '1 barbeiro',
+            'Marcações, clientes e serviços ilimitados',
+            'Página da barbearia com marcação online',
             'Código QR da barbearia',
-            'Agenda e disponibilidade',
-            'Gestão básica de equipa',
+            'Agenda, horários e pausas',
           ],
         },
         {
@@ -43,18 +44,16 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
           name: 'Barbers Pro',
           price: '9,90 € / mês',
           description:
-            'Para barbearias que querem crescer, fidelizar clientes e automatizar o dia a dia.',
+            'Para equipas pequenas que querem menos faltas, clientes que voltam e contas claras.',
           featured: true,
           features: [
             'Tudo do Free',
             'Até 5 barbeiros',
-            'CRM e gestão de clientes',
-            'Estatísticas avançadas',
+            'Lembretes automáticos por email',
             'Fidelização com pontos e recompensas',
-            'Automações e lembretes',
-            'Confirmações e notificações automáticas',
-            'Aniversários automáticos',
-            'Seguimentos automáticos',
+            'Aniversários e seguimentos automáticos',
+            'Ficha e histórico de cliente',
+            'Estatísticas avançadas',
           ],
         },
         {
@@ -62,17 +61,14 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
           name: 'Barbers Enterprise',
           price: 'Sob consulta',
           description:
-            'Para organizações com várias localizações que precisam de controlo centralizado, operações avançadas e condições comerciais à medida.',
+            'Para equipas maiores ou com várias lojas, com proposta e acompanhamento diretos.',
           features: [
             'Tudo do Pro',
             'Barbeiros e localizações ilimitados',
-            'Lista de espera e recuperação automática de vagas canceladas',
-            'POS, gestão de stock e comissões',
-            'Dashboard global, permissões avançadas e relatórios empresariais',
-            'Landing page profissional e endereço público Silentra incluídos',
-            'Propostas comerciais, aprovações e contratos personalizados',
-            'Faturação e acompanhamento comercial geridos pela Silentra',
-            'Site próprio disponível com ativação única de 50 €',
+            'Lista de espera para vagas canceladas',
+            'Ponto de venda, stock e comissões',
+            'Painel global e permissões avançadas',
+            'Site próprio com ativação única de 50 €',
           ],
         },
       ]
@@ -82,15 +78,13 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
           name: 'Barbers Free',
           price: '€0',
           description:
-            'Everything you need to start taking bookings and organize your operation.',
+            'For barbers who work alone and want to take bookings online.',
           features: [
-            'Unlimited bookings',
-            'Unlimited customers and services',
-            'Public barbershop page',
-            'Online bookings',
+            '1 barber',
+            'Unlimited bookings, customers and services',
+            'Barbershop page with online booking',
             'Barbershop QR code',
-            'Schedule and availability',
-            'Basic team management',
+            'Calendar, working hours and breaks',
           ],
         },
         {
@@ -98,18 +92,16 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
           name: 'Barbers Pro',
           price: '€9.90 / month',
           description:
-            'For barbershops ready to grow, retain customers and automate daily operations.',
+            'For small teams that want fewer missed visits, returning customers and clear numbers.',
           featured: true,
           features: [
             'Everything in Free',
             'Up to 5 barbers',
-            'CRM and customer management',
-            'Advanced analytics',
+            'Automatic email reminders',
             'Points and rewards loyalty',
-            'Campaigns and automations',
-            'Automated confirmations and notifications',
-            'Birthday automations',
-            'Automated follow-ups',
+            'Automatic birthdays and follow-ups',
+            'Customer record and history',
+            'Advanced analytics',
           ],
         },
         {
@@ -117,28 +109,18 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
           name: 'Barbers Enterprise',
           price: 'By quote',
           description:
-            'For organizations with multiple locations that need centralized control, advanced operations and tailored commercial terms.',
+            'For larger teams or several shops, with a direct quote and support.',
           features: [
             'Everything in Pro',
             'Unlimited barbers and locations',
-            'Waitlist and automatic recovery of cancelled slots',
-            'POS, inventory management and commissions',
-            'Global dashboard, advanced permissions and business reports',
-            'Professional landing page and Silentra public address included',
-            'Tailored commercial proposals, approvals and contracts',
-            'Billing and commercial account management by Silentra',
-            'Custom website available with a one-time €50 setup fee',
+            'Waitlist for cancelled slots',
+            'Point of sale, stock and commissions',
+            'Global dashboard and advanced permissions',
+            'Custom website with a one-time €50 setup fee',
           ],
         },
       ];
 
-  const eyebrow = pt ? 'Planos' : 'Plans';
-  const title = pt
-    ? 'Escolhe o plano certo para a tua operação.'
-    : 'Choose the plan that fits your operation.';
-  const subtitle = pt
-    ? 'Começa grátis. Faz upgrade quando a tua barbearia precisar de mais controlo, automação e escala.'
-    : 'Start free. Upgrade when your barbershop needs more control, automation and scale.';
   const campaignVisible = getNewYear2027CampaignStatus() !== 'ended';
   const campaignPrice = new Intl.NumberFormat(pt ? 'pt-PT' : 'en-GB', {
     style: 'currency',
@@ -150,82 +132,45 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
   const campaignDetails = pt
     ? 'Adere de 1 a 15 de janeiro com o código NEW2027. Exclusivo para novos clientes elegíveis. Depois dos três pagamentos promocionais, passa a 9,90 €/mês. Pagamento e renovações manuais.'
     : 'Join from 1 to 15 January with code NEW2027. New eligible customers only. After the three promotional payments, the price becomes €9.90/month. Manual payment and renewals.';
-  const compare = pt ? 'Comparar planos em detalhe' : 'Compare plans in detail';
 
   return (
-    <section id="planos" className="scroll-mt-24">
-      <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
-        <div className="mx-auto max-w-3xl text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--color-primary)]">
-            {eyebrow}
-          </p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.05em] text-[var(--text-primary)] sm:text-5xl">
-            {title}
+    <section
+      id="planos"
+      aria-labelledby="plans-heading"
+      className="scroll-mt-20"
+    >
+      <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+        <div className="grid gap-10 lg:grid-cols-2 lg:items-end lg:gap-16">
+          <h2
+            id="plans-heading"
+            className="max-w-[16ch] text-balance text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.04] tracking-[-0.05em]"
+          >
+            {pt
+              ? 'Um preço para a equipa, não por barbeiro.'
+              : 'One price for the team, not per barber.'}
           </h2>
-          <p className="mt-4 text-sm leading-6 text-[var(--text-secondary)] sm:text-base">
-            {subtitle}
-          </p>
 
-          {campaignVisible ? (
-            <div className="mx-auto mt-5 max-w-2xl rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.055] p-4 text-left">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-start gap-3">
-                  <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">
-                    <Sparkles className="size-4" />
-                  </span>
-                  <div>
-                    <p className="text-sm font-semibold text-[var(--color-light)]">
-                      {campaignTitle}
-                    </p>
-                    <p className="mt-1 text-xs leading-5 text-[var(--color-light)]/65">
-                      {campaignDetails}
-                    </p>
-                  </div>
-                </div>
-                <Link
-                  href="/plans#precos"
-                  className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] px-3.5 text-xs font-semibold text-[var(--bg-canvas)] transition hover:bg-[var(--color-light)]"
-                >
-                  {pt ? 'Ver campanha' : 'View campaign'}
-                  <ArrowRight className="size-3.5" />
-                </Link>
-              </div>
-            </div>
-          ) : null}
+          <TeamPrice locale={locale} />
         </div>
 
-        <div className="mt-10 grid gap-3 lg:grid-cols-3 lg:items-stretch">
+        <div className="mt-14 grid gap-12 sm:mt-20 lg:grid-cols-3 lg:gap-10">
           {plans.map((plan) => (
             <article
-              key={plan.name}
-              className={`silentra-section-block relative flex h-full min-w-0 flex-col rounded-[1.5rem] p-6 sm:p-7 transition-all duration-300 ease-out ${plan.featured ? 'silentra-section-block--accent bg-[color-mix(in_srgb,var(--color-primary)_7%,transparent)]' : 'bg-[var(--bg-surface)] hover:-translate-y-0.5 hover:border-white/15 hover:bg-[color-mix(in_srgb,var(--bg-surface)_94%,var(--text-primary)_6%)] motion-reduce:transform-none motion-reduce:transition-none'}`}
+              key={plan.key}
+              className={`flex min-w-0 flex-col border-t pt-6 ${plan.featured ? 'border-[var(--color-primary)]' : 'border-[var(--border-strong)]'}`}
             >
-              {plan.featured && (
-                <div className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--color-primary)_24%,transparent)] bg-[color-mix(in_srgb,var(--color-primary)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--color-light)]">
-                  <Crown className="size-3" />
-                  {pt ? 'Mais escolhido' : 'Most popular'}
-                </div>
-              )}
-              <div>
-                <p className="text-sm font-semibold text-[var(--text-primary)]">{plan.name}</p>
-                <p className="mt-4 text-4xl font-semibold tracking-[-0.05em] text-[var(--text-primary)] tabular-nums">
-                  {plan.price}
-                </p>
-                <p className="mt-2 min-h-12 text-sm leading-6 text-[var(--text-secondary)]">
-                  {plan.description}
-                </p>
-              </div>
-              <ul className="mt-6 flex-1 space-y-3 border-t border-white/8 pt-6">
-                {plan.features.map((feature, index) => (
-                  <li
-                    key={feature}
-                    className="flex items-start gap-2.5 text-sm text-[var(--text-secondary)]"
-                  >
-                    <Check
-                      className={`mt-0.5 size-4 shrink-0 ${index === 0 && plan.featured ? 'text-[var(--color-primary)]' : 'text-[var(--text-primary)]0'}`}
-                    />
-                    <span>{feature}</span>
-                  </li>
+              <h3 className="text-lg font-semibold tracking-[-0.02em]">
+                {plan.name}
+              </h3>
+              <p className="mt-3 text-3xl font-semibold tracking-[-0.04em] tabular-nums">
+                {plan.price}
+              </p>
+              <p className="mt-3 text-pretty text-sm leading-6 text-[var(--text-secondary)] lg:min-h-12">
+                {plan.description}
+              </p>
+              <ul className="mt-6 flex-1 space-y-2.5 text-sm leading-6">
+                {plan.features.map((feature) => (
+                  <li key={feature}>{feature}</li>
                 ))}
               </ul>
               <PricingCta
@@ -237,32 +182,25 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
           ))}
         </div>
 
-        <div className="mt-10 grid gap-3 md:grid-cols-2">
-          <div className="silentra-section-block rounded-2xl bg-[color-mix(in_srgb,var(--bg-surface)_82%,transparent)] p-5 sm:p-6">
-            <p className="text-sm font-semibold text-[var(--text-primary)]">
-              {pt ? 'Para começar' : 'Start simple'}
+        {campaignVisible ? (
+          <div className="mt-14 grid gap-x-16 gap-y-3 border-t border-[var(--border-subtle)] pt-8 lg:grid-cols-[19rem_minmax(0,1fr)]">
+            <p className="text-balance text-lg font-semibold leading-snug tracking-[-0.02em]">
+              {campaignTitle}
             </p>
-            <p className="mt-2 text-sm leading-6 text-[var(--text-primary)]0">
-              {pt
-                ? 'O Free cobre a operação essencial sem cartão e sem obrigar a upgrade.'
-                : 'Free covers the essential operation with no card and no forced upgrade.'}
-            </p>
+            <div>
+              <p className="max-w-[72ch] text-pretty text-sm leading-6 text-[var(--text-secondary)]">
+                {campaignDetails}
+              </p>
+              <Link href="/plans#precos" className={`${textLink} mt-2`}>
+                {pt ? 'Ver condições da oferta' : 'See the offer terms'}
+              </Link>
+            </div>
           </div>
-          <Link
-            href="/plans"
-            className="silentra-section-block group rounded-2xl bg-[color-mix(in_srgb,var(--bg-surface)_82%,transparent)] p-5 transition-colors duration-100 ease-out hover:border-white/20 hover:bg-[color-mix(in_srgb,var(--bg-surface)_94%,var(--text-primary)_6%)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] motion-reduce:transition-none sm:p-6"
-          >
-            <p className="flex items-center justify-between text-sm font-semibold text-[var(--text-primary)]">
-              {compare}
-              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-            </p>
-            <p className="mt-2 text-sm leading-6 text-[var(--text-primary)]0">
-              {pt
-                ? 'Vê limites, funcionalidades e detalhes de cada nível antes do checkout.'
-                : 'See limits, features and full plan details before checkout.'}
-            </p>
-          </Link>
-        </div>
+        ) : null}
+
+        <Link href="/plans" className={`${textLink} mt-8`}>
+          {pt ? 'Comparar os planos em detalhe' : 'Compare the plans in detail'}
+        </Link>
       </div>
     </section>
   );

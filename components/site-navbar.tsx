@@ -10,6 +10,7 @@ import {
   type SiteNavbarLink,
 } from '@/components/public-site-navbar';
 import { useLanguage } from '@/context/LanguageContext';
+import { hasSupabaseBrowserSession } from '@/lib/supabase/has-browser-session';
 
 type NavigationRole =
   | 'owner'
@@ -78,6 +79,8 @@ export function SiteNavbar() {
 
   useEffect(() => {
     let mounted = true;
+    // No session cookie means a visitor: show the sign-up action straight away.
+    if (!hasSupabaseBrowserSession()) setLoading(false);
     let unsubscribe: (() => void) | undefined;
 
     void supabasePromise.then(async (supabase) => {
@@ -227,8 +230,12 @@ export function SiteNavbar() {
         group: 'client',
       },
       {
-        label:
-          locale === 'pt' ? 'Software para barbearias' : 'Barbershop software',
+        label: locale === 'pt' ? 'Aplicação' : 'Get the app',
+        href: '/instalar',
+        group: 'client',
+      },
+      {
+        label: locale === 'pt' ? 'Funcionalidades' : 'Features',
         href: '/software-gestao-barbearia',
         group: 'pro',
       },
@@ -238,7 +245,7 @@ export function SiteNavbar() {
         group: 'pro',
       },
       {
-        label: locale === 'pt' ? 'Comparar plataformas' : 'Compare platforms',
+        label: locale === 'pt' ? 'Comparar' : 'Compare',
         href: '/alternatives',
         group: 'pro',
       },
