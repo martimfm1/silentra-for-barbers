@@ -37,6 +37,14 @@
     "NEXT_PUBLIC_SITE_URL": "https://barbers.silentra.me",
     "NEXT_PUBLIC_APP_URL": "https://barbers.silentra.me",
     "NEXT_PUBLIC_SUPABASE_URL": "https://yzrdpwsfqsazxvwsjobf.supabase.co",
-    "NEXT_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl6cmRwd3NmcXNhenh2d3Nqb2JmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAxNDY3NjEsImV4cCI6MjA5NTcyMjc2MX0.1ienmg9Z1jmHSUjBTY50Apn1r56HzPpIlPW8ZcQKXB8"
-  }
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl6cmRwd3NmcXNhenh2d3Nqb2JmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAxNDY3NjEsImV4cCI6MjA5NTcyMjc2MX0.1ienmg9Z1jmHSUjBTY50Apn1r56HzPpIlPW8ZcQKXB8",
+    "NEXT_PUBLIC_CARTO_API_KEY": "cb1_2wjc_1_fb56be1b48101e9ffdd3600e",
+    "NEXT_PUBLIC_HCAPTCHA_SITE_KEY": "92d82c46-10ce-49c6-ab4a-23b28c702f36",
+    "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY": "pk_live_51SwKtCFMDqdhes45Rh6GGgaJ9nvSLHPfkQklpEP21bJEZspxawEohzum1EjfgRNQ9f2pSJSUJ6MK7IiFtfqB0t0500UZqaCQzT",
+    "NEXT_PUBLIC_SENTRY_DSN": "https://9d4841c09008ae50bbb4a6e95f5db5ee@o4512415650152448.ingest.de.sentry.io/4512418554118224",
+    "SENTRY_DSN": "https://9d4841c09008ae50bbb4a6e95f5db5ee@o4512415650152448.ingest.de.sentry.io/4512418554118224",
+    "STRIPE_PRICE_PRO_MONTHLY": "price_1U1QXbFMDqdhes45LY6MNgAS",
+    "VAPID_SUBJECT": "mailto:support@silentra.me"
+  },
+  "keep_vars": true
 }
