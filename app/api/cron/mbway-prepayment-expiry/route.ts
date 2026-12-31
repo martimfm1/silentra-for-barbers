@@ -8,6 +8,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const BATCH_SIZE = 100;
+const MAX_EMAIL_ATTEMPTS = 5;
 const RETRY_WINDOW_DAYS = 7;
 
 function authorized(request: Request) {
@@ -73,10 +74,11 @@ async function GET__unobserved(request: Request) {
     const appointments = expiredAppointments ?? [];
     const ids = appointments.map((item) => item.id);
     const completedIds = new Set<string>();
+    const deliveryAttempts = new Map<string, number>();
     if (ids.length > 0) {
       const { data: deliveries, error: deliveriesError } = await admin
         .from('audit_logs')
-        .select('entity_id,metadata')
+        .select('entity_id,metadata,created_at')
         .eq('entity_type', 'appointment')
         .eq('action', 'appointment.notification_delivery')
         .in('entity_id', ids);
@@ -87,10 +89,19 @@ async function GET__unobserved(request: Request) {
           : {};
         if (
           metadata.notificationType === 'mbway_payment_expired' &&
-          (metadata.notificationStatus === 'accepted' || metadata.notificationStatus === 'no_recipient') &&
           typeof delivery.entity_id === 'string'
         ) {
-          completedIds.add(delivery.entity_id);
+          const previousAttempts = Number(metadata.notificationAttemptedCount ?? 0);
+          deliveryAttempts.set(
+            delivery.entity_id,
+            Math.max(deliveryAttempts.get(delivery.entity_id) ?? 0, previousAttempts),
+          );
+          if (
+            metadata.notificationStatus === 'accepted' ||
+            metadata.notificationStatus === 'no_recipient'
+          ) {
+            completedIds.add(delivery.entity_id);
+          }
         }
       }
     }
@@ -100,6 +111,8 @@ async function GET__unobserved(request: Request) {
     let noRecipient = 0;
     for (const appointment of appointments) {
       if (completedIds.has(appointment.id)) continue;
+      const previousAttempts = deliveryAttempts.get(appointment.id) ?? 0;
+      if (previousAttempts >= MAX_EMAIL_ATTEMPTS) continue;
 
       const user = Array.isArray(appointment.users)
         ? appointment.users[0]
@@ -196,7 +209,7 @@ async function GET__unobserved(request: Request) {
         type: 'mbway_payment_expired',
         provider: 'resend',
         status: deliveryStatus,
-        attemptedCount: 1,
+        attemptedCount: previousAttempts + 1,
         sentCount: deliveryStatus === 'accepted' ? 1 : 0,
         failedCount: deliveryStatus === 'failed' ? 1 : 0,
         errorCode:
