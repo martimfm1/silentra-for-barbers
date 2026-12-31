@@ -66,6 +66,41 @@ MFA, tenant-isolation or maintenance checks to make the Worker build pass.
 
 This file is configuration only. It does not create the Worker, attach the domain, modify DNS, or change Vercel. The first production deploy must wait for the staging compatibility gates and a deliberate traffic cutover.
 
+### Production environment readiness
+
+The Cloudflare Build configuration now contains the non-secret build-time values:
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` (public legacy anon key, subject to Supabase RLS)
+- `NEXT_PUBLIC_SITE_URL=https://barbers.silentra.me`
+- `NEXT_PUBLIC_APP_URL=https://barbers.silentra.me`
+
+The production Wrangler config also carries the public Supabase URL/key and canonical URLs. The Supabase project remains `yzrdpwsfqsazxvwsjobf` in `eu-west-1`.
+
+Do not deploy the production Worker until the following are provisioned as encrypted Worker secrets / production build secrets. The repository's `scripts/qa/env-check.mjs` requires the first group:
+
+| Variable | Purpose / source |
+| --- | --- |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase server-side admin access; never expose to browser or Wrangler `vars`. |
+| `STRIPE_SECRET_KEY` | Stripe live API access. |
+| `STRIPE_WEBHOOK_SECRET` | Stripe live webhook signature verification. |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe browser key; build-time public variable. |
+| `STRIPE_PRICE_PRO_MONTHLY` | Existing live Pro monthly price ID. |
+| `RESEND_API_KEY` | Transactional email transport. |
+| `RATE_LIMIT_SECRET` | Rate-limit signing secret. |
+| `LOYALTY_REDEMPTION_SECRET` | Must retain the exact active production value; do not rotate during migration. |
+| `HCAPTCHA_SECRET_KEY` | Server-side CAPTCHA verification; pair with `NEXT_PUBLIC_HCAPTCHA_SITE_KEY`. |
+| `CRON_SECRET` | Existing value synced with Vault secret `silentra_subscription_expiry_cron_secret`. |
+| `SUBSCRIPTION_EXPIRY_CRON_SECRET` | Same Vault secret as above, used by the HMAC subscription-expiry route. |
+| `BOOKING_OUTBOX_CRON_SECRET` | Existing Vault secret `silentra_booking_outbox_cron_secret`; required by booking automation outbox. |
+| `VAPID_PRIVATE_KEY` | Web Push server-side signing key; keep paired with the existing public key. |
+
+Additional feature-specific production values must be ported where those features remain enabled: `NEXT_PUBLIC_HCAPTCHA_SITE_KEY`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_SUBJECT`, `RESEND_WEBHOOK_SECRET`, `REVENUECAT_WEBHOOK_AUTH_TOKEN`, and the Sentry DSN/project/org/auth settings. Stripe, Resend, HCaptcha, VAPID, Sentry and admin secrets must be copied from their authoritative existing production source, not regenerated.
+
+**Credential handling:** The connected Vercel integration exposes variable names but does not return plaintext for its sensitive production values. The Supabase Vault names for the two cron secrets were verified, but their values must be transferred through an authorized secret-management path; never paste secret values into a Git commit or a chat message. Use Cloudflare Dashboard → Workers & Pages → `silentra-for-barbers` → Settings → Variables and Secrets to add encrypted values, or a trusted local Wrangler session with the values supplied directly from the source provider.
+
+The Worker currently has no runtime bindings/secrets. The existing remote script is still the dashboard template placeholder until a successful OpenNext build/deploy replaces it. The current Cloudflare build is intentionally configured as a `--dry-run` against `wrangler.production.jsonc`; it must not be changed to a live deploy command until the production secret inventory and staging gates are complete. No DNS cutover is approved by this configuration.
+
+
 ## Scheduled jobs to migrate
 
 The current `vercel.json` defines three GET jobs. The migration branch now
