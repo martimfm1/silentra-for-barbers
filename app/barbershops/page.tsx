@@ -12,6 +12,7 @@ import { MobileSearchFilterBar } from './components/mobile-search-filter-bar';
 import { ShopCard } from './components/shop-card';
 import { BookingDrawer } from './components/booking-drawer';
 import { LocationRequest } from '@/components/location/location-request';
+import { CustomerPortalNavigationGate } from '@/components/customer-portal/customer-portal-navigation-gate';
 import type {
   MarketplaceDateFilter,
   MarketplaceSortFilter,
@@ -134,6 +135,7 @@ export default function BarbershopsDirectoryPage() {
     <div className="silentra-page-shell min-h-[100svh] overflow-x-clip bg-[#101010] text-zinc-50 antialiased">
       <div className="silentra-page-grid" aria-hidden="true" />
       <SiteNavbar />
+      <CustomerPortalNavigationGate>
       <main className="relative z-10 mx-auto w-full max-w-7xl px-3 pb-[max(4rem,env(safe-area-inset-bottom))] pt-[calc(5rem+env(safe-area-inset-top))] sm:px-6 sm:pb-16 sm:pt-28 lg:px-8 lg:pt-32">
         <header className="silentra-section-block relative overflow-hidden rounded-[1.5rem] border-white/[0.08] bg-[#191919] p-4 shadow-none sm:rounded-[2rem] sm:p-8 lg:p-10">
 
@@ -347,6 +349,7 @@ export default function BarbershopsDirectoryPage() {
         isOpen={Boolean(bookingShop)}
         onClose={() => setBookingShop(null)}
       />
+      </CustomerPortalNavigationGate>
     </div>
   );
 }
