@@ -11,6 +11,7 @@ drop index if exists public.appointments_mbway_expiry_idx;
 create index if not exists appointments_mbway_expiry_idx
   on public.appointments (payment_expires_at)
   where status = 'pending'
+    and payment_method = 'mbway'
     and payment_status = 'awaiting_review'
     and payment_reported_at is null;
 
@@ -173,69 +174,38 @@ on public.appointments
 for each row
 execute function public.release_expired_mbway_holds_before_capacity_check();
 
--- The overlap trigger uses the same expiry boundary as the booking RPC.
-create or replace function public.enforce_appointment_capacity_overlap()
-returns trigger
-language plpgsql
-volatile
-security definer
-set search_path = ''
-as $function$
+-- Preserve every existing capacity, buffer and location rule; only add
+-- the reported-payment exemption to both expired-hold predicates.
+do $capacity_guard$
+declare
+  v_definition text;
+  v_updated text;
 begin
-  if new.status not in (
-    'pending'::public.appointment_status,
-    'scheduled'::public.appointment_status
-  ) or (
-    new.payment_status = 'awaiting_review'
-    and new.payment_reported_at is null
-    and new.payment_expires_at is not null
-    and new.payment_expires_at <= pg_catalog.now()
-  ) then
-    return new;
-  end if;
+  select pg_catalog.pg_get_functiondef(
+    'public.enforce_appointment_capacity_overlap()'::regprocedure
+  ) into v_definition;
 
-  perform pg_catalog.pg_advisory_xact_lock(
-    pg_catalog.hashtextextended(new.barbershop_id::text, 0)
+  v_updated := replace(
+    v_definition,
+    'new.payment_status = ''awaiting_review''' || E'\n    and new.payment_expires_at is not null' || E'\n    and new.payment_expires_at <= pg_catalog.now()',
+    'new.payment_status = ''awaiting_review''' || E'\n    and new.payment_reported_at is null' || E'\n    and new.payment_expires_at is not null' || E'\n    and new.payment_expires_at <= pg_catalog.now()'
+  );
+  v_updated := replace(
+    v_updated,
+    'a.payment_status = ''awaiting_review''' || E'\n        and a.payment_expires_at is not null' || E'\n        and a.payment_expires_at <= pg_catalog.now()',
+    'a.payment_status = ''awaiting_review''' || E'\n        and a.payment_reported_at is null' || E'\n        and a.payment_expires_at is not null' || E'\n        and a.payment_expires_at <= pg_catalog.now()'
   );
 
-  if exists (
-    select 1
-    from public.appointments a
-    where a.barbershop_id = new.barbershop_id
-      and a.id is distinct from new.id
-      and a.status in (
-        'pending'::public.appointment_status,
-        'scheduled'::public.appointment_status
-      )
-      and not (
-        a.payment_status = 'awaiting_review'
-        and a.payment_reported_at is null
-        and a.payment_expires_at is not null
-        and a.payment_expires_at <= pg_catalog.now()
-      )
-      and a.date_hour < new.date_hour + pg_catalog.make_interval(
-        mins => greatest(1, least(coalesce(new.duration_minutes, 30), 1440))
-      )
-      and a.date_hour + pg_catalog.make_interval(
-        mins => greatest(1, least(coalesce(a.duration_minutes, 30), 1440))
-      ) > new.date_hour
-      and (
-        new.professional_id is null
-        or a.professional_id is null
-        or a.professional_id = new.professional_id
-      )
-  ) then
-    raise exception using
-      errcode = '23P01',
-      message = 'BOOKING_CONFLICT';
+  if position('new.payment_reported_at is null' in v_updated) = 0
+    or position('a.payment_reported_at is null' in v_updated) = 0 then
+    raise exception 'Could not safely update MB WAY capacity expiry predicates';
   end if;
 
-  return new;
+  if v_updated <> v_definition then
+    execute v_updated;
+  end if;
 end;
-$function$;
-
-revoke all on function public.enforce_appointment_capacity_overlap()
-  from public, anon, authenticated, service_role;
+$capacity_guard$;
 
 -- Reported payments are appointment events for barbers with agenda access.
 create or replace function private.create_appointment_dashboard_notifications()
