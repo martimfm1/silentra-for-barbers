@@ -438,11 +438,43 @@ function PaymentSummary({
                 </p>
               )}
             {appointment.payment_status === 'awaiting_review' && (
-              <p className="mt-2 text-xs leading-5 text-zinc-400">
-                Confirma a marcação apenas depois de verificares a entrada do
-                pagamento na tua conta MB WAY. O horário é libertado quando
-                termina o prazo de 15 minutos.
-              </p>
+              <div className="mt-2 space-y-2 text-xs leading-5 text-zinc-400">
+                {appointment.payment_reported_at ? (
+                  <>
+                    <p className="font-semibold text-sky-200">
+                      O cliente comunicou que efetuou o pagamento.
+                    </p>
+                    <p>
+                      Comunicação recebida em{' '}
+                      <span className="font-medium tabular-nums text-zinc-200">
+                        {new Intl.DateTimeFormat('pt-PT', {
+                          dateStyle: 'short',
+                          timeStyle: 'short',
+                          timeZone: appointmentTimeZone,
+                        }).format(new Date(appointment.payment_reported_at))}
+                      </span>
+                      . A vaga continua reservada e podes validar o pagamento
+                      até à hora de início da marcação.
+                    </p>
+                    {new Date(appointment.date_hour).getTime() <= Date.now() ? (
+                      <p className="font-semibold text-amber-200">
+                        A hora da marcação já chegou. O pagamento continua por
+                        validar; contacta o cliente para resolver a situação.
+                      </p>
+                    ) : null}
+                  </>
+                ) : (
+                  <p>
+                    O cliente tem 15 minutos para pagar e comunicar o pagamento.
+                    Se não o comunicar dentro desse prazo, o pedido expira e o
+                    horário é libertado.
+                  </p>
+                )}
+                <p>
+                  Confirma apenas depois de verificares a entrada do valor na
+                  conta MB WAY da barbearia.
+                </p>
+              </div>
             )}
           </div>
         )}
@@ -999,13 +1031,16 @@ export function AppointmentDetailDialog({
   const canReschedule =
     appointment.status === 'pending' || appointment.status === 'scheduled';
   const canEditSchedule = canReschedule || appointment.status === 'completed';
-  const canConfirmBooking = appointment.status === 'pending';
   const isMbwayPrepaymentReview =
     appointment.payment_method === 'mbway' &&
     appointment.payment_status === 'awaiting_review';
-  const canCancel = canReschedule;
   const appointmentStartHasPassed =
     new Date(appointment.date_hour).getTime() <= Date.now();
+  const canConfirmBooking =
+    appointment.status === 'pending' &&
+    (!isMbwayPrepaymentReview ||
+      (Boolean(appointment.payment_reported_at) && !appointmentStartHasPassed));
+  const canCancel = canReschedule;
   const canRecordNoShow =
     attendanceLoaded &&
     !activityError &&
