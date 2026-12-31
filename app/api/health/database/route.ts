@@ -24,22 +24,24 @@ async function GET__unobserved() {
   }
 
   try {
-    const endpoint = new URL('/rest/v1/barbershops', supabaseUrl);
-    endpoint.searchParams.set('select', 'id');
-    endpoint.searchParams.set('limit', '1');
-
+    const endpoint = new URL(
+      '/rest/v1/rpc/silentra_database_health_check',
+      supabaseUrl,
+    );
     const response = await fetch(endpoint, {
-      method: 'GET',
+      method: 'POST',
       headers: {
         apikey: serviceRoleKey,
         Authorization: `Bearer ${serviceRoleKey}`,
         Accept: 'application/json',
+        'Content-Type': 'application/json',
       },
+      body: '{}',
       cache: 'no-store',
-      signal: AbortSignal.timeout(4500),
+      signal: AbortSignal.timeout(2500),
     });
-
-    const healthy = response.ok;
+    const payload: unknown = response.ok ? await response.json() : false;
+    const healthy = response.ok && payload === true;
 
     return NextResponse.json(
       {
