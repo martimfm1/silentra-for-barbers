@@ -1929,7 +1929,9 @@ async function POST__unobserved(request: Request) {
       type:
         appointment.status === 'scheduled'
           ? 'booking_confirmation'
-          : 'booking_request',
+          : isPrepayment
+            ? 'mbway_payment_request'
+            : 'booking_request',
       provider: 'web_push',
       status: pushDelivery.status,
       attemptedCount: pushDelivery.attemptedCount,
