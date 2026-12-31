@@ -35,6 +35,7 @@ type CustomerHomePanelProps = {
   past: CustomerPortalAppointment[];
   paymentReportingId: string | null;
   onReportPayment: (appointment: CustomerPortalAppointment) => void;
+  locale: 'pt' | 'en';
 };
 
 const formatDate = (value: string, locale: 'pt' | 'en') =>
@@ -50,12 +51,8 @@ export function CustomerHomePanel({
   past,
   paymentReportingId,
   onReportPayment,
+  locale,
 }: CustomerHomePanelProps) {
-  const locale: 'pt' | 'en' =
-    typeof document !== 'undefined' &&
-    document.documentElement.lang.toLowerCase().startsWith('en')
-      ? 'en'
-      : 'pt';
   const nextAppointment =
     upcoming
       .filter((item) => ['pending', 'scheduled'].includes(item.status))
