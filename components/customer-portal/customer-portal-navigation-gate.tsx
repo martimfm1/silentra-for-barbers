@@ -32,7 +32,7 @@ export function CustomerPortalNavigationGate({
       <div
         className={
           authenticated
-            ? 'transition-[padding-left] duration-200 ease-out motion-reduce:transition-none lg:pl-[var(--customer-sidebar-width,16rem)]'
+            ? 'pb-[calc(7rem+env(safe-area-inset-bottom))] transition-[padding-left] duration-200 ease-out motion-reduce:transition-none lg:pb-0 lg:pl-[var(--customer-sidebar-width,16rem)]'
             : ''
         }
       >
