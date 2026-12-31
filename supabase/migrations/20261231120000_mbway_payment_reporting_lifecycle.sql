@@ -42,22 +42,8 @@ begin
 end;
 $booking_rpc$;
 
--- Stop the old database-only expiry worker. The Vercel worker below now owns
--- both the atomic expiry transition and the customer notification.
-do $unschedule_mbway_expiry$
-declare
-  v_job_id bigint;
-begin
-  if to_regclass('cron.job') is not null then
-    for v_job_id in
-      select jobid from cron.job
-      where jobname = 'silentra-mbway-prepayment-expiry'
-    loop
-      perform cron.unschedule(v_job_id);
-    end loop;
-  end if;
-end;
-$unschedule_mbway_expiry$;
+-- Keep the existing pg_cron schedule. Its function below now expires only
+-- unreported requests; the Vercel worker handles transactional email delivery.
 
 create or replace function public.expire_manual_mbway_prepayments()
 returns integer
