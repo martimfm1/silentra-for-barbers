@@ -12,8 +12,7 @@ export function CustomerPortalNavigationGate({
 
   useEffect(() => {
     let active = true;
-    void fetch('/api/customer-portal/session', {
-      method: 'POST',
+    void fetch('/api/customer-portal/appointments', {
       cache: 'no-store',
       headers: { Accept: 'application/json' },
     })
