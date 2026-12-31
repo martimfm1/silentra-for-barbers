@@ -9,6 +9,8 @@ import { BarberIcon } from './BarberIcon';
 import { useLanguage } from '@/context/LanguageContext';
 import { lockBodyScroll } from '@/lib/ui/body-scroll-lock';
 import { cn } from '@/lib/utils';
+import { MenuIcon } from '@/components/MenuIcon';
+import { PlatformArrowRightIcon } from '@/components/ui/platform-icons';
 
 const PwaInstallButton = dynamic(
   () =>
@@ -283,20 +285,7 @@ export function PublicSiteNavbar({
   );
 
   const menuIcon = (isOpen: boolean) => (
-    <span aria-hidden="true" className="relative block size-5">
-      <span
-        className={cn(
-          'absolute left-0 top-[6px] h-[2px] w-5 origin-center rounded-full bg-current transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
-          isOpen ? 'translate-y-[3px] rotate-45' : 'translate-y-0',
-        )}
-      />
-      <span
-        className={cn(
-          'absolute left-0 top-[12px] h-[2px] w-5 origin-center rounded-full bg-current transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
-          isOpen ? '-translate-y-[3px] -rotate-45' : 'translate-y-0',
-        )}
-      />
-    </span>
+    <MenuIcon open={isOpen} className="size-5" />
   );
 
   const handleLogout = () => {
@@ -585,15 +574,7 @@ export function PublicSiteNavbar({
                           )}
                           aria-hidden="true"
                         >
-                          <svg viewBox="0 0 20 20" fill="none" className="size-4">
-                            <path
-                              d="M4.5 10h10.75M10 4.75 15.25 10 10 15.25"
-                              stroke="currentColor"
-                              strokeWidth="1.5"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
+                          <PlatformArrowRightIcon className="size-4" />
                         </span>
                         {isCurrent ? (
                           <span

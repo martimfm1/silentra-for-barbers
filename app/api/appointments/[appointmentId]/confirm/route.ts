@@ -113,7 +113,7 @@ async function POST__unobserved(
     const { data: appointment, error: appointmentError } = await admin
       .from('appointments')
       .select(
-        'id,status,barbershop_id,date_hour,duration_minutes,manual_name,manual_email,client_id,service_id,payment_status,payment_expires_at',
+        'id,status,barbershop_id,date_hour,duration_minutes,manual_name,manual_email,client_id,service_id,payment_status,payment_expires_at,payment_reported_at',
       )
       .eq('id', appointmentId)
       .eq('barbershop_id', barbershopId)
@@ -129,8 +129,11 @@ async function POST__unobserved(
         { status: 404 },
       );
     const isPrepaymentReview = appointment.payment_status === 'awaiting_review';
+    const paymentWasReported = Boolean(appointment.payment_reported_at);
+    const nowIso = new Date().toISOString();
     if (
       isPrepaymentReview &&
+      !paymentWasReported &&
       appointment.payment_expires_at &&
       new Date(appointment.payment_expires_at).getTime() <= Date.now()
     ) {
@@ -139,15 +142,16 @@ async function POST__unobserved(
         .update({
           status: 'cancelled',
           payment_status: 'expired',
-          cancelled_at: new Date().toISOString(),
+          cancelled_at: nowIso,
           cancellation_reason:
-            'Pré-pagamento MB WAY não validado dentro do prazo.',
+            'Pré-pagamento MB WAY não comunicado dentro do prazo.',
           cancellation_actor: 'system',
           cancellation_actor_name: 'Sistema',
         })
         .eq('id', appointmentId)
         .eq('barbershop_id', barbershopId)
         .eq('status', 'pending')
+        .is('payment_reported_at', null)
         .select('id')
         .maybeSingle();
       if (!expiryError && expiredAppointment) {
@@ -168,11 +172,32 @@ async function POST__unobserved(
         {
           success: false,
           error:
-            'O prazo para validar este pré-pagamento terminou. O horário foi libertado.',
+            'O prazo de 15 minutos terminou sem comunicação do pagamento. O horário foi libertado.',
         },
         { status: 409 },
       );
     }
+    if (isPrepaymentReview && !paymentWasReported)
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            'O cliente ainda não comunicou que efetuou o pagamento. Só podes validar depois dessa comunicação.',
+        },
+        { status: 409 },
+      );
+    if (
+      isPrepaymentReview &&
+      new Date(appointment.date_hour).getTime() <= Date.now()
+    )
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            'A hora da marcação já chegou. O pagamento já não pode ser validado por esta ação; resolve o pedido diretamente com o cliente.',
+        },
+        { status: 409 },
+      );
     if (appointment.status !== 'pending')
       return NextResponse.json(
         {
@@ -242,22 +267,29 @@ async function POST__unobserved(
       clientRelation = client;
     }
 
-    const { data: confirmedAppointment, error: updateError } = await admin
+    let confirmationQuery = admin
       .from('appointments')
       .update({
         status: 'scheduled',
         ...(isPrepaymentReview
           ? {
               payment_status: 'confirmed',
-              payment_reviewed_at: new Date().toISOString(),
+              payment_reviewed_at: nowIso,
             }
           : {}),
       })
       .eq('id', appointmentId)
       .eq('barbershop_id', barbershopId)
-      .eq('status', 'pending')
-      .select('id,status,date_hour')
-      .maybeSingle();
+      .eq('status', 'pending');
+    if (isPrepaymentReview) {
+      confirmationQuery = confirmationQuery
+        .not('payment_reported_at', 'is', null)
+        .gt('date_hour', nowIso);
+    }
+    const { data: confirmedAppointment, error: updateError } =
+      await confirmationQuery
+        .select('id,status,date_hour')
+        .maybeSingle();
     if (updateError)
       return NextResponse.json(
         { success: false, error: 'Não foi possível confirmar a marcação.' },

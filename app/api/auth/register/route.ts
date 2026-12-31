@@ -2,6 +2,11 @@ import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { createAdminClient } from '@/lib/supabase/admin';
+import {
+  createAuthAccountCreationIntent,
+  revokeAuthAccountCreationIntent,
+  AUTH_ACCOUNT_CREATION_TOKEN_METADATA_KEY,
+} from '@/lib/auth/account-creation-intent';
 import { createClient } from '@supabase/supabase-js';
 import {
   getAuthCallbackUrl,
@@ -111,6 +116,23 @@ async function POST__unobserved(request: Request) {
       );
     }
 
+    const admin = createAdminClient();
+    let registrationIntentToken: string;
+    try {
+      registrationIntentToken = await createAuthAccountCreationIntent(
+        admin,
+        'owner',
+      );
+    } catch (intentError) {
+      console.error('[REGISTER_ACCOUNT_INTENT_CREATE_FAILED]', {
+        reason: intentError instanceof Error ? intentError.message : 'UNKNOWN',
+      });
+      return NextResponse.json(
+        { error: 'O registo está temporariamente indisponível. Tenta novamente mais tarde.' },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
+
     const supabase = createClient(supabaseUrl, supabaseAnonKey, {
       auth: {
         persistSession: false,
@@ -136,11 +158,19 @@ async function POST__unobserved(request: Request) {
           full_name: name,
           num_phone: phone,
           phone,
+          [AUTH_ACCOUNT_CREATION_TOKEN_METADATA_KEY]: registrationIntentToken,
         },
       },
     });
 
     if (error) {
+      try {
+        await revokeAuthAccountCreationIntent(admin, registrationIntentToken);
+      } catch (cleanupError) {
+        console.error('[REGISTER_ACCOUNT_INTENT_REVOKE_FAILED]', {
+          reason: cleanupError instanceof Error ? cleanupError.message : 'UNKNOWN',
+        });
+      }
       // Do not reveal whether an account already exists. Supabase Auth must
       // remain the authority for account state and enumeration protection.
       console.warn('[REGISTER_REJECTED]', {
@@ -158,6 +188,13 @@ async function POST__unobserved(request: Request) {
     }
 
     if (!data.user) {
+      try {
+        await revokeAuthAccountCreationIntent(admin, registrationIntentToken);
+      } catch (cleanupError) {
+        console.error('[REGISTER_ACCOUNT_INTENT_REVOKE_FAILED]', {
+          reason: cleanupError instanceof Error ? cleanupError.message : 'UNKNOWN',
+        });
+      }
       console.error(
         '[REGISTER_ERROR] Supabase did not return a user after signUp.',
       );
@@ -167,25 +204,33 @@ async function POST__unobserved(request: Request) {
       );
     }
 
-    // Supabase's Auth trigger deliberately creates every new profile as a
-    // customer to prevent role escalation through editable Auth metadata.
-    // This endpoint is the trusted professional-registration boundary: promote
-    // only a provably new identity, and never convert an existing customer.
+    // The auth.users BEFORE INSERT trigger consumes this route's single-use
+    // server grant and creates the profile directly as owner. Never pass through
+    // client and never convert an identity that already existed.
     const isNewAuthIdentity =
       Boolean(data.session) || (data.user.identities?.length ?? 0) > 0;
 
-    if (isNewAuthIdentity) {
-      const admin = createAdminClient();
-      const { data: professionalProfile, error: promotionError } = await admin
+    if (!isNewAuthIdentity) {
+      try {
+        await revokeAuthAccountCreationIntent(admin, registrationIntentToken);
+      } catch (cleanupError) {
+        console.error('[REGISTER_ACCOUNT_INTENT_REVOKE_FAILED]', {
+          reason: cleanupError instanceof Error ? cleanupError.message : 'UNKNOWN',
+        });
+      }
+    } else {
+      const { data: professionalProfile, error: profileError } = await admin
         .from('users')
-        .update({ role: 'owner' })
+        .select('id, role, barbershop_id')
         .eq('id', data.user.id)
-        .eq('role', 'client')
-        .is('barbershop_id', null)
-        .select('id')
         .maybeSingle();
 
-      if (promotionError || !professionalProfile) {
+      if (
+        profileError ||
+        !professionalProfile ||
+        professionalProfile.role !== 'owner' ||
+        professionalProfile.barbershop_id !== null
+      ) {
         const { error: rollbackError } = await admin.auth.admin.deleteUser(
           data.user.id,
         );
@@ -194,8 +239,8 @@ async function POST__unobserved(request: Request) {
             code: rollbackError.code ?? 'UNKNOWN',
           });
         }
-        console.error('[REGISTER_PROFESSIONAL_PROFILE_PROMOTION_FAILED]', {
-          code: promotionError?.code ?? 'PROFILE_NOT_FOUND',
+        console.error('[REGISTER_PROFESSIONAL_PROFILE_CREATION_FAILED]', {
+          code: profileError?.code ?? 'PROFILE_NOT_CREATED_AS_OWNER',
         });
         return NextResponse.json(
           {

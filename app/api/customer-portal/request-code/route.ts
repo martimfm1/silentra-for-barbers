@@ -7,6 +7,11 @@ import {
   normalizePortalEmail,
 } from '@/lib/customer-booking-portal';
 import { createAdminClient } from '@/lib/supabase/admin';
+import {
+  createAuthAccountCreationIntent,
+  revokeAuthAccountCreationIntent,
+  AUTH_ACCOUNT_CREATION_TOKEN_METADATA_KEY,
+} from '@/lib/auth/account-creation-intent';
 import { isResendEmailConfigured } from '@/lib/email/resend';
 import {
   CustomerPortalEmailError,
@@ -102,15 +107,38 @@ async function POST__unobserved(request: Request) {
     // Otherwise Supabase routes brand-new/unconfirmed users through the signup
     // confirmation template (a link) instead of the passwordless OTP template.
     const admin = createAdminClient();
+    let customerIntentToken: string;
+    try {
+      customerIntentToken = await createAuthAccountCreationIntent(admin, 'client');
+    } catch (intentError) {
+      console.error('[CUSTOMER_PORTAL_ACCOUNT_INTENT_CREATE_FAILED]', {
+        reason: intentError instanceof Error ? intentError.message : 'UNKNOWN',
+      });
+      return NextResponse.json(
+        { success: false, error: 'Não foi possível preparar a conta. Tenta novamente mais tarde.' },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
+
     const { data: createdIdentity, error: createUserError } =
       await admin.auth.admin.createUser({
         email,
         email_confirm: true,
-        user_metadata: { account_origin: 'customer_portal' },
+        user_metadata: {
+          account_origin: 'customer_portal',
+          [AUTH_ACCOUNT_CREATION_TOKEN_METADATA_KEY]: customerIntentToken,
+        },
       });
     let authUserId = createdIdentity.user?.id ?? null;
 
     if (createUserError) {
+      try {
+        await revokeAuthAccountCreationIntent(admin, customerIntentToken);
+      } catch (cleanupError) {
+        console.error('[CUSTOMER_PORTAL_ACCOUNT_INTENT_REVOKE_FAILED]', {
+          reason: cleanupError instanceof Error ? cleanupError.message : 'UNKNOWN',
+        });
+      }
       const { data: users, error: usersError } =
         await admin.auth.admin.listUsers({
           page: 1,

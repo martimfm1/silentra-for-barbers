@@ -20,13 +20,14 @@ async function collectSourceFiles(directory) {
   return nested.flat();
 }
 
-const [packageJson, layout, globalCss, motionTokens, starfield] =
+const [packageJson, layout, globalCss, motionTokens, starfield, spotlight] =
   await Promise.all([
     read('package.json').then(JSON.parse),
     read('app/layout.tsx'),
     read('app/globals.css'),
     read('lib/motion/tokens.ts'),
     read('components/ui/starfield.tsx'),
+    read('components/ui/spotlight-new.tsx'),
   ]);
 
 assert.ok(
@@ -110,6 +111,19 @@ assert.ok(
 assert.ok(
   starfield.includes('renderFrame(false)'),
   'The starfield must render a static frame when motion is reduced.',
+);
+assert.ok(spotlight.includes("import { useReducedMotion } from '@/hooks/use-reduced-motion';"));
+assert.ok(spotlight.includes('const reducedMotion = useReducedMotion();'));
+assert.ok(spotlight.includes('initial={reducedMotion ? false : { opacity: 0 }}'));
+assert.equal(
+  (spotlight.match(/animate=\{\s*reducedMotion\s*\?\s*\{ x: 0 \}/g) ?? []).length,
+  2,
+  'Both spotlight layers must render at a static x-position when motion is reduced.',
+);
+assert.equal(
+  (spotlight.match(/transition=\{\s*reducedMotion\s*\?\s*\{ duration: 0 \}/g) ?? []).length,
+  3,
+  'Spotlight entrance and ambient transitions must be disabled when motion is reduced.',
 );
 const reducedMotionHook = await read('hooks/use-reduced-motion.ts');
 assert.ok(reducedMotionHook.includes('useSyncExternalStore'));

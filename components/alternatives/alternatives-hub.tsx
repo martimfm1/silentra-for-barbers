@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowDown, ArrowRight, ArrowUpRight, CheckCircle2, Clock3, ShieldCheck, Sparkles } from 'lucide-react';
 import { SiteNavbar } from '@/components/site-navbar';
@@ -60,19 +61,31 @@ export function AlternativesHub() {
       <section className="border-y border-white/10 bg-white/[0.018]">
         <div className="mx-auto flex max-w-[88rem] flex-col gap-5 px-5 py-7 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-12">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/35">Relações reais, não logótipos inventados</p>
-            <p className="mt-2 text-sm text-white/65">Utilizado por barbearias que valorizam a própria marca.</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/35">Um caso real, sem logótipos inventados</p>
+            <p className="mt-2 max-w-md text-sm leading-6 text-white/65">A AGENDA DO VICTOR é a barbearia real que já utiliza a Silentra para gerir as suas marcações.</p>
           </div>
-          <div className="flex flex-wrap items-center gap-4 sm:gap-7">
-            <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.025] px-4 py-3">
-              <span className="grid size-9 place-items-center rounded-lg border border-white/15 text-xs font-bold tracking-tight text-white/80">GB</span>
-              <span>
-                <span className="block text-xs font-semibold tracking-[0.08em] text-white/80">GB BARBERSHOP</span>
-                <span className="mt-0.5 block text-[9px] uppercase tracking-[0.16em] text-white/35">Parceiro</span>
-              </span>
+          <Link
+            href="/agendadovictor"
+            aria-label="Ver a página de marcações da AGENDA DO VICTOR"
+            className="group flex w-full max-w-xl items-center gap-4 overflow-hidden rounded-xl border border-white/10 bg-white/[0.025] p-3 transition-colors hover:border-emerald-200/30 hover:bg-white/[0.045] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300 sm:gap-5"
+          >
+            <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-lg bg-white/5 sm:h-24 sm:w-36">
+              <Image
+                src="https://yzrdpwsfqsazxvwsjobf.supabase.co/storage/v1/object/public/banner/f9cf1bca-22ec-4782-87ca-c338d51fc30d/banner.webp"
+                alt="Fotografia da barbearia AGENDA DO VICTOR"
+                fill
+                sizes="(max-width: 640px) 112px, 144px"
+                unoptimized
+                className="object-cover transition-transform duration-500 group-hover:scale-105"
+              />
             </div>
-            <span className="text-xs text-white/30">Mais espaços a anunciar</span>
-          </div>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[9px] font-semibold uppercase tracking-[0.16em] text-emerald-200/75">Cliente Silentra</span>
+              <span className="mt-1 block text-sm font-semibold tracking-[0.04em] text-white/90 sm:text-base">AGENDA DO VICTOR</span>
+              <span className="mt-1 block text-xs text-white/40">São João da Madeira · Marcações online</span>
+            </span>
+            <ArrowUpRight size={17} aria-hidden="true" className="mr-1 shrink-0 text-white/35 transition-colors group-hover:text-emerald-200" />
+          </Link>
         </div>
       </section>
 

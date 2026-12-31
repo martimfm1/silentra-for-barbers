@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { isValidDate, isValidTime, UUID_PATTERN } from '@/lib/validation';
@@ -15,6 +16,7 @@ import BarbershopPublicPage from './public-barbershop-page';
 import ProBookingPage from './pro-booking-page';
 import type { PublicProfileRecord } from '@/lib/barbershops/public-profile';
 import type { BarbershopPublicDetails } from './services/public-barbershop.service';
+import { CustomerPortalNavigationGate } from '@/components/customer-portal/customer-portal-navigation-gate';
 
 type BarbershopSearchParams = {
   booking?: string;
@@ -162,6 +164,12 @@ async function PublicBusinessJsonLd({
         __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
       }}
     />
+  );
+}
+
+function wrapCustomerNavigation(content: ReactNode, embedMode: boolean) {
+  return embedMode ? content : (
+    <CustomerPortalNavigationGate>{content}</CustomerPortalNavigationGate>
   );
 }
 
@@ -468,7 +476,7 @@ export default async function BarbershopPage({
       profile.plan === 'enterprise'
         ? `/site/${encodeURIComponent(profile.slug)}`
         : getResolvedProfileUrl(profile);
-    return (
+    return wrapCustomerNavigation(
       <>
         <PublicBusinessJsonLd
           name={profile.name}
@@ -504,7 +512,8 @@ export default async function BarbershopPage({
           embedAppearance={embedAppearance}
           agendaHeroLayout={profile.plan === 'pro'}
         />
-      </>
+      </>,
+      embedMode,
     );
   }
 
@@ -517,7 +526,7 @@ export default async function BarbershopPage({
     profile.avatar_url ||
     absoluteUrl(DEFAULT_BARBERSHOP_BANNER);
 
-  return (
+  return wrapCustomerNavigation(
     <>
       <PublicBusinessJsonLd
         name={profile.name}
@@ -534,6 +543,7 @@ export default async function BarbershopPage({
         loyaltyEnabled={loyaltyEnabled}
         initialData={initialData}
       />
-    </>
+    </>,
+    embedMode,
   );
 }

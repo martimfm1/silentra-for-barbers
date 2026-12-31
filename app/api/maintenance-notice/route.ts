@@ -1,67 +1,42 @@
 import { NextResponse } from 'next/server';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { getPlatformMaintenanceState } from '@/lib/internal/platform-maintenance';
 import { withApiObservability } from '@/lib/observability/api';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 async function GET__unobserved() {
-  try {
-    const admin = createAdminClient();
-    const { data, error } = await admin
-      .from('platform_maintenance_notice')
-      .select(
-        'enabled,title,message,starts_at,ends_at,contact_url,auto_disable,updated_at',
-      )
-      .eq('singleton', true)
-      .maybeSingle();
-    if (error) throw error;
-
-    const now = Date.now();
-    const startsAt = data?.starts_at ? Date.parse(data.starts_at) : Number.NaN;
-    const endsAt = data?.ends_at ? Date.parse(data.ends_at) : Number.NaN;
-    const scheduled = Boolean(
-      data?.enabled && Number.isFinite(startsAt) && startsAt > now,
-    );
-    const autoExpired = Boolean(
-      data?.auto_disable && Number.isFinite(endsAt) && endsAt <= now,
-    );
-    const active = Boolean(
-      data?.enabled &&
-      Number.isFinite(startsAt) &&
-      startsAt <= now &&
-      !autoExpired,
-    );
-    const visible = Boolean(
-      data?.enabled &&
+  const state = await getPlatformMaintenanceState();
+  const notice = state.notice;
+  const startsAt = notice ? Date.parse(notice.starts_at) : Number.NaN;
+  const endsAt = notice ? Date.parse(notice.ends_at) : Number.NaN;
+  const visible = Boolean(
+    notice?.enabled &&
       Number.isFinite(startsAt) &&
       Number.isFinite(endsAt) &&
-      (scheduled || active),
-    );
+      (state.scheduled || state.active),
+  );
 
-    return NextResponse.json(
-      {
-        notice: visible
-          ? {
-              title: data?.title,
-              message: data?.message,
-              startsAt: data?.starts_at,
-              endsAt: data?.ends_at,
-              contactUrl: data?.contact_url,
-              autoDisable: data?.auto_disable,
-              scheduled,
-            }
-          : null,
+  return NextResponse.json(
+    {
+      notice: visible && notice
+        ? {
+            title: notice.title,
+            message: notice.message,
+            startsAt: notice.starts_at,
+            endsAt: notice.ends_at,
+            contactUrl: notice.contact_url,
+            autoDisable: notice.auto_disable,
+            scheduled: state.scheduled,
+          }
+        : null,
+    },
+    {
+      headers: {
+        'Cache-Control': 'public, s-maxage=10, stale-while-revalidate=30',
       },
-      { headers: { 'Cache-Control': 'no-store, max-age=0' } },
-    );
-  } catch (error) {
-    console.error('[MAINTENANCE_NOTICE_GET]', error);
-    return NextResponse.json(
-      { notice: null },
-      { status: 200, headers: { 'Cache-Control': 'no-store' } },
-    );
-  }
+    },
+  );
 }
 
 export const GET = withApiObservability(

@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowLeft, ChevronRight, Home } from 'lucide-react';
+import { ArrowLeft, ChevronRight } from 'lucide-react';
+import { PlatformHomeIcon } from '@/components/ui/platform-icons';
 import { DashboardNotificationBell } from '@/app/dashboard/_components/DashboardNotificationBell';
 import { useLanguage } from '@/context/LanguageContext';
 import { PwaInstallButton } from '@/components/pwa-install-button';
@@ -70,7 +71,7 @@ export function DashboardTopBar() {
                 className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-300 transition-colors hover:bg-[#292929] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                 aria-label={t('dashboard.backToOverview')}
               >
-                <Home className="size-4" aria-hidden="true" />
+                <PlatformHomeIcon className="size-4" />
               </Link>
               <ChevronRight
                 className="size-4 shrink-0 text-zinc-400"
