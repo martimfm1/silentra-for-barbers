@@ -804,7 +804,7 @@ assert.match(publicNavbar, /lg:hidden/);
 assert.match(publicNavbar, /\(min-width: 1024px\)/);
 assert.match(publicNavbar, /account\.roleLabel/);
 assert.match(publicNavbar, /onLogout/);
-assert.match(publicNavbar, /PwaInstallButton/);
+assert.match(publicNavbar, /href="\/instalar"/);
 assert.match(publicNavbar, /site-navigation-overlay/);
 assert.match(publicNavbar, /group\.items\.map\(\(item, index\)/);
 assert.match(sidebar, /href: '\/dashboard\/automations'/);

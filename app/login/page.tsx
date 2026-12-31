@@ -20,6 +20,7 @@ import {
   handlePasskeyLogin,
   handleRegister,
 } from './services/auth-handles';
+import { cn } from '@/lib/utils';
 import { sanitizeInviteRedirect } from '@/lib/auth/email-confirmation';
 import { isStrongPassword } from '@/lib/security/password-policy';
 
@@ -210,17 +211,20 @@ export default function LoginPage() {
                     : pt
                       ? 'Grátis para um barbeiro, sem cartão. '
                       : 'Free for one barber, no card needed. '}
-                  {pt ? 'Já tens conta?' : 'Already have an account?'}{' '}
-                  <button
-                    id="login-tab"
-                    type="button"
-                    onClick={() => switchTab('login')}
-                    className={
-                      '-my-3 inline-flex min-h-11 items-center ' + textLink
-                    }
-                  >
-                    {t('auth.signIn')}
-                  </button>
+                  <span className="inline-block whitespace-nowrap">
+                    {' '}
+                    {pt ? 'Já tens conta?' : 'Already have an account?'}{' '}
+                    <button
+                      id="login-tab"
+                      type="button"
+                      onClick={() => switchTab('login')}
+                      className={
+                        '-my-3 inline-flex min-h-11 items-center ' + textLink
+                      }
+                    >
+                      {t('auth.signIn')}
+                    </button>
+                  </span>
                 </>
               ) : (
                 <>
@@ -366,7 +370,7 @@ export default function LoginPage() {
                       }}
                       aria-invalid={termsError || undefined}
                       aria-describedby={termsError ? 'terms-error' : undefined}
-                      className="mt-0.5 size-6 !min-h-6 rounded-md border-[#6F6F6F]"
+                      className="mt-0.5 size-6 !min-h-6 rounded-[6px] border-[#6F6F6F]"
                     />
                     <div className="min-w-0">
                       <label htmlFor="terms" className="cursor-pointer">
@@ -374,7 +378,10 @@ export default function LoginPage() {
                       </label>
                       <TermsDrawer
                         trigger={
-                          <button type="button" className={textLink}>
+                          <button
+                            type="button"
+                            className={'!min-h-0 ' + textLink}
+                          >
                             {t('legal.termsLink')}
                           </button>
                         }
@@ -565,7 +572,10 @@ export default function LoginPage() {
         </div>
 
         <div
-          className={registering ? 'order-3 lg:order-2' : 'order-1 lg:order-2'}
+          className={cn(
+            'mx-auto w-full max-w-[28rem] lg:max-w-none lg:order-2',
+            registering ? 'order-3' : 'order-1',
+          )}
         >
           {registering ? (
             <NextStepsPanel invited={Boolean(inviteRedirect)} />

@@ -130,7 +130,6 @@ export async function handleLogin({
             : result.code === 'INVALID_CREDENTIALS'
               ? invalidCredentialsMessage || 'Credenciais inválidas.'
               : result.error || 'Não foi possível iniciar sessão.';
-      toast.error(errorText);
       setErrorMsg(errorText);
       return;
     }
@@ -161,7 +160,6 @@ export async function handleLogin({
       error instanceof Error
         ? error.message
         : 'Erro de ligação. Por favor, tenta novamente.';
-    toast.error(targetError);
     console.error('❌ Error during login:', error);
     setErrorMsg(targetError);
   } finally {
@@ -267,7 +265,6 @@ export async function handlePasskeyLogin({
             ? error.message
             : 'Não foi possível iniciar sessão com passkey.';
     console.error('[PASSKEY_LOGIN_ERROR]', authError.code ?? authError.name);
-    toast.error(message);
     setErrorMsg(message);
   } finally {
     setIsSubmitting(false);
@@ -303,7 +300,7 @@ export async function handleRegister({
   event.preventDefault();
 
   if (!acceptedTerms) {
-    toast.error(termsErrorMessage);
+    setErrorMsg(termsErrorMessage);
     return;
   }
 
@@ -378,7 +375,6 @@ export async function handleRegister({
       error instanceof Error
         ? error.message
         : 'Erro de ligação. Por favor, tenta novamente.';
-    toast.error(targetError);
     console.error('❌ Error during registration:', error);
     setErrorMsg(targetError);
   } finally {

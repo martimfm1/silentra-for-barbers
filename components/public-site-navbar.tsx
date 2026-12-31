@@ -1,6 +1,5 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -11,14 +10,6 @@ import { useLanguage } from '@/context/LanguageContext';
 import { lockBodyScroll } from '@/lib/ui/body-scroll-lock';
 import { cn } from '@/lib/utils';
 import { MenuIcon } from '@/components/MenuIcon';
-
-const PwaInstallButton = dynamic(
-  () =>
-    import('@/components/pwa-install-button').then(
-      (module) => module.PwaInstallButton,
-    ),
-  { ssr: false },
-);
 
 export type SiteNavbarLink = {
   label: string;
@@ -561,7 +552,7 @@ export function PublicSiteNavbar({
                             'flex items-center rounded-lg aria-[current=page]:text-[#174B37]',
                             secondary
                               ? 'min-h-12 text-base font-medium'
-                              : group.items.length > 4
+                              : account
                                 ? 'min-h-12 text-2xl font-semibold tracking-[-0.03em]'
                                 : 'min-h-[3.75rem] text-[clamp(1.75rem,9.2vw,2.25rem)] font-semibold leading-none tracking-[-0.05em]',
                             focusOnLight,
@@ -581,7 +572,21 @@ export function PublicSiteNavbar({
           <div className="shrink-0 p-2 pt-0">
             {account && onLogout ? (
               <div className="flex flex-wrap items-center gap-2">
-                <PwaInstallButton locale={locale === 'en' ? 'en' : 'pt'} />
+                {/* The guide has its own page: a dialog opened from here would
+                    sit underneath this modal menu. */}
+                {navLinks.some((item) => item.href === '/instalar') ? null : (
+                  <Link
+                    href="/instalar"
+                    onClick={() => setOpen(false)}
+                    className={cn(
+                      action,
+                      focusOnLight,
+                      'min-h-12 flex-1 bg-white text-base',
+                    )}
+                  >
+                    {pt ? 'Instalar aplicação' : 'Install the app'}
+                  </Link>
+                )}
                 <button
                   type="button"
                   onClick={handleLogout}
@@ -613,7 +618,7 @@ export function PublicSiteNavbar({
                   className={cn(
                     action,
                     focusOnLight,
-                    'min-h-12 flex-1 bg-[var(--color-primary)] px-3 text-base font-semibold text-[#101010] hover:bg-[var(--color-light)]',
+                    'min-h-12 flex-1 bg-[var(--color-primary)] px-2 text-base max-[359px]:text-sm font-semibold text-[#101010] hover:bg-[var(--color-light)]',
                   )}
                 >
                   {pt ? 'Criar barbearia grátis' : 'Create a free barbershop'}
