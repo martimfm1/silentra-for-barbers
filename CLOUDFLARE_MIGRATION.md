@@ -30,16 +30,18 @@ Supabase configuration, or Vercel deployment settings as part of this work.
   this existing Next.js application. Cloudflare's own framework guide currently
   recommends vinext for new projects and OpenNext for existing projects.
 
-The OpenNext Cloudflare feature matrix describes Node.js Proxy support as
-experimental since adapter 1.20.3. Adapter 1.21.2 (18 Dec 2026) includes
-additional fixes for Node.js Proxy bundling, including reduced bundle size for
-apps with many route handlers. Cloudflare's own framework page (last updated
-12 Oct 2026) still lists Node.js Middleware as unsupported. These sources are
-not aligned. Treat `proxy.ts` as a high-risk experimental compatibility gate:
-the only acceptable evidence is a successful OpenNext build and an actual
-Workers preview exercising Supabase session refresh, cookies, CSP, MFA and
-maintenance mode. Do not silently downgrade this security boundary to legacy
-Edge Middleware just to make a build pass.
+Next.js 16 renamed `middleware.ts` to `proxy.ts`, but the two entrypoints
+do not have the same runtime contract: `proxy.ts` always uses Node.js, while
+the legacy `middleware.ts` convention remains available when the Edge runtime
+is required. Cloudflare's OpenNext matrix supports Edge Middleware but does not
+yet support Node.js in Middleware/Proxy. For this migration, keep
+`middleware.ts` as an explicit compatibility bridge until Cloudflare supports
+the Node.js Proxy runtime. The file retains the existing Supabase session
+refresh, cookie, MFA, protected-route, maintenance and CSP behavior; only the
+entrypoint name and the UUID-to-base64 encoding use Edge-compatible Web APIs.
+This is a deprecated Next.js convention, so treat it as temporary and re-test
+it against each Next.js update. Do not remove or weaken any authentication,
+MFA, tenant-isolation or maintenance checks to make the Worker build pass.
 
 ## Safety constraints
 
@@ -173,7 +175,7 @@ cost profile.
 2. Provision and verify the dedicated staging R2 cache bucket before remote staging; keep it separate from production.
 3. Build the application with the existing production build command.
 3. Build the OpenNext Worker and run it locally with Wrangler.
-4. Extend the successful basic Proxy smoke test to Supabase session refresh,
+4. Exercise the Edge middleware in the Workers runtime with Supabase session refresh,
    cookies, redirects, MFA, dashboard/API authorization, and maintenance mode.
 5. Validate the shared Images-binding normalizer in the actual Workers preview,
    including metadata removal, no-upscale sizing, orientation, alpha and error
@@ -199,7 +201,7 @@ cost profile.
 - [x] Run OpenNext build and local Workers preview.
 - [x] Smoke-test `/api/health` and the root document's nonce-based CSP in the
   actual Workers preview.
-- [ ] Validate authenticated Proxy behavior (Supabase refresh, MFA, protected
+- [ ] Validate authenticated Edge middleware behavior (Supabase refresh, MFA, protected
   APIs, and maintenance mode) in the Worker runtime.
 - [x] Add a shared server-side image normalizer using the Cloudflare Images
   binding on Workers and a dynamic Sharp fallback on Vercel/Node.

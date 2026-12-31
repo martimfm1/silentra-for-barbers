@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 
 const read = (path) => readFile(new URL(`../../${path}`, import.meta.url), 'utf8');
 
-const [wranglerSource, gitignore, devVarsExample, openNextConfig, migrationDoc, packageSource, proxySource, workerSource, cronRoutingSource, sitemapSource, instrumentationSource] =
+const [wranglerSource, gitignore, devVarsExample, openNextConfig, migrationDoc, packageSource, middlewareSource, workerSource, cronRoutingSource, sitemapSource, instrumentationSource] =
   await Promise.all([
     read('wrangler.jsonc'),
     read('.gitignore'),
@@ -11,7 +11,7 @@ const [wranglerSource, gitignore, devVarsExample, openNextConfig, migrationDoc, 
     read('open-next.config.ts'),
     read('CLOUDFLARE_MIGRATION.md'),
     read('package.json'),
-    read('proxy.ts'),
+    read('middleware.ts'),
     read('worker.ts'),
     read('lib/cloudflare/cron-routing.ts'),
     read('app/sitemap.ts'),
@@ -37,7 +37,8 @@ assert.equal(
   undefined,
   'Do not add an unattended Cloudflare deploy command during the migration experiment',
 );
-assert.match(proxySource, /export async function proxy\(/);
+assert.match(middlewareSource, /export async function middleware\(/);
+assert.doesNotMatch(middlewareSource, /\bBuffer\b|from\s+['\"]node:/, 'The Cloudflare middleware must stay on Edge-compatible Web APIs.');
 
 let wrangler;
 try {

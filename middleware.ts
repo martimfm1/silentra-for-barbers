@@ -150,7 +150,7 @@ function buildContentSecurityPolicy(nonce: string, pathname: string) {
   return directives.join('; ');
 }
 
-export async function proxy(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Next.js trailing-slash redirects are disabled so PostHog can preserve its
@@ -213,9 +213,7 @@ export async function proxy(request: NextRequest) {
     const maintenanceUrl = request.nextUrl.clone();
     maintenanceUrl.pathname = '/';
     maintenanceUrl.search = '';
-    const maintenanceNonce = Buffer.from(crypto.randomUUID()).toString(
-      'base64',
-    );
+    const maintenanceNonce = btoa(crypto.randomUUID());
     const maintenanceCsp = buildContentSecurityPolicy(maintenanceNonce, '/');
     const maintenanceRequestHeaders = new Headers(request.headers);
     maintenanceRequestHeaders.set('x-nonce', maintenanceNonce);
@@ -230,7 +228,7 @@ export async function proxy(request: NextRequest) {
     return maintenanceResponse;
   }
 
-  const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
+  const nonce = btoa(crypto.randomUUID());
   const contentSecurityPolicy = buildContentSecurityPolicy(nonce, pathname);
   const securityRequestHeaders = new Headers();
   securityRequestHeaders.set('x-nonce', nonce);
