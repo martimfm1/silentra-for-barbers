@@ -503,3 +503,11 @@ A análise read-only adicional elevou a preocupação sobre os grants live:
 5. **F-002:** continua pendente confirmação do schema PostgREST efetivo via Management API/Dashboard; current_setting SQL devolveu NULL. Não alterar pg_net ACLs/extensão.
 6. **Restantes findings:** manter F-003 e F-014 abertos; F-009 rotação de secret bloqueada, apesar do upload de source maps do build; F-010 ruleset sem alterações; F-013 sem DDL. Auditoria/release não certificadas.
 7. Nenhum merge, deploy manual, escrita SQL, migration, DDL, ACL/policy/grant, secret ou ruleset foi alterado nesta execução.
+
+
+## Plano de fecho dos PRs — 2026-12-31
+
+1. **F-007:** PR #799 tem Essential CI, CodeQL, Dependency Review e Analyze Actions/JS-TS todos SUCCESS; Supabase Preview skipped. Manter draft até decisão de integração; o comportamento de exceção inesperada do control plane não foi reproduzido em produção. Não fazer merge sem autorização.
+2. **F-008:** PR #800 tem CI essencial e análise estática verdes. A E2E descartável passou migrations e pgTAP; falta build, arranque da app e jornadas autenticadas, incluindo o cenário PROFILE_LOOKUP_AMBIGUOUS. Inspecionar logs e cleanup antes de fechar.
+3. **Produção:** main 1485d4a... READY; homepage, login e health geral/DB 200. Monitorizar erros, sem alterar config.
+4. **Auditoria:** F-002, F-003 e F-014 continuam abertos. F-005 sem alteração de índices. F-009/010/013 continuam bloqueados pelos limites documentados.
