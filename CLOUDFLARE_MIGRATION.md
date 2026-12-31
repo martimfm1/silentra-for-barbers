@@ -68,13 +68,16 @@ This file is configuration only. It does not create the Worker, attach the domai
 
 ### Production environment readiness
 
-The Cloudflare Build configuration now contains the non-secret build-time values:
-- `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY` (public legacy anon key, subject to Supabase RLS)
-- `NEXT_PUBLIC_SITE_URL=https://barbers.silentra.me`
-- `NEXT_PUBLIC_APP_URL=https://barbers.silentra.me`
+The Cloudflare Builds environment now contains these non-secret build-time values:
+- `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (public legacy anon key, subject to Supabase RLS)
+- `NEXT_PUBLIC_SITE_URL=https://barbers.silentra.me` and `NEXT_PUBLIC_APP_URL=https://barbers.silentra.me`
+- `NEXT_PUBLIC_CARTO_API_KEY`, `NEXT_PUBLIC_HCAPTCHA_SITE_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`, `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_SENTRY_DSN`
+- `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` and `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (added from the existing public production values on 31 December 2026)
+- `VAPID_SUBJECT=mailto:support@silentra.me`
 
-The production Wrangler config also carries the public Supabase URL/key and canonical URLs. The Supabase project remains `yzrdpwsfqsazxvwsjobf` in `eu-west-1`.
+The Builds environment also contains encrypted build-time entries for `CRON_SECRET`, `HCAPTCHA_SECRET_KEY`, `MAPBOX_ACCESS_TOKEN`, `RATE_LIMIT_SECRET`, `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`, `SILENTRA_PLATFORM_ADMIN_EMAIL`, `SILENTRA_PLATFORM_ADMIN_USER_ID`, and `SUPABASE_SERVICE_ROLE_KEY`. These are available to the build/deploy commands only; they do **not** become runtime Worker secrets automatically.
+
+The production Wrangler config now declares the public runtime/build values above, including the public VAPID key, and sets `keep_vars=true` to preserve Dashboard-only variables until they are explicitly reconciled. This is a migration safety net, not a substitute for moving secrets out of plaintext bindings. Wrangler's configuration is normally the source of truth; `keep_vars` prevents Dashboard-only variables from being discarded on a future deploy. The Supabase project remains `yzrdpwsfqsazxvwsjobf` in `eu-west-1`.
 
 Do not deploy the production Worker until the following are provisioned as encrypted Worker secrets / production build secrets. The repository's `scripts/qa/env-check.mjs` requires the first group:
 
@@ -104,7 +107,13 @@ The current plaintext bindings include sensitive runtime values that must be mov
 
 The audit also found values which must not count as configured production credentials: `CRON_SECRET` contains a weak placeholder; `STRIPE_WEBHOOK_SECRET` contains a placeholder; the Evolution API URL points to localhost and its token is a placeholder; and `TWILIO_MESSAGING_SERVICE_SID` is empty. Remove or replace these with authoritative values only when the corresponding integration is intentionally enabled.
 
-The following production values are still missing or invalid on the remote Worker: `LOYALTY_REDEMPTION_SECRET`, a valid `STRIPE_WEBHOOK_SECRET`, `SUBSCRIPTION_EXPIRY_CRON_SECRET`, `BOOKING_OUTBOX_CRON_SECRET`, `VAPID_PRIVATE_KEY`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, and `VAPID_SUBJECT`. `CRON_SECRET` must be restored from the existing subscription-expiry Vault value; `SUBSCRIPTION_EXPIRY_CRON_SECRET` uses that same value; `BOOKING_OUTBOX_CRON_SECRET` uses the existing booking-outbox Vault value. Never generate replacements for active signing, webhook, loyalty, subscription, or push credentials during migration.
+The following production values still need to be provisioned as encrypted **runtime Worker secrets**: `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_SECRET_KEY`, a valid live `STRIPE_WEBHOOK_SECRET`, `RATE_LIMIT_SECRET`, `LOYALTY_REDEMPTION_SECRET`, `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`, `HCAPTCHA_SECRET_KEY`, `MAPBOX_ACCESS_TOKEN`, `CRON_SECRET`, `SUBSCRIPTION_EXPIRY_CRON_SECRET`, `BOOKING_OUTBOX_CRON_SECRET`, and `VAPID_PRIVATE_KEY`. The current runtime Worker has zero encrypted secrets, even though several of these names exist as encrypted **Builds** variables.
+
+The Vercel production environment inventory confirms existing encrypted sources for `STRIPE_SECRET_KEY`, live `STRIPE_WEBHOOK_SECRET`, `CRON_SECRET`, `BOOKING_OUTBOX_CRON_SECRET`, `VAPID_PRIVATE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `RATE_LIMIT_SECRET`, `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`, `HCAPTCHA_SECRET_KEY`, `MAPBOX_ACCESS_TOKEN`, and the platform-admin identity. Those values must be copied through the user's secure provider/dashboard workflow; the Vercel integration does not expose their plaintext. `SUBSCRIPTION_EXPIRY_CRON_SECRET` is not a separate Vercel environment variable: it must use the existing subscription-expiry Vault value already mapped to `CRON_SECRET`. `BOOKING_OUTBOX_CRON_SECRET` uses the existing booking-outbox Vault value.
+
+`LOYALTY_REDEMPTION_SECRET` was not found in the Vercel project environment inventory or the Cloudflare Builds environment. Recover its currently active production value from its authoritative source before migration; do not generate or rotate it during this migration. `NEXT_PUBLIC_VAPID_PUBLIC_KEY` and `VAPID_SUBJECT` are already present in Cloudflare Builds and the public key is now in the production Wrangler config. Never generate replacements for active signing, webhook, loyalty, subscription, or push credentials during migration.
+
+`SENTRY_AUTH_TOKEN` exists in Vercel as a build credential but is not yet in Cloudflare Builds. Add it as an encrypted Cloudflare Builds variable only if source-map upload is required; it is not a runtime Worker secret.
 
 The remote Worker settings currently differ from the production Wrangler config: observability is disabled on the dashboard placeholder, the `workers.dev` subdomain is enabled, and there are no custom Worker domains. The production config declares observability enabled, `workers_dev=false`, and the planned `barbers.silentra.me` custom domain; these settings take effect only when a real production version is deployed.
 
