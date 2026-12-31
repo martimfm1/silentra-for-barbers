@@ -14,6 +14,7 @@ import 'leaflet/dist/leaflet.css';
 import type { MapInnerProps } from '@/types/marketplace/components';
 import type { MarketplaceShop } from '@/types/marketplace/shops';
 import { Navigation, Star } from 'lucide-react';
+import { PLATFORM_MAP_PIN_SVG } from '@/components/ui/platform-icons';
 
 const shopIcon = L.divIcon({
   className: 'custom-map-pin',
@@ -21,7 +22,7 @@ const shopIcon = L.divIcon({
     <div class="relative flex size-10 items-center justify-center" aria-hidden="true">
       <div class="absolute -inset-1.5 rounded-full bg-emerald-300/20 blur-md"></div>
       <div class="relative flex size-10 items-center justify-center rounded-full border-2 border-emerald-200/80 bg-zinc-950 text-emerald-100 shadow-[0_8px_30px_rgba(0,0,0,0.45)]">
-        <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+        ${PLATFORM_MAP_PIN_SVG}
       </div>
     </div>
   `,
