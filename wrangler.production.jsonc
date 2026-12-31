@@ -35,6 +35,8 @@
     "SILENTRA_DISABLE_VERCEL_TELEMETRY": "true",
     "SILENTRA_DISABLE_POSTHOG_LOG_EXPORT": "true",
     "NEXT_PUBLIC_SITE_URL": "https://barbers.silentra.me",
-    "NEXT_PUBLIC_APP_URL": "https://barbers.silentra.me"
+    "NEXT_PUBLIC_APP_URL": "https://barbers.silentra.me",
+    "NEXT_PUBLIC_SUPABASE_URL": "https://yzrdpwsfqsazxvwsjobf.supabase.co",
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl6cmRwd3NmcXNhenh2d3Nqb2JmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAxNDY3NjEsImV4cCI6MjA5NTcyMjc2MX0.1ienmg9Z1jmHSUjBTY50Apn1r56HzPpIlPW8ZcQKXB8"
   }
 }
