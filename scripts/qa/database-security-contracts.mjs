@@ -559,7 +559,11 @@ assert.ok(
   ) &&
     barbershopSettingsService.includes('.select(') &&
     barbershopDashboardView.includes('with (security_barrier = true)') &&
+    barbershopDashboardView.includes('actor.id = (select auth.uid())') &&
     barbershopDashboardView.includes('actor.barbershop_id = b.id') &&
+    barbershopDashboardView.includes(
+      'revoke all on table public.barbershop_dashboard_settings from public, anon, authenticated;',
+    ) &&
     barbershopDashboardView.includes(
       '(select private.current_session_meets_mfa_assurance())',
     ) &&
