@@ -33,7 +33,12 @@ assert.match(posthog, /maskAllInputs: true/);
 assert.match(posthog, /maskTextSelector: '\*'/);
 assert.match(posthog, /maskTextSelector:/);
 assert.match(posthog, /blockSelector:/);
-assert.match(posthog, /autocapture: false/);
+assert.match(posthog, /dom_event_allowlist: \['click'\]/);
+assert.match(posthog, /event\.properties\.token = token/);
+assert.match(
+  read('app/login/services/auth-handles.ts'),
+  /captureProductEvent\('signup_completed'/,
+);
 assert.match(posthog, /capture_exceptions: true/);
 assert.match(posthog, /tracing_headers: \[window\.location\.hostname\]/);
 assert.match(posthogServer, /parseCookieConsent/);
@@ -73,7 +78,7 @@ const queryProvider = read('components/providers/query-provider.tsx');
 assert.match(queryProvider, /staleTime: 30_000/);
 assert.match(queryProvider, /gcTime: 5 \* 60_000/);
 assert.match(queryProvider, /refetchOnReconnect: true/);
-assert.match(nextConfig, /worker-src 'self' blob: data:/);
+assert.match(read('middleware.ts'), /worker-src 'self' blob: data:/);
 assert.match(clientInstrumentation, /isSentryEnabled\(\)/);
 assert.match(clientInstrumentation, /hasAnalyticsConsent\(\)/);
 assert.match(sentry, /NEXT_PUBLIC_SENTRY_ENABLE_IN_DEV/);
@@ -82,7 +87,7 @@ assert.match(sentry, /dataCollection: \{/);
 assert.match(sentry, /userInfo: false/);
 assert.match(sentry, /httpBodies: \[\]/);
 assert.match(sentry, /beforeSend\(event\)/);
-assert.match(sentry, /beforeSendSpan\(span\)/);
+assert.match(sentry, /beforeSendSpan: Sentry\.withStaticSpan\(\(span\)/);
 assert.match(sentry, /replaysSessionSampleRate: 0\.1/);
 assert.match(sentry, /maskAllText: true/);
 assert.match(sentry, /maskAllInputs: true/);

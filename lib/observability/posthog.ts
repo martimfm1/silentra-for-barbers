@@ -92,9 +92,13 @@ export function initializePostHog() {
     tracing_headers: [window.location.hostname],
     disable_capture_url_hashes: true,
     before_send(event) {
+      // PostHog routes events by the public project token stored in properties.
+      // The key filter matches "token", so restore it or the event is not sent.
+      const { token } = event.properties;
       event.properties = sanitizeAnalyticsValue(
         event.properties,
       ) as typeof event.properties;
+      if (token) event.properties.token = token;
 
       for (const property of URL_PROPERTIES) {
         const safeUrl = sanitizeUrl(event.properties[property]);

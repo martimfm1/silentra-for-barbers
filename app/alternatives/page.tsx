@@ -3,11 +3,13 @@ import { AlternativesHub } from '@/components/alternatives/alternatives-hub';
 
 export const metadata: Metadata = {
   title: 'Comparar software para barbearias | Silentra',
-  description: 'Compara plataformas de agenda, marketplaces e processos manuais para barbearias. Preços, funcionalidades e condições explicados sem rodeios.',
+  description:
+    'Booksy, Fresha, Treatwell, BUK e outras opções comparadas com a Silentra pelos mesmos critérios: preço por tamanho de equipa, comissões, lembretes e gestão.',
   alternates: { canonical: 'https://barbers.silentra.me/alternatives' },
   openGraph: {
-    title: 'Alternativas para barbearias | Silentra',
-    description: 'Uma comparação clara de ferramentas para gerir marcações, clientes e a operação da tua barbearia.',
+    title: 'Comparar software para barbearias | Silentra',
+    description:
+      'Dez opções para gerir marcações, comparadas com fontes oficiais e pelos mesmos critérios.',
     url: 'https://barbers.silentra.me/alternatives',
     siteName: 'Silentra for Barbers',
     locale: 'pt_PT',

@@ -100,6 +100,17 @@ jobs:
           pnpm qa:client-reference-photos
           pnpm qa:e2e-safety
 
+      # Legal texts, consent and the code that depends on them must stay in step.
+      - name: Legal and consent contracts
+        run: |
+          pnpm qa:legal
+          pnpm qa:cookies
+          pnpm qa:copy
+          pnpm qa:hcaptcha
+
+      - name: Observability contracts
+        run: pnpm qa:observability
+
       - name: Core product, billing campaign and Admin regression checks
         run: |
           pnpm qa:plans

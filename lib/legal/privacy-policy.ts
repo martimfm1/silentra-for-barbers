@@ -9,7 +9,7 @@ export type PrivacyDocument = {
   sections: PrivacySection[];
 };
 
-export const PRIVACY_LAST_UPDATED = '30 de dezembro de 2026';
+export const PRIVACY_LAST_UPDATED = '31 de dezembro de 2026';
 
 export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
   pt: {
@@ -34,6 +34,8 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
           'Reservas e clientes: nome, número de telefone, email quando fornecido, serviço ou conjunto de serviços, quantidades, profissional, data, hora, estado da marcação e notas introduzidas para organizar o atendimento. O número de telefone pode ser utilizado para localizar um registo de cliente já existente na barbearia e preencher dados previamente guardados, quando aplicável.',
           'Lista de espera: contacto, serviço pretendido, profissional opcional, data pretendida e registo da escolha que permite à barbearia contactar-te sobre uma vaga. Um pedido de lista de espera não é uma reserva, não bloqueia um horário e não garante disponibilidade.',
           'Dados adicionais opcionais: data de nascimento, localização do dispositivo quando autorizada, fotografias ou outros elementos que a barbearia escolha guardar no perfil do cliente. Não introduzas dados de saúde, documentos de identificação ou outras categorias especiais de dados em notas livres, salvo quando exista uma necessidade legítima, uma base legal adequada e a funcionalidade seja apropriada.',
+          'Fotografias de referência, avaliações e fidelização: fotografias de cortes que envies como inspiração ou que a barbearia guarde no teu perfil, a avaliação e o comentário que decidas publicar e o saldo e movimentos do cartão de fidelização, quando a barbearia usa essas funcionalidades.',
+          'Suporte e contactos comerciais: mensagens trocadas com o suporte e dados que envies ao pedir informações ou uma proposta. Quando autorizas marketing, também a origem da visita, incluindo campanha, site de proveniência e página de entrada, que pode ser associada a um identificador do navegador.',
           'Notificações e calendário: se ativares notificações, podem ser tratados o endpoint de subscrição, chaves técnicas e plataforma do dispositivo. Se ativares a sincronização iCalendar, é criado um endereço privado com um token revogável que permite consultar, em modo de leitura, as marcações abrangidas pelo feed.',
           'Faturação: plano, período, estado da subscrição, identificadores de pedido, histórico de pagamentos, dados de faturação fornecidos no checkout e comprovativos. O pagamento manual não exige que a plataforma guarde os dados completos de um cartão bancário. Quando uma subscrição existente ou um fluxo expressamente ativado utiliza Stripe, o processador trata os dados de pagamento necessários.',
           'Dados técnicos e de segurança: endereço IP e informação técnica disponível no pedido, navegador, dispositivo, identificadores de sessão, data e hora, rota, resultado do pedido, registos de auditoria e sinais necessários para detetar abuso, diagnosticar falhas e proteger contas e infraestrutura.',
@@ -47,7 +49,7 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
           'Cumprir obrigações contabilísticas, fiscais, legais ou ordens válidas de autoridades: cumprimento de uma obrigação jurídica, nos termos do artigo 6.º, n.º 1, alínea c), do RGPD.',
           'Proteger contas e infraestrutura, prevenir fraude, limitar pedidos abusivos, manter registos de segurança, investigar falhas e defender direitos: interesses legítimos do operador do serviço ou de terceiros, após ponderação dos direitos e liberdades dos titulares, nos termos do artigo 6.º, n.º 1, alínea f), do RGPD.',
           'Estatísticas de utilização, análise de produto, gravações de sessão, diagnóstico de erros e ferramentas de medição opcionais: consentimento para a categoria de estatísticas, quando solicitado no painel de cookies. Podes recusar ou retirar essa escolha sem perder as funções essenciais.',
-          'Pixel de marketing e etiquetas de marketing: consentimento para a categoria de marketing, quando solicitado no painel de cookies. A autorização de marketing não é condição para criar uma conta ou efetuar uma reserva.',
+          'Pixel de marketing, etiquetas de marketing, widget Trustpilot e registo da origem da visita: consentimento para a categoria de marketing, quando solicitado no painel de cookies. A autorização de marketing não é condição para criar uma conta ou efetuar uma reserva.',
           'Lista de espera: a escolha específica apresentada no formulário permite à barbearia selecionada contactar-te apenas sobre uma vaga compatível com o pedido. Não equivale a consentimento para newsletters, campanhas ou marketing.',
         ],
       },
@@ -85,6 +87,8 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
           'Para alojar e operar a plataforma, podem ser utilizados Vercel (alojamento, infraestrutura e, quando autorizado, analytics e métricas de desempenho) e Supabase (base de dados, autenticação e armazenamento). AWS S3 pode ser utilizado para armazenamento de ficheiros quando essa configuração esteja ativa.',
           'Resend é utilizado para o envio de email transacional e operacional. Mapbox pode ser utilizado para pesquisa ou geocodificação de moradas e CARTO para apresentação de mapas do diretório. A disponibilidade concreta destas funções depende da página e da configuração utilizada.',
           'Stripe pode tratar pagamentos de subscrições existentes ou fluxos de pagamento expressamente ativados. O modo de faturação manual é o modo predefinido da plataforma; nesse fluxo, os dados do pedido e de faturação são tratados para validação do pagamento e gestão da subscrição.',
+          'hCaptcha é utilizado nos formulários de acesso, registo e recuperação de conta e em algumas confirmações sensíveis, para impedir abuso automatizado, com base no interesse legítimo de proteger as contas e a plataforma. Pode tratar o endereço IP, dados técnicos do dispositivo e a interação com o desafio.',
+          'Trustpilot pode receber o endereço IP e dados técnicos do navegador quando o widget de avaliações é carregado, o que só acontece com autorização de marketing, ou quando abres a ligação para avaliar a Silentra.',
           'PostHog e Sentry podem receber dados de utilização, diagnóstico e desempenho apenas nos termos da categoria de consentimento de estatísticas. Google Tag Manager e Whop podem intervir quando a categoria de marketing e as restantes condições de consentimento aplicáveis estejam autorizadas.',
           'Os fornecedores recebem apenas os dados necessários à função que prestam, de acordo com as configurações e os contratos aplicáveis. Alguns fornecedores podem atuar como responsáveis autónomos para operações próprias, como prevenção de fraude ou cumprimento de obrigações legais.',
           'Os dados de reservas e de clientes são disponibilizados à barbearia a que dizem respeito e aos utilizadores dessa barbearia com permissões adequadas. Não vendemos dados pessoais.',
@@ -152,7 +156,7 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
     ],
   },
   en: {
-    lastUpdated: 'December 30, 2026',
+    lastUpdated: 'December 31, 2026',
     intro:
       'This Privacy Policy describes the processing of personal data associated with Silentra for Barbers: the barbershop management platform, public pages, directory, bookings, communications, billing, and analytics tools. It also explains when a barbershop, rather than the platform, determines how its customers’ data is used.',
     sections: [
@@ -173,6 +177,8 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
           'Bookings and customers: name, phone number, email when provided, service or set of services, quantities, professional, date, time, booking status, and notes entered to organise the appointment. A phone number may be used to find an existing customer record at the relevant barbershop and pre-fill previously stored details where applicable.',
           'Waitlist: contact details, requested service, optional professional, preferred date, and a record of the choice allowing the barbershop to contact you about an opening. A waitlist request is not a booking, does not hold a time, and does not guarantee availability.',
           'Optional additional data: date of birth, device location when authorized, photos, or other information the barbershop chooses to store in a customer profile. Do not enter health data, identity documents, or other special-category data in free-text notes unless there is a legitimate need, an appropriate lawful basis, and a suitable feature.',
+          'Reference photos, reviews, and loyalty: haircut photos you send as inspiration or the barbershop stores in your profile, the rating and comment you choose to publish, and your loyalty-card balance and activity, where the barbershop uses those features.',
+          'Support and sales enquiries: messages exchanged with support and details you send when requesting information or a proposal. When you authorize marketing, also where your visit came from, including campaign, referring site, and landing page, which may be linked to a browser identifier.',
           'Notifications and calendar: if you enable notifications, the subscription endpoint, technical keys, and device platform may be processed. If you enable iCalendar synchronization, a private address with a revocable token is created to provide read-only access to the bookings covered by the feed.',
           'Billing: plan, billing interval, subscription status, request identifiers, payment history, billing details supplied during checkout, and receipts. Manual payment does not require the platform to store full bank-card details. Where an existing subscription or an expressly enabled payment flow uses Stripe, the processor handles the necessary payment data.',
           'Technical and security data: IP address and technical information available in the request, browser, device, session identifiers, date and time, route, request outcome, audit records, and signals needed to detect abuse, diagnose failures, and protect accounts and infrastructure.',
@@ -186,7 +192,7 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
           'Complying with accounting, tax, legal obligations, or valid authority requests: compliance with a legal obligation under Article 6(1)(c) GDPR.',
           'Protecting accounts and infrastructure, preventing fraud, limiting abusive requests, maintaining security logs, investigating failures, and defending rights: legitimate interests of the service operator or third parties, after balancing data-subject rights and freedoms, under Article 6(1)(f) GDPR.',
           'Usage statistics, product analytics, session recordings, error diagnostics, and optional measurement tools: consent to the analytics category when requested in the cookie panel. You may refuse or withdraw this choice without losing essential features.',
-          'Marketing pixels and marketing tags: consent to the marketing category when requested in the cookie panel. Marketing permission is not a condition for creating an account or making a booking.',
+          'Marketing pixels, marketing tags, the Trustpilot widget, and the visit-origin record: consent to the marketing category when requested in the cookie panel. Marketing permission is not a condition for creating an account or making a booking.',
           'Waitlist: the specific choice shown in the form allows the selected barbershop to contact you only about an opening matching the request. It is not consent to newsletters, campaigns, or marketing.',
         ],
       },
@@ -224,6 +230,8 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
           'To host and operate the platform, Vercel may be used for hosting, infrastructure and, when authorized, analytics and performance measurements; Supabase for database, authentication, and storage; and AWS S3 for file storage when that configuration is enabled.',
           'Resend is used to send transactional and operational email. Mapbox may be used for address search or geocoding and CARTO for displaying directory maps. The actual availability of these features depends on the page and configuration used.',
           'Stripe may process existing subscription payments or expressly enabled payment flows. Manual billing is the platform’s default mode; in that flow, request and billing data is processed to verify payment and manage the subscription.',
+          'hCaptcha is used on the sign-in, registration, and account-recovery forms and in some sensitive confirmations to prevent automated abuse, based on the legitimate interest of protecting accounts and the platform. It may process the IP address, technical device data, and interaction with the challenge.',
+          'Trustpilot may receive the IP address and technical browser data when the review widget loads, which happens only with marketing authorization, or when you open the link to review Silentra.',
           'PostHog and Sentry may receive usage, diagnostics, and performance data only under the analytics-consent category. Google Tag Manager and Whop may be involved when the marketing category and other applicable consent conditions are authorized.',
           'Providers receive only the data needed for their function, according to active configurations and applicable agreements. Some providers may act as independent controllers for their own operations, such as fraud prevention or legal compliance.',
           'Booking and customer data is made available to the relevant barbershop and its users with appropriate permissions. We do not sell personal data.',

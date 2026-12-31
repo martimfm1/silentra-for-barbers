@@ -56,7 +56,7 @@ const ease = [0.22, 1, 0.36, 1] as const;
 const focus =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]';
 const action =
-  'inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-semibold';
+  'inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-xl px-4 text-sm font-semibold';
 const cta =
   action +
   ' bg-emerald-400 text-zinc-950 hover:bg-emerald-300 ' +
@@ -83,6 +83,8 @@ export function PublicSiteNavbar({
   const pt = locale === 'pt';
   const authenticated = Boolean(account);
   const navLinks = links ?? publicLinks;
+  // The desktop bar already shows professional access next to the main action.
+  const desktopLinks = navLinks.filter((item) => item.href !== '/login');
   const active = (href: string) =>
     href === '/'
       ? pathname === '/'
@@ -131,7 +133,7 @@ export function PublicSiteNavbar({
   }, [pathname]);
 
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1280px)');
+    const mq = window.matchMedia('(min-width: 1360px)');
     const update = () => {
       if (mq.matches) setOpen(false);
     };
@@ -273,7 +275,7 @@ export function PublicSiteNavbar({
         if (close) setOpen(false);
       }}
       className={cn(
-        'inline-flex min-h-11 items-center gap-2 rounded-xl text-zinc-100',
+        'inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl text-zinc-100',
         focus,
       )}
     >
@@ -304,19 +306,19 @@ export function PublicSiteNavbar({
             : 'border-transparent bg-transparent',
         )}
       >
-        <div className="mx-auto flex min-h-[76px] max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-6 xl:px-10">
+        <div className="mx-auto flex min-h-[76px] max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-6 2xl:px-10">
           {logo()}
           <nav
             aria-label={pt ? 'Navegação principal' : 'Main navigation'}
-            className="hidden min-w-0 items-center gap-1 xl:flex"
+            className="hidden min-w-0 items-center gap-1 min-[1360px]:flex"
           >
-            {navLinks.map((item) => (
+            {desktopLinks.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={active(item.href) ? 'page' : undefined}
                 className={cn(
-                  'relative inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium hover:bg-[#202020] hover:text-white',
+                  'relative inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-xl px-2 text-sm font-medium hover:bg-[#202020] hover:text-white 2xl:px-3',
                   focus,
                   active(item.href)
                     ? 'text-emerald-300'
@@ -328,7 +330,7 @@ export function PublicSiteNavbar({
             ))}
           </nav>
 
-          <div className="hidden items-center gap-2 xl:flex">
+          <div className="hidden shrink-0 items-center gap-2 min-[1360px]:flex">
             {language}
             {account ? (
               <div ref={accountMenu} className="relative">
@@ -425,7 +427,7 @@ export function PublicSiteNavbar({
             aria-controls="site-navigation-overlay"
             onClick={() => setOpen(true)}
             className={cn(
-              'flex size-11 items-center justify-center rounded-xl border border-white/15 bg-[#202020] text-white xl:hidden',
+              'flex size-11 items-center justify-center rounded-xl border border-white/15 bg-[#202020] text-white min-[1360px]:hidden',
               focus,
             )}
           >

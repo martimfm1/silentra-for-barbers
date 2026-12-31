@@ -50,7 +50,7 @@ export default function PrivacyPage() {
           icon: <ShieldCheck className="size-5 text-emerald-300" />,
         },
         {
-          label: { pt: 'Infraestrutura', en: 'Infrastructure' },
+          label: { pt: 'Fornecedores', en: 'Service providers' },
           value: {
             pt: 'A plataforma utiliza fornecedores tecnológicos especializados, de acordo com cada funcionalidade e configuração.',
             en: 'The platform uses specialist technology providers according to each feature and configuration.',

@@ -2,10 +2,8 @@
 
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
-import {
-  COOKIE_CONSENT_COOKIE,
-  parseCookieConsent,
-} from '@/lib/privacy/cookie-consent';
+import { readBrowserCookieConsent } from '@/lib/privacy/cookie-consent';
+import { GROWTH_ATTRIBUTION_STORAGE_KEY as STORAGE_KEY } from '@/lib/privacy/growth-attribution';
 
 type Touch = {
   source: string | null;
@@ -19,7 +17,6 @@ type Touch = {
 };
 
 type StoredAttribution = { firstTouch: Touch; lastTouch: Touch };
-const STORAGE_KEY = 'silentra_growth_attribution_v1';
 const UTM_KEYS = [
   'utm_source',
   'utm_medium',
@@ -29,14 +26,7 @@ const UTM_KEYS = [
 ] as const;
 
 function currentConsentAllowsMarketing() {
-  const item = document.cookie
-    .split(';')
-    .map((part) => part.trim())
-    .find((part) => part.startsWith(`${COOKIE_CONSENT_COOKIE}=`));
-  return (
-    parseCookieConsent(item?.slice(COOKIE_CONSENT_COOKIE.length + 1))
-      ?.marketing === true
-  );
+  return readBrowserCookieConsent()?.marketing === true;
 }
 
 function safeValue(value: string | null) {

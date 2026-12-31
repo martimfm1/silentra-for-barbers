@@ -2,6 +2,7 @@ import { FormEvent } from 'react';
 import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
 import { trackMarketingEvent } from '@/lib/analytics/marketing';
+import { captureProductEvent } from '@/lib/observability/posthog';
 import { sanitizeInviteRedirect } from '@/lib/auth/email-confirmation';
 
 /**
@@ -328,6 +329,7 @@ export async function handleRegister({
         password,
         redirect: redirectPath,
         captchaToken,
+        acceptedTerms,
       }),
     });
 
@@ -351,6 +353,12 @@ export async function handleRegister({
       method: 'email',
       registration_step: 'account_created',
       email_confirmation_required: data.requiresEmailConfirmation ?? true,
+    });
+    // Sem nome, email ou telefone: só o necessário para medir o funil de registo.
+    captureProductEvent('signup_completed', {
+      method: 'email',
+      confirmation_required: data.requiresEmailConfirmation ?? true,
+      has_invite: Boolean(redirectPath),
     });
 
     toast.success(
