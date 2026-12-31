@@ -187,7 +187,7 @@ export function CustomerBookingsNavigation({
                 ? 'bg-white/[0.09] text-white'
                 : 'text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-100',
               index === 2 &&
-                'border border-[#10B981]/25 bg-[#10B981] font-semibold text-[#09090b] shadow-[0_8px_24px_rgba(16,185,129,0.12)] hover:bg-[#34D399] hover:text-[#09090b]',
+                'border border-[#10B981]/25 bg-[#10B981] font-semibold text-[#09090b] shadow-none hover:bg-[#34D399] hover:text-[#09090b]',
             )}
           >
             <Icon
