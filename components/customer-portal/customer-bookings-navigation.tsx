@@ -174,7 +174,7 @@ export function CustomerBookingsNavigation({
 
       <nav
         aria-label={en ? 'Customer navigation' : 'Navegação do cliente'}
-        className="fixed left-1/2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 grid w-[min(28rem,calc(100vw-1.5rem))] -translate-x-1/2 transform-gpu grid-cols-5 items-center gap-1 rounded-[21.6px] border border-white/10 bg-[#09090b]/95 p-2 shadow-[0_10px_34px_rgba(0,0,0,0.38)] lg:hidden"
+        className="fixed left-1/2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 grid w-[min(28rem,calc(100vw-1.5rem))] -translate-x-1/2 transform-gpu grid-cols-5 items-center gap-1 rounded-2xl border border-white/10 bg-[#09090b]/95 p-2 shadow-[0_4px_18px_rgba(0,0,0,0.22)] lg:hidden"
       >
         {items.map(({ href, label, icon: Icon, active }, index) => (
           <Link
