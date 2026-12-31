@@ -29,6 +29,7 @@ import { AccountSecuritySettings } from '@/components/account/account-security-s
 import { OTPInput } from '@/components/ui/otp-input';
 import { LoyaltySummary } from '@/components/customer-portal/loyalty-summary';
 import { CustomerBookingsNavigation } from '@/components/customer-portal/customer-bookings-navigation';
+import { CustomerHomePanel } from '@/components/customer-portal/customer-home-panel';
 import { CustomerHubPanel } from '@/components/customer-portal/customer-hub-panel';
 import { CustomerExperiencePanel } from '@/components/customer-portal/customer-experience-panel';
 import { CustomerBookingPreferences } from '@/components/customer-portal/booking-preferences';
@@ -45,6 +46,8 @@ import {
   DrawerDescription,
   DrawerTitle,
 } from '@/components/ui/drawer';
+
+export type CustomerPortalSection = 'home' | 'appointments' | 'points' | 'account';
 
 type Appointment = {
   id: string;
@@ -131,18 +134,20 @@ const statusCardTone = (value: string) =>
         : 'border-l-4 border-l-sky-400 border-white/[0.08] bg-[#191919]';
 
 type CustomerBookingArticleProps = {
+  id?: string;
   className: string;
   children: ReactNode;
 };
 
 function CustomerBookingArticle({
+  id,
   className,
   children,
 }: CustomerBookingArticleProps) {
   const enterRef = useAnimeEnter<HTMLElement>();
 
   return (
-    <article ref={enterRef} className={className}>
+    <article ref={enterRef} id={id} className={className}>
       {children}
     </article>
   );
@@ -200,11 +205,22 @@ function CustomerBookingTabButton({
 }
 
 export function MyBookingsPage({
+  section,
   initialEmail = '',
+  initialAppointmentId,
 }: {
+  section: CustomerPortalSection;
   initialEmail?: string;
+  initialAppointmentId?: string;
 }) {
   const router = useRouter();
+  const portalPath = section === 'appointments'
+    ? '/my-bookings/appointments'
+    : section === 'points'
+      ? '/my-bookings/points'
+      : section === 'account'
+        ? '/my-bookings/account'
+        : '/my-bookings';
   const [email, setEmail] = useState(initialEmail);
   const [code, setCode] = useState('');
   const [step, setStep] = useState<'email' | 'code'>('email');
@@ -225,6 +241,7 @@ export function MyBookingsPage({
   const [rescheduleStep, setRescheduleStep] = useState<1 | 2>(1);
   const [calendarExpanded, setCalendarExpanded] = useState(false);
   const bookingsHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const deepLinkHandledRef = useRef(false);
   useAccessibleDialog({
     open: Boolean(details),
     dialogRef: detailsDialogRef,
@@ -317,7 +334,7 @@ export function MyBookingsPage({
         });
         const sessionData = await sessionResponse.json().catch(() => ({}));
         if (sessionResponse.status === 403 && sessionData.code === 'MFA_REQUIRED') {
-          router.push('/auth/mfa?next=%2Fmy-bookings');
+          router.push('/auth/mfa?next=' + encodeURIComponent(portalPath));
           return true;
         }
         if (sessionResponse.ok) {
@@ -361,6 +378,30 @@ export function MyBookingsPage({
     void load({ showLoading: true });
   }, []);
 
+  useEffect(() => {
+    if (!initialAppointmentId || !sessionEmail || deepLinkHandledRef.current) return;
+    const appointment = [...upcoming, ...past].find(
+      (item) => item.id === initialAppointmentId,
+    );
+    if (!appointment) return;
+    deepLinkHandledRef.current = true;
+    setBookingTab(
+      appointment.status === 'pending'
+        ? 'pending'
+        : appointment.status === 'completed'
+          ? 'completed'
+          : appointment.status === 'cancelled'
+            ? 'cancelled'
+            : 'upcoming',
+    );
+    window.requestAnimationFrame(() => {
+      document.getElementById('customer-appointment-' + initialAppointmentId)?.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'center',
+      });
+    });
+  }, [initialAppointmentId, sessionEmail, upcoming, past]);
+
   async function requestCode(event?: FormEvent) {
     event?.preventDefault();
     setLoading(true);
@@ -397,7 +438,7 @@ export function MyBookingsPage({
       if (!response.ok) throw new Error(data.error || copy('invalidCode'));
       setCode('');
       if (data.mfaRequired) {
-        router.push('/auth/mfa?next=%2Fmy-bookings');
+        router.push('/auth/mfa?next=' + encodeURIComponent(portalPath));
         return;
       }
       const sessionResponse = await fetch('/api/customer-portal/session', {
@@ -690,21 +731,35 @@ export function MyBookingsPage({
                 tabIndex={-1}
                 className="mt-2 text-[2rem] font-semibold leading-[1.08] tracking-[-0.045em] text-white outline-none focus-visible:ring-2 focus-visible:ring-white/30 sm:text-4xl"
               >
-                {copy('pageTitle')}
+                {section === 'home'
+                  ? (locale === 'en' ? 'Your space' : 'O teu espaço')
+                  : section === 'appointments'
+                    ? copy('pageTitle')
+                    : section === 'points'
+                      ? (locale === 'en' ? 'Points and rewards' : 'Pontos e recompensas')
+                      : (locale === 'en' ? 'Account and preferences' : 'Conta e preferências')}
               </h1>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400 sm:text-[15px]">
-                {copy('pageDescription')}
+                {section === 'home'
+                  ? (locale === 'en'
+                    ? 'Your bookings and barbershop experience, in one place.'
+                    : 'As tuas marcações e a tua experiência nas barbearias, num só lugar.')
+                  : section === 'appointments'
+                    ? copy('pageDescription')
+                    : section === 'points'
+                      ? (locale === 'en' ? 'Keep track of your loyalty balance, visits and rewards.' : 'Acompanha o teu saldo de pontos, visitas e recompensas.')
+                      : (locale === 'en' ? 'Manage your personal details, preferences and account security.' : 'Gere os teus dados pessoais, preferências e segurança da conta.')}
               </p>
             </div>
           </div>
-          <Link
+          {section === 'home' || section === 'appointments' ? <Link
             href="/barbershops"
             className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 text-sm font-semibold text-zinc-950  transition-all duration-200  hover:bg-emerald-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200/40"
           >
             <CalendarPlus className="size-4" aria-hidden="true" />
             {copy('newBooking')}
             <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
+          </Link> : null}
         </header>
 
         {!sessionEmail && loadError ? (
@@ -902,6 +957,18 @@ export function MyBookingsPage({
                 </button>
               </div>
             ) : null}
+            {section === 'home' ? (
+              <CustomerHomePanel
+                email={sessionEmail}
+                loading={loading}
+                upcoming={upcoming}
+                past={past}
+                paymentReportingId={paymentReportingId}
+                onReportPayment={reportMbwayPayment}
+                locale={locale}
+              />
+            ) : null}
+            {section === 'appointments' ? (
             <section
               aria-labelledby="customer-bookings-title"
               className="space-y-6"
@@ -1107,6 +1174,7 @@ export function MyBookingsPage({
                           return (
                             <CustomerBookingArticle
                               key={item.id}
+                              id={'customer-appointment-' + item.id}
                               className="group rounded-2xl border border-white/[0.065] bg-[#191919] p-4 transition-colors duration-200 hover:border-emerald-300/15 hover:bg-[#202020] sm:p-5"
                             >
                               <div className="grid gap-4 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] sm:items-center">
@@ -1237,6 +1305,35 @@ export function MyBookingsPage({
                                   </button>
                                 </div>
                               </div>
+                              {isActive && item.paymentMethod === 'mbway' && item.paymentStatus === 'awaiting_review' ? (
+                                <div className="mt-4 flex flex-col gap-3 border-t border-white/[0.06] pt-3 sm:flex-row sm:items-center sm:justify-between">
+                                  {item.paymentReportedAt ? (
+                                    <p className="flex items-start gap-2 text-xs leading-5 text-zinc-300" role="status" aria-live="polite">
+                                      <Clock3 className="mt-0.5 size-4 shrink-0 text-[#34D399]" aria-hidden="true" />
+                                      {locale === 'en' ? 'Payment reported · waiting for barbershop review' : 'Pagamento comunicado · à espera de validação da barbearia'}
+                                    </p>
+                                  ) : item.paymentExpiresAt && new Date(item.paymentExpiresAt).getTime() > Date.now() && new Date(item.dateHour).getTime() > Date.now() ? (
+                                    <div className="min-w-0">
+                                      <p className="text-sm font-semibold text-white">{locale === 'en' ? 'MB WAY payment' : 'Pagamento MB WAY'}</p>
+                                      <p className="mt-1 text-xs leading-5 text-zinc-400">{locale === 'en' ? 'Already paid? Let the barbershop know so it can validate the payment.' : 'Já pagaste? Comunica o pagamento para a barbearia o poder validar.'}</p>
+                                    </div>
+                                  ) : (
+                                    <p className="text-xs leading-5 text-zinc-400">{locale === 'en' ? 'The payment window has ended. Contact the barbershop for help.' : 'O prazo de pagamento terminou. Contacta a barbearia para obter ajuda.'}</p>
+                                  )}
+                                  {!item.paymentReportedAt && item.paymentExpiresAt && new Date(item.paymentExpiresAt).getTime() > Date.now() && new Date(item.dateHour).getTime() > Date.now() ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => void reportMbwayPayment(item)}
+                                      disabled={paymentReportingId === item.id}
+                                      className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#10B981] px-4 text-xs font-semibold text-[#09090B] transition-colors hover:bg-[#34D399] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                                    >
+                                      {paymentReportingId === item.id
+                                        ? (locale === 'en' ? 'Sending…' : 'A comunicar…')
+                                        : (locale === 'en' ? 'I have made the payment' : 'Já efetuei o pagamento')}
+                                    </button>
+                                  ) : null}
+                                </div>
+                              ) : null}
                               {isActive &&
                               item.customerReschedulesRemaining === 0 ? (
                                 <p className="mt-3 text-[11px] leading-5 text-amber-200/80">
@@ -1361,6 +1458,8 @@ export function MyBookingsPage({
                 </aside>
               </div>
             </section>
+            ) : null}
+            {section === 'account' ? (
             <section id="customer-account" className="scroll-mt-24 space-y-4" aria-label={copy('moreOptions')}>
               <div>
                 <h2 className="text-lg font-semibold tracking-[-0.03em] text-white">
@@ -1468,7 +1567,7 @@ export function MyBookingsPage({
                     </p>
                     <AccountSecuritySettings
                       locale={locale}
-                      emailConfirmationNextPath="/my-bookings"
+                      emailConfirmationNextPath={portalPath}
                       onSecurityChanged={async () => {
                         const revoke = await fetch(
                           '/api/customer-portal/security/revoke-sessions',
@@ -1499,10 +1598,14 @@ export function MyBookingsPage({
                 </details>
               </div>
             </section>
+            ) : null}
+            {section === 'points' ? (
             <div id="customer-loyalty" className="scroll-mt-24 space-y-5">
               <CustomerHubPanel />
               <LoyaltySummary />
             </div>
+            ) : null}
+            {section === 'account' ? (
             <div className="flex justify-center pt-2">
               <button
                 type="button"
@@ -1513,6 +1616,7 @@ export function MyBookingsPage({
                 {copy('logout')}
               </button>
             </div>{' '}
+            ) : null}
           </section>
         )}
       </main>
