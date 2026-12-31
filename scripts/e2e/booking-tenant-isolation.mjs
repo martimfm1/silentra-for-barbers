@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHash, createHmac, randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { chromium } from 'playwright';
 
@@ -347,11 +347,23 @@ function assertStatus(response, expected, label) {
 async function createIdentity(role, label) {
   const email = label + '-' + runId + '@e2e.invalid';
   const password = 'E2E-' + randomUUID() + '-Aa9!';
+  const accountRole = role === 'owner' || role === 'client' ? role : 'barber';
+  const accountCreationToken = randomBytes(32).toString('base64url');
+  const tokenHash = createHash('sha256').update(accountCreationToken).digest('hex');
+  const { error: intentError } = await admin.from('auth_account_creation_intents').insert({
+    token_hash: tokenHash,
+    role: accountRole,
+    expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+  });
+  assert.ifError(intentError);
   const { data, error } = await admin.auth.admin.createUser({
     email,
     password,
     email_confirm: true,
-    user_metadata: { name_complete: 'E2E ' + label + ' ' + runId },
+    user_metadata: {
+      name_complete: 'E2E ' + label + ' ' + runId,
+      _silentra_account_creation_token: accountCreationToken,
+    },
   });
   assert.ifError(error);
   assert.ok(

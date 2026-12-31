@@ -3,6 +3,11 @@ import { withApiObservability } from '@/lib/observability/api';
 import { requirePlatformAdmin } from '@/lib/internal/platform-admin';
 import { assertSameOrigin } from '@/services/billing/http';
 import { getAuthCallbackUrl } from '@/lib/auth/email-confirmation';
+import {
+  createAuthAccountCreationIntent,
+  revokeAuthAccountCreationIntent,
+  AUTH_ACCOUNT_CREATION_TOKEN_METADATA_KEY,
+} from '@/lib/auth/account-creation-intent';
 import { sendResendTemplateEmail } from '@/lib/email/resend';
 import { EMAIL_PATTERN } from '@/lib/validation';
 import {
@@ -301,6 +306,13 @@ async function POST__unobserved(request: Request) {
       }
 
       const inviteRedirect = getAuthCallbackUrl(request, '/reset-password');
+      let ownerIntentToken: string;
+      try {
+        ownerIntentToken = await createAuthAccountCreationIntent(admin, 'owner');
+      } catch (intentError) {
+        console.error('[SILENTRA_ADMIN_OWNER_INTENT_CREATE_FAILED]', safeErrorDetails(intentError));
+        return json({ error: 'Não foi possível preparar o convite de acesso.' }, 503);
+      }
       const { data: invite, error: inviteError } = await admin.auth.admin.generateLink({
         type: 'invite',
         email,
@@ -309,10 +321,16 @@ async function POST__unobserved(request: Request) {
           data: {
             name_complete: ownerName,
             num_phone: phone || '',
+            [AUTH_ACCOUNT_CREATION_TOKEN_METADATA_KEY]: ownerIntentToken,
           },
         },
       });
       if (inviteError || !invite.user || !invite.properties?.hashed_token) {
+        try {
+          await revokeAuthAccountCreationIntent(admin, ownerIntentToken);
+        } catch (cleanupError) {
+          console.error('[SILENTRA_ADMIN_OWNER_INTENT_REVOKE_FAILED]', safeErrorDetails(cleanupError));
+        }
         const message = inviteError?.message ?? 'Não foi possível criar o convite.';
         if (/already|registered|exists/i.test(message)) {
           return json({
@@ -323,6 +341,22 @@ async function POST__unobserved(request: Request) {
         console.error('[SILENTRA_ADMIN_INVITE_USER]', safeErrorDetails(inviteError));
         return json({ error: 'Não foi possível preparar o convite de acesso.' }, 502);
       }
+      const { data: createdOwnerProfile, error: createdOwnerProfileError } = await admin
+        .from('users')
+        .select('id,role,barbershop_id')
+        .eq('id', invite.user.id)
+        .maybeSingle();
+      if (
+        createdOwnerProfileError ||
+        !createdOwnerProfile ||
+        createdOwnerProfile.role !== 'owner' ||
+        createdOwnerProfile.barbershop_id !== null
+      ) {
+        await admin.auth.admin.deleteUser(invite.user.id);
+        console.error('[SILENTRA_ADMIN_OWNER_PROFILE_CREATION_FAILED]', safeErrorDetails(createdOwnerProfileError));
+        return json({ error: 'Não foi possível preparar o perfil profissional do proprietário.' }, 500);
+      }
+
       ownerUserId = invite.user.id;
       invitedUserId = ownerUserId;
       didCreateAuthUser = true;

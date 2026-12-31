@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHmac, randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -34,6 +34,18 @@ const admin = createClient(supabaseUrl, serviceRoleKey, {
     detectSessionInUrl: false,
   },
 });
+async function createAccountCreationToken(role) {
+  const token = randomBytes(32).toString('base64url');
+  const tokenHash = createHash('sha256').update(token).digest('hex');
+  const { error } = await admin.from('auth_account_creation_intents').insert({
+    token_hash: tokenHash,
+    role,
+    expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+  });
+  assert.ifError(error);
+  return token;
+}
+
 const customer = createClient(supabaseUrl, anonKey, {
   auth: {
     persistSession: false,
@@ -146,12 +158,16 @@ async function revokePortalSessionsRequest() {
 }
 
 async function main() {
+  const accountCreationToken = await createAccountCreationToken('client');
   const { data: created, error: createError } =
     await admin.auth.admin.createUser({
       email,
       password,
       email_confirm: true,
-      user_metadata: { name_complete: 'E2E MFA Assurance ' + runId },
+      user_metadata: {
+        name_complete: 'E2E MFA Assurance ' + runId,
+        _silentra_account_creation_token: accountCreationToken,
+      },
     });
   assert.ifError(createError);
   assert.ok(created.user?.id, 'Could not create synthetic MFA Auth user.');

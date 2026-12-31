@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHmac, randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 
 const baseUrl = process.env.E2E_BASE_URL || 'http://127.0.0.1:3000';
@@ -221,12 +221,24 @@ async function cleanup() {
   }
 }
 
-async function createSyntheticAuthUser(email, password, name) {
+async function createSyntheticAuthUser(email, password, name, role) {
+  const accountCreationToken = randomBytes(32).toString('base64url');
+  const tokenHash = createHash('sha256').update(accountCreationToken).digest('hex');
+  const { error: intentError } = await admin.from('auth_account_creation_intents').insert({
+    token_hash: tokenHash,
+    role,
+    expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+  });
+  assert.ifError(intentError);
   const { data, error } = await admin.auth.admin.createUser({
     email,
     password,
     email_confirm: true,
-    user_metadata: { name_complete: name, name },
+    user_metadata: {
+      name_complete: name,
+      name,
+      _silentra_account_creation_token: accountCreationToken,
+    },
   });
   assert.ifError(error);
   assert.ok(data.user?.id, 'Could not create synthetic Auth user ' + email);
@@ -239,6 +251,7 @@ async function main() {
       adminEmail,
       adminPassword,
       'E2E Platform Administrator',
+      'owner',
     );
     const { data: adminSession, error: adminSignInError } =
       await authClient.auth.signInWithPassword({
@@ -254,6 +267,7 @@ async function main() {
       globalClientEmail,
       globalClientPassword,
       'E2E Cliente Global ' + runId,
+      'client',
     );
     const { error: globalClientProfileError } = await admin.from('users').upsert(
       {
@@ -425,6 +439,7 @@ async function main() {
       ownerEmail,
       ownerPassword,
       'E2E Assisted Owner ' + runId,
+      'owner',
     );
     const { error: ownerProfileError } = await admin.from('users').upsert(
       {
@@ -613,6 +628,7 @@ async function main() {
       staffEmail,
       staffPassword,
       'E2E Staff Member ' + runId,
+      'barber',
     );
     const { error: staffProfileError } = await admin.from('users').upsert(
       {
