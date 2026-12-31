@@ -1,5 +1,27 @@
 begin;
 
+-- Keep the dashboard notification type allow-list in sync with the new event.
+alter table public.dashboard_notifications
+  drop constraint if exists dashboard_notifications_type_check;
+alter table public.dashboard_notifications
+  add constraint dashboard_notifications_type_check
+  check (type in (
+    'appointment.created',
+    'appointment.cancelled',
+    'appointment.rescheduled',
+    'appointment.payment_reported',
+    'review.received',
+    'payment.received',
+    'payment.refunded',
+    'payment.voided',
+    'payment.updated',
+    'subscription.updated',
+    'billing.alert',
+    'platform.announcement',
+    'special_hour.requested',
+    'special_hour.updated'
+  ));
+
 -- A customer declaration is distinct from payment validation by staff.
 alter table public.appointments
   add column if not exists payment_reported_at timestamptz;
