@@ -8,6 +8,19 @@ const [envCheck, packageJson, workflow, emailTransport] = await Promise.all([
   readFile('lib/email/transport.ts', 'utf8'),
 ]);
 
+
+const envExample = await readFile('.env.example', 'utf8');
+for (const name of [
+  'SUBSCRIPTION_EXPIRY_CRON_SECRET',
+  'BOOKING_OUTBOX_CRON_SECRET',
+  'MAPBOX_ACCESS_TOKEN',
+  'NEXT_PUBLIC_VAPID_PUBLIC_KEY',
+  'VAPID_PRIVATE_KEY',
+  'VAPID_SUBJECT',
+]) {
+  assert.match(envExample, new RegExp('^' + name + '=', 'm'), `.env.example must document ${name}.`);
+}
+
 const requiredVariables = [
   'NEXT_PUBLIC_SUPABASE_URL',
   'NEXT_PUBLIC_SUPABASE_ANON_KEY',
@@ -17,6 +30,8 @@ const requiredVariables = [
   'NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY',
   'STRIPE_PRICE_PRO_MONTHLY',
   'RESEND_API_KEY',
+  'CRON_SECRET',
+  'BOOKING_OUTBOX_CRON_SECRET',
   'RATE_LIMIT_SECRET',
   'LOYALTY_REDEMPTION_SECRET',
 ];
