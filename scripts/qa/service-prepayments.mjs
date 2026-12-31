@@ -181,6 +181,25 @@ assert.ok(paymentReportRoute.includes(".is('payment_reported_at', null)"));
 assert.ok(paymentReportRoute.includes(".gt('payment_expires_at', nowIso)"));
 assert.ok(paymentReportRoute.includes(".gt('date_hour', nowIso)"));
 assert.ok(paymentReportRoute.includes("templateId: 'mbway-payment-reported'"));
+assert.ok(paymentReportRoute.includes('notifyBarbersOfReportedMbwayPayment'));
+assert.ok(paymentReportRoute.includes('/my-bookings/appointments?appointmentId='));
+
+const barberPaymentEmail = readFileSync(
+  'lib/email/mbway-payment-reported-notification.ts',
+  'utf8',
+);
+assert.ok(barberPaymentEmail.includes('O cliente já comunicou o pagamento'));
+assert.ok(barberPaymentEmail.includes('mbway_payment_reported_barber'));
+assert.ok(barberPaymentEmail.includes('mbway-reported-barber-'));
+assert.ok(barberPaymentEmail.includes('/dashboard/agenda?appointmentId='));
+assert.ok(barberPaymentEmail.includes('Validar pagamento'));
+assert.ok(barberPaymentEmail.includes(".from('location_members')"));
+assert.ok(barberPaymentEmail.includes('locationId'));
+assert.ok(barberPaymentEmail.includes('timeZone'));
+assert.ok(barberPaymentEmail.includes('locationName'));
+
+const notificationTypes = readFileSync('lib/appointments/activity.ts', 'utf8');
+assert.ok(notificationTypes.includes("| 'mbway_payment_reported_barber'"));
 
 const paymentConfirmRoute = readFileSync(
   'app/api/appointments/[appointmentId]/confirm/route.ts',
@@ -218,6 +237,12 @@ const customerBookings = readFileSync(
 assert.ok(customerBookings.includes('reportMbwayPayment'));
 assert.ok(customerBookings.includes('Já efetuei o pagamento'));
 assert.ok(customerBookings.includes('paymentReportedAt'));
+assert.ok(customerBookings.includes('customer-appointment-'));
+assert.ok(customerBookings.includes('section === \'appointments\''));
+
+const customerHome = readFileSync('components/customer-portal/customer-home-panel.tsx', 'utf8');
+assert.ok(customerHome.includes('Já efetuei o pagamento'));
+assert.ok(customerHome.includes('onReportPayment'));
 
 const barberAgenda = readFileSync(
   'components/dashboard/appointment-detail-dialog.tsx',
@@ -226,6 +251,10 @@ const barberAgenda = readFileSync(
 assert.ok(barberAgenda.includes('appointment.payment_reported_at'));
 assert.ok(barberAgenda.includes('Boolean(appointment.payment_reported_at)'));
 assert.ok(barberAgenda.includes('!appointmentStartHasPassed'));
+
+const dashboardAgenda = readFileSync('app/dashboard/agenda/page.tsx', 'utf8');
+assert.ok(dashboardAgenda.includes("url.searchParams.get('appointmentId')"));
+assert.ok(dashboardAgenda.includes('setSelectedAppointment(appointment)'));
 
 const emailTemplates = readFileSync('lib/email/resend.ts', 'utf8');
 for (const alias of [

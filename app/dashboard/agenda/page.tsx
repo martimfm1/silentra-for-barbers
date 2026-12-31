@@ -189,6 +189,22 @@ export default function AgendaPage() {
     if (barbershopId) void fetchInitialData();
   }, [barbershopId, fetchInitialData, isLoadingBarbershop]);
 
+  useEffect(() => {
+    if (!hasLoadedInitialData || appointments.length === 0) return;
+    const url = new URL(window.location.href);
+    const appointmentId = url.searchParams.get('appointmentId');
+    if (!appointmentId) return;
+    const appointment = appointments.find((item) => item.id === appointmentId);
+    if (!appointment) return;
+    setSelectedAppointment(appointment);
+    url.searchParams.delete('appointmentId');
+    window.history.replaceState(
+      window.history.state,
+      '',
+      `${url.pathname}${url.search}${url.hash}`,
+    );
+  }, [appointments, hasLoadedInitialData]);
+
   const {
     loadingAppointments,
     finishingBookingId,
