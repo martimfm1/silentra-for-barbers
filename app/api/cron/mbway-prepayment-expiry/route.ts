@@ -304,3 +304,6 @@ export const GET = withApiObservability(
   '/api/cron/mbway-prepayment-expiry',
   GET__unobserved,
 );
+
+// Supabase pg_cron invokes the same authenticated worker every five minutes.
+export const POST = GET;
