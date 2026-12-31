@@ -99,7 +99,7 @@ as $function$
 declare
   v_role text := new.raw_app_meta_data ->> 'silentra_initial_role';
 begin
-  if v_role not in ('owner', 'client', 'barber') then
+  if v_role is null or v_role not in ('owner', 'client', 'barber') then
     raise exception 'AUTH_ACCOUNT_CREATION_ROLE_MISSING'
       using errcode = '42501';
   end if;
