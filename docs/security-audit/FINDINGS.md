@@ -785,3 +785,20 @@ Planos EXPLAIN (sem ANALYZE, sem execução do SELECT):
 - `platform_api_logs_route_created_at_idx` tem tamanho 7.776 kB e `idx_scan=0` na leitura atual. `platform_api_logs_pkey` também mostra zero scans. Não remover: a janela/reset do contador de pg_stat_user_indexes e as workloads associadas não foram estabelecidos aqui.
 
 Esta evidência sugere que as duas consultas temporais identificadas já têm cobertura indexada. A média da função administrativa pode refletir a agregação de várias contagens, não uma única falta de índice. Manter F-005 aberto para medições e crescimento; não fazer alterações em índices.
+
+
+## F-013 — evidência causal adicional — 2026-12-31
+
+**Conclusão:** a cadeia live do trigger explica os erros de eliminação Auth previamente observados; não é necessário executar uma nova eliminação para reproduzir o risco.
+
+- FK live: `barbershops_created_by_fkey`, `FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL`.
+- Trigger live: `trigger_sync_barbershop_details AFTER INSERT OR UPDATE ON public.barbershops FOR EACH ROW EXECUTE FUNCTION sync_barbershop_details_to_shops()`. Não é um trigger Auth direto.
+- Função live `public.sync_barbershop_details_to_shops()`: UPDATE `public.shops` usando `NEW.name/phone/address/opening_time/closing_time/lunch_start/lunch_end/closed_days`; devolve NEW.
+- Propriedade da função: postgres; `prosecdef=false` (SECURITY INVOKER); `search_path=public`.
+- `public.shops.relrowsecurity=true`, `relforcerowsecurity=false`.
+- `has_table_privilege('supabase_auth_admin','public.shops','UPDATE')=false` e igual para `public.barbershops`.
+- Auth logs anteriormente consultados têm duas tentativas de admin user delete com HTTP 500 e `permission denied for table shops (42501)`.
+
+Mecanismo: o FK `ON DELETE SET NULL` provoca UPDATE de barbershops; o trigger AFTER UPDATE corre no contexto invoker Auth e tenta atualizar shops, falhando sem privilégio sob RLS. A função não sendo SECURITY DEFINER é a causa estrutural provável e compatível com os logs.
+
+A remediação candidata continua controlada: SECURITY DEFINER com `search_path=''`, qualificações completas e testes numa Supabase descartável. Sem autorização expressa, não criar migration nem alterar live DDL. F-013 mantém-se confirmado e aberto.
