@@ -194,7 +194,7 @@ async function GET__unobserved(request: Request) {
     let query = tenant.admin
       .from('appointments')
       .select(
-        'id,date_hour,duration_minutes,buffer_minutes,status,manual_name,manual_phone,manual_email,customer_note,client_id,professional_id,service_id,service_price,users!fk_appointments_user(name_complete,num_phone,email),services(name,price,duration),appointment_service_items(service_id,service_name,service_price,quantity,position),professionals(name)',
+        'id,date_hour,duration_minutes,buffer_minutes,status,manual_name,manual_phone,manual_email,customer_note,client_id,professional_id,service_id,service_price,payment_method,payment_status,payment_amount,payment_expires_at,payment_reported_at,payment_reviewed_at,users!fk_appointments_user(name_complete,num_phone,email),services(name,price,duration),appointment_service_items(service_id,service_name,service_price,quantity,position),professionals(name)',
         { count: 'exact' },
       )
       .eq('barbershop_id', tenant.barbershopId)
@@ -259,6 +259,12 @@ async function GET__unobserved(request: Request) {
           service?.name ||
           'Serviço',
         servicePrice: Number(appointment.service_price ?? service?.price ?? 0),
+        payment_method: appointment.payment_method ?? null,
+        payment_status: appointment.payment_status ?? null,
+        payment_amount: appointment.payment_amount == null ? null : Number(appointment.payment_amount),
+        payment_expires_at: appointment.payment_expires_at ?? null,
+        payment_reported_at: appointment.payment_reported_at ?? null,
+        payment_reviewed_at: appointment.payment_reviewed_at ?? null,
       };
     });
 
