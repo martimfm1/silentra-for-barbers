@@ -773,3 +773,15 @@ Todos os checks observados concluíram SUCCESS: Essential CI, CodeQL, Dependency
 
 ### F-008 / PR #800
 Essential CI, CodeQL, Dependency Review, Analyze Actions e Analyze JS/TS SUCCESS; Supabase Preview SKIPPED. Isolated authenticated E2E permanece IN_PROGRESS, depois de aplicar todas as migrations e passar pgTAP na DB local descartável. O build da aplicação contra a DB local está IN_PROGRESS. Não há ainda evidência do cenário de duplicate profiles; não fechar F-008 até log PASS e cleanup completo.
+
+
+## Atualização F-005 — relatório administrativo e índices de logs — 2026-12-31
+
+A função `public.get_platform_admin_reports(integer)` é SECURITY DEFINER, search_path public; tem 59 chamadas e média de execução 462,59 ms desde o reset de pg_stat_statements em 15-12-2026. A função constrói um relatório com várias contagens/subconsultas; a maior relação consultada neste conjunto é `platform_api_logs` (28 MB, ~75.565 linhas estimadas), enquanto appointments, audit_logs, subscriptions, users e restantes relações indicadas estão abaixo de 1 MB.
+
+Planos EXPLAIN (sem ANALYZE, sem execução do SELECT):
+- filtro temporal em `platform_api_logs.created_at`: Index Scan via `platform_api_logs_created_at_idx`, custo total estimado 1366,01;
+- filtro temporal + status_code >= 500: Index Only Scan via `platform_api_logs_status_created_at_idx`, custo estimado 8,78.
+- `platform_api_logs_route_created_at_idx` tem tamanho 7.776 kB e `idx_scan=0` na leitura atual. `platform_api_logs_pkey` também mostra zero scans. Não remover: a janela/reset do contador de pg_stat_user_indexes e as workloads associadas não foram estabelecidos aqui.
+
+Esta evidência sugere que as duas consultas temporais identificadas já têm cobertura indexada. A média da função administrativa pode refletir a agregação de várias contagens, não uma única falta de índice. Manter F-005 aberto para medições e crescimento; não fazer alterações em índices.
