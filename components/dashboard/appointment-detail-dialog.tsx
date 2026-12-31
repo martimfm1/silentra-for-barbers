@@ -369,11 +369,13 @@ function PaymentSummary({
   servicePrice,
   extra,
   total,
+  timeZone,
 }: {
   appointment: Appointment;
   servicePrice: number;
   extra: number;
   total: number;
+  timeZone: string;
 }) {
   const paymentLabel =
     appointment.payment_method === 'cash'
@@ -450,7 +452,7 @@ function PaymentSummary({
                         {new Intl.DateTimeFormat('pt-PT', {
                           dateStyle: 'short',
                           timeStyle: 'short',
-                          timeZone: appointmentTimeZone,
+                          timeZone,
                         }).format(new Date(appointment.payment_reported_at))}
                       </span>
                       . A vaga continua reservada e podes validar o pagamento
@@ -2677,6 +2679,7 @@ export function AppointmentDetailDialog({
                 servicePrice={servicePrice}
                 extra={extra}
                 total={total}
+                timeZone={appointmentTimeZone}
               />
             </div>
           </div>
