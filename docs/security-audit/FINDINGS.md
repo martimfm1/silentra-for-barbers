@@ -731,3 +731,36 @@ O Sentry não aplicou source maps a alguns chunks do evento de checkout, deixand
 **Estado:** ABERTO — workload inicial revisto; sem mudança de schema aprovada.
 
 pg_stat_statements stats_reset em 2026-12-15 00:51 UTC; métricas são acumuladas desde esse momento. Entre os top statements: process_platform_maintenance_schedule 22.966 chamadas / média 11,20 ms; expire_manual_mbway_prepayments 4.596 / 47,61 ms; process_automatic_booking_completion 2.298 / 50,61 ms; get_platform_admin_reports 59 / 462,59 ms. Os crons correspondentes correm em cada minuto, 5 minutos e 10 minutos. Estes contadores não demonstram por si só que faltem índices nem sustentam DROP/CREATE. Os 228 FKs sem índice de cobertura e 220 índices sem scans permanecem candidatos a revisão individual com planos, tamanho da tabela, selectividade, uso e impacto das escritas.
+
+
+## Atualização — verificação real de produção e PRs — 2026-12-31
+
+### F-012 — deployment e smoke de produção
+**Estado:** DEPLOYMENT READY E SMOKE BÁSICO PASSOU; testes funcionais alargados continuam pendentes.
+
+Main `1485d4a81eb9646d74bf601390069236affa52b9` está publicado pelo deployment Vercel `dpl_5eTiozmVftPZpSG1P4ZnyQHtuAbB`, READY, com alias `barbers.silentra.me`. Pedidos HTTP reais ao domínio:
+- `/`: 200 HTML
+- `/login`: 200 HTML
+- `/api/health`: 200, `healthy`
+- `/api/health/database`: 200, `healthy`
+
+O build confirma source maps Sentry uploaded para Node e Edge. Isto confirma o smoke básico e DB health na janela consultada, não toda a plataforma ou todos os percursos.
+
+### F-007 — homepage fail-open / PR #799
+**Estado:** CI a executar após rebase para main atual; smoke básico de produção passa, mas o cenário de exceção inesperada não está reproduzido em produção.
+
+PR #799 permanece draft/open/unmerged e mergeable. Head `cb7980beac76b7fe2685d0616c2ac2cda01517e1`, base `1485d4a...`. CodeQL, Dependency Review, Analyze Actions e Analyze JS/TS success; Essential CI IN_PROGRESS na última leitura. A correção mantém-se isolada até CI completo e revisão. Não inferir que o smoke de homepage normal testa o catch fail-open.
+
+### F-008 — ambiguidade de provisioning
+**Estado:** teste E2E sintético adicional em execução no PR #800.
+
+PR #800 mantém um caso descartável com dois perfis `public.users` com o mesmo email e identidades Auth distintas. Espera GET `status=ambiguous`, POST `409 PROFILE_LOOKUP_AMBIGUOUS`, zero barbearias criadas e nenhum perfil associado. Essential CI, CodeQL, Dependency Review e análises JS/TS/Actions passaram. A pipeline E2E já arrancou Supabase local, aplicou todas as migrations e passou pgTAP; o build da aplicação ainda estava em curso na última leitura. Não marcar o comportamento dedicado como testado até o workflow terminar e o log confirmar o cenário e cleanup.
+
+### F-005 — cobertura FK por leading-index key
+Consulta read-only às 447 FKs públicas:
+- 233 sem correspondência estrita de índice líder pela ordem da FK;
+- 224 sem índice cujas leading key columns contenham todas as colunas da FK, mesmo em ordem diferente;
+- 107 tabelas com pelo menos uma FK não coberta por este critério;
+- maior tabela 496 kB; nenhuma acima de 1 MB nem de 10.000 linhas estimadas.
+
+A diferença face ao valor histórico 228 resulta da metodologia/estado de inventário. As contagens são sinais para triagem, não ordens de criação de índices. Não há justificação atual para indexação em massa; obter EXPLAIN/workload e acompanhar crescimento. Nenhum DDL foi executado.
