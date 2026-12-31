@@ -410,3 +410,26 @@ A branch de auditoria foi relida antes desta continuação. Main continua em 871
 - Logs Supabase das últimas 24h: nenhuma resposta 5xx nas fontes edge_logs, postgrest_logs, auth_logs e storage_logs; nenhuma mensagem com "error" nas fontes postgres_logs, workflow_run_logs, auth_logs, storage_logs e postgrest_logs. Âmbito limitado às fontes consultadas.
 - F-005: pg_stat_statements foi reiniciado em 2026-12-15 00:51 UTC. Contadores desde então incluem global maintenance scheduler 22.966 chamadas (média 11,20 ms), expiry MB WAY 4.596 (47,61 ms), automatic booking completion 2.298 (50,61 ms), e get_platform_admin_reports 59 (462,59 ms). Os crons observados executam a cada 1m, 5m e 10m, respetivamente. Counters não são uma amostra isolada de uma hora e não justificam isoladamente alterações a índices.
 - Auditoria permanece aberta: os findings de indexação precisam de plans/workload por tabela, e F-006 precisa de observação contínua de performance/latência e validação runtime mais ampla.
+
+
+## Estado atualizado — main, produção, PRs e cobertura FK — 2026-12-31
+
+### Main e produção
+- Main atual: `1485d4a81eb9646d74bf601390069236affa52b9` (merge do PR #798, separação dos fluxos de autenticação customer/professional).
+- Deployment Vercel `dpl_5eTiozmVftPZpSG1P4ZnyQHtuAbB`: READY, target production, commit `1485d4a...`, alias `barbers.silentra.me` associado.
+- Smoke HTTP real através do domínio de produção: `/` 200 HTML; `/login` 200 HTML; `/api/health` 200 JSON healthy; `/api/health/database` 200 JSON healthy.
+- O build de produção confirmou source maps upload com sucesso no Sentry para Node.js e Edge.
+- O smoke confirma disponibilidade básica da homepage, login e ligação de saúde à DB, mas não simula uma falha inesperada do control plane de manutenção; F-007 não fecha apenas com esta verificação.
+
+### Pull requests de segurança
+- PR #799 (F-007), branch head `cb7980beac76b7fe2685d0616c2ac2cda01517e1`, base main `1485d4a...`, open/draft/unmerged/mergeable. Rebase/transplante preservou as novas asserções de RLS da main e acrescentou a correção fail-open e contratos. CodeQL, Dependency Review, Analyze Actions e Analyze JS/TS success; Essential CI em curso na última consulta; Supabase Preview skipped.
+- PR #800 (F-008), head `4ff88094be5271ecca7cac6fba27e906ca71346d`, base `1485d4a...`, open/draft/unmerged/mergeable. Essential CI, CodeQL, Dependency Review e Analyze Actions/JS-TS success; Supabase Preview skipped. Workflow E2E autenticado em Supabase local descartável: stack arrancou, todas as migrations aplicadas e pgTAP passou; build da app em curso. O teste de duplicados de perfil ainda não foi executado no último estado consultado.
+- PRs não integrados; sem deploy manual ou alterações à DB live.
+
+### F-005 — recontagem de cobertura de índices FK
+Consulta read-only por leading columns dos índices nas 447 foreign keys públicas:
+- 233 FKs sem índice com prefixo esquerdo estritamente igual à ordem das colunas FK.
+- 224 FKs sem índice cujo conjunto das leading key columns cobre todas as colunas FK em qualquer ordem.
+- 107 tabelas têm pelo menos uma FK sem cobertura por este critério.
+- Maior tabela nesse conjunto: 496 kB; nenhuma >1 MB e nenhuma com >10.000 linhas estimadas. Não há base para adicionar índices em massa; manter análise por query plan e crescimento.
+- Os números diferem do inventário anterior de 228 devido ao critério/estado da consulta; não misturar contagens sem metodologia. Nenhum índice foi criado/removido.
