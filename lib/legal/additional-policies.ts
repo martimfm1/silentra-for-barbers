@@ -445,15 +445,16 @@ export const dataProcessingAddendum: LocalizedPolicy = {
 
 export const subprocessorsPolicy: LocalizedPolicy = {
   pt: {
-    lastUpdated: PT_DATE,
+    lastUpdated: '31 de dezembro de 2026',
     intro:
       'Esta página identifica os fornecedores tecnológicos que podem tratar dados pessoais quando utilizas a Silentra for Barbers. A intervenção concreta depende da funcionalidade, da configuração ativa e das preferências de consentimento. Um fornecedor indicado como condicional não é necessariamente utilizado em todos os pedidos ou contas.',
     sections: [
       {
-        title: '1. Alojamento, infraestrutura e base de dados',
+        title: '1. Alojamento, base de dados e segurança',
         paragraphs: [
           'Vercel — alojamento da aplicação, entrega de conteúdo e execução de funções da plataforma. Pode tratar dados técnicos de pedidos e registos operacionais necessários à prestação e segurança do serviço.',
           'Supabase — base de dados, autenticação e armazenamento de ficheiros utilizado pela plataforma. Pode tratar dados de conta, barbearias, reservas, CRM, ficheiros e metadados técnicos de acordo com as funcionalidades utilizadas.',
+          'hCaptcha — proteção dos formulários de acesso, registo e recuperação de conta e de algumas confirmações sensíveis contra abuso automatizado. Pode tratar o endereço IP, dados técnicos do dispositivo e a interação com o desafio.',
           'AWS S3 — armazenamento de objetos e ficheiros quando a integração S3 está configurada e é utilizada. Os dados transmitidos dependem do tipo de ficheiro e da funcionalidade que o utiliza.',
         ],
       },
@@ -484,6 +485,7 @@ export const subprocessorsPolicy: LocalizedPolicy = {
           'PostHog — análise de produto, eventos de utilização e gravações de sessão com máscaras de texto e campos de entrada, quando a categoria de estatísticas está autorizada.',
           'Sentry — diagnóstico de erros, desempenho e gravações de sessão com regras de máscara e filtragem, quando a categoria de estatísticas está autorizada.',
           'Whop — pixel de medição de campanhas e eventos, quando a categoria de marketing está autorizada.',
+          'Trustpilot — widget de avaliações no rodapé do site, carregado apenas quando a categoria de marketing está autorizada. Pode tratar o endereço IP e dados técnicos do navegador.',
           'Google Tag Manager — gestão de etiquetas de terceiros. É carregado apenas quando estatísticas e marketing estão ambas autorizadas, porque o contentor pode executar etiquetas de diferentes finalidades. A lista efetiva de etiquetas depende da configuração publicada no contentor e deve ser revista antes de cada alteração.',
         ],
       },
@@ -504,15 +506,16 @@ export const subprocessorsPolicy: LocalizedPolicy = {
     ],
   },
   en: {
-    lastUpdated: EN_DATE,
+    lastUpdated: 'December 31, 2026',
     intro:
       'This page identifies technology providers that may process personal data when you use Silentra for Barbers. Actual involvement depends on the feature, active configuration, and consent preferences. A provider marked as conditional is not necessarily used for every request or account.',
     sections: [
       {
-        title: '1. Hosting, infrastructure, and database',
+        title: '1. Hosting, database, and security',
         paragraphs: [
           'Vercel — application hosting, content delivery, and execution of platform functions. It may process technical request data and operational logs needed to provide and secure the service.',
           'Supabase — database, authentication, and file storage used by the platform. It may process account, barbershop, booking, CRM, file, and technical metadata according to the features used.',
+          'hCaptcha — protection of sign-in, registration, and account-recovery forms and some sensitive confirmations against automated abuse. It may process the IP address, technical device data, and interaction with the challenge.',
           'AWS S3 — object and file storage when the S3 integration is configured and used. The data transmitted depends on the file type and the feature using it.',
         ],
       },
@@ -543,6 +546,7 @@ export const subprocessorsPolicy: LocalizedPolicy = {
           'PostHog — product analytics, usage events, and session recordings with text and input masking when the analytics category is authorized.',
           'Sentry — error, performance, and session-replay diagnostics with masking and filtering rules when the analytics category is authorized.',
           'Whop — campaign and event measurement pixel when the marketing category is authorized.',
+          'Trustpilot — review widget in the site footer, loaded only when the marketing category is authorized. It may process the IP address and technical browser data.',
           'Google Tag Manager — third-party tag management. It loads only when both analytics and marketing are authorized because the container may run tags for different purposes. The actual tag list depends on the published container configuration and should be reviewed before each change.',
         ],
       },

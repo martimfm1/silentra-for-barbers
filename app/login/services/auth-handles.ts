@@ -329,6 +329,7 @@ export async function handleRegister({
         password,
         redirect: redirectPath,
         captchaToken,
+        acceptedTerms,
       }),
     });
 

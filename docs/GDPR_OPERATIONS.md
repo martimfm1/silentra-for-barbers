@@ -30,7 +30,7 @@ Canal publicado: `support@silentra.me`. Até existir um portal automatizado, os 
 6. Para apagamento, avaliar obrigações legais de conservação, disputas, prevenção de fraude, backups e propagação a subprocessadores antes de executar.
 7. Registar conclusão e exceções sem armazenar uma cópia desnecessária dos dados exportados.
 
-**Bloqueador:** este processo manual não substitui funcionalidades técnicas de exportação e eliminação verificáveis. Não anunciar exportação ou apagamento automático até existirem e terem sido testados.
+A barbearia já pode exportar os seus dados em Definições > Dados e privacidade e pedir a eliminação da barbearia nas definições, com palavra-passe e código. Os pedidos de titulares individuais (por exemplo, um cliente de uma barbearia) continuam a seguir o processo manual acima.
 
 ## 3. Retenção e eliminação
 
@@ -48,7 +48,7 @@ Para cada categoria, especificar finalidade, base legal, período, evento de in�
 
 ## 4. Subprocessadores
 
-Manter uma lista verificável que inclua, no mínimo, alojamento/runtime (Vercel), base de dados/auth (Supabase), pesquisa de moradas (Mapbox), mapas/base tiles (CARTO), pagamentos (Stripe), email transacional (Resend), analytics/pixels efetivamente ativos e storage opcional (AWS/S3, se ativado).
+Manter uma lista verificável que inclua, no mínimo, alojamento/runtime (Vercel), base de dados/auth (Supabase), pesquisa de moradas (Mapbox), mapas/base tiles (CARTO), pagamentos (Stripe), email transacional (Resend), proteção contra abuso (hCaptcha), widget de avaliações (Trustpilot), analytics/pixels efetivamente ativos e storage opcional (AWS/S3, se ativado).
 
 Para cada fornecedor, registar:
 
@@ -68,6 +68,10 @@ Antes de ativar clientes comerciais, preparar e rever juridicamente uma DPA que 
 ## 6. Cookies e analytics
 
 Inventariar cookies, local storage, pixels e scripts externos por rota. Distinguir tecnologias estritamente necessárias das opcionais. Confirmar que consentimento/preferências bloqueiam tags não essenciais antes do consentimento, quando exigido, e que a retirada de consentimento é respeitada. Testar em browser limpo e em ambas as línguas.
+
+Qualquer script de terceiros novo tem de verificar o consentimento antes de carregar e de constar em `/cookies`, `/privacy` e `/subprocessors`. Quando a informação sobre as categorias mudar, subir `COOKIE_CONSENT_VERSION` para voltar a pedir a escolha.
+
+A versão dos Termos aceite no registo fica guardada nos metadados da conta (`terms_version` e `terms_accepted_at`). Subir `TERMS_VERSION` sempre que os Termos mudarem.
 
 ## 7. Incidentes de dados pessoais
 
@@ -94,7 +98,7 @@ Limitações que permanecem:
 - A informação pública deve identificar corretamente a pessoa singular ou coletiva que efetivamente explora o serviço, com os elementos exigidos pelo artigo 10.º do Decreto-Lei n.º 7/2004. Não declarar uma sociedade, registo ou dados fiscais que não existam. Enquanto essa identidade legal estiver omissa, a documentação pública não pode ser apresentada como plenamente conforme com esse requisito.
 - O DPA publicado é um modelo de trabalho; deve ser revisto, completado com a identificação das partes e aceite antes de servir como acordo contratual.
 - A lista de subprocessadores deve ser reconciliada com todos os fornecedores e etiquetas realmente ativos, contratos, localizações e mecanismos de transferência.
-- Os pedidos de exportação e eliminação continuam a ser tratados manualmente. Não anunciar uma função automática até estar implementada, testada e documentada.
+- A exportação e a eliminação existem ao nível da barbearia. Os pedidos de titulares individuais continuam a ser tratados manualmente.
 - Definir e aprovar uma tabela de retenção por categoria, incluindo logs, cópias de segurança e documentos fiscais.
 - A configuração do contentor Google Tag Manager deve ser auditada antes de publicar novas etiquetas e depois de qualquer alteração.
 

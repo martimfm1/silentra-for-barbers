@@ -85,7 +85,7 @@ assert.match(sentry, /dataCollection: \{/);
 assert.match(sentry, /userInfo: false/);
 assert.match(sentry, /httpBodies: \[\]/);
 assert.match(sentry, /beforeSend\(event\)/);
-assert.match(sentry, /beforeSendSpan\(span\)/);
+assert.match(sentry, /beforeSendSpan: Sentry\.withStaticSpan\(\(span\)/);
 assert.match(sentry, /replaysSessionSampleRate: 0\.1/);
 assert.match(sentry, /maskAllText: true/);
 assert.match(sentry, /maskAllInputs: true/);
