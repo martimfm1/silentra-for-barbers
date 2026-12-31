@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-import { NextResponse } from 'next/server';
 import { getPlatformMaintenanceState } from '@/lib/internal/platform-maintenance';
 import { withApiObservability } from '@/lib/observability/api';
 
