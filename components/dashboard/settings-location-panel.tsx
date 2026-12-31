@@ -1,13 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import {
-  AlertTriangle,
-  CheckCircle2,
-  MapPin,
-  RefreshCw,
-  Search,
-} from 'lucide-react';
+import { AlertTriangle, CheckCircle2, RefreshCw, Search } from 'lucide-react';
 import {
   AddressAutocomplete,
   type AddressSuggestion,
@@ -126,8 +120,10 @@ export function SettingsLocationPanel({
         throw new Error(
           data.error || 'Não foi possível atualizar a localização.',
         );
-      setAddress((current) => current === address ? (data.address || address) : current);
-      setSelected((current) => current === selected ? null : current);
+      setAddress((current) =>
+        current === address ? data.address || address : current,
+      );
+      setSelected((current) => (current === selected ? null : current));
       autosaveAttemptRef.current = null;
     } catch (error) {
       toast.error(
@@ -174,8 +170,8 @@ export function SettingsLocationPanel({
         <CardContent className="space-y-3 p-5" aria-busy="true">
           <Skeleton className="h-5 w-40" />
           <Skeleton className="h-4 w-full max-w-sm" />
-          <Skeleton className="h-10 w-full rounded-xl" />
-          <Skeleton className="h-10 w-2/3 rounded-xl" />
+          <Skeleton className="h-10 w-full rounded-md" />
+          <Skeleton className="h-10 w-2/3 rounded-md" />
         </CardContent>
       </Card>
     );
@@ -208,7 +204,8 @@ export function SettingsLocationPanel({
     <Card className="border-white/10 bg-[#191919]">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg text-zinc-100">
-          <MapPin className="size-4 text-emerald-400" /> Morada e localização
+          {' '}
+          Morada e localização
         </CardTitle>
         <CardDescription className="text-xs leading-5 text-zinc-400">
           Pesquise a morada correta e escolha o resultado certo. A posição
@@ -219,7 +216,7 @@ export function SettingsLocationPanel({
         {hasCurrentBarbershopLoadError && isCurrentBarbershopLoaded && (
           <div
             role="alert"
-            className="flex flex-col gap-3 rounded-xl border border-amber-300/20 bg-amber-300/[0.04] p-3 sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-3 rounded-md border border-amber-300/20 bg-amber-300/[0.04] p-3 sm:flex-row sm:items-center sm:justify-between"
           >
             <p className="text-xs leading-5 text-muted-foreground">
               {loadError}
@@ -248,7 +245,7 @@ export function SettingsLocationPanel({
         />
 
         {selected ? (
-          <div className="flex items-start gap-3 rounded-xl border border-emerald-500/15 bg-emerald-500/[0.05] p-3">
+          <div className="flex items-start gap-3 rounded-md border border-emerald-500/15 bg-emerald-500/[0.05] p-3">
             <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-400" />
             <div className="min-w-0">
               <p className="text-xs font-medium text-zinc-100">
@@ -257,7 +254,7 @@ export function SettingsLocationPanel({
               <p className="mt-1 text-xs leading-5 text-zinc-400">
                 {selected.fullAddress}
               </p>
-              <p className="mt-1 text-[11px] text-zinc-400">
+              <p className="mt-1 text-xs text-zinc-400">
                 Coordenadas: {selected.lat.toFixed(5)},{' '}
                 {selected.lng.toFixed(5)}
               </p>

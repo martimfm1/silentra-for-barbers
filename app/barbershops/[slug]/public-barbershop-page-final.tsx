@@ -192,7 +192,7 @@ export default function BarbershopPublicPageFinal({
         />
         <Link
           href="/barbershops"
-          className="absolute left-4 top-4 z-10 inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-[#151515] px-3.5 text-sm font-medium text-zinc-200  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+          className="absolute left-4 top-4 z-10 inline-flex min-h-11 items-center gap-2 rounded-md border border-white/10 bg-[#191919] px-3.5 text-sm font-medium text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
         >
           <ArrowLeft className="size-4" aria-hidden="true" /> Voltar
         </Link>
@@ -219,9 +219,7 @@ export default function BarbershopPublicPageFinal({
                       {shop.name}
                     </h1>
                     {shop.city && (
-                      <span className="rounded-full border border-white/10 bg-[#202020] px-3 py-1 text-xs text-zinc-300">
-                        {shop.city}
-                      </span>
+                      <span className="text-xs text-zinc-300">{shop.city}</span>
                     )}
                   </div>
                   <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-xs text-zinc-400 sm:text-sm">
@@ -254,7 +252,7 @@ export default function BarbershopPublicPageFinal({
                 {shop.landing_page_url && (
                   <Link
                     href={shop.landing_page_url}
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-100 hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                    className="inline-flex min-h-11 items-center justify-center rounded-md border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-100 hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                   >
                     Ver website
                   </Link>
@@ -267,7 +265,7 @@ export default function BarbershopPublicPageFinal({
                     setSelectedServiceId(null);
                     setBookingOpen(true);
                   }}
-                  className="min-h-11 rounded-xl bg-[#36E6A0] px-5 text-sm font-semibold text-[#101010] hover:bg-[#9AF2C7] focus-visible:ring-2 focus-visible:ring-emerald-400"
+                  className="min-h-11 rounded-md bg-[#36E6A0] px-5 text-sm font-semibold text-[#101010] hover:bg-[#9AF2C7] focus-visible:ring-2 focus-visible:ring-emerald-400"
                 >
                   <Calendar className="mr-2 size-4" aria-hidden="true" />
                   Agendar horário
@@ -312,10 +310,7 @@ export default function BarbershopPublicPageFinal({
                 sunday: { pt: 'Domingo', en: 'Sunday' },
               };
               return (
-                <div
-                  key={dayKey}
-                  className="min-w-0 rounded-xl border border-white/[.07] bg-[#202020] px-3 py-3"
-                >
+                <div key={dayKey} className="silentra-tile min-w-0">
                   <p className="text-xs font-semibold text-zinc-200">
                     {labels[dayKey][locale === 'en' ? 'en' : 'pt']}
                   </p>
@@ -334,7 +329,7 @@ export default function BarbershopPublicPageFinal({
                           .join(' · ')}
                   </p>
                   {day.break_intervals.length > 0 && (
-                    <p className="mt-1 text-[11px] leading-4 text-zinc-400">
+                    <p className="mt-1 text-xs leading-4 text-zinc-400">
                       {locale === 'en' ? 'Breaks: ' : 'Pausas: '}
                       {day.break_intervals
                         .map(
@@ -369,7 +364,7 @@ export default function BarbershopPublicPageFinal({
                 </p>
               </div>
               {amenities.parking !== 'none' && (
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#202020] px-3 py-1.5 text-xs text-zinc-300">
+                <span className="inline-flex items-center gap-2 text-xs text-zinc-300">
                   <Car className="size-4" aria-hidden="true" />
                   {amenities.parking === 'free'
                     ? 'Estacionamento gratuito'
@@ -381,7 +376,7 @@ export default function BarbershopPublicPageFinal({
               {amenityItems(amenities).map(({ label, Icon }) => (
                 <span
                   key={label}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-xs font-medium text-zinc-200"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-md border border-white/10 bg-[#202020] px-3 text-xs font-medium text-zinc-200"
                 >
                   <Icon
                     className="size-4 text-emerald-300"
@@ -413,10 +408,7 @@ export default function BarbershopPublicPageFinal({
           </h2>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             {shop.services.map((service) => (
-              <article
-                key={service.id}
-                className="rounded-2xl border border-white/[0.08] bg-[#202020] p-4"
-              >
+              <article key={service.id} className="silentra-panel">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h3 className="font-semibold text-zinc-100">
@@ -439,7 +431,7 @@ export default function BarbershopPublicPageFinal({
                     setSelectedServiceId(service.id);
                     setBookingOpen(true);
                   }}
-                  className="mt-4 min-h-10 w-full rounded-xl border border-white/10 bg-[#202020] text-xs font-semibold text-zinc-100 focus-visible:ring-2 focus-visible:ring-emerald-400"
+                  className="mt-4 min-h-10 w-full rounded-md border border-white/10 bg-[#202020] text-xs font-semibold text-zinc-100 focus-visible:ring-2 focus-visible:ring-emerald-400"
                 >
                   Agendar este serviço
                 </Button>
@@ -468,7 +460,7 @@ export default function BarbershopPublicPageFinal({
             </div>
             <Link
               href={`/barbershops/${encodeURIComponent(shop.slug)}/review`}
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-100 transition hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-100 transition hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
             >
               <Star className="size-4 text-amber-300" aria-hidden="true" />
               Deixar avaliação
@@ -481,10 +473,7 @@ export default function BarbershopPublicPageFinal({
           <div className="mt-5 grid gap-3">
             {shop.reviews.length ? (
               shop.reviews.map((review) => (
-                <article
-                  key={review.id}
-                  className="rounded-2xl border border-white/[0.07] bg-[#191919] p-4"
-                >
+                <article key={review.id} className="silentra-panel">
                   <div className="flex items-center justify-between">
                     <strong className="text-sm">{review.client_name}</strong>
                     <span className="inline-flex items-center gap-1 text-xs text-zinc-400">
@@ -511,16 +500,13 @@ export default function BarbershopPublicPageFinal({
         </section>
 
         {loyaltyEnabled && (
-          <section className="mt-4 rounded-3xl border border-emerald-400/15 bg-emerald-400/[0.03] p-5 sm:p-6">
+          <section className="silentra-panel mt-4">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">
-                <div className="rounded-xl bg-emerald-400/10 p-2 text-emerald-300">
+                <div className="rounded-md bg-emerald-400/10 p-2 text-emerald-300">
                   <CheckCircle2 className="size-5" aria-hidden="true" />
                 </div>
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300">
-                    Fidelização
-                  </p>
                   <h2 className="mt-1 text-lg font-semibold">
                     Volta. Acumula. Ganha.
                   </h2>
@@ -531,7 +517,7 @@ export default function BarbershopPublicPageFinal({
               </div>
               <Link
                 href={`/barbershops/${encodeURIComponent(shop.slug)}/loyalty`}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-300 px-4 text-xs font-bold text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                className="inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-4 text-xs font-semibold text-[#101010] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
               >
                 Ver fidelização
               </Link>
@@ -547,7 +533,7 @@ export default function BarbershopPublicPageFinal({
             setSelectedServiceId(null);
             setBookingOpen(true);
           }}
-          className="min-h-12 w-full rounded-xl bg-emerald-300 text-sm font-semibold text-zinc-950 shadow-lg shadow-emerald-950/20 hover:bg-emerald-200"
+          className="min-h-12 w-full rounded-md bg-primary text-sm font-semibold text-[#101010] shadow-lg hover:bg-primary/85"
         >
           <Calendar className="mr-2 size-4" aria-hidden="true" />
           Agendar horário

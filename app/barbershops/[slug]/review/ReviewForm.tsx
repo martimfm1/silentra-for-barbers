@@ -2,13 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import {
-  ArrowLeft,
-  CheckCircle2,
-  Loader2,
-  ShieldCheck,
-  Star,
-} from 'lucide-react';
+import { ArrowLeft, Loader2, ShieldCheck, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/context/LanguageContext';
 
@@ -172,7 +166,7 @@ export function PublicReviewForm({
   }
 
   return (
-    <main className="min-h-screen bg-[#09090b] px-4 py-10 text-zinc-100 sm:px-6 sm:py-16">
+    <main className="min-h-screen bg-[#101010] px-4 py-10 text-zinc-100 sm:px-6 sm:py-16">
       <div className="mx-auto w-full max-w-xl">
         <Link
           href={`/barbershops/${encodeURIComponent(slug)}`}
@@ -182,14 +176,8 @@ export function PublicReviewForm({
           {copy.back}
         </Link>
 
-        <section className="overflow-hidden rounded-3xl border border-white/10 bg-[#111114] shadow-2xl shadow-black/30">
+        <section className="overflow-hidden rounded-3xl border border-white/10 bg-[#111114] shadow-2xl ">
           <div className="border-b border-white/[0.07] bg-[#191919] px-6 py-7 sm:px-8 sm:py-9">
-            <div className="mb-5 flex size-12 items-center justify-center rounded-2xl border border-emerald-300/20 bg-emerald-300/10 text-emerald-200">
-              <Star className="size-6 fill-current" aria-hidden="true" />
-            </div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-emerald-200/80">
-              {copy.eyebrow}
-            </p>
             <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
               {copy.title}
             </h1>
@@ -205,7 +193,7 @@ export function PublicReviewForm({
                 role="status"
                 aria-live="polite"
               >
-                <div className="flex size-11 items-center justify-center rounded-xl border border-amber-300/20 bg-amber-300/10 text-amber-200">
+                <div className="mt-0.5 shrink-0 text-amber-200">
                   <ShieldCheck className="size-5" aria-hidden="true" />
                 </div>
                 <h2 className="mt-4 text-base font-semibold text-zinc-100">
@@ -239,16 +227,13 @@ export function PublicReviewForm({
                 role="status"
                 aria-live="polite"
               >
-                <div className="mx-auto flex size-14 items-center justify-center rounded-full border border-emerald-300/20 bg-emerald-300/10 text-emerald-200">
-                  <CheckCircle2 className="size-7" aria-hidden="true" />
-                </div>
                 <h2 className="mt-5 text-xl font-semibold">{copy.thankYou}</h2>
                 <p className="mt-2 text-sm leading-6 text-zinc-400">
                   {copy.thankYouDescription}
                 </p>
               </div>
             ) : !hasReviewAccess ? (
-              <div className="rounded-2xl border border-white/10 bg-[#202020] p-5">
+              <div className="silentra-panel">
                 <h2 className="text-base font-semibold">
                   {copy.noAccessTitle}
                 </h2>
@@ -279,7 +264,7 @@ export function PublicReviewForm({
                         aria-label={copy.stars(value)}
                         aria-pressed={rating === value}
                         onClick={() => setRating(value)}
-                        className="flex size-12 items-center justify-center rounded-xl transition hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                        className="flex size-12 items-center justify-center rounded-md transition hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
                       >
                         <Star
                           className={`size-7 transition-colors ${value <= rating ? 'fill-amber-300 text-amber-300' : 'text-zinc-400'}`}
@@ -303,9 +288,9 @@ export function PublicReviewForm({
                     maxLength={1000}
                     rows={5}
                     placeholder={copy.commentHint}
-                    className="mt-3 min-h-32 w-full resize-y rounded-xl border border-white/10 bg-[#202020] px-4 py-3 text-sm leading-6 text-zinc-100 outline-none transition placeholder:text-zinc-400 focus:border-emerald-300/40 focus:ring-2 focus:ring-emerald-300/15"
+                    className="mt-3 min-h-32 w-full resize-y rounded-md border border-white/10 bg-[#202020] px-4 py-3 text-sm leading-6 text-zinc-100 outline-none transition placeholder:text-zinc-400 focus:border-emerald-300/40 focus:ring-2 focus:ring-emerald-300/15"
                   />
-                  <span className="mt-1 block text-right text-[11px] tabular-nums text-zinc-400">
+                  <span className="mt-1 block text-right text-xs tabular-nums text-zinc-400">
                     {comment.length}/1000
                   </span>
                 </label>
@@ -328,7 +313,7 @@ export function PublicReviewForm({
 
                 {error ? (
                   <p
-                    className="rounded-xl border border-red-400/20 bg-red-400/[0.06] px-3 py-2.5 text-sm text-red-200"
+                    className="rounded-md border border-red-400/20 bg-red-400/[0.06] px-3 py-2.5 text-sm text-red-200"
                     role="alert"
                   >
                     {error}
@@ -338,7 +323,7 @@ export function PublicReviewForm({
                 <Button
                   type="submit"
                   disabled={submitting || rating < 1}
-                  className="min-h-12 w-full rounded-xl bg-emerald-300 font-semibold text-zinc-950 hover:bg-emerald-200 disabled:opacity-50"
+                  className="min-h-12 w-full rounded-md bg-primary font-semibold text-[#101010] hover:bg-primary/85 disabled:opacity-50"
                 >
                   {submitting ? (
                     <>

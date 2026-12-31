@@ -8,12 +8,10 @@ import {
   Star,
   ChevronLeft,
   ChevronRight,
-  Sparkles,
   Eye,
   EyeOff,
   Reply,
   ShieldCheck,
-  TrendingUp,
 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { Card, CardContent } from '@/components/ui/card';
@@ -281,7 +279,7 @@ export default function ReviewsDashboardPage() {
   ).length;
 
   return (
-    <div className="dashboard-page mx-auto w-full max-w-[1500px] space-y-6 pb-10 pt-5 sm:space-y-7">
+    <div className="w-full space-y-6 sm:space-y-7">
       <ManagementPageHeader
         icon={MessageSquareText}
         eyebrow={copy.eyebrow}
@@ -310,7 +308,7 @@ export default function ReviewsDashboardPage() {
         <Card className="dashboard-card relative overflow-hidden border-emerald-400/15 bg-[#191919]">
           <CardContent className="flex h-full flex-col justify-between gap-6 p-5 sm:p-6">
             <div className="flex items-center gap-2 text-sm font-medium text-zinc-300">
-              <span className="grid size-9 place-items-center rounded-xl border border-amber-400/15 bg-amber-400/10 text-amber-300">
+              <span className="mt-0.5 shrink-0 text-amber-300">
                 <Star className="size-4 fill-current" />
               </span>
               {copy.reputation}
@@ -334,10 +332,8 @@ export default function ReviewsDashboardPage() {
                   </span>
                 </div>
               </div>
-              <div className="rounded-xl border border-white/[0.07] bg-[#202020] px-3 py-2 text-right">
-                <p className="text-[11px] uppercase tracking-[0.12em] text-zinc-400">
-                  {copy.total}
-                </p>
+              <div className="rounded-md border border-white/[0.07] bg-[#202020] px-3 py-2 text-right">
+                <p className="text-xs text-zinc-400">{copy.total}</p>
                 <p className="mt-1 text-xl font-semibold text-zinc-100 tabular-nums">
                   {stats.total.toLocaleString(en ? 'en-GB' : 'pt-PT')}
                 </p>
@@ -357,9 +353,6 @@ export default function ReviewsDashboardPage() {
                   {copy.distributionHint}
                 </p>
               </div>
-              <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-white/[0.06] bg-[#191919] text-emerald-300">
-                <TrendingUp className="size-4" />
-              </span>
             </div>
             <div className="space-y-3">
               {stats.distribution.map((item) => (
@@ -375,7 +368,7 @@ export default function ReviewsDashboardPage() {
                   aria-label={item.rating + ' estrelas: ' + item.count}
                   aria-pressed={rating === item.rating}
                   className={cn(
-                    'group flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left transition-colors hover:bg-[#202020]',
+                    'group flex min-h-11 w-full items-center gap-3 rounded-md px-2 text-left transition-colors hover:bg-[#202020]',
                     rating === item.rating &&
                       'bg-emerald-400/[0.08] ring-1 ring-emerald-400/20',
                   )}
@@ -502,7 +495,7 @@ export default function ReviewsDashboardPage() {
                   <CardContent className="p-4 sm:p-5">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                       <div className="flex min-w-0 items-start gap-3">
-                        <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-white/[0.07] bg-[#202020] text-sm font-semibold text-zinc-300">
+                        <span className="grid size-10 shrink-0 place-items-center rounded-md border border-white/[0.07] bg-[#202020] text-sm font-semibold text-zinc-300">
                           {(review.client_name || (en ? 'C' : 'C'))
                             .trim()
                             .charAt(0)
@@ -533,10 +526,10 @@ export default function ReviewsDashboardPage() {
                         </span>
                         <span
                           className={cn(
-                            'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-2 text-[11px] font-medium',
+                            'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-medium',
                             isHidden
                               ? 'border-amber-400/15 bg-amber-400/[0.06] text-amber-200'
-                              : 'border-emerald-400/15 bg-emerald-400/[0.06] text-emerald-200',
+                              : 'border-transparent bg-[#F5F5F5] text-[#101010]',
                           )}
                         >
                           {isHidden ? (
@@ -560,7 +553,7 @@ export default function ReviewsDashboardPage() {
                       >
                         {review.comment?.trim() || copy.noComment}
                       </p>
-                      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/[0.06] pt-3 text-[11px] text-zinc-400">
+                      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/[0.06] pt-3 text-xs text-zinc-400">
                         <span className="inline-flex items-center gap-1.5">
                           <ShieldCheck className="size-3.5 text-emerald-300" />
                           {copy.verified}
@@ -578,10 +571,10 @@ export default function ReviewsDashboardPage() {
                         </span>
                       </div>
 
-                      <div className="mt-4 rounded-xl border border-white/[0.07] bg-[#191919] p-3 sm:p-4">
+                      <div className="silentra-tile mt-4">
                         {review.owner_reply && (
                           <div className="mb-3 rounded-lg border-l-2 border-emerald-400/50 bg-emerald-400/[0.045] px-3 py-2">
-                            <p className="text-[11px] font-semibold text-emerald-300">
+                            <p className="text-xs font-semibold text-emerald-300">
                               {copy.response}
                             </p>
                             <p className="mt-1 whitespace-pre-wrap text-sm leading-5 text-zinc-300">
@@ -637,7 +630,7 @@ export default function ReviewsDashboardPage() {
                             {isHidden ? copy.publish : copy.hide}
                           </Button>
                           <div className="flex items-center justify-between gap-3 sm:justify-end">
-                            <span className="text-[10px] tabular-nums text-zinc-400">
+                            <span className="text-xs tabular-nums text-zinc-400">
                               {draft.length}/1500
                             </span>
                             <Button
@@ -677,11 +670,8 @@ export default function ReviewsDashboardPage() {
             })}
           </div>
         ) : (
-          <Card className="border-dashed border-white/[0.12] bg-[#191919]">
+          <Card className="silentra-empty">
             <CardContent className="flex flex-col items-center px-6 py-14 text-center">
-              <span className="grid size-12 place-items-center rounded-2xl border border-white/[0.07] bg-[#202020] text-zinc-400">
-                <MessageSquareText className="size-5" />
-              </span>
               <h3 className="mt-4 text-base font-semibold text-zinc-100">
                 {search || rating ? copy.noResults : copy.noReviews}
               </h3>
@@ -739,9 +729,6 @@ export default function ReviewsDashboardPage() {
 
       <Card className="border-emerald-400/10 bg-emerald-400/[0.025]">
         <CardContent className="flex items-start gap-3 p-4 sm:p-5">
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-emerald-400/15 bg-emerald-400/[0.07] text-emerald-300">
-            <Sparkles className="size-4" />
-          </span>
           <div>
             <p className="text-sm font-semibold text-zinc-200">
               {copy.management}

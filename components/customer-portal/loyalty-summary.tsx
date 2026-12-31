@@ -41,15 +41,9 @@ function LoyaltySummaryContent({ data }: { data: LoyaltyData }) {
   if (!data.barbershop) return null;
 
   return (
-    <section
-      ref={enterRef}
-      className="rounded-3xl border border-emerald-400/15 bg-[#191919] p-5 shadow-none sm:p-6"
-    >
+    <section ref={enterRef} className="silentra-panel">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-300">
-            Fidelização
-          </p>
           <h2 className="mt-2 text-xl font-semibold text-white">
             {data.barbershop.name}
           </h2>
@@ -68,7 +62,7 @@ function LoyaltySummaryContent({ data }: { data: LoyaltyData }) {
         </div>
         <Link
           href={href}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010] transition hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010] transition hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
         >
           <Gift className="size-4" aria-hidden="true" />
           Ver recompensas
@@ -76,7 +70,7 @@ function LoyaltySummaryContent({ data }: { data: LoyaltyData }) {
       </div>
 
       {data.nextReward ? (
-        <div className="mt-5 rounded-2xl border border-white/10 bg-[#151515] p-4">
+        <div className="silentra-panel mt-5">
           <div className="flex items-center justify-between gap-3 text-sm">
             <div className="flex items-center gap-2 text-zinc-300">
               <Sparkles
@@ -106,7 +100,7 @@ function LoyaltySummaryContent({ data }: { data: LoyaltyData }) {
           </p>
         </div>
       ) : (
-        <div className="mt-5 rounded-2xl border border-emerald-400/15 bg-emerald-400/[0.05] p-4 text-sm text-emerald-100">
+        <div className="silentra-panel mt-5 text-sm text-emerald-100">
           Tens pontos suficientes para desbloquear uma recompensa.
         </div>
       )}

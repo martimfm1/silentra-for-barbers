@@ -1,12 +1,12 @@
 export default function ChangelogLoading() {
   return (
-    <main className="min-h-screen bg-[#09090b] text-zinc-100" aria-busy="true">
+    <main className="min-h-screen bg-[#101010] text-zinc-100" aria-busy="true">
       <div className="mx-auto w-full max-w-5xl px-4 pb-20 pt-10 sm:px-6 sm:pt-12">
         <span className="sr-only">A carregar as atualizações da Silentra…</span>
-        <div className="h-10 w-36 animate-pulse rounded-full bg-white/[0.06] motion-reduce:animate-none" />
+        <div className="h-10 w-36 animate-pulse rounded-md bg-white/[0.06] motion-reduce:animate-none" />
         <header className="mx-auto max-w-3xl pb-14 pt-16 text-center sm:pt-24">
           <div className="mx-auto h-7 w-36 animate-pulse rounded-full bg-emerald-300/[0.08] motion-reduce:animate-none" />
-          <div className="mx-auto mt-7 h-12 max-w-xl animate-pulse rounded-xl bg-white/[0.07] motion-reduce:animate-none sm:h-16" />
+          <div className="mx-auto mt-7 h-12 max-w-xl animate-pulse rounded-md bg-white/[0.07] motion-reduce:animate-none sm:h-16" />
           <div className="mx-auto mt-5 h-4 max-w-lg animate-pulse rounded bg-white/[0.05] motion-reduce:animate-none" />
           <div className="mx-auto mt-3 h-4 max-w-md animate-pulse rounded bg-white/[0.05] motion-reduce:animate-none" />
         </header>

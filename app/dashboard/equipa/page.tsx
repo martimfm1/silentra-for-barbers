@@ -315,13 +315,13 @@ export default function EquipaPage() {
 
   return (
     <div className="w-full min-w-0">
-      <div className="mx-auto max-w-7xl space-y-6">
+      <div className="space-y-6">
         <ManagementPageHeader
           icon={Briefcase}
           eyebrow={t('teamPage.eyebrow')}
           title={t('teamPage.title')}
           description={t('teamPage.teamDescription')}
-          accentClassName="border-purple-500/20 bg-purple-500/10 text-purple-400"
+          accentClassName="border-white/10 bg-[#202020] text-zinc-300"
           actions={
             teamLimitReached ? (
               <Button asChild className="min-h-11">
@@ -334,7 +334,7 @@ export default function EquipaPage() {
         {currentTeamSeatsError && (
           <div
             role="alert"
-            className="flex flex-col gap-3 rounded-xl border border-amber-300/20 bg-amber-300/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-3 rounded-md border border-amber-300/20 bg-amber-300/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="min-w-0">
               <p className="text-sm font-medium text-zinc-100">
@@ -364,7 +364,7 @@ export default function EquipaPage() {
         {currentProfessionalsError && hasCurrentProfessionals && (
           <div
             role="alert"
-            className="flex flex-col gap-3 rounded-xl border border-amber-300/20 bg-amber-300/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-3 rounded-md border border-amber-300/20 bg-amber-300/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="min-w-0">
               <p className="text-sm font-medium text-zinc-100">
@@ -385,45 +385,36 @@ export default function EquipaPage() {
           </div>
         )}
 
-        <section className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl border border-white/10 bg-[#191919] p-4">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-zinc-400">
-              {t('teamPage.teamSeats')}
-            </p>
-            <p className="mt-2 text-2xl font-semibold text-white">
+        <dl className="silentra-stats">
+          <div className="silentra-stat">
+            <dt className="silentra-stat-label">{t('teamPage.teamSeats')}</dt>
+            <dd className="silentra-stat-value">
               {currentTeamSeats
                 ? currentTeamSeats.unlimited
-                  ? `${currentTeamSeats.used} / ∞`
+                  ? currentTeamSeats.used
                   : `${currentTeamSeats.used} / ${currentTeamSeats.limit}`
                 : '—'}
-            </p>
-            <p className="mt-1 text-xs text-zinc-400">
+            </dd>
+            <dd className="mt-1 text-sm text-zinc-400">
               {t('teamPage.seatDescription')}
-            </p>
+            </dd>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-[#191919] p-4">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-zinc-400">
+          <div className="silentra-stat">
+            <dt className="silentra-stat-label">
               {t('teamPage.barberProfiles')}
-            </p>
-            <p className="mt-2 text-2xl font-semibold text-white">
+            </dt>
+            <dd className="silentra-stat-value">
               {hasCurrentProfessionals ? professionals.length : '—'}
-            </p>
-            <p className="mt-1 text-xs text-zinc-400">
+            </dd>
+            <dd className="mt-1 text-sm text-zinc-400">
               {t('teamPage.activeProfilesHint')}
-            </p>
+            </dd>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-[#191919] p-4">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-zinc-400">
-              {t('teamPage.plan')}
-            </p>
-            <p className="mt-2 text-2xl font-semibold capitalize text-white">
-              {plan}
-            </p>
-            <p className="mt-1 text-xs text-zinc-400">
-              Define o limite de lugares de equipa e perfis de barbeiro.
-            </p>
+          <div className="silentra-stat">
+            <dt className="silentra-stat-label">{t('teamPage.plan')}</dt>
+            <dd className="silentra-stat-value capitalize">{plan}</dd>
           </div>
-        </section>
+        </dl>
 
         <AnimatedTabList
           tabs={teamTabs}
@@ -431,8 +422,6 @@ export default function EquipaPage() {
           onValueChange={selectTab}
           ariaLabel={t('teamPage.sections')}
           layoutId="team-tab-indicator"
-          className="grid grid-cols-3 overflow-visible"
-          tabClassName="flex min-w-0 items-center justify-center"
         />
 
         {activeTab === 'invite' && currentTeamSeats && (
@@ -447,7 +436,7 @@ export default function EquipaPage() {
                 className="w-full space-y-3"
               >
                 <Skeleton className="mx-auto h-4 w-32" />
-                <Skeleton className="mx-auto h-10 w-48 rounded-xl" />
+                <Skeleton className="mx-auto h-10 w-48 rounded-md" />
               </div>
             ) : (
               <div role="alert" className="flex flex-col items-center gap-2">
@@ -586,7 +575,7 @@ export default function EquipaPage() {
                       <input
                         id="edit-professional-name"
                         required
-                        className="min-h-11 rounded-lg border border-white/10 bg-[#202020] p-2.5 text-sm outline-none focus:border-emerald-400/50"
+                        className="min-h-11 rounded-md border border-white/10 bg-[#202020] p-2.5 text-sm outline-none focus:border-emerald-400/50"
                         value={editingProfessional.name}
                         onChange={(e) =>
                           setEditingProfessional({
@@ -600,8 +589,8 @@ export default function EquipaPage() {
                       <label className="text-xs text-zinc-400">
                         {t('teamPage.photo')}
                       </label>
-                      <div className="flex items-center gap-4 rounded-xl border border-white/10 bg-[#191919] p-3">
-                        <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-purple-500/10 text-xl font-semibold text-purple-300">
+                      <div className="silentra-tile flex items-center gap-4">
+                        <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-[#202020] text-xl font-semibold text-zinc-200">
                           {editingProfessional.avatar_url ? (
                             <img
                               src={editingProfessional.avatar_url}
@@ -659,7 +648,7 @@ export default function EquipaPage() {
                               setUploadingProfessionalPhoto(false);
                             }}
                           />
-                          <p className="mt-2 text-[11px] leading-5 text-zinc-400">
+                          <p className="mt-2 text-xs leading-5 text-zinc-400">
                             {t('teamPage.photoHint')}
                           </p>
                         </div>
@@ -679,7 +668,7 @@ export default function EquipaPage() {
                         min="0"
                         max="100"
                         readOnly={isFreePlan}
-                        className="min-h-11 rounded-lg border border-white/10 bg-[#202020] p-2.5 text-sm outline-none focus:border-emerald-400/50 disabled:opacity-60"
+                        className="min-h-11 rounded-md border border-white/10 bg-[#202020] p-2.5 text-sm outline-none focus:border-emerald-400/50 disabled:opacity-60"
                         value={
                           isFreePlan
                             ? 100
@@ -708,7 +697,7 @@ export default function EquipaPage() {
                       </label>
                       <select
                         id="edit-professional-buffer"
-                        className="min-h-11 rounded-lg border border-white/10 bg-zinc-900 p-2.5 text-sm text-white outline-none focus:border-emerald-400/50"
+                        className="min-h-11 rounded-md border border-white/10 bg-zinc-900 p-2.5 text-sm text-white outline-none focus:border-emerald-400/50"
                         value={
                           editingProfessional.buffer_minutes == null
                             ? ''
@@ -746,7 +735,7 @@ export default function EquipaPage() {
                         }
                         type="submit"
                         disabled={loadingProfessionals}
-                        className="min-h-11 w-full bg-purple-600 text-white hover:bg-purple-500"
+                        className="min-h-11 w-full bg-[#36E6A0] text-[#101010] hover:bg-[#36E6A0]"
                       >
                         {loadingProfessionals ? (
                           <Spinner className="size-4" />

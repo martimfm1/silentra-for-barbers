@@ -88,10 +88,10 @@ export function SearchFilterBar({
     <div
       role="search"
       aria-label={t('directory.searchShops')}
-      className="flex flex-col gap-3 rounded-2xl border border-white/[0.08] bg-[#191919] p-3.5 shadow-none "
+      className="silentra-panel flex flex-col gap-3"
     >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <div className="relative flex min-w-0 flex-1 items-center min-h-12 rounded-xl border border-white/[0.07] bg-[#202020] px-3.5 py-2.5 transition-all focus-within:border-emerald-400/35 focus-within:bg-[#292929] focus-within:ring-2 focus-within:ring-emerald-400/15">
+        <div className="relative flex min-w-0 flex-1 items-center min-h-12 rounded-md border border-white/[0.07] bg-[#202020] px-3.5 py-2.5 transition-all focus-within:border-emerald-400/35 focus-within:bg-[#292929] focus-within:ring-2 focus-within:ring-emerald-400/15">
           <Search
             className="h-4 w-4 shrink-0 text-zinc-400"
             aria-hidden="true"
@@ -119,7 +119,7 @@ export function SearchFilterBar({
         </div>
 
         <div
-          className="flex shrink-0 items-center rounded-xl border border-white/[0.06] bg-[#151515] p-1"
+          className="flex shrink-0 items-center rounded-md border border-white/[0.06] bg-[#191919] p-1"
           role="group"
           aria-label={t('directory.resultsView')}
         >
@@ -149,7 +149,7 @@ export function SearchFilterBar({
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
           <div
-            className="flex shrink-0 items-center rounded-xl bg-[#151515] p-1"
+            className="flex shrink-0 items-center rounded-md bg-[#191919] p-1"
             role="group"
             aria-label={t('directory.day')}
           >
@@ -186,13 +186,13 @@ export function SearchFilterBar({
                   : 'Today',
               )
             }
-            className="min-h-10 shrink-0 rounded-lg border border-white/10 bg-[#202020] px-3 text-xs text-zinc-200 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
+            className="min-h-10 shrink-0 rounded-md border border-white/10 bg-[#202020] px-3 text-xs text-zinc-200 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
           />
 
           <div className="h-5 w-px shrink-0 bg-[#292929]" />
 
           <div
-            className="flex shrink-0 items-center gap-1 rounded-xl border border-white/[0.06] bg-[#151515] p-1"
+            className="flex shrink-0 items-center gap-1 rounded-md border border-white/[0.06] bg-[#191919] p-1"
             role="group"
             aria-label={t('directory.filters')}
           >
@@ -209,9 +209,9 @@ export function SearchFilterBar({
                 >
                   {pill === 'Near Me' ? (
                     isLocating ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin text-sky-400" />
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-zinc-300" />
                     ) : (
-                      <MapPin className="h-3.5 w-3.5 text-sky-400" />
+                      <MapPin className="h-3.5 w-3.5 text-zinc-300" />
                     )
                   ) : null}
                   {pill === 'Top Rated' ? (

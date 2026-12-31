@@ -87,18 +87,18 @@ function DashboardRealtimeBridge() {
 const dashboardSurfaceStyles = `
   /* The selected dashboard preset controls every shared semantic color token. */
   .silentra-dashboard-shell {
-    --primary: var(--dashboard-accent, #34d399);
-    --color-primary: var(--dashboard-accent, #34d399);
-    --primary-foreground: #07110d;
-    --color-primary-foreground: #07110d;
-    --accent: color-mix(in srgb, var(--dashboard-accent, #34d399) 14%, transparent);
-    --color-accent: color-mix(in srgb, var(--dashboard-accent, #34d399) 14%, transparent);
-    --ring: color-mix(in srgb, var(--dashboard-accent, #34d399) 68%, transparent);
-    --color-ring: color-mix(in srgb, var(--dashboard-accent, #34d399) 68%, transparent);
-    --sidebar-primary: var(--dashboard-accent, #34d399);
-    --color-sidebar-primary: var(--dashboard-accent, #34d399);
-    --sidebar-ring: color-mix(in srgb, var(--dashboard-accent, #34d399) 68%, transparent);
-    --color-sidebar-ring: color-mix(in srgb, var(--dashboard-accent, #34d399) 68%, transparent);
+    --primary: var(--dashboard-accent, #36E6A0);
+    --color-primary: var(--dashboard-accent, #36E6A0);
+    --primary-foreground: #101010;
+    --color-primary-foreground: #101010;
+    --accent: color-mix(in srgb, var(--dashboard-accent, #36E6A0) 14%, transparent);
+    --color-accent: color-mix(in srgb, var(--dashboard-accent, #36E6A0) 14%, transparent);
+    --ring: color-mix(in srgb, var(--dashboard-accent, #36E6A0) 68%, transparent);
+    --color-ring: color-mix(in srgb, var(--dashboard-accent, #36E6A0) 68%, transparent);
+    --sidebar-primary: var(--dashboard-accent, #36E6A0);
+    --color-sidebar-primary: var(--dashboard-accent, #36E6A0);
+    --sidebar-ring: color-mix(in srgb, var(--dashboard-accent, #36E6A0) 68%, transparent);
+    --color-sidebar-ring: color-mix(in srgb, var(--dashboard-accent, #36E6A0) 68%, transparent);
   }
 
   .silentra-dashboard-shell .dashboard-page {
@@ -119,25 +119,70 @@ const dashboardSurfaceStyles = `
     background: transparent !important;
     background-image: none !important;
     border-color: transparent !important;
+    padding: 0 !important;
   }
 
-  /* Dashboard panels use opaque charcoal surfaces, not glass overlays. */
+  /* One measure and one left edge for every route. */
+  .silentra-dashboard-shell .dashboard-page:not(.dashboard-agenda-page) > .mx-auto,
+  .silentra-dashboard-shell .dashboard-page:not(.dashboard-agenda-page) > :not([data-slot]) > .mx-auto[class*="max-w-"] {
+    max-width: 80rem !important;
+    margin-inline: 0 !important;
+    padding: 0 !important;
+  }
+
+  .silentra-dashboard-shell .dashboard-page h1 {
+    font-size: clamp(2rem, 3.4vw, 2.875rem);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+  }
+
+  .silentra-dashboard-shell .dashboard-page h2 {
+    letter-spacing: -0.03em;
+  }
+
+  /* Sections are ruled, not boxed: a hairline, a title and the content on the canvas. */
   .silentra-dashboard-shell .dashboard-page [data-slot="card"] {
-    border-color: rgb(255 255 255 / 0.055) !important;
-    background: var(--bg-surface) !important;
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.025),
-      0 18px 55px rgb(0 0 0 / 0.12) !important;
+    gap: 1.25rem;
+    overflow: visible;
+    border: 0 !important;
+    border-top: 1px solid rgb(255 255 255 / 0.12) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    padding: 1.5rem 0 0 !important;
+    box-shadow: none !important;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
 
-  .silentra-dashboard-shell .dashboard-page [data-slot="card"] [data-slot="card-header"] {
-    border-color: rgb(255 255 255 / 0.04) !important;
+  .silentra-dashboard-shell .dashboard-page [data-slot="card"] > [data-slot="card-header"] {
+    border: 0 !important;
+    border-radius: 0;
+    padding: 0 !important;
   }
 
-  /* Route headers, filters, nested panels and export tiles share the same light glass surface. */
-  .silentra-dashboard-shell .dashboard-page [class*="bg-card"],
+  .silentra-dashboard-shell .dashboard-page [data-slot="card"] > [data-slot="card-content"],
+  .silentra-dashboard-shell .dashboard-page [data-slot="card"] > [data-slot="card-footer"] {
+    padding: 0 !important;
+  }
+
+  .silentra-dashboard-shell .dashboard-page [data-slot="card-title"] {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.3;
+  }
+
+  /* A panel inside a section is the only filled surface. */
+  .silentra-dashboard-shell .dashboard-page [data-slot="card"] [data-slot="card"] {
+    border: 0 !important;
+    border-radius: var(--silentra-radius-card) !important;
+    background: var(--bg-surface) !important;
+    padding: 1.25rem !important;
+  }
+
+  /* Filters and nested panels share one surface. */
+  .silentra-dashboard-shell .dashboard-page [class*="bg-card"]:not([data-slot="card"]),
   .silentra-dashboard-shell .dashboard-page [class*="bg-background"],
   .silentra-dashboard-shell .dashboard-page [class*="bg-muted/"] {
     background-color: var(--bg-surface) !important;
@@ -147,11 +192,11 @@ const dashboardSurfaceStyles = `
 
   .silentra-dashboard-shell .dashboard-page [class*="border-border"],
   .silentra-dashboard-shell .dashboard-page [class*="border-white/"] {
-    border-color: rgb(255 255 255 / 0.055) !important;
+    border-color: rgb(255 255 255 / 0.09) !important;
   }
 
   .silentra-dashboard-shell .dashboard-page :focus-visible {
-    outline-color: var(--dashboard-accent, #34d399);
+    outline-color: var(--dashboard-accent, #36E6A0);
   }
 
   /* Common hand-built dashboard panels. */
@@ -163,7 +208,7 @@ const dashboardSurfaceStyles = `
 
   /* Keep dashboard panels neutral and rely on clear borders and spacing. */
   .silentra-dashboard-shell .dashboard-page [class*="border-white/10"] {
-    border-color: rgb(255 255 255 / 0.055) !important;
+    border-color: rgb(255 255 255 / 0.09) !important;
   }
 
   /* Settings content is rendered directly inside its accordion, not as nested cards. */
@@ -174,7 +219,7 @@ const dashboardSurfaceStyles = `
 
   /* Keep the open Settings category clear without tinting its surface. */
   .silentra-dashboard-shell .dashboard-page .settings-accordion[open] {
-    border-color: color-mix(in srgb, var(--dashboard-accent, #34d399) 52%, rgb(255 255 255 / 0.08)) !important;
+    border-color: color-mix(in srgb, var(--dashboard-accent, #36E6A0) 52%, rgb(255 255 255 / 0.08)) !important;
     background: #191919 !important;
     box-shadow: none !important;
   }
@@ -185,7 +230,7 @@ const dashboardSurfaceStyles = `
 
   .silentra-dashboard-shell .dashboard-page .settings-accordion[open] > summary > span > span:first-child,
   .silentra-dashboard-shell .dashboard-page .settings-accordion[open] > summary > svg {
-    color: var(--dashboard-accent, #34d399);
+    color: var(--dashboard-accent, #36E6A0);
   }
 
   /* All Settings accordions share the account and security header treatment. */
@@ -195,51 +240,22 @@ const dashboardSurfaceStyles = `
     transition: background 180ms ease, color 180ms ease;
   }
 
-  .silentra-dashboard-shell .dashboard-page .settings-accordion > summary::before {
-    position: absolute;
-    inset-block: 1rem;
-    left: 0;
-    width: 3px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--dashboard-accent, #34d399) 38%, transparent);
-    content: "";
-    transition: background 180ms ease, inset-block 180ms ease;
-  }
-
-  .silentra-dashboard-shell .dashboard-page .settings-accordion[open] > summary::before {
-    inset-block: 0.65rem;
-    background: var(--dashboard-accent, #34d399);
-  }
-
   .silentra-dashboard-shell .dashboard-page .account-security-icon {
     display: grid;
-    width: 2.85rem;
-    height: 2.85rem;
+    width: 1.5rem;
+    height: 1.5rem;
     flex: 0 0 auto;
     place-items: center;
-    border: 1px solid color-mix(in srgb, var(--dashboard-accent, #34d399) 28%, rgb(255 255 255 / 0.1));
-    border-radius: 1rem;
-    background: color-mix(in srgb, var(--dashboard-accent, #34d399) 10%, rgb(255 255 255 / 0.025));
-    color: var(--dashboard-accent, #34d399);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07);
-    transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
-  }
-
-  .silentra-dashboard-shell .dashboard-page .settings-account-security[open] .account-security-icon {
-    transform: translateY(-1px);
-    background: color-mix(in srgb, var(--dashboard-accent, #34d399) 16%, rgb(255 255 255 / 0.025));
-    box-shadow: 0 8px 24px color-mix(in srgb, var(--dashboard-accent, #34d399) 12%, transparent);
+    color: var(--text-secondary);
   }
 
   .silentra-dashboard-shell .dashboard-page .account-security-eyebrow,
   .silentra-dashboard-shell .dashboard-page .account-security-panel-eyebrow {
     display: block;
-    color: color-mix(in srgb, var(--dashboard-accent, #34d399) 78%, rgb(255 255 255 / 0.55));
-    font-size: 0.625rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    line-height: 1.3;
-    text-transform: uppercase;
+    color: var(--text-secondary);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.4;
   }
 
   .silentra-dashboard-shell .dashboard-page .account-security-count {
@@ -257,9 +273,9 @@ const dashboardSurfaceStyles = `
   }
 
   .silentra-dashboard-shell .dashboard-page .settings-account-security[open] .account-security-count {
-    border-color: color-mix(in srgb, var(--dashboard-accent, #34d399) 24%, rgb(255 255 255 / 0.08));
-    background: color-mix(in srgb, var(--dashboard-accent, #34d399) 8%, transparent);
-    color: var(--dashboard-accent, #34d399);
+    border-color: color-mix(in srgb, var(--dashboard-accent, #36E6A0) 24%, rgb(255 255 255 / 0.08));
+    background: color-mix(in srgb, var(--dashboard-accent, #36E6A0) 8%, transparent);
+    color: var(--dashboard-accent, #36E6A0);
   }
 
   .silentra-dashboard-shell .dashboard-page .settings-account-security .settings-accordion-content {
@@ -278,26 +294,16 @@ const dashboardSurfaceStyles = `
     transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
   }
 
-  .silentra-dashboard-shell .dashboard-page .settings-account-security-panel:hover {
-    border-color: color-mix(in srgb, var(--dashboard-accent, #34d399) 24%, rgb(255 255 255 / 0.075));
-    background: #202020;
-  }
-
   .silentra-dashboard-shell .dashboard-page .account-security-panel-icon {
     display: grid;
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 1.5rem;
+    height: 1.5rem;
     flex: 0 0 auto;
     place-items: center;
-    border: 1px solid rgb(255 255 255 / 0.08);
-    border-radius: 0.85rem;
-    background: #202020;
-    color: var(--dashboard-accent, #34d399);
+    color: var(--text-secondary);
   }
 
   .silentra-dashboard-shell .dashboard-page .account-security-panel-icon--danger {
-    border-color: rgb(244 63 94 / 0.2);
-    background: rgb(244 63 94 / 0.075);
     color: rgb(251 113 133);
   }
 
@@ -415,11 +421,33 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
     if (segments[0] !== 'dashboard') return;
 
     const allowedSections = new Set([
-      'agenda', 'clients', 'clientes', 'services', 'servicos', 'team', 'equipa',
-      'reviews', 'avaliacoes', 'reports', 'relatorios', 'analytics', 'pos',
-      'inventory', 'inventario', 'commissions', 'comissoes', 'settings', 'crm',
-      'messages', 'mensagens', 'waitlist', 'integrations', 'integracoes',
-      'locations', 'localizacoes', 'enterprise',
+      'agenda',
+      'clients',
+      'clientes',
+      'services',
+      'servicos',
+      'team',
+      'equipa',
+      'reviews',
+      'avaliacoes',
+      'reports',
+      'relatorios',
+      'analytics',
+      'pos',
+      'inventory',
+      'inventario',
+      'commissions',
+      'comissoes',
+      'settings',
+      'crm',
+      'messages',
+      'mensagens',
+      'waitlist',
+      'integrations',
+      'integracoes',
+      'locations',
+      'localizacoes',
+      'enterprise',
     ]);
     const section = segments[1] ?? 'overview';
     if (section !== 'overview' && !allowedSections.has(section)) return;

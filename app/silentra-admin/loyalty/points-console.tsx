@@ -127,13 +127,11 @@ export default function LoyaltyPointsConsole() {
       >
         <header className="mb-6 flex flex-col gap-4 rounded-2xl border border-red-400/15 bg-[#191919] p-5 shadow-2xl  sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-red-300">
+            <div className="flex items-center gap-2 text-xs font-semibold text-red-300">
               <ShieldCheck className="size-3.5" aria-hidden="true" /> Silentra /
               Internal
             </div>
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight">
-              Gestão de pontos
-            </h1>
+            <h1 className="silentra-page-title">Gestão de pontos</h1>
             <p className="mt-1 text-xs text-zinc-400">
               Pesquisa por email e o Silentra encontra automaticamente a única
               fidelização ativa desse cliente.
@@ -141,7 +139,7 @@ export default function LoyaltyPointsConsole() {
           </div>
           <Link
             href="/silentra-admin"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm text-zinc-300 hover:bg-[#292929]"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-white/10 bg-[#202020] px-4 text-sm text-zinc-300 hover:bg-[#292929]"
             aria-label="Voltar ao admin da Silentra"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
@@ -156,7 +154,7 @@ export default function LoyaltyPointsConsole() {
           <div
             role={notice.type === 'error' ? 'alert' : 'status'}
             aria-live="polite"
-            className={`mb-5 rounded-xl border px-4 py-3 text-sm ${notice.type === 'success' ? 'border-emerald-400/20 bg-emerald-400/[0.05] text-emerald-200' : 'border-red-400/20 bg-red-400/[0.05] text-red-200'}`}
+            className={`mb-5 rounded-xl border px-4 py-3 text-sm ${notice.type === 'success' ? 'border-transparent bg-[#F5F5F5] text-[#101010]' : 'border-red-400/20 bg-red-400/[0.05] text-red-200'}`}
           >
             {notice.text}
           </div>
@@ -164,10 +162,10 @@ export default function LoyaltyPointsConsole() {
 
         <section
           aria-labelledby="member-search-title"
-          className="rounded-2xl border border-white/10 bg-[#191919] p-5 sm:p-7"
+          className="silentra-panel"
         >
           <div className="flex items-start gap-3">
-            <div className="rounded-xl bg-emerald-400/10 p-2 text-emerald-300">
+            <div className="rounded-md bg-emerald-400/10 p-2 text-emerald-300">
               <Search className="size-5" aria-hidden="true" />
             </div>
             <div>
@@ -200,13 +198,13 @@ export default function LoyaltyPointsConsole() {
                 disabled={searching || saving}
                 placeholder="cliente@email.com"
                 aria-describedby="admin-loyalty-email-help"
-                className="h-11 w-full rounded-xl border border-white/10 bg-[#101010] px-3 text-sm outline-none focus:border-emerald-400/30"
+                className="h-11 w-full rounded-md border border-white/10 bg-[#101010] px-3 text-sm outline-none focus:border-emerald-400/30"
               />
             </div>
             <button
               type="submit"
               disabled={searching || saving}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#36E6A0] px-5 text-sm font-semibold text-[#101010] hover:bg-[#9AF2C7] disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[#36E6A0] px-5 text-sm font-semibold text-[#101010] hover:bg-[#9AF2C7] disabled:opacity-50"
               aria-busy={searching}
             >
               {searching ? (
@@ -229,13 +227,10 @@ export default function LoyaltyPointsConsole() {
         {member ? (
           <section
             aria-labelledby="member-result-title"
-            className="mt-5 rounded-2xl border border-emerald-400/15 bg-emerald-400/[0.04] p-5 sm:p-7"
+            className="silentra-panel mt-5"
           >
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300">
-                  Membro ativo
-                </p>
                 <h2
                   id="member-result-title"
                   className="mt-2 text-xl font-semibold"
@@ -252,7 +247,7 @@ export default function LoyaltyPointsConsole() {
                   </span>
                 </p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-[#101010] px-4 py-3 text-right">
+              <div className="silentra-tile text-right">
                 <p className="text-xs text-zinc-400">Saldo</p>
                 <p
                   className="mt-1 text-2xl font-semibold text-emerald-300"
@@ -286,11 +281,11 @@ export default function LoyaltyPointsConsole() {
                   onChange={(event) => setPoints(event.target.value)}
                   disabled={saving}
                   aria-describedby="admin-loyalty-points-help"
-                  className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#101010] px-3 text-sm outline-none focus:border-emerald-400/30"
+                  className="mt-2 h-11 w-full rounded-md border border-white/10 bg-[#101010] px-3 text-sm outline-none focus:border-emerald-400/30"
                 />
                 <p
                   id="admin-loyalty-points-help"
-                  className="mt-1 text-[11px] text-zinc-400"
+                  className="mt-1 text-xs text-zinc-400"
                 >
                   Entre 1 e 1.000.000.
                 </p>
@@ -310,13 +305,13 @@ export default function LoyaltyPointsConsole() {
                   onChange={(event) => setReason(event.target.value)}
                   disabled={saving}
                   placeholder="Compensação, promoção, suporte…"
-                  className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#101010] px-3 text-sm outline-none focus:border-emerald-400/30"
+                  className="mt-2 h-11 w-full rounded-md border border-white/10 bg-[#101010] px-3 text-sm outline-none focus:border-emerald-400/30"
                 />
               </div>
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-5 text-sm font-semibold text-zinc-950 disabled:opacity-50"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-[#101010] disabled:opacity-50"
                 aria-busy={saving}
               >
                 {saving ? (
@@ -328,7 +323,7 @@ export default function LoyaltyPointsConsole() {
               </button>
             </form>
 
-            <div className="mt-5 rounded-xl border border-amber-400/10 bg-amber-400/[0.03] p-4 text-xs leading-5 text-zinc-400">
+            <div className="mt-5 rounded-md border border-amber-400/10 bg-amber-400/[0.03] p-4 text-xs leading-5 text-zinc-400">
               <div className="flex items-center gap-2 text-amber-200">
                 <Star className="size-3.5" aria-hidden="true" />
                 Auditoria

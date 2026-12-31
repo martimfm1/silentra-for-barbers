@@ -46,9 +46,6 @@ export default async function LoyaltyPage({ params }: LoyaltyPageProps) {
           ← Voltar à {profile.name}
         </Link>
         <header className="mt-8 max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">
-            Programa de fidelização
-          </p>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">
             Fica perto da tua próxima recompensa.
           </h1>

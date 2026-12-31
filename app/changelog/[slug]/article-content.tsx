@@ -125,17 +125,30 @@ function parseContent(content: string): ContentBlock[] {
 }
 
 function renderInlineMarkdown(value: string): ReactNode {
-  const tokens = value.split(/(\*\*[^*]+\*\*|\*(?!\*)[^*]+\*|\x60[^\x60]+\x60)/g);
+  const tokens = value.split(
+    /(\*\*[^*]+\*\*|\*(?!\*)[^*]+\*|\x60[^\x60]+\x60)/g,
+  );
 
   return tokens.map((token, index) => {
     if (token.startsWith('**') && token.endsWith('**')) {
-      return <strong key={index} className="font-semibold text-zinc-100">{token.slice(2, -2)}</strong>;
+      return (
+        <strong key={index} className="font-semibold text-zinc-100">
+          {token.slice(2, -2)}
+        </strong>
+      );
     }
     if (token.startsWith('*') && token.endsWith('*')) {
       return <em key={index}>{token.slice(1, -1)}</em>;
     }
     if (token.startsWith('`') && token.endsWith('`')) {
-      return <code key={index} className="rounded-md border border-white/10 bg-white/[0.06] px-1.5 py-0.5 font-mono text-[0.9em] text-emerald-200">{token.slice(1, -1)}</code>;
+      return (
+        <code
+          key={index}
+          className="rounded-md border border-white/10 bg-white/[0.06] px-1.5 py-0.5 font-mono text-[0.9em] text-emerald-200"
+        >
+          {token.slice(1, -1)}
+        </code>
+      );
     }
     return <Fragment key={index}>{token}</Fragment>;
   });
@@ -156,15 +169,27 @@ export function ChangelogArticleContent({
   const hasHeadings = blocks.some((block) => block.type === 'heading');
 
   return (
-    <div className={compact ? "w-full max-w-none" : "mx-auto mt-10 w-full max-w-[42rem]"}>
-      {!compact ? <div className="mb-6 flex items-center gap-3">
-        <span aria-hidden="true" className="h-px w-8 bg-emerald-300/55" />
-        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-200/75">
-          {isEnglish ? 'The details' : 'Os detalhes'}
-        </p>
-      </div> : null}
+    <div
+      className={
+        compact ? 'w-full max-w-none' : 'mx-auto mt-10 w-full max-w-[42rem]'
+      }
+    >
+      {!compact ? (
+        <div className="mb-6 flex items-center gap-3">
+          <span aria-hidden="true" className="h-px w-8 bg-emerald-300/55" />
+          <p className="text-xs font-semibold text-zinc-400">
+            {isEnglish ? 'The details' : 'Os detalhes'}
+          </p>
+        </div>
+      ) : null}
 
-      <div className={compact ? "space-y-4 text-sm leading-7 text-zinc-300" : "space-y-6 text-[15px] leading-[1.9] text-zinc-300 sm:text-base"}>
+      <div
+        className={
+          compact
+            ? 'space-y-4 text-sm leading-7 text-zinc-300'
+            : 'space-y-6 text-[15px] leading-[1.9] text-zinc-300 sm:text-base'
+        }
+      >
         {!hasHeadings ? (
           <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
             {isEnglish ? 'What changed?' : 'O que mudou?'}
@@ -176,7 +201,11 @@ export function ChangelogArticleContent({
             return (
               <h2
                 key={index}
-                className={compact ? "pt-2 text-base font-semibold leading-snug tracking-tight text-white" : "pt-4 text-xl font-semibold leading-snug tracking-tight text-white sm:pt-6 sm:text-2xl"}
+                className={
+                  compact
+                    ? 'pt-2 text-base font-semibold leading-snug tracking-tight text-white'
+                    : 'pt-4 text-xl font-semibold leading-snug tracking-tight text-white sm:pt-6 sm:text-2xl'
+                }
               >
                 {block.text}
               </h2>
@@ -198,7 +227,7 @@ export function ChangelogArticleContent({
                   <li key={itemIndex} className="flex gap-3">
                     <span
                       aria-hidden="true"
-                      className="mt-[0.82em] size-1.5 shrink-0 rounded-full bg-emerald-300/75"
+                      className="mt-[0.82em] size-1.5 shrink-0 rounded-full bg-primary"
                     />
                     <span>{renderInlineMarkdown(item)}</span>
                   </li>
@@ -224,7 +253,7 @@ export function ChangelogArticleContent({
               aria-label={block.label}
               className="rounded-2xl border border-emerald-300/15 bg-emerald-300/[0.045] px-5 py-4 sm:px-6"
             >
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-200">
+              <p className="text-xs font-semibold text-zinc-400">
                 {block.label}
               </p>
               {block.text ? (

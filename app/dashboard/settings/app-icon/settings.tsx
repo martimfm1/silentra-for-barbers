@@ -103,7 +103,7 @@ export function AppIconSettings() {
   const currentPlan = preference?.plan ?? 'free';
 
   return (
-    <div className="mx-auto w-full max-w-3xl min-w-0 space-y-6 px-4 py-6 sm:px-6">
+    <div className="w-full max-w-3xl min-w-0 space-y-6">
       <SettingsPageHeader
         title={isEnglish ? 'App icon' : 'Ícone da aplicação'}
         description={
@@ -125,7 +125,7 @@ export function AppIconSettings() {
         contentClassName="space-y-4"
       >
         {loading ? (
-          <div className="h-24 animate-pulse rounded-xl bg-[#191919] motion-reduce:animate-none" />
+          <div className="h-24 animate-pulse rounded-md bg-[#191919] motion-reduce:animate-none" />
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             <button
@@ -189,7 +189,7 @@ export function AppIconSettings() {
             </button>
           </div>
         )}
-        <div className="rounded-xl border border-white/10 bg-[#151515] p-3 text-sm text-zinc-400">
+        <div className="silentra-tile text-sm text-zinc-400">
           {isEnglish
             ? 'After changing the icon, remove the old home-screen shortcut and install the PWA again. iPhone/iPad: Safari → Share → Add to Home Screen. Android: browser menu → Install app.'
             : 'Depois de alterar o ícone, remove o atalho antigo do ecrã inicial e instala novamente a PWA. iPhone/iPad: Safari → Partilhar → Adicionar ao ecrã principal. Android: menu do browser → Instalar aplicação.'}

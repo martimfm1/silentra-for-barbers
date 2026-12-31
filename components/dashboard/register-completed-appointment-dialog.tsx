@@ -5,11 +5,9 @@ import {
   CalendarDays,
   CheckCircle2,
   Clock3,
-  CreditCard,
   Loader2,
   Package,
   Scissors,
-  UserRound,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Client, Professional, Service } from '@/types';
@@ -140,7 +138,7 @@ function normalizeName(value: string) {
 }
 
 const fieldClass =
-  'min-h-11 w-full min-w-0 rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-600 focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/10 disabled:cursor-not-allowed disabled:opacity-60 [color-scheme:dark]';
+  'min-h-11 w-full min-w-0 rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-600 focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/10 disabled:cursor-not-allowed disabled:opacity-60 [color-scheme:dark]';
 
 const sectionClass =
   'space-y-4 rounded-2xl border border-white/[0.08] bg-[#191919] p-4 shadow-none sm:p-5';
@@ -405,14 +403,11 @@ export function RegisterCompletedAppointmentDialog({
           <div className="relative shrink-0 overflow-hidden border-b border-white/[0.08] bg-[#191919] px-5 pb-5 pt-6 sm:px-7 sm:pb-6 sm:pt-7">
             <div className="pointer-events-none absolute -right-10 -top-20 size-56 rounded-full bg-transparent" />
             <DialogHeader className="relative pr-8 text-left">
-              <div className="mb-3 flex size-12 items-center justify-center rounded-2xl border border-emerald-300/20 bg-emerald-300/[0.09] text-emerald-200 ">
-                <Scissors className="size-5" aria-hidden="true" />
-              </div>
               <div className="flex flex-wrap items-center gap-2">
                 <DialogTitle className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
                   {isEnglish ? 'Register a completed cut' : 'Registar corte'}
                 </DialogTitle>
-                <span className="rounded-full border border-emerald-300/20 bg-emerald-300/[0.08] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-200">
+                <span className="text-xs font-semibold text-zinc-400">
                   {isEnglish ? 'History' : 'Histórico'}
                 </span>
               </div>
@@ -430,9 +425,6 @@ export function RegisterCompletedAppointmentDialog({
           >
             <section className={sectionClass}>
               <div className="flex items-center gap-3">
-                <div className="flex size-9 items-center justify-center rounded-xl bg-[#202020] text-zinc-300">
-                  <UserRound className="size-4" aria-hidden="true" />
-                </div>
                 <div>
                   <h3 className="text-sm font-semibold text-zinc-100">
                     {isEnglish ? 'Customer' : 'Cliente'}
@@ -483,9 +475,9 @@ export function RegisterCompletedAppointmentDialog({
               </div>
 
               {selectedClient ? (
-                <div className="flex flex-col gap-3 rounded-xl border border-emerald-300/15 bg-emerald-300/[0.055] p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-3 rounded-md border border-emerald-300/15 bg-emerald-300/[0.055] p-3.5 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex min-w-0 items-start gap-3">
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-emerald-300/15 bg-emerald-300/[0.09] text-sm font-bold text-emerald-100">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#202020] text-sm font-semibold text-zinc-300">
                       {selectedClient.name_complete
                         ?.trim()
                         .charAt(0)
@@ -508,7 +500,7 @@ export function RegisterCompletedAppointmentDialog({
                       ) : null}
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 self-start rounded-full border border-emerald-300/15 bg-emerald-300/[0.07] px-2.5 py-1 text-[11px] font-medium text-emerald-200 sm:self-center">
+                  <span className="inline-flex items-center gap-1.5 self-start text-xs font-medium text-emerald-200 sm:self-center">
                     <CheckCircle2 className="size-3.5" aria-hidden="true" />
                     {isEnglish ? 'Profile linked' : 'Perfil associado'}
                   </span>
@@ -594,7 +586,7 @@ export function RegisterCompletedAppointmentDialog({
                       />
                     </div>
                   </div>
-                  <p className="text-[11px] leading-5 text-zinc-500">
+                  <p className="text-xs leading-5 text-zinc-500">
                     {isEnglish
                       ? 'We will check the name, phone and email against your customer list and ask before linking a matching profile.'
                       : 'Vamos comparar o nome, o telemóvel e o email com a tua lista de clientes e perguntar antes de associar um perfil encontrado.'}
@@ -605,9 +597,6 @@ export function RegisterCompletedAppointmentDialog({
 
             <section className={sectionClass}>
               <div className="flex items-center gap-3">
-                <div className="flex size-9 items-center justify-center rounded-xl bg-emerald-400/[0.09] text-emerald-200">
-                  <CalendarDays className="size-4" aria-hidden="true" />
-                </div>
                 <div>
                   <h3 className="text-sm font-semibold text-zinc-100">
                     {isEnglish ? 'Appointment details' : 'Detalhes do corte'}
@@ -679,7 +668,7 @@ export function RegisterCompletedAppointmentDialog({
                     <p className="text-xs font-semibold text-zinc-200">
                       {isEnglish ? 'Day' : 'Dia'}
                     </p>
-                    <p className="mt-0.5 text-[11px] text-zinc-500">
+                    <p className="mt-0.5 text-xs text-zinc-500">
                       {isEnglish
                         ? 'You can go back up to one month'
                         : 'Podes recuar até um mês'}
@@ -689,7 +678,7 @@ export function RegisterCompletedAppointmentDialog({
                     type="button"
                     onClick={() => setCalendarExpanded((current) => !current)}
                     aria-expanded={calendarExpanded}
-                    className="min-h-11 rounded-lg border border-white/10 bg-[#202020] px-3 text-xs font-semibold text-emerald-200 transition hover:border-emerald-300/25 hover:bg-emerald-300/[0.07]"
+                    className="min-h-11 rounded-md border border-white/10 bg-[#202020] px-3 text-xs font-semibold text-zinc-100 transition hover:border-white/10 hover:bg-[#202020]"
                   >
                     {calendarExpanded
                       ? isEnglish
@@ -733,24 +722,24 @@ export function RegisterCompletedAppointmentDialog({
                             : 'border-white/10 bg-[#191919] hover:border-white/20 hover:bg-[#202020]',
                         ].join(' ')}
                       >
-                        <span className="block truncate whitespace-nowrap text-[9px] font-semibold leading-3 tracking-tight text-zinc-500">
+                        <span className="block truncate whitespace-nowrap text-xs font-semibold leading-3 tracking-tight text-zinc-500">
                           {day.isToday
                             ? isEnglish
                               ? 'TODAY'
                               : 'HOJE'
                             : day.weekdayShort}
                         </span>
-                        <span className="mt-1 block text-xl font-black text-zinc-100">
+                        <span className="mt-1 block text-xl font-semibold text-zinc-100">
                           {day.dayNumeric}
                         </span>
-                        <span className="mt-1 block truncate text-[9px] leading-3 text-zinc-500">
+                        <span className="mt-1 block truncate text-xs leading-3 text-zinc-500">
                           {day.monthShort}
                         </span>
                       </button>
                     );
                   })}
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.07] bg-[#202020] px-3 py-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-white/[0.07] bg-[#202020] px-3 py-2.5">
                   <span className="inline-flex items-center gap-2 text-xs text-zinc-400">
                     <CalendarDays
                       className="size-3.5 text-emerald-300"
@@ -783,7 +772,7 @@ export function RegisterCompletedAppointmentDialog({
                 />
               </div>
 
-              <p className="text-[11px] leading-5 text-zinc-500">
+              <p className="text-xs leading-5 text-zinc-500">
                 {isEnglish
                   ? 'Only visits whose full service duration has elapsed can be registered. Dates are limited to the previous month.'
                   : 'Só podes registar cortes cuja duração completa já tenha terminado. A data está limitada ao último mês.'}
@@ -792,9 +781,6 @@ export function RegisterCompletedAppointmentDialog({
 
             <section className={sectionClass}>
               <div className="flex items-center gap-3">
-                <div className="flex size-9 items-center justify-center rounded-xl bg-emerald-400/[0.09] text-emerald-200">
-                  <CreditCard className="size-4" aria-hidden="true" />
-                </div>
                 <div>
                   <h3 className="text-sm font-semibold text-zinc-100">
                     {isEnglish ? 'Payment received' : 'Pagamento recebido'}
@@ -893,7 +879,7 @@ export function RegisterCompletedAppointmentDialog({
               </div>
             </section>
 
-            <div className="flex gap-3 rounded-xl border border-emerald-300/10 bg-emerald-300/[0.045] p-3.5">
+            <div className="flex gap-3 rounded-md border border-emerald-300/10 bg-emerald-300/[0.045] p-3.5">
               <CheckCircle2
                 className="mt-0.5 size-4 shrink-0 text-emerald-300"
                 aria-hidden="true"
@@ -924,7 +910,7 @@ export function RegisterCompletedAppointmentDialog({
                   !professionalId ||
                   !paymentMethod
                 }
-                className="min-h-11 rounded-xl bg-[#36E6A0] px-5 font-semibold text-[#101010]  hover:bg-[#48E8AA] disabled:opacity-50"
+                className="min-h-11 rounded-md bg-[#36E6A0] px-5 font-semibold text-[#101010] hover:bg-[#9AF2C7] disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <Loader2
@@ -955,9 +941,6 @@ export function RegisterCompletedAppointmentDialog({
       >
         <AlertDialogContent className="max-h-[min(82dvh,620px)] w-[calc(100%-2rem)] max-w-md overflow-y-auto border border-white/10 bg-[#101010] text-white  sm:rounded-3xl">
           <AlertDialogHeader className="text-left">
-            <div className="mb-1 flex size-11 items-center justify-center rounded-2xl border border-emerald-300/20 bg-emerald-300/[0.09] text-emerald-200">
-              <UserRound className="size-5" aria-hidden="true" />
-            </div>
             <AlertDialogTitle className="text-lg font-semibold text-white">
               {isEnglish
                 ? 'We found an existing customer'
@@ -980,7 +963,7 @@ export function RegisterCompletedAppointmentDialog({
             {pendingClientMatch?.matches.map((client) => (
               <div
                 key={client.id}
-                className="flex flex-col gap-3 rounded-xl border border-white/[0.09] bg-[#202020] p-3 sm:flex-row sm:items-center sm:justify-between"
+                className="silentra-tile flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-zinc-100">
@@ -999,7 +982,7 @@ export function RegisterCompletedAppointmentDialog({
                 <Button
                   type="button"
                   onClick={() => selectMatchedClient(client)}
-                  className="min-h-11 shrink-0 rounded-lg bg-emerald-500 px-3 text-xs font-semibold text-emerald-950 hover:bg-[#48E8AA]"
+                  className="min-h-11 shrink-0 rounded-md bg-primary px-3 text-xs font-semibold text-[#101010] hover:bg-[#9AF2C7]"
                 >
                   {isEnglish ? 'Use profile' : 'Usar perfil'}
                 </Button>

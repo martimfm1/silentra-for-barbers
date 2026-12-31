@@ -61,7 +61,7 @@ export default function BookingIntegrationsPage() {
   const [appearanceMode, setAppearanceMode] = useState<
     'auto' | 'light' | 'dark'
   >('auto');
-  const [accentColor, setAccentColor] = useState('#10b981');
+  const [accentColor, setAccentColor] = useState('#36E6A0');
   const [borderRadius, setBorderRadius] = useState('16px');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -75,7 +75,9 @@ export default function BookingIntegrationsPage() {
   const [draftLocationIds, setDraftLocationIds] = useState<string[]>([]);
   const [savingConfiguration, setSavingConfiguration] = useState(false);
   const autosaveAttemptRef = useRef<string | null>(null);
-  const saveConfigurationRef = useRef<(integration: Integration) => Promise<void>>(async () => {});
+  const saveConfigurationRef = useRef<
+    (integration: Integration) => Promise<void>
+  >(async () => {});
   const [testingIntegrationId, setTestingIntegrationId] = useState<
     string | null
   >(null);
@@ -191,7 +193,7 @@ export default function BookingIntegrationsPage() {
       setOriginsText('');
       setLocationIds([]);
       setAppearanceMode('auto');
-      setAccentColor('#10b981');
+      setAccentColor('#36E6A0');
       setBorderRadius('16px');
       toast.success(
         isEnglish ? 'Website integration created.' : 'Integração criada.',
@@ -281,8 +283,15 @@ export default function BookingIntegrationsPage() {
           item.id === integration.id ? json.integration : item,
         ),
       );
-      setDraftOrigins((current) => current === draftOrigins ? origins.join('\n') : current);
-      setDraftLocationIds((current) => JSON.stringify([...current].sort()) === JSON.stringify([...draftLocationIds].sort()) ? draftLocationIds : current);
+      setDraftOrigins((current) =>
+        current === draftOrigins ? origins.join('\n') : current,
+      );
+      setDraftLocationIds((current) =>
+        JSON.stringify([...current].sort()) ===
+        JSON.stringify([...draftLocationIds].sort())
+          ? draftLocationIds
+          : current,
+      );
       autosaveAttemptRef.current = null;
     } catch (error) {
       toast.error(
@@ -300,8 +309,12 @@ export default function BookingIntegrationsPage() {
   useEffect(() => {
     saveConfigurationRef.current = saveConfiguration;
   }, [saveConfiguration]);
-  const editingIntegration = integrations.find((item) => item.id === editingIntegrationId) ?? null;
-  const normalizedDraftOrigins = draftOrigins.split(/[\n,]/).map((value) => value.trim()).filter(Boolean);
+  const editingIntegration =
+    integrations.find((item) => item.id === editingIntegrationId) ?? null;
+  const normalizedDraftOrigins = draftOrigins
+    .split(/[\n,]/)
+    .map((value) => value.trim())
+    .filter(Boolean);
   const configurationSnapshot = JSON.stringify({
     integrationId: editingIntegrationId,
     origins: normalizedDraftOrigins,
@@ -309,19 +322,35 @@ export default function BookingIntegrationsPage() {
   });
   const configurationDirty = Boolean(
     editingIntegration &&
-      (JSON.stringify(normalizedDraftOrigins) !== JSON.stringify(editingIntegration.allowed_origins) ||
-        JSON.stringify([...draftLocationIds].sort()) !== JSON.stringify([...editingIntegration.location_ids].sort())),
+    (JSON.stringify(normalizedDraftOrigins) !==
+      JSON.stringify(editingIntegration.allowed_origins) ||
+      JSON.stringify([...draftLocationIds].sort()) !==
+        JSON.stringify([...editingIntegration.location_ids].sort())),
   );
 
   useEffect(() => {
-    if (!editingIntegration || loading || savingConfiguration || !configurationDirty || !normalizedDraftOrigins.length) return;
+    if (
+      !editingIntegration ||
+      loading ||
+      savingConfiguration ||
+      !configurationDirty ||
+      !normalizedDraftOrigins.length
+    )
+      return;
     if (autosaveAttemptRef.current === configurationSnapshot) return;
     const timeout = window.setTimeout(() => {
       autosaveAttemptRef.current = configurationSnapshot;
       void saveConfigurationRef.current(editingIntegration);
     }, 1800);
     return () => window.clearTimeout(timeout);
-  }, [configurationDirty, configurationSnapshot, editingIntegration, loading, normalizedDraftOrigins.length, savingConfiguration]);
+  }, [
+    configurationDirty,
+    configurationSnapshot,
+    editingIntegration,
+    loading,
+    normalizedDraftOrigins.length,
+    savingConfiguration,
+  ]);
 
   async function toggleActive(integration: Integration) {
     try {
@@ -535,7 +564,7 @@ export default function BookingIntegrationsPage() {
               onChange={(event) => setOriginsText(event.target.value)}
               rows={3}
               placeholder={'https://barbearia.pt\nhttps://www.barbearia.pt'}
-              className="w-full rounded-xl border border-white/10 bg-[#202020] px-3 py-2.5 text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+              className="w-full rounded-md border border-white/10 bg-[#202020] px-3 py-2.5 text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
             />
             <p className="mt-1 text-xs leading-5 text-zinc-400">
               {isEnglish
@@ -557,7 +586,7 @@ export default function BookingIntegrationsPage() {
               {locations.map((location) => (
                 <label
                   key={location.id}
-                  className="flex min-h-11 items-center gap-3 rounded-xl border border-white/10 bg-[#191919] px-3 text-sm text-zinc-200"
+                  className="flex min-h-11 items-center gap-3 rounded-md border border-white/10 bg-[#191919] px-3 text-sm text-zinc-200"
                 >
                   <input
                     type="checkbox"
@@ -577,7 +606,7 @@ export default function BookingIntegrationsPage() {
               </p>
             )}
           </div>
-          <div className="grid gap-3 rounded-xl border border-white/10 bg-[#191919] p-3 sm:grid-cols-3">
+          <div className="silentra-tile grid gap-3 sm:grid-cols-3">
             <label className="space-y-1.5 text-xs text-zinc-400">
               {isEnglish ? 'Theme' : 'Tema'}
               <select
@@ -587,7 +616,7 @@ export default function BookingIntegrationsPage() {
                     event.target.value as 'auto' | 'light' | 'dark',
                   )
                 }
-                className="min-h-11 w-full rounded-lg border border-white/10 bg-[#202020] px-2 text-sm text-white"
+                className="min-h-11 w-full rounded-md border border-white/10 bg-[#202020] px-2 text-sm text-white"
               >
                 <option value="auto">
                   {isEnglish ? 'System' : 'Automático'}
@@ -602,7 +631,7 @@ export default function BookingIntegrationsPage() {
                 type="color"
                 value={accentColor}
                 onChange={(event) => setAccentColor(event.target.value)}
-                className="h-11 w-full cursor-pointer rounded-lg border border-white/10 bg-[#202020] p-1"
+                className="h-11 w-full cursor-pointer rounded-md border border-white/10 bg-[#202020] p-1"
               />
             </label>
             <label className="space-y-1.5 text-xs text-zinc-400">
@@ -610,7 +639,7 @@ export default function BookingIntegrationsPage() {
               <select
                 value={borderRadius}
                 onChange={(event) => setBorderRadius(event.target.value)}
-                className="min-h-11 w-full rounded-lg border border-white/10 bg-[#202020] px-2 text-sm text-white"
+                className="min-h-11 w-full rounded-md border border-white/10 bg-[#202020] px-2 text-sm text-white"
               >
                 <option value="4px">4 px</option>
                 <option value="8px">8 px</option>
@@ -659,10 +688,7 @@ export default function BookingIntegrationsPage() {
           />
         ) : (
           integrations.map((integration) => (
-            <Card
-              key={integration.id}
-              className="border-white/10 bg-[#191919]"
-            >
+            <Card key={integration.id} className="border-white/10 bg-[#191919]">
               <CardContent className="space-y-3 p-4 sm:p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -672,7 +698,7 @@ export default function BookingIntegrationsPage() {
                         {integration.name}
                       </h3>
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${integration.active ? 'bg-emerald-400/10 text-emerald-300' : 'bg-[#292929] text-zinc-400'}`}
+                        className={`rounded-full px-2 py-0.5 text-xs font-semibold ${integration.active ? 'bg-emerald-400/10 text-emerald-300' : 'bg-[#292929] text-zinc-400'}`}
                       >
                         {integration.active
                           ? isEnglish
@@ -732,7 +758,7 @@ export default function BookingIntegrationsPage() {
                   </div>
                 </div>
                 {editingIntegrationId === integration.id && (
-                  <div className="space-y-3 rounded-xl border border-emerald-400/20 bg-emerald-400/[.03] p-3">
+                  <div className="space-y-3 rounded-md border border-emerald-400/20 bg-emerald-400/[.03] p-3">
                     <label className="block space-y-1.5 text-xs text-zinc-300">
                       {isEnglish
                         ? 'Allowed HTTPS origins'
@@ -752,7 +778,7 @@ export default function BookingIntegrationsPage() {
                           ? 'Allowed locations'
                           : 'Localizações autorizadas'}
                       </p>
-                      <p className="mb-2 text-[11px] text-zinc-400">
+                      <p className="mb-2 text-xs text-zinc-400">
                         {isEnglish
                           ? 'Leave all unchecked to allow all active locations.'
                           : 'Deixa tudo desmarcado para permitir todas as localizações ativas.'}
@@ -761,7 +787,7 @@ export default function BookingIntegrationsPage() {
                         {locations.map((location) => (
                           <label
                             key={location.id}
-                            className="flex min-h-11 items-center gap-2 rounded-lg border border-white/10 px-2 text-xs text-zinc-300"
+                            className="flex min-h-11 items-center gap-2 rounded-md border border-white/10 px-2 text-xs text-zinc-300"
                           >
                             <input
                               type="checkbox"
@@ -780,14 +806,22 @@ export default function BookingIntegrationsPage() {
                         ))}
                       </div>
                     </div>
-                    <p className="text-xs text-zinc-500" role="status" aria-live="polite">
+                    <p
+                      className="text-xs text-zinc-500"
+                      role="status"
+                      aria-live="polite"
+                    >
                       {savingConfiguration
-                        ? isEnglish ? 'Saving setup automatically…' : 'A guardar configuração automaticamente…'
-                        : isEnglish ? 'Setup changes are saved automatically.' : 'A configuração é guardada automaticamente.'}
+                        ? isEnglish
+                          ? 'Saving setup automatically…'
+                          : 'A guardar configuração automaticamente…'
+                        : isEnglish
+                          ? 'Setup changes are saved automatically.'
+                          : 'A configuração é guardada automaticamente.'}
                     </p>
                   </div>
                 )}
-                <div className="grid gap-2 rounded-xl border border-white/10 bg-[#191919] p-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
+                <div className="silentra-tile grid gap-2 sm:grid-cols-[1fr_auto_auto] sm:items-end">
                   <label className="space-y-1 text-xs text-zinc-400">
                     {isEnglish ? 'Theme' : 'Tema'}
                     <select
@@ -798,7 +832,7 @@ export default function BookingIntegrationsPage() {
                           mode: event.target.value as 'auto' | 'light' | 'dark',
                         })
                       }
-                      className="min-h-11 w-full rounded-lg border border-white/10 bg-[#202020] px-2 text-sm text-white"
+                      className="min-h-11 w-full rounded-md border border-white/10 bg-[#202020] px-2 text-sm text-white"
                     >
                       <option value="auto">
                         {isEnglish ? 'System' : 'Automático'}
@@ -818,14 +852,14 @@ export default function BookingIntegrationsPage() {
                       aria-label={
                         isEnglish ? 'Accent colour' : 'Cor de destaque'
                       }
-                      value={integration.appearance?.accentColor ?? '#10b981'}
+                      value={integration.appearance?.accentColor ?? '#36E6A0'}
                       onChange={(event) =>
                         void saveAppearance(integration, {
                           ...integration.appearance,
                           accentColor: event.target.value,
                         })
                       }
-                      className="h-11 w-full cursor-pointer rounded-lg border border-white/10 bg-[#202020] p-1"
+                      className="h-11 w-full cursor-pointer rounded-md border border-white/10 bg-[#202020] p-1"
                     />
                   </label>
                   <label className="space-y-1 text-xs text-zinc-400">
@@ -838,7 +872,7 @@ export default function BookingIntegrationsPage() {
                           borderRadius: event.target.value,
                         })
                       }
-                      className="min-h-11 w-full rounded-lg border border-white/10 bg-[#202020] px-2 text-sm text-white"
+                      className="min-h-11 w-full rounded-md border border-white/10 bg-[#202020] px-2 text-sm text-white"
                     >
                       <option value="4px">4 px</option>
                       <option value="8px">8 px</option>
@@ -890,13 +924,13 @@ export default function BookingIntegrationsPage() {
                         ? 'Activity'
                         : 'Atividade'}
                   </Button>
-                  <span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-400">
+                  <span className="inline-flex items-center gap-1.5 text-xs text-zinc-400">
                     <ShieldCheck className="size-3.5" />
                     {isEnglish ? 'Origin restricted' : 'Domínio protegido'}
                   </span>
                 </div>
                 {testResults[integration.id] && (
-                  <div className="rounded-xl border border-white/10 bg-[#151515] p-3">
+                  <div className="silentra-tile">
                     <p className="mb-2 text-xs font-semibold text-zinc-200">
                       {isEnglish
                         ? 'Configuration test'
@@ -927,7 +961,7 @@ export default function BookingIntegrationsPage() {
                         </li>
                       ))}
                     </ul>
-                    <p className="mt-2 text-[10px] text-zinc-400">
+                    <p className="mt-2 text-xs text-zinc-400">
                       {isEnglish
                         ? 'This checks server-side configuration; it does not replace a real external-browser test.'
                         : 'Valida a configuração no servidor; não substitui um teste num browser externo real.'}
@@ -935,7 +969,7 @@ export default function BookingIntegrationsPage() {
                   </div>
                 )}
                 {eventsFor === integration.id && (
-                  <div className="rounded-xl border border-white/10 bg-[#151515] p-3">
+                  <div className="silentra-tile">
                     <h4 className="mb-2 text-xs font-semibold text-zinc-200">
                       {isEnglish ? 'Recent activity' : 'Atividade recente'}
                     </h4>
@@ -973,13 +1007,13 @@ export default function BookingIntegrationsPage() {
                                       : 'Falha na marcação'
                                     : event.event_type}
                             </span>
-                            <span className="text-[10px] text-zinc-400">
+                            <span className="text-xs text-zinc-400">
                               {new Date(event.created_at).toLocaleString(
                                 isEnglish ? 'en-GB' : 'pt-PT',
                               )}
                             </span>
                             {event.error_code && (
-                              <span className="w-full text-[10px] text-rose-300">
+                              <span className="w-full text-xs text-rose-300">
                                 {event.error_code}
                               </span>
                             )}

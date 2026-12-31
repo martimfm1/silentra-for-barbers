@@ -14,7 +14,7 @@
   --silentra-radius-dialog: 1.5rem;
   --silentra-border-soft: oklch(1 0 0 / 0.075);
   --silentra-border-medium: oklch(1 0 0 / 0.12);
-  --silentra-shadow-rest: 0 1px 2px oklch(0 0 0 / 0.22), 0 8px 24px oklch(0 0 0 / 0.16);
+  --silentra-shadow-rest: none;
   --silentra-shadow-raised: 0 2px 5px oklch(0 0 0 / 0.24), 0 18px 48px oklch(0 0 0 / 0.28);
   --silentra-shadow-floating: 0 8px 18px oklch(0 0 0 / 0.3), 0 32px 88px oklch(0 0 0 / 0.42);
   --silentra-gradient-accent: linear-gradient(125deg, var(--color-primary), var(--color-light));
@@ -80,7 +80,6 @@
 
 /* 5. Fine optical stroke keeps small and medium text crisp without fake bolding. */
 :where(h1, h2, h3, [data-slot='card-title']) {
-  -webkit-text-stroke: 0.12px currentColor;
   text-rendering: optimizeLegibility;
 }
 
@@ -237,11 +236,6 @@
   box-shadow: var(--silentra-shadow-rest);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-}
-
-:where([data-slot='card']):hover {
-  border-color: var(--border-strong);
-  background: color-mix(in srgb, var(--bg-surface) 96%, var(--text-primary) 4%);
 }
 
 :where([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger'], select:not([data-slot])) {

@@ -277,21 +277,21 @@ export function BillingHub() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-3xl border border-white/10 bg-[#191919] p-5 shadow-none sm:p-7">
+      <section className="silentra-panel">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/[0.07] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-200">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-400">
                 <ShieldCheck className="size-3.5" />{' '}
                 {t('billingHub.subscription')}
               </span>
               {isCanceled && (
-                <span className="rounded-full border border-red-400/20 bg-red-400/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-red-200">
+                <span className="text-xs font-semibold text-red-200">
                   {t('billingHub.cancelled')}
                 </span>
               )}
               {isTrial && !isCanceled && (
-                <span className="rounded-full border border-amber-400/20 bg-amber-400/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-200">
+                <span className="text-xs font-semibold text-amber-200">
                   {t('billingHub.trialActive')}
                 </span>
               )}
@@ -329,12 +329,16 @@ export function BillingHub() {
             </p>
             {isManualSubscription &&
             subscription?.new_year_2027_campaign_id === 'new-year-2027-pro' ? (
-              <div className="mt-4 max-w-2xl rounded-2xl border border-emerald-400/15 bg-emerald-400/[0.04] p-4">
+              <div className="silentra-panel mt-4 max-w-2xl">
                 <p className="text-xs font-semibold text-emerald-200">
-                  {locale === 'en' ? 'New Year 2027 campaign' : 'Campanha Ano Novo 2027'}
+                  {locale === 'en'
+                    ? 'New Year 2027 campaign'
+                    : 'Campanha Ano Novo 2027'}
                 </p>
                 <p className="mt-1 text-xs leading-5 text-zinc-300">
-                  {Number(subscription.new_year_2027_promotional_cycles_paid ?? 0) < 3
+                  {Number(
+                    subscription.new_year_2027_promotional_cycles_paid ?? 0,
+                  ) < 3
                     ? locale === 'en'
                       ? `${Number(subscription.new_year_2027_promotional_cycles_paid ?? 0)} of 3 promotional payments confirmed. Next renewal: €4.95/month. After the third payment: €9.90/month.`
                       : `${Number(subscription.new_year_2027_promotional_cycles_paid ?? 0)} de 3 pagamentos promocionais confirmados. Próxima renovação: 4,95 €/mês. Depois do terceiro pagamento: 9,90 €/mês.`
@@ -347,10 +351,8 @@ export function BillingHub() {
           </div>
 
           <div className="grid min-w-[220px] grid-cols-2 gap-2 text-sm">
-            <div className="rounded-2xl border border-white/8 bg-black/20 p-4">
-              <p className="text-[11px] uppercase tracking-[0.12em] text-zinc-500">
-                {t('billingHub.state')}
-              </p>
+            <div className="silentra-panel">
+              <p className="text-xs text-zinc-500">{t('billingHub.state')}</p>
               <p className="mt-2 font-medium text-zinc-100">
                 {isAdministrativePlan && !isCanceled
                   ? t('billingHub.assigned')
@@ -366,8 +368,8 @@ export function BillingHub() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-white/8 bg-black/20 p-4">
-              <p className="text-[11px] uppercase tracking-[0.12em] text-zinc-500">
+            <div className="silentra-panel">
+              <p className="text-xs text-zinc-500">
                 {isCanceled
                   ? t('billingHub.cancelledOnLabel')
                   : isManualSubscription
@@ -384,7 +386,7 @@ export function BillingHub() {
                     : nextRenewal}
               </p>
               {active && billingInterval ? (
-                <p className="mt-1 text-[11px] leading-5 text-zinc-500">
+                <p className="mt-1 text-xs leading-5 text-zinc-500">
                   {billingInterval === 'year'
                     ? locale === 'en'
                       ? 'Annual billing'
@@ -404,8 +406,8 @@ export function BillingHub() {
         </div>
 
         {isCanceled && cancellation?.canceledByName ? (
-          <div className="mt-3 rounded-2xl border border-white/8 bg-black/20 p-4">
-            <p className="text-[11px] uppercase tracking-[0.12em] text-zinc-500">
+          <div className="silentra-panel mt-3">
+            <p className="text-xs text-zinc-500">
               {t('billingHub.cancelledBy')}
             </p>
             <p className="mt-1 text-sm font-medium text-zinc-100">
@@ -433,7 +435,7 @@ export function BillingHub() {
             {!isCanceled && (
               <Link
                 href="/plans"
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-100 transition hover:bg-[#292929]"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-100 transition hover:bg-[#292929]"
               >
                 {t('billingHub.comparePlans')} <ArrowRight className="size-4" />
               </Link>
@@ -444,7 +446,7 @@ export function BillingHub() {
                 type="button"
                 onClick={handleResubscribe}
                 disabled={checkoutLoading}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-400 px-4 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-300 disabled:cursor-wait disabled:opacity-60"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-[#101010] transition hover:bg-primary/85 disabled:cursor-wait disabled:opacity-60"
               >
                 {checkoutLoading ? (
                   <Loader2 className="size-4 animate-spin" />
@@ -468,7 +470,7 @@ export function BillingHub() {
             currentPeriodEnd &&
             new Date(currentPeriodEnd).getTime() > Date.now() ? (
               hasPendingRenewal ? (
-                <span className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-4 text-sm font-medium text-amber-200">
+                <span className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-amber-400/20 bg-amber-400/[0.06] px-4 text-sm font-medium text-amber-200">
                   <CalendarDays className="size-4" />
                   {locale === 'en'
                     ? 'Renewal request in progress'
@@ -479,7 +481,7 @@ export function BillingHub() {
                   type="button"
                   onClick={() => void handleEarlyRenewal()}
                   disabled={renewing || loading}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-400 px-4 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-300 disabled:cursor-wait disabled:opacity-60"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-[#101010] transition hover:bg-primary/85 disabled:cursor-wait disabled:opacity-60"
                 >
                   {renewing ? (
                     <Loader2 className="size-4 animate-spin" />
@@ -496,7 +498,7 @@ export function BillingHub() {
                 type="button"
                 onClick={() => void handleOpenCustomerPortal()}
                 disabled={openingPortal || loading}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-200 transition hover:bg-[#292929] disabled:cursor-wait disabled:opacity-60"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-200 transition hover:bg-[#292929] disabled:cursor-wait disabled:opacity-60"
               >
                 {openingPortal ? (
                   <Loader2 className="size-4 animate-spin" />
@@ -513,7 +515,7 @@ export function BillingHub() {
                   type="button"
                   onClick={() => void handleCancel()}
                   disabled={cancelling || loading}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-400/20 bg-red-400/[0.06] px-4 text-sm font-semibold text-red-200 transition hover:bg-red-400/10 disabled:cursor-wait disabled:opacity-60"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-red-400/20 bg-red-400/[0.06] px-4 text-sm font-semibold text-red-200 transition hover:bg-red-400/10 disabled:cursor-wait disabled:opacity-60"
                 >
                   {cancelling ? (
                     <Loader2 className="size-4 animate-spin" />
@@ -528,7 +530,7 @@ export function BillingHub() {
             (isStripeSubscription || isManualSubscription) &&
             !isCanceled ? (
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-4 text-sm font-medium text-amber-200">
+                <span className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-amber-400/20 bg-amber-400/[0.06] px-4 text-sm font-medium text-amber-200">
                   <CalendarDays className="size-4" />{' '}
                   {t('billingHub.scheduledCancellation')} ({nextRenewal})
                 </span>
@@ -536,7 +538,7 @@ export function BillingHub() {
                   type="button"
                   onClick={() => void handleResume()}
                   disabled={resuming || loading}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.06] px-4 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-400/10 disabled:cursor-wait disabled:opacity-60"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-100 transition hover:bg-[#202020] disabled:cursor-wait disabled:opacity-60"
                 >
                   {resuming ? (
                     <Loader2 className="size-4 animate-spin" />
@@ -550,30 +552,36 @@ export function BillingHub() {
       </section>
 
       {paymentMode === 'MANUAL' && !isStripeSubscription ? (
-        <section className="rounded-3xl border border-white/10 bg-[#191919] p-5 sm:p-7">
+        <section className="silentra-panel">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300/80">
-                {t('billingHub.manualPayment')}
-              </p>
               <h3 className="mt-1 text-xl font-semibold text-white">
                 {t('billingHub.paymentStatus')}
               </h3>
             </div>
             {manualRequest ? (
-              <span className="rounded-full border border-white/10 bg-black/20 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-400">
+              <span className="text-xs font-semibold text-zinc-400">
                 {manualRequest.status.replace('_', ' ')}
               </span>
             ) : null}
           </div>
           <div className="mt-5">
-            {manualRequest?.campaignId === 'new-year-2027-pro' && manualRequest.campaignCycle ? (
-              <div className="mb-3 rounded-2xl border border-emerald-400/15 bg-emerald-400/[0.04] p-4">
+            {manualRequest?.campaignId === 'new-year-2027-pro' &&
+            manualRequest.campaignCycle ? (
+              <div className="silentra-panel mb-3">
                 <p className="text-xs font-semibold text-emerald-200">
-                  {locale === 'en' ? 'New Year 2027 campaign' : 'Campanha Ano Novo 2027'} · {locale === 'en' ? `promotional cycle ${manualRequest.campaignCycle} of 3` : `ciclo promocional ${manualRequest.campaignCycle} de 3`}
+                  {locale === 'en'
+                    ? 'New Year 2027 campaign'
+                    : 'Campanha Ano Novo 2027'}{' '}
+                  ·{' '}
+                  {locale === 'en'
+                    ? `promotional cycle ${manualRequest.campaignCycle} of 3`
+                    : `ciclo promocional ${manualRequest.campaignCycle} de 3`}
                 </p>
                 <p className="mt-1 text-xs leading-5 text-zinc-300">
-                  {locale === 'en' ? '€4.95/month for this payment. The regular price is €9.90/month after the third confirmed payment.' : '4,95 €/mês neste pagamento. O preço normal passa a 9,90 €/mês depois do terceiro pagamento confirmado.'}
+                  {locale === 'en'
+                    ? '€4.95/month for this payment. The regular price is €9.90/month after the third confirmed payment.'
+                    : '4,95 €/mês neste pagamento. O preço normal passa a 9,90 €/mês depois do terceiro pagamento confirmado.'}
                 </p>
               </div>
             ) : null}
@@ -583,7 +591,7 @@ export function BillingHub() {
               </div>
             ) : manualRequest?.status === 'PAYMENT_SENT' &&
               manualRequest.paymentLink ? (
-              <div className="rounded-2xl border border-emerald-400/15 bg-emerald-400/[0.04] p-4">
+              <div className="silentra-panel">
                 <p className="text-sm leading-6 text-zinc-300">
                   {t('billingHub.paymentLinkSent')}
                 </p>
@@ -592,11 +600,11 @@ export function BillingHub() {
                     href={manualRequest.paymentLink}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-400 px-4 text-sm font-semibold text-zinc-950"
+                    className="inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-4 text-sm font-semibold text-[#101010]"
                   >
                     {t('billingHub.payNow')}
                   </a>
-                  <span className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/10 bg-[#202020] px-4 text-xs text-zinc-500">
+                  <span className="inline-flex min-h-11 items-center justify-center rounded-md border border-white/10 bg-[#202020] px-4 text-xs text-zinc-500">
                     {manualRequest.plan === 'enterprise' ? 'Enterprise' : 'Pro'}{' '}
                     ·{' '}
                     {manualRequest.billingInterval === 'year'
@@ -612,7 +620,7 @@ export function BillingHub() {
                 </div>
               </div>
             ) : manualRequest?.status === 'PAID' ? (
-              <div className="rounded-2xl border border-emerald-400/15 bg-emerald-400/[0.04] p-4 text-sm leading-6 text-emerald-100/80">
+              <div className="silentra-panel text-sm leading-6 text-emerald-100/80">
                 {t('billingHub.paymentConfirmed')}
               </div>
             ) : manualRequest?.status === 'EXPIRED' ? (
@@ -631,7 +639,7 @@ export function BillingHub() {
                 {t('billingHub.rejectedRequest')}
               </div>
             ) : (
-              <div className="rounded-2xl border border-white/8 bg-black/20 p-4 text-sm text-zinc-500">
+              <div className="silentra-panel text-sm text-zinc-500">
                 {t('billingHub.noPendingRequest')}
               </div>
             )}
@@ -639,12 +647,9 @@ export function BillingHub() {
         </section>
       ) : null}
 
-      <section className="rounded-3xl border border-white/10 bg-[#191919] p-5 sm:p-7">
+      <section className="silentra-panel">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300/80">
-              {t('billingHub.receipts')}
-            </p>
             <h3 className="mt-1 text-xl font-semibold text-white">
               {t('billingHub.billingHistory')}
             </h3>
@@ -661,23 +666,23 @@ export function BillingHub() {
         <div className="mt-5 space-y-2">
           {loadingInvoices ? (
             <div
-              className="space-y-3 rounded-2xl border border-white/8 bg-black/20 p-4"
+              className="silentra-panel space-y-3"
               role="status"
               aria-busy="true"
             >
               <Skeleton className="h-4 w-36" />
-              <Skeleton className="h-10 w-full rounded-xl" />
-              <Skeleton className="h-10 w-full rounded-xl" />
+              <Skeleton className="h-10 w-full rounded-md" />
+              <Skeleton className="h-10 w-full rounded-md" />
             </div>
           ) : invoices.length === 0 ? (
-            <div className="rounded-2xl border border-white/8 bg-black/20 p-5 text-sm text-zinc-500">
+            <div className="silentra-panel text-sm text-zinc-500">
               {t('billingHub.noReceipts')}
             </div>
           ) : (
             invoices.map((invoice) => (
               <div
                 key={invoice.id}
-                className="flex flex-col gap-3 rounded-2xl border border-white/8 bg-black/20 p-4 sm:flex-row sm:items-center sm:justify-between"
+                className="silentra-panel flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -685,14 +690,14 @@ export function BillingHub() {
                       {invoice.plan}
                     </p>
                     <span
-                      className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold ${invoice.source === 'MANUAL' ? 'border-sky-400/15 bg-sky-400/[0.06] text-sky-200' : 'border-violet-400/15 bg-violet-400/[0.06] text-violet-200'}`}
+                      className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${invoice.source === 'MANUAL' ? 'border-white/10 bg-[#202020] text-zinc-200' : 'border-white/10 bg-[#202020] text-zinc-200'}`}
                     >
                       {invoice.source === 'MANUAL'
                         ? t('billingHub.manualReceipt')
                         : t('billingHub.stripeInvoice')}
                     </span>
                     <span
-                      className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold ${invoice.status_code === 'paid' ? 'border-emerald-400/15 bg-emerald-400/[0.06] text-emerald-200' : 'border-amber-400/15 bg-amber-400/[0.06] text-amber-200'}`}
+                      className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${invoice.status_code === 'paid' ? 'border-transparent bg-[#F5F5F5] text-[#101010]' : 'border-amber-400/15 bg-amber-400/[0.06] text-amber-200'}`}
                     >
                       {invoiceStatusLabel(
                         invoice.status_code ?? invoice.status,
@@ -700,7 +705,7 @@ export function BillingHub() {
                     </span>
                   </div>
                   {invoice.document_number ? (
-                    <p className="mt-2 text-[11px] font-medium text-zinc-400">
+                    <p className="mt-2 text-xs font-medium text-zinc-400">
                       {t('billingHub.documentNumber')}:{' '}
                       <span className="font-mono text-zinc-300">
                         {invoice.document_number}
@@ -724,7 +729,7 @@ export function BillingHub() {
                     }
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3.5 text-xs font-semibold text-zinc-200 transition hover:bg-[#292929]"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-white/10 bg-[#202020] px-3.5 text-xs font-semibold text-zinc-200 transition hover:bg-[#292929]"
                   >
                     <Download className="size-3.5" />
                     {invoice.source === 'MANUAL'

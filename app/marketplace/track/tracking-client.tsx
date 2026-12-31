@@ -18,7 +18,6 @@ import {
   MapPin,
   PackageCheck,
   RefreshCw,
-  ShieldCheck,
   Store,
   Truck,
 } from 'lucide-react';
@@ -369,14 +368,12 @@ export default function MarketplaceOrderTrackingClient() {
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Link
             href="/marketplace"
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl text-sm text-zinc-400 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+            className="inline-flex min-h-10 items-center gap-2 rounded-md text-sm text-zinc-400 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
           >
             <ArrowLeft className="size-4" />
             {t('orderTracking.marketplace')}
           </Link>
-          <span className="text-xs font-semibold tracking-[0.14em] text-zinc-600">
-            SILENTRA
-          </span>
+          <span className="text-xs font-semibold text-zinc-600">SILENTRA</span>
           <LanguageSwitcher />
         </div>
       </header>
@@ -384,10 +381,6 @@ export default function MarketplaceOrderTrackingClient() {
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.06] px-3 py-1.5 text-xs font-medium text-emerald-200">
-              <ShieldCheck className="size-3.5" />
-              {t('orderTracking.privateAccess')}
-            </div>
             <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
               {t('orderTracking.title')}
             </h1>
@@ -401,7 +394,7 @@ export default function MarketplaceOrderTrackingClient() {
               type="button"
               onClick={() => void loadOrder(token, true)}
               disabled={loading || refreshing}
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 text-sm font-semibold text-zinc-200 transition hover:bg-white/[0.08] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md border border-white/10 bg-white/[0.04] px-4 text-sm font-semibold text-zinc-200 transition hover:bg-white/[0.08] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <RefreshCw
                 className={`size-4 ${refreshing || loading ? 'animate-spin' : ''}`}
@@ -412,10 +405,7 @@ export default function MarketplaceOrderTrackingClient() {
         </div>
 
         {loading && (
-          <div
-            className="mt-8 rounded-3xl border border-white/10 bg-white/[0.025] p-8"
-            aria-live="polite"
-          >
+          <div className="silentra-panel mt-8" aria-live="polite">
             <div className="flex items-center gap-3 text-sm text-zinc-400">
               <RefreshCw className="size-4 animate-spin text-emerald-300" />
               {t('orderTracking.loading')}
@@ -446,7 +436,7 @@ export default function MarketplaceOrderTrackingClient() {
                   <button
                     type="button"
                     onClick={() => void loadOrder(token)}
-                    className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl border border-rose-300/20 px-3 text-sm font-semibold text-rose-100 transition hover:bg-rose-300/10"
+                    className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-md border border-rose-300/20 px-3 text-sm font-semibold text-rose-100 transition hover:bg-rose-300/10"
                   >
                     <RefreshCw className="size-4" />
                     {t('orderTracking.retry')}
@@ -459,11 +449,11 @@ export default function MarketplaceOrderTrackingClient() {
 
         {order && !loading && (
           <div className="mt-8 space-y-5">
-            <section className="overflow-hidden rounded-3xl border border-white/10 bg-white/[0.025]">
+            <section className="silentra-panel silentra-panel-flush">
               <div className="border-b border-white/10 p-5 sm:p-7">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-zinc-500">
+                    <p className="text-xs font-semibold text-zinc-500">
                       {t('orderTracking.reference')}
                     </p>
                     <p className="mt-2 font-mono text-lg font-semibold tracking-wide text-white">
@@ -484,7 +474,7 @@ export default function MarketplaceOrderTrackingClient() {
                         : order.status === 'completed' ||
                             order.status === 'delivered'
                           ? 'border-emerald-300/20 bg-emerald-300/[0.06] text-emerald-200'
-                          : 'border-sky-300/20 bg-sky-300/[0.06] text-sky-200'
+                          : 'border-white/10 bg-[#202020] text-zinc-200'
                     }`}
                   >
                     {cancelled ? (
@@ -522,7 +512,7 @@ export default function MarketplaceOrderTrackingClient() {
                           <span
                             className={`flex size-8 shrink-0 items-center justify-center rounded-full border ${
                               isDone
-                                ? 'border-emerald-300/30 bg-emerald-300/10 text-emerald-200'
+                                ? 'border-transparent bg-[#F5F5F5] text-[#101010]'
                                 : 'border-white/10 bg-white/[0.02] text-zinc-600'
                             }`}
                           >
@@ -551,7 +541,7 @@ export default function MarketplaceOrderTrackingClient() {
                             )}
                           </div>
                           {isCurrent && (
-                            <span className="shrink-0 rounded-full bg-emerald-300/10 px-2 py-1 text-[10px] font-semibold text-emerald-200">
+                            <span className="shrink-0 text-xs font-semibold text-emerald-200">
                               {t('orderTracking.current')}
                             </span>
                           )}
@@ -564,7 +554,7 @@ export default function MarketplaceOrderTrackingClient() {
             </section>
 
             <div className="grid gap-5 lg:grid-cols-[1.25fr_0.75fr]">
-              <section className="rounded-3xl border border-white/10 bg-white/[0.025] p-5 sm:p-7">
+              <section className="silentra-panel">
                 <div className="flex items-center justify-between gap-3">
                   <h2 className="text-base font-semibold">
                     {t('orderTracking.history')}
@@ -597,7 +587,7 @@ export default function MarketplaceOrderTrackingClient() {
                             <span
                               className={`relative z-10 mt-0.5 flex size-5 items-center justify-center rounded-full ${
                                 isLatest
-                                  ? 'bg-emerald-300 text-zinc-950'
+                                  ? 'bg-primary text-[#101010]'
                                   : 'border border-white/15 bg-zinc-900 text-zinc-500'
                               }`}
                             >
@@ -627,7 +617,7 @@ export default function MarketplaceOrderTrackingClient() {
               </section>
 
               <div className="space-y-5">
-                <section className="rounded-3xl border border-white/10 bg-white/[0.025] p-5 sm:p-6">
+                <section className="silentra-panel">
                   <div className="flex items-center gap-2">
                     {order.fulfillmentMethod === 'delivery' ? (
                       <Truck className="size-4 text-emerald-300" />
@@ -668,7 +658,7 @@ export default function MarketplaceOrderTrackingClient() {
                   )}
                 </section>
 
-                <section className="rounded-3xl border border-white/10 bg-white/[0.025] p-5 sm:p-6">
+                <section className="silentra-panel">
                   <h2 className="text-base font-semibold">
                     {t('orderTracking.summary')}
                   </h2>
@@ -732,7 +722,7 @@ export default function MarketplaceOrderTrackingClient() {
         )}
 
         {!loading && !error && !order && (
-          <div className="mt-8 rounded-3xl border border-white/10 bg-white/[0.025] p-6 text-sm text-zinc-500">
+          <div className="silentra-panel mt-8 text-sm text-zinc-500">
             {t('orderTracking.unavailable')}
           </div>
         )}

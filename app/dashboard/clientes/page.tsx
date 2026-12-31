@@ -202,13 +202,13 @@ export default function ClientesPage() {
 
   return (
     <div className="w-full min-w-0">
-      <div className="mx-auto max-w-7xl space-y-6">
+      <div className="space-y-6">
         <ManagementPageHeader
           icon={Users}
           eyebrow={t('clientsPage.eyebrow')}
           title={t('clientsPage.title')}
           description={t('clientsPage.description')}
-          accentClassName="text-blue-400 bg-blue-500/10 border-blue-500/20"
+          accentClassName="text-zinc-300 bg-[#202020] border-white/10"
         />
 
         {isLoadingBarbershop || loadingInitial ? (
@@ -235,7 +235,7 @@ export default function ClientesPage() {
             {loadError && (
               <div
                 role="alert"
-                className="mb-4 flex flex-col gap-3 rounded-xl border border-amber-300/20 bg-amber-300/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between"
+                className="mb-4 flex flex-col gap-3 rounded-md border border-amber-300/20 bg-amber-300/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-zinc-100">
@@ -356,7 +356,7 @@ function EditClientDialog({
                 id="edit-client-name"
                 required
                 disabled={loading}
-                className="min-h-11 rounded-lg border border-white/10 bg-[#202020] p-2.5 text-sm outline-none focus:border-emerald-400/50"
+                className="min-h-11 rounded-md border border-white/10 bg-[#202020] p-2.5 text-sm outline-none focus:border-emerald-400/50"
                 value={editingClient.name_complete ?? ''}
                 onChange={(e) =>
                   onChange({ ...editingClient, name_complete: e.target.value })
@@ -376,7 +376,7 @@ function EditClientDialog({
                 required
                 disabled={loading}
                 type="tel"
-                className="min-h-11 rounded-lg border border-white/10 bg-[#202020] p-2.5 text-sm outline-none focus:border-emerald-400/50"
+                className="min-h-11 rounded-md border border-white/10 bg-[#202020] p-2.5 text-sm outline-none focus:border-emerald-400/50"
                 value={editingClient.num_phone ?? ''}
                 onChange={(e) =>
                   onChange({ ...editingClient, num_phone: e.target.value })
@@ -395,7 +395,7 @@ function EditClientDialog({
                 id="edit-client-email"
                 disabled={loading}
                 type="email"
-                className="min-h-11 rounded-lg border border-white/10 bg-[#202020] p-2.5 text-sm outline-none focus:border-emerald-400/50"
+                className="min-h-11 rounded-md border border-white/10 bg-[#202020] p-2.5 text-sm outline-none focus:border-emerald-400/50"
                 value={editingClient.email ?? ''}
                 onChange={(e) =>
                   onChange({ ...editingClient, email: e.target.value })
@@ -417,7 +417,7 @@ function EditClientDialog({
                 id="edit-client-birth-date"
                 disabled={loading}
                 type="date"
-                className="min-h-11 rounded-lg border border-white/10 bg-[#202020] p-2.5 text-sm outline-none focus:border-emerald-400/50"
+                className="min-h-11 rounded-md border border-white/10 bg-[#202020] p-2.5 text-sm outline-none focus:border-emerald-400/50"
                 value={editingClient.birth_date ?? ''}
                 onChange={(e) =>
                   onChange({
@@ -452,7 +452,7 @@ function EditClientDialog({
                 aria-label={loading ? 'A guardar cliente' : 'Guardar cliente'}
                 type="submit"
                 disabled={loading}
-                className="min-h-11 w-full bg-blue-600 text-white hover:bg-blue-500"
+                className="min-h-11 w-full bg-[#36E6A0] text-[#101010] hover:bg-[#36E6A0]"
               >
                 {loading ? (
                   <Spinner className="size-4" />

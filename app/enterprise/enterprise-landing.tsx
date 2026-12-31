@@ -2,6 +2,18 @@
 
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
+import {
+  LightPanel,
+  PublicHero,
+  RuledSection,
+  publicH2,
+  publicMain,
+  publicPrimary,
+} from '@/components/marketing/public-ui';
+
+const fieldLabel = 'grid gap-2 text-sm font-medium text-[#101010]';
+const fieldInput =
+  '!min-h-12 min-w-0 rounded-[var(--silentra-radius-control)] !border !border-[#8A8A8A] !bg-white px-4 py-3 text-base font-normal !text-[#101010] outline-none focus-visible:!border-[#101010] focus-visible:ring-1 focus-visible:ring-[#101010]';
 
 type Locale = 'pt' | 'en';
 type Service =
@@ -147,7 +159,6 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
 
   const copy = en
     ? {
-        eyebrow: 'ENTERPRISE · BUILT AROUND YOUR OPERATION',
         title: 'One platform. Every location. Your way.',
         intro:
           'A commercial setup designed around your team size, locations and operational requirements — with a clear proposal before anything is activated.',
@@ -175,7 +186,7 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
             'Review components, discounts, billing interval and conditions in your proposal.',
           ],
         ],
-        featuresTitle: 'A connected operating layer',
+        featuresTitle: 'What stays connected',
         features: [
           'Centralized scheduling and booking',
           'Professional and location management',
@@ -205,7 +216,6 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
           'Every Enterprise proposal is prepared privately around the requested organization, team, locations, services and agreed conditions. No prices are displayed publicly.',
       }
     : {
-        eyebrow: 'ENTERPRISE · ADAPTADO À TUA OPERAÇÃO',
         title: 'Uma plataforma. Todas as localizações. À tua medida.',
         intro:
           'Uma configuração comercial pensada para a dimensão da tua equipa, localizações e necessidades operacionais — com uma proposta clara antes de qualquer ativação.',
@@ -233,7 +243,7 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
             'Consulta componentes, descontos, periodicidade e condições na proposta.',
           ],
         ],
-        featuresTitle: 'Uma camada operacional ligada',
+        featuresTitle: 'O que fica ligado',
         features: [
           'Agenda e marcações centralizadas',
           'Gestão de profissionais e localizações',
@@ -264,110 +274,68 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
       };
 
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 pb-20 pt-24 sm:px-6 sm:pt-28 lg:px-8">
-      <section className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[#191919] p-6 sm:p-10 lg:p-14">
-        <div className="max-w-3xl">
-          <span className="inline-flex rounded-full border border-emerald-300/20 bg-emerald-300/[0.07] px-3 py-1.5 text-[10px] font-semibold tracking-[0.2em] text-emerald-200">
-            {copy.eyebrow}
-          </span>
-          <h1 className="mt-6 text-4xl font-semibold leading-[1.03] tracking-[-0.055em] sm:text-6xl">
-            {copy.title}
-          </h1>
-          <p className="mt-5 max-w-2xl text-sm leading-7 text-zinc-400 sm:text-base">
-            {copy.intro}
-          </p>
-          <div className="mt-8 max-w-2xl rounded-2xl border border-emerald-300/20 bg-emerald-300/[0.06] p-5">
-            <p className="text-xs font-medium text-emerald-200">
-              {en
-                ? 'PRIVATE COMMERCIAL PROPOSAL'
-                : 'PROPOSTA COMERCIAL PRIVADA'}
-            </p>
-            <p className="mt-2 text-xl font-semibold tracking-tight text-white">
-              {en
-                ? 'Configured around your operation'
-                : 'Configurada à medida da tua operação'}
-            </p>
-            <p className="mt-2 text-xs leading-5 text-zinc-400">
-              {en
-                ? 'Share your requirements and receive a tailored proposal directly from the Silentra team. Enterprise prices are not published on this page.'
-                : 'Partilha as tuas necessidades e recebe uma proposta personalizada diretamente da equipa Silentra. Os preços Enterprise não são publicados nesta página.'}
-            </p>
-          </div>
-          <Link
-            href="#pedido"
-            className="mt-8 inline-flex min-h-12 items-center justify-center rounded-xl bg-emerald-400 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
-          >
+    <main className={publicMain}>
+      <PublicHero title={copy.title} intro={copy.intro}>
+        <div className="mt-8">
+          <Link href="#pedido" className={publicPrimary}>
             {copy.send}
           </Link>
         </div>
+      </PublicHero>
+
+      <section className="mt-20 lg:mt-32">
+        <h2 className={publicH2 + ' max-w-2xl'}>{copy.benefitsTitle}</h2>
+        <div className="mt-10 grid gap-x-12 sm:grid-cols-2 lg:mt-14">
+          {copy.benefits.map(([title, body]) => (
+            <article
+              key={title}
+              className="border-t border-[var(--border-subtle)] py-8"
+            >
+              <h3 className="text-xl font-semibold tracking-[-0.03em] sm:text-2xl">
+                {title}
+              </h3>
+              <p className="mt-3 max-w-lg text-base leading-relaxed text-[var(--text-secondary)]">
+                {body}
+              </p>
+            </article>
+          ))}
+        </div>
       </section>
 
-      <section className="mt-14 grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
-        <div>
-          <p className="text-[10px] font-semibold tracking-[0.2em] text-emerald-300">
-            {en ? 'WHY ENTERPRISE' : 'PORQUÊ ENTERPRISE'}
-          </p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight">
-            {copy.benefitsTitle}
-          </h2>
-          <div className="mt-6 space-y-3">
-            {copy.benefits.map(([title, body]) => (
-              <article
-                key={title}
-                className="rounded-2xl border border-white/10 bg-[#202020] p-4"
-              >
-                <h3 className="text-sm font-semibold text-zinc-100">{title}</h3>
-                <p className="mt-1 text-xs leading-5 text-zinc-400">{body}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-        <div className="rounded-3xl border border-white/10 bg-[#191919] p-6 sm:p-8">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            {copy.featuresTitle}
-          </h2>
-          <ul className="mt-6 space-y-4">
-            {copy.features.map((feature) => (
-              <li
-                key={feature}
-                className="flex items-start gap-3 text-sm text-zinc-300"
-              >
-                <span
-                  aria-hidden="true"
-                  className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-emerald-300/10 text-emerald-300"
-                >
-                  ✓
-                </span>
-                {feature}
-              </li>
-            ))}
-          </ul>
-          <div className="mt-8 border-t border-white/10 pt-5">
-            <h3 className="text-sm font-semibold">{copy.faq}</h3>
-            <p className="mt-2 text-xs leading-6 text-zinc-400">
-              {copy.faqBody}
+      <RuledSection className="mt-8 lg:mt-12" title={copy.featuresTitle}>
+        <ul className="-my-5 divide-y divide-[var(--border-subtle)]">
+          {copy.features.map((feature) => (
+            <li
+              key={feature}
+              className="py-5 text-xl font-semibold leading-snug tracking-[-0.03em] sm:text-2xl"
+            >
+              {feature}
+            </li>
+          ))}
+        </ul>
+      </RuledSection>
+
+      <RuledSection title={copy.faq}>
+        <p className="max-w-2xl text-lg leading-relaxed">{copy.faqBody}</p>
+      </RuledSection>
+
+      <div id="pedido" className="scroll-mt-28">
+        <LightPanel className="grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-16">
+          <div>
+            <h2 className={publicH2}>{copy.formTitle}</h2>
+            <p className="mt-4 text-lg leading-relaxed text-[#5C5C5C]">
+              {copy.formIntro}
             </p>
+            <a
+              href="mailto:support@silentra.me"
+              className="mt-4 inline-flex min-h-11 items-center text-base font-medium underline underline-offset-4"
+            >
+              support@silentra.me
+            </a>
           </div>
-        </div>
-      </section>
-
-      <section id="pedido" className="mt-16 scroll-mt-24">
-        <div className="mx-auto max-w-3xl">
-          <p className="text-[10px] font-semibold tracking-[0.2em] text-emerald-300">
-            {en ? 'LET’S TALK' : 'VAMOS CONVERSAR'}
-          </p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-            {copy.formTitle}
-          </h2>
-          <p className="mt-3 text-sm leading-6 text-zinc-400">
-            {copy.formIntro}
-          </p>
-          <form
-            onSubmit={submit}
-            className="relative mt-7 space-y-5 rounded-3xl border border-white/10 bg-[#191919] p-5 sm:p-8"
-          >
+          <form onSubmit={submit} className="relative space-y-6">
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="grid gap-2 text-xs text-zinc-400">
+              <label className={fieldLabel}>
                 {copy.org}
                 <input
                   required
@@ -376,10 +344,10 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
                   autoComplete="organization"
                   value={form.organizationName}
                   onChange={(e) => update('organizationName', e.target.value)}
-                  className="min-w-0 rounded-xl border border-white/10 bg-black/30 px-3 py-3 text-sm text-white outline-none focus:border-emerald-300/50"
+                  className={fieldInput}
                 />
               </label>
-              <label className="grid gap-2 text-xs text-zinc-400">
+              <label className={fieldLabel}>
                 {copy.contact}
                 <input
                   required
@@ -388,10 +356,10 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
                   autoComplete="name"
                   value={form.contactName}
                   onChange={(e) => update('contactName', e.target.value)}
-                  className="min-w-0 rounded-xl border border-white/10 bg-black/30 px-3 py-3 text-sm text-white outline-none focus:border-emerald-300/50"
+                  className={fieldInput}
                 />
               </label>
-              <label className="grid gap-2 text-xs text-zinc-400">
+              <label className={fieldLabel}>
                 {copy.email}
                 <input
                   required
@@ -400,10 +368,10 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
                   autoComplete="email"
                   value={form.email}
                   onChange={(e) => update('email', e.target.value)}
-                  className="min-w-0 rounded-xl border border-white/10 bg-black/30 px-3 py-3 text-sm text-white outline-none focus:border-emerald-300/50"
+                  className={fieldInput}
                 />
               </label>
-              <label className="grid gap-2 text-xs text-zinc-400">
+              <label className={fieldLabel}>
                 {copy.phone}
                 <input
                   type="tel"
@@ -411,10 +379,10 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
                   autoComplete="tel"
                   value={form.phone}
                   onChange={(e) => update('phone', e.target.value)}
-                  className="min-w-0 rounded-xl border border-white/10 bg-black/30 px-3 py-3 text-sm text-white outline-none focus:border-emerald-300/50"
+                  className={fieldInput}
                 />
               </label>
-              <label className="grid gap-2 text-xs text-zinc-400">
+              <label className={fieldLabel}>
                 {copy.locations}
                 <input
                   required
@@ -424,10 +392,10 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
                   step={1}
                   value={form.locations}
                   onChange={(e) => update('locations', e.target.value)}
-                  className="min-w-0 rounded-xl border border-white/10 bg-black/30 px-3 py-3 text-sm text-white outline-none focus:border-emerald-300/50"
+                  className={fieldInput}
                 />
               </label>
-              <label className="grid gap-2 text-xs text-zinc-400">
+              <label className={fieldLabel}>
                 {copy.professionals}
                 <input
                   required
@@ -437,19 +405,19 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
                   step={1}
                   value={form.professionals}
                   onChange={(e) => update('professionals', e.target.value)}
-                  className="min-w-0 rounded-xl border border-white/10 bg-black/30 px-3 py-3 text-sm text-white outline-none focus:border-emerald-300/50"
+                  className={fieldInput}
                 />
               </label>
             </div>
             <fieldset>
-              <legend className="mb-3 text-xs text-zinc-400">
+              <legend className="mb-1 text-sm font-medium">
                 {copy.services}
               </legend>
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid gap-x-8 sm:grid-cols-2">
                 {services.map((service) => (
                   <label
                     key={service}
-                    className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-black/20 px-3 py-2.5 text-xs text-zinc-300"
+                    className="flex min-h-12 items-center gap-3 border-b border-[#D4D4D4] text-base"
                   >
                     <input
                       type="checkbox"
@@ -461,14 +429,14 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
                             : current.filter((item) => item !== service),
                         )
                       }
-                      className="size-4 accent-emerald-400"
+                      className="size-5 shrink-0 accent-[#101010]"
                     />
                     {serviceLabels[service][en ? 'en' : 'pt']}
                   </label>
                 ))}
               </div>
             </fieldset>
-            <label className="grid gap-2 text-xs text-zinc-400">
+            <label className={fieldLabel}>
               {copy.needs}
               <textarea
                 required
@@ -477,7 +445,7 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
                 rows={4}
                 value={form.needs}
                 onChange={(e) => update('needs', e.target.value)}
-                className="min-w-0 resize-y rounded-xl border border-white/10 bg-black/30 px-3 py-3 text-sm text-white outline-none focus:border-emerald-300/50"
+                className={fieldInput + ' resize-y'}
               />
             </label>
             <div
@@ -499,7 +467,7 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
                 href={whatsappFallbackUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-12 items-center justify-center rounded-xl border border-emerald-300/30 bg-emerald-300/10 px-4 py-3 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-300/15"
+                className="flex min-h-12 items-center justify-center rounded-[var(--silentra-radius-control)] border border-[#101010] px-4 text-center text-base font-semibold"
               >
                 {en
                   ? 'Open WhatsApp and send request'
@@ -507,31 +475,29 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
               </a>
             )}
             {error && (
-              <p
-                role="alert"
-                className="rounded-xl border border-rose-300/20 bg-rose-300/[0.06] p-3 text-sm text-rose-200"
-              >
+              <p role="alert" className="text-base text-[#B42318]">
                 {error}
               </p>
             )}
             <button
               type="submit"
               disabled={busy || selectedServices.length === 0}
-              className="flex min-h-12 w-full items-center justify-center rounded-xl bg-emerald-400 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex min-h-12 w-full items-center justify-center rounded-[var(--silentra-radius-control)] bg-[#101010] px-5 text-base font-semibold text-[#F5F5F5] outline-none transition-colors hover:bg-[#2A2A2A] focus-visible:ring-2 focus-visible:ring-[#101010] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F5F5] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {busy ? copy.sending : copy.send}
             </button>
-            <p className="text-center text-[10px] text-zinc-400">
+            <p className="text-sm leading-6 text-[#5C5C5C]">
+              {copy.privacy}{' '}
               <Link
                 href="/privacy"
-                className="underline underline-offset-2 hover:text-zinc-300"
+                className="text-[#101010] underline underline-offset-4"
               >
                 {en ? 'Privacy policy' : 'Política de privacidade'}
               </Link>
             </p>
           </form>
-        </div>
-      </section>
+        </LightPanel>
+      </div>
     </main>
   );
 }

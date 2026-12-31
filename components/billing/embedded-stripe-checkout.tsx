@@ -8,7 +8,7 @@ import {
   EmbeddedCheckoutProvider,
 } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
-import { ArrowLeft, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowLeft, ShieldCheck } from 'lucide-react';
 
 const stripePromise = loadStripe(
   process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? '',
@@ -97,7 +97,7 @@ export function EmbeddedStripeCheckout() {
       <div className="mb-5 flex items-center justify-between gap-3">
         <Link
           href="/dashboard/billing"
-          className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 text-sm font-medium text-zinc-300 transition hover:bg-white/[0.06] hover:text-white"
+          className="inline-flex min-h-10 items-center gap-2 rounded-md border border-white/10 bg-white/[0.03] px-3 text-sm font-medium text-zinc-300 transition hover:bg-white/[0.06] hover:text-white"
         >
           <ArrowLeft className="size-4" /> Voltar
         </Link>
@@ -107,15 +107,9 @@ export function EmbeddedStripeCheckout() {
         </div>
       </div>
 
-      <div className="mb-6 rounded-2xl border border-white/10 bg-[#191919] p-5 shadow-none sm:p-7">
+      <div className="silentra-panel mb-6">
         <div className="flex items-start gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-200">
-            <Sparkles className="size-4" />
-          </div>
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-300/80">
-              Checkout Silentra
-            </p>
             <h1 className="mt-1 text-2xl font-semibold tracking-[-0.04em] text-white sm:text-3xl">
               Finaliza a tua subscrição
             </h1>
@@ -128,7 +122,7 @@ export function EmbeddedStripeCheckout() {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#191919] shadow-none">
+      <div className="silentra-panel silentra-panel-flush">
         {loading ? (
           <div className="flex min-h-[520px] items-center justify-center p-6 text-sm text-zinc-400">
             A preparar o checkout…
@@ -143,7 +137,7 @@ export function EmbeddedStripeCheckout() {
               <p className="mt-2 text-sm leading-6 text-zinc-400">{error}</p>
               <Link
                 href="/dashboard/billing"
-                className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg bg-emerald-400 px-4 text-sm font-semibold text-zinc-950"
+                className="mt-5 inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-4 text-sm font-semibold text-[#101010]"
               >
                 Voltar ao billing
               </Link>

@@ -127,7 +127,7 @@ export function CustomerBookingPreferences() {
   }
 
   const inputClassName =
-    'mt-2 min-h-14 w-full rounded-xl border-2 border-white/15 bg-[#202020] px-4 text-base text-white placeholder:text-zinc-400 outline-none transition focus:border-emerald-300 focus:ring-4 focus:ring-emerald-300/15';
+    'mt-2 min-h-14 w-full rounded-md border-2 border-white/15 bg-[#202020] px-4 text-base text-white placeholder:text-zinc-400 outline-none transition focus:border-emerald-300 focus:ring-4 focus:ring-emerald-300/15';
 
   return (
     <div className="space-y-5">
@@ -178,7 +178,7 @@ export function CustomerBookingPreferences() {
         </label>
       </div>
 
-      <div className="rounded-2xl border border-white/10 bg-[#202020] p-4">
+      <div className="silentra-panel">
         <label className="flex cursor-pointer items-start gap-3">
           <input
             type="checkbox"
@@ -199,7 +199,7 @@ export function CustomerBookingPreferences() {
         </label>
       </div>
 
-      <div className="rounded-xl border border-white/10 bg-[#151515] p-3">
+      <div className="silentra-tile">
         <p className="text-sm font-semibold text-zinc-300">Email da conta</p>
         <p className="mt-1 break-all text-base text-zinc-100">
           {preferences.email || 'Não disponível'}
@@ -214,7 +214,7 @@ export function CustomerBookingPreferences() {
         type="button"
         onClick={() => void save()}
         disabled={saving}
-        className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-emerald-200 px-5 text-base font-bold text-zinc-950 transition hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200/40 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+        className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-md bg-emerald-200 px-5 text-base font-semibold text-zinc-950 transition hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200/40 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
       >
         {saving ? (
           <Loader2 className="size-5 animate-spin" aria-hidden="true" />

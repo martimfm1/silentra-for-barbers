@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/context/LanguageContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, ShieldCheck } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 
 export default function AcceptEnterpriseInvitePage() {
   const { locale } = useLanguage();
@@ -52,7 +52,6 @@ export default function AcceptEnterpriseInvitePage() {
       <Card className="w-full border-white/10 bg-[#191919]">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-white">
-            <ShieldCheck className="size-5 text-emerald-300" />
             {isEnglish ? 'Team invitation' : 'Convite de equipa'}
           </CardTitle>
         </CardHeader>

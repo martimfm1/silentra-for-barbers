@@ -3,7 +3,7 @@
 import { useDashboardConfirm } from '@/components/dashboard/dashboard-confirm-provider';
 
 import { useCallback, useEffect, useState } from 'react';
-import { ShieldCheck, Trash2, UserRoundCheck, Loader2 } from 'lucide-react';
+import { Trash2, UserRoundCheck, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -184,9 +184,6 @@ export function TeamMembersManager({
     <Card className="rounded-3xl border-white/10 bg-zinc-900/60 shadow-xl">
       <CardHeader className="border-b border-white/10 p-5 sm:p-6">
         <div className="flex items-start gap-3">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
-            <ShieldCheck className="size-5" aria-hidden="true" />
-          </div>
           <div className="min-w-0">
             <CardTitle className="text-lg font-semibold text-zinc-50">
               {t('teamMembers.title')}
@@ -211,7 +208,7 @@ export function TeamMembersManager({
             {Array.from({ length: 3 }).map((_, index) => (
               <div
                 key={index}
-                className="flex items-center gap-3 rounded-xl border border-white/10 p-3"
+                className="flex items-center gap-3 rounded-md border border-white/10 p-3"
               >
                 <Skeleton className="size-10 rounded-full" />
                 <div className="flex-1 space-y-2">
@@ -223,17 +220,14 @@ export function TeamMembersManager({
             ))}
           </div>
         ) : members.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-white/10 p-6 text-center text-sm text-zinc-500">
+          <div className="silentra-empty text-sm text-zinc-500">
             {t('teamMembers.empty')}
           </div>
         ) : (
           members.map((member) => {
             const isOwner = member.role === 'owner';
             return (
-              <div
-                key={member.user_id}
-                className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 sm:p-5"
-              >
+              <div key={member.user_id} className="silentra-panel">
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -246,29 +240,29 @@ export function TeamMembersManager({
                           member.email ||
                           t('teamMembers.member')}
                       </h3>
-                      <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[11px] text-zinc-400">
+                      <span className="text-xs text-zinc-400">
                         {t(`teamMembers.roles.${member.role}`)}
                       </span>
                       {isOwner && (
-                        <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[11px] text-emerald-400">
+                        <span className="text-xs text-emerald-400">
                           {t('teamMembers.ownerPlan')}
                         </span>
                       )}
                       {isOwner && member.professional && (
                         <span
-                          className={`rounded-full border px-2 py-0.5 text-[11px] ${member.professional.active ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-400' : 'border-amber-500/25 bg-amber-500/10 text-amber-300'}`}
+                          className={`rounded-full border px-2 py-0.5 text-xs ${member.professional.active ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-400' : 'border-amber-500/25 bg-amber-500/10 text-amber-300'}`}
                         >
                           Barbeiro ·{' '}
                           {member.professional.active ? 'Ativo' : 'Inativo'}
                         </span>
                       )}
                       {member.role === 'barber' && member.professional && (
-                        <span className="rounded-full border border-purple-500/20 bg-purple-500/10 px-2 py-0.5 text-[11px] text-purple-300">
+                        <span className="text-xs text-zinc-200">
                           {t('teamMembers.barberProfileLinked')}
                         </span>
                       )}
                       {member.joined_via_code && (
-                        <span className="rounded-full border border-blue-500/20 bg-blue-500/10 px-2 py-0.5 text-[11px] text-blue-400">
+                        <span className="text-xs text-zinc-300">
                           {t('teamMembers.joinedByCode')}
                         </span>
                       )}
@@ -289,7 +283,7 @@ export function TeamMembersManager({
                         type="button"
                         onClick={() => void addOwnerAsProfessional(member)}
                         disabled={savingId === member.user_id || !barbershopId}
-                        className="min-h-11 bg-emerald-500 text-zinc-950 shadow-sm shadow-emerald-950/20 hover:bg-emerald-400"
+                        className="min-h-11 bg-primary text-[#101010] shadow-sm hover:bg-primary/85"
                       >
                         {savingId === member.user_id ? (
                           <Loader2 className="mr-2 size-4 animate-spin" />
@@ -302,7 +296,7 @@ export function TeamMembersManager({
                   )}
                   {!isOwner && (
                     <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-52">
-                      <label className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+                      <label className="text-xs font-medium text-zinc-500">
                         {t('teamMembers.role')}
                       </label>
                       <Select
@@ -342,7 +336,7 @@ export function TeamMembersManager({
 
                 {!isOwner && (
                   <>
-                    <div className="mt-5 rounded-2xl border border-white/5 bg-black/10 p-3">
+                    <div className="silentra-panel mt-5">
                       <p className="px-1 pb-2 text-xs text-zinc-500">
                         {t('teamMembers.planFeaturesNote')}
                       </p>
@@ -370,7 +364,7 @@ export function TeamMembersManager({
                         ].map((key) => (
                           <label
                             key={key}
-                            className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2.5 text-xs text-zinc-300"
+                            className="flex min-h-11 items-center justify-between gap-3 rounded-md border border-white/5 bg-white/[0.02] px-3 py-2.5 text-xs text-zinc-300"
                           >
                             <span>{t(`teamMembers.permissions.${key}`)}</span>
                             <Switch
@@ -409,7 +403,7 @@ export function TeamMembersManager({
                       <Button
                         onClick={() => void save(member)}
                         disabled={savingId === member.user_id}
-                        className="min-h-11 bg-emerald-500 text-zinc-950 shadow-sm shadow-emerald-950/20 hover:bg-emerald-400 sm:w-auto"
+                        className="min-h-11 bg-primary text-[#101010] shadow-sm hover:bg-primary/85 sm:w-auto"
                         aria-label={
                           savingId === member.user_id
                             ? t('teamMembers.saving')

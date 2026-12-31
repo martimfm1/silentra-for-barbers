@@ -1,5 +1,6 @@
 'use client';
 
+import { StatItem } from '@/components/ui/stat-item';
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import {
@@ -172,41 +173,27 @@ const date = (value?: string | null) =>
       )
     : '—';
 const card =
-  'rounded-2xl border border-white/[0.08] bg-[#111815]/90 p-4 sm:p-5';
+  'rounded-2xl border border-white/[0.08] bg-[#191919]/90 p-4 sm:p-5';
 const field =
-  'h-11 min-w-0 rounded-xl border border-white/10 bg-[#0b110e] px-3 text-sm text-zinc-100 outline-none focus:border-emerald-300/40';
+  'h-11 min-w-0 rounded-md border border-white/10 bg-[#101010] px-3 text-sm text-zinc-100 outline-none focus:border-emerald-300/40';
 const primary =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 text-sm font-semibold text-[#07110c] transition hover:bg-emerald-200 disabled:opacity-50';
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-[#101010] transition hover:bg-primary/85 disabled:opacity-50';
 
 function Metric({
   label,
   value,
   note,
-  icon: Icon,
 }: {
   label: string;
   value: string;
   note: string;
   icon: typeof Activity;
 }) {
-  return (
-    <section className={card}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs text-zinc-400">{label}</p>
-          <p className="mt-3 text-2xl font-semibold tracking-tight text-white tabular-nums">
-            {value}
-          </p>
-          <p className="mt-1 text-[11px] text-zinc-400">{note}</p>
-        </div>
-        <Icon className="size-4 shrink-0 text-emerald-300" />
-      </div>
-    </section>
-  );
+  return <StatItem label={label} value={value} note={note} />;
 }
 function Empty({ title, detail }: { title: string; detail: string }) {
   return (
-    <div className="rounded-2xl border border-dashed border-white/10 px-5 py-12 text-center">
+    <div className="silentra-empty">
       <p className="text-sm font-medium text-zinc-300">{title}</p>
       <p className="mx-auto mt-1 max-w-md text-xs leading-5 text-zinc-400">
         {detail}
@@ -233,7 +220,7 @@ function DataTable({
   return (
     <div className="overflow-x-auto rounded-2xl border border-white/[0.08]">
       <table className="w-full min-w-[720px] text-left text-sm">
-        <thead className="bg-[#191919] text-[11px] uppercase tracking-wider text-zinc-400">
+        <thead className="bg-[#191919] text-xs text-zinc-400">
           <tr>
             {headers.map((header) => (
               <th key={header} className="px-4 py-3 font-medium">
@@ -786,24 +773,19 @@ export default function EnterprisePricingConsole() {
   };
 
   return (
-    <main className="min-h-screen bg-[#080c0a] px-3 py-5 text-zinc-100 sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-[#101010] px-3 py-5 text-zinc-100 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-[1680px] space-y-6">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Link
               href="/silentra-admin"
-              className="flex size-10 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-300"
+              className="flex size-10 items-center justify-center rounded-md border border-white/10 bg-[#202020] text-zinc-300"
               aria-label="Voltar à Silentra Admin"
             >
               <ArrowLeft className="size-4" />
             </Link>
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-300">
-                Silentra Admin · Centro comercial
-              </p>
-              <h1 className="mt-1 text-2xl font-semibold tracking-tight">
-                Enterprise Pricing
-              </h1>
+              <h1 className="silentra-page-title">Enterprise Pricing</h1>
               <p className="mt-1 text-sm text-zinc-400">
                 Catálogo, propostas, contratos e faturação num único espaço.
               </p>
@@ -826,7 +808,7 @@ export default function EnterprisePricingConsole() {
           </div>
         </header>
 
-        <section className="grid gap-3 rounded-2xl border border-white/[0.08] bg-[#191919] p-3 sm:grid-cols-[minmax(180px,1fr)_170px_170px_auto] sm:items-end">
+        <section className="silentra-panel grid gap-3 sm:grid-cols-[minmax(180px,1fr)_170px_170px_auto] sm:items-end">
           <label className="grid gap-1.5 text-xs text-zinc-400">
             Organização
             <select
@@ -861,7 +843,7 @@ export default function EnterprisePricingConsole() {
             />
           </label>
           <button
-            className="h-11 rounded-xl border border-white/10 px-4 text-sm text-zinc-300 hover:bg-[#202020]"
+            className="h-11 rounded-md border border-white/10 px-4 text-sm text-zinc-300 hover:bg-[#202020]"
             onClick={() => {
               setOrganizationId('');
               setFrom('');
@@ -883,9 +865,9 @@ export default function EnterprisePricingConsole() {
                 key={item.id}
                 onClick={() => setTab(item.id)}
                 className={
-                  'flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-medium transition ' +
+                  'flex min-h-11 items-center justify-center gap-2 rounded-md border px-3 text-xs font-medium transition' +
                   (tab === item.id
-                    ? 'border-emerald-300/25 bg-emerald-300/[0.08] text-emerald-100'
+                    ? 'border-transparent bg-[#F5F5F5] text-[#101010]'
                     : 'border-white/[0.07] bg-[#191919] text-zinc-400 hover:text-zinc-200')
                 }
               >
@@ -899,7 +881,7 @@ export default function EnterprisePricingConsole() {
         {error && (
           <div
             role="alert"
-            className="rounded-xl border border-rose-400/20 bg-rose-400/[0.07] p-3 text-sm text-rose-200"
+            className="rounded-md border border-rose-400/20 bg-rose-400/[0.07] p-3 text-sm text-rose-200"
           >
             {error}
           </div>
@@ -923,7 +905,7 @@ export default function EnterprisePricingConsole() {
 
         {data && tab === 'overview' && (
           <div className="space-y-5">
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="silentra-stats">
               <Metric
                 label="MRR Enterprise"
                 value={money(metrics!.mrrCents)}
@@ -1410,7 +1392,7 @@ export default function EnterprisePricingConsole() {
                     <label className="grid gap-1 text-xs text-zinc-400">
                       Valor JSON
                       <textarea
-                        className="min-h-20 rounded-xl border border-white/10 bg-[#0b110e] p-3 text-xs text-zinc-100"
+                        className="min-h-20 rounded-md border border-white/10 bg-[#101010] p-3 text-xs text-zinc-100"
                         value={ruleJson}
                         onChange={(e) => setRuleJson(e.target.value)}
                         disabled={activeVersion.status !== 'draft'}
@@ -1418,7 +1400,7 @@ export default function EnterprisePricingConsole() {
                     </label>
                     {activeVersion.status === 'draft' && (
                       <button
-                        className="rounded-xl border border-white/10 px-3 py-2 text-xs text-zinc-200"
+                        className="rounded-md border border-white/10 px-3 py-2 text-xs text-zinc-200"
                         disabled={actionBusy}
                         onClick={() => {
                           try {
@@ -1445,7 +1427,7 @@ export default function EnterprisePricingConsole() {
                     versionComponents.map((item) => (
                       <div
                         key={item.id}
-                        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.07] p-3"
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-white/[0.07] p-3"
                       >
                         <div>
                           <p className="text-sm font-medium">
@@ -1465,7 +1447,7 @@ export default function EnterprisePricingConsole() {
                           </span>
                           {activeVersion.status === 'draft' && (
                             <button
-                              className="rounded-lg border border-white/10 px-2 py-1 text-[10px] text-zinc-400"
+                              className="rounded-lg border border-white/10 px-2 py-1 text-xs text-zinc-400"
                               disabled={actionBusy}
                               onClick={() =>
                                 void mutateCatalog('set_component_status', {
@@ -1488,7 +1470,7 @@ export default function EnterprisePricingConsole() {
                   )}
                 </div>
                 {activeVersion.status === 'draft' && latestPublishedVersion && (
-                  <div className="rounded-xl border border-white/[0.07] bg-[#101010] p-3">
+                  <div className="silentra-tile">
                     <h4 className="text-sm font-semibold">
                       Comparação com a versão publicada v
                       {latestPublishedVersion.version_number}
@@ -1547,7 +1529,7 @@ export default function EnterprisePricingConsole() {
             {notice && (
               <p
                 role="status"
-                className="rounded-xl bg-emerald-300/[0.06] p-3 text-sm text-emerald-100"
+                className="rounded-md bg-emerald-300/[0.06] p-3 text-sm text-emerald-100"
               >
                 {notice}
               </p>
@@ -1692,7 +1674,7 @@ export default function EnterprisePricingConsole() {
                   />
                 </label>
                 <button
-                  className="self-end rounded-xl border border-white/10 px-3 py-2 text-xs text-zinc-200"
+                  className="self-end rounded-md border border-white/10 px-3 py-2 text-xs text-zinc-200"
                   disabled={
                     !quoteExtraId ||
                     quoteExtras.some(
@@ -1751,7 +1733,7 @@ export default function EnterprisePricingConsole() {
               <label className="grid gap-1 text-xs text-zinc-400 sm:col-span-2 lg:col-span-3">
                 Condições comerciais
                 <textarea
-                  className="min-h-11 rounded-xl border border-white/10 bg-[#0b110e] p-3 text-xs text-zinc-100"
+                  className="min-h-11 rounded-md border border-white/10 bg-[#101010] p-3 text-xs text-zinc-100"
                   value={quoteTerms}
                   onChange={(e) => setQuoteTerms(e.target.value)}
                   maxLength={10000}
@@ -1759,7 +1741,7 @@ export default function EnterprisePricingConsole() {
               </label>
               <div className="flex flex-wrap gap-2">
                 <button
-                  className="rounded-xl border border-white/10 px-4 py-2 text-xs font-semibold text-zinc-200"
+                  className="rounded-md border border-white/10 px-4 py-2 text-xs font-semibold text-zinc-200"
                   disabled={
                     quoteBusy ||
                     !quoteOrganization ||
@@ -1857,7 +1839,7 @@ export default function EnterprisePricingConsole() {
                   'viewed',
                   'negotiating',
                 ].includes(String(quoteDetails.quote.status)) && (
-                  <div className="rounded-xl border border-white/[0.07] bg-[#101010] p-3">
+                  <div className="silentra-tile">
                     <h4 className="text-sm font-semibold">Criar nova versão</h4>
                     <p className="mt-1 text-xs text-zinc-400">
                       A versão atual fica preservada. Os preços são recalculados
@@ -1903,17 +1885,17 @@ export default function EnterprisePricingConsole() {
                     <label className="mt-2 grid gap-1 text-xs text-zinc-400">
                       Condições comerciais
                       <textarea
-                        className="min-h-16 rounded-xl border border-white/10 bg-[#0b110e] p-3 text-xs text-zinc-100"
+                        className="min-h-16 rounded-md border border-white/10 bg-[#101010] p-3 text-xs text-zinc-100"
                         value={revisionTerms}
                         onChange={(e) => setRevisionTerms(e.target.value)}
                         maxLength={10000}
                       />
                     </label>
-                    <div className="mt-3 rounded-xl border border-white/[0.06] p-3">
+                    <div className="mt-3 rounded-md border border-white/[0.06] p-3">
                       <h5 className="text-xs font-semibold text-zinc-300">
                         Preços personalizados por componente
                       </h5>
-                      <p className="mt-1 text-[11px] leading-5 text-zinc-400">
+                      <p className="mt-1 text-xs leading-5 text-zinc-400">
                         Define um preço unitário especial para esta proposta.
                         Deixa vazio para manter o preço do catálogo publicado. A
                         nova versão será recalculada no servidor.
@@ -1989,7 +1971,7 @@ export default function EnterprisePricingConsole() {
                                       });
                                     }}
                                   />
-                                  <span className="pointer-events-none absolute right-3 top-2.5 text-[10px] text-zinc-400">
+                                  <span className="pointer-events-none absolute right-3 top-2.5 text-xs text-zinc-400">
                                     EUR
                                   </span>
                                 </span>
@@ -2028,7 +2010,7 @@ export default function EnterprisePricingConsole() {
                 )}
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">
+                    <h4 className="mb-2 text-xs font-semibold text-zinc-400">
                       Versões
                     </h4>
                     {quoteDetails.versions.map((v) => (
@@ -2042,7 +2024,7 @@ export default function EnterprisePricingConsole() {
                     ))}
                   </div>
                   <div>
-                    <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">
+                    <h4 className="mb-2 text-xs font-semibold text-zinc-400">
                       Aprovações
                     </h4>
                     {quoteDetails.approvals.length ? (
@@ -2058,7 +2040,7 @@ export default function EnterprisePricingConsole() {
                           {approval.status === 'pending' && (
                             <span className="flex gap-1">
                               <button
-                                className="rounded-md bg-emerald-300 px-2 py-1 text-[11px] font-semibold text-black"
+                                className="rounded-md bg-primary px-2 py-1 text-xs font-semibold text-[#101010]"
                                 disabled={quoteBusy}
                                 onClick={() =>
                                   void actOnQuote('approve', approval.id)
@@ -2067,7 +2049,7 @@ export default function EnterprisePricingConsole() {
                                 Aprovar
                               </button>
                               <button
-                                className="rounded-md border border-rose-300/20 px-2 py-1 text-[11px] text-rose-200"
+                                className="rounded-md border border-rose-300/20 px-2 py-1 text-xs text-rose-200"
                                 disabled={quoteBusy}
                                 onClick={() => {
                                   if (
@@ -2118,7 +2100,7 @@ export default function EnterprisePricingConsole() {
                     'negotiating',
                   ].includes(String(quoteDetails.quote.status)) && (
                     <button
-                      className="rounded-xl border border-rose-300/20 px-3 py-2 text-xs text-rose-200"
+                      className="rounded-md border border-rose-300/20 px-3 py-2 text-xs text-rose-200"
                       disabled={quoteBusy}
                       onClick={() => void actOnQuote('cancel')}
                     >
@@ -2129,7 +2111,7 @@ export default function EnterprisePricingConsole() {
                     String(quoteDetails.quote.status),
                   ) && (
                     <button
-                      className="rounded-xl border border-amber-300/20 px-3 py-2 text-xs text-amber-100"
+                      className="rounded-md border border-amber-300/20 px-3 py-2 text-xs text-amber-100"
                       disabled={quoteBusy}
                       onClick={() => void actOnQuote('set_negotiating')}
                     >
@@ -2147,7 +2129,7 @@ export default function EnterprisePricingConsole() {
                   )}
                 </div>
                 {quoteShareUrl && (
-                  <div className="rounded-xl border border-emerald-300/15 bg-emerald-300/[0.05] p-3">
+                  <div className="rounded-md border border-emerald-300/15 bg-emerald-300/[0.05] p-3">
                     <p className="text-xs font-semibold text-emerald-100">
                       Link seguro da proposta
                     </p>
@@ -2159,14 +2141,14 @@ export default function EnterprisePricingConsole() {
                     >
                       {quoteShareUrl}
                     </a>
-                    <p className="mt-1 text-[10px] text-zinc-400">
+                    <p className="mt-1 text-xs text-zinc-400">
                       Partilha apenas com o destinatário indicado. O link expira
                       automaticamente.
                     </p>
                   </div>
                 )}
                 <div>
-                  <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">
+                  <h4 className="mb-2 text-xs font-semibold text-zinc-400">
                     Histórico
                   </h4>
                   {quoteDetails.events.slice(0, 8).map((event) => (
@@ -2272,8 +2254,8 @@ export default function EnterprisePricingConsole() {
                   </div>
                 </div>
                 <div className="grid gap-2 sm:grid-cols-4">
-                  <div className="rounded-xl bg-[#191919] p-3">
-                    <p className="text-[10px] text-zinc-400">Recorrência</p>
+                  <div className="rounded-md bg-[#191919] p-3">
+                    <p className="text-xs text-zinc-400">Recorrência</p>
                     <p className="mt-1 text-sm font-semibold">
                       {money(contractDetails.contract.recurring_amount_cents)} /{' '}
                       {contractDetails.contract.billing_interval === 'year'
@@ -2281,30 +2263,26 @@ export default function EnterprisePricingConsole() {
                         : 'mês'}
                     </p>
                   </div>
-                  <div className="rounded-xl bg-[#191919] p-3">
-                    <p className="text-[10px] text-zinc-400">
-                      Equivalente mensal
-                    </p>
+                  <div className="rounded-md bg-[#191919] p-3">
+                    <p className="text-xs text-zinc-400">Equivalente mensal</p>
                     <p className="mt-1 text-sm font-semibold">
                       {money(contractDetails.contract.monthly_equivalent_cents)}
                     </p>
                   </div>
-                  <div className="rounded-xl bg-[#191919] p-3">
-                    <p className="text-[10px] text-zinc-400">Desconto</p>
+                  <div className="rounded-md bg-[#191919] p-3">
+                    <p className="text-xs text-zinc-400">Desconto</p>
                     <p className="mt-1 text-sm font-semibold">
                       {money(contractDetails.contract.discount_amount_cents)}
                     </p>
                   </div>
-                  <div className="rounded-xl bg-[#191919] p-3">
-                    <p className="text-[10px] text-zinc-400">
-                      Último pagamento
-                    </p>
+                  <div className="rounded-md bg-[#191919] p-3">
+                    <p className="text-xs text-zinc-400">Último pagamento</p>
                     <p className="mt-1 text-sm font-semibold">
                       {contractDetails.contract.last_payment_status}
                     </p>
                   </div>
                 </div>
-                <div className="rounded-xl border border-emerald-300/10 bg-emerald-300/[0.025] p-4 space-y-3">
+                <div className="silentra-tile space-y-3">
                   <div>
                     <h4 className="text-sm font-semibold">
                       Gestão individual de recursos
@@ -2351,7 +2329,7 @@ export default function EnterprisePricingConsole() {
                         ))}
                       </select>
                     </label>
-                    <label className="flex items-center gap-2 self-end rounded-xl border border-white/10 px-3 py-2 text-xs text-zinc-300">
+                    <label className="flex items-center gap-2 self-end rounded-md border border-white/10 px-3 py-2 text-xs text-zinc-300">
                       <input
                         type="checkbox"
                         checked={resourceBillable}
@@ -2359,7 +2337,7 @@ export default function EnterprisePricingConsole() {
                       />
                       Faturável
                     </label>
-                    <label className="flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-xs text-zinc-300 sm:col-span-2">
+                    <label className="flex items-center gap-2 rounded-md border border-white/10 px-3 py-2 text-xs text-zinc-300 sm:col-span-2">
                       <input
                         type="checkbox"
                         checked={resourceIncluded}
@@ -2405,13 +2383,13 @@ export default function EnterprisePricingConsole() {
                       return (
                         <div
                           key={resource.id}
-                          className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-white/[0.06] p-3"
+                          className="flex min-w-0 items-center justify-between gap-2 rounded-md border border-white/[0.06] p-3"
                         >
                           <div className="min-w-0">
                             <p className="truncate text-xs font-medium text-zinc-200">
                               {name}
                             </p>
-                            <p className="mt-1 text-[10px] text-zinc-400">
+                            <p className="mt-1 text-xs text-zinc-400">
                               {type === 'professional'
                                 ? 'Profissional'
                                 : 'Localização'}{' '}
@@ -2423,7 +2401,7 @@ export default function EnterprisePricingConsole() {
                           </div>
                           {resource.status === 'active' ? (
                             <button
-                              className="shrink-0 rounded-lg border border-rose-300/20 px-2 py-1.5 text-[10px] text-rose-200"
+                              className="shrink-0 rounded-lg border border-rose-300/20 px-2 py-1.5 text-xs text-rose-200"
                               disabled={contractBusy || !id}
                               onClick={() =>
                                 void mutateContractResource(
@@ -2443,7 +2421,7 @@ export default function EnterprisePricingConsole() {
                             </button>
                           ) : (
                             <button
-                              className="shrink-0 rounded-lg border border-emerald-300/20 px-2 py-1.5 text-[10px] text-emerald-200"
+                              className="shrink-0 rounded-lg border border-emerald-300/20 px-2 py-1.5 text-xs text-emerald-200"
                               disabled={contractBusy || !id}
                               onClick={() =>
                                 void mutateContractResource(
@@ -2468,7 +2446,7 @@ export default function EnterprisePricingConsole() {
                   </div>
                 </div>
                 <div className="grid gap-3 lg:grid-cols-2">
-                  <div className="rounded-xl border border-white/[0.06] p-3">
+                  <div className="rounded-md border border-white/[0.06] p-3">
                     <h4 className="text-xs font-semibold text-zinc-300">
                       Recursos contratados
                     </h4>
@@ -2492,7 +2470,7 @@ export default function EnterprisePricingConsole() {
                       </p>
                     )}
                   </div>
-                  <div className="rounded-xl border border-white/[0.06] p-3">
+                  <div className="rounded-md border border-white/[0.06] p-3">
                     <h4 className="text-xs font-semibold text-zinc-300">
                       Versões e adendas
                     </h4>
@@ -2517,7 +2495,7 @@ export default function EnterprisePricingConsole() {
                       </p>
                     ))}
                   </div>
-                  <div className="rounded-xl border border-white/[0.06] p-3">
+                  <div className="rounded-md border border-white/[0.06] p-3">
                     <h4 className="text-xs font-semibold text-zinc-300">
                       Faturas
                     </h4>
@@ -2542,7 +2520,7 @@ export default function EnterprisePricingConsole() {
                       <p className="mt-2 text-xs text-zinc-400">Sem faturas.</p>
                     )}
                   </div>
-                  <div className="rounded-xl border border-white/[0.06] p-3">
+                  <div className="rounded-md border border-white/[0.06] p-3">
                     <h4 className="text-xs font-semibold text-zinc-300">
                       Pagamentos e ajustes
                     </h4>
@@ -2571,7 +2549,7 @@ export default function EnterprisePricingConsole() {
                     ))}
                   </div>
                 </div>
-                <div className="rounded-xl border border-emerald-300/10 bg-emerald-300/[0.025] p-4 space-y-4">
+                <div className="silentra-tile space-y-4">
                   <div>
                     <h4 className="text-sm font-semibold">
                       Operações contratuais
@@ -2584,7 +2562,7 @@ export default function EnterprisePricingConsole() {
                   <label className="grid gap-1 text-xs text-zinc-400">
                     Motivo da alteração
                     <textarea
-                      className="min-h-16 rounded-xl border border-white/10 bg-[#0b110e] p-3 text-xs text-zinc-100"
+                      className="min-h-16 rounded-md border border-white/10 bg-[#101010] p-3 text-xs text-zinc-100"
                       value={contractReason}
                       onChange={(e) => setContractReason(e.target.value)}
                       maxLength={2000}
@@ -2659,7 +2637,7 @@ export default function EnterprisePricingConsole() {
                       />
                     </label>
                     <button
-                      className="self-end rounded-xl border border-white/10 px-3 py-2 text-xs text-zinc-200"
+                      className="self-end rounded-md border border-white/10 px-3 py-2 text-xs text-zinc-200"
                       disabled={contractBusy || !contractReason.trim()}
                       onClick={() =>
                         void mutateContract(
@@ -2679,7 +2657,7 @@ export default function EnterprisePricingConsole() {
                     </button>
                   </div>
                   <div className="grid gap-4 lg:grid-cols-2">
-                    <div className="space-y-2 rounded-xl border border-white/[0.06] p-3">
+                    <div className="space-y-2 rounded-md border border-white/[0.06] p-3">
                       <h5 className="text-xs font-semibold text-zinc-300">
                         Registar fatura manual
                       </h5>
@@ -2773,7 +2751,7 @@ export default function EnterprisePricingConsole() {
                         Guardar fatura
                       </button>
                     </div>
-                    <div className="space-y-2 rounded-xl border border-white/[0.06] p-3">
+                    <div className="space-y-2 rounded-md border border-white/[0.06] p-3">
                       <h5 className="text-xs font-semibold text-zinc-300">
                         Registar pagamento manual
                       </h5>
@@ -2832,7 +2810,7 @@ export default function EnterprisePricingConsole() {
                         Guardar pagamento
                       </button>
                     </div>
-                    <div className="space-y-2 rounded-xl border border-white/[0.06] p-3 lg:col-span-2">
+                    <div className="space-y-2 rounded-md border border-white/[0.06] p-3 lg:col-span-2">
                       <h5 className="text-xs font-semibold text-zinc-300">
                         Ajuste financeiro
                       </h5>
@@ -2916,7 +2894,7 @@ export default function EnterprisePricingConsole() {
                     </div>
                   </div>
                 </div>
-                <div className="rounded-xl border border-white/[0.06] p-3">
+                <div className="rounded-md border border-white/[0.06] p-3">
                   <h4 className="text-xs font-semibold text-zinc-300">
                     Histórico
                   </h4>
@@ -3206,7 +3184,7 @@ export default function EnterprisePricingConsole() {
           </section>
         )}
 
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-4 text-[11px] text-zinc-400">
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-4 text-xs text-zinc-400">
           <span>Dados carregados em {date(data?.generatedAt)}</span>
           <span>Valores em EUR · sem dados demonstrativos</span>
         </footer>

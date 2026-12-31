@@ -1499,7 +1499,7 @@ export const pt = {
     },
   },
   notFound: {
-    status: 'ERRO 404 · FORA DA ROTA',
+    status: 'Erro 404',
     titleLead: 'A página',
     titleAccent: 'não existe.',
     description:

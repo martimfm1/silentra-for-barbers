@@ -1,13 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  CalendarOff,
-  Clock3,
-  Plus,
-  Trash2,
-  UserRound,
-} from 'lucide-react';
+import { CalendarOff, Clock3, Plus, Trash2, UserRound } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -73,24 +67,26 @@ function IntervalRows({
   return (
     <div
       className={cn(
-        'space-y-2 rounded-xl border p-3',
+        'space-y-2 rounded-md border p-3',
         kind === 'work_intervals'
           ? 'border-emerald-400/25 bg-emerald-400/[.055]'
           : 'border-amber-300/25 bg-amber-300/[.045]',
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <p className={cn(
-          'text-[11px] font-semibold uppercase tracking-[0.12em]',
-          kind === 'work_intervals' ? 'text-emerald-200' : 'text-amber-200',
-        )}>
+        <p
+          className={cn(
+            'text-xs font-semibold ',
+            kind === 'work_intervals' ? 'text-emerald-200' : 'text-amber-200',
+          )}
+        >
           {title}
         </p>
         <Button
           type="button"
           size="sm"
           variant="ghost"
-          className="h-11 min-h-11 gap-1.5 px-2 text-xs text-emerald-300 hover:bg-emerald-300/10 hover:text-emerald-200"
+          className="h-11 min-h-11 gap-1.5 px-2 text-xs text-zinc-100 hover:bg-[#202020] hover:text-zinc-100"
           onClick={() =>
             onChange([
               ...intervals,
@@ -106,7 +102,7 @@ function IntervalRows({
       </div>
 
       {intervals.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-white/10 px-3 py-2 text-xs text-zinc-400">
+        <p className="silentra-empty text-xs text-zinc-400">
           {locale === 'pt' ? 'Sem períodos definidos.' : 'No periods defined.'}
         </p>
       ) : (
@@ -395,7 +391,7 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
         className="scroll-mt-24 space-y-3"
         aria-busy="true"
       >
-        <div className="h-10 animate-pulse motion-reduce:animate-none rounded-xl bg-[#191919]" />
+        <div className="h-10 animate-pulse motion-reduce:animate-none rounded-md bg-[#191919]" />
         <div className="grid gap-3 sm:grid-cols-2">
           {Array.from({ length: 4 }, (_, index) => (
             <div
@@ -447,7 +443,7 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
       </div>
 
       {activeBarber ? (
-        <div className="flex items-start justify-between gap-3 rounded-xl border border-white/10 bg-[#191919] p-3">
+        <div className="silentra-tile flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-sm font-medium text-zinc-200">
               {isPt
@@ -465,7 +461,7 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <span className="hidden text-[11px] text-zinc-400 sm:inline">
+            <span className="hidden text-xs text-zinc-400 sm:inline">
               {isPt ? 'Horário próprio' : 'Personal schedule'}
             </span>
             <Switch
@@ -482,7 +478,7 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
           </div>
         </div>
       ) : (
-        <div className="rounded-xl border border-white/10 bg-[#191919] p-3 text-xs leading-5 text-zinc-400">
+        <div className="silentra-tile text-xs leading-5 text-zinc-400">
           {isPt
             ? 'Este é o horário de referência. Os barbeiros sem horário próprio seguem automaticamente estas definições.'
             : 'This is the default schedule. Barbers without a personal schedule automatically follow these settings.'}
@@ -490,7 +486,7 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
       )}
 
       {usingShopSchedule ? (
-        <div className="rounded-xl border border-dashed border-white/10 bg-[#151515] p-4 text-sm text-zinc-400">
+        <div className="silentra-empty text-sm text-zinc-400">
           {isPt
             ? 'Ativa o horário próprio para definires dias, períodos de trabalho e pausas diferentes para este barbeiro.'
             : 'Enable a personal schedule to configure different work days, periods and breaks for this barber.'}
@@ -521,7 +517,7 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
                       </p>
                       <span
                         className={cn(
-                          'rounded-full px-2 py-0.5 text-[10px] font-medium',
+                          'rounded-full px-2 py-0.5 text-xs font-medium',
                           day.day_off
                             ? 'bg-amber-300/10 text-amber-200'
                             : 'bg-emerald-300/10 text-emerald-200',
@@ -537,7 +533,7 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
                       </span>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
-                      <span className="hidden text-[10px] text-zinc-400 sm:inline">
+                      <span className="hidden text-xs text-zinc-400 sm:inline">
                         {isPt ? 'Dia de folga' : 'Day off'}
                       </span>
                       <Switch
@@ -577,7 +573,7 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
                       />
                     </div>
                   ) : (
-                    <p className="rounded-lg border border-dashed border-amber-300/15 bg-amber-300/[.025] px-3 py-3 text-xs text-amber-200/70">
+                    <p className="silentra-empty text-xs text-amber-200/70">
                       {isPt
                         ? 'Sem marcações neste dia.'
                         : 'No appointments on this day.'}
@@ -591,15 +587,18 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
       )}
 
       <div className="border-t border-white/[.07] pt-4">
-        <p className="text-[11px] leading-5 text-zinc-400" role="status" aria-live="polite">
+        <p
+          className="text-xs leading-5 text-zinc-400"
+          role="status"
+          aria-live="polite"
+        >
           {saving
             ? isPt
               ? 'A guardar automaticamente…'
               : 'Saving automatically…'
             : isPt
               ? 'As alterações são guardadas automaticamente.'
-              : 'Changes are saved automatically.'}
-          {' '}
+              : 'Changes are saved automatically.'}{' '}
           {isPt
             ? 'Uma marcação só é aceite quando cabe num período de trabalho e não coincide com uma pausa.'
             : 'A booking is only accepted when it fits inside a working period and does not overlap a break.'}

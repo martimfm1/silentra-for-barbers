@@ -1,7 +1,9 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import type { PlatformMaintenanceNotice } from '@/lib/internal/platform-maintenance';
-import { PlatformAlertTriangleIcon } from '@/components/ui/platform-icons';
+import { BarberIcon } from '@/components/BarberIcon';
+
+const panelLink =
+  'flex min-h-14 items-center rounded-sm text-lg font-semibold tracking-[-0.02em] underline decoration-transparent underline-offset-4 outline-none transition-colors hover:decoration-[#101010] focus-visible:ring-2 focus-visible:ring-[#101010]';
 
 type Props = {
   notice: PlatformMaintenanceNotice | null;
@@ -36,144 +38,83 @@ export function PlatformMaintenancePage({ notice, locale }: Props) {
   const start = formatLisbonDate(notice?.starts_at, locale);
 
   return (
-    <main className="relative flex min-h-[100svh] overflow-hidden bg-[#080b0a] px-5 py-10 text-white sm:px-8 sm:py-14">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-40 -top-48 size-[34rem] rounded-full bg-emerald-500/[0.12] blur-[120px]" />
-        <div className="absolute -bottom-56 -right-32 size-[34rem] rounded-full bg-emerald-400/[0.08] blur-[130px]" />
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.018)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.018)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
-      </div>
+    <main className="flex min-h-[100svh] bg-[#101010] px-4 py-6 text-[#F5F5F5] sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col">
+        <Link
+          href="/"
+          className="inline-flex min-h-11 items-center gap-2.5 self-start rounded-md text-base font-semibold tracking-[-0.02em] outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <BarberIcon className="size-6" aria-hidden="true" />
+          Silentra for Barbers
+        </Link>
 
-      <div className="relative mx-auto flex w-full max-w-5xl flex-1 flex-col">
-        <header className="flex items-center justify-between gap-4">
-          <Link
-            href="/"
-            aria-label="Silentra for Barbers"
-            className="inline-flex items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-          >
-            <span className="flex size-10 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-white/[0.06]">
-              {/* Brand app icon */}
-              <Image
-                src="/icon-round-1024.png"
-                alt=""
-                width={40}
-                height={40}
-                priority
-                className="size-full object-cover"
-              />
-            </span>
-            <span className="leading-tight">
-              <span className="block text-[15px] font-semibold tracking-tight">
-                Silentra
-              </span>
-              <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-400">
-                for barbers
-              </span>
-            </span>
-          </Link>
-          <span className="rounded-full border border-emerald-400/20 bg-emerald-400/[0.07] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-300">
-            {isPt ? 'Manutenção' : 'Maintenance'}
-          </span>
-        </header>
-
-        <section className="my-auto grid items-center gap-10 py-16 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 lg:py-24">
+        <section className="my-auto grid gap-12 py-16 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16">
           <div>
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-zinc-300">
-              <span className="relative flex size-2">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400/50" />
-                <span className="relative inline-flex size-2 rounded-full bg-emerald-400" />
-              </span>
-              {isPt ? 'Estamos a trabalhar nisso' : 'Work in progress'}
-            </div>
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.24em] text-emerald-400">
-              Silentra for Barbers
-            </p>
-            <h1 className="max-w-2xl text-4xl font-semibold leading-[1.08] tracking-[-0.045em] text-white sm:text-5xl lg:text-6xl">
+            <h1 className="text-balance text-[clamp(2.5rem,7vw,5rem)] font-semibold leading-[1.02] tracking-[-0.055em]">
               {title}
             </h1>
-            <p className="mt-6 max-w-xl text-base leading-7 text-zinc-400 sm:text-lg sm:leading-8">
+            <p className="mt-6 max-w-xl text-pretty text-lg leading-relaxed text-[var(--text-secondary)] sm:text-xl">
               {message}
             </p>
-            {end ? (
-              <div className="mt-8 inline-flex flex-col gap-1 rounded-2xl border border-white/10 bg-white/[0.035] px-4 py-3.5">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
-                  {isPt ? 'Previsão de conclusão' : 'Expected completion'}
-                </span>
-                <span className="text-sm font-medium text-zinc-100">{end}</span>
-                {notice?.auto_disable ? (
-                  <span className="text-xs text-emerald-400">
-                    {isPt
-                      ? 'O acesso será reposto automaticamente.'
-                      : 'Access will be restored automatically.'}
-                  </span>
-                ) : null}
-              </div>
-            ) : start ? (
-              <div className="mt-8 text-sm text-zinc-500">
+            {!end && start ? (
+              <p className="mt-6 text-base text-[var(--text-secondary)]">
                 {isPt ? 'Início da intervenção:' : 'Maintenance started:'}{' '}
-                <span className="text-zinc-300">{start}</span>
-              </div>
+                <span className="text-[var(--text-primary)]">{start}</span>
+              </p>
             ) : null}
           </div>
 
-          <aside className="rounded-[2rem] border border-white/10 bg-[#101613]/85 p-6 shadow-[0_30px_100px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:p-8">
-            <div className="mb-6 flex size-12 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-300">
-              <PlatformAlertTriangleIcon className="size-6" />
-            </div>
-            <h2 className="text-lg font-semibold tracking-tight">
+          <aside className="rounded-3xl bg-[#F5F5F5] p-6 text-[#101010] sm:p-8">
+            {end ? (
+              <div className="mb-6 border-b border-[#D4D4D4] pb-6">
+                <h2 className="text-base text-[#5C5C5C]">
+                  {isPt ? 'Previsão de conclusão' : 'Expected completion'}
+                </h2>
+                <p className="mt-1 text-2xl font-semibold leading-tight tracking-[-0.035em]">
+                  {end}
+                </p>
+                {notice?.auto_disable ? (
+                  <p className="mt-2 text-base text-[#5C5C5C]">
+                    {isPt
+                      ? 'O acesso será reposto automaticamente.'
+                      : 'Access will be restored automatically.'}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+            <h2 className="text-2xl font-semibold tracking-[-0.035em]">
               {isPt ? 'Enquanto esperas' : 'While you wait'}
             </h2>
-            <p className="mt-2 text-sm leading-6 text-zinc-400">
-              {isPt
-                ? 'Continuas a poder contactar-nos e consultar os canais oficiais.'
-                : 'You can still contact us and visit our official channels.'}
-            </p>
-            <div className="mt-6 grid gap-2">
-              <a
-                href="mailto:support@silentra.me"
-                className="group flex min-h-12 items-center justify-between rounded-xl border border-white/10 bg-white/[0.035] px-4 text-sm font-medium text-zinc-200 transition hover:border-emerald-400/30 hover:bg-emerald-400/[0.06]"
-              >
-                <span>{isPt ? 'Contactar suporte' : 'Contact support'}</span>
-                <span className="text-zinc-500 transition group-hover:translate-x-0.5 group-hover:text-emerald-300">
-                  ↗
-                </span>
-              </a>
-              <a
-                href="https://www.instagram.com/silentra.barbers/"
-                target="_blank"
-                rel="noreferrer"
-                className="group flex min-h-12 items-center justify-between rounded-xl border border-white/10 bg-white/[0.035] px-4 text-sm font-medium text-zinc-200 transition hover:border-emerald-400/30 hover:bg-emerald-400/[0.06]"
-              >
-                <span>Instagram</span>
-                <span className="text-zinc-500 transition group-hover:translate-x-0.5 group-hover:text-emerald-300">
-                  ↗
-                </span>
-              </a>
-              <Link
-                href="/login"
-                className="group flex min-h-12 items-center justify-between rounded-xl border border-emerald-400/20 bg-emerald-400/[0.08] px-4 text-sm font-semibold text-emerald-200 transition hover:border-emerald-400/40 hover:bg-emerald-400/[0.13]"
-              >
-                <span>{isPt ? 'Acesso da equipa' : 'Team sign in'}</span>
-                <span className="transition group-hover:translate-x-0.5">
-                  →
-                </span>
-              </Link>
-            </div>
-            <p className="mt-6 border-t border-white/[0.07] pt-5 text-xs leading-5 text-zinc-500">
-              {isPt
-                ? 'Obrigado pela paciência. Os teus dados e marcações mantêm-se seguros.'
-                : 'Thanks for your patience. Your data and appointments remain safe.'}
-            </p>
+            <ul className="mt-3 -mb-3 divide-y divide-[#D4D4D4]">
+              <li>
+                <a href="mailto:support@silentra.me" className={panelLink}>
+                  {isPt ? 'Contactar suporte' : 'Contact support'}
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://www.instagram.com/silentra.barbers/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className={panelLink}
+                >
+                  Instagram
+                </a>
+              </li>
+              <li>
+                <Link href="/login" className={panelLink}>
+                  {isPt ? 'Acesso da equipa' : 'Team sign in'}
+                </Link>
+              </li>
+            </ul>
           </aside>
         </section>
 
-        <footer className="flex flex-col gap-2 border-t border-white/[0.08] pt-5 text-xs text-zinc-600 sm:flex-row sm:items-center sm:justify-between">
-          <span>© {new Date().getFullYear()} Silentra for Barbers</span>
-          <span>
-            {isPt
-              ? 'Tecnologia para barbearias que querem ir mais longe.'
-              : 'Technology for barbershops that want to go further.'}
-          </span>
-        </footer>
+        <p className="border-t border-[var(--border-subtle)] pt-5 text-sm text-[var(--text-secondary)]">
+          {isPt
+            ? 'Obrigado pela paciência. Os teus dados e marcações mantêm-se guardados.'
+            : 'Thanks for your patience. Your data and appointments are kept.'}
+        </p>
       </div>
     </main>
   );

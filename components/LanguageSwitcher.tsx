@@ -90,16 +90,14 @@ export function LanguageSwitcher() {
             aria-haspopup="menu"
             aria-expanded={isOpen}
             aria-label={ariaLabel}
-            className="group flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-transparent px-2.5 text-xs font-medium text-zinc-300 transition-[background-color,border-color,color,box-shadow,transform] duration-100 ease-out active:scale-[0.98] motion-reduce:transition-none hover:border-white/15 hover:bg-[#202020] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20"
+            className="group flex min-h-11 items-center gap-2 rounded-md border border-white/10 bg-transparent px-2.5 text-xs font-medium text-zinc-300 transition-[background-color,border-color,color,box-shadow,transform] duration-100 ease-out active:scale-[0.98] motion-reduce:transition-none hover:border-white/15 hover:bg-[#202020] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20"
           >
             <Languages
               className="size-3.5 text-zinc-400 transition-colors group-hover:text-zinc-300"
               aria-hidden="true"
             />
             <span className="hidden text-zinc-400 sm:inline">{label}</span>
-            <span className="font-semibold tracking-[0.08em] text-zinc-200">
-              {current.short}
-            </span>
+            <span className="font-semibold text-zinc-200">{current.short}</span>
             <ChevronDown
               className={`size-3 text-zinc-400 transition-transform duration-100 ease-out ${isOpen ? 'rotate-180' : ''}`}
               aria-hidden="true"
@@ -117,9 +115,7 @@ export function LanguageSwitcher() {
             }`}
           >
             <div className="px-2.5 pb-1.5 pt-2">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
-                {label}
-              </p>
+              <p className="text-xs font-semibold text-zinc-400">{label}</p>
             </div>
             <div className="grid gap-0.5">
               {OPTIONS.map((option) => {
@@ -139,7 +135,7 @@ export function LanguageSwitcher() {
                     }`}
                   >
                     <span
-                      className="flex size-7 items-center justify-center rounded-md border border-white/8 bg-[#202020] text-[10px] font-semibold tracking-[0.08em] text-zinc-400"
+                      className="flex size-7 items-center justify-center rounded-md border border-white/8 bg-[#202020] text-xs font-semibold text-zinc-400"
                       aria-hidden="true"
                     >
                       {option.short}
@@ -148,7 +144,7 @@ export function LanguageSwitcher() {
                       <span className="block truncate text-sm font-medium">
                         {option.label}
                       </span>
-                      <span className="block truncate text-[10px] text-zinc-400">
+                      <span className="block truncate text-xs text-zinc-400">
                         {option.description}
                       </span>
                     </span>

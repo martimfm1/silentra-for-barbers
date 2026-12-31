@@ -15,10 +15,8 @@ import {
   ArrowLeft,
   Check,
   ChevronRight,
-  CreditCard,
   LockKeyhole,
   ShieldCheck,
-  Sparkles,
 } from 'lucide-react';
 
 const stripePromise = loadStripe(
@@ -241,11 +239,8 @@ function CheckoutForm({
 
   if (checkoutState.type === 'loading')
     return (
-      <div className="grid min-h-[540px] place-items-center rounded-2xl border border-white/8 bg-[#151515] px-6 text-center">
+      <div className="silentra-panel grid min-h-[540px] place-items-center text-center">
         <div>
-          <div className="mx-auto flex size-11 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-200">
-            <Sparkles className="size-5 animate-pulse" />
-          </div>
           <p className="mt-4 text-sm font-semibold text-white">
             {english ? 'Preparing your checkout' : 'A preparar o teu checkout'}
           </p>
@@ -272,7 +267,7 @@ function CheckoutForm({
           aria-label="Confirmar checkout"
           type="button"
           onClick={() => window.location.reload()}
-          className="mt-4 inline-flex min-h-10 items-center justify-center rounded-lg border border-red-300/20 bg-red-300/5 px-4 text-sm font-semibold text-red-100 hover:bg-red-300/10"
+          className="mt-4 inline-flex min-h-10 items-center justify-center rounded-md border border-red-300/20 bg-red-300/5 px-4 text-sm font-semibold text-red-100 hover:bg-red-300/10"
         >
           {english ? 'Try again' : 'Tentar novamente'}
         </button>
@@ -289,8 +284,8 @@ function CheckoutForm({
 
   return (
     <form onSubmit={submit} className="space-y-5">
-      <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-400">
-        <span className="flex size-6 items-center justify-center rounded-full bg-emerald-400 text-[10px] font-bold text-zinc-950">
+      <div className="flex items-center gap-2 text-xs font-medium text-zinc-400">
+        <span className="flex size-6 items-center justify-center rounded-full bg-primary text-xs font-semibold text-[#101010]">
           1
         </span>
         <span className="text-zinc-300">
@@ -301,10 +296,10 @@ function CheckoutForm({
         <ChevronRight className="size-3.5" />
         <span>{english ? 'Confirmation' : 'Confirmação'}</span>
       </div>
-      <div className="rounded-2xl border border-emerald-300/15 bg-[#202020] p-4 sm:p-5">
+      <div className="silentra-panel">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-300/80">
+            <p className="text-xs font-semibold text-zinc-400">
               {english ? 'Today' : 'Hoje'}
             </p>
             <p className="mt-1 text-sm font-semibold text-white">
@@ -331,12 +326,9 @@ function CheckoutForm({
           </div>
         ) : null}
       </div>
-      <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#191919]">
+      <section className="silentra-panel silentra-panel-flush">
         <div className="border-b border-white/8 px-4 py-4 sm:px-5">
           <div className="flex items-center gap-3">
-            <div className="flex size-9 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-300">
-              <ShieldCheck className="size-4" />
-            </div>
             <div>
               <h2 className="text-sm font-semibold text-white">
                 {english ? 'Billing details' : 'Dados de faturação'}
@@ -353,13 +345,10 @@ function CheckoutForm({
           <BillingAddressElement />
         </div>
       </section>
-      <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#191919]">
+      <section className="silentra-panel silentra-panel-flush">
         <div className="border-b border-white/8 px-4 py-4 sm:px-5">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="flex size-9 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-300">
-                <CreditCard className="size-4" />
-              </div>
               <div>
                 <h2 className="text-sm font-semibold text-white">
                   {english ? 'Payment' : 'Pagamento'}
@@ -371,7 +360,7 @@ function CheckoutForm({
                 </p>
               </div>
             </div>
-            <span className="hidden items-center gap-1.5 text-[11px] text-zinc-400 sm:inline-flex">
+            <span className="hidden items-center gap-1.5 text-xs text-zinc-400 sm:inline-flex">
               <LockKeyhole className="size-3.5 text-emerald-300" />{' '}
               {english ? 'Secure' : 'Seguro'}
             </span>
@@ -382,7 +371,7 @@ function CheckoutForm({
         </div>
       </section>
       {allowPromotionCodes ? (
-        <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#191919]">
+        <section className="silentra-panel silentra-panel-flush">
           <div className="px-4 py-4 sm:px-5">
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -396,7 +385,7 @@ function CheckoutForm({
                 </p>
               </div>
               {promotionApplied ? (
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-300/15 bg-emerald-300/5 px-2.5 py-1 text-[11px] font-semibold text-emerald-200">
+                <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-emerald-200">
                   <Check className="size-3" />
                   {english ? 'Applied' : 'Aplicado'}
                 </span>
@@ -412,7 +401,7 @@ function CheckoutForm({
                 onChange={(event) => setPromotionCode(event.target.value)}
                 placeholder={english ? 'e.g. SILENTRA20' : 'Ex.: SILENTRA20'}
                 autoComplete="off"
-                className="min-h-11 flex-1 rounded-xl border border-white/10 bg-[#202020] px-3.5 text-sm text-white outline-none placeholder:text-zinc-400 transition focus:border-emerald-300/30 focus:ring-2 focus:ring-emerald-300/10 disabled:opacity-60"
+                className="min-h-11 flex-1 rounded-md border border-white/10 bg-[#202020] px-3.5 text-sm text-white outline-none placeholder:text-zinc-400 transition focus:border-emerald-300/30 focus:ring-2 focus:ring-emerald-300/10 disabled:opacity-60"
                 disabled={promotionApplied || submitting}
               />
               {promotionApplied ? (
@@ -420,7 +409,7 @@ function CheckoutForm({
                   type="button"
                   onClick={() => void removePromotion()}
                   disabled={submitting}
-                  className="min-h-11 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-200 transition hover:bg-[#292929] disabled:opacity-50"
+                  className="min-h-11 rounded-md border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-200 transition hover:bg-[#292929] disabled:opacity-50"
                 >
                   {english ? 'Remove' : 'Remover'}
                 </button>
@@ -429,7 +418,7 @@ function CheckoutForm({
                   type="button"
                   onClick={() => void applyPromotion()}
                   disabled={submitting || !promotionCode.trim()}
-                  className="min-h-11 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-100 transition hover:bg-[#292929] disabled:cursor-not-allowed disabled:opacity-45"
+                  className="min-h-11 rounded-md border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-100 transition hover:bg-[#292929] disabled:cursor-not-allowed disabled:opacity-45"
                 >
                   {english ? 'Apply' : 'Aplicar'}
                 </button>
@@ -443,7 +432,7 @@ function CheckoutForm({
           </div>
         </section>
       ) : null}
-      <div className="rounded-xl border border-white/8 bg-[#151515] p-4 text-xs leading-5 text-zinc-400">
+      <div className="silentra-tile text-xs leading-5 text-zinc-400">
         <div className="flex gap-3">
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-300" />
           <p>
@@ -456,7 +445,7 @@ function CheckoutForm({
       {paymentError ? (
         <p
           role="alert"
-          className="rounded-xl border border-red-400/20 bg-red-400/[0.05] px-4 py-3 text-sm leading-6 text-red-200"
+          className="rounded-md border border-red-400/20 bg-red-400/[0.05] px-4 py-3 text-sm leading-6 text-red-200"
         >
           {paymentError}
         </p>
@@ -474,7 +463,7 @@ function CheckoutForm({
           }
           type="submit"
           disabled={submitting}
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-400 px-5 text-sm font-semibold text-zinc-950 shadow-[0_10px_35px_rgba(52,211,153,0.12)] transition hover:-translate-y-0.5 hover:bg-emerald-300 active:translate-y-0 disabled:cursor-wait disabled:opacity-60"
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-[#101010] transition hover:bg-primary/85 active:translate-y-0 disabled:cursor-wait disabled:opacity-60"
         >
           <LockKeyhole className="size-4" />
           {submitting
@@ -493,7 +482,7 @@ function CheckoutForm({
                   ? 'Confirm and subscribe to Enterprise'
                   : 'Confirmar e subscrever Enterprise'}
         </button>
-        <p className="mt-2 text-center text-[11px] leading-5 text-zinc-400">
+        <p className="mt-2 text-center text-xs leading-5 text-zinc-400">
           {english
             ? 'By confirming, you agree to the recurring charges applicable to the selected plan.'
             : 'Ao confirmar, aceitas a cobrança recorrente aplicável ao plano selecionado.'}
@@ -607,7 +596,7 @@ export function CustomCheckout({
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="mt-5 inline-flex min-h-10 items-center justify-center rounded-lg border border-red-300/20 bg-red-300/5 px-4 text-sm font-semibold text-red-100 hover:bg-red-300/10"
+          className="mt-5 inline-flex min-h-10 items-center justify-center rounded-md border border-red-300/20 bg-red-300/5 px-4 text-sm font-semibold text-red-100 hover:bg-red-300/10"
         >
           {english ? 'Try again' : 'Tentar novamente'}
         </button>
@@ -615,11 +604,8 @@ export function CustomCheckout({
     );
   if (!clientSecret || !sessionId)
     return (
-      <div className="mx-auto grid min-h-[540px] max-w-6xl place-items-center rounded-2xl border border-white/8 bg-[#191919] px-6 text-center">
+      <div className="silentra-panel mx-auto grid min-h-[540px] max-w-6xl place-items-center text-center">
         <div>
-          <div className="mx-auto flex size-12 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-200">
-            <Sparkles className="size-5 animate-pulse" />
-          </div>
           <p className="mt-4 text-sm font-semibold text-white">
             {english
               ? 'Preparing secure checkout…'
@@ -644,10 +630,10 @@ export function CustomCheckout({
           appearance: {
             theme: 'night',
             variables: {
-              colorPrimary: '#34d399',
-              colorBackground: '#09090b',
-              colorText: '#f4f4f5',
-              colorTextSecondary: '#a1a1aa',
+              colorPrimary: '#36E6A0',
+              colorBackground: '#101010',
+              colorText: '#F5F5F5',
+              colorTextSecondary: '#A3A3A3',
               colorDanger: '#f87171',
               borderRadius: '12px',
               fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif',
@@ -657,13 +643,7 @@ export function CustomCheckout({
       }}
     >
       <div className="mx-auto grid max-w-6xl gap-5 lg:grid-cols-[0.78fr_1.22fr]">
-        <aside className="rounded-2xl border border-white/10 bg-[#191919] p-5 shadow-[0_24px_90px_rgba(0,0,0,0.28)] sm:p-7 lg:sticky lg:top-6 lg:h-fit">
-          <div className="flex size-10 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-200">
-            <Sparkles className="size-4" />
-          </div>
-          <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-300/80">
-            {english ? 'Silentra checkout' : 'Checkout Silentra'}
-          </p>
+        <aside className="silentra-panel lg:sticky lg:top-6 lg:h-fit">
           <h1 className="mt-2 text-3xl font-semibold tracking-[-0.05em] text-white">
             {copy.name}
           </h1>
@@ -671,7 +651,7 @@ export function CustomCheckout({
             {copy.description}
           </p>
           {copy.trial ? (
-            <div className="mt-5 rounded-xl border border-emerald-400/15 bg-emerald-400/[0.05] p-4">
+            <div className="silentra-tile mt-5">
               <p className="text-xs font-semibold text-emerald-200">
                 {copy.trial}
               </p>

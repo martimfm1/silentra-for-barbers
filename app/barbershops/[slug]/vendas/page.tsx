@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, MapPin, Scissors, Sparkles } from 'lucide-react';
+import { ArrowRight, MapPin } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { createAdminClient } from '@/lib/supabase/admin';
 import {
@@ -60,7 +60,6 @@ export default async function PublicSalesPage({ params }: PageProps) {
   return (
     <main className="min-h-screen bg-[#101010] text-white">
       <section className="relative overflow-hidden border-b border-white/10">
-
         <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 lg:py-20">
           <Link
             href={`/barbershops/${slug}`}
@@ -69,9 +68,6 @@ export default async function PublicSalesPage({ params }: PageProps) {
             ← Voltar à barbearia
           </Link>
           <div className="mt-8 max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-xs font-semibold text-emerald-300">
-              <Sparkles className="size-3.5" /> Serviços e preços
-            </div>
             <h1 className="mt-5 text-4xl font-semibold tracking-tight sm:text-6xl">
               Escolhe o teu próximo serviço.
             </h1>
@@ -89,7 +85,7 @@ export default async function PublicSalesPage({ params }: PageProps) {
             </div>
             <Link
               href={`/barbershops/${slug}`}
-              className="mt-8 inline-flex min-h-12 items-center justify-center rounded-xl bg-emerald-400 px-5 font-semibold text-zinc-950 transition hover:bg-emerald-300"
+              className="mt-8 inline-flex min-h-12 items-center justify-center rounded-md bg-primary px-5 font-semibold text-[#101010] transition hover:bg-primary/85"
             >
               Marcar agora <ArrowRight className="ml-2 size-4" />
             </Link>
@@ -100,9 +96,6 @@ export default async function PublicSalesPage({ params }: PageProps) {
       <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
         <div className="mb-7 flex items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-400">
-              O que podes marcar
-            </p>
             <h2 className="mt-2 text-2xl font-semibold sm:text-3xl">
               Serviços disponíveis
             </h2>
@@ -112,7 +105,7 @@ export default async function PublicSalesPage({ params }: PageProps) {
           </span>
         </div>
         {services.length === 0 ? (
-          <div className="rounded-2xl border border-white/10 bg-[#191919] p-10 text-center text-zinc-400">
+          <div className="silentra-panel text-center text-zinc-400">
             Ainda não existem serviços publicados.
           </div>
         ) : (
@@ -120,14 +113,11 @@ export default async function PublicSalesPage({ params }: PageProps) {
             {services.map((service) => (
               <article
                 key={service.id}
-                className="group rounded-2xl border border-white/10 bg-[#191919] p-5 transition hover:-translate-y-0.5 hover:border-emerald-400/20 hover:bg-[#202020]"
+                className="group rounded-2xl border border-white/10 bg-[#191919] p-5 transition hover:border-emerald-400/20 hover:bg-[#202020]"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div className="flex size-10 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-300">
-                    <Scissors className="size-4" />
-                  </div>
                   {service.popular && (
-                    <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
+                    <span className="text-xs font-semibold text-emerald-300">
                       Mais procurado
                     </span>
                   )}
@@ -144,7 +134,7 @@ export default async function PublicSalesPage({ params }: PageProps) {
                   </div>
                   <Link
                     href={`/barbershops/${slug}`}
-                    className="inline-flex min-h-10 items-center rounded-xl border border-white/10 bg-[#202020] px-3 text-sm font-medium text-zinc-200 transition-colors hover:bg-[#292929]"
+                    className="inline-flex min-h-10 items-center rounded-md border border-white/10 bg-[#202020] px-3 text-sm font-medium text-zinc-200 transition-colors hover:bg-[#292929]"
                   >
                     Marcar
                   </Link>
@@ -156,7 +146,7 @@ export default async function PublicSalesPage({ params }: PageProps) {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 pb-14 sm:px-6 lg:px-8">
-        <div className="rounded-3xl border border-emerald-400/15 bg-emerald-400/[0.05] p-6 sm:p-8 lg:flex lg:items-center lg:justify-between">
+        <div className="silentra-panel lg:flex lg:items-center lg:justify-between">
           <div>
             <h2 className="text-2xl font-semibold">Pronto para marcar?</h2>
             <p className="mt-2 text-sm leading-6 text-zinc-400">
@@ -166,7 +156,7 @@ export default async function PublicSalesPage({ params }: PageProps) {
           </div>
           <Link
             href={`/barbershops/${slug}`}
-            className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#36E6A0] px-5 font-semibold text-[#101010] transition hover:bg-[#9AF2C7] lg:mt-0"
+            className="mt-5 inline-flex min-h-11 items-center justify-center rounded-md bg-[#36E6A0] px-5 font-semibold text-[#101010] transition hover:bg-[#9AF2C7] lg:mt-0"
           >
             Escolher horário <ArrowRight className="ml-2 size-4" />
           </Link>

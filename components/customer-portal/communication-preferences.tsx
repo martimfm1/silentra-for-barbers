@@ -113,7 +113,7 @@ export function CustomerCommunicationPreferences() {
 
   return (
     <section className="space-y-4" aria-label="Preferências de comunicação">
-      <div className="flex items-start gap-3 rounded-2xl border border-emerald-200/15 bg-emerald-200/[0.045] p-4">
+      <div className="silentra-panel flex items-start gap-3">
         <ShieldCheck
           className="mt-0.5 size-5 shrink-0 text-emerald-200"
           aria-hidden="true"
@@ -126,7 +126,7 @@ export function CustomerCommunicationPreferences() {
       </div>
 
       {loading ? (
-        <div className="rounded-2xl border border-white/10 bg-[#191919] p-4 text-sm text-zinc-400">
+        <div className="silentra-panel text-sm text-zinc-400">
           A carregar preferências…
         </div>
       ) : loadError ? (
@@ -135,14 +135,14 @@ export function CustomerCommunicationPreferences() {
           <button
             type="button"
             onClick={() => void load()}
-            className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-sm text-white hover:bg-[#202020]"
+            className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-md border border-white/10 px-3 text-sm text-white hover:bg-[#202020]"
           >
             <RefreshCw className="size-4" aria-hidden="true" />
             Tentar novamente
           </button>
         </div>
       ) : shops.length === 0 ? (
-        <div className="rounded-2xl border border-white/10 bg-[#191919] p-4 text-sm leading-6 text-zinc-400">
+        <div className="silentra-panel text-sm leading-6 text-zinc-400">
           Ainda não existem preferências de comunicação associadas às tuas
           barbearias.
         </div>
@@ -151,7 +151,7 @@ export function CustomerCommunicationPreferences() {
           {shops.map((shop) => (
             <article
               key={shop.barbershopId}
-              className="space-y-4 rounded-2xl border border-white/10 bg-[#191919] p-4"
+              className="silentra-panel space-y-4"
             >
               <h4 className="text-sm font-semibold text-white">
                 {shop.barbershopName}
@@ -180,7 +180,7 @@ export function CustomerCommunicationPreferences() {
                           return (
                             <div
                               key={preference.email}
-                              className="flex items-center justify-between gap-3 rounded-xl border border-white/5 bg-[#151515] px-3 py-2"
+                              className="flex items-center justify-between gap-3 rounded-md border border-white/5 bg-[#191919] px-3 py-2"
                             >
                               <span className="min-w-0 break-all text-xs text-zinc-400">
                                 {preference.email}
@@ -290,7 +290,7 @@ export function CustomerCommunicationPreferences() {
         </div>
       )}
 
-      <div className="flex items-start gap-3 rounded-2xl border border-white/5 bg-[#151515] p-4">
+      <div className="silentra-panel flex items-start gap-3">
         <BellRing
           className="mt-0.5 size-4 shrink-0 text-zinc-400"
           aria-hidden="true"

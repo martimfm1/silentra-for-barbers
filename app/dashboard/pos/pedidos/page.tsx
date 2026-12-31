@@ -1,5 +1,6 @@
 'use client';
 
+import { StatItem } from '@/components/ui/stat-item';
 import { useDashboardConfirm } from '@/components/dashboard/dashboard-confirm-provider';
 
 import Link from 'next/link';
@@ -87,12 +88,12 @@ const statusMeta: Record<
   confirmed: {
     label: 'Confirmada',
     icon: Check,
-    classes: 'bg-sky-400/10 text-sky-300 border-sky-400/20',
+    classes: 'bg-[#202020] text-zinc-200 border-white/10',
   },
   preparing: {
     label: 'Em preparação',
     icon: Clock3,
-    classes: 'bg-violet-400/10 text-violet-300 border-violet-400/20',
+    classes: 'bg-[#202020] text-zinc-200 border-white/10',
   },
   ready: {
     label: 'Pronta',
@@ -102,17 +103,17 @@ const statusMeta: Record<
   shipped: {
     label: 'Enviada',
     icon: Truck,
-    classes: 'bg-cyan-400/10 text-cyan-300 border-cyan-400/20',
+    classes: 'bg-[#202020] text-zinc-200 border-white/10',
   },
   delivered: {
     label: 'Entregue',
     icon: Check,
-    classes: 'bg-teal-400/10 text-teal-300 border-teal-400/20',
+    classes: 'bg-[#202020] text-zinc-200 border-white/10',
   },
   completed: {
     label: 'Concluída',
     icon: ClipboardList,
-    classes: 'bg-zinc-400/10 text-zinc-300 border-zinc-400/20',
+    classes: 'bg-[#202020] text-zinc-300 border-white/10',
   },
   cancelled: {
     label: 'Cancelada',
@@ -262,8 +263,8 @@ export default function MarketplaceOrdersPage() {
   }
 
   return (
-    <div className="min-h-screen overflow-x-clip px-4 py-6 text-zinc-100 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl space-y-6">
+    <div className="text-zinc-100">
+      <div className="space-y-6">
         <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0">
             <Link
@@ -273,12 +274,7 @@ export default function MarketplaceOrdersPage() {
               <ArrowLeft className="size-4" aria-hidden="true" /> Voltar ao
               ponto de venda
             </Link>
-            <p className="mt-5 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-400">
-              {t('orderPage.sales')}
-            </p>
-            <h1 className="mt-1 text-3xl font-semibold tracking-tight">
-              {t('orderPage.orders')}
-            </h1>
+            <h1 className="silentra-page-title">{t('orderPage.orders')}</h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">
               {t('orderPage.subtitle')}
             </p>
@@ -297,7 +293,7 @@ export default function MarketplaceOrdersPage() {
           </Button>
         </header>
 
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="silentra-stats">
           <Summary
             icon={Clock3}
             label={t('orderManagement.open')}
@@ -348,7 +344,7 @@ export default function MarketplaceOrdersPage() {
                   )
                 }
                 aria-label={t('orderManagement.filterFulfillment')}
-                className="min-h-11 rounded-xl border border-white/10 bg-[#202020] px-3 text-sm"
+                className="min-h-11 rounded-md border border-white/10 bg-[#202020] px-3 text-sm"
               >
                 <option value="all">
                   {t('orderManagement.allFulfillment')}
@@ -364,7 +360,7 @@ export default function MarketplaceOrdersPage() {
                   setStatus(event.target.value as 'all' | Status)
                 }
                 aria-label={t('orderManagement.filterStatus')}
-                className="min-h-11 rounded-xl border border-white/10 bg-[#202020] px-3 text-sm"
+                className="min-h-11 rounded-md border border-white/10 bg-[#202020] px-3 text-sm"
               >
                 <option value="all">{t('orderManagement.allStatuses')}</option>
                 {Object.entries(statusMeta).map(([key, meta]) => (
@@ -387,7 +383,7 @@ export default function MarketplaceOrdersPage() {
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-white/10 p-14 text-center">
+          <div className="silentra-empty">
             <ClipboardList
               className="mx-auto size-7 text-zinc-400"
               aria-hidden="true"
@@ -425,13 +421,13 @@ export default function MarketplaceOrdersPage() {
                           <CardTitle className="text-base">
                             {order.customer_name}
                           </CardTitle>
-                          <span className="rounded-full border border-white/10 bg-[#202020] px-2.5 py-1 text-[10px] font-semibold text-zinc-400">
+                          <span className="text-xs font-semibold text-zinc-400">
                             {isDelivery
                               ? t('orderManagement.delivery')
                               : t('orderManagement.pickup')}
                           </span>
                           <span
-                            className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold ${meta.classes}`}
+                            className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${meta.classes}`}
                           >
                             {t('orderManagement.status.' + order.status)}
                           </span>
@@ -457,7 +453,7 @@ export default function MarketplaceOrdersPage() {
                           {order.marketplace_order_items.map((item) => (
                             <div
                               key={item.id}
-                              className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.055] bg-[#191919] p-3 text-sm"
+                              className="silentra-tile flex items-center justify-between gap-3 text-sm"
                             >
                               <span className="min-w-0 truncate">
                                 <strong>{item.product_name}</strong>
@@ -473,8 +469,8 @@ export default function MarketplaceOrdersPage() {
                         </div>
 
                         <div className="grid gap-3 sm:grid-cols-2">
-                          <div className="rounded-2xl border border-white/10 bg-[#191919] p-4">
-                            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-zinc-400">
+                          <div className="silentra-panel">
+                            <p className="text-xs font-semibold text-zinc-400">
                               Cliente
                             </p>
                             <p className="mt-2 flex items-center gap-2 text-sm text-zinc-200">
@@ -486,8 +482,8 @@ export default function MarketplaceOrdersPage() {
                             </p>
                           </div>
                           {isDelivery && (
-                            <div className="rounded-2xl border border-sky-400/10 bg-sky-400/[0.03] p-4">
-                              <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-sky-300">
+                            <div className="silentra-panel">
+                              <p className="flex items-center gap-2 text-xs font-semibold text-zinc-200">
                                 <MapPin
                                   className="size-3.5"
                                   aria-hidden="true"
@@ -505,14 +501,14 @@ export default function MarketplaceOrdersPage() {
                         </div>
 
                         {order.notes && (
-                          <div className="rounded-xl border border-amber-400/10 bg-amber-400/[0.03] p-3 text-xs leading-5 text-amber-100">
+                          <div className="rounded-md border border-amber-400/10 bg-amber-400/[0.03] p-3 text-xs leading-5 text-amber-100">
                             <strong>{t('orderPage.note')}</strong> {order.notes}
                           </div>
                         )}
                       </div>
 
                       <aside className="space-y-3 xl:border-l xl:border-white/[0.06] xl:pl-4">
-                        <div className="rounded-2xl border border-white/10 bg-[#191919] p-4">
+                        <div className="silentra-panel">
                           <div className="flex items-center justify-between">
                             <span className="text-sm text-zinc-400">Total</span>
                             <strong className="text-xl">
@@ -521,8 +517,8 @@ export default function MarketplaceOrdersPage() {
                           </div>
                         </div>
                         {events.length > 0 && (
-                          <div className="rounded-2xl border border-white/10 bg-[#191919] p-4">
-                            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-zinc-400">
+                          <div className="silentra-panel">
+                            <p className="text-xs font-semibold text-zinc-400">
                               {t('orderPage.history')}
                             </p>
                             <div className="mt-3 space-y-3">
@@ -555,7 +551,7 @@ export default function MarketplaceOrdersPage() {
                         <Button
                           disabled={updating === order.id}
                           onClick={() => void changeStatus(order, next)}
-                          className="min-h-11 bg-emerald-400 text-zinc-950 hover:bg-emerald-300"
+                          className="min-h-11 bg-primary text-[#101010] hover:bg-primary/85"
                         >
                           {next === 'confirmed'
                             ? 'Confirmar encomenda'
@@ -594,7 +590,6 @@ export default function MarketplaceOrdersPage() {
 }
 
 function Summary({
-  icon: Icon,
   label,
   value,
   detail,
@@ -604,16 +599,5 @@ function Summary({
   value: string;
   detail: string;
 }) {
-  return (
-    <Card className="border-white/10">
-      <CardContent className="p-4">
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-zinc-400">{label}</span>
-          <Icon className="size-4 text-zinc-400" aria-hidden="true" />
-        </div>
-        <p className="mt-3 text-2xl font-semibold">{value}</p>
-        <p className="mt-1 text-[11px] text-zinc-400">{detail}</p>
-      </CardContent>
-    </Card>
-  );
+  return <StatItem label={label} value={value} note={detail} />;
 }

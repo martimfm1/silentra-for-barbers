@@ -79,14 +79,14 @@ const date = (value?: string | null) =>
       )
     : '—';
 const inputClass =
-  'h-10 w-full rounded-xl border border-white/10 bg-[#0b110e] px-3 text-sm text-zinc-100 outline-none transition focus:border-emerald-300/40';
+  'h-10 w-full rounded-md border border-white/10 bg-[#101010] px-3 text-sm text-zinc-100 outline-none transition focus:border-emerald-300/40';
 const labelClass = 'mb-1.5 block text-xs font-medium text-zinc-400';
 const cardClass =
-  'rounded-2xl border border-white/[0.08] bg-[#111815] p-4 sm:p-5';
+  'rounded-2xl border border-white/[0.08] bg-[#191919] p-4 sm:p-5';
 const buttonClass =
-  'inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 text-sm font-semibold text-[#07110c] transition hover:bg-emerald-200 disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex min-h-10 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-[#101010] transition hover:bg-primary/85 disabled:cursor-not-allowed disabled:opacity-50';
 const secondaryClass =
-  'inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-sm font-medium text-zinc-200 transition hover:bg-[#292929] disabled:opacity-50';
+  'inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-white/10 bg-[#202020] px-3 text-sm font-medium text-zinc-200 transition hover:bg-[#292929] disabled:opacity-50';
 
 export default function EnterpriseContractsConsole() {
   const [contracts, setContracts] = useState<Contract[]>([]);
@@ -434,24 +434,19 @@ export default function EnterpriseContractsConsole() {
   };
 
   return (
-    <main className="min-h-screen bg-[#080c0a] px-3 py-5 text-zinc-100 sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-[#101010] px-3 py-5 text-zinc-100 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-[1600px] space-y-6">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Link
               href="/silentra-admin"
-              className="flex size-10 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-300 hover:bg-[#292929]"
+              className="flex size-10 items-center justify-center rounded-md border border-white/10 bg-[#202020] text-zinc-300 hover:bg-[#292929]"
               aria-label="Voltar à Silentra Admin"
             >
               <ArrowLeft className="size-4" />
             </Link>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">
-                Silentra Admin
-              </p>
-              <h1 className="mt-1 text-2xl font-semibold tracking-tight">
-                Contratos Enterprise
-              </h1>
+              <h1 className="silentra-page-title">Contratos Enterprise</h1>
               <p className="mt-1 text-sm text-zinc-400">
                 Gestão comercial e financeira manual por organização.
               </p>
@@ -474,7 +469,7 @@ export default function EnterpriseContractsConsole() {
         {error && (
           <div
             role="alert"
-            className="rounded-xl border border-rose-400/20 bg-rose-400/[0.07] p-3 text-sm text-rose-200"
+            className="rounded-md border border-rose-400/20 bg-rose-400/[0.07] p-3 text-sm text-rose-200"
           >
             {error}
           </div>
@@ -482,7 +477,7 @@ export default function EnterpriseContractsConsole() {
         {notice && (
           <div
             role="status"
-            className="rounded-xl border border-emerald-300/15 bg-emerald-300/[0.06] p-3 text-sm text-emerald-100"
+            className="rounded-md border border-emerald-300/15 bg-emerald-300/[0.06] p-3 text-sm text-emerald-100"
           >
             {notice}
           </div>
@@ -566,7 +561,7 @@ export default function EnterpriseContractsConsole() {
                     void load(row.id);
                   }}
                   className={
-                    'w-full rounded-xl border p-3 text-left transition ' +
+                    'w-full rounded-md border p-3 text-left transition' +
                     (row.id === selectedId
                       ? 'border-emerald-300/30 bg-emerald-300/[0.07]'
                       : 'border-white/[0.07] bg-[#191919] hover:bg-[#202020]')
@@ -577,9 +572,7 @@ export default function EnterpriseContractsConsole() {
                       {row.organization?.name ?? 'Organização'} · #
                       {row.contract_number}
                     </p>
-                    <span className="text-[10px] uppercase tracking-wide text-emerald-200">
-                      {row.status}
-                    </span>
+                    <span className="text-xs text-zinc-400">{row.status}</span>
                   </div>
                   <p className="mt-1 text-xs text-zinc-400">
                     {row.professionals_contracted} profissionais ·{' '}
@@ -664,7 +657,7 @@ export default function EnterpriseContractsConsole() {
                         {date(selected.ends_at)}
                       </p>
                     </div>
-                    <span className="rounded-full border border-emerald-300/20 bg-emerald-300/[0.07] px-3 py-1 text-xs text-emerald-100">
+                    <span className="text-xs text-emerald-100">
                       {selected.status}
                     </span>
                   </div>
@@ -716,7 +709,7 @@ export default function EnterpriseContractsConsole() {
                     </div>
                   </div>
                   {selected.special_conditions ? (
-                    <div className="rounded-xl border border-white/[0.07] bg-[#191919] p-3">
+                    <div className="silentra-tile">
                       <p className="text-xs text-zinc-400">
                         Condições especiais
                       </p>
@@ -793,7 +786,7 @@ export default function EnterpriseContractsConsole() {
                       Renovar
                     </button>
                     <button
-                      className="inline-flex min-h-10 items-center rounded-xl border border-rose-400/20 bg-rose-400/[0.06] px-3 text-sm text-rose-200 hover:bg-rose-400/[0.1]"
+                      className="inline-flex min-h-10 items-center rounded-md border border-rose-400/20 bg-rose-400/[0.06] px-3 text-sm text-rose-200 hover:bg-rose-400/[0.1]"
                       disabled={
                         busy ||
                         ['cancelled', 'expired'].includes(selected.status)
@@ -995,10 +988,7 @@ export default function EnterpriseContractsConsole() {
                   </button>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {(['professionals', 'locations'] as const).map((key) => (
-                      <div
-                        key={key}
-                        className="rounded-xl border border-white/[0.07] bg-[#191919] p-3"
-                      >
+                      <div key={key} className="silentra-tile">
                         <p className="text-xs text-zinc-400">
                           {key === 'professionals'
                             ? 'Profissionais'

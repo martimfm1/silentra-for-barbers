@@ -36,7 +36,7 @@ import {
 } from '@/lib/barbershops/amenities';
 
 const inputClass =
-  'min-h-11 rounded-xl border-white/10 bg-[#202020] text-zinc-100 placeholder:text-zinc-400';
+  'min-h-11 rounded-md border-white/10 bg-[#202020] text-zinc-100 placeholder:text-zinc-400';
 
 export type PublicProfileSettingsDraft = {
   publicProfileEnabled: boolean;
@@ -463,8 +463,8 @@ export function PublicProfileSettingsCard({
     return (
       <div className="animate-pulse space-y-3">
         <div className="h-5 w-1/3 rounded bg-[#202020]" />
-        <div className="mt-4 h-11 rounded-xl bg-[#202020]" />
-        <div className="mt-3 h-32 rounded-xl bg-[#202020]" />
+        <div className="mt-4 h-11 rounded-md bg-[#202020]" />
+        <div className="mt-3 h-32 rounded-md bg-[#202020]" />
       </div>
     );
   if (!profile) return null;
@@ -475,9 +475,6 @@ export function PublicProfileSettingsCard({
     <div className="space-y-4">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-400">
-            {copy.onlinePresence}
-          </p>
           <h2 className="mt-1 text-lg font-semibold tracking-tight">
             {copy.pageTitle}
           </h2>
@@ -485,7 +482,7 @@ export function PublicProfileSettingsCard({
             {copy.pageDescription}
           </p>
         </div>
-        <span className="text-xs font-medium uppercase tracking-wide text-zinc-400">
+        <span className="text-xs font-medium text-zinc-400">
           {copy.plan[profile.plan]}
         </span>
       </header>
@@ -649,7 +646,7 @@ export function PublicProfileSettingsCard({
         <div className="mt-4 grid gap-x-5 gap-y-1 sm:grid-cols-2">
           <div className="border-t border-white/[.08] pt-4 sm:col-span-2">
             <div className="flex items-start gap-3">
-              <Car className="mt-0.5 size-5 text-sky-300" aria-hidden="true" />
+              <Car className="mt-0.5 size-5 text-zinc-200" aria-hidden="true" />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium">{copy.parking}</p>
                 <p className="mt-1 text-xs text-zinc-400">{copy.parkingHint}</p>
@@ -663,7 +660,7 @@ export function PublicProfileSettingsCard({
                       parking: e.target.value as BarbershopAmenities['parking'],
                     }))
                   }
-                  className="mt-3 min-h-11 w-full rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-zinc-100"
+                  className="mt-3 min-h-11 w-full rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-zinc-100"
                 >
                   <option value="none">{copy.noParking}</option>
                   <option value="free">{copy.freeParking}</option>
@@ -799,7 +796,7 @@ export function PublicProfileSettingsCard({
         aria-labelledby="og-title"
       >
         <div className="flex items-center gap-3">
-          <ImageIcon className="size-5 text-violet-300" aria-hidden="true" />
+          <ImageIcon className="size-5 text-zinc-200" aria-hidden="true" />
           <h2 id="og-title" className="font-semibold">
             Open Graph
           </h2>
@@ -833,20 +830,22 @@ export function PublicProfileSettingsCard({
             href={publicUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#191919] px-4 text-sm font-medium hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-white/10 bg-[#191919] px-4 text-sm font-medium hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
           >
             <ExternalLink className="size-4" aria-hidden="true" />{' '}
             {copy.viewPage}
           </Link>
         ) : (
-          <span className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#191919] px-4 text-sm text-zinc-400">
+          <span className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-white/10 bg-[#191919] px-4 text-sm text-zinc-400">
             <Lock className="size-4" aria-hidden="true" />{' '}
             {copy.publicPageDisabled}
           </span>
         )}
         {draftDirty && (
           <span className="text-xs text-amber-300">
-            {english ? 'Changes save automatically' : 'As alterações são guardadas automaticamente'}
+            {english
+              ? 'Changes save automatically'
+              : 'As alterações são guardadas automaticamente'}
           </span>
         )}
       </div>

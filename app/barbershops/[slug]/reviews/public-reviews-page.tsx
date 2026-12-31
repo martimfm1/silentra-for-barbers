@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
-  MessageSquareText,
   Search,
   SlidersHorizontal,
   Star,
@@ -204,7 +203,7 @@ export function PublicReviewsPage({
       <main className="relative z-10 mx-auto w-full max-w-5xl px-3 pb-20 pt-[calc(5rem+env(safe-area-inset-top))] sm:px-6 sm:pt-28 lg:px-8">
         <Link
           href={`/barbershops/${encodeURIComponent(slug)}`}
-          className="inline-flex min-h-10 items-center gap-2 rounded-xl px-2 text-sm text-zinc-400 transition hover:bg-[#202020] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+          className="inline-flex min-h-10 items-center gap-2 rounded-md px-2 text-sm text-zinc-400 transition hover:bg-[#202020] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
           {copy.back}
@@ -225,19 +224,19 @@ export function PublicReviewsPage({
                 {copy.intro}
               </p>
             </div>
-            <div className="flex shrink-0 items-center gap-3 rounded-2xl border border-white/10 bg-[#151515] px-4 py-3">
+            <div className="silentra-panel flex shrink-0 items-center gap-3">
               <Star
                 className="size-7 fill-amber-300 text-amber-300"
                 aria-hidden="true"
               />
               <div>
-                <p className="text-2xl font-bold tabular-nums">
+                <p className="text-2xl font-semibold tabular-nums">
                   {average.toFixed(1)}
                   <span className="ml-1 text-sm font-medium text-zinc-400">
                     /5
                   </span>
                 </p>
-                <p className="text-[11px] text-zinc-400">{copy.average}</p>
+                <p className="text-xs text-zinc-400">{copy.average}</p>
               </div>
             </div>
           </div>
@@ -249,7 +248,7 @@ export function PublicReviewsPage({
               <p className="mt-1 text-sm text-zinc-400">{copy.total}</p>
             </div>
             <div>
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-400">
+              <p className="mb-3 text-xs font-semibold text-zinc-400">
                 {copy.distribution}
               </p>
               <div className="space-y-2">
@@ -282,10 +281,7 @@ export function PublicReviewsPage({
           </div>
         </header>
 
-        <section
-          className="mt-5 rounded-3xl border border-white/[0.08] bg-[#191919] p-4  sm:p-5"
-          aria-label={copy.title}
-        >
+        <section className="silentra-panel mt-5" aria-label={copy.title}>
           <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
             <label className="relative block">
               <Search
@@ -298,10 +294,10 @@ export function PublicReviewsPage({
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={copy.search}
                 aria-label={copy.search}
-                className="min-h-11 w-full rounded-xl border border-white/10 bg-[#202020] pl-10 pr-3 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-400 focus:border-emerald-300/40 focus:ring-2 focus:ring-emerald-300/10"
+                className="min-h-11 w-full rounded-md border border-white/10 bg-[#202020] pl-10 pr-3 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-400 focus:border-emerald-300/40 focus:ring-2 focus:ring-emerald-300/10"
               />
             </label>
-            <label className="flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3">
+            <label className="flex min-h-11 items-center gap-2 rounded-md border border-white/10 bg-[#202020] px-3">
               <SlidersHorizontal
                 className="size-4 shrink-0 text-zinc-400"
                 aria-hidden="true"
@@ -331,7 +327,7 @@ export function PublicReviewsPage({
               type="button"
               onClick={() => setRatingFilter('all')}
               aria-pressed={ratingFilter === 'all'}
-              className={`min-h-9 rounded-full border px-3 text-xs font-semibold transition ${ratingFilter === 'all' ? 'border-emerald-400/40 bg-emerald-400/10 text-emerald-200' : 'border-white/10 bg-[#202020] text-zinc-400 hover:text-white'}`}
+              className={`min-h-9 rounded-full border px-3 text-xs font-semibold transition ${ratingFilter === 'all' ? 'border-transparent bg-[#F5F5F5] text-[#101010]' : 'border-white/10 bg-[#202020] text-zinc-400 hover:text-white'}`}
             >
               {copy.all}
             </button>
@@ -398,7 +394,7 @@ export function PublicReviewsPage({
             <button
               type="button"
               onClick={() => void loadReviews()}
-              className="mt-4 min-h-10 rounded-xl bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010]"
+              className="mt-4 min-h-10 rounded-md bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010]"
             >
               {copy.retry}
             </button>
@@ -406,10 +402,7 @@ export function PublicReviewsPage({
         ) : filteredReviews.length ? (
           <div className="grid gap-3">
             {filteredReviews.map((review) => (
-              <article
-                key={review.id}
-                className="rounded-2xl border border-white/[0.08] bg-[#191919] p-4  sm:p-5"
-              >
+              <article key={review.id} className="silentra-panel">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h2 className="truncate text-sm font-semibold text-zinc-100">
@@ -438,7 +431,7 @@ export function PublicReviewsPage({
                   </p>
                 )}
                 {review.owner_reply?.trim() && (
-                  <div className="mt-4 rounded-xl border border-emerald-400/15 bg-emerald-400/[0.05] p-3">
+                  <div className="mt-4 rounded-md border border-emerald-400/15 bg-emerald-400/[0.05] p-3">
                     <p className="text-xs font-semibold text-emerald-300">
                       {isEnglish ? 'Barbershop reply' : 'Resposta da barbearia'}
                     </p>
@@ -447,7 +440,7 @@ export function PublicReviewsPage({
                     </p>
                   </div>
                 )}
-                <div className="mt-4 flex items-center gap-1.5 border-t border-white/[0.06] pt-3 text-[11px] text-zinc-400">
+                <div className="mt-4 flex items-center gap-1.5 border-t border-white/[0.06] pt-3 text-xs text-zinc-400">
                   <ThumbsUp
                     className="size-3.5 text-emerald-300"
                     aria-hidden="true"
@@ -459,9 +452,6 @@ export function PublicReviewsPage({
           </div>
         ) : (
           <div className="silentra-section-block rounded-2xl p-8 text-center sm:p-12">
-            <div className="mx-auto flex size-12 items-center justify-center rounded-2xl border border-white/10 bg-[#202020] text-zinc-400">
-              <MessageSquareText className="size-5" aria-hidden="true" />
-            </div>
             <h2 className="mt-4 text-base font-semibold text-zinc-200">
               {reviews.length ? copy.noMatches : copy.noReviews}
             </h2>
@@ -476,7 +466,7 @@ export function PublicReviewsPage({
                   setRatingFilter('all');
                   setWithCommentOnly(false);
                 }}
-                className="mt-5 min-h-10 rounded-xl border border-white/10 px-4 text-xs font-semibold text-zinc-200 hover:bg-[#292929]"
+                className="mt-5 min-h-10 rounded-md border border-white/10 px-4 text-xs font-semibold text-zinc-200 hover:bg-[#292929]"
               >
                 {copy.clear}
               </button>

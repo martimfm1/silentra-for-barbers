@@ -1,5 +1,6 @@
 'use client';
 
+import { StatItem } from '@/components/ui/stat-item';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
@@ -140,7 +141,6 @@ function MetricCard({
   title,
   value,
   note,
-  icon: Icon,
   accent = 'neutral',
 }: {
   title: string;
@@ -149,29 +149,15 @@ function MetricCard({
   icon: typeof Activity;
   accent?: 'neutral' | 'good' | 'warn' | 'bad';
 }) {
-  const color =
-    accent === 'good'
-      ? 'text-emerald-300'
-      : accent === 'warn'
-        ? 'text-amber-300'
-        : accent === 'bad'
-          ? 'text-rose-300'
-          : 'text-zinc-300';
   return (
-    <article className="rounded-2xl border border-white/10 bg-[#191919] p-4 sm:p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs text-zinc-400">{title}</p>
-          <p className="mt-2 break-words text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-            {value}
-          </p>
-        </div>
-        <span className="rounded-xl border border-white/10 bg-[#202020] p-2">
-          <Icon className={`size-4 ${color}`} />
-        </span>
-      </div>
-      <p className="mt-3 text-xs leading-5 text-zinc-400">{note}</p>
-    </article>
+    <StatItem
+      label={title}
+      value={value}
+      note={note}
+      attention={
+        accent === 'warn' ? 'warning' : accent === 'bad' ? 'danger' : undefined
+      }
+    />
   );
 }
 
@@ -185,7 +171,7 @@ function Panel({
   children: ReactNode;
 }) {
   return (
-    <section className="min-w-0 rounded-2xl border border-white/10 bg-zinc-950/70 p-4 sm:p-5">
+    <section className="silentra-panel min-w-0">
       <div className="mb-5">
         <h2 className="text-sm font-semibold text-white sm:text-base">
           {title}
@@ -242,7 +228,7 @@ function MiniBars({
             {keys.map((item, index) => (
               <div
                 key={item.key}
-                className={`min-w-0 flex-1 rounded-t-sm ${index === 0 ? 'bg-emerald-300/80' : index === 1 ? 'bg-sky-300/70' : 'bg-violet-300/70'}`}
+                className={`min-w-0 flex-1 rounded-t-sm ${index === 0 ? 'bg-emerald-300/80' : index === 1 ? 'bg-zinc-400/70' : 'bg-zinc-400/70'}`}
                 style={{
                   height: `${Math.max(row[item.key] ? 4 : 0, (row[item.key] / max) * 100)}%`,
                 }}
@@ -251,7 +237,7 @@ function MiniBars({
           </div>
         ))}
       </div>
-      <div className="mt-2 flex justify-between text-[10px] text-zinc-400">
+      <div className="mt-2 flex justify-between text-xs text-zinc-400">
         <span>{rows[0] ? date(rows[0].date) : '—'}</span>
         <span>{rows.at(-1) ? date(rows.at(-1)!.date) : '—'}</span>
       </div>
@@ -378,7 +364,7 @@ export default function PlatformReportsPage() {
   const totals = report?.totals;
 
   return (
-    <main className="min-h-screen bg-[#09090b] px-4 py-6 text-zinc-100 sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-[#101010] px-4 py-6 text-zinc-100 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-6">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -389,12 +375,7 @@ export default function PlatformReportsPage() {
               <ArrowLeft className="size-4" />
               Voltar ao painel admin
             </Link>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-300">
-              SILENTRA · ADMIN
-            </p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-              Relatórios da plataforma
-            </h1>
+            <h1 className="silentra-page-title">Relatórios da plataforma</h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">
               Visão global da utilização, crescimento, faturação registada,
               marcações, marketplace, marketing, automações, suporte e saúde da
@@ -402,7 +383,7 @@ export default function PlatformReportsPage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <div className="flex rounded-xl border border-white/10 bg-[#191919] p-1">
+            <div className="flex rounded-md border border-white/10 bg-[#191919] p-1">
               {[7, 30, 90].map((value) => (
                 <button
                   key={value}
@@ -416,7 +397,7 @@ export default function PlatformReportsPage() {
             <button
               onClick={exportCsv}
               disabled={!report || loading}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-xs font-semibold text-zinc-200 hover:bg-[#202020] disabled:opacity-40"
+              className="inline-flex items-center gap-2 rounded-md border border-white/10 px-3 py-2 text-xs font-semibold text-zinc-200 hover:bg-[#202020] disabled:opacity-40"
             >
               <Download className="size-4" />
               Exportar CSV
@@ -425,7 +406,7 @@ export default function PlatformReportsPage() {
               onClick={() => void load()}
               disabled={loading}
               aria-label="Atualizar relatórios"
-              className="rounded-xl border border-white/10 p-2.5 text-zinc-300 hover:bg-[#202020] disabled:opacity-40"
+              className="rounded-md border border-white/10 p-2.5 text-zinc-300 hover:bg-[#202020] disabled:opacity-40"
             >
               <RefreshCw
                 className={`size-4 ${loading ? 'animate-spin' : ''}`}
@@ -437,7 +418,7 @@ export default function PlatformReportsPage() {
         {error ? (
           <div
             role="alert"
-            className="flex items-start gap-3 rounded-xl border border-rose-400/20 bg-rose-400/[0.06] p-4 text-sm text-rose-200"
+            className="flex items-start gap-3 rounded-md border border-rose-400/20 bg-rose-400/[0.06] p-4 text-sm text-rose-200"
           >
             <AlertTriangle className="mt-0.5 size-4 shrink-0" />
             <div>
@@ -474,7 +455,7 @@ export default function PlatformReportsPage() {
                 {loading ? ' · a atualizar…' : ''}
               </span>
             </div>
-            <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <section className="silentra-stats">
               <MetricCard
                 title="Barbearias"
                 value={number(totals!.barbershops)}
@@ -565,7 +546,7 @@ export default function PlatformReportsPage() {
                     );
                   })}
                 </div>
-                <div className="mt-2 flex justify-between text-[10px] text-zinc-400">
+                <div className="mt-2 flex justify-between text-xs text-zinc-400">
                   <span>
                     {report.daily[0] ? date(report.daily[0].date) : '—'}
                   </span>
@@ -589,7 +570,7 @@ export default function PlatformReportsPage() {
               />
             </section>
 
-            <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <section className="silentra-stats">
               <MetricCard
                 title="Marketing enviado"
                 value={number(p!.marketingSent)}
@@ -618,7 +599,7 @@ export default function PlatformReportsPage() {
               />
             </section>
 
-            <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <section className="silentra-stats">
               <MetricCard
                 title="Avaliações"
                 value={number(totals!.reviews)}
@@ -645,7 +626,7 @@ export default function PlatformReportsPage() {
                 icon={CreditCard}
               />
             </section>
-            <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <section className="silentra-stats">
               <MetricCard
                 title="Movimentos de inventário"
                 value={number(p!.inventoryMovements)}
@@ -714,7 +695,7 @@ export default function PlatformReportsPage() {
                 </p>
               )}
             </Panel>
-            <p className="text-[11px] leading-5 text-zinc-400">
+            <p className="text-xs leading-5 text-zinc-400">
               Os valores dependem dos registos disponíveis na base de dados e da
               instrumentação ativa. Os totais de receita apresentados não
               substituem a reconciliação contabilística/Stripe. Última

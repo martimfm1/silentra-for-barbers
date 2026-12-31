@@ -46,12 +46,12 @@ export function OTPInput({
             <span
               key={index}
               className={cn(
-                'flex h-14 min-w-0 flex-1 items-center justify-center rounded-xl border bg-[#171719] text-xl font-semibold tabular-nums text-zinc-100 transition-[border-color,background-color,box-shadow] duration-150 sm:h-16 sm:text-2xl',
+                'flex h-14 min-w-0 flex-1 items-center justify-center rounded-[var(--silentra-radius-control)] border bg-[var(--bg-surface)] text-xl font-semibold tabular-nums text-zinc-100 transition-[border-color,background-color,box-shadow] duration-150 sm:h-16 sm:text-2xl',
                 invalid
                   ? 'border-rose-400/60 bg-rose-400/[0.04]'
                   : active
-                    ? 'border-emerald-300/70 bg-[#202023] shadow-[0_0_0_3px_rgba(52,211,153,0.10)]'
-                    : 'border-white/[0.10]',
+                    ? 'border-[var(--color-primary)] ring-2 ring-[var(--color-primary)]'
+                    : 'border-[var(--border-strong)]',
                 disabled && 'opacity-50',
               )}
             >

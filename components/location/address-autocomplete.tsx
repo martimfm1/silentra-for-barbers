@@ -1,14 +1,7 @@
 'use client';
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import {
-  CheckCircle2,
-  Loader2,
-  MapPin,
-  Navigation,
-  Search,
-  X,
-} from 'lucide-react';
+import { CheckCircle2, Loader2, MapPin, Search, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
@@ -219,7 +212,7 @@ export function AddressAutocomplete({
           aria-label="Sugestões de morada"
           className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-white/10 bg-zinc-950/95 p-1 shadow-2xl backdrop-blur-xl"
         >
-          <div className="flex items-center gap-2 px-3 py-2 text-[11px] font-medium uppercase tracking-[0.18em] text-zinc-500">
+          <div className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-zinc-500">
             <Search className="size-3" aria-hidden="true" />
             Moradas encontradas
           </div>
@@ -233,13 +226,10 @@ export function AddressAutocomplete({
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => selectSuggestion(suggestion)}
               className={cn(
-                'flex min-h-12 w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400',
+                'flex min-h-12 w-full items-start gap-3 rounded-md px-3 py-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400',
                 index === activeIndex ? 'bg-white/10' : 'hover:bg-white/[0.06]',
               )}
             >
-              <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400">
-                <Navigation className="size-3.5" aria-hidden="true" />
-              </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium text-zinc-100">
                   {suggestion.streetWithNumber || suggestion.fullAddress}
@@ -250,7 +240,7 @@ export function AddressAutocomplete({
                 </span>
               </span>
               {suggestion.accuracy ? (
-                <span className="mt-0.5 shrink-0 rounded-full border border-white/10 px-2 py-0.5 text-[10px] text-zinc-500">
+                <span className="mt-0.5 shrink-0 text-xs text-zinc-500">
                   {suggestion.accuracy === 'rooftop' ||
                   suggestion.accuracy === 'parcel'
                     ? 'Precisa'
@@ -259,7 +249,7 @@ export function AddressAutocomplete({
               ) : null}
             </button>
           ))}
-          <p className="px-3 py-2 text-[10px] text-zinc-600">
+          <p className="px-3 py-2 text-xs text-zinc-600">
             Pesquisa de moradas · © Mapbox
           </p>
         </div>

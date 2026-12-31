@@ -3,7 +3,16 @@
 import { use, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
-import { CheckCircle2, Clock3, Scissors } from 'lucide-react';
+import {
+  AccountFacts,
+  AccountNotice,
+  AccountShell,
+  accountSelect,
+  accountSubmit,
+} from '@/components/auth/account-shell';
+import { AuthField } from '@/components/auth/auth-field';
+import { LightPanel } from '@/components/marketing/public-ui';
+import { Button } from '@/components/ui/button';
 
 type CheckInData = {
   barbershopName: string;
@@ -147,200 +156,182 @@ export default function WalkInCheckInPage({
     }
   }
 
-  return (
-    <main className="flex min-h-dvh items-center justify-center bg-[#101010] px-4 py-10 text-zinc-100">
-      <section className="w-full max-w-md rounded-3xl border border-white/10 bg-[#191919] p-6 shadow-none sm:p-8">
-        <div className="mb-6 flex size-12 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">
-          <Scissors className="size-5" aria-hidden="true" />
-        </div>
+  const shopName =
+    data?.barbershopName || (isEnglish ? 'Barbershop' : 'Barbearia');
 
-        {loading ? (
-          <p className="text-sm text-zinc-400">
-            {isEnglish ? 'Preparing check-in…' : 'A preparar o check-in…'}
+  if (result) {
+    return (
+      <AccountShell
+        navbar={false}
+        title={isEnglish ? 'You are in the queue' : 'Já estás na fila'}
+        intro={
+          <p>
+            {isEnglish
+              ? 'The team will call you when it is your turn. No account is needed.'
+              : 'A equipa chama-te quando chegar a tua vez. Não precisas de criar conta.'}
           </p>
-        ) : result ? (
-          <div className="space-y-5 text-center">
-            <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-emerald-400/10 text-emerald-300">
-              <CheckCircle2 className="size-7" aria-hidden="true" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-semibold">
-                {isEnglish ? 'Check-in confirmed' : 'Check-in confirmado'}
-              </h1>
-              <p className="mt-2 text-sm text-zinc-400">
-                {data?.barbershopName}
-              </p>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-[#151515] p-5">
-              <p className="text-xs uppercase tracking-[0.18em] text-zinc-400">
-                {isEnglish ? 'Your reference' : 'A tua referência'}
-              </p>
-              <p className="mt-2 text-3xl font-semibold tracking-widest">
-                {result.reference}
-              </p>
-              <div className="mt-4 flex items-center justify-center gap-2 text-sm text-emerald-300">
-                <Clock3 className="size-4" aria-hidden="true" />
-                <span>
-                  {isEnglish ? 'Current position: ' : 'Posição atual: '}
-                  {result.position}
-                </span>
-              </div>
-              {result.estimatedWaitMinutes !== null && (
-                <p className="mt-3 text-sm text-zinc-300">
-                  {isEnglish ? 'Estimated wait: ' : 'Espera estimada: '}
-                  <span className="font-semibold text-emerald-300">
-                    {result.estimatedWaitMinutes} min
-                  </span>
-                </p>
-              )}
-            </div>
-            <p className="text-sm leading-6 text-zinc-400">
-              {isEnglish
-                ? 'You are in the queue. The team will call you when it is your turn. No account is needed.'
-                : 'Já estás na fila. A equipa chama-te quando chegar a tua vez. Não precisas de criar conta.'}
-            </p>
+        }
+      >
+        <LightPanel>
+          <p className="text-base text-[#5C5C5C]">
+            {isEnglish ? 'Current position' : 'Posição atual'}
+          </p>
+          <p className="mt-2 text-[6rem] font-semibold leading-[0.85] tracking-[-0.07em] sm:text-[8rem]">
+            {result.position}
+          </p>
+          <div className="mt-8 border-t border-[#D4D4D4] pt-4">
+            <AccountFacts
+              items={[
+                [isEnglish ? 'Barbershop' : 'Barbearia', shopName],
+                [
+                  isEnglish ? 'Your reference' : 'A tua referência',
+                  result.reference,
+                ],
+                ...(result.estimatedWaitMinutes !== null
+                  ? [
+                      [
+                        isEnglish ? 'Estimated wait' : 'Espera estimada',
+                        `${result.estimatedWaitMinutes} min`,
+                      ] as const,
+                    ]
+                  : []),
+              ]}
+            />
           </div>
-        ) : (
-          <>
-            <h1 className="text-2xl font-semibold">
-              {isEnglish ? 'Walk-in check-in' : 'Check-in presencial'}
-            </h1>
-            <p className="mt-2 text-sm leading-6 text-zinc-400">
-              {data?.barbershopName || (isEnglish ? 'Barbershop' : 'Barbearia')}{' '}
-              ·{' '}
-              {isEnglish
-                ? 'Join the queue without creating an account.'
-                : 'Entra na fila sem criar conta.'}
-            </p>
-            {data?.services.length === 0 ? (
-              <p className="mt-6 rounded-xl border border-amber-400/20 bg-amber-400/10 p-4 text-sm text-amber-200">
-                {isEnglish
-                  ? 'There are no services available for check-in right now.'
-                  : 'Não existem serviços disponíveis para check-in neste momento.'}
-              </p>
-            ) : (
-              <form className="mt-6 space-y-4" onSubmit={submit}>
-                <label className="block space-y-2 text-sm">
-                  <span className="text-zinc-300">
-                    {isEnglish ? 'Service' : 'Serviço'}
-                  </span>
-                  <select
-                    required
-                    value={serviceId}
-                    onChange={(event) => setServiceId(event.target.value)}
-                    className="min-h-12 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-base text-white outline-none focus:border-emerald-400/60"
-                  >
-                    {data?.services.map((service) => (
-                      <option key={service.id} value={service.id}>
-                        {service.name}
-                        {service.duration ? ` · ${service.duration} min` : ''}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+        </LightPanel>
+      </AccountShell>
+    );
+  }
 
-                <label className="block space-y-2 text-sm">
-                  <span className="text-zinc-300">
-                    {isEnglish
-                      ? 'Barber (optional)'
-                      : 'Profissional (opcional)'}
-                  </span>
-                  <select
-                    value={professionalId}
-                    onChange={(event) => setProfessionalId(event.target.value)}
-                    className="min-h-12 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-base text-white outline-none focus:border-emerald-400/60"
-                  >
-                    <option value="">
-                      {isEnglish ? 'Any barber' : 'Qualquer profissional'}
-                    </option>
-                    {data?.professionals.map((professional) => (
-                      <option key={professional.id} value={professional.id}>
-                        {professional.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+  return (
+    <AccountShell
+      navbar={false}
+      title={
+        loading
+          ? isEnglish
+            ? 'Preparing check-in'
+            : 'A preparar o check-in'
+          : isEnglish
+            ? 'Join the queue'
+            : 'Entra na fila'
+      }
+      intro={
+        loading ? null : (
+          <p>
+            {isEnglish
+              ? `At ${shopName}, without creating an account.`
+              : `${shopName}, sem criar conta.`}
+          </p>
+        )
+      }
+    >
+      {loading ? null : data?.services.length === 0 ? (
+        <p className="border-t border-[var(--border-subtle)] pt-8 text-lg leading-relaxed text-[var(--text-secondary)]">
+          {isEnglish
+            ? 'There are no services available for check-in right now.'
+            : 'Não existem serviços disponíveis para check-in neste momento.'}
+        </p>
+      ) : (
+        <form className="grid gap-4" onSubmit={submit}>
+          <div>
+            <label
+              htmlFor="check-in-service"
+              className="flex min-h-11 items-center text-base font-medium"
+            >
+              {isEnglish ? 'Service' : 'Serviço'}
+            </label>
+            <select
+              id="check-in-service"
+              required
+              value={serviceId}
+              onChange={(event) => setServiceId(event.target.value)}
+              className={accountSelect}
+            >
+              {data?.services.map((service) => (
+                <option key={service.id} value={service.id}>
+                  {service.name}
+                  {service.duration ? ` (${service.duration} min)` : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label
+              htmlFor="check-in-professional"
+              className="flex min-h-11 items-center text-base font-medium"
+            >
+              {isEnglish ? 'Barber (optional)' : 'Profissional (opcional)'}
+            </label>
+            <select
+              id="check-in-professional"
+              value={professionalId}
+              onChange={(event) => setProfessionalId(event.target.value)}
+              className={accountSelect}
+            >
+              <option value="">
+                {isEnglish ? 'Any barber' : 'Qualquer profissional'}
+              </option>
+              {data?.professionals.map((professional) => (
+                <option key={professional.id} value={professional.id}>
+                  {professional.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <AuthField
+            id="check-in-name"
+            label={isEnglish ? 'Name' : 'Nome'}
+            required
+            minLength={2}
+            maxLength={120}
+            autoComplete="name"
+            value={customerName}
+            onChange={(event) => setCustomerName(event.target.value)}
+          />
+          <AuthField
+            id="check-in-phone"
+            label={isEnglish ? 'Phone number' : 'Telemóvel'}
+            required
+            type="tel"
+            inputMode="tel"
+            minLength={7}
+            maxLength={30}
+            autoComplete="tel"
+            value={customerPhone}
+            onChange={(event) => setCustomerPhone(event.target.value)}
+          />
+          <AuthField
+            id="check-in-email"
+            label={isEnglish ? 'Email (optional)' : 'Email (opcional)'}
+            type="email"
+            maxLength={254}
+            autoComplete="email"
+            value={customerEmail}
+            onChange={(event) => setCustomerEmail(event.target.value)}
+          />
 
-                <label className="block space-y-2 text-sm">
-                  <span className="text-zinc-300">
-                    {isEnglish ? 'Name' : 'Nome'}
-                  </span>
-                  <input
-                    required
-                    minLength={2}
-                    maxLength={120}
-                    autoComplete="name"
-                    value={customerName}
-                    onChange={(event) => setCustomerName(event.target.value)}
-                    className="min-h-12 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-base text-white outline-none focus:border-emerald-400/60"
-                    placeholder={isEnglish ? 'Your name' : 'O teu nome'}
-                  />
-                </label>
+          {error ? <AccountNotice tone="error">{error}</AccountNotice> : null}
 
-                <label className="block space-y-2 text-sm">
-                  <span className="text-zinc-300">
-                    {isEnglish ? 'Phone number' : 'Telemóvel'}
-                  </span>
-                  <input
-                    required
-                    type="tel"
-                    minLength={7}
-                    maxLength={30}
-                    autoComplete="tel"
-                    value={customerPhone}
-                    onChange={(event) => setCustomerPhone(event.target.value)}
-                    className="min-h-12 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-base text-white outline-none focus:border-emerald-400/60"
-                    placeholder="+351 9xx xxx xxx"
-                  />
-                </label>
-
-                <label className="block space-y-2 text-sm">
-                  <span className="text-zinc-300">
-                    {isEnglish ? 'Email (optional)' : 'Email (opcional)'}
-                  </span>
-                  <input
-                    type="email"
-                    maxLength={254}
-                    autoComplete="email"
-                    value={customerEmail}
-                    onChange={(event) => setCustomerEmail(event.target.value)}
-                    className="min-h-12 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-base text-white outline-none focus:border-emerald-400/60"
-                    placeholder="email@example.com"
-                  />
-                </label>
-
-                {error && (
-                  <p
-                    role="alert"
-                    className="rounded-xl border border-red-400/20 bg-red-400/10 p-3 text-sm text-red-200"
-                  >
-                    {error}
-                  </p>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={submitting || !serviceId}
-                  className="min-h-12 w-full rounded-xl bg-emerald-400 px-4 font-semibold text-zinc-950 transition hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {submitting
-                    ? isEnglish
-                      ? 'Confirming…'
-                      : 'A confirmar…'
-                    : isEnglish
-                      ? 'Join the queue'
-                      : 'Entrar na fila'}
-                </button>
-                <p className="text-center text-xs leading-5 text-zinc-400">
-                  {isEnglish
-                    ? 'Your details are only used to manage this walk-in visit.'
-                    : 'Os teus dados são usados apenas para gerir este atendimento presencial.'}
-                </p>
-              </form>
-            )}
-          </>
-        )}
-      </section>
-    </main>
+          <Button
+            type="submit"
+            disabled={submitting || !serviceId}
+            className={'mt-2 ' + accountSubmit}
+          >
+            {submitting
+              ? isEnglish
+                ? 'Confirming'
+                : 'A confirmar'
+              : isEnglish
+                ? 'Join the queue'
+                : 'Entrar na fila'}
+          </Button>
+          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+            {isEnglish
+              ? 'Your details are only used to manage this walk-in visit.'
+              : 'Os teus dados são usados apenas para gerir este atendimento presencial.'}
+          </p>
+        </form>
+      )}
+    </AccountShell>
   );
 }

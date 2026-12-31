@@ -6,11 +6,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
-  BarChart3,
   RefreshCcw,
-  Receipt,
   ShoppingBag,
-  TrendingUp,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
@@ -190,10 +187,7 @@ function POSOverviewTopItemRow({
   const barRef = useAnimeWidth<HTMLDivElement>(share);
 
   return (
-    <div
-      ref={enterRef}
-      className="rounded-2xl border border-white/10 bg-[#191919] p-4"
-    >
+    <div ref={enterRef} className="silentra-panel">
       <div className="flex items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
           <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-sm font-semibold text-primary">
@@ -231,7 +225,7 @@ function POSOverviewPaymentRow({
   return (
     <div
       ref={enterRef}
-      className="flex items-center justify-between rounded-xl border border-white/10 p-3"
+      className="flex items-center justify-between rounded-md border border-white/10 p-3"
     >
       <div>
         <p className="font-medium">{methodLabel}</p>
@@ -533,12 +527,12 @@ export default function SalesOverviewPage() {
 
   if (!allowed) {
     return (
-      <div className="min-h-screen px-4 py-16">
-        <div className="mx-auto max-w-xl">
+      <div className="">
+        <div className="max-w-xl">
           <Card>
             <CardContent className="flex flex-col items-center gap-4 py-16 text-center">
               <ShoppingBag className="size-8 text-primary" />
-              <h1 className="text-2xl font-semibold">
+              <h1 className="silentra-page-title">
                 {t('posOverviewPage.managementTitle')}
               </h1>
               <FeaturePlanBadge feature="pos" />
@@ -563,8 +557,8 @@ export default function SalesOverviewPage() {
 
   if (loadError && !hasLoadedTransactions) {
     return (
-      <div className="min-h-screen px-4 py-16">
-        <div className="mx-auto max-w-xl">
+      <div className="">
+        <div className="max-w-xl">
           <Card className="border-amber-300/20 bg-amber-300/[0.04]">
             <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
               <div role="alert" className="flex flex-col items-center gap-2">
@@ -572,7 +566,7 @@ export default function SalesOverviewPage() {
                   className="size-7 text-amber-200"
                   aria-hidden="true"
                 />
-                <h1 className="text-lg font-semibold">
+                <h1 className="silentra-page-title">
                   {t('posOverviewPage.title')}
                 </h1>
                 <p className="max-w-lg text-sm text-muted-foreground">
@@ -595,12 +589,12 @@ export default function SalesOverviewPage() {
   }
 
   return (
-    <div className="min-h-screen px-4 py-8 text-foreground sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl space-y-7">
+    <div className="">
+      <div className="space-y-7">
         {loadError && hasLoadedTransactions && (
           <div
             role="alert"
-            className="flex flex-col gap-3 rounded-xl border border-amber-300/20 bg-amber-300/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-3 rounded-md border border-amber-300/20 bg-amber-300/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="min-w-0">
               <p className="text-sm font-medium text-zinc-100">{loadError}</p>
@@ -633,11 +627,9 @@ export default function SalesOverviewPage() {
               <ArrowLeft className="size-4" /> {t('posOverviewPage.backToPos')}
             </Link>
             <div className="mt-5 flex flex-wrap items-center gap-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-                Vendas
-              </p>
+              <p className="text-xs font-semibold text-primary">Vendas</p>
             </div>
-            <h1 className="mt-1 text-3xl font-semibold tracking-tight">
+            <h1 className="silentra-page-title">
               {t('posOverviewPage.title')}
             </h1>
             <p className="mt-2 max-w-2xl text-muted-foreground">
@@ -673,7 +665,7 @@ export default function SalesOverviewPage() {
                 </select>
               </div>
             ) : null}
-            <div className="flex rounded-xl border border-white/10 bg-[#191919] p-1">
+            <div className="flex rounded-md border border-white/10 bg-[#191919] p-1">
               {(['today', '7d', '30d'] as const).map((value) => (
                 <button
                   key={value}
@@ -740,7 +732,6 @@ export default function SalesOverviewPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <TrendingUp className="size-5" />
                 {locale === 'pt'
                   ? 'Receita por localização'
                   : 'Revenue by location'}
@@ -763,7 +754,7 @@ export default function SalesOverviewPage() {
                   {locationBreakdown.map((location) => (
                     <div
                       key={location.id}
-                      className="grid gap-2 rounded-xl border border-white/10 p-3 sm:grid-cols-[minmax(0,1.3fr)_auto_auto] sm:items-center"
+                      className="grid gap-2 rounded-md border border-white/10 p-3 sm:grid-cols-[minmax(0,1.3fr)_auto_auto] sm:items-center"
                     >
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium">
@@ -778,7 +769,7 @@ export default function SalesOverviewPage() {
                       <p className="text-sm font-semibold tabular-nums sm:text-right">
                         {money(location.revenue, locale)}
                       </p>
-                      <p className="text-[10px] uppercase tracking-wide text-muted-foreground sm:text-right">
+                      <p className="text-xs text-muted-foreground sm:text-right">
                         {locale === 'pt' ? 'Receita líquida' : 'Net revenue'}
                       </p>
                     </div>
@@ -793,7 +784,6 @@ export default function SalesOverviewPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <BarChart3 className="size-5" />
                 {t('posOverviewPage.topItems')}
               </CardTitle>
             </CardHeader>
@@ -807,7 +797,7 @@ export default function SalesOverviewPage() {
                 }
                 className="space-y-1.5"
               >
-                <div className="grid grid-cols-5 border-t border-border/60 pt-1 text-[10px] tabular-nums text-muted-foreground">
+                <div className="grid grid-cols-5 border-t border-border/60 pt-1 text-xs tabular-nums text-muted-foreground">
                   {['0%', '25%', '50%', '75%', '100%'].map((tick, index) => (
                     <span
                       key={tick}
@@ -892,7 +882,6 @@ export default function SalesOverviewPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <TrendingUp className="size-5" />
                 {t('posOverviewPage.paymentMethods')}
               </CardTitle>
             </CardHeader>
@@ -931,7 +920,6 @@ export default function SalesOverviewPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <TrendingUp className="size-5" />
                 {locale === 'pt'
                   ? 'Vendas por profissional'
                   : 'Sales by professional'}
@@ -965,7 +953,6 @@ export default function SalesOverviewPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <BarChart3 className="size-5" />
                 {locale === 'pt' ? 'Evolução da receita' : 'Revenue over time'}
               </CardTitle>
             </CardHeader>
@@ -999,7 +986,7 @@ export default function SalesOverviewPage() {
                           }}
                         />
                       </div>
-                      <span className="mt-2 block truncate text-[9px] tabular-nums text-muted-foreground">
+                      <span className="mt-2 block truncate text-xs tabular-nums text-muted-foreground">
                         {period === 'today' ||
                         index === 0 ||
                         index === dailyRevenue.length - 1 ||
@@ -1030,7 +1017,6 @@ export default function SalesOverviewPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Receipt className="size-5" />
               {t('posOverviewPage.latestSales')}
             </CardTitle>
           </CardHeader>

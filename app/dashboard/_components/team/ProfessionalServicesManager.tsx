@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { ChevronDown, ChevronUp, Loader2, Scissors } from 'lucide-react';
+import { ChevronDown, ChevronUp, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/context/LanguageContext';
 import type { Professional } from '@/types';
@@ -112,7 +112,7 @@ function ProfessionalServiceCard({
   };
 
   return (
-    <div className="rounded-2xl border border-white/[0.08] bg-white/[0.025]">
+    <div className="silentra-panel silentra-panel-flush">
       <button
         id={triggerId}
         type="button"
@@ -122,9 +122,6 @@ function ProfessionalServiceCard({
         className="flex min-h-14 w-full flex-row items-center justify-between gap-3 px-4 py-3 text-left [writing-mode:horizontal-tb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400"
       >
         <span className="flex min-w-0 flex-1 flex-row items-center gap-3 [writing-mode:horizontal-tb]">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-300">
-            <Scissors className="size-4" aria-hidden="true" />
-          </span>
           <span className="min-w-0">
             <span className="block truncate text-sm font-medium text-zinc-100">
               {professional.name}
@@ -172,7 +169,7 @@ function ProfessionalServiceCard({
           ) : services.length === 0 ? (
             <p
               role="status"
-              className="rounded-xl border border-dashed border-white/10 px-3 py-4 text-sm leading-5 text-zinc-400"
+              className="silentra-empty text-sm leading-5 text-zinc-400"
             >
               {isEnglish
                 ? 'No services are available yet. Add an active service before configuring this professional.'
@@ -180,7 +177,7 @@ function ProfessionalServiceCard({
             </p>
           ) : (
             <>
-              <label className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-white/[0.07] px-3 text-sm text-zinc-200">
+              <label className="flex min-h-11 items-center justify-between gap-3 rounded-md border border-white/[0.07] px-3 text-sm text-zinc-200">
                 <span className="min-w-0">
                   <span className="block font-medium">
                     {isEnglish
@@ -202,7 +199,7 @@ function ProfessionalServiceCard({
                   className="size-4 h-4 w-4 min-h-4 min-w-4 shrink-0 accent-emerald-400"
                 />
               </label>
-              <label className="flex min-h-11 items-center gap-3 rounded-xl border border-white/[0.07] px-3 text-sm text-zinc-200">
+              <label className="flex min-h-11 items-center gap-3 rounded-md border border-white/[0.07] px-3 text-sm text-zinc-200">
                 <input
                   type="checkbox"
                   checked={restricted}
@@ -223,7 +220,7 @@ function ProfessionalServiceCard({
                   {services.map((service) => (
                     <label
                       key={service.id}
-                      className="flex min-h-11 items-center gap-3 rounded-xl border border-white/[0.06] px-3 py-2 text-sm text-zinc-300"
+                      className="flex min-h-11 items-center gap-3 rounded-md border border-white/[0.06] px-3 py-2 text-sm text-zinc-300"
                     >
                       <input
                         type="checkbox"
@@ -244,7 +241,7 @@ function ProfessionalServiceCard({
                       <span className="min-w-0 flex-1 truncate">
                         {service.name}
                         {!service.is_active ? (
-                          <span className="ml-2 text-[10px] text-amber-400">
+                          <span className="ml-2 text-xs text-amber-400">
                             {isEnglish ? 'Inactive' : 'Inativo'}
                           </span>
                         ) : null}
@@ -267,7 +264,7 @@ function ProfessionalServiceCard({
                   type="button"
                   onClick={() => void save()}
                   disabled={saving || loading || services.length === 0}
-                  className="min-h-10 bg-emerald-600 text-white hover:bg-emerald-500"
+                  className="min-h-10 bg-primary text-[#101010] hover:bg-primary/85"
                 >
                   {saving ? (
                     <Loader2

@@ -381,15 +381,13 @@ export default function SilentraDemoBarbershop() {
       id="topo"
       className="min-h-screen overflow-x-clip bg-[#11100e] text-[#f5f0e8] selection:bg-[#b88450]/35 selection:text-white"
     >
-      <div className="flex flex-col items-center justify-center gap-1 border-b border-[#b88450]/20 bg-[#221a13] px-4 py-2 text-center text-[9px] font-semibold uppercase tracking-[0.2em] text-[#d4b18b] sm:flex-row sm:gap-3 sm:text-[10px]">
+      <div className="flex flex-col items-center justify-center gap-1 border-b border-[#b88450]/20 bg-[#221a13] px-4 py-2 text-center text-xs font-semibold tracking-[0.2em] text-[#d4b18b] sm:flex-row sm:gap-3 sm:text-xs">
         <span className="inline-flex items-center gap-2">
           <span className="size-1.5 rounded-full bg-[#d5a46f]" />
           {copy.demo}
         </span>
         <span className="hidden text-[#80654a] sm:inline">/</span>
-        <span className="font-normal tracking-[0.08em] text-[#b6a18c]">
-          {copy.demoNote}
-        </span>
+        <span className="font-normal text-[#b6a18c]">{copy.demoNote}</span>
       </div>
 
       <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-[#11100e]/90 backdrop-blur-xl">
@@ -407,10 +405,10 @@ export default function SilentraDemoBarbershop() {
               />
             </span>
             <span className="min-w-0">
-              <span className="block font-serif text-lg leading-none tracking-[0.16em] text-[#f4ece1] sm:text-xl">
+              <span className="block font-serif text-lg leading-none text-[#f4ece1] sm:text-xl">
                 SILENTRA
               </span>
-              <span className="mt-1 block text-[8px] font-medium uppercase tracking-[0.31em] text-[#a89176]">
+              <span className="mt-1 block text-xs font-medium text-[#a89176]">
                 Barbershop
               </span>
             </span>
@@ -455,7 +453,7 @@ export default function SilentraDemoBarbershop() {
               aria-label="Mudar para português"
               aria-pressed={locale === 'pt'}
               className={[
-                'min-h-10 border px-3 text-[10px] font-semibold',
+                'min-h-10 border px-3 text-xs font-semibold',
                 locale === 'pt'
                   ? 'border-[#b88450] text-[#e5bd91]'
                   : 'border-white/10 text-[#9f8e7a] hover:text-white',
@@ -469,7 +467,7 @@ export default function SilentraDemoBarbershop() {
               aria-label="Switch to English"
               aria-pressed={locale === 'en'}
               className={[
-                'min-h-10 border px-3 text-[10px] font-semibold',
+                'min-h-10 border px-3 text-xs font-semibold',
                 locale === 'en'
                   ? 'border-[#b88450] text-[#e5bd91]'
                   : 'border-white/10 text-[#9f8e7a] hover:text-white',
@@ -483,7 +481,7 @@ export default function SilentraDemoBarbershop() {
             <a
               href="#marcacao"
               onClick={scrollToBooking}
-              className="hidden min-h-11 items-center justify-center gap-2 bg-[#c99560] px-5 text-xs font-bold text-[#17120e] transition hover:bg-[#ddb17f] sm:inline-flex"
+              className="hidden min-h-11 items-center justify-center gap-2 bg-[#c99560] px-5 text-xs font-semibold text-[#17120e] transition hover:bg-[#ddb17f] sm:inline-flex"
             >
               {copy.book}
               <ArrowUpRight className="size-4" aria-hidden="true" />
@@ -530,7 +528,7 @@ export default function SilentraDemoBarbershop() {
               </a>
             ))}
             <div className="flex items-center gap-2 pt-3">
-              <span className="mr-2 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#9f8e7a]">
+              <span className="mr-2 text-xs font-semibold text-[#9f8e7a]">
                 Idioma / Language
               </span>
               <button
@@ -565,13 +563,9 @@ export default function SilentraDemoBarbershop() {
       </header>
 
       <section className="relative isolate overflow-hidden border-b border-white/[0.06] bg-[#11100e]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-40 -top-36 size-[620px] rounded-full bg-[#a66c3f]/[0.09] blur-[110px]"
-        />
         <div className="mx-auto grid min-h-[760px] w-full max-w-[1440px] items-center gap-12 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16 lg:px-14 lg:py-24">
           <div className="relative z-10 max-w-[720px]">
-            <div className="mb-7 inline-flex items-center gap-3 border border-[#c99560]/25 bg-[#c99560]/[0.06] px-4 py-2 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#d9b58f] sm:text-[10px]">
+            <div className="mb-7 inline-flex items-center gap-3 border border-[#c99560]/25 bg-[#c99560]/[0.06] px-4 py-2 text-xs font-semibold text-[#d9b58f] sm:text-xs">
               <span className="size-1.5 rounded-full bg-[#d5a46f]" />
               {copy.eyebrow}
             </div>
@@ -588,18 +582,18 @@ export default function SilentraDemoBarbershop() {
               <a
                 href="#marcacao"
                 onClick={scrollToBooking}
-                className="group inline-flex min-h-14 items-center justify-center gap-3 bg-[#c99560] px-7 text-xs font-bold uppercase tracking-[0.12em] text-[#17120e] transition hover:bg-[#ddb17f]"
+                className="group inline-flex min-h-14 items-center justify-center gap-3 bg-[#c99560] px-7 text-xs font-semibold text-[#17120e] transition hover:bg-[#ddb17f]"
               >
                 <CalendarDays className="size-4" aria-hidden="true" />
                 {copy.book}
                 <ArrowUpRight
-                  className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  className="size-4 transition-transform group-hover:translate-x-0.5 "
                   aria-hidden="true"
                 />
               </a>
               <a
                 href="#servicos"
-                className="inline-flex min-h-14 items-center justify-center gap-3 border border-white/15 bg-white/[0.025] px-7 text-xs font-semibold uppercase tracking-[0.1em] text-[#eee5da] transition hover:border-[#d2a475]/55 hover:bg-white/[0.06]"
+                className="inline-flex min-h-14 items-center justify-center gap-3 border border-white/15 bg-white/[0.025] px-7 text-xs font-semibold text-[#eee5da] transition hover:border-[#d2a475]/55 hover:bg-white/[0.06]"
               >
                 {copy.explore}
                 <ArrowDown
@@ -608,7 +602,7 @@ export default function SilentraDemoBarbershop() {
                 />
               </a>
             </div>
-            <div className="mt-11 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-white/[0.09] pt-6 text-[9px] font-semibold uppercase tracking-[0.17em] text-[#a99a88] sm:text-[10px]">
+            <div className="mt-11 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-white/[0.09] pt-6 text-xs font-semibold text-[#a99a88] sm:text-xs">
               <span className="inline-flex items-center gap-2">
                 <Scissors
                   className="size-3.5 text-[#c99560]"
@@ -643,14 +637,14 @@ export default function SilentraDemoBarbershop() {
                 }
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#11100e]/75 via-transparent to-black/10" />
-              <div className="absolute left-5 top-5 border border-white/25 bg-black/25 px-3 py-2 text-[8px] font-semibold uppercase tracking-[0.2em] text-white backdrop-blur-md sm:left-7 sm:top-7">
+              <div className="absolute left-5 top-5 border border-white/25 bg-black/25 px-3 py-2 text-xs font-semibold text-white backdrop-blur-md sm:left-7 sm:top-7">
                 SILENTRA / BARBERSHOP
               </div>
               <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-4 sm:bottom-7 sm:left-7 sm:right-7">
                 <span className="font-serif text-2xl italic text-[#f5e9d9] sm:text-3xl">
                   The art of the detail.
                 </span>
-                <span className="text-[9px] font-semibold uppercase tracking-[0.18em] text-white/70">
+                <span className="text-xs font-semibold text-white/70">
                   01 — 03
                 </span>
               </div>
@@ -666,7 +660,7 @@ export default function SilentraDemoBarbershop() {
               }
             />
             <div className="absolute -left-1 bottom-12 hidden max-w-[185px] border border-[#c99560]/35 bg-[#201a14]/95 p-4 shadow-xl backdrop-blur-md sm:block lg:-left-7">
-              <p className="text-[8px] font-bold uppercase tracking-[0.2em] text-[#c99560]">
+              <p className="text-xs font-semibold text-[#c99560]">
                 {copy.featuredLabel}
               </p>
               <p className="mt-2 font-serif text-xl leading-tight text-[#f1e5d7]">
@@ -684,7 +678,7 @@ export default function SilentraDemoBarbershop() {
           {[copy.statOne, copy.statTwo, copy.statThree].map((item, index) => (
             <div
               key={item}
-              className="flex min-h-[70px] items-center justify-center gap-3 px-2 text-center text-[9px] font-semibold uppercase tracking-[0.14em] text-[#c9b9a7] sm:min-h-[78px] sm:text-[10px] sm:tracking-[0.2em]"
+              className="flex min-h-[70px] items-center justify-center gap-3 px-2 text-center text-xs font-semibold tracking-[0.14em] text-[#c9b9a7] sm:min-h-[78px] sm:text-xs sm:tracking-[0.2em]"
             >
               <span className="font-serif text-lg italic text-[#b78352]">
                 0{index + 1}
@@ -697,7 +691,7 @@ export default function SilentraDemoBarbershop() {
 
       <section className="mx-auto grid w-full max-w-[1440px] gap-12 px-5 py-24 sm:px-8 sm:py-32 lg:grid-cols-[0.8fr_1.2fr] lg:items-end lg:gap-20 lg:px-14">
         <div>
-          <p className="mb-5 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#c99560]">
+          <p className="mb-5 text-xs font-semibold text-[#c99560]">
             {copy.introKicker}
           </p>
           <h2 className="max-w-[560px] font-serif text-4xl leading-[1.08] tracking-tight text-[#f4ece1] sm:text-5xl lg:text-6xl">
@@ -710,7 +704,7 @@ export default function SilentraDemoBarbershop() {
           </p>
           <a
             href="#experiencia"
-            className="mt-8 inline-flex items-center gap-3 border-b border-[#b88450]/50 pb-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#dfb486] transition hover:border-[#dfb486]"
+            className="mt-8 inline-flex items-center gap-3 border-b border-[#b88450]/50 pb-2 text-xs font-semibold text-[#dfb486] transition hover:border-[#dfb486]"
           >
             {copy.introLink}
             <ArrowRight className="size-4" aria-hidden="true" />
@@ -725,7 +719,7 @@ export default function SilentraDemoBarbershop() {
         <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-14">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div>
-              <p className="mb-4 text-[10px] font-bold uppercase tracking-[0.24em] text-[#94673e]">
+              <p className="mb-4 text-xs font-semibold text-[#94673e]">
                 {copy.serviceKicker}
               </p>
               <h2 className="font-serif text-4xl leading-tight tracking-tight sm:text-6xl">
@@ -753,7 +747,7 @@ export default function SilentraDemoBarbershop() {
                           {service.name}
                         </h3>
                         {service.featured ? (
-                          <span className="inline-flex items-center gap-1 border border-[#b88450]/40 px-2 py-1 text-[8px] font-bold uppercase tracking-[0.15em] text-[#865a34]">
+                          <span className="inline-flex items-center gap-1 border border-[#b88450]/40 px-2 py-1 text-xs font-semibold text-[#865a34]">
                             <Sparkles className="size-3" />
                             {copy.signature}
                           </span>
@@ -762,7 +756,7 @@ export default function SilentraDemoBarbershop() {
                       <p className="mt-2 max-w-[360px] text-sm leading-6 text-[#75695d]">
                         {service.description}
                       </p>
-                      <p className="mt-3 inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.12em] text-[#9a8875]">
+                      <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-[#9a8875]">
                         <Clock3 className="size-3.5" aria-hidden="true" />
                         {service.duration} {copy.minutes}
                       </p>
@@ -775,7 +769,7 @@ export default function SilentraDemoBarbershop() {
                     <button
                       type="button"
                       onClick={() => chooseService(service.id)}
-                      className="mt-3 inline-flex min-h-10 items-center gap-2 border-b border-[#a47b54]/60 text-[10px] font-bold uppercase tracking-[0.11em] text-[#805b3b] transition hover:border-[#4d3725] hover:text-[#4d3725]"
+                      className="mt-3 inline-flex min-h-10 items-center gap-2 border-b border-[#a47b54]/60 text-xs font-semibold text-[#805b3b] transition hover:border-[#4d3725] hover:text-[#4d3725]"
                     >
                       {copy.selectService}
                       <ArrowUpRight className="size-3.5" aria-hidden="true" />
@@ -791,7 +785,7 @@ export default function SilentraDemoBarbershop() {
             </p>
             <a
               href="#marcacao"
-              className="inline-flex min-h-12 items-center gap-3 bg-[#1b1814] px-6 text-xs font-bold uppercase tracking-[0.12em] text-[#eee5da] transition hover:bg-[#3a2d22]"
+              className="inline-flex min-h-12 items-center gap-3 bg-[#1b1814] px-6 text-xs font-semibold text-[#eee5da] transition hover:bg-[#3a2d22]"
             >
               {copy.book}
               <ArrowUpRight className="size-4" aria-hidden="true" />
@@ -829,7 +823,7 @@ export default function SilentraDemoBarbershop() {
           </div>
         </div>
         <div className="pt-5 lg:pt-0">
-          <p className="mb-5 text-[10px] font-bold uppercase tracking-[0.24em] text-[#c99560]">
+          <p className="mb-5 text-xs font-semibold text-[#c99560]">
             {copy.storyKicker}
           </p>
           <h2 className="max-w-[580px] font-serif text-4xl leading-[1.08] tracking-tight sm:text-6xl">
@@ -867,16 +861,14 @@ export default function SilentraDemoBarbershop() {
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-14">
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div>
-              <p className="mb-4 text-[10px] font-bold uppercase tracking-[0.24em] text-[#c99560]">
+              <p className="mb-4 text-xs font-semibold text-[#c99560]">
                 {copy.galleryKicker}
               </p>
               <h2 className="font-serif text-4xl sm:text-5xl">
                 {copy.galleryTitle}
               </h2>
             </div>
-            <span className="text-[9px] uppercase tracking-[0.2em] text-[#998673]">
-              {copy.featuredLabel}
-            </span>
+            <span className="text-xs text-[#998673]">{copy.featuredLabel}</span>
           </div>
           <div className="mt-10 grid gap-4 md:grid-cols-[1.2fr_0.8fr]">
             <div className="relative min-h-[390px] overflow-hidden bg-[#30271e] sm:min-h-[500px]">
@@ -890,7 +882,7 @@ export default function SilentraDemoBarbershop() {
                     : 'Interior de exemplo da barbearia Silentra'
                 }
               />
-              <span className="absolute bottom-5 left-5 border border-white/20 bg-black/35 px-4 py-2 text-[9px] font-semibold uppercase tracking-[0.2em] text-white backdrop-blur-md">
+              <span className="absolute bottom-5 left-5 border border-white/20 bg-black/35 px-4 py-2 text-xs font-semibold text-white backdrop-blur-md">
                 SILENTRA / 01
               </span>
             </div>
@@ -906,7 +898,7 @@ export default function SilentraDemoBarbershop() {
                       : 'Acabamento de um corte de cabelo'
                   }
                 />
-                <span className="absolute bottom-5 left-5 border border-white/20 bg-black/35 px-4 py-2 text-[9px] font-semibold uppercase tracking-[0.2em] text-white backdrop-blur-md">
+                <span className="absolute bottom-5 left-5 border border-white/20 bg-black/35 px-4 py-2 text-xs font-semibold text-white backdrop-blur-md">
                   SILENTRA / 02
                 </span>
               </div>
@@ -921,7 +913,7 @@ export default function SilentraDemoBarbershop() {
                       : 'Barbeiros a trabalhar numa barbearia'
                   }
                 />
-                <span className="absolute bottom-5 left-5 border border-white/20 bg-black/35 px-4 py-2 text-[9px] font-semibold uppercase tracking-[0.2em] text-white backdrop-blur-md">
+                <span className="absolute bottom-5 left-5 border border-white/20 bg-black/35 px-4 py-2 text-xs font-semibold text-white backdrop-blur-md">
                   SILENTRA / 03
                 </span>
               </div>
@@ -935,7 +927,7 @@ export default function SilentraDemoBarbershop() {
         className="scroll-mt-24 mx-auto w-full max-w-[1440px] px-5 py-24 sm:px-8 sm:py-32 lg:px-14"
       >
         <div className="max-w-[700px]">
-          <p className="mb-4 text-[10px] font-bold uppercase tracking-[0.24em] text-[#c99560]">
+          <p className="mb-4 text-xs font-semibold text-[#c99560]">
             {copy.teamKicker}
           </p>
           <h2 className="font-serif text-4xl sm:text-6xl">{copy.teamTitle}</h2>
@@ -991,7 +983,7 @@ export default function SilentraDemoBarbershop() {
                 </span>
               </div>
               <div className="p-6 sm:p-7">
-                <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#b88450]">
+                <p className="text-xs font-semibold text-[#b88450]">
                   {copy.barberRole}
                 </p>
                 <h3 className="mt-2 font-serif text-2xl text-[#f2e9de]">
@@ -1012,7 +1004,7 @@ export default function SilentraDemoBarbershop() {
       >
         <div className="mx-auto grid w-full max-w-[1440px] gap-12 px-5 sm:px-8 lg:grid-cols-[0.75fr_1.25fr] lg:gap-20 lg:px-14">
           <div className="lg:sticky lg:top-32 lg:self-start">
-            <p className="mb-5 text-[10px] font-bold uppercase tracking-[0.24em] text-[#94673e]">
+            <p className="mb-5 text-xs font-semibold text-[#94673e]">
               {copy.bookingKicker}
             </p>
             <h2 className="font-serif text-4xl leading-[1.05] tracking-tight sm:text-6xl">
@@ -1039,7 +1031,7 @@ export default function SilentraDemoBarbershop() {
                 <span className="flex size-14 items-center justify-center rounded-full bg-[#dce4d7] text-[#496849]">
                   <Check className="size-7" aria-hidden="true" />
                 </span>
-                <p className="mt-7 text-[10px] font-bold uppercase tracking-[0.2em] text-[#94673e]">
+                <p className="mt-7 text-xs font-semibold text-[#94673e]">
                   {copy.featuredLabel}
                 </p>
                 <h3 className="mt-3 font-serif text-3xl sm:text-4xl">
@@ -1076,7 +1068,7 @@ export default function SilentraDemoBarbershop() {
                 <button
                   type="button"
                   onClick={() => setSimulated(false)}
-                  className="mt-8 inline-flex min-h-12 items-center gap-3 bg-[#201a15] px-6 text-xs font-bold uppercase tracking-[0.12em] text-[#f4eee5] transition hover:bg-[#493728]"
+                  className="mt-8 inline-flex min-h-12 items-center gap-3 bg-[#201a15] px-6 text-xs font-semibold text-[#f4eee5] transition hover:bg-[#493728]"
                 >
                   {copy.simulateAgain}
                   <ArrowRight className="size-4" aria-hidden="true" />
@@ -1085,7 +1077,7 @@ export default function SilentraDemoBarbershop() {
             ) : (
               <>
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#94673e]">
+                  <p className="text-xs font-semibold text-[#94673e]">
                     {copy.stepService}
                   </p>
                   <div className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -1105,7 +1097,7 @@ export default function SilentraDemoBarbershop() {
                           <span className="block font-serif text-lg leading-tight">
                             {service.name}
                           </span>
-                          <span className="mt-1 block text-[10px] text-[#88796a]">
+                          <span className="mt-1 block text-xs text-[#88796a]">
                             {service.duration} {copy.minutes}
                           </span>
                         </span>
@@ -1118,7 +1110,7 @@ export default function SilentraDemoBarbershop() {
                 </div>
 
                 <div className="mt-9 border-t border-[#c8b9a7] pt-8">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#94673e]">
+                  <p className="text-xs font-semibold text-[#94673e]">
                     {copy.stepDay}
                   </p>
                   {dates.length ? (
@@ -1138,13 +1130,13 @@ export default function SilentraDemoBarbershop() {
                               : 'border-[#d4c8b9] bg-white/35 hover:border-[#aa8866]',
                           ].join(' ')}
                         >
-                          <span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#8b7968]">
+                          <span className="text-xs font-semibold text-[#8b7968]">
                             {date.weekday}
                           </span>
                           <span className="mt-1 font-serif text-2xl">
                             {date.day}
                           </span>
-                          <span className="mt-0.5 text-[9px] text-[#8b7968]">
+                          <span className="mt-0.5 text-xs text-[#8b7968]">
                             {date.label}
                           </span>
                         </button>
@@ -1158,7 +1150,7 @@ export default function SilentraDemoBarbershop() {
                 </div>
 
                 <div className="mt-9 border-t border-[#c8b9a7] pt-8">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#94673e]">
+                  <p className="text-xs font-semibold text-[#94673e]">
                     {copy.stepTime}
                   </p>
                   <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -1181,14 +1173,12 @@ export default function SilentraDemoBarbershop() {
                       </button>
                     ))}
                   </div>
-                  <p className="mt-3 text-[10px] text-[#8b7968]">
-                    {copy.noTimes}
-                  </p>
+                  <p className="mt-3 text-xs text-[#8b7968]">{copy.noTimes}</p>
                 </div>
 
                 <div className="mt-9 flex flex-col justify-between gap-5 border-t border-[#c8b9a7] pt-7 sm:flex-row sm:items-center">
                   <div>
-                    <p className="text-[10px] uppercase tracking-[0.13em] text-[#88796a]">
+                    <p className="text-xs text-[#88796a]">
                       {selectedService.name}
                     </p>
                     <p className="mt-1 font-serif text-3xl">
@@ -1199,7 +1189,7 @@ export default function SilentraDemoBarbershop() {
                     type="button"
                     disabled={!selectedDate || !selectedTime}
                     onClick={() => setSimulated(true)}
-                    className="inline-flex min-h-14 items-center justify-center gap-3 bg-[#201a15] px-7 text-xs font-bold uppercase tracking-[0.12em] text-[#f4eee5] transition hover:bg-[#493728] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex min-h-14 items-center justify-center gap-3 bg-[#201a15] px-7 text-xs font-semibold text-[#f4eee5] transition hover:bg-[#493728] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {copy.simulate}
                     <ArrowUpRight className="size-4" aria-hidden="true" />
@@ -1216,7 +1206,7 @@ export default function SilentraDemoBarbershop() {
         className="scroll-mt-24 mx-auto grid w-full max-w-[1440px] gap-12 px-5 py-24 sm:px-8 sm:py-32 lg:grid-cols-[1fr_1fr] lg:gap-20 lg:px-14"
       >
         <div>
-          <p className="mb-5 text-[10px] font-bold uppercase tracking-[0.24em] text-[#c99560]">
+          <p className="mb-5 text-xs font-semibold text-[#c99560]">
             {copy.locationKicker}
           </p>
           <h2 className="font-serif text-4xl leading-tight sm:text-6xl">
@@ -1231,7 +1221,7 @@ export default function SilentraDemoBarbershop() {
               aria-hidden="true"
             />
             <div>
-              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#a58a6e]">
+              <p className="text-xs font-semibold text-[#a58a6e]">
                 {copy.locationLabel}
               </p>
               <p className="mt-2 font-serif text-2xl">{copy.locationDetail}</p>
@@ -1239,7 +1229,7 @@ export default function SilentraDemoBarbershop() {
           </div>
         </div>
         <div className="border border-white/10 bg-[#191611] p-7 sm:p-9">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#c99560]">
+          <p className="text-xs font-semibold text-[#c99560]">
             {copy.hoursTitle}
           </p>
           <div className="mt-6 divide-y divide-white/10">
@@ -1265,9 +1255,7 @@ export default function SilentraDemoBarbershop() {
       </section>
 
       <section className="border-y border-[#b88450]/20 bg-[#2a2118] px-5 py-20 text-center sm:px-8 sm:py-28">
-        <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#d2a475]">
-          {copy.footerCta}
-        </p>
+        <p className="text-xs font-semibold text-[#d2a475]">{copy.footerCta}</p>
         <h2 className="mx-auto mt-5 max-w-[850px] font-serif text-4xl leading-[1.08] sm:text-6xl">
           {copy.footerTitle}
         </h2>
@@ -1276,7 +1264,7 @@ export default function SilentraDemoBarbershop() {
         </p>
         <Link
           href="/registo"
-          className="mt-9 inline-flex min-h-14 items-center justify-center gap-3 bg-[#d0a071] px-7 text-xs font-bold uppercase tracking-[0.12em] text-[#1b1510] transition hover:bg-[#e0b78d]"
+          className="mt-9 inline-flex min-h-14 items-center justify-center gap-3 bg-[#d0a071] px-7 text-xs font-semibold text-[#1b1510] transition hover:bg-[#e0b78d]"
         >
           {copy.createMyPage}
           <ArrowUpRight className="size-4" aria-hidden="true" />
@@ -1290,18 +1278,16 @@ export default function SilentraDemoBarbershop() {
             className="inline-flex items-center gap-3 text-[#ded2c4]"
           >
             <Scissors className="size-4 text-[#c99560]" aria-hidden="true" />
-            <span className="text-[10px] font-bold uppercase tracking-[0.2em]">
-              SILENTRA FOR BARBERS
-            </span>
+            <span className="text-xs font-semibold ">SILENTRA FOR BARBERS</span>
           </Link>
-          <p className="text-[10px] text-[#817365]">{copy.allRights}</p>
+          <p className="text-xs text-[#817365]">{copy.allRights}</p>
           <a
             href="#topo"
             onClick={(event) => {
               event.preventDefault();
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#c99560]"
+            className="text-xs font-semibold text-[#c99560]"
           >
             {copy.backTop}
           </a>
@@ -1311,7 +1297,7 @@ export default function SilentraDemoBarbershop() {
       <a
         href="#marcacao"
         onClick={scrollToBooking}
-        className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 inline-flex min-h-12 items-center justify-center gap-2 border border-[#e3bb8b]/40 bg-[#c99560] px-5 text-xs font-bold text-[#17120e] shadow-2xl shadow-black/40 transition hover:bg-[#ddb17f] sm:hidden"
+        className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 inline-flex min-h-12 items-center justify-center gap-2 border border-[#e3bb8b]/40 bg-[#c99560] px-5 text-xs font-semibold text-[#17120e] shadow-2xl transition hover:bg-[#ddb17f] sm:hidden"
       >
         <CalendarDays className="size-4" aria-hidden="true" />
         {copy.book}

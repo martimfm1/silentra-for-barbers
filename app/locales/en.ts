@@ -1482,7 +1482,7 @@ export const en = {
     },
   },
   notFound: {
-    status: 'ERROR 404 · OFF THE MAP',
+    status: 'Error 404',
     titleLead: 'This page',
     titleAccent: 'doesn’t exist.',
     description:

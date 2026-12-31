@@ -168,7 +168,7 @@ export function AgendaViewSettings({
               {isEnglish ? 'Complete' : 'Completa'}
             </Button>
           </div>
-          <p className="mt-2 text-[11px] leading-5 text-zinc-400">
+          <p className="mt-2 text-xs leading-5 text-zinc-400">
             {isEnglish
               ? 'Simple shows only upcoming bookings for the selected day. Complete keeps the full overview.'
               : 'A vista simples mostra apenas as próximas marcações do dia. A completa mantém toda a informação atual.'}

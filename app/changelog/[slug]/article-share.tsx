@@ -81,7 +81,7 @@ export function ChangelogArticleShare({ title, text, url, isEnglish }: Props) {
       <button
         type="button"
         onClick={() => void share()}
-        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-emerald-300 px-4 text-sm font-semibold text-[#07120d] transition-colors duration-100 hover:bg-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-[#101010] transition-colors duration-100 hover:bg-primary/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010]"
       >
         <Share2 aria-hidden="true" size={15} />
         {isEnglish ? 'Share update' : 'Partilhar atualização'}
@@ -89,7 +89,7 @@ export function ChangelogArticleShare({ title, text, url, isEnglish }: Props) {
       <button
         type="button"
         onClick={() => void copyLink()}
-        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/10 bg-white/[0.025] px-4 text-sm font-semibold text-zinc-300 transition-colors duration-100 hover:border-white/20 hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-white/10 bg-white/[0.025] px-4 text-sm font-semibold text-zinc-300 transition-colors duration-100 hover:border-white/20 hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010]"
       >
         {feedback === 'copied' ? (
           <Check aria-hidden="true" size={15} className="text-emerald-300" />

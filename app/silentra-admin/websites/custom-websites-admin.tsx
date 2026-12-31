@@ -69,7 +69,7 @@ const STATUSES: { value: WebsiteStatus; label: string }[] = [
   { value: 'rejected', label: 'Encerrado' },
 ];
 const inputClass =
-  'min-h-11 w-full min-w-0 rounded-xl border border-white/10 bg-zinc-950/70 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-emerald-400/40';
+  'min-h-11 w-full min-w-0 rounded-md border border-white/10 bg-zinc-950/70 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-emerald-400/40';
 
 function toEditable(item: WebsiteRequest): EditableRequest {
   return {
@@ -264,10 +264,7 @@ export default function CustomWebsitesAdmin() {
               <ArrowLeft className="size-4" />
               Administração
             </Link>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-emerald-300">
-              Gestão interna
-            </p>
-            <h1 className="mt-2 flex items-center gap-3 text-3xl font-semibold tracking-tight">
+            <h1 className="silentra-page-title">
               <Globe2 className="size-7 text-emerald-300" />
               Sites personalizados
             </h1>
@@ -281,18 +278,15 @@ export default function CustomWebsitesAdmin() {
             type="button"
             onClick={() => void load()}
             disabled={loading}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-medium hover:bg-[#292929] disabled:opacity-50"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-white/10 bg-[#202020] px-4 text-sm font-medium hover:bg-[#292929] disabled:opacity-50"
           >
             <RefreshCw className={`size-4 ${loading ? 'animate-spin' : ''}`} />
             Atualizar
           </button>
         </header>
 
-        <section className="space-y-4 rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.035] p-5 sm:p-6">
+        <section className="silentra-panel space-y-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">
-              Acesso e condições comerciais
-            </p>
             <h2 className="mt-2 text-xl font-semibold text-white">
               Autorizar sites para Free e Pro
             </h2>
@@ -355,7 +349,7 @@ export default function CustomWebsitesAdmin() {
             type="button"
             onClick={() => void saveGrant(true)}
             disabled={grantBusy || loading}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 text-sm font-semibold text-zinc-950 hover:bg-emerald-200 disabled:opacity-50"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-[#101010] hover:bg-primary/85 disabled:opacity-50"
           >
             {grantBusy ? (
               <Loader2 className="size-4 animate-spin" />
@@ -377,7 +371,7 @@ export default function CustomWebsitesAdmin() {
               grants.map((grant) => (
                 <div
                   key={grant.barbershop_id}
-                  className="flex flex-col gap-3 rounded-xl border border-white/10 bg-[#101010] p-3 sm:flex-row sm:items-center sm:justify-between"
+                  className="silentra-tile flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0">
                     <p className="font-medium text-zinc-100">
@@ -409,7 +403,7 @@ export default function CustomWebsitesAdmin() {
                       type="button"
                       onClick={() => void saveGrant(false, grant)}
                       disabled={grantBusy}
-                      className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-red-400/20 px-3 text-sm text-red-300 hover:bg-red-400/10 disabled:opacity-50"
+                      className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-md border border-red-400/20 px-3 text-sm text-red-300 hover:bg-red-400/10 disabled:opacity-50"
                     >
                       Revogar acesso
                     </button>
@@ -421,11 +415,11 @@ export default function CustomWebsitesAdmin() {
         </section>
 
         <div className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl border border-white/10 bg-[#191919] p-4">
+          <div className="silentra-panel">
             <p className="text-xs text-zinc-400">Total de pedidos</p>
             <p className="mt-2 text-2xl font-semibold">{items.length}</p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-[#191919] p-4">
+          <div className="silentra-panel">
             <p className="text-xs text-zinc-400">Em aberto</p>
             <p className="mt-2 text-2xl font-semibold">
               {
@@ -437,7 +431,7 @@ export default function CustomWebsitesAdmin() {
               }
             </p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-[#191919] p-4">
+          <div className="silentra-panel">
             <p className="text-xs text-zinc-400">Publicados</p>
             <p className="mt-2 text-2xl font-semibold">
               {items.filter((item) => item.status === 'published').length}
@@ -450,7 +444,7 @@ export default function CustomWebsitesAdmin() {
             <Loader2 className="mr-2 size-5 animate-spin" />A carregar pedidos…
           </div>
         ) : items.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-white/10 p-10 text-center">
+          <div className="silentra-empty">
             <Globe2 className="mx-auto size-8 text-zinc-400" />
             <h2 className="mt-4 font-semibold">Ainda não existem pedidos</h2>
             <p className="mt-2 text-sm text-zinc-400">
@@ -465,7 +459,7 @@ export default function CustomWebsitesAdmin() {
               return (
                 <article
                   key={item.id}
-                  className="overflow-hidden rounded-2xl border border-white/10 bg-[#191919]"
+                  className="silentra-panel silentra-panel-flush"
                 >
                   <div className="flex flex-col gap-3 border-b border-white/10 p-5 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0">
@@ -485,7 +479,7 @@ export default function CustomWebsitesAdmin() {
                     </div>
                     <a
                       href={`mailto:${encodeURIComponent(item.contact_email)}?subject=${encodeURIComponent(`Site personalizado — ${item.shop_name}`)}`}
-                      className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 px-3 text-sm hover:bg-[#202020]"
+                      className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md border border-white/10 px-3 text-sm hover:bg-[#202020]"
                     >
                       <Mail className="size-4" />
                       {item.contact_email}
@@ -493,13 +487,13 @@ export default function CustomWebsitesAdmin() {
                   </div>
                   <div className="grid gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                     <section className="min-w-0 space-y-4">
-                      <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-400">
+                      <h3 className="text-xs font-semibold text-zinc-400">
                         Brief do cliente
                       </h3>
                       <p className="whitespace-pre-wrap break-words text-sm leading-6 text-zinc-300">
                         {item.brief}
                       </p>
-                      <div className="rounded-xl border border-white/8 bg-[#101010] p-3 text-xs text-zinc-400">
+                      <div className="silentra-tile text-xs text-zinc-400">
                         Barbearia ID:{' '}
                         <span className="break-all text-zinc-400">
                           {item.barbershop_id}
@@ -512,7 +506,7 @@ export default function CustomWebsitesAdmin() {
                       </div>
                     </section>
                     <section className="min-w-0 space-y-4">
-                      <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-400">
+                      <h3 className="text-xs font-semibold text-zinc-400">
                         Estado e publicação
                       </h3>
                       <label className="grid gap-1.5 text-xs text-zinc-400">
@@ -629,7 +623,7 @@ export default function CustomWebsitesAdmin() {
                           type="button"
                           onClick={() => void save(item)}
                           disabled={savingId !== null}
-                          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 text-sm font-semibold text-zinc-950 hover:bg-emerald-200 disabled:opacity-50"
+                          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-[#101010] hover:bg-primary/85 disabled:opacity-50"
                         >
                           {savingId === item.id ? (
                             <Loader2 className="size-4 animate-spin" />

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { publicPrimary } from '@/components/marketing/public-ui';
 import { captureException } from '@/lib/observability/sentry';
 import { capturePostHogException } from '@/lib/observability/posthog';
 
@@ -20,16 +21,15 @@ export default function Error({
   }, [error]);
 
   return (
-    <main className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-6 text-center">
-      <h2 className="text-xl font-semibold">Ocorreu um erro inesperado</h2>
-      <p className="max-w-md text-sm text-muted-foreground">
-        Não foi possível carregar esta parte da aplicação. Podes tentar novamente.
+    <main className="mx-auto flex min-h-[70vh] w-full max-w-7xl flex-col items-start justify-center px-4 py-24 sm:px-6 lg:px-8">
+      <h1 className="text-balance text-[clamp(2.25rem,6vw,4rem)] font-semibold leading-[1.04] tracking-[-0.05em]">
+        Isto não correu bem
+      </h1>
+      <p className="mt-5 max-w-xl text-lg leading-relaxed text-[var(--text-secondary)]">
+        Não foi possível carregar esta página. Tenta novamente; se continuar,
+        escreve para support@silentra.me.
       </p>
-      <button
-        type="button"
-        onClick={reset}
-        className="rounded-xl border border-border bg-background px-4 py-2 text-sm font-medium transition hover:bg-muted"
-      >
+      <button type="button" onClick={reset} className={publicPrimary + ' mt-8'}>
         Tentar novamente
       </button>
     </main>

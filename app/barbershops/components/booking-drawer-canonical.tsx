@@ -47,7 +47,10 @@ import type {
   BookingLocation,
   MarketplaceProfessional,
 } from '@/types/marketplace/booking';
-import type { MarketplaceService, MarketplaceServiceBundle } from '@/types/marketplace/shops';
+import type {
+  MarketplaceService,
+  MarketplaceServiceBundle,
+} from '@/types/marketplace/shops';
 
 type Step = 1 | 2 | 3 | 4 | 5;
 type CustomerState =
@@ -175,7 +178,7 @@ export function BookingDrawerCanonical({
   const stickyActionBarClass =
     appearance === 'agenda'
       ? colorScheme === 'dark'
-        ? 'border-[#303036] bg-[#101013]/95 shadow-[0_-12px_32px_rgba(0,0,0,0.42)]'
+        ? 'border-[#292929] bg-[#101010]/95 shadow-[0_-12px_32px_rgba(0,0,0,0.42)]'
         : 'border-[#e8e7e2] bg-white/95 shadow-[0_-12px_32px_rgba(23,23,23,0.10)]'
       : 'border-white/10 bg-[#101010] shadow-[0_-12px_32px_rgba(0,0,0,0.38)]';
   const [step, setStep] = useState<Step>(1);
@@ -194,15 +197,17 @@ export function BookingDrawerCanonical({
   const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>(
     initialServiceSelection,
   );
-  const [serviceQuantities, setServiceQuantities] = useState<Record<string, number>>(
-    () => Object.fromEntries(initialServiceSelection.map((id) => [id, 1])),
-  );
+  const [serviceQuantities, setServiceQuantities] = useState<
+    Record<string, number>
+  >(() => Object.fromEntries(initialServiceSelection.map((id) => [id, 1])));
   const [prepaymentSelected, setPrepaymentSelected] = useState(false);
 
   const [professional, setProfessional] =
     useState<MarketplaceProfessional | null>(null);
   const [services, setServices] = useState<MarketplaceService[]>([]);
-  const [serviceBundles, setServiceBundles] = useState<MarketplaceServiceBundle[]>([]);
+  const [serviceBundles, setServiceBundles] = useState<
+    MarketplaceServiceBundle[]
+  >([]);
   const [professionals, setProfessionals] = useState<MarketplaceProfessional[]>(
     [],
   );
@@ -252,7 +257,9 @@ export function BookingDrawerCanonical({
         : [];
     setServiceId(nextInitialServiceIds[0] ?? null);
     setSelectedServiceIds(nextInitialServiceIds);
-    setServiceQuantities(Object.fromEntries(nextInitialServiceIds.map((id) => [id, 1])));
+    setServiceQuantities(
+      Object.fromEntries(nextInitialServiceIds.map((id) => [id, 1])),
+    );
     setProfessional(null);
     setSelectedSlot(null);
     setSlots([]);
@@ -285,9 +292,14 @@ export function BookingDrawerCanonical({
   const [customerNote, setCustomerNote] = useState('');
   const [accountAutofilled, setAccountAutofilled] = useState(false);
   const [customerDetailsEditing, setCustomerDetailsEditing] = useState(false);
-  const [customerProfileLookupToken, setCustomerProfileLookupToken] = useState<string | null>(null);
-  const [customerProfileEmailHint, setCustomerProfileEmailHint] = useState<string | null>(null);
-  const [customerProfileHasBirthDate, setCustomerProfileHasBirthDate] = useState(false);
+  const [customerProfileLookupToken, setCustomerProfileLookupToken] = useState<
+    string | null
+  >(null);
+  const [customerProfileEmailHint, setCustomerProfileEmailHint] = useState<
+    string | null
+  >(null);
+  const [customerProfileHasBirthDate, setCustomerProfileHasBirthDate] =
+    useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [customerState, setCustomerState] = useState<CustomerState>('idle');
   const [customerSuggestion, setCustomerSuggestion] =
@@ -380,10 +392,12 @@ export function BookingDrawerCanonical({
       signal: controller.signal,
       cache: 'no-store',
     })
-      .then((response) => response.ok ? response.json() : null)
+      .then((response) => (response.ok ? response.json() : null))
       .then((data) => {
         if (!controller.signal.aborted)
-          setSpecialHourEnabled(data?.success === true && data.enabled === true);
+          setSpecialHourEnabled(
+            data?.success === true && data.enabled === true,
+          );
       })
       .catch(() => {
         if (!controller.signal.aborted) setSpecialHourEnabled(false);
@@ -434,39 +448,61 @@ export function BookingDrawerCanonical({
     0,
   );
   const regularServiceTotalPrice = selectedServices.reduce(
-    (total, item) => total + Number(item.price ?? 0) * (serviceQuantities[item.id] ?? 1),
+    (total, item) =>
+      total + Number(item.price ?? 0) * (serviceQuantities[item.id] ?? 1),
     0,
   );
-  const selectedBundle = serviceBundles
-    .map((bundle) => {
-      const bundleCount = bundle.serviceIds.length
-        ? Math.min(3, ...bundle.serviceIds.map((id) => serviceQuantities[id] ?? 0))
-        : 0;
-      const regularPrice = bundle.serviceIds.reduce((total, id) => {
-        const item = selectedServices.find((serviceItem) => serviceItem.id === id);
-        return total + Number(item?.price ?? 0);
-      }, 0);
-      const savingsPerBundle = regularPrice - Number(bundle.price);
-      return { ...bundle, bundleCount, regularPrice, savingsPerBundle };
-    })
-    .filter((bundle) =>
-      bundle.isActive && bundle.bundleCount > 0 && bundle.savingsPerBundle > 0 &&
-      bundle.serviceIds.every((id) => selectedServiceIds.includes(id)),
-    )
-    .sort((a, b) => b.savingsPerBundle * b.bundleCount - a.savingsPerBundle * a.bundleCount)[0] ?? null;
+  const selectedBundle =
+    serviceBundles
+      .map((bundle) => {
+        const bundleCount = bundle.serviceIds.length
+          ? Math.min(
+              3,
+              ...bundle.serviceIds.map((id) => serviceQuantities[id] ?? 0),
+            )
+          : 0;
+        const regularPrice = bundle.serviceIds.reduce((total, id) => {
+          const item = selectedServices.find(
+            (serviceItem) => serviceItem.id === id,
+          );
+          return total + Number(item?.price ?? 0);
+        }, 0);
+        const savingsPerBundle = regularPrice - Number(bundle.price);
+        return { ...bundle, bundleCount, regularPrice, savingsPerBundle };
+      })
+      .filter(
+        (bundle) =>
+          bundle.isActive &&
+          bundle.bundleCount > 0 &&
+          bundle.savingsPerBundle > 0 &&
+          bundle.serviceIds.every((id) => selectedServiceIds.includes(id)),
+      )
+      .sort(
+        (a, b) =>
+          b.savingsPerBundle * b.bundleCount -
+          a.savingsPerBundle * a.bundleCount,
+      )[0] ?? null;
   const bundleSavings = selectedBundle
     ? selectedBundle.savingsPerBundle * selectedBundle.bundleCount
     : 0;
-  const serviceTotalPrice = Math.max(0, regularServiceTotalPrice - bundleSavings);
+  const serviceTotalPrice = Math.max(
+    0,
+    regularServiceTotalPrice - bundleSavings,
+  );
   const currencyFormatter = new Intl.NumberFormat(
     locale === 'pt' ? 'pt-PT' : 'en-GB',
     { style: 'currency', currency: 'EUR' },
   );
-  const formattedRegularServicePrice = currencyFormatter.format(regularServiceTotalPrice);
+  const formattedRegularServicePrice = currencyFormatter.format(
+    regularServiceTotalPrice,
+  );
   const formattedBundleSavings = currencyFormatter.format(bundleSavings);
   const formattedServicePrice = currencyFormatter.format(serviceTotalPrice);
   const serviceTotalDuration = selectedServices.reduce(
-    (total, item) => total + Math.max(1, Number(item.durationMinutes ?? 30)) * (serviceQuantities[item.id] ?? 1),
+    (total, item) =>
+      total +
+      Math.max(1, Number(item.durationMinutes ?? 30)) *
+        (serviceQuantities[item.id] ?? 1),
     0,
   );
   const serviceTotalBuffer =
@@ -475,7 +511,9 @@ export function BookingDrawerCanonical({
           120,
           selectedServices.reduce(
             (total, item) =>
-              total + Math.max(0, Number(item.bufferMinutes ?? 0)) * (serviceQuantities[item.id] ?? 1),
+              total +
+              Math.max(0, Number(item.bufferMinutes ?? 0)) *
+                (serviceQuantities[item.id] ?? 1),
             0,
           ),
         )
@@ -485,35 +523,59 @@ export function BookingDrawerCanonical({
       ? serviceTotalBuffer
       : Math.max(0, Math.min(120, Number(professional.bufferMinutes)));
 
-  function updateServiceQuantity(targetServiceId: string, requestedQuantity: number) {
+  function updateServiceQuantity(
+    targetServiceId: string,
+    requestedQuantity: number,
+  ) {
     const currentQuantity = serviceQuantities[targetServiceId] ?? 0;
-    const nextQuantity = Math.max(0, Math.min(5, Math.floor(requestedQuantity)));
+    const nextQuantity = Math.max(
+      0,
+      Math.min(5, Math.floor(requestedQuantity)),
+    );
     const nextTotal = serviceQuantityTotal - currentQuantity + nextQuantity;
-    const nextIdsForDuration = nextQuantity === 0
-      ? selectedServiceIds.filter((id) => id !== targetServiceId)
-      : selectedServiceIds.includes(targetServiceId)
-        ? selectedServiceIds
-        : [...selectedServiceIds, targetServiceId];
+    const nextIdsForDuration =
+      nextQuantity === 0
+        ? selectedServiceIds.filter((id) => id !== targetServiceId)
+        : selectedServiceIds.includes(targetServiceId)
+          ? selectedServiceIds
+          : [...selectedServiceIds, targetServiceId];
     const nextDuration = nextIdsForDuration.reduce((total, id) => {
       const serviceItem = services.find((item) => item.id === id);
-      const quantity = id === targetServiceId ? nextQuantity : (serviceQuantities[id] ?? 1);
-      return total + Math.max(1, Number(serviceItem?.durationMinutes ?? 30)) * quantity;
+      const quantity =
+        id === targetServiceId ? nextQuantity : (serviceQuantities[id] ?? 1);
+      return (
+        total +
+        Math.max(1, Number(serviceItem?.durationMinutes ?? 30)) * quantity
+      );
     }, 0);
     if (nextDuration > 1440) {
-      toast.error(locale === 'pt' ? 'A duração total não pode ultrapassar 24 horas.' : 'The total duration cannot exceed 24 hours.');
+      toast.error(
+        locale === 'pt'
+          ? 'A duração total não pode ultrapassar 24 horas.'
+          : 'The total duration cannot exceed 24 hours.',
+      );
       return;
     }
     if (nextTotal > 10) {
-      toast.error(locale === 'pt' ? 'Podes incluir até 10 unidades por marcação.' : 'You can include up to 10 service units per booking.');
+      toast.error(
+        locale === 'pt'
+          ? 'Podes incluir até 10 unidades por marcação.'
+          : 'You can include up to 10 service units per booking.',
+      );
       return;
     }
-    const nextIds = nextQuantity === 0
-      ? selectedServiceIds.filter((id) => id !== targetServiceId)
-      : selectedServiceIds.includes(targetServiceId)
-        ? selectedServiceIds
-        : [...selectedServiceIds, targetServiceId];
+    const nextIds =
+      nextQuantity === 0
+        ? selectedServiceIds.filter((id) => id !== targetServiceId)
+        : selectedServiceIds.includes(targetServiceId)
+          ? selectedServiceIds
+          : [...selectedServiceIds, targetServiceId];
     if (nextIds.length === 0) {
-      toast.error(locale === 'pt' ? 'Mantém pelo menos um serviço na marcação.' : 'Keep at least one service in the booking.');
+      toast.error(
+        locale === 'pt'
+          ? 'Mantém pelo menos um serviço na marcação.'
+          : 'Keep at least one service in the booking.',
+      );
       return;
     }
     setServiceQuantities((current) => {
@@ -523,7 +585,9 @@ export function BookingDrawerCanonical({
       return next;
     });
     setSelectedServiceIds(nextIds);
-    setServiceId((current) => current && nextIds.includes(current) ? current : nextIds[0]);
+    setServiceId((current) =>
+      current && nextIds.includes(current) ? current : nextIds[0],
+    );
     setProfessional(null);
     setSelectedSlot(null);
     setSlots([]);
@@ -775,7 +839,9 @@ export function BookingDrawerCanonical({
         : [];
     setServiceId(nextInitialServiceIds[0] ?? null);
     setSelectedServiceIds(nextInitialServiceIds);
-    setServiceQuantities(Object.fromEntries(nextInitialServiceIds.map((id) => [id, 1])));
+    setServiceQuantities(
+      Object.fromEntries(nextInitialServiceIds.map((id) => [id, 1])),
+    );
     setProfessional(null);
     setServices([]);
     setProfessionals([]);
@@ -940,14 +1006,20 @@ export function BookingDrawerCanonical({
             ? current
             : null,
         );
-        const availableServiceIds = new Set(loadedServices.map((item) => item.id));
+        const availableServiceIds = new Set(
+          loadedServices.map((item) => item.id),
+        );
         setSelectedServiceIds((current) => {
           const next = current.filter((id) => availableServiceIds.has(id));
           return next.length === current.length ? current : next;
         });
         setServiceQuantities((current) => {
-          const nextEntries = Object.entries(current).filter(([id]) => availableServiceIds.has(id));
-          return nextEntries.length === Object.keys(current).length ? current : Object.fromEntries(nextEntries);
+          const nextEntries = Object.entries(current).filter(([id]) =>
+            availableServiceIds.has(id),
+          );
+          return nextEntries.length === Object.keys(current).length
+            ? current
+            : Object.fromEntries(nextEntries);
         });
         setProfessionals(loadedProfessionals);
         const requestedProfessional = selectedProfessionalId
@@ -957,18 +1029,25 @@ export function BookingDrawerCanonical({
           : null;
         setProfessional((current) => {
           const canPerformSelectedServices = (item: MarketplaceProfessional) =>
-            item.acceptsMultipleServices !== false || selectedServiceIds.length === 1;
-          if (requestedProfessional && canPerformSelectedServices(requestedProfessional))
+            item.acceptsMultipleServices !== false ||
+            selectedServiceIds.length === 1;
+          if (
+            requestedProfessional &&
+            canPerformSelectedServices(requestedProfessional)
+          )
             return requestedProfessional;
           if (
             current &&
             loadedProfessionals.some(
-              (item) => item.id === current.id && canPerformSelectedServices(item),
+              (item) =>
+                item.id === current.id && canPerformSelectedServices(item),
             )
           ) {
             return current;
           }
-          const eligibleProfessionals = loadedProfessionals.filter(canPerformSelectedServices);
+          const eligibleProfessionals = loadedProfessionals.filter(
+            canPerformSelectedServices,
+          );
           return eligibleProfessionals.length === 1
             ? eligibleProfessionals[0]
             : null;
@@ -1358,7 +1437,13 @@ export function BookingDrawerCanonical({
           shopId: shop.id,
           serviceIds: selectedServiceIds,
           serviceQuantities,
-          ...(selectedBundle ? { bundleId: selectedBundle.id, bundlePrice: selectedBundle.price, bundleServiceIds: selectedBundle.serviceIds } : {}),
+          ...(selectedBundle
+            ? {
+                bundleId: selectedBundle.id,
+                bundlePrice: selectedBundle.price,
+                bundleServiceIds: selectedBundle.serviceIds,
+              }
+            : {}),
           ...(customerProfileLookupToken
             ? { lookupToken: customerProfileLookupToken }
             : { email: normalizedEmail }),
@@ -1534,8 +1619,14 @@ export function BookingDrawerCanonical({
   }
 
   function continueProfessional() {
-    if (selectedServices.length === 0) return toast.error(t('bookingDrawer.chooseService'));
-    if (serviceTotalDuration > 1440) return toast.error(locale === 'pt' ? 'A duração total não pode ultrapassar 24 horas.' : 'The total duration cannot exceed 24 hours.');
+    if (selectedServices.length === 0)
+      return toast.error(t('bookingDrawer.chooseService'));
+    if (serviceTotalDuration > 1440)
+      return toast.error(
+        locale === 'pt'
+          ? 'A duração total não pode ultrapassar 24 horas.'
+          : 'The total duration cannot exceed 24 hours.',
+      );
     setStep(3);
   }
 
@@ -1564,7 +1655,8 @@ export function BookingDrawerCanonical({
   function continueToReview() {
     if (
       !phone.trim() ||
-      ((!customerProfileLookupToken || waitlistOnly) && (!name.trim() || !email.trim()))
+      ((!customerProfileLookupToken || waitlistOnly) &&
+        (!name.trim() || !email.trim()))
     )
       return toast.error(t('bookingDrawer.requiredFields'));
     if (email.trim() && !EMAIL_PATTERN.test(email.trim().toLowerCase()))
@@ -1600,7 +1692,12 @@ export function BookingDrawerCanonical({
           ? 'Confirma o teu telemóvel para verificarmos as condições de pré-pagamento.'
           : 'Confirm your phone number so we can verify the prepayment terms.',
       );
-    if (!waitlistOnly && !specialHourMode && prepaymentIsMandatory && !manualPrepayment?.enabled)
+    if (
+      !waitlistOnly &&
+      !specialHourMode &&
+      prepaymentIsMandatory &&
+      !manualPrepayment?.enabled
+    )
       return toast.error(
         locale === 'pt'
           ? 'A barbearia ainda não tem o pré-pagamento MB WAY disponível. Contacta a barbearia antes de reservar.'
@@ -1620,7 +1717,8 @@ export function BookingDrawerCanonical({
       return;
     if (
       !phone.trim() ||
-      ((!customerProfileLookupToken || waitlistOnly) && (!name.trim() || !email.trim()))
+      ((!customerProfileLookupToken || waitlistOnly) &&
+        (!name.trim() || !email.trim()))
     )
       return toast.error(t('bookingDrawer.requiredFields'));
     if (!waitlistOnly && !specialHourMode && prepaymentPolicyPending)
@@ -1629,7 +1727,12 @@ export function BookingDrawerCanonical({
           ? 'Confirma o teu telemóvel para verificarmos as condições de pré-pagamento.'
           : 'Confirm your phone number so we can verify the prepayment terms.',
       );
-    if (!waitlistOnly && !specialHourMode && prepaymentIsMandatory && !manualPrepayment?.enabled)
+    if (
+      !waitlistOnly &&
+      !specialHourMode &&
+      prepaymentIsMandatory &&
+      !manualPrepayment?.enabled
+    )
       return toast.error(
         locale === 'pt'
           ? 'A barbearia ainda não tem o pré-pagamento MB WAY disponível. Contacta a barbearia antes de reservar.'
@@ -1674,56 +1777,62 @@ export function BookingDrawerCanonical({
             customerTermsAccepted: termsAccepted,
           }
         : waitlistOnly
-        ? {
-            serviceId: service.id,
-            professionalId: waitlistAnyProfessional
-              ? null
-              : (professional?.id ?? null),
-            ...(integrationKey ? {} : { integrationKey }),
-            locationId: selectedLocationId,
-            date: currentDay.dateStr,
-            ...(waitlistTimeWindow !== 'any'
-              ? {
-                  preferredTimeStart:
-                    waitlistTimeWindow === 'morning'
-                      ? '08:00'
-                      : waitlistTimeWindow === 'afternoon'
+          ? {
+              serviceId: service.id,
+              professionalId: waitlistAnyProfessional
+                ? null
+                : (professional?.id ?? null),
+              ...(integrationKey ? {} : { integrationKey }),
+              locationId: selectedLocationId,
+              date: currentDay.dateStr,
+              ...(waitlistTimeWindow !== 'any'
+                ? {
+                    preferredTimeStart:
+                      waitlistTimeWindow === 'morning'
+                        ? '08:00'
+                        : waitlistTimeWindow === 'afternoon'
+                          ? '12:00'
+                          : '17:00',
+                    preferredTimeEnd:
+                      waitlistTimeWindow === 'morning'
                         ? '12:00'
-                        : '17:00',
-                  preferredTimeEnd:
-                    waitlistTimeWindow === 'morning'
-                      ? '12:00'
-                      : waitlistTimeWindow === 'afternoon'
-                        ? '17:00'
-                        : '22:00',
-                }
-              : {}),
-            customerName: name.trim(),
-            customerPhone: phone.trim(),
-            customerEmail: email.trim(),
-            consent: true,
-          }
-        : {
-            ...(integrationKey ? {} : { shopId: shop.id, integrationKey }),
-            ...(selectedLocationId ? { locationId: selectedLocationId } : {}),
-            service: service.id,
-            serviceIds: selectedServiceIds,
-            serviceQuantities,
-            ...(selectedBundle ? { bundleId: selectedBundle.id, bundlePrice: selectedBundle.price, bundleServiceIds: selectedBundle.serviceIds } : {}),
-            date: currentDay.dateStr,
-            slot: selectedSlot,
-            professionalId: professional?.id ?? null,
-            customerName: name.trim(),
-            customerPhone: phone.trim(),
-            customerEmail: email.trim(),
-            customerNote: customerNote.trim(),
-            ...(birthDateIso ? { customerBirthDate: birthDateIso } : {}),
-            ...(customerProfileLookupToken
-              ? { customerProfileLookupToken }
-              : {}),
-            customerTermsAccepted: termsAccepted,
-            prepayment: prepaymentActionSelected,
-          };
+                        : waitlistTimeWindow === 'afternoon'
+                          ? '17:00'
+                          : '22:00',
+                  }
+                : {}),
+              customerName: name.trim(),
+              customerPhone: phone.trim(),
+              customerEmail: email.trim(),
+              consent: true,
+            }
+          : {
+              ...(integrationKey ? {} : { shopId: shop.id, integrationKey }),
+              ...(selectedLocationId ? { locationId: selectedLocationId } : {}),
+              service: service.id,
+              serviceIds: selectedServiceIds,
+              serviceQuantities,
+              ...(selectedBundle
+                ? {
+                    bundleId: selectedBundle.id,
+                    bundlePrice: selectedBundle.price,
+                    bundleServiceIds: selectedBundle.serviceIds,
+                  }
+                : {}),
+              date: currentDay.dateStr,
+              slot: selectedSlot,
+              professionalId: professional?.id ?? null,
+              customerName: name.trim(),
+              customerPhone: phone.trim(),
+              customerEmail: email.trim(),
+              customerNote: customerNote.trim(),
+              ...(birthDateIso ? { customerBirthDate: birthDateIso } : {}),
+              ...(customerProfileLookupToken
+                ? { customerProfileLookupToken }
+                : {}),
+              customerTermsAccepted: termsAccepted,
+              prepayment: prepaymentActionSelected,
+            };
       const serializedBookingPayload = JSON.stringify(bookingPayload);
       const bookingHeaders: Record<string, string> = {
         'Content-Type': 'application/json',
@@ -1781,7 +1890,10 @@ export function BookingDrawerCanonical({
       if (specialHourMode) {
         setPaymentInstructions(null);
         setBookingReceipt({
-          id: typeof responseData.request?.id === 'string' ? responseData.request.id : null,
+          id:
+            typeof responseData.request?.id === 'string'
+              ? responseData.request.id
+              : null,
           status: 'pending',
         });
         toast.success(
@@ -1861,7 +1973,9 @@ export function BookingDrawerCanonical({
     const appointments = [
       {
         id: bookingReceipt?.id ?? crypto.randomUUID(),
-        serviceName: selectedServices.map((item) => `${serviceQuantities[item.id] ?? 1}× ${item.name}`).join(' + '),
+        serviceName: selectedServices
+          .map((item) => `${serviceQuantities[item.id] ?? 1}× ${item.name}`)
+          .join(' + '),
         date: currentDay.dateStr,
         time: selectedSlot,
         professionalId: professional?.id ?? '',
@@ -1950,7 +2064,7 @@ export function BookingDrawerCanonical({
         <DrawerContent
           data-booking-theme={appearance}
           data-booking-color-scheme={colorScheme}
-          className={`mx-auto flex h-[min(90svh,48rem)] max-h-[90svh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl sm:h-auto sm:max-h-[92dvh] sm:rounded-t-3xl ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#171717]' : 'border-white/10 bg-[#101010] text-zinc-100'}`}
+          className={`mx-auto flex h-[min(90svh,48rem)] max-h-[90svh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl sm:h-auto sm:max-h-[92dvh] sm:rounded-t-3xl ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#191919]' : 'border-white/10 bg-[#101010] text-zinc-100'}`}
         >
           <DrawerTitle className="sr-only">
             {locale === 'pt' ? 'Marcação online' : 'Online booking'}
@@ -1962,17 +2076,17 @@ export function BookingDrawerCanonical({
           </DrawerDescription>
           {appearance === 'agenda' && (
             <style>{`
-            [data-booking-theme="agenda"] { background: #fff !important; color: #171717 !important; border-color: #e8e7e2 !important; border-radius: 1rem 1rem 0 0 !important; box-shadow: 0 -18px 60px rgba(0,0,0,.10) !important; }
+            [data-booking-theme="agenda"] { background: #fff !important; color: #191919 !important; border-color: #e8e7e2 !important; border-radius: 1rem 1rem 0 0 !important; box-shadow: 0 -18px 60px rgba(0,0,0,.10) !important; }
             [data-booking-theme="agenda"] [data-slot="button"][data-variant="default"] { background: #efefeb !important; color: #292925 !important; border: 1px solid #deded8 !important; box-shadow: none !important; }
             [data-booking-theme="agenda"] [data-slot="button"][data-variant="default"]:hover { background: #e5e5df !important; }
-            [data-booking-theme="agenda"] [data-slot="button"][data-variant="outline"] { background: #fff !important; color: #171717 !important; border-color: #e8e7e2 !important; }
+            [data-booking-theme="agenda"] [data-slot="button"][data-variant="outline"] { background: #fff !important; color: #191919 !important; border-color: #e8e7e2 !important; }
             [data-booking-theme="agenda"] [data-slot="button"][data-variant="ghost"] { color: #55554f !important; }
-            [data-booking-theme="agenda"] .text-zinc-100 { color: #171717 !important; }
+            [data-booking-theme="agenda"] .text-zinc-100 { color: #191919 !important; }
             [data-booking-theme="agenda"] .text-zinc-200 { color: #292929 !important; }
             [data-booking-theme="agenda"] .text-zinc-400,
             [data-booking-theme="agenda"] .text-zinc-500 { color: #777770 !important; }
             [data-booking-theme="agenda"] .text-zinc-600 { color: #92928a !important; }
-            [data-booking-theme="agenda"] [data-slot="input"] { background: #fff !important; color: #171717 !important; border-color: #e8e7e2 !important; }
+            [data-booking-theme="agenda"] [data-slot="input"] { background: #fff !important; color: #191919 !important; border-color: #e8e7e2 !important; }
             [data-booking-theme="agenda"] [data-slot="input"]::placeholder { color: #92928a !important; }
             [data-booking-theme="agenda"] [data-slot="input"]:focus-visible { border-color: #999 !important; --tw-ring-color: rgba(23,23,23,.12) !important; }
             [data-booking-theme="agenda"] [class~="bg-white/10"] { background-color: #e8e7e2 !important; }
@@ -1989,7 +2103,7 @@ export function BookingDrawerCanonical({
             [data-booking-theme="agenda"] [class~="border-white/20"] { border-color: #e8e7e2 !important; }
             [data-booking-theme="agenda"] [class~="bg-emerald-400/[.035]"] { background-color: #f8f8f6 !important; }
             [data-booking-theme="agenda"] [class~="bg-emerald-400/[.08]"] { background-color: #f1f1ed !important; }
-            [data-booking-theme="agenda"] [class~="bg-emerald-400"] { background-color: #171717 !important; color: #fff !important; }
+            [data-booking-theme="agenda"] [class~="bg-emerald-400"] { background-color: #191919 !important; color: #fff !important; }
             [data-booking-theme="agenda"] [class~="border-emerald-400/20"],
             [data-booking-theme="agenda"] [class~="border-emerald-400/15"] { border-color: #d8e3da !important; }
             [data-booking-theme="agenda"] .text-emerald-200 { color: #315a44 !important; }
@@ -1997,7 +2111,7 @@ export function BookingDrawerCanonical({
             [data-booking-theme="agenda"] .text-amber-300 { color: #76572d !important; }
             [data-booking-theme="agenda"] [class~="border-emerald-400/40"] { border-color: #b8b8b0 !important; }
             [data-booking-theme="agenda"] [class~="bg-emerald-400/[0.08]"] { background-color: #f1f1ed !important; }
-            [data-booking-theme="agenda"] [class~="bg-emerald-300"] { background-color: #171717 !important; color: #fff !important; }
+            [data-booking-theme="agenda"] [class~="bg-emerald-300"] { background-color: #191919 !important; color: #fff !important; }
             [data-booking-theme="agenda"] [class~="text-zinc-950"] { color: #fff !important; }
             [data-booking-theme="agenda"] [class~="focus-visible:ring-emerald-400"]:focus-visible { --tw-ring-color: #777 !important; }
             [data-booking-theme="agenda"] [class~="border-amber-400/20"] { border-color: #eadcc7 !important; }
@@ -2013,7 +2127,7 @@ export function BookingDrawerCanonical({
             [data-booking-theme="agenda"] .text-emerald-100,
             [data-booking-theme="agenda"] .text-emerald-200,
             [data-booking-theme="agenda"] .text-emerald-300,
-            [data-booking-theme="agenda"] .text-emerald-400 { color: #047857 !important; }
+            [data-booking-theme="agenda"] .text-emerald-400 { color: #178F5F !important; }
             [data-booking-theme="agenda"] [class*="border-emerald-"] { border-color: #a7f3d0 !important; }
             [data-booking-theme="agenda"] [class*="bg-emerald-"] { background-color: #ecfdf5 !important; }
             /* Keep primary booking actions readable in iOS Safari despite broad theme overrides. */
@@ -2021,20 +2135,20 @@ export function BookingDrawerCanonical({
             [data-booking-theme="agenda"] button[class~="bg-emerald-600"],
             [data-booking-theme="agenda"] button.bg-emerald-600 *,
             [data-booking-theme="agenda"] button[class~="bg-emerald-600"] * {
-              background-color: #047857 !important;
+              background-color: #178F5F !important;
               color: #ffffff !important;
               -webkit-text-fill-color: #ffffff !important;
-              border-color: #047857 !important;
+              border-color: #178F5F !important;
               opacity: 1 !important;
             }
             [data-booking-theme="agenda"] button.bg-emerald-600:hover,
             [data-booking-theme="agenda"] button[class~="bg-emerald-600"]:hover {
-              background-color: #065f46 !important;
-              border-color: #065f46 !important;
+              background-color: #126B48 !important;
+              border-color: #126B48 !important;
             }
             /* Keep the recommended "Escolher" action readable on the light Pro booking theme. */
-            [data-booking-theme="agenda"] button[class~="bg-emerald-600"] { background-color: #047857 !important; color: #fff !important; border-color: #047857 !important; }
-            [data-booking-theme="agenda"] button[class~="bg-emerald-600"]:hover { background-color: #065f46 !important; border-color: #065f46 !important; }
+            [data-booking-theme="agenda"] button[class~="bg-emerald-600"] { background-color: #178F5F !important; color: #fff !important; border-color: #178F5F !important; }
+            [data-booking-theme="agenda"] button[class~="bg-emerald-600"]:hover { background-color: #126B48 !important; border-color: #126B48 !important; }
             /* Primary "Escolher" CTA on the Pro booking page must keep white text in light mode. */
             [data-booking-theme="agenda"]:not([data-booking-color-scheme="dark"]) button[class~="bg-emerald-400"],
             [data-booking-theme="agenda"]:not([data-booking-color-scheme="dark"]) button[class~="bg-emerald-300"],
@@ -2044,54 +2158,51 @@ export function BookingDrawerCanonical({
               -webkit-text-fill-color: #ffffff !important;
             }
             [data-booking-theme="agenda"] [class~="bg-emerald-300"],
-            [data-booking-theme="agenda"] [class~="bg-emerald-400"] { background-color: #10b981 !important; color: #052e24 !important; }
+            [data-booking-theme="agenda"] [class~="bg-emerald-400"] { background-color: #36E6A0 !important; color: #052e24 !important; }
             [data-booking-theme="agenda"] [class~="text-zinc-950"] { color: #052e24 !important; }
             [data-booking-theme="agenda"] [class*="shadow-"] { box-shadow: 0 6px 18px rgba(16,185,129,.14) !important; }
-            [data-booking-theme="agenda"] [class*="focus-visible:ring-emerald-"] { --tw-ring-color: #34d399 !important; }
+            [data-booking-theme="agenda"] [class*="focus-visible:ring-emerald-"] { --tw-ring-color: #36E6A0 !important; }
             [data-booking-theme="agenda"] .text-amber-100,
             [data-booking-theme="agenda"] .text-amber-200,
             [data-booking-theme="agenda"] .text-amber-300 { color: #a16207 !important; }
             [data-booking-theme="agenda"] [class*="border-amber-"] { border-color: #fcd9a5 !important; }
             [data-booking-theme="agenda"] [class*="bg-amber-"] { background-color: #fffbeb !important; }
-            [data-booking-theme="agenda"] .text-violet-300,
-            [data-booking-theme="agenda"] .text-violet-400 { color: #7c3aed !important; }
+            [data-booking-theme="agenda"] .text-zinc-200,
+            [data-booking-theme="agenda"] .text-zinc-300 { color: #7c3aed !important; }
             [data-booking-theme="agenda"] [class*="border-violet-"] { border-color: #ddd6fe !important; }
             [data-booking-theme="agenda"] [class*="bg-violet-"] { background-color: #f5f3ff !important; }
           `}</style>
           )}
           {appearance === 'agenda' && colorScheme === 'dark' ? (
             <style>{`
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] { background: #101013 !important; color: #f4f4f5 !important; border-color: #29292e !important; box-shadow: 0 -18px 60px rgba(0,0,0,.42) !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="bg-white"], [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="bg-[#fff"], [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="bg-[#f"] { background-color: #18181b !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="bg-[#101010]"] { background-color: #101013 !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="border-[#"], [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="border-white"] { border-color: #303036 !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-900, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-800, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-700, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-600, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-500, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-400, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="text-[#171"], [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="text-[#292"] { color: #a1a1aa !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-950 { color: #18181b !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-emerald-300, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-emerald-100 { color: #6ee7b7 !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-100, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-200, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-300, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="text-[#171717"] { color: #f4f4f5 !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [data-slot="input"], [data-booking-theme="agenda"][data-booking-color-scheme="dark"] select { background: #18181b !important; color: #f4f4f5 !important; border-color: #3f3f46 !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [data-slot="button"][data-variant="default"] { background: #e4e4e7 !important; color: #18181b !important; border-color: #e4e4e7 !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [data-slot="button"][data-variant="outline"] { background: #18181b !important; color: #f4f4f5 !important; border-color: #3f3f46 !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [data-slot="button"][data-variant="ghost"] { color: #d4d4d8 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] { background: #101010 !important; color: #F5F5F5 !important; border-color: #29292e !important; box-shadow: 0 -18px 60px rgba(0,0,0,.42) !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="bg-white"], [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="bg-[#fff"], [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="bg-[#f"] { background-color: #191919 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="bg-[#101010]"] { background-color: #101010 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="border-[#"], [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="border-white"] { border-color: #292929 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-900, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-800, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-700, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-600, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-500, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-400, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="text-[#171"], [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="text-[#292"] { color: #A3A3A3 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-950 { color: #191919 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-emerald-300, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-emerald-100 { color: #9AF2C7 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-100, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-200, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-300, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="text-[#191919"] { color: #F5F5F5 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [data-slot="input"], [data-booking-theme="agenda"][data-booking-color-scheme="dark"] select { background: #191919 !important; color: #F5F5F5 !important; border-color: #3F3F3F !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [data-slot="button"][data-variant="default"] { background: #DEDEDE !important; color: #191919 !important; border-color: #DEDEDE !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [data-slot="button"][data-variant="outline"] { background: #191919 !important; color: #F5F5F5 !important; border-color: #3F3F3F !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [data-slot="button"][data-variant="ghost"] { color: #C7C7C7 !important; }
             /* Strong, consistent contrast for selectable cards and actions in dark mode. */
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[aria-pressed="false"] { background-color: #27272a !important; border-color: #52525b !important; color: #f4f4f5 !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[aria-pressed="false"]:hover { background-color: #3f3f46 !important; border-color: #71717a !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[aria-pressed="true"] { background-color: #064e3b !important; border-color: #34d399 !important; color: #ecfdf5 !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[aria-pressed="true"] svg { color: #6ee7b7 !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[class~="bg-emerald-600"] { background-color: #34d399 !important; color: #052e24 !important; border-color: #34d399 !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[class~="bg-emerald-600"]:hover { background-color: #6ee7b7 !important; border-color: #6ee7b7 !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .recommended-slot-banner { background-color: #12372f !important; border-color: #34d399 !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .recommended-slot-label { color: #6ee7b7 !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .recommended-slot-banner p:not(.recommended-slot-label) { color: #f4f4f5 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[aria-pressed="false"] { background-color: #292929 !important; border-color: #5C5C5C !important; color: #F5F5F5 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[aria-pressed="false"]:hover { background-color: #3F3F3F !important; border-color: #757575 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[aria-pressed="true"] { background-color: #064e3b !important; border-color: #36E6A0 !important; color: #ecfdf5 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[aria-pressed="true"] svg { color: #9AF2C7 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[class~="bg-emerald-600"] { background-color: #36E6A0 !important; color: #052e24 !important; border-color: #36E6A0 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[class~="bg-emerald-600"]:hover { background-color: #9AF2C7 !important; border-color: #9AF2C7 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .recommended-slot-banner { background-color: #12372f !important; border-color: #36E6A0 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .recommended-slot-label { color: #9AF2C7 !important; }
+            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .recommended-slot-banner p:not(.recommended-slot-label) { color: #F5F5F5 !important; }
             [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[aria-pressed="true"] .text-zinc-950 { color: #ecfdf5 !important; }
           `}</style>
           ) : null}
           <header className="shrink-0 border-b border-white/10 px-4 pb-4 pt-5 sm:px-6">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-300">
-                  {t('bookingDrawer.bookingTitle')}
-                </p>
                 <h2 className="mt-1 truncate text-lg font-semibold">
                   {step === 5
                     ? paymentInstructions
@@ -2105,10 +2216,10 @@ export function BookingDrawerCanonical({
                             ? 'Special-hour request sent'
                             : 'Pedido de horário especial enviado'
                           : bookingConfirmed
-                          ? t('bookingDrawer.bookingConfirmed')
-                          : locale === 'en'
-                            ? 'Request received — awaiting confirmation'
-                            : 'Pedido recebido — aguarda confirmação'
+                            ? t('bookingDrawer.bookingConfirmed')
+                            : locale === 'en'
+                              ? 'Request received — awaiting confirmation'
+                              : 'Pedido recebido — aguarda confirmação'
                     : shop.name}
                 </h2>
                 <p className="mt-1 text-xs text-zinc-400">
@@ -2145,19 +2256,19 @@ export function BookingDrawerCanonical({
                                     ? 'The barber has up to 2 hours to accept or decline. This request is not a confirmed appointment.'
                                     : 'O barbeiro tem até 2 horas para aceitar ou recusar. Este pedido ainda não é uma marcação confirmada.'
                                   : bookingConfirmed
-                                  ? locale === 'en'
-                                    ? 'The barbershop has confirmed your appointment.'
-                                    : 'A barbearia confirmou a tua marcação.'
-                                  : locale === 'en'
-                                    ? 'Your request was received. The appointment is not confirmed yet.'
-                                    : 'Recebemos o teu pedido. A marcação ainda não está confirmada.'}
+                                    ? locale === 'en'
+                                      ? 'The barbershop has confirmed your appointment.'
+                                      : 'A barbearia confirmou a tua marcação.'
+                                    : locale === 'en'
+                                      ? 'Your request was received. The appointment is not confirmed yet.'
+                                      : 'Recebemos o teu pedido. A marcação ainda não está confirmada.'}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label={t('bookingDrawer.closeBooking')}
-                className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                className="flex size-11 shrink-0 items-center justify-center rounded-md border border-white/10 bg-white/[0.03] hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
               >
                 <X className="size-5" aria-hidden="true" />
               </button>
@@ -2187,7 +2298,7 @@ export function BookingDrawerCanonical({
                 className="flex min-h-56 flex-col items-center justify-center gap-4 text-center"
                 role="alert"
               >
-                <div className="flex size-14 items-center justify-center rounded-full border border-red-500/20 bg-red-500/10 text-red-400">
+                <div className="mt-0.5 shrink-0 text-red-400">
                   <XCircle className="size-7" aria-hidden="true" />
                 </div>
                 <p className="max-w-sm text-sm text-zinc-400">{error}</p>
@@ -2209,7 +2320,7 @@ export function BookingDrawerCanonical({
               <section className="space-y-6" aria-labelledby="booking-step-one">
                 {loadingBookingData ? (
                   <div
-                    className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.025] px-3 py-3 text-xs text-zinc-400"
+                    className="silentra-tile flex items-center gap-2 text-xs text-zinc-400"
                     role="status"
                     aria-live="polite"
                   >
@@ -2223,7 +2334,7 @@ export function BookingDrawerCanonical({
                   </div>
                 ) : null}
                 {locations.length > 0 && (
-                  <div className="rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.035] p-4">
+                  <div className="silentra-panel">
                     <div className="mb-2 flex items-center gap-2">
                       <MapPin
                         className="size-4 text-emerald-300"
@@ -2257,7 +2368,7 @@ export function BookingDrawerCanonical({
                       }}
                       disabled={loadingBookingData || locations.length === 1}
                       required={locations.length > 1}
-                      className="min-h-11 w-full rounded-xl border border-white/10 bg-[#101010] px-3 text-sm text-zinc-100 outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:opacity-70"
+                      className="min-h-11 w-full rounded-md border border-white/10 bg-[#101010] px-3 text-sm text-zinc-100 outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:opacity-70"
                     >
                       {locations.length > 1 && (
                         <option value="">
@@ -2285,20 +2396,19 @@ export function BookingDrawerCanonical({
                   </div>
                 )}
                 {locations.length > 1 && !selectedLocationId ? (
-                  <p className="rounded-xl border border-white/10 bg-white/[0.02] p-4 text-sm text-zinc-400">
+                  <p className="rounded-md border border-white/10 bg-white/[0.02] p-4 text-sm text-zinc-400">
                     {locale === 'pt'
                       ? 'Depois de escolheres a localização, poderás selecionar o serviço, o profissional e o horário.'
                       : 'After choosing a location, you can select the service, professional and time.'}
                   </p>
                 ) : (
                   <>
-                    <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+                    <div className="silentra-panel">
                       <div className="mb-3 flex items-center gap-2">
                         <Scissors
                           className="size-4 text-zinc-400"
                           aria-hidden="true"
                         />
-                        <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-300">{locale === 'pt' ? 'Passo 1 de 4' : 'Step 1 of 4'}</p>
                         <h3
                           id="booking-step-one"
                           className="text-sm font-semibold"
@@ -2364,15 +2474,36 @@ export function BookingDrawerCanonical({
                           : 'Choose the main service first. You can add more services to the same booking in the next step.'}
                       </p>
                       {selectedBundle ? (
-                        <div className="mt-3 rounded-xl border border-emerald-400/25 bg-emerald-400/[0.07] p-3">
-                          <div className="flex items-center justify-between gap-3"><p className="text-sm font-semibold text-emerald-200">{selectedBundle.name}</p><span className="text-xs font-medium text-emerald-300">{locale === 'pt' ? 'Bundle aplicado' : 'Bundle applied'}</span></div>
-                          <p className="mt-1 text-xs text-zinc-400">{locale === 'pt' ? 'Preço normal' : 'Regular price'}: <span className="line-through">{formattedRegularServicePrice}</span> · <span className="font-semibold text-emerald-200">{locale === 'pt' ? 'Poupa' : 'Save'} {formattedBundleSavings}</span></p>
+                        <div className="mt-3 rounded-md border border-emerald-400/25 bg-emerald-400/[0.07] p-3">
+                          <div className="flex items-center justify-between gap-3">
+                            <p className="text-sm font-semibold text-emerald-200">
+                              {selectedBundle.name}
+                            </p>
+                            <span className="text-xs font-medium text-emerald-300">
+                              {locale === 'pt'
+                                ? 'Bundle aplicado'
+                                : 'Bundle applied'}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-xs text-zinc-400">
+                            {locale === 'pt' ? 'Preço normal' : 'Regular price'}
+                            :{' '}
+                            <span className="line-through">
+                              {formattedRegularServicePrice}
+                            </span>{' '}
+                            ·{' '}
+                            <span className="font-semibold text-emerald-200">
+                              {locale === 'pt' ? 'Poupa' : 'Save'}{' '}
+                              {formattedBundleSavings}
+                            </span>
+                          </p>
                         </div>
                       ) : null}
                     </div>
 
-
-                    <div className={`sticky bottom-0 z-10 -mx-4 mt-5 border-t px-4 py-4  sm:-mx-5 sm:px-5 ${stickyActionBarClass}`}>
+                    <div
+                      className={`sticky bottom-0 z-10 -mx-4 mt-5 border-t px-4 py-4  sm:-mx-5 sm:px-5 ${stickyActionBarClass}`}
+                    >
                       <Button
                         type="button"
                         disabled={!canContinueOne || loadingBookingData}
@@ -2382,7 +2513,7 @@ export function BookingDrawerCanonical({
                             : `Continue with ${serviceQuantityTotal} service unit(s), total €${serviceTotalPrice.toFixed(2)}`
                         }
                         onClick={continueOne}
-                        className="min-h-12 w-full rounded-xl text-sm font-semibold"
+                        className="min-h-12 w-full rounded-md text-sm font-semibold"
                       >
                         {locale === 'pt'
                           ? `Continuar · ${serviceQuantityTotal} unidade${serviceQuantityTotal === 1 ? '' : 's'} · ${serviceTotalPrice.toFixed(2)} €`
@@ -2399,24 +2530,43 @@ export function BookingDrawerCanonical({
             ) : step === 2 ? (
               <section className="space-y-5" aria-labelledby="booking-step-two">
                 <div className="space-y-2">
-                  <Button type="button" variant="ghost" size="sm" onClick={() => setStep(1)} className="-ml-2 min-h-9 px-2">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setStep(1)}
+                    className="-ml-2 min-h-9 px-2"
+                  >
                     <ArrowLeft className="mr-1 size-4" aria-hidden="true" />
                     {locale === 'pt' ? 'Voltar' : 'Back'}
                   </Button>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-300">
-                    {locale === 'pt' ? 'Passo 2 de 4' : 'Step 2 of 4'}
-                  </p>
                   <h3 id="booking-step-two" className="text-lg font-semibold">
-                    {locale === 'pt' ? 'Quantidade / adicionar outro serviço' : 'Quantity / add another service'}
+                    {locale === 'pt'
+                      ? 'Quantidade / adicionar outro serviço'
+                      : 'Quantity / add another service'}
                   </h3>
                   <p className="text-sm text-zinc-400">
-                    {locale === 'pt' ? 'Adiciona os serviços que pretendes incluir nesta mesma marcação.' : 'Add the services you want included in this same booking.'}
+                    {locale === 'pt'
+                      ? 'Adiciona os serviços que pretendes incluir nesta mesma marcação.'
+                      : 'Add the services you want included in this same booking.'}
                   </p>
                 </div>
-                <div className={`rounded-2xl border p-4 ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white' : 'border-white/10 bg-white/[0.025]'}`}>
+                <div
+                  className={`rounded-2xl border p-4 ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white' : 'border-white/10 bg-white/[0.025]'}`}
+                >
                   <div className="mb-3 flex items-center justify-between gap-3">
-                    <span className={`text-sm font-semibold ${appearance === 'agenda' ? 'text-[#292929]' : 'text-zinc-100'}`}>{locale === 'pt' ? 'Serviços selecionados' : 'Selected services'}</span>
-                    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${appearance === 'agenda' ? 'bg-emerald-50 text-emerald-800' : 'bg-emerald-400/10 text-emerald-200'}`}>{serviceQuantityTotal}/10</span>
+                    <span
+                      className={`text-sm font-semibold ${appearance === 'agenda' ? 'text-[#292929]' : 'text-zinc-100'}`}
+                    >
+                      {locale === 'pt'
+                        ? 'Serviços selecionados'
+                        : 'Selected services'}
+                    </span>
+                    <span
+                      className={`rounded-full px-2.5 py-1 text-xs font-semibold ${appearance === 'agenda' ? 'bg-emerald-50 text-emerald-800' : 'bg-emerald-400/10 text-emerald-200'}`}
+                    >
+                      {serviceQuantityTotal}/10
+                    </span>
                   </div>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {services.map((item) => {
@@ -2425,58 +2575,150 @@ export function BookingDrawerCanonical({
                       return (
                         <div
                           key={item.id}
-                          className={`flex min-h-[76px] items-center justify-between gap-3 rounded-xl border p-3 transition ${appearance === 'agenda' ? (selected ? 'border-emerald-500/35 bg-emerald-50' : 'border-[#e8e7e2] bg-white') : (selected ? 'border-emerald-300/50 bg-emerald-300/[0.09]' : 'border-white/10 bg-white/[0.025]')}`}
+                          className={`flex min-h-[76px] items-center justify-between gap-3 rounded-xl border p-3 transition ${appearance === 'agenda' ? (selected ? 'border-emerald-500/35 bg-emerald-50' : 'border-[#e8e7e2] bg-white') : selected ? 'border-emerald-300/50 bg-emerald-300/[0.09]' : 'border-white/10 bg-white/[0.025]'}`}
                         >
                           <div className="min-w-0">
-                            <p className={`truncate text-sm font-semibold ${appearance === 'agenda' ? 'text-[#292929]' : 'text-zinc-100'}`}>{item.name}</p>
-                            <p className={`mt-1 text-xs ${appearance === 'agenda' ? 'text-[#73736c]' : 'text-zinc-400'}`}>{item.durationMinutes} min · {new Intl.NumberFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', { style: 'currency', currency: 'EUR' }).format(Number(item.price))}</p>
+                            <p
+                              className={`truncate text-sm font-semibold ${appearance === 'agenda' ? 'text-[#292929]' : 'text-zinc-100'}`}
+                            >
+                              {item.name}
+                            </p>
+                            <p
+                              className={`mt-1 text-xs ${appearance === 'agenda' ? 'text-[#73736c]' : 'text-zinc-400'}`}
+                            >
+                              {item.durationMinutes} min ·{' '}
+                              {new Intl.NumberFormat(
+                                locale === 'pt' ? 'pt-PT' : 'en-GB',
+                                { style: 'currency', currency: 'EUR' },
+                              ).format(Number(item.price))}
+                            </p>
                           </div>
                           <div className="flex shrink-0 items-center gap-2">
                             <button
                               type="button"
-                              aria-label={locale === 'pt' ? `Remover uma unidade de ${item.name}` : `Remove one ${item.name}`}
-                              disabled={quantity === 0 || (serviceQuantityTotal === 1 && quantity === 1)}
-                              onClick={() => updateServiceQuantity(item.id, quantity - 1)}
+                              aria-label={
+                                locale === 'pt'
+                                  ? `Remover uma unidade de ${item.name}`
+                                  : `Remove one ${item.name}`
+                              }
+                              disabled={
+                                quantity === 0 ||
+                                (serviceQuantityTotal === 1 && quantity === 1)
+                              }
+                              onClick={() =>
+                                updateServiceQuantity(item.id, quantity - 1)
+                              }
                               className={`flex size-9 items-center justify-center rounded-lg border text-base font-semibold transition disabled:cursor-not-allowed disabled:opacity-30 ${appearance === 'agenda' ? 'border-[#d7d7d1] bg-white text-[#292929] hover:bg-[#f4f4f0]' : 'border-white/15 bg-black/10 text-current hover:bg-black/20'}`}
-                            >−</button>
-                            <span className={`min-w-5 text-center text-sm font-semibold tabular-nums ${appearance === 'agenda' ? 'text-[#292929]' : 'text-zinc-100'}`}>{quantity}</span>
+                            >
+                              −
+                            </button>
+                            <span
+                              className={`min-w-5 text-center text-sm font-semibold tabular-nums ${appearance === 'agenda' ? 'text-[#292929]' : 'text-zinc-100'}`}
+                            >
+                              {quantity}
+                            </span>
                             <button
                               type="button"
-                              aria-label={locale === 'pt' ? `Adicionar uma unidade de ${item.name}` : `Add one ${item.name}`}
-                              disabled={quantity >= 5 || serviceQuantityTotal >= 10 || serviceTotalDuration + Math.max(1, Number(item.durationMinutes ?? 30)) > 1440}
-                              onClick={() => updateServiceQuantity(item.id, quantity + 1)}
+                              aria-label={
+                                locale === 'pt'
+                                  ? `Adicionar uma unidade de ${item.name}`
+                                  : `Add one ${item.name}`
+                              }
+                              disabled={
+                                quantity >= 5 ||
+                                serviceQuantityTotal >= 10 ||
+                                serviceTotalDuration +
+                                  Math.max(
+                                    1,
+                                    Number(item.durationMinutes ?? 30),
+                                  ) >
+                                  1440
+                              }
+                              onClick={() =>
+                                updateServiceQuantity(item.id, quantity + 1)
+                              }
                               className={`flex size-9 items-center justify-center rounded-lg border text-base font-semibold transition disabled:cursor-not-allowed disabled:opacity-30 ${appearance === 'agenda' ? 'border-emerald-700/25 bg-emerald-700/10 text-emerald-800 hover:bg-emerald-700/15' : 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200 hover:bg-emerald-400/20'}`}
-                            >+</button>
+                            >
+                              +
+                            </button>
                           </div>
                         </div>
                       );
                     })}
                   </div>
                 </div>
-                <div className={`flex items-center justify-between gap-3 rounded-2xl border p-4 ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white' : 'border-white/10 bg-white/[0.025]'}`}>
+                <div
+                  className={`flex items-center justify-between gap-3 rounded-2xl border p-4 ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white' : 'border-white/10 bg-white/[0.025]'}`}
+                >
                   <div className="min-w-0">
-                    <p className={`text-xs ${appearance === 'agenda' ? 'text-[#73736c]' : 'text-zinc-400'}`}>{locale === 'pt' ? 'Total da marcação' : 'Booking total'}</p>
-                    <p className={`mt-1 text-sm font-semibold ${appearance === 'agenda' ? 'text-[#292929]' : 'text-zinc-100'}`}>{selectedServices.map((item) => `${serviceQuantities[item.id] ?? 1}× ${item.name}`).join(' + ')}</p>
+                    <p
+                      className={`text-xs ${appearance === 'agenda' ? 'text-[#73736c]' : 'text-zinc-400'}`}
+                    >
+                      {locale === 'pt' ? 'Total da marcação' : 'Booking total'}
+                    </p>
+                    <p
+                      className={`mt-1 text-sm font-semibold ${appearance === 'agenda' ? 'text-[#292929]' : 'text-zinc-100'}`}
+                    >
+                      {selectedServices
+                        .map(
+                          (item) =>
+                            `${serviceQuantities[item.id] ?? 1}× ${item.name}`,
+                        )
+                        .join(' + ')}
+                    </p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className={`text-sm font-semibold tabular-nums ${appearance === 'agenda' ? 'text-emerald-800' : 'text-emerald-200'}`}>{formattedServicePrice}</p>
-                    <p className={`text-xs ${appearance === 'agenda' ? 'text-[#73736c]' : 'text-zinc-400'}`}>{serviceTotalDuration} min</p>
+                    <p
+                      className={`text-sm font-semibold tabular-nums ${appearance === 'agenda' ? 'text-emerald-800' : 'text-emerald-200'}`}
+                    >
+                      {formattedServicePrice}
+                    </p>
+                    <p
+                      className={`text-xs ${appearance === 'agenda' ? 'text-[#73736c]' : 'text-zinc-400'}`}
+                    >
+                      {serviceTotalDuration} min
+                    </p>
                   </div>
                 </div>
                 {selectedBundle ? (
-                  <div className="rounded-2xl border border-emerald-400/25 bg-emerald-400/[0.06] p-4">
+                  <div className="silentra-panel">
                     <div className="flex items-center justify-between gap-3">
-                      <p className="text-sm font-semibold text-emerald-200">{selectedBundle.name}</p>
-                      <span className="text-xs font-semibold text-emerald-300">×{selectedBundle.bundleCount}</span>
+                      <p className="text-sm font-semibold text-emerald-200">
+                        {selectedBundle.name}
+                      </p>
+                      <span className="text-xs font-semibold text-emerald-300">
+                        ×{selectedBundle.bundleCount}
+                      </span>
                     </div>
                     <p className="mt-1 text-xs text-zinc-400">
-                      {locale === 'pt' ? 'Aplicado automaticamente (máx. 3 vezes)' : 'Applied automatically (up to 3 times)'} · {locale === 'pt' ? 'Unidades restantes ao preço normal' : 'Remaining units at regular price'} · {locale === 'pt' ? 'Poupas' : 'You save'} {formattedBundleSavings}
+                      {locale === 'pt'
+                        ? 'Aplicado automaticamente (máx. 3 vezes)'
+                        : 'Applied automatically (up to 3 times)'}{' '}
+                      ·{' '}
+                      {locale === 'pt'
+                        ? 'Unidades restantes ao preço normal'
+                        : 'Remaining units at regular price'}{' '}
+                      · {locale === 'pt' ? 'Poupas' : 'You save'}{' '}
+                      {formattedBundleSavings}
                     </p>
                   </div>
                 ) : null}
-                <div className={`sticky bottom-0 z-10 -mx-4 mt-5 border-t px-4 py-4  sm:-mx-5 sm:px-5 ${stickyActionBarClass}`}>
-                  <Button type="button" disabled={selectedServices.length === 0 || serviceTotalDuration > 1440 || loadingBookingData} onClick={continueProfessional} className="min-h-12 w-full rounded-xl text-sm font-semibold">
-                    {locale === 'pt' ? 'Continuar para data e hora' : 'Continue to date & time'}
+                <div
+                  className={`sticky bottom-0 z-10 -mx-4 mt-5 border-t px-4 py-4  sm:-mx-5 sm:px-5 ${stickyActionBarClass}`}
+                >
+                  <Button
+                    type="button"
+                    disabled={
+                      selectedServices.length === 0 ||
+                      serviceTotalDuration > 1440 ||
+                      loadingBookingData
+                    }
+                    onClick={continueProfessional}
+                    className="min-h-12 w-full rounded-md text-sm font-semibold"
+                  >
+                    {locale === 'pt'
+                      ? 'Continuar para data e hora'
+                      : 'Continue to date & time'}
                     <ArrowRight className="ml-2 size-4" aria-hidden="true" />
                   </Button>
                 </div>
@@ -2488,9 +2730,6 @@ export function BookingDrawerCanonical({
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-300">
-                      {locale === 'pt' ? 'Passo 3 de 4' : 'Step 3 of 4'}
-                    </p>
                     <h3
                       id="booking-step-three"
                       className="mt-1 text-lg font-semibold"
@@ -2500,8 +2739,13 @@ export function BookingDrawerCanonical({
                         : 'Choose date & time'}
                     </h3>
                     <p className="mt-1 text-sm text-zinc-400">
-                      {selectedServices.map((item) => `${serviceQuantities[item.id] ?? 1}× ${item.name}`).join(' + ')} ·{' '}
-                      {professional?.name}
+                      {selectedServices
+                        .map(
+                          (item) =>
+                            `${serviceQuantities[item.id] ?? 1}× ${item.name}`,
+                        )
+                        .join(' + ')}{' '}
+                      · {professional?.name}
                     </p>
                   </div>
                   <Button
@@ -2515,43 +2759,105 @@ export function BookingDrawerCanonical({
                     {locale === 'pt' ? 'Voltar' : 'Back'}
                   </Button>
                 </div>
-                <div className={`rounded-2xl border p-4 ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white' : 'border-white/10 bg-white/[0.025]'}`}>
+                <div
+                  className={`rounded-2xl border p-4 ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white' : 'border-white/10 bg-white/[0.025]'}`}
+                >
                   <div className="mb-3 flex items-center gap-2">
-                    <UserRound className="size-4 text-emerald-500" aria-hidden="true" />
-                    <h3 className={`text-sm font-semibold ${appearance === 'agenda' ? 'text-[#292929]' : 'text-zinc-100'}`}>{locale === 'pt' ? 'Escolhe o profissional' : 'Choose your professional'}</h3>
+                    <UserRound
+                      className="size-4 text-emerald-500"
+                      aria-hidden="true"
+                    />
+                    <h3
+                      className={`text-sm font-semibold ${appearance === 'agenda' ? 'text-[#292929]' : 'text-zinc-100'}`}
+                    >
+                      {locale === 'pt'
+                        ? 'Escolhe o profissional'
+                        : 'Choose your professional'}
+                    </h3>
                   </div>
                   <div className="grid gap-2 sm:grid-cols-2">
-                    {professionals.filter((item) => item.acceptsMultipleServices !== false || selectedServiceIds.length === 1).map((item) => (
-                      <button key={item.id} type="button" aria-pressed={professional?.id === item.id}
-                        onClick={() => { setProfessional(item); setSelectedSlot(null); setSlots([]); setDayAvailability({}); setVerifiedDayAvailabilityKey(null); cacheRef.current.clear(); }}
-                        className={`flex min-h-16 items-center justify-between gap-3 rounded-xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${professional?.id === item.id ? (appearance === 'agenda' ? 'border-emerald-500/35 bg-emerald-50 text-[#173d30]' : 'border-emerald-300/50 bg-emerald-300/[0.09]') : (appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#292929] hover:border-[#c5c5bb]' : 'border-white/10 bg-white/[0.025] hover:border-white/20')}`}
-                      >
-                        <span className="flex min-w-0 items-center gap-3">
-                          <span
-                            className={`relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-[#f5f5f2] text-[#73736c]' : 'border-white/10 bg-white/[0.06] text-zinc-400'}`}
-                            aria-hidden="true"
-                            style={item.avatar_url ? { backgroundImage: `url("${item.avatar_url}")`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}
-                          >
-                            {!item.avatar_url ? <UserRound className="size-5" /> : null}
+                    {professionals
+                      .filter(
+                        (item) =>
+                          item.acceptsMultipleServices !== false ||
+                          selectedServiceIds.length === 1,
+                      )
+                      .map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          aria-pressed={professional?.id === item.id}
+                          onClick={() => {
+                            setProfessional(item);
+                            setSelectedSlot(null);
+                            setSlots([]);
+                            setDayAvailability({});
+                            setVerifiedDayAvailabilityKey(null);
+                            cacheRef.current.clear();
+                          }}
+                          className={`flex min-h-16 items-center justify-between gap-3 rounded-xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${professional?.id === item.id ? (appearance === 'agenda' ? 'border-emerald-500/35 bg-emerald-50 text-[#173d30]' : 'border-emerald-300/50 bg-emerald-300/[0.09]') : appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#292929] hover:border-[#c5c5bb]' : 'border-white/10 bg-white/[0.025] hover:border-white/20'}`}
+                        >
+                          <span className="flex min-w-0 items-center gap-3">
+                            <span
+                              className={`relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-[#f5f5f2] text-[#73736c]' : 'border-white/10 bg-white/[0.06] text-zinc-400'}`}
+                              aria-hidden="true"
+                              style={
+                                item.avatar_url
+                                  ? {
+                                      backgroundImage: `url("${item.avatar_url}")`,
+                                      backgroundSize: 'cover',
+                                      backgroundPosition: 'center',
+                                    }
+                                  : undefined
+                              }
+                            >
+                              {!item.avatar_url ? (
+                                <UserRound className="size-5" />
+                              ) : null}
+                            </span>
+                            <span className="min-w-0">
+                              <span
+                                className={`block truncate text-sm font-semibold ${appearance === 'agenda' ? 'text-[#292929]' : 'text-zinc-100'}`}
+                              >
+                                {item.name}
+                              </span>
+                              <span
+                                className={`mt-0.5 block text-xs ${appearance === 'agenda' ? 'text-[#73736c]' : 'text-zinc-400'}`}
+                              >
+                                {item.role ||
+                                  t('bookingDrawer.professionalDefault')}
+                              </span>
+                            </span>
                           </span>
-                          <span className="min-w-0">
-                            <span className={`block truncate text-sm font-semibold ${appearance === 'agenda' ? 'text-[#292929]' : 'text-zinc-100'}`}>{item.name}</span>
-                            <span className={`mt-0.5 block text-xs ${appearance === 'agenda' ? 'text-[#73736c]' : 'text-zinc-400'}`}>{item.role || t('bookingDrawer.professionalDefault')}</span>
-                          </span>
-                        </span>
-                        {professional?.id === item.id ? <CheckCircle2 className="size-5 shrink-0 text-emerald-500" aria-hidden="true" /> : null}
-                      </button>
-                    ))}
+                          {professional?.id === item.id ? (
+                            <CheckCircle2
+                              className="size-5 shrink-0 text-emerald-500"
+                              aria-hidden="true"
+                            />
+                          ) : null}
+                        </button>
+                      ))}
                   </div>
-                  {professionals.length > 0 && !professionals.some((item) => item.acceptsMultipleServices !== false || selectedServiceIds.length === 1) ? (
-                    <p className="text-xs text-amber-300">{locale === 'pt' ? 'Nenhum profissional disponível realiza todos os serviços selecionados.' : 'No available professional can perform all selected services.'}</p>
+                  {professionals.length > 0 &&
+                  !professionals.some(
+                    (item) =>
+                      item.acceptsMultipleServices !== false ||
+                      selectedServiceIds.length === 1,
+                  ) ? (
+                    <p className="text-xs text-amber-300">
+                      {locale === 'pt'
+                        ? 'Nenhum profissional disponível realiza todos os serviços selecionados.'
+                        : 'No available professional can perform all selected services.'}
+                    </p>
                   ) : null}
                   {!loadingBookingData && professionals.length === 0 ? (
-                    <p className="text-xs text-amber-300">{t('bookingDrawer.noBarbers')}</p>
+                    <p className="text-xs text-amber-300">
+                      {t('bookingDrawer.noBarbers')}
+                    </p>
                   ) : null}
                 </div>
                 {selectedServices.length ? (
-                  <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.025] p-4">
+                  <div className="silentra-panel flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <div className="space-y-1">
                         {selectedServices.map((item) => (
@@ -2651,12 +2957,12 @@ export function BookingDrawerCanonical({
                                     : dayStatus.disabled
                                       ? 'cursor-not-allowed border-white/[0.06] bg-white/[0.02] text-zinc-600 opacity-60'
                                       : dayIndex === index
-                                        ? 'border-emerald-300 bg-emerald-300 text-zinc-950 shadow-[0_6px_20px_rgba(52,211,153,0.12)]'
+                                        ? 'border-emerald-300 bg-primary text-[#101010] '
                                         : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-white/20 hover:bg-white/[0.05]'
                                 }`}
                               >
                                 <span
-                                  className={`block text-[10px] font-semibold uppercase tracking-wide ${dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}
+                                  className={`block text-xs font-semibold ${dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}
                                 >
                                   {day.isToday
                                     ? t(
@@ -2666,11 +2972,11 @@ export function BookingDrawerCanonical({
                                       )
                                     : day.weekdayShort}
                                 </span>
-                                <span className="mt-0.5 block text-lg font-bold tabular-nums">
+                                <span className="mt-0.5 block text-lg font-semibold tabular-nums">
                                   {day.dayNumeric}
                                 </span>
                                 <span
-                                  className={`mt-1 block min-h-3 text-[10px] font-semibold leading-3 ${isUnavailable ? 'text-rose-500' : dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}
+                                  className={`mt-1 block min-h-3 text-xs font-semibold leading-3 ${isUnavailable ? 'text-rose-500' : dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}
                                 >
                                   {dayStatus.dayOff
                                     ? locale === 'pt'
@@ -2697,7 +3003,7 @@ export function BookingDrawerCanonical({
                                               ? `${dayStatus.availableSlotsCount} ${dayStatus.availableSlotsCount === 1 ? 'vaga' : 'vagas'}`
                                               : `${dayStatus.availableSlotsCount} ${dayStatus.availableSlotsCount === 1 ? 'slot' : 'slots'}`}
                                 </span>
-                                <span className="mt-0.5 block text-[10px] leading-3 text-current/65">
+                                <span className="mt-0.5 block text-xs leading-3 text-current/65">
                                   {dayStatus.dayOff
                                     ? locale === 'pt'
                                       ? 'Profissional indisponível'
@@ -2746,7 +3052,7 @@ export function BookingDrawerCanonical({
                         </button>
                       ) : null}
                       {selectedServiceIds.length === 0 ? (
-                        <p className="text-[11px] text-zinc-500" role="note">
+                        <p className="text-xs text-zinc-500" role="note">
                           {locale === 'pt'
                             ? 'Escolhe primeiro um serviço para consultar as vagas.'
                             : 'Choose a service first to check availability.'}
@@ -2754,7 +3060,7 @@ export function BookingDrawerCanonical({
                       ) : null}
                       {loadingDayAvailability ? (
                         <p
-                          className="flex items-center gap-2 text-[11px] text-zinc-500"
+                          className="flex items-center gap-2 text-xs text-zinc-500"
                           role="status"
                           aria-live="polite"
                         >
@@ -2771,7 +3077,7 @@ export function BookingDrawerCanonical({
                         (day) => getDayStatus(day).unavailable,
                       ) ? (
                         <p
-                          className="flex items-center gap-2 text-[11px] text-rose-300"
+                          className="flex items-center gap-2 text-xs text-rose-300"
                           role="note"
                         >
                           <span
@@ -2784,7 +3090,7 @@ export function BookingDrawerCanonical({
                         </p>
                       ) : null}
                       {dayAvailabilityError ? (
-                        <div className="flex flex-col gap-2 rounded-xl border border-amber-300/15 bg-amber-300/[0.04] p-3 text-[11px] text-amber-300">
+                        <div className="flex flex-col gap-2 rounded-md border border-amber-300/15 bg-amber-300/[0.04] p-3 text-xs text-amber-300">
                           <p role="status" aria-live="polite">
                             {locale === 'pt'
                               ? 'Não foi possível confirmar todas as vagas. Tenta novamente.'
@@ -2804,7 +3110,7 @@ export function BookingDrawerCanonical({
                       ) : null}
                     </div>
                   ) : (
-                    <p className="rounded-xl border border-white/10 bg-white/[0.02] p-4 text-sm text-zinc-500">
+                    <p className="rounded-md border border-white/10 bg-white/[0.02] p-4 text-sm text-zinc-500">
                       {t('bookingDrawer.noOpenDays')}
                     </p>
                   )}
@@ -2825,7 +3131,7 @@ export function BookingDrawerCanonical({
                         </p>
                         {currentDayWorkEnd ? (
                           <p
-                            className="mt-1 flex items-center gap-1 text-[11px] text-zinc-500"
+                            className="mt-1 flex items-center gap-1 text-xs text-zinc-500"
                             role="note"
                           >
                             <span>
@@ -2843,7 +3149,7 @@ export function BookingDrawerCanonical({
                         ) : null}
                       </div>
                       {selectedSlot ? (
-                        <span className="rounded-full border border-emerald-300/20 bg-emerald-300/[0.08] px-3 py-1 text-xs font-semibold text-emerald-200">
+                        <span className="text-xs font-semibold text-emerald-200">
                           {selectedSlot}
                         </span>
                       ) : null}
@@ -2870,7 +3176,7 @@ export function BookingDrawerCanonical({
                           {Array.from({ length: 8 }, (_, index) => (
                             <div
                               key={index}
-                              className="h-11 animate-pulse rounded-xl border border-white/10 bg-white/[0.035]"
+                              className="h-11 animate-pulse rounded-md border border-white/10 bg-white/[0.035]"
                             />
                           ))}
                         </div>
@@ -2878,9 +3184,9 @@ export function BookingDrawerCanonical({
                     ) : slots.length ? (
                       <div className="space-y-4">
                         {recommendedSlot ? (
-                          <div className="recommended-slot-banner flex items-center justify-between gap-3 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.045] px-3 py-2.5">
+                          <div className="recommended-slot-banner flex items-center justify-between gap-3 rounded-md border border-emerald-400/20 bg-emerald-400/[0.045] px-3 py-2.5">
                             <div className="min-w-0">
-                              <p className="recommended-slot-label text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+                              <p className="recommended-slot-label text-xs font-semibold text-zinc-500">
                                 {locale === 'pt'
                                   ? 'Primeira disponibilidade'
                                   : 'Next available'}
@@ -2895,7 +3201,7 @@ export function BookingDrawerCanonical({
                                 setSelectedSlot(recommendedSlot);
                                 setSpecialHourMode(false);
                               }}
-                              className="min-h-9 shrink-0 rounded-lg bg-emerald-600 px-3 text-xs font-semibold text-white shadow-sm shadow-emerald-900/10 transition hover:bg-emerald-700"
+                              className="min-h-9 shrink-0 rounded-lg bg-primary px-3 text-xs font-semibold text-[#101010] shadow-sm transition hover:bg-primary/85"
                             >
                               {locale === 'pt' ? 'Escolher' : 'Select'}
                             </button>
@@ -2905,9 +3211,11 @@ export function BookingDrawerCanonical({
                         !integrationKey &&
                         serviceQuantityTotal === 1 &&
                         selectedServiceIds.length === 1 ? (
-                          <div className="rounded-xl border border-emerald-400/20 bg-emerald-400/[0.035] p-3 text-left">
+                          <div className="rounded-md border border-emerald-400/20 bg-emerald-400/[0.035] p-3 text-left">
                             <p className="text-sm font-semibold text-zinc-100">
-                              {locale === 'pt' ? 'Precisas de outro horário?' : 'Need a different time?'}
+                              {locale === 'pt'
+                                ? 'Precisas de outro horário?'
+                                : 'Need a different time?'}
                             </p>
                             <p className="mt-1 text-xs leading-5 text-zinc-400">
                               {locale === 'pt'
@@ -2916,17 +3224,56 @@ export function BookingDrawerCanonical({
                             </p>
                             {specialHourMode ? (
                               <div className="mt-3 space-y-3">
-                                <label className="block text-xs font-medium text-zinc-300" htmlFor="special-hour-time">
-                                  {locale === 'pt' ? 'Hora pretendida' : 'Requested time'}
+                                <label
+                                  className="block text-xs font-medium text-zinc-300"
+                                  htmlFor="special-hour-time"
+                                >
+                                  {locale === 'pt'
+                                    ? 'Hora pretendida'
+                                    : 'Requested time'}
                                 </label>
-                                <Input id="special-hour-time" type="time" value={specialHourTime} onChange={(event) => setSpecialHourTime(event.target.value)} className="min-h-11" />
-                                <Button type="button" className="w-full" disabled={!/^([01]\d|2[0-3]):[0-5]\d$/.test(specialHourTime)} onClick={() => { setSelectedSlot(specialHourTime); setWaitlistOnly(false); setStep(4); }}>
-                                  {locale === 'pt' ? 'Pedir este horário' : 'Request this time'}
+                                <Input
+                                  id="special-hour-time"
+                                  type="time"
+                                  value={specialHourTime}
+                                  onChange={(event) =>
+                                    setSpecialHourTime(event.target.value)
+                                  }
+                                  className="min-h-11"
+                                />
+                                <Button
+                                  type="button"
+                                  className="w-full"
+                                  disabled={
+                                    !/^([01]\d|2[0-3]):[0-5]\d$/.test(
+                                      specialHourTime,
+                                    )
+                                  }
+                                  onClick={() => {
+                                    setSelectedSlot(specialHourTime);
+                                    setWaitlistOnly(false);
+                                    setStep(4);
+                                  }}
+                                >
+                                  {locale === 'pt'
+                                    ? 'Pedir este horário'
+                                    : 'Request this time'}
                                 </Button>
                               </div>
                             ) : (
-                              <Button type="button" variant="outline" className="mt-3 min-h-10 w-full border-emerald-400/20 text-emerald-200 hover:bg-emerald-400/[0.06]" onClick={() => { setSpecialHourMode(true); setWaitlistOnly(false); setSelectedSlot(null); }}>
-                                {locale === 'pt' ? 'Pedir horário especial' : 'Request special hours'}
+                              <Button
+                                type="button"
+                                variant="outline"
+                                className="mt-3 min-h-10 w-full border-white/10 text-zinc-100 hover:bg-[#202020]"
+                                onClick={() => {
+                                  setSpecialHourMode(true);
+                                  setWaitlistOnly(false);
+                                  setSelectedSlot(null);
+                                }}
+                              >
+                                {locale === 'pt'
+                                  ? 'Pedir horário especial'
+                                  : 'Request special hours'}
                               </Button>
                             )}
                           </div>
@@ -2941,7 +3288,7 @@ export function BookingDrawerCanonical({
                               <h4 className="text-xs font-semibold text-zinc-300">
                                 {period.label}
                               </h4>
-                              <span className="text-[10px] text-zinc-500">
+                              <span className="text-xs text-zinc-500">
                                 {period.slots.length}{' '}
                                 {locale === 'pt'
                                   ? period.slots.length === 1
@@ -2962,7 +3309,7 @@ export function BookingDrawerCanonical({
                                     setSelectedSlot(slot);
                                     setSpecialHourMode(false);
                                   }}
-                                  className={`min-h-11 rounded-xl border px-2 text-sm font-semibold tabular-nums transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selectedSlot === slot ? 'border-emerald-300 bg-emerald-300 text-zinc-950 shadow-[0_6px_20px_rgba(52,211,153,0.12)]' : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-emerald-300/35 hover:bg-emerald-300/[0.05]'}`}
+                                  className={`min-h-11 rounded-xl border px-2 text-sm font-semibold tabular-nums transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selectedSlot === slot ? 'border-emerald-300 bg-primary text-[#101010] ' : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-emerald-300/35 hover:bg-primary/850/[0.05]'}`}
                                 >
                                   {slot}
                                 </button>
@@ -2972,7 +3319,7 @@ export function BookingDrawerCanonical({
                         ))}
                       </div>
                     ) : (
-                      <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 text-center">
+                      <div className="silentra-panel text-center">
                         <Clock3
                           className="mx-auto size-5 text-zinc-500"
                           aria-hidden="true"
@@ -2997,9 +3344,11 @@ export function BookingDrawerCanonical({
                         !integrationKey &&
                         serviceQuantityTotal === 1 &&
                         selectedServiceIds.length === 1 ? (
-                          <div className="mt-4 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.035] p-3 text-left">
+                          <div className="mt-4 rounded-md border border-emerald-400/20 bg-emerald-400/[0.035] p-3 text-left">
                             <p className="text-sm font-semibold text-zinc-100">
-                              {locale === 'pt' ? 'Precisas de outro horário?' : 'Need a different time?'}
+                              {locale === 'pt'
+                                ? 'Precisas de outro horário?'
+                                : 'Need a different time?'}
                             </p>
                             <p className="mt-1 text-xs leading-5 text-zinc-400">
                               {locale === 'pt'
@@ -3008,41 +3357,56 @@ export function BookingDrawerCanonical({
                             </p>
                             {specialHourMode ? (
                               <div className="mt-3 space-y-3">
-                                <label className="block text-xs font-medium text-zinc-300" htmlFor="special-hour-time">
-                                  {locale === 'pt' ? 'Hora pretendida' : 'Requested time'}
+                                <label
+                                  className="block text-xs font-medium text-zinc-300"
+                                  htmlFor="special-hour-time"
+                                >
+                                  {locale === 'pt'
+                                    ? 'Hora pretendida'
+                                    : 'Requested time'}
                                 </label>
                                 <Input
                                   id="special-hour-time"
                                   type="time"
                                   value={specialHourTime}
-                                  onChange={(event) => setSpecialHourTime(event.target.value)}
+                                  onChange={(event) =>
+                                    setSpecialHourTime(event.target.value)
+                                  }
                                   className="min-h-11"
                                 />
                                 <Button
                                   type="button"
                                   className="w-full"
-                                  disabled={!/^([01]\d|2[0-3]):[0-5]\d$/.test(specialHourTime)}
+                                  disabled={
+                                    !/^([01]\d|2[0-3]):[0-5]\d$/.test(
+                                      specialHourTime,
+                                    )
+                                  }
                                   onClick={() => {
                                     setSelectedSlot(specialHourTime);
                                     setWaitlistOnly(false);
                                     setStep(4);
                                   }}
                                 >
-                                  {locale === 'pt' ? 'Pedir este horário' : 'Request this time'}
+                                  {locale === 'pt'
+                                    ? 'Pedir este horário'
+                                    : 'Request this time'}
                                 </Button>
                               </div>
                             ) : (
                               <Button
                                 type="button"
                                 variant="outline"
-                                className="mt-3 min-h-10 w-full border-emerald-400/20 text-emerald-200 hover:bg-emerald-400/[0.06]"
+                                className="mt-3 min-h-10 w-full border-white/10 text-zinc-100 hover:bg-[#202020]"
                                 onClick={() => {
                                   setSpecialHourMode(true);
                                   setWaitlistOnly(false);
                                   setSelectedSlot(null);
                                 }}
                               >
-                                {locale === 'pt' ? 'Pedir horário especial' : 'Request special hours'}
+                                {locale === 'pt'
+                                  ? 'Pedir horário especial'
+                                  : 'Request special hours'}
                               </Button>
                             )}
                           </div>
@@ -3052,7 +3416,7 @@ export function BookingDrawerCanonical({
                           <Button
                             type="button"
                             variant="outline"
-                            className="mt-4 min-h-10 border-emerald-400/20 text-emerald-200 hover:bg-emerald-400/[0.06]"
+                            className="mt-4 min-h-10 border-white/10 text-zinc-100 hover:bg-[#202020]"
                             onClick={() => {
                               setWaitlistOnly(true);
                               setSpecialHourMode(false);
@@ -3073,7 +3437,9 @@ export function BookingDrawerCanonical({
                     )}
                   </div>
                 </section>
-                <div className={`sticky bottom-0 z-10 -mx-4 mt-5 space-y-3 border-t px-4 py-3  sm:-mx-5 sm:px-5 ${stickyActionBarClass}`}>
+                <div
+                  className={`sticky bottom-0 z-10 -mx-4 mt-5 space-y-3 border-t px-4 py-3  sm:-mx-5 sm:px-5 ${stickyActionBarClass}`}
+                >
                   <div className="flex items-center justify-between gap-3 text-xs">
                     <div className="min-w-0">
                       <p className="truncate font-semibold text-emerald-700">
@@ -3096,7 +3462,7 @@ export function BookingDrawerCanonical({
                         {selectedSlot ? ` · ${selectedSlot}` : ''}
                       </p>
                     </div>
-                    <strong className="shrink-0 tabular-nums font-bold text-emerald-700">
+                    <strong className="shrink-0 tabular-nums font-semibold text-emerald-700">
                       {formattedServicePrice}
                     </strong>
                   </div>
@@ -3104,7 +3470,7 @@ export function BookingDrawerCanonical({
                     type="button"
                     disabled={!canContinueTwo}
                     onClick={continueTwo}
-                    className="min-h-12 w-full rounded-xl text-sm font-semibold"
+                    className="min-h-12 w-full rounded-md text-sm font-semibold"
                   >
                     {locale === 'pt'
                       ? 'Continuar para os teus dados'
@@ -3117,7 +3483,6 @@ export function BookingDrawerCanonical({
               <section aria-labelledby="booking-step-four">
                 <div className="mb-5 flex items-center justify-between gap-3">
                   <div>
-                    <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-300">{locale === 'pt' ? 'Passo 4 de 4' : 'Step 4 of 4'}</p>
                     <h3
                       id="booking-step-four"
                       className="text-sm font-semibold"
@@ -3126,11 +3491,18 @@ export function BookingDrawerCanonical({
                         ? locale === 'en'
                           ? 'Join the waitlist'
                           : 'Entrar na lista de espera'
-                        : (locale === 'pt' ? 'Dados e conclusão' : 'Your details & confirmation')}
+                        : locale === 'pt'
+                          ? 'Dados e conclusão'
+                          : 'Your details & confirmation'}
                     </h3>
                     <p className="mt-1 text-xs text-zinc-500">
-                      {selectedServices.map((item) => `${serviceQuantities[item.id] ?? 1}× ${item.name}`).join(' + ')} ·{' '}
-                      {currentDay?.fullDateFormatted} ·{' '}
+                      {selectedServices
+                        .map(
+                          (item) =>
+                            `${serviceQuantities[item.id] ?? 1}× ${item.name}`,
+                        )
+                        .join(' + ')}{' '}
+                      · {currentDay?.fullDateFormatted} ·{' '}
                       {waitlistOnly
                         ? locale === 'en'
                           ? 'Any time'
@@ -3154,7 +3526,7 @@ export function BookingDrawerCanonical({
                 </div>
                 {!waitlistOnly && service ? (
                   <div
-                    className={`mb-4 rounded-2xl border p-4 shadow-sm ${appearance === 'agenda' ? 'border-[#b8d8c6] bg-[#eff8f2]' : 'border-emerald-300/30 bg-[#17251e] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]'}`}
+                    className={`mb-4 rounded-2xl border p-4 shadow-sm ${appearance === 'agenda' ? 'border-[#b8d8c6] bg-[#eff8f2]' : 'border-emerald-300/30 bg-[#17251e] '}`}
                     role="note"
                     aria-label={
                       locale === 'en'
@@ -3164,22 +3536,46 @@ export function BookingDrawerCanonical({
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className={appearance === 'agenda' ? 'text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-800' : 'text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-300'}>
+                        <p
+                          className={
+                            appearance === 'agenda'
+                              ? 'text-xs font-semibold text-zinc-400'
+                              : 'text-xs font-semibold text-zinc-400'
+                          }
+                        >
                           {locale === 'en'
                             ? 'Booking summary'
                             : 'Resumo da marcação'}
                         </p>
-                        <p className={appearance === 'agenda' ? 'mt-1 truncate text-sm font-semibold text-[#193b29]' : 'mt-1 truncate text-sm font-semibold text-zinc-100'}>
+                        <p
+                          className={
+                            appearance === 'agenda'
+                              ? 'mt-1 truncate text-sm font-semibold text-[#193b29]'
+                              : 'mt-1 truncate text-sm font-semibold text-zinc-100'
+                          }
+                        >
                           {selectedServices
                             .map((item) => item.name)
                             .join(' + ')}
                         </p>
-                        <p className={appearance === 'agenda' ? 'mt-1 text-xs text-[#405849]' : 'mt-1 text-xs text-zinc-300'}>
+                        <p
+                          className={
+                            appearance === 'agenda'
+                              ? 'mt-1 text-xs text-[#405849]'
+                              : 'mt-1 text-xs text-zinc-300'
+                          }
+                        >
                           {professional?.name ? `${professional.name} · ` : ''}
                           {serviceTotalDuration}{' '}
                           {locale === 'en' ? 'min' : 'min'}
                           {effectiveProfessionalBuffer > 0 ? (
-                            <span className={appearance === 'agenda' ? 'ml-1 text-amber-800' : 'ml-1 text-amber-300'}>
+                            <span
+                              className={
+                                appearance === 'agenda'
+                                  ? 'ml-1 text-amber-800'
+                                  : 'ml-1 text-amber-300'
+                              }
+                            >
                               · + {effectiveProfessionalBuffer}{' '}
                               {locale === 'en'
                                 ? 'min buffer'
@@ -3188,7 +3584,13 @@ export function BookingDrawerCanonical({
                           ) : null}
                         </p>
                       </div>
-                      <p className={appearance === 'agenda' ? 'shrink-0 text-sm font-bold tabular-nums text-emerald-800' : 'shrink-0 text-sm font-bold tabular-nums text-emerald-300'}>
+                      <p
+                        className={
+                          appearance === 'agenda'
+                            ? 'shrink-0 text-sm font-semibold tabular-nums text-emerald-800'
+                            : 'shrink-0 text-sm font-semibold tabular-nums text-emerald-300'
+                        }
+                      >
                         {new Intl.NumberFormat(
                           locale === 'en' ? 'en-GB' : 'pt-PT',
                           {
@@ -3198,9 +3600,21 @@ export function BookingDrawerCanonical({
                         ).format(serviceTotalPrice)}
                       </p>
                     </div>
-                    <div className={appearance === 'agenda' ? 'mt-3 space-y-2 border-t border-[#cbded2] pt-3 text-xs leading-5 text-[#3d5145]' : 'mt-3 space-y-2 border-t border-white/[0.14] pt-3 text-xs leading-5 text-zinc-300'}>
+                    <div
+                      className={
+                        appearance === 'agenda'
+                          ? 'mt-3 space-y-2 border-t border-[#cbded2] pt-3 text-xs leading-5 text-[#3d5145]'
+                          : 'mt-3 space-y-2 border-t border-white/[0.14] pt-3 text-xs leading-5 text-zinc-300'
+                      }
+                    >
                       <p>
-                        <span className={appearance === 'agenda' ? 'font-semibold text-[#193b29]' : 'font-semibold text-zinc-100'}>
+                        <span
+                          className={
+                            appearance === 'agenda'
+                              ? 'font-semibold text-[#193b29]'
+                              : 'font-semibold text-zinc-100'
+                          }
+                        >
                           {locale === 'en' ? 'Cancellation:' : 'Cancelamento:'}
                         </span>{' '}
                         {safeCancellationWindowHours === 0
@@ -3213,7 +3627,13 @@ export function BookingDrawerCanonical({
                       </p>
                       {safeMinimumBookingNoticeMinutes > 0 ? (
                         <p>
-                          <span className={appearance === 'agenda' ? 'font-semibold text-[#193b29]' : 'font-semibold text-zinc-100'}>
+                          <span
+                            className={
+                              appearance === 'agenda'
+                                ? 'font-semibold text-[#193b29]'
+                                : 'font-semibold text-zinc-100'
+                            }
+                          >
                             {locale === 'en'
                               ? 'Minimum notice:'
                               : 'Antecedência mínima:'}
@@ -3264,18 +3684,53 @@ export function BookingDrawerCanonical({
                     </div>
                   </label>
                   {customerState === 'matched' && !customerDetailsEditing ? (
-                    <div className={`flex items-start justify-between gap-3 rounded-xl border p-3 ${appearance === 'agenda' ? 'border-[#b8d8c6] bg-[#eff8f2]' : 'border-emerald-400/20 bg-emerald-400/[0.05]'}`}>
+                    <div
+                      className={`flex items-start justify-between gap-3 rounded-xl border p-3 ${appearance === 'agenda' ? 'border-[#b8d8c6] bg-[#eff8f2]' : 'border-emerald-400/20 bg-emerald-400/[0.05]'}`}
+                    >
                       <div className="min-w-0 flex-1">
-                        <p className={`flex items-center gap-2 text-xs font-semibold leading-5 ${appearance === 'agenda' ? 'text-emerald-800' : 'text-emerald-200'}`}>
-                          <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
-                          <span>{locale === 'en' ? 'Your details are confirmed.' : 'Os teus dados estão confirmados.'}</span>
+                        <p
+                          className={`flex items-center gap-2 text-xs font-semibold leading-5 ${appearance === 'agenda' ? 'text-emerald-800' : 'text-emerald-200'}`}
+                        >
+                          <CheckCircle2
+                            className="size-4 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span>
+                            {locale === 'en'
+                              ? 'Your details are confirmed.'
+                              : 'Os teus dados estão confirmados.'}
+                          </span>
                         </p>
-                        <div className={`mt-2 grid gap-x-4 gap-y-1 text-[11px] leading-4 sm:grid-cols-2 ${appearance === 'agenda' ? 'text-[#405849]' : 'text-zinc-300'}`}>
-                          <p><span className="font-semibold">{locale === 'en' ? 'Name:' : 'Nome:'}</span> {name}</p>
-                          <p><span className="font-semibold">{locale === 'en' ? 'Phone:' : 'Telemóvel:'}</span> {phone}</p>
-                          <p><span className="font-semibold">{locale === 'en' ? 'Email:' : 'Email:'}</span> {customerProfileEmailHint || (locale === 'en' ? 'Saved in profile' : 'Guardado no perfil')}</p>
+                        <div
+                          className={`mt-2 grid gap-x-4 gap-y-1 text-xs leading-4 sm:grid-cols-2 ${appearance === 'agenda' ? 'text-[#405849]' : 'text-zinc-300'}`}
+                        >
+                          <p>
+                            <span className="font-semibold">
+                              {locale === 'en' ? 'Name:' : 'Nome:'}
+                            </span>{' '}
+                            {name}
+                          </p>
+                          <p>
+                            <span className="font-semibold">
+                              {locale === 'en' ? 'Phone:' : 'Telemóvel:'}
+                            </span>{' '}
+                            {phone}
+                          </p>
+                          <p>
+                            <span className="font-semibold">
+                              {locale === 'en' ? 'Email:' : 'Email:'}
+                            </span>{' '}
+                            {customerProfileEmailHint ||
+                              (locale === 'en'
+                                ? 'Saved in profile'
+                                : 'Guardado no perfil')}
+                          </p>
                           {customerProfileHasBirthDate ? (
-                            <p>{locale === 'en' ? 'Date of birth saved in profile' : 'Data de nascimento guardada no perfil'}</p>
+                            <p>
+                              {locale === 'en'
+                                ? 'Date of birth saved in profile'
+                                : 'Data de nascimento guardada no perfil'}
+                            </p>
                           ) : null}
                         </div>
                       </div>
@@ -3296,60 +3751,60 @@ export function BookingDrawerCanonical({
                   ) : null}
                   {customerDetailsVisible && (
                     <>
-<label className="grid gap-1.5 text-xs text-zinc-400">
-                    <span>{t('bookingDrawer.name')} *</span>
-                    <Input
-                      value={name}
-                      onChange={(event) => setName(event.target.value)}
-                      autoComplete="name"
-                      placeholder={t('bookingDrawer.yourName')}
-                    />
-                  </label>
-                  
-<label className="grid gap-1.5 text-xs text-zinc-400">
-                    <span>{t('bookingDrawer.email')} *</span>
-                    <div className="relative">
-                      <Mail
-                        className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600"
-                        aria-hidden="true"
-                      />
-                      <Input
-                        className="pl-10"
-                        type="email"
-                        value={email}
-                        onChange={(event) => {
-                          setEmail(event.target.value);
-                          setCustomerProfileLookupToken(null);
-                          setCustomerSuggestion(null);
-                          setCustomerState('new');
-                        }}
-                        autoComplete="email"
-                        placeholder="nome@email.com"
-                      />
-                    </div>
-                  </label>
+                      <label className="grid gap-1.5 text-xs text-zinc-400">
+                        <span>{t('bookingDrawer.name')} *</span>
+                        <Input
+                          value={name}
+                          onChange={(event) => setName(event.target.value)}
+                          autoComplete="name"
+                          placeholder={t('bookingDrawer.yourName')}
+                        />
+                      </label>
+
+                      <label className="grid gap-1.5 text-xs text-zinc-400">
+                        <span>{t('bookingDrawer.email')} *</span>
+                        <div className="relative">
+                          <Mail
+                            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600"
+                            aria-hidden="true"
+                          />
+                          <Input
+                            className="pl-10"
+                            type="email"
+                            value={email}
+                            onChange={(event) => {
+                              setEmail(event.target.value);
+                              setCustomerProfileLookupToken(null);
+                              setCustomerSuggestion(null);
+                              setCustomerState('new');
+                            }}
+                            autoComplete="email"
+                            placeholder="nome@email.com"
+                          />
+                        </div>
+                      </label>
                     </>
                   )}
                   {!waitlistOnly &&
                     requireBirthDate &&
                     customerDetailsVisible && (
-                    <label className="grid gap-1.5 text-xs text-zinc-400">
-                      <span>{t('bookingDrawer.birthDate')} *</span>
-                      <Input
-                        value={birthDate}
-                        onChange={(event) =>
-                          setBirthDate(formatBirthDate(event.target.value))
-                        }
-                        inputMode="numeric"
-                        maxLength={10}
-                        placeholder="DD/MM/AAAA"
-                        autoComplete="bday"
-                      />
-                    </label>
-                  )}
+                      <label className="grid gap-1.5 text-xs text-zinc-400">
+                        <span>{t('bookingDrawer.birthDate')} *</span>
+                        <Input
+                          value={birthDate}
+                          onChange={(event) =>
+                            setBirthDate(formatBirthDate(event.target.value))
+                          }
+                          inputMode="numeric"
+                          maxLength={10}
+                          placeholder="DD/MM/AAAA"
+                          autoComplete="bday"
+                        />
+                      </label>
+                    )}
 
                   {waitlistOnly && (
-                    <div className="grid gap-3 rounded-xl border border-white/10 bg-white/[0.025] p-3">
+                    <div className="silentra-tile grid gap-3">
                       <label className="grid gap-1.5 text-xs text-zinc-300">
                         <span>
                           {locale === 'en'
@@ -3363,7 +3818,7 @@ export function BookingDrawerCanonical({
                               event.target.value as typeof waitlistTimeWindow,
                             )
                           }
-                          className="min-h-10 rounded-lg border border-white/10 bg-[#101010] px-3 text-sm text-zinc-100"
+                          className="min-h-10 rounded-md border border-white/10 bg-[#101010] px-3 text-sm text-zinc-100"
                         >
                           <option value="any">
                             {locale === 'en' ? 'Any time' : 'Qualquer horário'}
@@ -3403,7 +3858,7 @@ export function BookingDrawerCanonical({
                     </div>
                   )}
                   {waitlistOnly && (
-                    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-emerald-400/15 bg-emerald-400/[0.035] p-3 text-xs leading-5 text-zinc-300">
+                    <label className="flex cursor-pointer items-start gap-3 rounded-md border border-emerald-400/15 bg-emerald-400/[0.035] p-3 text-xs leading-5 text-zinc-300">
                       <input
                         type="checkbox"
                         checked={waitlistConsent}
@@ -3422,22 +3877,38 @@ export function BookingDrawerCanonical({
 
                   {!waitlistOnly && customerProfileReady ? (
                     <div className="space-y-2">
-                    <label htmlFor="public-booking-customer-note" className={appearance === 'agenda' ? 'text-sm font-medium text-[#292929]' : 'text-sm font-medium text-zinc-100'}>
-                      {locale === 'pt' ? 'Nota sobre o serviço (opcional)' : 'Note about the service (optional)'}
-                    </label>
-                    <textarea
-                      id="public-booking-customer-note"
-                      value={customerNote}
-                      onChange={(event) => setCustomerNote(event.target.value.slice(0, 500))}
-                      maxLength={500}
-                      rows={3}
-                      placeholder={locale === 'pt' ? 'Ex.: preferência de corte, detalhes ou algum pedido especial…' : 'E.g. haircut preference, details or a special request…'}
-                      className={`min-h-24 w-full resize-y rounded-xl border px-3 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#292929] placeholder:text-[#8b8b83]' : 'border-white/10 bg-white/[0.025] text-zinc-100 placeholder:text-zinc-500'}`}
-                    />
-                    <p className="text-right text-xs text-zinc-500">{customerNote.length}/500</p>
+                      <label
+                        htmlFor="public-booking-customer-note"
+                        className={
+                          appearance === 'agenda'
+                            ? 'text-sm font-medium text-[#292929]'
+                            : 'text-sm font-medium text-zinc-100'
+                        }
+                      >
+                        {locale === 'pt'
+                          ? 'Nota sobre o serviço (opcional)'
+                          : 'Note about the service (optional)'}
+                      </label>
+                      <textarea
+                        id="public-booking-customer-note"
+                        value={customerNote}
+                        onChange={(event) =>
+                          setCustomerNote(event.target.value.slice(0, 500))
+                        }
+                        maxLength={500}
+                        rows={3}
+                        placeholder={
+                          locale === 'pt'
+                            ? 'Ex.: preferência de corte, detalhes ou algum pedido especial…'
+                            : 'E.g. haircut preference, details or a special request…'
+                        }
+                        className={`min-h-24 w-full resize-y rounded-xl border px-3 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#292929] placeholder:text-[#8b8b83]' : 'border-white/10 bg-white/[0.025] text-zinc-100 placeholder:text-zinc-500'}`}
+                      />
+                      <p className="text-right text-xs text-zinc-500">
+                        {customerNote.length}/500
+                      </p>
                     </div>
                   ) : null}
-
 
                   <div
                     className={`rounded-xl border border-white/10 bg-white/[0.02] p-3 ${customerState === 'suggestion' || customerState === 'idle' ? 'hidden' : ''}`}
@@ -3486,14 +3957,13 @@ export function BookingDrawerCanonical({
                       }`}
                     >
                       <div className="flex items-start gap-3">
-                        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-400/[.08] text-emerald-500">
-                          <UserRound className="size-5" aria-hidden="true" />
-                        </div>
                         <div className="min-w-0 flex-1">
                           <h3
                             id="booking-customer-profile-confirmation-title"
                             className={`text-sm font-semibold ${
-                              appearance === 'agenda' ? 'text-[#171717]' : 'text-zinc-100'
+                              appearance === 'agenda'
+                                ? 'text-[#191919]'
+                                : 'text-zinc-100'
                             }`}
                           >
                             {t('bookingDrawer.profileSuggestionCustomer')}
@@ -3506,8 +3976,8 @@ export function BookingDrawerCanonical({
                         </div>
                       </div>
 
-                      <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.025] p-3">
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
+                      <div className="silentra-tile mt-4">
+                        <p className="text-xs font-semibold text-zinc-500">
                           {t('bookingDrawer.profileSuggestionCustomer')}
                         </p>
                         <p className="mt-1 break-words text-base font-semibold text-zinc-100">
@@ -3516,7 +3986,9 @@ export function BookingDrawerCanonical({
                         </p>
                         {customerSuggestion.customerEmailHint ? (
                           <p className="mt-2 text-sm text-zinc-400">
-                            {locale === 'en' ? 'Saved email:' : 'Email guardado:'}{' '}
+                            {locale === 'en'
+                              ? 'Saved email:'
+                              : 'Email guardado:'}{' '}
                             <span className="font-medium text-zinc-300">
                               {customerSuggestion.customerEmailHint}
                             </span>
@@ -3546,7 +4018,10 @@ export function BookingDrawerCanonical({
                               aria-hidden="true"
                             />
                           ) : (
-                            <CheckCircle2 className="mr-2 size-4" aria-hidden="true" />
+                            <CheckCircle2
+                              className="mr-2 size-4"
+                              aria-hidden="true"
+                            />
                           )}
                           {customerProfileConfirming
                             ? t('bookingDrawer.checkingDetails')
@@ -3556,7 +4031,8 @@ export function BookingDrawerCanonical({
                     </section>
                   )}
 
-                  {!waitlistOnly && customerProfileReady &&
+                  {!waitlistOnly &&
+                    customerProfileReady &&
                     prepaymentPolicyPending &&
                     !manualPrepayment?.enabled && (
                       <div className="rounded-2xl border border-amber-400/20 bg-amber-400/[.05] p-4 text-xs leading-5 text-amber-100">
@@ -3584,7 +4060,8 @@ export function BookingDrawerCanonical({
                       </div>
                     )}
 
-                  {!waitlistOnly && customerProfileReady &&
+                  {!waitlistOnly &&
+                    customerProfileReady &&
                     manualPrepayment?.enabled && (
                       <div className="overflow-hidden rounded-2xl border border-emerald-400/20 bg-emerald-400/[.035]">
                         {prepaymentPolicyPending ? (
@@ -3623,7 +4100,7 @@ export function BookingDrawerCanonical({
                               className={`flex min-h-14 w-full items-start gap-3 p-4 text-left transition-colors ${prepaymentActionSelected ? 'bg-emerald-400/[.08]' : 'hover:bg-white/[.025]'} ${prepaymentIsMandatory ? 'cursor-default' : ''}`}
                             >
                               <span
-                                className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md border ${prepaymentActionSelected ? 'border-emerald-300 bg-emerald-300 text-zinc-950' : 'border-white/20 bg-white/[.03]'}`}
+                                className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md border ${prepaymentActionSelected ? 'border-emerald-300 bg-primary text-[#101010]' : 'border-white/20 bg-white/[.03]'}`}
                               >
                                 {prepaymentActionSelected && (
                                   <Check
@@ -3686,7 +4163,8 @@ export function BookingDrawerCanonical({
                         )}
                       </div>
                     )}
-                  {!waitlistOnly && customerProfileReady &&
+                  {!waitlistOnly &&
+                    customerProfileReady &&
                     prepaymentIsMandatory &&
                     !manualPrepayment?.enabled && (
                       <div
@@ -3701,12 +4179,14 @@ export function BookingDrawerCanonical({
 
                   {!waitlistOnly && customerProfileReady && (
                     <>
-                      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/[0.025] p-3 text-xs leading-5 text-zinc-200">
+                      <label className="flex cursor-pointer items-start gap-3 rounded-md border border-white/10 bg-white/[0.025] p-3 text-xs leading-5 text-zinc-200">
                         <input
                           type="checkbox"
                           checked={termsAccepted}
                           required
-                          onChange={(event) => setTermsAccepted(event.target.checked)}
+                          onChange={(event) =>
+                            setTermsAccepted(event.target.checked)
+                          }
                           className="mt-0.5 size-4 shrink-0 accent-emerald-600"
                         />
                         <span>
@@ -3719,15 +4199,18 @@ export function BookingDrawerCanonical({
                             rel="noopener noreferrer"
                             className="font-medium text-emerald-300 underline underline-offset-2 hover:text-emerald-200"
                           >
-                            {locale === 'en' ? 'Read the Booking Policy' : 'Consultar a Política de Reservas'}
+                            {locale === 'en'
+                              ? 'Read the Booking Policy'
+                              : 'Consultar a Política de Reservas'}
                           </a>
                         </span>
                       </label>
                     </>
                   )}
 
-
-                  <div className={`sticky bottom-0 z-10 -mx-4 mt-5 border-t px-4 py-3  sm:-mx-5 sm:px-5 ${stickyActionBarClass}`}>
+                  <div
+                    className={`sticky bottom-0 z-10 -mx-4 mt-5 border-t px-4 py-3  sm:-mx-5 sm:px-5 ${stickyActionBarClass}`}
+                  >
                     <Button
                       type="button"
                       disabled={
@@ -3739,16 +4222,16 @@ export function BookingDrawerCanonical({
                               !manualPrepayment?.enabled)))
                       }
                       onClick={continueToReview}
-                      className="min-h-12 w-full rounded-xl text-sm font-semibold"
+                      className="min-h-12 w-full rounded-md text-sm font-semibold"
                     >
-                    {submitting ? (
-                      <Loader2
-                        className="mr-2 size-4 animate-spin"
-                        aria-hidden="true"
-                      />
-                    ) : null}
-                    {submitting
-                      ? t('bookingDrawer.reserving')
+                      {submitting ? (
+                        <Loader2
+                          className="mr-2 size-4 animate-spin"
+                          aria-hidden="true"
+                        />
+                      ) : null}
+                      {submitting
+                        ? t('bookingDrawer.reserving')
                         : locale === 'pt'
                           ? 'Confirmar marcação'
                           : 'Confirm booking'}
@@ -3801,7 +4284,12 @@ export function BookingDrawerCanonical({
                     )
                   ) : (
                     <>
-                      {selectedServices.map((item) => `${serviceQuantities[item.id] ?? 1}× ${item.name}`).join(' + ')}{' '}
+                      {selectedServices
+                        .map(
+                          (item) =>
+                            `${serviceQuantities[item.id] ?? 1}× ${item.name}`,
+                        )
+                        .join(' + ')}{' '}
                       {t('bookingDrawer.with')} {professional?.name},{' '}
                       {currentDay?.fullDateFormatted}, {t('bookingDrawer.at')}{' '}
                       {selectedSlot}.
@@ -3844,11 +4332,15 @@ export function BookingDrawerCanonical({
                               : 'Recebemos o teu pedido. A marcação ainda não está confirmada. Podes acompanhar o estado na tua área de cliente.'}
                       </p>
                       {bookingReceipt?.id ? (
-                        <div className="mt-3 space-y-1 break-all border-t border-white/10 pt-3 text-[11px] text-zinc-500">
+                        <div className="mt-3 space-y-1 break-all border-t border-white/10 pt-3 text-xs text-zinc-500">
                           <p>
                             {specialHourMode
-                              ? locale === 'en' ? 'Request reference' : 'Referência do pedido'
-                              : locale === 'en' ? 'Booking reference' : 'Referência da marcação'}
+                              ? locale === 'en'
+                                ? 'Request reference'
+                                : 'Referência do pedido'
+                              : locale === 'en'
+                                ? 'Booking reference'
+                                : 'Referência da marcação'}
                             :{' '}
                             <span className="font-mono text-zinc-300">
                               {bookingReceipt.id}
@@ -3866,38 +4358,38 @@ export function BookingDrawerCanonical({
                           : 'Service summary and booking details'
                       }
                     >
-                      <div className="rounded-xl border border-white/10 bg-white/[0.025] p-3">
-                        <p className="text-[11px] text-zinc-500">
+                      <div className="silentra-tile">
+                        <p className="text-xs text-zinc-500">
                           {locale === 'en' ? 'Date' : 'Data'}
                         </p>
                         <p className="mt-1 text-sm font-medium text-zinc-100">
                           {currentDay?.fullDateFormatted}
                         </p>
                       </div>
-                      <div className="rounded-xl border border-white/10 bg-white/[0.025] p-3">
-                        <p className="text-[11px] text-zinc-500">
+                      <div className="silentra-tile">
+                        <p className="text-xs text-zinc-500">
                           {locale === 'en' ? 'Time' : 'Hora'}
                         </p>
                         <p className="mt-1 text-sm font-medium text-zinc-100">
                           {selectedSlot}
                         </p>
                       </div>
-                      <div className="rounded-xl border border-white/10 bg-white/[0.025] p-3">
-                        <p className="text-[11px] text-zinc-500">
+                      <div className="silentra-tile">
+                        <p className="text-xs text-zinc-500">
                           {locale === 'en' ? 'Duration' : 'Duração'}
                         </p>
                         <p className="mt-1 text-sm font-medium text-zinc-100">
                           {serviceTotalDuration} min
                         </p>
                         {effectiveProfessionalBuffer > 0 ? (
-                          <p className="mt-1 text-[11px] text-amber-300">
+                          <p className="mt-1 text-xs text-amber-300">
                             + {serviceTotalBuffer} min{' '}
                             {locale === 'pt' ? 'de preparação' : 'buffer'}
                           </p>
                         ) : null}
                       </div>
-                      <div className="rounded-xl border border-white/10 bg-white/[0.025] p-3">
-                        <p className="text-[11px] text-zinc-500">
+                      <div className="silentra-tile">
+                        <p className="text-xs text-zinc-500">
                           {locale === 'en'
                             ? 'Service price'
                             : 'Preço do serviço'}
@@ -3934,7 +4426,7 @@ export function BookingDrawerCanonical({
                             ? `/my-bookings?email=${encodeURIComponent(email.trim())}`
                             : '/my-bookings'
                         }
-                        className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-zinc-100 transition hover:bg-white/[0.08]"
+                        className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md border border-white/10 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-zinc-100 transition hover:bg-white/[0.08]"
                       >
                         {paymentInstructions
                           ? locale === 'en'
@@ -3946,7 +4438,7 @@ export function BookingDrawerCanonical({
                         <ArrowRight className="size-4" aria-hidden="true" />
                       </a>
                     ) : null}
-                    <p className="mt-2 text-center text-[11px] leading-5 text-zinc-500">
+                    <p className="mt-2 text-center text-xs leading-5 text-zinc-500">
                       {customerProfileLookupToken
                         ? locale === 'en'
                           ? 'Your booking details were sent to the email saved in your barbershop profile.'
@@ -3958,7 +4450,7 @@ export function BookingDrawerCanonical({
                   </>
                 ) : null}
                 {paymentInstructions && (
-                  <div className="mt-5 w-full space-y-3 rounded-2xl border border-emerald-400/20 bg-emerald-400/[.035] p-4 text-left">
+                  <div className="silentra-panel mt-5 w-full space-y-3 text-left">
                     <div className="flex items-center justify-between gap-3 text-sm">
                       <span className="text-zinc-400">
                         {t('bookingDrawer.prepaymentAmount')}
@@ -3989,7 +4481,9 @@ export function BookingDrawerCanonical({
                         ),
                       })}
                     </p>
-                    <p className="text-xs leading-5 text-zinc-400">{t('bookingDrawer.prepaymentEmailNotice')}</p>
+                    <p className="text-xs leading-5 text-zinc-400">
+                      {t('bookingDrawer.prepaymentEmailNotice')}
+                    </p>
                   </div>
                 )}
                 <Button
@@ -4015,7 +4509,6 @@ export function BookingDrawerCanonical({
           </div>
         </DrawerContent>
       </Drawer>
-
     </>
   );
 }

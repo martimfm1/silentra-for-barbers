@@ -619,7 +619,7 @@ export function SettingsSearch({
               : 'Pesquisar definições, por exemplo horário…'
           }
           autoComplete="off"
-          className="min-h-12 w-full rounded-xl border border-white/10 bg-white/[.035] py-3 pl-10 pr-11 text-base text-zinc-100 outline-none transition motion-reduce:transition-none placeholder:text-zinc-400 focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/15 sm:text-sm"
+          className="min-h-12 w-full rounded-md border border-white/10 bg-white/[.035] py-3 pl-10 pr-11 text-base text-zinc-100 outline-none transition motion-reduce:transition-none placeholder:text-zinc-400 focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/15 sm:text-sm"
         />
         {query ? (
           <button
@@ -634,7 +634,7 @@ export function SettingsSearch({
       </div>
       {normalized ? (
         <div
-          className="mt-2 max-h-[min(60dvh,32rem)] overflow-y-auto overscroll-contain rounded-xl border border-white/10 bg-zinc-950/95 shadow-2xl"
+          className="silentra-tile mt-2 max-h-[min(60dvh,32rem)] overflow-y-auto overscroll-contain"
           role="region"
           aria-live="polite"
           aria-label={isEnglish ? 'Search results' : 'Resultados da pesquisa'}
@@ -642,7 +642,7 @@ export function SettingsSearch({
           {results.length ? (
             groups.map((group) => (
               <div key={group}>
-                <p className="px-4 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[.14em] text-zinc-400">
+                <p className="px-4 pb-1 pt-3 text-xs font-semibold text-zinc-400">
                   {group}
                 </p>
                 {results

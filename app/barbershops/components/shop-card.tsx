@@ -132,7 +132,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
   const displayPrice = formatDisplayPrice(shop.price, locale);
 
   return (
-    <article className="group relative flex min-w-0 flex-col overflow-hidden rounded-[1.35rem] border border-white/[0.08] bg-[#191919] shadow-none transition-colors duration-200 sm:hover:-translate-y-0.5 sm:hover:border-emerald-300/20">
+    <article className="group relative flex min-w-0 flex-col overflow-hidden rounded-[1.35rem] border border-white/[0.08] bg-[#191919] shadow-none transition-colors duration-200 sm:sm:hover:border-emerald-300/20">
       <button
         type="button"
         onClick={publicPageEnabled ? () => onNavigate?.(rawShop) : undefined}
@@ -159,7 +159,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
         </div>
         <div className="relative px-4 pb-4 sm:p-5 sm:pt-0">
           <div className="-mt-7 mb-3 flex items-end justify-between gap-2">
-            <div className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-[#191919] bg-[#202020] text-zinc-300 shadow-none sm:h-15 sm:w-15">
+            <div className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-md border-2 border-[#191919] bg-[#202020] text-zinc-300 shadow-none sm:h-15 sm:w-15">
               <Image
                 src={displayedAvatarUrl}
                 alt={t('directory.shopLogo', {
@@ -173,24 +173,24 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                 className="object-cover"
               />
             </div>
-            <div className="flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl border border-white/10 bg-[#151515] px-2.5 py-1 text-xs font-semibold shadow-sm">
+            <div className="flex min-h-9 shrink-0 items-center gap-1.5 rounded-md border border-white/10 bg-[#191919] px-2.5 py-1 text-xs font-semibold shadow-sm">
               {hasRating ? (
                 <>
                   <Star className="h-3.5 w-3.5 fill-white text-white" />
                   <span className="text-white">{ratingValue.toFixed(1)}</span>
-                  <span className="text-[10px] font-normal text-zinc-400">
+                  <span className="text-xs font-normal text-zinc-400">
                     ({totalReviews})
                   </span>
                 </>
               ) : (
-                <span className="text-[10px] text-zinc-400">
+                <span className="text-xs text-zinc-400">
                   {locale === 'pt' ? 'Novo' : 'New'}
                 </span>
               )}
             </div>
           </div>
           <div className="space-y-2.5">
-            <h3 className="truncate text-lg font-bold tracking-tight text-white transition-colors sm:text-xl sm:group-hover:text-emerald-100">
+            <h3 className="truncate text-lg font-semibold tracking-tight text-white transition-colors sm:text-xl sm:group-hover:text-emerald-100">
               {shop.name}
             </h3>
             <div className="space-y-1.5 text-xs text-zinc-400">
@@ -229,13 +229,13 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                 {shop.tags.slice(0, 3).map((tag) => (
                   <span
                     key={tag}
-                    className="max-w-[8rem] shrink-0 truncate rounded-md border border-white/10 bg-[#202020] px-2 py-1 text-[10px] text-zinc-300"
+                    className="max-w-[8rem] shrink-0 truncate text-xs text-zinc-300"
                   >
                     #{tag}
                   </span>
                 ))}
                 {shop.tags.length > 3 && (
-                  <span className="shrink-0 rounded-md border border-white/10 bg-[#191919] px-1.5 py-1 text-[10px] text-zinc-400">
+                  <span className="shrink-0 text-xs text-zinc-400">
                     +{shop.tags.length - 3}
                   </span>
                 )}
@@ -244,14 +244,14 @@ export const ShopCard: React.FC<ShopCardProps> = ({
           </div>
         </div>
       </button>
-      <div className="mt-auto grid grid-cols-1 gap-3 border-t border-white/[0.07] bg-[#151515] p-3.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-4">
+      <div className="mt-auto grid grid-cols-1 gap-3 border-t border-white/[0.07] bg-[#191919] p-3.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-4">
         <div className="min-w-0">
           {displayPrice ? (
             <>
-              <span className="block text-[10px] font-medium uppercase tracking-wider text-zinc-400">
+              <span className="block text-xs font-medium text-zinc-400">
                 {locale === 'pt' ? 'A partir de' : 'From'}
               </span>
-              <span className="text-base font-extrabold text-white sm:text-lg">
+              <span className="text-base font-semibold text-white sm:text-lg">
                 {displayPrice}
               </span>
             </>
@@ -275,7 +275,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                 e.stopPropagation();
                 onNavigate?.(rawShop);
               }}
-              className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-[#202020] px-3 text-xs font-semibold text-zinc-200 transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:w-auto"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-md border border-white/10 bg-[#202020] px-3 text-xs font-semibold text-zinc-200 transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:w-auto"
             >
               <Eye className="h-3.5 w-3.5 text-zinc-400" />
               <span>{locale === 'pt' ? 'Detalhes' : 'Details'}</span>
@@ -287,7 +287,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
               e.stopPropagation();
               onOpenBooking?.(rawShop);
             }}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#36E6A0] px-3.5 text-xs font-bold text-[#101010] transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:w-auto"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-md bg-[#36E6A0] px-3.5 text-xs font-semibold text-[#101010] transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:w-auto"
           >
             <span>{locale === 'pt' ? 'Agendar' : 'Book'}</span>
             <ArrowRight className="h-3.5 w-3.5" />
@@ -296,7 +296,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
         <Link
           href={`/barbershops/${encodeURIComponent(shop.slug)}/reviews`}
           onClick={(event) => event.stopPropagation()}
-          className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-xs font-semibold text-zinc-300 transition hover:border-white/20 hover:bg-[#292929] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:col-span-2"
+          className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-md border border-white/10 bg-[#202020] px-3 text-xs font-semibold text-zinc-300 transition hover:border-white/20 hover:bg-[#292929] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:col-span-2"
         >
           <MessageSquareText
             className="size-3.5 text-emerald-300"

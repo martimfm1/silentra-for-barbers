@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Loader2, MapPin, Navigation, X } from 'lucide-react';
+import { Loader2, Navigation, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { UserCoordinates } from '@/types/marketplace/filters';
 
@@ -93,9 +93,6 @@ export function LocationRequest({
       <div className={className}>
         <div className="max-w-200px truncate flex items-center justify-between gap-3 rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.06] p-3.5">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400">
-              <CheckCircle2 className="size-4" aria-hidden="true" />
-            </span>
             <div className="min-w-0">
               <p className="text-sm font-medium text-zinc-100">
                 Localização ativa
@@ -112,7 +109,7 @@ export function LocationRequest({
               setState('idle');
               requestedRef.current = false;
             }}
-            className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-zinc-400 hover:bg-[#292929] hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+            className="inline-flex size-10 shrink-0 items-center justify-center rounded-md text-zinc-400 hover:bg-[#292929] hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
             aria-label="Remover localização"
           >
             <X className="size-5" aria-hidden="true" />
@@ -125,7 +122,7 @@ export function LocationRequest({
   if (state === 'unsupported') {
     return (
       <div className={className}>
-        <p className="rounded-xl border border-amber-500/20 bg-amber-500/[0.05] p-3 text-xs text-amber-200">
+        <p className="rounded-md border border-amber-500/20 bg-amber-500/[0.05] p-3 text-xs text-amber-200">
           Este navegador não disponibiliza a localização. Pode continuar a
           pesquisar por cidade ou morada.
         </p>
@@ -135,11 +132,8 @@ export function LocationRequest({
 
   return (
     <div className={className}>
-      <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#191919] p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="silentra-panel flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-start gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
-            <MapPin className="size-4" aria-hidden="true" />
-          </span>
           <div className="min-w-0">
             <p className="text-sm font-medium text-zinc-100">
               Encontrar barbearias perto de si
@@ -154,7 +148,7 @@ export function LocationRequest({
           type="button"
           onClick={requestLocation}
           disabled={state === 'requesting'}
-          className="min-h-11 shrink-0 rounded-xl bg-[#36E6A0] text-[#101010] hover:bg-[#9AF2C7]"
+          className="min-h-11 shrink-0 rounded-md bg-[#36E6A0] text-[#101010] hover:bg-[#9AF2C7]"
         >
           {state === 'requesting' ? (
             <Loader2 className="mr-2 size-4 animate-spin" />

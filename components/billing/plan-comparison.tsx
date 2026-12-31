@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Minus, ShieldCheck } from 'lucide-react';
+import { Check, Minus } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useSubscription } from '@/hooks/useSubscription';
@@ -19,8 +19,16 @@ type ComparisonFeatureKey =
   FreeFeatureKey | ProFeatureKey | EnterpriseFeatureKey;
 type PublicCapabilities = {
   capabilitiesConfigured: boolean;
-  profileFeatures: Array<{ tier: BillingPlan; feature_key: string; enabled: boolean }>;
-  limits: Array<{ tier: BillingPlan; limit_key: 'barbers' | 'locations'; limit_value: number | null }>;
+  profileFeatures: Array<{
+    tier: BillingPlan;
+    feature_key: string;
+    enabled: boolean;
+  }>;
+  limits: Array<{
+    tier: BillingPlan;
+    limit_key: 'barbers' | 'locations';
+    limit_value: number | null;
+  }>;
 };
 
 const PLAN_ORDER: readonly BillingPlan[] = [
@@ -149,39 +157,35 @@ const GROUP_LABELS_EN: Record<string, string> = {
 function PlanBadge({
   plan,
   active,
-  popular,
   english,
 }: {
   plan: BillingPlan;
   active: boolean;
-  popular: boolean;
   english: boolean;
 }) {
   return (
-    <div className="flex items-center justify-between gap-3">
-      <div>
-        <p
-          className={`text-sm font-semibold ${plan === PLANS.PRO ? 'text-emerald-300' : 'text-zinc-100'}`}
-        >
-          {PLAN_NAMES[plan]}
-        </p>
-        {active ? (
-          <p className="mt-0.5 text-[10px] font-bold uppercase tracking-widest text-emerald-400">
-            {english ? 'Current plan' : 'Plano atual'}
-          </p>
-        ) : popular ? (
-          <p className="mt-0.5 text-[10px] font-medium uppercase tracking-widest text-emerald-400/70">
-            {english ? 'Most popular' : 'Mais popular'}
-          </p>
-        ) : null}
-      </div>
+    <span className="block">
+      <span className="block text-lg font-semibold tracking-[-0.02em]">
+        {PLAN_NAMES[plan]}
+      </span>
       {active ? (
-        <ShieldCheck
-          className="size-4 shrink-0 text-emerald-400"
-          aria-label={english ? 'Current plan' : 'Plano atual'}
-        />
+        <span className="mt-0.5 block text-sm font-normal text-[var(--color-primary)]">
+          {english ? 'Current plan' : 'Plano atual'}
+        </span>
       ) : null}
-    </div>
+    </span>
+  );
+}
+
+function Included({ label, included }: { label: string; included: boolean }) {
+  return included ? (
+    <Check
+      className="size-5 text-[var(--color-primary)]"
+      role="img"
+      aria-label={label}
+    />
+  ) : (
+    <Minus className="size-5 text-[#6F6F6F]" role="img" aria-label={label} />
   );
 }
 
@@ -190,7 +194,9 @@ export function PlanComparison() {
   const { locale } = useLanguage();
   const english = locale === 'en';
   const [mobilePlan, setMobilePlan] = useState<BillingPlan>(PLANS.PRO);
-  const [capabilities, setCapabilities] = useState<PublicCapabilities | null>(null);
+  const [capabilities, setCapabilities] = useState<PublicCapabilities | null>(
+    null,
+  );
 
   useEffect(() => {
     let active = true;
@@ -201,7 +207,11 @@ export function PlanComparison() {
       })
       .then((payload) => {
         if (!active || !payload?.capabilitiesConfigured) return;
-        if (!Array.isArray(payload.profileFeatures) || !Array.isArray(payload.limits)) return;
+        if (
+          !Array.isArray(payload.profileFeatures) ||
+          !Array.isArray(payload.limits)
+        )
+          return;
         setCapabilities({
           capabilitiesConfigured: true,
           profileFeatures: payload.profileFeatures,
@@ -209,15 +219,22 @@ export function PlanComparison() {
         });
       })
       .catch(() => undefined);
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const isFeatureIncluded = (tier: BillingPlan, feature: ComparisonFeatureKey) => {
+  const isFeatureIncluded = (
+    tier: BillingPlan,
+    feature: ComparisonFeatureKey,
+  ) => {
     if (!capabilities?.capabilitiesConfigured)
       return hasPlanFeature(tier, feature);
-    return capabilities.profileFeatures.find(
-      (item) => item.tier === tier && item.feature_key === feature,
-    )?.enabled === true;
+    return (
+      capabilities.profileFeatures.find(
+        (item) => item.tier === tier && item.feature_key === feature,
+      )?.enabled === true
+    );
   };
 
   const getLimit = (tier: BillingPlan, key: 'barbers' | 'locations') => {
@@ -225,289 +242,213 @@ export function PlanComparison() {
     const row = capabilities.limits.find(
       (item) => item.tier === tier && item.limit_key === key,
     );
-    return row ? row.limit_value ?? Number.POSITIVE_INFINITY : PLAN_LIMITS[tier][key];
+    return row
+      ? (row.limit_value ?? Number.POSITIVE_INFINITY)
+      : PLAN_LIMITS[tier][key];
   };
 
+  const limitRows = [
+    {
+      key: 'barbers' as const,
+      title: english ? 'Barber limit' : 'Limite de profissionais',
+      singular: english ? 'barber' : 'barbeiro',
+      plural: english ? 'barbers' : 'barbeiros',
+    },
+    {
+      key: 'locations' as const,
+      title: english ? 'Locations' : 'Localizações',
+      singular: english ? 'location' : 'localização',
+      plural: english ? 'locations' : 'localizações',
+    },
+  ];
+  const groupLabel = (title: string) =>
+    english ? GROUP_LABELS_EN[title] : title;
+  const featureLabel = (feature: ComparisonFeatureKey) =>
+    english ? FEATURE_LABELS_EN[feature] : FEATURE_LABELS[feature];
+  const stateLabel = (included: boolean) =>
+    included
+      ? english
+        ? 'Included'
+        : 'Incluído'
+      : english
+        ? 'Not included'
+        : 'Não incluído';
+  const isCurrent = (item: BillingPlan) =>
+    isAuthenticated && !loading && currentPlan === item;
+  const footnote = english
+    ? 'Higher plans include everything in the lower ones.'
+    : 'Cada plano inclui tudo o que está nos planos anteriores.';
+
   return (
-    <section className="mt-16" aria-labelledby="comparison-title">
-      <div className="mb-7 max-w-3xl">
-        <p className="text-xs uppercase tracking-[0.34em] text-zinc-500">
-          {english ? 'Full comparison' : 'Comparação completa'}
-        </p>
+    <section aria-labelledby="comparison-title">
+      <div className="max-w-3xl">
         <h2
           id="comparison-title"
-          className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-zinc-50 sm:text-4xl"
+          className="text-balance text-[2rem] font-semibold leading-[1.08] tracking-[-0.05em] lg:text-[2.75rem]"
         >
           {english
             ? 'Compare every feature.'
             : 'Compara todas as funcionalidades.'}
         </h2>
-        <p className="mt-3 text-sm leading-6 text-zinc-400 sm:text-base">
+        <p className="mt-4 text-pretty text-lg leading-relaxed text-[var(--text-secondary)]">
           {english
             ? 'Free covers everyday bookings. Pro adds customer loyalty, advanced insights and email automation; Enterprise unlocks larger operations, multiple locations and automatic waitlist recovery.'
             : 'O Free cobre as marcações do dia a dia. O Pro acrescenta fidelização, conhecimento da clientela e automações por email; o Enterprise desbloqueia operações maiores, várias localizações e recuperação automática de vagas através da lista de espera.'}
         </p>
       </div>
 
-      <div className="md:hidden">
-        <div className="sticky top-16 z-20 -mx-1 rounded-2xl border border-white/10 bg-zinc-950/95 p-1.5 shadow-[0_12px_35px_rgba(0,0,0,0.32)] backdrop-blur-md">
-          <div className="grid grid-cols-3 gap-1">
-            {PLAN_ORDER.map((item) => {
-              const active =
-                isAuthenticated && !loading && currentPlan === item;
-              const selected = mobilePlan === item;
-              return (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => setMobilePlan(item)}
-                  className={`min-h-11 rounded-xl px-2 py-2 text-center transition ${selected ? 'bg-white text-zinc-950 shadow-sm' : 'text-zinc-400 hover:text-zinc-100'}`}
-                  aria-pressed={selected}
-                >
-                  <span className="block text-xs font-semibold">
-                    {PLAN_NAMES[item]}
-                  </span>
-                  {active ? (
-                    <span className="mt-0.5 block text-[9px] font-bold uppercase tracking-wider text-emerald-600">
-                      {english ? 'Current' : 'Atual'}
-                    </span>
-                  ) : item === PLANS.PRO ? (
-                    <span
-                      className={`mt-0.5 block text-[9px] font-medium uppercase tracking-wider ${selected ? 'text-emerald-700' : 'text-emerald-400/70'}`}
-                    >
-                      {english ? 'Most popular' : 'Mais popular'}
-                    </span>
-                  ) : null}
-                </button>
-              );
-            })}
+      <div className="mt-10 md:hidden">
+        <div className="sticky top-[4.75rem] z-20 -mx-4 bg-[#101010] px-4 py-3">
+          <div className="grid grid-cols-3 rounded-[var(--silentra-radius-control)] bg-[#191919] p-1">
+            {PLAN_ORDER.map((item) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => setMobilePlan(item)}
+                className={`min-h-11 rounded-[0.55rem] px-2 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary ${mobilePlan === item ? 'bg-[#F5F5F5] text-[#101010]' : 'text-[var(--text-secondary)]'}`}
+                aria-pressed={mobilePlan === item}
+              >
+                {PLAN_NAMES[item].replace('Barbers ', '')}
+              </button>
+            ))}
           </div>
         </div>
 
-        <div className="mt-4 space-y-3">
-          <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-4 shadow-[0_16px_45px_rgba(0,0,0,0.18)]">
-            <PlanBadge
-              plan={mobilePlan}
-              active={isAuthenticated && !loading && currentPlan === mobilePlan}
-              popular={mobilePlan === PLANS.PRO}
-              english={english}
-            />
-            <div className="glassmorphism mt-4 grid grid-cols-2 gap-2 text-sm">
-              <div className="rounded-xl border border-white/5 bg-white/[0.02] p-3">
-                <p className="text-[11px] text-zinc-500">
-                  {english ? 'Barbers' : 'Profissionais'}
-                </p>
-                <p className="mt-1 font-semibold text-zinc-100">
-                  {formatLimit(
-                    getLimit(mobilePlan, 'barbers'),
-                    english ? 'barber' : 'barbeiro',
-                    english ? 'barbers' : 'barbeiros',
-                    english,
-                  )}
-                </p>
-              </div>
-              <div className="rounded-xl border border-white/5 bg-white/[0.02] p-3">
-                <p className="text-[11px] text-zinc-500">
-                  {english ? 'Locations' : 'Localizações'}
-                </p>
-                <p className="mt-1 font-semibold text-zinc-100">
-                  {formatLimit(
-                    getLimit(mobilePlan, 'locations'),
-                    english ? 'location' : 'localização',
-                    english ? 'locations' : 'localizações',
-                    english,
-                  )}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {FEATURE_GROUPS.map((group) => (
-            <section
-              key={english ? GROUP_LABELS_EN[group.title] : group.title}
-              className="glassmorphism rounded-2xl border border-white/10 bg-zinc-900/45"
-            >
-              <div className="border-b border-white/10 bg-white/[0.02] px-4 py-3">
-                <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500">
-                  {english ? GROUP_LABELS_EN[group.title] : group.title}
-                </h3>
-              </div>
-              <div className="divide-y divide-white/5">
-                {group.features.map((feature) => {
-                  const included = isFeatureIncluded(mobilePlan, feature);
-                  return (
-                    <div
-                      key={feature}
-                      className="flex items-center justify-between gap-4 px-4 py-3.5"
-                    >
-                      <span className="min-w-0 text-sm leading-5 text-zinc-300">
-                        {english
-                          ? FEATURE_LABELS_EN[feature]
-                          : FEATURE_LABELS[feature]}
-                      </span>
-                      <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-white/5 bg-white/[0.02]">
-                        {included ? (
-                          <Check
-                            className="size-4 text-emerald-400"
-                            aria-hidden="true"
-                          />
-                        ) : (
-                          <Minus
-                            className="size-4 text-zinc-700"
-                            aria-hidden="true"
-                          />
-                        )}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          ))}
-
-          <p className="px-1 pt-1 text-xs leading-5 text-zinc-600">
-            {english
-              ? 'All features in lower plans are included in higher plans. Limits are enforced on the server.'
-              : 'Todas as funcionalidades de um plano inferior ficam incluídas nos planos superiores. Os limites são aplicados no servidor.'}
+        {isCurrent(mobilePlan) ? (
+          <p className="mt-3 text-sm text-[var(--color-primary)]">
+            {english ? 'Current plan' : 'Plano atual'}
           </p>
-        </div>
+        ) : null}
+
+        <dl className="mt-4">
+          {limitRows.map((row) => (
+            <div
+              key={row.key}
+              className="flex items-baseline justify-between gap-4 border-b border-[var(--border-subtle)] py-3.5 text-base"
+            >
+              <dt>{row.title}</dt>
+              <dd className="font-semibold">
+                {formatLimit(
+                  getLimit(mobilePlan, row.key),
+                  row.singular,
+                  row.plural,
+                  english,
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        {FEATURE_GROUPS.map((group) => (
+          <section key={group.title} className="mt-10">
+            <h3 className="text-lg font-semibold tracking-[-0.02em]">
+              {groupLabel(group.title)}
+            </h3>
+            <ul className="mt-2">
+              {group.features.map((feature) => {
+                const included = isFeatureIncluded(mobilePlan, feature);
+                return (
+                  <li
+                    key={feature}
+                    className={`flex items-center justify-between gap-4 border-b border-[var(--border-subtle)] py-3.5 text-base leading-6 ${included ? '' : 'text-[var(--text-secondary)]'}`}
+                  >
+                    {featureLabel(feature)}
+                    <span className="shrink-0">
+                      <Included
+                        included={included}
+                        label={stateLabel(included)}
+                      />
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+        <p className="mt-6 text-sm leading-6 text-[var(--text-secondary)]">
+          {footnote}
+        </p>
       </div>
 
-      <div className="hidden md:block overflow-hidden rounded-3xl border border-white/10 bg-zinc-900/60 shadow-[0_20px_80px_rgba(0,0,0,0.3)]">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] border-collapse text-left">
-            <thead>
-              <tr className="border-b border-white/10 bg-white/[0.03]">
-                <th
-                  scope="col"
-                  className="w-[44%] px-5 py-5 text-sm font-medium text-zinc-400 sm:px-7"
-                >
+      <div className="mt-12 hidden md:block">
+        <table className="w-full table-fixed border-collapse text-left">
+          <thead>
+            <tr className="border-b border-[var(--border-strong)] align-bottom">
+              <th scope="col" className="w-[43%] pb-5">
+                <span className="sr-only">
                   {english ? 'Feature' : 'Funcionalidade'}
+                </span>
+              </th>
+              {PLAN_ORDER.map((item) => (
+                <th key={item} scope="col" className="pb-5 pr-4">
+                  <PlanBadge
+                    plan={item}
+                    active={isCurrent(item)}
+                    english={english}
+                  />
                 </th>
-                {PLAN_ORDER.map((item) => {
-                  const active =
-                    isAuthenticated && !loading && currentPlan === item;
-                  return (
-                    <th
-                      key={item}
-                      scope="col"
-                      className={`px-4 py-5 text-center text-sm font-semibold sm:px-6 ${active ? 'bg-emerald-500/[0.07]' : ''}`}
-                    >
-                      <PlanBadge
-                        plan={item}
-                        active={active}
-                        popular={item === PLANS.PRO && !active}
-                        english={english}
-                      />
-                    </th>
-                  );
-                })}
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="border-b border-white/10 bg-white/[0.02]">
-                <th
-                  scope="row"
-                  className="px-5 py-4 text-sm font-semibold text-zinc-200 sm:px-7"
-                >
-                  {english ? 'Barber limit' : 'Limite de profissionais'}
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {limitRows.map((row) => (
+              <tr
+                key={row.key}
+                className="border-b border-[var(--border-subtle)]"
+              >
+                <th scope="row" className="py-4 pr-6 text-base font-normal">
+                  {row.title}
                 </th>
                 {PLAN_ORDER.map((item) => (
-                  <td
-                    key={item}
-                    className={`px-4 py-4 text-center text-sm text-zinc-300 sm:px-6 ${currentPlan === item && isAuthenticated ? 'bg-emerald-500/[0.04]' : ''}`}
-                  >
+                  <td key={item} className="py-4 pr-4 text-base font-semibold">
                     {formatLimit(
-                      getLimit(item, 'barbers'),
-                      english ? 'barber' : 'barbeiro',
-                      english ? 'barbers' : 'barbeiros',
+                      getLimit(item, row.key),
+                      row.singular,
+                      row.plural,
                       english,
                     )}
                   </td>
                 ))}
               </tr>
-              <tr className="border-b border-white/10 bg-white/[0.02]">
-                <th
-                  scope="row"
-                  className="px-5 py-4 text-sm font-semibold text-zinc-200 sm:px-7"
-                >
-                  {english ? 'Locations' : 'Localizações'}
-                </th>
-                {PLAN_ORDER.map((item) => (
-                  <td
-                    key={item}
-                    className={`px-4 py-4 text-center text-sm text-zinc-300 sm:px-6 ${currentPlan === item && isAuthenticated ? 'bg-emerald-500/[0.04]' : ''}`}
-                  >
-                    {formatLimit(
-                      getLimit(item, 'locations'),
-                      english ? 'location' : 'localização',
-                      english ? 'locations' : 'localizações',
-                      english,
-                    )}
-                  </td>
-                ))}
-              </tr>
-            </tbody>
-            {FEATURE_GROUPS.map((group) => (
-              <tbody key={english ? GROUP_LABELS_EN[group.title] : group.title}>
-                <tr>
-                  <th
-                    scope="colgroup"
-                    colSpan={4}
-                    className="border-y border-white/10 bg-zinc-950/60 px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-500 sm:px-7"
-                  >
-                    {english ? GROUP_LABELS_EN[group.title] : group.title}
-                  </th>
-                </tr>
-                {group.features.map((feature) => (
-                  <tr
-                    key={feature}
-                    className="border-b border-white/5 last:border-b-0"
-                  >
-                    <th
-                      scope="row"
-                      className="px-5 py-4 text-sm font-normal text-zinc-300 sm:px-7"
-                    >
-                      {english
-                        ? FEATURE_LABELS_EN[feature]
-                        : FEATURE_LABELS[feature]}
-                    </th>
-                    {PLAN_ORDER.map((item) => {
-                      const included = isFeatureIncluded(item, feature);
-                      const active = currentPlan === item && isAuthenticated;
-                      return (
-                        <td
-                          key={item}
-                          className={`px-4 py-4 text-center sm:px-6 ${active ? 'bg-emerald-500/[0.04]' : ''}`}
-                        >
-                          {included ? (
-                            <span
-                              className="inline-flex size-6 items-center justify-center rounded-full border border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
-                              aria-label={`${english ? FEATURE_LABELS_EN[feature] : FEATURE_LABELS[feature]} ${english ? 'included' : 'incluído'}`}
-                            >
-                              <Check className="size-3.5" aria-hidden="true" />
-                            </span>
-                          ) : (
-                            <span
-                              className="inline-flex size-6 items-center justify-center text-zinc-700"
-                              aria-label={`${english ? FEATURE_LABELS_EN[feature] : FEATURE_LABELS[feature]} ${english ? 'not included' : 'não incluído'}`}
-                            >
-                              <Minus className="size-4" aria-hidden="true" />
-                            </span>
-                          )}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
             ))}
-          </table>
-        </div>
-        <p className="border-t border-white/10 px-5 py-4 text-xs leading-5 text-zinc-500 sm:px-7">
-          {english
-            ? 'All features in lower plans are included in higher plans. Limits are enforced on the server.'
-            : 'Todas as funcionalidades de um plano inferior ficam incluídas nos planos superiores. Os limites são aplicados no servidor.'}
+          </tbody>
+          {FEATURE_GROUPS.map((group) => (
+            <tbody key={group.title}>
+              <tr className="border-b border-[var(--border-subtle)]">
+                <th
+                  scope="colgroup"
+                  colSpan={4}
+                  className="pb-4 pt-12 text-xl font-semibold tracking-[-0.03em]"
+                >
+                  {groupLabel(group.title)}
+                </th>
+              </tr>
+              {group.features.map((feature) => (
+                <tr
+                  key={feature}
+                  className="border-b border-[var(--border-subtle)]"
+                >
+                  <th scope="row" className="py-4 pr-6 text-base font-normal">
+                    {featureLabel(feature)}
+                  </th>
+                  {PLAN_ORDER.map((item) => {
+                    const included = isFeatureIncluded(item, feature);
+                    return (
+                      <td key={item} className="py-4 pr-4">
+                        <Included
+                          included={included}
+                          label={stateLabel(included)}
+                        />
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          ))}
+        </table>
+        <p className="mt-6 text-sm leading-6 text-[var(--text-secondary)]">
+          {footnote}
         </p>
       </div>
     </section>

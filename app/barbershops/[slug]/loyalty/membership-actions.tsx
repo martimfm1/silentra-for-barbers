@@ -72,7 +72,7 @@ export default function LoyaltyMembershipActions({ slug }: Props) {
         type="button"
         onClick={() => void leave()}
         disabled={busy}
-        className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-red-400/20 bg-red-400/[0.04] px-4 text-xs font-medium text-red-200 transition hover:bg-red-400/[0.08] disabled:opacity-50"
+        className="inline-flex min-h-10 items-center gap-2 rounded-md border border-red-400/20 bg-red-400/[0.04] px-4 text-xs font-medium text-red-200 transition hover:bg-red-400/[0.08] disabled:opacity-50"
       >
         {busy ? (
           <Loader2 className="size-3.5 animate-spin" />
@@ -87,7 +87,7 @@ export default function LoyaltyMembershipActions({ slug }: Props) {
       <button
         type="button"
         onClick={enter}
-        className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.05] px-4 text-xs font-medium text-emerald-200 transition hover:bg-emerald-400/[0.10]"
+        className="inline-flex min-h-10 items-center gap-2 rounded-md border border-white/10 bg-[#202020] px-4 text-xs font-medium text-zinc-100 transition hover:bg-[#202020]"
       >
         <LogIn className="size-3.5" /> Entrar na fidelização
       </button>

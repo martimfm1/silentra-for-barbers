@@ -46,7 +46,13 @@ type StepId =
   | 'test_booking'
   | 'final_review';
 
-type Location = { id: string; name: string; slug: string; active: boolean; address?: string | null };
+type Location = {
+  id: string;
+  name: string;
+  slug: string;
+  active: boolean;
+  address?: string | null;
+};
 type Integration = { id: string; active: boolean };
 
 type Draft = {
@@ -716,7 +722,7 @@ export default function EnterpriseOnboardingPage() {
 
   if (planLoading || loading) {
     return (
-      <div className="mx-auto max-w-5xl space-y-5 p-4 sm:p-6">
+      <div className="space-y-5">
         <Skeleton className="h-10 w-72" />
         <Skeleton className="h-3 w-full" />
         <div className="grid gap-4 md:grid-cols-[280px_1fr]">
@@ -729,11 +735,11 @@ export default function EnterpriseOnboardingPage() {
 
   if (plan !== 'enterprise' || !barbershopId) {
     return (
-      <div className="mx-auto max-w-2xl p-6">
+      <div className="max-w-2xl">
         <Card className="border-white/10 bg-[#191919]">
           <CardContent className="space-y-4 p-6">
             <Building2 className="size-8 text-emerald-400" />
-            <h1 className="text-xl font-semibold text-white">{t.title}</h1>
+            <h1 className="silentra-page-title">{t.title}</h1>
             <p className="text-sm text-zinc-400">{t.unavailable}</p>
             <Button asChild>
               <Link href="/dashboard/settings/billing">{t.upgrade}</Link>
@@ -745,21 +751,19 @@ export default function EnterpriseOnboardingPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1600px] space-y-6 p-4 pb-12 sm:p-6 xl:p-8">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <Link
             href="/dashboard/enterprise"
-            className="mb-3 inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-xs text-zinc-400 transition-colors hover:bg-[#202020] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+            className="mb-3 inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-xs text-zinc-400 transition-colors hover:bg-[#202020] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
           >
             <ArrowLeft className="size-3.5" />
             {pt ? 'Painel Enterprise' : 'Enterprise dashboard'}
           </Link>
           <div className="flex items-center gap-2">
             <Sparkles className="size-5 text-emerald-400" />
-            <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-              {t.title}
-            </h1>
+            <h1 className="silentra-page-title">{t.title}</h1>
           </div>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">
             {t.subtitle}
@@ -780,9 +784,7 @@ export default function EnterpriseOnboardingPage() {
         <CardContent className="space-y-3 p-5 sm:p-6">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="text-xs font-medium uppercase tracking-[0.16em] text-emerald-300">
-                {t.progress}
-              </p>
+              <p className="text-xs font-medium text-zinc-400">{t.progress}</p>
               <p className="mt-1 text-2xl font-semibold tabular-nums text-white">
                 {progress}%
               </p>
@@ -791,7 +793,14 @@ export default function EnterpriseOnboardingPage() {
               {completedCount}/{requiredCount} {t.completed}
             </div>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-[#292929]" role="progressbar" aria-label={t.progress} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
+          <div
+            className="h-2 overflow-hidden rounded-full bg-[#292929]"
+            role="progressbar"
+            aria-label={t.progress}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progress}
+          >
             <div
               className="h-full rounded-full bg-emerald-400 transition-[width] duration-300"
               style={{ width: progress + '%' }}
@@ -842,16 +851,14 @@ export default function EnterpriseOnboardingPage() {
                     {done ? (
                       <Check className="size-4" />
                     ) : (
-                      <span className="text-[11px] tabular-nums">
-                        {index + 1}
-                      </span>
+                      <span className="text-xs tabular-nums">{index + 1}</span>
                     )}
                   </span>
                   <span className="flex min-w-0 flex-1 items-center gap-2 truncate text-xs font-medium">
                     {step.title}
                     {!REQUIRED_STEP_IDS.includes(step.id) &&
                       step.id !== 'final_review' && (
-                        <span className="shrink-0 rounded-full border border-white/10 px-1.5 py-0.5 text-[9px] font-medium text-zinc-500">
+                        <span className="shrink-0 text-xs font-medium text-zinc-500">
                           {t.optional}
                         </span>
                       )}
@@ -868,7 +875,7 @@ export default function EnterpriseOnboardingPage() {
         <Card className="min-w-0 border-white/[0.08] bg-[#191919]">
           <CardHeader className="space-y-2 border-b border-white/[0.06] pb-5">
             <div className="flex items-center justify-between gap-3">
-              <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-emerald-300">
+              <span className="text-xs font-medium text-zinc-400">
                 {pt
                   ? `Etapa ${activeIndex + 1} de 12`
                   : `Step ${activeIndex + 1} of 12`}
@@ -889,7 +896,7 @@ export default function EnterpriseOnboardingPage() {
           </CardHeader>
           <CardContent className="space-y-5 p-5 sm:p-6">
             {activeStep === 'organization' && (
-              <div className="rounded-xl border border-emerald-400/15 bg-[#202020] p-4">
+              <div className="silentra-tile">
                 <div className="flex items-center gap-2 text-sm font-medium text-emerald-200">
                   <CheckCircle2 className="size-4" />
                   {t.existingOrg}
@@ -902,7 +909,7 @@ export default function EnterpriseOnboardingPage() {
 
             {activeStep === 'business_profile' && (
               <div className="space-y-4">
-                <div className="rounded-xl border border-white/[0.08] bg-[#191919] p-4">
+                <div className="silentra-tile">
                   <p className="text-sm font-medium text-zinc-200">
                     {pt
                       ? 'Atualiza os dados oficiais da organização nas definições do perfil público.'
@@ -926,7 +933,7 @@ export default function EnterpriseOnboardingPage() {
             {activeStep === 'first_location' && (
               <div className="space-y-4">
                 {locations.length > 0 ? (
-                  <div className="rounded-xl border border-emerald-400/15 bg-[#202020] p-4 text-sm text-emerald-200">
+                  <div className="silentra-tile text-sm text-emerald-200">
                     <CheckCircle2 className="mr-2 inline size-4" />
                     {t.firstExists} {locations[0].name}
                   </div>
@@ -1120,7 +1127,7 @@ export default function EnterpriseOnboardingPage() {
                   </Link>
                 </Button>
                 {locations.length > 0 && (
-                  <div className="space-y-3 rounded-xl border border-white/[0.08] bg-[#191919] p-4">
+                  <div className="silentra-tile space-y-3">
                     <div>
                       <p className="text-sm font-medium text-white">
                         {t.copyLocation}
@@ -1141,7 +1148,7 @@ export default function EnterpriseOnboardingPage() {
                           onChange={(event) =>
                             setCopySourceId(event.target.value)
                           }
-                          className="h-11 w-full rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-white"
+                          className="h-11 w-full rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white"
                         >
                           {locations.map((item) => (
                             <option key={item.id} value={item.id}>
@@ -1228,7 +1235,7 @@ export default function EnterpriseOnboardingPage() {
                     <ExternalLink className="ml-2 size-4" />
                   </Link>
                 </Button>
-                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-[#202020] p-4 text-sm text-zinc-200">
+                <label className="flex cursor-pointer items-start gap-3 rounded-md border border-white/10 bg-[#202020] p-4 text-sm text-zinc-200">
                   <input
                     type="checkbox"
                     checked={completedSteps.includes('test_booking')}
@@ -1267,7 +1274,7 @@ export default function EnterpriseOnboardingPage() {
                         <span className="flex-1 text-xs text-zinc-300">
                           {item.title}
                         </span>
-                        <span className="text-[10px] text-zinc-500">
+                        <span className="text-xs text-zinc-500">
                           {completedSteps.includes(item.id)
                             ? pt
                               ? 'Concluído'
@@ -1306,7 +1313,7 @@ export default function EnterpriseOnboardingPage() {
               'final_review',
             ].includes(activeStep) && (
               <div className="space-y-4">
-                <div className="rounded-xl border border-white/[0.08] bg-[#191919] p-4">
+                <div className="silentra-tile">
                   <p className="text-xs font-medium text-zinc-200">
                     {t.suggestions}
                   </p>
@@ -1379,12 +1386,17 @@ export default function EnterpriseOnboardingPage() {
           </CardContent>
         </Card>
 
-        <aside className="space-y-4 xl:sticky xl:top-6" aria-label={pt ? 'Pré-visualização da organização' : 'Organization preview'}>
+        <aside
+          className="space-y-4 xl:sticky xl:top-6"
+          aria-label={
+            pt ? 'Pré-visualização da organização' : 'Organization preview'
+          }
+        >
           <div className="flex items-center justify-between gap-3">
             <p className="text-xs font-medium text-zinc-400">
               {pt ? 'Pré-visualização da organização' : 'Organization preview'}
             </p>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 px-2.5 py-1 text-[10px] font-medium text-emerald-300">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-300">
               <span className="size-1.5 rounded-full bg-emerald-400" />
               {pt ? 'ATUALIZADO' : 'LIVE'}
             </span>
@@ -1393,19 +1405,19 @@ export default function EnterpriseOnboardingPage() {
           <Card className="overflow-hidden border-white/[0.08] bg-[#191919]">
             <CardHeader className="border-b border-white/[0.07] p-5">
               <div className="flex items-center gap-3">
-                <div className="flex size-11 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#242424] text-zinc-300">
-                  <Building2 className="size-5" aria-hidden="true" />
-                </div>
                 <div className="min-w-0">
                   <CardTitle className="truncate text-base text-white">
-                    {draft.organizationName?.trim() || (pt ? 'A tua organização' : 'Your organization')}
+                    {draft.organizationName?.trim() ||
+                      (pt ? 'A tua organização' : 'Your organization')}
                   </CardTitle>
                   <p className="mt-1 text-xs text-zinc-500">Enterprise</p>
                 </div>
               </div>
               <p className="mt-4 text-xs leading-5 text-zinc-400">
                 {draft.businessEmail?.trim() || draft.businessPhone?.trim()
-                  ? [draft.businessEmail, draft.businessPhone].filter(Boolean).join(' · ')
+                  ? [draft.businessEmail, draft.businessPhone]
+                      .filter(Boolean)
+                      .join(' · ')
                   : pt
                     ? 'Os contactos empresariais aparecem aqui quando forem configurados.'
                     : 'Business contact details will appear here once configured.'}
@@ -1414,25 +1426,25 @@ export default function EnterpriseOnboardingPage() {
 
             <CardContent className="space-y-4 p-5">
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-xl border border-white/[0.07] bg-[#202020] p-3">
-                  <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-zinc-500">
+                <div className="silentra-tile">
+                  <p className="text-xs font-medium text-zinc-500">
                     {pt ? 'Localizações' : 'Locations'}
                   </p>
                   <p className="mt-1.5 text-xl font-semibold tabular-nums text-white">
                     {locations.length}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-zinc-500">
+                  <p className="mt-0.5 text-xs text-zinc-500">
                     {pt ? 'Ativas' : 'Active'}
                   </p>
                 </div>
-                <div className="rounded-xl border border-white/[0.07] bg-[#202020] p-3">
-                  <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-zinc-500">
+                <div className="silentra-tile">
+                  <p className="text-xs font-medium text-zinc-500">
                     {pt ? 'Integrações' : 'Integrations'}
                   </p>
                   <p className="mt-1.5 text-xl font-semibold tabular-nums text-white">
                     {integrations.length}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-zinc-500">
+                  <p className="mt-0.5 text-xs text-zinc-500">
                     {pt ? 'Ativas' : 'Active'}
                   </p>
                 </div>
@@ -1440,16 +1452,27 @@ export default function EnterpriseOnboardingPage() {
 
               <div className="border-t border-white/[0.07] pt-4">
                 <div className="flex items-start gap-2.5">
-                  <MapPin className="mt-0.5 size-4 shrink-0 text-zinc-500" aria-hidden="true" />
+                  <MapPin
+                    className="mt-0.5 size-4 shrink-0 text-zinc-500"
+                    aria-hidden="true"
+                  />
                   <div className="min-w-0">
-                    <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-zinc-500">
+                    <p className="text-xs font-medium text-zinc-500">
                       {pt ? 'Primeira localização' : 'First location'}
                     </p>
                     <p className="mt-1 truncate text-sm font-medium text-zinc-200">
-                      {locations[0]?.name || locationName || (pt ? 'Por configurar' : 'Not configured')}
+                      {locations[0]?.name ||
+                        locationName ||
+                        (pt ? 'Por configurar' : 'Not configured')}
                     </p>
                     <p className="mt-1 line-clamp-2 text-xs leading-5 text-zinc-500">
-                      {locations[0]?.address?.trim() || locationAddress || (locations[0]?.slug ? `/${locations[0].slug}` : (pt ? 'A morada será apresentada aqui.' : 'The address will appear here.'))}
+                      {locations[0]?.address?.trim() ||
+                        locationAddress ||
+                        (locations[0]?.slug
+                          ? `/${locations[0].slug}`
+                          : pt
+                            ? 'A morada será apresentada aqui.'
+                            : 'The address will appear here.')}
                     </p>
                   </div>
                 </div>
@@ -1460,7 +1483,7 @@ export default function EnterpriseOnboardingPage() {
                   <p className="text-xs text-zinc-400">
                     {pt ? 'Etapa atual' : 'Current step'}
                   </p>
-                  <p className="text-[11px] tabular-nums text-zinc-500">
+                  <p className="text-xs tabular-nums text-zinc-500">
                     {activeIndex + 1}/12
                   </p>
                 </div>
@@ -1491,14 +1514,26 @@ export default function EnterpriseOnboardingPage() {
                 const done = completedSteps.includes(item.id);
                 return (
                   <div key={item.id} className="flex items-center gap-2.5">
-                    <span className={done ? 'text-emerald-300' : 'text-zinc-600'}>
-                      {done ? <CheckCircle2 className="size-4" /> : <span className="block size-1.5 rounded-full bg-current" />}
+                    <span
+                      className={done ? 'text-emerald-300' : 'text-zinc-600'}
+                    >
+                      {done ? (
+                        <CheckCircle2 className="size-4" />
+                      ) : (
+                        <span className="block size-1.5 rounded-full bg-current" />
+                      )}
                     </span>
                     <span className="min-w-0 flex-1 truncate text-xs text-zinc-400">
                       {item.title}
                     </span>
-                    <span className="text-[10px] text-zinc-600">
-                      {done ? (pt ? 'Concluído' : 'Done') : (pt ? 'Pendente' : 'Pending')}
+                    <span className="text-xs text-zinc-600">
+                      {done
+                        ? pt
+                          ? 'Concluído'
+                          : 'Done'
+                        : pt
+                          ? 'Pendente'
+                          : 'Pending'}
                     </span>
                   </div>
                 );

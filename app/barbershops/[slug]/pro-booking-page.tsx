@@ -325,7 +325,7 @@ export default function ProBookingPage({
             </p>
             <button
               type="button"
-              className="mt-4 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground"
+              className="mt-4 rounded-md bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground"
               onClick={() => setBookingOpen(true)}
             >
               {locale === 'en' ? 'Open booking' : 'Abrir marcação'}
@@ -342,7 +342,7 @@ export default function ProBookingPage({
       className={
         agendaHeroLayout
           ? pageTheme === 'light'
-            ? 'relative silentra-page-shell min-h-screen overflow-x-clip bg-white text-[#171717]'
+            ? 'relative silentra-page-shell min-h-screen overflow-x-clip bg-white text-[#191919]'
             : 'relative silentra-page-shell min-h-screen overflow-x-clip bg-[#101010] text-zinc-50'
           : 'relative silentra-page-shell min-h-screen overflow-x-clip bg-[#101010] text-zinc-100'
       }
@@ -351,68 +351,96 @@ export default function ProBookingPage({
         [data-pro-booking-theme='light'] {
           color-scheme: light;
           background-color: #ffffff !important;
-          color: #18181b !important;
+          color: #191919 !important;
         }
         [data-pro-booking-theme='light'] .pro-booking-card {
           background: #ffffff !important;
           border-color: #deded8 !important;
-          color: #18181b !important;
+          color: #191919 !important;
         }
-        [data-pro-booking-theme='light'] .pro-booking-card [class*='border-white'],
-        [data-pro-booking-theme='light'] .pro-booking-card [class*='border-[#ededeb]'],
-        [data-pro-booking-theme='light'] .pro-booking-card [class*='border-[#e8e7e2]'] {
+        [data-pro-booking-theme='light']
+          .pro-booking-card
+          [class*='border-white'],
+        [data-pro-booking-theme='light']
+          .pro-booking-card
+          [class*='border-[#ededeb]'],
+        [data-pro-booking-theme='light']
+          .pro-booking-card
+          [class*='border-[#e8e7e2]'] {
           border-color: #deded8 !important;
         }
-        [data-pro-booking-theme='light'] .pro-booking-card [class*='bg-white/'] {
+        [data-pro-booking-theme='light']
+          .pro-booking-card
+          [class*='bg-white/'] {
           background-color: #f4f4f2 !important;
         }
         [data-pro-booking-theme='light'] .pro-booking-card .text-white,
-        [data-pro-booking-theme='light'] .pro-booking-card [class*='text-white/'],
+        [data-pro-booking-theme='light']
+          .pro-booking-card
+          [class*='text-white/'],
         [data-pro-booking-theme='light'] .pro-booking-card .text-zinc-50,
         [data-pro-booking-theme='light'] .pro-booking-card .text-zinc-100,
         [data-pro-booking-theme='light'] .pro-booking-card .text-zinc-200,
-        [data-pro-booking-theme='light'] .pro-booking-card [class*='text-[#222]'],
-        [data-pro-booking-theme='light'] .pro-booking-card [class*='text-[#171717]'] {
-          color: #18181b !important;
+        [data-pro-booking-theme='light']
+          .pro-booking-card
+          [class*='text-[#222]'],
+        [data-pro-booking-theme='light']
+          .pro-booking-card
+          [class*='text-[#191919]'] {
+          color: #191919 !important;
         }
         [data-pro-booking-theme='light'] .pro-booking-card .text-emerald-300 {
-          color: #047857 !important;
+          color: #178f5f !important;
         }
         [data-pro-booking-theme='light'] .pro-booking-card .text-zinc-300,
         [data-pro-booking-theme='light'] .pro-booking-card .text-zinc-400,
         [data-pro-booking-theme='light'] .pro-booking-card .text-zinc-500,
-        [data-pro-booking-theme='light'] .pro-booking-card [class*='text-[#777'],
-        [data-pro-booking-theme='light'] .pro-booking-card [class*='text-[#8585'],
-        [data-pro-booking-theme='light'] .pro-booking-card [class*='text-[#8a8a'],
-        [data-pro-booking-theme='light'] .pro-booking-card [class*='text-[#9696'] {
-          color: #52525b !important;
+        [data-pro-booking-theme='light']
+          .pro-booking-card
+          [class*='text-[#777'],
+        [data-pro-booking-theme='light']
+          .pro-booking-card
+          [class*='text-[#8585'],
+        [data-pro-booking-theme='light']
+          .pro-booking-card
+          [class*='text-[#8a8a'],
+        [data-pro-booking-theme='light']
+          .pro-booking-card
+          [class*='text-[#9696'] {
+          color: #5c5c5c !important;
         }
         [data-pro-booking-theme='light'] .pro-booking-card button {
-          background: #18181b !important;
+          background: #191919 !important;
           color: #ffffff !important;
-          border-color: #18181b !important;
+          border-color: #191919 !important;
         }
         [data-pro-booking-theme='light'] .pro-booking-card button[class] {
           color: #ffffff !important;
         }
         [data-pro-booking-theme='light'] .pro-booking-card button:hover {
-          background: #303036 !important;
+          background: #292929 !important;
         }
 
         [data-pro-booking-theme='dark'] {
           color-scheme: dark;
           background-color: #101010 !important;
-          color: #f4f4f5 !important;
+          color: #f5f5f5 !important;
         }
         [data-pro-booking-theme='dark'] .pro-booking-card {
           background: #191919 !important;
-          border-color: #35353d !important;
-          color: #f4f4f5 !important;
+          border-color: #292929 !important;
+          color: #f5f5f5 !important;
         }
-        [data-pro-booking-theme='dark'] .pro-booking-card [class*='border-white'],
-        [data-pro-booking-theme='dark'] .pro-booking-card [class*='border-[#ededeb]'],
-        [data-pro-booking-theme='dark'] .pro-booking-card [class*='border-[#e8e7e2]'] {
-          border-color: #35353d !important;
+        [data-pro-booking-theme='dark']
+          .pro-booking-card
+          [class*='border-white'],
+        [data-pro-booking-theme='dark']
+          .pro-booking-card
+          [class*='border-[#ededeb]'],
+        [data-pro-booking-theme='dark']
+          .pro-booking-card
+          [class*='border-[#e8e7e2]'] {
+          border-color: #292929 !important;
         }
         [data-pro-booking-theme='dark'] .pro-booking-card [class*='bg-white'] {
           background-color: #202020 !important;
@@ -421,22 +449,34 @@ export default function ProBookingPage({
         [data-pro-booking-theme='dark'] .pro-booking-card .text-zinc-50,
         [data-pro-booking-theme='dark'] .pro-booking-card .text-zinc-100,
         [data-pro-booking-theme='dark'] .pro-booking-card .text-zinc-200,
-        [data-pro-booking-theme='dark'] .pro-booking-card [class*='text-[#222]'],
-        [data-pro-booking-theme='dark'] .pro-booking-card [class*='text-[#171717]'],
-        [data-pro-booking-theme='dark'] .pro-booking-card [class*='text-[#555]'] {
-          color: #f4f4f5 !important;
+        [data-pro-booking-theme='dark']
+          .pro-booking-card
+          [class*='text-[#222]'],
+        [data-pro-booking-theme='dark']
+          .pro-booking-card
+          [class*='text-[#191919]'],
+        [data-pro-booking-theme='dark']
+          .pro-booking-card
+          [class*='text-[#555]'] {
+          color: #f5f5f5 !important;
         }
         [data-pro-booking-theme='dark'] .pro-booking-card .text-emerald-300 {
-          color: #6ee7b7 !important;
+          color: #9af2c7 !important;
         }
         [data-pro-booking-theme='dark'] .pro-booking-card .text-zinc-300,
         [data-pro-booking-theme='dark'] .pro-booking-card .text-zinc-400,
         [data-pro-booking-theme='dark'] .pro-booking-card .text-zinc-500,
         [data-pro-booking-theme='dark'] .pro-booking-card [class*='text-[#777'],
-        [data-pro-booking-theme='dark'] .pro-booking-card [class*='text-[#8585'],
-        [data-pro-booking-theme='dark'] .pro-booking-card [class*='text-[#8a8a'],
-        [data-pro-booking-theme='dark'] .pro-booking-card [class*='text-[#9696'] {
-          color: #a1a1aa !important;
+        [data-pro-booking-theme='dark']
+          .pro-booking-card
+          [class*='text-[#8585'],
+        [data-pro-booking-theme='dark']
+          .pro-booking-card
+          [class*='text-[#8a8a'],
+        [data-pro-booking-theme='dark']
+          .pro-booking-card
+          [class*='text-[#9696'] {
+          color: #a3a3a3 !important;
         }
         [data-pro-booking-theme='dark'] .pro-booking-card button {
           background: #36e6a0 !important;
@@ -444,7 +484,7 @@ export default function ProBookingPage({
           border-color: #36e6a0 !important;
         }
         [data-pro-booking-theme='dark'] .pro-booking-card button[class] {
-          color: #18181b !important;
+          color: #191919 !important;
         }
         [data-pro-booking-theme='dark'] .pro-booking-card button:hover {
           background: #9af2c7 !important;
@@ -478,17 +518,15 @@ export default function ProBookingPage({
                     ? 'Choose your service and book the time that works for you.'
                     : 'Escolhe o serviço e reserva o horário que te convém.'}
                 </p>
-                <div className="mt-10 hidden items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.34em] text-white/45 xl:flex">
+                <div className="mt-10 hidden items-center gap-3 text-xs font-semibold text-white/45 xl:flex">
                   <span>Powered by</span>
-                  <span className="text-xs tracking-[0.28em] text-white/80">
-                    SILENTRA
-                  </span>
+                  <span className="text-xs text-white/80">SILENTRA</span>
                 </div>
               </div>
 
               <section
                 aria-labelledby="agenda-service-heading"
-                className="pro-booking-card w-full min-w-0 overflow-hidden rounded-[26px] border border-white/10 bg-[#191919] p-4 shadow-none sm:rounded-[30px] sm:p-6 lg:p-7"
+                className="silentra-panel pro-booking-card w-full min-w-0"
               >
                 <header className="mb-5 border-b border-white/10 pb-5 sm:mb-6 sm:pb-6">
                   <h2
@@ -530,7 +568,7 @@ export default function ProBookingPage({
                           <button
                             type="button"
                             onClick={() => openBooking(service.id)}
-                            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl bg-[#36E6A0] px-5 text-xs font-semibold text-[#101010] shadow-none transition-colors duration-200 hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36E6A0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010] sm:min-w-28"
+                            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-md bg-[#36E6A0] px-5 text-xs font-semibold text-[#101010] shadow-none transition-colors duration-200 hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36E6A0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010] sm:min-w-28"
                           >
                             {t('proBookingPage.choose')}
                           </button>
@@ -544,7 +582,7 @@ export default function ProBookingPage({
                   </p>
                 )}
 
-                <footer className="mt-5 flex flex-col gap-3 border-t border-white/10 pt-5 text-center text-[11px] text-white/40 sm:mt-6 sm:flex-row sm:items-center sm:justify-between sm:text-left">
+                <footer className="mt-5 flex flex-col gap-3 border-t border-white/10 pt-5 text-center text-xs text-white/40 sm:mt-6 sm:flex-row sm:items-center sm:justify-between sm:text-left">
                   <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:justify-start">
                     <Link
                       href="/booking-terms"
@@ -563,9 +601,7 @@ export default function ProBookingPage({
                         : 'Política de privacidade'}
                     </Link>
                   </div>
-                  <span className="font-semibold tracking-[0.24em] text-white/60">
-                    SILENTRA
-                  </span>
+                  <span className="font-semibold text-white/60">SILENTRA</span>
                 </footer>
               </section>
             </div>
@@ -582,9 +618,6 @@ export default function ProBookingPage({
             }}
           >
             <div className="mx-auto w-full max-w-3xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/75">
-                {t('proBookingPage.eyebrow')}
-              </p>
               <h1 className="mt-3 max-w-2xl break-words text-3xl font-semibold tracking-tight text-white drop-shadow sm:text-5xl">
                 {profile.name}
               </h1>
@@ -594,9 +627,6 @@ export default function ProBookingPage({
           <section className="relative z-10 mx-auto -mt-7 w-full max-w-3xl px-4 pb-16 sm:px-6 lg:hidden">
             <div className="pro-booking-card overflow-hidden rounded-sm bg-white shadow-[0_14px_50px_rgba(0,0,0,.08)]">
               <header className="border-b border-[#ededeb] px-5 py-7 sm:px-9 sm:py-8">
-                <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#8a8a84]">
-                  {t('proBookingPage.onlineBooking')}
-                </p>
                 <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
                   {t('proBookingPage.title')}
                 </h2>
@@ -606,7 +636,7 @@ export default function ProBookingPage({
               </header>
 
               <div className="px-5 sm:px-9">
-                <h3 className="py-5 text-xs font-semibold uppercase tracking-[0.14em] text-[#777771]">
+                <h3 className="py-5 text-xs font-semibold text-[#777771]">
                   {t('proBookingPage.services')}
                 </h3>
                 {services.length > 0 ? (
@@ -633,7 +663,7 @@ export default function ProBookingPage({
                           <button
                             type="button"
                             onClick={() => openBooking(service.id)}
-                            className="mt-3 inline-flex min-h-10 items-center justify-center bg-[#171717] px-4 text-xs font-semibold text-white transition hover:bg-[#3b3b38] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#171717]"
+                            className="mt-3 inline-flex min-h-10 items-center justify-center bg-[#191919] px-4 text-xs font-semibold text-white transition hover:bg-[#3b3b38] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#191919]"
                           >
                             {t('proBookingPage.choose')}
                           </button>
@@ -669,9 +699,7 @@ export default function ProBookingPage({
                 </div>
                 <p className="mt-3">
                   {t('proBookingPage.poweredBy')}{' '}
-                  <span className="font-semibold tracking-wide text-[#555]">
-                    SILENTRA
-                  </span>
+                  <span className="font-semibold text-[#555]">SILENTRA</span>
                 </p>
               </footer>
             </div>
@@ -689,9 +717,6 @@ export default function ProBookingPage({
             }}
           >
             <div className="mx-auto w-full max-w-3xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-200">
-                {t('proBookingPage.eyebrow')}
-              </p>
               <h1 className="mt-3 max-w-2xl break-words text-3xl font-semibold tracking-tight text-white drop-shadow sm:text-5xl">
                 {profile.name}
               </h1>
@@ -703,9 +728,6 @@ export default function ProBookingPage({
               className={`pro-booking-card overflow-hidden ${pageTheme === 'light' ? 'rounded-sm border-0 bg-white shadow-[0_14px_50px_rgba(0,0,0,.08)]' : 'rounded-3xl border border-white/[0.08] bg-[#191919] shadow-none'}`}
             >
               <header className="border-b border-white/[0.08] px-5 py-7 sm:px-9 sm:py-8">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300">
-                  {t('proBookingPage.onlineBooking')}
-                </p>
                 <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
                   {t('proBookingPage.title')}
                 </h2>
@@ -715,7 +737,7 @@ export default function ProBookingPage({
               </header>
 
               <div className="px-5 sm:px-9">
-                <h3 className="py-5 text-xs font-semibold uppercase tracking-[0.14em] text-zinc-400">
+                <h3 className="py-5 text-xs font-semibold text-zinc-400">
                   {t('proBookingPage.services')}
                 </h3>
                 {services.length > 0 ? (
@@ -778,9 +800,7 @@ export default function ProBookingPage({
                 </div>
                 <p className="mt-3">
                   {t('proBookingPage.poweredBy')}{' '}
-                  <span className="font-semibold tracking-wide text-[#555]">
-                    SILENTRA
-                  </span>
+                  <span className="font-semibold text-[#555]">SILENTRA</span>
                 </p>
               </footer>
             </div>

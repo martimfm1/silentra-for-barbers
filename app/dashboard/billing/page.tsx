@@ -18,9 +18,7 @@ export default function BillingPage() {
 
     if (checkout === 'return') {
       if (!sessionId) {
-        window.location.replace(
-          '/checkout/error?reason=confirmation_pending',
-        );
+        window.location.replace('/checkout/error?reason=confirmation_pending');
         return;
       }
 
@@ -61,7 +59,11 @@ export default function BillingPage() {
       })
         .then(async (response) => {
           const body = await response.json().catch(() => ({}));
-          if (response.ok && body.success === true && body.stripeSubscriptionId) {
+          if (
+            response.ok &&
+            body.success === true &&
+            body.stripeSubscriptionId
+          ) {
             window.location.replace('/checkout/success?legacy=plan-change');
             return;
           }
@@ -82,7 +84,7 @@ export default function BillingPage() {
 
   return (
     <div className="w-full min-w-0">
-      <div className="mx-auto max-w-7xl space-y-7">
+      <div className="space-y-7">
         <ManagementPageHeader
           icon={CreditCard}
           eyebrow={t('billingPage.section')}
@@ -93,7 +95,7 @@ export default function BillingPage() {
             <Button
               asChild
               variant="outline"
-              className="min-h-11 w-full border-white/10 bg-[#202020] text-zinc-100 hover:bg-[#242424] sm:w-auto"
+              className="min-h-11 w-full border-white/10 bg-[#202020] text-zinc-100 hover:bg-[#222222] sm:w-auto"
             >
               <Link href="/dashboard/settings">
                 {t('billingPage.settings')}

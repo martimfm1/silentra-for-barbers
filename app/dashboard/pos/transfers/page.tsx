@@ -1,13 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import {
-  ArrowLeftRight,
-  Boxes,
-  CheckCircle2,
-  RefreshCw,
-  Warehouse,
-} from 'lucide-react';
+import { ArrowLeftRight, CheckCircle2, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLanguage } from '@/context/LanguageContext';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
@@ -408,7 +402,6 @@ export default function POSStockTransfersPage() {
       <Card className="border-white/10 bg-[#191919]">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-white">
-            <Warehouse className="size-5 text-emerald-300" />
             {text(
               activeLocale,
               'Transferências entre localizações',
@@ -440,7 +433,7 @@ export default function POSStockTransfersPage() {
     <div className="min-w-0 space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-xl font-semibold text-white">
+          <h1 className="silentra-page-title">
             {text(activeLocale, 'Transferências de stock', 'Stock transfers')}
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-zinc-400">
@@ -468,7 +461,6 @@ export default function POSStockTransfersPage() {
       <Card className="border-white/10 bg-[#191919]">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base text-white">
-            <ArrowLeftRight className="size-4 text-emerald-300" />
             {text(activeLocale, 'Nova transferência', 'New transfer')}
           </CardTitle>
         </CardHeader>
@@ -496,7 +488,7 @@ export default function POSStockTransfersPage() {
                     }
                     setSourceProductId('');
                   }}
-                  className="min-h-11 w-full rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                  className="min-h-11 w-full rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                   required
                 >
                   {locations.map((location) => (
@@ -527,7 +519,7 @@ export default function POSStockTransfersPage() {
                     }
                     setSourceProductId('');
                   }}
-                  className="min-h-11 w-full rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                  className="min-h-11 w-full rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                   required
                 >
                   {locations
@@ -554,7 +546,7 @@ export default function POSStockTransfersPage() {
                   value={sourceProductId}
                   onChange={(event) => setSourceProductId(event.target.value)}
                   disabled={pairLoading || matchedSourceProducts.length === 0}
-                  className="min-h-11 w-full rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:opacity-50"
+                  className="min-h-11 w-full rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:opacity-50"
                   required
                 >
                   <option value="">
@@ -627,7 +619,7 @@ export default function POSStockTransfersPage() {
             </div>
 
             {selectedSourceProduct && selectedDestinationProduct && (
-              <div className="grid gap-2 rounded-xl border border-emerald-400/15 bg-emerald-400/[0.04] p-3 text-sm sm:grid-cols-[1fr_auto_1fr] sm:items-center">
+              <div className="grid gap-2 rounded-md border border-emerald-400/15 bg-emerald-400/[0.04] p-3 text-sm sm:grid-cols-[1fr_auto_1fr] sm:items-center">
                 <div>
                   <div className="text-xs text-zinc-400">
                     {sourceLocation?.name}
@@ -708,7 +700,7 @@ export default function POSStockTransfersPage() {
                   !validQuantity ||
                   reason.trim().length < 3
                 }
-                className="min-h-11 bg-emerald-500 text-white hover:bg-emerald-400"
+                className="min-h-11 bg-primary text-[#101010] hover:bg-primary/85"
               >
                 <ArrowLeftRight className="mr-2 size-4" />
                 {saving
@@ -723,7 +715,6 @@ export default function POSStockTransfersPage() {
       <Card className="border-white/10 bg-[#191919]">
         <CardHeader className="flex flex-row items-center justify-between gap-3">
           <CardTitle className="flex items-center gap-2 text-base text-white">
-            <Boxes className="size-4 text-emerald-300" />
             {text(
               activeLocale,
               'Histórico de transferências',
@@ -738,7 +729,7 @@ export default function POSStockTransfersPage() {
               <SilentraLoading />
             </div>
           ) : transfers.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-white/10 p-5 text-center text-sm text-zinc-400">
+            <p className="silentra-empty text-sm text-zinc-400">
               {text(
                 activeLocale,
                 'Ainda não existem transferências para este par de localizações.',
@@ -750,18 +741,18 @@ export default function POSStockTransfersPage() {
               {transfers.map((transfer) => (
                 <div
                   key={transfer.id}
-                  className="grid gap-2 rounded-xl border border-white/10 bg-[#202020] p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
+                  className="silentra-tile grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium text-white">
                         {transfer.product_name}
                       </span>
-                      <span className="rounded-md border border-white/10 px-1.5 py-0.5 text-[11px] text-zinc-400">
+                      <span className="text-xs text-zinc-400">
                         {transfer.sku}
                       </span>
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] ${
+                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs ${
                           transfer.status === 'received' ||
                           transfer.status === 'completed'
                             ? 'border-emerald-400/20 text-emerald-300'

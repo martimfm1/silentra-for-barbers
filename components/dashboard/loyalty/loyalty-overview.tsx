@@ -43,7 +43,7 @@ function OverviewStat({
   locale: string;
 }) {
   return (
-    <div className="rounded-2xl border border-white/[.08] bg-white/[.025] p-4 sm:p-5">
+    <div className="silentra-panel">
       <div className="flex items-center gap-2 text-xs text-zinc-400">
         <Icon className="size-4 text-emerald-300" aria-hidden="true" />
         {label}
@@ -132,7 +132,7 @@ export function LoyaltyOverview() {
     <section className="space-y-4" aria-labelledby="loyalty-overview-title">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[.17em] text-emerald-300">
+          <p className="text-xs font-semibold text-zinc-400">
             {english ? 'Program overview' : 'Resumo do programa'}
           </p>
           <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -148,8 +148,8 @@ export function LoyaltyOverview() {
               <span
                 className={
                   data.programEnabled
-                    ? 'rounded-full border border-emerald-300/20 bg-emerald-300/10 px-2.5 py-1 text-[10px] font-semibold text-emerald-200'
-                    : 'rounded-full border border-white/10 bg-white/[.04] px-2.5 py-1 text-[10px] font-semibold text-zinc-400'
+                    ? 'rounded-full border border-emerald-300/20 bg-emerald-300/10 px-2.5 py-1 text-xs font-semibold text-emerald-200'
+                    : 'rounded-full border border-white/10 bg-white/[.04] px-2.5 py-1 text-xs font-semibold text-zinc-400'
                 }
               >
                 {data.programEnabled
@@ -173,7 +173,7 @@ export function LoyaltyOverview() {
             type="button"
             onClick={() => void load()}
             disabled={loading}
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-xs font-medium text-zinc-300 transition hover:bg-white/[.05] disabled:opacity-50"
+            className="inline-flex min-h-10 items-center gap-2 rounded-md border border-white/10 px-3 text-xs font-medium text-zinc-300 transition hover:bg-white/[.05] disabled:opacity-50"
           >
             <RefreshCw
               className={loading ? 'size-3.5 animate-spin' : 'size-3.5'}
@@ -182,7 +182,7 @@ export function LoyaltyOverview() {
           </button>
           <Link
             href="/dashboard/loyalty/validate"
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-emerald-300 px-3 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-200"
+            className="inline-flex min-h-10 items-center gap-2 rounded-md bg-primary px-3 text-xs font-semibold text-[#101010] transition hover:bg-primary/85"
           >
             {english ? 'Validate reward' : 'Validar recompensa'}
             <ArrowRight className="size-3.5" />
@@ -249,7 +249,7 @@ export function LoyaltyOverview() {
 
       <div className="grid gap-3 lg:grid-cols-2">
         <section
-          className="rounded-2xl border border-white/[.08] bg-white/[.02] p-4 sm:p-5"
+          className="silentra-panel"
           aria-labelledby="loyalty-top-members-title"
         >
           <div className="flex items-center justify-between gap-2">
@@ -274,7 +274,7 @@ export function LoyaltyOverview() {
             </Link>
           </div>
           {loading ? (
-            <div className="mt-4 h-28 animate-pulse rounded-xl bg-white/[.035]" />
+            <div className="mt-4 h-28 animate-pulse rounded-md bg-white/[.035]" />
           ) : data?.topMembers.length ? (
             <ul className="mt-3 divide-y divide-white/[.06]">
               {data.topMembers.map((member, index) => (
@@ -293,7 +293,7 @@ export function LoyaltyOverview() {
                       {member.email}
                     </span>
                   </span>
-                  <span className="shrink-0 rounded-full bg-emerald-300/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-emerald-200">
+                  <span className="shrink-0 text-xs font-semibold tabular-nums text-emerald-200">
                     {member.points_balance.toLocaleString(
                       english ? 'en-GB' : 'pt-PT',
                     )}{' '}
@@ -303,7 +303,7 @@ export function LoyaltyOverview() {
               ))}
             </ul>
           ) : (
-            <p className="mt-4 rounded-xl border border-dashed border-white/10 p-5 text-center text-sm text-zinc-500">
+            <p className="silentra-empty mt-4 text-sm text-zinc-500">
               {english
                 ? 'No members yet. Customers will appear here after joining.'
                 : 'Ainda não existem clientes inscritos. Aparecem aqui assim que aderirem.'}
@@ -312,7 +312,7 @@ export function LoyaltyOverview() {
         </section>
 
         <section
-          className="rounded-2xl border border-white/[.08] bg-white/[.02] p-4 sm:p-5"
+          className="silentra-panel"
           aria-labelledby="loyalty-activity-overview-title"
         >
           <div>
@@ -329,7 +329,7 @@ export function LoyaltyOverview() {
             </p>
           </div>
           {loading ? (
-            <div className="mt-4 h-28 animate-pulse rounded-xl bg-white/[.035]" />
+            <div className="mt-4 h-28 animate-pulse rounded-md bg-white/[.035]" />
           ) : data?.recentActivity.length ? (
             <ul className="mt-3 divide-y divide-white/[.06]">
               {data.recentActivity.map((item) => (
@@ -359,7 +359,7 @@ export function LoyaltyOverview() {
               ))}
             </ul>
           ) : (
-            <p className="mt-4 rounded-xl border border-dashed border-white/10 p-5 text-center text-sm text-zinc-500">
+            <p className="silentra-empty mt-4 text-sm text-zinc-500">
               {english
                 ? 'No points activity yet.'
                 : 'Ainda não existem movimentos de pontos.'}

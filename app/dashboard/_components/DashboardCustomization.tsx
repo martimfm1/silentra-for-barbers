@@ -74,7 +74,7 @@ const DEFAULT_CONFIG: DashboardCustomizationConfig = {
     activityChart: true,
     upcomingAppointments: true,
   },
-  accentColor: '#34d399',
+  accentColor: '#36e6a0',
 };
 
 const SHORTCUTS = [
@@ -104,13 +104,13 @@ const SECTION_LABELS = [
 ] as const;
 
 const COLORS = [
-  { value: '#34d399', pt: 'Esmeralda', en: 'Emerald' },
+  { value: '#36e6a0', pt: 'Esmeralda', en: 'Emerald' },
   { value: '#60a5fa', pt: 'Azul', en: 'Blue' },
   { value: '#a78bfa', pt: 'Violeta', en: 'Violet' },
   { value: '#fbbf24', pt: 'Âmbar', en: 'Amber' },
   { value: '#fb7185', pt: 'Rosa', en: 'Rose' },
   { value: '#22d3ee', pt: 'Ciano', en: 'Cyan' },
-  { value: '#f8fafc', pt: 'Branco', en: 'White' },
+  { value: '#f5f5f5', pt: 'Branco', en: 'White' },
 ] as const;
 
 async function requestJson(method: string, body?: Record<string, unknown>) {
@@ -177,6 +177,11 @@ function normalizeConfig(
   return {
     ...DEFAULT_CONFIG,
     ...input,
+    // Presets saved before the brand green changed keep following the brand.
+    accentColor:
+      !input?.accentColor || input.accentColor.toLowerCase() === '#34d399'
+        ? DEFAULT_CONFIG.accentColor
+        : input.accentColor,
     mobileNavigation:
       mobileNavigation.length > 0
         ? mobileNavigation
@@ -448,7 +453,7 @@ export function DashboardCustomizationDialog({
                         onSelectPreset(selected.id);
                       }
                     }}
-                    className="min-h-10 min-w-0 flex-1 rounded-lg border border-white/10 bg-zinc-900 px-3 text-sm"
+                    className="min-h-10 min-w-0 flex-1 rounded-md border border-white/10 bg-zinc-900 px-3 text-sm"
                   >
                     {customization.presets.map((preset) => (
                       <option key={preset.id} value={preset.id}>
@@ -503,7 +508,7 @@ export function DashboardCustomizationDialog({
                 {SHORTCUTS.map((shortcut) => (
                   <div
                     key={shortcut.id}
-                    className="flex min-h-11 items-center gap-3 rounded-xl border border-white/10 bg-white/[0.025] px-3 py-2 text-sm"
+                    className="flex min-h-11 items-center gap-3 rounded-md border border-white/10 bg-white/[0.025] px-3 py-2 text-sm"
                   >
                     <input
                       id={`dashboard-shortcut-${shortcut.id}`}
@@ -582,7 +587,7 @@ export function DashboardCustomizationDialog({
                 {SECTION_LABELS.map((section) => (
                   <label
                     key={section.id}
-                    className="flex min-h-11 items-center gap-3 rounded-xl border border-white/10 bg-white/[0.025] px-3 py-2 text-sm"
+                    className="flex min-h-11 items-center gap-3 rounded-md border border-white/10 bg-white/[0.025] px-3 py-2 text-sm"
                   >
                     <input
                       type="checkbox"
@@ -630,7 +635,7 @@ export function DashboardCustomizationDialog({
                 ).map((metric) => (
                   <label
                     key={metric.id}
-                    className="flex min-h-11 items-center gap-3 rounded-xl border border-white/10 bg-white/[0.025] px-3 py-2 text-sm"
+                    className="flex min-h-11 items-center gap-3 rounded-md border border-white/10 bg-white/[0.025] px-3 py-2 text-sm"
                   >
                     <input
                       type="checkbox"
@@ -719,7 +724,7 @@ export function DashboardCustomizationDialog({
                   />
                 </label>
               </div>
-              <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.025] p-3">
+              <div className="silentra-tile flex items-center gap-3">
                 <span
                   className="size-8 rounded-lg"
                   style={{ backgroundColor: config.accentColor }}

@@ -28,7 +28,7 @@ const CATEGORY_META: Record<string, { pt: string; en: string; tone: string }> =
     improvement: {
       pt: 'Melhoria',
       en: 'Improvement',
-      tone: 'border-sky-300/20 bg-sky-300/[0.08] text-sky-200',
+      tone: 'border-white/10 bg-[#202020] text-zinc-200',
     },
     fix: {
       pt: 'Correção',
@@ -38,7 +38,7 @@ const CATEGORY_META: Record<string, { pt: string; en: string; tone: string }> =
     security: {
       pt: 'Segurança',
       en: 'Security',
-      tone: 'border-violet-300/20 bg-violet-300/[0.08] text-violet-200',
+      tone: 'border-white/10 bg-[#202020] text-zinc-200',
     },
     announcement: {
       pt: 'Anúncio',
@@ -170,7 +170,7 @@ function ArticleCategory({
   return (
     <span
       className={
-        'inline-flex min-h-7 items-center gap-2 rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] ' +
+        'inline-flex min-h-7 items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold ' +
         (meta?.tone ?? 'border-white/10 bg-[#202020] text-zinc-300')
       }
     >
@@ -181,11 +181,11 @@ function ArticleCategory({
           (category === 'feature'
             ? 'bg-emerald-300'
             : category === 'improvement'
-              ? 'bg-sky-300'
+              ? 'bg-zinc-300'
               : category === 'fix'
                 ? 'bg-amber-300'
                 : category === 'security'
-                  ? 'bg-violet-300'
+                  ? 'bg-zinc-300'
                   : 'bg-zinc-400')
         }
       />
@@ -222,7 +222,7 @@ function UpdateNavigation({
           {label}
           {!isPrevious ? <ArrowRight aria-hidden="true" size={14} /> : null}
         </span>
-        <span className="text-[10px] text-zinc-400">
+        <span className="text-xs text-zinc-400">
           {dateLabel(entry.published_at, isEnglish)}
         </span>
       </div>
@@ -360,7 +360,7 @@ export default async function ChangelogEntryPage({
   );
 
   return (
-    <main className="relative isolate min-h-screen overflow-hidden bg-[#09090b] text-zinc-100">
+    <main className="relative isolate min-h-screen overflow-hidden bg-[#101010] text-zinc-100">
       <SiteNavbar />
       <div
         aria-hidden="true"
@@ -376,7 +376,7 @@ export default async function ChangelogEntryPage({
           aria-label={isEnglish ? 'Breadcrumb' : 'Navegação estrutural'}
           className="mt-7 border-t border-white/[0.06] pt-5"
         >
-          <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] leading-5 text-zinc-400">
+          <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-5 text-zinc-400">
             <li>
               <Link
                 href="/changelog"
@@ -405,7 +405,7 @@ export default async function ChangelogEntryPage({
                 isEnglish={isEnglish}
               />
               {isLatest ? (
-                <span className="inline-flex min-h-7 items-center gap-1.5 rounded-full border border-white/10 bg-[#202020] px-3 py-1 text-[10px] font-medium text-zinc-300">
+                <span className="inline-flex min-h-7 items-center gap-1.5 text-xs font-medium text-zinc-300">
                   <Sparkles
                     aria-hidden="true"
                     size={12}
@@ -466,9 +466,6 @@ export default async function ChangelogEntryPage({
         >
           <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-200/75">
-                {isEnglish ? 'Keep exploring' : 'Continua a descobrir'}
-              </p>
               <h2
                 id="more-updates-heading"
                 className="mt-2 text-2xl font-semibold tracking-[-0.035em] text-white"
@@ -509,7 +506,7 @@ export default async function ChangelogEntryPage({
               ) : null}
             </div>
           ) : (
-            <p className="rounded-2xl border border-dashed border-white/10 px-5 py-7 text-sm leading-6 text-zinc-400">
+            <p className="silentra-empty text-sm leading-6 text-zinc-400">
               {isEnglish
                 ? 'This is the first published chapter. More updates will appear here as Silentra evolves.'
                 : 'Este é o primeiro capítulo publicado. As próximas novidades serão acrescentadas à medida que a Silentra evolui.'}
@@ -520,14 +517,14 @@ export default async function ChangelogEntryPage({
         <footer className="mx-auto mt-16 max-w-4xl border-t border-white/[0.06] pt-6 text-center sm:mt-20">
           <Link
             href="/changelog"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/10 px-4 text-sm font-semibold text-zinc-300 transition-colors duration-100 hover:border-emerald-300/20 hover:bg-emerald-300/[0.04] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-white/10 px-4 text-sm font-semibold text-zinc-300 transition-colors duration-100 hover:border-white/10 hover:bg-[#202020] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
           >
             <ArrowLeft aria-hidden="true" size={14} />
             {isEnglish
               ? 'Back to all updates'
               : 'Voltar a todas as atualizações'}
           </Link>
-          <p className="mt-5 text-[10px] font-medium uppercase tracking-[0.18em] text-zinc-400">
+          <p className="mt-5 text-xs font-medium text-zinc-400">
             SILENTRA JOURNAL ·{' '}
             {isEnglish
               ? 'A clearer view of what is changing.'

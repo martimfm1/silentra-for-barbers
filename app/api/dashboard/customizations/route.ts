@@ -23,7 +23,7 @@ const DEFAULT_CONFIG = {
     activityChart: true,
     upcomingAppointments: true,
   },
-  accentColor: '#34d399',
+  accentColor: '#36e6a0',
 } as const;
 
 const SHORTCUT_IDS = new Set([

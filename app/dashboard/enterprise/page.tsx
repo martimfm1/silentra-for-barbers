@@ -1,5 +1,6 @@
 'use client';
 
+import { StatItem } from '@/components/ui/stat-item';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -7,15 +8,10 @@ import {
   Activity,
   ArrowDownRight,
   ArrowUpRight,
-  BarChart3,
   CalendarDays,
   Check,
-  Clock3,
   MapPin,
-  Package,
   RefreshCw,
-  Scissors,
-  TrendingDown,
   Users,
   Wallet,
   XCircle,
@@ -192,8 +188,7 @@ type Filters = {
 
 const DATE_TODAY = getTodayInTimeZone('Europe/Lisbon');
 const DATE_START = addDateOnlyDays(DATE_TODAY, -29);
-const SURFACE =
-  'border-white/[0.08] bg-[#202020]';
+const SURFACE = 'border-white/[0.08] bg-[#202020]';
 
 function money(value: number, locale: string) {
   return new Intl.NumberFormat(locale === 'en' ? 'en-GB' : 'pt-PT', {
@@ -268,7 +263,6 @@ function MetricCard({
   title,
   value,
   description,
-  icon: Icon,
   trend,
   positiveWhenUp = true,
   locale,
@@ -286,24 +280,15 @@ function MetricCard({
       ? trend >= 0 === positiveWhenUp
       : false;
   return (
-    <Card className={cn(SURFACE, 'min-w-0 overflow-hidden rounded-2xl')}>
-      <CardContent className="p-4 sm:p-5">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-xs font-medium text-zinc-400">{title}</p>
-            <p className="mt-2 truncate text-2xl font-semibold tracking-tight text-white tabular-nums sm:text-[1.75rem]">
-              {value}
-            </p>
-          </div>
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-emerald-300/15 bg-emerald-300/[0.08] text-emerald-200">
-            <Icon className="size-4" aria-hidden="true" />
-          </span>
-        </div>
-        <div className="mt-3 flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1">
+    <StatItem
+      label={title}
+      value={value}
+      note={
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {trend !== undefined ? (
             <span
               className={cn(
-                'inline-flex items-center gap-1 text-[11px] font-medium tabular-nums',
+                'inline-flex items-center gap-1 text-xs font-medium tabular-nums',
                 improving
                   ? 'text-emerald-300'
                   : trend === 0 || trend === null
@@ -321,10 +306,10 @@ function MetricCard({
               {percentChange(trend ?? null, locale)}
             </span>
           ) : null}
-          <span className="text-[11px] text-zinc-400">{description}</span>
-        </div>
-      </CardContent>
-    </Card>
+          <span>{description}</span>
+        </span>
+      }
+    />
   );
 }
 
@@ -650,10 +635,7 @@ export default function EnterpriseDashboardPage() {
       <div className="dashboard-page dashboard-enterprise-page mx-auto flex min-h-[50vh] w-full min-w-0 max-w-3xl items-center px-4 py-8">
         <Card className={cn(SURFACE, 'w-full rounded-2xl')}>
           <CardContent className="space-y-3 p-6">
-            <div className="flex size-10 items-center justify-center rounded-xl bg-emerald-300/10 text-emerald-200">
-              <BarChart3 className="size-5" />
-            </div>
-            <h1 className="text-lg font-semibold text-white">
+            <h1 className="silentra-page-title">
               {text(
                 'Dashboard global Enterprise',
                 'Enterprise global dashboard',
@@ -667,7 +649,7 @@ export default function EnterpriseDashboardPage() {
             </p>
             <Link
               href="/dashboard/billing"
-              className="inline-flex min-h-11 items-center rounded-xl bg-emerald-300 px-4 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-200"
+              className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-semibold text-[#101010] transition hover:bg-primary/85"
             >
               {text('Ver plano', 'View plan')}
             </Link>
@@ -681,11 +663,7 @@ export default function EnterpriseDashboardPage() {
     <div className="dashboard-page dashboard-enterprise-page mx-auto w-full min-w-0 space-y-5 px-3 py-4 sm:space-y-6 sm:px-5 lg:px-7">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="mb-2 inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-300">
-            <Activity className="size-3.5" />
-            Enterprise
-          </div>
-          <h1 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
+          <h1 className="silentra-page-title">
             {text('Dashboard global', 'Global dashboard')}
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-zinc-400">
@@ -698,14 +676,14 @@ export default function EnterpriseDashboardPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/dashboard/enterprise/onboarding"
-            className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-xs font-medium text-zinc-200 transition hover:bg-[#202020]"
+            className="inline-flex h-11 items-center gap-2 rounded-md border border-white/10 bg-[#202020] px-3 text-xs font-medium text-zinc-200 transition hover:bg-[#202020]"
           >
             <MapPin className="size-3.5" />
             {text('Configurar organização', 'Set up organization')}
           </Link>
           <Link
             href="/dashboard/enterprise/commissions"
-            className="inline-flex h-11 items-center gap-2 rounded-xl border border-emerald-300/20 bg-emerald-300/[0.08] px-3 text-xs font-medium text-emerald-100 transition hover:bg-emerald-300/[0.14]"
+            className="inline-flex h-11 items-center gap-2 rounded-md border border-white/10 bg-[#202020] px-3 text-xs font-medium text-zinc-100 transition hover:bg-[#202020]"
           >
             <Wallet className="size-3.5" />
             {text('Comissões', 'Commissions')}
@@ -724,7 +702,7 @@ export default function EnterpriseDashboardPage() {
                   'Exportar relatório em ' + format.toUpperCase(),
                   'Export report as ' + format.toUpperCase(),
                 )}
-                className="inline-flex h-11 items-center rounded-xl border border-white/10 bg-[#202020] px-2.5 text-[11px] font-medium text-zinc-300 transition hover:bg-[#202020] hover:text-white"
+                className="inline-flex h-11 items-center rounded-md border border-white/10 bg-[#202020] px-2.5 text-xs font-medium text-zinc-300 transition hover:bg-[#202020] hover:text-white"
               >
                 {format.toUpperCase()}
               </a>
@@ -755,7 +733,7 @@ export default function EnterpriseDashboardPage() {
               <CalendarDays className="size-4 text-emerald-300" />
               {text('Filtros', 'Filters')}
             </div>
-            <span className="text-[11px] text-zinc-400">
+            <span className="text-xs text-zinc-400">
               {text(
                 'Comparação automática com o período imediatamente anterior.',
                 'Automatically compared with the immediately preceding period.',
@@ -773,7 +751,7 @@ export default function EnterpriseDashboardPage() {
                 value={draftFrom}
                 max={draftTo}
                 onChange={(event) => setDraftFrom(event.target.value)}
-                className="h-11 w-full rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none ring-emerald-300/30 focus:ring-2"
+                className="h-11 w-full rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none ring-emerald-300/30 focus:ring-2"
               />
             </label>
             <label className="min-w-0 space-y-1.5 text-xs text-zinc-400">
@@ -784,7 +762,7 @@ export default function EnterpriseDashboardPage() {
                 min={draftFrom}
                 max={DATE_TODAY}
                 onChange={(event) => setDraftTo(event.target.value)}
-                className="h-11 w-full rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none ring-emerald-300/30 focus:ring-2"
+                className="h-11 w-full rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none ring-emerald-300/30 focus:ring-2"
               />
             </label>
             <div className="flex items-end">
@@ -794,7 +772,7 @@ export default function EnterpriseDashboardPage() {
                   !rangeValid ||
                   (draftFrom === filters.from && draftTo === filters.to)
                 }
-                className="h-11 w-full bg-emerald-300 font-semibold text-zinc-950 hover:bg-emerald-200 disabled:bg-[#202020] disabled:text-zinc-400 lg:w-auto"
+                className="h-11 w-full bg-primary font-semibold text-[#101010] hover:bg-primary/85 disabled:bg-[#202020] disabled:text-zinc-400 lg:w-auto"
               >
                 {text('Aplicar período', 'Apply period')}
               </Button>
@@ -807,18 +785,18 @@ export default function EnterpriseDashboardPage() {
                 <label className="text-xs font-medium text-zinc-400">
                   {text('Localizações', 'Locations')}
                 </label>
-                <span className="max-w-[55%] truncate text-[11px] text-zinc-400">
+                <span className="max-w-[55%] truncate text-xs text-zinc-400">
                   {locationScopeLabel}
                 </span>
               </div>
-              <div className="flex max-h-36 flex-wrap gap-2 overflow-y-auto rounded-xl border border-white/[0.07] bg-[#202020] p-2">
+              <div className="flex max-h-36 flex-wrap gap-2 overflow-y-auto rounded-md border border-white/[0.07] bg-[#202020] p-2">
                 <button
                   type="button"
                   onClick={() => updateFilters({ locationIds: null })}
                   className={cn(
                     'inline-flex min-h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs transition',
                     allLocationsSelected
-                      ? 'border-emerald-300/30 bg-emerald-300/10 text-emerald-200'
+                      ? 'border-transparent bg-[#F5F5F5] text-[#101010]'
                       : 'border-white/10 text-zinc-400 hover:bg-[#292929]',
                   )}
                 >
@@ -835,7 +813,7 @@ export default function EnterpriseDashboardPage() {
                       className={cn(
                         'inline-flex min-h-8 cursor-pointer items-center gap-2 rounded-lg border px-2.5 text-xs transition',
                         checked
-                          ? 'border-emerald-300/25 bg-emerald-300/[0.08] text-emerald-100'
+                          ? 'border-transparent bg-[#F5F5F5] text-[#101010]'
                           : 'border-white/10 text-zinc-400 hover:bg-[#292929]',
                       )}
                     >
@@ -868,7 +846,7 @@ export default function EnterpriseDashboardPage() {
                 onChange={(event) =>
                   updateFilters({ professionalId: event.target.value })
                 }
-                className="h-11 w-full rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none ring-emerald-300/30 focus:ring-2"
+                className="h-11 w-full rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none ring-emerald-300/30 focus:ring-2"
               >
                 <option value="">
                   {text('Toda a equipa', 'All professionals')}
@@ -899,7 +877,7 @@ export default function EnterpriseDashboardPage() {
                 onChange={(event) =>
                   updateFilters({ serviceId: event.target.value })
                 }
-                className="h-11 w-full rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none ring-emerald-300/30 focus:ring-2"
+                className="h-11 w-full rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none ring-emerald-300/30 focus:ring-2"
               >
                 <option value="">
                   {text('Todos os serviços', 'All services')}
@@ -948,7 +926,7 @@ export default function EnterpriseDashboardPage() {
         <>
           <section
             aria-label={text('Indicadores globais', 'Global metrics')}
-            className="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-5"
+            className="silentra-stats"
           >
             <MetricCard
               title={text('Receita total', 'Total revenue')}
@@ -1012,7 +990,7 @@ export default function EnterpriseDashboardPage() {
                     {text('Evolução da receita', 'Revenue trend')}
                   </CardTitle>
                   <div
-                    className="inline-flex items-center gap-1 rounded-xl border border-white/[0.07] bg-[#191919] p-1"
+                    className="inline-flex items-center gap-1 rounded-md border border-white/[0.07] bg-[#191919] p-1"
                     role="group"
                     aria-label={text('Agrupar evolução', 'Trend grouping')}
                   >
@@ -1029,7 +1007,7 @@ export default function EnterpriseDashboardPage() {
                         aria-pressed={trendGrouping === grouping}
                         onClick={() => setTrendGrouping(grouping)}
                         className={cn(
-                          'rounded-lg px-2.5 py-1.5 text-[10px] font-medium transition-colors',
+                          'rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors',
                           trendGrouping === grouping
                             ? 'bg-emerald-300 text-zinc-950'
                             : 'text-zinc-400 hover:bg-[#202020] hover:text-zinc-200',
@@ -1068,11 +1046,11 @@ export default function EnterpriseDashboardPage() {
                             aria-label={
                               label + ': ' + money(item.revenue, locale)
                             }
-                            className="w-full rounded-t-sm bg-emerald-300/75 transition-colors group-hover:bg-emerald-200"
+                            className="w-full rounded-t-sm bg-primary transition-colors group-hover:bg-emerald-200"
                             style={{ height: height + '%' }}
                           />
                           {trendItems.length <= 14 ? (
-                            <span className="mt-2 truncate text-center text-[9px] text-zinc-400">
+                            <span className="mt-2 truncate text-center text-xs text-zinc-400">
                               {label}
                             </span>
                           ) : null}
@@ -1105,7 +1083,7 @@ export default function EnterpriseDashboardPage() {
                   <CardTitle className="text-sm font-semibold text-white">
                     {text('Evolução da ocupação', 'Occupancy trend')}
                   </CardTitle>
-                  <span className="text-[10px] text-zinc-400">
+                  <span className="text-xs text-zinc-400">
                     {text(
                       'Capacidade vs. tempo reservado',
                       'Capacity vs. booked time',
@@ -1152,11 +1130,11 @@ export default function EnterpriseDashboardPage() {
                               ': ' +
                               (rate === null ? '—' : percent(rate, locale))
                             }
-                            className="w-full rounded-t-sm bg-sky-300/70 transition-colors group-hover:bg-sky-200"
+                            className="w-full rounded-t-sm bg-zinc-400/70 transition-colors group-hover:bg-zinc-300"
                             style={{ height: height + '%' }}
                           />
                           {occupancyTrendItems.length <= 14 ? (
-                            <span className="mt-2 truncate text-center text-[9px] text-zinc-400">
+                            <span className="mt-2 truncate text-center text-xs text-zinc-400">
                               {label}
                             </span>
                           ) : null}
@@ -1200,35 +1178,35 @@ export default function EnterpriseDashboardPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="rounded-xl border border-white/[0.07] bg-[#191919] p-3">
-                    <p className="text-[11px] text-zinc-400">
+                  <div className="silentra-tile">
+                    <p className="text-xs text-zinc-400">
                       {text('Novos clientes', 'New clients')}
                     </p>
                     <p className="mt-1 text-xl font-semibold text-white tabular-nums">
                       {count(data.overview.newClients, locale)}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-white/[0.07] bg-[#191919] p-3">
-                    <p className="text-[11px] text-zinc-400">
+                  <div className="silentra-tile">
+                    <p className="text-xs text-zinc-400">
                       {text('Recorrentes', 'Returning clients')}
                     </p>
                     <p className="mt-1 text-xl font-semibold text-white tabular-nums">
                       {count(data.overview.returningClients, locale)}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-white/[0.07] bg-[#191919] p-3">
-                    <p className="text-[11px] text-zinc-400">
+                  <div className="silentra-tile">
+                    <p className="text-xs text-zinc-400">
                       {text('Faltas registadas', 'Recorded no-shows')}
                     </p>
                     <p className="mt-1 text-xl font-semibold text-white tabular-nums">
                       {count(data.overview.noShows, locale)}
                     </p>
-                    <p className="mt-0.5 text-[10px] text-zinc-400">
+                    <p className="mt-0.5 text-xs text-zinc-400">
                       {percent(data.overview.noShowRate, locale)}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-white/[0.07] bg-[#191919] p-3">
-                    <p className="text-[11px] text-zinc-400">
+                  <div className="silentra-tile">
+                    <p className="text-xs text-zinc-400">
                       {text('Concluídas', 'Completed')}
                     </p>
                     <p className="mt-1 text-xl font-semibold text-white tabular-nums">
@@ -1236,7 +1214,7 @@ export default function EnterpriseDashboardPage() {
                     </p>
                   </div>
                 </div>
-                <div className="rounded-xl border border-white/[0.07] bg-[#202020] p-3">
+                <div className="silentra-tile">
                   <div className="mb-2 flex items-center justify-between gap-3 text-xs">
                     <span className="text-zinc-400">
                       {text('Tempo reservado', 'Booked capacity')}
@@ -1254,7 +1232,7 @@ export default function EnterpriseDashboardPage() {
                       }}
                     />
                   </div>
-                  <p className="mt-2 text-[10px] text-zinc-400">
+                  <p className="mt-2 text-xs text-zinc-400">
                     {count(data.overview.bookedMinutes, locale)} /{' '}
                     {count(data.overview.capacityMinutes, locale)}{' '}
                     {text('minutos disponíveis', 'available minutes')}
@@ -1276,12 +1254,12 @@ export default function EnterpriseDashboardPage() {
               )}
               action={
                 <div className="flex flex-wrap items-center justify-end gap-2">
-                  <span className="text-[11px] text-zinc-400">
+                  <span className="text-xs text-zinc-400">
                     {locationScopeLabel}
                   </span>
                   {data.locations.length > 12 ? (
                     <div className="flex items-center gap-1">
-                      <span className="mr-1 text-[10px] tabular-nums text-zinc-400">
+                      <span className="mr-1 text-xs tabular-nums text-zinc-400">
                         {locationPage * 12 + 1}–
                         {Math.min(
                           (locationPage + 1) * 12,
@@ -1297,7 +1275,7 @@ export default function EnterpriseDashboardPage() {
                         onClick={() =>
                           setLocationPage((current) => Math.max(0, current - 1))
                         }
-                        className="h-8 px-2 text-[11px] text-zinc-300 hover:bg-[#202020] hover:text-white"
+                        className="h-8 px-2 text-xs text-zinc-300 hover:bg-[#202020] hover:text-white"
                       >
                         {text('Anterior', 'Previous')}
                       </Button>
@@ -1317,7 +1295,7 @@ export default function EnterpriseDashboardPage() {
                             ),
                           )
                         }
-                        className="h-8 px-2 text-[11px] text-emerald-200 hover:bg-emerald-300/10 hover:text-emerald-100"
+                        className="h-8 px-2 text-xs text-emerald-200 hover:bg-emerald-300/10 hover:text-emerald-100"
                       >
                         {text('Seguinte', 'Next')}
                       </Button>
@@ -1356,14 +1334,11 @@ export default function EnterpriseDashboardPage() {
                         <CardContent className="space-y-4 p-4 sm:p-5">
                           <div className="flex min-w-0 items-start justify-between gap-2">
                             <div className="flex min-w-0 items-center gap-2.5">
-                              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-emerald-300/15 bg-emerald-300/[0.07] text-emerald-200">
-                                <MapPin className="size-4" />
-                              </span>
                               <div className="min-w-0">
                                 <h3 className="truncate text-sm font-semibold text-white">
                                   {location.name}
                                 </h3>
-                                <p className="text-[10px] text-zinc-400">
+                                <p className="text-xs text-zinc-400">
                                   {count(location.appointments, locale)}{' '}
                                   {text('marcações', 'appointments')}
                                 </p>
@@ -1377,14 +1352,14 @@ export default function EnterpriseDashboardPage() {
                                 onClick={() =>
                                   openLocationSettings(location.locationId)
                                 }
-                                className="h-8 shrink-0 px-2 text-[11px] text-emerald-200 hover:bg-emerald-300/10 hover:text-emerald-100"
+                                className="h-8 shrink-0 px-2 text-xs text-emerald-200 hover:bg-emerald-300/10 hover:text-emerald-100"
                               >
                                 {text('Gerir', 'Manage')}
                               </Button>
                             ) : null}
                           </div>
                           <div>
-                            <p className="text-[11px] text-zinc-400">
+                            <p className="text-xs text-zinc-400">
                               {text('Receita', 'Revenue')}
                             </p>
                             <p className="mt-1 text-2xl font-semibold tracking-tight text-white tabular-nums">
@@ -1393,7 +1368,7 @@ export default function EnterpriseDashboardPage() {
                           </div>
                           <div className="grid grid-cols-2 gap-3 border-t border-white/[0.07] pt-3 sm:grid-cols-4">
                             <div>
-                              <p className="text-[10px] text-zinc-400">
+                              <p className="text-xs text-zinc-400">
                                 {text('Clientes', 'Clients')}
                               </p>
                               <p className="mt-1 text-sm font-semibold text-zinc-200 tabular-nums">
@@ -1401,7 +1376,7 @@ export default function EnterpriseDashboardPage() {
                               </p>
                             </div>
                             <div>
-                              <p className="text-[10px] text-zinc-400">
+                              <p className="text-xs text-zinc-400">
                                 {text('Ocupação', 'Occupancy')}
                               </p>
                               <p className="mt-1 text-sm font-semibold text-zinc-200 tabular-nums">
@@ -1409,7 +1384,7 @@ export default function EnterpriseDashboardPage() {
                               </p>
                             </div>
                             <div>
-                              <p className="text-[10px] text-zinc-400">
+                              <p className="text-xs text-zinc-400">
                                 {text('Canceladas', 'Cancelled')}
                               </p>
                               <p className="mt-1 text-sm font-semibold text-zinc-200 tabular-nums">
@@ -1417,7 +1392,7 @@ export default function EnterpriseDashboardPage() {
                               </p>
                             </div>
                             <div>
-                              <p className="text-[10px] text-zinc-400">
+                              <p className="text-xs text-zinc-400">
                                 {text('Faltas', 'No-shows')}
                               </p>
                               <p className="mt-1 text-sm font-semibold text-zinc-200 tabular-nums">
@@ -1426,8 +1401,8 @@ export default function EnterpriseDashboardPage() {
                             </div>
                           </div>
                           <div className="grid min-w-0 gap-3 sm:grid-cols-2">
-                            <div className="min-w-0 rounded-xl border border-white/[0.06] bg-[#191919] p-3">
-                              <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-zinc-400">
+                            <div className="silentra-tile min-w-0">
+                              <p className="mb-2 text-xs font-semibold text-zinc-400">
                                 {text('Serviços mais vendidos', 'Top services')}
                               </p>
                               {locationServices.length ? (
@@ -1436,16 +1411,16 @@ export default function EnterpriseDashboardPage() {
                                     key={service.serviceId}
                                     className="flex items-center justify-between gap-2 py-1"
                                   >
-                                    <span className="min-w-0 truncate text-[11px] text-zinc-300">
+                                    <span className="min-w-0 truncate text-xs text-zinc-300">
                                       {service.name}
                                     </span>
-                                    <span className="shrink-0 text-[10px] tabular-nums text-zinc-400">
+                                    <span className="shrink-0 text-xs tabular-nums text-zinc-400">
                                       {count(service.bookings, locale)}
                                     </span>
                                   </div>
                                 ))
                               ) : (
-                                <p className="text-[11px] text-zinc-400">
+                                <p className="text-xs text-zinc-400">
                                   {text(
                                     'Sem serviços concluídos.',
                                     'No completed services.',
@@ -1453,8 +1428,8 @@ export default function EnterpriseDashboardPage() {
                                 </p>
                               )}
                             </div>
-                            <div className="min-w-0 rounded-xl border border-white/[0.06] bg-[#191919] p-3">
-                              <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-zinc-400">
+                            <div className="silentra-tile min-w-0">
+                              <p className="mb-2 text-xs font-semibold text-zinc-400">
                                 {text(
                                   'Profissionais em destaque',
                                   'Top professionals',
@@ -1466,17 +1441,17 @@ export default function EnterpriseDashboardPage() {
                                     key={person.professionalId}
                                     className="flex items-center justify-between gap-2 py-1"
                                   >
-                                    <span className="min-w-0 truncate text-[11px] text-zinc-300">
+                                    <span className="min-w-0 truncate text-xs text-zinc-300">
                                       {person.name}
                                     </span>
-                                    <span className="shrink-0 text-[10px] tabular-nums text-zinc-400">
+                                    <span className="shrink-0 text-xs tabular-nums text-zinc-400">
                                       {count(person.appointments, locale)} ·{' '}
                                       {money(person.revenue, locale)}
                                     </span>
                                   </div>
                                 ))
                               ) : (
-                                <p className="text-[11px] text-zinc-400">
+                                <p className="text-xs text-zinc-400">
                                   {text(
                                     'Sem atividade de equipa.',
                                     'No team activity.',
@@ -1485,12 +1460,12 @@ export default function EnterpriseDashboardPage() {
                               )}
                             </div>
                           </div>
-                          <div className="rounded-xl border border-white/[0.06] bg-[#202020] p-3">
+                          <div className="silentra-tile">
                             <div className="mb-2 flex items-center justify-between gap-2">
-                              <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-400">
+                              <p className="text-xs font-semibold text-zinc-400">
                                 {text('Evolução semanal', 'Weekly trend')}
                               </p>
-                              <span className="text-[10px] text-zinc-400">
+                              <span className="text-xs text-zinc-400">
                                 {text('Receita', 'Revenue')}
                               </span>
                             </div>
@@ -1508,7 +1483,7 @@ export default function EnterpriseDashboardPage() {
                                       ' ' +
                                       text('marcações', 'appointments')
                                     }
-                                    className="min-w-0 flex-1 rounded-t-sm bg-emerald-300/65 transition-colors hover:bg-emerald-200"
+                                    className="min-w-0 flex-1 rounded-t-sm bg-primary transition-colors hover:bg-emerald-200"
                                     style={{
                                       height:
                                         Math.max(
@@ -1521,7 +1496,7 @@ export default function EnterpriseDashboardPage() {
                                 ))}
                               </div>
                             ) : (
-                              <p className="text-[11px] text-zinc-400">
+                              <p className="text-xs text-zinc-400">
                                 {text(
                                   'Sem histórico para este período.',
                                   'No history for this period.',
@@ -1531,7 +1506,7 @@ export default function EnterpriseDashboardPage() {
                           </div>
                           <Link
                             href={metricLink(filters, location.locationId)}
-                            className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-white/10 text-xs font-medium text-zinc-300 transition hover:border-emerald-300/25 hover:bg-emerald-300/[0.06] hover:text-emerald-100"
+                            className="inline-flex min-h-11 w-full items-center justify-center rounded-md border border-white/10 text-xs font-medium text-zinc-300 transition hover:border-white/10 hover:bg-[#202020] hover:text-zinc-100"
                           >
                             {text(
                               'Ver apenas esta localização',
@@ -1559,7 +1534,6 @@ export default function EnterpriseDashboardPage() {
             <Card className={cn(SURFACE, 'min-w-0 rounded-2xl')}>
               <CardHeader className="pb-2">
                 <CardTitle className="flex items-center gap-2 text-sm font-semibold text-white">
-                  <Scissors className="size-4 text-emerald-300" />
                   {text('Serviços mais populares', 'Most popular services')}
                 </CardTitle>
               </CardHeader>
@@ -1581,7 +1555,7 @@ export default function EnterpriseDashboardPage() {
                       </div>
                       <div className="h-1.5 overflow-hidden rounded-full bg-[#202020]">
                         <div
-                          className="h-full rounded-full bg-emerald-300/75"
+                          className="h-full rounded-full bg-primary"
                           style={{
                             width:
                               Math.min(
@@ -1607,7 +1581,6 @@ export default function EnterpriseDashboardPage() {
             <Card className={cn(SURFACE, 'min-w-0 rounded-2xl')}>
               <CardHeader className="pb-2">
                 <CardTitle className="flex items-center gap-2 text-sm font-semibold text-white">
-                  <Package className="size-4 text-emerald-300" />
                   {text('Produtos mais vendidos', 'Top-selling products')}
                 </CardTitle>
                 <p className="text-xs text-zinc-400">
@@ -1621,8 +1594,8 @@ export default function EnterpriseDashboardPage() {
                 {data.productSales.available ? (
                   <>
                     <div className="grid grid-cols-2 gap-2">
-                      <div className="rounded-xl border border-white/[0.06] bg-[#191919] p-3">
-                        <p className="text-[10px] text-zinc-400">
+                      <div className="silentra-tile">
+                        <p className="text-xs text-zinc-400">
                           {text('Receita líquida POS', 'Net POS sales')}
                         </p>
                         <p className="mt-1 text-sm font-semibold tabular-nums text-white">
@@ -1632,8 +1605,8 @@ export default function EnterpriseDashboardPage() {
                           )}
                         </p>
                       </div>
-                      <div className="rounded-xl border border-white/[0.06] bg-[#191919] p-3">
-                        <p className="text-[10px] text-zinc-400">
+                      <div className="silentra-tile">
+                        <p className="text-xs text-zinc-400">
                           {text('Unidades líquidas', 'Net units sold')}
                         </p>
                         <p className="mt-1 text-sm font-semibold tabular-nums text-white">
@@ -1665,7 +1638,7 @@ export default function EnterpriseDashboardPage() {
                           </div>
                           <div className="h-1.5 overflow-hidden rounded-full bg-[#202020]">
                             <div
-                              className="h-full rounded-full bg-sky-300/70"
+                              className="h-full rounded-full bg-zinc-400/70"
                               style={{
                                 width:
                                   Math.min(
@@ -1676,7 +1649,7 @@ export default function EnterpriseDashboardPage() {
                               }}
                             />
                           </div>
-                          <p className="text-[10px] text-zinc-400">
+                          <p className="text-xs text-zinc-400">
                             {product.locationName}
                           </p>
                         </div>
@@ -1704,7 +1677,6 @@ export default function EnterpriseDashboardPage() {
             <Card className={cn(SURFACE, 'min-w-0 rounded-2xl')}>
               <CardHeader className="pb-2">
                 <CardTitle className="flex items-center gap-2 text-sm font-semibold text-white">
-                  <Users className="size-4 text-emerald-300" />
                   {text(
                     'Desempenho dos profissionais',
                     'Professional performance',
@@ -1716,13 +1688,13 @@ export default function EnterpriseDashboardPage() {
                   data.professionals.slice(0, 8).map((person) => (
                     <div
                       key={person.professionalId}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-[#191919] p-3"
+                      className="silentra-tile flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
                         <p className="truncate text-xs font-medium text-zinc-200">
                           {person.name}
                         </p>
-                        <p className="mt-1 text-[10px] text-zinc-400">
+                        <p className="mt-1 text-xs text-zinc-400">
                           {count(person.appointments, locale)}{' '}
                           {text('marcações', 'appointments')} ·{' '}
                           {percent(person.occupancyRate, locale)}{' '}
@@ -1750,7 +1722,6 @@ export default function EnterpriseDashboardPage() {
             <Card className={cn(SURFACE, 'min-w-0 rounded-2xl')}>
               <CardHeader className="pb-2">
                 <CardTitle className="flex items-center gap-2 text-sm font-semibold text-white">
-                  <Clock3 className="size-4 text-emerald-300" />
                   {text('Procura por hora', 'Demand by hour')}
                 </CardTitle>
                 <p className="text-xs text-zinc-400">
@@ -1774,7 +1745,7 @@ export default function EnterpriseDashboardPage() {
                             ':00 · ' +
                             count(item.appointments, locale)
                           }
-                          className="w-full rounded-t-sm bg-emerald-300/60 transition-colors group-hover:bg-emerald-200"
+                          className="w-full rounded-t-sm bg-primary transition-colors group-hover:bg-emerald-200"
                           style={{
                             height:
                               Math.max(
@@ -1783,7 +1754,7 @@ export default function EnterpriseDashboardPage() {
                               ) + '%',
                           }}
                         />
-                        <span className="mt-2 text-center text-[9px] text-zinc-400">
+                        <span className="mt-2 text-center text-xs text-zinc-400">
                           {item.hour}h
                         </span>
                       </div>
@@ -1803,7 +1774,6 @@ export default function EnterpriseDashboardPage() {
             <Card className={cn(SURFACE, 'min-w-0 rounded-2xl')}>
               <CardHeader className="pb-2">
                 <CardTitle className="flex items-center gap-2 text-sm font-semibold text-white">
-                  <TrendingDown className="size-4 text-emerald-300" />
                   {text('Alertas e oportunidades', 'Alerts and opportunities')}
                 </CardTitle>
                 <p className="text-xs text-zinc-400">
@@ -1819,7 +1789,7 @@ export default function EnterpriseDashboardPage() {
                     <div
                       key={alert.id}
                       className={cn(
-                        'rounded-xl border p-3',
+                        'rounded-md border p-3',
                         alert.severity === 'warning'
                           ? 'border-amber-300/15 bg-amber-300/[0.045]'
                           : 'border-white/[0.07] bg-[#191919]',
@@ -1835,7 +1805,7 @@ export default function EnterpriseDashboardPage() {
                       >
                         {alert.title}
                       </p>
-                      <p className="mt-1 text-[11px] leading-5 text-zinc-400">
+                      <p className="mt-1 text-xs leading-5 text-zinc-400">
                         {alert.description}
                       </p>
                       {alert.locationId ? (
@@ -1844,7 +1814,7 @@ export default function EnterpriseDashboardPage() {
                           onClick={() =>
                             updateFilters({ locationIds: [alert.locationId!] })
                           }
-                          className="mt-2 text-[11px] font-medium text-emerald-200 hover:text-emerald-100"
+                          className="mt-2 text-xs font-medium text-emerald-200 hover:text-emerald-100"
                         >
                           {text('Filtrar localização', 'Filter location')}
                         </button>

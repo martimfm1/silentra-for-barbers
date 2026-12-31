@@ -29,8 +29,8 @@ const CATEGORY_META = {
     pt: 'Melhoria',
     en: 'Improvement',
     icon: TrendingUp,
-    tone: 'border-sky-300/20 bg-sky-300/[0.08] text-sky-200',
-    dot: 'bg-sky-300',
+    tone: 'border-white/10 bg-[#202020] text-zinc-200',
+    dot: 'bg-zinc-300',
   },
   fix: {
     pt: 'Correção',
@@ -43,8 +43,8 @@ const CATEGORY_META = {
     pt: 'Segurança',
     en: 'Security',
     icon: ShieldCheck,
-    tone: 'border-violet-300/20 bg-violet-300/[0.08] text-violet-200',
-    dot: 'bg-violet-300',
+    tone: 'border-white/10 bg-[#202020] text-zinc-200',
+    dot: 'bg-zinc-300',
   },
   announcement: {
     pt: 'Anúncio',
@@ -314,27 +314,19 @@ export function ChangelogJournal({
         >
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full pr-3 text-sm font-medium text-zinc-400 transition-colors duration-100 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+            className="inline-flex min-h-11 items-center gap-2 rounded-md pr-3 text-sm font-medium text-zinc-400 transition-colors duration-100 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010]"
           >
             <span aria-hidden="true" className="text-lg leading-none">
               ←
             </span>
             {isEnglish ? 'Back to Silentra' : 'Voltar à Silentra'}
           </Link>
-          <span className="hidden text-[11px] font-medium tracking-[0.16em] text-zinc-600 sm:inline">
+          <span className="hidden text-xs font-medium text-zinc-600 sm:inline">
             SILENTRA / JOURNAL
           </span>
         </nav>
 
         <header className="mx-auto max-w-3xl pb-14 pt-14 text-center sm:pb-20 sm:pt-20">
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-300/15 bg-emerald-300/[0.055] px-3 py-1.5 text-[10px] font-semibold tracking-[0.2em] text-emerald-200">
-            <span
-              aria-hidden="true"
-              className="size-1.5 rounded-full bg-emerald-300"
-            />
-            SILENTRA UPDATES
-          </div>
-
           <h1 className="mt-6 text-balance text-4xl font-semibold leading-[1.08] tracking-[-0.045em] text-white sm:text-6xl">
             {isEnglish
               ? 'Always getting better.'
@@ -390,17 +382,17 @@ export function ChangelogJournal({
         {latestEntry && !hasFilters ? (
           <section aria-labelledby="latest-update-heading" className="mb-16">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
+              <p className="text-xs font-semibold text-zinc-500">
                 {isEnglish ? 'The latest chapter' : 'O capítulo mais recente'}
               </p>
-              <span className="text-[11px] text-zinc-600">
+              <span className="text-xs text-zinc-600">
                 {isEnglish
                   ? 'A closer look at what changed'
                   : 'Um olhar mais próximo sobre o que mudou'}
               </span>
             </div>
 
-            <article className="relative overflow-hidden rounded-[1.7rem] border border-white/10 bg-[#191919] p-5 sm:p-8">
+            <article className="silentra-panel relative">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -right-20 -top-24 size-64 rounded-full border border-emerald-300/[0.08]"
@@ -412,7 +404,7 @@ export function ChangelogJournal({
 
               <div className="relative">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-300/[0.09] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-200">
+                  <span className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-400">
                     <span
                       aria-hidden="true"
                       className="size-1.5 rounded-full bg-emerald-300"
@@ -451,7 +443,7 @@ export function ChangelogJournal({
 
                 <Link
                   href={'/changelog/' + encodeURIComponent(latestEntry.slug)}
-                  className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-white transition-colors duration-100 hover:border-emerald-300/25 hover:bg-emerald-300/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101013]"
+                  className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-md border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-white transition-colors duration-100 hover:border-white/10 hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010]"
                 >
                   {isEnglish
                     ? 'Explore this update'
@@ -470,9 +462,6 @@ export function ChangelogJournal({
         <section aria-labelledby="journal-history-heading">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-emerald-300/80">
-                {isEnglish ? 'The journey so far' : 'O caminho até aqui'}
-              </p>
               <h2
                 id="journal-history-heading"
                 className="mt-2 text-2xl font-semibold tracking-[-0.035em] text-white sm:text-3xl"
@@ -501,7 +490,7 @@ export function ChangelogJournal({
             </p>
           </div>
 
-          <div className="rounded-2xl border border-white/[0.08] bg-[#202020] p-3 sm:p-4">
+          <div className="silentra-panel">
             <div
               className={
                 'grid gap-3 sm:items-end ' +
@@ -534,7 +523,7 @@ export function ChangelogJournal({
                         : 'Uma novidade, melhoria…'
                     }
                     autoComplete="off"
-                    className="h-11 w-full rounded-xl border border-white/10 bg-[#0d0d10] pl-10 pr-10 text-sm text-zinc-100 outline-none transition-colors duration-100 placeholder:text-zinc-600 hover:border-white/15 focus:border-emerald-300/45 focus:ring-2 focus:ring-emerald-300/15"
+                    className="h-11 w-full rounded-md border border-white/10 bg-[#101010] pl-10 pr-10 text-sm text-zinc-100 outline-none transition-colors duration-100 placeholder:text-zinc-600 hover:border-white/15 focus:border-emerald-300/45 focus:ring-2 focus:ring-emerald-300/15"
                   />
                   {search ? (
                     <button
@@ -565,7 +554,7 @@ export function ChangelogJournal({
                     onChange={(event) =>
                       handleCategoryChange(event.target.value)
                     }
-                    className="h-11 w-full appearance-none rounded-xl border border-white/10 bg-[#0d0d10] px-3.5 pr-9 text-sm text-zinc-200 outline-none transition-colors duration-100 hover:border-white/15 focus:border-emerald-300/45 focus:ring-2 focus:ring-emerald-300/15"
+                    className="h-11 w-full appearance-none rounded-md border border-white/10 bg-[#101010] px-3.5 pr-9 text-sm text-zinc-200 outline-none transition-colors duration-100 hover:border-white/15 focus:border-emerald-300/45 focus:ring-2 focus:ring-emerald-300/15"
                   >
                     <option value="">
                       {isEnglish ? 'All categories' : 'Todas as categorias'}
@@ -597,7 +586,7 @@ export function ChangelogJournal({
                       id="changelog-year"
                       value={selectedYear}
                       onChange={(event) => handleYearChange(event.target.value)}
-                      className="h-11 w-full appearance-none rounded-xl border border-white/10 bg-[#0d0d10] px-3.5 pr-9 text-sm text-zinc-200 outline-none transition-colors duration-100 hover:border-white/15 focus:border-emerald-300/45 focus:ring-2 focus:ring-emerald-300/15"
+                      className="h-11 w-full appearance-none rounded-md border border-white/10 bg-[#101010] px-3.5 pr-9 text-sm text-zinc-200 outline-none transition-colors duration-100 hover:border-white/15 focus:border-emerald-300/45 focus:ring-2 focus:ring-emerald-300/15"
                     >
                       <option value="">
                         {isEnglish ? 'Any year' : 'Qualquer ano'}
@@ -622,7 +611,7 @@ export function ChangelogJournal({
                   type="button"
                   onClick={clearFilters}
                   disabled={!hasFilters}
-                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/10 px-3 text-xs font-semibold text-zinc-300 transition-colors duration-100 hover:bg-white/[0.055] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:cursor-not-allowed disabled:opacity-35 sm:w-auto"
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md border border-white/10 px-3 text-xs font-semibold text-zinc-300 transition-colors duration-100 hover:bg-white/[0.055] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:cursor-not-allowed disabled:opacity-35 sm:w-auto"
                 >
                   <X aria-hidden="true" size={14} />
                   {isEnglish ? 'Clear' : 'Limpar'}
@@ -641,7 +630,7 @@ export function ChangelogJournal({
                     : 'A pesquisa e os filtros funcionam em conjunto.'}
               </p>
               {hasFilters ? (
-                <span className="text-[11px] font-medium text-emerald-300/80">
+                <span className="text-xs font-medium text-emerald-300/80">
                   {isEnglish ? 'Filtered results' : 'Resultados filtrados'}
                 </span>
               ) : null}
@@ -673,7 +662,7 @@ export function ChangelogJournal({
                   setRequestError(false);
                   setRefreshKey((current) => current + 1);
                 }}
-                className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-white/10 px-4 text-xs font-semibold text-white transition-colors hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-md border border-white/10 px-4 text-xs font-semibold text-white transition-colors hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
               >
                 {isEnglish ? 'Try again' : 'Tentar novamente'}
               </button>
@@ -681,10 +670,7 @@ export function ChangelogJournal({
           ) : null}
 
           {entries.length === 0 && !isLoading && !requestError ? (
-            <div className="mt-8 rounded-2xl border border-dashed border-white/10 px-6 py-14 text-center">
-              <div className="mx-auto grid size-11 place-items-center rounded-2xl border border-white/10 bg-[#202020] text-zinc-400">
-                <Search aria-hidden="true" size={18} />
-              </div>
+            <div className="silentra-empty mt-8">
               <h3 className="mt-4 text-base font-semibold text-white">
                 {isEnglish
                   ? 'Nothing found this time.'
@@ -698,7 +684,7 @@ export function ChangelogJournal({
               <button
                 type="button"
                 onClick={clearFilters}
-                className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full border border-white/10 px-4 text-xs font-semibold text-emerald-200 transition-colors hover:bg-emerald-300/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                className="mt-5 inline-flex min-h-11 items-center justify-center rounded-md border border-white/10 px-4 text-xs font-semibold text-zinc-100 transition-colors hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
               >
                 {isEnglish
                   ? 'Show all updates'
@@ -722,7 +708,7 @@ export function ChangelogJournal({
                 >
                   <h3
                     id={'month-' + group.key}
-                    className="mb-4 pl-7 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500"
+                    className="mb-4 pl-7 text-xs font-semibold text-zinc-500"
                   >
                     {group.label}
                   </h3>
@@ -733,13 +719,13 @@ export function ChangelogJournal({
                         <span
                           aria-hidden="true"
                           className={
-                            'absolute left-[3px] top-6 size-[9px] rounded-full border-2 border-[#09090b] ring-1 ring-white/15 ' +
+                            'absolute left-[3px] top-6 size-[9px] rounded-full border-2 border-[#101010] ring-1 ring-white/15 ' +
                             CATEGORY_META[entry.category].dot
                           }
                         />
 
                         <details className="group border-b border-white/[0.075] pb-5">
-                          <summary className="list-none cursor-pointer rounded-xl py-1 outline-none transition-colors duration-100 marker:hidden focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-4 focus-visible:ring-offset-[#09090b] [&::-webkit-details-marker]:hidden">
+                          <summary className="list-none cursor-pointer rounded-md py-1 outline-none transition-colors duration-100 marker:hidden focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-4 focus-visible:ring-offset-[#101010] [&::-webkit-details-marker]:hidden">
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                               <CategoryLabel
                                 category={entry.category}
@@ -747,7 +733,7 @@ export function ChangelogJournal({
                               />
                               <time
                                 dateTime={entry.published_at}
-                                className="text-[11px] text-zinc-600"
+                                className="text-xs text-zinc-600"
                               >
                                 {dateLabel(entry.published_at, isEnglish)}
                               </time>
@@ -761,12 +747,6 @@ export function ChangelogJournal({
                                   {entryExcerpt(entry, isEnglish)}
                                 </p>
                               </div>
-                              <span
-                                aria-hidden="true"
-                                className="mt-1 grid size-8 shrink-0 place-items-center rounded-full border border-white/10 text-zinc-400 transition-colors duration-100 group-hover:border-emerald-300/25 group-hover:text-emerald-200 group-open:rotate-180"
-                              >
-                                <ChevronDown size={15} />
-                              </span>
                             </div>
                             <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300/85">
                               <span className="group-open:hidden">
@@ -778,7 +758,7 @@ export function ChangelogJournal({
                             </span>
                           </summary>
 
-                          <div className="mt-4 rounded-xl border border-white/[0.065] bg-[#202020] p-4 sm:p-5">
+                          <div className="silentra-tile mt-4">
                             <ChangelogArticleContent
                               content={
                                 entryContent(entry, isEnglish) ||
@@ -838,7 +818,7 @@ export function ChangelogJournal({
                 type="button"
                 onClick={() => void loadMore()}
                 disabled={isLoading}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/10 bg-[#202020] px-5 text-sm font-semibold text-zinc-200 transition-colors duration-100 hover:border-emerald-300/25 hover:bg-emerald-300/[0.055] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:cursor-wait disabled:opacity-55"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-white/10 bg-[#202020] px-5 text-sm font-semibold text-zinc-200 transition-colors duration-100 hover:border-white/10 hover:bg-[#202020] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:cursor-wait disabled:opacity-55"
               >
                 {isLoading
                   ? isEnglish
@@ -866,9 +846,6 @@ export function ChangelogJournal({
         </section>
 
         <section className="mt-20 border-t border-white/[0.08] pt-12 text-center sm:mt-24 sm:pt-16">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-300/80">
-            {isEnglish ? 'The story continues' : 'A história continua'}
-          </p>
           <h2 className="mx-auto mt-4 max-w-2xl text-balance text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl">
             {isEnglish
               ? 'There is still so much to build.'
@@ -882,21 +859,21 @@ export function ChangelogJournal({
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-emerald-300 px-5 text-sm font-semibold text-[#07120d] transition-colors duration-100 hover:bg-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-[#101010] transition-colors duration-100 hover:bg-primary/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010]"
             >
               {isEnglish ? 'Discover Silentra' : 'Conhecer a Silentra'}
               <ArrowUpRight aria-hidden="true" size={15} />
             </Link>
             <a
               href="mailto:support@silentra.me?subject=Sugest%C3%A3o%20para%20a%20Silentra"
-              className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/10 px-5 text-sm font-semibold text-zinc-300 transition-colors duration-100 hover:bg-[#202020] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+              className="inline-flex min-h-11 items-center justify-center rounded-md border border-white/10 px-5 text-sm font-semibold text-zinc-300 transition-colors duration-100 hover:bg-[#202020] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
             >
               {isEnglish ? 'Share an idea' : 'Enviar uma sugestão'}
             </a>
           </div>
         </section>
 
-        <footer className="mt-16 border-t border-white/[0.06] pt-6 text-center text-[11px] text-zinc-600">
+        <footer className="mt-16 border-t border-white/[0.06] pt-6 text-center text-xs text-zinc-600">
           SILENTRA JOURNAL{' '}
           <span aria-hidden="true" className="mx-2 text-zinc-800">
             ·
@@ -923,7 +900,7 @@ function CategoryLabel({
   return (
     <span
       className={
-        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold ' +
+        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ' +
         meta.tone
       }
     >

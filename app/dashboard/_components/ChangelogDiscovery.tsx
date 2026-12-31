@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Megaphone, Sparkles, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useDashboardNotifications } from '@/app/dashboard/_components/DashboardNotificationsProvider';
 
@@ -155,66 +155,52 @@ export function ChangelogDiscovery() {
 
   return (
     <section
-      className="mb-6 space-y-4"
+      className="mt-12 space-y-8 sm:mt-16"
       aria-label={isEnglish ? 'Silentra updates' : 'Novidades da Silentra'}
     >
       {showBanner ? (
-        <div className="relative overflow-hidden rounded-2xl border border-emerald-400/20 bg-[radial-gradient(ellipse_at_100%_0%,rgba(16,185,129,0.17),transparent_48%),linear-gradient(135deg,#111b19,#101114_68%)] p-4 shadow-[0_16px_44px_rgba(0,0,0,0.18)] sm:p-5">
-          <div
-            className="pointer-events-none absolute -right-10 -top-12 size-44 rounded-full border border-emerald-300/10"
-            aria-hidden="true"
-          />
-          <div className="relative flex items-start gap-3 sm:gap-4">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-emerald-300/20 bg-emerald-300/10 text-emerald-300">
-              <Megaphone className="size-5" aria-hidden="true" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/20 bg-emerald-300/[0.08] px-2 py-1 text-[9px] font-bold tracking-[0.16em] text-emerald-200">
-                <Sparkles className="size-3" aria-hidden="true" />
-                {isEnglish ? 'NEW' : 'NOVIDADE'}
-              </span>
-              <h2 className="mt-2 text-base font-semibold tracking-tight text-white sm:text-lg">
-                {isEnglish
-                  ? 'Silentra is evolving.'
-                  : 'A Silentra está a evoluir.'}
-              </h2>
-              <p className="mt-1 max-w-3xl text-xs leading-5 text-zinc-300 sm:text-sm">
-                {isEnglish
-                  ? 'Discover the new features, improvements and fixes we are constantly bringing to the platform.'
-                  : 'Descobre as novas funcionalidades, melhorias e correções que estamos constantemente a implementar na plataforma.'}
-              </p>
-              <Link
-                href="/changelog"
-                className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl bg-emerald-300 px-3.5 py-2 text-xs font-semibold text-zinc-950 transition-[background-color,transform] duration-100 ease-out hover:bg-emerald-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111b19]"
-              >
-                {isEnglish ? 'Explore updates' : 'Explorar novidades'}
-                <ArrowUpRight className="size-3.5" aria-hidden="true" />
-              </Link>
-            </div>
-            <button
-              type="button"
-              onClick={() => void dismissBanner()}
-              disabled={savingDismissal}
-              aria-label={
-                isEnglish
-                  ? 'Dismiss updates banner'
-                  : 'Dispensar aviso de novidades'
-              }
-              className="grid size-9 shrink-0 place-items-center rounded-lg text-zinc-500 transition-colors duration-100 hover:bg-white/[0.07] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:opacity-50"
+        <div className="flex items-start justify-between gap-6 border-t border-white/10 pt-6">
+          <div className="min-w-0">
+            <h2 className="text-xl font-semibold tracking-[-0.03em] text-zinc-50">
+              {isEnglish
+                ? 'Silentra is evolving.'
+                : 'A Silentra está a evoluir.'}
+            </h2>
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-zinc-400">
+              {isEnglish
+                ? 'Discover the new features, improvements and fixes we are constantly bringing to the platform.'
+                : 'Descobre as novas funcionalidades, melhorias e correções que estamos constantemente a implementar na plataforma.'}
+            </p>
+            <Link
+              href="/changelog"
+              className="mt-2 inline-flex min-h-11 items-center rounded-sm text-sm font-medium text-zinc-100 underline decoration-[#6F6F6F] underline-offset-4 transition-colors hover:decoration-[var(--dashboard-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
             >
-              <X className="size-4" aria-hidden="true" />
-            </button>
+              {isEnglish ? 'Explore updates' : 'Explorar novidades'}
+            </Link>
           </div>
+          <button
+            type="button"
+            onClick={() => void dismissBanner()}
+            disabled={savingDismissal}
+            aria-label={
+              isEnglish
+                ? 'Dismiss updates banner'
+                : 'Dispensar aviso de novidades'
+            }
+            className="grid size-11 shrink-0 place-items-center rounded-[var(--silentra-radius-control)] text-zinc-400 transition-colors duration-100 hover:bg-[#191919] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:opacity-50"
+          >
+            <X className="size-4" aria-hidden="true" />
+          </button>
         </div>
       ) : null}
 
-      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.018] p-4 sm:p-5">
+      <div>
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-sm font-semibold text-zinc-100 sm:text-base">
+            <h2 className="text-xl font-semibold tracking-[-0.03em] text-zinc-50">
               {isEnglish ? "What's new?" : 'O que há de novo?'}
             </h2>
-            <p className="mt-0.5 text-xs text-zinc-500">
+            <p className="mt-1 text-sm text-zinc-400">
               {isEnglish
                 ? 'The latest product updates.'
                 : 'As últimas atualizações da plataforma.'}
@@ -222,10 +208,9 @@ export function ChangelogDiscovery() {
           </div>
           <Link
             href="/changelog"
-            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-emerald-300 transition-colors duration-100 hover:bg-emerald-300/10 hover:text-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+            className="inline-flex min-h-11 shrink-0 items-center rounded-sm text-sm font-medium text-zinc-200 underline decoration-[#6F6F6F] underline-offset-4 transition-colors hover:decoration-[var(--dashboard-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
           >
             {isEnglish ? 'All updates' : 'Ver todas as atualizações'}
-            <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </Link>
         </div>
 
@@ -238,7 +223,7 @@ export function ChangelogDiscovery() {
             {[0, 1, 2].map((item) => (
               <div
                 key={item}
-                className="animate-pulse rounded-xl border border-white/[0.05] bg-white/[0.025] p-3 motion-reduce:animate-none"
+                className="animate-pulse rounded-md border border-white/[0.05] bg-white/[0.025] p-3 motion-reduce:animate-none"
               >
                 <div className="h-3 w-24 rounded bg-white/10" />
                 <div className="mt-3 h-4 w-4/5 rounded bg-white/10" />
@@ -249,7 +234,7 @@ export function ChangelogDiscovery() {
           </div>
         ) : feedError ? (
           <p
-            className="mt-4 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-4 text-xs text-zinc-400"
+            className="mt-4 rounded-md border border-white/[0.06] bg-white/[0.02] px-3 py-4 text-xs text-zinc-400"
             role="status"
           >
             {isEnglish
@@ -258,7 +243,7 @@ export function ChangelogDiscovery() {
           </p>
         ) : entries.length === 0 ? (
           <p
-            className="mt-4 rounded-xl border border-dashed border-white/10 px-3 py-5 text-center text-xs text-zinc-500"
+            className="silentra-empty mt-4 text-xs text-zinc-500"
             role="status"
           >
             {isEnglish
@@ -266,7 +251,7 @@ export function ChangelogDiscovery() {
               : 'Ainda não existem atualizações publicadas.'}
           </p>
         ) : (
-          <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="mt-5 grid border-t border-white/10 sm:grid-cols-2 sm:gap-x-10 xl:grid-cols-3">
             {entries.map((entry) => {
               const category =
                 CATEGORY_LABELS[entry.category] ?? CATEGORY_LABELS.announcement;
@@ -276,18 +261,18 @@ export function ChangelogDiscovery() {
                   key={entry.id}
                   href={`/changelog/${encodeURIComponent(entry.slug)}`}
                   onClick={() => handleEntryOpen(entry.slug)}
-                  className="group min-w-0 rounded-xl border border-white/[0.06] bg-white/[0.018] p-3 transition-[border-color,background-color] duration-100 hover:border-emerald-300/20 hover:bg-emerald-300/[0.035] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                  className="group min-w-0 border-b border-white/10 py-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-[10px] font-semibold text-emerald-300">
+                    <span className="truncate text-sm text-zinc-400">
                       {isEnglish ? category.en : category.pt}
                     </span>
-                    <span className="shrink-0 text-[10px] tabular-nums text-zinc-500">
+                    <span className="shrink-0 text-sm tabular-nums text-zinc-500">
                       {formatDate(entry.published_at, locale)}
                     </span>
                   </div>
                   <div className="mt-2 flex items-start gap-2">
-                    <h3 className="min-w-0 flex-1 text-sm font-medium leading-5 text-zinc-100 group-hover:text-white">
+                    <h3 className="min-w-0 flex-1 text-base font-medium leading-6 text-zinc-100 underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-[#6F6F6F]">
                       {isEnglish
                         ? entry.title_en || entry.title_pt
                         : entry.title_pt}
@@ -306,7 +291,7 @@ export function ChangelogDiscovery() {
                       </>
                     ) : null}
                   </div>
-                  <p className="mt-1 line-clamp-2 text-xs leading-5 text-zinc-400">
+                  <p className="mt-1 line-clamp-2 text-sm leading-6 text-zinc-400">
                     {isEnglish
                       ? entry.excerpt_en || entry.excerpt_pt
                       : entry.excerpt_pt}

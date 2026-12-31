@@ -99,7 +99,7 @@ function normalizeInviteCode(value: string): string {
 }
 
 const inputClass =
-  'min-h-11 rounded-xl border-white/10 bg-[#202020] text-sm text-zinc-50 placeholder:text-zinc-400 focus-visible:ring-2 focus-visible:ring-emerald-500/50';
+  'min-h-11 rounded-md border-white/10 bg-[#202020] text-sm text-zinc-50 placeholder:text-zinc-400 focus-visible:ring-2 focus-visible:ring-emerald-500/50';
 
 export default function OnboardingPage() {
   const { t, locale } = useLanguage();
@@ -420,12 +420,12 @@ export default function OnboardingPage() {
       label: locale === 'pt' ? 'Primeiro serviço' : 'First service',
       complete: Boolean(
         firstServiceName.trim() &&
-          Number.isFinite(previewServicePrice) &&
-          previewServicePrice >= 0 &&
-          previewServicePrice <= 10000 &&
-          Number.isInteger(previewServiceDuration) &&
-          previewServiceDuration >= 1 &&
-          previewServiceDuration <= 1440,
+        Number.isFinite(previewServicePrice) &&
+        previewServicePrice >= 0 &&
+        previewServicePrice <= 10000 &&
+        Number.isInteger(previewServiceDuration) &&
+        previewServiceDuration >= 1 &&
+        previewServiceDuration <= 1440,
       ),
     },
     {
@@ -876,7 +876,7 @@ export default function OnboardingPage() {
                 )}
               </div>
             </div>
-            <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-emerald-400/15 bg-[#202020] p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="silentra-panel mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-zinc-100">
                   {t('onboarding.customerAccessTitle')}
@@ -887,7 +887,7 @@ export default function OnboardingPage() {
               </div>
               <Link
                 href="/my-bookings"
-                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-emerald-300/15 bg-emerald-300/[0.08] px-3 text-xs font-semibold text-emerald-100 transition hover:bg-emerald-300/[0.13] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/50"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md border border-white/10 bg-[#202020] px-3 text-xs font-semibold text-zinc-100 transition hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/50"
               >
                 {t('onboarding.customerAccessLink')}
                 <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -978,9 +978,6 @@ export default function OnboardingPage() {
                     className="space-y-7"
                   >
                     <CardHeader className="p-0">
-                      <div className="mb-4 flex size-12 items-center justify-center rounded-2xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
-                        <Sparkles className="size-6" aria-hidden="true" />
-                      </div>
                       <CardTitle className="font-heading text-2xl tracking-tight text-zinc-50 sm:text-3xl">
                         {t('onboarding.startToday')}
                       </CardTitle>
@@ -998,9 +995,6 @@ export default function OnboardingPage() {
                         className="group min-h-40 rounded-2xl border border-white/10 bg-[#191919] p-5 text-left transition hover:border-white/20 hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="flex size-11 items-center justify-center rounded-xl bg-[#202020] text-zinc-200">
-                            <PlusCircle className="size-5" aria-hidden="true" />
-                          </span>
                           <ArrowRight
                             className="size-5 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:text-zinc-200"
                             aria-hidden="true"
@@ -1024,9 +1018,6 @@ export default function OnboardingPage() {
                         className="group min-h-40 rounded-2xl border border-white/10 bg-[#202020] p-5 text-left transition hover:border-white/20 hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-300">
-                            <UserPlus className="size-5" aria-hidden="true" />
-                          </span>
                           <ArrowRight
                             className="size-5 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:text-zinc-200"
                             aria-hidden="true"
@@ -1079,13 +1070,13 @@ export default function OnboardingPage() {
                     <button
                       type="button"
                       onClick={handleCreateBack}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-zinc-400 hover:bg-[#292929] hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-sm text-zinc-400 hover:bg-[#292929] hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                     >
                       <ArrowLeft className="size-4" aria-hidden="true" />
                       {t('onboarding.back')}
                     </button>
                     <CardHeader className="p-0">
-                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">
+                      <p className="text-xs font-semibold text-zinc-400">
                         {createStepTitle}
                       </p>
                       <CardTitle className="mt-2 font-heading text-2xl tracking-tight text-zinc-50">
@@ -1096,7 +1087,7 @@ export default function OnboardingPage() {
                       </CardDescription>
                     </CardHeader>
                     {draftWasRestored && (
-                      <div className="flex items-start gap-2 rounded-xl border border-emerald-500/15 bg-[#202020] px-3 py-2.5 text-xs leading-5 text-zinc-300">
+                      <div className="flex items-start gap-2 rounded-md border border-emerald-500/15 bg-[#202020] px-3 py-2.5 text-xs leading-5 text-zinc-300">
                         <CheckCircle2
                           className="mt-0.5 size-4 shrink-0 text-emerald-400"
                           aria-hidden="true"
@@ -1111,7 +1102,7 @@ export default function OnboardingPage() {
 
                     {createStep === 1 && (
                       <div className="space-y-5">
-                        <div className="rounded-2xl border border-emerald-500/15 bg-[#202020] p-4 sm:p-5">
+                        <div className="silentra-panel">
                           <div className="mb-3">
                             <h2 className="font-semibold text-zinc-100">
                               {t('onboarding.workModeTitle')}
@@ -1126,7 +1117,7 @@ export default function OnboardingPage() {
                               aria-pressed={businessMode === 'solo'}
                               onClick={() => setBusinessMode('solo')}
                               className={
-                                'min-h-24 rounded-xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ' +
+                                'min-h-24 rounded-md border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400' +
                                 (businessMode === 'solo'
                                   ? 'border-emerald-400/40 bg-emerald-400/[.08]'
                                   : 'border-white/10 bg-[#191919] hover:bg-[#292929]')
@@ -1148,7 +1139,7 @@ export default function OnboardingPage() {
                               aria-pressed={businessMode === 'team'}
                               onClick={() => setBusinessMode('team')}
                               className={
-                                'min-h-24 rounded-xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ' +
+                                'min-h-24 rounded-md border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400' +
                                 (businessMode === 'team'
                                   ? 'border-emerald-400/40 bg-emerald-400/[.08]'
                                   : 'border-white/10 bg-[#191919] hover:bg-[#292929]')
@@ -1167,7 +1158,7 @@ export default function OnboardingPage() {
                             </button>
                           </div>
                         </div>
-                        <div className="rounded-2xl border border-white/10 bg-[#191919] p-4 sm:p-5">
+                        <div className="silentra-panel">
                           <div className="mb-4 flex items-start gap-3">
                             <Building2
                               className="mt-0.5 size-5 text-emerald-400"
@@ -1203,7 +1194,7 @@ export default function OnboardingPage() {
                     )}
 
                     {createStep === 2 && (
-                      <div className="rounded-2xl border border-white/10 bg-[#191919] p-4 sm:p-5">
+                      <div className="silentra-panel">
                         <div className="mb-4 flex items-start gap-3">
                           <MapPin
                             className="mt-0.5 size-5 text-emerald-400"
@@ -1263,8 +1254,8 @@ export default function OnboardingPage() {
                               )}
                             </div>
                             {suggestions.length > 0 && (
-                              <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-56 overflow-y-auto rounded-xl border border-white/15 bg-[#202020] p-1">
-                                <div className="px-3 py-2 text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+                              <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-56 overflow-y-auto rounded-md border border-white/15 bg-[#202020] p-1">
+                                <div className="px-3 py-2 text-xs font-medium text-zinc-400">
                                   {t('onboarding.chooseAddress')}
                                 </div>
                                 {suggestions.map((item) => (
@@ -1272,7 +1263,7 @@ export default function OnboardingPage() {
                                     key={item.id}
                                     type="button"
                                     onClick={() => handleSelectAddress(item)}
-                                    className="flex min-h-11 w-full flex-col items-start rounded-lg px-3 py-2 text-left hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                                    className="flex min-h-11 w-full flex-col items-start rounded-md px-3 py-2 text-left hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                                   >
                                     <span className="w-full truncate text-sm font-medium text-zinc-100">
                                       {item.streetWithNumber ||
@@ -1332,7 +1323,7 @@ export default function OnboardingPage() {
                     )}
 
                     {createStep === 3 && (
-                      <div className="rounded-2xl border border-white/10 bg-[#191919] p-4 sm:p-5">
+                      <div className="silentra-panel">
                         <div className="mb-4 flex items-start gap-3">
                           <PlusCircle
                             className="mt-0.5 size-5 text-emerald-400"
@@ -1395,7 +1386,7 @@ export default function OnboardingPage() {
                                   className={inputClass + ' pl-10'}
                                 />
                               </div>
-                              <p className="text-[11px] text-zinc-400">
+                              <p className="text-xs text-zinc-400">
                                 {t('onboarding.priceHint')}
                               </p>
                             </div>
@@ -1429,10 +1420,10 @@ export default function OnboardingPage() {
                     )}
 
                     {createStep === 4 && (
-                      <div className="rounded-2xl border border-white/10 bg-[#191919] p-4 sm:p-5">
+                      <div className="silentra-panel">
                         <div className="mb-4 flex items-start gap-3">
                           <Clock3
-                            className="mt-0.5 size-5 text-blue-400"
+                            className="mt-0.5 size-5 text-zinc-300"
                             aria-hidden="true"
                           />
                           <div>
@@ -1445,12 +1436,12 @@ export default function OnboardingPage() {
                           </div>
                         </div>
                         <div className="mb-3 flex items-center justify-between gap-2">
-                          <span className="text-[11px] text-zinc-400">
+                          <span className="text-xs text-zinc-400">
                             {locale === 'pt'
                               ? 'Hora local da barbearia'
                               : 'Barbershop local time'}
                           </span>
-                          <span className="text-[11px] text-zinc-400">
+                          <span className="text-xs text-zinc-400">
                             {locale === 'pt'
                               ? 'Podes alterar mais tarde'
                               : 'You can change this later'}
@@ -1466,7 +1457,7 @@ export default function OnboardingPage() {
                             return (
                               <div
                                 key={dayKey}
-                                className="grid gap-3 rounded-xl border border-white/8 bg-[#191919] p-3 sm:grid-cols-[minmax(150px,0.8fr)_minmax(0,1.2fr)] sm:items-center"
+                                className="silentra-tile grid gap-3 sm:grid-cols-[minmax(150px,0.8fr)_minmax(0,1.2fr)] sm:items-center"
                               >
                                 <div className="flex items-center justify-between gap-3">
                                   <span className="text-sm font-medium text-zinc-200">
@@ -1476,7 +1467,7 @@ export default function OnboardingPage() {
                                     htmlFor={
                                       'onboarding-' + dayKey + '-day-off'
                                     }
-                                    className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 text-xs text-zinc-400 hover:bg-[#292929]"
+                                    className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-2 text-xs text-zinc-400 hover:bg-[#292929]"
                                   >
                                     <input
                                       id={'onboarding-' + dayKey + '-day-off'}
@@ -1506,7 +1497,7 @@ export default function OnboardingPage() {
                                         htmlFor={
                                           'onboarding-' + dayKey + '-start'
                                         }
-                                        className="text-[11px] text-zinc-400"
+                                        className="text-xs text-zinc-400"
                                       >
                                         {locale === 'pt' ? 'Abre' : 'Opens'}
                                       </Label>
@@ -1529,7 +1520,7 @@ export default function OnboardingPage() {
                                         htmlFor={
                                           'onboarding-' + dayKey + '-end'
                                         }
-                                        className="text-[11px] text-zinc-400"
+                                        className="text-xs text-zinc-400"
                                       >
                                         {locale === 'pt' ? 'Fecha' : 'Closes'}
                                       </Label>
@@ -1557,7 +1548,7 @@ export default function OnboardingPage() {
                     )}
 
                     {createStep === 5 && (
-                      <div className="rounded-2xl border border-white/10 bg-[#191919] p-4 sm:p-5">
+                      <div className="silentra-panel">
                         <div className="mb-4 flex items-start gap-3">
                           <Tag
                             className="mt-0.5 size-5 text-amber-400"
@@ -1586,13 +1577,13 @@ export default function OnboardingPage() {
                           {parsedTags.slice(0, 8).map((tag, index) => (
                             <span
                               key={tag + '-' + index}
-                              className="rounded-full border border-white/10 bg-[#202020] px-2.5 py-1 text-xs text-zinc-300"
+                              className="text-xs text-zinc-300"
                             >
                               #{tag}
                             </span>
                           ))}
                         </div>
-                        <p className="mt-3 rounded-xl border border-white/8 bg-[#191919] p-3 text-xs leading-5 text-zinc-400">
+                        <p className="mt-3 rounded-md border border-white/8 bg-[#191919] p-3 text-xs leading-5 text-zinc-400">
                           {t('onboarding.publicTagsOptionalHint')}
                         </p>
                       </div>
@@ -1610,7 +1601,7 @@ export default function OnboardingPage() {
                         }
                         type="submit"
                         disabled={loading}
-                        className="min-h-12 w-full rounded-xl bg-[#36E6A0] font-semibold text-[#101010] hover:bg-[#48E8AA] focus-visible:ring-2 focus-visible:ring-emerald-400 sm:w-auto sm:min-w-48"
+                        className="min-h-12 w-full rounded-md bg-[#36E6A0] font-semibold text-[#101010] hover:bg-[#9AF2C7] focus-visible:ring-2 focus-visible:ring-emerald-400 sm:w-auto sm:min-w-48"
                       >
                         {loading ? (
                           <Spinner className="size-4" />
@@ -1652,15 +1643,12 @@ export default function OnboardingPage() {
                     <button
                       type="button"
                       onClick={goBack}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-zinc-400 hover:bg-[#292929] hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-sm text-zinc-400 hover:bg-[#292929] hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                     >
                       <ArrowLeft className="size-4" aria-hidden="true" />
                       Voltar
                     </button>
                     <CardHeader className="p-0">
-                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">
-                        {t('onboarding.teamAccess')}
-                      </p>
                       <CardTitle className="mt-2 font-heading text-2xl tracking-tight text-zinc-50">
                         {t('onboarding.haveInvite')}
                       </CardTitle>
@@ -1668,7 +1656,7 @@ export default function OnboardingPage() {
                         {t('onboarding.enterInvite')}
                       </CardDescription>
                     </CardHeader>
-                    <div className="rounded-2xl border border-white/10 bg-[#191919] p-5">
+                    <div className="silentra-panel">
                       <Label htmlFor="invite-code">
                         {t('onboarding.inviteCode')}
                       </Label>
@@ -1686,7 +1674,7 @@ export default function OnboardingPage() {
                         className="mt-2 min-h-12 text-center font-mono text-lg tracking-[0.25em]"
                       />
                     </div>
-                    <div className="rounded-xl border border-white/10 bg-[#191919] p-4 text-xs leading-5 text-zinc-400">
+                    <div className="silentra-tile text-xs leading-5 text-zinc-400">
                       <span className="font-medium text-zinc-300">
                         {t('onboarding.noInvite')}
                       </span>{' '}
@@ -1699,7 +1687,7 @@ export default function OnboardingPage() {
                       }
                       type="submit"
                       disabled={loading || !inviteCode.trim()}
-                      className="min-h-12 w-full rounded-xl bg-[#36E6A0] font-semibold text-[#101010] hover:bg-[#48E8AA] focus-visible:ring-2 focus-visible:ring-emerald-400"
+                      className="min-h-12 w-full rounded-md bg-[#36E6A0] font-semibold text-[#101010] hover:bg-[#9AF2C7] focus-visible:ring-2 focus-visible:ring-emerald-400"
                     >
                       {loading ? (
                         <Spinner className="size-4" />
@@ -1726,10 +1714,12 @@ export default function OnboardingPage() {
           <div className="mx-auto w-full max-w-md">
             <div className="mb-5 flex items-center justify-between gap-3">
               <p className="text-xs font-medium text-zinc-400">
-                {locale === 'pt' ? 'Pré-visualização do diretório' : 'Directory preview'}
+                {locale === 'pt'
+                  ? 'Pré-visualização do diretório'
+                  : 'Directory preview'}
               </p>
               {step === 'create' && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 px-2.5 py-1 text-[10px] font-medium text-emerald-300">
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-300">
                   <span className="size-1.5 rounded-full bg-emerald-400" />
                   {locale === 'pt' ? 'AO VIVO' : 'LIVE'}
                 </span>
@@ -1740,29 +1730,35 @@ export default function OnboardingPage() {
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="flex size-8 items-center justify-center rounded-full border border-white/10 bg-[#202020] text-zinc-300">
-                      <Building2 className="size-4" aria-hidden="true" />
-                    </span>
                     <div>
                       <p className="text-xs font-medium text-zinc-200">
-                        {locale === 'pt' ? 'Estado da barbearia' : 'Barbershop status'}
+                        {locale === 'pt'
+                          ? 'Estado da barbearia'
+                          : 'Barbershop status'}
                       </p>
-                      <p className="mt-0.5 text-[10px] text-zinc-400">
-                        {locale === 'pt' ? 'Atualizado em tempo real' : 'Updated in real time'}
+                      <p className="mt-0.5 text-xs text-zinc-400">
+                        {locale === 'pt'
+                          ? 'Atualizado em tempo real'
+                          : 'Updated in real time'}
                       </p>
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.09] bg-[#202020] px-2.5 py-1 text-[10px] font-medium text-zinc-300">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-300">
                     <span className="size-1.5 rounded-full bg-zinc-400" />
                     {locale === 'pt' ? 'RASCUNHO' : 'DRAFT'}
                   </span>
                 </div>
 
-                <div className="overflow-hidden rounded-2xl border border-white/[0.09] bg-[#191919]">
+                <div className="silentra-panel silentra-panel-flush">
                   <div className="p-5 sm:p-6">
                     <div className="flex items-start gap-3.5">
-                      <div className="flex size-14 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#242424] text-sm font-semibold tracking-wide text-zinc-200">
-                        {(shopName.trim() || (locale === 'pt' ? 'Nova barbearia' : 'New barbershop'))
+                      <div className="flex size-14 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#222222] text-sm font-semibold text-zinc-200">
+                        {(
+                          shopName.trim() ||
+                          (locale === 'pt'
+                            ? 'Nova barbearia'
+                            : 'New barbershop')
+                        )
                           .split(/\s+/)
                           .slice(0, 2)
                           .map((part) => part[0])
@@ -1771,67 +1767,94 @@ export default function OnboardingPage() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-base font-medium text-white">
-                          {shopName.trim() || (locale === 'pt' ? 'Nome da barbearia' : 'Barbershop name')}
+                          {shopName.trim() ||
+                            (locale === 'pt'
+                              ? 'Nome da barbearia'
+                              : 'Barbershop name')}
                         </p>
                         <p className="mt-1 text-xs text-zinc-400">
                           {businessMode === 'team'
-                            ? locale === 'pt' ? 'Barbearia com equipa' : 'Team barbershop'
-                            : locale === 'pt' ? 'Profissional independente' : 'Independent barber'}
+                            ? locale === 'pt'
+                              ? 'Barbearia com equipa'
+                              : 'Team barbershop'
+                            : locale === 'pt'
+                              ? 'Profissional independente'
+                              : 'Independent barber'}
                         </p>
                       </div>
                     </div>
 
                     <div className="mt-5 border-t border-white/[0.07] pt-4">
                       <div className="flex items-start gap-2.5">
-                        <MapPin className="mt-0.5 size-4 shrink-0 text-zinc-400" aria-hidden="true" />
+                        <MapPin
+                          className="mt-0.5 size-4 shrink-0 text-zinc-400"
+                          aria-hidden="true"
+                        />
                         <div className="min-w-0">
-                          <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-400">
+                          <p className="text-xs font-medium text-zinc-400">
                             {locale === 'pt' ? 'Morada' : 'Address'}
                           </p>
                           <p className="mt-1 break-words text-sm text-zinc-200">
-                            {previewFullLocation || (locale === 'pt' ? 'A morada será apresentada aqui' : 'Your address will appear here')}
+                            {previewFullLocation ||
+                              (locale === 'pt'
+                                ? 'A morada será apresentada aqui'
+                                : 'Your address will appear here')}
                           </p>
                           {isAddressSelected && (
-                            <span className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-medium text-emerald-300">
-                              <CheckCircle2 className="size-3" aria-hidden="true" />
-                              {locale === 'pt' ? 'Morada confirmada' : 'Address confirmed'}
+                            <span className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-emerald-300">
+                              <CheckCircle2
+                                className="size-3"
+                                aria-hidden="true"
+                              />
+                              {locale === 'pt'
+                                ? 'Morada confirmada'
+                                : 'Address confirmed'}
                             </span>
                           )}
                           {!isAddressSelected && address.trim() && (
-                            <span className="mt-1.5 inline-flex items-center gap-1 text-[10px] text-zinc-400">
+                            <span className="mt-1.5 inline-flex items-center gap-1 text-xs text-zinc-400">
                               <MapPin className="size-3" aria-hidden="true" />
-                              {locale === 'pt' ? 'Morada indicada' : 'Address entered'}
+                              {locale === 'pt'
+                                ? 'Morada indicada'
+                                : 'Address entered'}
                             </span>
                           )}
                         </div>
                       </div>
                     </div>
 
-                    <div className="mt-4 rounded-xl border border-white/[0.07] bg-[#202020] p-4">
+                    <div className="silentra-tile mt-4">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex min-w-0 items-start gap-2.5">
-                          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#202020] text-zinc-300">
-                            <PlusCircle className="size-4" aria-hidden="true" />
-                          </span>
                           <div className="min-w-0">
-                            <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-zinc-400">
-                              {locale === 'pt' ? 'Serviço principal' : 'Main service'}
+                            <p className="text-xs font-medium text-zinc-400">
+                              {locale === 'pt'
+                                ? 'Serviço principal'
+                                : 'Main service'}
                             </p>
                             <p className="mt-1 truncate text-sm font-medium text-zinc-100">
-                              {firstServiceName.trim() || (locale === 'pt' ? 'Nome do serviço' : 'Service name')}
+                              {firstServiceName.trim() ||
+                                (locale === 'pt'
+                                  ? 'Nome do serviço'
+                                  : 'Service name')}
                             </p>
                             <p className="mt-1 text-xs text-zinc-400">
-                              {firstServiceDuration || '—'} {locale === 'pt' ? 'minutos' : 'minutes'}
+                              {firstServiceDuration || '—'}{' '}
+                              {locale === 'pt' ? 'minutos' : 'minutes'}
                             </p>
                           </div>
                         </div>
                         <p className="shrink-0 pt-4 text-sm font-semibold tabular-nums text-white">
-                          {Number.isFinite(previewServicePrice) && previewServicePrice >= 0
-                            ? previewServicePrice.toLocaleString(locale === 'pt' ? 'pt-PT' : 'en-GB', {
-                                style: 'currency',
-                                currency: 'EUR',
-                                maximumFractionDigits: 2,
-                              })
+                          {Number.isFinite(previewServicePrice) &&
+                          previewServicePrice >= 0
+                            ? previewServicePrice.toLocaleString(
+                                locale === 'pt' ? 'pt-PT' : 'en-GB',
+                                {
+                                  style: 'currency',
+                                  currency: 'EUR',
+                                  maximumFractionDigits: 2,
+                                },
+                              )
                             : '—'}
                         </p>
                       </div>
@@ -1839,21 +1862,28 @@ export default function OnboardingPage() {
 
                     <div className="mt-5 border-t border-white/[0.07] pt-4">
                       <div className="flex items-center justify-between gap-3">
-                        <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-400">
-                          {locale === 'pt' ? 'Horário de funcionamento' : 'Opening hours'}
+                        <p className="text-xs font-medium text-zinc-400">
+                          {locale === 'pt'
+                            ? 'Horário de funcionamento'
+                            : 'Opening hours'}
                         </p>
-                        <span className="text-[10px] tabular-nums text-zinc-400">
-                          {previewWorkingDays.length}/7 {locale === 'pt' ? 'dias abertos' : 'days open'}
+                        <span className="text-xs tabular-nums text-zinc-400">
+                          {previewWorkingDays.length}/7{' '}
+                          {locale === 'pt' ? 'dias abertos' : 'days open'}
                         </span>
                       </div>
                       <div className="mt-3 space-y-2">
                         {WEEKDAY_KEYS.map((dayKey) => {
                           const day = weeklySchedule[dayKey];
                           const workHours = day.work_intervals
-                            .map((interval) => interval.start + '–' + interval.end)
+                            .map(
+                              (interval) => interval.start + '–' + interval.end,
+                            )
                             .join(' · ');
                           const breakHours = day.break_intervals
-                            .map((interval) => interval.start + '–' + interval.end)
+                            .map(
+                              (interval) => interval.start + '–' + interval.end,
+                            )
                             .join(' · ');
                           return (
                             <div
@@ -1874,14 +1904,17 @@ export default function OnboardingPage() {
                                       {workHours}
                                     </span>
                                     {breakHours && (
-                                      <span className="mt-0.5 block text-[10px] text-zinc-400">
-                                        {locale === 'pt' ? 'Pausa' : 'Break'}: {breakHours}
+                                      <span className="mt-0.5 block text-xs text-zinc-400">
+                                        {locale === 'pt' ? 'Pausa' : 'Break'}:{' '}
+                                        {breakHours}
                                       </span>
                                     )}
                                   </>
                                 ) : (
                                   <span className="text-amber-300">
-                                    {locale === 'pt' ? 'Por definir' : 'Not set'}
+                                    {locale === 'pt'
+                                      ? 'Por definir'
+                                      : 'Not set'}
                                   </span>
                                 )}
                               </span>
@@ -1893,10 +1926,12 @@ export default function OnboardingPage() {
 
                     <div className="mt-5 border-t border-white/[0.07] pt-4">
                       <div className="flex items-center justify-between gap-3">
-                        <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-400">
-                          {locale === 'pt' ? 'Etiquetas públicas' : 'Public tags'}
+                        <p className="text-xs font-medium text-zinc-400">
+                          {locale === 'pt'
+                            ? 'Etiquetas públicas'
+                            : 'Public tags'}
                         </p>
-                        <span className="text-[10px] text-zinc-400">
+                        <span className="text-xs text-zinc-400">
                           {locale === 'pt' ? 'Opcional' : 'Optional'}
                         </span>
                       </div>
@@ -1905,7 +1940,7 @@ export default function OnboardingPage() {
                           {parsedTags.slice(0, 8).map((tag, index) => (
                             <span
                               key={tag + '-' + index}
-                              className="rounded-full border border-white/[0.08] bg-[#191919] px-2.5 py-1 text-[11px] text-zinc-400"
+                              className="text-xs text-zinc-400"
                             >
                               #{tag}
                             </span>
@@ -1913,7 +1948,9 @@ export default function OnboardingPage() {
                         </div>
                       ) : (
                         <p className="mt-2 text-xs text-zinc-400">
-                          {locale === 'pt' ? 'Ainda não foram adicionadas etiquetas.' : 'No public tags added yet.'}
+                          {locale === 'pt'
+                            ? 'Ainda não foram adicionadas etiquetas.'
+                            : 'No public tags added yet.'}
                         </p>
                       )}
                     </div>
@@ -1921,10 +1958,15 @@ export default function OnboardingPage() {
 
                   <div className="flex flex-col gap-1.5 border-t border-white/[0.07] bg-[#161616] px-5 py-4">
                     <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-200">
-                      <Clock3 className="size-3.5 text-zinc-400" aria-hidden="true" />
-                      {locale === 'pt' ? 'Página pública ainda não publicada' : 'Public page not published yet'}
+                      <Clock3
+                        className="size-3.5 text-zinc-400"
+                        aria-hidden="true"
+                      />
+                      {locale === 'pt'
+                        ? 'Página pública ainda não publicada'
+                        : 'Public page not published yet'}
                     </span>
-                    <span className="text-[11px] leading-5 text-zinc-400">
+                    <span className="text-xs leading-5 text-zinc-400">
                       {locale === 'pt'
                         ? 'Este é um preview privado. A barbearia só fica disponível no diretório depois de concluíres a criação.'
                         : 'This is a private preview. Your barbershop appears in the directory only after creation is complete.'}
@@ -1932,11 +1974,13 @@ export default function OnboardingPage() {
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-white/[0.09] bg-[#191919] p-4 sm:p-5">
+                <div className="silentra-panel">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="text-sm font-medium text-white">
-                        {locale === 'pt' ? 'Preparação da barbearia' : 'Barbershop readiness'}
+                        {locale === 'pt'
+                          ? 'Preparação da barbearia'
+                          : 'Barbershop readiness'}
                       </p>
                       <p className="mt-1 text-xs leading-5 text-zinc-400">
                         {previewReady
@@ -1955,7 +1999,11 @@ export default function OnboardingPage() {
                   <div
                     className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#292929]"
                     role="progressbar"
-                    aria-label={locale === 'pt' ? 'Preparação da barbearia' : 'Barbershop readiness'}
+                    aria-label={
+                      locale === 'pt'
+                        ? 'Preparação da barbearia'
+                        : 'Barbershop readiness'
+                    }
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={previewProgress}
@@ -1969,29 +2017,51 @@ export default function OnboardingPage() {
                     {previewChecks.map((item) => (
                       <div key={item.id} className="flex items-center gap-2.5">
                         {item.complete ? (
-                          <CheckCircle2 className="size-4 shrink-0 text-emerald-300" aria-hidden="true" />
+                          <CheckCircle2
+                            className="size-4 shrink-0 text-emerald-300"
+                            aria-hidden="true"
+                          />
                         ) : (
-                          <AlertCircle className="size-4 shrink-0 text-zinc-400" aria-hidden="true" />
+                          <AlertCircle
+                            className="size-4 shrink-0 text-zinc-400"
+                            aria-hidden="true"
+                          />
                         )}
                         <span className="min-w-0 flex-1 text-xs text-zinc-300">
                           {item.label}
                         </span>
-                        <span className={item.complete ? 'text-[10px] font-medium text-emerald-300' : 'text-[10px] text-zinc-400'}>
+                        <span
+                          className={
+                            item.complete
+                              ? 'text-xs font-medium text-emerald-300'
+                              : 'text-xs text-zinc-400'
+                          }
+                        >
                           {item.complete
-                            ? locale === 'pt' ? 'Concluído' : 'Complete'
-                            : locale === 'pt' ? 'Por preencher' : 'To complete'}
+                            ? locale === 'pt'
+                              ? 'Concluído'
+                              : 'Complete'
+                            : locale === 'pt'
+                              ? 'Por preencher'
+                              : 'To complete'}
                         </span>
                       </div>
                     ))}
                   </div>
                   <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/[0.07] pt-3">
                     <span className="text-xs text-zinc-400">
-                      {locale === 'pt' ? 'Modo de funcionamento' : 'Business setup'}
+                      {locale === 'pt'
+                        ? 'Modo de funcionamento'
+                        : 'Business setup'}
                     </span>
                     <span className="text-xs font-medium text-zinc-200">
                       {businessMode === 'team'
-                        ? locale === 'pt' ? 'Com equipa' : 'With a team'
-                        : locale === 'pt' ? 'A solo' : 'Solo'}
+                        ? locale === 'pt'
+                          ? 'Com equipa'
+                          : 'With a team'
+                        : locale === 'pt'
+                          ? 'A solo'
+                          : 'Solo'}
                     </span>
                   </div>
                   <div className="mt-2 flex items-center justify-between gap-3">
@@ -2000,12 +2070,16 @@ export default function OnboardingPage() {
                     </span>
                     <span className="text-xs text-zinc-400">
                       {parsedTags.length > 0
-                        ? locale === 'pt' ? parsedTags.length + ' adicionadas' : parsedTags.length + ' added'
-                        : locale === 'pt' ? 'Opcional · não configurado' : 'Optional · not set'}
+                        ? locale === 'pt'
+                          ? parsedTags.length + ' adicionadas'
+                          : parsedTags.length + ' added'
+                        : locale === 'pt'
+                          ? 'Opcional · não configurado'
+                          : 'Optional · not set'}
                     </span>
                   </div>
                   {previewReady && (
-                    <div className="mt-4 rounded-xl border border-emerald-400/15 bg-emerald-400/[0.05] px-3 py-2.5 text-xs leading-5 text-emerald-200">
+                    <div className="mt-4 rounded-md border border-emerald-400/15 bg-emerald-400/[0.05] px-3 py-2.5 text-xs leading-5 text-emerald-200">
                       {locale === 'pt'
                         ? 'A configuração base está completa. A página continua em rascunho até criares a barbearia.'
                         : 'Core setup is complete. The page remains a draft until you create the barbershop.'}
@@ -2016,10 +2090,7 @@ export default function OnboardingPage() {
             )}
 
             {step === 'join' && (
-              <div className="rounded-2xl border border-white/[0.09] bg-[#191919] p-5 sm:p-6">
-                <div className="flex size-12 items-center justify-center rounded-xl border border-white/10 bg-[#242424] text-zinc-200">
-                  <Users className="size-5" aria-hidden="true" />
-                </div>
+              <div className="silentra-panel">
                 <p className="mt-5 text-base font-medium text-white">
                   {locale === 'pt' ? 'Acesso à equipa' : 'Team access'}
                 </p>
@@ -2028,8 +2099,8 @@ export default function OnboardingPage() {
                     ? 'Introduz o código que recebeste para associares a tua conta a uma barbearia.'
                     : 'Enter the code you received to connect your account to a barbershop.'}
                 </p>
-                <div className="mt-5 rounded-xl border border-white/[0.08] bg-[#202020] p-4">
-                  <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-400">
+                <div className="silentra-tile mt-5">
+                  <p className="text-xs font-medium text-zinc-400">
                     {locale === 'pt' ? 'Código de convite' : 'Invite code'}
                   </p>
                   <p className="mt-2 break-all font-mono text-sm tracking-[0.12em] text-zinc-100">
@@ -2040,9 +2111,11 @@ export default function OnboardingPage() {
             )}
 
             {step === 'selection' && (
-              <div className="rounded-2xl border border-white/[0.09] bg-[#191919] p-5 sm:p-6">
+              <div className="silentra-panel">
                 <p className="text-base font-medium text-white">
-                  {locale === 'pt' ? 'O teu espaço, passo a passo' : 'Your workspace, step by step'}
+                  {locale === 'pt'
+                    ? 'O teu espaço, passo a passo'
+                    : 'Your workspace, step by step'}
                 </p>
                 <p className="mt-1 text-sm leading-6 text-zinc-400">
                   {locale === 'pt'
@@ -2051,14 +2124,24 @@ export default function OnboardingPage() {
                 </p>
                 <div className="mt-5 space-y-4">
                   {[
-                    locale === 'pt' ? 'Criar o perfil da barbearia' : 'Create your barbershop profile',
-                    locale === 'pt' ? 'Adicionar a localização' : 'Add your location',
-                    locale === 'pt' ? 'Configurar o primeiro serviço' : 'Set up your first service',
-                    locale === 'pt' ? 'Definir os horários' : 'Set your opening hours',
-                    locale === 'pt' ? 'Preparar a página pública' : 'Prepare your public page',
+                    locale === 'pt'
+                      ? 'Criar o perfil da barbearia'
+                      : 'Create your barbershop profile',
+                    locale === 'pt'
+                      ? 'Adicionar a localização'
+                      : 'Add your location',
+                    locale === 'pt'
+                      ? 'Configurar o primeiro serviço'
+                      : 'Set up your first service',
+                    locale === 'pt'
+                      ? 'Definir os horários'
+                      : 'Set your opening hours',
+                    locale === 'pt'
+                      ? 'Preparar a página pública'
+                      : 'Prepare your public page',
                   ].map((item, index) => (
                     <div key={item} className="flex items-center gap-3">
-                      <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#242424] text-[11px] tabular-nums text-zinc-400">
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#222222] text-xs tabular-nums text-zinc-400">
                         {index + 1}
                       </span>
                       <span className="text-sm text-zinc-300">{item}</span>

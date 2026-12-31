@@ -68,19 +68,19 @@ export function DashboardTopBar() {
             <>
               <Link
                 href="/dashboard"
-                className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-300 transition-colors hover:bg-[#292929] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--silentra-radius-control)] text-zinc-400 transition-colors hover:bg-[#191919] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                 aria-label={t('dashboard.backToOverview')}
               >
                 <PlatformHomeIcon className="size-4" />
               </Link>
               <ChevronRight
-                className="size-4 shrink-0 text-zinc-400"
+                className="size-3.5 shrink-0 text-zinc-600"
                 aria-hidden="true"
               />
             </>
           ) : null}
           <span
-            className="min-w-0 truncate text-sm font-semibold text-zinc-100 sm:text-base"
+            className="min-w-0 truncate text-sm font-medium text-zinc-100"
             aria-current="page"
           >
             {currentLabel}
@@ -92,7 +92,7 @@ export function DashboardTopBar() {
           <PwaInstallButton locale={locale === 'en' ? 'en' : 'pt'} />
           <Link
             href="/"
-            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-sm font-medium text-zinc-300 transition-colors hover:bg-[#292929] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:px-3.5"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[var(--silentra-radius-control)] px-3 text-sm font-medium text-zinc-400 transition-colors hover:bg-[#191919] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:px-3.5"
             aria-label={t('dashboard.backToSite')}
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
