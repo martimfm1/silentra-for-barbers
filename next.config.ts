@@ -119,7 +119,7 @@ const nextConfig = {
             key: 'X-Robots-Tag',
             value: 'noindex, nofollow, noarchive, nosnippet',
           },
-          ...noFrameApiHeaders,
+          ...noFrameHeaders,
         ],
       },
       {

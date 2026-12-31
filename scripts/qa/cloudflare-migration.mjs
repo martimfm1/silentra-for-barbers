@@ -208,3 +208,11 @@ assert.match(
 );
 
 console.log('Cloudflare migration staging guardrails passed.');
+
+// A static CSP on a document route replaces the nonce policy on Workers.
+const nextConfigSource = await read('next.config.ts');
+for (const block of nextConfigSource.split(/source: /).slice(1)) {
+  if (!block.includes('...noFrameApiHeaders')) continue;
+  const source = block.match(/^'([^']+)'/)?.[1];
+  assert.ok(source?.startsWith('/api/'), `Static API CSP must not apply to document route ${source}`);
+}
