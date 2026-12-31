@@ -8,6 +8,7 @@ type ReportedMbwayPaymentNotification = {
   appointmentId: string;
   barbershopId: string;
   professionalId: string | null;
+  locationId: string | null;
   customerName: string;
   serviceName: string;
   dateHour: string;
@@ -35,7 +36,7 @@ export async function notifyBarbersOfReportedMbwayPayment(
   try {
     const { data: shop, error: shopError } = await admin
       .from('barbershops')
-      .select('name,default_language')
+      .select('name,address,default_language')
       .eq('id', input.barbershopId)
       .maybeSingle();
 
@@ -63,6 +64,26 @@ export async function notifyBarbersOfReportedMbwayPayment(
       : 'pt';
 
     let recipients: Recipient[] = [];
+    let assignedProfessionalUserId: string | null = null;
+    let locationName: string | null = null;
+    let locationAddress = input.address || shop.address || null;
+    let timeZone = 'Europe/Lisbon';
+
+    if (input.locationId) {
+      const { data: location, error: locationError } = await admin
+        .from('locations')
+        .select('id,name,address,timezone')
+        .eq('id', input.locationId)
+        .eq('parent_barbershop_id', input.barbershopId)
+        .maybeSingle();
+      if (locationError) {
+        console.error('[MBWAY_REPORTED_BARBER_LOCATION_LOOKUP_FAILED]', locationError.code ?? 'UNKNOWN');
+      } else if (location) {
+        locationName = location.name?.trim() || null;
+        locationAddress = location.address?.trim() || locationAddress;
+        timeZone = location.timezone?.trim() || timeZone;
+      }
+    }
 
     if (input.professionalId) {
       const { data: professional, error: professionalError } = await admin
@@ -90,8 +111,9 @@ export async function notifyBarbersOfReportedMbwayPayment(
           console.error('[MBWAY_REPORTED_BARBER_USER_LOOKUP_FAILED]', userError.code ?? 'UNKNOWN');
         }
 
-        if (user?.id && typeof user.email === 'string' && user.email.trim()) {
-          recipients = [{
+        if (user?.id) {
+          assignedProfessionalUserId = user.id;
+          if (typeof user.email === 'string' && user.email.trim()) recipients = [{
             id: user.id,
             email: user.email.trim().toLowerCase(),
             name: user.name_complete?.trim() || professional.name?.trim() || (language === 'en' ? 'Barber' : 'Barbeiro'),
@@ -122,8 +144,26 @@ export async function notifyBarbersOfReportedMbwayPayment(
       }
     }
 
-    const uniqueRecipients = [
-      ...new Map(recipients.map((recipient) => [recipient.email, recipient])).values(),
+    let uniqueRecipients = [
+      ...new Map(recipients.map((recipient) => [recipient.id, recipient])).values(),
+    ];
+    if (input.locationId) {
+      const { data: locationMembers, error: locationMembersError } = await admin
+        .from('location_members')
+        .select('user_id')
+        .eq('location_id', input.locationId);
+      if (locationMembersError) {
+        console.error('[MBWAY_REPORTED_BARBER_LOCATION_SCOPE_FAILED]', locationMembersError.code ?? 'UNKNOWN');
+        uniqueRecipients = [];
+      } else {
+        const localMemberIds = new Set((locationMembers ?? []).map((member) => member.user_id));
+        uniqueRecipients = uniqueRecipients.filter(
+          (recipient) => localMemberIds.has(recipient.id) || recipient.id === assignedProfessionalUserId,
+        );
+      }
+    }
+    uniqueRecipients = [
+      ...new Map(uniqueRecipients.map((recipient) => [recipient.email, recipient])).values(),
     ];
     if (uniqueRecipients.length === 0) {
       await recordAppointmentNotificationDelivery(admin, {
@@ -143,13 +183,13 @@ export async function notifyBarbersOfReportedMbwayPayment(
     const isEnglish = language === 'en';
     const date = new Intl.DateTimeFormat(isEnglish ? 'en-GB' : 'pt-PT', {
       dateStyle: 'long',
-      timeZone: 'Europe/Lisbon',
+      timeZone,
     }).format(new Date(input.dateHour));
     const time = new Intl.DateTimeFormat(isEnglish ? 'en-GB' : 'pt-PT', {
       hour: '2-digit',
       minute: '2-digit',
       hourCycle: 'h23',
-      timeZone: 'Europe/Lisbon',
+      timeZone,
     }).format(new Date(input.dateHour));
     const amount = new Intl.NumberFormat(isEnglish ? 'en-GB' : 'pt-PT', {
       style: 'currency',
@@ -164,7 +204,8 @@ export async function notifyBarbersOfReportedMbwayPayment(
       [isEnglish ? 'Amount' : 'Valor', amount],
       [isEnglish ? 'Date' : 'Data', date],
       [isEnglish ? 'Time' : 'Hora', time],
-      [isEnglish ? 'Address' : 'Morada', input.address || '—'],
+      ...(locationName ? [[isEnglish ? 'Location' : 'Localização', locationName] as [string, string]] : []),
+      [isEnglish ? 'Address' : 'Morada', locationAddress || '—'],
     ];
     const subject = isEnglish
       ? `MB WAY payment reported — ${input.customerName} — ${date}`
