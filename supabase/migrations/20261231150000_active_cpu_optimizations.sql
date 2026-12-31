@@ -49,19 +49,13 @@ create or replace function public.claim_barbershop_period_report_generation(
 returns boolean
 language plpgsql
 volatile
-security definer
+security invoker
 set search_path = ''
 as $function$
 declare
   v_claimed_token uuid;
   v_lease_seconds integer;
 begin
-  if auth.role() is distinct from 'service_role' then
-    raise exception using
-      errcode = '42501',
-      message = 'service role required';
-  end if;
-
   if p_barbershop_id is null
      or p_period_type is null
      or p_period_type not in ('day', 'week', 'month')
@@ -120,16 +114,10 @@ create or replace function public.release_barbershop_period_report_generation(
 returns void
 language plpgsql
 volatile
-security definer
+security invoker
 set search_path = ''
 as $function$
 begin
-  if auth.role() is distinct from 'service_role' then
-    raise exception using
-      errcode = '42501',
-      message = 'service role required';
-  end if;
-
   delete from public.barbershop_period_report_generation_locks
   where barbershop_id = p_barbershop_id
     and period_type = p_period_type
