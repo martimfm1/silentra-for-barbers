@@ -21,13 +21,14 @@ function PlatformIcon({
       viewBox="0 0 24 24"
       width={width}
       height={height}
-      fill="currentColor"
+      fill="none"
       stroke="currentColor"
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
       focusable="false"
       aria-hidden="true"
+      data-platform-icon
       className={className}
       {...props}
     >
@@ -81,3 +82,39 @@ export function PlatformAccountIcon(props: SVGProps<SVGSVGElement>) {
     </PlatformIcon>
   );
 }
+
+export function PlatformArrowRightIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <PlatformIcon {...props}>
+      <path d="M4 12h16M13 5l7 7-7 7" />
+    </PlatformIcon>
+  );
+}
+
+export function PlatformAlertTriangleIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <PlatformIcon {...props}>
+      <path d="M12 8v4m0 4h.01M10.3 3.9 2.8 17a2 2 0 0 0 1.74 3h14.92a2 2 0 0 0 1.74-3l-7.46-13.1a2 2 0 0 0-3.48 0Z" />
+    </PlatformIcon>
+  );
+}
+
+export function PlatformSunIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <PlatformIcon {...props}>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+    </PlatformIcon>
+  );
+}
+
+export function PlatformMoonIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <PlatformIcon {...props}>
+      <path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z" />
+    </PlatformIcon>
+  );
+}
+
+export const PLATFORM_MAP_PIN_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-platform-icon aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>';
