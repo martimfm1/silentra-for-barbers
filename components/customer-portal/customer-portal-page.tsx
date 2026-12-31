@@ -19,7 +19,7 @@ export function CustomerPortalPage({
       <div className="silentra-page-grid" aria-hidden="true" />
       <div className="relative z-[1] w-full px-4 pb-4 pt-24 sm:px-6 sm:pt-28 lg:px-8">
         <MyBookingsPage
-          section={section}
+          section={initialAppointmentId ? 'appointments' : section}
           initialEmail={initialEmail}
           initialAppointmentId={initialAppointmentId}
         />
