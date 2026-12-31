@@ -2656,7 +2656,7 @@ export function BookingDrawerCanonical({
                                 }`}
                               >
                                 <span
-                                  className={`block text-[9px] font-semibold uppercase tracking-wide ${dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}
+                                  className={`block text-[10px] font-semibold uppercase tracking-wide ${dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}
                                 >
                                   {day.isToday
                                     ? t(
@@ -2670,7 +2670,7 @@ export function BookingDrawerCanonical({
                                   {day.dayNumeric}
                                 </span>
                                 <span
-                                  className={`mt-1 block min-h-3 text-[8px] font-semibold leading-3 ${isUnavailable ? 'text-rose-500' : dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}
+                                  className={`mt-1 block min-h-3 text-[10px] font-semibold leading-3 ${isUnavailable ? 'text-rose-500' : dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}
                                 >
                                   {dayStatus.dayOff
                                     ? locale === 'pt'
@@ -2697,7 +2697,7 @@ export function BookingDrawerCanonical({
                                               ? `${dayStatus.availableSlotsCount} ${dayStatus.availableSlotsCount === 1 ? 'vaga' : 'vagas'}`
                                               : `${dayStatus.availableSlotsCount} ${dayStatus.availableSlotsCount === 1 ? 'slot' : 'slots'}`}
                                 </span>
-                                <span className="mt-0.5 block text-[7px] leading-[9px] text-current/65">
+                                <span className="mt-0.5 block text-[10px] leading-3 text-current/65">
                                   {dayStatus.dayOff
                                     ? locale === 'pt'
                                       ? 'Profissional indisponível'

@@ -32,7 +32,7 @@ const statusAccent: Record<Appointment['status'], string> = {
   cancelled: 'bg-rose-400',
 };
 
-export function AppointmentsTable({
+export function ManagementAppointmentsTable({
   appointments,
   onDetails,
   locale = 'pt',

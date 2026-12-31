@@ -1,6 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
+import { useReducedMotion } from '@/hooks/use-reduced-motion';
 
 type SpotlightProps = {
   gradientFirst?: string;
@@ -25,6 +26,7 @@ export const Spotlight = ({
   duration = 7,
   xOffset = 100,
 }: SpotlightProps = {}) => {
+  const reducedMotion = useReducedMotion();
   const [windowWidth, setWindowWidth] = useState(0);
 
   useEffect(() => {
@@ -76,28 +78,36 @@ export const Spotlight = ({
 
   return (
     <motion.div
-      initial={{
-        opacity: 0,
-      }}
+      initial={reducedMotion ? false : { opacity: 0 }}
       animate={{
         opacity: 1,
       }}
-      transition={{
-        duration: 0.3,
-        ease: [0.16, 1, 0.3, 1],
-      }}
+      transition={
+        reducedMotion
+          ? { duration: 0 }
+          : {
+              duration: 0.3,
+              ease: [0.16, 1, 0.3, 1],
+            }
+      }
       className="pointer-events-none absolute inset-0 h-full w-full"
     >
       <motion.div
-        animate={{
-          x: [0, responsiveXOffset, 0],
-        }}
-        transition={{
-          duration,
-          repeat: Infinity,
-          repeatType: 'reverse',
-          ease: 'easeInOut',
-        }}
+        animate={
+          reducedMotion
+            ? { x: 0 }
+            : { x: [0, responsiveXOffset, 0] }
+        }
+        transition={
+          reducedMotion
+            ? { duration: 0 }
+            : {
+                duration,
+                repeat: Infinity,
+                repeatType: 'reverse',
+                ease: 'easeInOut',
+              }
+        }
         className="absolute top-0 left-0 w-screen h-screen z-40 pointer-events-none"
       >
         <div
@@ -132,15 +142,21 @@ export const Spotlight = ({
       </motion.div>
 
       <motion.div
-        animate={{
-          x: [0, -responsiveXOffset, 0],
-        }}
-        transition={{
-          duration,
-          repeat: Infinity,
-          repeatType: 'reverse',
-          ease: 'easeInOut',
-        }}
+        animate={
+          reducedMotion
+            ? { x: 0 }
+            : { x: [0, -responsiveXOffset, 0] }
+        }
+        transition={
+          reducedMotion
+            ? { duration: 0 }
+            : {
+                duration,
+                repeat: Infinity,
+                repeatType: 'reverse',
+                ease: 'easeInOut',
+              }
+        }
         className="absolute top-0 right-0 w-screen h-screen z-40 pointer-events-none"
       >
         <div
