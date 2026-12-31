@@ -511,3 +511,8 @@ A análise read-only adicional elevou a preocupação sobre os grants live:
 2. **F-008:** PR #800 tem CI essencial e análise estática verdes. A E2E descartável passou migrations e pgTAP; falta build, arranque da app e jornadas autenticadas, incluindo o cenário PROFILE_LOOKUP_AMBIGUOUS. Inspecionar logs e cleanup antes de fechar.
 3. **Produção:** main 1485d4a... READY; homepage, login e health geral/DB 200. Monitorizar erros, sem alterar config.
 4. **Auditoria:** F-002, F-003 e F-014 continuam abertos. F-005 sem alteração de índices. F-009/010/013 continuam bloqueados pelos limites documentados.
+
+
+## F-005 — decisão após EXPLAIN — 2026-12-31
+
+O relatório administrativo tem média 462,59 ms, mas as duas consultas de `platform_api_logs` identificadas já usam índices adequados: `created_at` usa Index Scan; o filtro 5xx usa Index Only Scan. O índice `route, created_at` tem 0 scans observados, mas não remover sem confirmar período de contagem, workload real e propósito. Não executar CREATE/DROP INDEX; recolher perfis de execução em condições representativas e rever crescimento antes de propor schema changes.
