@@ -720,7 +720,7 @@ export function MyBookingsPage({
     <div
       className={'customer-bookings-page ' + styles.root + ' min-h-screen overflow-x-clip text-zinc-100 antialiased' + (sessionEmail ? ' lg:pl-[var(--customer-sidebar-width,16rem)] transition-[padding-left] duration-200 ease-out motion-reduce:transition-none' : '')}
     >
-      <main className={'mx-auto w-full max-w-6xl px-4 ' + (sessionEmail ? 'pb-28 lg:pb-10' : 'pb-10') + ' pt-2 sm:px-6 sm:pt-4 lg:px-8 lg:pt-6 [&_button:focus-visible]:outline-none [&_button:focus-visible]:ring-4 [&_button:focus-visible]:ring-emerald-300/50 [&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-4 [&_a:focus-visible]:ring-emerald-300/50 [&_input:focus-visible]:outline-none [&_input:focus-visible]:ring-4 [&_input:focus-visible]:ring-emerald-300/30'}>
+      <main className={'mx-auto w-full max-w-6xl px-4 ' + (sessionEmail ? 'pb-28 lg:pb-10' : 'pb-10') + ' pt-2 sm:px-6 sm:pt-4 lg:px-8 lg:pt-6 [&_button:focus-visible]:outline-none [&_button:focus-visible]:ring-4 [&_button:focus-visible]:ring-[#34D399]/50 [&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-4 [&_a:focus-visible]:ring-[#34D399]/50 [&_input:focus-visible]:outline-none [&_input:focus-visible]:ring-4 [&_input:focus-visible]:ring-[#34D399]/30'}>
         <header className="mb-8 flex flex-col gap-5 border-b border-white/[0.06] pb-7 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex min-w-0 items-start gap-4">
             <div className="hidden size-12 shrink-0 items-center justify-center rounded-2xl border border-white/[0.08] bg-[#202023] text-zinc-300  sm:flex">
