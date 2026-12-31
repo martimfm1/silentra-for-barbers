@@ -238,7 +238,7 @@ async function DELETE__unobserved(
               CUSTOMER_NAME: customerName,
               BARBERSHOP_NAME: barbershopName,
               SERVICE_NAME: serviceResult.data?.name?.trim() || 'Serviço',
-              SERVICE_PRICE: new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(Number(serviceResult.data?.price ?? 0)),
+              SERVICE_PRICE: new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(Number(appointment.payment_amount ?? appointment.service_price ?? serviceResult.data?.price ?? 0)),
               BOOKING_DATE: bookingDate,
               BOOKING_TIME: bookingTime,
               BARBERSHOP_ADDRESS: shopResult.data?.address?.trim() || '—',
