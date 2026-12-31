@@ -336,8 +336,8 @@ export function BillingHub() {
                 <p className="mt-1 text-xs leading-5 text-zinc-300">
                   {Number(subscription.new_year_2027_promotional_cycles_paid ?? 0) < 3
                     ? locale === 'en'
-                      ? `${Number(subscription.new_year_2027_promotional_cycles_paid ?? 0)} of 3 promotional payments confirmed. Next renewal: €4.50/month. After the third payment: €9.90/month.`
-                      : `${Number(subscription.new_year_2027_promotional_cycles_paid ?? 0)} de 3 pagamentos promocionais confirmados. Próxima renovação: 4,50 €/mês. Depois do terceiro pagamento: 9,90 €/mês.`
+                      ? `${Number(subscription.new_year_2027_promotional_cycles_paid ?? 0)} of 3 promotional payments confirmed. Next renewal: €4.95/month. After the third payment: €9.90/month.`
+                      : `${Number(subscription.new_year_2027_promotional_cycles_paid ?? 0)} de 3 pagamentos promocionais confirmados. Próxima renovação: 4,95 €/mês. Depois do terceiro pagamento: 9,90 €/mês.`
                     : locale === 'en'
                       ? 'The three promotional payments are complete. Future renewals are €9.90/month.'
                       : 'Os três pagamentos promocionais estão concluídos. As próximas renovações são de 9,90 €/mês.'}
@@ -573,7 +573,7 @@ export function BillingHub() {
                   {locale === 'en' ? 'New Year 2027 campaign' : 'Campanha Ano Novo 2027'} · {locale === 'en' ? `promotional cycle ${manualRequest.campaignCycle} of 3` : `ciclo promocional ${manualRequest.campaignCycle} de 3`}
                 </p>
                 <p className="mt-1 text-xs leading-5 text-zinc-300">
-                  {locale === 'en' ? '€4.50/month for this payment. The regular price is €9.90/month after the third confirmed payment.' : '4,50 €/mês neste pagamento. O preço normal passa a 9,90 €/mês depois do terceiro pagamento confirmado.'}
+                  {locale === 'en' ? '€4.95/month for this payment. The regular price is €9.90/month after the third confirmed payment.' : '4,95 €/mês neste pagamento. O preço normal passa a 9,90 €/mês depois do terceiro pagamento confirmado.'}
                 </p>
               </div>
             ) : null}
