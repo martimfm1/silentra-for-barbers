@@ -345,7 +345,9 @@ export function MyBookingsPage({
           const retryData = await retry.json().catch(() => ({}));
           if (!retry.ok) throw new Error(retryData.error || copy('loadFailed'));
           setSessionEmail(retryData.email ?? null);
-          setUpcoming(retryData.upcoming ?? []);
+          const nextUpcoming = retryData.upcoming ?? [];
+          setUpcoming(nextUpcoming);
+          if (bookingTab === 'upcoming' && nextUpcoming.some((item: Appointment) => item.status === 'pending' && item.paymentMethod === 'mbway' && item.paymentStatus === 'awaiting_review' && !item.paymentReportedAt)) setBookingTab('pending');
           setPast(retryData.past ?? []);
           setLoadError(null);
           return true;
@@ -358,7 +360,9 @@ export function MyBookingsPage({
       }
       if (!response.ok) throw new Error(data.error || copy('loadFailed'));
       setSessionEmail(data.email ?? null);
-      setUpcoming(data.upcoming ?? []);
+      const nextUpcoming = data.upcoming ?? [];
+      setUpcoming(nextUpcoming);
+      if (bookingTab === 'upcoming' && nextUpcoming.some((item: Appointment) => item.status === 'pending' && item.paymentMethod === 'mbway' && item.paymentStatus === 'awaiting_review' && !item.paymentReportedAt)) setBookingTab('pending');
       setPast(data.past ?? []);
       setLoadError(null);
       return true;
