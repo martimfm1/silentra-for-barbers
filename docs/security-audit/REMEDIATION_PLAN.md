@@ -526,3 +526,11 @@ A causa está confirmada por catálogo + Auth logs: FK ON DELETE SET NULL atuali
 - manter sem grants adicionais para supabase_auth_admin;
 - validar em Supabase local descartável o delete com created_by associado, sincronização de shops, ausência de efeitos laterais e preservação do registo barbershop.
 Sem autorização específica, não criar nem aplicar migration/DDL; não testar delete em produção.
+
+
+## Plano após E2E completo F-008 — 2026-12-31
+
+1. **F-008:** o primeiro E2E descartável confirmou duplicate profile GET ambiguous + POST 409 sem provisioning; os 18 cenários Silentra Admin passaram. Manter a correção no PR #800 até decisão de integração/autorização.
+2. **Cleanup warning separado:** primeira execução de booking-tenant-isolation teve uma falha Auth delete genérica para uma identidade sintética. A instrumentação nova regista label + error code/status/name sem UUID/email. Esperar o segundo run `52867877399`; se repetir, identificar label e inspecionar apenas as relações sintéticas no contexto descartável. Não inferir F-013.
+3. **F-014:** Security Advisor atual confirma apenas o warning SECURITY DEFINER para `set_special_hour_requests_enabled`; performance/health sem warnings. Continuar bloqueado até autorização específica para DDL/MFA gate.
+4. **Restantes limites:** sem merge, deploy, DDL, secrets, grants/policies, ruleset ou writes live. F-013 continua sem migration autorizada.
