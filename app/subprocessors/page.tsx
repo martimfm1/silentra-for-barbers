@@ -52,8 +52,8 @@ export default function SubprocessorsPage() {
         {
           label: { pt: 'Consentimento', en: 'Consent' },
           value: {
-            pt: 'Vercel Analytics, PostHog e Sentry dependem de estatísticas; Whop e Google Tag Manager dependem das escolhas de consentimento.',
-            en: 'Vercel Analytics, PostHog, and Sentry depend on analytics consent; Whop and Google Tag Manager depend on the applicable consent choices.',
+            pt: 'Vercel Analytics, PostHog e Sentry dependem de estatísticas; Whop, Trustpilot e Google Tag Manager dependem das escolhas de consentimento.',
+            en: 'Vercel Analytics, PostHog, and Sentry depend on analytics consent; Whop, Trustpilot, and Google Tag Manager depend on the applicable consent choices.',
           },
           icon: <ShieldCheck className="size-4" />,
         },

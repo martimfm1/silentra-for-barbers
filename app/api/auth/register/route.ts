@@ -12,6 +12,7 @@ import {
   getAuthCallbackUrl,
   sanitizeInviteRedirect,
 } from '@/lib/auth/email-confirmation';
+import { TERMS_VERSION } from '@/lib/legal/terms-and-conditions';
 import { normalizeText } from '@/lib/validation';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
@@ -31,6 +32,7 @@ async function POST__unobserved(request: Request) {
         'password',
         'redirect',
         'captchaToken',
+        'acceptedTerms',
       ],
     });
     if (!bodyResult.ok) return bodyResult.response;
@@ -55,6 +57,13 @@ async function POST__unobserved(request: Request) {
           error:
             'Usa um email válido, uma palavra-passe forte e preenche os restantes campos.',
         },
+        { status: 400 },
+      );
+    }
+
+    if (body.acceptedTerms !== true) {
+      return NextResponse.json(
+        { error: 'Aceita os Termos e Condições para criares a conta.' },
         { status: 400 },
       );
     }
@@ -158,6 +167,9 @@ async function POST__unobserved(request: Request) {
           full_name: name,
           num_phone: phone,
           phone,
+          // Evidence of which Terms were accepted, and when.
+          terms_version: TERMS_VERSION,
+          terms_accepted_at: new Date().toISOString(),
           [AUTH_ACCOUNT_CREATION_TOKEN_METADATA_KEY]: registrationIntentToken,
         },
       },

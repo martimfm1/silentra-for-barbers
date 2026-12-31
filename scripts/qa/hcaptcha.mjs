@@ -27,13 +27,13 @@ assert.match(loginPage, /captchaToken/);
 assert.match(authHandlers, /captchaToken/);
 assert.match(
   loginRoute,
-  /allowedKeys: \['email', 'password', 'captchaToken'\]/,
+  /allowedKeys: \['email', 'password', 'captchaToken', 'redirect'\]/,
 );
 assert.match(loginRoute, /captchaToken:/);
 assert.match(registerRoute, /captchaToken:/);
 assert.match(forgotPage, /HCaptchaWidget/);
 assert.match(forgotPage, /captchaToken/);
-assert.match(forgotRoute, /verifyHCaptchaToken\(rawCaptchaToken\)/);
+assert.match(forgotRoute, /verifyHCaptchaToken\(body\.captchaToken\)/);
 assert.match(env, /NEXT_PUBLIC_HCAPTCHA_SITE_KEY=/);
 assert.match(env, /HCAPTCHA_SECRET_KEY=/);
 

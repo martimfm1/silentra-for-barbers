@@ -18,6 +18,10 @@ const googleConsent = read('lib/privacy/google-consent.ts');
 const cookiePolicy = read('lib/legal/cookie-policy.ts');
 const termsPage = read('app/terms/page.tsx');
 const privacyPage = read('app/privacy/page.tsx');
+const trustpilot = read(
+  'components/marketing/trustpilot-review-collector.tsx',
+);
+const growthAttributionRoute = read('app/api/growth/attribution/route.ts');
 const legalAddendum = read('lib/legal/current-legal-addendum.ts');
 const sitemap = read('app/sitemap.ts');
 const legalPage = read('components/legal/legal-document-page.tsx');
@@ -30,7 +34,7 @@ assert.match(
   consentSchema,
   /COOKIE_CONSENT_MAX_AGE_SECONDS = 60 \* 60 \* 24 \* 180/,
 );
-assert.match(consentSchema, /COOKIE_CONSENT_VERSION = 2/);
+assert.match(consentSchema, /COOKIE_CONSENT_VERSION = 4/);
 assert.match(consentSchema, /value\.version !== COOKIE_CONSENT_VERSION/);
 assert.match(consentSchema, /typeof value\.analytics !== 'boolean'/);
 assert.match(consentSchema, /typeof value\.marketing !== 'boolean'/);
@@ -43,11 +47,28 @@ assert.match(consentManager, /role="dialog"/);
 assert.match(consentManager, /aria-modal="true"/);
 assert.match(consentManager, /href="\/cookies"/);
 assert.match(consentManager, /setSaved\(consent\)/);
-assert.doesNotMatch(
-  consentManager,
-  /window\.location\.reload\(\)/,
-  'Saving consent must not reload the page.',
+assert.equal(
+  consentManager.match(/window\.location\.reload\(\)/g)?.length,
+  1,
+  'The page must reload in exactly one case: a withdrawn category.',
 );
+assert.match(
+  consentManager,
+  /if \(marketingWithdrawn \|\| analyticsWithdrawn\) \{[\s\S]*window\.location\.reload\(\)/,
+  'Withdrawing consent must reload the page so running scripts stop.',
+);
+assert.match(
+  consentManager,
+  /'\/api\/growth\/attribution', \{\s*method: 'DELETE'/,
+  'Withdrawing marketing consent must clear the campaign identifiers.',
+);
+assert.match(growthAttributionRoute, /export async function DELETE/);
+assert.match(
+  trustpilot,
+  /readBrowserCookieConsent\(\)\?\.marketing === true/,
+  'The Trustpilot widget must be gated by marketing consent.',
+);
+assert.match(trustpilot, /if \(!allowed\) return;/);
 assert.match(consentManager, /silentra:open-cookie-preferences/);
 assert.doesNotMatch(
   consentManager,
@@ -141,10 +162,27 @@ assert.match(cookiePolicy, /silentra_cookie_consent/);
 assert.match(cookiePolicy, /Vercel Analytics/);
 assert.match(cookiePolicy, /Google Tag Manager/);
 assert.match(cookiePolicy, /Whop/);
+for (const technology of [
+  'hCaptcha',
+  'Trustpilot',
+  'silentra_growth_visitor',
+  'silentra_growth_attribution_v1',
+  'silentra_customer_portal',
+  'silentra_loyalty_session',
+  'silentra-pwa-brand',
+  'barbershop_id',
+  'sidebar_state',
+  'locale',
+]) {
+  assert.equal(
+    cookiePolicy.split(technology).length > 2,
+    true,
+    `The cookie policy must disclose ${technology} in both languages.`,
+  );
+}
 assert.match(cookiePolicy, /withdraw|retirar o consentimento/i);
 assert.match(termsPage, /currentTerms/);
-assert.match(read('lib/legal/current-terms.ts'), /currentTermsFeatureSections/);
-assert.match(privacyPage, /currentPrivacyFeatureSections/);
+assert.match(privacyPage, /privacyPolicy/);
 assert.match(legalAddendum, /1 de novembro de 2026/);
 assert.match(legalAddendum, /November 1, 2026/);
 assert.match(

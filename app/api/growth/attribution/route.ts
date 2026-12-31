@@ -196,3 +196,23 @@ export async function POST(request: NextRequest) {
   });
   return response;
 }
+
+/** Expire the visitor identifier when marketing consent is withdrawn. */
+export async function DELETE(request: NextRequest) {
+  if (!sameOrigin(request)) {
+    return NextResponse.json({ ok: false }, { status: 403 });
+  }
+
+  const response = NextResponse.json(
+    { ok: true },
+    { headers: { 'Cache-Control': 'no-store' } },
+  );
+  response.cookies.set(VISITOR_COOKIE, '', {
+    httpOnly: true,
+    secure: request.nextUrl.protocol === 'https:',
+    sameSite: 'lax',
+    path: '/',
+    maxAge: 0,
+  });
+  return response;
+}

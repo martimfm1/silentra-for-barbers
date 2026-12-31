@@ -1,7 +1,11 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
+import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
 
 const MAX_QUERY_LENGTH = 256;
+// Autocomplete sends one request per pause in typing, so this stays generous.
+const ADDRESS_SEARCH_RATE_LIMIT = 150;
+const ADDRESS_SEARCH_RATE_WINDOW_SECONDS = 10 * 60;
 
 interface MapboxFeature {
   id?: string;
@@ -41,8 +45,9 @@ async function GET__unobserved(request: Request) {
   const postalCode = searchParams.get('postalCode')?.trim() ?? '';
   const houseNumber = searchParams.get('houseNumber')?.trim() ?? '';
   const city = searchParams.get('city')?.trim() ?? '';
-  const latitude = Number(searchParams.get('lat'));
-  const longitude = Number(searchParams.get('lng'));
+  // Number(null) is 0, which would bias every search towards 0,0.
+  const latitude = Number.parseFloat(searchParams.get('lat') ?? '');
+  const longitude = Number.parseFloat(searchParams.get('lng') ?? '');
 
   const searchQuery =
     postalCode.length >= 4
@@ -70,6 +75,41 @@ async function GET__unobserved(request: Request) {
         suggestions: [],
       },
       { status: 503, headers: { 'Cache-Control': 'no-store' } },
+    );
+  }
+
+  let allowed = false;
+  try {
+    allowed = await consumePublicRateLimit(
+      request,
+      'address-search',
+      'all',
+      ADDRESS_SEARCH_RATE_LIMIT,
+      ADDRESS_SEARCH_RATE_WINDOW_SECONDS,
+    );
+  } catch {
+    console.error('[ADDRESS_SEARCH_RATE_LIMIT_ERROR]');
+    return NextResponse.json(
+      {
+        error: 'A pesquisa de moradas está temporariamente indisponível.',
+        suggestions: [],
+      },
+      { status: 503, headers: { 'Cache-Control': 'no-store' } },
+    );
+  }
+  if (!allowed) {
+    return NextResponse.json(
+      {
+        error: 'Demasiadas pesquisas. Tenta novamente dentro de alguns minutos.',
+        suggestions: [],
+      },
+      {
+        status: 429,
+        headers: {
+          'Cache-Control': 'no-store',
+          'Retry-After': String(ADDRESS_SEARCH_RATE_WINDOW_SECONDS),
+        },
+      },
     );
   }
 

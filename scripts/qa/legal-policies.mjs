@@ -84,13 +84,22 @@ assert.match(extraPolicies, /CARTO/);
 assert.match(privacy, /Mapbox/);
 assert.match(privacy, /CARTO/);
 assert.match(privacy, /PostHog/);
+for (const vendor of [/hCaptcha/g, /Trustpilot/g]) {
+  assert.ok((privacy.match(vendor) ?? []).length >= 2);
+  assert.ok((extraPolicies.match(vendor) ?? []).length >= 2);
+}
+assert.match(terms, /TERMS_VERSION = '2026-12-30'/);
+assert.match(
+  read('app/api/auth/register/route.ts'),
+  /terms_version: TERMS_VERSION/,
+);
 assert.match(privacy, /Sentry/);
 assert.match(privacy, /PostHog pode recolher interações|PostHog may collect interactions/i);
 assert.match(terms, /modo predefinido|default mode/i);
 assert.match(terms, /MB WAY/);
 assert.match(acceptableUse, /scraping abusivo|abusive scraping/i);
 
-assert.match(consent, /COOKIE_CONSENT_VERSION = 3/);
+assert.match(consent, /COOKIE_CONSENT_VERSION = 4/);
 assert.match(documentPage, /window\.print\(\)/);
 assert.match(documentPage, /type="search"/);
 assert.doesNotMatch(documentPage, /NEXT_PUBLIC_LEGAL_ENTITY_/);

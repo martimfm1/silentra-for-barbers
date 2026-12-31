@@ -8,11 +8,12 @@ import { useAccessibleDialog } from '@/hooks/useAccessibleDialog';
 import { updateGoogleConsent } from '@/lib/privacy/google-consent';
 import { setPostHogAnalyticsConsent } from '@/lib/observability/posthog';
 import { setSentryAnalyticsConsent } from '@/lib/observability/sentry';
+import { GROWTH_ATTRIBUTION_STORAGE_KEY } from '@/lib/privacy/growth-attribution';
 import {
   COOKIE_CONSENT_COOKIE,
   COOKIE_CONSENT_MAX_AGE_SECONDS,
   COOKIE_CONSENT_VERSION,
-  parseCookieConsent,
+  readBrowserCookieConsent,
   type CookieConsent,
 } from '@/lib/privacy/cookie-consent';
 
@@ -37,14 +38,14 @@ const copy = {
       'Permite Vercel Analytics, Speed Insights e PostHog para medir a utilização, incluindo captura de erros técnicos e gravações de sessão em até 20% das sessões. O Sentry é usado em paralelo para diagnóstico técnico de erros e desempenho, com dados pessoais minimizados. O Google Tag Manager só é carregado se também autorizares marketing, porque o contentor pode executar etiquetas de várias categorias.',
     marketing: 'Marketing e etiquetas de terceiros',
     marketingDesc:
-      'Permite o pixel Whop. O contentor Google Tag Manager pode carregar etiquetas de medição e marketing e, por isso, só é carregado quando autorizas também estatísticas.',
+      'Permite o pixel Whop, o widget de avaliações Trustpilot e a medição da origem das visitas (campanha e site de proveniência). O contentor Google Tag Manager pode carregar etiquetas de medição e marketing e, por isso, só é carregado quando autorizas também estatísticas.',
     save: 'Guardar preferências',
     cancel: 'Cancelar',
     close: 'Fechar preferências de cookies',
     footer: 'Consulta a',
     policy: 'Política de Cookies',
     settingsSaved:
-      'As preferências são aplicadas imediatamente. Podes alterá-las na página da Política de Cookies.',
+      'As preferências são aplicadas imediatamente. Se retirares uma autorização, a página é recarregada. Podes alterá-las na página da Política de Cookies.',
   },
   en: {
     bannerTitle: 'Your privacy matters',
@@ -64,24 +65,31 @@ const copy = {
       'Allows Vercel Analytics, Speed Insights and PostHog to measure usage, including technical error capture and session recordings for up to 20% of sessions. Sentry runs alongside it for technical error and performance diagnostics, with personal data minimized. Google Tag Manager loads only if you also allow marketing because the container may run tags from multiple categories.',
     marketing: 'Marketing and third-party tags',
     marketingDesc:
-      'Allows the Whop pixel. The Google Tag Manager container can load measurement and marketing tags, so it loads only when analytics is also allowed.',
+      'Allows the Whop pixel, the Trustpilot review widget and measurement of where visits come from (campaign and referring site). The Google Tag Manager container can load measurement and marketing tags, so it loads only when analytics is also allowed.',
     save: 'Save preferences',
     cancel: 'Cancel',
     close: 'Close cookie preferences',
     footer: 'Read the',
     policy: 'Cookie Policy',
     settingsSaved:
-      'Preferences are saved immediately. You can change them from the Cookie Policy page.',
+      'Preferences are applied immediately. If you withdraw a permission, the page reloads. You can change them from the Cookie Policy page.',
   },
 } as const;
 
-function readStoredConsent(): CookieConsent | null {
-  if (typeof document === 'undefined') return null;
-  const item = document.cookie
-    .split(';')
-    .map((part) => part.trim())
-    .find((part) => part.startsWith(`${COOKIE_CONSENT_COOKIE}=`));
-  return parseCookieConsent(item?.slice(COOKIE_CONSENT_COOKIE.length + 1));
+/** Remove Silentra's own campaign identifiers once marketing is withdrawn. */
+async function clearGrowthAttribution() {
+  try {
+    window.localStorage.removeItem(GROWTH_ATTRIBUTION_STORAGE_KEY);
+  } catch {
+    // Storage may be blocked; the cookie is still cleared below.
+  }
+  // The visitor cookie is httpOnly, so only the server can expire it.
+  await fetch('/api/growth/attribution', {
+    method: 'DELETE',
+    credentials: 'same-origin',
+    keepalive: true,
+    signal: AbortSignal.timeout(3000),
+  }).catch(() => undefined);
 }
 
 function persistConsent(choices: OptionalChoices) {
@@ -118,7 +126,7 @@ export function CookieConsentManager() {
   });
 
   useEffect(() => {
-    const stored = readStoredConsent();
+    const stored = readBrowserCookieConsent();
     setSaved(stored);
     setDraft({
       analytics: stored?.analytics ?? false,
@@ -129,7 +137,7 @@ export function CookieConsentManager() {
 
   useEffect(() => {
     const openFromCookiePolicy = () => {
-      const stored = readStoredConsent();
+      const stored = readBrowserCookieConsent();
       setSaved(stored);
       setDraft({
         analytics: stored?.analytics ?? false,
@@ -160,17 +168,34 @@ export function CookieConsentManager() {
   };
 
   const saveChoices = (choices: OptionalChoices) => {
+    const previous = readBrowserCookieConsent();
     const consent = persistConsent(choices);
     updateGoogleConsent(choices);
     setPostHogAnalyticsConsent(choices.analytics);
     setSentryAnalyticsConsent(choices.analytics);
     window.dispatchEvent(
       new CustomEvent('silentra:analytics-consent-changed', {
-        detail: { analytics: choices.analytics },
+        detail: {
+          analytics: choices.analytics,
+          marketing: choices.marketing,
+        },
       }),
     );
     setSaved(consent);
     setPreferencesOpen(false);
+
+    const marketingWithdrawn =
+      previous?.marketing === true && !choices.marketing;
+    const analyticsWithdrawn =
+      previous?.analytics === true && !choices.analytics;
+    if (marketingWithdrawn || analyticsWithdrawn) {
+      // Third-party scripts that already ran cannot be unloaded in place, so
+      // only a withdrawal reloads the page. Granting consent never does.
+      const cleanup = marketingWithdrawn
+        ? clearGrowthAttribution()
+        : Promise.resolve();
+      void cleanup.finally(() => window.location.reload());
+    }
   };
 
   return (
