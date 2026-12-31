@@ -73,9 +73,7 @@ export function CustomerHomePanel({
     orderedUpcoming.find(
       (item) =>
         item.paymentMethod === 'mbway' &&
-        item.paymentStatus === 'awaiting_review' &&
-        Boolean(item.paymentExpiresAt) &&
-        new Date(item.paymentExpiresAt ?? '').getTime() > Date.now(),
+        item.paymentStatus === 'awaiting_review',
     ) ?? orderedUpcoming[0] ?? null;
   const completed = past.filter((item) => item.status === 'completed').length;
   const pendingPayments = upcoming.filter(
