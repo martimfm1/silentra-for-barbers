@@ -1,4 +1,10 @@
+import type { Metadata } from 'next';
 import { CustomerPortalPage } from '@/components/customer-portal/customer-portal-page';
+
+export const metadata: Metadata = {
+  title: 'As minhas marcações | Silentra',
+  description: 'Consulta e gere as tuas marcações, pagamentos e próximos serviços.',
+};
 
 export default async function CustomerAppointmentsPage({
   searchParams,
