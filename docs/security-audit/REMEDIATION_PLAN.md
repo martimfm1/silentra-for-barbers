@@ -534,3 +534,17 @@ Sem autorização específica, não criar nem aplicar migration/DDL; não testar
 2. **Cleanup warning separado:** primeira execução de booking-tenant-isolation teve uma falha Auth delete genérica para uma identidade sintética. A instrumentação nova regista label + error code/status/name sem UUID/email. Esperar o segundo run `52867877399`; se repetir, identificar label e inspecionar apenas as relações sintéticas no contexto descartável. Não inferir F-013.
 3. **F-014:** Security Advisor atual confirma apenas o warning SECURITY DEFINER para `set_special_hour_requests_enabled`; performance/health sem warnings. Continuar bloqueado até autorização específica para DDL/MFA gate.
 4. **Restantes limites:** sem merge, deploy, DDL, secrets, grants/policies, ruleset ou writes live. F-013 continua sem migration autorizada.
+
+
+## Atualização — 2026-12-31 10:48 UTC
+
+1. **F-015 — Support Email Retry Cron:** não editar o workflow para contornar o problema nem gerar/rodar secret. Confirmar no GitHub Actions se existe secret `CRON_SECRET` disponível ao workflow de repositório e se o valor corresponde ao `CRON_SECRET` de produção, sem copiar/mostrar valores. Após configuração autorizada, executar `workflow_dispatch`, confirmar HTTP 200 e resultado do worker, e validar uma execução agendada subsequente. Até lá, manter finding BLOQUEADO À ESPERA DE AUTORIZAÇÃO/configuração.
+2. **F-007 / PR #799:** Essential CI #8635 e Dependency Review passaram. PR permanece draft e está baseado em SHA anterior ao HEAD atual de main `cc6d4fbc31cd7057fc10cfb107b01cc796864a1a`. Não rebasear/mergear nem publicar sem autorização; se for retomado, criar campanha nova a partir da main atual e repetir CI. A correção não está validada contra falha real do control plane.
+3. **F-008 / PR #800:** E2E #3441 passou, incluindo duplicate-profile 409, 18 cenários Admin, MFA AAL1/AAL2 e teardown. O log ainda contém falha de cleanup Auth da identidade sintética `customer-portal`, code 500. Investigar a causa apenas no ambiente descartável, preservando IDs/PII; não atribuir automaticamente a F-013. O PR está draft e baseado numa main anterior; não integrar sem autorização.
+4. **F-014:** manter aberto. A função live continua SECURITY DEFINER, `search_path=public`, EXECUTE por authenticated e Advisor warning. Preparar matriz AAL1/AAL2/sem fator/tenant e role incorretos; qualquer migration/DDL exige autorização específica.
+5. **F-002:** não executar REVOKE/GRANT nem recriar pg_net. Confirmar por via suportada a configuração efetiva de schemas expostos no Dashboard/Management API. A documentação Supabase atualizada a 2026-12-29 confirma que grants default de pg_net não expõem dados se net não estiver exposto e roles cliente forem NOLOGIN; a exposição específica deste projeto continua sem confirmação independente.
+6. **F-003:** manter reconciliação de migrations por conteúdo/statement e validação funcional tenant em ambiente descartável. Sem migration repair, db push ou escrita no ledger.
+7. **F-010:** preparar proposta de ruleset com PR obrigatório, aprovação e checks nomeados; não alterar ruleset/branch protection sem autorização.
+8. **F-013:** manter a correção candidata sob análise e bloqueada para DDL. A falha de cleanup customer-portal em E2E local não prova a mesma causa.
+9. **F-005/F-006/Storage/Auth/webhooks/queues/backups:** manter monitorização e validações pendentes. Não criar/remover índices, não alterar policies e não fazer writes.
+10. Nenhum merge, deploy, migration, SQL de escrita, DDL, secret, grant/policy ou ruleset foi alterado nesta execução.
