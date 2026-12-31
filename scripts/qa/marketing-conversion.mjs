@@ -18,6 +18,10 @@ assert.match(homepage, /noopener noreferrer/);
 assert.match(homepage, /up to 5 barbers/);
 assert.match(homepage, /Passas menos tempo a responder a mensagens/);
 assert.match(homepage, /Aniversários automáticos/);
+// The loyalty section, birthdays included, must stay labelled as Pro.
+assert.match(homepage, /id="return-heading"[\s\S]*?\{t\.pro\}[\s\S]*?t\.returnItems\.map/);
+assert.match(homepage, /pro: 'No plano Pro'/);
+assert.match(demo, /submit\.current\?\.focus/);
 assert.match(homepage, /não enviamos SMS nem mensagens de WhatsApp/);
 assert.match(homepage, /we do not send SMS or WhatsApp messages/);
 assert.match(demo, /é uma demonstração, com nomes e preços de exemplo/);

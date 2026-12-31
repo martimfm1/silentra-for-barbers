@@ -84,6 +84,8 @@ export function BookingDemo({ locale }: { locale: 'pt' | 'en' }) {
   const [booked, setBooked] = useState(false);
   const calendar = useRef<HTMLDivElement>(null);
   const result = useRef<HTMLParagraphElement>(null);
+  const submit = useRef<HTMLButtonElement>(null);
+  const restarted = useRef(false);
 
   const minutes = services[service].minutes;
   const slots = useMemo(() => freeSlots(barber, minutes), [barber, minutes]);
@@ -93,7 +95,12 @@ export function BookingDemo({ locale }: { locale: 'pt' | 'en' }) {
   const barberName = barbers[barber].name;
 
   useEffect(() => {
-    if (!booked) return;
+    if (!booked) {
+      // "Try again" removes the focused button, so hand focus to the form.
+      if (restarted.current) submit.current?.focus({ preventScroll: true });
+      restarted.current = false;
+      return;
+    }
     result.current?.focus({ preventScroll: true });
     const reduced = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
@@ -135,7 +142,11 @@ export function BookingDemo({ locale }: { locale: 'pt' | 'en' }) {
               </div>
               <button
                 type="button"
-                onClick={() => setBooked(false)}
+                onClick={() => {
+                  // The demo starts over: example bookings are never kept.
+                  restarted.current = true;
+                  setBooked(false);
+                }}
                 className="min-h-12 w-full rounded-[var(--silentra-radius-control)] border border-[#101010]/20 px-4 text-sm font-semibold outline-none transition-colors hover:border-[#101010]/50 focus-visible:ring-2 focus-visible:ring-[#174B37] focus-visible:ring-offset-2"
               >
                 {pt ? 'Experimentar outra vez' : 'Try again'}
@@ -249,6 +260,7 @@ export function BookingDemo({ locale }: { locale: 'pt' | 'en' }) {
               </fieldset>
 
               <button
+                ref={submit}
                 type="submit"
                 className="mt-5 min-h-12 w-full rounded-[var(--silentra-radius-control)] bg-[#101010] px-4 text-sm font-semibold text-[#F5F5F5] outline-none transition-colors hover:bg-[#2B2B2B] focus-visible:ring-2 focus-visible:ring-[#174B37] focus-visible:ring-offset-2"
               >
@@ -267,8 +279,8 @@ export function BookingDemo({ locale }: { locale: 'pt' | 'en' }) {
           </p>
           <div className="mt-5 grid grid-cols-[2.75rem_1fr_1fr] gap-x-2 text-sm text-[var(--text-secondary)] sm:gap-x-3">
             <span />
-            <span>Rui</span>
-            <span>Tiago</span>
+            <span>{barbers.rui.name}</span>
+            <span>{barbers.tiago.name}</span>
           </div>
           <div className="relative mt-3 min-h-[25rem] flex-1 lg:min-h-[28rem]">
             {HOURS.map((hour) => (
