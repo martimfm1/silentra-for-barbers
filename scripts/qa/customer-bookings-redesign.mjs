@@ -8,6 +8,11 @@ const page = read('app/my-bookings/page.tsx');
 const component = read('components/customer-portal/my-bookings-page.tsx');
 const bookingDrawer = read('app/barbershops/components/booking-drawer-canonical.tsx');
 const navigation = read('components/customer-portal/customer-bookings-navigation.tsx');
+const home = read('components/customer-portal/customer-home-panel.tsx');
+const portalShell = read('components/customer-portal/customer-portal-page.tsx');
+const appointmentPage = read('app/my-bookings/appointments/page.tsx');
+const pointsPage = read('app/my-bookings/points/page.tsx');
+const accountPage = read('app/my-bookings/account/page.tsx');
 const styles = read('components/customer-portal/my-bookings-page.module.css');
 const pt = read('app/locales/pt.ts');
 const en = read('app/locales/en.ts');
@@ -67,7 +72,14 @@ for (const locale of [
   }
 }
 
-assert.ok(page.includes('MyBookingsPage'));
+assert.ok(page.includes('CustomerPortalPage'));
+assert.ok(page.includes('section=\"home\"'));
+assert.ok(portalShell.includes('MyBookingsPage'));
+assert.ok(appointmentPage.includes('section=\"appointments\"'));
+assert.ok(pointsPage.includes('section=\"points\"'));
+assert.ok(accountPage.includes('section=\"account\"'));
+assert.ok(home.includes('onReportPayment'));
+assert.ok(home.includes('Já efetuei o pagamento')); 
 assert.ok(
   component.includes(
     "import { useLanguage } from '@/context/LanguageContext';",
@@ -75,6 +87,13 @@ assert.ok(
 );
 assert.ok(component.includes('customerBookings.'));
 assert.ok(component.includes('CustomerBookingsNavigation'));
+assert.ok(component.includes(\"section === 'home'\"));
+assert.ok(component.includes(\"section === 'appointments'\"));
+assert.ok(component.includes(\"section === 'points'\"));
+assert.ok(component.includes(\"section === 'account'\"));
+assert.ok(component.includes('customer-appointment-'));
+assert.ok(component.includes('Já efetuei o pagamento'));
+assert.ok(component.includes('initialAppointmentId'));
 assert.ok(component.includes('id="customer-account"'));
 assert.ok(component.includes('id="customer-loyalty"'));
 assert.ok(component.includes('lg:pl-[var(--customer-sidebar-width,16rem)]'));
@@ -92,8 +111,8 @@ assert.match(navigation, /dashboard-dock-item/);
 assert.match(navigation, /bg-\[#09090b\]\/95/);
 assert.match(navigation, /shadow-\[0_10px_34px_rgba\(0,0,0,0\.38\)\]/);
 assert.doesNotMatch(navigation, /backdrop-blur-xl/);
-assert.match(navigation, /href="\/my-bookings#customer-loyalty"/);
-assert.match(navigation, /href="\/my-bookings#customer-account"/);
+assert.ok(navigation.includes("href: '/my-bookings/points'"));
+assert.ok(navigation.includes("href: '/my-bookings/account'"));
 assert.match(navigation, /if \(!authenticated\) return null/);
 
 assert.ok(
