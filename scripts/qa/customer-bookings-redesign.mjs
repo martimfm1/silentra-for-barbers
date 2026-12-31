@@ -114,7 +114,7 @@ assert.match(navigation, /aria-controls="customer-sidebar-sections"/);
 assert.match(navigation, /grid-cols-5/);
 assert.match(navigation, /dashboard-dock-item/);
 assert.match(navigation, /bg-\[#09090b\]\/95/);
-assert.match(navigation, /shadow-\[0_10px_34px_rgba\(0,0,0,0\.38\)\]/);
+assert.match(navigation, /shadow-\[0_4px_18px_rgba\(0,0,0,0\.22\)\]/);
 assert.doesNotMatch(navigation, /backdrop-blur-xl/);
 assert.ok(navigation.includes("href: '/my-bookings/points'"));
 assert.ok(navigation.includes("href: '/my-bookings/account'"));
