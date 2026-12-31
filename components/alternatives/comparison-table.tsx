@@ -1,71 +1,129 @@
-import { Check, Minus } from 'lucide-react';
-import type { ComparisonValue } from '@/data/alternatives';
+'use client';
 
-type ComparisonRow = {
-  feature: string;
-  silentra: ComparisonValue;
-  competitor: ComparisonValue;
-  note?: string;
-};
+import { useState } from 'react';
+import { FactStatusLabel } from '@/components/alternatives/fact-status';
+import {
+  criteriaGroups,
+  type CriterionKey,
+  type Fact,
+  type Facts,
+} from '@/data/alternatives';
 
-function CellValue({ value }: { value: ComparisonValue }) {
-  if (typeof value === 'boolean') {
-    return value ? (
-      <span className="inline-flex items-center gap-2 text-sm font-medium text-emerald-300">
-        <span className="grid size-5 place-items-center rounded-full border border-emerald-300/25 bg-emerald-300/10">
-          <Check size={12} aria-hidden="true" />
-        </span>
-        <span className="sr-only">Sim</span>
-      </span>
-    ) : (
-      <span className="inline-flex items-center gap-2 text-sm text-white/35">
-        <span className="grid size-5 place-items-center rounded-full border border-white/10 bg-white/[0.03]">
-          <Minus size={12} aria-hidden="true" />
-        </span>
-        <span className="sr-only">Não</span>
-      </span>
-    );
-  }
-
-  return <span className="block max-w-[19rem] text-sm leading-6 text-white/70">{value}</span>;
+function Cell({ name, fact }: { name: string; fact: Fact }) {
+  return (
+    <div role="cell" className="min-w-0">
+      <p
+        aria-hidden="true"
+        className="mb-1.5 text-xs text-[var(--text-secondary)] md:hidden"
+      >
+        {name}
+      </p>
+      {fact.status !== 'info' ? <FactStatusLabel status={fact.status} /> : null}
+      <p
+        className={
+          fact.status === 'info'
+            ? 'text-pretty text-sm leading-6 text-[var(--text-primary)]'
+            : 'mt-1 text-pretty text-sm leading-6 text-[var(--text-secondary)]'
+        }
+      >
+        {fact.text}
+      </p>
+    </div>
+  );
 }
 
+const columns =
+  'grid grid-cols-2 gap-x-5 gap-y-3 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1fr)] md:gap-x-10';
+
 export function ComparisonTable({
-  rows,
+  silentraFacts,
+  competitorFacts,
   competitorName,
 }: {
-  rows: ComparisonRow[];
+  silentraFacts: Facts;
+  competitorFacts: Facts;
   competitorName: string;
 }) {
+  const [onlyDifferences, setOnlyDifferences] = useState(false);
+  const isVisible = (key: CriterionKey) =>
+    !onlyDifferences ||
+    silentraFacts[key].status === 'info' ||
+    silentraFacts[key].status !== competitorFacts[key].status;
+
+  const groups = criteriaGroups
+    .map((group) => ({
+      title: group.title,
+      criteria: group.criteria.filter(({ key }) => isVisible(key)),
+    }))
+    .filter((group) => group.criteria.length > 0);
+
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.018]">
-      <div className="overflow-x-auto overscroll-x-contain">
-        <table className="w-full min-w-[42rem] border-collapse text-left">
-          <caption className="sr-only">{`Comparação entre Silentra e ${competitorName}`}</caption>
-          <thead>
-            <tr className="border-b border-white/10 bg-white/[0.035]">
-              <th scope="col" className="w-[30%] px-5 py-5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/40 sm:px-6">Critério</th>
-              <th scope="col" className="w-[35%] px-5 py-5 text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-300 sm:px-6">Silentra</th>
-              <th scope="col" className="w-[35%] px-5 py-5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/55 sm:px-6">{competitorName}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.feature} className="border-b border-white/[0.07] align-top last:border-b-0 hover:bg-white/[0.018]">
-                <th scope="row" className="px-5 py-5 text-left text-sm font-medium text-white/80 sm:px-6">
-                  {row.feature}
-                  {row.note ? <p className="mt-1 max-w-xs text-[11px] font-normal leading-5 text-white/40">{row.note}</p> : null}
-                </th>
-                <td className="px-5 py-5 sm:px-6"><CellValue value={row.silentra} /></td>
-                <td className="px-5 py-5 sm:px-6"><CellValue value={row.competitor} /></td>
-              </tr>
+    <div>
+      <label className="inline-flex min-h-11 cursor-pointer items-center gap-3 text-sm text-[var(--text-primary)]">
+        <input
+          type="checkbox"
+          checked={onlyDifferences}
+          onChange={(event) => setOnlyDifferences(event.target.checked)}
+          className="size-5 cursor-pointer rounded accent-[var(--color-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+        />
+        Esconder respostas iguais
+      </label>
+
+      <div
+        role="table"
+        aria-label={`Silentra e ${competitorName}, critério a critério`}
+        className="mt-4"
+      >
+        <div
+          role="rowgroup"
+          className="sr-only md:not-sr-only md:sticky md:top-[76px] md:z-10"
+        >
+          <div
+            role="row"
+            className={`${columns} border-b border-[var(--border-strong)] bg-[var(--bg-canvas)] py-4 text-base font-semibold text-[var(--text-primary)]`}
+          >
+            <span role="columnheader">
+              <span className="sr-only">Critério</span>
+            </span>
+            <span role="columnheader">Silentra</span>
+            <span role="columnheader">{competitorName}</span>
+          </div>
+        </div>
+
+        {groups.map((group) => (
+          <div
+            role="rowgroup"
+            key={group.title}
+            className="pt-10 first-of-type:pt-6"
+          >
+            <div role="row">
+              <h3
+                role="columnheader"
+                aria-colspan={3}
+                className="pb-3 text-lg font-semibold tracking-[-0.02em] text-[var(--text-primary)]"
+              >
+                {group.title}
+              </h3>
+            </div>
+            {group.criteria.map(({ key, label }) => (
+              <div
+                role="row"
+                key={key}
+                className={`${columns} border-t border-[var(--border-subtle)] py-5`}
+              >
+                <p
+                  role="rowheader"
+                  className="col-span-2 text-sm font-medium leading-6 text-[var(--text-primary)] md:col-span-1"
+                >
+                  {label}
+                </p>
+                <Cell name="Silentra" fact={silentraFacts[key]} />
+                <Cell name={competitorName} fact={competitorFacts[key]} />
+              </div>
             ))}
-          </tbody>
-        </table>
+          </div>
+        ))}
       </div>
-      <p className="border-t border-white/[0.07] px-5 py-3 text-[11px] leading-5 text-white/35 sm:px-6">
-        A informação depende do plano, país e condições do fornecedor. Um traço significa que a funcionalidade não faz parte deste fluxo ou não é aplicável; texto como «não confirmado» assinala uma lacuna de verificação, não uma ausência comprovada.
-      </p>
     </div>
   );
 }

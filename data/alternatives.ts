@@ -1,5 +1,87 @@
-export type CompetitorCategory = 'marketplace' | 'agenda' | 'manual';
-export type ComparisonValue = string | boolean;
+/**
+ * Comparações públicas da Silentra.
+ *
+ * Regras para manter esta página justa:
+ * - cada afirmação sobre outra empresa vem de uma página oficial listada em `sources`;
+ * - o que não encontrámos fica como `unknown`, nunca como `no`;
+ * - todas as plataformas, incluindo a Silentra, respondem aos mesmos critérios;
+ * - não convertemos moedas: mostramos o preço tal como foi publicado.
+ */
+
+export type FactStatus =
+  'yes' | 'plan' | 'extra' | 'partial' | 'no' | 'unknown' | 'info';
+
+export type Fact = { status: FactStatus; text: string };
+
+export const statusLabels: Record<Exclude<FactStatus, 'info'>, string> = {
+  yes: 'Sim',
+  plan: 'Depende do plano',
+  extra: 'Pago à parte',
+  partial: 'Em parte',
+  no: 'Não',
+  unknown: 'Não confirmado',
+};
+
+export const criteriaGroups = [
+  {
+    title: 'Preço e condições',
+    criteria: [
+      { key: 'entry', label: 'Preço de entrada' },
+      { key: 'team', label: 'Custo com equipa' },
+      { key: 'freePlan', label: 'Plano gratuito' },
+      { key: 'commission', label: 'Sem comissão por marcação' },
+      { key: 'commitment', label: 'Cancelar quando quiseres' },
+      { key: 'portugal', label: 'Preços e oferta para Portugal' },
+    ],
+  },
+  {
+    title: 'Marcações e novos clientes',
+    criteria: [
+      { key: 'booking', label: 'Marcações online' },
+      { key: 'discovery', label: 'Ser descoberto por novos clientes' },
+      { key: 'channels', label: 'Marcar pelo teu site, Google ou redes' },
+      { key: 'waitlist', label: 'Lista de espera' },
+      { key: 'prepayment', label: 'Pagamento antecipado' },
+      { key: 'apps', label: 'App nas lojas (iOS e Android)' },
+    ],
+  },
+  {
+    title: 'Comunicação com clientes',
+    criteria: [
+      { key: 'email', label: 'Lembretes por email' },
+      { key: 'messages', label: 'Lembretes por SMS ou WhatsApp' },
+      { key: 'marketing', label: 'Campanhas e seguimentos' },
+      { key: 'loyalty', label: 'Programa de fidelização' },
+    ],
+  },
+  {
+    title: 'Gestão da barbearia',
+    criteria: [
+      { key: 'crm', label: 'Fichas e histórico de clientes' },
+      { key: 'commissions', label: 'Comissões da equipa' },
+      { key: 'stock', label: 'Stock' },
+      { key: 'pos', label: 'Caixa e ponto de venda' },
+      { key: 'locations', label: 'Várias localizações' },
+      { key: 'reports', label: 'Relatórios' },
+      { key: 'import', label: 'Ajuda a trazer os teus dados' },
+    ],
+  },
+] as const;
+
+export type CriterionKey =
+  (typeof criteriaGroups)[number]['criteria'][number]['key'];
+export type Facts = Record<CriterionKey, Fact>;
+
+/** Preço mensal publicado para uma equipa de determinado tamanho. */
+export type PricePoint = { amount: string; tax?: string; plan: string };
+
+export type PlatformKind = 'marketplace' | 'agenda' | 'manual';
+
+export const kindLabels: Record<PlatformKind, string> = {
+  marketplace: 'Agenda com marketplace',
+  agenda: 'Agenda e gestão',
+  manual: 'Mensagens e calendário',
+};
 
 export interface ComparisonSource {
   label: string;
@@ -9,655 +91,1085 @@ export interface ComparisonSource {
 export interface CompetitorComparison {
   slug: string;
   name: string;
-  category: CompetitorCategory;
+  /** Artigo definido, para escrever frases naturais: «o Booksy», «a Fresha». */
+  article: 'o' | 'a';
+  kind: PlatformKind;
   tagline: string;
-  heroHeadline: string;
-  heroSubtitle: string;
-  tldrVerdict: {
-    chooseSilentra: string[];
-    chooseCompetitor: string[];
-  };
-  painPoints: {
-    title: string;
-    competitor: string;
-    silentra: string;
-  }[];
-  comparisonRows: {
-    feature: string;
-    silentra: ComparisonValue;
-    competitor: ComparisonValue;
-    note?: string;
-  }[];
-  migrationSteps: {
-    step: string;
-    title: string;
-    description: string;
-  }[];
-  faqs: {
-    question: string;
-    answer: string;
-  }[];
-  seo: {
-    title: string;
-    description: string;
-  };
+  /** A diferença essencial, numa ou duas frases. */
+  summary: string;
+  chooseSilentra: string[];
+  chooseCompetitor: string[];
+  facts: Facts;
+  price: (barbers: number) => PricePoint;
+  priceNote: string;
+  faqs: { question: string; answer: string }[];
+  seo: { title: string; description: string };
   website: string;
-  pricingSummary: string;
-  marketNote: string;
   lastVerified: string;
   sources: ComparisonSource[];
   relatedSlugs: string[];
 }
 
+const yes = (text: string): Fact => ({ status: 'yes', text });
+const plan = (text: string): Fact => ({ status: 'plan', text });
+const extra = (text: string): Fact => ({ status: 'extra', text });
+const partial = (text: string): Fact => ({ status: 'partial', text });
+const no = (text: string): Fact => ({ status: 'no', text });
+const info = (text: string): Fact => ({ status: 'info', text });
+const unknown = (
+  text = 'Não encontrámos esta informação nas páginas consultadas.',
+): Fact => ({ status: 'unknown', text });
+
+const euros = (value: number) =>
+  `${value.toFixed(2).replace(/\.00$/, '').replace('.', ',')} €`;
+const dollars = (value: number) =>
+  `${value.toFixed(2).replace(/\.00$/, '').replace('.', ',')} USD`;
+
+export const TEAM_SIZES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
+export const VERIFIED_ON = '2026-12-31';
+
+export const silentra = {
+  name: 'Silentra',
+  tagline: 'Agenda, página de marcações e gestão feitas só para barbearias.',
+  facts: {
+    entry: info('Free a 0 € para 1 barbeiro. Pro a 9,90 €/mês.'),
+    team: info(
+      'O Pro cobre até 5 barbeiros pelo mesmo preço. A partir de 6, Enterprise sob consulta.',
+    ),
+    freePlan: yes('1 barbeiro, com marcações, clientes e serviços ilimitados.'),
+    commission: yes('0% em todos os planos.'),
+    commitment: yes(
+      'Podes cancelar. Manténs o plano até ao fim do período já pago.',
+    ),
+    portugal: yes('Preços em euros e plataforma em português de Portugal.'),
+    booking: yes('Página própria, link e QR code. O cliente marca sem conta.'),
+    discovery: partial(
+      'Tem um diretório público de barbearias, sem a audiência de um grande marketplace.',
+    ),
+    channels: plan(
+      'Link para o Google e redes em todos os planos. Widget para o teu site no Enterprise.',
+    ),
+    waitlist: plan('No Enterprise, com recuperação automática de vagas.'),
+    prepayment: plan('MB WAY com confirmação manual, no Pro e no Enterprise.'),
+    apps: no('Funciona no browser e pode ser instalada no ecrã inicial.'),
+    email: plan('Automáticos no Pro e no Enterprise.'),
+    messages: no('Hoje, os lembretes são enviados apenas por email.'),
+    marketing: plan('Automações de email no Pro e no Enterprise.'),
+    loyalty: plan('Pontos e recompensas no Pro e no Enterprise.'),
+    crm: yes('Histórico no Free. Segmentos e CRM avançado a partir do Pro.'),
+    commissions: plan('No Enterprise.'),
+    stock: plan('No Enterprise.'),
+    pos: plan('No Enterprise.'),
+    locations: plan('No Enterprise, sem limite de localizações.'),
+    reports: plan('Receita básica no Free. Relatórios avançados no Pro.'),
+    import: no('Não há importação automática a partir de outras plataformas.'),
+  } satisfies Facts,
+  price: (barbers: number): PricePoint =>
+    barbers === 1
+      ? { amount: '0 €', plan: 'Free' }
+      : barbers <= 5
+        ? { amount: '9,90 €', plan: 'Pro, até 5 barbeiros' }
+        : { amount: 'Sob consulta', plan: 'Enterprise' },
+  priceNote:
+    'O Free não inclui lembretes automáticos. Os impostos aplicáveis são indicados antes de confirmares a subscrição.',
+};
+
 export const alternatives: CompetitorComparison[] = [
-  {
-    slug: 'booksy',
-    name: 'Booksy',
-    category: 'marketplace',
-    tagline: 'Agenda, marketing e marketplace numa subscrição única.',
-    heroHeadline: 'Silentra vs. Booksy: a tua marca não tem de viver dentro de um marketplace.',
-    heroSubtitle: 'O Booksy junta agenda, marketing e descoberta de novos clientes. A Silentra aposta numa experiência de marca própria e numa relação direta entre a barbearia e quem marca.',
-    tldrVerdict: {
-      chooseSilentra: [
-        'Queres uma página de reservas com a identidade da tua barbearia, sem depender de um marketplace para receber marcações.',
-        'Procuras começar gratuitamente e evoluir para CRM avançado, campanhas de email e gestão empresarial conforme o plano.',
-        'Preferes que o cliente marque no teu link, sem ter de procurar a barbearia dentro de uma app.',
-      ],
-      chooseCompetitor: [
-        'Queres exposição no marketplace Booksy e valor real em ser descoberto por pessoas que ainda não conhecem a tua barbearia.',
-        'Valorizas a app Booksy Biz, a app para clientes e o conjunto de marketing, lista de espera e relatórios incluídos.',
-        'Tens uma equipa maior e consideras aceitável o custo adicional por cada membro.',
-      ],
-    },
-    painPoints: [
-      { title: 'Descoberta', competitor: 'O marketplace pode trazer procura nova, mas também coloca a tua barbearia no mesmo espaço de pesquisa que outros profissionais.', silentra: 'A marcação começa no link da tua barbearia. A Silentra não vende uma posição de marketplace nem te cobra por cada reserva.' },
-      { title: 'Custo da equipa', competitor: 'Em Portugal, a subscrição publicada é 29,99 €/mês + IVA e cada membro adicional custa 8 €/mês + IVA.', silentra: 'O Free é limitado a um profissional; o Pro cobre até cinco por 9,90 €/mês. O Enterprise é feito à medida.' },
-      { title: 'Experiência do cliente', competitor: 'Os clientes podem marcar no marketplace, no site ou pela app Booksy.', silentra: 'Os clientes abrem a página pública e marcam no navegador. Não precisam de instalar uma app para reservar.' },
-      { title: 'Comunicação', competitor: 'O Booksy inclui ferramentas de marketing e quotas de SMS de marketing, além de confirmações e lembretes.', silentra: 'Email automático está disponível no Pro e Enterprise. A integração SMS está preparada, mas permanece desativada.' },
-    ],
-    comparisonRows: [
-      { feature: 'Marcações online', silentra: true, competitor: true },
-      { feature: 'Página de reservas com marca própria', silentra: 'Página pública da barbearia; website personalizado no Enterprise', competitor: 'Perfil e página de reservas Booksy, com marketplace' },
-      { feature: 'Marketplace para descoberta', silentra: false, competitor: true, note: 'A Silentra é uma ferramenta de marcação e gestão, não um marketplace de aquisição.' },
-      { feature: 'App móvel dedicada', silentra: 'PWA responsiva; sem app nativa dedicada confirmada', competitor: 'Booksy Biz e app Booksy para clientes' },
-      { feature: 'CRM e gestão de clientes', silentra: 'CRM básico no Free; avançado no Pro e Enterprise', competitor: true },
-      { feature: 'Lembretes automáticos', silentra: 'Email no Pro e Enterprise; SMS desativado', competitor: 'Email e SMS, segundo o preçário português' },
-      { feature: 'Lista de espera automática', silentra: 'Enterprise', competitor: true },
-      { feature: 'Comissão por marcação', silentra: '0%', competitor: '0%, segundo o preçário português' },
-      { feature: 'Custo por membro adicional', silentra: 'Pro até 5 profissionais por 9,90 €/mês', competitor: '8 €/mês + IVA por membro adicional' },
-    ],
-    migrationSteps: [
-      { step: '01', title: 'Pede uma cópia dos teus dados', description: 'Solicita ao Booksy a exportação dos dados que pretendes conservar. Confirma os campos disponíveis e mantém apenas os dados de clientes que tens legitimidade para tratar.' },
-      { step: '02', title: 'Prepara a tua barbearia', description: 'Cria o espaço na Silentra, adiciona profissionais, serviços, preços, durações e horários. Confirma as disponibilidades antes de divulgar o novo endereço.' },
-      { step: '03', title: 'Muda o ponto de entrada', description: 'Partilha o novo link no Instagram, Google, website e WhatsApp. Mantém o Booksy ativo durante a transição até teres a certeza de que os clientes habituais já usam o novo link.' },
-    ],
-    faqs: [
-      { question: 'O Booksy cobra comissão por cada marcação?', answer: 'O preçário oficial do Booksy Portugal anuncia 0% de comissão por marcação. O custo publicado é 29,99 €/mês + IVA para o titular e 8 €/mês + IVA por membro adicional.' },
-      { question: 'Vou perder clientes se sair do marketplace?', answer: 'Podes perder uma fonte de descoberta de pessoas que ainda não conhecem a tua barbearia. Antes de sair, divulga o link próprio junto dos clientes habituais e reforça a presença no Google e nas redes sociais.' },
-      { question: 'A Silentra importa automaticamente os dados do Booksy?', answer: 'Não prometemos uma migração automática direta. Pede primeiro a exportação ao Booksy e confirma o formato e os campos disponíveis. Serviços, equipa e horários devem ser revistos manualmente antes da mudança.' },
-      { question: 'Os clientes precisam de instalar uma app para marcar na Silentra?', answer: 'Não. A página pública de marcações funciona no navegador do telemóvel ou computador. A experiência também pode ser instalada como PWA, mas a instalação não é necessária para reservar.' },
-    ],
-    seo: {
-      title: 'Silentra vs Booksy: preços, marketplace e marcações para barbearias',
-      description: 'Compara Silentra e Booksy em Portugal: custos por profissional, marketplace, marcações online, lembretes e controlo da relação com os clientes.',
-    },
-    website: 'https://biz.booksy.com/pt-pt',
-    pricingSummary: '29,99 €/mês + IVA para o titular; 8 €/mês + IVA por membro adicional. Teste de 7 dias.',
-    marketNote: 'Preço e condições consultados no preçário português publicado pelo Booksy. O Booksy declara não cobrar comissão por marcação.',
-    lastVerified: '2026-12-30',
-    sources: [
-      { label: 'Preçário oficial Booksy Portugal', url: 'https://biz.booksy.com/pt-pt/precario' },
-      { label: 'Funcionalidades e aplicações Booksy', url: 'https://biz.booksy.com/pt-pt/funcionalidades' },
-      { label: 'Marketplace Booksy', url: 'https://biz.booksy.com/pt-pt/funcionalidades/marketplace' },
-    ],
-    relatedSlugs: ['fresha', 'treatwell', 'whatsapp', 'calendly'],
-  },
-  {
-    slug: 'fresha',
-    name: 'Fresha',
-    category: 'marketplace',
-    tagline: 'Gestão de beleza, reservas e descoberta através de marketplace.',
-    heroHeadline: 'Silentra vs. Fresha: percebe o custo total antes de mudares a agenda.',
-    heroSubtitle: 'A Fresha combina uma suite forte para salões com marketplace, pagamentos e complementos. A comparação certa depende do país, dos meios de pagamento e dos extras de que precisas.',
-    tldrVerdict: {
-      chooseSilentra: [
-        'Queres preços em euros para a operação portuguesa e uma plataforma pensada para barbearias.',
-        'Preferes uma página de marcações própria e não precisas de marketplace para gerir reservas.',
-        'Queres começar no Free e desbloquear CRM avançado, emails e outras ferramentas nos planos pagos.',
-      ],
-      chooseCompetitor: [
-        'Queres uma solução madura para beleza e bem-estar com agenda, POS, inventário, marketing e apps móveis.',
-        'A presença no marketplace Fresha é relevante para a aquisição de novos clientes.',
-        'Precisas de uma suite ampla de funcionalidades e estás confortável em analisar complementos e custos de processamento.',
-      ],
-    },
-    painPoints: [
-      { title: 'Preço por equipa', competitor: 'A página em português apresenta valores em USD: 19,95 USD/mês no plano Independente e 14,95 USD por membro reservável/mês no Equipa.', silentra: 'Os planos Free e Pro têm limites explícitos por número de profissionais e são apresentados em euros no mercado português.' },
-      { title: 'Marketplace', competitor: 'A tabela de preços apresenta uma taxa de aquisição de novo cliente em alguns mercados. A própria ajuda da Fresha indica que essa taxa não se aplica atualmente a empresas em Portugal.', silentra: 'A Silentra não tem marketplace nem taxa de aquisição. O link de marcação pertence à presença digital da barbearia.' },
-      { title: 'Funcionalidades extra', competitor: 'A fidelização surge como complemento pago: US$ 14,95/mês no plano Independente ou US$ 59,95 por local/mês no Equipa. Outros add-ons também podem alterar o custo total.', silentra: 'As funcionalidades variam por plano; o que está incluído em cada nível deve ser consultado antes de escolher.' },
-      { title: 'Pagamentos', competitor: 'A Fresha inclui ferramentas de pagamento, mas as taxas e a disponibilidade dependem do país e do método utilizado.', silentra: 'A Silentra não exige que uses um processador de pagamentos específico para aceitar uma marcação.' },
-    ],
-    comparisonRows: [
-      { feature: 'Marcações online', silentra: true, competitor: true },
-      { feature: 'Página de reservas própria', silentra: 'Página pública da barbearia', competitor: 'Link direto, perfil e presença no marketplace' },
-      { feature: 'Marketplace', silentra: false, competitor: true },
-      { feature: 'App móvel para equipa e clientes', silentra: 'PWA; sem app nativa dedicada confirmada', competitor: true },
-      { feature: 'Agenda, CRM e gestão de equipa', silentra: true, competitor: true },
-      { feature: 'POS e inventário', silentra: 'Enterprise', competitor: true },
-      { feature: 'Lembretes automáticos', silentra: 'Email no Pro e Enterprise; SMS desativado', competitor: 'Email, app e opções de SMS/WhatsApp conforme país e plano' },
-      { feature: 'Fidelização', silentra: 'Pro e Enterprise', competitor: 'Add-on: US$ 14,95/mês (Independente) ou US$ 59,95/local/mês (Equipa)' },
-      { feature: 'Taxa marketplace em Portugal', silentra: 'Não aplicável; sem marketplace', competitor: 'A ajuda Fresha indica que a taxa de novo cliente não se aplica atualmente em Portugal' },
-    ],
-    migrationSteps: [
-      { step: '01', title: 'Confirma o que consegues exportar', description: 'Consulta as opções de exportação da Fresha e pede apoio se precisares de uma cópia dos dados. Não assumas que todos os campos ou anexos passam de uma plataforma para outra.' },
-      { step: '02', title: 'Reconstrói os serviços essenciais', description: 'Na Silentra, configura equipa, serviços, preços, durações e horários. Faz uma marcação de teste no telemóvel e confirma emails e disponibilidade.' },
-      { step: '03', title: 'Atualiza os teus canais', description: 'Substitui o link da bio, website e perfil Google pelo novo link de reservas. Mantém o link antigo durante alguns dias para orientar quem ainda o utiliza.' },
-    ],
-    faqs: [
-      { question: 'A Fresha cobra comissão por novos clientes em Portugal?', answer: 'A página de preços apresenta uma taxa de aquisição de novos clientes em determinados mercados. No entanto, a ajuda oficial da Fresha lista os países onde a taxa se aplica e Portugal não consta dessa lista na verificação de 30 de dezembro de 2026. Confirma sempre as condições atuais na tua conta.' },
-      { question: 'A Fresha tem app para profissionais e clientes?', answer: 'Sim. A Fresha disponibiliza aplicações para profissionais e clientes, além de experiências de marcação através da web.' },
-      { question: 'Os preços Fresha estão em euros?', answer: 'A página portuguesa consultada apresenta os valores em dólares norte-americanos. Não os convertemos para euros porque a conversão não representa necessariamente o preço final ou os impostos aplicáveis.' },
-      { question: 'A fidelização está incluída?', answer: 'A tabela de preços apresenta a fidelização como um complemento pago. Consulta os valores e a disponibilidade do add-on antes de comparar apenas a mensalidade base.' },
-    ],
-    seo: {
-      title: 'Silentra vs Fresha: preços, marketplace e software para barbearias',
-      description: 'Compara Silentra e Fresha: custos por membro, marketplace, apps, pagamentos, lembretes e funcionalidades para gerir uma barbearia.',
-    },
-    website: 'https://www.fresha.com/pt-PT',
-    pricingSummary: 'A página em português apresenta 19,95 USD/mês no plano Independente e 14,95 USD por membro/mês no Equipa.',
-    marketNote: 'Os preços consultados estão em USD. A taxa de novo cliente do Marketplace é apresentada em alguns mercados, mas a ajuda oficial não inclui Portugal entre os países onde se aplica na data desta análise.',
-    lastVerified: '2026-12-30',
-    sources: [
-      { label: 'Preços oficiais Fresha Portugal', url: 'https://www.fresha.com/pt-PT/pricing' },
-      { label: 'Países abrangidos pela taxa de novo cliente', url: 'https://www.fresha.com/pt-PT/help-center/knowledge-base/billing-and-fees/101357-about-the-marketplace-new-client-fee' },
-      { label: 'Aplicações Fresha', url: 'https://www.fresha.com/pt/download-app' },
-    ],
-    relatedSlugs: ['booksy', 'treatwell', 'planity', 'agendapro'],
-  },
-  {
-    slug: 'planity',
-    name: 'Planity',
-    category: 'marketplace',
-    tagline: 'Agenda, marketplace e ferramentas de gestão para salões e barbershops.',
-    heroHeadline: 'Silentra vs. Planity: software de salão ou operação feita para Portugal?',
-    heroSubtitle: 'A Planity é uma plataforma completa para profissionais de beleza e barbearias, com agenda, descoberta, caixa e gestão. O ponto a confirmar é a disponibilidade e o preço efetivo para um negócio português.',
-    tldrVerdict: {
-      chooseSilentra: [
-        'A tua operação está em Portugal e precisas de uma solução com planos e suporte alinhados com este mercado.',
-        'Queres um link próprio de marcações e uma experiência simples para clientes sem obrigar a instalar uma app.',
-        'Procuras um plano gratuito de entrada e um caminho claro para Pro ou Enterprise.',
-      ],
-      chooseCompetitor: [
-        'A tua barbearia opera num mercado servido pela Planity e queres a combinação de marketplace, agenda e caixa.',
-        'Valorizas a assistência de implementação e formação que a Planity anuncia para novos estabelecimentos.',
-        'Queres SMS incluídos por quota, gestão de stock e opções de pré-pagamento dentro da mesma solução.',
-      ],
-    },
-    painPoints: [
-      { title: 'Disponibilidade local', competitor: 'A informação pública consultada é sobretudo dirigida ao mercado francês. Não encontrámos um plano ou preço português confirmado.', silentra: 'A Silentra é construída para barbearias em Portugal, com interface e planos localizados.' },
-      { title: 'Preço', competitor: 'A Planity apresenta subscrições fixas e sem comissão, mas encaminha o estabelecimento para um consultor para obter a proposta.', silentra: 'Os planos Silentra são apresentados publicamente. O Free permite começar sem mensalidade.' },
-      { title: 'Implementação', competitor: 'A Planity anuncia apoio na recuperação e integração de dados de serviços e stock, além de formação.', silentra: 'A configuração é feita no painel: adicionas equipa, serviços e horários e podes testar a página de reservas antes de a divulgar.' },
-    ],
-    comparisonRows: [
-      { feature: 'Agenda e marcações online', silentra: true, competitor: true },
-      { feature: 'Marketplace de descoberta', silentra: false, competitor: true },
-      { feature: 'Página pública de estabelecimento', silentra: true, competitor: true },
-      { feature: 'Preço português publicado', silentra: 'Planos Free, Pro e Enterprise apresentados pela Silentra', competitor: 'Não encontrado na documentação pública consultada' },
-      { feature: 'Comissão por marcação', silentra: '0%', competitor: 'A Planity anuncia ausência de comissão' },
-      { feature: 'Lembretes SMS', silentra: 'Email no Pro e Enterprise; SMS desativado', competitor: '300 SMS de lembrete por mês no plano Agenda anunciado' },
-      { feature: 'Caixa, stock e terminal', silentra: 'POS e stock no Enterprise', competitor: 'Disponíveis em ofertas e opções específicas' },
-      { feature: 'Lista de espera', silentra: 'Enterprise', competitor: 'Anunciada para barbearias' },
-      { feature: 'Apps nativas', silentra: 'PWA; sem app nativa dedicada confirmada', competitor: 'Não confirmado nesta análise' },
-    ],
-    migrationSteps: [
-      { step: '01', title: 'Confirma a saída dos dados', description: 'Pede à Planity uma cópia exportável do ficheiro de clientes e dos serviços. A Planity anuncia apoio na integração de dados à entrada; isso não garante o mesmo formato numa saída.' },
-      { step: '02', title: 'Configura a operação', description: 'Cria a equipa, os serviços, as durações, os preços e o horário na Silentra. Usa uma marcação de teste para confirmar que os tempos e intervalos correspondem à realidade da barbearia.' },
-      { step: '03', title: 'Transfere a comunicação', description: 'Atualiza o link no Google, Instagram e website. Avisa os clientes habituais e mantém o canal antigo disponível enquanto decorre a transição.' },
-    ],
-    faqs: [
-      { question: 'A Planity está disponível em Portugal?', answer: 'A informação pública consultada é maioritariamente dirigida ao mercado francês. Não encontrámos confirmação suficiente de preços, contratação ou suporte específico para Portugal. Confirma a disponibilidade diretamente com a Planity antes de decidir.' },
-      { question: 'A Planity cobra comissão?', answer: 'A Planity anuncia subscrições sem comissão por marcação. O preço da subscrição depende da proposta comercial e não está totalmente publicado na página de preços consultada.' },
-      { question: 'A Planity tem soluções para barbearias?', answer: 'Sim. A Planity tem uma página específica para barbershops, com agenda, página do estabelecimento, ferramentas de gestão, pagamentos, stock e marketing.' },
-    ],
-    seo: {
-      title: 'Silentra vs Planity: comparação de software para barbearias',
-      description: 'Compara Silentra e Planity em agenda, marketplace, preços, SMS, gestão de barbearias e disponibilidade para Portugal.',
-    },
-    website: 'https://info.planity.com/votre-metier/barbier',
-    pricingSummary: 'Subscrição fixa e sem comissão; preço apresentado por contacto comercial, sem valor público confirmado.',
-    marketNote: 'As páginas consultadas são orientadas para França. Disponibilidade, suporte e preço para Portugal não foram confirmados.',
-    lastVerified: '2026-12-30',
-    sources: [
-      { label: 'Planity Pro para barbershops', url: 'https://info.planity.com/votre-metier/barbier' },
-      { label: 'Planity Pro — preços e planos', url: 'https://info.planity.com/tarifs' },
-      { label: 'Planity Pro — plataforma e condições', url: 'https://info.planity.com/' },
-    ],
-    relatedSlugs: ['treatwell', 'fresha', 'booksy', 'agendapro'],
-  },
-  {
-    slug: 'treatwell',
-    name: 'Treatwell',
-    category: 'marketplace',
-    tagline: 'Marketplace de beleza com agenda e software para gerir o salão.',
-    heroHeadline: 'Silentra vs. Treatwell: sabe quando a comissão entra na conta.',
-    heroSubtitle: 'A Treatwell pode ajudar a captar clientes através do marketplace. Em Portugal, o modelo combina mensalidade com comissão apenas na primeira marcação elegível de um cliente novo vindo desse marketplace.',
-    tldrVerdict: {
-      chooseSilentra: [
-        'A maioria dos teus clientes já te conhece e chega pelo Google, Instagram, WhatsApp ou recomendação.',
-        'Queres reforçar a marca da barbearia e evitar uma comissão de marketplace em novos clientes.',
-        'Preferes gerir as reservas num link próprio, com planos de entrada sem mensalidade.',
-      ],
-      chooseCompetitor: [
-        'Precisas de visibilidade no marketplace Treatwell e valorizas a aquisição de clientes que ainda não conhecem o espaço.',
-        'Queres equipa ilimitada, stock, relatórios e SMS de lembrete no mesmo plano.',
-        'Aceitas pagar uma comissão de aquisição quando a Treatwell te apresenta um cliente elegível pela primeira vez.',
-      ],
-    },
-    painPoints: [
-      { title: 'Aquisição de novos clientes', competitor: 'A Treatwell cobra 25% + IVA apenas na primeira marcação elegível de um novo cliente proveniente do marketplace.', silentra: 'A Silentra não tem marketplace nem comissão de aquisição. A barbearia partilha o próprio link.' },
-      { title: 'Clientes habituais', competitor: 'As marcações recorrentes e as reservas pelos canais próprios são 0% de comissão segundo as condições portuguesas publicadas.', silentra: 'Não há comissão da plataforma sobre marcações, sejam clientes novos ou habituais.' },
-      { title: 'Compromisso', competitor: 'O plano Starter mensal custa 29 €/mês + IVA. A oferta de adesão anual e o aviso de cancelamento têm condições próprias.', silentra: 'Podes começar no Free e só passar a um plano pago quando precisares das funcionalidades extra.' },
-      { title: 'Pagamentos antecipados', competitor: 'Os pré-pagamentos online têm uma taxa de processamento de 2% + IVA.', silentra: 'A marcação não obriga a ativar pagamentos antecipados através da Silentra.' },
-    ],
-    comparisonRows: [
-      { feature: 'Marcações online 24/7', silentra: true, competitor: true },
-      { feature: 'Marketplace de aquisição', silentra: false, competitor: true },
-      { feature: 'Página de reservas própria', silentra: true, competitor: true },
-      { feature: 'Comissão primeira marcação de novo cliente do marketplace', silentra: '0%', competitor: '25% + IVA, uma vez por novo cliente elegível' },
-      { feature: 'Comissão em clientes habituais e canais próprios', silentra: '0%', competitor: '0%, segundo as condições portuguesas' },
-      { feature: 'Taxa de pré-pagamento online', silentra: 'Não exigida pela marcação Silentra', competitor: '2% + IVA' },
-      { feature: 'Equipa e gestão de stock', silentra: 'Equipa até 5 no Pro; stock no Enterprise', competitor: 'Equipa ilimitada e stock no Starter' },
-      { feature: 'Lembretes', silentra: 'Email no Pro e Enterprise; SMS desativado', competitor: 'Email e SMS de lembrete incluídos' },
-      { feature: 'App móvel de gestão', silentra: 'PWA; sem app nativa dedicada confirmada', competitor: 'Treatwell Connect para profissionais' },
-    ],
-    migrationSteps: [
-      { step: '01', title: 'Revê a tua base de clientes', description: 'Pede a exportação à Treatwell e confirma que os contactos e notas que pretendes conservar podem ser fornecidos. Separa os dados necessários dos que já não precisas.' },
-      { step: '02', title: 'Replica agenda e serviços', description: 'Cria a equipa, serviços, preços, durações e horários na Silentra. Antes de mudar, confirma que os próximos dias não ficam com reservas duplicadas ou esquecidas.' },
-      { step: '03', title: 'Dá um novo caminho aos clientes', description: 'Partilha o link Silentra nos canais próprios e atualiza os botões de marcação. Mantém a Treatwell durante o período necessário para cumprir as reservas já confirmadas.' },
-    ],
-    faqs: [
-      { question: 'Qual é a comissão da Treatwell em Portugal?', answer: 'A página de preços portuguesa indica 25% + IVA na primeira marcação de um novo cliente que chega pelo marketplace. O cliente é considerado novo se não tiver feito uma marcação Treatwell no estabelecimento nos 365 dias anteriores.' },
-      { question: 'A Treatwell cobra comissão aos meus clientes habituais?', answer: 'Não. As condições publicadas indicam 0% nas visitas seguintes e nas marcações feitas pelos canais próprios da barbearia, como website, link direto e redes sociais.' },
-      { question: 'Quanto custa o plano Treatwell?', answer: 'O plano mensal publicado custa 29 €/mês + IVA. Existe também uma oferta de adesão de 159 € + IVA pelos primeiros 12 meses, seguida de 29 €/mês + IVA e sujeita a aviso de cancelamento de 60 dias.' },
-      { question: 'Posso continuar a receber pagamentos antecipados?', answer: 'A Treatwell disponibiliza pré-pagamentos online, com taxa de processamento publicada de 2% + IVA. Na Silentra, a disponibilidade de pagamentos deve ser avaliada de acordo com o plano e a configuração da barbearia.' },
-    ],
-    seo: {
-      title: 'Silentra vs Treatwell: comissões, preços e reservas em Portugal',
-      description: 'Compara Silentra e Treatwell em Portugal: comissão de 25% em novos clientes, mensalidade, pré-pagamentos e funcionalidades de gestão.',
-    },
-    website: 'https://www.treatwell.pt/partners/',
-    pricingSummary: '29 €/mês + IVA; 25% + IVA na primeira marcação de novo cliente elegível do marketplace; pré-pagamentos a 2% + IVA.',
-    marketNote: 'Preços e condições consultados na página Treatwell Portugal em vigor a 21 de dezembro de 2026.',
-    lastVerified: '2026-12-30',
-    sources: [
-      { label: 'Preços e comissões Treatwell Portugal', url: 'https://www.treatwell.pt/partners/precos/' },
-      { label: 'Agenda de marcações Treatwell', url: 'https://www.treatwell.pt/partners/agenda-de-marcacoes/' },
-      { label: 'Gestão de clientes Treatwell', url: 'https://www.treatwell.pt/partners/gestao-de-clientes/' },
-    ],
-    relatedSlugs: ['booksy', 'fresha', 'planity', 'whatsapp'],
-  },
   {
     slug: 'agendapro',
     name: 'AgendaPro',
-    category: 'agenda',
-    tagline: 'Agenda, CRM, lembretes e operação para negócios de serviços.',
-    heroHeadline: 'Silentra vs. AgendaPro: compara a gestão, não apenas a lista de funcionalidades.',
-    heroSubtitle: 'A AgendaPro oferece uma suite ampla, com CRM, lembretes, campanhas, stock e comissões. A informação pública de preços consultada está em USD e orientada sobretudo para mercados da América Latina.',
-    tldrVerdict: {
-      chooseSilentra: [
-        'A tua barbearia está em Portugal e queres preços, planos e comunicação pensados para este mercado.',
-        'Queres uma ferramenta centrada em barbearias, com página pública de reservas e operação simples no telemóvel.',
-        'Preferes começar sem mensalidade e acrescentar ferramentas à medida que a equipa cresce.',
-      ],
-      chooseCompetitor: [
-        'Operas num país em que a AgendaPro tem oferta comercial e suporte local.',
-        'Precisas de CRM, marketing, inventário, comissões de profissionais e integrações mais avançadas.',
-        'Tens interesse nos lembretes por WhatsApp e nas funcionalidades adicionais da plataforma.',
-      ],
+    article: 'a',
+    kind: 'agenda',
+    tagline: 'Agenda, CRM e gestão, com forte presença na América Latina.',
+    summary:
+      'A AgendaPro junta muitas ferramentas de gestão e lembretes por WhatsApp, com preços em dólares. A Silentra é mais focada em barbearias e tem preços em euros para Portugal.',
+    chooseSilentra: [
+      'Trabalhas em Portugal e queres preços em euros.',
+      'Queres começar com um plano gratuito, sem prazo de teste.',
+      'Preferes uma ferramenta pensada só para barbearias.',
+    ],
+    chooseCompetitor: [
+      'Queres lembretes por WhatsApp e app para iOS e Android.',
+      'Precisas de stock e comissões da equipa num plano com preço publicado.',
+      'Precisas de API ou de ferramentas de inteligência artificial.',
+    ],
+    facts: {
+      entry: info('Individual a 9 USD/mês, para 1 profissional.'),
+      team: info(
+        'Básico a 29 USD/mês com 2 profissionais, mais 5 USD por cada adicional.',
+      ),
+      freePlan: no('Teste de 14 dias, sem cartão.'),
+      commission: unknown(),
+      commitment: unknown(),
+      portugal: unknown(
+        'Preços em dólares. Portugal não aparece na lista de países do site; Espanha aparece.',
+      ),
+      booking: yes('Incluídas em todos os planos.'),
+      discovery: yes(
+        'Marketplace em todos os planos. Não confirmámos a sua presença em Portugal.',
+      ),
+      channels: unknown(),
+      waitlist: unknown(),
+      prepayment: partial(
+        'Pagamentos online, com cobertura que varia por país.',
+      ),
+      apps: yes('Para a equipa e para os clientes.'),
+      email: yes('Ilimitados em todos os planos.'),
+      messages: yes(
+        'WhatsApp em todos os planos. O complemento de mensagens começa em 7 USD/mês.',
+      ),
+      marketing: yes('De 500 a 5.000 emails por mês, conforme o plano.'),
+      loyalty: partial(
+        'Cartões-presente, pacotes e subscrições. Não vimos um programa de pontos.',
+      ),
+      crm: yes('Em todos os planos.'),
+      commissions: plan('A partir do plano Básico.'),
+      stock: plan('A partir do plano Básico.'),
+      pos: partial('Caixa incluída. O terminal depende do país.'),
+      locations: plan('Com um plano à medida.'),
+      reports: unknown(),
+      import: unknown(),
     },
-    painPoints: [
-      { title: 'Mercado e moeda', competitor: 'Os preços públicos consultados estão em USD e a página de planos está orientada para mercados latino-americanos.', silentra: 'Os planos Silentra são apresentados em euros e desenhados para a operação de barbearias em Portugal.' },
-      { title: 'Extras e mensagens', competitor: 'Os lembretes WhatsApp têm quotas e packs próprios; os planos mais completos acrescentam inventário, comissões e API.', silentra: 'Os lembretes email estão incluídos nos planos Pro e Enterprise. A integração SMS está preparada, mas não está ativa.' },
-      { title: 'Complexidade', competitor: 'A amplitude de CRM, marketing, caixa, stock e integrações pode fazer sentido para operações com várias necessidades.', silentra: 'A experiência é organizada em torno das tarefas de uma barbearia: agenda, clientes, serviços e equipa.' },
-    ],
-    comparisonRows: [
-      { feature: 'Agenda e reservas online', silentra: true, competitor: true },
-      { feature: 'Página de reservas', silentra: true, competitor: true },
-      { feature: 'CRM / gestão de clientes', silentra: 'Básico no Free; avançado no Pro e Enterprise', competitor: true },
-      { feature: 'Lembretes automáticos', silentra: 'Email no Pro e Enterprise; SMS desativado', competitor: 'Email e WhatsApp com quotas conforme plano' },
-      { feature: 'Marketing por email', silentra: 'Pro e Enterprise', competitor: true },
-      { feature: 'Inventário e comissões de equipa', silentra: 'Enterprise', competitor: 'Planos Essential e superiores' },
-      { feature: 'API', silentra: 'Integrações Enterprise específicas; API pública genérica não confirmada', competitor: 'Plano Pro' },
-      { feature: 'Preço público em Portugal', silentra: 'Planos em EUR', competitor: 'Não encontrado; preços internacionais em USD' },
-      { feature: 'App nativa', silentra: 'PWA; sem app nativa dedicada confirmada', competitor: 'Não confirmado nesta análise' },
-    ],
-    migrationSteps: [
-      { step: '01', title: 'Pede a exportação dos registos', description: 'Confirma com a AgendaPro que dados de clientes, serviços e histórico podem ser exportados e em que formato. Não contes com uma importação direta até confirmares compatibilidade.' },
-      { step: '02', title: 'Configura o essencial primeiro', description: 'Adiciona os serviços ativos, tempos de execução, preços, profissionais e horários. Só depois de validares a agenda vale a pena migrar dados históricos.' },
-      { step: '03', title: 'Atualiza a presença digital', description: 'Troca o link de reservas na bio, no Google e no website. Envia uma mensagem curta aos clientes habituais com o novo link e a data de transição.' },
-    ],
+    price: (barbers) =>
+      barbers === 1
+        ? { amount: '9 USD', plan: 'Individual' }
+        : { amount: dollars(29 + (barbers - 2) * 5), plan: 'Básico' },
+    priceNote:
+      'Preço mensal em dólares, tal como publicado. O pagamento anual oferece 2 meses.',
     faqs: [
-      { question: 'A AgendaPro está disponível em Portugal?', answer: 'A página de preços consultada está apresentada em USD e é sobretudo orientada para mercados da América Latina. Não encontrámos confirmação suficiente de uma oferta comercial localizada para Portugal.' },
-      { question: 'A AgendaPro envia lembretes por WhatsApp?', answer: 'Sim, apresenta um produto adicional para lembretes por WhatsApp, com quotas mensais incluídas consoante o plano e packs pagos para aumentar o volume.' },
-      { question: 'A AgendaPro tem API?', answer: 'A página de planos indica acesso à API no plano Pro. Confirma documentação, limites e disponibilidade para a tua região diretamente com a AgendaPro.' },
+      {
+        question: 'A AgendaPro está disponível em Portugal?',
+        answer:
+          'Não conseguimos confirmar. O site indica presença em mais de 20 países e Portugal não aparece na lista de países que se podem escolher. Fala com a AgendaPro antes de decidires.',
+      },
+      {
+        question: 'A AgendaPro envia lembretes por WhatsApp?',
+        answer:
+          'Sim. A tabela de planos inclui lembretes a partir do teu número de WhatsApp Business e um complemento pago de mensagens. A Silentra envia lembretes apenas por email.',
+      },
+      {
+        question: 'Qual fica mais barata para uma equipa de 3?',
+        answer:
+          'Com os preços publicados, o Básico da AgendaPro fica em 34 USD por mês e o Pro da Silentra em 9,90 €. Os planos não são iguais: o Básico inclui stock e comissões da equipa, que na Silentra só existem no Enterprise.',
+      },
     ],
     seo: {
-      title: 'Silentra vs AgendaPro: agenda, CRM e preços para barbearias',
-      description: 'Compara Silentra e AgendaPro em marcações, CRM, WhatsApp, inventário, comissões de equipa e disponibilidade de preços para Portugal.',
+      title: 'Silentra ou AgendaPro? Comparação para barbearias',
+      description:
+        'Silentra e AgendaPro lado a lado: preços por tamanho de equipa, lembretes, WhatsApp, stock, comissões e disponibilidade em Portugal.',
     },
-    website: 'https://agendapro.com/en/planes',
-    pricingSummary: 'Preços publicados em USD: Individual desde 19; Essential 29; Premium 59; Pro 199 por mês. Não é uma oferta portuguesa confirmada.',
-    marketNote: 'A página pública apresenta preços em USD e identifica o foco em negócios da América Latina. Não confirma uma tabela ou condições comerciais específicas para Portugal.',
-    lastVerified: '2026-12-30',
+    website: 'https://agendapro.com/',
+    lastVerified: VERIFIED_ON,
     sources: [
-      { label: 'Planos e preços AgendaPro', url: 'https://agendapro.com/en/planes' },
-      { label: 'Website oficial AgendaPro', url: 'https://agendapro.com/' },
+      {
+        label: 'Planos e preços da AgendaPro',
+        url: 'https://agendapro.com/en/planes',
+      },
+      { label: 'Site oficial da AgendaPro', url: 'https://agendapro.com/' },
     ],
-    relatedSlugs: ['calendly', 'whatsapp', 'fresha', 'square-appointments'],
-  },
-  {
-    slug: 'square-appointments',
-    name: 'Square Appointments',
-    category: 'agenda',
-    tagline: 'Agendamento integrado com pagamentos e ponto de venda Square.',
-    heroHeadline: 'Silentra vs. Square Appointments: uma boa agenda depende também do país onde trabalhas.',
-    heroSubtitle: 'A Square liga agenda, lembretes, pagamentos e POS. Mas a disponibilidade de processamento de pagamentos depende do país: Portugal não consta da lista oficial de mercados Square com processamento suportado.',
-    tldrVerdict: {
-      chooseSilentra: [
-        'A tua barbearia está em Portugal e precisas de uma solução comercialmente alinhada com este mercado.',
-        'Queres gerir reservas e clientes sem depender de uma conta de pagamentos Square.',
-        'Preferes começar com uma página pública de marcações e uma versão PWA para telemóvel.',
-      ],
-      chooseCompetitor: [
-        'A tua empresa está num país suportado pela Square e já usas ou queres usar o ecossistema Square.',
-        'Precisas de POS integrado, hardware, pagamentos, inventário e gestão de recursos.',
-        'Queres sincronização com Google Calendar, lembretes por email/SMS e gestão de várias localizações.',
-      ],
-    },
-    painPoints: [
-      { title: 'Disponibilidade em Portugal', competitor: 'A Square lista países onde suporta processamento de pagamentos; Portugal não aparece nessa lista.', silentra: 'A Silentra está direcionada para barbearias portuguesas e não depende da disponibilidade geográfica da Square.' },
-      { title: 'Ecossistema', competitor: 'A grande vantagem é concentrar agenda, pagamentos, hardware e POS no mesmo fornecedor.', silentra: 'A Silentra foca a operação da barbearia; não exige a adoção de hardware ou conta Square.' },
-      { title: 'Preço local', competitor: 'A página irlandesa apresenta Free, Plus e Premium em euros, mas esses preços não devem ser tratados como uma oferta portuguesa.', silentra: 'Os planos Silentra são apresentados diretamente no mercado português.' },
-    ],
-    comparisonRows: [
-      { feature: 'Página de reservas online', silentra: true, competitor: true },
-      { feature: 'Agenda e gestão de equipa', silentra: true, competitor: true },
-      { feature: 'Lembretes automáticos', silentra: 'Email no Pro e Enterprise; SMS desativado', competitor: 'Email e SMS, segundo a disponibilidade regional e plano' },
-      { feature: 'Google Calendar', silentra: 'Não confirmado como sincronização nativa bidirecional', competitor: 'Sincronização de importação/exportação nos planos Plus e Premium' },
-      { feature: 'POS e hardware integrado', silentra: 'POS no Enterprise; hardware externo não presumido', competitor: true },
-      { feature: 'Lista de espera', silentra: 'Enterprise', competitor: 'Plus e Premium, segundo a oferta irlandesa' },
-      { feature: 'Processamento de pagamentos Square em Portugal', silentra: 'Não depende do Square', competitor: 'Não suportado pela lista oficial de países Square consultada' },
-      { feature: 'Preço publicado em Portugal', silentra: 'Planos em EUR', competitor: 'Não encontrado; preços irlandeses não equivalem a uma oferta portuguesa' },
-    ],
-    migrationSteps: [
-      { step: '01', title: 'Confirma a exportação e os pagamentos', description: 'Antes de encerrar a Square, exporta os registos de clientes e reservas disponíveis e confirma como vais processar pagamentos em Portugal sem depender de funcionalidades regionais indisponíveis.' },
-      { step: '02', title: 'Configura agenda e equipa', description: 'Recria serviços, durações, profissionais e horários na Silentra. Testa uma reserva por cada tipo de serviço para garantir que os intervalos estão certos.' },
-      { step: '03', title: 'Transfere os links de reserva', description: 'Atualiza website, Google, Instagram e WhatsApp. Mantém os registos de pagamentos e documentos financeiros da Square pelo período legal aplicável.' },
-    ],
-    faqs: [
-      { question: 'Posso usar Square Appointments numa barbearia em Portugal?', answer: 'A Square indica que o processamento de pagamentos está disponível apenas em países selecionados, e Portugal não consta da lista oficial consultada. Alguns recursos podem funcionar fora desses países apenas com pagamentos externos ou em numerário, mas isso não equivale a uma oferta portuguesa completa.' },
-      { question: 'Quanto custa o Square Appointments?', answer: 'A Square publica preços diferentes por mercado. A página irlandesa apresenta Free, Plus a 19 €/mês + IVA e Premium a 49 €/mês + IVA por localização; estes valores não devem ser assumidos como preços válidos para Portugal.' },
-      { question: 'A Square tem lembretes por SMS?', answer: 'Sim, a documentação do Square Appointments descreve lembretes automáticos por texto e email. As opções e os pagamentos dependem do país e do plano.' },
-    ],
-    seo: {
-      title: 'Silentra vs Square Appointments: disponibilidade e funcionalidades',
-      description: 'Compara Silentra e Square Appointments em Portugal: agenda, POS, pagamentos, lembretes e disponibilidade regional da Square.',
-    },
-    website: 'https://squareup.com/appointments',
-    pricingSummary: 'Irlanda: Free, Plus 19 €/mês + IVA e Premium 49 €/mês + IVA por localização. Não é uma tabela portuguesa.',
-    marketNote: 'A Square indica que o processamento de pagamentos está disponível apenas em países selecionados. Portugal não consta da lista oficial consultada.',
-    lastVerified: '2026-12-30',
-    sources: [
-      { label: 'Países com processamento Square', url: 'https://developer.squareup.com/docs/international-development' },
-      { label: 'Preços Square Appointments — Irlanda', url: 'https://squareup.com/ie/en/appointments/pricing' },
-      { label: 'Funcionalidades Square Appointments', url: 'https://squareup.com/gb/en/appointments/features' },
-      { label: 'Sincronização de calendário com Google Calendar (Plus e Premium)', url: 'https://squareup.com/help/us/en/article/5387-sync-your-personal-calendar-with-square-appointments' },
-    ],
-    relatedSlugs: ['agendapro', 'calendly', 'whatsapp', 'booksy'],
-  },
-  {
-    slug: 'calendly',
-    name: 'Calendly',
-    category: 'agenda',
-    tagline: 'Agendamento simples de disponibilidade — não é software de barbearia.',
-    heroHeadline: 'Silentra vs. Calendly: marcar uma hora não é gerir uma barbearia.',
-    heroSubtitle: 'O Calendly resolve muito bem a marcação de reuniões e disponibilidade. A Silentra foi desenhada para serviços, profissionais, clientes e operação diária de uma barbearia.',
-    tldrVerdict: {
-      chooseSilentra: [
-        'Precisas de catálogo de serviços, tempos de corte, equipa e gestão de clientes num fluxo de marcação.',
-        'Queres uma página pública pensada para clientes de uma barbearia, não um convite para uma reunião.',
-        'Precisas de evoluir para CRM, fidelização, relatórios e ferramentas operacionais por plano.',
-      ],
-      chooseCompetitor: [
-        'Só precisas que alguém escolha um horário contigo e o Calendly já encaixa no teu processo.',
-        'Tens um negócio individual de consultoria ou serviços simples, sem necessidade de POS, inventário ou gestão de profissionais.',
-        'Já usas Calendly e calendário digital e queres manter o teu fluxo atual sem mudar de plataforma.',
-      ],
-    },
-    painPoints: [
-      { title: 'Serviços', competitor: 'O Calendly organiza tipos de evento e disponibilidade, não um catálogo operacional de cortes, barba, extras e duração combinada.', silentra: 'Os serviços da barbearia são configurados com duração e preço para alimentar o fluxo de marcação.' },
-      { title: 'Equipa', competitor: 'As funções de equipa e round-robin existem em planos específicos, mas não substituem a gestão de uma equipa de barbearia.', silentra: 'A gestão de profissionais e permissões está integrada nos planos de barbearia.' },
-      { title: 'Operação diária', competitor: 'Não é um POS, CRM de salão ou ferramenta de stock para barbearias.', silentra: 'A plataforma cresce de agenda e clientes até POS, stock e gestão empresarial no Enterprise.' },
-    ],
-    comparisonRows: [
-      { feature: 'Agendamento online', silentra: true, competitor: true },
-      { feature: 'Catálogo de serviços de barbearia', silentra: true, competitor: 'Tipos de evento; sem catálogo de serviços de salão' },
-      { feature: 'Duração e preço por serviço', silentra: true, competitor: 'Duração por tipo de evento; preço não é um catálogo de serviços de barbearia' },
-      { feature: 'Gestão de profissionais de barbearia', silentra: true, competitor: 'Agendamento de equipa em planos Teams' },
-      { feature: 'CRM e histórico de clientes', silentra: 'Gestão de clientes; CRM avançado no Pro e Enterprise', competitor: 'Não é CRM de salão' },
-      { feature: 'POS, stock e comissões', silentra: 'Enterprise', competitor: false },
-      { feature: 'Lembretes automáticos', silentra: 'Email no Pro e Enterprise; SMS desativado', competitor: 'Automações e lembretes nos planos pagos' },
-      { feature: 'Preço gratuito', silentra: 'Free para começar', competitor: 'Free com um tipo de evento e uma ligação de calendário' },
-      { feature: 'Plano pago de referência', silentra: 'Pro 9,90 €/mês até 5 profissionais', competitor: 'Standard desde 10 USD por utilizador/mês, segundo a página consultada' },
-    ],
-    migrationSteps: [
-      { step: '01', title: 'Lista os teus serviços reais', description: 'Identifica os tipos de evento que usas no Calendly e transforma-os num catálogo de serviços com preço e duração próprios.' },
-      { step: '02', title: 'Adiciona a equipa e os horários', description: 'Configura cada profissional e os horários de trabalho na Silentra. Confirma que as durações evitam sobreposições e deixam espaço para pausas.' },
-      { step: '03', title: 'Substitui os links', description: 'Atualiza o website, Instagram e mensagens automáticas com a página de reservas. Mantém os links antigos ativos enquanto existirem marcações futuras.' },
-    ],
-    faqs: [
-      { question: 'O Calendly pode ser usado para marcar cortes?', answer: 'Pode ser adaptado para recolher marcações simples, mas é uma ferramenta genérica de agendamento. Não oferece por si só o modelo operacional específico de uma barbearia, como catálogo de serviços, POS e gestão de stock.' },
-      { question: 'O Calendly tem plano gratuito?', answer: 'Sim. A página de preços consultada apresenta um plano Free com um tipo de evento, uma ligação de calendário e agendamento individual.' },
-      { question: 'Porque escolher uma plataforma de barbearia em vez do Calendly?', answer: 'Porque uma barbearia precisa de mais do que escolher um horário: serviços, profissionais, duração, clientes, recorrência e operação. Se só precisas de um calendário de reuniões, o Calendly pode ser suficiente.' },
-    ],
-    seo: {
-      title: 'Silentra vs Calendly: software de marcações para barbearias',
-      description: 'Calendly ou Silentra para uma barbearia? Compara catálogo de serviços, equipa, CRM, lembretes, POS e planos.',
-    },
-    website: 'https://calendly.com/',
-    pricingSummary: 'Free; Standard desde 10 USD por utilizador/mês na página internacional consultada.',
-    marketNote: 'Os preços de referência estão em USD. O Calendly é uma ferramenta genérica de agendamento, não um software especializado em barbearias.',
-    lastVerified: '2026-12-30',
-    sources: [
-      { label: 'Preços oficiais Calendly', url: 'https://calendly.com/pricing/' },
-      { label: 'Funcionalidades de agendamento Calendly', url: 'https://calendly.com/features' },
-    ],
-    relatedSlugs: ['whatsapp', 'agendapro', 'square-appointments', 'booksy'],
-  },
-  {
-    slug: 'whatsapp',
-    name: 'WhatsApp + Google Calendar',
-    category: 'manual',
-    tagline: 'A forma familiar de começar — até as mensagens se acumularem.',
-    heroHeadline: 'Silentra vs. WhatsApp + Google Calendar: o teu tempo não devia ser a agenda.',
-    heroSubtitle: 'WhatsApp e Google Calendar são ferramentas úteis e familiares. Juntas, podem organizar marcações simples, mas continuam a depender de alguém para transformar conversas em horários e manter tudo atualizado.',
-    tldrVerdict: {
-      chooseSilentra: [
-        'Recebes pedidos enquanto estás a cortar e não queres interromper o serviço para confirmar horários.',
-        'Queres que o cliente escolha serviço, profissional e horário disponível numa página pública.',
-        'Precisas de um histórico organizado de clientes, marcações e operação da barbearia.',
-      ],
-      chooseCompetitor: [
-        'Tens poucas marcações e gostas de confirmar cada pedido numa conversa pessoal.',
-        'Não precisas de uma página de marcações pública nem de gerir vários profissionais ou serviços.',
-        'Queres manter custos de software no mínimo e aceitas o trabalho manual de registo e confirmação.',
-      ],
-    },
-    painPoints: [
-      { title: 'Mensagens durante o corte', competitor: 'Tens de ler, perguntar o serviço, confirmar disponibilidade e responder — às vezes com a máquina na mão.', silentra: 'O cliente consulta os horários e envia a marcação sem esperar por uma resposta tua.' },
-      { title: 'Marcações duplicadas', competitor: 'Alguém tem de passar cada conversa para o calendário e confirmar que o horário continua livre.', silentra: 'A disponibilidade é apresentada no fluxo de reservas e as marcações ficam centralizadas.' },
-      { title: 'Histórico de clientes', competitor: 'As conversas e os eventos ficam separados. Encontrar a última visita ou perceber a frequência pode exigir pesquisa manual.', silentra: 'A gestão de clientes e o histórico de marcações ficam no mesmo espaço de trabalho.' },
-      { title: 'Crescer a equipa', competitor: 'Partilhar calendários, responsabilidades e disponibilidade pode tornar-se confuso à medida que entram profissionais.', silentra: 'A equipa e as permissões são geridas na plataforma, com limites consoante o plano.' },
-    ],
-    comparisonRows: [
-      { feature: 'Cliente escolhe horário online', silentra: true, competitor: 'Google Calendar oferece páginas de marcação em contas elegíveis; o WhatsApp isolado não gere disponibilidade' },
-      { feature: 'Catálogo de serviços e preços', silentra: true, competitor: 'Catálogo WhatsApp para apresentar serviços; sem fluxo de marcação nativo com durações e disponibilidade' },
-      { feature: 'Bloqueio automático de horários ocupados', silentra: true, competitor: 'Google Calendar bloqueia eventos; a conversa WhatsApp tem de ser registada manualmente' },
-      { feature: 'Gestão centralizada de clientes e marcações', silentra: true, competitor: 'Chats, etiquetas e calendário separados' },
-      { feature: 'Confirmações e lembretes automáticos', silentra: 'Email no Pro e Enterprise; SMS desativado', competitor: 'Mensagens de saudação/ausência no WhatsApp; lembretes de marcação dependem de processo manual ou configuração adicional' },
-      { feature: 'Gestão de vários profissionais', silentra: true, competitor: 'Vários calendários podem ser partilhados; coordenação manual' },
-      { feature: 'Página pública de reservas da barbearia', silentra: true, competitor: 'Google Calendar pode criar página de marcação em contas elegíveis' },
-      { feature: 'Custo por marcação', silentra: '0% de comissão por marcação', competitor: 'Sem comissão por marcação; custos de ferramentas e tempo manual' },
-    ],
-    migrationSteps: [
-      { step: '01', title: 'Define o que passa a ser reserva', description: 'Lista serviços, duração, preço, profissionais e pausas. Não precisas de migrar todas as conversas antigas para começar a receber marcações organizadas.' },
-      { step: '02', title: 'Configura a página pública', description: 'Cria a barbearia na Silentra, adiciona serviços e horários e faz uma marcação de teste. Continua a usar o WhatsApp para falar com clientes — agora com um link para marcar.' },
-      { step: '03', title: 'Substitui a pergunta pelo link', description: 'Guarda uma resposta rápida no WhatsApp Business a convidar o cliente a marcar online. Mantém o Google Calendar para compromissos pessoais, se fizer sentido, sem duplicar reservas.' },
-    ],
-    faqs: [
-      { question: 'Tenho de deixar de usar WhatsApp?', answer: 'Não. Podes continuar a usar o WhatsApp para dúvidas, confirmações humanas e contacto com clientes. A diferença é que deixas de depender da conversa para descobrir e registar cada horário: envias o link de marcação.' },
-      { question: 'O WhatsApp Business tem marcações automáticas?', answer: 'A app WhatsApp Business inclui perfil, mensagens de saudação e ausência, respostas rápidas, etiquetas e catálogo. Não substitui, por si só, uma agenda de barbearia com disponibilidade por profissional e serviço.' },
-      { question: 'O Google Calendar cria uma página de reservas?', answer: 'Sim, o Google Calendar disponibiliza agendas de marcação para contas elegíveis. Algumas funcionalidades dependem de uma subscrição Google Workspace ou Google One, e a criação é feita num navegador de computador.' },
-      { question: 'Posso manter o Google Calendar?', answer: 'Sim, podes continuar a usá-lo para compromissos pessoais. Evita, contudo, manter duas agendas de reservas independentes sem sincronização confirmada, porque isso pode criar horários duplicados.' },
-    ],
-    seo: {
-      title: 'Silentra vs WhatsApp + Google Calendar: agenda para barbearias',
-      description: 'Ainda marcas cortes pelo WhatsApp? Compara o processo manual com uma página de reservas, agenda de equipa e gestão de clientes na Silentra.',
-    },
-    website: 'https://www.whatsapp.com/business/',
-    pricingSummary: 'WhatsApp Business App e Google Calendar têm opções gratuitas; algumas funções de agenda dependem de planos Google elegíveis.',
-    marketNote: 'Esta comparação descreve um fluxo manual comum, não um produto único. Funcionalidades e elegibilidade dependem da conta WhatsApp e Google utilizada.',
-    lastVerified: '2026-12-30',
-    sources: [
-      { label: 'Funcionalidades oficiais WhatsApp Business', url: 'https://whatsappbusiness.com/products/business-app-features/' },
-      { label: 'Ferramentas WhatsApp Business para pequenas empresas', url: 'https://whatsappbusiness.com/resources/resource-library/small-business-use-whatsapp-business-app/' },
-      { label: 'Criar uma agenda de marcações no Google Calendar', url: 'https://support.google.com/calendar/answer/10729749' },
-    ],
-    relatedSlugs: ['calendly', 'booksy', 'fresha', 'agendapro'],
-  },
-
-  {
-    slug: 'buk',
-    name: 'BUK',
-    category: 'agenda',
-    tagline: 'Agenda online portuguesa com planos e extras definidos por equipa e mensagens.',
-    heroHeadline: 'Silentra vs. BUK: uma agenda portuguesa também pode ser simples.',
-    heroSubtitle: 'O BUK oferece uma entrada gratuita e planos pagos com opções de SMS, fidelização, faturação e API. A diferença está no conjunto de funcionalidades de que a tua barbearia precisa — e no custo à medida que a equipa cresce.',
-    tldrVerdict: {
-      chooseSilentra: [
-        'Queres uma experiência desenhada em torno das rotinas de barbearia e uma página de reservas com a tua marca.',
-        'Preferes começar no Free e ter um Pro com preço simples até cinco profissionais.',
-        'Queres avaliar CRM avançado, campanhas, fidelização e operação Enterprise numa plataforma única.',
-      ],
-      chooseCompetitor: [
-        'Queres uma solução portuguesa com vários escalões de preço e um plano gratuito com agenda e página de marcações.',
-        'Precisarás de Google Reserve, Google Reviews, faturação certificada ou API e esses recursos justificam o plano Pro+.',
-        'Queres escolher separadamente entre versões com e sem SMS.',
-      ],
-    },
-    painPoints: [
-      { title: 'Planos e SMS', competitor: 'O preço varia entre Free, Pro e Pro+ e também entre versões com ou sem SMS. O custo por colaborador aumenta a mensalidade.', silentra: 'O Free é simples para começar; o Pro cobre até cinco profissionais por 9,90 €/mês. SMS permanece desativado na Silentra.' },
-      { title: 'Lista de espera', competitor: 'A resposta oficial de apoio consultada indica que o BUK não tem uma lista de espera automática.', silentra: 'A lista de espera e recuperação automática de vagas está disponível no Enterprise.' },
-      { title: 'Ferramentas avançadas', competitor: 'O Pro+ acrescenta recursos como Google Reserve, Google Reviews, fidelização, faturação certificada, integração no website e API.', silentra: 'CRM avançado, campanhas de email e fidelização estão no Pro; POS, stock e recursos empresariais estão no Enterprise.' },
-    ],
-    comparisonRows: [
-      { feature: 'Marcações online e agenda', silentra: true, competitor: true },
-      { feature: 'Página pública de reservas', silentra: true, competitor: true },
-      { feature: 'Aplicações móveis para clientes e profissionais', silentra: 'PWA; sem app nativa dedicada confirmada', competitor: 'Apps nativas para clientes e profissionais' },
-      { feature: 'Gestão de clientes / CRM', silentra: 'Básico no Free; avançado no Pro e Enterprise', competitor: true },
-      { feature: 'Lembretes por email e SMS', silentra: 'Email no Pro e Enterprise; SMS desativado', competitor: 'Email no Free; SMS nos planos com SMS' },
-      { feature: 'Lista de espera automática', silentra: 'Enterprise', competitor: 'Não disponível, segundo a resposta oficial consultada' },
-      { feature: 'Fidelização', silentra: 'Pro e Enterprise', competitor: 'Pro+' },
-      { feature: 'API', silentra: 'Integrações Enterprise específicas; API pública genérica não confirmada', competitor: 'Pro+' },
-      { feature: 'Preço de entrada publicado em Portugal', silentra: 'Free; Pro 9,90 €/mês', competitor: 'Free; Pro desde 13,99 €/mês + IVA sem SMS' },
-    ],
-    migrationSteps: [
-      { step: '01', title: 'Pede a exportação dos registos', description: 'Solicita ao BUK a cópia dos clientes e dos dados que pretendes conservar. Confirma formato, campos e se as notas podem ser exportadas.' },
-      { step: '02', title: 'Reconstrói os serviços e horários', description: 'Adiciona os profissionais, serviços, preços, durações e disponibilidades na Silentra. Faz marcações de teste antes de trocares os links.' },
-      { step: '03', title: 'Muda o link de reservas', description: 'Atualiza Instagram, Google, website e mensagens rápidas no WhatsApp. Mantém o BUK ativo enquanto existirem reservas futuras a cumprir.' },
-    ],
-    faqs: [
-      { question: 'O BUK tem plano gratuito?', answer: 'Sim. A oferta consultada inclui um plano Grátis com um colaborador, agenda e página de marcações, além de uma quota de 100 emails por mês e sem SMS.' },
-      { question: 'Quanto custa o BUK Pro?', answer: 'Para um colaborador, o preço mensal publicado é 13,99 €/mês + IVA sem SMS e 19,99 €/mês com SMS. Existem preços diferentes para o Pro+ e para faturação anual.' },
-      { question: 'O BUK tem lista de espera automática?', answer: 'A resposta oficial do centro de ajuda consultado diz que o BUK não tem uma lista de espera. A Silentra disponibiliza lista de espera e recuperação automática no Enterprise.' },
-      { question: 'O BUK inclui API?', answer: 'A tabela pública consultada indica acesso à API no plano Pro+. Confirma sempre limites, documentação e eventuais condições comerciais diretamente com o BUK.' },
-    ],
-    seo: {
-      title: 'Silentra vs BUK: preços, agenda e funcionalidades para barbearias',
-      description: 'Compara Silentra e BUK em Portugal: planos Free e Pro, SMS, lista de espera, fidelização, API e gestão de clientes.',
-    },
-    website: 'https://buk.pt/',
-    pricingSummary: 'Free; Pro desde 13,99 €/mês + IVA para um colaborador, sem SMS.',
-    marketNote: 'Preços oficiais em Portugal. Os valores variam consoante plano, SMS, periodicidade e número de colaboradores.',
-    lastVerified: '2026-12-30',
-    sources: [
-      { label: 'Preços e planos BUK Portugal', url: 'https://ajuda.buk.pt/article/1109-qual-e-o-preco-dos-diferentes-planos-do-buk-pt-e-o-que-cada-um-oferece' },
-      { label: 'Lista de espera — resposta oficial BUK', url: 'https://ajuda.buk.pt/article/1211-o-buk-tem-lista-de-espera' },
-      { label: 'Website oficial BUK', url: 'https://buk.pt/' },
-    ],
-    relatedSlugs: ['booksy', 'treatwell', 'fresha', 'whatsapp'],
+    relatedSlugs: ['fresha', 'buk', 'square-appointments'],
   },
   {
     slug: 'appbarber',
     name: 'AppBarber',
-    category: 'agenda',
-    tagline: 'Software operacional criado especificamente para barbearias, com foco no mercado brasileiro.',
-    heroHeadline: 'Silentra vs. AppBarber: software de barbearia, em mercados diferentes.',
-    heroSubtitle: 'O AppBarber foi criado para a operação de barbearias e apresenta agenda, clientes, stock e ferramentas de gestão. Os preços e a oferta pública consultados são brasileiros; não os vamos transformar numa proposta portuguesa por conversão cambial.',
-    tldrVerdict: {
-      chooseSilentra: [
-        'A tua barbearia opera em Portugal e precisas de uma oferta localizada, com preços e planos apresentados em euros.',
-        'Queres começar gratuitamente e evoluir para Pro ou Enterprise conforme o tamanho do negócio.',
-        'Preferes uma experiência web responsiva que os clientes conseguem abrir diretamente pelo link.',
-      ],
-      chooseCompetitor: [
-        'A tua operação está no Brasil e o AppBarber tem suporte e condições comerciais adequadas à tua região.',
-        'Queres um produto feito especificamente para barbearias e valorizas as funcionalidades operacionais anunciadas.',
-        'O teste de 30 dias e os escalões por número de profissionais encaixam no teu processo de avaliação.',
-      ],
+    article: 'o',
+    kind: 'agenda',
+    tagline: 'Software brasileiro feito para barbearias, com apps próprias.',
+    summary:
+      'O AppBarber também nasceu para barbearias e traz caixa, stock e lista de espera em todos os escalões. Os preços publicados são para o Brasil. A Silentra é feita para Portugal e tem plano gratuito.',
+    chooseSilentra: [
+      'Trabalhas em Portugal e queres preços em euros.',
+      'Queres começar com um plano gratuito.',
+      'Preferes que o cliente marque no browser, sem instalar nada.',
+    ],
+    chooseCompetitor: [
+      'A tua barbearia está no Brasil.',
+      'Queres caixa, stock, fidelização e lista de espera sem mudar de escalão.',
+      'Queres apps nas lojas para a equipa e para os clientes.',
+    ],
+    facts: {
+      entry: info(
+        'R$ 79,90/mês para 1 profissional. R$ 55,90/mês no plano anual.',
+      ),
+      team: info('R$ 109,90/mês de 2 a 5 profissionais e R$ 164,50 de 6 a 15.'),
+      freePlan: no('A tabela oficial não inclui um plano gratuito.'),
+      commission: unknown(),
+      commitment: unknown(
+        'Há pagamento mensal, semestral e anual. As condições de cancelamento não estão indicadas.',
+      ),
+      portugal: unknown(
+        'Preços em reais. Não encontrámos uma oferta para Portugal.',
+      ),
+      booking: yes('Pela app e pela web.'),
+      discovery: unknown(),
+      channels: unknown(),
+      waitlist: yes('O cliente é avisado quando alguém cancela.'),
+      prepayment: yes('Pagamento online na app do cliente.'),
+      apps: yes('Uma app para profissionais e outra para clientes.'),
+      email: unknown('Os canais dos lembretes não estão indicados.'),
+      messages: unknown('Os canais dos lembretes não estão indicados.'),
+      marketing: partial('Mensagens automáticas para o cliente voltar.'),
+      loyalty: yes('Programa de fidelidade.'),
+      crm: yes('Histórico do cliente e gestão de pacotes.'),
+      commissions: unknown(),
+      stock: yes('Incluído.'),
+      pos: yes('Caixa e gestão financeira.'),
+      locations: unknown(),
+      reports: partial(
+        'Área financeira. Outros relatórios não estão detalhados.',
+      ),
+      import: unknown(),
     },
-    painPoints: [
-      { title: 'Mercado e moeda', competitor: 'Os preços públicos consultados são em reais e a oferta não confirma condições específicas para Portugal.', silentra: 'A Silentra é orientada ao mercado português, com interface PT-PT e preços apresentados em euros.' },
-      { title: 'Escalões por equipa', competitor: 'O preço mensal aumenta conforme o número de profissionais e existem descontos para pagamento semestral ou anual.', silentra: 'O Pro cobre até cinco profissionais por 9,90 €/mês; operações maiores podem avaliar o Enterprise.' },
-      { title: 'Ferramentas de operação', competitor: 'O AppBarber anuncia agenda, clientes, stock, caixa, lista de espera e recursos de marketing.', silentra: 'A Silentra também cobre agenda e clientes; POS, stock, comissões e funções empresariais estão no Enterprise.' },
-    ],
-    comparisonRows: [
-      { feature: 'Agenda e marcações online', silentra: true, competitor: true },
-      { feature: 'Página pública de reservas', silentra: true, competitor: true },
-      { feature: 'Gestão de clientes', silentra: 'Básico no Free; avançado no Pro e Enterprise', competitor: true },
-      { feature: 'Lista de espera', silentra: 'Enterprise', competitor: true },
-      { feature: 'Lembretes automáticos', silentra: 'Email no Pro e Enterprise; SMS desativado', competitor: 'Funcionalidade anunciada; canais e limites dependem da configuração' },
-      { feature: 'Stock e caixa / POS', silentra: 'Enterprise', competitor: true },
-      { feature: 'Aplicação móvel dedicada', silentra: 'PWA; sem app nativa dedicada confirmada', competitor: 'Não confirmado nesta análise' },
-      { feature: 'Preço em Portugal', silentra: 'Planos em EUR publicados', competitor: 'Não confirmado' },
-      { feature: 'Preço de referência', silentra: 'Free; Pro 9,90 €/mês até 5 profissionais', competitor: 'Anual: R$ 55,90/mês equivalentes (R$ 670,80/ano) para um profissional; referência mensal R$ 79,90' },
-    ],
-    migrationSteps: [
-      { step: '01', title: 'Confirma o formato de saída', description: 'Pede ao AppBarber uma cópia dos clientes, serviços e registos que pretendes guardar. Como o produto e o fluxo de dados podem variar por mercado, confirma exportação e formato com o suporte.' },
-      { step: '02', title: 'Configura a tua barbearia na Silentra', description: 'Adiciona profissionais, serviços, preços, durações e horários. Revê os próximos agendamentos para evitar reservas perdidas ou duplicadas.' },
-      { step: '03', title: 'Comunica o novo endereço', description: 'Atualiza os links de marcação no website, Google, Instagram e WhatsApp. Mantém a plataforma antiga até concluir as reservas já confirmadas.' },
-    ],
+    price: (barbers) =>
+      barbers === 1
+        ? { amount: 'R$ 79,90', plan: '1 profissional' }
+        : barbers <= 5
+          ? { amount: 'R$ 109,90', plan: '2 a 5 profissionais' }
+          : { amount: 'R$ 164,50', plan: '6 a 15 profissionais' },
+    priceNote:
+      'Preço mensal para o Brasil, na tabela oficial de janeiro de 2026. Os planos semestral e anual têm desconto.',
     faqs: [
-      { question: 'O AppBarber está disponível em Portugal?', answer: 'A informação pública consultada e os preços encontrados são brasileiros. Não encontrámos confirmação suficiente de preço, suporte ou comercialização específica para Portugal.' },
-      { question: 'Quanto custa o AppBarber?', answer: 'A página brasileira apresenta uma oferta anual com 30% de desconto: R$ 55,90 por mês equivalente para um profissional, num total de R$ 670,80 por ano. O valor mensal de referência apresentado é R$ 79,90. Não é um preço português e a promoção pode mudar.' },
-      { question: 'O AppBarber tem lista de espera?', answer: 'Sim. O centro de ajuda oficial do AppBarber documenta uma funcionalidade de Lista de Espera.' },
-      { question: 'Consigo comparar os preços diretamente em euros?', answer: 'Não de forma rigorosa. Uma conversão de reais para euros não inclui impostos, condições locais, disponibilidade comercial nem eventuais diferenças de produto.' },
+      {
+        question: 'O AppBarber está disponível em Portugal?',
+        answer:
+          'Não conseguimos confirmar. Os preços oficiais estão em reais e não encontrámos condições para Portugal. Confirma diretamente com a empresa.',
+      },
+      {
+        question: 'As funções mudam conforme o plano?',
+        answer:
+          'No AppBarber, não: a tabela oficial diz que a única diferença é o número de profissionais. Na Silentra, sim: caixa, stock e lista de espera estão no Enterprise.',
+      },
+      {
+        question: 'Porque não convertem os preços para euros?',
+        answer:
+          'Porque a conversão não seria um preço real para Portugal. O câmbio muda e faltariam impostos e condições locais.',
+      },
     ],
     seo: {
-      title: 'Silentra vs AppBarber: software de barbearia e preços',
-      description: 'Compara Silentra e AppBarber em agenda, lista de espera, stock, caixa e preços. Nota: os valores AppBarber consultados são do Brasil.',
+      title: 'Silentra ou AppBarber? Comparação para barbearias',
+      description:
+        'Silentra e AppBarber lado a lado: preços por número de barbeiros, apps, caixa, stock, lista de espera e oferta para Portugal.',
     },
     website: 'https://appbarber.com.br/',
-    pricingSummary: 'Brasil: R$ 55,90/mês equivalentes no plano anual para 1 profissional (R$ 670,80/ano); referência mensal R$ 79,90. Portugal não confirmado.',
-    marketNote: 'A tabela de preços consultada é brasileira. Não convertemos valores para euros nem presumimos disponibilidade comercial em Portugal.',
-    lastVerified: '2026-12-30',
+    lastVerified: VERIFIED_ON,
     sources: [
-      { label: 'Website AppBarber — módulos para profissionais e clientes', url: 'https://www.appbarber.com.br/index.html' },
-      { label: 'Lista de espera — ajuda oficial AppBarber', url: 'https://appbarber-appbeleza.zendesk.com/hc/pt-br/articles/360001576351-Como-funciona-a-Lista-de-Espera' },
-      { label: 'AppBarber: Cliente — Google Play', url: 'https://play.google.com/store/apps/details?id=br.com.starapp.appbarbercli' },
-      { label: 'Planos e preços — centro de ajuda AppBarber', url: 'https://appbarber-appbeleza.zendesk.com/hc/pt-br/articles/360001701331-Planos-e-Pre%C3%A7os-do-Sistema' },
+      {
+        label: 'Planos e preços, centro de ajuda do AppBarber',
+        url: 'https://appbarber-appbeleza.zendesk.com/hc/pt-br/articles/360001701331-Planos-e-Pre%C3%A7os-do-Sistema',
+      },
+      {
+        label: 'Lista de espera, centro de ajuda do AppBarber',
+        url: 'https://appbarber-appbeleza.zendesk.com/hc/pt-br/articles/360001576351-Como-funciona-a-Lista-de-Espera',
+      },
+      {
+        label: 'App para profissionais, App Store',
+        url: 'https://apps.apple.com/app/id1602535418',
+      },
+      {
+        label: 'App para clientes, App Store',
+        url: 'https://apps.apple.com/app/id6450795073',
+      },
+      {
+        label: 'App para clientes, Google Play',
+        url: 'https://play.google.com/store/apps/details?id=br.com.starapp.appbarbercli',
+      },
     ],
-    relatedSlugs: ['booksy', 'fresha', 'agendapro', 'whatsapp'],
+    relatedSlugs: ['booksy', 'buk', 'agendapro'],
+  },
+  {
+    slug: 'booksy',
+    name: 'Booksy',
+    article: 'o',
+    kind: 'marketplace',
+    tagline: 'Agenda completa com marketplace e apps para barbeiro e cliente.',
+    summary:
+      'O Booksy inclui tudo num só preço e põe-te à frente de quem procura um barbeiro novo. A Silentra custa menos por mês até 5 barbeiros e assenta no teu próprio link.',
+    chooseSilentra: [
+      'A maioria dos teus clientes já te conhece e só precisa de um link para marcar.',
+      'Tens até 5 barbeiros e queres um preço que não sobe com cada pessoa.',
+      'Queres começar com um plano gratuito.',
+    ],
+    chooseCompetitor: [
+      'Queres aparecer num marketplace a quem ainda não te conhece.',
+      'Queres lembretes ilimitados, lista de espera e stock no mesmo preço.',
+      'Queres apps nas lojas para ti e para os teus clientes.',
+    ],
+    facts: {
+      entry: info('29,99 €/mês + IVA, com todas as funções incluídas.'),
+      team: info('Mais 8 €/mês + IVA por cada membro adicional.'),
+      freePlan: no('Teste de 7 dias, sem cartão.'),
+      commission: yes(
+        '0% nas marcações dos teus clientes e no marketplace padrão.',
+      ),
+      commitment: yes('Subscrição mensal, cancelas quando quiseres.'),
+      portugal: yes('Site e preços para Portugal, em euros.'),
+      booking: yes('Marcações ilimitadas.'),
+      discovery: yes('Presença no marketplace incluída na subscrição.'),
+      channels: yes('Widget para o site, Google, Instagram e Facebook.'),
+      waitlist: yes('Automática, com aviso quando abre uma vaga.'),
+      prepayment: unknown(),
+      apps: yes('Booksy Biz para profissionais e app gratuita para clientes.'),
+      email: yes('Confirmações e lembretes incluídos.'),
+      messages: yes('Lembretes automáticos ilimitados.'),
+      marketing: yes('Campanhas de email e 500 SMS de marketing por mês.'),
+      loyalty: yes('Cartões de fidelização digitais.'),
+      crm: yes('Gestão de clientes incluída.'),
+      commissions: yes(
+        'Relatórios de desempenho com comissões por profissional.',
+      ),
+      stock: yes('Produtos de venda e de uso interno, com alertas.'),
+      pos: unknown(
+        'A página portuguesa não detalha caixa nem terminal de pagamento.',
+      ),
+      locations: unknown(),
+      reports: yes('Relatórios e estatísticas detalhados.'),
+      import: yes('Clientes por Excel ou CSV e agenda do Google ou da Apple.'),
+    },
+    price: (barbers) => ({
+      amount: euros(29.99 + (barbers - 1) * 8),
+      tax: '+ IVA',
+      plan: 'Plano único',
+    }),
+    priceNote: 'Inclui todas as funções publicadas na página portuguesa.',
+    faqs: [
+      {
+        question: 'O Booksy cobra comissão por marcação?',
+        answer:
+          'Não nas marcações dos teus clientes, nem nas que chegam pelo anúncio padrão no marketplace. Existe ainda o Boost, um serviço opcional: em Espanha e no Reino Unido cobra 30% da primeira visita de cada cliente novo. A página de preços portuguesa não o menciona, por isso confirma com o Booksy.',
+      },
+      {
+        question: 'Perco clientes se sair do marketplace?',
+        answer:
+          'Podes perder uma fonte de clientes novos. Vê quantos te chegam pelo Booksy antes de decidires. Se forem muitos, esse valor pode compensar a diferença de preço.',
+      },
+      {
+        question: 'Consigo passar os meus dados do Booksy para a Silentra?',
+        answer:
+          'A Silentra não tem importação automática. Pede a exportação ao Booksy e configura os serviços, a equipa e os horários antes de mudares.',
+      },
+    ],
+    seo: {
+      title: 'Silentra ou Booksy? Preços e funções para barbearias',
+      description:
+        'Silentra e Booksy lado a lado em Portugal: preço por número de barbeiros, marketplace, lembretes por SMS, lista de espera e apps.',
+    },
+    website: 'https://biz.booksy.com/pt-pt',
+    lastVerified: VERIFIED_ON,
+    sources: [
+      {
+        label: 'Preçário do Booksy em Portugal',
+        url: 'https://biz.booksy.com/pt-pt/precario',
+      },
+      {
+        label: 'Funcionalidades do Booksy',
+        url: 'https://biz.booksy.com/pt-pt/funcionalidades',
+      },
+      {
+        label: 'Marketplace do Booksy',
+        url: 'https://biz.booksy.com/pt-pt/funcionalidades/marketplace',
+      },
+      {
+        label: 'Boost em Espanha',
+        url: 'https://biz.booksy.com/es-es/funcionalidades/boost',
+      },
+      {
+        label: 'Boost no Reino Unido',
+        url: 'https://biz.booksy.com/en-gb/boost',
+      },
+    ],
+    relatedSlugs: ['fresha', 'treatwell', 'buk'],
+  },
+  {
+    slug: 'buk',
+    name: 'BUK',
+    article: 'o',
+    kind: 'agenda',
+    tagline: 'Agenda online portuguesa para negócios com marcação.',
+    summary:
+      'São as duas opções mais próximas: feitas em Portugal, com plano gratuito e a funcionar no browser. O BUK leva vantagem nos SMS, nos pagamentos online e na faturação. A Silentra é só para barbearias e o Pro cobre até 5 barbeiros pelo mesmo preço.',
+    chooseSilentra: [
+      'Queres uma plataforma pensada só para barbearias.',
+      'Tens entre 2 e 5 barbeiros e queres um preço único.',
+      'Queres fidelização e automações de email sem subir ao plano mais caro.',
+    ],
+    chooseCompetitor: [
+      'Queres lembretes por SMS.',
+      'Queres receber pagamentos online por MB WAY, Multibanco ou cartão.',
+      'Precisas de faturação certificada, Google Reserve ou API.',
+    ],
+    facts: {
+      entry: info(
+        'Grátis para 1 colaborador. Pro desde 13,99 €/mês + IVA, sem SMS.',
+      ),
+      team: info(
+        'Por colaborador extra, 3,50 €/mês + IVA sem SMS ou 5 € com SMS.',
+      ),
+      freePlan: yes('1 colaborador, com 100 lembretes por email por mês.'),
+      commission: info(
+        'Não encontrámos comissão sobre marcações. Os pagamentos online têm 1,9% + 0,50 € por pagamento.',
+      ),
+      commitment: yes('Mudas de plano ou cancelas quando quiseres.'),
+      portugal: yes('Empresa portuguesa, com preços em euros.'),
+      booking: yes('Página de marcações em todos os planos.'),
+      discovery: unknown(
+        'Não encontrámos um marketplace nas páginas consultadas.',
+      ),
+      channels: plan('Google Reserve e integração no site no Pro+.'),
+      waitlist: partial(
+        'Não é automática. Podes criar uma lista manual e avisar por SMS.',
+      ),
+      prepayment: yes('MB WAY, Multibanco, cartão, Google Pay e Apple Pay.'),
+      apps: no('Funciona no browser e pode ser adicionada ao ecrã principal.'),
+      email: yes('100 por mês no Grátis, ilimitados no Pro.'),
+      messages: plan('SMS ilimitados nas versões com SMS do Pro e do Pro+.'),
+      marketing: yes('Em todos os planos, com campanhas pagas à parte.'),
+      loyalty: plan('No Pro+.'),
+      crm: yes('Fichas de cliente.'),
+      commissions: plan('Gestão de vendas e comissões a partir do Pro.'),
+      stock: unknown(),
+      pos: partial('Gestão de vendas no Pro. Faturação certificada no Pro+.'),
+      locations: yes('Sem custo por localização.'),
+      reports: plan('A partir do Pro.'),
+      import: unknown(),
+    },
+    price: (barbers) =>
+      barbers === 1
+        ? { amount: '0 €', plan: 'Grátis' }
+        : {
+            amount: euros(13.99 + (barbers - 1) * 3.5),
+            tax: '+ IVA',
+            plan: 'Pro sem SMS',
+          },
+    priceNote:
+      'Com SMS, o Pro custa 19,99 €/mês + IVA e mais 5 € por colaborador extra. O pagamento anual tem desconto.',
+    faqs: [
+      {
+        question: 'O BUK e a Silentra têm ambos plano gratuito?',
+        answer:
+          'Sim, os dois para uma pessoa. O do BUK inclui 100 lembretes por email por mês. O da Silentra não inclui lembretes automáticos, que começam no Pro.',
+      },
+      {
+        question: 'Qual fica mais barato para 3 barbeiros?',
+        answer:
+          'Com os preços mensais publicados, o Pro do BUK fica em 20,99 € + IVA sem SMS, ou 29,99 € + IVA com SMS. O Pro da Silentra custa 9,90 €, com lembretes apenas por email.',
+      },
+      {
+        question: 'O BUK tem lista de espera?',
+        answer:
+          'A ajuda oficial diz que não há lista de espera automática e sugere uma lista manual com campanhas de SMS. Na Silentra, a lista de espera automática existe no Enterprise.',
+      },
+    ],
+    seo: {
+      title: 'Silentra ou BUK? Preços e funções para barbearias',
+      description:
+        'Silentra e BUK lado a lado: planos gratuitos, preço por colaborador, SMS, pagamentos online, faturação e fidelização para barbearias em Portugal.',
+    },
+    website: 'https://buk.pt/',
+    lastVerified: VERIFIED_ON,
+    sources: [
+      {
+        label: 'Preços e planos do BUK',
+        url: 'https://ajuda.buk.pt/article/1109-qual-e-o-preco-dos-diferentes-planos-do-buk-pt-e-o-que-cada-um-oferece',
+      },
+      {
+        label: 'Lista de espera no BUK',
+        url: 'https://ajuda.buk.pt/article/1211-o-buk-tem-lista-de-espera',
+      },
+      {
+        label: 'Pagamentos online no BUK',
+        url: 'https://ajuda.buk.pt/article/1148-como-funcionam-os-pagamentos-online',
+      },
+      { label: 'Perguntas frequentes do BUK', url: 'https://buk.pt/faqs' },
+      { label: 'Site oficial do BUK', url: 'https://buk.pt/' },
+    ],
+    relatedSlugs: ['booksy', 'treatwell', 'whatsapp'],
+  },
+  {
+    slug: 'calendly',
+    name: 'Calendly',
+    article: 'o',
+    kind: 'agenda',
+    tagline: 'Agendamento simples para reuniões e serviços individuais.',
+    summary:
+      'O Calendly é excelente a marcar reuniões e liga-se bem ao teu calendário. A Silentra parte do dia de uma barbearia: serviços com preço e duração, equipa e clientes que voltam.',
+    chooseSilentra: [
+      'Queres uma página com serviços, preços e barbeiros.',
+      'Queres histórico de clientes e fidelização.',
+      'Tens equipa e não queres pagar por utilizador.',
+    ],
+    chooseCompetitor: [
+      'Trabalhas sozinho e só precisas que escolham uma hora.',
+      'Já usas o Google ou o Outlook e queres tudo sincronizado.',
+      'Queres cobrar ao marcar, por Stripe ou PayPal.',
+    ],
+    facts: {
+      entry: info('Free a 0 USD. Standard a 10 USD por utilizador/mês.'),
+      team: info(
+        'Pago por utilizador. O plano Teams custa 16 USD por utilizador/mês.',
+      ),
+      freePlan: yes('1 tipo de evento e 1 calendário ligado.'),
+      commission: unknown(),
+      commitment: unknown(),
+      portugal: partial('Usa-se pela web em qualquer país. Preços em dólares.'),
+      booking: yes('Página de marcação personalizável.'),
+      discovery: unknown(
+        'Não encontrámos um marketplace nas páginas consultadas.',
+      ),
+      channels: yes('Partilhas o link onde quiseres. Mais de 100 integrações.'),
+      waitlist: unknown(),
+      prepayment: plan('Stripe e PayPal a partir do Standard.'),
+      apps: yes('App para iOS e Android.'),
+      email: plan('Lembretes automáticos a partir do Standard.'),
+      messages: unknown(),
+      marketing: plan('Seguimentos automáticos a partir do Standard.'),
+      loyalty: unknown(),
+      crm: unknown(
+        'Liga-se a CRM como o Salesforce. Não vimos fichas de cliente próprias.',
+      ),
+      commissions: unknown(),
+      stock: unknown(),
+      pos: unknown(),
+      locations: unknown(),
+      reports: plan('Análise de marcações da equipa no Teams.'),
+      import: unknown(),
+    },
+    price: (barbers) =>
+      barbers === 1
+        ? { amount: '0 USD', plan: 'Free, 1 tipo de evento' }
+        : { amount: dollars(barbers * 10), plan: 'Standard, por utilizador' },
+    priceNote:
+      'Preço de referência em dólares. O valor varia entre pagamento mensal e anual.',
+    faqs: [
+      {
+        question: 'Dá para marcar cortes com o Calendly?',
+        answer:
+          'Sim, se tiveres poucos serviços e trabalhares sozinho. No plano gratuito tens um tipo de evento, o que na prática equivale a um serviço.',
+      },
+      {
+        question: 'O Calendly tem lembretes?',
+        answer:
+          'Sim, a partir do Standard. Na Silentra, os lembretes por email começam no Pro.',
+      },
+      {
+        question: 'Porque há tantos pontos por confirmar?',
+        answer:
+          'O Calendly não é feito para barbearias, por isso as suas páginas não falam de stock, caixa ou comissões. Preferimos dizer que não encontrámos a dizer que não existe.',
+      },
+    ],
+    seo: {
+      title: 'Silentra ou Calendly? Comparação para barbearias',
+      description:
+        'Silentra e Calendly lado a lado: serviços, equipa, lembretes, pagamentos e preço por utilizador. Vê qual encaixa na tua barbearia.',
+    },
+    website: 'https://calendly.com/',
+    lastVerified: VERIFIED_ON,
+    sources: [
+      { label: 'Preços do Calendly', url: 'https://calendly.com/pricing/' },
+      {
+        label: 'Funcionalidades do Calendly',
+        url: 'https://calendly.com/features',
+      },
+    ],
+    relatedSlugs: ['whatsapp', 'square-appointments', 'buk'],
+  },
+  {
+    slug: 'fresha',
+    name: 'Fresha',
+    article: 'a',
+    kind: 'marketplace',
+    tagline: 'Gestão completa para beleza, com marketplace internacional.',
+    summary:
+      'A Fresha tem um leque muito largo de ferramentas e um marketplace internacional, com preço por membro e complementos pagos. A Silentra é mais simples, em euros e com preço único até 5 barbeiros.',
+    chooseSilentra: [
+      'Queres preços em euros e saber à partida quanto pagas.',
+      'Queres fidelização incluída no plano, sem complemento.',
+      'Tens até 5 barbeiros e não precisas de marketplace.',
+    ],
+    chooseCompetitor: [
+      'Queres marketplace, caixa, stock e lista de espera na mesma plataforma.',
+      'Queres lembretes por SMS ou WhatsApp.',
+      'Queres apps nas lojas para a equipa e para os clientes.',
+    ],
+    facts: {
+      entry: info('Independente a 19,95 USD/mês, para 1 pessoa.'),
+      team: info('Equipa a 14,95 USD/mês por cada membro.'),
+      freePlan: no('Teste de 7 dias, sem cartão.'),
+      commission: yes(
+        'A taxa de novo cliente do marketplace não se aplica em Portugal.',
+      ),
+      commitment: yes('Mensal, sem compromisso mínimo.'),
+      portugal: partial('Site em português, mas preços em dólares.'),
+      booking: yes('Link direto sem custo.'),
+      discovery: yes('Marketplace internacional.'),
+      channels: yes('Instagram e Facebook. Site próprio por 15,95 USD/mês.'),
+      waitlist: yes('Preenche espaços livres na agenda.'),
+      prepayment: unknown(
+        'Tem pagamentos online. Não confirmámos a disponibilidade em Portugal.',
+      ),
+      apps: yes('Para profissionais e para clientes.'),
+      email: yes('Automáticos e ilimitados.'),
+      messages: yes(
+        '100 mensagens por membro por mês. Depois, pagas por mensagem.',
+      ),
+      marketing: yes('50 emails por membro por mês. Depois, pagas por envio.'),
+      loyalty: extra('14,95 USD/mês, ou 59,95 USD por local no plano Equipa.'),
+      crm: yes('Gestão de clientes.'),
+      commissions: plan('No plano Equipa.'),
+      stock: yes('Com alertas de stock baixo.'),
+      pos: yes('Ponto de venda próprio.'),
+      locations: yes('Agenda, relatórios e stock de vários locais.'),
+      reports: yes(
+        'Relatórios incluídos. Insights avançados são um complemento.',
+      ),
+      import: unknown(),
+    },
+    price: (barbers) =>
+      barbers === 1
+        ? { amount: '19,95 USD', plan: 'Independente' }
+        : { amount: dollars(barbers * 14.95), plan: 'Equipa, por membro' },
+    priceNote:
+      'Preço mensal em dólares, sem impostos locais e sem complementos.',
+    faqs: [
+      {
+        question: 'A Fresha cobra comissão por clientes novos em Portugal?',
+        answer:
+          'Neste momento, não. A ajuda oficial lista os países onde a taxa se aplica e diz que não é cobrada em mais nenhum. Portugal não está na lista. Nesses mercados, a taxa é de 20% na primeira marcação.',
+      },
+      {
+        question: 'Porque aparecem os preços em dólares?',
+        answer:
+          'Porque é assim que a página em português os mostra. Não convertemos, para não apresentar um valor que podes não encontrar na fatura.',
+      },
+      {
+        question: 'O que é pago à parte na Fresha?',
+        answer:
+          'Entre outros, fidelização, pedidos de avaliação no Google, insights avançados e site próprio. As mensagens acima da quota mensal também são pagas.',
+      },
+    ],
+    seo: {
+      title: 'Silentra ou Fresha? Preços e funções para barbearias',
+      description:
+        'Silentra e Fresha lado a lado: preço por membro, taxa de marketplace em Portugal, complementos, lembretes e apps para barbearias.',
+    },
+    website: 'https://www.fresha.com/pt-PT',
+    lastVerified: VERIFIED_ON,
+    sources: [
+      {
+        label: 'Preços da Fresha',
+        url: 'https://www.fresha.com/pt-PT/pricing',
+      },
+      {
+        label: 'Taxa de novo cliente e países abrangidos',
+        url: 'https://www.fresha.com/pt-PT/help-center/knowledge-base/billing-and-fees/101357-about-the-marketplace-new-client-fee',
+      },
+      {
+        label: 'Agenda e gestão na Fresha',
+        url: 'https://www.fresha.com/for-business/features/scheduling',
+      },
+      {
+        label: 'Fresha para barbearias',
+        url: 'https://www.fresha.com/for-business/barber/best-barbershop-software',
+      },
+      {
+        label: 'Apps da Fresha',
+        url: 'https://www.fresha.com/pt/download-app',
+      },
+    ],
+    relatedSlugs: ['booksy', 'treatwell', 'agendapro'],
+  },
+  {
+    slug: 'planity',
+    name: 'Planity',
+    article: 'a',
+    kind: 'marketplace',
+    tagline:
+      'Marketplace e gestão para salões e barbearias, nascida em França.',
+    summary:
+      'A Planity junta marketplace, caixa e acompanhamento na instalação, sobretudo em França, Bélgica e Alemanha. A Silentra é feita para Portugal e tem os preços do Free e do Pro publicados.',
+    chooseSilentra: [
+      'A tua barbearia está em Portugal.',
+      'Queres ver o preço antes de falar com alguém.',
+      'Queres começar sozinho, com um plano gratuito.',
+    ],
+    chooseCompetitor: [
+      'A tua barbearia está em França, na Bélgica ou na Alemanha.',
+      'Queres ser encontrado num marketplace com grande audiência local.',
+      'Queres formação e ajuda na configuração inicial.',
+    ],
+    facts: {
+      entry: info('Sob consulta. Os planos não têm preço publicado.'),
+      team: info('Não indicado.'),
+      freePlan: unknown(),
+      commission: yes('Sem comissão nem custos de instalação.'),
+      commitment: yes('Subscrição sem período mínimo.'),
+      portugal: unknown(
+        'As páginas falam de França, Bélgica e Alemanha. Não encontrámos oferta para Portugal.',
+      ),
+      booking: yes('Página personalizada na Planity.'),
+      discovery: yes('15 milhões de utilizadores, segundo a Planity.'),
+      channels: yes('Botão para as redes sociais. Site à medida como opção.'),
+      waitlist: yes('Avisa o cliente quando abre uma vaga.'),
+      prepayment: yes('Sinal ou pagamento total antecipado.'),
+      apps: yes('Para profissionais e para clientes.'),
+      email: unknown(),
+      messages: yes('300 SMS de lembrete por mês.'),
+      marketing: yes('Campanhas de SMS.'),
+      loyalty: yes('Programas à medida.'),
+      crm: yes('Base de clientes, que continua a ser tua.'),
+      commissions: unknown(),
+      stock: plan('Nos planos com caixa.'),
+      pos: plan('Nos planos com caixa, com terminal como opção.'),
+      locations: unknown(),
+      reports: yes('Painéis de acompanhamento.'),
+      import: partial(
+        'Recolhem serviços, preços e stock. A lista de clientes não está detalhada.',
+      ),
+    },
+    price: () => ({ amount: 'Sob consulta', plan: 'Sem preço publicado' }),
+    priceNote:
+      'A Planity apresenta o preço depois de falares com um consultor.',
+    faqs: [
+      {
+        question: 'A Planity está disponível em Portugal?',
+        answer:
+          'Não conseguimos confirmar. As páginas oficiais falam de França, Bélgica e Alemanha. Se te interessa, pergunta diretamente à Planity.',
+      },
+      {
+        question: 'Quanto custa a Planity?',
+        answer:
+          'O preço não está publicado. A empresa indica subscrição fixa, sem comissão por marcação e sem período mínimo.',
+      },
+      {
+        question: 'A Planity serve para barbearias?',
+        answer:
+          'Sim. Tem uma página dedicada a barbearias, com agenda, caixa, stock e lista de espera.',
+      },
+    ],
+    seo: {
+      title: 'Silentra ou Planity? Comparação para barbearias',
+      description:
+        'Silentra e Planity lado a lado: disponibilidade em Portugal, preços, marketplace, SMS, caixa e apoio na instalação.',
+    },
+    website: 'https://info.planity.com/',
+    lastVerified: VERIFIED_ON,
+    sources: [
+      {
+        label: 'Planity para barbearias',
+        url: 'https://info.planity.com/votre-metier/barbier',
+      },
+      { label: 'Planos da Planity', url: 'https://info.planity.com/tarifs' },
+      {
+        label: 'Site oficial da Planity Pro',
+        url: 'https://info.planity.com/',
+      },
+      {
+        label: 'App Planity Pro, App Store',
+        url: 'https://apps.apple.com/fr/app/id1192719904',
+      },
+      {
+        label: 'App Planity para clientes, App Store',
+        url: 'https://apps.apple.com/FR/app/id1434056190',
+      },
+    ],
+    relatedSlugs: ['treatwell', 'fresha', 'booksy'],
+  },
+  {
+    slug: 'square-appointments',
+    name: 'Square Appointments',
+    article: 'o',
+    kind: 'agenda',
+    tagline: 'Agenda ligada aos pagamentos e terminais da Square.',
+    summary:
+      'A força do Square é juntar agenda, caixa e terminal de pagamento. Portugal não está entre os países onde a Square processa pagamentos, e isso pesa mais do que qualquer outra função.',
+    chooseSilentra: [
+      'A tua barbearia está em Portugal.',
+      'Não queres depender de um fornecedor de pagamentos para ter agenda.',
+      'Queres uma plataforma pensada só para barbearias.',
+    ],
+    chooseCompetitor: [
+      'Trabalhas num país suportado, como Espanha, França ou Irlanda.',
+      'Queres terminal, caixa e agenda do mesmo fornecedor.',
+      'Queres um preço por local, e não por barbeiro.',
+    ],
+    facts: {
+      entry: info(
+        'Na Irlanda: Free a 0 €, Plus a 19 € e Premium a 49 €/mês + IVA.',
+      ),
+      team: info('Preço por localização. Vários barbeiros a partir do Plus.'),
+      freePlan: partial('Sim, nos países suportados.'),
+      commission: info(
+        'As taxas são sobre pagamentos. Na Irlanda, 1,75% + IVA em loja.',
+      ),
+      commitment: unknown(),
+      portugal: no(
+        'Portugal não está na lista de países com pagamentos Square.',
+      ),
+      booking: yes('Site de marcações em todos os planos.'),
+      discovery: unknown(
+        'Não encontrámos um marketplace nas páginas consultadas.',
+      ),
+      channels: yes('Botão para o site, Instagram e Google.'),
+      waitlist: yes('Anunciada no Reino Unido, sem indicação do plano.'),
+      prepayment: yes('Em todos os planos, nos países suportados.'),
+      apps: yes('iOS e Android em todos os planos.'),
+      email: yes('Em todos os planos.'),
+      messages: yes('SMS em todos os planos.'),
+      marketing: unknown(),
+      loyalty: unknown(),
+      crm: unknown(),
+      commissions: plan('No Premium.'),
+      stock: yes('Com alertas de stock baixo.'),
+      pos: yes('Com terminais próprios.'),
+      locations: plan('A partir do Plus.'),
+      reports: plan('Relatórios de equipa no Premium.'),
+      import: yes('Serviço de importação, mediante contacto comercial.'),
+    },
+    price: () => ({
+      amount: 'Sem preço para Portugal',
+      plan: 'País não suportado',
+    }),
+    priceNote:
+      'Os preços da Irlanda são por localização e não valem como oferta para Portugal.',
+    faqs: [
+      {
+        question: 'Posso usar o Square Appointments em Portugal?',
+        answer:
+          'Não com pagamentos Square. A documentação oficial diz que, fora dos países suportados, só é possível registar pagamentos externos e em dinheiro.',
+      },
+      {
+        question: 'Em que países funciona o Square?',
+        answer:
+          'Austrália, Canadá, Espanha, Estados Unidos, França, Irlanda, Japão e Reino Unido, segundo a documentação oficial.',
+      },
+      {
+        question: 'O plano gratuito serve para uma equipa?',
+        answer:
+          'Na Irlanda, as marcações para vários barbeiros começam no Plus. Na Silentra, o Free é para 1 barbeiro e o Pro vai até 5.',
+      },
+    ],
+    seo: {
+      title: 'Silentra ou Square Appointments? Comparação para Portugal',
+      description:
+        'Silentra e Square Appointments lado a lado: disponibilidade em Portugal, pagamentos, caixa, lembretes e preços para barbearias.',
+    },
+    website: 'https://squareup.com/ie/en/appointments',
+    lastVerified: VERIFIED_ON,
+    sources: [
+      {
+        label: 'Países suportados pela Square',
+        url: 'https://developer.squareup.com/docs/international-development',
+      },
+      {
+        label: 'Preços do Square Appointments na Irlanda',
+        url: 'https://squareup.com/ie/en/appointments/pricing',
+      },
+      {
+        label: 'Funcionalidades no Reino Unido',
+        url: 'https://squareup.com/gb/en/appointments/features',
+      },
+    ],
+    relatedSlugs: ['agendapro', 'calendly', 'fresha'],
+  },
+  {
+    slug: 'treatwell',
+    name: 'Treatwell',
+    article: 'a',
+    kind: 'marketplace',
+    tagline:
+      'Marketplace de beleza com agenda para equipas de qualquer tamanho.',
+    summary:
+      'A Treatwell traz clientes novos e cobra 25% + IVA apenas na primeira marcação de cada um. O plano tem equipa ilimitada. A Silentra não cobra comissão nem tem essa montra.',
+    chooseSilentra: [
+      'Os teus clientes já chegam pelo Instagram, pelo Google ou por recomendação.',
+      'Tens até 5 barbeiros e queres uma mensalidade mais baixa.',
+      'Queres começar com um plano gratuito.',
+    ],
+    chooseCompetitor: [
+      'Precisas de clientes novos e aceitas pagar por cada um que chega.',
+      'Tens uma equipa grande: o preço não muda com o número de pessoas.',
+      'Queres SMS, lista de espera e stock no mesmo plano.',
+    ],
+    facts: {
+      entry: info('29 €/mês + IVA, ou 159 € + IVA pelos primeiros 12 meses.'),
+      team: info('Equipa ilimitada pelo mesmo preço.'),
+      freePlan: no('Anuncia um teste gratuito, sem indicar a duração.'),
+      commission: partial(
+        '0% nos teus canais e em quem volta. 25% + IVA na primeira marcação de cada cliente novo do marketplace.',
+      ),
+      commitment: partial(
+        'A oferta de 12 meses é paga à cabeça. Depois, cancelas com 60 dias de aviso.',
+      ),
+      portugal: yes('Site e preços para Portugal, em euros.'),
+      booking: yes('A qualquer hora, incluindo pelo teu link.'),
+      discovery: yes(
+        '10.000 clientes a marcar todos os meses em Portugal, segundo a Treatwell.',
+      ),
+      channels: yes('Google, redes sociais e site de parceiro.'),
+      waitlist: yes('O cliente inscreve-se para o dia que quer.'),
+      prepayment: yes('Com taxa de processamento de 2% + IVA.'),
+      apps: yes('Treatwell Connect para profissionais e app para clientes.'),
+      email: yes('Ilimitados.'),
+      messages: yes('SMS de lembrete gratuitos.'),
+      marketing: yes('Promoções, pacotes e campanhas.'),
+      loyalty: unknown(
+        'Não vimos um programa de pontos. Há pacotes e promoções.',
+      ),
+      crm: yes('Fichas, notas e taxa de retenção.'),
+      commissions: unknown(),
+      stock: yes('Com venda de produtos.'),
+      pos: unknown('As páginas consultadas não detalham uma caixa.'),
+      locations: unknown(),
+      reports: yes('Vendas por membro da equipa.'),
+      import: yes('A equipa deles importa os teus dados, em qualquer formato.'),
+    },
+    price: () => ({
+      amount: '29 €',
+      tax: '+ IVA',
+      plan: 'Starter, equipa ilimitada',
+    }),
+    priceNote:
+      'Não inclui a comissão de 25% + IVA na primeira marcação de clientes novos do marketplace.',
+    faqs: [
+      {
+        question: 'Quando é que a Treatwell cobra comissão?',
+        answer:
+          'Só na primeira marcação de um cliente novo que chega pelo marketplace: 25% + IVA. Quando esse cliente volta, ou quando alguém marca pelos teus canais, são 0%.',
+      },
+      {
+        question: 'O que conta como cliente novo?',
+        answer:
+          'Alguém que não tenha feito uma marcação na tua barbearia pela Treatwell nos últimos 365 dias.',
+      },
+      {
+        question: 'Qual compensa para uma equipa grande?',
+        answer:
+          'A Treatwell mantém 29 € + IVA por mês com qualquer número de pessoas. O Pro da Silentra vai até 5 barbeiros. Acima disso, pede uma proposta Enterprise e compara os dois valores.',
+      },
+    ],
+    seo: {
+      title: 'Silentra ou Treatwell? Comissões e preços em Portugal',
+      description:
+        'Silentra e Treatwell lado a lado: mensalidade, comissão de 25% em clientes novos, equipa ilimitada, SMS e marketplace em Portugal.',
+    },
+    website: 'https://www.treatwell.pt/partners/',
+    lastVerified: VERIFIED_ON,
+    sources: [
+      {
+        label: 'Preços e comissões da Treatwell em Portugal',
+        url: 'https://www.treatwell.pt/partners/precos/',
+      },
+      {
+        label: 'Agenda da Treatwell',
+        url: 'https://www.treatwell.pt/partners/agenda-de-marcacoes/',
+      },
+      {
+        label: 'Gestão de clientes na Treatwell',
+        url: 'https://www.treatwell.pt/partners/gestao-de-clientes/',
+      },
+    ],
+    relatedSlugs: ['booksy', 'fresha', 'planity'],
+  },
+  {
+    slug: 'whatsapp',
+    name: 'WhatsApp + Google Calendar',
+    article: 'o',
+    kind: 'manual',
+    tagline: 'As apps que já tens no telemóvel, organizadas à mão.',
+    summary:
+      'É gratuito, pessoal e toda a gente sabe usar. Funciona bem com poucas marcações. A Silentra compensa quando responder a mensagens começa a interromper os cortes.',
+    chooseSilentra: [
+      'Respondes a pedidos de marcação a meio de um corte.',
+      'Queres que o cliente veja as horas livres sem perguntar.',
+      'Tens mais do que um barbeiro a gerir horários.',
+    ],
+    chooseCompetitor: [
+      'Tens poucas marcações e gostas de tratar de cada uma à conversa.',
+      'Trabalhas sozinho e já tens o hábito de apontar tudo no calendário.',
+      'Não queres aprender uma ferramenta nova agora.',
+    ],
+    facts: {
+      entry: info('Gratuito, com uma página de marcação no Google Calendar.'),
+      team: info(
+        'Convidar colegas para a página do Google exige Workspace Business Standard ou superior.',
+      ),
+      freePlan: yes(
+        'A app WhatsApp Business e o Google Calendar são gratuitos.',
+      ),
+      commission: info('Não há plataforma de marcações pelo meio.'),
+      commitment: info('Não há contrato nas versões gratuitas.'),
+      portugal: yes('Ambos funcionam em Portugal e em português.'),
+      booking: partial(
+        'O Google Calendar cria uma página de marcação. No WhatsApp, combinas à mão.',
+      ),
+      discovery: partial('Anúncios que abrem conversa. Não há diretório.'),
+      channels: yes('Partilhas o link do WhatsApp ou da página do Google.'),
+      waitlist: unknown(),
+      prepayment: plan(
+        'Por Stripe, com Google Workspace Individual ou superior.',
+      ),
+      apps: yes('Ambos têm app para iOS e Android.'),
+      email: partial(
+        'Até 5 lembretes na página do Google. Confirma se a tua conta os inclui.',
+      ),
+      messages: partial(
+        'Escreves tu. Saudação e ausência podem ser automáticas.',
+      ),
+      marketing: partial('Listas de difusão, para contas e países elegíveis.'),
+      loyalty: unknown(),
+      crm: partial('Etiquetas e conversas. O histórico de cortes é manual.'),
+      commissions: unknown(),
+      stock: unknown(),
+      pos: unknown(),
+      locations: unknown(),
+      reports: partial('Estatísticas de mensagens.'),
+      import: unknown(),
+    },
+    price: () => ({ amount: '0 €', plan: 'Versões gratuitas' }),
+    priceNote:
+      'Algumas funções do Google Calendar exigem Google One ou Google Workspace.',
+    faqs: [
+      {
+        question: 'Tenho de deixar o WhatsApp para usar a Silentra?',
+        answer:
+          'Não. Continuas a falar com os clientes no WhatsApp e envias o link de marcação quando te pedem hora.',
+      },
+      {
+        question: 'O Google Calendar chega para uma barbearia?',
+        answer:
+          'Pode chegar, se trabalhas sozinho. Uma conta pessoal permite criar uma página de marcação. Para criares várias precisas de Google One ou Google Workspace.',
+      },
+      {
+        question: 'O WhatsApp Business marca cortes sozinho?',
+        answer:
+          'As páginas oficiais que consultámos falam de catálogo, respostas rápidas, etiquetas e mensagens automáticas. Não descrevem uma agenda de marcações.',
+      },
+    ],
+    seo: {
+      title: 'Silentra ou WhatsApp? Marcações para barbearias',
+      description:
+        'Marcar pelo WhatsApp e Google Calendar ou ter uma página de marcações? Vê o que cada opção resolve, o que custa e quando compensa mudar.',
+    },
+    website: 'https://whatsappbusiness.com/products/business-app-features/',
+    lastVerified: VERIFIED_ON,
+    sources: [
+      {
+        label: 'Funcionalidades do WhatsApp Business',
+        url: 'https://whatsappbusiness.com/products/business-app-features/',
+      },
+      {
+        label: 'WhatsApp Business para pequenas empresas',
+        url: 'https://whatsappbusiness.com/resources/resource-library/small-business-use-whatsapp-business-app/',
+      },
+      {
+        label: 'Páginas de marcação no Google Calendar',
+        url: 'https://support.google.com/calendar/answer/10729749',
+      },
+      {
+        label: 'O que inclui cada conta Google',
+        url: 'https://support.google.com/calendar/answer/16287038',
+      },
+    ],
+    relatedSlugs: ['calendly', 'buk', 'booksy'],
   },
 ];
 
@@ -665,58 +1177,49 @@ export const alternativesBySlug = Object.fromEntries(
   alternatives.map((alternative) => [alternative.slug, alternative]),
 ) as Record<string, CompetitorComparison>;
 
+/** Critérios que se podem escolher no comparador da página geral. */
+export const needs: { key: CriterionKey; label: string }[] = [
+  { key: 'freePlan', label: 'Plano gratuito' },
+  { key: 'portugal', label: 'Oferta para Portugal' },
+  { key: 'discovery', label: 'Clientes novos' },
+  { key: 'messages', label: 'SMS ou WhatsApp' },
+  { key: 'waitlist', label: 'Lista de espera' },
+  { key: 'loyalty', label: 'Fidelização' },
+  { key: 'prepayment', label: 'Pagamento antecipado' },
+  { key: 'pos', label: 'Caixa' },
+  { key: 'stock', label: 'Stock' },
+  { key: 'locations', label: 'Várias localizações' },
+  { key: 'apps', label: 'App nas lojas' },
+];
+
 export const generalAlternativeFaqs = [
   {
-    question: 'Tenho de deixar de usar WhatsApp para receber marcações?',
-    answer: 'Não. Continua a poder falar com os clientes no WhatsApp. A página de reservas serve para o cliente escolher o serviço e o horário sem ter de esperar que alguém confirme manualmente cada disponibilidade.',
+    question: 'Quem fez esta comparação?',
+    answer:
+      'Fomos nós, a Silentra. Por isso usamos os mesmos critérios para todos, mostramos onde os outros são mais fortes e deixamos as fontes em cada página.',
   },
   {
-    question: 'Os clientes precisam de instalar uma aplicação?',
-    answer: 'Não. A página pública de marcações abre no navegador do telemóvel ou computador. A experiência pode ser instalada como PWA, mas a instalação não é necessária para marcar.',
+    question: 'Os preços estão atualizados?',
+    answer:
+      'Cada página mostra a data da última verificação. Os preços podem mudar a qualquer momento, por isso confirma sempre no site da empresa antes de decidires.',
   },
   {
-    question: 'Posso usar o meu próprio domínio?',
-    answer: 'A Silentra disponibiliza uma página pública e link de marcação. Um website personalizado e domínio próprio são tratados como uma solução Enterprise, mediante configuração.',
+    question: 'O que quer dizer «Não confirmado»?',
+    answer:
+      'Quer dizer que não encontrámos essa informação nas páginas oficiais que lemos. A função pode existir. Pergunta à empresa.',
   },
   {
-    question: 'A Silentra envia lembretes por SMS ou WhatsApp?',
-    answer: 'Os lembretes automáticos por email estão disponíveis nos planos Pro e Enterprise. A integração SMS está tecnicamente preparada, mas encontra-se desativada; não anunciamos lembretes por WhatsApp como funcionalidade ativa.',
-  },
-  {
-    question: 'Consigo importar todos os clientes da plataforma antiga?',
-    answer: 'Não assumas que existe uma migração automática de um clique. Pede uma exportação ao fornecedor atual, confirma o formato e os direitos de utilização dos dados e valida connosco a compatibilidade antes de planeares a mudança.',
+    question: 'Posso trazer os meus clientes de outra plataforma?',
+    answer:
+      'A Silentra ainda não tem importação automática. Pede a exportação ao teu fornecedor atual e fala connosco antes de planeares a mudança.',
   },
 ] as const;
 
-export const quickDecisionRows = [
-  {
-    feature: 'Marca própria',
-    silentra: 'Página pública da barbearia; website personalizado no Enterprise',
-    marketplace: 'Perfil e página dentro do fornecedor; opções próprias variam',
-    manual: 'Perfil WhatsApp e link partilhado; sem site de reservas completo',
-  },
-  {
-    feature: 'Comissão por marcação',
-    silentra: '0% de comissão da Silentra',
-    marketplace: 'Depende do fornecedor, país e origem do cliente',
-    manual: 'Sem comissão de plataforma; existe trabalho manual',
-  },
-  {
-    feature: 'Velocidade no telemóvel',
-    silentra: 'Cliente escolhe e marca pelo link',
-    marketplace: 'App ou navegador, consoante o fornecedor',
-    manual: 'Alternar entre conversa, disponibilidade e calendário',
-  },
-  {
-    feature: 'Base de clientes',
-    silentra: 'CRM e histórico dentro da plataforma',
-    marketplace: 'Ferramentas próprias; exportação depende do fornecedor',
-    manual: 'Conversas e contactos separados dos eventos',
-  },
-  {
-    feature: 'Precisa de instalar app?',
-    silentra: 'Não; reservas no navegador',
-    marketplace: 'Normalmente não é obrigatório; apps podem acrescentar funções',
-    manual: 'WhatsApp e acesso ao calendário são necessários para operar o fluxo',
-  },
-] as const;
+export function formatVerifiedDate(value: string): string {
+  return new Intl.DateTimeFormat('pt-PT', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${value}T00:00:00Z`));
+}
