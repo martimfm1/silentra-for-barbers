@@ -1304,18 +1304,16 @@ export const ptCopy = {
       'Dá prioridade ao teu horário. O pedido só fica confirmado depois de a barbearia validar o pagamento.',
     prepaymentAmount: 'Valor a pagar',
     prepaymentNumber: 'Número MB WAY',
-    prepaymentPendingTitle: 'Pedido de pré-pagamento criado',
+    prepaymentPendingTitle: 'Pedido MB WAY recebido',
     prepaymentPendingDescription:
-      'O teu horário fica reservado durante 15 minutos enquanto envias o comprovativo. A marcação só é confirmada depois de a barbearia validar o pagamento.',
-    sendProofWhatsApp: 'Enviar comprovativo pelo WhatsApp',
+      'Tens 15 minutos para efetuar o pagamento e comunicá-lo na tua área de cliente. Depois de o comunicares dentro do prazo, o horário continua reservado até à hora da marcação enquanto a barbearia valida a receção.',
+    sendProofWhatsApp: 'Já efetuei o pagamento',
     prepaymentEmailNotice:
-      'Assim que o barbeiro confirmar que recebeu o pagamento, vais receber um email com a confirmação da marcação.',
+      'Receberás um email quando comunicares o pagamento e outro quando a barbearia confirmar a sua receção.',
     prepaymentExpiry:
-      'Envia o comprovativo até às {time}. Se o pagamento não for validado dentro deste prazo, o horário é libertado.',
+      'Efetua e comunica o pagamento até às {time}. Se não o comunicares dentro deste prazo, o pedido expira e o horário é libertado.',
     prepaymentSubmitted:
-      'Pedido de pré-pagamento criado. Envia o comprovativo pelo WhatsApp.',
-    whatsappProofMessage:
-      'Olá! Segue o comprovativo do meu pré-pagamento MB WAY.',
+      'Pedido MB WAY recebido. Efetua o pagamento em 15 minutos e comunica-o na tua área de cliente.',
     chooseBarberDayService: 'Escolhe o barbeiro, o dia e o serviço.',
     closeBooking: 'Fechar marcação',
     retry: 'Tentar novamente',
