@@ -9,6 +9,8 @@ const required = [
   // Yearly Pro is optional and Enterprise remains quote-based/manual.
   'STRIPE_PRICE_PRO_MONTHLY',
   'RESEND_API_KEY',
+  'CRON_SECRET',
+  'BOOKING_OUTBOX_CRON_SECRET',
   'RATE_LIMIT_SECRET',
   'LOYALTY_REDEMPTION_SECRET',
 ];
