@@ -66,7 +66,7 @@ export function ComparisonTable({
           onChange={(event) => setOnlyDifferences(event.target.checked)}
           className="size-5 cursor-pointer rounded accent-[var(--color-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
         />
-        Mostrar só o que é diferente
+        Esconder respostas iguais
       </label>
 
       <div
