@@ -33,7 +33,7 @@ function formatDateTime(value: string, timeZone = 'Europe/Lisbon') {
       hour: '2-digit',
       minute: '2-digit',
       hourCycle: 'h23',
-      timeZone: 'Europe/Lisbon',
+      timeZone,
     }).format(date),
   };
 }
@@ -57,6 +57,8 @@ async function GET__unobserved(request: Request) {
     const retrySince = new Date(
       Date.now() - RETRY_WINDOW_DAYS * 24 * 60 * 60 * 1000,
     ).toISOString();
+    const completedIds = new Set<string>();
+    const deliveryAttempts = new Map<string, number>();
     const appointments: Array<{
       id: string;
       barbershop_id: string;
@@ -98,8 +100,6 @@ async function GET__unobserved(request: Request) {
       }
 
       const ids = rows.map((item) => item.id);
-      const completedIds = new Set<string>();
-      const deliveryAttempts = new Map<string, number>();
       if (ids.length > 0) {
         const { data: deliveries, error: deliveriesError } = await admin
           .from('audit_logs')
