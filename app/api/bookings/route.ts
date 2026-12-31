@@ -1731,9 +1731,12 @@ async function POST__unobserved(request: Request) {
           title:
             appointment.status === 'scheduled'
               ? 'Marcação confirmada · ' + barbershopName
-              : 'Pedido recebido · ' + barbershopName,
-          body:
-            bookingServiceNames + ' · ' + bookingDate + ' às ' + bookingTime,
+              : isPrepayment
+                ? 'Pedido MB WAY recebido · ' + barbershopName
+                : 'Pedido recebido · ' + barbershopName,
+          body: isPrepayment
+            ? 'Efetua o pagamento em 15 minutos e comunica-o na área de cliente.'
+            : bookingServiceNames + ' · ' + bookingDate + ' às ' + bookingTime,
           url: '/my-bookings',
           tag: 'customer-booking-' + appointment.id,
         });
@@ -1904,7 +1907,9 @@ async function POST__unobserved(request: Request) {
       type:
         appointment.status === 'scheduled'
           ? 'booking_confirmation'
-          : 'booking_request',
+          : isPrepayment
+            ? 'mbway_payment_request'
+            : 'booking_request',
       provider: 'resend',
       status: emailDeliveryStatus,
       attemptedCount: emailAttempted ? 1 : 0,
