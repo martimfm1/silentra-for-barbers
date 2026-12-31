@@ -15,6 +15,11 @@ Runbook for moving `barbers.silentra.me` from Vercel to the Worker
   production Cron Triggers.
 - The candidate uses the **production database and live providers**. Bookings,
   emails and payments made there are real. Use a test shop and test addresses.
+- Branch builds in Cloudflare Builds run `npx wrangler preview` after
+  `pnpm run build`, not a dry run. The command fails because there is no
+  `previews` block, and its error output prints the Worker's plaintext variables
+  into the build log. Keep branch builds off until no plaintext variable holds a
+  secret. Check the production-branch command before merging to `main`.
 - Both configs list `secrets.required`. Wrangler refuses to deploy while any of
   them is missing from the Worker.
 
@@ -26,9 +31,11 @@ Runbook for moving `barbers.silentra.me` from Vercel to the Worker
    Workers & Pages → `silentra-for-barbers` → Settings → Variables and Secrets.
    A variable and a secret cannot share a name: delete the plaintext variable
    first, then add the secret.
-3. **Owner:** if any of those values was stored as plaintext or shown to anyone
-   who should not have it, rotate it at the provider after the cutover, one at a
-   time.
+3. **Owner:** the plaintext values were written to Cloudflare build logs on
+   31 December 2026. Rotate them before the cutover and set each new value on
+   Vercel and on the Worker. "Same as Vercel" below means the rotated value.
+   Rotating `SUPABASE_SERVICE_ROLE_KEY` invalidates marketing unsubscribe links
+   already sent.
 4. Merge the migration branch only after CI, isolated E2E and the Worker E2E
    pass on the same commit.
 
