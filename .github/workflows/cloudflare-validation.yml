@@ -10,6 +10,7 @@ on:
       - lib/**
       - services/**
       - proxy.ts
+      - middleware.ts
       - instrumentation.ts
       - worker.ts
       - next.config.ts
@@ -24,6 +25,9 @@ on:
       - wrangler.jsonc
       - lib/images/**
       - scripts/qa/webp-sanitizer.ts
+      - CLOUDFLARE_MIGRATION.md
+      - .dev.vars.example
+      - .gitignore
       - .github/workflows/cloudflare-validation.yml
 
 permissions:
