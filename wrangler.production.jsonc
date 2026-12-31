@@ -1,0 +1,40 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "silentra-for-barbers",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-30",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "barbers.silentra.me",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "triggers": {
+    "crons": [
+      "0 0 * * *",
+      "10 1 * * *",
+      "15 8 * * *"
+    ]
+  },
+  "images": {
+    "binding": "IMAGES"
+  },
+  "vars": {
+    "SENTRY_ENVIRONMENT": "production",
+    "SILENTRA_DISABLE_VERCEL_TELEMETRY": "true",
+    "SILENTRA_DISABLE_POSTHOG_LOG_EXPORT": "true",
+    "NEXT_PUBLIC_SITE_URL": "https://barbers.silentra.me",
+    "NEXT_PUBLIC_APP_URL": "https://barbers.silentra.me"
+  }
+}
