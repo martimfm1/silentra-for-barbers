@@ -1,4 +1,10 @@
+import type { Metadata } from 'next';
 import { CustomerPortalPage } from '@/components/customer-portal/customer-portal-page';
+
+export const metadata: Metadata = {
+  title: 'A minha conta | Silentra',
+  description: 'Gere os teus dados pessoais, preferências e segurança da conta.',
+};
 
 export default async function CustomerAccountPage({
   searchParams,
