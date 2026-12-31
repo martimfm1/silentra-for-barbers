@@ -110,13 +110,15 @@ export async function notifyBarbersOfReportedMbwayPayment(
       if (teamError) {
         console.error('[MBWAY_REPORTED_BARBER_TEAM_LOOKUP_FAILED]', teamError.code ?? 'UNKNOWN');
       } else {
-        recipients = (team ?? [])
-          .filter((user) => typeof user.email === 'string' && user.email.trim())
-          .map((user) => ({
+        recipients = (team ?? []).flatMap((user) => {
+          const email = typeof user.email === 'string' ? user.email.trim().toLowerCase() : '';
+          if (!email) return [];
+          return [{
             id: user.id,
-            email: user.email.trim().toLowerCase(),
+            email,
             name: user.name_complete?.trim() || (language === 'en' ? 'Barber' : 'Barbeiro'),
-          }));
+          }];
+        });
       }
     }
 
