@@ -9,6 +9,8 @@ const component = read('components/customer-portal/my-bookings-page.tsx');
 const bookingDrawer = read('app/barbershops/components/booking-drawer-canonical.tsx');
 const navigation = read('components/customer-portal/customer-bookings-navigation.tsx');
 const home = read('components/customer-portal/customer-home-panel.tsx');
+const navigationGate = read('components/customer-portal/customer-portal-navigation-gate.tsx');
+const sessionRoute = read('app/api/customer-portal/session/route.ts');
 const portalShell = read('components/customer-portal/customer-portal-page.tsx');
 const appointmentPage = read('app/my-bookings/appointments/page.tsx');
 const pointsPage = read('app/my-bookings/points/page.tsx');
@@ -79,7 +81,10 @@ assert.ok(appointmentPage.includes('section=\"appointments\"'));
 assert.ok(pointsPage.includes('section=\"points\"'));
 assert.ok(accountPage.includes('section=\"account\"'));
 assert.ok(home.includes('onReportPayment'));
-assert.ok(home.includes('Já efetuei o pagamento')); 
+assert.ok(home.includes('Já efetuei o pagamento'));
+assert.ok(navigationGate.includes("fetch('/api/customer-portal/session'"));
+assert.ok(sessionRoute.includes('getPortalSession(request)'));
+assert.match(sessionRoute, /export const GET = withApiObservability/);
 assert.ok(
   component.includes(
     "import { useLanguage } from '@/context/LanguageContext';",
