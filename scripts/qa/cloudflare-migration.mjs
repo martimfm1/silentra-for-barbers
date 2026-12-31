@@ -3,9 +3,10 @@ import { readFile } from 'node:fs/promises';
 
 const read = (path) => readFile(new URL(`../../${path}`, import.meta.url), 'utf8');
 
-const [wranglerSource, gitignore, devVarsExample, openNextConfig, migrationDoc, packageSource, middlewareSource, workerSource, cronRoutingSource, sitemapSource, instrumentationSource] =
+const [wranglerSource, productionWranglerSource, gitignore, devVarsExample, openNextConfig, migrationDoc, packageSource, middlewareSource, workerSource, cronRoutingSource, sitemapSource, instrumentationSource] =
   await Promise.all([
     read('wrangler.jsonc'),
+    read('wrangler.production.jsonc'),
     read('.gitignore'),
     read('.dev.vars.example'),
     read('open-next.config.ts'),
@@ -41,9 +42,11 @@ assert.match(middlewareSource, /export async function middleware\(/);
 assert.doesNotMatch(middlewareSource, /\bBuffer\b|from\s+['\"]node:/, 'The Cloudflare middleware must stay on Edge-compatible Web APIs.');
 
 let wrangler;
+let productionWrangler;
 try {
   // wrangler.jsonc intentionally stays valid JSON until comments are required.
   wrangler = JSON.parse(wranglerSource);
+  productionWrangler = JSON.parse(productionWranglerSource);
 } catch (error) {
   throw new Error(`wrangler.jsonc must remain parseable JSON: ${error.message}`);
 }
@@ -119,9 +122,24 @@ assert.deepEqual(wrangler.assets, {
   binding: 'ASSETS',
 });
 assert.equal(wrangler.observability?.enabled, true);
-assert.equal(wrangler.route, undefined, 'Do not bind a production route');
-assert.equal(wrangler.routes, undefined, 'Do not bind production routes');
-assert.equal(wrangler.custom_domain, undefined, 'Do not bind a custom domain');
+assert.equal(wrangler.route, undefined, 'Staging must not bind a production route');
+assert.equal(wrangler.routes, undefined, 'Staging must not bind production routes');
+assert.equal(wrangler.custom_domain, undefined, 'Staging must not bind a custom domain');
+
+assert.equal(productionWrangler.name, 'silentra-for-barbers');
+assert.equal(productionWrangler.main, 'worker.ts');
+assert.equal(productionWrangler.workers_dev, false);
+assert.deepEqual(productionWrangler.routes, [
+  { pattern: 'barbers.silentra.me', custom_domain: true },
+]);
+assert.equal(productionWrangler.vars?.SENTRY_ENVIRONMENT, 'production');
+assert.equal(productionWrangler.vars?.NEXT_PUBLIC_SITE_URL, 'https://barbers.silentra.me');
+assert.equal(productionWrangler.vars?.NEXT_PUBLIC_APP_URL, 'https://barbers.silentra.me');
+assert.deepEqual(productionWrangler.triggers?.crons, wrangler.triggers.crons);
+assert.equal(productionWrangler.observability?.enabled, true);
+assert.deepEqual(productionWrangler.assets, wrangler.assets);
+assert.equal(productionWrangler.images?.binding, 'IMAGES');
+assert.ok(!Object.keys(productionWrangler.vars ?? {}).some((key) => /SECRET|TOKEN|KEY|PASSWORD/i.test(key)), 'Production secrets must never be committed in Wrangler vars.');
 
 for (const requiredPattern of [
   /^\.open-next\/$/m,
