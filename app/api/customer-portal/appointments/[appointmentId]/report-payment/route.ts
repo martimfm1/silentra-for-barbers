@@ -29,7 +29,7 @@ async function POST__unobserved(
   const admin = createAdminClient();
   const { data: appointment, error: appointmentError } = await admin
     .from('appointments')
-    .select('id,barbershop_id,professional_id,status,date_hour,manual_email,manual_name,client_id,service_id,service_price,payment_method,payment_status,payment_amount,payment_expires_at,payment_reported_at,services(name,price),appointment_service_items(service_name,quantity,position),barbershops(name,address,default_language)')
+    .select('id,barbershop_id,professional_id,location_id,status,date_hour,manual_email,manual_name,client_id,service_id,service_price,payment_method,payment_status,payment_amount,payment_expires_at,payment_reported_at,services(name,price),appointment_service_items(service_name,quantity,position),barbershops(name,address,default_language)')
     .eq('id', appointmentId)
     .maybeSingle();
 
@@ -208,6 +208,7 @@ async function POST__unobserved(
     appointmentId,
     barbershopId: appointment.barbershop_id,
     professionalId: appointment.professional_id ?? null,
+    locationId: appointment.location_id ?? null,
     customerName,
     serviceName,
     dateHour: appointment.date_hour,
