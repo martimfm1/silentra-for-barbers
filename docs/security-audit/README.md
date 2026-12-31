@@ -439,3 +439,15 @@ Consulta read-only por leading columns dos índices nas 447 foreign keys públic
 
 - PR #799, head cb7980beac76b7fe2685d0616c2ac2cda01517e1: todos os checks obrigatórios observados concluíram SUCCESS — Essential CI, CodeQL, Dependency Review, Analyze Actions e Analyze JS/TS. Supabase Preview foi SKIPPED por configuração de branches Preview desativada. PR open/draft/unmerged/mergeable.
 - PR #800, head 4ff88094be5271ecca7cac6fba27e906ca71346d: Essential CI, CodeQL, Dependency Review, Analyze Actions e Analyze JS/TS SUCCESS; Supabase Preview SKIPPED. Isolated authenticated E2E continua IN_PROGRESS. Supabase local arrancou, todas as migrations aplicadas e pgTAP passou; build da aplicação contra a DB local permanece IN_PROGRESS. O percurso browser e o caso duplicate-profile não foram executados ainda.
+
+
+## F-005 — plano de consulta e índice de logs — 2026-12-31
+
+A função `get_platform_admin_reports(30)` tem 59 chamadas acumuladas e média de 462,59 ms. A função faz contagens agregadas em várias tabelas; entre as fontes observadas, `platform_api_logs` é a única claramente maior (28 MB, ~75.565 linhas estimadas). As tabelas adjacentes do relatório observadas estão abaixo de 1 MB.
+
+Planos read-only:
+- Contagem por `created_at >= v_start`: Index Scan em `platform_api_logs_created_at_idx`, custo estimado total 1366,01.
+- Contagem de 5xx com `created_at >= v_start AND status_code >= 500`: Index Only Scan em `platform_api_logs_status_created_at_idx`, custo estimado total 8,78.
+- Índice `platform_api_logs_route_created_at_idx` (7.776 kB) apresenta `idx_scan=0` na leitura atual. Não remover com base nesta única observação; confirmar janela de reset, outras workloads e utilização externa antes de qualquer proposta.
+- `platform_api_logs_pkey` também mostra zero scans no contador consultado, reforçando que contadores isolados não são motivo para DROP.
+- Sem CREATE/DROP INDEX, EXPLAIN ANALYZE ou escrita em produção.
