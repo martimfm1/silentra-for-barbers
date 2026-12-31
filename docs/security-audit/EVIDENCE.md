@@ -700,3 +700,25 @@ Consultas read-only:
 - 224 sem índice cujas leading columns cubram o conjunto das colunas FK em qualquer ordem.
 - 107 tabelas com pelo menos uma FK não coberta por esse critério; maior tabela 496 kB; nenhuma >1 MB; nenhuma com >10k linhas estimadas.
 - Diferença para contagem histórica 228 deve ser mantida explícita devido ao critério diferente. Sem DDL/index change.
+
+
+## Checks finais — PRs #799 e #800 — 2026-12-31
+
+### PR #799
+Head cb7980beac76b7fe2685d0616c2ac2cda01517e1, base 1485d4a.... Check runs:
+- CodeQL SUCCESS
+- Essential CI SUCCESS
+- Review dependency changes SUCCESS
+- Analyze (actions) SUCCESS
+- Analyze (javascript-typescript) SUCCESS
+- Supabase Preview SKIPPED
+
+### PR #800
+Head 4ff88094be5271ecca7cac6fba27e906ca71346d, base 1485d4a.... Check runs:
+- CodeQL SUCCESS
+- Essential CI SUCCESS
+- Review dependency changes SUCCESS
+- Analyze (actions) SUCCESS
+- Analyze (javascript-typescript) SUCCESS
+- Supabase Preview SKIPPED
+- Authenticated flows against disposable local Supabase IN_PROGRESS. Job steps: local Supabase start SUCCESS; all repo migrations SUCCESS; pgTAP waitlist/tenant/DST SUCCESS; local credentials export SUCCESS; Playwright install SUCCESS; app build against local Supabase IN_PROGRESS; browser/auth journeys, MFA and Silentra Admin duplicate-profile scenario pending.
