@@ -464,3 +464,25 @@ A leitura do catálogo live confirmou a sequência:
 6. Os dois erros Auth 500 já documentados referem permission denied on table shops, SQLSTATE 42501.
 
 A cadeia explica o erro sem executar DELETE. A correção proposta continua DDL/migration e está bloqueada pela autorização explícita; nenhuma alteração feita.
+
+
+## Resultado E2E F-008 e diagnóstico de cleanup — 2026-12-31
+
+### PR #800 / execução E2E inicial
+- Workflow `52866149393`, job `163659792639`, terminou SUCCESS; stack Supabase local descartada com sucesso.
+- Journeys de onboarding/convites/booking/tenant isolation, MFA TOTP AAL1/AAL2/PostgREST e Silentra Admin passaram.
+- O log confirma explicitamente: `PASS Duplicate profile emails return an explicit ambiguous state and HTTP 409 without provisioning or selecting either profile.`
+- `PLATFORM_ADMIN_E2E_RESULT` contém 18 cenários aprovados, incluindo duplicate-profile; limpeza do tenant sintético por verified purge foi concluída.
+- Separadamente, no fim de `booking-tenant-isolation.mjs`, surgiu uma única mensagem `E2E cleanup failed for synthetic Auth user (Database error deleting user)`. Não há label/código no log antigo e não é possível determinar qual das sete identidades sintéticas falhou. Não atribuir ao F-013 sem evidência; a stack local foi parada e descartada.
+
+### Diagnóstico do aviso
+- PR #800 avançou para head `b8548fd79f383f16e536401e788e1175fb111f51`, adicionando mapa id→etiqueta sintética e logging do label + code/status/name + mensagem, sem registar UUID ou email.
+- PR permanece open/draft/unmerged/mergeable, base main `1485d4a...`.
+- Nova execução `52867877399` está IN_PROGRESS na inicialização da Supabase descartável; instalação/configuração passaram, o passo Start disposable local Supabase continua em curso. Logs ainda não disponíveis.
+- Check runs do novo head: CodeQL SUCCESS, Analyze JS/TS SUCCESS, Analyze Actions SUCCESS, Dependency Review SUCCESS; Essential CI e isolated E2E IN_PROGRESS; Supabase Preview SKIPPED.
+
+### Supabase Advisor
+- Security Advisor severity warning: um único finding, `authenticated_security_definer_function_executable`, correspondente a `public.set_special_hour_requests_enabled(uuid,boolean)` (F-014).
+- Performance Advisor warning: zero findings.
+- Health Advisor warning: zero findings.
+- Isto confirma a localização do F-014, não a sua correção. Sem DDL ou ACL changes.
