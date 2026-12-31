@@ -1619,7 +1619,7 @@ export function MyBookingsPage({
                 <LogOut className="size-5" aria-hidden="true" />
                 {copy('logout')}
               </button>
-            </div>{' '}
+            </div>
             ) : null}
           </section>
         )}
