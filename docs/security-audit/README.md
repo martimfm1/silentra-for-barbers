@@ -433,3 +433,9 @@ Consulta read-only por leading columns dos índices nas 447 foreign keys públic
 - 107 tabelas têm pelo menos uma FK sem cobertura por este critério.
 - Maior tabela nesse conjunto: 496 kB; nenhuma >1 MB e nenhuma com >10.000 linhas estimadas. Não há base para adicionar índices em massa; manter análise por query plan e crescimento.
 - Os números diferem do inventário anterior de 228 devido ao critério/estado da consulta; não misturar contagens sem metodologia. Nenhum índice foi criado/removido.
+
+
+## Revalidação final dos PRs — 2026-12-31
+
+- PR #799, head cb7980beac76b7fe2685d0616c2ac2cda01517e1: todos os checks obrigatórios observados concluíram SUCCESS — Essential CI, CodeQL, Dependency Review, Analyze Actions e Analyze JS/TS. Supabase Preview foi SKIPPED por configuração de branches Preview desativada. PR open/draft/unmerged/mergeable.
+- PR #800, head 4ff88094be5271ecca7cac6fba27e906ca71346d: Essential CI, CodeQL, Dependency Review, Analyze Actions e Analyze JS/TS SUCCESS; Supabase Preview SKIPPED. Isolated authenticated E2E continua IN_PROGRESS. Supabase local arrancou, todas as migrations aplicadas e pgTAP passou; build da aplicação contra a DB local permanece IN_PROGRESS. O percurso browser e o caso duplicate-profile não foram executados ainda.
