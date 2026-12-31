@@ -722,3 +722,13 @@ Head 4ff88094be5271ecca7cac6fba27e906ca71346d, base 1485d4a.... Check runs:
 - Analyze (javascript-typescript) SUCCESS
 - Supabase Preview SKIPPED
 - Authenticated flows against disposable local Supabase IN_PROGRESS. Job steps: local Supabase start SUCCESS; all repo migrations SUCCESS; pgTAP waitlist/tenant/DST SUCCESS; local credentials export SUCCESS; Playwright install SUCCESS; app build against local Supabase IN_PROGRESS; browser/auth journeys, MFA and Silentra Admin duplicate-profile scenario pending.
+
+
+## F-005 — query plans e indexes de platform_api_logs — 2026-12-31
+
+- `public.get_platform_admin_reports(p_days integer DEFAULT 30)`: SECURITY DEFINER, `search_path=public`; 59 calls, total ~27.293 ms, média ~462,59 ms no período cumulativo desde 2026-12-15 00:51 UTC.
+- Relações do relatório: `platform_api_logs` 28 MB/~75.565 linhas; `appointments` 544 kB/~215; `audit_logs` 408 kB/~492; `subscriptions` 304 kB/~7; `barbershops` 216 kB/~3; `users` 168 kB/~71; restantes tabelas consultadas abaixo de 160 kB.
+- EXPLAIN (FORMAT JSON), consulta agregada por created_at: Index Scan via `platform_api_logs_created_at_idx`, custo total estimado 1366,01.
+- EXPLAIN (FORMAT JSON), 5xx por período: Index Only Scan via `platform_api_logs_status_created_at_idx`, custo total estimado 8,78.
+- `platform_api_logs_route_created_at_idx`: tamanho 7.776 kB, idx_scan=0 na leitura; pkey também idx_scan=0. Sem prova da janela de reset/uso externo e sem remoção proposta.
+- EXPLAIN sem ANALYZE; sem workload pesada; sem DDL.
