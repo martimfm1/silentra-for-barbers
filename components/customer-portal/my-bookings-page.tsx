@@ -347,7 +347,7 @@ export function MyBookingsPage({
           setSessionEmail(retryData.email ?? null);
           const nextUpcoming = retryData.upcoming ?? [];
           setUpcoming(nextUpcoming);
-          if (bookingTab === 'upcoming' && nextUpcoming.some((item: Appointment) => item.status === 'pending' && item.paymentMethod === 'mbway' && item.paymentStatus === 'awaiting_review' && !item.paymentReportedAt)) setBookingTab('pending');
+          if (bookingTab === 'upcoming' && nextUpcoming.some((item: Appointment) => item.status === 'pending' && item.paymentMethod === 'mbway' && item.paymentStatus === 'awaiting_review')) setBookingTab('pending');
           setPast(retryData.past ?? []);
           setLoadError(null);
           return true;
@@ -362,7 +362,7 @@ export function MyBookingsPage({
       setSessionEmail(data.email ?? null);
       const nextUpcoming = data.upcoming ?? [];
       setUpcoming(nextUpcoming);
-      if (bookingTab === 'upcoming' && nextUpcoming.some((item: Appointment) => item.status === 'pending' && item.paymentMethod === 'mbway' && item.paymentStatus === 'awaiting_review' && !item.paymentReportedAt)) setBookingTab('pending');
+      if (bookingTab === 'upcoming' && nextUpcoming.some((item: Appointment) => item.status === 'pending' && item.paymentMethod === 'mbway' && item.paymentStatus === 'awaiting_review')) setBookingTab('pending');
       setPast(data.past ?? []);
       setLoadError(null);
       return true;
