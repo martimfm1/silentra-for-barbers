@@ -167,7 +167,7 @@ for (const [name, source] of [['plans', plansPage], ['enterprise', enterprisePag
 }
 assert.doesNotMatch(plansPage, /bg-emerald-300\/\[0\.035\]/);
 assert.ok(softwareLanding.includes('bg-[#101010]'));
-assert.ok(directory.includes('bg-[#101010]'));
+assert.ok(directory.includes('bg-[#171719]'));
 for (const [name, source] of [
   ['software landing', softwareLanding],
   ['barbershop directory', directory],

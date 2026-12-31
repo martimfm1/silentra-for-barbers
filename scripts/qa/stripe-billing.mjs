@@ -12,6 +12,13 @@ const portal = read('services/billing/barbershop-stripe.service.ts');
 const prices = read('services/billing/stripe-price.service.ts');
 const stripeServer = read('lib/stripe/server.ts');
 const billingHub = read('components/billing/BillingHub.tsx');
+const customCheckout = read('components/billing/custom-checkout.tsx');
+const subscriptionRoute = read('app/api/stripe/subscription/route.ts');
+const checkoutSuccessPage = read('app/checkout/success/page.tsx');
+const checkoutErrorPage = read('app/checkout/error/page.tsx');
+const embeddedCheckoutClient = read('components/billing/embedded-stripe-checkout.tsx');
+const billingPage = read('app/dashboard/billing/page.tsx');
+const checkoutPage = read('app/checkout/page.tsx');
 
 assert.match(paymentModeRoute, /requirePlatformAdmin\(\)/);
 assert.match(paymentModeRoute, /PaymentModeService\.setPaymentMode\(nextMode, user\.id\)/);
@@ -30,6 +37,82 @@ assert.match(embeddedCheckout, /checkout\.sessions\.create\(/);
 assert.match(embeddedCheckout, /mode: 'subscription'/);
 assert.match(embeddedCheckout, /idempotencyKey:/);
 assert.match(embeddedCheckout, /barbershop_id: tenant\.barbershopId/);
+assert.match(embeddedCheckout, /allow_promotion_codes: allowPromotionCodes/);
+assert.match(embeddedCheckout, /const checkoutAttemptId =/);
+assert.match(embeddedCheckout, /checkoutAttemptId/);
+assert.match(
+  embeddedCheckout,
+  /idempotencyKey: `checkout-elements:[^\n]*\$\{checkoutAttemptId\}/,
+);
+assert.ok(
+  embeddedCheckout.includes(
+    '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+  ) && embeddedCheckout.includes('CHECKOUT_INTENT_INVALID'),
+  'Checkout attempts must use a validated UUID before reaching Stripe idempotency.',
+);
+assert.match(
+  customCheckout,
+  /const checkoutAttemptId = checkoutAttemptIdRef\.current/,
+);
+assert.match(
+  customCheckout,
+  /body: JSON\.stringify\(\{ checkoutToken, checkoutAttemptId \}\)/,
+);
+assert.match(
+  embeddedCheckoutClient,
+  /const checkoutAttemptId = crypto\.randomUUID\(\)/,
+);
+assert.match(
+  embeddedCheckout,
+  /allowPromotionCodes: session\.allow_promotion_codes === true/,
+);
+assert.match(
+  embeddedCheckout,
+  /\$\{allowPromotionCodes \? 'promotions' : 'no-promotions'\}/,
+);
+assert.match(customCheckout, /setAllowPromotionCodes\(body\.allowPromotionCodes === true\)/);
+assert.match(customCheckout, /\{allowPromotionCodes \? \(/);
+assert.match(
+  customCheckout,
+  /!allowPromotionCodes \|\|\s*checkoutState\.type !== 'success'/,
+);
+assert.match(customCheckout, /allowPromotionCodes=\{allowPromotionCodes\}/);
+assert.ok(
+  customCheckout.includes('sessionId: string') &&
+    customCheckout.includes('/checkout/success?session_id=') &&
+    customCheckout.includes("checkoutErrorUrl('confirmation_pending')") &&
+    customCheckout.includes("errorType === 'validation_error'"),
+  'Custom Checkout must route successful sessions to the session-aware success page and distinguish validation from payment outcomes.',
+);
+assert.ok(
+  subscriptionRoute.includes('if (!complete || !paid || !subscriptionId)') &&
+    subscriptionRoute.includes('checkoutStatus: session.status') &&
+    subscriptionRoute.includes('status: 202'),
+  'An incomplete or unpaid Checkout Session must never fall through to an older active subscription.',
+);
+assert.ok(
+  checkoutSuccessPage.includes("subscriptionBody.checkoutStatus === 'expired'") &&
+    checkoutSuccessPage.includes("redirectToCheckoutError('confirmation_pending')") &&
+    checkoutSuccessPage.includes("params.get('legacy') === 'plan-change'") &&
+    checkoutSuccessPage.includes('SILENTRA'),
+  'The success page must require a verified session (or an explicitly finalized legacy plan change), route pending sessions to error, and retain Silentra branding.',
+);
+assert.ok(
+  billingPage.includes('/checkout/success?legacy=plan-change'),
+  'Legacy plan-change success must use the explicitly finalized success state.',
+);
+assert.ok(
+  checkoutErrorPage.includes("'payment_failed'") &&
+    checkoutErrorPage.includes("'confirmation_pending'") &&
+    checkoutErrorPage.includes('state.sessionId') &&
+    checkoutErrorPage.includes('state.intent'),
+  'The checkout error page must localize failure/pending states and provide safe session-aware recovery links.',
+);
+assert.ok(
+  embeddedCheckoutClient.includes('/checkout/success?session_id=') &&
+    !embeddedCheckoutClient.includes("router.push('/checkout/success')"),
+  'Embedded Checkout must redirect with its exact session ID and must not claim success unconditionally.',
+);
 
 assert.match(prices, /!price\.active/);
 assert.match(prices, /price\.type !== 'recurring'/);
@@ -37,9 +120,9 @@ assert.match(prices, /price\.currency\.toLowerCase\(\) !== 'eur'/);
 assert.match(prices, /mappedPlan !== plan/);
 assert.match(prices, /price.unit_amount !== \(interval === 'year' \? 9900 : 990\)/);
 
-assert.match(stripeServer, /VERCEL_ENV/);
-assert.match(stripeServer, /vercelEnvironment === 'preview' && isLiveSecret/);
-assert.match(stripeServer, /vercelEnvironment === 'production' && isTestSecret/);
+assert.match(stripeServer, /getDeploymentEnvironment\(\)/);
+assert.match(stripeServer, /deploymentEnvironment === 'preview' && isLiveSecret/);
+assert.match(stripeServer, /deploymentEnvironment === 'production' && isTestSecret/);
 assert.match(stripeServer, /publishableIsLive/);
 assert.match(stripeServer, /publishableIsTest/);
 
@@ -76,5 +159,16 @@ assert.doesNotMatch(portalMethod, /getOrCreateCustomer/);
 
 assert.match(billingHub, /subscription\?\.payment_method === 'STRIPE'/);
 assert.match(billingHub, /\/api\/stripe\/customer-portal/);
+assert.ok(
+  billingPage.includes('/checkout/success?session_id=') &&
+    billingPage.includes('/checkout/error?reason=confirmation_pending') &&
+    billingPage.includes("body.success === true && body.stripeSubscriptionId"),
+  'Billing return redirects must verify the Stripe result before showing success.',
+);
+assert.ok(
+  checkoutPage.includes('/checkout/success?session_id=') &&
+    checkoutPage.includes('/checkout/error?reason=confirmation_pending'),
+  'Legacy checkout return URLs must use the same verified success and error states.',
+);
 
 console.log('[STRIPE_BILLING_QA] admin-controlled mode, Pro-only checkout, price validation, webhook idempotency and Stripe-only portal passed.');

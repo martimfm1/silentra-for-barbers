@@ -1276,8 +1276,6 @@ export const enCopy = {
     profileNew:
       "We couldn't find a customer with this contact. You can continue normally.",
     profileError: "We couldn't verify the profile right now. You can continue.",
-    profileIdle:
-      'Enter your email or phone number to check whether you are already a customer at this barbershop.',
     chooseBarber: 'Choose a barber first.',
     chooseOpenDay: 'Choose a day when the barbershop is open.',
     chooseService: 'Choose a service.',
@@ -1292,20 +1290,19 @@ export const enCopy = {
     prepaymentOption: 'Prepay with MB WAY',
     requestPrepayment: 'Request prepayment',
     prepaymentOptionDescription:
-      'Get priority for your time slot. The booking is confirmed only after the barbershop verifies the payment.',
+      'After creating the request, you have 15 minutes to pay and report it in your customer area. The booking is confirmed only after the barbershop verifies the payment.',
     prepaymentAmount: 'Amount to pay',
     prepaymentNumber: 'MB WAY number',
-    prepaymentPendingTitle: 'Prepayment request created',
+    prepaymentPendingTitle: 'MB WAY request received',
     prepaymentPendingDescription:
-      'Your time slot is held for 15 minutes while you send the proof of payment. The booking is confirmed only after the barbershop verifies the payment.',
-    sendProofWhatsApp: 'Send proof via WhatsApp',
+      'You have 15 minutes to make the payment and report it in your customer area. Once reported in time, your slot remains held until the appointment starts while the barbershop verifies receipt.',
+    sendProofWhatsApp: 'I have made the payment',
     prepaymentEmailNotice:
-      'Once the barber confirms that the payment was received, you will get an email confirming your booking.',
+      'You will receive an email after reporting the payment and another when the barbershop confirms receipt.',
     prepaymentExpiry:
-      'Send your proof by {time}. If the payment is not verified by then, the time slot will be released.',
+      'Make and report the payment by {time}. If you do not report it by then, the request expires and the time slot is released.',
     prepaymentSubmitted:
-      'Prepayment request created. Send your proof via WhatsApp.',
-    whatsappProofMessage: 'Hello! Here is my MB WAY prepayment proof.',
+      'MB WAY request received. Pay within 15 minutes and report it in your customer area.',
     chooseBarberDayService: 'Choose a barber, day and service.',
     closeBooking: 'Close booking',
     retry: 'Try again',

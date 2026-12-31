@@ -129,7 +129,7 @@ export function LanguageProvider({
         }
 
         const { data: shop } = await supabase
-          .from('barbershops')
+          .from('barbershop_dashboard_settings' as any)
           .select('default_language')
           .eq('id', profile.barbershop_id)
           .maybeSingle();

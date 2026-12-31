@@ -9,7 +9,12 @@ assert.deepEqual(Object.keys(CLOUDFLARE_CRON_JOBS), [
   '0 0 * * *',
   '10 1 * * *',
   '15 8 * * *',
+  '*/15 * * * *',
 ]);
+assert.deepEqual(resolveCloudflareCronJob('*/15 * * * *'), {
+  path: '/api/cron/expire-special-hour-requests',
+  secret: 'CRON_SECRET',
+});
 
 assert.deepEqual(resolveCloudflareCronJob('0 0 * * *'), {
   path: '/api/cron/publish-changelog',

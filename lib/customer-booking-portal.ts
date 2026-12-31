@@ -152,6 +152,23 @@ function isSupabaseJwt(value: string): boolean {
   return value.split('.').length === 3 && value.length <= 8192;
 }
 
+/**
+ * Customer portal sessions are only for identities whose canonical profile
+ * is explicitly a CRM customer. Professional accounts use /login instead.
+ */
+export async function isCustomerAuthProfile(authUserId: string): Promise<boolean> {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from('users')
+    .select('id')
+    .eq('id', authUserId)
+    .eq('role', 'client')
+    .maybeSingle();
+
+  if (error) throw error;
+  return Boolean(data);
+}
+
 export async function getCustomerAuthContext(
   request?: Request,
 ): Promise<CustomerAuthContext | null> {
@@ -206,6 +223,8 @@ export async function getCustomerAuthContext(
     !user.email_confirmed_at
   )
     return null;
+
+  if (!(await isCustomerAuthProfile(user.id))) return null;
 
   return {
     userId: user.id,

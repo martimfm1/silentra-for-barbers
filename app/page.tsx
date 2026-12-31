@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { cookies, headers } from 'next/headers';
 import { SiteNavbar } from '@/components/site-navbar';
-import { FooterSection } from '@/components/hero/footer-section';
 import { LocalizedHomepage } from '@/components/hero/localized-homepage';
 import { LocalizedPricingSection } from '@/components/hero/localized-pricing-section';
 import { PlatformMaintenancePage } from '@/components/platform-maintenance-page';
@@ -115,7 +114,6 @@ export default async function LandingPage() {
       <SiteNavbar />
       <LocalizedHomepage locale={locale} />
       <LocalizedPricingSection locale={locale} />
-      <FooterSection locale={locale} />
     </div>
   );
 }

@@ -265,6 +265,9 @@ export default function LoginPage() {
                             'auth.invalidCredentials',
                           ),
                           unconfirmedEmailMessage: t('auth.unconfirmedLogin'),
+                          professionalAccountRequiredMessage: t(
+                            'auth.professionalAccountRequired',
+                          ),
                           setErrorMsg: (message) => {
                             setErrorMsg(message);
                             setIsUnconfirmed(
@@ -427,6 +430,9 @@ export default function LoginPage() {
                             setIsSubmitting,
                             setErrorMsg,
                             captchaToken,
+                            professionalAccountRequiredMessage: t(
+                              'auth.professionalAccountRequired',
+                            ),
                             onCaptchaReset: () => {
                               setCaptchaToken(null);
                               setCaptchaResetKey((value) => value + 1);

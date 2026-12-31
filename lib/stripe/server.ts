@@ -1,5 +1,6 @@
 import Stripe from 'stripe';
 import { STRIPE_API_VERSION } from './constants';
+import { getDeploymentEnvironment } from '@/lib/runtime/deployment-environment';
 import { BillingError } from '@/types/stripe';
 
 let stripeClient: Stripe | undefined;
@@ -17,19 +18,19 @@ export function getStripeClient(): Stripe {
     secretKey.startsWith('sk_live_') || secretKey.startsWith('rk_live_');
   const isTestSecret =
     secretKey.startsWith('sk_test_') || secretKey.startsWith('rk_test_');
-  const vercelEnvironment = process.env.VERCEL_ENV;
+  const deploymentEnvironment = getDeploymentEnvironment();
   const publishableKey =
     process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY?.trim() ?? '';
   const publishableIsLive = publishableKey.startsWith('pk_live_');
   const publishableIsTest = publishableKey.startsWith('pk_test_');
 
   // Never let a Preview deployment create real charges, or let Production
-  // silently use test credentials. This protects the platform even if Vercel
-  // environment variables are accidentally shared across environments.
+  // silently use test credentials. This protects the platform even if
+  // variables are accidentally shared across environments (Vercel or Workers).
   if (
     !isLiveSecret && !isTestSecret ||
-    (vercelEnvironment === 'preview' && isLiveSecret) ||
-    (vercelEnvironment === 'production' && isTestSecret) ||
+    (deploymentEnvironment === 'preview' && isLiveSecret) ||
+    (deploymentEnvironment === 'production' && isTestSecret) ||
     (publishableKey &&
       ((isLiveSecret && !publishableIsLive) ||
         (isTestSecret && !publishableIsTest)))

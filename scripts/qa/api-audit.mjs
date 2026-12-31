@@ -114,6 +114,35 @@ const specializedGuards = [
       'private, no-store, max-age=0',
     ],
   },
+  {
+    // Public special-hour request creation: service-role access is constrained
+    // by tenant ownership, feature opt-in, service/professional assignments,
+    // strict payload validation and an IP/shop rate limit.
+    pattern: /\/special-hour-requests\/route\.ts$/,
+    markers: [
+      'createAdminClient',
+      'consume_public_rate_limit',
+      'RATE_LIMIT_SECRET',
+      'shop.barbershop_id',
+      ".eq('barbershop_id',shop.barbershop_id)",
+      'allow_special_hour_requests',
+      'UUID_PATTERN',
+      'withApiObservability',
+    ],
+  },
+  {
+    // Public confirmation uses a one-time SHA-256 token, IP rate limit and
+    // a service-only atomic RPC; it does not trust a client-supplied tenant ID.
+    pattern: /\/special-hour-requests\/confirm\/route\.ts$/,
+    markers: [
+      'createAdminClient',
+      'consume_public_rate_limit',
+      "createHash('sha256')",
+      'confirm_special_hour_request_atomic',
+      'TOKEN_PATTERN',
+      'withApiObservability',
+    ],
+  },
 ];
 
 const routeSecurityChecks = [

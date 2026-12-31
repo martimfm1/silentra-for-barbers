@@ -159,12 +159,15 @@ jobs:
           test -n "${SERVICE_ROLE_KEY:-}"
 
           rate_limit_secret="$(openssl rand -hex 32)"
+          cron_secret="$(openssl rand -hex 32)"
           echo "::add-mask::$rate_limit_secret"
+          echo "::add-mask::$cron_secret"
           {
             echo "NEXT_PUBLIC_SUPABASE_URL=${API_URL}"
             echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=${ANON_KEY}"
             echo "SUPABASE_SERVICE_ROLE_KEY=${SERVICE_ROLE_KEY}"
             echo "RATE_LIMIT_SECRET=$rate_limit_secret"
+            echo "CRON_SECRET=$cron_secret"
             echo "NEXT_PUBLIC_SITE_URL=${E2E_BASE_URL}"
           } >> "$GITHUB_ENV"
 

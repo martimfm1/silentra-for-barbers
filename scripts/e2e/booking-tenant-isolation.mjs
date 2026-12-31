@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHmac, randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { chromium } from 'playwright';
 
@@ -347,11 +347,23 @@ function assertStatus(response, expected, label) {
 async function createIdentity(role, label) {
   const email = label + '-' + runId + '@e2e.invalid';
   const password = 'E2E-' + randomUUID() + '-Aa9!';
+  const accountRole = role === 'owner' || role === 'client' ? role : 'barber';
+  const accountCreationToken = randomBytes(32).toString('base64url');
+  const tokenHash = createHash('sha256').update(accountCreationToken).digest('hex');
+  const { error: intentError } = await admin.from('auth_account_creation_intents').insert({
+    token_hash: tokenHash,
+    role: accountRole,
+    expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+  });
+  assert.ifError(intentError);
   const { data, error } = await admin.auth.admin.createUser({
     email,
     password,
     email_confirm: true,
-    user_metadata: { name_complete: 'E2E ' + label + ' ' + runId },
+    user_metadata: {
+      name_complete: 'E2E ' + label + ' ' + runId,
+      _silentra_account_creation_token: accountCreationToken,
+    },
   });
   assert.ifError(error);
   assert.ok(
@@ -1529,6 +1541,267 @@ async function main() {
     );
     report(
       'Public booking infers a single default location and preserves its assigned professional.',
+    );
+
+    // Special-hour request flow: public visibility, opt-in, atomic decisions,
+    // one-time confirmation and scheduled expiry are exercised only against the
+    // disposable local Supabase used by this workflow.
+    const { data: specialHourSetting, error: specialHourSettingReadError } = await admin
+      .from('barbershops')
+      .select('allow_special_hour_requests')
+      .eq('id', shopA.id)
+      .single();
+    assert.ifError(specialHourSettingReadError);
+    assert.equal(
+      specialHourSetting.allow_special_hour_requests,
+      false,
+      'Special-hour requests must be disabled by default.',
+    );
+
+    const specialHourDate = nextWorkingDate();
+    const specialHourSlot = '20:30';
+    const specialHourPayload = {
+      shopId: shopA.shopId,
+      locationId: shopA.locationId,
+      serviceId: shopA.serviceId,
+      professionalId: shopA.professionalId,
+      date: specialHourDate,
+      slot: specialHourSlot,
+      customerName: 'Special Hour Customer ' + runId,
+      customerPhone: '912345678',
+      customerEmail: 'special-hour-' + runId + '@e2e.invalid',
+      customerNote: 'Synthetic special-hour request.',
+      customerTermsAccepted: true,
+    };
+    const disabledSpecialHour = await api(
+      pageA,
+      'POST',
+      '/api/special-hour-requests',
+      specialHourPayload,
+    );
+    assertStatus(disabledSpecialHour, 404, 'Special-hour requests are opt-in');
+
+    const enableSpecialHourRequests = await admin
+      .from('barbershops')
+      .update({ allow_special_hour_requests: true })
+      .eq('id', shopA.id);
+    assert.ifError(enableSpecialHourRequests.error);
+
+    const hidePublicProfile = await admin
+      .from('shops')
+      .update({ public_profile_enabled: false })
+      .eq('id', shopA.shopId);
+    assert.ifError(hidePublicProfile.error);
+    const hiddenProfileSpecialHour = await api(
+      pageA,
+      'POST',
+      '/api/special-hour-requests',
+      specialHourPayload,
+    );
+    assertStatus(hiddenProfileSpecialHour, 404, 'Hidden public profile rejects special-hour requests');
+    const restorePublicProfile = await admin
+      .from('shops')
+      .update({ public_profile_enabled: true })
+      .eq('id', shopA.shopId);
+    assert.ifError(restorePublicProfile.error);
+
+    const hidePublicLocation = await admin
+      .from('locations')
+      .update({ public_visibility: false })
+      .eq('id', shopA.locationId);
+    assert.ifError(hidePublicLocation.error);
+    const hiddenLocationSpecialHour = await api(
+      pageA,
+      'POST',
+      '/api/special-hour-requests',
+      specialHourPayload,
+    );
+    assertStatus(hiddenLocationSpecialHour, 404, 'Hidden location rejects special-hour requests');
+    const restorePublicLocation = await admin
+      .from('locations')
+      .update({ public_visibility: true })
+      .eq('id', shopA.locationId);
+    assert.ifError(restorePublicLocation.error);
+
+    const createdSpecialHourResponse = assertStatus(
+      await api(pageA, 'POST', '/api/special-hour-requests', specialHourPayload),
+      201,
+      'Public customer can request an out-of-hours slot after the owner enables the feature',
+    );
+    assert.equal(createdSpecialHourResponse.success, true);
+    assert.ok(createdSpecialHourResponse.request?.id);
+    const { data: createdSpecialHour, error: createdSpecialHourError } = await admin
+      .from('special_hour_requests')
+      .select('id,status,created_at,expires_at,requested_at')
+      .eq('id', createdSpecialHourResponse.request.id)
+      .single();
+    assert.ifError(createdSpecialHourError);
+    assert.equal(createdSpecialHour.status, 'pending');
+    assert.equal(
+      Date.parse(createdSpecialHour.expires_at) - Date.parse(createdSpecialHour.created_at),
+      2 * 60 * 60 * 1000,
+      'Special-hour requests must expire exactly two hours after creation.',
+    );
+
+    const acceptSpecialHour = await admin.rpc('decide_special_hour_request_atomic', {
+      p_request_id: createdSpecialHour.id,
+      p_barbershop_id: shopA.id,
+      p_responded_by: ownerA.id,
+      p_decision: 'accepted',
+    });
+    assert.ifError(acceptSpecialHour.error);
+    assert.equal(acceptSpecialHour.data?.status, 'accepted');
+
+    const conflictSpecialHourInsert = await admin
+      .from('special_hour_requests')
+      .insert({
+        shop_id: shopA.shopId,
+        barbershop_id: shopA.id,
+        location_id: shopA.locationId,
+        service_id: shopA.serviceId,
+        professional_id: shopA.professionalId,
+        requested_at: createdSpecialHour.requested_at,
+        customer_name: 'Conflicting Special Hour ' + runId,
+        customer_phone: '912345679',
+        customer_email: 'special-hour-conflict-' + runId + '@e2e.invalid',
+      })
+      .select('id')
+      .single();
+    assert.ifError(conflictSpecialHourInsert.error);
+    const conflictingDecision = await admin.rpc('decide_special_hour_request_atomic', {
+      p_request_id: conflictSpecialHourInsert.data.id,
+      p_barbershop_id: shopA.id,
+      p_responded_by: ownerA.id,
+      p_decision: 'accepted',
+    });
+    assert.equal(
+      conflictingDecision.error?.code,
+      '23P01',
+      'A second accepted request cannot reserve an already accepted professional slot.',
+    );
+
+    const declineSpecialHourInsert = await admin
+      .from('special_hour_requests')
+      .insert({
+        shop_id: shopA.shopId,
+        barbershop_id: shopA.id,
+        location_id: shopA.locationId,
+        service_id: shopA.serviceId,
+        professional_id: shopA.professionalId,
+        requested_at: new Date(Date.parse(createdSpecialHour.requested_at) + 2 * 24 * 60 * 60 * 1000).toISOString(),
+        customer_name: 'Declined Special Hour ' + runId,
+        customer_phone: '912345670',
+        customer_email: 'special-hour-declined-' + runId + '@e2e.invalid',
+      })
+      .select('id')
+      .single();
+    assert.ifError(declineSpecialHourInsert.error);
+    const declineSpecialHour = await admin.rpc('decide_special_hour_request_atomic', {
+      p_request_id: declineSpecialHourInsert.data.id,
+      p_barbershop_id: shopA.id,
+      p_responded_by: ownerA.id,
+      p_decision: 'declined',
+    });
+    assert.ifError(declineSpecialHour.error);
+    assert.equal(declineSpecialHour.data?.status, 'declined');
+
+    const confirmationTokenHash = createHash('sha256')
+      .update('special-hour-confirmation-' + runId)
+      .digest('hex');
+    const saveConfirmationToken = await admin
+      .from('special_hour_requests')
+      .update({
+        confirmation_token_hash: confirmationTokenHash,
+        confirmation_expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+      })
+      .eq('id', createdSpecialHour.id)
+      .eq('status', 'accepted');
+    assert.ifError(saveConfirmationToken.error);
+    const confirmedSpecialHour = await admin.rpc('confirm_special_hour_request_atomic', {
+      p_token_hash: confirmationTokenHash,
+    });
+    assert.ifError(confirmedSpecialHour.error);
+    assert.ok(confirmedSpecialHour.data?.id);
+    const duplicateSpecialHourConfirmation = await admin.rpc('confirm_special_hour_request_atomic', {
+      p_token_hash: confirmationTokenHash,
+    });
+    assert.ok(
+      duplicateSpecialHourConfirmation.error,
+      'A consumed special-hour confirmation token must not be reusable.',
+    );
+    const { data: confirmedSpecialHourRow, error: confirmedSpecialHourReadError } = await admin
+      .from('special_hour_requests')
+      .select('status,appointment_id')
+      .eq('id', createdSpecialHour.id)
+      .single();
+    assert.ifError(confirmedSpecialHourReadError);
+    assert.equal(confirmedSpecialHourRow.status, 'confirmed');
+    assert.equal(confirmedSpecialHourRow.appointment_id, confirmedSpecialHour.data.id);
+
+    const expiredPendingCreatedAt = new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString();
+    const expiredPending = await admin
+      .from('special_hour_requests')
+      .insert({
+        shop_id: shopA.shopId,
+        barbershop_id: shopA.id,
+        location_id: shopA.locationId,
+        service_id: shopA.serviceId,
+        professional_id: shopA.professionalId,
+        requested_at: createdSpecialHour.requested_at,
+        customer_name: 'Expired Special Hour ' + runId,
+        customer_phone: '912345671',
+        customer_email: 'special-hour-expired-' + runId + '@e2e.invalid',
+        created_at: expiredPendingCreatedAt,
+        expires_at: new Date(Date.parse(expiredPendingCreatedAt) + 2 * 60 * 60 * 1000).toISOString(),
+      })
+      .select('id')
+      .single();
+    assert.ifError(expiredPending.error);
+
+    const expiredAcceptedTokenHash = createHash('sha256')
+      .update('special-hour-expired-confirmation-' + runId)
+      .digest('hex');
+    const expiredAcceptedCreatedAt = new Date(Date.now() - 26 * 60 * 60 * 1000).toISOString();
+    const expiredAccepted = await admin
+      .from('special_hour_requests')
+      .insert({
+        shop_id: shopA.shopId,
+        barbershop_id: shopA.id,
+        location_id: shopA.locationId,
+        service_id: shopA.serviceId,
+        professional_id: shopA.professionalId,
+        requested_at: createdSpecialHour.requested_at,
+        customer_name: 'Unconfirmed Special Hour ' + runId,
+        customer_phone: '912345672',
+        customer_email: 'special-hour-unconfirmed-' + runId + '@e2e.invalid',
+        status: 'accepted',
+        created_at: expiredAcceptedCreatedAt,
+        expires_at: new Date(Date.parse(expiredAcceptedCreatedAt) + 2 * 60 * 60 * 1000).toISOString(),
+        responded_at: new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString(),
+        confirmation_token_hash: expiredAcceptedTokenHash,
+        confirmation_expires_at: new Date(Date.now() - 60 * 1000).toISOString(),
+      })
+      .select('id')
+      .single();
+    assert.ifError(expiredAccepted.error);
+
+    assert.ok(
+      (process.env.CRON_SECRET || '').length >= 16,
+      'A synthetic CRON_SECRET is required for isolated expiry testing.',
+    );
+    const expiryResponse = await fetch(new URL('/api/cron/expire-special-hour-requests', baseUrl), {
+      method: 'GET',
+      headers: { Authorization: 'Bearer ' + process.env.CRON_SECRET },
+      cache: 'no-store',
+    });
+    assert.equal(expiryResponse.status, 200, 'The authenticated expiry worker must return HTTP 200.');
+    const expiryResult = await expiryResponse.json();
+    assert.equal(expiryResult.success, true);
+    assert.ok(expiryResult.expired >= 1, 'The worker must expire pending requests past the two-hour deadline.');
+    assert.ok(expiryResult.expiredConfirmations >= 1, 'The worker must release accepted requests past the confirmation deadline.');
+
+    report(
+      'Special-hour requests enforce opt-in and public visibility, accept/decline atomically, prevent duplicate slot reservations, confirm once, and expire pending/unconfirmed requests.',
     );
 
     // Smart waitlist database-backed isolation + worker race fixture.

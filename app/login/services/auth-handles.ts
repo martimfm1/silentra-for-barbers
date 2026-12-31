@@ -53,13 +53,17 @@ interface LoginParams {
   router: RouterLike;
   invalidCredentialsMessage?: string;
   unconfirmedEmailMessage?: string;
+  professionalAccountRequiredMessage?: string;
   captchaToken: string | null;
   onCaptchaReset?: () => void;
 }
 
 interface LoginResponse {
   error?: string;
-  code?: 'EMAIL_NOT_CONFIRMED' | 'INVALID_CREDENTIALS';
+  code?:
+    | 'EMAIL_NOT_CONFIRMED'
+    | 'INVALID_CREDENTIALS'
+    | 'PROFESSIONAL_ACCOUNT_REQUIRED';
   session?: { access_token: string; refresh_token: string };
   user?: { barbershopId?: string | null };
   mfaRequired?: boolean;
@@ -72,6 +76,7 @@ export async function handleLogin({
   router,
   invalidCredentialsMessage,
   unconfirmedEmailMessage,
+  professionalAccountRequiredMessage,
   captchaToken,
   onCaptchaReset,
 }: LoginParams) {
@@ -94,7 +99,12 @@ export async function handleLogin({
     const res = await fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password, captchaToken }),
+      body: JSON.stringify({
+        email,
+        password,
+        captchaToken,
+        redirect: safeNext,
+      }),
     });
 
     const contentType = res.headers.get('content-type');
@@ -111,11 +121,14 @@ export async function handleLogin({
 
     if (!res.ok) {
       const errorText =
-        result.code === 'EMAIL_NOT_CONFIRMED'
-          ? unconfirmedEmailMessage || 'O email ainda não foi confirmado.'
-          : result.code === 'INVALID_CREDENTIALS'
-            ? invalidCredentialsMessage || 'Credenciais inválidas.'
-            : result.error || 'Não foi possível iniciar sessão.';
+        result.code === 'PROFESSIONAL_ACCOUNT_REQUIRED'
+          ? professionalAccountRequiredMessage ||
+            'Esta conta pertence à área de cliente. Usa “As minhas marcações” para consultar as tuas marcações.'
+          : result.code === 'EMAIL_NOT_CONFIRMED'
+            ? unconfirmedEmailMessage || 'O email ainda não foi confirmado.'
+            : result.code === 'INVALID_CREDENTIALS'
+              ? invalidCredentialsMessage || 'Credenciais inválidas.'
+              : result.error || 'Não foi possível iniciar sessão.';
       toast.error(errorText);
       setErrorMsg(errorText);
       return;
@@ -161,6 +174,7 @@ interface PasskeyLoginParams {
   setErrorMsg: (msg: string | null) => void;
   router: RouterLike;
   captchaToken: string | null;
+  professionalAccountRequiredMessage?: string;
   onCaptchaReset?: () => void;
 }
 
@@ -169,6 +183,7 @@ export async function handlePasskeyLogin({
   setErrorMsg,
   router,
   captchaToken,
+  professionalAccountRequiredMessage,
   onCaptchaReset,
 }: PasskeyLoginParams) {
   setIsSubmitting(true);
@@ -198,32 +213,40 @@ export async function handlePasskeyLogin({
     });
     if (passkeyError) throw passkeyError;
 
-    const response = await fetch('/api/auth/passkey/session', {
+    const requestedNext = new URLSearchParams(window.location.search).get(
+      'redirect',
+    );
+    const safeNext = sanitizeInviteRedirect(requestedNext);
+    const sessionUrl = new URL(
+      '/api/auth/passkey/session',
+      window.location.origin,
+    );
+    if (safeNext) sessionUrl.searchParams.set('redirect', safeNext);
+
+    const response = await fetch(sessionUrl.toString(), {
       method: 'GET',
       cache: 'no-store',
       headers: { Accept: 'application/json' },
     });
     const result = (await response.json().catch(() => ({}))) as {
       error?: string;
+      code?: string;
       user?: { barbershopId?: string | null; role?: string | null };
       mfaRequired?: boolean;
     };
 
     if (!response.ok) {
+      if (result.code === 'PROFESSIONAL_ACCOUNT_REQUIRED') {
+        throw new Error(
+          professionalAccountRequiredMessage ||
+            'Esta conta pertence à área de cliente. Usa “As minhas marcações” para consultar as tuas marcações.',
+        );
+      }
       throw new Error(result.error || 'Não foi possível validar a sessão.');
     }
 
-    const requestedNext = new URLSearchParams(window.location.search).get(
-      'redirect',
-    );
-    const safeNext = sanitizeInviteRedirect(requestedNext);
     const destination =
-      safeNext ??
-      (result.user?.role === 'client'
-        ? '/my-bookings'
-        : !result.user?.barbershopId
-          ? '/onboarding'
-          : '/dashboard');
+      safeNext ?? (!result.user?.barbershopId ? '/onboarding' : '/dashboard');
 
     if (result.mfaRequired) {
       router.push('/auth/mfa?next=' + encodeURIComponent(destination));

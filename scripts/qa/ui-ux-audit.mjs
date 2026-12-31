@@ -77,6 +77,11 @@ const [
 const settingsPushNotifications = await read(
   'components/dashboard/settings-push-notifications-panel.tsx',
 );
+const [bookingDrawerAccessibility, agendaCalendarAccessibility, dashboardAppointmentsTable] = await Promise.all([
+  read('app/barbershops/components/booking-drawer-canonical.tsx'),
+  read('app/dashboard/agenda/agenda-calendar-view.tsx'),
+  read('app/dashboard/_components/AppointmentsTable.tsx'),
+]);
 const routeSkeleton = await read('components/ui/route-skeleton.tsx');
 const [managementPageHeader, billingPage] = await Promise.all([
   read('app/dashboard/_components/shared/ManagementPageHeader.tsx'),
@@ -900,6 +905,11 @@ assert.match(
 );
 assert.match(appointmentsTable, /min-w-\[900px\]/);
 assert.match(appointmentsTable, /locale=\{locale\}/);
+assert.match(appointmentsTable, /export function ManagementAppointmentsTable/);
+assert.match(dashboardAppointmentsTable, /export function DashboardAppointmentsTable/);
+assert.match(agendaPage, /ManagementAppointmentsTable/);
+assert.doesNotMatch(bookingDrawerAccessibility, /text-\[(?:7|8|9)px\]/, 'Booking availability details must remain at least 10px.');
+assert.doesNotMatch(agendaCalendarAccessibility, /text-\[(?:7|8|9)px\]/, 'Agenda calendar details must remain at least 10px.');
 assert.match(appointmentActions, /locale = 'pt'/);
 assert.match(appointmentActions, /View details/);
 assert.match(dashboardShell, /href="#dashboard-main-content"/);

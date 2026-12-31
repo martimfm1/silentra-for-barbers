@@ -24,7 +24,8 @@
     "crons": [
       "0 0 * * *",
       "10 1 * * *",
-      "15 8 * * *"
+      "15 8 * * *",
+      "*/15 * * * *"
     ]
   },
   "images": {
@@ -32,6 +33,8 @@
   },
   "vars": {
     "SENTRY_ENVIRONMENT": "production",
+    "SILENTRA_RUNTIME": "cloudflare",
+    "SILENTRA_DEPLOYMENT_ENV": "production",
     "SILENTRA_DISABLE_VERCEL_TELEMETRY": "true",
     "SILENTRA_DISABLE_POSTHOG_LOG_EXPORT": "true",
     "NEXT_PUBLIC_SITE_URL": "https://barbers.silentra.me",

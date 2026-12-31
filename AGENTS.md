@@ -2,8 +2,8 @@
 
 ## Identidade de marca obrigatória
 
-- Antes de criar ou alterar qualquer interface, asset visual, conteúdo de marketing ou experiência de produto, lê `docs/BRAND_GUIDELINES.md`.
-- O guia de marca é a referência aprovada para a identidade visual e verbal da Silentra for Barbers.
+- Antes de criar ou alterar qualquer interface, asset visual, conteúdo de marketing ou experiência de produto, lê `docs/BRAND_GUIDELINES.md` e `docs/DESIGN_SYSTEM.md`.
+- `docs/BRAND_GUIDELINES.md` é a referência canónica para a identidade visual e verbal da Silentra for Barbers.\n- `docs/DESIGN_SYSTEM.md` define os padrões operacionais de UI, componentes, espaçamento, tipografia, responsividade, movimento e acessibilidade; deve ser seguido em todas as implementações visuais.\n- Em caso de conflito, o guia de marca prevalece na identidade da marca; o Design System detalha a aplicação dessa identidade no produto.
 - Mantém o logótipo oficial existente. Não o redesenhes, substituas, reinterpretas ou geres com IA.
 - Utiliza exatamente a paleta oficial Silentra documentada no guia; não cries uma paleta independente para Barbers.
 - O texto dirigido aos utilizadores em português deve ser sempre PT-PT.

@@ -82,7 +82,19 @@ assert.deepEqual(wrangler.triggers?.crons, [
   '0 0 * * *',
   '10 1 * * *',
   '15 8 * * *',
+  '*/15 * * * *',
 ]);
+// Every Vercel schedule must exist on Workers, or the job stops at cutover.
+const vercelConfig = JSON.parse(await read('vercel.json'));
+const vercelSchedules = [
+  ...(vercelConfig.crons ?? []),
+  ...Object.values(vercelConfig.schedules ?? {}),
+];
+assert.ok(vercelSchedules.length > 0);
+for (const { path, schedule } of vercelSchedules) {
+  assert.ok(wrangler.triggers.crons.includes(schedule), `Missing Worker schedule for ${path}`);
+  assert.ok(cronRoutingSource.includes(`path: '${path}'`), `Missing Worker cron route for ${path}`);
+}
 assert.ok(workerSource.includes("import { default as handler } from './.open-next/worker.js'"));
 assert.match(workerSource, /SITEMAP_CACHE_TTL_SECONDS = 60 \* 60/);
 assert.match(workerSource, /fetchWithSitemapCache\(/);
@@ -134,6 +146,10 @@ assert.deepEqual(productionWrangler.routes, [
   { pattern: 'barbers.silentra.me', custom_domain: true },
 ]);
 assert.equal(productionWrangler.vars?.SENTRY_ENVIRONMENT, 'production');
+assert.equal(productionWrangler.vars?.SILENTRA_DEPLOYMENT_ENV, 'production');
+assert.equal(wrangler.vars?.SILENTRA_DEPLOYMENT_ENV, 'preview');
+assert.equal(productionWrangler.vars?.SILENTRA_RUNTIME, 'cloudflare');
+assert.equal(wrangler.vars?.SILENTRA_RUNTIME, 'cloudflare');
 assert.equal(productionWrangler.vars?.NEXT_PUBLIC_SITE_URL, 'https://barbers.silentra.me');
 assert.equal(productionWrangler.vars?.NEXT_PUBLIC_APP_URL, 'https://barbers.silentra.me');
 assert.equal(productionWrangler.vars?.NEXT_PUBLIC_SUPABASE_URL, 'https://yzrdpwsfqsazxvwsjobf.supabase.co');

@@ -16,6 +16,10 @@ export const CLOUDFLARE_CRON_JOBS = {
     path: '/api/cron/enterprise-periodic-reports',
     secret: 'ENTERPRISE_REPORTS_CRON_SECRET',
   },
+  '*/15 * * * *': {
+    path: '/api/cron/expire-special-hour-requests',
+    secret: 'CRON_SECRET',
+  },
 } as const;
 
 export type CloudflareCronJob =

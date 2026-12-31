@@ -122,9 +122,19 @@ const PLAN_COPY_EN = {
   },
 } as const;
 
-type CheckoutFormProps = { plan: keyof typeof PLAN_COPY };
+type CheckoutFormProps = {
+  plan: keyof typeof PLAN_COPY;
+  allowPromotionCodes: boolean;
+  checkoutToken: string;
+  sessionId: string;
+};
 
-function CheckoutForm({ plan }: CheckoutFormProps) {
+function CheckoutForm({
+  plan,
+  allowPromotionCodes,
+  checkoutToken,
+  sessionId,
+}: CheckoutFormProps) {
   const router = useRouter();
   const { locale } = useLanguage();
   const english = locale === 'en';
@@ -132,11 +142,28 @@ function CheckoutForm({ plan }: CheckoutFormProps) {
   const [promotionCode, setPromotionCode] = useState('');
   const [promotionError, setPromotionError] = useState<string | null>(null);
   const [promotionApplied, setPromotionApplied] = useState(false);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const checkoutErrorUrl = (
+    reason: 'payment_failed' | 'confirmation_pending',
+  ) => {
+    const params = new URLSearchParams({
+      reason,
+      intent: checkoutToken,
+      session_id: sessionId,
+    });
+    return `/checkout/error?${params.toString()}`;
+  };
 
   const applyPromotion = async () => {
     setPromotionError(null);
-    if (checkoutState.type !== 'success' || !promotionCode.trim()) return;
+    if (
+      !allowPromotionCodes ||
+      checkoutState.type !== 'success' ||
+      !promotionCode.trim()
+    )
+      return;
     if (promotionCode.trim().toUpperCase() === 'TRIALPRO') {
       setPromotionError(
         english
@@ -159,7 +186,7 @@ function CheckoutForm({ plan }: CheckoutFormProps) {
 
   const removePromotion = async () => {
     setPromotionError(null);
-    if (checkoutState.type !== 'success') return;
+    if (!allowPromotionCodes || checkoutState.type !== 'success') return;
     const response = await checkoutState.checkout.removePromotionCode();
     if (response.type === 'error') {
       setPromotionError(response.error.message);
@@ -172,26 +199,43 @@ function CheckoutForm({ plan }: CheckoutFormProps) {
     event.preventDefault();
     if (checkoutState.type !== 'success' || submitting) return;
     setSubmitting(true);
+    setPaymentError(null);
     setPromotionError(null);
     try {
       const result = await checkoutState.checkout.confirm({
         redirect: 'if_required',
       });
       if (result.type === 'error') {
-        setPromotionError(result.error.message);
-        setSubmitting(false);
+        const errorType =
+          'type' in result.error && typeof result.error.type === 'string'
+            ? result.error.type
+            : null;
+
+        if (errorType === 'validation_error') {
+          setPaymentError(
+            english
+              ? 'Check the required billing and payment details, then try again.'
+              : 'Confirma os dados de faturação e pagamento obrigatórios e tenta novamente.',
+          );
+          setSubmitting(false);
+          return;
+        }
+
+        router.replace(
+          checkoutErrorUrl(
+            errorType === 'card_error'
+              ? 'payment_failed'
+              : 'confirmation_pending',
+          ),
+        );
         return;
       }
-      router.push('/dashboard/billing?checkout=success');
-    } catch (error) {
-      setPromotionError(
-        error instanceof Error
-          ? error.message
-          : english
-            ? 'Could not confirm the subscription.'
-            : 'Não foi possível confirmar a subscrição.',
+
+      router.replace(
+        `/checkout/success?session_id=${encodeURIComponent(sessionId)}`,
       );
-      setSubmitting(false);
+    } catch {
+      router.replace(checkoutErrorUrl('confirmation_pending'));
     }
   };
 
@@ -337,66 +381,68 @@ function CheckoutForm({ plan }: CheckoutFormProps) {
           <PaymentElement options={{ layout: 'accordion' }} />
         </div>
       </section>
-      <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#191919]">
-        <div className="px-4 py-4 sm:px-5">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h2 className="text-sm font-semibold text-white">
-                {english ? 'Promo code' : 'Código promocional'}
-              </h2>
-              <p className="mt-1 text-xs leading-5 text-zinc-400">
-                {english
-                  ? 'Have a code? Apply it before confirming your subscription.'
-                  : 'Tens um código? Aplica-o antes de confirmar a subscrição.'}
-              </p>
+      {allowPromotionCodes ? (
+        <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#191919]">
+          <div className="px-4 py-4 sm:px-5">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2 className="text-sm font-semibold text-white">
+                  {english ? 'Promo code' : 'Código promocional'}
+                </h2>
+                <p className="mt-1 text-xs leading-5 text-zinc-400">
+                  {english
+                    ? 'Have a code? Apply it before confirming your subscription.'
+                    : 'Tens um código? Aplica-o antes de confirmar a subscrição.'}
+                </p>
+              </div>
+              {promotionApplied ? (
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-300/15 bg-emerald-300/5 px-2.5 py-1 text-[11px] font-semibold text-emerald-200">
+                  <Check className="size-3" />
+                  {english ? 'Applied' : 'Aplicado'}
+                </span>
+              ) : null}
             </div>
-            {promotionApplied ? (
-              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-300/15 bg-emerald-300/5 px-2.5 py-1 text-[11px] font-semibold text-emerald-200">
-                <Check className="size-3" />
-                {english ? 'Applied' : 'Aplicado'}
-              </span>
+            <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+              <label className="sr-only" htmlFor="promotion-code">
+                {english ? 'Promo code' : 'Código promocional'}
+              </label>
+              <input
+                id="promotion-code"
+                value={promotionCode}
+                onChange={(event) => setPromotionCode(event.target.value)}
+                placeholder={english ? 'e.g. SILENTRA20' : 'Ex.: SILENTRA20'}
+                autoComplete="off"
+                className="min-h-11 flex-1 rounded-xl border border-white/10 bg-[#202020] px-3.5 text-sm text-white outline-none placeholder:text-zinc-400 transition focus:border-emerald-300/30 focus:ring-2 focus:ring-emerald-300/10 disabled:opacity-60"
+                disabled={promotionApplied || submitting}
+              />
+              {promotionApplied ? (
+                <button
+                  type="button"
+                  onClick={() => void removePromotion()}
+                  disabled={submitting}
+                  className="min-h-11 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-200 transition hover:bg-[#292929] disabled:opacity-50"
+                >
+                  {english ? 'Remove' : 'Remover'}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void applyPromotion()}
+                  disabled={submitting || !promotionCode.trim()}
+                  className="min-h-11 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-100 transition hover:bg-[#292929] disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  {english ? 'Apply' : 'Aplicar'}
+                </button>
+              )}
+            </div>
+            {promotionError ? (
+              <p role="alert" className="mt-2 text-xs leading-5 text-red-300">
+                {promotionError}
+              </p>
             ) : null}
           </div>
-          <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-            <label className="sr-only" htmlFor="promotion-code">
-              {english ? 'Promo code' : 'Código promocional'}
-            </label>
-            <input
-              id="promotion-code"
-              value={promotionCode}
-              onChange={(event) => setPromotionCode(event.target.value)}
-              placeholder={english ? 'e.g. SILENTRA20' : 'Ex.: SILENTRA20'}
-              autoComplete="off"
-              className="min-h-11 flex-1 rounded-xl border border-white/10 bg-[#202020] px-3.5 text-sm text-white outline-none placeholder:text-zinc-400 transition focus:border-emerald-300/30 focus:ring-2 focus:ring-emerald-300/10 disabled:opacity-60"
-              disabled={promotionApplied || submitting}
-            />
-            {promotionApplied ? (
-              <button
-                type="button"
-                onClick={() => void removePromotion()}
-                disabled={submitting}
-                className="min-h-11 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-200 transition hover:bg-[#292929] disabled:opacity-50"
-              >
-                {english ? 'Remove' : 'Remover'}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => void applyPromotion()}
-                disabled={submitting || !promotionCode.trim()}
-                className="min-h-11 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-100 transition hover:bg-[#292929] disabled:cursor-not-allowed disabled:opacity-45"
-              >
-                {english ? 'Apply' : 'Aplicar'}
-              </button>
-            )}
-          </div>
-          {promotionError ? (
-            <p role="alert" className="mt-2 text-xs leading-5 text-red-300">
-              {promotionError}
-            </p>
-          ) : null}
-        </div>
-      </section>
+        </section>
+      ) : null}
       <div className="rounded-xl border border-white/8 bg-[#151515] p-4 text-xs leading-5 text-zinc-400">
         <div className="flex gap-3">
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-300" />
@@ -407,6 +453,14 @@ function CheckoutForm({ plan }: CheckoutFormProps) {
           </p>
         </div>
       </div>
+      {paymentError ? (
+        <p
+          role="alert"
+          className="rounded-xl border border-red-400/20 bg-red-400/[0.05] px-4 py-3 text-sm leading-6 text-red-200"
+        >
+          {paymentError}
+        </p>
+      ) : null}
       <div className="sticky bottom-0 z-10 -mx-4 border-t border-white/8 bg-[#101010] px-4 py-3  sm:static sm:m-0 sm:border-0 sm:bg-transparent sm:p-0 sm:pt-1">
         <button
           aria-label={
@@ -459,6 +513,8 @@ export function CustomCheckout({
   const { locale } = useLanguage();
   const english = locale === 'en';
   const [clientSecret, setClientSecret] = useState<string | null>(null);
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [allowPromotionCodes, setAllowPromotionCodes] = useState(false);
   const [initializationError, setInitializationError] = useState<string | null>(
     null,
   );
@@ -499,13 +555,23 @@ export function CustomCheckout({
           error.code = backendError.code;
           throw error;
         }
-        if (!body.clientSecret)
+        if (
+          typeof body.clientSecret !== 'string' ||
+          typeof body.sessionId !== 'string' ||
+          !body.clientSecret ||
+          !body.sessionId
+        ) {
           throw new Error(
             englishRef.current
               ? 'Stripe did not return a valid checkout session.'
               : 'O Stripe não devolveu uma sessão de checkout válida.',
           );
-        if (!cancelled) setClientSecret(body.clientSecret as string);
+        }
+        if (!cancelled) {
+          setAllowPromotionCodes(body.allowPromotionCodes === true);
+          setSessionId(body.sessionId);
+          setClientSecret(body.clientSecret);
+        }
       } catch (error) {
         if (!cancelled) {
           initializedKey.current = null;
@@ -547,7 +613,7 @@ export function CustomCheckout({
         </button>
       </div>
     );
-  if (!clientSecret)
+  if (!clientSecret || !sessionId)
     return (
       <div className="mx-auto grid min-h-[540px] max-w-6xl place-items-center rounded-2xl border border-white/8 bg-[#191919] px-6 text-center">
         <div>
@@ -631,7 +697,12 @@ export function CustomCheckout({
           </Link>
         </aside>
         <div className="min-w-0">
-          <CheckoutForm plan={plan} />
+          <CheckoutForm
+            plan={plan}
+            allowPromotionCodes={allowPromotionCodes}
+            checkoutToken={checkoutToken}
+            sessionId={sessionId}
+          />
         </div>
       </div>
     </CheckoutElementsProvider>

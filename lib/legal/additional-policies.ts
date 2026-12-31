@@ -8,10 +8,10 @@ type PolicyDocument = {
 
 type LocalizedPolicy = Record<'pt' | 'en', PolicyDocument>;
 
-const PT_DATE = '1 de novembro de 2026';
-const EN_DATE = 'November 1, 2026';
+const PT_DATE = '30 de dezembro de 2026';
+const EN_DATE = 'December 30, 2026';
 
-export const BOOKING_POLICY_VERSION = '2026-11-01';
+export const BOOKING_POLICY_VERSION = '2026-12-30';
 
 export const bookingPolicy: LocalizedPolicy = {
   pt: {
@@ -57,6 +57,7 @@ export const bookingPolicy: LocalizedPolicy = {
         paragraphs: [
           'Para criar e gerir a marcação, a página pode pedir o teu nome e um meio de contacto, bem como o serviço, profissional e horário pretendidos. A data de nascimento ou outros dados adicionais só devem ser fornecidos quando solicitados e necessários para a funcionalidade explicada.',
           'Os dados da marcação são disponibilizados à barbearia escolhida para esta poder organizar e prestar o serviço, contactar-te, gerir alterações e cumprir as suas obrigações. A Política de Privacidade explica os papéis da barbearia e da Silentra.',
+          'Ao aceitares esta Política, compreendes que a barbearia pode usar o contacto fornecido para comunicações estritamente relacionadas com a reserva e a prestação do serviço, incluindo confirmação, alterações, cancelamento e lembretes. Esta aceitação não é consentimento para marketing; mensagens promocionais só podem ser enviadas quando exista consentimento separado, opcional e válido.',
           'Se não existirem horários adequados, poderás pedir para entrar na lista de espera. Este pedido não é uma marcação, não bloqueia um horário e não garante disponibilidade. Ao aceitares o aviso específico, autorizas a barbearia selecionada a contactar-te sobre uma vaga para o serviço e data indicados; esse consentimento não abrange marketing.',
           'Não introduzas informação sensível ou dados de outras pessoas sem autorização. Se fizeres uma reserva em nome de outra pessoa, assegura-te de que tens autorização para fornecer os respetivos dados.',
         ],
@@ -120,6 +121,7 @@ export const bookingPolicy: LocalizedPolicy = {
         paragraphs: [
           'To create and manage the booking, the page may ask for your name and a contact method, as well as the requested service, professional, and time. Date of birth or other additional data should only be provided when requested and needed for the feature explained.',
           'Booking data is made available to the selected barbershop so it can arrange and provide the service, contact you, manage changes, and meet its obligations. The Privacy Policy explains the roles of the barbershop and Silentra.',
+          'By accepting this Policy, you understand that the barbershop may use the contact details provided for communications strictly related to the booking and delivery of the service, including confirmation, changes, cancellation, and reminders. This acceptance is not marketing consent; promotional messages may only be sent where separate, optional, and valid consent exists.',
           'If no suitable times are available, you may ask to join the waitlist. This request is not an appointment, does not hold a time, and does not guarantee availability. By accepting the specific notice, you allow the selected barbershop to contact you about an opening for the stated service and date; this consent does not cover marketing.',
           'Do not enter sensitive information or another person’s data without authorization. If you book on behalf of someone else, ensure you are authorized to provide their details.',
         ],
@@ -159,15 +161,15 @@ export const billingPolicy: LocalizedPolicy = {
       {
         title: '2. Métodos de pagamento',
         paragraphs: [
-          'Quando o checkout Stripe está ativo, os pagamentos recorrentes são processados pela Stripe, de acordo com as condições que o checkout apresenta. Os dados completos do cartão são tratados pelo prestador de pagamentos e não são guardados pela Silentra como número completo de cartão.',
-          'Quando o modo de pagamento manual está ativo, a Silentra pode disponibilizar instruções para transferência ou MB WAY. Um pedido ou comprovativo enviado não significa que o pagamento esteja confirmado: o acesso pago só é ativado após verificação e registo do recebimento pela Silentra.',
+          'A Stripe pode processar subscrições existentes originalmente criadas através desse serviço ou subscrições em fluxos em que esse método esteja expressamente ativado. Os pagamentos são processados segundo as condições apresentadas no checkout. Os dados completos do cartão são tratados pela Stripe e não são guardados pela Silentra como número completo de cartão.',
+          'O pagamento manual é o modo predefinido para novos pedidos de subscrição. As instruções são apresentadas no fluxo de faturação; o acesso pago só é ativado depois de o montante ser recebido e o pedido validado. A Stripe pode continuar a processar subscrições existentes originalmente criadas através da Stripe ou um fluxo em que esse método esteja expressamente ativado.',
           'A data de início ou renovação do acesso e a eventual necessidade de confirmação manual são indicadas na área de faturação ou nas instruções do pedido.',
         ],
       },
       {
         title: '3. Renovação e cancelamento',
         paragraphs: [
-          'Para subscrições recorrentes, a periodicidade e a próxima cobrança são as apresentadas no checkout e na área de faturação. É tua responsabilidade consultar a data de renovação e cancelar antes da cobrança seguinte caso não pretendas continuar.',
+          'Nos pedidos pagos manualmente, a renovação exige um novo pagamento e a confirmação correspondente; não é efetuada uma cobrança automática de cartão pela plataforma. Nas subscrições Stripe existentes ou em fluxos expressamente ativados, a renovação segue a periodicidade e as condições apresentadas no checkout e na área de faturação.',
           'Quando a opção de cancelamento está disponível na área de faturação, podes solicitar o cancelamento através desse fluxo. A página deve indicar se o acesso termina imediatamente ou no fim do período já pago. Guarda a confirmação do cancelamento.',
           'Se não conseguires cancelar online, contacta support@silentra.me antes da próxima data de cobrança. O contacto não substitui o pedido de cancelamento quando a área de faturação disponibiliza um fluxo funcional, mas permite comunicar uma falha técnica.',
         ],
@@ -227,14 +229,14 @@ export const billingPolicy: LocalizedPolicy = {
         title: '2. Payment methods',
         paragraphs: [
           'When Stripe checkout is enabled, recurring payments are processed by Stripe under the conditions shown at checkout. Full card details are handled by the payment provider and are not stored by Silentra as a complete card number.',
-          'When manual payment mode is enabled, Silentra may provide bank-transfer or MB WAY instructions. A request or submitted proof does not mean payment is confirmed: paid access is activated only after Silentra verifies and records receipt.',
+          'Manual payment is the default mode for new subscription requests. Instructions are shown in the billing flow; paid access is activated only after the amount is received and the request is validated. Stripe may continue to process existing subscriptions originally created through Stripe or a flow where that method is expressly enabled.',
           'The access start or renewal date and any manual confirmation requirement are shown in the billing area or in the payment instructions.',
         ],
       },
       {
         title: '3. Renewal and cancellation',
         paragraphs: [
-          'For recurring subscriptions, the billing interval and next charge are those shown at checkout and in the billing area. You should check the renewal date and cancel before the next charge if you do not wish to continue.',
+          'For manually paid subscriptions, renewal requires a new payment and corresponding confirmation; the platform does not automatically charge a card. Existing Stripe subscriptions or expressly enabled flows renew according to the interval and conditions shown at checkout and in the billing area.',
           'When cancellation is available in the billing area, you may request it through that flow. The page should indicate whether access ends immediately or at the end of the already-paid period. Keep the cancellation confirmation.',
           'If you cannot cancel online, contact support@silentra.me before the next billing date. Contacting support does not replace the cancellation request where a functional billing cancellation flow is available, but it allows you to report a technical failure.',
         ],
@@ -280,15 +282,16 @@ export const billingPolicy: LocalizedPolicy = {
 };
 
 export const dataProcessingAddendum: LocalizedPolicy = {
+
   pt: {
     lastUpdated: PT_DATE,
     intro:
-      'Esta Adenda de Tratamento de Dados («DPA») aplica-se quando uma barbearia ou entidade profissional utiliza a Silentra para tratar dados pessoais de clientes ou profissionais por sua conta. A barbearia é normalmente o responsável pelo tratamento e a Silentra o subcontratante para essas operações. Esta adenda deve ser aceite pelas partes antes de o tratamento começar.',
+      'Esta Adenda de Tratamento de Dados («DPA») é um modelo contratual para situações em que o serviço trata dados pessoais de clientes ou profissionais por conta de uma barbearia. A barbearia é normalmente o responsável pelo tratamento e o operador do serviço Silentra for Barbers atua como subcontratante nessas operações. O modelo só vincula as partes quando estas estejam identificadas, as instruções e anexos aplicáveis estejam definidos e o acordo seja aceite por representantes com poderes para o fazer.',
     sections: [
       {
         title: '1. Partes, âmbito e duração',
         paragraphs: [
-          'O responsável pelo tratamento é a entidade que controla a conta e utiliza a plataforma para gerir a sua barbearia. O subcontratante é a entidade que explora e presta o serviço Silentra for Barbers, cuja identificação legal completa deve constar do contrato, checkout ou informação comercial aplicável.',
+          'O responsável pelo tratamento é a entidade que controla a conta e utiliza a plataforma para gerir a sua barbearia. O subcontratante é a pessoa singular ou coletiva que efetivamente explora e presta o serviço Silentra for Barbers, tal como identificada no acordo celebrado entre as partes.',
           'A DPA cobre o tratamento de dados pessoais que a Silentra efetua por instruções documentadas da barbearia para prestar, alojar, manter, proteger e suportar as funcionalidades contratadas. Não cobre os tratamentos em que a Silentra determine autonomamente as finalidades e meios como responsável pelo tratamento, descritos na Política de Privacidade.',
           'A duração corresponde à vigência da conta e dos serviços relevantes, incluindo o período necessário para exportação, devolução, eliminação ou conservação legal após o encerramento.',
         ],
@@ -362,12 +365,12 @@ export const dataProcessingAddendum: LocalizedPolicy = {
   en: {
     lastUpdated: EN_DATE,
     intro:
-      'This Data Processing Addendum (DPA) applies when a barbershop or professional entity uses Silentra to process customer or professional personal data on its behalf. The barbershop is generally the controller and Silentra the processor for those operations. The parties must accept this addendum before the processing begins.',
+      'This Data Processing Addendum (DPA) is a contractual template for situations where the service processes personal data on behalf of a barbershop. The barbershop is generally the controller and the Silentra for Barbers service operator acts as processor for those operations. The template binds the parties only after they are identified, applicable instructions and annexes are defined, and the agreement is accepted by authorized representatives.',
     sections: [
       {
         title: '1. Parties, scope, and duration',
         paragraphs: [
-          'The controller is the entity that controls the account and uses the platform to manage its barbershop. The processor is the entity operating and providing Silentra for Barbers, whose full legal identity must appear in the applicable contract, checkout, or commercial information.',
+          'The controller is the entity that controls the account and uses the platform to manage its barbershop. The processor is the natural or legal person that actually operates and provides Silentra for Barbers, as identified in the agreement concluded between the parties.',
           'This DPA covers personal data processed by Silentra on the barbershop’s documented instructions to provide, host, maintain, protect, and support the contracted features. It does not cover processing for which Silentra independently determines purposes and means as controller, as described in the Privacy Policy.',
           'The term corresponds to the account and relevant services, including the time needed for export, return, deletion, or legally required retention after termination.',
         ],
@@ -444,54 +447,58 @@ export const subprocessorsPolicy: LocalizedPolicy = {
   pt: {
     lastUpdated: PT_DATE,
     intro:
-      'Esta página identifica os fornecedores tecnológicos conhecidos que podem tratar dados pessoais quando utilizas funcionalidades da Silentra. A utilização concreta depende da funcionalidade, da configuração da conta e das tuas escolhas de consentimento.',
+      'Esta página identifica os fornecedores tecnológicos que podem tratar dados pessoais quando utilizas a Silentra for Barbers. A intervenção concreta depende da funcionalidade, da configuração ativa e das preferências de consentimento. Um fornecedor indicado como condicional não é necessariamente utilizado em todos os pedidos ou contas.',
     sections: [
       {
         title: '1. Alojamento, infraestrutura e base de dados',
         paragraphs: [
           'Vercel — alojamento da aplicação, entrega de conteúdo e execução de funções da plataforma. Pode tratar dados técnicos de pedidos e registos operacionais necessários à prestação e segurança do serviço.',
-          'Supabase — base de dados, autenticação e armazenamento de ficheiros utilizados pela plataforma. Pode tratar dados de conta, barbearias, reservas, CRM, ficheiros e metadados técnicos de acordo com as funcionalidades utilizadas.',
-          'AWS S3 — armazenamento de objetos e ficheiros, apenas quando a integração S3 estiver configurada e for utilizada nesta implementação. Os dados transmitidos dependem do tipo de ficheiro e da funcionalidade que o utiliza.',
+          'Supabase — base de dados, autenticação e armazenamento de ficheiros utilizado pela plataforma. Pode tratar dados de conta, barbearias, reservas, CRM, ficheiros e metadados técnicos de acordo com as funcionalidades utilizadas.',
+          'AWS S3 — armazenamento de objetos e ficheiros quando a integração S3 está configurada e é utilizada. Os dados transmitidos dependem do tipo de ficheiro e da funcionalidade que o utiliza.',
         ],
       },
       {
         title: '2. Pesquisa de moradas e mapas',
         paragraphs: [
-          'Mapbox — pesquisa e geocodificação de moradas através da API do servidor. Quando utilizas o autocomplete, o texto da morada, código postal e localidade é enviado ao Mapbox. Se autorizares a localização do dispositivo, as coordenadas podem ser enviadas como proximidade para ordenar sugestões. O token Mapbox permanece no servidor.',
-          'CARTO — fornecimento dos mosaicos de mapa utilizados no diretório público de barbearias. O browser solicita as imagens correspondentes à área do mapa que está a visualizar; esses pedidos podem incluir o endereço IP, metadados técnicos e coordenadas dos mosaicos consultados. A localização do dispositivo não é guardada pela Silentra na base de dados.',
+          'Mapbox — pesquisa e geocodificação de moradas através da API do serviço. Quando utilizas o autocomplete, o texto da morada, código postal e localidade podem ser enviados ao Mapbox. Se autorizares a localização do dispositivo, as coordenadas podem ser usadas como referência de proximidade para ordenar sugestões.',
+          'CARTO — fornecimento dos mosaicos de mapa utilizados no diretório público. O navegador solicita as imagens correspondentes à área do mapa que está a visualizar; esses pedidos podem incluir endereço IP, metadados técnicos e coordenadas dos mosaicos consultados.',
         ],
       },
       {
         title: '3. Pagamentos e faturação',
         paragraphs: [
-          'Stripe — processamento de pagamentos de subscrições, estado de cobrança, faturas e eventos de faturação quando o checkout Stripe está ativo. Os dados de cartão são tratados pela Stripe de acordo com o seu serviço; a Silentra conserva identificadores e estado de subscrição necessários à gestão da conta.',
+          'A faturação manual é o modo predefinido para novos pedidos de subscrição. Nesse fluxo, os dados do pedido e de faturação são tratados para validação do pagamento e gestão da subscrição.',
+          'Stripe — pode tratar pagamentos, estado de cobrança e eventos de faturação de subscrições existentes originalmente criadas através da Stripe ou quando esse modo esteja expressamente ativado. Os dados completos do cartão são tratados pela Stripe, não sendo necessários para o fluxo de pagamento manual.',
         ],
       },
       {
         title: '4. Email e comunicações',
         paragraphs: [
-          'Resend — envio de email transacional e operacional, incluindo mensagens relacionadas com marcações, notificações e comunicações configuradas. Pode tratar o endereço de email, o nome do destinatário e metadados de entrega.',
+          'Resend — envio de email transacional e operacional, incluindo mensagens relacionadas com contas, reservas, notificações, faturação e suporte. Pode tratar o endereço de email, o nome do destinatário e metadados de entrega.',
         ],
       },
       {
-        title: '5. Estatísticas, desempenho e marketing',
+        title: '5. Estatísticas, desempenho, diagnóstico e marketing',
         paragraphs: [
-          'Vercel Analytics e Vercel Speed Insights — medição de utilização e desempenho, apenas quando a categoria de estatísticas está autorizada.',
-          'Whop — pixel de medição de campanhas e eventos, apenas quando a categoria de marketing está autorizada.',
+          'Vercel Analytics e Vercel Speed Insights — medição de utilização e desempenho, quando a categoria de estatísticas está autorizada.',
+          'PostHog — análise de produto, eventos de utilização e gravações de sessão com máscaras de texto e campos de entrada, quando a categoria de estatísticas está autorizada.',
+          'Sentry — diagnóstico de erros, desempenho e gravações de sessão com regras de máscara e filtragem, quando a categoria de estatísticas está autorizada.',
+          'Whop — pixel de medição de campanhas e eventos, quando a categoria de marketing está autorizada.',
           'Google Tag Manager — gestão de etiquetas de terceiros. É carregado apenas quando estatísticas e marketing estão ambas autorizadas, porque o contentor pode executar etiquetas de diferentes finalidades. A lista efetiva de etiquetas depende da configuração publicada no contentor e deve ser revista antes de cada alteração.',
         ],
       },
       {
         title: '6. Transferências internacionais',
         paragraphs: [
-          'A localização de tratamento pode variar por fornecedor, produto, região, suporte ou configuração da conta. Quando um fornecedor trate dados fora do Espaço Económico Europeu, a transferência deve estar coberta por um mecanismo permitido pelo RGPD, como uma decisão de adequação ou garantias apropriadas, incluindo cláusulas contratuais-tipo quando aplicável.',
-          'Esta página não substitui a consulta dos contratos e definições reais de cada fornecedor. Para obter informação sobre o mecanismo aplicável a um fornecedor ou conta específica, contacta support@silentra.me.',
+          'A localização de tratamento pode variar por fornecedor, produto, região e configuração da conta. Quando um fornecedor trata dados fora do Espaço Económico Europeu, a transferência deve estar coberta por um mecanismo permitido pelo RGPD, como uma decisão de adequação ou garantias adequadas, incluindo cláusulas contratuais-tipo quando aplicável.',
+          'A utilização de um fornecedor não significa que todos os dados sejam transferidos para fora do Espaço Económico Europeu. A região e as condições efetivas dependem do serviço e das definições contratadas.',
         ],
       },
       {
         title: '7. Alterações à lista',
         paragraphs: [
           'A lista pode ser atualizada quando novos fornecedores forem introduzidos, removidos ou substituídos. As barbearias que atuem como responsáveis pelo tratamento devem consultar esta página juntamente com a DPA e podem apresentar uma objeção fundamentada nos termos dessa adenda.',
+          'Para questões sobre os fornecedores associados a uma funcionalidade ou sobre privacidade, contacta support@silentra.me.',
         ],
       },
     ],
@@ -499,54 +506,58 @@ export const subprocessorsPolicy: LocalizedPolicy = {
   en: {
     lastUpdated: EN_DATE,
     intro:
-      'This page identifies known technology providers that may process personal data when you use Silentra features. Actual use depends on the feature, account configuration, and your consent choices.',
+      'This page identifies technology providers that may process personal data when you use Silentra for Barbers. Actual involvement depends on the feature, active configuration, and consent preferences. A provider marked as conditional is not necessarily used for every request or account.',
     sections: [
       {
         title: '1. Hosting, infrastructure, and database',
         paragraphs: [
           'Vercel — application hosting, content delivery, and execution of platform functions. It may process technical request data and operational logs needed to provide and secure the service.',
           'Supabase — database, authentication, and file storage used by the platform. It may process account, barbershop, booking, CRM, file, and technical metadata according to the features used.',
-          'AWS S3 — object and file storage, only when the S3 integration is configured and used in this deployment. The data transmitted depends on the file type and the feature using it.',
+          'AWS S3 — object and file storage when the S3 integration is configured and used. The data transmitted depends on the file type and the feature using it.',
         ],
       },
       {
         title: '2. Address search and maps',
         paragraphs: [
-          'Mapbox — address search and geocoding through the server API. When you use autocomplete, the address text, postal code, and city are sent to Mapbox. If you authorize device location, coordinates may be sent as proximity to rank suggestions. The Mapbox token remains on the server.',
-          'CARTO — map tiles used by the public barbershop directory. The browser requests the images corresponding to the map area being viewed; those requests may include IP address, technical metadata, and coordinates of the requested tiles. Silentra does not store the device location in its database.',
+          'Mapbox — address search and geocoding through the service API. When you use autocomplete, address text, postal code, and city may be sent to Mapbox. If you authorize device location, coordinates may be used as a proximity reference to rank suggestions.',
+          'CARTO — map tiles used in the public directory. The browser requests images corresponding to the map area being viewed; those requests may include IP address, technical metadata, and coordinates of the requested tiles.',
         ],
       },
       {
         title: '3. Payments and billing',
         paragraphs: [
-          'Stripe — processing subscription payments, billing state, invoices, and billing events when Stripe checkout is enabled. Card data is handled by Stripe under its service; Silentra retains the identifiers and subscription state needed to manage the account.',
+          'Manual billing is the default mode for new subscription requests. In that flow, request and billing data is processed to verify payment and manage the subscription.',
+          'Stripe — may process payments, billing status, and billing events for subscriptions originally created through Stripe or where that mode is expressly enabled. Full card details are handled by Stripe and are not required for the manual-payment flow.',
         ],
       },
       {
         title: '4. Email and communications',
         paragraphs: [
-          'Resend — sending transactional and operational email, including booking-related messages, notifications, and configured communications. It may process email address, recipient name, and delivery metadata.',
+          'Resend — sending transactional and operational email, including account, booking, notification, billing, and support messages. It may process email address, recipient name, and delivery metadata.',
         ],
       },
       {
-        title: '5. Analytics, performance, and marketing',
+        title: '5. Analytics, performance, diagnostics, and marketing',
         paragraphs: [
-          'Vercel Analytics and Vercel Speed Insights — usage and performance measurement, only when the analytics category is authorized.',
-          'Whop — campaign and event measurement pixel, only when the marketing category is authorized.',
+          'Vercel Analytics and Vercel Speed Insights — usage and performance measurement when the analytics category is authorized.',
+          'PostHog — product analytics, usage events, and session recordings with text and input masking when the analytics category is authorized.',
+          'Sentry — error, performance, and session-replay diagnostics with masking and filtering rules when the analytics category is authorized.',
+          'Whop — campaign and event measurement pixel when the marketing category is authorized.',
           'Google Tag Manager — third-party tag management. It loads only when both analytics and marketing are authorized because the container may run tags for different purposes. The actual tag list depends on the published container configuration and should be reviewed before each change.',
         ],
       },
       {
         title: '6. International transfers',
         paragraphs: [
-          'Processing location may vary by provider, product, region, support, or account configuration. Where a provider processes data outside the European Economic Area, the transfer must be covered by a GDPR-permitted mechanism, such as an adequacy decision or appropriate safeguards, including standard contractual clauses where applicable.',
-          'This page does not replace review of the actual contracts and settings of each provider. For information about the mechanism applicable to a specific provider or account, contact support@silentra.me.',
+          'Processing location may vary by provider, product, region, and account configuration. Where a provider processes data outside the European Economic Area, the transfer must be covered by a GDPR-permitted mechanism, such as an adequacy decision or appropriate safeguards, including standard contractual clauses where applicable.',
+          'Use of a provider does not mean that all data is transferred outside the European Economic Area. The region and actual conditions depend on the service and contracted settings.',
         ],
       },
       {
         title: '7. Changes to this list',
         paragraphs: [
           'This list may be updated when providers are added, removed, or replaced. Barbershops acting as controllers should review this page together with the DPA and may raise a reasoned objection under that addendum.',
+          'For questions about providers associated with a feature or about privacy, contact support@silentra.me.',
         ],
       },
     ],

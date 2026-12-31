@@ -23,7 +23,14 @@ async function GET__unobserved(request: Request) {
   const next = getSafeNext(requestUrl.searchParams.get('next'));
   const origin = requestUrl.origin;
 
-  if (code || (tokenHash && (tokenType === 'recovery' || tokenType === 'invite'))) {
+  if (
+    code ||
+    (tokenHash &&
+      (tokenType === 'signup' ||
+        tokenType === 'email' ||
+        tokenType === 'recovery' ||
+        tokenType === 'invite'))
+  ) {
     const cookieStore = await cookies();
     const supabase = createServerClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -50,7 +57,7 @@ async function GET__unobserved(request: Request) {
       ? await supabase.auth.exchangeCodeForSession(code)
       : await supabase.auth.verifyOtp({
           token_hash: tokenHash!,
-          type: tokenType as 'invite' | 'recovery',
+          type: tokenType as 'signup' | 'email' | 'invite' | 'recovery',
         });
 
     if (!error) {

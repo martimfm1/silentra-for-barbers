@@ -1,4 +1,9 @@
 import { createHash } from 'node:crypto';
+import {
+  createAuthAccountCreationIntent,
+  revokeAuthAccountCreationIntent,
+  AUTH_ACCOUNT_CREATION_TOKEN_METADATA_KEY,
+} from '@/lib/auth/account-creation-intent';
 import { NextResponse } from 'next/server';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { withApiObservability } from '@/lib/observability/api';
@@ -57,13 +62,36 @@ async function POST__unobserved(request: Request) {
   }
 
   const email = String(invite.email).trim().toLowerCase();
+  let teamMemberIntentToken: string;
+  try {
+    teamMemberIntentToken = await createAuthAccountCreationIntent(admin, 'barber');
+  } catch (intentError) {
+    console.error('[TEAM_INVITE_ACCOUNT_INTENT_CREATE_FAILED]', {
+      reason: intentError instanceof Error ? intentError.message : 'UNKNOWN',
+    });
+    return NextResponse.json(
+      { error: 'O serviço de ativação de contas está temporariamente indisponível.' },
+      { status: 503 },
+    );
+  }
+
   const { data: created, error: createError } = await admin.auth.admin.createUser({
     email,
     password: body.password,
     email_confirm: true,
-    user_metadata: { invited_via: 'enterprise_team_invite' },
+    user_metadata: {
+      invited_via: 'enterprise_team_invite',
+      [AUTH_ACCOUNT_CREATION_TOKEN_METADATA_KEY]: teamMemberIntentToken,
+    },
   });
   if (createError || !created.user) {
+    try {
+      await revokeAuthAccountCreationIntent(admin, teamMemberIntentToken);
+    } catch (cleanupError) {
+      console.error('[TEAM_INVITE_ACCOUNT_INTENT_REVOKE_FAILED]', {
+        reason: cleanupError instanceof Error ? cleanupError.message : 'UNKNOWN',
+      });
+    }
     const alreadyExists =
       createError?.message.toLowerCase().includes('already') ||
       createError?.message.toLowerCase().includes('registered');
@@ -75,6 +103,28 @@ async function POST__unobserved(request: Request) {
         email,
       },
       { status: alreadyExists ? 409 : 400 },
+    );
+  }
+
+  const { data: createdProfile, error: profileError } = await admin
+    .from('users')
+    .select('id,role,barbershop_id')
+    .eq('id', created.user.id)
+    .maybeSingle();
+  if (
+    profileError ||
+    !createdProfile ||
+    createdProfile.role !== 'barber' ||
+    createdProfile.barbershop_id !== null
+  ) {
+    const { error: rollbackError } = await admin.auth.admin.deleteUser(created.user.id);
+    console.error('[TEAM_INVITE_ACCOUNT_PROFILE_CREATION_FAILED]', {
+      code: profileError?.code ?? 'PROFILE_NOT_CREATED_AS_TEAM_MEMBER',
+      rollbackCode: rollbackError?.code ?? null,
+    });
+    return NextResponse.json(
+      { error: 'Não foi possível preparar a conta da equipa. Tenta novamente mais tarde.' },
+      { status: 500 },
     );
   }
 

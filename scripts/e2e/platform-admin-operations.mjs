@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHmac, randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 
 const baseUrl = process.env.E2E_BASE_URL || 'http://127.0.0.1:3000';
@@ -221,12 +221,24 @@ async function cleanup() {
   }
 }
 
-async function createSyntheticAuthUser(email, password, name) {
+async function createSyntheticAuthUser(email, password, name, role) {
+  const accountCreationToken = randomBytes(32).toString('base64url');
+  const tokenHash = createHash('sha256').update(accountCreationToken).digest('hex');
+  const { error: intentError } = await admin.from('auth_account_creation_intents').insert({
+    token_hash: tokenHash,
+    role,
+    expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+  });
+  assert.ifError(intentError);
   const { data, error } = await admin.auth.admin.createUser({
     email,
     password,
     email_confirm: true,
-    user_metadata: { name_complete: name, name },
+    user_metadata: {
+      name_complete: name,
+      name,
+      _silentra_account_creation_token: accountCreationToken,
+    },
   });
   assert.ifError(error);
   assert.ok(data.user?.id, 'Could not create synthetic Auth user ' + email);
@@ -239,6 +251,7 @@ async function main() {
       adminEmail,
       adminPassword,
       'E2E Platform Administrator',
+      'owner',
     );
     const { data: adminSession, error: adminSignInError } =
       await authClient.auth.signInWithPassword({
@@ -254,6 +267,7 @@ async function main() {
       globalClientEmail,
       globalClientPassword,
       'E2E Cliente Global ' + runId,
+      'client',
     );
     const { error: globalClientProfileError } = await admin.from('users').upsert(
       {
@@ -269,41 +283,39 @@ async function main() {
     );
     assert.ifError(globalClientProfileError);
 
-    const globalClientList = assertStatus(
-      await adminRequest('GET', '/api/silentra-admin/clients?q=' + encodeURIComponent(globalClientEmail)),
-      200,
-      'Search the global client directory',
+    const globalClientList = await adminRequest(
+      'GET',
+      '/api/silentra-admin/clients?q=' + encodeURIComponent(globalClientEmail),
     );
-    const listedGlobalClient = globalClientList.clients?.find(
-      (client) => client.id === globalClientUserId,
+    assertStatus(
+      globalClientList,
+      403,
+      'Deny access to the global customer directory',
     );
-    assert.ok(listedGlobalClient, 'Global client search must return the synthetic client account.');
-    assert.equal(listedGlobalClient.barbershop_id, null);
-    report('Admin can find customer accounts globally, including customers without a barbershop.');
 
-    const clientUpdate = assertStatus(
-      await adminRequest('PATCH', '/api/silentra-admin/clients', {
-        userId: globalClientUserId,
-        nameComplete: 'E2E Cliente Corrigido ' + runId,
-        phone: '+351 910 000 222',
-      }),
-      200,
-      'Edit a global customer contact profile',
+    const clientUpdate = await adminRequest('PATCH', '/api/silentra-admin/clients', {
+      userId: globalClientUserId,
+      nameComplete: 'E2E Cliente Corrigido ' + runId,
+      phone: '+351 910 000 222',
+    });
+    assertStatus(
+      clientUpdate,
+      403,
+      'Deny customer contact changes from platform admin',
     );
-    assert.equal(clientUpdate.client?.name_complete, 'E2E Cliente Corrigido ' + runId);
-    assert.equal(clientUpdate.client?.num_phone, '+351 910 000 222');
-    const [savedGlobalClient, globalClientAudit] = await Promise.all([
-      admin.from('users').select('name_complete,num_phone,email,role,barbershop_id').eq('id', globalClientUserId).single(),
-      admin.from('audit_logs').select('id').eq('entity_type', 'client').eq('entity_id', globalClientUserId).eq('action', 'platform.client.profile.updated'),
-    ]);
-    assert.ifError(savedGlobalClient.error);
-    assert.ifError(globalClientAudit.error);
-    assert.equal(savedGlobalClient.data.name_complete, 'E2E Cliente Corrigido ' + runId);
-    assert.equal(savedGlobalClient.data.email, globalClientEmail);
-    assert.equal(savedGlobalClient.data.role, 'client');
-    assert.equal(savedGlobalClient.data.barbershop_id, null);
-    assert.ok(globalClientAudit.data.length >= 1);
-    report('Admin can correct client contact details without changing login credentials and records an audit event.');
+    const unchangedGlobalClient = await admin
+      .from('users')
+      .select('name_complete,num_phone,email,role,barbershop_id')
+      .eq('id', globalClientUserId)
+      .single();
+    assert.ifError(unchangedGlobalClient.error);
+    assert.equal(unchangedGlobalClient.data.name_complete, 'E2E Cliente Global ' + runId);
+    assert.equal(unchangedGlobalClient.data.num_phone, '+351 910 000 111');
+    assert.equal(unchangedGlobalClient.data.email, globalClientEmail);
+    assert.equal(unchangedGlobalClient.data.role, 'client');
+    assert.equal(unchangedGlobalClient.data.barbershop_id, null);
+    report('Customer PII endpoints are denied; customer profile data remains unchanged.');
+
 
     const unauthenticatedCatalog = await fetch(new URL('/api/silentra-admin/plan-catalog', baseUrl), {
       headers: { Origin: baseUrl, Referer: baseUrl + '/' },
@@ -427,6 +439,7 @@ async function main() {
       ownerEmail,
       ownerPassword,
       'E2E Assisted Owner ' + runId,
+      'owner',
     );
     const { error: ownerProfileError } = await admin.from('users').upsert(
       {
@@ -507,13 +520,24 @@ async function main() {
       admin.from('barbershop_plan_assignments').select('plan,plan_catalog_id').eq('barbershop_id', ownerBarbershopId).single(),
       admin.from('services').select('id,name,price,duration').eq('barbershop_id', ownerBarbershopId).eq('name', 'Serviço E2E Admin').single(),
       admin.from('barbershops').select('weekly_schedule').eq('id', ownerBarbershopId).single(),
-      admin.from('professionals').select('id,name,active').eq('barbershop_id', ownerBarbershopId).limit(1).single(),
+      admin
+        .from('professionals')
+        .select('id,name,active,weekly_schedule,buffer_minutes,accepts_multiple_services')
+        .eq('barbershop_id', ownerBarbershopId)
+        .limit(1)
+        .single(),
     ]);
     assert.ifError(ownerProfile.error);
     assert.ifError(assignment.error);
     assert.ifError(firstService.error);
     assert.ifError(savedSchedule.error);
     assert.ifError(firstProfessional.error);
+    const { data: firstProfessionalServices, error: firstProfessionalServicesError } = await admin
+      .from('professional_service_assignments')
+      .select('service_id')
+      .eq('barbershop_id', ownerBarbershopId)
+      .eq('professional_id', firstProfessional.data.id);
+    assert.ifError(firstProfessionalServicesError);
     assert.deepEqual(savedSchedule.data.weekly_schedule, weeklySchedule);
     report('Provisioning atomically persisted the weekly opening hours before access handoff.');
 
@@ -540,10 +564,20 @@ async function main() {
       .eq('barbershop_id', ownerBarbershopId);
     assert.ifError(activateProAssignmentError);
 
+    const professionalUpdateDefaults = {
+      weeklySchedule: firstProfessional.data.weekly_schedule ?? null,
+      bufferMinutes: firstProfessional.data.buffer_minutes ?? null,
+      acceptsMultipleServices:
+        firstProfessional.data.accepts_multiple_services !== false,
+      serviceIds: (firstProfessionalServices ?? []).map((item) => item.service_id),
+      reason: 'Automated E2E platform admin update',
+    };
     const deactivateProfessional = assertStatus(
       await adminRequest('PATCH', '/api/silentra-admin/professionals', {
         barbershopId: ownerBarbershopId,
         professionalId: firstProfessional.data.id,
+        ...professionalUpdateDefaults,
+        name: 'Profissional E2E ' + runId,
         active: false,
       }),
       200,
@@ -554,6 +588,8 @@ async function main() {
       await adminRequest('PATCH', '/api/silentra-admin/professionals', {
         barbershopId: ownerBarbershopId,
         professionalId: firstProfessional.data.id,
+        ...professionalUpdateDefaults,
+        name: 'Profissional E2E ' + runId,
         active: true,
       }),
       200,
@@ -564,7 +600,9 @@ async function main() {
       await adminRequest('PATCH', '/api/silentra-admin/professionals', {
         barbershopId: ownerBarbershopId,
         professionalId: firstProfessional.data.id,
+        ...professionalUpdateDefaults,
         name: 'Profissional E2E Renomeado ' + runId,
+        active: true,
       }),
       200,
       'Rename a professional from the platform admin',
@@ -577,7 +615,7 @@ async function main() {
         .select('id', { count: 'exact', head: true })
         .eq('barbershop_id', ownerBarbershopId)
         .eq('entity_id', firstProfessional.data.id)
-        .eq('action', 'platform.professional.updated'),
+        .eq('action', 'platform.admin.professional.updated'),
     ]);
     assert.ifError(renamedProfessional.error);
     assert.ifError(professionalAudit.error);
@@ -590,6 +628,7 @@ async function main() {
       staffEmail,
       staffPassword,
       'E2E Staff Member ' + runId,
+      'barber',
     );
     const { error: staffProfileError } = await admin.from('users').upsert(
       {
@@ -692,14 +731,14 @@ async function main() {
     const beforeRevokeDetails = assertStatus(
       await adminRequest(
         'GET',
-        '/api/silentra-admin/shop?barbershopId=' + encodeURIComponent(ownerBarbershopId),
+        '/api/silentra-admin/members?barbershopId=' + encodeURIComponent(ownerBarbershopId),
       ),
       200,
       'Load existing organization members before access revocation',
     );
     assert.ok(
       beforeRevokeDetails.members?.some((member) => member.id === staffUserId),
-      'Existing staff must be listed in organization details.',
+      'Existing staff must be listed without exposing personal account details.',
     );
     report('Admin can inspect current team members and roles on an existing organization.');
 

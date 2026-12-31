@@ -26,8 +26,6 @@ import { isNewYear2027CampaignEnabled } from '@/services/billing/new-year-2027-c
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const CHECKOUT_IDEMPOTENCY_BUCKET_MS = 10 * 60 * 1000;
-
 async function recoverBillingCustomer(
   userId: string,
   barbershopId: string,
@@ -176,6 +174,20 @@ async function POST__unobserved(request: Request) {
     const body = await readJsonObject(request);
     const checkoutToken =
       typeof body.checkoutToken === 'string' ? body.checkoutToken.trim() : '';
+    const checkoutAttemptId =
+      typeof body.checkoutAttemptId === 'string'
+        ? body.checkoutAttemptId.trim()
+        : '';
+    if (
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+        checkoutAttemptId,
+      )
+    ) {
+      throw new BillingError(
+        'A tentativa de checkout não é válida. Atualiza a página e tenta novamente.',
+        'CHECKOUT_INTENT_INVALID',
+      );
+    }
     if (!checkoutToken) {
       throw new BillingError(
         'O checkout não foi autorizado. Inicia novamente a partir dos planos.',
@@ -322,6 +334,10 @@ async function POST__unobserved(request: Request) {
     const newYear2027Active =
       (await isNewYear2027CampaignEnabled()) &&
       isNewYear2027CampaignActive();
+    const allowPromotionCodes =
+      newYear2027Active &&
+      requestedPlan === PLANS.PRO &&
+      intent.interval === 'month';
     const isNewMemberProOffer =
       requestedPlan === PLANS.PRO &&
       intent.interval === 'month' &&
@@ -343,7 +359,6 @@ async function POST__unobserved(request: Request) {
     }
 
     const returnUrl = `${appOrigin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`;
-    const bucket = Math.floor(Date.now() / CHECKOUT_IDEMPOTENCY_BUCKET_MS);
 
     const session = await getStripeClient().checkout.sessions.create(
       {
@@ -355,10 +370,7 @@ async function POST__unobserved(request: Request) {
         client_reference_id: tenant.barbershopId,
         // NEW2027 must not be redeemable before its Lisbon campaign window.
         // During the campaign, it replaces (rather than stacks with) TRIALPRO.
-        allow_promotion_codes:
-          newYear2027Active &&
-          requestedPlan === PLANS.PRO &&
-          intent.interval === 'month',
+        allow_promotion_codes: allowPromotionCodes,
         metadata: {
           app: 'silentra-for-barbers',
           user_id: tenant.userId,
@@ -392,7 +404,7 @@ async function POST__unobserved(request: Request) {
         locale: checkoutLocale,
       },
       {
-        idempotencyKey: `checkout-elements:${tenant.barbershopId}:${intent.jti}:${bucket}`,
+        idempotencyKey: `checkout-elements:${tenant.barbershopId}:${intent.jti}:${checkoutAttemptId}:${allowPromotionCodes ? 'promotions' : 'no-promotions'}`,
       },
     );
 
@@ -407,6 +419,7 @@ async function POST__unobserved(request: Request) {
       {
         clientSecret: session.client_secret,
         sessionId: session.id,
+        allowPromotionCodes: session.allow_promotion_codes === true,
         planChange: previousSubscriptionId
           ? { previousSubscriptionId, targetPlan: requestedPlan }
           : null,

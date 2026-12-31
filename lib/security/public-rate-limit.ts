@@ -1,5 +1,6 @@
 import { createHash, createHmac } from 'node:crypto';
 import { isIP } from 'node:net';
+import { isCloudflareRuntime } from '@/lib/runtime/deployment-environment';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 type LocalRateLimitBucket = {
@@ -11,6 +12,13 @@ const localRateLimitBuckets = new Map<string, LocalRateLimitBucket>();
 const MAX_LOCAL_RATE_LIMIT_BUCKETS = 10_000;
 
 export function getClientIp(request: Request): string {
+  // Cloudflare sets CF-Connecting-IP at the edge. Trust it only on Workers: on
+  // any other host a caller could send this header to evade rate limiting.
+  if (isCloudflareRuntime()) {
+    const connecting = request.headers.get('cf-connecting-ip')?.trim();
+    return connecting && isIP(connecting) ? connecting : 'unknown';
+  }
+
   const real = request.headers.get('x-real-ip')?.trim();
   if (real && isIP(real)) return real;
 

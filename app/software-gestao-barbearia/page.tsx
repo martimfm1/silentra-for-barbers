@@ -12,7 +12,6 @@ import {
   UsersRound,
 } from 'lucide-react';
 import { SiteNavbar } from '@/components/site-navbar';
-import { FooterSection } from '@/components/hero/footer-section';
 import { TrackedMarketingLink } from '@/components/marketing/tracked-marketing-link';
 
 const SITE_URL = 'https://barbers.silentra.me';
@@ -552,7 +551,6 @@ export default async function BarbershopManagementSoftwarePage() {
           </div>
         </section>
       </main>
-      <FooterSection />
     </div>
   );
 }

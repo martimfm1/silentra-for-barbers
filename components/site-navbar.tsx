@@ -238,6 +238,11 @@ export function SiteNavbar() {
         group: 'pro',
       },
       {
+        label: locale === 'pt' ? 'Comparar plataformas' : 'Compare platforms',
+        href: '/alternatives',
+        group: 'pro',
+      },
+      {
         label: t('nav.professionalAccess', {
           defaultValue: 'Acesso profissional',
         }),

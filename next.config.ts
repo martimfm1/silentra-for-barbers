@@ -69,6 +69,16 @@ const nextConfig = {
         destination: 'https://status.silentra.me',
         permanent: false,
       },
+      {
+        source: '/alternativas',
+        destination: '/alternatives',
+        permanent: true,
+      },
+      {
+        source: '/alternativas/:competitor',
+        destination: '/alternatives/:competitor',
+        permanent: true,
+      },
     ];
   },
   async rewrites() {

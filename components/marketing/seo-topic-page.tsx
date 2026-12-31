@@ -8,7 +8,6 @@ import {
   UsersRound,
 } from 'lucide-react';
 import { SiteNavbar } from '@/components/site-navbar';
-import { FooterSection } from '@/components/hero/footer-section';
 import { TrackedMarketingLink } from '@/components/marketing/tracked-marketing-link';
 
 type TopicContent = {
@@ -264,7 +263,6 @@ export async function SeoTopicPage({
           </Link>
         </div>
       </main>
-      <FooterSection />
     </div>
   );
 }

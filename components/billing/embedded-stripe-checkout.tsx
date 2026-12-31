@@ -17,6 +17,7 @@ const stripePromise = loadStripe(
 export function EmbeddedStripeCheckout() {
   const router = useRouter();
   const [clientSecret, setClientSecret] = useState<string | null>(null);
+  const [sessionId, setSessionId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -33,24 +34,26 @@ export function EmbeddedStripeCheckout() {
     }
 
     let cancelled = false;
+    const checkoutAttemptId = crypto.randomUUID();
 
     void fetch('/api/stripe/embedded-checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ checkoutToken }),
+      body: JSON.stringify({ checkoutToken, checkoutAttemptId }),
     })
       .then(async (response) => {
         const body = await response.json().catch(() => ({}));
         if (!response.ok)
           throw new Error(body.error || 'Não foi possível iniciar o checkout.');
-        return body as { clientSecret?: string };
+        return body as { clientSecret?: string; sessionId?: string };
       })
-      .then(({ clientSecret: secret }) => {
+      .then(({ clientSecret: secret, sessionId: id }) => {
         if (cancelled) return;
-        if (!secret)
+        if (!secret || !id)
           throw new Error(
             'O Stripe não devolveu uma sessão de checkout válida.',
           );
+        setSessionId(id);
         setClientSecret(secret);
       })
       .catch((cause) => {
@@ -76,37 +79,17 @@ export function EmbeddedStripeCheckout() {
         ? {
             clientSecret,
             onComplete: () => {
-              void (async () => {
-                try {
-                  const response = await fetch(
-                    '/api/stripe/checkout-complete',
-                    {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/json' },
-                      cache: 'no-store',
-                    },
-                  );
-
-                  const body = (await response.json().catch(() => ({}))) as {
-                    error?: string;
-                  };
-
-                  if (!response.ok) {
-                    console.error('[STRIPE_CHECKOUT_COMPLETE_CLIENT_ERROR]', {
-                      status: response.status,
-                      error: body.error ?? 'Unknown synchronization error',
-                    });
-                  }
-                } catch {
-                  console.error('[STRIPE_CHECKOUT_COMPLETE_CLIENT_CRITICAL]');
-                } finally {
-                  router.push('/checkout/success');
-                }
-              })();
+              if (!sessionId) {
+                router.replace('/checkout/error?reason=confirmation_pending');
+                return;
+              }
+              router.replace(
+                `/checkout/success?session_id=${encodeURIComponent(sessionId)}`,
+              );
             },
           }
         : undefined,
-    [clientSecret],
+    [clientSecret, sessionId, router],
   );
 
   return (
@@ -124,7 +107,7 @@ export function EmbeddedStripeCheckout() {
         </div>
       </div>
 
-      <div className="mb-6 rounded-2xl border border-white/10 bg-zinc-900/70 p-5 shadow-[0_24px_90px_rgba(0,0,0,0.28)] sm:p-7">
+      <div className="mb-6 rounded-2xl border border-white/10 bg-[#191919] p-5 shadow-none sm:p-7">
         <div className="flex items-start gap-3">
           <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-200">
             <Sparkles className="size-4" />
@@ -145,9 +128,9 @@ export function EmbeddedStripeCheckout() {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] shadow-[0_30px_100px_rgba(0,0,0,0.3)]">
+      <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#191919] shadow-none">
         {loading ? (
-          <div className="flex min-h-[520px] items-center justify-center p-6 text-sm text-zinc-500">
+          <div className="flex min-h-[520px] items-center justify-center p-6 text-sm text-zinc-400">
             A preparar o checkout…
           </div>
         ) : null}
@@ -157,10 +140,10 @@ export function EmbeddedStripeCheckout() {
               <p className="text-sm font-semibold text-white">
                 Não foi possível carregar o checkout
               </p>
-              <p className="mt-2 text-sm leading-6 text-zinc-500">{error}</p>
+              <p className="mt-2 text-sm leading-6 text-zinc-400">{error}</p>
               <Link
                 href="/dashboard/billing"
-                className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg bg-white px-4 text-sm font-semibold text-zinc-950"
+                className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg bg-emerald-400 px-4 text-sm font-semibold text-zinc-950"
               >
                 Voltar ao billing
               </Link>
@@ -169,7 +152,7 @@ export function EmbeddedStripeCheckout() {
         ) : null}
         {options ? (
           <EmbeddedCheckoutProvider stripe={stripePromise} options={options}>
-            <div className="min-h-[680px] bg-zinc-950">
+            <div className="min-h-[680px] bg-[#101010]">
               <EmbeddedCheckout />
             </div>
           </EmbeddedCheckoutProvider>

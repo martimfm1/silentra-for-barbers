@@ -66,16 +66,26 @@ assert.ok(drawer.includes('Boolean(profile.name?.trim())'));
 assert.ok(drawer.includes('Encontrámos o teu perfil, mas faltam dados. Completa os campos abaixo.'));
 assert.ok(drawer.includes('customerProfileLookupToken'));
 assert.ok(drawer.includes('customerTermsAccepted: termsAccepted'));
-assert.ok(drawer.includes("Aceito os termos e condições."));
+assert.ok(drawer.includes('Aceito a Política de Reservas'));
 assert.ok(drawer.includes('checked={termsAccepted}'));
-assert.ok(drawer.includes('Aceito receber emails de marketing desta barbearia.'));
+assert.ok(drawer.includes('customerDetailsVisible'));
+assert.ok(drawer.includes('customerProfileReady'));
+assert.equal(drawer.includes('O teu perfil foi reconhecido. Vamos utilizar os dados guardados na barbearia para esta marcação.'), false);
+assert.ok(drawer.includes("t('bookingDrawer.profileAutofilled')"));
+assert.ok(drawer.includes('!customerProfileReady ||'));
+assert.ok(drawer.includes('customerProfileEmailHint'));
+assert.ok(drawer.includes('customerProfileHasBirthDate'));
+assert.ok(drawer.includes('repositionInputs={false}'));
+assert.ok(drawer.includes('type="tel"'));
+assert.equal(drawer.includes("t('bookingDrawer.profileIdle')"), false);
+assert.equal(drawer.includes('Aceito receber emails de marketing desta barbearia.'), false);
+assert.equal(drawer.includes('customerMarketingEmailConsent: marketingEmailConsent'), false);
 assert.ok(
-  drawer.indexOf('Aceito receber emails de marketing desta barbearia.') >
-    drawer.indexOf('Aceito os termos e condições.'),
+  drawer.indexOf('Um ou mais serviços podem exigir pré-pagamento') < drawer.indexOf('Aceito a Política de Reservas'),
+  'MB WAY prepayment must sit above the Booking Policy checkbox.',
 );
 assert.ok(
-  drawer.indexOf('Aceito receber emails de marketing desta barbearia.') <
-    drawer.indexOf('sticky bottom-0 z-10 -mx-4 mt-5 border-t'),
+  drawer.indexOf('Aceito a Política de Reservas') < drawer.lastIndexOf('sticky bottom-0 z-10 -mx-4 mt-5 border-t'),
 );
 assert.ok(drawer.includes("customerState === 'suggestion'"));
 assert.ok(drawer.includes('confirmCustomerProfile'));
@@ -96,28 +106,19 @@ assert.ok(drawer.includes('customerSuggestion?.customerName'));
 assert.ok(drawer.includes('profileSuggestionCustomer'));
 assert.ok(drawer.includes('profileSuggestionNameUnavailable'));
 
-assert.ok(
-  drawer.includes(
-    "<Dialog\n        open={Boolean(customerSuggestion) && (customerState === 'suggestion' || customerProfileConfirming)}",
-  ),
-);
-assert.ok(drawer.includes('<DialogContent'));
-assert.ok(drawer.includes('onOpenChange={(open) => {'));
-assert.ok(
-  drawer.includes(
-    'if (!open && !customerProfileConfirming) declineCustomerProfile();',
-  ),
-);
-assert.ok(drawer.includes('</Drawer>\n\n      <Dialog'));
-assert.ok(drawer.includes('<DialogTitle'));
-assert.ok(drawer.includes('<DialogDescription'));
-assert.ok(drawer.includes('showCloseButton={!customerProfileConfirming}'));
+assert.equal(drawer.includes("from '@/components/ui/dialog'"), false);
+assert.equal(drawer.includes('<Dialog'), false);
+assert.ok(drawer.includes('aria-busy={customerProfileConfirming}'));
+assert.ok(drawer.includes('confirmationTimedOut = true'));
+assert.ok(drawer.includes('}, 15_000)'));
+assert.ok(drawer.includes('Confirmation timed out. Please try again.'));
+assert.ok(drawer.includes('dismissible={!customerProfileConfirming}'));
+assert.ok(drawer.includes('if (!open && !customerProfileConfirming) onClose();'));
 assert.ok(drawer.includes('setCustomerProfileConfirming(true)'));
 assert.ok(drawer.includes('setCustomerProfileConfirming(false)'));
-assert.equal(
-  drawer.includes("customerState === 'suggestion' && customerSuggestion && ("),
-  false,
-  'The customer identity suggestion must not render inside the booking drawer.',
+assert.ok(
+  drawer.includes('{!waitlistOnly && customerSuggestion && ('),
+  'The customer identity confirmation must render inline in the booking drawer.',
 );
 assert.ok(
   drawer.includes(
@@ -148,5 +149,5 @@ assert.match(
 );
 
 console.log(
-  'Client matching contracts passed: customer lookup and deduplication are scoped to the selected barbershop.',
+  'Client matching contracts passed: identity confirmation stays inside the booking drawer and customer lookup remains scoped to the selected barbershop.',
 );

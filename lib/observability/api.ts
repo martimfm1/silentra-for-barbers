@@ -1,5 +1,6 @@
 import { after } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { getDeploymentEnvironment } from '@/lib/runtime/deployment-environment';
 import { productionLogger } from '@/lib/observability/logger';
 
 type ApiHandler = (
@@ -159,7 +160,7 @@ export function withApiObservability<T extends ApiHandler>(
         level,
         error_code: errorCode,
         environment:
-          process.env.VERCEL_ENV ?? process.env.NODE_ENV ?? 'unknown',
+          getDeploymentEnvironment() ?? process.env.NODE_ENV ?? 'unknown',
         region: process.env.VERCEL_REGION?.slice(0, 80) ?? null,
       };
 

@@ -4,6 +4,7 @@ import { assertSameOrigin } from '@/services/billing/http';
 import {
   createCustomerPortalSession,
   getCustomerAuthContext,
+  getPortalSession,
   setPortalCookie,
 } from '@/lib/customer-booking-portal';
 
@@ -77,3 +78,25 @@ export const POST = withApiObservability(
   '/api/customer-portal/session',
   POST__unobserved,
 );
+
+async function GET__unobserved(request: Request) {
+  const session = await getPortalSession(request);
+  if (!session) {
+    return NextResponse.json(
+      { success: false, authenticated: false },
+      { status: 401, headers: { 'Cache-Control': 'no-store', Pragma: 'no-cache' } },
+    );
+  }
+
+  return NextResponse.json(
+    { success: true, authenticated: true },
+    { headers: { 'Cache-Control': 'no-store', Pragma: 'no-cache' } },
+  );
+}
+
+export const GET = withApiObservability(
+  '/api/customer-portal/session',
+  GET__unobserved,
+);
+
+
