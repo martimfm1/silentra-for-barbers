@@ -316,6 +316,37 @@ on public.appointments
 for each row
 execute function private.create_appointment_dashboard_notifications();
 
+-- The customer declaration is written only through the server-side portal endpoint.
+-- Authenticated browser sessions cannot forge or clear this timestamp directly.
+create or replace function private.guard_authenticated_appointment_payment_report_update()
+returns trigger
+language plpgsql
+set search_path = ''
+as $function$
+begin
+  if auth.role() = 'authenticated'
+    and new.payment_reported_at is distinct from old.payment_reported_at
+  then
+    raise exception using
+      errcode = '42501',
+      message = 'APPOINTMENT_PAYMENT_REPORT_SERVER_ONLY';
+  end if;
+
+  return new;
+end;
+$function$;
+
+revoke all on function private.guard_authenticated_appointment_payment_report_update()
+  from public, anon, authenticated, service_role;
+
+drop trigger if exists a_guard_authenticated_appointment_payment_report_update
+  on public.appointments;
+create trigger a_guard_authenticated_appointment_payment_report_update
+before update of payment_reported_at
+on public.appointments
+for each row
+execute function private.guard_authenticated_appointment_payment_report_update();
+
 -- Keep customer declarations server-only, just like all other settlement fields.
 do $financial_insert_guard$
 declare
