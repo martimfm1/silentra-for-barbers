@@ -1,4 +1,10 @@
+import type { Metadata } from 'next';
 import { CustomerPortalPage } from '@/components/customer-portal/customer-portal-page';
+
+export const metadata: Metadata = {
+  title: 'Pontos e recompensas | Silentra',
+  description: 'Consulta o teu saldo de pontos, histórico e recompensas de fidelização.',
+};
 
 export default async function CustomerPointsPage({
   searchParams,
