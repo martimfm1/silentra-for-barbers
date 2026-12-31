@@ -45,12 +45,26 @@ MFA, tenant-isolation or maintenance checks to make the Worker build pass.
 
 ## Safety constraints
 
-- The Worker name is deliberately `silentra-for-barbers-staging`.
-- No production custom domain or route is configured here.
+- The staging Worker name is deliberately `silentra-for-barbers-staging`.
+- The separate `wrangler.production.jsonc` declares the production Worker and custom domain, but no production Worker or route is deployed until every gate is passed and cutover is approved.
 - No production secrets are committed. Use local `.dev.vars` or Cloudflare
   encrypted secrets for non-public values.
 - Never commit `.env`, `.dev.vars`, API keys, tokens, or credentials.
-- Do not run a production deployment from this branch.
+- Do not deploy `wrangler.production.jsonc` until the staging Worker has passed the full functional, security, cron, image, observability and load test matrix and the production cutover has been explicitly approved.
+
+## Production configuration prepared
+
+`wrangler.production.jsonc` is a separate, explicit production deployment target:
+
+- Worker name: `silentra-for-barbers`.
+- Custom domain: `barbers.silentra.me` (attached only when this config is deployed).
+- `workers_dev` disabled; production traffic must use the custom domain.
+- Production Sentry environment and the same three UTC Cron Triggers.
+- Cloudflare Images and Static Assets bindings enabled; observability enabled.
+- Canonical application URLs set to `https://barbers.silentra.me`.
+- No secret values are committed. Runtime secrets must be provisioned as encrypted Worker secrets, and `NEXT_PUBLIC_*` build-time values must be provisioned in the Cloudflare build environment before deployment.
+
+This file is configuration only. It does not create the Worker, attach the domain, modify DNS, or change Vercel. The first production deploy must wait for the staging compatibility gates and a deliberate traffic cutover.
 
 ## Scheduled jobs to migrate
 
