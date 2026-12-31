@@ -35,6 +35,10 @@ assert.match(posthog, /maskTextSelector:/);
 assert.match(posthog, /blockSelector:/);
 assert.match(posthog, /dom_event_allowlist: \['click'\]/);
 assert.match(posthog, /event\.properties\.token = token/);
+assert.match(
+  read('app/login/services/auth-handles.ts'),
+  /captureProductEvent\('signup_completed'/,
+);
 assert.match(posthog, /capture_exceptions: true/);
 assert.match(posthog, /tracing_headers: \[window\.location\.hostname\]/);
 assert.match(posthogServer, /parseCookieConsent/);
