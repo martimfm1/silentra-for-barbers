@@ -1924,3 +1924,15 @@ body[data-dashboard-theme='true']
     background-position: 50% 0 !important;
   }
 }
+
+/* Platform icon system: shared Line MD-inspired outline geometry. */
+:where(svg.lucide, svg.icon-tabler) {
+  fill: none;
+  stroke: currentColor;
+}
+
+:where(svg.lucide, svg.icon-tabler) :is(path, circle, rect, line, polyline, polygon, ellipse) {
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
