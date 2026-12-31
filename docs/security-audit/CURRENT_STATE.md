@@ -617,3 +617,32 @@ PR #800 na execução original `52866149393` terminou E2E SUCCESS: onboarding/te
 Foi registado um aviso de cleanup separado em `booking-tenant-isolation.mjs`: uma entre sete identidades sintéticas não foi apagada, com mensagem Auth genérica `Database error deleting user`. O log não identifica label/código; não há prova de relação com F-013. O novo head do PR adiciona diagnóstico por etiqueta/código sem UUID/email: `b8548fd79f383f16e536401e788e1175fb111f51`. A segunda execução `52867877399` está IN_PROGRESS a iniciar Supabase local, sem logs ainda disponíveis.
 
 Supabase Advisor: um warning Security (RPC de Horário Especial/F-014); zero warnings Performance e Health. Não foram efetuadas alterações live.
+
+
+## Revalidação operacional — 2026-12-31 10:48 UTC
+
+### Refs e produção
+- `main` HEAD confirmado: `cc6d4fbc31cd7057fc10cfb107b01cc796864a1a`.
+- Branch documental antes desta atualização: `7a97a01ac157e0f87e60512612213f0cf9712875`.
+- Vercel deployment `dpl_5S9vF8Wkf5DNrwfTqTDqJmhdGVsn`: READY, target production, Git SHA igual ao HEAD atual de main, alias `barbers.silentra.me`. A leitura confirmou estado/alias, mas não foi possível repetir o smoke HTTP através do leitor web nesta execução.
+- Supabase projeto ACTIVE_HEALTHY, PostgreSQL 17.12.0.002.
+
+### Supabase — recolha read-only
+- 176 tabelas públicas com RLS ativa.
+- O único SECURITY DEFINER em schema public com EXECUTE efetivo para authenticated é `set_special_hour_requests_enabled(uuid,boolean)`; permanece SECURITY DEFINER com `search_path=public`. O Security Advisor reporta um warning correspondente (F-014).
+- 106 tabelas com RLS e sem policies aparecem como notices informativos; não inferir exposição: confirmar grants e utilização backend-only individualmente.
+- 233 FKs sem índice de cobertura aparecem no Performance Advisor; manter triagem por workload/EXPLAIN, sem indexação em massa.
+- `pg_net` v0.20.4 permanece instalado no schema `extensions`. `current_setting('pgrst.db_schemas', true)` e `pgrst.db_extra_search_path` continuam NULL na sessão SQL; isso não revela a configuração efetiva do PostgREST. `anon` e `authenticated` são NOLOGIN; os restantes roles LOGIN observados são roles internos da plataforma. A exposição Data API de `net` não foi confirmada.
+- Logs unificados entre 2026-12-30 10:48 UTC e 2026-12-31 10:48 UTC: 11.993 edge, 81 PostgREST, 671 Auth e 73 Storage entries; zero status 5xx nas quatro fontes.
+
+### GitHub / CI
+- CI de main no SHA atual: run #8640 SUCCESS.
+- PR #799: head `cb7980beac76b7fe2685d0616c2ac2cda01517e1`, base `1485d4a81eb9646d74bf601390069236affa52b9`, open/draft/unmerged. Essential CI #8635 SUCCESS; Dependency Review SUCCESS. Continua sem integração e sem teste runtime controlado do erro inesperado.
+- PR #800: head `b8548fd79f383f16e536401e788e1175fb111f51`, base `1485d4a81eb9646d74bf601390069236affa52b9`, open/draft/unmerged. E2E #3441 SUCCESS: migrations locais, pgTAP, build, jornadas autenticadas, TOTP AAL1/AAL2 e 18 cenários Silentra Admin passaram; duplicate profiles produziu GET ambiguous + POST 409 sem provisionamento. O log identifica falha de cleanup Auth da identidade sintética `customer-portal`, código 500 / mensagem genérica; stack local destruída. Causa não atribuída.
+- Ruleset ativo de main ID 17378179 contém apenas `deletion` e `non_fast_forward`; não exige PR, review ou status checks. A branch API indica proteção clássica desativada / checks enforcement off.
+
+### Novo finding F-015
+O workflow `.github/workflows/support-email-cron.yml` corre de cinco em cinco minutos e requer `secrets.CRON_SECRET`. Run agendado #152 (52949566724), em 2026-12-31 10:38:46 UTC, falhou antes do curl: o log mostra `CRON_SECRET` vazio e a mensagem de variáveis obrigatórias. A rota de produção rejeita pedidos sem `CRON_SECRET`; o worker de retry não foi invocado. Não foi consultado nem alterado o valor de qualquer secret. Estado: BLOQUEADO À ESPERA DE AUTORIZAÇÃO/configuração; severidade Média; confiança Alta quanto à falha do job, causa exata da ausência ainda por determinar.
+
+### Limitações
+Auth/session e refresh-token revocation exaustivos, configuração MFA global, todos os endpoints Storage e signed URLs, webhooks/replay/idempotência, todas as queues/outboxes/crons, backups/PITR, exposição efetiva PostgREST e configuração/rotação de secrets continuam sem validação integral. Não houve writes, migrations, DDL, ACL/policy/grant, secrets, ruleset, merge ou deploy.
