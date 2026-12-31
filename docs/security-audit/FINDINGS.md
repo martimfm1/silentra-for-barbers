@@ -816,3 +816,50 @@ Na jornada `booking-tenant-isolation.mjs`, uma tentativa de remover identidade A
 
 PR #800 head atualizado para `b8548fd79f383f16e536401e788e1175fb111f51` com instrumentação que associa cada Auth UUID a etiqueta sintética e regista label+code/status/name+mensagem, sem PII. A segunda execução `52867877399` está IN_PROGRESS na inicialização da Supabase local. Não fechar esta anomalia de teste até obter um novo resultado e, se repetir, identificar a label e erro.
 
+
+
+## Revalidação cumulativa — 2026-12-31 10:48 UTC
+
+| ID | Severidade | Estado atual | Confiança | Evidência principal |
+|---|---|---|---|---|
+| F-001 | Alta (histórico) | RESOLVIDO, com limitação documentada | Alta | Migration live e teste read-only anon; sem localização elegível com registo para teste integral |
+| F-002 | Baixa/condicional | EM INVESTIGAÇÃO | Média | pg_net v0.20.4 em extensions; roles cliente NOLOGIN; schema Data API efetivo não confirmado |
+| F-003 | Alta | ABERTO | Alta para drift; média para impacto | Ledger live e ficheiros main ainda exigem reconciliação por conteúdo |
+| F-004 | Média (histórico) | RESOLVIDO | Alta | CI/E2E e contratos pgTAP anteriores |
+| F-005 | Baixa/Média | ABERTO | Média | Advisor atual: 233 FKs sem índice de cobertura; sem prova de necessidade de DDL |
+| F-006 | Média | ABERTO / sem 5xx nesta amostra | Média | 0 status 5xx em edge/PostgREST/Auth/Storage nas últimas 24h; cobertura/latência incompletas |
+| F-007 | Média | EM VALIDAÇÃO | Alta para CI; baixa para runtime da exceção | PR #799 Essential CI SUCCESS; draft e sem reprodução controlada em produção |
+| F-008 | Média | EM VALIDAÇÃO | Alta no E2E descartável | PR #800 E2E SUCCESS e 18 cenários Admin; PR ainda não integrado |
+| F-009 | Alta | BLOQUEADO À ESPERA DE AUTORIZAÇÃO | Alta quanto à configuração previamente observada | Rotação/inspeção do SENTRY_AUTH_TOKEN não autorizada; valores nunca consultados |
+| F-010 | Média | NÃO VERIFICADO / alteração bloqueada | Alta para ruleset observado | Ruleset ativo só contém deletion e non_fast_forward; branch protection clássica desativada |
+| F-011 | Baixa (histórico) | RESOLVIDO | Alta | Masking validado em workflow/CI posterior |
+| F-012 | Média (histórico) | RESOLVIDO — A VALIDAR | Alta para Vercel | Deployment READY para o HEAD atual e alias ligado; smoke HTTP atual não repetido |
+| F-013 | Alta | ABERTO / confirmado | Alta | FK ON DELETE SET NULL, trigger SECURITY INVOKER, falta de UPDATE ao role Auth e Auth logs 500 |
+| F-014 | Média | ABERTO / confirmado | Alta | Advisor warning e SQL: SECURITY DEFINER, search_path=public, EXECUTE authenticated |
+| F-015 | Média | BLOQUEADO À ESPERA DE AUTORIZAÇÃO/configuração | Alta para falha do job | Run agendado #152: CRON_SECRET vazio; job termina antes de invocar worker |
+
+### F-007 — revalidação
+PR #799 no head `cb7980beac76b7fe2685d0616c2ac2cda01517e1`: Essential CI #8635 e Dependency Review SUCCESS. Continua draft/open/unmerged, com base anterior ao HEAD main atual. CI não valida a exceção real do control plane; não integrar/deployar sem autorização.
+
+### F-008 — revalidação e aviso de cleanup
+PR #800 no head `b8548fd79f383f16e536401e788e1175fb111f51`: E2E #3441 SUCCESS. Foram aprovados migrations locais, pgTAP, build, jornadas autenticadas, TOTP AAL1/AAL2 e 18 cenários Admin, incluindo GET ambiguous e POST 409 para email duplicado sem provisionamento. O cleanup voltou a registar falha de eliminação Auth da identidade sintética `customer-portal` (código 500, mensagem genérica). A stack descartável foi destruída; não há evidência de resíduo em produção nem causa atribuída. Não associar automaticamente a F-013.
+
+### F-014 — revalidação live
+Consulta read-only confirmou que `public.set_special_hour_requests_enabled(uuid,boolean)` continua SECURITY DEFINER, `search_path=public`, e EXECUTE por authenticated. Security Advisor mantém um único warning de segurança correspondente. Sem DDL/migration; finding permanece aberto.
+
+### F-015 — novo finding: worker de retry de emails de suporte não executado
+- **Severidade:** Média.
+- **Estado:** BLOQUEADO À ESPERA DE AUTORIZAÇÃO/configuração.
+- **Confiança:** Alta para o job falhado; média para a causa raiz de configuração.
+- **Ambiente/data:** GitHub Actions scheduled / produção, 2026-12-31 10:38:46 UTC.
+- **Commit:** `cc6d4fbc31cd7057fc10cfb107b01cc796864a1a`.
+- **Método/evidência:** run #152 `52949566724`; log do job `163935557756` mostra URL configurada, `CRON_SECRET` vazio e saída antes de executar curl. Workflow corre a cada cinco minutos. A rota `/api/cron/support-email-notifications` devolve 401 se `CRON_SECRET` não existir ou não corresponder.
+- **Impacto:** tentativas de retry de emails de suporte não são despachadas por este workflow; pode acumular notificações elegíveis. Não há evidência de perda de dados nem de backlog atual.
+- **Causa-raiz:** o secret não foi injetado no contexto Actions neste run; não é possível distinguir secret ausente, nome/escopo errado ou configuração de environment sem acesso administrativo. Não ler nem revelar valores.
+- **Limitações:** um run confirmado; não foi possível verificar metadata de secrets por API nem consultar valores. Não se alterou GitHub/Vercel.
+- **Próximo passo:** confirmar/configurar o secret Actions `CRON_SECRET` com o mesmo valor configurado no ambiente de produção, sem o partilhar no chat; executar manualmente o workflow e confirmar HTTP 200 e resultado do worker; depois observar a execução agendada seguinte.
+
+### Nota F-013 / cleanup E2E
+A falha de cleanup da identidade `customer-portal` ocorreu numa Supabase local descartável e não identifica o mesmo mecanismo de F-013. Manter as duas observações separadas até haver evidência causal.
+
+Nenhum finding foi apagado. Não houve migration, SQL de escrita, DDL, ACL/policy/grant, secret, alteração de ruleset, merge ou deploy.
