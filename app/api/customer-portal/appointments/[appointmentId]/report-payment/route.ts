@@ -4,6 +4,7 @@ import { getPortalSession } from '@/lib/customer-booking-portal';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { recordAppointmentActivity, recordAppointmentNotificationDelivery, classifyEmailDelivery } from '@/lib/appointments/activity';
 import { sendEmail } from '@/lib/email/transport';
+import { notifyBarbersOfReportedMbwayPayment } from '@/lib/email/mbway-payment-reported-notification';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -28,7 +29,7 @@ async function POST__unobserved(
   const admin = createAdminClient();
   const { data: appointment, error: appointmentError } = await admin
     .from('appointments')
-    .select('id,barbershop_id,status,date_hour,manual_email,manual_name,client_id,service_id,service_price,payment_method,payment_status,payment_amount,payment_expires_at,payment_reported_at,services(name,price),appointment_service_items(service_name,quantity,position),barbershops(name,address,default_language)')
+    .select('id,barbershop_id,professional_id,status,date_hour,manual_email,manual_name,client_id,service_id,service_price,payment_method,payment_status,payment_amount,payment_expires_at,payment_reported_at,services(name,price),appointment_service_items(service_name,quantity,position),barbershops(name,address,default_language)')
     .eq('id', appointmentId)
     .maybeSingle();
 
@@ -189,7 +190,7 @@ async function POST__unobserved(
           BOOKING_TIME: timeLabel,
           BARBERSHOP_ADDRESS: shop?.address?.trim() || '—',
           APPOINTMENT_ID: appointmentId,
-          CUSTOMER_PORTAL_URL: 'https://barbers.silentra.me/my-bookings',
+          CUSTOMER_PORTAL_URL: `https://barbers.silentra.me/my-bookings/appointments?appointmentId=${encodeURIComponent(appointmentId)}`,
           PAYMENT_REPORTED_AT: new Intl.DateTimeFormat('pt-PT', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Lisbon' }).format(now),
         },
       });
@@ -202,6 +203,17 @@ async function POST__unobserved(
       console.error('[MBWAY_PAYMENT_REPORTED_EMAIL_ERROR]', error instanceof Error ? error.name : 'UNKNOWN');
     }
   }
+
+  await notifyBarbersOfReportedMbwayPayment({
+    appointmentId,
+    barbershopId: appointment.barbershop_id,
+    professionalId: appointment.professional_id ?? null,
+    customerName,
+    serviceName,
+    dateHour: appointment.date_hour,
+    amount: Number(appointment.payment_amount ?? appointment.service_price ?? service?.price ?? 0),
+    address: shop?.address?.trim() || null,
+  });
 
   await recordAppointmentNotificationDelivery(admin, {
     barbershopId: appointment.barbershop_id,
