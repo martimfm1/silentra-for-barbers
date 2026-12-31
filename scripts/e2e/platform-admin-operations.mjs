@@ -480,6 +480,7 @@ async function main() {
       duplicateProfileAuthEmail,
       duplicateProfileAuthPassword,
       'E2E Duplicate Profile ' + runId,
+      'client',
     );
     const { error: duplicateProfileInsertError } = await admin.from('users').upsert(
       {
