@@ -1924,3 +1924,28 @@ body[data-dashboard-theme='true']
     background-position: 50% 0 !important;
   }
 }
+
+/* Platform icon system: one Line MD-inspired outline language across all icon sources. */
+:where(svg.lucide, svg.icon-tabler, svg[data-platform-icon]) {
+  fill: none;
+  stroke: currentColor;
+}
+
+:where(svg.lucide, svg.icon-tabler, svg[data-platform-icon]) :is(
+  path,
+  circle,
+  rect,
+  line,
+  polyline,
+  polygon,
+  ellipse
+) {
+  stroke-width: 2 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
+
+.platform-menu-icon__line {
+  transform-box: fill-box;
+  transform-origin: center;
+}
