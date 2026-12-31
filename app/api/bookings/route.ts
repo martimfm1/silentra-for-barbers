@@ -1548,7 +1548,9 @@ async function POST__unobserved(request: Request) {
           success: true,
           replayed: true,
           message: isPrepayment
-            ? 'Pedido de pré-pagamento criado. Envia o comprovativo pelo WhatsApp e aguarda a validação da barbearia.'
+            ? appointment.payment_reported_at
+              ? 'O pagamento já foi comunicado. Aguarda a validação da barbearia.'
+              : 'Pedido MB WAY recebido. Efetua o pagamento em 15 minutos e comunica-o na área As minhas marcações.'
             : appointment.status === 'scheduled'
               ? 'Marcação confirmada com sucesso!'
               : 'Pedido de marcação recebido. Aguarda a confirmação da barbearia.',
@@ -1789,6 +1791,56 @@ async function POST__unobserved(request: Request) {
           error: error instanceof Error ? error.message : 'UNKNOWN',
         });
       }
+    } else if (isPrepayment && email) {
+      emailDeliveryStatus = 'failed';
+      emailAttempted = true;
+      const paymentDeadline = new Intl.DateTimeFormat('pt-PT', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+        timeZone: bookingLocation?.timezone || 'Europe/Lisbon',
+      }).format(new Date(paymentExpiresAt!));
+      try {
+        const emailResult = await sendEmail({
+          to: email,
+          toName: name,
+          subject: `Conclui o pagamento da tua marcação — ${barbershopName}`,
+          htmlContent: '<p>Conclui o pagamento MB WAY e acompanha o pedido na tua área de cliente.</p>',
+          templateId: 'mbway-payment-request',
+          idempotencyKey: `mbway-request-${appointment.id}`,
+          templateVariables: {
+            CUSTOMER_NAME: name,
+            BARBERSHOP_NAME: barbershopName,
+            SERVICE_NAME: bookingServiceNames,
+            SERVICE_PRICE: new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(paymentAmount),
+            BOOKING_DATE: bookingDate,
+            BOOKING_TIME: bookingTime,
+            BARBERSHOP_ADDRESS: barbershopAddress || '—',
+            APPOINTMENT_ID: appointment.id,
+            CUSTOMER_PORTAL_URL: 'https://barbers.silentra.me/my-bookings',
+            MBWAY_PHONE: prepaymentSettings!.mbwayPhone,
+            PAYMENT_DEADLINE: paymentDeadline,
+            PAYMENT_REPORT_URL: 'https://barbers.silentra.me/my-bookings',
+          },
+        });
+        emailDeliveryStatus = classifyEmailDelivery(emailResult);
+        if (!emailResult.success) {
+          emailFailedCount = emailDeliveryStatus === 'failed' ? 1 : 0;
+          console.error('[MBWAY_PAYMENT_REQUEST_EMAIL_FAILED]', {
+            appointmentId: appointment.id,
+            error: emailResult.error,
+          });
+        } else {
+          emailDeliveryStatus = 'accepted';
+          emailSentCount = 1;
+        }
+      } catch (error) {
+        emailDeliveryStatus = 'unknown';
+        console.error('[MBWAY_PAYMENT_REQUEST_EMAIL_ERROR]', {
+          appointmentId: appointment.id,
+          error: error instanceof Error ? error.name : 'UNKNOWN',
+        });
+      }
     } else if (!isPrepayment) {
       emailDeliveryStatus = 'failed';
       emailAttempted = true;
@@ -1896,7 +1948,7 @@ async function POST__unobserved(request: Request) {
       {
         success: true,
         message: isPrepayment
-          ? 'Pedido de pré-pagamento criado. Envia o comprovativo pelo WhatsApp e aguarda a validação da barbearia.'
+          ? 'Pedido MB WAY recebido. Efetua o pagamento em 15 minutos e comunica-o na área As minhas marcações.'
           : appointment.status === 'scheduled'
             ? 'Marcação confirmada com sucesso!'
             : 'Pedido de marcação recebido. Aguarda a confirmação da barbearia.',
