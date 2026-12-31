@@ -516,3 +516,13 @@ A análise read-only adicional elevou a preocupação sobre os grants live:
 ## F-005 — decisão após EXPLAIN — 2026-12-31
 
 O relatório administrativo tem média 462,59 ms, mas as duas consultas de `platform_api_logs` identificadas já usam índices adequados: `created_at` usa Index Scan; o filtro 5xx usa Index Only Scan. O índice `route, created_at` tem 0 scans observados, mas não remover sem confirmar período de contagem, workload real e propósito. Não executar CREATE/DROP INDEX; recolher perfis de execução em condições representativas e rever crescimento antes de propor schema changes.
+
+
+## F-013 — plano de remediação bloqueado — 2026-12-31
+
+A causa está confirmada por catálogo + Auth logs: FK ON DELETE SET NULL atualiza barbershops, o trigger AFTER UPDATE tenta UPDATE em shops através de função SECURITY INVOKER, e supabase_auth_admin não tem UPDATE nessa tabela com RLS ativo. A correção candidata continua:
+- alterar apenas a função trigger para SECURITY DEFINER;
+- definir `search_path=''` e qualificar todos os objetos;
+- manter sem grants adicionais para supabase_auth_admin;
+- validar em Supabase local descartável o delete com created_by associado, sincronização de shops, ausência de efeitos laterais e preservação do registo barbershop.
+Sem autorização específica, não criar nem aplicar migration/DDL; não testar delete em produção.
