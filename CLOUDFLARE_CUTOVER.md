@@ -15,11 +15,13 @@ Runbook for moving `barbers.silentra.me` from Vercel to the Worker
   production Cron Triggers.
 - The candidate uses the **production database and live providers**. Bookings,
   emails and payments made there are real. Use a test shop and test addresses.
-- Branch builds in Cloudflare Builds run `npx wrangler preview` after
-  `pnpm run build`, not a dry run. The command fails because there is no
-  `previews` block, and its error output prints the Worker's plaintext variables
-  into the build log. Keep branch builds off until no plaintext variable holds a
-  secret. Check the production-branch command before merging to `main`.
+- Cloudflare Builds watches `migration/cloudflare-workers` as its production
+  branch and runs `pnpm cf:build` plus a **dry-run** deploy. Merging to `main`
+  deploys nothing until that branch and command are changed on purpose.
+- Preview builds ran `npx wrangler preview`, which failed and printed the
+  Worker's plaintext variables into the build log. They were turned off on
+  31 December 2026 (`previews_enabled: false`). Keep them off until no plaintext
+  variable holds a secret.
 - Both configs list `secrets.required`. Wrangler refuses to deploy while any of
   them is missing from the Worker.
 
