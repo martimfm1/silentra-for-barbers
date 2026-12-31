@@ -129,6 +129,7 @@ assert.equal(wrangler.custom_domain, undefined, 'Staging must not bind a custom 
 assert.equal(productionWrangler.name, 'silentra-for-barbers');
 assert.equal(productionWrangler.main, 'worker.ts');
 assert.equal(productionWrangler.workers_dev, false);
+assert.equal(productionWrangler.keep_vars, true, 'Production deployment must preserve Dashboard-only variables until they are explicitly reconciled.');
 assert.deepEqual(productionWrangler.routes, [
   { pattern: 'barbers.silentra.me', custom_domain: true },
 ]);
@@ -137,6 +138,13 @@ assert.equal(productionWrangler.vars?.NEXT_PUBLIC_SITE_URL, 'https://barbers.sil
 assert.equal(productionWrangler.vars?.NEXT_PUBLIC_APP_URL, 'https://barbers.silentra.me');
 assert.equal(productionWrangler.vars?.NEXT_PUBLIC_SUPABASE_URL, 'https://yzrdpwsfqsazxvwsjobf.supabase.co');
 assert.ok(productionWrangler.vars?.NEXT_PUBLIC_SUPABASE_ANON_KEY, 'Production build needs the public Supabase anon key.');
+assert.ok(productionWrangler.vars?.NEXT_PUBLIC_CARTO_API_KEY, 'Production build needs the public Carto tile key.');
+assert.ok(productionWrangler.vars?.NEXT_PUBLIC_HCAPTCHA_SITE_KEY, 'Production build needs the public hCaptcha site key.');
+assert.ok(productionWrangler.vars?.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY, 'Production build needs the public Stripe publishable key.');
+assert.ok(productionWrangler.vars?.NEXT_PUBLIC_SENTRY_DSN, 'Production browser telemetry needs the public Sentry DSN.');
+assert.ok(productionWrangler.vars?.SENTRY_DSN, 'Production server telemetry needs the Sentry DSN.');
+assert.ok(productionWrangler.vars?.STRIPE_PRICE_PRO_MONTHLY, 'Production billing needs the existing Pro monthly price ID.');
+assert.equal(productionWrangler.vars?.VAPID_SUBJECT, 'mailto:support@silentra.me');
 assert.deepEqual(productionWrangler.triggers?.crons, wrangler.triggers.crons);
 assert.equal(productionWrangler.observability?.enabled, true);
 assert.deepEqual(productionWrangler.assets, wrangler.assets);
