@@ -49,7 +49,7 @@ const mbwayMigration = read(
   'supabase/migrations/20261031112123_manual_mbway_prepayment.sql',
 );
 const mbwayCronOptimizationMigration = read(
-  'supabase/migrations/20261231160000_fix_mbway_expiry_worker_duplicate_rpc.sql',
+  'supabase/migrations/20261231151531_fix_mbway_expiry_worker_duplicate_rpc.sql',
 );
 const mbwayRpcRepairMigration = read(
   'supabase/migrations/20261113174136_restore_mbway_prepayment_booking_rpc.sql',
