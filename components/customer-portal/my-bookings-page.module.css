@@ -455,7 +455,7 @@
   border-color: var(--bookings-border);
   background: var(--card);
   color: var(--foreground);
-  box-shadow: 0 -24px 80px rgb(0 0 0 / 0.38);
+  box-shadow: 0 -12px 32px rgb(0 0 0 / 0.28);
 }
 .root :global([data-slot='drawer-content'] header),
 .root :global([data-slot='drawer-content'] footer) {
