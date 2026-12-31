@@ -193,6 +193,10 @@ assert.ok(barberPaymentEmail.includes('mbway_payment_reported_barber'));
 assert.ok(barberPaymentEmail.includes('mbway-reported-barber-'));
 assert.ok(barberPaymentEmail.includes('/dashboard/agenda?appointmentId='));
 assert.ok(barberPaymentEmail.includes('Validar pagamento'));
+assert.ok(barberPaymentEmail.includes(".from('location_members')"));
+assert.ok(barberPaymentEmail.includes('locationId'));
+assert.ok(barberPaymentEmail.includes('timeZone'));
+assert.ok(barberPaymentEmail.includes('locationName'));
 
 const notificationTypes = readFileSync('lib/appointments/activity.ts', 'utf8');
 assert.ok(notificationTypes.includes("| 'mbway_payment_reported_barber'"));
