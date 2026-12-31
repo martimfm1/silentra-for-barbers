@@ -32,6 +32,7 @@ assert.ok(globalCss.includes('stroke-linecap: round !important;'));
 assert.ok(globalCss.includes('stroke-linejoin: round !important;'));
 
 assert.ok(menu.includes('<svg'));
+assert.ok(menu.includes('data-icon-swap'));
 assert.ok(menu.includes('data-platform-icon'));
 assert.ok(menu.includes('platform-menu-icon__line'));
 assert.ok(navbar.includes('<MenuIcon open={isOpen}'));
