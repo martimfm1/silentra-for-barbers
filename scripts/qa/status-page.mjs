@@ -3,7 +3,7 @@ import fs from 'node:fs';
 
 const page = fs.readFileSync('app/status/page.tsx', 'utf8');
 const databaseHealth = fs.readFileSync('app/api/health/database/route.ts', 'utf8');
-const cpuMigration = fs.readFileSync('supabase/migrations/20261231150000_active_cpu_optimizations.sql', 'utf8');
+const cpuMigration = fs.readFileSync('supabase/migrations/20261231151527_active_cpu_optimizations.sql', 'utf8');
 const apiHealth = fs.readFileSync('app/api/health/route.ts', 'utf8');
 const endpoint = fs.readFileSync('app/api/public/status/route.ts', 'utf8');
 const footer = fs.readFileSync('components/hero/footer-section.tsx', 'utf8');
