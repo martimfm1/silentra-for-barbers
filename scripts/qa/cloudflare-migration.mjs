@@ -145,6 +145,7 @@ assert.ok(productionWrangler.vars?.NEXT_PUBLIC_SENTRY_DSN, 'Production browser t
 assert.ok(productionWrangler.vars?.SENTRY_DSN, 'Production server telemetry needs the Sentry DSN.');
 assert.ok(productionWrangler.vars?.STRIPE_PRICE_PRO_MONTHLY, 'Production billing needs the existing Pro monthly price ID.');
 assert.equal(productionWrangler.vars?.VAPID_SUBJECT, 'mailto:support@silentra.me');
+assert.ok(productionWrangler.vars?.NEXT_PUBLIC_VAPID_PUBLIC_KEY, 'Production push notifications need the public VAPID key.');
 assert.deepEqual(productionWrangler.triggers?.crons, wrangler.triggers.crons);
 assert.equal(productionWrangler.observability?.enabled, true);
 assert.deepEqual(productionWrangler.assets, wrangler.assets);
