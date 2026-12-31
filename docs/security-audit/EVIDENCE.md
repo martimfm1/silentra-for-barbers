@@ -732,3 +732,16 @@ Head 4ff88094be5271ecca7cac6fba27e906ca71346d, base 1485d4a.... Check runs:
 - EXPLAIN (FORMAT JSON), 5xx por período: Index Only Scan via `platform_api_logs_status_created_at_idx`, custo total estimado 8,78.
 - `platform_api_logs_route_created_at_idx`: tamanho 7.776 kB, idx_scan=0 na leitura; pkey também idx_scan=0. Sem prova da janela de reset/uso externo e sem remoção proposta.
 - EXPLAIN sem ANALYZE; sem workload pesada; sem DDL.
+
+
+## F-013 — trigger/FK/privileges — evidência live 2026-12-31
+
+Consulta read-only do catálogo de produção:
+- Constraint `barbershops_created_by_fkey`: FK (`created_by`) REFERENCES `auth.users(id)` ON DELETE SET NULL.
+- Trigger `trigger_sync_barbershop_details`: AFTER INSERT OR UPDATE em `public.barbershops`, função `sync_barbershop_details_to_shops()`.
+- Função `public.sync_barbershop_details_to_shops()`: SECURITY INVOKER (`prosecdef=false`), owner postgres, `search_path=public`; executa UPDATE `public.shops` e usa NEW.
+- `public.shops`: RLS enabled=true, FORCE RLS=false.
+- Privilégios: `supabase_auth_admin` não tem UPDATE em `public.shops` nem `public.barbershops`.
+- Auth logs documentados previamente: duas chamadas DELETE admin com HTTP 500, erro PostgreSQL `permission denied for table shops`, SQLSTATE 42501.
+
+A FK em si não invoca diretamente o trigger; a atualização referencial dispara o AFTER UPDATE existente. Nenhum DELETE foi executado para revalidar. A evidência de catálogo e os erros históricos são concordantes.
