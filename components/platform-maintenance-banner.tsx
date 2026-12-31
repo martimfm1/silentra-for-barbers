@@ -62,12 +62,7 @@ export function PlatformMaintenanceBanner() {
       initialLoadStarted = true;
       lastLoadAt = Date.now();
       try {
-        const endpoint = fromRealtime
-          ? '/api/maintenance-notice?fresh=1'
-          : '/api/maintenance-notice';
-        const response = await fetch(endpoint, {
-          cache: 'no-store',
-        });
+        const response = await fetch('/api/maintenance-notice');
         if (!response.ok) throw new Error('Não foi possível carregar o aviso.');
         const payload = await response.json();
         if (!mounted) return;
