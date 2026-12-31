@@ -65,6 +65,7 @@ export type AppointmentNotificationStatus =
   | 'unknown';
 export type AppointmentNotificationType =
   | 'booking_request'
+  | 'mbway_payment_request'
   | 'mbway_payment_reported'
   | 'mbway_payment_expired'
   | 'booking_confirmation'
