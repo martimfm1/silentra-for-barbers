@@ -9,18 +9,27 @@ type WebpackConfig = {
 /**
  * Public booking pages are framed only by the same-origin Enterprise embed wrapper.
  * External websites must use the integration route, which applies a per-origin CSP.
- * Sensitive/authenticated areas explicitly opt out of framing with both CSP and
- * X-Frame-Options for legacy browser coverage.
+ * Document middleware emits a per-request nonce CSP and authenticated pages deny
+ * framing; static X-Frame-Options remains for legacy browser coverage.
  */
+// Document CSP is generated per request by middleware.ts so its nonce and
+// script-src policy survive on Cloudflare as well as the Node.js runtime.
+// Static headers retain X-Frame-Options for legacy browser coverage.
 const noFrameHeaders = [
-  {
-    key: 'Content-Security-Policy',
-    value: "frame-ancestors 'none';",
-  },
   {
     key: 'X-Frame-Options',
     value: 'DENY',
   },
+];
+
+// APIs do not render nonce-bearing HTML, so keep a static frame-ancestors
+// directive for them while document routes receive the full dynamic CSP.
+const noFrameApiHeaders = [
+  {
+    key: 'Content-Security-Policy',
+    value: "frame-ancestors 'none';",
+  },
+  ...noFrameHeaders,
 ];
 
 /** @type {import('next').NextConfig} */
@@ -100,7 +109,7 @@ const nextConfig = {
             key: 'X-Robots-Tag',
             value: 'noindex, nofollow, noarchive, nosnippet',
           },
-          ...noFrameHeaders,
+          ...noFrameApiHeaders,
         ],
       },
       {
@@ -256,7 +265,7 @@ const nextConfig = {
             value: 'noindex, nofollow, noarchive, nosnippet',
           },
           { key: 'Cache-Control', value: 'no-store, max-age=0' },
-          ...noFrameHeaders,
+          ...noFrameApiHeaders,
         ],
       },
       {
@@ -272,7 +281,7 @@ const nextConfig = {
             key: 'X-Robots-Tag',
             value: 'noindex, nofollow, noarchive, nosnippet',
           },
-          ...noFrameHeaders,
+          ...noFrameApiHeaders,
         ],
       },
       {
