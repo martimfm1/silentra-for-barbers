@@ -87,10 +87,10 @@ assert.ok(
 );
 assert.ok(component.includes('customerBookings.'));
 assert.ok(component.includes('CustomerBookingsNavigation'));
-assert.ok(component.includes(\"section === 'home'\"));
-assert.ok(component.includes(\"section === 'appointments'\"));
-assert.ok(component.includes(\"section === 'points'\"));
-assert.ok(component.includes(\"section === 'account'\"));
+assert.ok(component.includes("section === 'home'"));
+assert.ok(component.includes("section === 'appointments'"));
+assert.ok(component.includes("section === 'points'"));
+assert.ok(component.includes("section === 'account'"));
 assert.ok(component.includes('customer-appointment-'));
 assert.ok(component.includes('Já efetuei o pagamento'));
 assert.ok(component.includes('initialAppointmentId'));
