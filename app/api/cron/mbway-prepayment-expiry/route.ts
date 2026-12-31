@@ -72,7 +72,7 @@ async function GET__unobserved(request: Request) {
 
     const appointments = expiredAppointments ?? [];
     const ids = appointments.map((item) => item.id);
-    const acceptedIds = new Set<string>();
+    const completedIds = new Set<string>();
     if (ids.length > 0) {
       const { data: deliveries, error: deliveriesError } = await admin
         .from('audit_logs')
@@ -87,10 +87,10 @@ async function GET__unobserved(request: Request) {
           : {};
         if (
           metadata.notificationType === 'mbway_payment_expired' &&
-          metadata.notificationStatus === 'accepted' &&
+          (metadata.notificationStatus === 'accepted' || metadata.notificationStatus === 'no_recipient') &&
           typeof delivery.entity_id === 'string'
         ) {
-          acceptedIds.add(delivery.entity_id);
+          completedIds.add(delivery.entity_id);
         }
       }
     }
@@ -99,7 +99,7 @@ async function GET__unobserved(request: Request) {
     let failed = 0;
     let noRecipient = 0;
     for (const appointment of appointments) {
-      if (acceptedIds.has(appointment.id)) continue;
+      if (completedIds.has(appointment.id)) continue;
 
       const user = Array.isArray(appointment.users)
         ? appointment.users[0]
