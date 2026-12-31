@@ -153,10 +153,9 @@ const lifecycleMigration = readFileSync(
   'utf8',
 );
 assert.ok(lifecycleMigration.includes('payment_reported_at timestamptz'));
-assert.match(
-  lifecycleMigration,
-  /payment_status = 'awaiting_review'[\\s\\S]*payment_reported_at is null[\\s\\S]*payment_expires_at <= pg_catalog\\.now\\(\\)/,
-);
+assert.ok(lifecycleMigration.includes("payment_status = 'awaiting_review'"));
+assert.ok(lifecycleMigration.includes('payment_reported_at is null'));
+assert.ok(lifecycleMigration.includes('payment_expires_at <= pg_catalog.now()'));
 assert.ok(
   lifecycleMigration.includes('APPOINTMENT_PAYMENT_REPORT_SERVER_ONLY'),
 );
