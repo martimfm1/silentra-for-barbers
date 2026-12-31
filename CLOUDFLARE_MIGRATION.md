@@ -14,8 +14,8 @@ Supabase configuration, or Vercel deployment settings as part of this work.
 - Vercel Analytics and Speed Insights keep their existing production behaviour on Vercel; the Worker opts out explicitly with `SILENTRA_DISABLE_VERCEL_TELEMETRY=true`.
 - The Worker sets `SILENTRA_DISABLE_POSTHOG_LOG_EXPORT=true` to skip the optional Node/OpenTelemetry OTLP log exporter; consent-aware PostHog events and exception capture remain enabled through `fetch`. Google Tag Manager remains consent-gated independently.
 - The isolated Wrangler config includes the Cloudflare Images binding for local
-  compatibility testing. No production Worker, domain, Images workload, R2
-  bucket, Queue, or Durable Object has been provisioned or activated.
+  compatibility testing. The sitemap uses the native Workers Cache API; no R2
+  bucket, cache Queue, or Durable Object is required.
 
 ## Candidate toolchain (30 December 2026)
 
@@ -104,26 +104,26 @@ already initialized Next.js Sentry client and silently falls back to running
 the business job if monitoring is unavailable. Actual staging executions
 still require the Worker cron secrets and staging Supabase access.
 
-## Next.js ISR and persistent cache
+## Sitemap caching without an external storage subscription
 
-The app's `app/sitemap.ts` exports `revalidate = 3600` and reads the
-database-backed public profile list. This is time-based ISR, not just an HTTP
-`Cache-Control` header, so the Workers configuration explicitly uses:
+The only Next.js time-based revalidation route is `app/sitemap.ts`. It reads
+public shop, Enterprise landing-page, custom-website, and changelog URLs from
+Supabase. To avoid a paid R2 subscription and a Durable Object queue for one
+low-frequency public document, the route now renders dynamically and the
+custom Worker caches successful `GET /sitemap.xml` responses for 60 minutes
+using the native Workers Cache API.
 
-- R2 incremental cache (`NEXT_INC_CACHE_R2_BUCKET`) for persistent generated
-  sitemap content across isolates and deployments.
-- Durable Object queue (`NEXT_CACHE_DO_QUEUE` / `DOQueueHandler`) to coordinate
-  and de-duplicate hourly revalidation.
-- A self service binding (`WORKER_SELF_REFERENCE`) for OpenNext revalidation.
-- No D1/DO tag cache: current application code contains no
-  `revalidateTag` or `revalidatePath` calls.
+The cache key is scoped to the request origin, so staging and production
+cannot share sitemap responses. Cache entries are local to each Cloudflare
+data center and may be evicted; a miss or eviction regenerates the sitemap
+from Supabase. This is deliberately an ephemeral edge cache, not a persistent
+cross-region ISR store. The response is public and contains no customer-specific
+data. Failed sitemap responses are never cached.
 
-The staging configuration declares the R2 bucket name
-`silentra-for-barbers-staging-next-cache` but does not create it or provision
-any Cloudflare resource. Local Wrangler preview uses the local R2/DO emulators.
-Before a remote staging deployment, the bucket must be created in the Cloudflare
-account and the Worker bindings/migration reviewed. Do not point the staging
-Worker at a production cache bucket.
+OpenNext uses `staticAssetsIncrementalCache` for build-time prerendered assets.
+The app has no `revalidateTag` or `revalidatePath` calls, so it does not need
+a persistent incremental cache, an on-demand tag cache, a Durable Object queue,
+an R2 bucket, or a self-service binding.
 
 ## Image-processing compatibility contract
 
@@ -160,9 +160,8 @@ binding's default metadata policy because the binding does not expose a
 The same sanitizer is used for the Sharp fallback, so the privacy contract is
 identical across Vercel and Cloudflare. A unit QA test creates contaminated
 WebP fixtures, strips the metadata chunks, decodes the resulting file, and
-checks animation rejection. A separate local Worker smoke test is being added
-to exercise the real `IMAGES` binding with an in-memory 1×1 PNG; it does not
-upload or persist any file.
+checks animation rejection. A local Worker smoke test exercises the Images binding with a repository-owned
+PNG; it does not upload or persist any file.
 
 The `IMAGES` binding also enables OpenNext's `next/image` optimization path.
 Its usage and transformation pricing must be reviewed before production

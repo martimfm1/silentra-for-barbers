@@ -81,12 +81,12 @@ assert.deepEqual(wrangler.triggers?.crons, [
   '15 8 * * *',
 ]);
 assert.ok(workerSource.includes("import { default as handler } from './.open-next/worker.js'"));
-assert.ok(
-  workerSource.includes(
-    "export { DOQueueHandler, DOShardedTagCache } from './.open-next/worker.js'",
-  ),
-  'Both OpenNext cache Durable Object classes must be re-exported from the generated Worker entrypoint.',
-);
+assert.match(workerSource, /SITEMAP_CACHE_TTL_SECONDS = 60 \* 60/);
+assert.match(workerSource, /fetchWithSitemapCache\(/);
+assert.match(workerSource, /cache\.match\(cacheKey\)/);
+assert.match(workerSource, /cache\.put\(cacheKey, cacheable\.clone\(\)\)/);
+assert.match(workerSource, /x-silentra-sitemap-cache/);
+assert.doesNotMatch(workerSource, /DOQueueHandler|DOShardedTagCache/);
 assert.match(workerSource, /async scheduled\(/);
 assert.match(workerSource, /CF_LOCAL_TESTS === 'true'/);
 assert.match(workerSource, /__cloudflare_local\/images-smoke/);
@@ -142,52 +142,18 @@ assert.deepEqual(
   'The committed .dev.vars example must not contain credentials',
 );
 
-assert.match(openNextConfig, /incrementalCache:\s*r2IncrementalCache/);
-assert.match(openNextConfig, /queue:\s*doQueue/);
+assert.match(openNextConfig, /staticAssetsIncrementalCache/);
 assert.match(
   sitemapSource,
-  /export const revalidate = 3600/,
-  'The hourly DB-backed sitemap requires persistent Next.js ISR caching.',
+  /export const dynamic = 'force-dynamic'/,
+  'The DB-backed sitemap must regenerate on a cache miss rather than require persistent ISR.',
 );
-assert.deepEqual(
-  wrangler.r2_buckets,
-  [
-    {
-      binding: 'NEXT_INC_CACHE_R2_BUCKET',
-      bucket_name: 'silentra-for-barbers-staging-next-cache',
-    },
-  ],
-);
-assert.deepEqual(
-  wrangler.services,
-  [
-    {
-      binding: 'WORKER_SELF_REFERENCE',
-      service: 'silentra-for-barbers-staging',
-    },
-  ],
-);
-assert.ok(
-  wrangler.durable_objects?.bindings?.some(
-    (binding) =>
-      binding.name === 'NEXT_CACHE_DO_QUEUE' &&
-      binding.class_name === 'DOQueueHandler',
-  ),
-  'Time-based ISR requires the Durable Object revalidation queue.',
-);
-assert.ok(
-  wrangler.migrations?.some(
-    (migration) =>
-      migration.tag === 'v1' &&
-      migration.new_sqlite_classes?.includes('DOQueueHandler'),
-  ),
-  'The Durable Object queue class must have a SQLite migration.',
-);
-assert.equal(
-  wrangler.d1_databases,
-  undefined,
-  'No on-demand revalidation exists, so do not provision a tag cache.',
-);
+assert.match(sitemapSource, /export const revalidate = 0/);
+assert.equal(wrangler.r2_buckets, undefined, 'The Worker must not require a paid R2 subscription.');
+assert.equal(wrangler.services, undefined, 'No self-service binding is needed without Next.js on-demand revalidation.');
+assert.equal(wrangler.durable_objects, undefined, 'The one-hour sitemap cache uses the native Cache API, not Durable Objects.');
+assert.equal(wrangler.migrations, undefined, 'No cache Durable Object migrations are required.');
+assert.equal(wrangler.d1_databases, undefined, 'The application has no on-demand revalidation tag cache.');
 assert.match(
   migrationDoc,
   /Vercel remains the production platform/i,

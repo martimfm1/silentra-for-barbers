@@ -5,8 +5,10 @@ import { getPublicProfileById } from '@/lib/barbershops/public-profile';
 const SITE_URL = 'https://barbers.silentra.me';
 const AGENDA_DO_VICTOR_SHOP_SLUG = 'silveira-salon-6f1e9637';
 
-// Refresh database-backed public profile URLs hourly without querying on every crawler request.
-export const revalidate = 3600;
+// The Worker caches successful sitemap responses for one hour per Cloudflare data center.
+// A cache miss regenerates the sitemap from Supabase; no persistent ISR store is needed.
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 type ShopSitemapEntry = {
   url: string;

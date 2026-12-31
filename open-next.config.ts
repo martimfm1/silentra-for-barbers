@@ -1,11 +1,8 @@
 import { defineCloudflareConfig } from "@opennextjs/cloudflare";
-import r2IncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cache/r2-incremental-cache";
-import doQueue from "@opennextjs/cloudflare/overrides/queue/do-queue";
+import staticAssetsIncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cache/static-assets-incremental-cache";
 
-// The database-backed sitemap uses time-based ISR. Keep its cache durable in
-// R2 and coordinate refreshes with a Durable Object queue. There are currently
-// no revalidateTag/revalidatePath calls, so no D1/DO tag cache is required.
+// Dynamic routes render normally. Build-time prerendered content is served from
+// Workers Static Assets; the database-backed sitemap has its own one-hour edge cache.
 export default defineCloudflareConfig({
-  incrementalCache: r2IncrementalCache,
-  queue: doQueue,
+  incrementalCache: staticAssetsIncrementalCache,
 });
