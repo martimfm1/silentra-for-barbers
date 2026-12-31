@@ -451,3 +451,16 @@ Planos read-only:
 - Índice `platform_api_logs_route_created_at_idx` (7.776 kB) apresenta `idx_scan=0` na leitura atual. Não remover com base nesta única observação; confirmar janela de reset, outras workloads e utilização externa antes de qualquer proposta.
 - `platform_api_logs_pkey` também mostra zero scans no contador consultado, reforçando que contadores isolados não são motivo para DROP.
 - Sem CREATE/DROP INDEX, EXPLAIN ANALYZE ou escrita em produção.
+
+
+## F-013 — cadeia de trigger confirmada em produção — 2026-12-31
+
+A leitura do catálogo live confirmou a sequência:
+1. `public.barbershops.created_by` referencia `auth.users(id)` com `ON DELETE SET NULL`.
+2. Eliminar a identidade Auth provoca um UPDATE à linha `public.barbershops` para limpar `created_by`.
+3. O trigger live `trigger_sync_barbershop_details` é `AFTER INSERT OR UPDATE` em `public.barbershops`; não é um trigger direto em `auth.users`.
+4. O trigger chama `public.sync_barbershop_details_to_shops()`, que faz UPDATE a `public.shops` com os campos do novo registo.
+5. A função é propriedade de postgres mas `SECURITY INVOKER=false` (não SECURITY DEFINER), com search_path public. `public.shops` tem RLS enabled, e o role `supabase_auth_admin` não tem UPDATE em `public.shops` nem em `public.barbershops`.
+6. Os dois erros Auth 500 já documentados referem permission denied on table shops, SQLSTATE 42501.
+
+A cadeia explica o erro sem executar DELETE. A correção proposta continua DDL/migration e está bloqueada pela autorização explícita; nenhuma alteração feita.
