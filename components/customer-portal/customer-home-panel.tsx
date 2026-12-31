@@ -236,13 +236,13 @@ export function CustomerHomePanel({
             <div className="border-t border-white/[0.07] bg-[#202023] p-4 sm:px-6">
               {nextAppointment.paymentReportedAt ? (
                 <p className="flex items-start gap-2 text-sm leading-6 text-zinc-200" role="status">
-                  <Clock3 className="mt-0.5 size-4 shrink-0 text-emerald-300" aria-hidden="true" />
+                  <Clock3 className="mt-0.5 size-4 shrink-0 text-[#34D399]" aria-hidden="true" />
                   {copy.paymentReported}
                 </p>
               ) : canReportPayment(nextAppointment) ? (
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-start gap-2">
-                    <Wallet className="mt-0.5 size-4 shrink-0 text-emerald-300" aria-hidden="true" />
+                    <Wallet className="mt-0.5 size-4 shrink-0 text-[#34D399]" aria-hidden="true" />
                     <div>
                       <p className="text-sm font-semibold text-white">{copy.paymentPending}</p>
                       <p className="mt-1 text-xs leading-5 text-zinc-400">{copy.paymentHint}</p>
