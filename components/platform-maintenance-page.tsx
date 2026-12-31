@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import type { PlatformMaintenanceNotice } from '@/lib/internal/platform-maintenance';
+import { PlatformAlertTriangleIcon } from '@/components/ui/platform-icons';
 
 type Props = {
   notice: PlatformMaintenanceNotice | null;
@@ -116,20 +117,7 @@ export function PlatformMaintenancePage({ notice, locale }: Props) {
 
           <aside className="rounded-[2rem] border border-white/10 bg-[#101613]/85 p-6 shadow-[0_30px_100px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:p-8">
             <div className="mb-6 flex size-12 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-300">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                className="size-6"
-                aria-hidden="true"
-              >
-                <path
-                  d="M12 8v4m0 4h.01M10.3 3.9 2.8 17a2 2 0 0 0 1.74 3h14.92a2 2 0 0 0 1.74-3l-7.46-13.1a2 2 0 0 0-3.48 0Z"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <PlatformAlertTriangleIcon className="size-6" />
             </div>
             <h2 className="text-lg font-semibold tracking-tight">
               {isPt ? 'Enquanto esperas' : 'While you wait'}

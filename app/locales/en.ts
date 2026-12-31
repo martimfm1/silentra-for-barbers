@@ -433,6 +433,8 @@ export const en = {
       'Check your inbox. If your account needs to be created or confirmed, you will receive an email with the next steps.',
     invalidCredentials:
       'We could not sign in with these details. Check your email and password, or create an account.',
+    professionalAccountRequired:
+      'This account belongs to the customer area. Use “My bookings” to manage your appointments. Professional access requires a professional account.',
     unconfirmedLogin:
       'The email address for this account has not been confirmed yet. Check your inbox or request a new confirmation email.',
     confirmed: 'Email confirmed successfully! You can now sign in.',

@@ -427,6 +427,10 @@ const checks = [
       source.includes('closed_at') &&
       source.includes('Always persist closed summaries') &&
       source.includes('periodic_reports_daily_enabled_at') &&
+      source.includes('claim_barbershop_period_report_generation') &&
+      source.includes('release_barbershop_period_report_generation') &&
+      source.includes('randomUUID()') &&
+      source.includes('p_lease_seconds: 600') &&
       source.includes('pointOfSaleRevenue') &&
       source.includes('service_price') &&
       source.includes('function servicePrice'),

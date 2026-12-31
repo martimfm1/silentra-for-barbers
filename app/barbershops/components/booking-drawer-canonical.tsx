@@ -11,7 +11,6 @@ import {
   Loader2,
   Mail,
   MapPin,
-  MessageCircle,
   Phone,
   Scissors,
   UserRound,
@@ -69,19 +68,12 @@ type ManualPrepaymentInstructions = {
   bookingId: string;
   amount: number;
   mbwayPhone: string;
-  whatsappPhone: string;
   expiresAt: string;
 };
 type BookingReceipt = {
   id: string | null;
   status: 'pending' | 'scheduled';
 };
-function normalizeWhatsAppNumber(value: string): string {
-  let digits = value.replace(/\D/g, '');
-  if (digits.startsWith('00')) digits = digits.slice(2);
-  if (digits.length === 9) digits = `351${digits}`;
-  return digits;
-}
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -1819,7 +1811,6 @@ export function BookingDrawerCanonical({
           bookingId: String(responseData.booking?.id ?? ''),
           amount: Number(responseData.payment.amount),
           mbwayPhone: String(responseData.payment.mbwayPhone),
-          whatsappPhone: String(responseData.payment.whatsappPhone),
           expiresAt: String(responseData.payment.expiresAt),
         });
         toast.success(t('bookingDrawer.prepaymentSubmitted'));
@@ -1849,23 +1840,6 @@ export function BookingDrawerCanonical({
   }
 
   if (!shop) return null;
-  const whatsappDigits = paymentInstructions
-    ? normalizeWhatsAppNumber(paymentInstructions.whatsappPhone)
-    : '';
-  const whatsappMessage = paymentInstructions
-    ? [
-        t('bookingDrawer.whatsappProofMessage'),
-        `${shop.name} — ${service?.name || 'Serviço'}`,
-        `${currentDay?.dateStr || ''} ${selectedSlot || ''}`,
-        `MB WAY: ${paymentInstructions.amount.toFixed(2)} €`,
-        `Cliente: ${name.trim()}`,
-        `Email: ${email.trim()}`,
-        `Ref.: ${paymentInstructions.bookingId}`,
-      ].join('\n')
-    : '';
-  const whatsappProofUrl = whatsappDigits
-    ? `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(whatsappMessage)}`
-    : '';
   const bookingConfirmed =
     !waitlistOnly &&
     !paymentInstructions &&
@@ -2682,7 +2656,7 @@ export function BookingDrawerCanonical({
                                 }`}
                               >
                                 <span
-                                  className={`block text-[9px] font-semibold uppercase tracking-wide ${dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}
+                                  className={`block text-[10px] font-semibold uppercase tracking-wide ${dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}
                                 >
                                   {day.isToday
                                     ? t(
@@ -2696,7 +2670,7 @@ export function BookingDrawerCanonical({
                                   {day.dayNumeric}
                                 </span>
                                 <span
-                                  className={`mt-1 block min-h-3 text-[8px] font-semibold leading-3 ${isUnavailable ? 'text-rose-500' : dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}
+                                  className={`mt-1 block min-h-3 text-[10px] font-semibold leading-3 ${isUnavailable ? 'text-rose-500' : dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}
                                 >
                                   {dayStatus.dayOff
                                     ? locale === 'pt'
@@ -2723,7 +2697,7 @@ export function BookingDrawerCanonical({
                                               ? `${dayStatus.availableSlotsCount} ${dayStatus.availableSlotsCount === 1 ? 'vaga' : 'vagas'}`
                                               : `${dayStatus.availableSlotsCount} ${dayStatus.availableSlotsCount === 1 ? 'slot' : 'slots'}`}
                                 </span>
-                                <span className="mt-0.5 block text-[7px] leading-[9px] text-current/65">
+                                <span className="mt-0.5 block text-[10px] leading-3 text-current/65">
                                   {dayStatus.dayOff
                                     ? locale === 'pt'
                                       ? 'Profissional indisponível'
@@ -3846,8 +3820,8 @@ export function BookingDrawerCanonical({
                       >
                         {paymentInstructions
                           ? locale === 'en'
-                            ? 'Payment proof pending review'
-                            : 'Comprovativo pendente de validação'
+                            ? 'Waiting for payment'
+                            : 'À espera do pagamento'
                           : bookingConfirmed
                             ? locale === 'en'
                               ? 'Your appointment is confirmed'
@@ -3859,8 +3833,8 @@ export function BookingDrawerCanonical({
                       <p className="mt-1 text-xs leading-5 text-zinc-400">
                         {paymentInstructions
                           ? locale === 'en'
-                            ? 'Send the MB WAY proof using the WhatsApp button below. The booking remains pending until the barbershop validates the payment.'
-                            : 'Envia o comprovativo MB WAY pelo botão do WhatsApp. A marcação permanece pendente até a barbearia validar o pagamento.'
+                            ? 'Pay within 15 minutes. After paying, open your customer area and select “I have made the payment”. Your time slot remains held while the barbershop reviews it.'
+                            : 'Efetua o pagamento no prazo de 15 minutos. Depois de pagar, abre a tua área de cliente e seleciona «Já efetuei o pagamento». O teu horário mantém-se reservado enquanto a barbearia valida a receção.'
                           : bookingConfirmed
                             ? locale === 'en'
                               ? 'The selected time is reserved for you.'
@@ -3962,9 +3936,13 @@ export function BookingDrawerCanonical({
                         }
                         className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-zinc-100 transition hover:bg-white/[0.08]"
                       >
-                        {locale === 'en'
-                          ? 'Open customer area'
-                          : 'Abrir área de cliente'}
+                        {paymentInstructions
+                          ? locale === 'en'
+                            ? 'Open customer area to report payment'
+                            : 'Abrir área de cliente para comunicar pagamento'
+                          : locale === 'en'
+                            ? 'Open customer area'
+                            : 'Abrir área de cliente'}
                         <ArrowRight className="size-4" aria-hidden="true" />
                       </a>
                     ) : null}
@@ -4011,20 +3989,7 @@ export function BookingDrawerCanonical({
                         ),
                       })}
                     </p>
-                    {whatsappProofUrl ? (
-                      <a
-                        href={whatsappProofUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-400 px-4 py-3 text-sm font-semibold text-zinc-950 hover:bg-emerald-300"
-                      >
-                        <MessageCircle className="size-4" aria-hidden="true" />
-                        {t('bookingDrawer.sendProofWhatsApp')}
-                      </a>
-                    ) : null}
-                    <p className="text-xs leading-5 text-zinc-400">
-                      {t('bookingDrawer.prepaymentEmailNotice')}
-                    </p>
+                    <p className="text-xs leading-5 text-zinc-400">{t('bookingDrawer.prepaymentEmailNotice')}</p>
                   </div>
                 )}
                 <Button

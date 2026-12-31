@@ -41,7 +41,7 @@ import {
 import { AppointmentDetailDialog } from '@/components/dashboard/appointment-detail-dialog';
 import { RegisterCompletedAppointmentDialog } from '@/components/dashboard/register-completed-appointment-dialog';
 import { AppointmentMobileCard } from '@/components/dashboard/appointment-mobile-card';
-import { AppointmentsTable } from '@/components/dashboard/appointments-table';
+import { ManagementAppointmentsTable } from '@/components/dashboard/appointments-table';
 import { AgendaLinesSkeleton } from './agenda-view-skeletons';
 import { CalendarSyncCard } from '@/components/dashboard/calendar-sync-card';
 import { AgendaCalendarView } from './agenda-calendar-view';
@@ -188,6 +188,22 @@ export default function AgendaPage() {
     if (isLoadingBarbershop) return;
     if (barbershopId) void fetchInitialData();
   }, [barbershopId, fetchInitialData, isLoadingBarbershop]);
+
+  useEffect(() => {
+    if (!hasLoadedInitialData || appointments.length === 0) return;
+    const url = new URL(window.location.href);
+    const appointmentId = url.searchParams.get('appointmentId');
+    if (!appointmentId) return;
+    const appointment = appointments.find((item) => item.id === appointmentId);
+    if (!appointment) return;
+    setSelectedAppointment(appointment);
+    url.searchParams.delete('appointmentId');
+    window.history.replaceState(
+      window.history.state,
+      '',
+      `${url.pathname}${url.search}${url.hash}`,
+    );
+  }, [appointments, hasLoadedInitialData]);
 
   const {
     loadingAppointments,
@@ -1171,7 +1187,7 @@ export default function AgendaPage() {
                         ))}
                       </div>
                       <div className="hidden xl:block">
-                        <AppointmentsTable
+                        <ManagementAppointmentsTable
                           appointments={orderedAppointments}
                           locale={locale}
                           onDetails={setSelectedAppointment}

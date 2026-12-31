@@ -22,7 +22,7 @@ export async function FooterSection() {
         { label: pt ? 'Agenda online' : 'Online calendar', href: '/agenda-online-barbearia' },
         { label: pt ? 'Marcações online' : 'Online bookings', href: '/marcacoes-online-barbearia' },
         { label: pt ? 'Planos e preços' : 'Plans and pricing', href: '/plans' },
-        { label: pt ? 'Comparar plataformas' : 'Compare platforms', href: '/alternativas' },
+        { label: pt ? 'Comparar plataformas' : 'Compare platforms', href: '/alternatives' },
         { label: 'Enterprise', href: '/enterprise' },
       ],
     },
@@ -38,11 +38,11 @@ export async function FooterSection() {
     {
       title: pt ? 'Comparar' : 'Compare',
       links: [
-        { label: 'Booksy', href: '/alternativas/booksy' },
-        { label: 'BUK', href: '/alternativas/buk' },
-        { label: 'Fresha', href: '/alternativas/fresha' },
-        { label: 'AppBarber', href: '/alternativas/appbarber' },
-        { label: 'Treatwell', href: '/alternativas/treatwell' },
+        { label: 'Booksy', href: '/alternatives/booksy' },
+        { label: 'BUK', href: '/alternatives/buk' },
+        { label: 'Fresha', href: '/alternatives/fresha' },
+        { label: 'AppBarber', href: '/alternatives/appbarber' },
+        { label: 'Treatwell', href: '/alternatives/treatwell' },
       ],
     },
     {

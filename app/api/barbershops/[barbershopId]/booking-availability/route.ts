@@ -32,6 +32,7 @@ type AppointmentRow = {
   status: 'pending' | 'scheduled' | string | null;
   payment_status?: string | null;
   payment_expires_at?: string | null;
+  payment_reported_at?: string | null;
   manual_name?: string | null;
   services?:
     | {
@@ -371,7 +372,7 @@ async function GET__unobserved(
       admin
         .from('appointments')
         .select(
-          'date_hour, duration_minutes, buffer_minutes, professional_id, location_id, status, payment_status, payment_expires_at, manual_name, services(name,duration,buffer_minutes), users!fk_appointments_user(name_complete)',
+          'date_hour, duration_minutes, buffer_minutes, professional_id, location_id, status, payment_status, payment_expires_at, payment_reported_at, manual_name, services(name,duration,buffer_minutes), users!fk_appointments_user(name_complete)',
         )
         .eq('barbershop_id', barbershopId)
         .gte('date_hour', appointmentQueryStart)
@@ -548,6 +549,7 @@ async function GET__unobserved(
         !(
           appointment.payment_status === 'awaiting_review' &&
           appointment.payment_expires_at &&
+          !appointment.payment_reported_at &&
           new Date(appointment.payment_expires_at).getTime() <= nowTimestamp
         ),
     );

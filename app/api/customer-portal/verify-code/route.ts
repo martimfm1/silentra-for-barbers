@@ -4,7 +4,10 @@ import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
 import { createClient as createServerSupabaseClient } from '@/lib/supabase/server';
-import { normalizePortalEmail } from '@/lib/customer-booking-portal';
+import {
+  isCustomerAuthProfile,
+  normalizePortalEmail,
+} from '@/lib/customer-booking-portal';
 
 const VERIFY_EMAIL_LIMIT = 5;
 const VERIFY_IP_LIMIT = 30;
@@ -97,6 +100,10 @@ async function POST__unobserved(request: Request) {
         type: 'magiclink',
       });
       if (error || !data.session || !data.user) return invalidCode();
+      if (!(await isCustomerAuthProfile(data.user.id))) {
+        await supabase.auth.signOut({ scope: 'local' });
+        return invalidCode();
+      }
 
       const { error: sessionError } = await supabase.auth.setSession({
         access_token: data.session.access_token,
@@ -142,6 +149,10 @@ async function POST__unobserved(request: Request) {
       type: 'magiclink',
     });
     if (error || !data.user) return invalidCode();
+    if (!(await isCustomerAuthProfile(data.user.id))) {
+      await supabase.auth.signOut({ scope: 'local' });
+      return invalidCode();
+    }
 
     const { data: assurance, error: assuranceError } =
       await supabase.auth.mfa.getAuthenticatorAssuranceLevel();

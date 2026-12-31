@@ -8,11 +8,11 @@
 .drawer :global(footer) {
   border-color: var(--border-subtle);
 }
-.drawer :global(button[class*='bg-emerald-300']) {
+.drawer :global(button[class*='bg-[#10B981]']) {
   background: var(--primary);
   color: var(--primary-foreground);
 }
-.drawer :global(button:not([class*='bg-emerald-300'])) {
+.drawer :global(button:not([class*='bg-[#10B981]'])) {
   border-color: var(--border-subtle);
 }
 .drawer :global(input),
@@ -30,7 +30,7 @@
 }
 .root {
   --bookings-surface: var(--bg-surface);
-  --bookings-surface-raised: #202020;
+  --bookings-surface-raised: #202023;
   --bookings-border: var(--border-subtle);
   --bookings-muted: var(--muted-foreground);
   width: 100%;
@@ -236,7 +236,7 @@
   border-radius: 1.25rem;
   background: var(--bookings-surface);
   box-shadow: none;
-  backdrop-filter: blur(18px);
+  backdrop-filter: none;
 }
 .root
   :global(
@@ -254,7 +254,7 @@
   ) {
   border-color: var(--bookings-border);
   border-radius: 0.875rem;
-  background: #202020;
+  background: #202023;
 }
 .root
   :global(
@@ -315,7 +315,7 @@
       .grid.gap-3
       > article:hover
   ) {
-  background: #202020;
+  background: #202023;
 }
 .root
   :global(
@@ -328,7 +328,7 @@
   ) {
   border-color: var(--bookings-border);
   border-radius: 0.875rem;
-  background: #202020;
+  background: #202023;
 }
 .root
   :global(
@@ -440,34 +440,7 @@
   ) {
   background: color-mix(in oklab, var(--primary) 88%, white);
 }
-.root
-  :global(
-    main
-      section[aria-labelledby='customer-bookings-title']
-      [class*='border-emerald-'][class*='bg-emerald-'][class*='rounded-full']
-  ),
-.root
-  :global(
-    main
-      section[aria-labelledby='customer-bookings-title']
-      [class*='border-amber-'][class*='bg-amber-'][class*='rounded-full']
-  ),
-.root
-  :global(
-    main
-      section[aria-labelledby='customer-bookings-title']
-      [class*='border-rose-'][class*='bg-rose-'][class*='rounded-full']
-  ),
-.root
-  :global(
-    main
-      section[aria-labelledby='customer-bookings-title']
-      [class*='border-sky-'][class*='bg-sky-'][class*='rounded-full']
-  ) {
-  border-color: color-mix(in oklab, var(--primary) 25%, var(--bookings-border));
-  background: color-mix(in oklab, var(--primary) 9%, var(--card));
-  color: var(--primary);
-}
+
 .root
   :global(
     main section[aria-labelledby='customer-bookings-title'] [role='status']
@@ -482,17 +455,17 @@
   border-color: var(--bookings-border);
   background: var(--card);
   color: var(--foreground);
-  box-shadow: 0 -24px 80px rgb(0 0 0 / 0.38);
+  box-shadow: 0 -12px 32px rgb(0 0 0 / 0.28);
 }
 .root :global([data-slot='drawer-content'] header),
 .root :global([data-slot='drawer-content'] footer) {
   border-color: var(--bookings-border);
 }
 .root
-  :global([data-slot='drawer-content'] button:not([class*='bg-emerald-300'])) {
+  :global([data-slot='drawer-content'] button:not([class*='bg-[#10B981]'])) {
   border-color: var(--bookings-border);
 }
-.root :global([data-slot='drawer-content'] button[class*='bg-emerald-300']) {
+.root :global([data-slot='drawer-content'] button[class*='bg-[#10B981]']) {
   background: var(--primary);
   color: var(--primary-foreground);
 }

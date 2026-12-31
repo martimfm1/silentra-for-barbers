@@ -1785,7 +1785,7 @@ export default function SilentraAdminCommandCenter({
                 </div>
                 <div className="rounded-xl border border-white/[0.07] bg-[#101010] p-4">
                   <p className="text-[10px] uppercase tracking-[0.12em] text-zinc-400">Preço promocional</p>
-                  <p className="mt-2 text-lg font-semibold text-white">4,50 €/mês</p>
+                  <p className="mt-2 text-lg font-semibold text-white">4,95 €/mês</p>
                 </div>
                 <div className="rounded-xl border border-white/[0.07] bg-[#101010] p-4">
                   <p className="text-[10px] uppercase tracking-[0.12em] text-zinc-400">Duração</p>

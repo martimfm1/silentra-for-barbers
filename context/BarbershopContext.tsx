@@ -73,7 +73,7 @@ export function BarbershopProvider({
         setBarbershopId(resolvedBarbershopId);
 
         const { data: barbershop, error: barbershopError } = await supabase
-          .from('barbershops')
+          .from('barbershop_dashboard_settings' as any)
           .select('avatar_url')
           .eq('id', resolvedBarbershopId)
           .maybeSingle();

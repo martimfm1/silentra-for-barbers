@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Marcações | Silentra',
+  title: 'Área do cliente | Silentra',
   appleWebApp: {
     capable: true,
-    title: 'Marcações',
+    title: 'Silentra',
     statusBarStyle: 'black-translucent',
   },
   description:
-    'Consulta e gere as tuas marcações de barbearia através da Silentra.',
+    'Gere as tuas marcações, pontos e preferências nas barbearias através da Silentra.',
   robots: { index: false, follow: false },
   manifest: '/customer.webmanifest',
 };

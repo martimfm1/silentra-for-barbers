@@ -322,8 +322,8 @@ export function PricingSection({
           </p>
           <p className="mt-3 text-xs leading-5 text-zinc-400">
             {english
-              ? 'Use code NEW2027 from 1 to 15 January 2027. New customers only: €4.50/month for the first three confirmed payments, then €9.90/month. All campaign payments and renewals are handled manually.'
-              : 'Utiliza o código NEW2027 de 1 a 15 de janeiro de 2027. Exclusivo para novos clientes: 4,50 €/mês nos primeiros três pagamentos confirmados e depois 9,90 €/mês. Todos os pagamentos e renovações da campanha são tratados manualmente.'}
+              ? 'Use code NEW2027 from 1 to 15 January 2027. New customers only: €4.95/month for the first three confirmed payments, then €9.90/month. All campaign payments and renewals are handled manually.'
+              : 'Utiliza o código NEW2027 de 1 a 15 de janeiro de 2027. Exclusivo para novos clientes: 4,95 €/mês nos primeiros três pagamentos confirmados e depois 9,90 €/mês. Todos os pagamentos e renovações da campanha são tratados manualmente.'}
           </p>
         </div>
       ) : null}

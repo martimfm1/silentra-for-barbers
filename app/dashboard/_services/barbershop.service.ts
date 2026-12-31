@@ -40,7 +40,7 @@ export async function getBarbershopConfig(
   const supabase = createClient();
   try {
     const { data: barberData, error: barberError } = await supabase
-      .from('barbershops')
+      .from('barbershop_dashboard_settings' as any)
       .select(
         'name, phone, address, opening_time, closing_time, lunch_start, lunch_end, closed_days, weekly_schedule, allow_online_bookings, allow_special_hour_requests, auto_reminders, auto_reminders_two_hours, customer_reschedule_limit, auto_confirm_bookings, auto_confirm_manual_bookings, auto_complete_bookings, is_public_in_directory, time_limit_cancellation_hours, minimum_booking_notice_minutes, require_birth_date, default_language, mbway_enabled, periodic_reports_daily_enabled, periodic_reports_weekly_enabled, periodic_reports_monthly_enabled',
       )

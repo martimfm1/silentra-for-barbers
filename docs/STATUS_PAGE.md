@@ -16,7 +16,7 @@ Configure the following independent HTTP monitors in Phare:
 | Application API | https://barbers.silentra.me/api/health | HTTP 200 and JSON status `healthy` |
 | Primary database | https://barbers.silentra.me/api/health/database | HTTP 200 and JSON status `healthy` |
 
-The database health endpoint performs a read-only Supabase REST request using server-side credentials. It returns only a generic health result and timestamp; it never exposes credentials, table contents, customer information or database error details. It returns HTTP 503 when the database cannot be reached or the required server configuration is unavailable, allowing an external uptime monitor to detect the failure.
+The database health endpoint calls a server-only `silentra_database_health_check` PostgreSQL RPC using service-role credentials. The RPC returns only a boolean and does not read or return application rows. The endpoint exposes only a generic health result and timestamp; it never exposes credentials, table contents, customer information or database error details. It returns HTTP 503 when the database cannot be reached, the RPC is unavailable or the required server configuration is missing, allowing an external uptime monitor to detect the failure.
 
 The API health endpoint confirms that the application server can respond. The website monitor checks public page availability. The database monitor independently checks connectivity to the primary database.
 

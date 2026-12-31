@@ -14,7 +14,7 @@ import { Appointment } from '@/types';
 import { Check, Trash2 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 
-interface AppointmentsTableProps {
+interface DashboardAppointmentsTableProps {
   appointments: Appointment[];
   onFinalize: (id: string) => void;
   onDelete: (id: string) => void;
@@ -30,12 +30,12 @@ const formatDate = (value: string, locale: 'pt' | 'en') =>
 const customerName = (appointment: Appointment, fallback: string) =>
   appointment.users?.name_complete || appointment.manual_name || fallback;
 
-export function AppointmentsTable({
+export function DashboardAppointmentsTable({
   appointments,
   onFinalize,
   onDelete,
   isPending,
-}: AppointmentsTableProps) {
+}: DashboardAppointmentsTableProps) {
   const { t, locale } = useLanguage();
   if (appointments.length === 0) {
     return (

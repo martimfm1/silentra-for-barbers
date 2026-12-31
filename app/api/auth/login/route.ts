@@ -3,6 +3,11 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
+import {
+  isProfessionalAccountRole,
+  isProfessionalInviteRedirect,
+} from '@/lib/auth/account-type';
+import { sanitizeInviteRedirect } from '@/lib/auth/email-confirmation';
 
 const LOGIN_RATE_WINDOW_SECONDS = 15 * 60;
 const LOGIN_EMAIL_LIMIT = 5;
@@ -12,7 +17,7 @@ async function POST__unobserved(request: Request) {
   try {
     const bodyResult = await readJsonObject(request, {
       maxBytes: 8 * 1024,
-      allowedKeys: ['email', 'password', 'captchaToken'],
+      allowedKeys: ['email', 'password', 'captchaToken', 'redirect'],
     });
     if (!bodyResult.ok) return bodyResult.response;
     const body = bodyResult.value;
@@ -104,6 +109,29 @@ async function POST__unobserved(request: Request) {
       return NextResponse.json(
         { error: 'Não foi possível carregar o perfil da conta.' },
         { status: 500, headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
+
+    const isProfessionalAccount = Boolean(
+      profile && isProfessionalAccountRole(profile.role),
+    );
+    const safeProfessionalRedirect = sanitizeInviteRedirect(body.redirect);
+    const isInvitedCustomer =
+      profile?.role === 'client' &&
+      isProfessionalInviteRedirect(safeProfessionalRedirect);
+
+    if (!isProfessionalAccount && !isInvitedCustomer) {
+      const { error: signOutError } = await supabase.auth.signOut({
+        scope: 'local',
+      });
+      if (signOutError) {
+        console.error('[LOGIN_REJECTED_ACCOUNT_SIGNOUT_FAILED]', {
+          code: signOutError.code ?? 'UNKNOWN',
+        });
+      }
+      return NextResponse.json(
+        { code: 'PROFESSIONAL_ACCOUNT_REQUIRED' },
+        { status: 403, headers: { 'Cache-Control': 'no-store' } },
       );
     }
 
