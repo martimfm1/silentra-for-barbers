@@ -47,7 +47,7 @@ assert.match(resendWebhook, /RESEND_WEBHOOK_SECRET/);
 assert.match(resendWebhook, /MAX_CLOCK_SKEW_SECONDS/);
 assert.match(resendWebhook, /crypto\.subtle\.sign/);
 
-const documentProxy = read('proxy.ts');
+const documentProxy = read('middleware.ts');
 const embedDocument = read('app/embed/booking/[publicKey]/route.ts');
 const nextConfig = read('next.config.ts');
 assert.match(documentProxy, /"object-src 'none'"/);
@@ -63,7 +63,7 @@ assert.ok(genericHeaderStart >= 0 && genericHeaderEnd > genericHeaderStart);
 assert.doesNotMatch(
   nextConfig.slice(genericHeaderStart, genericHeaderEnd),
   /Content-Security-Policy/,
-  'Generic Next.js headers must not overwrite the request-specific CSP from proxy.ts or the partner embed route.',
+  'Generic Next.js headers must not overwrite the request-specific CSP from middleware.ts or the partner embed route.',
 );
 
 const supabaseProxy = read('lib/supabase/proxy.ts');

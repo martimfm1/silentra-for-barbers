@@ -56,7 +56,7 @@ const versionedResponse = readFileSync(
   'utf8',
 );
 const waitlist = readFileSync('app/api/shops/[id]/waitlist/route.ts', 'utf8');
-const proxy = readFileSync('proxy.ts', 'utf8');
+const proxy = readFileSync('middleware.ts', 'utf8');
 const nextConfig = readFileSync('next.config.ts', 'utf8');
 const settingsUi = readFileSync(
   'app/dashboard/settings/booking-integrations/page.tsx',

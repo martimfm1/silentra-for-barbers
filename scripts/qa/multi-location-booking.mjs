@@ -69,7 +69,7 @@ const [
   read('../../app/api/customer-portal/appointments/[appointmentId]/route.ts'),
   read('../../app/embed/booking/[publicKey]/route.ts'),
   read('../../public/embed/v1.js'),
-  read('../../proxy.ts'),
+  read('../../middleware.ts'),
   read('../../app/dashboard/_components/cards/BookingFormCard.tsx'),
   read('../../app/dashboard/_components/DashboardCreateBookingDialog.tsx'),
   read('../../app/state/_hooks/dashboard/useAppointments.ts'),

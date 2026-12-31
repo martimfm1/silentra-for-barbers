@@ -6,7 +6,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/isolated-e2e.yml'
-      - 'proxy.ts'
+      - 'middleware.ts'
       - 'lib/supabase/proxy.ts'
       - 'app/layout.tsx'
       - 'components/marketing/consented-analytics.tsx'
@@ -20,7 +20,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/isolated-e2e.yml'
-      - 'proxy.ts'
+      - 'middleware.ts'
       - 'lib/supabase/proxy.ts'
       - 'app/layout.tsx'
       - 'components/marketing/consented-analytics.tsx'

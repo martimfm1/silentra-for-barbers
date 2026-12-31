@@ -279,7 +279,7 @@ const nextConfig = {
         source: '/:path*',
         headers: [
           { key: 'X-Content-Type-Options', value: 'nosniff' },
-          // CSP is owned by proxy.ts for documents and by the embed route for partner iframes.
+          // CSP is owned by middleware.ts for documents and by the embed route for partner iframes.
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           {
             key: 'Permissions-Policy',
