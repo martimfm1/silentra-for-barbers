@@ -79,7 +79,7 @@ assert.match(accountCreationMigration, /delete from public\.auth_account_creatio
 assert.match(accountCreationMigration, /AUTH_ACCOUNT_CREATION_INTENT_REQUIRED/);
 assert.match(accountCreationMigration, /raw_user_meta_data[\s\S]*_silentra_account_creation_token/);
 assert.match(accountCreationMigration, /raw_app_meta_data[\s\S]*silentra_initial_role/);
-assert.match(accountCreationMigration, /v_role not in \('owner', 'client', 'barber'\)/);
+assert.match(accountCreationMigration, /v_role is null or v_role not in \('owner', 'client', 'barber'\)/);
 assert.match(accountCreationMigration, /role in \('owner', 'client', 'barber'\)/);
 assert.match(accountCreationMigration, /revoke all on table public\.auth_account_creation_intents/i);
 assert.match(accountCreationMigration, /grant all on table public\.auth_account_creation_intents to service_role/i);
