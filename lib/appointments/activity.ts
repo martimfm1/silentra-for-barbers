@@ -11,6 +11,7 @@ export type AppointmentActivityEvent =
   | 'cancelled'
   | 'completed'
   | 'corrected'
+  | 'payment_reported'
   | 'notification_delivery';
 
 export async function recordAppointmentActivity(
@@ -64,6 +65,8 @@ export type AppointmentNotificationStatus =
   | 'unknown';
 export type AppointmentNotificationType =
   | 'booking_request'
+  | 'mbway_payment_reported'
+  | 'mbway_payment_expired'
   | 'booking_confirmation'
   | 'booking_cancellation'
   | 'booking_reschedule'
