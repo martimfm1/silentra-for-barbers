@@ -206,7 +206,7 @@ export default function BarbershopsDirectoryPage() {
                   type="button"
                   onClick={() => setActiveTag(null)}
                   aria-pressed={activeTag === null}
-                  className={`min-h-11 shrink-0 rounded-full border px-3.5 text-xs font-semibold transition active:scale-[0.98] ${activeTag === null ? 'border-emerald-400/40 bg-emerald-400/10 text-[#34D399]' : 'border-white/10 bg-[#202023] text-zinc-400 hover:border-white/20 hover:text-zinc-200'}`}
+                  className={`min-h-11 shrink-0 rounded-full border px-3.5 text-xs font-semibold transition active:scale-[0.98] ${activeTag === null ? 'border-[#34D399]/40 bg-[#10B981]/10 text-[#34D399]' : 'border-white/10 bg-[#202023] text-zinc-400 hover:border-white/20 hover:text-zinc-200'}`}
                 >
                   {t('directory.all')}
                 </button>
@@ -219,7 +219,7 @@ export default function BarbershopsDirectoryPage() {
                       type="button"
                       onClick={() => setActiveTag(selected ? null : tag)}
                       aria-pressed={selected}
-                      className={`min-h-11 shrink-0 rounded-full border px-3.5 text-xs font-semibold transition active:scale-[0.98] ${selected ? 'border-emerald-400/30 bg-emerald-400/10 text-[#34D399]' : 'border-white/10 bg-[#202023] text-zinc-400 hover:border-white/20 hover:text-zinc-200'}`}
+                      className={`min-h-11 shrink-0 rounded-full border px-3.5 text-xs font-semibold transition active:scale-[0.98] ${selected ? 'border-[#34D399]/30 bg-[#10B981]/10 text-[#34D399]' : 'border-white/10 bg-[#202023] text-zinc-400 hover:border-white/20 hover:text-zinc-200'}`}
                     >
                       {tag}
                     </button>
@@ -235,7 +235,7 @@ export default function BarbershopsDirectoryPage() {
                   <button
                     type="button"
                     onClick={() => setActiveTag(null)}
-                    className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-zinc-400 transition hover:bg-[#292929] hover:text-zinc-200"
+                    className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-zinc-400 transition hover:bg-[#202023] hover:text-zinc-200"
                   >
                     <X className="size-3.5" aria-hidden="true" />
                     {t('directory.clear')}
@@ -289,7 +289,7 @@ export default function BarbershopsDirectoryPage() {
                   <button
                     type="button"
                     onClick={retryLoad}
-                    className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#36E6A0] px-5 text-sm font-semibold text-[#101010] transition hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                    className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#10B981] px-5 text-sm font-semibold text-[#09090B] transition hover:bg-[#34D399] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]"
                   >
                     {t('directory.retry')}
                   </button>
@@ -314,7 +314,7 @@ export default function BarbershopsDirectoryPage() {
                       setActiveFilter('All');
                       setView('grid');
                     }}
-                    className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl border border-white/10 bg-[#202023] px-4 text-sm font-semibold text-zinc-200 transition hover:border-emerald-300/25 hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                    className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl border border-white/10 bg-[#202023] px-4 text-sm font-semibold text-zinc-200 transition hover:border-[#34D399]/25 hover:bg-[#202023] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]"
                   >
                     {t('directory.clear')}
                   </button>
