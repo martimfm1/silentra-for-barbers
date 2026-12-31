@@ -23,6 +23,8 @@ on:
       - scripts/qa/cloudflare-sentry-cron.ts
       - tsconfig.json
       - wrangler.jsonc
+      - wrangler.candidate.jsonc
+      - wrangler.production.jsonc
       - lib/images/**
       - scripts/qa/webp-sanitizer.ts
       - CLOUDFLARE_MIGRATION.md
@@ -169,6 +171,8 @@ jobs:
           "
 
           pnpm exec wrangler deploy --dry-run --outdir /tmp/cloudflare-worker-bundle
+          pnpm exec wrangler deploy --dry-run --config wrangler.candidate.jsonc --outdir /tmp/cloudflare-candidate-bundle
+          pnpm exec wrangler deploy --dry-run --config wrangler.production.jsonc --outdir /tmp/cloudflare-production-bundle
 
           echo "OpenNext Workers preview passed health, nonce-CSP, Next.js WebP optimization, local Images binding normalization, and Wrangler dry-run checks."
           echo "OpenNext and Wrangler build log:"

@@ -31,6 +31,28 @@
   "images": {
     "binding": "IMAGES"
   },
+  "placement": {
+    "region": "aws:eu-west-1"
+  },
+  "secrets": {
+    "required": [
+      "BOOKING_OUTBOX_CRON_SECRET",
+      "CRON_SECRET",
+      "HCAPTCHA_SECRET_KEY",
+      "LOYALTY_REDEMPTION_SECRET",
+      "MANUAL_PROMO_CODES_JSON",
+      "MAPBOX_ACCESS_TOKEN",
+      "RATE_LIMIT_SECRET",
+      "RESEND_API_KEY",
+      "RESEND_WEBHOOK_SECRET",
+      "SILENTRA_PLATFORM_ADMIN_EMAIL",
+      "SILENTRA_PLATFORM_ADMIN_USER_ID",
+      "STRIPE_SECRET_KEY",
+      "STRIPE_WEBHOOK_SECRET",
+      "SUPABASE_SERVICE_ROLE_KEY",
+      "VAPID_PRIVATE_KEY"
+    ]
+  },
   "vars": {
     "SENTRY_ENVIRONMENT": "production",
     "SILENTRA_RUNTIME": "cloudflare",

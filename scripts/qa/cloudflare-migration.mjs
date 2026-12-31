@@ -216,3 +216,29 @@ for (const block of nextConfigSource.split(/source: /).slice(1)) {
   const source = block.match(/^'([^']+)'/)?.[1];
   assert.ok(source?.startsWith('/api/'), `Static API CSP must not apply to document route ${source}`);
 }
+
+// The candidate must stay identical to production except for traffic and crons.
+const production = productionWrangler;
+const candidate = JSON.parse(await read('wrangler.candidate.jsonc'));
+assert.equal(candidate.routes, undefined, 'The candidate must not claim the production domain');
+assert.equal(candidate.workers_dev, true);
+assert.deepEqual(candidate.triggers.crons, [], 'The candidate must not run scheduled jobs');
+const comparable = ({ routes, workers_dev, triggers, ...rest }) => rest;
+assert.deepEqual(comparable(candidate), comparable(production));
+
+const requiredSecrets = production.secrets?.required ?? [];
+for (const name of [
+  'BOOKING_OUTBOX_CRON_SECRET',
+  'CRON_SECRET',
+  'LOYALTY_REDEMPTION_SECRET',
+  'MANUAL_PROMO_CODES_JSON',
+  'SILENTRA_PLATFORM_ADMIN_USER_ID',
+  'SUPABASE_SERVICE_ROLE_KEY',
+  'VAPID_PRIVATE_KEY',
+]) {
+  assert.ok(requiredSecrets.includes(name), `Production deploy must require ${name}`);
+}
+for (const name of requiredSecrets) {
+  assert.ok(!(name in production.vars), `${name} must be a secret, not a variable`);
+}
+assert.equal(production.placement?.region, 'aws:eu-west-1');

@@ -3,6 +3,8 @@
 This branch is an isolated compatibility experiment for Silentra for Barbers.
 Vercel remains the production platform. Do not change production DNS, domains,
 Supabase configuration, or Vercel deployment settings as part of this work.
+The steps for moving production are in `CLOUDFLARE_CUTOVER.md`; where the two
+documents differ, the cutover runbook is current.
 
 ## Target architecture
 
@@ -59,7 +61,8 @@ MFA, tenant-isolation or maintenance checks to make the Worker build pass.
 - Worker name: `silentra-for-barbers`.
 - Custom domain: `barbers.silentra.me` (attached only when this config is deployed).
 - `workers_dev` disabled; production traffic must use the custom domain.
-- Production Sentry environment and the same three UTC Cron Triggers.
+- Production Sentry environment and the same four UTC Cron Triggers as `vercel.json`.
+- Placed next to Supabase (`aws:eu-west-1`); deploy fails while a name in `secrets.required` is missing.
 - Cloudflare Images and Static Assets bindings enabled; observability enabled.
 - Canonical application URLs set to `https://barbers.silentra.me`.
 - No secret values are committed. Runtime secrets must be provisioned as encrypted Worker secrets, and `NEXT_PUBLIC_*` build-time values must be provisioned in the Cloudflare build environment before deployment.
@@ -90,7 +93,7 @@ Do not deploy the production Worker until the following are provisioned as encry
 | `STRIPE_PRICE_PRO_MONTHLY` | Existing live Pro monthly price ID. |
 | `RESEND_API_KEY` | Transactional email transport. |
 | `RATE_LIMIT_SECRET` | Rate-limit signing secret. |
-| `LOYALTY_REDEMPTION_SECRET` | Must retain the exact active production value; do not rotate during migration. |
+| `LOYALTY_REDEMPTION_SECRET` | Not set on Vercel, so there is no active value to keep. Create one (32+ characters) and use it on both platforms. |
 | `HCAPTCHA_SECRET_KEY` | Server-side CAPTCHA verification; pair with `NEXT_PUBLIC_HCAPTCHA_SITE_KEY`. |
 | `CRON_SECRET` | Existing value synced with Vault secret `silentra_subscription_expiry_cron_secret`. |
 | `SUBSCRIPTION_EXPIRY_CRON_SECRET` | Same Vault secret as above, used by the HMAC subscription-expiry route. |
@@ -113,7 +116,7 @@ The following production values still need to be provisioned as encrypted **runt
 
 The Vercel production environment inventory confirms existing encrypted sources for `STRIPE_SECRET_KEY`, live `STRIPE_WEBHOOK_SECRET`, `CRON_SECRET`, `BOOKING_OUTBOX_CRON_SECRET`, `VAPID_PRIVATE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `RATE_LIMIT_SECRET`, `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`, `HCAPTCHA_SECRET_KEY`, `MAPBOX_ACCESS_TOKEN`, and the platform-admin identity. Those values must be copied through the user's secure provider/dashboard workflow; the Vercel integration does not expose their plaintext. `SUBSCRIPTION_EXPIRY_CRON_SECRET` is not a separate Vercel environment variable: it must use the existing subscription-expiry Vault value already mapped to `CRON_SECRET`. `BOOKING_OUTBOX_CRON_SECRET` uses the existing booking-outbox Vault value.
 
-`LOYALTY_REDEMPTION_SECRET` was not found in the Vercel project environment inventory or the Cloudflare Builds environment. Recover its currently active production value from its authoritative source before migration; do not generate or rotate it during this migration. `NEXT_PUBLIC_VAPID_PUBLIC_KEY` and `VAPID_SUBJECT` are already present in Cloudflare Builds and the public key is now in the production Wrangler config. Never generate replacements for active signing, webhook, loyalty, subscription, or push credentials during migration.
+`LOYALTY_REDEMPTION_SECRET` is not set in Vercel or Cloudflare Builds, so loyalty redemption currently answers 503. There were no pending redemptions on 31 December 2026, so a new value is safe. `NEXT_PUBLIC_VAPID_PUBLIC_KEY` and `VAPID_SUBJECT` are already present in Cloudflare Builds and the public key is now in the production Wrangler config. Never generate replacements for active signing, webhook, subscription, or push credentials during migration.
 
 `SENTRY_AUTH_TOKEN` exists in Vercel as a build credential but is not yet in Cloudflare Builds. Add it as an encrypted Cloudflare Builds variable only if source-map upload is required; it is not a runtime Worker secret.
 
@@ -126,7 +129,7 @@ The production custom domain is not attached and DNS remains on Vercel. Do not c
 
 ## Scheduled jobs to migrate
 
-The current `vercel.json` defines three GET jobs. The migration branch now
+The current `vercel.json` defines four GET jobs. The migration branch now
 configures the same UTC schedules in Wrangler and uses a custom `worker.ts`
 wrapper with a `scheduled()` handler. Each schedule dispatches internally to
 the existing Next.js GET route with its existing `x-cron-secret` check intact.
@@ -138,6 +141,7 @@ route, so the existing route-level secret validation remains in force.
 | `/api/cron/publish-changelog` | `0 0 * * *` | `CRON_SECRET` |
 | `/api/cron/import-changelog` | `10 1 * * *` | `CRON_SECRET` |
 | `/api/cron/enterprise-periodic-reports` | `15 8 * * *` | `ENTERPRISE_REPORTS_CRON_SECRET`, falling back to `CRON_SECRET` |
+| `/api/cron/expire-special-hour-requests` | `*/15 * * * *` | `CRON_SECRET` |
 
 Do not put cron credentials in `wrangler.jsonc` or commit them. Store
 `CRON_SECRET` and `ENTERPRISE_REPORTS_CRON_SECRET` as Worker secrets. The
@@ -146,7 +150,7 @@ prefers its dedicated secret and falls back to `CRON_SECRET`, matching the
 existing route contract. A local routing QA check covers schedule-to-route mapping, unknown schedules,
 missing secrets, and Enterprise secret fallback.
 
-The three protected Next.js route handlers also run `withSentryCronMonitor` after
+Three of the protected Next.js route handlers also run `withSentryCronMonitor` after
 validating their cron secret. This deliberately lives in the existing Next.js
 Sentry runtime rather than creating a second Sentry client in the Worker
 entrypoint, so the same monitor lifecycle works whether Vercel or Cloudflare
