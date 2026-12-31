@@ -63,6 +63,7 @@ begin
   end if;
 
   if p_barbershop_id is null
+     or p_period_type is null
      or p_period_type not in ('day', 'week', 'month')
      or p_period_start is null
      or p_lock_token is null then
