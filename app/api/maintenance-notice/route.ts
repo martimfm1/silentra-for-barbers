@@ -19,7 +19,7 @@ async function GET__unobserved() {
 
   return NextResponse.json(
     {
-      notice: visible
+      notice: visible && notice
         ? {
             title: notice.title,
             message: notice.message,
