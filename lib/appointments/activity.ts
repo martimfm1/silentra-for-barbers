@@ -67,6 +67,7 @@ export type AppointmentNotificationType =
   | 'booking_request'
   | 'mbway_payment_request'
   | 'mbway_payment_reported'
+  | 'mbway_payment_reported_barber'
   | 'mbway_payment_expired'
   | 'booking_confirmation'
   | 'booking_cancellation'
