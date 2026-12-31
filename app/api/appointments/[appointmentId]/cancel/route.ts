@@ -145,7 +145,7 @@ async function DELETE__unobserved(
       .eq('barbershop_id', tenant.barbershopId)
       .in('status', ['pending', 'scheduled'])
       .select(
-        'id,date_hour,client_id,manual_email,manual_name,service_id,professional_id,payment_status',
+        'id,date_hour,client_id,manual_email,manual_name,service_id,professional_id,payment_status,payment_amount,service_price,appointment_service_items(service_name,quantity,position),locations(timezone)',
       )
       .maybeSingle();
 
@@ -214,16 +214,28 @@ async function DELETE__unobserved(
       'Cliente';
     const barbershopName = shopResult.data?.name?.trim() || 'A tua barbearia';
     const language = shopResult.data?.default_language === 'en' ? 'en' : 'pt';
+    const serviceItems = (appointment.appointment_service_items ?? [])
+      .slice()
+      .sort((a: any, b: any) => Number(a.position ?? 0) - Number(b.position ?? 0));
+    const serviceName = serviceItems.length
+      ? serviceItems
+          .map((item: any) => `${item.service_name}${Number(item.quantity ?? 1) > 1 ? ` × ${item.quantity}` : ''}`)
+          .join(' + ')
+      : serviceResult.data?.name?.trim() || 'Serviço';
+    const location = Array.isArray(appointment.locations)
+      ? appointment.locations[0]
+      : appointment.locations;
+    const bookingTimeZone = location?.timezone || 'Europe/Lisbon';
 
     const bookingDate = new Intl.DateTimeFormat('pt-PT', {
       dateStyle: 'long',
-      timeZone: 'Europe/Lisbon',
+      timeZone: bookingTimeZone,
     }).format(new Date(appointment.date_hour));
     const bookingTime = new Intl.DateTimeFormat('pt-PT', {
       hour: '2-digit',
       minute: '2-digit',
       hourCycle: 'h23',
-      timeZone: 'Europe/Lisbon',
+      timeZone: bookingTimeZone,
     }).format(new Date(appointment.date_hour));
     const emailResult = customerEmail
       ? isPrepaymentReview
@@ -237,7 +249,7 @@ async function DELETE__unobserved(
             templateVariables: {
               CUSTOMER_NAME: customerName,
               BARBERSHOP_NAME: barbershopName,
-              SERVICE_NAME: serviceResult.data?.name?.trim() || 'Serviço',
+              SERVICE_NAME: serviceName,
               SERVICE_PRICE: new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(Number(appointment.payment_amount ?? appointment.service_price ?? serviceResult.data?.price ?? 0)),
               BOOKING_DATE: bookingDate,
               BOOKING_TIME: bookingTime,
@@ -250,7 +262,7 @@ async function DELETE__unobserved(
         : await sendAppointmentCancellationEmail({
             to: customerEmail,
             clientName: customerName,
-            serviceName: serviceResult.data?.name?.trim() || 'Serviço',
+            serviceName,
             professionalName: professionalResult.data?.name?.trim() || null,
             dateHour: appointment.date_hour,
             appointmentId: appointment.id,
