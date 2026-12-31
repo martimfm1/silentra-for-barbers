@@ -1037,7 +1037,7 @@ const routeSecurityChecks = [
       'Cookie-auth private API routes require AAL2 without blanket-blocking public routes',
   },
   {
-    file: 'proxy.ts',
+    file: 'middleware.ts',
     markers: [
       "'/api/billing/:path*'",
       "'/api/team/:path*'",
