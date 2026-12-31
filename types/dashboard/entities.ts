@@ -88,6 +88,7 @@ export interface Appointment {
     'awaiting_review' | 'confirmed' | 'rejected' | 'expired' | null;
   payment_amount?: number | null;
   payment_expires_at?: string | null;
+  payment_reported_at?: string | null;
   payment_reviewed_at?: string | null;
   client_id?: string | null;
   service_id?: string | null;

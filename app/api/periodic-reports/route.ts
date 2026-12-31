@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { PLANS } from '@/lib/stripe/constants';
@@ -371,24 +372,69 @@ async function GET__unobserved(request: Request) {
     for (let offset = 0; offset < missing.length; offset += 3) {
       await Promise.all(
         missing.slice(offset, offset + 3).map(async (period) => {
-          const data = await calculate(admin, barbershopId, plan, period);
-          const { error } = await admin
-            .from('barbershop_period_reports')
-            .upsert(
+          const lockToken = randomUUID();
+          const { data: claimed, error: claimError } = await admin.rpc(
+            'claim_barbershop_period_report_generation',
+            {
+              p_barbershop_id: barbershopId,
+              p_period_type: period.type,
+              p_period_start: period.startDate,
+              p_lock_token: lockToken,
+              p_lease_seconds: 600,
+            },
+          );
+          if (claimError) throw claimError;
+          if (claimed !== true) return;
+
+          try {
+            // Another request may have finished between the initial missing
+            // check and this claim. Recheck after acquiring the tenant-period lock.
+            const { data: existingReport, error: existingReportError } =
+              await admin
+                .from('barbershop_period_reports')
+                .select('id')
+                .eq('barbershop_id', barbershopId)
+                .eq('period_type', period.type)
+                .eq('period_start', period.startDate)
+                .maybeSingle();
+            if (existingReportError) throw existingReportError;
+            if (existingReport) return;
+
+            const data = await calculate(admin, barbershopId, plan, period);
+            const { error: saveError } = await admin
+              .from('barbershop_period_reports')
+              .upsert(
+                {
+                  barbershop_id: barbershopId,
+                  period_type: period.type,
+                  period_start: period.startDate,
+                  period_end: period.endDate,
+                  closed_at: period.closedAt,
+                  data,
+                },
+                {
+                  onConflict: 'barbershop_id,period_type,period_start',
+                  ignoreDuplicates: true,
+                },
+              );
+            if (saveError) throw saveError;
+          } finally {
+            const { error: releaseError } = await admin.rpc(
+              'release_barbershop_period_report_generation',
               {
-                barbershop_id: barbershopId,
-                period_type: period.type,
-                period_start: period.startDate,
-                period_end: period.endDate,
-                closed_at: period.closedAt,
-                data,
-              },
-              {
-                onConflict: 'barbershop_id,period_type,period_start',
-                ignoreDuplicates: true,
+                p_barbershop_id: barbershopId,
+                p_period_type: period.type,
+                p_period_start: period.startDate,
+                p_lock_token: lockToken,
               },
             );
-          if (error) throw error;
+            if (releaseError) {
+              console.warn(
+                '[PERIODIC_REPORT_GENERATION_LOCK_RELEASE_FAILED]',
+                releaseError.code,
+              );
+            }
+          }
         }),
       );
     }

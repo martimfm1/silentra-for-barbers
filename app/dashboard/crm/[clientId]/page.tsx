@@ -7,7 +7,8 @@ import {
 } from '@/app/dashboard/_components/ClientVisitInsights';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { ArrowLeft, CalendarDays, Lock, Tag, UserRound } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Lock, Tag } from 'lucide-react';
+import { PlatformAccountIcon } from '@/components/ui/platform-icons';
 import { createClient } from '@/lib/supabase/client';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { Button } from '@/components/ui/button';
@@ -213,7 +214,7 @@ export default function CRMClientPage({ params }: Props) {
           <Card className="h-fit border-white/10 bg-[#191919]">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <UserRound className="h-5 w-5" />
+                <PlatformAccountIcon className="h-5 w-5" />
                 {t('crmDetail.customerData')}
               </CardTitle>
             </CardHeader>

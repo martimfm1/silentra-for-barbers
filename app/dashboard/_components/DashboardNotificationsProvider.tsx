@@ -33,6 +33,7 @@ export type DashboardNotificationType =
   | 'appointment.created'
   | 'appointment.cancelled'
   | 'appointment.rescheduled'
+  | 'appointment.payment_reported'
   | 'review.received'
   | 'payment.received'
   | 'payment.refunded'
@@ -151,6 +152,10 @@ function presentToast(item: DashboardNotification, locale: 'pt' | 'en') {
           'Appointment rescheduled',
           'A booking in your calendar has a new time.',
         ],
+        'appointment.payment_reported': [
+          'MB WAY payment reported',
+          'A customer reported making the payment. Check that the funds reached your MB WAY account.',
+        ],
         'review.received': [
           'New review',
           rating
@@ -221,6 +226,10 @@ function presentToast(item: DashboardNotification, locale: 'pt' | 'en') {
         'appointment.rescheduled': [
           'Marcação reagendada',
           'Uma marcação tem um novo horário.',
+        ],
+        'appointment.payment_reported': [
+          'Pagamento MB WAY comunicado',
+          'Um cliente comunicou que efetuou o pagamento. Verifica a receção na tua conta MB WAY.',
         ],
         'review.received': [
           'Nova avaliação',
@@ -293,6 +302,8 @@ function presentToast(item: DashboardNotification, locale: 'pt' | 'en') {
       <CalendarX className="size-5" />
     ) : item.type === 'appointment.rescheduled' ? (
       <CalendarClock className="size-5" />
+    ) : item.type === 'appointment.payment_reported' ? (
+      <BadgeCheck className="size-5" />
     ) : item.type === 'review.received' ? (
       <Star className="size-5" />
     ) : item.type === 'payment.received' ? (

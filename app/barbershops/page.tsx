@@ -12,6 +12,7 @@ import { MobileSearchFilterBar } from './components/mobile-search-filter-bar';
 import { ShopCard } from './components/shop-card';
 import { BookingDrawer } from './components/booking-drawer';
 import { LocationRequest } from '@/components/location/location-request';
+import { CustomerPortalNavigationGate } from '@/components/customer-portal/customer-portal-navigation-gate';
 import type {
   MarketplaceDateFilter,
   MarketplaceSortFilter,
@@ -25,7 +26,7 @@ const MapPreview = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-full min-h-64 items-center justify-center bg-[#191919] px-3">
+      <div className="flex h-full min-h-64 items-center justify-center bg-[#171719] px-3">
         <SilentraLoading variant="compact" />
       </div>
     ),
@@ -131,16 +132,17 @@ export default function BarbershopsDirectoryPage() {
   };
 
   return (
-    <div className="silentra-page-shell min-h-[100svh] overflow-x-clip bg-[#101010] text-zinc-50 antialiased">
+    <div className="silentra-page-shell min-h-[100svh] overflow-x-clip bg-[#09090B] text-zinc-50 antialiased">
       <div className="silentra-page-grid" aria-hidden="true" />
       <SiteNavbar />
+      <CustomerPortalNavigationGate>
       <main className="relative z-10 mx-auto w-full max-w-7xl px-3 pb-[max(4rem,env(safe-area-inset-bottom))] pt-[calc(5rem+env(safe-area-inset-top))] sm:px-6 sm:pb-16 sm:pt-28 lg:px-8 lg:pt-32">
-        <header className="silentra-section-block relative overflow-hidden rounded-[1.5rem] border-white/[0.08] bg-[#191919] p-4 shadow-none sm:rounded-[2rem] sm:p-8 lg:p-10">
+        <header className="silentra-section-block relative overflow-hidden rounded-[1.5rem] border-white/[0.08] bg-[#171719] p-4 shadow-none sm:rounded-[2rem] sm:p-8 lg:p-10">
 
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#202020] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-300">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#202023] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-300">
               <Search
-                className="size-3.5 text-emerald-300"
+                className="size-3.5 text-[#34D399]"
                 aria-hidden="true"
               />
               {t('directory.title')}
@@ -204,7 +206,7 @@ export default function BarbershopsDirectoryPage() {
                   type="button"
                   onClick={() => setActiveTag(null)}
                   aria-pressed={activeTag === null}
-                  className={`min-h-11 shrink-0 rounded-full border px-3.5 text-xs font-semibold transition active:scale-[0.98] ${activeTag === null ? 'border-emerald-400/40 bg-emerald-400/10 text-emerald-200' : 'border-white/10 bg-[#202020] text-zinc-400 hover:border-white/20 hover:text-zinc-200'}`}
+                  className={`min-h-11 shrink-0 rounded-full border px-3.5 text-xs font-semibold transition active:scale-[0.98] ${activeTag === null ? 'border-[#34D399]/40 bg-[#10B981]/10 text-[#34D399]' : 'border-white/10 bg-[#202023] text-zinc-400 hover:border-white/20 hover:text-zinc-200'}`}
                 >
                   {t('directory.all')}
                 </button>
@@ -217,7 +219,7 @@ export default function BarbershopsDirectoryPage() {
                       type="button"
                       onClick={() => setActiveTag(selected ? null : tag)}
                       aria-pressed={selected}
-                      className={`min-h-11 shrink-0 rounded-full border px-3.5 text-xs font-semibold transition active:scale-[0.98] ${selected ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200' : 'border-white/10 bg-[#202020] text-zinc-400 hover:border-white/20 hover:text-zinc-200'}`}
+                      className={`min-h-11 shrink-0 rounded-full border px-3.5 text-xs font-semibold transition active:scale-[0.98] ${selected ? 'border-[#34D399]/30 bg-[#10B981]/10 text-[#34D399]' : 'border-white/10 bg-[#202023] text-zinc-400 hover:border-white/20 hover:text-zinc-200'}`}
                     >
                       {tag}
                     </button>
@@ -233,7 +235,7 @@ export default function BarbershopsDirectoryPage() {
                   <button
                     type="button"
                     onClick={() => setActiveTag(null)}
-                    className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-zinc-400 transition hover:bg-[#292929] hover:text-zinc-200"
+                    className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-zinc-400 transition hover:bg-[#202023] hover:text-zinc-200"
                   >
                     <X className="size-3.5" aria-hidden="true" />
                     {t('directory.clear')}
@@ -245,7 +247,7 @@ export default function BarbershopsDirectoryPage() {
         </header>
 
         <section className="mt-6 sm:mt-9">
-          <div className="mb-4 flex flex-col gap-3 rounded-2xl border border-white/[0.07] bg-[#191919] p-4 sm:mb-5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <div className="mb-4 flex flex-col gap-3 rounded-2xl border border-white/[0.07] bg-[#171719] p-4 sm:mb-5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
             <div className="min-w-0">
               <p className="silentra-eyebrow mb-1">{t('directory.results')}</p>
               <p className="text-sm text-zinc-400" aria-live="polite">
@@ -287,14 +289,14 @@ export default function BarbershopsDirectoryPage() {
                   <button
                     type="button"
                     onClick={retryLoad}
-                    className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#36E6A0] px-5 text-sm font-semibold text-[#101010] transition hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                    className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#10B981] px-5 text-sm font-semibold text-[#09090B] transition hover:bg-[#34D399] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]"
                   >
                     {t('directory.retry')}
                   </button>
                 </div>
               ) : visibleShops.length === 0 ? (
-                <div className="silentra-section-block rounded-3xl border-dashed bg-[#191919] p-8 text-center shadow-none sm:p-14">
-                  <div className="mx-auto flex size-12 items-center justify-center rounded-2xl border border-white/10 bg-[#202020] text-zinc-400">
+                <div className="silentra-section-block rounded-3xl border-dashed bg-[#171719] p-8 text-center shadow-none sm:p-14">
+                  <div className="mx-auto flex size-12 items-center justify-center rounded-2xl border border-white/10 bg-[#202023] text-zinc-400">
                     <Search className="size-5" aria-hidden="true" />
                   </div>
                   <p className="mt-4 text-base font-semibold text-zinc-200">
@@ -312,13 +314,13 @@ export default function BarbershopsDirectoryPage() {
                       setActiveFilter('All');
                       setView('grid');
                     }}
-                    className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-200 transition hover:border-emerald-300/25 hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                    className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl border border-white/10 bg-[#202023] px-4 text-sm font-semibold text-zinc-200 transition hover:border-[#34D399]/25 hover:bg-[#202023] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]"
                   >
                     {t('directory.clear')}
                   </button>
                 </div>
               ) : view === 'map' ? (
-                <div className="h-[calc(100svh-15rem)] min-h-[28rem] max-h-[38rem] overflow-hidden rounded-3xl border border-white/10 bg-[#191919] shadow-none">
+                <div className="h-[calc(100svh-15rem)] min-h-[28rem] max-h-[38rem] overflow-hidden rounded-3xl border border-white/10 bg-[#171719] shadow-none">
                   <MapPreview
                     shops={visibleShops}
                     view={view}
@@ -347,6 +349,7 @@ export default function BarbershopsDirectoryPage() {
         isOpen={Boolean(bookingShop)}
         onClose={() => setBookingShop(null)}
       />
+      </CustomerPortalNavigationGate>
     </div>
   );
 }

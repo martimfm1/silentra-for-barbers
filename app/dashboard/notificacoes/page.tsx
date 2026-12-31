@@ -59,6 +59,11 @@ function notificationCopy(
         description: 'Foi criada uma nova marcação na tua agenda.',
         action: 'Ver agenda',
       },
+      'appointment.payment_reported': {
+        title: 'Pagamento MB WAY comunicado',
+        description: 'Um cliente comunicou que efetuou o pagamento. Verifica a receção na conta MB WAY.',
+        action: 'Validar pagamento',
+      },
       'appointment.cancelled': {
         title: 'Marcação cancelada',
         description: 'Uma marcação da tua agenda foi cancelada.',
@@ -137,6 +142,11 @@ function notificationCopy(
         title: 'New appointment',
         description: 'A new appointment was added to your calendar.',
         action: 'View calendar',
+      },
+      'appointment.payment_reported': {
+        title: 'MB WAY payment reported',
+        description: 'A customer reported making the payment. Check that the funds reached the MB WAY account.',
+        action: 'Review payment',
       },
       'appointment.cancelled': {
         title: 'Appointment cancelled',
@@ -261,6 +271,8 @@ function NotificationIcon({
     return <CalendarClock className={className} />;
   if (type === 'appointment.created')
     return <CalendarCheck className={className} />;
+  if (type === 'appointment.payment_reported')
+    return <BadgeCheck className={className} />;
   if (type === 'appointment.cancelled')
     return <CalendarX className={className} />;
   if (type === 'appointment.rescheduled')

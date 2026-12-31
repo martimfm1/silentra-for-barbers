@@ -824,7 +824,7 @@ export function AgendaCalendarView({
                     ))}
                   </div>
                   <div className="space-y-3 border-t border-white/[0.08] pt-3 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
-                    <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-zinc-600">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-600">
                       {t('agendaCalendar.otherItems')}
                     </p>
                     {filterOptions.slice(4).map(({ key, label }) => (
@@ -892,7 +892,7 @@ export function AgendaCalendarView({
             {weekdayLabels.map((label, index) => (
               <div
                 key={label}
-                className="px-1 py-2 text-center text-[9px] font-semibold uppercase tracking-[0.14em] text-zinc-600 sm:px-2 sm:text-[10px]"
+                className="px-1 py-2 text-center text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-600 sm:px-2 sm:text-[10px]"
               >
                 {label}
                 {index >= 5 ? (
@@ -974,13 +974,13 @@ export function AgendaCalendarView({
                       </span>
                       <div className="flex items-center gap-1">
                         {activeCount > 0 ? (
-                          <span className="text-[9px] font-semibold tabular-nums text-zinc-600 sm:text-[10px]">
+                          <span className="text-[10px] font-semibold tabular-nums text-zinc-600 sm:text-[10px]">
                             {activeCount}
                           </span>
                         ) : null}
                         {cancelledCount > 0 ? (
                           <span
-                            className="rounded-md bg-rose-400/10 px-1 py-0.5 text-[8px] font-semibold tabular-nums text-rose-300 sm:text-[9px]"
+                            className="rounded-md bg-rose-400/10 px-1 py-0.5 text-[10px] font-semibold tabular-nums text-rose-300 sm:text-[10px]"
                             title={t('agendaCalendar.cancelledTooltip', {
                               count: cancelledCount,
                             })}
@@ -1002,7 +1002,7 @@ export function AgendaCalendarView({
                         style={{ width: `${occupancy?.percentage ?? 0}%` }}
                       />
                     </div>
-                    <p className="mt-1 truncate text-[8px] font-medium text-zinc-600 sm:mt-2 sm:text-[10px]">
+                    <p className="mt-1 truncate text-[10px] font-medium text-zinc-600 sm:mt-2 sm:text-[10px]">
                       {isClosed
                         ? t('agendaCalendar.dayOffShort')
                         : occupancyLabel(level, t)}
@@ -1045,7 +1045,7 @@ export function AgendaCalendarView({
                           />
                           <span
                             className={cn(
-                              'hidden truncate text-[9px] sm:block',
+                              'hidden truncate text-[10px] sm:block',
                               appointment.status === 'cancelled'
                                 ? 'text-rose-200/80 line-through'
                                 : 'text-zinc-500',
@@ -1060,7 +1060,7 @@ export function AgendaCalendarView({
                           </span>
                           <span
                             className={cn(
-                              'block truncate text-[8px] sm:hidden',
+                              'block truncate text-[10px] sm:hidden',
                               appointment.status === 'cancelled'
                                 ? 'text-rose-300/80'
                                 : 'text-zinc-600',
@@ -1075,7 +1075,7 @@ export function AgendaCalendarView({
                         </button>
                       ))}
                       {dayAppointments.length > 2 ? (
-                        <span className="hidden px-1 text-[9px] font-medium text-zinc-600 sm:block">
+                        <span className="hidden px-1 text-[10px] font-medium text-zinc-600 sm:block">
                           +{dayAppointments.length - 2}{' '}
                           {t('agendaCalendar.more')}
                         </span>
@@ -1096,7 +1096,7 @@ export function AgendaCalendarView({
                               ? `Blocked time from ${formatTime(block.start_time)} to ${formatTime(block.end_time)}. ${block.reason || t('agendaCalendar.scheduleBlock')}. ${block.professionals?.name || t('agendaCalendar.team')}.`
                               : `Bloqueio de horário das ${formatTime(block.start_time)} às ${formatTime(block.end_time)}. ${block.reason || t('agendaCalendar.scheduleBlock')}. ${block.professionals?.name || t('agendaCalendar.team')}.`
                           }
-                          className="flex min-w-0 items-center gap-1 rounded-md border border-rose-400/20 bg-rose-400/[0.07] px-1 py-1 text-[8px] text-rose-200/90 sm:px-1.5 sm:text-[9px]"
+                          className="flex min-w-0 items-center gap-1 rounded-md border border-rose-400/20 bg-rose-400/[0.07] px-1 py-1 text-[10px] text-rose-200/90 sm:px-1.5 sm:text-[10px]"
                         >
                           <CalendarOff
                             className="size-2.5 shrink-0 sm:size-3"
@@ -1112,7 +1112,7 @@ export function AgendaCalendarView({
                         </div>
                       ))}
                       {dayBlocks.length > blockPreview.length ? (
-                        <span className="block truncate px-1 text-[8px] font-medium text-rose-300/80 sm:text-[9px]">
+                        <span className="block truncate px-1 text-[10px] font-medium text-rose-300/80 sm:text-[10px]">
                           +{dayBlocks.length - blockPreview.length}{' '}
                           {t('agendaCalendar.moreBlockedTimes')}
                         </span>
@@ -1120,7 +1120,7 @@ export function AgendaCalendarView({
                       {calendarFilters.breaks &&
                       generalDay.break_intervals.length > 0 &&
                       !dayIsClosed ? (
-                        <div className="hidden items-center gap-1 text-[9px] text-amber-300/70 sm:flex">
+                        <div className="hidden items-center gap-1 text-[10px] text-amber-300/70 sm:flex">
                           <Coffee className="size-3" aria-hidden="true" />
                           {locale === 'en' ? 'Break' : 'Pausa'}{' '}
                           {generalDay.break_intervals
@@ -1367,7 +1367,7 @@ export function AgendaCalendarView({
             <>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <div className="rounded-xl border border-white/10 bg-[#191919] p-3">
-                  <p className="text-[9px] uppercase tracking-[0.14em] text-zinc-600">
+                  <p className="text-[10px] uppercase tracking-[0.14em] text-zinc-600">
                     {t('agendaCalendar.appointments')}
                   </p>
                   <p className="mt-1 text-lg font-semibold tabular-nums text-zinc-100">
@@ -1375,7 +1375,7 @@ export function AgendaCalendarView({
                   </p>
                 </div>
                 <div className="rounded-xl border border-white/10 bg-[#191919] p-3">
-                  <p className="text-[9px] uppercase tracking-[0.14em] text-zinc-600">
+                  <p className="text-[10px] uppercase tracking-[0.14em] text-zinc-600">
                     {locale === 'en' ? 'Blocked times' : 'Bloqueios'}
                   </p>
                   <p className="mt-1 text-lg font-semibold tabular-nums text-zinc-100">
@@ -1383,7 +1383,7 @@ export function AgendaCalendarView({
                   </p>
                 </div>
                 <div className="rounded-xl border border-white/10 bg-[#191919] p-3">
-                  <p className="text-[9px] uppercase tracking-[0.14em] text-zinc-600">
+                  <p className="text-[10px] uppercase tracking-[0.14em] text-zinc-600">
                     {locale === 'en' ? 'Cancelled' : 'Canceladas'}
                   </p>
                   <p className="mt-1 text-lg font-semibold tabular-nums text-rose-300">
@@ -1395,13 +1395,13 @@ export function AgendaCalendarView({
                   </p>
                 </div>
                 <div className="rounded-xl border border-white/10 bg-[#191919] p-3">
-                  <p className="text-[9px] uppercase tracking-[0.14em] text-zinc-600">
+                  <p className="text-[10px] uppercase tracking-[0.14em] text-zinc-600">
                     {locale === 'en' ? 'Occupancy' : 'Ocupação'}
                   </p>
                   <p className="mt-1 text-lg font-semibold tabular-nums text-zinc-100">
                     {selectedLoad}%
                   </p>
-                  <p className="mt-1 text-[9px] leading-4 text-zinc-500">
+                  <p className="mt-1 text-[10px] leading-4 text-zinc-500">
                     {locale === 'en' ? 'Available' : 'Disponível'}:{' '}
                     {Math.floor(
                       (selectedOccupancy?.availableMinutes ?? 0) / 60,
@@ -1467,7 +1467,7 @@ export function AgendaCalendarView({
                             <span aria-hidden="true">↔</span>
                             <span>{appointmentName(conflict.second, t)}</span>
                           </div>
-                          <p className="mt-1 text-[9px] text-zinc-600">
+                          <p className="mt-1 text-[10px] text-zinc-600">
                             {conflict.professionals.join(', ')}
                           </p>
                           {onAppointmentClick ? (
