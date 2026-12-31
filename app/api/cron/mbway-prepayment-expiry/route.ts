@@ -52,60 +52,102 @@ async function GET__unobserved(request: Request) {
     );
     if (expiryError) throw expiryError;
 
-    // Include recently expired rows on every run so failed or ambiguous email
-    // sends can be retried. Accepted deliveries are deduplicated via audit log.
+    // Paginate through recent expirations, skipping deliveries already accepted
+    // or exhausted. This prevents the first page from starving older requests.
     const retrySince = new Date(
       Date.now() - RETRY_WINDOW_DAYS * 24 * 60 * 60 * 1000,
     ).toISOString();
-    const { data: expiredAppointments, error: appointmentsError } = await admin
-      .from('appointments')
-      .select(
-        'id,barbershop_id,date_hour,manual_name,manual_email,client_id,payment_amount,payment_expires_at,service_price,services(name,price),barbershops(name,address),users!fk_appointments_user(name_complete,email)',
-      )
-      .eq('status', 'cancelled')
-      .eq('payment_method', 'mbway')
-      .eq('payment_status', 'expired')
-      .is('payment_reported_at', null)
-      .gte('payment_expires_at', retrySince)
-      .order('payment_expires_at', { ascending: false })
-      .limit(BATCH_SIZE);
-    if (appointmentsError) throw appointmentsError;
+    const appointments: Array<{
+      id: string;
+      barbershop_id: string;
+      date_hour: string;
+      manual_name: string | null;
+      manual_email: string | null;
+      client_id: string | null;
+      payment_amount: number | null;
+      payment_expires_at: string | null;
+      service_price: number | null;
+      services: { name: string | null; price: number | null } | { name: string | null; price: number | null }[] | null;
+      barbershops: { name: string | null; address: string | null } | { name: string | null; address: string | null }[] | null;
+      users: { name_complete: string | null; email: string | null } | { name_complete: string | null; email: string | null }[] | null;
+    }> = [];
+    let offset = 0;
+    let hasMore = true;
 
-    const appointments = expiredAppointments ?? [];
-    const ids = appointments.map((item) => item.id);
-    const completedIds = new Set<string>();
-    const deliveryAttempts = new Map<string, number>();
-    if (ids.length > 0) {
-      const { data: deliveries, error: deliveriesError } = await admin
-        .from('audit_logs')
-        .select('entity_id,metadata,created_at')
-        .eq('entity_type', 'appointment')
-        .eq('action', 'appointment.notification_delivery')
-        .in('entity_id', ids);
-      if (deliveriesError) throw deliveriesError;
-      for (const delivery of deliveries ?? []) {
-        const metadata = delivery.metadata && typeof delivery.metadata === 'object'
-          ? (delivery.metadata as Record<string, unknown>)
-          : {};
-        if (
-          metadata.notificationType === 'mbway_payment_expired' &&
-          typeof delivery.entity_id === 'string'
-        ) {
-          const previousAttempts = Number(metadata.notificationAttemptedCount ?? 0);
-          deliveryAttempts.set(
-            delivery.entity_id,
-            Math.max(deliveryAttempts.get(delivery.entity_id) ?? 0, previousAttempts),
-          );
+    while (appointments.length < BATCH_SIZE && hasMore) {
+      const { data: page, error: appointmentsError } = await admin
+        .from('appointments')
+        .select(
+          'id,barbershop_id,date_hour,manual_name,manual_email,client_id,payment_amount,payment_expires_at,service_price,services(name,price),barbershops(name,address),users!fk_appointments_user(name_complete,email)',
+        )
+        .eq('status', 'cancelled')
+        .eq('payment_method', 'mbway')
+        .eq('payment_status', 'expired')
+        .is('payment_reported_at', null)
+        .gte('payment_expires_at', retrySince)
+        .order('payment_expires_at', { ascending: false })
+        .range(offset, offset + BATCH_SIZE - 1);
+      if (appointmentsError) throw appointmentsError;
+
+      const rows = page ?? [];
+      if (rows.length === 0) {
+        hasMore = false;
+        break;
+      }
+
+      const ids = rows.map((item) => item.id);
+      const completedIds = new Set<string>();
+      const deliveryAttempts = new Map<string, number>();
+      if (ids.length > 0) {
+        const { data: deliveries, error: deliveriesError } = await admin
+          .from('audit_logs')
+          .select('entity_id,metadata')
+          .eq('entity_type', 'appointment')
+          .eq('action', 'appointment.notification_delivery')
+          .in('entity_id', ids);
+        if (deliveriesError) throw deliveriesError;
+
+        for (const delivery of deliveries ?? []) {
+          const metadata =
+            delivery.metadata && typeof delivery.metadata === 'object'
+              ? (delivery.metadata as Record<string, unknown>)
+              : {};
           if (
-            metadata.notificationStatus === 'accepted' ||
-            metadata.notificationStatus === 'no_recipient'
+            metadata.notificationType === 'mbway_payment_expired' &&
+            typeof delivery.entity_id === 'string'
           ) {
-            completedIds.add(delivery.entity_id);
+            deliveryAttempts.set(
+              delivery.entity_id,
+              Math.max(
+                deliveryAttempts.get(delivery.entity_id) ?? 0,
+                Number(metadata.notificationAttemptedCount ?? 0),
+              ),
+            );
+            if (
+              metadata.notificationStatus === 'accepted' ||
+              metadata.notificationStatus === 'no_recipient'
+            ) {
+              completedIds.add(delivery.entity_id);
+            }
           }
         }
       }
-    }
 
+      for (const appointment of rows) {
+        if (completedIds.has(appointment.id)) continue;
+        if (
+          (deliveryAttempts.get(appointment.id) ?? 0) >=
+          MAX_EMAIL_ATTEMPTS
+        ) {
+          continue;
+        }
+        appointments.push(appointment);
+        if (appointments.length >= BATCH_SIZE) break;
+      }
+
+      offset += rows.length;
+      hasMore = rows.length === BATCH_SIZE;
+    }
     let sent = 0;
     let failed = 0;
     let noRecipient = 0;
