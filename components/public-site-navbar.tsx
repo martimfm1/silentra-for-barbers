@@ -11,7 +11,6 @@ import { useLanguage } from '@/context/LanguageContext';
 import { lockBodyScroll } from '@/lib/ui/body-scroll-lock';
 import { cn } from '@/lib/utils';
 import { MenuIcon } from '@/components/MenuIcon';
-import { PlatformArrowRightIcon } from '@/components/ui/platform-icons';
 
 const PwaInstallButton = dynamic(
   () =>
@@ -63,11 +62,14 @@ const cta =
   ' bg-[var(--color-primary)] font-semibold text-[var(--bg-canvas)] hover:bg-[var(--color-light)] ' +
   focus;
 const barLink =
-  'inline-flex min-h-11 items-center whitespace-nowrap rounded-[var(--silentra-radius-control)] px-3 text-sm font-medium transition-colors hover:text-[var(--text-primary)]';
+  'inline-flex min-h-11 items-center whitespace-nowrap rounded-[var(--silentra-radius-control)] px-3.5 text-sm font-medium transition-colors hover:text-[var(--text-primary)]';
+// Everything that opens from the bar is a light sheet, like the booking panel.
+const focusOnLight =
+  'outline-none focus-visible:ring-2 focus-visible:ring-[#101010] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F5F5]';
 const popover =
-  'absolute top-[calc(100%+0.5rem)] z-[220] rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 shadow-xl shadow-black/40';
+  'absolute top-[calc(100%+0.875rem)] z-[220] rounded-2xl bg-[#F5F5F5] p-2 text-[#101010] shadow-2xl shadow-black/50';
 const popoverItem =
-  'flex min-h-11 w-full items-center whitespace-nowrap rounded-[var(--silentra-radius-control)] px-3 text-left text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-white/[0.06]';
+  'flex min-h-11 w-full items-center whitespace-nowrap rounded-[var(--silentra-radius-control)] px-3 text-left text-sm font-medium text-[#101010] transition-colors hover:bg-[#101010]/[0.07]';
 
 export function PublicSiteNavbar({
   links,
@@ -80,7 +82,6 @@ export function PublicSiteNavbar({
   const [open, setOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [customerOpen, setCustomerOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -129,13 +130,6 @@ export function PublicSiteNavbar({
   }, [navLinks, pt, account]);
 
   useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 24);
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
-  }, []);
-
-  useEffect(() => {
     setOpen(false);
     setAccountOpen(false);
     setCustomerOpen(false);
@@ -160,17 +154,26 @@ export function PublicSiteNavbar({
       if (!el.open) el.showModal();
       unlock = lockBodyScroll();
       void panel.start({
-        clipPath: 'inset(0% 0% 0% 0%)',
-        transition: { duration: reduced ? 0 : 0.4, ease },
+        clipPath: 'inset(0% 0% 0% 0% round 24px)',
+        opacity: 1,
+        transition: {
+          duration: reduced ? 0 : 0.42,
+          ease,
+          opacity: { duration: reduced ? 0 : 0.12 },
+        },
       });
     } else if (el.open) {
       void panel
         .start({
-          clipPath: 'inset(0% 0% 100% 0%)',
+          clipPath: 'inset(0% 0% 88% 0% round 24px)',
+          opacity: 0,
           transition: {
-            duration: reduced ? 0 : 0.25,
-            delay: reduced ? 0 : 0.06,
+            duration: reduced ? 0 : 0.24,
             ease,
+            opacity: {
+              duration: reduced ? 0 : 0.1,
+              delay: reduced ? 0 : 0.14,
+            },
           },
         })
         .then(() => {
@@ -256,31 +259,35 @@ export function PublicSiteNavbar({
     };
   }, [accountOpen, customerOpen]);
 
-  const language = (
+  const language = (onLight = false) => (
     <button
       type="button"
       lang={pt ? 'en' : 'pt'}
       aria-label={pt ? 'Switch to English' : 'Mudar para português'}
       onClick={() => setLocale(pt ? 'en' : 'pt')}
       className={cn(
-        'inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--silentra-radius-control)] text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]',
-        focus,
+        'inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--silentra-radius-control)] text-sm font-medium transition-colors',
+        onLight
+          ? 'text-[#5C5C5C] hover:text-[#101010]'
+          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+        onLight ? focusOnLight : focus,
       )}
     >
       {pt ? 'EN' : 'PT'}
     </button>
   );
 
-  const logo = (close = false) => (
+  const logo = (onLight = false) => (
     <Link
       href="/"
       aria-label="Silentra"
       onClick={() => {
-        if (close) setOpen(false);
+        if (onLight) setOpen(false);
       }}
       className={cn(
-        'inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--silentra-radius-control)] text-[var(--text-primary)]',
-        focus,
+        'inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--silentra-radius-control)]',
+        onLight ? 'text-[#101010]' : 'text-[var(--text-primary)]',
+        onLight ? focusOnLight : focus,
       )}
     >
       <BarberIcon className="size-8" />
@@ -302,15 +309,8 @@ export function PublicSiteNavbar({
 
   return (
     <>
-      <header
-        className={cn(
-          'fixed inset-x-0 top-0 z-[200] border-b pt-[env(safe-area-inset-top)]',
-          scrolled
-            ? 'silentra-glass border-[var(--border-subtle)]'
-            : 'border-transparent bg-transparent',
-        )}
-      >
-        <div className="mx-auto flex min-h-[72px] max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-[200] px-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] sm:px-6 lg:px-8">
+        <div className="pointer-events-auto mx-auto flex min-h-[60px] max-w-[76rem] items-center gap-4 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-4 pr-2 shadow-lg shadow-black/30">
           {logo()}
           <nav
             aria-label={pt ? 'Navegação principal' : 'Main navigation'}
@@ -325,7 +325,7 @@ export function PublicSiteNavbar({
                   barLink,
                   focus,
                   active(item.href)
-                    ? 'text-[var(--text-primary)]'
+                    ? 'bg-white/[0.08] text-[var(--text-primary)]'
                     : 'text-[var(--text-secondary)]',
                 )}
               >
@@ -366,7 +366,7 @@ export function PublicSiteNavbar({
                           href={item.href}
                           onClick={() => setCustomerOpen(false)}
                           aria-current={active(item.href) ? 'page' : undefined}
-                          className={cn(popoverItem, focus, 'pr-10')}
+                          className={cn(popoverItem, focusOnLight, 'pr-10')}
                         >
                           {item.label}
                         </Link>
@@ -379,7 +379,7 @@ export function PublicSiteNavbar({
           </nav>
 
           <div className="ml-auto hidden shrink-0 items-center gap-1 lg:flex">
-            {language}
+            {language()}
             {account ? (
               <div ref={accountMenu} className="relative">
                 <button
@@ -394,7 +394,7 @@ export function PublicSiteNavbar({
                   aria-controls="site-account-menu"
                   onClick={() => setAccountOpen((current) => !current)}
                   className={cn(
-                    'flex size-11 items-center justify-center rounded-[var(--silentra-radius-control)] bg-[var(--bg-surface)] text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-white/[0.12]',
+                    'flex size-11 items-center justify-center rounded-[var(--silentra-radius-control)] bg-white/[0.08] text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-white/[0.14]',
                     focus,
                   )}
                 >
@@ -406,13 +406,13 @@ export function PublicSiteNavbar({
                     className={cn(popover, 'right-0 w-72')}
                   >
                     <div className="px-3 pb-3 pt-2">
-                      <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                      <p className="truncate text-sm font-semibold">
                         {account.firstName}
                       </p>
-                      <p className="mt-0.5 truncate text-sm text-[var(--text-secondary)]">
+                      <p className="mt-0.5 truncate text-sm text-[#5C5C5C]">
                         {account.email}
                       </p>
-                      <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
+                      <p className="mt-0.5 text-sm text-[#5C5C5C]">
                         {account.roleLabel}
                       </p>
                     </div>
@@ -420,7 +420,7 @@ export function PublicSiteNavbar({
                       <button
                         type="button"
                         onClick={handleLogout}
-                        className={cn(popoverItem, focus)}
+                        className={cn(popoverItem, focusOnLight)}
                       >
                         {pt ? 'Terminar sessão' : 'Sign out'}
                       </button>
@@ -469,7 +469,7 @@ export function PublicSiteNavbar({
             aria-controls="site-navigation-overlay"
             onClick={() => setOpen(true)}
             className={cn(
-              '-mr-2.5 ml-auto flex size-11 items-center justify-center rounded-[var(--silentra-radius-control)] text-[var(--text-primary)] lg:hidden',
+              'ml-auto flex size-11 items-center justify-center rounded-[var(--silentra-radius-control)] text-[var(--text-primary)] lg:hidden',
               focus,
             )}
           >
@@ -486,15 +486,19 @@ export function PublicSiteNavbar({
           setOpen(false);
         }}
         aria-label={pt ? 'Menu de navegação' : 'Navigation menu'}
-        className="fixed inset-0 m-0 h-[100dvh] max-h-none w-full max-w-none overflow-hidden border-0 bg-transparent p-0 text-[var(--text-primary)] backdrop:bg-transparent"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) setOpen(false);
+        }}
+        className="fixed inset-0 m-0 h-[100dvh] max-h-none w-full max-w-none overflow-hidden border-0 bg-transparent px-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-[#101010] backdrop:bg-black/70 sm:px-6"
       >
         <motion.div
-          initial={{ clipPath: 'inset(0% 0% 100% 0%)' }}
+          initial={{ clipPath: 'inset(0% 0% 88% 0% round 24px)', opacity: 0 }}
           animate={panel}
-          className="flex h-full flex-col bg-[var(--bg-canvas)] px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-[env(safe-area-inset-top)] sm:px-6"
+          className="flex max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-1.5rem)] flex-col rounded-3xl bg-[#F5F5F5]"
         >
-          <div className="flex min-h-[72px] shrink-0 items-center justify-between">
+          <div className="flex min-h-[60px] shrink-0 items-center pl-4 pr-2">
             {logo(true)}
+            <span className="ml-auto">{language(true)}</span>
             <button
               ref={closeButton}
               autoFocus
@@ -504,8 +508,8 @@ export function PublicSiteNavbar({
               aria-expanded={open}
               aria-controls="site-navigation-overlay"
               className={cn(
-                '-mr-2.5 flex size-11 items-center justify-center rounded-[var(--silentra-radius-control)]',
-                focus,
+                'flex size-11 items-center justify-center rounded-[var(--silentra-radius-control)]',
+                focusOnLight,
               )}
             >
               {menuIcon(true)}
@@ -517,88 +521,105 @@ export function PublicSiteNavbar({
             className="min-h-0 w-full flex flex-1 flex-col overflow-y-auto overscroll-contain touch-pan-y"
           >
             {account ? (
-              <p className="truncate pb-4 pt-4 text-sm text-[var(--text-secondary)]">
+              <p className="truncate px-5 pt-3 text-sm text-[#5C5C5C]">
                 {account.firstName}, {account.roleLabel.toLowerCase()}
               </p>
             ) : null}
-            {groups.map((group) => (
-              <div key={group.id} className="pb-6 pt-2">
-                {group.label ? (
-                  <p className="pb-2 text-sm text-[var(--text-secondary)]">
-                    {group.label}
-                  </p>
-                ) : null}
-                <ul className="border-t border-[var(--border-subtle)]">
-                  {group.items.map((item, index) => (
-                    <li
-                      key={item.href}
-                      className={cn(
-                        'border-[var(--border-subtle)]',
-                        index < group.items.length - 1 && 'border-b',
-                      )}
-                    >
-                      <Link
-                        href={item.href}
-                        onClick={() => setOpen(false)}
-                        aria-current={active(item.href) ? 'page' : undefined}
+            {groups.map((group) => {
+              const secondary = group.id === 'client' && !account;
+              return (
+                <div
+                  key={group.id}
+                  className={
+                    secondary
+                      ? 'mx-2 mb-2 rounded-2xl bg-white px-3 pb-2 pt-3'
+                      : 'px-5 pb-6 pt-3'
+                  }
+                >
+                  {secondary ? (
+                    <p className="pb-1 text-sm text-[#5C5C5C]">{group.label}</p>
+                  ) : null}
+                  <ul
+                    aria-label={
+                      secondary ? undefined : (group.label ?? undefined)
+                    }
+                  >
+                    {group.items.map((item, index) => (
+                      <li
+                        key={item.href}
                         className={cn(
-                          'flex items-center justify-between gap-4 rounded-lg font-semibold tracking-[-0.03em]',
-                          group.id === 'client' && !account
-                            ? 'min-h-12 text-lg'
-                            : 'min-h-16 text-[1.75rem] leading-tight',
-                          focus,
-                          'focus-visible:ring-inset focus-visible:ring-offset-0',
+                          secondary &&
+                            index > 0 &&
+                            'border-t border-[#101010]/10',
                         )}
                       >
-                        {item.label}
-                        <span
-                          aria-hidden="true"
-                          className="shrink-0 text-[var(--text-secondary)]"
+                        <Link
+                          href={item.href}
+                          onClick={() => setOpen(false)}
+                          aria-current={active(item.href) ? 'page' : undefined}
+                          className={cn(
+                            'flex items-center rounded-lg aria-[current=page]:text-[#174B37]',
+                            secondary
+                              ? 'min-h-12 text-base font-medium'
+                              : group.items.length > 4
+                                ? 'min-h-12 text-2xl font-semibold tracking-[-0.03em]'
+                                : 'min-h-[3.75rem] text-[clamp(1.75rem,9.2vw,2.25rem)] font-semibold leading-none tracking-[-0.05em]',
+                            focusOnLight,
+                            'focus-visible:ring-inset focus-visible:ring-offset-0',
+                          )}
                         >
-                          <PlatformArrowRightIcon className="size-4" />
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+                          {item.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
           </nav>
 
-          <div className="flex shrink-0 flex-col gap-2 border-t border-[var(--border-subtle)] pt-4">
+          <div className="shrink-0 p-2 pt-0">
             {account && onLogout ? (
-              <PwaInstallButton locale={locale === 'en' ? 'en' : 'pt'} />
-            ) : !account && !loading ? (
-              <Link
-                href="/registo"
-                onClick={() => setOpen(false)}
-                className={cn(cta, 'min-h-12 w-full text-base')}
-              >
-                {pt ? 'Criar barbearia grátis' : 'Create a free barbershop'}
-              </Link>
-            ) : null}
-            <div className="flex items-center justify-between gap-3">
-              {account && onLogout ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <PwaInstallButton locale={locale === 'en' ? 'en' : 'pt'} />
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className={cn(action, focus, '-ml-4')}
+                  className={cn(
+                    action,
+                    focusOnLight,
+                    'min-h-12 flex-1 bg-[#101010]/[0.08] text-base hover:bg-[#101010]/[0.14]',
+                  )}
                 >
                   {pt ? 'Terminar sessão' : 'Sign out'}
                 </button>
-              ) : (
+              </div>
+            ) : !account ? (
+              <div className={cn('flex gap-2', loading && 'invisible')}>
                 <Link
                   href="/login"
                   onClick={() => setOpen(false)}
-                  className={cn(action, focus, '-ml-4')}
+                  className={cn(
+                    action,
+                    focusOnLight,
+                    'min-h-12 bg-[#101010]/[0.08] text-base hover:bg-[#101010]/[0.14]',
+                  )}
                 >
-                  {pt
-                    ? 'Entrar na minha barbearia'
-                    : 'Sign in to my barbershop'}
+                  {pt ? 'Entrar' : 'Sign in'}
                 </Link>
-              )}
-              {language}
-            </div>
+                <Link
+                  href="/registo"
+                  onClick={() => setOpen(false)}
+                  className={cn(
+                    action,
+                    focusOnLight,
+                    'min-h-12 flex-1 bg-[var(--color-primary)] px-3 text-base font-semibold text-[#101010] hover:bg-[var(--color-light)]',
+                  )}
+                >
+                  {pt ? 'Criar barbearia grátis' : 'Create a free barbershop'}
+                </Link>
+              </div>
+            ) : null}
           </div>
         </motion.div>
       </dialog>

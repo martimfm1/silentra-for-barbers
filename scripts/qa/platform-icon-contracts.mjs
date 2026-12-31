@@ -36,7 +36,6 @@ assert.ok(menu.includes('data-icon-swap'));
 assert.ok(menu.includes('data-platform-icon'));
 assert.ok(menu.includes('platform-menu-icon__line'));
 assert.ok(navbar.includes('<MenuIcon open={isOpen}'));
-assert.ok(navbar.includes('<PlatformArrowRightIcon className="size-4" />'));
 assert.doesNotMatch(navbar, /<svg[\s>]/);
 
 assert.ok(maintenance.includes('<PlatformAlertTriangleIcon className="size-6" />'));
