@@ -486,3 +486,18 @@ A cadeia explica o erro sem executar DELETE. A correção proposta continua DDL/
 - Performance Advisor warning: zero findings.
 - Health Advisor warning: zero findings.
 - Isto confirma a localização do F-014, não a sua correção. Sem DDL ou ACL changes.
+
+
+## Execução — 2026-12-31 10:48 UTC
+
+A revisão voltou a começar pela baseline documental e foi executada contra os refs atuais. HEAD de `main`: `cc6d4fbc31cd7057fc10cfb107b01cc796864a1a`. HEAD documental antes desta atualização: `7a97a01ac157e0f87e60512612213f0cf9712875`.
+
+- Vercel: deployment de produção `dpl_5S9vF8Wkf5DNrwfTqTDqJmhdGVsn` READY, para o SHA atual de main, com alias `barbers.silentra.me`.
+- Supabase: projeto ACTIVE_HEALTHY, PostgreSQL 17.12.0.002. Consulta SQL read-only observou 176 tabelas públicas com RLS, roles `anon`/`authenticated` sem LOGIN e um único SECURITY DEFINER público executável por authenticated: `set_special_hour_requests_enabled` (F-014). Advisor mantém um warning de segurança F-014; 106 tabelas RLS-sem-policy são notices informativos; 233 FKs sem índice de cobertura são notices de performance.
+- Logs Supabase 24h: 0 respostas 5xx nas fontes edge, PostgREST, Auth e Storage consultadas.
+- PR #799 / F-007: Essential CI #8635 SUCCESS; PR continua draft/open/unmerged e baseado em main anterior. Não há validação de falha do control plane em produção.
+- PR #800 / F-008: Isolated authenticated E2E #3441 SUCCESS; migrations locais, pgTAP, build, browser journeys, MFA e 18 cenários Silentra Admin passaram. O log ainda regista falha de cleanup Auth da identidade sintética `customer-portal` (HTTP 500 genérico); a stack local foi destruída. Causa não atribuída e não associada a F-013.
+- Novo F-015: workflow agendado Support Email Retry Cron falhou porque `CRON_SECRET` chegou vazio ao job; o worker nem chegou a ser chamado. Não foi lido nem alterado qualquer secret. F-015 permanece bloqueado até configuração/validação autorizada.
+- F-002, F-003, F-005, F-006, F-009, F-010, F-013 e F-014 continuam pendentes nos termos dos findings.
+
+Nenhuma migration, SQL de escrita, DDL, alteração de grants/policies, secret/configuração, ruleset, merge ou deploy foi executado. A auditoria permanece incompleta.
