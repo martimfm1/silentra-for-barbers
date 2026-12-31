@@ -51,15 +51,21 @@ export function PlatformMaintenanceBanner() {
   useEffect(() => {
     let mounted = true;
     let lastLoadAt = 0;
+    let initialLoadStarted = false;
+    let fallbackTimer: number | null = null;
     let supabase: SupabaseClient | null = null;
     let channel: RealtimeChannel | null = null;
 
     const load = async (fromRealtime = false) => {
       const minimumInterval = fromRealtime ? 1_000 : 5_000;
       if (Date.now() - lastLoadAt < minimumInterval) return;
+      initialLoadStarted = true;
       lastLoadAt = Date.now();
       try {
-        const response = await fetch('/api/maintenance-notice', {
+        const endpoint = fromRealtime
+          ? '/api/maintenance-notice?fresh=1'
+          : '/api/maintenance-notice';
+        const response = await fetch(endpoint, {
           cache: 'no-store',
         });
         if (!response.ok) throw new Error('Não foi possível carregar o aviso.');
@@ -89,7 +95,6 @@ export function PlatformMaintenanceBanner() {
       if (document.visibilityState === 'visible') void load();
     };
 
-    void load();
     void import('@/lib/supabase/client')
       .then(({ createClient }) => {
         if (!mounted) return;
@@ -103,20 +108,32 @@ export function PlatformMaintenanceBanner() {
           })
           .subscribe((status) => {
             if (status === 'SUBSCRIBED') {
-              // Reconcile the initial fetch with the database snapshot after joining.
-              lastLoadAt = 0;
+              // Subscribe first, then fetch once so no change can fall between
+              // the initial snapshot and the Realtime subscription.
               void load(true);
+            } else if (
+              status === 'CHANNEL_ERROR' ||
+              status === 'TIMED_OUT' ||
+              status === 'CLOSED'
+            ) {
+              void load();
             }
           });
       })
       .catch(() => {
-        // The banner remains functional through the initial fetch and tab-focus refresh.
+        // Keep the banner functional even when Realtime cannot be initialized.
+        if (mounted) void load();
       });
+
+    fallbackTimer = window.setTimeout(() => {
+      if (mounted && !initialLoadStarted) void load();
+    }, 4_000);
 
     window.addEventListener('focus', refreshWhenActive);
     document.addEventListener('visibilitychange', refreshWhenActive);
     return () => {
       mounted = false;
+      if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
       window.removeEventListener('focus', refreshWhenActive);
       document.removeEventListener('visibilitychange', refreshWhenActive);
       if (supabase && channel) void supabase.removeChannel(channel);
