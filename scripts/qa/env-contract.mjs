@@ -10,6 +10,8 @@ const [envCheck, packageJson, workflow, emailTransport] = await Promise.all([
 
 
 const envExample = await readFile('.env.example', 'utf8');
+assert.match(envExample, /^SMS_ENABLED=false$/m, 'SMS must remain disabled in the default environment template.');
+
 for (const name of [
   'SUBSCRIPTION_EXPIRY_CRON_SECRET',
   'BOOKING_OUTBOX_CRON_SECRET',
