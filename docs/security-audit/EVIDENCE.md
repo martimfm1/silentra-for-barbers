@@ -745,3 +745,20 @@ Consulta read-only do catálogo de produção:
 - Auth logs documentados previamente: duas chamadas DELETE admin com HTTP 500, erro PostgreSQL `permission denied for table shops`, SQLSTATE 42501.
 
 A FK em si não invoca diretamente o trigger; a atualização referencial dispara o AFTER UPDATE existente. Nenhum DELETE foi executado para revalidar. A evidência de catálogo e os erros históricos são concordantes.
+
+
+## E2E duplicate profiles e cleanup diagnostic — 2026-12-31
+
+### Execução inicial do PR #800
+- Run `52866149393`, job `163659792639`, conclusão SUCCESS.
+- Passos: build local, servidor local, synthetic onboarding/invite/booking/tenant isolation SUCCESS; TOTP AAL1/AAL2/PostgREST MFA SUCCESS; Silentra Admin plans/provisioning SUCCESS; Supabase stack stop/discard SUCCESS.
+- Linha de log: `PASS Duplicate profile emails return an explicit ambiguous state and HTTP 409 without provisioning or selecting either profile.`
+- `PLATFORM_ADMIN_E2E_RESULT`: 18 entries em passed, incluindo o cenário duplicado.
+- `CLEANUP synthetic barbershop purged through verified deletion.` presente.
+- Um warning anterior, no percurso booking-tenant-isolation: `E2E cleanup failed for synthetic Auth user (Database error deleting user).` Sem identificação de label, code ou UUID no log antigo. Não atribuir ao F-013.
+- O cleanup warning não falhou o job; o stop da Supabase local confirmou a destruição da stack.
+
+### Nova instrumentação
+- PR #800 commit `b8548fd79f383f16e536401e788e1175fb111f51`, blob `eceaba9cf6978287c0273f0e5b4cce0d79a2bb9f`, script `scripts/e2e/booking-tenant-isolation.mjs`.
+- Adiciona Map dos IDs sintéticos para labels e loga label + code/status/name + error.message. Não escreve ID nem email.
+- Run `52867877399`: na última leitura, instalação e configuração local SUCCESS; Start disposable local Supabase IN_PROGRESS; não havia ainda logs disponíveis.
