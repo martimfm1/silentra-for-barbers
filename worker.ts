@@ -242,7 +242,7 @@ async function fetchWithSitemapCache(
   headers.delete('set-cookie');
   headers.set(
     'Cache-Control',
-    `public, max-age=${SITEMAP_CACHE_TTL_SECONDS}`,
+    `public, max-age=0, s-maxage=${SITEMAP_CACHE_TTL_SECONDS}`,
   );
   headers.set('x-silentra-sitemap-cache', 'MISS');
   const cacheable = new Response(response.body, {
