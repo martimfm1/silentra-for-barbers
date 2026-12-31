@@ -135,11 +135,13 @@ assert.deepEqual(productionWrangler.routes, [
 assert.equal(productionWrangler.vars?.SENTRY_ENVIRONMENT, 'production');
 assert.equal(productionWrangler.vars?.NEXT_PUBLIC_SITE_URL, 'https://barbers.silentra.me');
 assert.equal(productionWrangler.vars?.NEXT_PUBLIC_APP_URL, 'https://barbers.silentra.me');
+assert.equal(productionWrangler.vars?.NEXT_PUBLIC_SUPABASE_URL, 'https://yzrdpwsfqsazxvwsjobf.supabase.co');
+assert.ok(productionWrangler.vars?.NEXT_PUBLIC_SUPABASE_ANON_KEY, 'Production build needs the public Supabase anon key.');
 assert.deepEqual(productionWrangler.triggers?.crons, wrangler.triggers.crons);
 assert.equal(productionWrangler.observability?.enabled, true);
 assert.deepEqual(productionWrangler.assets, wrangler.assets);
 assert.equal(productionWrangler.images?.binding, 'IMAGES');
-assert.ok(!Object.keys(productionWrangler.vars ?? {}).some((key) => /SECRET|TOKEN|KEY|PASSWORD/i.test(key)), 'Production secrets must never be committed in Wrangler vars.');
+assert.ok(!Object.keys(productionWrangler.vars ?? {}).some((key) => /SECRET|TOKEN|PASSWORD|SERVICE_ROLE|VAPID_PRIVATE_KEY/i.test(key)), 'Private production secrets must never be committed in Wrangler vars.');
 
 for (const requiredPattern of [
   /^\.open-next\/$/m,
