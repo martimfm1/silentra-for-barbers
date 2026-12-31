@@ -22,12 +22,12 @@ function authorized(request: Request) {
   );
 }
 
-function formatDateTime(value: string) {
+function formatDateTime(value: string, timeZone = 'Europe/Lisbon') {
   const date = new Date(value);
   return {
     date: new Intl.DateTimeFormat('pt-PT', {
       dateStyle: 'long',
-      timeZone: 'Europe/Lisbon',
+      timeZone,
     }).format(date),
     time: new Intl.DateTimeFormat('pt-PT', {
       hour: '2-digit',
@@ -67,6 +67,8 @@ async function GET__unobserved(request: Request) {
       payment_amount: number | null;
       payment_expires_at: string | null;
       service_price: number | null;
+      appointment_service_items: { service_name: string; quantity: number | null; position: number | null }[];
+      locations: { timezone: string | null } | { timezone: string | null }[] | null;
       services: { name: string | null; price: number | null } | { name: string | null; price: number | null }[] | null;
       barbershops: { name: string | null; address: string | null } | { name: string | null; address: string | null }[] | null;
       users: { name_complete: string | null; email: string | null } | { name_complete: string | null; email: string | null }[] | null;
@@ -78,7 +80,7 @@ async function GET__unobserved(request: Request) {
       const { data: page, error: appointmentsError } = await admin
         .from('appointments')
         .select(
-          'id,barbershop_id,date_hour,manual_name,manual_email,client_id,payment_amount,payment_expires_at,service_price,services(name,price),barbershops(name,address),users!fk_appointments_user(name_complete,email)',
+          'id,barbershop_id,date_hour,manual_name,manual_email,client_id,payment_amount,payment_expires_at,service_price,services(name,price),appointment_service_items(service_name,quantity,position),locations(timezone),barbershops(name,address),users!fk_appointments_user(name_complete,email)',
         )
         .eq('status', 'cancelled')
         .eq('payment_method', 'mbway')
@@ -165,6 +167,17 @@ async function GET__unobserved(request: Request) {
       const service = Array.isArray(appointment.services)
         ? appointment.services[0]
         : appointment.services;
+      const location = Array.isArray(appointment.locations)
+        ? appointment.locations[0]
+        : appointment.locations;
+      const serviceItems = (appointment.appointment_service_items ?? [])
+        .slice()
+        .sort((a, b) => Number(a.position ?? 0) - Number(b.position ?? 0));
+      const serviceName = serviceItems.length
+        ? serviceItems
+            .map((item) => `${item.service_name}${Number(item.quantity ?? 1) > 1 ? ` × ${item.quantity}` : ''}`)
+            .join(' + ')
+        : service?.name?.trim() || 'Serviço';
       const recipient =
         appointment.manual_email?.trim().toLowerCase() ||
         user?.email?.trim().toLowerCase() ||
@@ -174,13 +187,14 @@ async function GET__unobserved(request: Request) {
         user?.name_complete?.trim() ||
         'Cliente';
       const barbershopName = shop?.name?.trim() || 'A tua barbearia';
-      const { date, time } = formatDateTime(appointment.date_hour);
+      const timeZone = location?.timezone || 'Europe/Lisbon';
+      const { date, time } = formatDateTime(appointment.date_hour, timeZone);
       const deadline = appointment.payment_expires_at
         ? new Intl.DateTimeFormat('pt-PT', {
             hour: '2-digit',
             minute: '2-digit',
             hourCycle: 'h23',
-            timeZone: 'Europe/Lisbon',
+            timeZone,
           }).format(new Date(appointment.payment_expires_at))
         : '—';
       const servicePrice = Number(
@@ -192,7 +206,7 @@ async function GET__unobserved(request: Request) {
       const variables = {
         CUSTOMER_NAME: customerName,
         BARBERSHOP_NAME: barbershopName,
-        SERVICE_NAME: service?.name?.trim() || 'Serviço',
+        SERVICE_NAME: serviceName,
         SERVICE_PRICE: new Intl.NumberFormat('pt-PT', {
           style: 'currency',
           currency: 'EUR',
