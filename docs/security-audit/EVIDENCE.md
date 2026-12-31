@@ -669,3 +669,34 @@ Consultas read-only:
 - Top statements observados desde reset: process_platform_maintenance_schedule 22.966 calls, total 257.310,4 ms, mean 11,20 ms; expire_manual_mbway_prepayments 4.596 calls, total 218.830,6 ms, mean 47,61 ms; process_automatic_booking_completion 2.298 calls, total 116.309,1 ms, mean 50,61 ms; get_platform_admin_reports 59 calls, total 27.293 ms, mean 462,59 ms.
 - Cron entries: silentra-global-maintenance-scheduler * * * * *; silentra-mbway-prepayment-expiry */5 * * * *; silentra-booking-completion */10 * * * *.
 - Dados cumulativos não indicam p95 nem carga por janela, e não bastam para justificar index changes.
+
+
+## Produção e PRs — evidência 2026-12-31
+
+### Vercel / HTTP
+- Deployment `dpl_5eTiozmVftPZpSG1P4ZnyQHtuAbB` state READY, target production, git commit `1485d4a81eb9646d74bf601390069236affa52b9`, alias `barbers.silentra.me`.
+- `https://barbers.silentra.me/`: HTTP 200, text/html, matched path `/`.
+- `https://barbers.silentra.me/login`: HTTP 200, text/html, matched path `/login`.
+- `https://barbers.silentra.me/api/health`: HTTP 200, JSON `ok=true`, `status=healthy`.
+- `https://barbers.silentra.me/api/health/database`: HTTP 200, JSON `ok=true`, `status=healthy`.
+- Build events: `Successfully uploaded source maps to Sentry` para Edge e Node.js. Apenas resultado do build, sem leitura de tokens/secret.
+- Sentry baggage nos HTML reporta release `1485d4a...`, consistente com deployment ativo.
+
+### PR #799 — F-007
+- Base `1485d4a81eb9646d74bf601390069236affa52b9`; head `cb7980beac76b7fe2685d0616c2ac2cda01517e1`.
+- Open/draft/unmerged/mergeable.
+- Checks no último poll: CodeQL SUCCESS, Dependency Review SUCCESS, Analyze Actions SUCCESS, Analyze JS/TS SUCCESS, Essential CI IN_PROGRESS, Supabase Preview SKIPPED.
+- O novo head foi montado com o tree atual de main e três ficheiros da correção; a QA de dashboard preserva as novas verificações de RLS/security_invoker introduzidas em main, e acrescenta os contratos da view de settings e fail-open.
+
+### PR #800 — F-008
+- Base `1485d4a81eb9646d74bf601390069236affa52b9`; head `4ff88094be5271ecca7cac6fba27e906ca71346d`.
+- Open/draft/unmerged/mergeable; uma alteração em `scripts/e2e/platform-admin-operations.mjs`.
+- Checks: Essential CI SUCCESS, CodeQL SUCCESS, Dependency Review SUCCESS, Analyze JS/TS SUCCESS, Analyze Actions SUCCESS, Supabase Preview SKIPPED.
+- Workflow Isolated authenticated E2E `52866149393`, job `163659792639`: Start disposable Supabase SUCCESS; apply all repository migrations SUCCESS; pgTAP waitlist/tenant/DST SUCCESS; export local credentials SUCCESS; install Playwright SUCCESS; app build IN_PROGRESS na última leitura. O cenário dedicado de duplicate-profile ainda não correu.
+
+### FK/index coverage
+- 447 FKs públicas.
+- 233 sem índice cuja leading columns correspondem estritamente à sequência de colunas da FK.
+- 224 sem índice cujas leading columns cubram o conjunto das colunas FK em qualquer ordem.
+- 107 tabelas com pelo menos uma FK não coberta por esse critério; maior tabela 496 kB; nenhuma >1 MB; nenhuma com >10k linhas estimadas.
+- Diferença para contagem histórica 228 deve ser mantida explícita devido ao critério diferente. Sem DDL/index change.
