@@ -24,6 +24,8 @@ assert.match(cpuMigration, /function public\.claim_barbershop_period_report_gene
 assert.match(cpuMigration, /function public\.release_barbershop_period_report_generation/);
 assert.match(cpuMigration, /enable row level security/);
 assert.match(cpuMigration, /to service_role/);
+assert.equal((cpuMigration.match(/security invoker/g) ?? []).length, 3);
+assert.doesNotMatch(cpuMigration, /security definer|auth\\.role\\(\\)/i);
 assert.match(databaseHealth, /AbortSignal\.timeout\(2500\)/);
 assert.match(databaseHealth, /healthy.*unhealthy|healthy.*'healthy'/s);
 assert.match(databaseHealth, /status: 'unhealthy'/);
