@@ -17,6 +17,15 @@ export type CustomerPortalAppointment = {
   dateHour: string;
   durationMinutes: number;
   status: string;
+  serviceId: string | null;
+  serviceIds?: string[];
+  serviceNames?: string[];
+  servicePrice: number;
+  professionalId: string | null;
+  bookingUrl?: string | null;
+  customerReschedulesRemaining?: number | null;
+  cancellationReason?: string | null;
+  cancelledAt?: string | null;
   paymentMethod?: string | null;
   paymentStatus?: string | null;
   paymentAmount?: number | null;
@@ -53,20 +62,27 @@ export function CustomerHomePanel({
   onReportPayment,
   locale,
 }: CustomerHomePanelProps) {
+  const orderedUpcoming = upcoming
+    .filter((item) => ['pending', 'scheduled'].includes(item.status))
+    .slice()
+    .sort(
+      (a, b) =>
+        new Date(a.dateHour).getTime() - new Date(b.dateHour).getTime(),
+    );
   const nextAppointment =
-    upcoming
-      .filter((item) => ['pending', 'scheduled'].includes(item.status))
-      .slice()
-      .sort(
-        (a, b) =>
-          new Date(a.dateHour).getTime() - new Date(b.dateHour).getTime(),
-      )[0] ?? null;
+    orderedUpcoming.find(
+      (item) =>
+        item.paymentMethod === 'mbway' &&
+        item.paymentStatus === 'awaiting_review' &&
+        !item.paymentReportedAt &&
+        Boolean(item.paymentExpiresAt) &&
+        new Date(item.paymentExpiresAt ?? '').getTime() > Date.now(),
+    ) ?? orderedUpcoming[0] ?? null;
   const completed = past.filter((item) => item.status === 'completed').length;
   const pendingPayments = upcoming.filter(
     (item) =>
       item.paymentMethod === 'mbway' &&
-      item.paymentStatus === 'awaiting_review' &&
-      !item.paymentReportedAt,
+      item.paymentStatus === 'awaiting_review',
   ).length;
   const canReportPayment = (item: CustomerPortalAppointment) =>
     item.paymentMethod === 'mbway' &&
