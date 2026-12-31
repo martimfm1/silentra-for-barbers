@@ -598,3 +598,8 @@ F-005: nova leitura das 447 FKs públicas encontra 233 sem índice de prefixo es
 PR #799: Essential CI, CodeQL, Dependency Review, Analyze Actions e Analyze JS/TS passaram. Supabase Preview skipped. Continua open/draft/unmerged/mergeable na base main 1485d4a....
 
 PR #800: Essential CI, CodeQL, Dependency Review, Analyze Actions e Analyze JS/TS passaram. Workflow Isolated authenticated E2E continua em build contra a Supabase descartável após migrations e pgTAP concluídos com sucesso. Ainda não foi executado o cenário de perfis duplicados. Mantém-se open/draft/unmerged/mergeable.
+
+
+## F-005 — relatório de administração e planos — 2026-12-31
+
+A média observada de `get_platform_admin_reports(30)` é 462,59 ms em 59 chamadas desde o reset de pg_stat_statements em 15-12. A função faz várias contagens, incluindo a tabela `platform_api_logs` (28 MB, ~75.565 linhas estimadas). O plano read-only da contagem por data usa `platform_api_logs_created_at_idx`; a contagem filtrada para 5xx usa Index Only Scan em `platform_api_logs_status_created_at_idx`. O índice `platform_api_logs_route_created_at_idx` tem 7.776 kB e contador idx_scan=0 na leitura atual, sem base suficiente para remover. F-005 permanece aberto para monitorização e avaliação por workload; nenhuma alteração de índices.
