@@ -802,3 +802,17 @@ Esta evidência sugere que as duas consultas temporais identificadas já têm co
 Mecanismo: o FK `ON DELETE SET NULL` provoca UPDATE de barbershops; o trigger AFTER UPDATE corre no contexto invoker Auth e tenta atualizar shops, falhando sem privilégio sob RLS. A função não sendo SECURITY DEFINER é a causa estrutural provável e compatível com os logs.
 
 A remediação candidata continua controlada: SECURITY DEFINER com `search_path=''`, qualificações completas e testes numa Supabase descartável. Sem autorização expressa, não criar migration nem alterar live DDL. F-013 mantém-se confirmado e aberto.
+
+
+## Atualização — F-008 E2E concluído; cleanup separado por esclarecer — 2026-12-31
+
+### F-008 — ambiguidade de provisioning
+**Estado:** COMPORTAMENTO VALIDADO EM SUPABASE DESCARTÁVEL; integração do PR ainda pendente.
+
+A execução `52866149393` / job `163659792639` terminou SUCCESS. O log confirma literalmente que emails com perfis duplicados são tratados como estado `ambiguous` no GET e HTTP `409 PROFILE_LOOKUP_AMBIGUOUS` no POST, sem criar barbearia nem escolher/associar qualquer perfil. A jornada de Silentra Admin passou 18 cenários e stack local foi descartada. PR #800 continua draft/open/unmerged.
+
+### Aviso de cleanup E2E — investigação separada
+Na jornada `booking-tenant-isolation.mjs`, uma tentativa de remover identidade Auth sintética falhou com `Database error deleting user`. O log original não indica qual das sete labels nem código/status, e a mensagem ocorreu após purge da barbearia sintética. A função live `delete_barbershop_after_verification` remove barbershop e dependências através de SECURITY DEFINER; a stack local foi destruída depois do job. Não há evidência suficiente para associar este aviso a F-013 ou concluir que haja resíduo persistente.
+
+PR #800 head atualizado para `b8548fd79f383f16e536401e788e1175fb111f51` com instrumentação que associa cada Auth UUID a etiqueta sintética e regista label+code/status/name+mensagem, sem PII. A segunda execução `52867877399` está IN_PROGRESS na inicialização da Supabase local. Não fechar esta anomalia de teste até obter um novo resultado e, se repetir, identificar a label e erro.
+
