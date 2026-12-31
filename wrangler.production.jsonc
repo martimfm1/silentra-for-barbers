@@ -44,7 +44,8 @@
     "NEXT_PUBLIC_SENTRY_DSN": "https://9d4841c09008ae50bbb4a6e95f5db5ee@o4512415650152448.ingest.de.sentry.io/4512418554118224",
     "SENTRY_DSN": "https://9d4841c09008ae50bbb4a6e95f5db5ee@o4512415650152448.ingest.de.sentry.io/4512418554118224",
     "STRIPE_PRICE_PRO_MONTHLY": "price_1U1QXbFMDqdhes45LY6MNgAS",
-    "VAPID_SUBJECT": "mailto:support@silentra.me"
+    "VAPID_SUBJECT": "mailto:support@silentra.me",
+    "NEXT_PUBLIC_VAPID_PUBLIC_KEY": "BGHaP8u0mVNbYQU1Z0pQX7hS4VqP5JbojkkXa5aArbduYlT2ABy6X7HmNboc0REo69TIgF_k0d5bd8nkDv6SIDk"
   },
   "keep_vars": true
 }
