@@ -608,3 +608,12 @@ A média observada de `get_platform_admin_reports(30)` é 462,59 ms em 59 chamad
 ## F-013 — confirmação da cadeia de execução — 2026-12-31
 
 Catálogo live confirmou FK `barbershops.created_by -> auth.users(id) ON DELETE SET NULL`; o efeito referencial atualiza barbershops.created_by. O trigger `trigger_sync_barbershop_details` é AFTER INSERT OR UPDATE em `public.barbershops` e chama `public.sync_barbershop_details_to_shops()`. A função executa UPDATE em `public.shops`, é SECURITY INVOKER (prosecdef=false), search_path public. `shops` tem RLS ativo e `supabase_auth_admin` não tem UPDATE em `shops` nem `barbershops`. Esta cadeia é coerente com os dois HTTP 500 Auth documentados por permission denied on table shops (42501). Não houve DELETE experimental nem DDL; a correção permanece bloqueada.
+
+
+## Estado E2E e Advisor — 2026-12-31
+
+PR #800 na execução original `52866149393` terminou E2E SUCCESS: onboarding/tenant isolation, MFA AAL1/AAL2 e provisioning Silentra Admin passaram. O log confirma explicitamente duplicate profile emails → GET ambiguous e POST HTTP 409, sem provisioning/associação. O resultado Admin inclui 18 cenários; tenant purge sintético concluído e stack local descartada.
+
+Foi registado um aviso de cleanup separado em `booking-tenant-isolation.mjs`: uma entre sete identidades sintéticas não foi apagada, com mensagem Auth genérica `Database error deleting user`. O log não identifica label/código; não há prova de relação com F-013. O novo head do PR adiciona diagnóstico por etiqueta/código sem UUID/email: `b8548fd79f383f16e536401e788e1175fb111f51`. A segunda execução `52867877399` está IN_PROGRESS a iniciar Supabase local, sem logs ainda disponíveis.
+
+Supabase Advisor: um warning Security (RPC de Horário Especial/F-014); zero warnings Performance e Health. Não foram efetuadas alterações live.
