@@ -48,6 +48,9 @@ const mbwayConfirmationApi = read(
 const mbwayMigration = read(
   'supabase/migrations/20261031112123_manual_mbway_prepayment.sql',
 );
+const mbwayCronOptimizationMigration = read(
+  'supabase/migrations/20261231160000_fix_mbway_expiry_worker_duplicate_rpc.sql',
+);
 const mbwayRpcRepairMigration = read(
   'supabase/migrations/20261113174136_restore_mbway_prepayment_booking_rpc.sql',
 );
@@ -237,6 +240,12 @@ assert.match(mbwayMigration, /MBWAY_PREPAYMENT_PRO_REQUIRED/);
 assert.match(mbwayMigration, /expire_manual_mbway_prepayments/);
 assert.match(mbwayMigration, /silentra-mbway-prepayment-expiry/);
 assert.match(mbwayMigration, /<> 'prepayment_pending'/);
+assert.match(mbwayCronOptimizationMigration, /silentra-mbway-prepayment-expiry/);
+assert.match(mbwayCronOptimizationMigration, /net\.http_post/);
+assert.doesNotMatch(
+  mbwayCronOptimizationMigration,
+  /perform public\.expire_manual_mbway_prepayments\(\)/,
+);
 assert.match(mbwayMigration, /notify pgrst, 'reload schema'/);
 assert.match(
   mbwayRpcRepairMigration,
