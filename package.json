@@ -11,7 +11,7 @@
     "qa:smoke": "node scripts/qa/smoke.mjs",
     "qa:maintenance-scheduling": "node scripts/qa/maintenance-scheduling.mjs && tsx scripts/qa/maintenance-resilience.ts",
     "qa:public-booking-maintenance": "node scripts/qa/public-booking-maintenance.mjs",
-    "qa:design-system": "node scripts/qa/design-system-contracts.mjs",
+    "qa:design-system": "node scripts/qa/design-system-contracts.mjs && node scripts/qa/platform-icon-contracts.mjs",
     "qa:dashboard-customizations": "node scripts/qa/dashboard-customizations.mjs",
     "qa:settings-experience": "node scripts/qa/settings-experience-redesign.mjs",
     "qa:plans": "node scripts/qa/plan-contracts.mjs",
