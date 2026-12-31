@@ -1290,7 +1290,7 @@ export const enCopy = {
     prepaymentOption: 'Prepay with MB WAY',
     requestPrepayment: 'Request prepayment',
     prepaymentOptionDescription:
-      'Get priority for your time slot. The booking is confirmed only after the barbershop verifies the payment.',
+      'After creating the request, you have 15 minutes to pay and report it in your customer area. The booking is confirmed only after the barbershop verifies the payment.',
     prepaymentAmount: 'Amount to pay',
     prepaymentNumber: 'MB WAY number',
     prepaymentPendingTitle: 'MB WAY request received',
