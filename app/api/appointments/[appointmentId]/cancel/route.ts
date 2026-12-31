@@ -10,6 +10,7 @@ import { resolveAccessPlanForUser } from '@/services/billing/plan-access.guard';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 import { dispatchAppointmentAutomations } from '@/lib/automations/dispatch-appointment';
 import { sendAppointmentCancellationEmail } from '@/lib/email/appointment-cancellation';
+import { sendEmail } from '@/lib/email/transport';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
 import {
   classifyEmailDelivery,
@@ -144,7 +145,7 @@ async function DELETE__unobserved(
       .eq('barbershop_id', tenant.barbershopId)
       .in('status', ['pending', 'scheduled'])
       .select(
-        'id,date_hour,client_id,manual_email,manual_name,service_id,professional_id,payment_status',
+        'id,date_hour,client_id,manual_email,manual_name,service_id,professional_id,payment_status,payment_amount,service_price,appointment_service_items(service_name,quantity,position),locations(timezone)',
       )
       .maybeSingle();
 
@@ -177,13 +178,13 @@ async function DELETE__unobserved(
       await Promise.all([
         tenant.admin
           .from('barbershops')
-          .select('name,default_language')
+          .select('name,address,default_language')
           .eq('id', tenant.barbershopId)
           .maybeSingle(),
         appointment.service_id
           ? tenant.admin
               .from('services')
-              .select('name')
+              .select('name,price')
               .eq('id', appointment.service_id)
               .eq('barbershop_id', tenant.barbershopId)
               .maybeSingle()
@@ -213,18 +214,61 @@ async function DELETE__unobserved(
       'Cliente';
     const barbershopName = shopResult.data?.name?.trim() || 'A tua barbearia';
     const language = shopResult.data?.default_language === 'en' ? 'en' : 'pt';
+    const serviceItems = (appointment.appointment_service_items ?? [])
+      .slice()
+      .sort((a: any, b: any) => Number(a.position ?? 0) - Number(b.position ?? 0));
+    const serviceName = serviceItems.length
+      ? serviceItems
+          .map((item: any) => `${item.service_name}${Number(item.quantity ?? 1) > 1 ? ` × ${item.quantity}` : ''}`)
+          .join(' + ')
+      : serviceResult.data?.name?.trim() || 'Serviço';
+    const location = Array.isArray(appointment.locations)
+      ? appointment.locations[0]
+      : appointment.locations;
+    const bookingTimeZone = location?.timezone || 'Europe/Lisbon';
 
+    const bookingDate = new Intl.DateTimeFormat('pt-PT', {
+      dateStyle: 'long',
+      timeZone: bookingTimeZone,
+    }).format(new Date(appointment.date_hour));
+    const bookingTime = new Intl.DateTimeFormat('pt-PT', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+      timeZone: bookingTimeZone,
+    }).format(new Date(appointment.date_hour));
     const emailResult = customerEmail
-      ? await sendAppointmentCancellationEmail({
-          to: customerEmail,
-          clientName: customerName,
-          serviceName: serviceResult.data?.name?.trim() || 'Serviço',
-          professionalName: professionalResult.data?.name?.trim() || null,
-          dateHour: appointment.date_hour,
-          appointmentId: appointment.id,
-          barbershopName,
-          language,
-        })
+      ? isPrepaymentReview
+        ? await sendEmail({
+            to: customerEmail,
+            toName: customerName,
+            subject: `Não foi possível validar o pagamento — ${barbershopName}`,
+            htmlContent: '<p>O pagamento MB WAY não foi validado. Contacta a barbearia para esclarecer a situação.</p>',
+            templateId: 'mbway-payment-rejected',
+            idempotencyKey: `mbway-rejected-${appointment.id}`,
+            templateVariables: {
+              CUSTOMER_NAME: customerName,
+              BARBERSHOP_NAME: barbershopName,
+              SERVICE_NAME: serviceName,
+              SERVICE_PRICE: new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(Number(appointment.payment_amount ?? appointment.service_price ?? serviceResult.data?.price ?? 0)),
+              BOOKING_DATE: bookingDate,
+              BOOKING_TIME: bookingTime,
+              BARBERSHOP_ADDRESS: shopResult.data?.address?.trim() || '—',
+              APPOINTMENT_ID: appointment.id,
+              REJECTION_REASON:
+                'Não foi possível confirmar a receção do pagamento na conta MB WAY da barbearia. Contacta diretamente a barbearia para esclarecer a situação. Não efetues outro pagamento antes de receberes instruções.',
+            },
+          })
+        : await sendAppointmentCancellationEmail({
+            to: customerEmail,
+            clientName: customerName,
+            serviceName,
+            professionalName: professionalResult.data?.name?.trim() || null,
+            dateHour: appointment.date_hour,
+            appointmentId: appointment.id,
+            barbershopName,
+            language,
+          })
       : null;
 
     let pushDelivery = customerEmail

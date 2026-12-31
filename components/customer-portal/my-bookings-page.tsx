@@ -51,6 +51,11 @@ type Appointment = {
   dateHour: string;
   durationMinutes: number;
   status: string;
+  paymentMethod?: string | null;
+  paymentStatus?: string | null;
+  paymentAmount?: number | null;
+  paymentExpiresAt?: string | null;
+  paymentReportedAt?: string | null;
   serviceId: string | null;
   serviceIds?: string[];
   serviceNames?: string[];
@@ -213,6 +218,7 @@ export function MyBookingsPage({
   const [refreshing, setRefreshing] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionId, setActionId] = useState<string | null>(null);
+  const [paymentReportingId, setPaymentReportingId] = useState<string | null>(null);
   const [details, setDetails] = useState<Appointment | null>(null);
   const [reschedule, setReschedule] = useState<Appointment | null>(null);
   const detailsDialogRef = useRef<HTMLDivElement | null>(null);
@@ -411,6 +417,42 @@ export function MyBookingsPage({
       toast.error(error instanceof Error ? error.message : copy('invalidCode'));
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function reportMbwayPayment(item: Appointment) {
+    if (paymentReportingId) return;
+    setPaymentReportingId(item.id);
+    try {
+      const response = await fetch(
+        `/api/customer-portal/appointments/${item.id}/report-payment`,
+        { method: 'POST', headers: { Accept: 'application/json' } },
+      );
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.success !== true)
+        throw new Error(data.error || (locale === 'en'
+          ? 'Could not report the payment.'
+          : 'Não foi possível comunicar o pagamento.'));
+      setDetails((current) =>
+        current?.id === item.id
+          ? { ...current, paymentReportedAt: data.paymentReportedAt ?? current.paymentReportedAt }
+          : current,
+      );
+      await load({ showLoading: false, silent: true });
+      toast.success(locale === 'en'
+        ? 'Payment reported. The barber will review it.'
+        : 'Pagamento comunicado. A barbearia irá validar a receção.');
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : locale === 'en'
+            ? 'Could not report the payment.'
+            : 'Não foi possível comunicar o pagamento.',
+      );
+      void load({ showLoading: false, silent: true });
+    } finally {
+      setPaymentReportingId(null);
     }
   }
 
@@ -1579,6 +1621,64 @@ export function MyBookingsPage({
                   {statusDescription(details.status, copy)}
                 </p>
               </div>
+              {details.paymentMethod === 'mbway' &&
+              details.paymentStatus === 'awaiting_review' ? (
+                <div className="rounded-2xl border border-sky-400/20 bg-sky-400/[0.045] p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-sky-200">
+                    {locale === 'en' ? 'MB WAY prepayment' : 'Pré-pagamento MB WAY'}
+                  </p>
+                  {details.paymentReportedAt ? (
+                    <>
+                      <p className="mt-2 text-sm font-semibold text-white">
+                        {locale === 'en' ? 'Payment reported · waiting for barber review' : 'Pagamento comunicado · à espera de validação'}
+                      </p>
+                      <p className="mt-1 text-sm leading-6 text-zinc-300">
+                        {locale === 'en'
+                          ? 'Your time slot remains reserved. The barber can validate the payment until the appointment start time.'
+                          : 'A tua vaga continua reservada. O barbeiro pode validar o pagamento até à hora de início da marcação.'}
+                      </p>
+                      {new Date(details.dateHour).getTime() <= Date.now() ? (
+                        <p className="mt-2 text-sm leading-6 text-amber-200">
+                          {locale === 'en'
+                            ? 'The appointment time has arrived. Contact the barbershop to resolve the pending review.'
+                            : 'A hora da marcação já chegou. Contacta a barbearia para resolver a validação pendente.'}
+                        </p>
+                      ) : null}
+                    </>
+                  ) : (
+                    <>
+                      <p className="mt-2 text-sm font-semibold text-white">
+                        {locale === 'en' ? 'Waiting for payment' : 'À espera do pagamento'}
+                      </p>
+                      <p className="mt-1 text-sm leading-6 text-zinc-300">
+                        {locale === 'en'
+                          ? 'You have 15 minutes from the request to pay and report the payment. If you do not report it in time, the request expires and the slot is released.'
+                          : 'Tens 15 minutos desde a criação do pedido para pagar e comunicar o pagamento. Se não o comunicares dentro do prazo, o pedido expira e o horário é libertado.'}
+                      </p>
+                      {details.paymentExpiresAt ? (
+                        <p className="mt-2 text-xs text-zinc-400">
+                          {locale === 'en' ? 'Payment deadline:' : 'Prazo para pagamento:'}{' '}
+                          <span className="font-semibold tabular-nums text-zinc-200">
+                            {new Intl.DateTimeFormat(dateLocale, { dateStyle: 'short', timeStyle: 'short' }).format(new Date(details.paymentExpiresAt))}
+                          </span>
+                        </p>
+                      ) : null}
+                      {details.paymentExpiresAt && new Date(details.paymentExpiresAt).getTime() > Date.now() && new Date(details.dateHour).getTime() > Date.now() ? (
+                        <button
+                          type="button"
+                          onClick={() => void reportMbwayPayment(details)}
+                          disabled={paymentReportingId === details.id}
+                          className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-emerald-300 px-4 text-sm font-semibold text-zinc-950 transition-colors hover:bg-emerald-200 disabled:opacity-50"
+                        >
+                          {paymentReportingId === details.id
+                            ? (locale === 'en' ? 'Sending…' : 'A comunicar…')
+                            : (locale === 'en' ? 'I have made the payment' : 'Já efetuei o pagamento')}
+                        </button>
+                      ) : null}
+                    </>
+                  )}
+                </div>
+              ) : null}
               {details.status === 'cancelled' && details.cancellationReason ? (
                 <div className="rounded-xl border border-white/[0.07] bg-[#202020] p-3">
                   <p className="text-xs text-zinc-400">

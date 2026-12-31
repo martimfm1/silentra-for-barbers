@@ -147,4 +147,97 @@ for (const source of [dashboardServiceType, marketplaceServiceType]) {
   );
 }
 
-console.log('Service prepayment contracts passed.');
+
+const lifecycleMigration = readFileSync(
+  'supabase/migrations/20261231120000_mbway_payment_reporting_lifecycle.sql',
+  'utf8',
+);
+assert.ok(lifecycleMigration.includes('payment_reported_at timestamptz'));
+assert.ok(lifecycleMigration.includes("payment_status = 'awaiting_review'"));
+assert.ok(lifecycleMigration.includes('payment_reported_at is null'));
+assert.ok(lifecycleMigration.includes('payment_expires_at <= pg_catalog.now()'));
+assert.ok(
+  lifecycleMigration.includes('APPOINTMENT_PAYMENT_REPORT_SERVER_ONLY'),
+);
+assert.ok(
+  lifecycleMigration.includes("'appointment.payment_reported'"),
+);
+assert.ok(
+  lifecycleMigration.includes('new.payment_reported_at is null'),
+);
+assert.ok(
+  lifecycleMigration.includes('a.payment_reported_at is null'),
+);
+
+const paymentReportRoute = readFileSync(
+  'app/api/customer-portal/appointments/[appointmentId]/report-payment/route.ts',
+  'utf8',
+);
+assert.ok(paymentReportRoute.includes('getPortalSession(request)'));
+assert.ok(paymentReportRoute.includes('session.emails.includes'));
+assert.ok(paymentReportRoute.includes(".eq('payment_method', 'mbway')"));
+assert.ok(paymentReportRoute.includes(".eq('payment_status', 'awaiting_review')"));
+assert.ok(paymentReportRoute.includes(".is('payment_reported_at', null)"));
+assert.ok(paymentReportRoute.includes(".gt('payment_expires_at', nowIso)"));
+assert.ok(paymentReportRoute.includes(".gt('date_hour', nowIso)"));
+assert.ok(paymentReportRoute.includes("templateId: 'mbway-payment-reported'"));
+
+const paymentConfirmRoute = readFileSync(
+  'app/api/appointments/[appointmentId]/confirm/route.ts',
+  'utf8',
+);
+assert.ok(paymentConfirmRoute.includes('payment_reported_at'));
+assert.ok(paymentConfirmRoute.includes('!paymentWasReported'));
+assert.ok(paymentConfirmRoute.includes("new Date(appointment.date_hour).getTime() <= Date.now()"));
+assert.ok(paymentConfirmRoute.includes("payment_status: 'confirmed'"));
+
+const expiryRoute = readFileSync(
+  'app/api/cron/mbway-prepayment-expiry/route.ts',
+  'utf8',
+);
+assert.ok(expiryRoute.includes("rpc('expire_manual_mbway_prepayments')"));
+assert.ok(expiryRoute.includes("templateId: 'mbway-payment-expired'"));
+assert.ok(expiryRoute.includes('MAX_EMAIL_ATTEMPTS = 5'));
+
+const bookingRouteLifecycle = readFileSync('app/api/bookings/route.ts', 'utf8');
+assert.ok(bookingRouteLifecycle.includes("templateId: 'mbway-payment-request'"));
+assert.ok(bookingRouteLifecycle.includes('mbway-request-'));
+assert.ok(bookingRouteLifecycle.includes('payment_reported_at'));
+
+const rejectedRoute = readFileSync(
+  'app/api/appointments/[appointmentId]/cancel/route.ts',
+  'utf8',
+);
+assert.ok(rejectedRoute.includes("templateId: 'mbway-payment-rejected'"));
+assert.ok(rejectedRoute.includes("payment_status: 'rejected'"));
+
+const customerBookings = readFileSync(
+  'components/customer-portal/my-bookings-page.tsx',
+  'utf8',
+);
+assert.ok(customerBookings.includes('reportMbwayPayment'));
+assert.ok(customerBookings.includes('Já efetuei o pagamento'));
+assert.ok(customerBookings.includes('paymentReportedAt'));
+
+const barberAgenda = readFileSync(
+  'components/dashboard/appointment-detail-dialog.tsx',
+  'utf8',
+);
+assert.ok(barberAgenda.includes('appointment.payment_reported_at'));
+assert.ok(barberAgenda.includes('Boolean(appointment.payment_reported_at)'));
+assert.ok(barberAgenda.includes('!appointmentStartHasPassed'));
+
+const emailTemplates = readFileSync('lib/email/resend.ts', 'utf8');
+for (const alias of [
+  'mbway-payment-request',
+  'mbway-payment-reported',
+  'mbway-payment-expired',
+  'mbway-payment-rejected',
+]) {
+  assert.ok(emailTemplates.includes(alias));
+}
+
+assert.ok(!drawer.includes('whatsappProofUrl'));
+assert.ok(!drawer.includes('sendProofWhatsApp'));
+
+console.log('Service and MB WAY payment lifecycle contracts passed.');
