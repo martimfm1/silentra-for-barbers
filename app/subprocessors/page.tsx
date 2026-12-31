@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Cloud, CreditCard, ShieldCheck } from 'lucide-react';
 import { LegalDocumentPage } from '@/components/legal/legal-document-page';
 import { subprocessorsPolicy } from '@/lib/legal/additional-policies';
 
@@ -25,7 +24,6 @@ export const metadata: Metadata = {
 export default function SubprocessorsPage() {
   return (
     <LegalDocumentPage
-      pageLabel={{ pt: 'Fornecedores', en: 'Vendors' }}
       title={{ pt: 'Lista de Subprocessadores', en: 'Subprocessor List' }}
       subtitle={{
         pt: 'Que fornecedores podem intervir, para que servem e quando são ativados.',
@@ -39,7 +37,6 @@ export default function SubprocessorsPage() {
             pt: 'Vercel e Supabase suportam a plataforma; Mapbox e CARTO podem ser utilizados para pesquisa de moradas e mapas.',
             en: 'Vercel and Supabase run the platform; Mapbox and CARTO may be used for address search and maps.',
           },
-          icon: <Cloud className="size-4" />,
         },
         {
           label: { pt: 'Pagamentos e email', en: 'Payments and email' },
@@ -47,7 +44,6 @@ export default function SubprocessorsPage() {
             pt: 'A faturação manual é o modo predefinido; Stripe pode continuar em subscrições existentes. Resend envia email operacional.',
             en: 'Manual billing is the default; Stripe may remain in use for existing subscriptions. Resend sends operational email.',
           },
-          icon: <CreditCard className="size-4" />,
         },
         {
           label: { pt: 'Consentimento', en: 'Consent' },
@@ -55,7 +51,6 @@ export default function SubprocessorsPage() {
             pt: 'Vercel Analytics, PostHog e Sentry dependem de estatísticas; Whop, Trustpilot e Google Tag Manager dependem das escolhas de consentimento.',
             en: 'Vercel Analytics, PostHog, and Sentry depend on analytics consent; Whop, Trustpilot, and Google Tag Manager depend on the applicable consent choices.',
           },
-          icon: <ShieldCheck className="size-4" />,
         },
       ]}
       supportLabel={{
@@ -63,7 +58,6 @@ export default function SubprocessorsPage() {
         en: 'Provider questions',
       }}
       supportValue="support@silentra.me"
-      backLabel={{ pt: 'Voltar ao centro legal', en: 'Back to legal centre' }}
     />
   );
 }

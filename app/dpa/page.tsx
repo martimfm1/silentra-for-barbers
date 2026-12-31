@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { ShieldCheck, Database, ClipboardCheck, Store } from 'lucide-react';
 import { LegalDocumentPage } from '@/components/legal/legal-document-page';
 import { dataProcessingAddendum } from '@/lib/legal/additional-policies';
 
@@ -25,7 +24,6 @@ export const metadata: Metadata = {
 export default function DataProcessingPage() {
   return (
     <LegalDocumentPage
-      pageLabel={{ pt: 'Dados de clientes', en: 'Customer data' }}
       title={{
         pt: 'Adenda de Tratamento de Dados (DPA)',
         en: 'Data Processing Addendum (DPA)',
@@ -42,7 +40,6 @@ export default function DataProcessingPage() {
             pt: 'Normalmente responsável pelo tratamento dos dados dos seus clientes.',
             en: 'Generally the controller of its customers’ data.',
           },
-          icon: <Store className="size-4" />,
         },
         {
           label: { pt: 'Papel da Silentra', en: 'Silentra’s role' },
@@ -50,7 +47,6 @@ export default function DataProcessingPage() {
             pt: 'Subcontratante nos tratamentos realizados por instrução da barbearia.',
             en: 'Processor for processing carried out on the barbershop’s instructions.',
           },
-          icon: <Database className="size-4" />,
         },
         {
           label: { pt: 'Aceitação', en: 'Acceptance' },
@@ -58,7 +54,6 @@ export default function DataProcessingPage() {
             pt: 'Este modelo deve ser validado e aceite pelas partes antes do tratamento.',
             en: 'This template must be reviewed and accepted by the parties before processing.',
           },
-          icon: <ClipboardCheck className="size-4" />,
         },
       ]}
       supportLabel={{
@@ -66,7 +61,6 @@ export default function DataProcessingPage() {
         en: 'DPA and privacy requests',
       }}
       supportValue="support@silentra.me"
-      backLabel={{ pt: 'Voltar ao centro legal', en: 'Back to legal centre' }}
     />
   );
 }

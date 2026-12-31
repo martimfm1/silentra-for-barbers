@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Scale, ShieldCheck, UsersRound } from 'lucide-react';
 import { LegalDocumentPage } from '@/components/legal/legal-document-page';
 import { currentTerms } from '@/lib/legal/current-terms';
 
@@ -25,7 +24,6 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <LegalDocumentPage
-      pageLabel={{ pt: 'Termos', en: 'Terms' }}
       title={{ pt: 'Termos e Condições', en: 'Terms and Conditions' }}
       subtitle={{
         pt: 'As regras que se aplicam às contas profissionais e à utilização da Silentra for Barbers.',
@@ -39,7 +37,6 @@ export default function TermsPage() {
             pt: 'A Silentra disponibiliza software; o serviço de barbearia é prestado diretamente pela barbearia.',
             en: 'Silentra provides software; the barbershop service is provided directly by the barbershop.',
           },
-          icon: <Scale className="size-4 text-emerald-300" />,
         },
         {
           label: { pt: 'Reservas', en: 'Bookings' },
@@ -47,7 +44,6 @@ export default function TermsPage() {
             pt: 'A barbearia define disponibilidade, preços, confirmação e condições da marcação.',
             en: 'The barbershop sets availability, prices, confirmation, and booking conditions.',
           },
-          icon: <ShieldCheck className="size-4 text-emerald-300" />,
         },
         {
           label: { pt: 'Utilizadores', en: 'Users' },
@@ -55,12 +51,10 @@ export default function TermsPage() {
             pt: 'Contas para proprietários, profissionais e representantes autorizados.',
             en: 'Accounts for owners, professionals, and authorized representatives.',
           },
-          icon: <UsersRound className="size-4 text-emerald-300" />,
         },
       ]}
       supportLabel={{ pt: 'Questões sobre os Termos', en: 'Terms questions' }}
       supportValue="support@silentra.me"
-      backLabel={{ pt: 'Voltar ao centro legal', en: 'Back to legal centre' }}
     />
   );
 }

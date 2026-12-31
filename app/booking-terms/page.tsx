@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { CalendarCheck, Store, CreditCard } from 'lucide-react';
 import { LegalDocumentPage } from '@/components/legal/legal-document-page';
 import { bookingPolicy } from '@/lib/legal/additional-policies';
 
@@ -25,7 +24,6 @@ export const metadata: Metadata = {
 export default function BookingTermsPage() {
   return (
     <LegalDocumentPage
-      pageLabel={{ pt: 'Reservas', en: 'Bookings' }}
       title={{ pt: 'Política de Reservas', en: 'Booking Policy' }}
       subtitle={{
         pt: 'O que deves saber antes de marcares um serviço numa barbearia através da Silentra.',
@@ -39,7 +37,6 @@ export default function BookingTermsPage() {
             pt: 'A barbearia escolhida é responsável pelo serviço e pelas condições da marcação.',
             en: 'The selected barbershop is responsible for the service and booking conditions.',
           },
-          icon: <Store className="size-4" />,
         },
         {
           label: { pt: 'Cancelamentos', en: 'Cancellations' },
@@ -47,7 +44,6 @@ export default function BookingTermsPage() {
             pt: 'O prazo e as condições são definidos pela barbearia e apresentados antes da confirmação.',
             en: 'Notice periods and conditions are set by the barbershop and shown before confirmation.',
           },
-          icon: <CalendarCheck className="size-4" />,
         },
         {
           label: { pt: 'Pré-pagamento', en: 'Prepayment' },
@@ -55,12 +51,10 @@ export default function BookingTermsPage() {
             pt: 'Quando existe MB WAY, o pagamento é feito diretamente à barbearia.',
             en: 'Where MB WAY is offered, payment is made directly to the barbershop.',
           },
-          icon: <CreditCard className="size-4" />,
         },
       ]}
       supportLabel={{ pt: 'Ajuda sobre a marcação', en: 'Booking support' }}
       supportValue="support@silentra.me"
-      backLabel={{ pt: 'Voltar ao centro legal', en: 'Back to legal centre' }}
     />
   );
 }
