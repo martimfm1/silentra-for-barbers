@@ -7,6 +7,8 @@ export type TermsDocument = {
 };
 
 export const TERMS_LAST_UPDATED = '30 de dezembro de 2026';
+/** Stored with each new account. Change it whenever the Terms change. */
+export const TERMS_VERSION = '2026-12-30';
 
 export const termsAndConditions: Record<'pt' | 'en', TermsDocument> = {
   pt: {

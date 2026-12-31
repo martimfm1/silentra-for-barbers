@@ -1,5 +1,5 @@
 export const COOKIE_CONSENT_COOKIE = 'silentra_cookie_consent';
-export const COOKIE_CONSENT_VERSION = 3;
+export const COOKIE_CONSENT_VERSION = 4;
 export const COOKIE_CONSENT_MAX_AGE_SECONDS = 60 * 60 * 24 * 180;
 
 export type CookieConsent = {
@@ -45,4 +45,14 @@ export function parseCookieConsent(
   } catch {
     return null;
   }
+}
+
+/** Read the current choice in the browser; returns null during SSR. */
+export function readBrowserCookieConsent(): CookieConsent | null {
+  if (typeof document === 'undefined') return null;
+  const item = document.cookie
+    .split(';')
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${COOKIE_CONSENT_COOKIE}=`));
+  return parseCookieConsent(item?.slice(COOKIE_CONSENT_COOKIE.length + 1));
 }

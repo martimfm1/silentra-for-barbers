@@ -51,11 +51,11 @@ const copy = {
         icon: LockKeyhole,
         title: 'Validação e proteção de pedidos',
         body:
-          'Os endpoints validam os dados recebidos no servidor, limitam o tamanho e os campos aceites e aplicam controlos de acesso e limites de pedidos em fluxos públicos ou sensíveis. As operações de faturação e permissões não dependem apenas do que o navegador envia.',
+          'Os dados recebidos são validados no servidor, com limites ao tamanho e aos campos aceites. Os fluxos públicos e sensíveis têm também controlos de acesso e limites de pedidos. As operações de faturação e permissões não dependem apenas do que o navegador envia.',
       },
       {
         icon: Database,
-        title: 'Segredos e infraestrutura',
+        title: 'Proteção das chaves de acesso',
         body:
           'As chaves privilegiadas e segredos de integração são mantidos no ambiente de servidor e não devem ser expostos no código enviado ao navegador. A plataforma utiliza serviços especializados de alojamento, base de dados e armazenamento, conforme a funcionalidade.',
       },
@@ -117,11 +117,11 @@ const copy = {
         icon: LockKeyhole,
         title: 'Request validation and protection',
         body:
-          'Endpoints validate incoming data on the server, limit accepted payload sizes and fields, and apply access controls and request limits to public or sensitive flows. Billing and permission decisions do not rely only on browser-supplied values.',
+          'Incoming data is checked on the server, with limits on its size and on the fields accepted. Public and sensitive flows also have access controls and request limits. Billing and permission decisions do not rely only on browser-supplied values.',
       },
       {
         icon: Database,
-        title: 'Secrets and infrastructure',
+        title: 'Protection of access keys',
         body:
           'Privileged keys and integration secrets are kept in the server environment and must not be exposed in code sent to the browser. The platform uses specialist hosting, database, and storage services depending on the feature.',
       },
