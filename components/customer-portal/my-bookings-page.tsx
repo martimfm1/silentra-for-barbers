@@ -115,18 +115,18 @@ const statusDescription = (value: string, translate: (key: string) => string) =>
 
 const statusTone = (value: string) =>
   value === 'scheduled'
-    ? 'border-emerald-300/50 bg-[#10B981]/15 text-emerald-100'
+    ? 'border-[#34D399]/50 bg-[#10B981]/15 text-[#34D399]'
     : value === 'pending'
       ? 'border-amber-300/55 bg-amber-300/15 text-amber-100'
       : value === 'cancelled'
         ? 'border-rose-300/55 bg-rose-300/15 text-rose-100'
         : value === 'completed'
           ? 'border-sky-300/55 bg-sky-300/15 text-sky-100'
-          : 'border-white/20 bg-[#292929] text-zinc-100';
+          : 'border-white/20 bg-[#202023] text-zinc-100';
 
 const statusCardTone = (value: string) =>
   value === 'scheduled'
-    ? 'border-l-4 border-l-emerald-400 border-white/[0.08] bg-[#171719]'
+    ? 'border-l-4 border-l-[#34D399] border-white/[0.08] bg-[#171719]'
     : value === 'pending'
       ? 'border-l-4 border-l-amber-300 border-white/[0.08] bg-[#171719]'
       : value === 'cancelled'
@@ -174,12 +174,12 @@ function CustomerBookingTabButton({
   const labelRef = useAnimePulse<HTMLSpanElement>(interaction);
   const activeClasses =
     tone === 'emerald'
-      ? 'bg-emerald-200 text-zinc-950 shadow'
-      : 'bg-[#36E6A0] text-[#101010] shadow-none';
+      ? 'bg-[#10B981] text-zinc-950 shadow'
+      : 'bg-[#10B981] text-[#09090B] shadow-none';
   const focusClasses =
     tone === 'emerald'
       ? 'focus-visible:ring-[#34D399]/40'
-      : 'focus-visible:ring-emerald-400/40';
+      : 'focus-visible:ring-[#34D399]/40';
 
   return (
     <button
@@ -189,14 +189,14 @@ function CustomerBookingTabButton({
         setInteraction((current) => current + 1);
         onSelect();
       }}
-      className={'inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 text-base font-bold transition focus-visible:outline-none focus-visible:ring-4 ' + focusClasses + ' ' + (active ? activeClasses : 'text-zinc-200 hover:bg-[#292929]')}
+      className={'inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 text-base font-bold transition focus-visible:outline-none focus-visible:ring-4 ' + focusClasses + ' ' + (active ? activeClasses : 'text-zinc-200 hover:bg-[#202023]')}
     >
       <Icon className="size-5" aria-hidden="true" />
       <span ref={labelRef} className="inline-block">
         {label}
       </span>
       <span
-        className={'rounded-full px-2 py-0.5 text-sm ' + (active ? 'bg-[#171719]/10' : 'bg-[#292929]')}
+        className={'rounded-full px-2 py-0.5 text-sm ' + (active ? 'bg-[#171719]/10' : 'bg-[#202023]')}
       >
         {count}
       </span>
@@ -781,7 +781,7 @@ export function MyBookingsPage({
               type="button"
               onClick={() => void load({ showLoading: false })}
               disabled={refreshing}
-              className="mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#36E6A0] px-4 text-base font-semibold text-[#101010] disabled:opacity-50"
+              className="mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#10B981] px-4 text-base font-semibold text-[#09090B] disabled:opacity-50"
             >
               <RefreshCw
                 className={refreshing ? 'size-4 animate-spin' : 'size-4'}
@@ -819,7 +819,7 @@ export function MyBookingsPage({
                       value={email}
                       onChange={(event) => setEmail(event.target.value)}
                       placeholder="nome@email.com"
-                      className="h-12 w-full rounded-xl border border-white/[0.08] bg-[#202023] px-4 text-base text-white placeholder:text-zinc-400 outline-none transition focus:border-emerald-300/40 focus:ring-2 focus:ring-emerald-300/15"
+                      className="h-12 w-full rounded-xl border border-white/[0.08] bg-[#202023] px-4 text-base text-white placeholder:text-zinc-400 outline-none transition focus:border-[#34D399]/40 focus:ring-2 focus:ring-[#34D399]/15"
                     />
                   </label>
                   <button
@@ -832,7 +832,7 @@ export function MyBookingsPage({
                 </form>
               ) : (
                 <form onSubmit={verifyCode} className="space-y-5">
-                  <div className="flex size-12 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10">
+                  <div className="flex size-12 items-center justify-center rounded-2xl border border-[#34D399]/20 bg-[#10B981]/10">
                     <ShieldCheck className="size-5 text-zinc-400" />
                   </div>
                   <div>
@@ -896,7 +896,7 @@ export function MyBookingsPage({
                   'instructionBookings',
                 ].map((text, index) => (
                   <div key={text} className="flex gap-3">
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#292929] text-base font-semibold">
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#202023] text-base font-semibold">
                       {index + 1}
                     </span>
                     <p className="text-base leading-6 text-zinc-300">
@@ -905,7 +905,7 @@ export function MyBookingsPage({
                   </div>
                 ))}
               </div>
-              <div className="mt-7 rounded-2xl border border-emerald-200/[0.08] bg-emerald-200/[0.035] p-4 text-sm leading-6 text-zinc-300">
+              <div className="mt-7 rounded-2xl border border-[#34D399]/[0.08] bg-[#10B981]/[0.035] p-4 text-sm leading-6 text-zinc-300">
                 {copy('noAccountRequired')}
               </div>
             </aside>
@@ -1182,7 +1182,7 @@ export function MyBookingsPage({
                               className="group rounded-2xl border border-white/[0.065] bg-[#171719] p-4 transition-colors duration-200 hover:border-[#34D399]/15 hover:bg-[#202023] sm:p-5"
                             >
                               <div className="grid gap-4 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] sm:items-center">
-                                <div className="flex size-14 shrink-0 flex-col items-center justify-center rounded-2xl border border-emerald-300/15 bg-[#10B981]/[0.045]">
+                                <div className="flex size-14 shrink-0 flex-col items-center justify-center rounded-2xl border border-[#34D399]/15 bg-[#10B981]/[0.045]">
                                   <span className="text-[9px] font-semibold uppercase tracking-wider text-zinc-400">
                                     {new Intl.DateTimeFormat(dateLocale, {
                                       month: 'short',
@@ -1299,7 +1299,7 @@ export function MyBookingsPage({
                                     type="button"
                                     disabled={actionId === item.id}
                                     onClick={() => setDetails(item)}
-                                    className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-white/[0.07] bg-[#202023] px-3 text-xs font-semibold text-zinc-200 transition-colors hover:bg-[#202023] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200/30 sm:flex-none"
+                                    className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-white/[0.07] bg-[#202023] px-3 text-xs font-semibold text-zinc-200 transition-colors hover:bg-[#202023] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/30 sm:flex-none"
                                   >
                                     <Eye
                                       className="size-3.5"
@@ -1868,7 +1868,7 @@ export function MyBookingsPage({
                   type="button"
                   onClick={() => setReschedule(null)}
                   aria-label={copy('closeReschedule')}
-                  className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#202023] hover:bg-[#202023] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                  className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#202023] hover:bg-[#202023] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]"
                 >
                   <X className="size-5" aria-hidden="true" />
                 </button>
@@ -1880,7 +1880,7 @@ export function MyBookingsPage({
                 {[1, 2].map((item) => (
                   <span
                     key={item}
-                    className={'h-1 rounded-full ' + (rescheduleStep >= item ? 'bg-[#10B981]' : 'bg-[#292929]')}
+                    className={'h-1 rounded-full ' + (rescheduleStep >= item ? 'bg-[#10B981]' : 'bg-[#202023]')}
                   />
                 ))}
               </div>
@@ -1965,7 +1965,7 @@ export function MyBookingsPage({
                             '',
                           );
                         }}
-                        className={'flex min-h-14 items-center justify-between rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ' + (!editProfessionalId ? 'border-emerald-400/40 bg-emerald-400/[0.08]' : 'border-white/10 bg-[#202023] hover:border-white/20')}
+                        className={'flex min-h-14 items-center justify-between rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399] ' + (!editProfessionalId ? 'border-[#34D399]/40 bg-[#10B981]/[0.08]' : 'border-white/10 bg-[#202023] hover:border-white/20')}
                       >
                         <span className="text-sm font-semibold">
                           {copy('anyBarber')}
@@ -1996,7 +1996,7 @@ export function MyBookingsPage({
                               professional.id,
                             );
                           }}
-                          className={'flex min-h-14 items-center justify-between rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:cursor-not-allowed disabled:opacity-40 ' + (editProfessionalId === professional.id ? 'border-emerald-400/40 bg-emerald-400/[0.08]' : 'border-white/10 bg-[#202023] hover:border-white/20')}
+                          className={'flex min-h-14 items-center justify-between rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399] disabled:cursor-not-allowed disabled:opacity-40 ' + (editProfessionalId === professional.id ? 'border-[#34D399]/40 bg-[#10B981]/[0.08]' : 'border-white/10 bg-[#202023] hover:border-white/20')}
                         >
                           <span className="text-sm font-semibold">
                             {professional.name}
@@ -2043,7 +2043,7 @@ export function MyBookingsPage({
                         }}
                         aria-label={copy('serviceSelectionLabel')}
                         disabled={(reschedule.serviceIds?.length ?? 0) > 1}
-                        className="min-h-12 w-full rounded-xl border border-white/10 bg-[#171719] px-3 text-base text-zinc-100 outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                        className="min-h-12 w-full rounded-xl border border-white/10 bg-[#171719] px-3 text-base text-zinc-100 outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]"
                       >
                         <option value="">{copy('selectService')}</option>
                         {serviceOptions.map((service) => (
@@ -2104,7 +2104,7 @@ export function MyBookingsPage({
                         type="button"
                         onClick={() => setCalendarExpanded((value) => !value)}
                         aria-expanded={calendarExpanded}
-                        className="min-h-11 rounded-lg border border-white/10 bg-[#202023] px-3 text-xs font-semibold text-[#34D399] hover:bg-[#292929]"
+                        className="min-h-11 rounded-lg border border-white/10 bg-[#202023] px-3 text-xs font-semibold text-[#34D399] hover:bg-[#202023]"
                       >
                         {calendarExpanded ? copy('viewLess') : copy('viewMore')}
                       </button>
@@ -2134,7 +2134,7 @@ export function MyBookingsPage({
                                 setSelectedSlot(null);
                                 void getAvailability(reschedule, dayValue);
                               }}
-                              className={'min-w-0 snap-start rounded-2xl border ' + (calendarExpanded ? 'w-full px-1' : 'px-2.5') + ' py-3 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ' + (active ? 'border-emerald-400/40 bg-emerald-400/[0.08]' : 'border-white/10 bg-[#202023] hover:border-white/20')}
+                              className={'min-w-0 snap-start rounded-2xl border ' + (calendarExpanded ? 'w-full px-1' : 'px-2.5') + ' py-3 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399] ' + (active ? 'border-[#34D399]/40 bg-[#10B981]/[0.08]' : 'border-white/10 bg-[#202023] hover:border-white/20')}
                             >
                               <span className="block truncate whitespace-nowrap text-[9px] leading-3 font-semibold tracking-tight text-zinc-400">
                                 {index === 0
@@ -2219,7 +2219,7 @@ export function MyBookingsPage({
                           type="button"
                           aria-pressed={selectedSlot === slot}
                           onClick={() => setSelectedSlot(slot)}
-                          className={'min-h-12 rounded-xl border px-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ' + (selectedSlot === slot ? 'border-emerald-300 bg-[#10B981] text-zinc-950' : 'border-white/10 bg-[#202023] text-zinc-100 hover:border-white/20')}
+                          className={'min-h-12 rounded-xl border px-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399] ' + (selectedSlot === slot ? 'border-[#34D399] bg-[#10B981] text-zinc-950' : 'border-white/10 bg-[#202023] text-zinc-100 hover:border-white/20')}
                         >
                           {slot}
                         </button>
