@@ -76,10 +76,12 @@ assert.match(forgotPassword, /searchParams\.set\('token_hash'/);
 assert.match(forgotPassword, /searchParams\.set\('type', 'recovery'/);
 assert.doesNotMatch(forgotPassword, /properties\.action_link/);
 assert.match(authCallback, /searchParams\.get\('token_hash'\)/);
+assert.match(authCallback, /tokenType === 'signup'/);
+assert.match(authCallback, /tokenType === 'email'/);
 assert.match(authCallback, /tokenType === 'recovery'/);
 assert.match(
   authCallback,
-  /auth\.verifyOtp\(\{[\s\S]*token_hash: tokenHash![\s\S]*type: 'recovery'/,
+  /auth\.verifyOtp\(\{[\s\S]*token_hash: tokenHash![\s\S]*type: tokenType as 'signup' \| 'email' \| 'invite' \| 'recovery'/,
 );
 assert.match(passwordPolicy, /\?=.*\[a-z\]/);
 assert.match(passwordPolicy, /\?=.*\[A-Z\]/);
