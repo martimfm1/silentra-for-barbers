@@ -591,3 +591,10 @@ PR #799 (F-007) foi alinhado à main atual, head `cb7980beac76b7fe2685d0616c2ac2
 PR #800 (F-008), head `4ff88094be5271ecca7cac6fba27e906ca71346d`, base `1485d4a...`, open/draft/unmerged/mergeable. Essential CI/CodeQL/Dependency Review/Analyze JS-TS/Actions success. E2E autenticado local já arrancou Supabase descartável, aplicou migrations e passou pgTAP; build da app em execução. Ainda sem resultado do teste de perfil duplicado no último poll.
 
 F-005: nova leitura das 447 FKs públicas encontra 233 sem índice de prefixo esquerdo estrito e 224 sem cobertura das leading columns por qualquer ordem, em 107 tabelas. Nenhuma destas tabelas excede 1 MB ou 10.000 linhas estimadas; a maior tem 496 kB. Sem criação/remoção de índices; avaliar com plans e crescimento.
+
+
+## Revalidação dos checks — 2026-12-31
+
+PR #799: Essential CI, CodeQL, Dependency Review, Analyze Actions e Analyze JS/TS passaram. Supabase Preview skipped. Continua open/draft/unmerged/mergeable na base main 1485d4a....
+
+PR #800: Essential CI, CodeQL, Dependency Review, Analyze Actions e Analyze JS/TS passaram. Workflow Isolated authenticated E2E continua em build contra a Supabase descartável após migrations e pgTAP concluídos com sucesso. Ainda não foi executado o cenário de perfis duplicados. Mantém-se open/draft/unmerged/mergeable.
