@@ -603,3 +603,8 @@ PR #800: Essential CI, CodeQL, Dependency Review, Analyze Actions e Analyze JS/T
 ## F-005 — relatório de administração e planos — 2026-12-31
 
 A média observada de `get_platform_admin_reports(30)` é 462,59 ms em 59 chamadas desde o reset de pg_stat_statements em 15-12. A função faz várias contagens, incluindo a tabela `platform_api_logs` (28 MB, ~75.565 linhas estimadas). O plano read-only da contagem por data usa `platform_api_logs_created_at_idx`; a contagem filtrada para 5xx usa Index Only Scan em `platform_api_logs_status_created_at_idx`. O índice `platform_api_logs_route_created_at_idx` tem 7.776 kB e contador idx_scan=0 na leitura atual, sem base suficiente para remover. F-005 permanece aberto para monitorização e avaliação por workload; nenhuma alteração de índices.
+
+
+## F-013 — confirmação da cadeia de execução — 2026-12-31
+
+Catálogo live confirmou FK `barbershops.created_by -> auth.users(id) ON DELETE SET NULL`; o efeito referencial atualiza barbershops.created_by. O trigger `trigger_sync_barbershop_details` é AFTER INSERT OR UPDATE em `public.barbershops` e chama `public.sync_barbershop_details_to_shops()`. A função executa UPDATE em `public.shops`, é SECURITY INVOKER (prosecdef=false), search_path public. `shops` tem RLS ativo e `supabase_auth_admin` não tem UPDATE em `shops` nem `barbershops`. Esta cadeia é coerente com os dois HTTP 500 Auth documentados por permission denied on table shops (42501). Não houve DELETE experimental nem DDL; a correção permanece bloqueada.
