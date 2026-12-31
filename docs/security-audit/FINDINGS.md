@@ -764,3 +764,12 @@ Consulta read-only às 447 FKs públicas:
 - maior tabela 496 kB; nenhuma acima de 1 MB nem de 10.000 linhas estimadas.
 
 A diferença face ao valor histórico 228 resulta da metodologia/estado de inventário. As contagens são sinais para triagem, não ordens de criação de índices. Não há justificação atual para indexação em massa; obter EXPLAIN/workload e acompanhar crescimento. Nenhum DDL foi executado.
+
+
+## Estado de CI consolidado — PR #799 / PR #800 — 2026-12-31
+
+### F-007 / PR #799
+Todos os checks observados concluíram SUCCESS: Essential CI, CodeQL, Dependency Review, Analyze Actions e Analyze JS/TS; Supabase Preview SKIPPED. O PR está aberto, draft e mergeable na main atual. A correção de código e os contratos estão validados por CI; a produção normal responde 200, mas o smoke não provoca uma exceção do control plane. F-007 continua em validação até revisão/integração autorizada e teste controlado específico.
+
+### F-008 / PR #800
+Essential CI, CodeQL, Dependency Review, Analyze Actions e Analyze JS/TS SUCCESS; Supabase Preview SKIPPED. Isolated authenticated E2E permanece IN_PROGRESS, depois de aplicar todas as migrations e passar pgTAP na DB local descartável. O build da aplicação contra a DB local está IN_PROGRESS. Não há ainda evidência do cenário de duplicate profiles; não fechar F-008 até log PASS e cleanup completo.
