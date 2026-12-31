@@ -1301,7 +1301,7 @@ export const ptCopy = {
     prepaymentOption: 'Pré-pagar por MB WAY',
     requestPrepayment: 'Pedir pré-pagamento',
     prepaymentOptionDescription:
-      'Dá prioridade ao teu horário. O pedido só fica confirmado depois de a barbearia validar o pagamento.',
+      'Depois de criares o pedido, tens 15 minutos para pagar e comunicar o pagamento na tua área de cliente. A marcação só fica confirmada após validação da barbearia.',
     prepaymentAmount: 'Valor a pagar',
     prepaymentNumber: 'Número MB WAY',
     prepaymentPendingTitle: 'Pedido MB WAY recebido',
