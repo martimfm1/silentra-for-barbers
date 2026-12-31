@@ -762,3 +762,39 @@ A FK em si não invoca diretamente o trigger; a atualização referencial dispar
 - PR #800 commit `b8548fd79f383f16e536401e788e1175fb111f51`, blob `eceaba9cf6978287c0273f0e5b4cce0d79a2bb9f`, script `scripts/e2e/booking-tenant-isolation.mjs`.
 - Adiciona Map dos IDs sintéticos para labels e loga label + code/status/name + error.message. Não escreve ID nem email.
 - Run `52867877399`: na última leitura, instalação e configuração local SUCCESS; Start disposable local Supabase IN_PROGRESS; não havia ainda logs disponíveis.
+
+
+## Evidência — 2026-12-31 10:48 UTC
+
+### GitHub / Vercel
+- `GET /repos/martimfm1/silentra-for-barbers/branches/main`: SHA `cc6d4fbc31cd7057fc10cfb107b01cc796864a1a`; branch API `protected=true`, mas protection clássica `enabled=false`, required status checks enforcement `off`.
+- Branch documental antes desta atualização: SHA `7a97a01ac157e0f87e60512612213f0cf9712875`.
+- CI main run #8640: SUCCESS.
+- Ruleset 17378179 ativo, target default branch, regras exclusivamente `deletion` e `non_fast_forward`; bypass actors vazio.
+- PR #799 head `cb7980beac76b7fe2685d0616c2ac2cda01517e1`, base `1485d4a81eb9646d74bf601390069236affa52b9`, draft/open/unmerged; CI #8635 SUCCESS e Dependency Review SUCCESS.
+- PR #800 head `b8548fd79f383f16e536401e788e1175fb111f51`, base `1485d4a81eb9646d74bf601390069236affa52b9`, draft/open/unmerged; Isolated authenticated E2E run #3441 (`52867877399`) SUCCESS. Steps confirm disposable Supabase, migrations, pgTAP, build, browser journeys, TOTP AAL1/AAL2, Silentra Admin e teardown com sucesso.
+- O log do E2E #3441 regista: `E2E cleanup failed for synthetic Auth user (customer-portal; code=500; message=Database error deleting user).` Também confirma duplicate profile emails → GET ambiguous / POST 409 sem provisionamento e 18 cenários Admin passados. O aviso não falhou o job; stack local foi destruída. Sem UUID/email registados.
+- Deployment Vercel `dpl_5S9vF8Wkf5DNrwfTqTDqJmhdGVsn`: READY, production, SHA `cc6d4fbc31cd7057fc10cfb107b01cc796864a1a`, alias `barbers.silentra.me`. Não houve smoke HTTP independente nesta execução.
+
+### Supabase / PostgreSQL
+- Projeto `silentra for barbers`: ACTIVE_HEALTHY; PostgreSQL 17.12.0.002.
+- Consulta read-only em 2026-12-31 10:48:08 UTC: 176 tabelas public com RLS ativa; zero roles cliente `anon`/`authenticated` com LOGIN; único SECURITY DEFINER público com EXECUTE authenticated = `set_special_hour_requests_enabled`.
+- Consulta adicional confirmou essa função `prosecdef=true`, `proconfig={search_path=public}`, EXECUTE authenticated=true.
+- Security Advisor: 1 warning, `authenticated_security_definer_function_executable`, sobre a função acima; 106 notices informativos RLS-sem-policy. Performance Advisor: 233 notices de FKs sem índice de cobertura e 1 notice informativo de alocação Auth DB connections. Health Advisor: zero issues.
+- `pg_net` instalado v0.20.4 no schema `extensions`. `current_setting('pgrst.db_schemas', true)` e `pgrst.db_extra_search_path` retornaram NULL. Roles LOGIN adicionais observados são roles internos Supabase/Postgres; anon/authenticated permanecem NOLOGIN.
+- Logs unificados de 2026-12-30 10:48 UTC a 2026-12-31 10:48 UTC: edge_logs 11.993 entradas, postgrest_logs 81, auth_logs 671, storage_logs 73; zero status 5xx nas quatro fontes. Isto não cobre logs Vercel individuais nem todas as métricas/erros de aplicação.
+
+### F-015 — workflow Support Email Retry Cron
+- Workflow atual `.github/workflows/support-email-cron.yml`: schedule `*/5 * * * *`; injeta `secrets.CRON_SECRET` como variável `CRON_SECRET`; aborta se vazia antes do curl.
+- Run scheduled #152 `52949566724`, 2026-12-31 10:38:46 UTC, commit `cc6d4fbc31cd7057fc10cfb107b01cc796864a1a`, conclusão FAILURE.
+- Job `163935557756`: o log mostra `SUPPORT_NOTIFICATIONS_CRON_URL` presente e `CRON_SECRET` vazio; mensagem `SUPPORT_NOTIFICATIONS_CRON_URL and CRON_SECRET are required.`; exit code 1. O curl não foi executado.
+- Rota atual `app/api/cron/support-email-notifications/route.ts`: `authorized()` devolve false se `process.env.CRON_SECRET` não existir; GET devolve 401 antes de chamar `retryDueSupportEmailNotifications`.
+- Nenhum valor de secret foi consultado, registado ou alterado. O run prova ausência de injeção no contexto Actions naquele momento, não se a origem é secret inexistente, nome incorreto ou escopo/environment.
+
+### Referências públicas atuais
+- Supabase, `pg_net: Async Networking`, atualizado em 2026-12-29: <https://supabase.com/docs/guides/database/extensions/pg_net>. A documentação afirma que os grants default de net não expõem os objetos via Data API quando `net` não está nos schemas expostos e que anon/authenticated são NOLOGIN.
+- Supabase KB, revoking access to pg_net objects has no effect: <https://supabase.com/kb/troubleshooting/revoking-access-to-pg_net-objects-has-no-effect-0bbc16>. Indica grants geridos pela plataforma e recomenda restringir roles com LOGIN / manter net fora dos schemas expostos.
+- GitHub Docs, protected branches: <https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches>.
+
+### Limitações
+Não foi possível obter configuração efetiva PostgREST via current_setting ou Management API; não foram lidos secrets GitHub/Vercel; não foram testados todos os buckets/endpoints Storage, webhooks/replay, queues/outboxes/crons, backups/PITR, OAuth/session revocation em todos os fluxos ou branches/rulesets além da leitura indicada. Nenhuma escrita em produção ou alteração de configuração.
