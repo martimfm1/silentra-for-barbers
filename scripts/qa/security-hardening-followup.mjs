@@ -28,8 +28,14 @@ assert.match(registration, /readJsonObject\(request/);
 assert.match(registration, /consumePublicRateLimit\(/);
 assert.match(registration, /'barber-register-email'/);
 assert.match(registration, /'barber-register-ip'/);
-assert.match(registration, /captchaToken:\s*typeof body\.captchaToken === 'string' \? body\.captchaToken : undefined/);
-assert.match(registration, /captchaToken:\s*typeof body\.captchaToken === 'string' \? body\.captchaToken : undefined/);
+assert.match(
+  registration,
+  /captchaToken:\s*typeof body\.captchaToken === 'string' \? body\.captchaToken : undefined/,
+);
+assert.match(
+  registration,
+  /captchaToken:\s*typeof body\.captchaToken === 'string' \? body\.captchaToken : undefined/,
+);
 assert.doesNotMatch(registration, /verifyHCaptchaToken\(body\.captchaToken\)/);
 
 const passwordRecovery = read('app/api/auth/forgot-password/route.ts');
@@ -132,7 +138,10 @@ for (const path of [
   );
 }
 // Pages that use <JsonLd> get the nonce from the component itself.
-assert.match(read('components/seo/json-ld.tsx'), /x-nonce[\s\S]*nonce=\{nonce\}/);
+assert.match(
+  read('components/seo/json-ld.tsx'),
+  /x-nonce[\s\S]*nonce=\{nonce\}/,
+);
 assert.match(
   read('app/site/[slug]/page.tsx'),
   /async function EnterpriseLandingStructuredData/,
@@ -143,10 +152,10 @@ assert.match(
 );
 
 // Public JSON-LD must escape HTML's script-closing delimiter characters.
-const publicBarbershopPage = read('app/barbershops/[slug]/page.tsx');
+assert.match(read('app/barbershops/[slug]/page.tsx'), /<JsonLd\b/);
 assert.match(
-  publicBarbershopPage,
-  /JSON\.stringify\(jsonLd\)\.replace\(\/<\/g, '\\\\u003c'\)/,
+  read('components/seo/json-ld.tsx'),
+  /JSON\.stringify\([\s\S]*?\)\.replace\(\/<\/g, '\\\\u003c'\)/,
 );
 
 // Storage writes and module mutations must be tenant/permission scoped in RLS.
