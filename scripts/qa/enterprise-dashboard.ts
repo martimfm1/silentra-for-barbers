@@ -47,7 +47,7 @@ const occupancyTrendMigration = readFileSync(
 const api = readFileSync('app/api/enterprise/dashboard/route.ts', 'utf8');
 const page = readFileSync('app/dashboard/enterprise/page.tsx', 'utf8');
 const sidebar = readFileSync(
-  'app/dashboard/_components/DashboardSidebar.tsx',
+  'app/dashboard/_components/dashboard-plan-navigation.ts',
   'utf8',
 );
 const locationSettings = readFileSync(

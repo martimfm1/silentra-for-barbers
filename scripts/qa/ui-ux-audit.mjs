@@ -77,7 +77,11 @@ const [
 const settingsPushNotifications = await read(
   'components/dashboard/settings-push-notifications-panel.tsx',
 );
-const [bookingDrawerAccessibility, agendaCalendarAccessibility, dashboardAppointmentsTable] = await Promise.all([
+const [
+  bookingDrawerAccessibility,
+  agendaCalendarAccessibility,
+  dashboardAppointmentsTable,
+] = await Promise.all([
   read('app/barbershops/components/booking-drawer-canonical.tsx'),
   read('app/dashboard/agenda/agenda-calendar-view.tsx'),
   read('app/dashboard/_components/AppointmentsTable.tsx'),
@@ -133,7 +137,10 @@ const [
 ] = await Promise.all([
   read('components/site-navbar.tsx'),
   read('components/public-site-navbar.tsx'),
-  read('app/dashboard/_components/DashboardSidebar.tsx'),
+  Promise.all([
+    read('app/dashboard/_components/DashboardSidebar.tsx'),
+    read('app/dashboard/_components/dashboard-plan-navigation.ts'),
+  ]).then((files) => files.join('\n')),
   read('app/globals.css'),
   read('app/silentra-responsive.css'),
   read('app/dashboard/dashboard-content.tsx'),
@@ -166,11 +173,13 @@ for (const route of [
 }
 
 // Navigation density, fixed bottom placement and the More sheet must stay consistent.
-assert.match(
-  sidebar,
-  /const primaryItems:[\s\S]*?href: '\/dashboard'[\s\S]*?href: '\/dashboard\/agenda'[\s\S]*?href: '\/dashboard\/analytics'/,
-  'Dock order must be Home, Agenda and Reports around the central create action.',
-);
+// Each plan has its own navigation, and nothing outside the plan is drawn.
+assert.match(sidebar, /const FREE_NAVIGATION: GroupLayout\[\]/);
+assert.match(sidebar, /const PRO_NAVIGATION: GroupLayout\[\]/);
+assert.match(sidebar, /const ENTERPRISE_NAVIGATION: GroupLayout\[\]/);
+assert.match(sidebar, /!item\.feature \|\| hasFeature\(item\.feature\)/);
+assert.doesNotMatch(sidebar, /handleLocked|disponível num plano superior/);
+assert.match(sidebar, /<DashboardLocationSwitcher/);
 assert.match(sidebar, /mobileNavigationSlots\.map\(/);
 assert.doesNotMatch(sidebar, /href="\/dashboard\/agenda\?create=1"/);
 assert.match(
@@ -197,16 +206,11 @@ assert.doesNotMatch(
 assert.match(globalBookingDialog, /silentra:appointments-updated/);
 assert.match(sidebar, /mobileNavigationRightItem \?\s*\(/);
 assert.match(sidebar, /silentra:open-create-booking/);
-assert.match(sidebar, /const navigationGroups = \[/);
-assert.match(sidebar, /titlePt: 'Gestão',\s*titleEn: 'Management'/);
-assert.match(
-  sidebar,
-  /titlePt: 'Relacionamento',\s*titleEn: 'Customer relationships'/,
-);
+assert.match(sidebar, /titlePt: 'Dia a dia',\s*titleEn: 'Day to day'/);
+assert.match(sidebar, /titlePt: 'Operação',\s*titleEn: 'Operations'/);
 assert.match(sidebar, /titlePt: 'Crescimento',\s*titleEn: 'Business growth'/);
 assert.match(sidebar, /navigationGroups\.flatMap\(\(group\) => group\.items\)/);
-assert.match(sidebar, /navigationGroups\.map\(\(group\) =>/);
-assert.match(sidebar, /group\.items\.map\(renderItem\)/);
+assert.match(sidebar, /navigationGroups\.map\(renderGroup\)/);
 assert.match(agendaPage, /silentra:appointments-updated/);
 assert.match(
   agendaPage,
@@ -221,19 +225,14 @@ assert.doesNotMatch(
   agendaPage,
   /<AgendaViewSettings|<AgendaCancellationPolicyPanel/,
 );
-assert.match(sidebar, /const teamItems: SidebarItem\[\]/);
-assert.match(sidebar, /const automationItems: SidebarItem\[\]/);
 assert.doesNotMatch(
   sidebar,
   /communicationItems|dashboard\/mensagens|dashboard\/marketing/,
 );
-assert.match(sidebar, /const customerExperienceItems: SidebarItem\[\]/);
-assert.match(sidebar, /const businessGrowthItems: SidebarItem\[\]/);
 assert.doesNotMatch(
   sidebar,
   /const toolsItems: SidebarItem\[\]|Ferramentas e crescimento|Tools & growth/,
 );
-assert.match(sidebar, /const secondaryItems: SidebarItem\[\]/);
 assert.match(
   sidebar,
   /className="fixed[^\"]*bottom-\[calc\(0\.75rem\+env\(safe-area-inset-bottom\)\)\][^\"]*"/,
@@ -254,7 +253,7 @@ assert.match(sidebar, /motion\.div/);
 assert.match(sidebar, /TooltipProvider/);
 assert.match(sidebar, /TooltipTrigger asChild/);
 assert.match(sidebar, /TooltipContent/);
-assert.match(sidebar, /side="top"/);
+assert.match(sidebar, /side="right"/);
 assert.doesNotMatch(
   sidebar,
   /lg:absolute lg:bottom-\[calc\(100%\+0\.85rem\)\]/,
@@ -284,7 +283,7 @@ assert.match(
 assert.match(sidebar, /setIsCompact\(false\)/);
 assert.match(sidebar, /moreTriggerRef\.current\?\.focus\(\)/);
 assert.match(sidebar, /moreItems\.some\(isActive\)/);
-assert.match(sidebar, /localizeNavLabel\(item\.label, locale\)/);
+assert.match(sidebar, /getNavigationLabel\(item, locale\)/);
 // Desktop navigation uses a dedicated fixed sidebar; mobile retains the bottom dock.
 assert.match(sidebar, /hidden flex-col[\s\S]*?lg:flex/);
 assert.match(sidebar, /isSidebarCollapsed \? 'w-20' : 'w-64'/);
@@ -294,20 +293,17 @@ assert.match(sidebar, /PanelLeftClose/);
 assert.match(sidebar, /PanelLeftOpen/);
 assert.match(sidebar, /aria-expanded=\{!isSidebarCollapsed\}/);
 assert.match(sidebar, /aria-controls="dashboard-sidebar-sections"/);
-assert.match(sidebar, /aria-label=\{label\}/);
+assert.match(sidebar, /aria-label=\{iconOnly \? label : undefined\}/);
 assert.match(sidebar, /Navegação principal da dashboard/);
 assert.match(sidebar, /Criar marcação/);
-assert.match(sidebar, /primaryItems\.slice\(0, 2\)\.map\(renderItem\)/);
-assert.match(sidebar, /navigationGroups\.map\(\(group\) =>/);
-assert.match(sidebar, /moreNavigationGroups\.map\(\(group\) =>/);
-assert.equal(
-  (sidebar.match(/navigationGroups\.map\(\(group\) =>/g) ?? []).length,
-  1,
-);
-assert.match(sidebar, /'Visão geral': 'Overview'/);
-assert.match(sidebar, /secondaryItems\.map\(renderItem\)/);
+assert.match(sidebar, /aria-expanded=\{open\}/);
+assert.match(sidebar, /label: 'Visão geral',\s*labelEn: 'Overview'/);
+assert.match(sidebar, /accountItems\.map\(\(item\) =>/);
 assert.match(sidebar, /lg:hidden/);
-assert.match(dashboardShell, /lg:pl-\[var\(--dashboard-sidebar-width,16rem\)\]/);
+assert.match(
+  dashboardShell,
+  /lg:pl-\[var\(--dashboard-sidebar-width,16rem\)\]/,
+);
 assert.match(
   dashboardShell,
   /const isAgendaPage = pathname === '\/dashboard\/agenda'/,
@@ -416,8 +412,14 @@ assert.doesNotMatch(
 );
 // Current Settings workspace intentionally uses a compact accessible side index.
 assert.match(settingsPage, /<aside\s+className="[^"]*settings-form-sidebar/);
-assert.match(settingsPage, /aria-label=\{\s*locale === 'en'\s*\? 'Settings navigation'\s*: 'Navegação das definições'\s*\}/);
-assert.match(settingsPage, /setActiveSettingsTab\(\s*item\.id as typeof activeSettingsTab,?\s*\)/);
+assert.match(
+  settingsPage,
+  /aria-label=\{\s*locale === 'en'\s*\? 'Settings navigation'\s*: 'Navegação das definições'\s*\}/,
+);
+assert.match(
+  settingsPage,
+  /setActiveSettingsTab\(\s*item\.id as typeof activeSettingsTab,?\s*\)/,
+);
 assert.doesNotMatch(
   settingsPage,
   /settingsPage\.navigation|settingsPage\.section/,
@@ -488,10 +490,7 @@ assert.match(settingsPage, /activeSettingsTab === 'billing'/);
 assert.match(billingPage, /ManagementPageHeader/);
 assert.match(billingPage, /BillingHub/);
 assert.match(billingPage, /billingPage\.billingLabel/);
-for (const sectionId of [
-  'settings-account',
-  'settings-danger',
-]) {
+for (const sectionId of ['settings-account', 'settings-danger']) {
   const sectionIndex = settingsPage.indexOf(`id="${sectionId}"`);
   const nestedDetailsStart = settingsPage.lastIndexOf('<details', sectionIndex);
   assert.ok(
@@ -530,7 +529,9 @@ assert.ok(
 );
 assert.ok(
   settingsPage.includes('const target = document.getElementById(targetId);') &&
-    settingsPage.includes('if (ancestor instanceof HTMLDetailsElement) ancestor.open = true;') &&
+    settingsPage.includes(
+      'if (ancestor instanceof HTMLDetailsElement) ancestor.open = true;',
+    ) &&
     settingsPage.includes('target.scrollIntoView('),
   'Settings deep links must open nested details and scroll to the requested control.',
 );
@@ -614,9 +615,7 @@ assert.ok(
     appearanceAccordion.includes('Layout da agenda'),
 );
 assert.ok(
-  appearanceAccordion.includes(
-    'className="silentra-panel"',
-  ),
+  appearanceAccordion.includes('className="silentra-panel"'),
   'Appearance sections must share the refreshed surface treatment.',
 );
 assert.ok(
@@ -707,13 +706,9 @@ assert.ok(settingsPage.includes('customization.save('));
 assert.ok(settingsPage.includes('saveAgendaViewPreference(agendaView)'));
 assert.ok(barbershopConfigService.includes("field: 'is_public_in_directory'"));
 assert.ok(
-  publicProfileSettingsCard.includes(
-    'Esta opção é guardada automaticamente.',
-  ),
+  publicProfileSettingsCard.includes('Esta opção é guardada automaticamente.'),
 );
-assert.ok(
-  dashboardCustomization.includes('Changes are saved automatically.'),
-);
+assert.ok(dashboardCustomization.includes('Changes are saved automatically.'));
 assert.match(shopCard, /publicPageEnabled && \(/);
 assert.match(shopCard, /disabled=\{!publicPageEnabled\}/);
 assert.match(shopMapper, /public_profile_enabled: shop\.publicProfileEnabled/);
@@ -762,9 +757,7 @@ assert.match(
   /updates\.public_profile_enabled = body\.publicProfileEnabled/,
 );
 assert.ok(
-  publicProfileSettingsCard.includes(
-    'Esta opção é guardada automaticamente.',
-  ),
+  publicProfileSettingsCard.includes('Esta opção é guardada automaticamente.'),
 );
 assert.ok(
   publicProfileRoute.includes("redirect('/dashboard/settings#public-profile')"),
@@ -787,7 +780,10 @@ assert.ok(
 assert.match(settingsPage, /async function saveAll\(\)/);
 assert.match(settingsPage, /autosaveAttemptRef/);
 assert.match(settingsPage, /saveAllRef\.current\(\)/);
-assert.doesNotMatch(settingsPage, /Save changes|Guardar alterações|fixed inset-x-0 bottom-0 z-40/);
+assert.doesNotMatch(
+  settingsPage,
+  /Save changes|Guardar alterações|fixed inset-x-0 bottom-0 z-40/,
+);
 assert.match(settingsPage, /setLocale\(savedConfig\.default_language\)/);
 assert.match(settingsPage, /canManualMbway/);
 assert.match(settingsPage, /automationAllowed/);
@@ -799,7 +795,10 @@ assert.match(settingsPage, /<SelectContent/);
 assert.match(navbar, /<PublicSiteNavbar/);
 assert.match(navbar, /const guestLinks = useMemo<NavLink\[\]>/);
 assert.match(navbar, /href: '\/software-gestao-barbearia'/);
-assert.match(publicNavbar, /className="hidden min-w-0 items-center gap-1 lg:flex"/);
+assert.match(
+  publicNavbar,
+  /className="hidden min-w-0 items-center gap-1 lg:flex"/,
+);
 assert.match(publicNavbar, /lg:hidden/);
 assert.match(publicNavbar, /\(min-width: 1024px\)/);
 assert.match(publicNavbar, /account\.roleLabel/);
@@ -905,10 +904,21 @@ assert.match(
 assert.match(appointmentsTable, /min-w-\[900px\]/);
 assert.match(appointmentsTable, /locale=\{locale\}/);
 assert.match(appointmentsTable, /export function ManagementAppointmentsTable/);
-assert.match(dashboardAppointmentsTable, /export function DashboardAppointmentsTable/);
+assert.match(
+  dashboardAppointmentsTable,
+  /export function DashboardAppointmentsTable/,
+);
 assert.match(agendaPage, /ManagementAppointmentsTable/);
-assert.doesNotMatch(bookingDrawerAccessibility, /text-\[(?:7|8|9)px\]/, 'Booking availability details must remain at least 10px.');
-assert.doesNotMatch(agendaCalendarAccessibility, /text-\[(?:7|8|9)px\]/, 'Agenda calendar details must remain at least 10px.');
+assert.doesNotMatch(
+  bookingDrawerAccessibility,
+  /text-\[(?:7|8|9)px\]/,
+  'Booking availability details must remain at least 10px.',
+);
+assert.doesNotMatch(
+  agendaCalendarAccessibility,
+  /text-\[(?:7|8|9)px\]/,
+  'Agenda calendar details must remain at least 10px.',
+);
 assert.match(appointmentActions, /locale = 'pt'/);
 assert.match(appointmentActions, /View details/);
 assert.match(dashboardShell, /href="#dashboard-main-content"/);

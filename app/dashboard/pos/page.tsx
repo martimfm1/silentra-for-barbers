@@ -25,6 +25,7 @@ import { createClient } from '@/lib/supabase/client';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { useAnimeEnter } from '@/hooks/use-anime-enter';
 import { useLanguage } from '@/context/LanguageContext';
+import { useDashboardLocation } from '@/context/DashboardLocationContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -237,6 +238,8 @@ export default function POSPage() {
   const [professionals, setProfessionals] = useState<Professional[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
   const [locations, setLocations] = useState<Location[]>([]);
+  const { activeLocationId, canSwitch, setActiveLocation } =
+    useDashboardLocation();
   const [locationId, setLocationId] = useState('');
   const [activeView, setActiveView] = useState<'sale' | 'cash' | 'history'>(
     'sale',
@@ -318,10 +321,11 @@ export default function POSPage() {
   const [submitting, setSubmitting] = useState(false);
   const [reversing, setReversing] = useState<string | null>(null);
 
+  /** Resolves to false when the person keeps the sale in progress. */
   async function changeLocation(nextLocationId: string) {
-    if (nextLocationId === locationId) return;
+    if (nextLocationId === locationId) return true;
     if (loading || cashActionLoading || cashHistoryLoadingMore || submitting)
-      return;
+      return false;
 
     if (cart.length > 0) {
       const confirmed = await confirm({
@@ -333,7 +337,7 @@ export default function POSPage() {
         confirmLabel: locale === 'pt' ? 'Mudar localização' : 'Switch location',
         destructive: true,
       });
-      if (!confirmed) return;
+      if (!confirmed) return false;
     }
 
     checkoutIdempotencyRef.current = null;
@@ -356,6 +360,7 @@ export default function POSPage() {
     setCashSessionHistory([]);
     setCashHistoryHasMore(false);
     setLocationId(nextLocationId);
+    return true;
   }
 
   async function loadData() {
@@ -778,6 +783,20 @@ export default function POSPage() {
   useEffect(() => {
     locationIdRef.current = locationId;
   }, [locationId]);
+
+  // The register always works in one barbershop: follow the sidebar, and put
+  // the sidebar back when the person decides to finish the current sale.
+  const locationSwitchBusy =
+    loading || cashActionLoading || cashHistoryLoadingMore || submitting;
+  useEffect(() => {
+    if (!catalogReady || locationSwitchBusy || !activeLocationId) return;
+    if (activeLocationId === locationId) return;
+    if (!locations.some((location) => location.id === activeLocationId)) return;
+    const previousLocationId = locationId;
+    void changeLocation(activeLocationId).then((changed) => {
+      if (!changed) setActiveLocation(previousLocationId);
+    });
+  }, [activeLocationId, catalogReady, locationSwitchBusy]);
 
   useEffect(() => {
     if (!billingLoading && allowed && catalogReady) {
@@ -2370,7 +2389,13 @@ export default function POSPage() {
                   id="pos-active-location"
                   className="h-11 w-full rounded-md border border-white/10 bg-background px-3 text-sm"
                   value={locationId}
-                  onChange={(event) => void changeLocation(event.target.value)}
+                  onChange={(event) => {
+                    const nextLocationId = event.target.value;
+                    void changeLocation(nextLocationId).then((changed) => {
+                      if (changed && canSwitch)
+                        setActiveLocation(nextLocationId);
+                    });
+                  }}
                   disabled={
                     loading ||
                     cashActionLoading ||

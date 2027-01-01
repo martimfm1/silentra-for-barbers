@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { SilentraLoading } from '@/components/ui/silentra-loading';
 import { useLanguage } from '@/context/LanguageContext';
+import { useLocationFilter } from '@/context/DashboardLocationContext';
 
 type TransactionItem = {
   id: string;
@@ -273,7 +274,7 @@ export default function SalesOverviewPage() {
   const allowed = hasFeature('pos');
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [locations, setLocations] = useState<Location[]>([]);
-  const [locationId, setLocationId] = useState('');
+  const [locationId, setLocationId, locationReady] = useLocationFilter();
   const loadRequestRef = useRef(0);
   const [loading, setLoading] = useState(true);
   const [hasLoadedTransactions, setHasLoadedTransactions] = useState(false);
@@ -329,8 +330,8 @@ export default function SalesOverviewPage() {
   }
 
   useEffect(() => {
-    if (!accessLoading && allowed) void load();
-  }, [accessLoading, allowed, locationId]);
+    if (!accessLoading && allowed && locationReady) void load();
+  }, [accessLoading, allowed, locationId, locationReady]);
 
   const filtered = useMemo(() => {
     const today = new Date();

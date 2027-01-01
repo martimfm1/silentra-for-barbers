@@ -5,7 +5,7 @@ import { FeaturePlanBadge } from '@/components/billing/FeaturePlanBadge';
 import { useDashboardConfirm } from '@/components/dashboard/dashboard-confirm-provider';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Image as ImageIcon,
   Package,
@@ -25,6 +25,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { useLanguage } from '@/context/LanguageContext';
+import { useLocationFilter } from '@/context/DashboardLocationContext';
 import {
   Dialog,
   DialogContent,
@@ -114,7 +115,9 @@ export default function MarketplaceProductsPage() {
   const allowed = hasFeature('pos');
   const [products, setProducts] = useState<Product[]>([]);
   const [locations, setLocations] = useState<Location[]>([]);
-  const [selectedLocationId, setSelectedLocationId] = useState('');
+  const [selectedLocationId, setSelectedLocationId, locationReady] =
+    useLocationFilter();
+  const productsRequestRef = useRef(0);
   const [plan, setPlan] = useState('free');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -137,6 +140,7 @@ export default function MarketplaceProductsPage() {
   async function load() {
     setLoading(true);
     try {
+      const requestId = ++productsRequestRef.current;
       const query = selectedLocationId
         ? `?locationId=${encodeURIComponent(selectedLocationId)}`
         : '';
@@ -152,6 +156,7 @@ export default function MarketplaceProductsPage() {
             'Could not load products.',
           ),
         );
+      if (productsRequestRef.current !== requestId) return;
       setProducts(json.products ?? []);
       setLocations(Array.isArray(json.locations) ? json.locations : []);
       setPlan(typeof json.plan === 'string' ? json.plan : 'free');
@@ -199,8 +204,8 @@ export default function MarketplaceProductsPage() {
   }
 
   useEffect(() => {
-    if (!accessLoading && allowed) void load();
-  }, [accessLoading, allowed, locale, selectedLocationId]);
+    if (!accessLoading && allowed && locationReady) void load();
+  }, [accessLoading, allowed, locale, locationReady, selectedLocationId]);
 
   useEffect(() => {
     if (!accessLoading && allowed) void loadSettings();

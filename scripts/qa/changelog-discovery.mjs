@@ -20,7 +20,10 @@ const [
   read(
     'supabase/migrations/20261213041903_dedupe_product_update_notifications.sql',
   ),
-  read('app/dashboard/_components/DashboardSidebar.tsx'),
+  Promise.all([
+    read('app/dashboard/_components/DashboardSidebar.tsx'),
+    read('app/dashboard/_components/dashboard-plan-navigation.ts'),
+  ]).then((files) => files.join('\n')),
   read('app/dashboard/page.tsx'),
   read('app/dashboard/_components/DashboardNotificationsProvider.tsx'),
   read('services/changelog/publish-notifications.ts'),
@@ -59,7 +62,7 @@ assert.match(
 assert.match(migration, /enable row level security/);
 assert.match(migration, /user_id = \(select auth\.uid\(\)\)/);
 assert.match(migration, /with check \(user_id = \(select auth\.uid\(\)\)\)/);
-assert.match(sidebar, /href: '\/changelog', label: 'Novidades'/);
+assert.match(sidebar, /href: '\/changelog',\s*label: 'Novidades'/);
 assert.match(sidebar, /hasUnreadChangelog/);
 assert.match(dashboard, /<ChangelogDiscovery \/>/);
 assert.match(notifications, /announcementKind === 'product_update'/);

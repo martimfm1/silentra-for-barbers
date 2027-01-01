@@ -7,7 +7,9 @@ const publicReviewApi = read('app/api/public/reviews/route.ts');
 const dashboard = read('app/dashboard/reviews/page.tsx');
 const analyticsApi = read('app/api/analytics/route.ts');
 const analyticsPage = read('app/dashboard/analytics/page.tsx');
-const sidebar = read('app/dashboard/_components/DashboardSidebar.tsx');
+const sidebar =
+  read('app/dashboard/_components/DashboardSidebar.tsx') +
+  read('app/dashboard/_components/dashboard-plan-navigation.ts');
 const notificationProvider = read(
   'app/dashboard/_components/DashboardNotificationsProvider.tsx',
 );

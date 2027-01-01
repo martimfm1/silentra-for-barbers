@@ -83,7 +83,7 @@ export function servesDefaultPublicPage(request: NextRequest): boolean {
   });
 }
 
-const SCRIPT_ELEMENT = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+const SCRIPT_ELEMENT = /<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi;
 
 async function sha256Base64(value: string): Promise<string> {
   const digest = await crypto.subtle.digest(

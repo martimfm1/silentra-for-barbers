@@ -3,7 +3,7 @@
 import { useDashboardConfirm } from '@/components/dashboard/dashboard-confirm-provider';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Boxes,
@@ -26,6 +26,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { SilentraLoading } from '@/components/ui/silentra-loading';
 import { toast } from 'sonner';
 import { useLanguage } from '@/context/LanguageContext';
+import { useLocationFilter } from '@/context/DashboardLocationContext';
 
 type Product = {
   id: string;
@@ -168,7 +169,9 @@ export default function POSStorePage() {
   const [tab, setTab] = useState<'products' | 'orders'>('products');
   const [products, setProducts] = useState<Product[]>([]);
   const [locations, setLocations] = useState<Location[]>([]);
-  const [selectedLocationId, setSelectedLocationId] = useState('');
+  const [selectedLocationId, setSelectedLocationId, locationReady] =
+    useLocationFilter();
+  const productsRequestRef = useRef(0);
   const [plan, setPlan] = useState('free');
   const [orders, setOrders] = useState<Order[]>([]);
   const [query, setQuery] = useState('');
@@ -184,6 +187,7 @@ export default function POSStorePage() {
   const [orderBusy, setOrderBusy] = useState<string | null>(null);
 
   async function loadProducts() {
+    const requestId = ++productsRequestRef.current;
     const query = selectedLocationId
       ? `?locationId=${encodeURIComponent(selectedLocationId)}`
       : '';
@@ -199,6 +203,7 @@ export default function POSStorePage() {
           'Could not load products.',
         ),
       );
+    if (productsRequestRef.current !== requestId) return;
     setProducts(json.products ?? []);
     setLocations(Array.isArray(json.locations) ? json.locations : []);
     setPlan(typeof json.plan === 'string' ? json.plan : 'free');
@@ -238,8 +243,8 @@ export default function POSStorePage() {
   }
 
   useEffect(() => {
-    if (!accessLoading && allowed) void loadAll();
-  }, [accessLoading, allowed, locale, selectedLocationId]);
+    if (!accessLoading && allowed && locationReady) void loadAll();
+  }, [accessLoading, allowed, locale, locationReady, selectedLocationId]);
 
   const filteredProducts = useMemo(() => {
     const normalized = query.trim().toLowerCase();
