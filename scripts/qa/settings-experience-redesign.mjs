@@ -104,7 +104,7 @@ for (const tab of ['workspace', 'billing', 'notifications', 'security', 'advance
   assert.ok(settings.includes(`activeSettingsTab !== '${tab}'`) || settings.includes(`activeSettingsTab === '${tab}'`), `Missing tab content mapping: ${tab}`);
 }
 assert.ok(settings.includes('settings-form-sidebar'));
-assert.ok(settings.includes("aria-current={activeSettingsTab === item.id ? 'page' : undefined}"));
+assert.match(settings, /aria-current=\{\s*activeSettingsTab === item\.id \? 'page' : undefined\s*\}/);
 assert.ok(settings.includes('lg:grid-cols-[15rem_minmax(0,1fr)]'));
 assert.ok(settings.includes('grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1'));
 assert.ok(settings.includes('autosaveAttemptRef'));
@@ -163,23 +163,21 @@ assert.match(accountSecurity, /requireCurrentPassword|current password/i);
 
 // Settings surfaces must remain solid charcoal; glass and decorative gradients are not used here.
 assert.match(primitives, /bg-\[#191919\]/);
-assert.match(primitives, /bg-\[#151515\]/);
-assert.match(primitives, /bg-\[#202020\]/);
 for (const [name, source] of [
   ['amenities', amenitiesPanel],
   ['location', locationPanel],
 ]) {
   assert.doesNotMatch(source, /backdrop-blur|bg-gradient|bg-white\//iu, `${name} settings must use solid surfaces`);
-  assert.match(source, /bg-\[#191919\]/, `${name} settings must use a charcoal surface`);
+  assert.match(source, /silentra-panel|bg-\[#191919\]/, `${name} settings must use a charcoal surface`);
 }
 assert.match(amenitiesPanel, /emerald-400/);
 assert.match(locationPanel, /emerald-400/);
-assert.match(automaticBookingPanel, /bg-\[#191919\]/);
+assert.match(automaticBookingPanel, /silentra-panel|bg-\[#191919\]/);
 assert.match(automaticBookingPanel, /text-zinc-400/);
 assert.doesNotMatch(automaticBookingPanel, /bg-white\//u);
 assert.match(cancellationPolicyPanel, /min-h-11/);
 assert.doesNotMatch(cancellationPolicyPanel, /bg-white\//u);
-assert.match(cancellationPolicyPanel, /bg-emerald-400\/10/);
+assert.match(cancellationPolicyPanel, /border-\[#F5F5F5\]|bg-\[#202020\]/);
 assert.doesNotMatch(accountSecurity, /bg-gradient-to-br|bg-white\//u);
 
 assert.match(appIcon, /SettingsPageHeader/);

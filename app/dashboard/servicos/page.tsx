@@ -83,7 +83,7 @@ export default function ServicosPage() {
 
   return (
     <div className="w-full min-w-0">
-      <div className="mx-auto max-w-7xl space-y-6">
+      <div className="space-y-6">
         <ManagementPageHeader
           icon={Scissors}
           eyebrow={t('servicesPage.eyebrow')}
@@ -95,7 +95,7 @@ export default function ServicosPage() {
         {loadingInitial ? (
           <ServicesSkeletonGrid />
         ) : loadError && !hasLoadedServices ? (
-          <div className="flex flex-col items-center gap-3 rounded-2xl border border-amber-300/20 bg-amber-300/[0.04] px-5 py-12 text-center">
+          <div className="flex flex-col items-start gap-3 rounded-2xl border border-amber-300/20 bg-amber-300/[0.04] px-5 py-12 text-left">
             <div role="alert" className="flex flex-col items-center gap-2">
               <AlertTriangle
                 className="size-7 text-amber-200"
@@ -116,7 +116,7 @@ export default function ServicosPage() {
             {loadError && (
               <div
                 role="alert"
-                className="flex flex-col gap-3 rounded-xl border border-amber-300/20 bg-amber-300/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 rounded-md border border-amber-300/20 bg-amber-300/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between"
               >
                 <p className="text-sm text-muted-foreground">
                   {loadError} Os serviços já carregados continuam visíveis.
@@ -257,7 +257,7 @@ function EditServiceDialog({
               >
                 {locale === 'pt' ? 'Cor de identificação' : 'Accent colour'}
               </label>
-              <div className="flex min-h-11 items-center gap-3 rounded-lg border border-white/10 bg-[#191919] px-3">
+              <div className="flex min-h-11 items-center gap-3 rounded-md border border-white/10 bg-[#191919] px-3">
                 <input
                   id="edit-service-color"
                   aria-label={
@@ -265,7 +265,7 @@ function EditServiceDialog({
                   }
                   type="color"
                   disabled={loadingService}
-                  value={editingService.color ?? '#10b981'}
+                  value={editingService.color ?? '#36E6A0'}
                   onChange={(e) =>
                     setEditingService({
                       ...editingService,
@@ -275,7 +275,7 @@ function EditServiceDialog({
                   className="size-7 cursor-pointer rounded border-0 bg-transparent p-0"
                 />
                 <span className="text-xs tabular-nums text-zinc-400">
-                  {(editingService.color ?? '#10b981').toUpperCase()}
+                  {(editingService.color ?? '#36E6A0').toUpperCase()}
                 </span>
               </div>
             </div>
@@ -393,14 +393,14 @@ function EditServiceDialog({
                 min
               </span>
             </div>
-            <p className="text-[11px] text-zinc-400">
+            <p className="text-xs text-zinc-400">
               {locale === 'pt'
                 ? 'Tempo adicional reservado depois da marcação.'
                 : 'Extra time reserved after the appointment.'}
             </p>
           </div>
 
-          <div className="rounded-xl border border-emerald-400/15 bg-emerald-400/[0.035] p-3">
+          <div className="rounded-md border border-[var(--border-subtle)] bg-[#202020] p-3">
             <label className="flex items-start gap-3 text-sm text-zinc-200">
               <input
                 type="checkbox"
@@ -437,7 +437,7 @@ function EditServiceDialog({
                   {locale === 'pt' ? 'Aplicar a' : 'Apply to'}
                   <select
                     disabled={loadingService}
-                    className="min-h-11 rounded-lg border border-white/10 bg-zinc-900 px-3 text-sm text-zinc-100"
+                    className="min-h-11 rounded-md border border-white/10 bg-zinc-900 px-3 text-sm text-zinc-100"
                     value={editingService.prepayment_scope ?? 'all'}
                     onChange={(e) =>
                       setEditingService({
@@ -467,7 +467,7 @@ function EditServiceDialog({
                     {locale === 'pt' ? 'Valor a pagar' : 'Amount due'}
                     <select
                       disabled={loadingService}
-                      className="min-h-11 rounded-lg border border-white/10 bg-zinc-900 px-3 text-sm text-zinc-100"
+                      className="min-h-11 rounded-md border border-white/10 bg-zinc-900 px-3 text-sm text-zinc-100"
                       value={editingService.prepayment_amount_type ?? 'full'}
                       onChange={(e) =>
                         setEditingService({
@@ -528,7 +528,7 @@ function EditServiceDialog({
                     </label>
                   )}
                 </div>
-                <p className="text-[11px] leading-5 text-zinc-400">
+                <p className="text-xs leading-5 text-zinc-400">
                   {locale === 'pt'
                     ? 'Clientes recorrentes são clientes com pelo menos uma marcação concluída nesta barbearia. A regra só é aplicada quando o MB WAY está ativo e disponível no plano da barbearia.'
                     : 'Returning customers have at least one completed appointment at this barbershop. The rule only applies when MB WAY is enabled and available on the shop plan.'}

@@ -94,12 +94,11 @@ assert.match(
 assert.match(globalsCss, /\.dashboard-page/);
 
 // Full-screen auth/onboarding layouts must track the visible mobile viewport.
-assert.ok(resetPasswordPage.includes('min-h-dvh'));
+const accountShell = await readFile('components/auth/account-shell.tsx', 'utf8');
+assert.ok(resetPasswordPage.includes('<AccountShell'));
 assert.ok(!resetPasswordPage.includes('min-h-screen'));
-assert.ok(resetPasswordPage.includes('flex min-h-dvh w-full flex-col'));
-assert.ok(
-  resetPasswordPage.includes('max-w-lg flex-1 items-center justify-center'),
-);
+assert.ok(accountShell.includes('min-h-dvh'));
+assert.ok(!accountShell.includes('min-h-screen'));
 assert.ok(onboardingPage.includes('min-h-dvh'));
 assert.ok(!onboardingPage.includes('min-h-screen'));
 

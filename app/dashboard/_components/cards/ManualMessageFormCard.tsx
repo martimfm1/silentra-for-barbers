@@ -39,7 +39,8 @@ export function ManualMessageForm({
     <Card className="border border-green-500/20 bg-black/40 backdrop-blur-md animate-in fade-in slide-in-from-top-4 duration-200">
       <CardHeader>
         <CardTitle className="text-green-400 flex gap-2">
-          <MessageCircle className="size-5" /> Send Message / Manual Reminder
+          {' '}
+          Send Message / Manual Reminder
         </CardTitle>
         <CardDescription className="text-zinc-400">
           Send real-time alerts through your connected bot infrastructure.

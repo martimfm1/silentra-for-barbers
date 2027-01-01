@@ -3,56 +3,25 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ChangelogArticleContent } from './[slug]/article-content';
+import { ChevronDown } from 'lucide-react';
+import { SiteNavbar } from '@/components/site-navbar';
 import {
-  ArrowDown,
-  ArrowUpRight,
-  CalendarDays,
-  CheckCircle2,
-  ChevronDown,
-  Megaphone,
-  Search,
-  ShieldCheck,
-  Sparkles,
-  TrendingUp,
-  X,
-} from 'lucide-react';
+  LightPanel,
+  PublicHero,
+  publicDark,
+  publicH2,
+  publicLink,
+  publicMain,
+  publicOutline,
+  publicPrimary,
+} from '@/components/marketing/public-ui';
 
 const CATEGORY_META = {
-  feature: {
-    pt: 'Novidade',
-    en: 'New feature',
-    icon: Sparkles,
-    tone: 'border-emerald-300/20 bg-emerald-300/[0.08] text-emerald-200',
-    dot: 'bg-emerald-300',
-  },
-  improvement: {
-    pt: 'Melhoria',
-    en: 'Improvement',
-    icon: TrendingUp,
-    tone: 'border-sky-300/20 bg-sky-300/[0.08] text-sky-200',
-    dot: 'bg-sky-300',
-  },
-  fix: {
-    pt: 'Correção',
-    en: 'Fix',
-    icon: CheckCircle2,
-    tone: 'border-amber-300/20 bg-amber-300/[0.08] text-amber-200',
-    dot: 'bg-amber-300',
-  },
-  security: {
-    pt: 'Segurança',
-    en: 'Security',
-    icon: ShieldCheck,
-    tone: 'border-violet-300/20 bg-violet-300/[0.08] text-violet-200',
-    dot: 'bg-violet-300',
-  },
-  announcement: {
-    pt: 'Anúncio',
-    en: 'Announcement',
-    icon: Megaphone,
-    tone: 'border-white/10 bg-[#202020] text-zinc-300',
-    dot: 'bg-zinc-400',
-  },
+  feature: { pt: 'Novidade', en: 'New feature' },
+  improvement: { pt: 'Melhoria', en: 'Improvement' },
+  fix: { pt: 'Correção', en: 'Fix' },
+  security: { pt: 'Segurança', en: 'Security' },
+  announcement: { pt: 'Anúncio', en: 'Announcement' },
 } as const;
 
 type Category = keyof typeof CATEGORY_META;
@@ -303,368 +272,177 @@ export function ChangelogJournal({
 
   const canLoadMore = entries.length < totalCount;
 
+  const control =
+    'min-h-12 w-full appearance-none rounded-[var(--silentra-radius-control)] border border-[#5A5A5A] bg-transparent px-4 text-base text-[var(--text-primary)] outline-none placeholder:text-[#8F8F8F] focus-visible:border-[var(--color-primary)] focus-visible:ring-1 focus-visible:ring-[var(--color-primary)]';
+  const categoryName = (category: Category) =>
+    isEnglish ? CATEGORY_META[category].en : CATEGORY_META[category].pt;
+
   return (
-    <main className="relative isolate min-h-screen overflow-hidden bg-[#101010] text-zinc-100">
-      <div className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[34rem] bg-transparent" />
-
-      <div className="relative z-10 mx-auto w-full max-w-5xl px-4 pb-20 pt-8 sm:px-6 sm:pt-12">
-        <nav
-          className="flex items-center justify-between"
-          aria-label={isEnglish ? 'Main navigation' : 'Navegação principal'}
-        >
-          <Link
-            href="/"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full pr-3 text-sm font-medium text-zinc-400 transition-colors duration-100 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
-          >
-            <span aria-hidden="true" className="text-lg leading-none">
-              ←
-            </span>
-            {isEnglish ? 'Back to Silentra' : 'Voltar à Silentra'}
-          </Link>
-          <span className="hidden text-[11px] font-medium tracking-[0.16em] text-zinc-600 sm:inline">
-            SILENTRA / JOURNAL
-          </span>
-        </nav>
-
-        <header className="mx-auto max-w-3xl pb-14 pt-14 text-center sm:pb-20 sm:pt-20">
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-300/15 bg-emerald-300/[0.055] px-3 py-1.5 text-[10px] font-semibold tracking-[0.2em] text-emerald-200">
-            <span
-              aria-hidden="true"
-              className="size-1.5 rounded-full bg-emerald-300"
-            />
-            SILENTRA UPDATES
-          </div>
-
-          <h1 className="mt-6 text-balance text-4xl font-semibold leading-[1.08] tracking-[-0.045em] text-white sm:text-6xl">
-            {isEnglish
-              ? 'Always getting better.'
-              : 'Estamos sempre a melhorar.'}
-          </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-pretty text-base leading-7 text-zinc-400 sm:text-lg sm:leading-8">
-            {isEnglish
-              ? 'Silentra is always evolving. Discover the new ideas, thoughtful improvements and features making everyday work a little simpler.'
-              : 'A Silentra está em constante evolução. Descobre as novidades, melhorias e funcionalidades que estamos a preparar para tornar o teu dia a dia mais simples.'}
-          </p>
-
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-zinc-500">
-            {latestEntry ? (
-              <span className="inline-flex items-center gap-2">
-                <CalendarDays
-                  aria-hidden="true"
-                  size={14}
-                  className="text-emerald-300/80"
-                />
-                {isEnglish ? 'Latest update' : 'Atualização mais recente'} ·{' '}
-                {dateLabel(latestEntry.published_at, isEnglish)}
-              </span>
-            ) : (
-              <span>
-                {isEnglish
-                  ? 'A journal of ongoing progress'
-                  : 'Um diário de evolução contínua'}
-              </span>
-            )}
-            <span
-              aria-hidden="true"
-              className="hidden size-1 rounded-full bg-zinc-700 sm:inline-block"
-            />
-            <span>
-              {isEnglish
-                ? 'Made with care, updated with purpose.'
-                : 'Feito com cuidado. Melhorado com intenção.'}
-            </span>
-          </div>
-
-          <div
-            aria-hidden="true"
-            className="mx-auto mt-11 flex max-w-[15rem] items-center justify-center gap-2"
-          >
-            <span className="h-px flex-1 bg-white/10" />
-            <span className="size-1.5 rounded-full border border-emerald-300/70" />
-            <span className="size-2 rounded-full bg-emerald-300/80" />
-            <span className="size-1.5 rounded-full border border-white/25" />
-            <span className="h-px flex-1 bg-white/10" />
-          </div>
-        </header>
+    <div className="min-h-[100svh] overflow-x-clip bg-[#101010] text-[var(--text-primary)] antialiased">
+      <SiteNavbar />
+      <main className={publicMain}>
+        <PublicHero
+          title={
+            isEnglish ? 'Always getting better.' : 'Estamos sempre a melhorar.'
+          }
+          intro={
+            isEnglish
+              ? 'New features, improvements and fixes in Silentra, by date.'
+              : 'As novidades, melhorias e correções da Silentra, por data.'
+          }
+        />
 
         {latestEntry && !hasFilters ? (
-          <section aria-labelledby="latest-update-heading" className="mb-16">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
-                {isEnglish ? 'The latest chapter' : 'O capítulo mais recente'}
+          <LightPanel className="mt-12 sm:mt-16">
+            <article
+              aria-labelledby="latest-update-heading"
+              className="grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16"
+            >
+              <p className="text-base leading-relaxed text-[#5C5C5C]">
+                {isEnglish ? 'Latest update' : 'Atualização mais recente'}
+                <br />
+                <time dateTime={latestEntry.published_at}>
+                  {dateLabel(latestEntry.published_at, isEnglish)}
+                </time>
               </p>
-              <span className="text-[11px] text-zinc-600">
-                {isEnglish
-                  ? 'A closer look at what changed'
-                  : 'Um olhar mais próximo sobre o que mudou'}
-              </span>
-            </div>
-
-            <article className="relative overflow-hidden rounded-[1.7rem] border border-white/10 bg-[#191919] p-5 sm:p-8">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-20 -top-24 size-64 rounded-full border border-emerald-300/[0.08]"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-8 -top-12 size-40 rounded-full border border-emerald-300/[0.08]"
-              />
-
-              <div className="relative">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-300/[0.09] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-200">
-                    <span
-                      aria-hidden="true"
-                      className="size-1.5 rounded-full bg-emerald-300"
-                    />
-                    {isEnglish ? 'Latest update' : 'Última atualização'}
-                  </span>
-                  <CategoryLabel
-                    category={latestEntry.category}
-                    isEnglish={isEnglish}
-                  />
-                  <time
-                    dateTime={latestEntry.published_at}
-                    className="text-xs text-zinc-500"
-                  >
-                    {dateLabel(latestEntry.published_at, isEnglish)}
-                  </time>
-                </div>
-
+              <div className="min-w-0">
                 <h2
                   id="latest-update-heading"
-                  className="mt-6 max-w-3xl text-balance text-2xl font-semibold leading-tight tracking-[-0.035em] text-white sm:text-3xl"
+                  className="text-balance text-3xl font-semibold leading-[1.06] tracking-[-0.05em] sm:text-5xl"
                 >
                   {entryTitle(latestEntry, isEnglish)}
                 </h2>
-                <p className="mt-3 max-w-3xl text-sm leading-7 text-zinc-300 sm:text-base">
+                <p className="mt-5 max-w-2xl text-pretty text-lg leading-relaxed text-[#3D3D3D]">
                   {entryExcerpt(latestEntry, isEnglish)}
                 </p>
-
-                {entryContent(latestEntry, isEnglish) &&
-                entryContent(latestEntry, isEnglish)?.trim() !==
-                  entryExcerpt(latestEntry, isEnglish).trim() ? (
-                  <p className="mt-4 max-w-3xl whitespace-pre-line text-sm leading-7 text-zinc-400">
-                    {entryContent(latestEntry, isEnglish)}
-                  </p>
-                ) : null}
-
                 <Link
                   href={'/changelog/' + encodeURIComponent(latestEntry.slug)}
-                  className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-white transition-colors duration-100 hover:border-emerald-300/25 hover:bg-emerald-300/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101013]"
+                  className={`${publicDark} mt-7`}
                 >
-                  {isEnglish
-                    ? 'Explore this update'
-                    : 'Explorar esta atualização'}
-                  <ArrowUpRight
-                    aria-hidden="true"
-                    size={15}
-                    className="text-emerald-300"
-                  />
+                  {isEnglish ? 'Read this update' : 'Ler esta atualização'}
                 </Link>
               </div>
             </article>
-          </section>
+          </LightPanel>
         ) : null}
 
-        <section aria-labelledby="journal-history-heading">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-emerald-300/80">
-                {isEnglish ? 'The journey so far' : 'O caminho até aqui'}
-              </p>
-              <h2
-                id="journal-history-heading"
-                className="mt-2 text-2xl font-semibold tracking-[-0.035em] text-white sm:text-3xl"
-              >
-                {isEnglish
-                  ? 'A little better, every day.'
-                  : 'A evoluir, todos os dias.'}
-              </h2>
-            </div>
+        <section
+          aria-labelledby="journal-history-heading"
+          className="mt-16 sm:mt-24"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+            <h2 id="journal-history-heading" className={publicH2}>
+              {isEnglish ? 'All updates' : 'Todas as atualizações'}
+            </h2>
             <p
-              className="text-xs text-zinc-500"
+              className="text-base text-[var(--text-secondary)]"
               aria-live="polite"
               aria-atomic="true"
             >
-              {isEnglish
-                ? 'Showing ' +
-                  Math.min(entries.length, totalCount) +
-                  ' of ' +
-                  totalCount +
-                  ' updates'
-                : 'A mostrar ' +
-                  Math.min(entries.length, totalCount) +
-                  ' de ' +
-                  totalCount +
-                  ' atualizações'}
+              {isLoading
+                ? isEnglish
+                  ? 'Updating results…'
+                  : 'A atualizar resultados…'
+                : isEnglish
+                  ? `${Math.min(entries.length, totalCount)} of ${totalCount}`
+                  : `${Math.min(entries.length, totalCount)} de ${totalCount}`}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-white/[0.08] bg-[#202020] p-3 sm:p-4">
-            <div
-              className={
-                'grid gap-3 sm:items-end ' +
-                (availableYears.length > 1
-                  ? 'sm:grid-cols-[minmax(0,1fr)_12rem_9rem_auto]'
-                  : 'sm:grid-cols-[minmax(0,1fr)_12rem_auto]')
+          <div
+            className={
+              'mt-8 grid gap-4 ' +
+              (availableYears.length > 1
+                ? 'sm:grid-cols-[minmax(0,1fr)_14rem_10rem]'
+                : 'sm:grid-cols-[minmax(0,1fr)_14rem]')
+            }
+          >
+            <input
+              id="changelog-search"
+              type="search"
+              value={search}
+              onChange={(event) => handleSearchChange(event.target.value)}
+              aria-label={
+                isEnglish ? 'Search updates' : 'Pesquisar atualizações'
               }
-            >
-              <div className="min-w-0">
-                <label
-                  htmlFor="changelog-search"
-                  className="mb-1.5 block text-xs font-medium text-zinc-400"
+              placeholder={
+                isEnglish ? 'Search updates' : 'Pesquisar atualizações'
+              }
+              autoComplete="off"
+              className={control}
+            />
+            <div className="relative">
+              <select
+                id="changelog-category"
+                value={selectedCategory}
+                onChange={(event) => handleCategoryChange(event.target.value)}
+                aria-label={isEnglish ? 'Category' : 'Categoria'}
+                className={`${control} bg-[#101010] pr-10`}
+              >
+                <option value="">
+                  {isEnglish ? 'All categories' : 'Todas as categorias'}
+                </option>
+                {Object.entries(CATEGORY_META).map(([key, category]) => (
+                  <option key={key} value={key}>
+                    {isEnglish ? category.en : category.pt}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                aria-hidden="true"
+                className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-[var(--text-secondary)]"
+              />
+            </div>
+            {availableYears.length > 1 ? (
+              <div className="relative">
+                <select
+                  id="changelog-year"
+                  value={selectedYear}
+                  onChange={(event) => handleYearChange(event.target.value)}
+                  aria-label={isEnglish ? 'Year' : 'Ano'}
+                  className={`${control} bg-[#101010] pr-10`}
                 >
-                  {isEnglish ? 'Search updates' : 'Pesquisar atualizações'}
-                </label>
-                <div className="relative">
-                  <Search
-                    aria-hidden="true"
-                    size={16}
-                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500"
-                  />
-                  <input
-                    id="changelog-search"
-                    type="search"
-                    value={search}
-                    onChange={(event) => handleSearchChange(event.target.value)}
-                    placeholder={
-                      isEnglish
-                        ? 'A feature, improvement…'
-                        : 'Uma novidade, melhoria…'
-                    }
-                    autoComplete="off"
-                    className="h-11 w-full rounded-xl border border-white/10 bg-[#0d0d10] pl-10 pr-10 text-sm text-zinc-100 outline-none transition-colors duration-100 placeholder:text-zinc-600 hover:border-white/15 focus:border-emerald-300/45 focus:ring-2 focus:ring-emerald-300/15"
-                  />
-                  {search ? (
-                    <button
-                      type="button"
-                      onClick={() => handleSearchChange('')}
-                      aria-label={
-                        isEnglish ? 'Clear search' : 'Limpar pesquisa'
-                      }
-                      className="absolute right-2 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-lg text-zinc-500 transition-colors hover:bg-[#292929] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
-                    >
-                      <X aria-hidden="true" size={15} />
-                    </button>
-                  ) : null}
-                </div>
-              </div>
-
-              <div className="min-w-0">
-                <label
-                  htmlFor="changelog-category"
-                  className="mb-1.5 block text-xs font-medium text-zinc-400"
-                >
-                  {isEnglish ? 'Category' : 'Categoria'}
-                </label>
-                <div className="relative">
-                  <select
-                    id="changelog-category"
-                    value={selectedCategory}
-                    onChange={(event) =>
-                      handleCategoryChange(event.target.value)
-                    }
-                    className="h-11 w-full appearance-none rounded-xl border border-white/10 bg-[#0d0d10] px-3.5 pr-9 text-sm text-zinc-200 outline-none transition-colors duration-100 hover:border-white/15 focus:border-emerald-300/45 focus:ring-2 focus:ring-emerald-300/15"
-                  >
-                    <option value="">
-                      {isEnglish ? 'All categories' : 'Todas as categorias'}
+                  <option value="">
+                    {isEnglish ? 'Any year' : 'Qualquer ano'}
+                  </option>
+                  {availableYears.map((year) => (
+                    <option key={year} value={String(year)}>
+                      {year}
                     </option>
-                    {Object.entries(CATEGORY_META).map(([key, category]) => (
-                      <option key={key} value={key}>
-                        {isEnglish ? category.en : category.pt}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown
-                    aria-hidden="true"
-                    size={15}
-                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500"
-                  />
-                </div>
+                  ))}
+                </select>
+                <ChevronDown
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-[var(--text-secondary)]"
+                />
               </div>
-
-              {availableYears.length > 1 ? (
-                <div className="min-w-0">
-                  <label
-                    htmlFor="changelog-year"
-                    className="mb-1.5 block text-xs font-medium text-zinc-400"
-                  >
-                    {isEnglish ? 'Year' : 'Ano'}
-                  </label>
-                  <div className="relative">
-                    <select
-                      id="changelog-year"
-                      value={selectedYear}
-                      onChange={(event) => handleYearChange(event.target.value)}
-                      className="h-11 w-full appearance-none rounded-xl border border-white/10 bg-[#0d0d10] px-3.5 pr-9 text-sm text-zinc-200 outline-none transition-colors duration-100 hover:border-white/15 focus:border-emerald-300/45 focus:ring-2 focus:ring-emerald-300/15"
-                    >
-                      <option value="">
-                        {isEnglish ? 'Any year' : 'Qualquer ano'}
-                      </option>
-                      {availableYears.map((year) => (
-                        <option key={year} value={String(year)}>
-                          {year}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown
-                      aria-hidden="true"
-                      size={15}
-                      className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500"
-                    />
-                  </div>
-                </div>
-              ) : null}
-
-              <div className="flex items-end">
-                <button
-                  type="button"
-                  onClick={clearFilters}
-                  disabled={!hasFilters}
-                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/10 px-3 text-xs font-semibold text-zinc-300 transition-colors duration-100 hover:bg-white/[0.055] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:cursor-not-allowed disabled:opacity-35 sm:w-auto"
-                >
-                  <X aria-hidden="true" size={14} />
-                  {isEnglish ? 'Clear' : 'Limpar'}
-                </button>
-              </div>
-            </div>
-
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3">
-              <p className="text-xs text-zinc-500" aria-live="polite">
-                {isLoading
-                  ? isEnglish
-                    ? 'Updating results…'
-                    : 'A atualizar resultados…'
-                  : isEnglish
-                    ? 'Search and filters work together.'
-                    : 'A pesquisa e os filtros funcionam em conjunto.'}
-              </p>
-              {hasFilters ? (
-                <span className="text-[11px] font-medium text-emerald-300/80">
-                  {isEnglish ? 'Filtered results' : 'Resultados filtrados'}
-                </span>
-              ) : null}
-            </div>
+            ) : null}
           </div>
+          {hasFilters ? (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className={`${publicLink} mt-3 min-h-11`}
+            >
+              {isEnglish ? 'Clear filters' : 'Limpar filtros'}
+            </button>
+          ) : null}
 
           {requestError ? (
             <div
               role="alert"
-              className="mt-6 flex flex-col gap-3 rounded-2xl border border-rose-300/15 bg-rose-300/[0.045] p-5 sm:flex-row sm:items-center sm:justify-between"
+              className="mt-10 max-w-xl border-t border-[var(--border-strong)] pt-6"
             >
-              <div>
-                <p className="text-sm font-semibold text-zinc-100">
-                  {isEnglish
-                    ? 'We could not load the updates.'
-                    : 'Não foi possível carregar as atualizações.'}
-                </p>
-                <p className="mt-1 text-xs leading-5 text-zinc-400">
-                  {isEnglish
-                    ? 'Your filters are still here. Please try again.'
-                    : 'Os teus filtros continuam guardados. Experimenta novamente.'}
-                </p>
-              </div>
+              <p className="text-xl font-semibold tracking-[-0.03em]">
+                {isEnglish
+                  ? 'We could not load the updates.'
+                  : 'Não foi possível carregar as atualizações.'}
+              </p>
+              <p className="mt-2 text-base text-[var(--text-secondary)]">
+                {isEnglish
+                  ? 'Your filters are still here. Please try again.'
+                  : 'Os teus filtros continuam guardados. Tenta novamente.'}
+              </p>
               <button
                 type="button"
                 onClick={() => {
@@ -673,7 +451,7 @@ export function ChangelogJournal({
                   setRequestError(false);
                   setRefreshKey((current) => current + 1);
                 }}
-                className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-white/10 px-4 text-xs font-semibold text-white transition-colors hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                className={`${publicOutline} mt-6`}
               >
                 {isEnglish ? 'Try again' : 'Tentar novamente'}
               </button>
@@ -681,104 +459,56 @@ export function ChangelogJournal({
           ) : null}
 
           {entries.length === 0 && !isLoading && !requestError ? (
-            <div className="mt-8 rounded-2xl border border-dashed border-white/10 px-6 py-14 text-center">
-              <div className="mx-auto grid size-11 place-items-center rounded-2xl border border-white/10 bg-[#202020] text-zinc-400">
-                <Search aria-hidden="true" size={18} />
-              </div>
-              <h3 className="mt-4 text-base font-semibold text-white">
-                {isEnglish
-                  ? 'Nothing found this time.'
-                  : 'Não encontrámos resultados.'}
-              </h3>
-              <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-zinc-500">
-                {isEnglish
-                  ? 'Try another word or remove one of the filters to explore more updates.'
-                  : 'Experimenta outra palavra ou remove um dos filtros para descobrires mais atualizações.'}
-              </p>
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full border border-white/10 px-4 text-xs font-semibold text-emerald-200 transition-colors hover:bg-emerald-300/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
-              >
-                {isEnglish
-                  ? 'Show all updates'
-                  : 'Mostrar todas as atualizações'}
-              </button>
-            </div>
+            <p className="mt-10 max-w-xl border-t border-[var(--border-subtle)] pt-6 text-lg leading-relaxed text-[var(--text-secondary)]">
+              {isEnglish
+                ? 'Nothing found. Try another word or remove one of the filters.'
+                : 'Não encontrámos resultados. Experimenta outra palavra ou remove um dos filtros.'}
+            </p>
           ) : null}
 
           {!requestError && historyEntries.length > 0 ? (
-            <div className="relative mt-9">
-              <div
-                aria-hidden="true"
-                className="absolute bottom-3 left-[7px] top-8 w-px bg-gradient-to-b from-emerald-300/35 via-white/10 to-transparent"
-              />
-
+            <div className="mt-10">
               {monthGroups.map((group) => (
                 <section
                   key={group.key}
                   aria-labelledby={'month-' + group.key}
-                  className="mb-9"
+                  className="grid gap-4 border-t border-[var(--border-strong)] pb-12 pt-6 lg:grid-cols-[1fr_2fr] lg:gap-16"
                 >
                   <h3
                     id={'month-' + group.key}
-                    className="mb-4 pl-7 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500"
+                    className="text-xl font-semibold tracking-[-0.03em] first-letter:uppercase lg:sticky lg:top-28 lg:self-start"
                   >
                     {group.label}
                   </h3>
 
-                  <div className="space-y-5">
+                  <div className="min-w-0 divide-y divide-[var(--border-subtle)]">
                     {group.entries.map((entry) => (
-                      <article key={entry.id} className="relative pl-7">
-                        <span
-                          aria-hidden="true"
-                          className={
-                            'absolute left-[3px] top-6 size-[9px] rounded-full border-2 border-[#09090b] ring-1 ring-white/15 ' +
-                            CATEGORY_META[entry.category].dot
-                          }
-                        />
-
-                        <details className="group border-b border-white/[0.075] pb-5">
-                          <summary className="list-none cursor-pointer rounded-xl py-1 outline-none transition-colors duration-100 marker:hidden focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-4 focus-visible:ring-offset-[#09090b] [&::-webkit-details-marker]:hidden">
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                              <CategoryLabel
-                                category={entry.category}
-                                isEnglish={isEnglish}
-                              />
-                              <time
-                                dateTime={entry.published_at}
-                                className="text-[11px] text-zinc-600"
-                              >
-                                {dateLabel(entry.published_at, isEnglish)}
-                              </time>
+                      <article key={entry.id}>
+                        <details className="group">
+                          <summary className="grid cursor-pointer list-none grid-cols-[1fr_auto] gap-x-6 rounded-sm py-6 outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] [&::-webkit-details-marker]:hidden">
+                            <div className="min-w-0">
+                              <h4 className="text-xl font-semibold leading-snug tracking-[-0.03em] sm:text-2xl">
+                                {entryTitle(entry, isEnglish)}
+                              </h4>
+                              <p className="mt-2 max-w-2xl text-base leading-relaxed text-[var(--text-secondary)]">
+                                {entryExcerpt(entry, isEnglish)}
+                              </p>
+                              <p className="mt-3 text-base text-[var(--text-secondary)]">
+                                {categoryName(entry.category)},{' '}
+                                <time dateTime={entry.published_at}>
+                                  {dateLabel(entry.published_at, isEnglish)}
+                                </time>
+                              </p>
                             </div>
-                            <div className="mt-3 flex items-start justify-between gap-4">
-                              <div className="min-w-0">
-                                <h4 className="text-base font-semibold leading-snug tracking-[-0.02em] text-white sm:text-lg">
-                                  {entryTitle(entry, isEnglish)}
-                                </h4>
-                                <p className="mt-2 max-w-3xl text-sm leading-6 text-zinc-400">
-                                  {entryExcerpt(entry, isEnglish)}
-                                </p>
-                              </div>
-                              <span
-                                aria-hidden="true"
-                                className="mt-1 grid size-8 shrink-0 place-items-center rounded-full border border-white/10 text-zinc-400 transition-colors duration-100 group-hover:border-emerald-300/25 group-hover:text-emerald-200 group-open:rotate-180"
-                              >
-                                <ChevronDown size={15} />
-                              </span>
-                            </div>
-                            <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300/85">
-                              <span className="group-open:hidden">
-                                {isEnglish ? 'Read more' : 'Ver detalhes'}
-                              </span>
-                              <span className="hidden group-open:inline">
-                                {isEnglish ? 'Show less' : 'Fechar detalhes'}
-                              </span>
+                            <span
+                              aria-hidden="true"
+                              className="text-2xl font-normal leading-none text-[var(--text-secondary)] transition-transform group-open:rotate-45 motion-reduce:transition-none"
+                            >
+                              +
                             </span>
                           </summary>
 
-                          <div className="mt-4 rounded-xl border border-white/[0.065] bg-[#202020] p-4 sm:p-5">
+                          <div className="max-w-2xl pb-8">
                             <ChangelogArticleContent
                               content={
                                 entryContent(entry, isEnglish) ||
@@ -791,12 +521,11 @@ export function ChangelogJournal({
                               href={
                                 '/changelog/' + encodeURIComponent(entry.slug)
                               }
-                              className="mt-4 inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-emerald-300 transition-colors hover:text-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                              className={`${publicLink} mt-5 inline-block`}
                             >
                               {isEnglish
                                 ? 'Open full update'
-                                : 'Consultar atualização completa'}
-                              <ArrowUpRight aria-hidden="true" size={14} />
+                                : 'Abrir a atualização completa'}
                             </Link>
                           </div>
                         </details>
@@ -809,126 +538,43 @@ export function ChangelogJournal({
           ) : null}
 
           {isLoading ? (
-            <div
-              className="mt-8 space-y-5"
-              role="status"
-              aria-label={
-                isEnglish ? 'Loading updates' : 'A carregar atualizações'
-              }
-            >
-              <span className="sr-only">
-                {isEnglish ? 'Loading updates…' : 'A carregar atualizações…'}
-              </span>
-              {[0, 1, 2].map((item) => (
-                <div
-                  key={item}
-                  className="animate-pulse border-b border-white/[0.07] pb-5 pl-7 motion-reduce:animate-none"
-                >
-                  <div className="h-3 w-28 rounded bg-white/[0.08]" />
-                  <div className="mt-4 h-5 w-2/3 rounded bg-white/[0.08]" />
-                  <div className="mt-3 h-3 w-full max-w-2xl rounded bg-white/[0.055]" />
-                </div>
-              ))}
-            </div>
+            <p className="sr-only" role="status">
+              {isEnglish ? 'Loading updates…' : 'A carregar atualizações…'}
+            </p>
           ) : null}
 
           {!requestError && canLoadMore ? (
-            <div className="mt-8 flex justify-center">
-              <button
-                type="button"
-                onClick={() => void loadMore()}
-                disabled={isLoading}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/10 bg-[#202020] px-5 text-sm font-semibold text-zinc-200 transition-colors duration-100 hover:border-emerald-300/25 hover:bg-emerald-300/[0.055] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:cursor-wait disabled:opacity-55"
-              >
-                {isLoading
-                  ? isEnglish
-                    ? 'Loading…'
-                    : 'A carregar…'
-                  : isEnglish
-                    ? 'Load more updates'
-                    : 'Carregar mais atualizações'}
-                {!isLoading ? (
-                  <ArrowDown
-                    aria-hidden="true"
-                    size={15}
-                    className="text-emerald-300"
-                  />
-                ) : null}
-              </button>
-            </div>
-          ) : null}
-
-          {!hasFilters && !canLoadMore && totalCount > 0 ? (
-            <p className="mt-8 text-center text-xs text-zinc-600">
-              {isEnglish ? 'You are all caught up.' : 'Estás a par de tudo.'}
-            </p>
+            <button
+              type="button"
+              onClick={() => void loadMore()}
+              disabled={isLoading}
+              className={`${publicOutline} w-full disabled:cursor-wait disabled:opacity-60 sm:w-auto`}
+            >
+              {isLoading
+                ? isEnglish
+                  ? 'Loading…'
+                  : 'A carregar…'
+                : isEnglish
+                  ? 'Load more updates'
+                  : 'Carregar mais atualizações'}
+            </button>
           ) : null}
         </section>
 
-        <section className="mt-20 border-t border-white/[0.08] pt-12 text-center sm:mt-24 sm:pt-16">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-300/80">
-            {isEnglish ? 'The story continues' : 'A história continua'}
-          </p>
-          <h2 className="mx-auto mt-4 max-w-2xl text-balance text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl">
+        <section className="mt-20 flex flex-wrap items-end justify-between gap-6 border-t border-[var(--border-subtle)] pt-10">
+          <h2 className={`${publicH2} max-w-2xl`}>
             {isEnglish
-              ? 'There is still so much to build.'
-              : 'Ainda há muito por construir.'}
+              ? 'Missing something? Tell us.'
+              : 'Falta-te alguma coisa? Diz-nos.'}
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-zinc-400 sm:text-base">
-            {isEnglish
-              ? 'We are working to make Silentra better, one thoughtful improvement at a time. Thank you for being part of this journey.'
-              : 'Estamos a trabalhar para tornar a Silentra cada vez melhor. Obrigado por fazeres parte desta evolução.'}
-          </p>
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-emerald-300 px-5 text-sm font-semibold text-[#07120d] transition-colors duration-100 hover:bg-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
-            >
-              {isEnglish ? 'Discover Silentra' : 'Conhecer a Silentra'}
-              <ArrowUpRight aria-hidden="true" size={15} />
-            </Link>
-            <a
-              href="mailto:support@silentra.me?subject=Sugest%C3%A3o%20para%20a%20Silentra"
-              className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/10 px-5 text-sm font-semibold text-zinc-300 transition-colors duration-100 hover:bg-[#202020] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
-            >
-              {isEnglish ? 'Share an idea' : 'Enviar uma sugestão'}
-            </a>
-          </div>
+          <a
+            href="mailto:support@silentra.me?subject=Sugest%C3%A3o%20para%20a%20Silentra"
+            className={publicPrimary}
+          >
+            {isEnglish ? 'Share an idea' : 'Enviar uma sugestão'}
+          </a>
         </section>
-
-        <footer className="mt-16 border-t border-white/[0.06] pt-6 text-center text-[11px] text-zinc-600">
-          SILENTRA JOURNAL{' '}
-          <span aria-hidden="true" className="mx-2 text-zinc-800">
-            ·
-          </span>
-          {isEnglish
-            ? 'A clearer view of what is changing.'
-            : 'Uma visão clara do que está a mudar.'}
-        </footer>
-      </div>
-    </main>
-  );
-}
-
-function CategoryLabel({
-  category,
-  isEnglish,
-}: {
-  category: Category;
-  isEnglish: boolean;
-}) {
-  const meta = CATEGORY_META[category];
-  const Icon = meta.icon;
-
-  return (
-    <span
-      className={
-        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold ' +
-        meta.tone
-      }
-    >
-      <Icon aria-hidden="true" size={12} strokeWidth={2} />
-      {isEnglish ? meta.en : meta.pt}
-    </span>
+      </main>
+    </div>
   );
 }

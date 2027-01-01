@@ -512,7 +512,7 @@ export const pt = {
       'O essencial está pronto. Agora podes adicionar serviços, profissionais e horários.',
     prepareSpace: 'Vamos preparar o teu espaço',
     editLater: 'Podes alterar estes dados mais tarde nas Definições.',
-    startToday: 'Começa pelo que precisa hoje.',
+    startToday: 'Como queres começar?',
     startDescription:
       'Em poucos passos terás um espaço pronto para receber marcações e gerir a tua barbearia.',
     createMyShop: 'Criar a minha barbearia',
@@ -1499,7 +1499,7 @@ export const pt = {
     },
   },
   notFound: {
-    status: 'ERRO 404 · FORA DA ROTA',
+    status: 'Erro 404',
     titleLead: 'A página',
     titleAccent: 'não existe.',
     description:

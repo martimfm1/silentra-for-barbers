@@ -1,17 +1,8 @@
 'use client';
 
+import { StatItem } from '@/components/ui/stat-item';
 import { useEffect, useRef, useState } from 'react';
-import {
-  AlertTriangle,
-  ArrowDownToLine,
-  ArrowUpFromLine,
-  Boxes,
-  Package,
-  Plus,
-  RefreshCw,
-  Truck,
-  Warehouse,
-} from 'lucide-react';
+import { AlertTriangle, Plus, RefreshCw } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { createClient } from '@/lib/supabase/client';
@@ -672,15 +663,7 @@ export default function POSInventoryPage() {
     <div className="min-w-0 space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2 text-sm text-emerald-300">
-            <Boxes className="size-4" />
-            {text(
-              language,
-              'Operação multi-localização',
-              'Multi-location operations',
-            )}
-          </div>
-          <h1 className="mt-1 text-xl font-semibold text-white">
+          <h1 className="silentra-page-title">
             {text(language, 'Inventário', 'Inventory')}
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-zinc-400">
@@ -698,7 +681,7 @@ export default function POSInventoryPage() {
               setLocationId(event.target.value);
               void loadData(event.target.value);
             }}
-            className="min-h-10 rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-white"
+            className="min-h-10 rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white"
           >
             <option value="">
               {text(language, 'Todas as localizações', 'All locations')}
@@ -720,7 +703,7 @@ export default function POSInventoryPage() {
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="silentra-stats">
         <Metric
           label={text(language, 'Stock físico', 'On-hand stock')}
           value={quantity(metric?.onHand ?? 0, language)}
@@ -777,7 +760,7 @@ export default function POSInventoryPage() {
       </div>
 
       {metric && metric.lowStockCount > 0 && (
-        <div className="flex items-start gap-3 rounded-xl border border-amber-400/20 bg-amber-400/[0.04] p-3 text-sm text-amber-200">
+        <div className="flex items-start gap-3 rounded-md border border-amber-400/20 bg-amber-400/[0.04] p-3 text-sm text-amber-200">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" />
           <div>
             <strong>
@@ -803,7 +786,6 @@ export default function POSInventoryPage() {
         <Card className="border-white/10 bg-[#191919]">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base text-white">
-              <Plus className="size-4 text-emerald-300" />
               {text(language, 'Novo produto', 'New product')}
             </CardTitle>
           </CardHeader>
@@ -904,7 +886,6 @@ export default function POSInventoryPage() {
         <Card className="border-white/10 bg-[#191919]">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base text-white">
-              <Truck className="size-4 text-emerald-300" />
               {text(language, 'Fornecedores', 'Suppliers')}
             </CardTitle>
           </CardHeader>
@@ -971,7 +952,7 @@ export default function POSInventoryPage() {
                 activeSuppliers.map((supplier) => (
                   <div
                     key={supplier.id}
-                    className="flex items-center justify-between rounded-xl border border-white/10 px-3 py-2 text-sm"
+                    className="flex items-center justify-between rounded-md border border-white/10 px-3 py-2 text-sm"
                   >
                     <div className="min-w-0">
                       <p className="truncate font-medium text-white">
@@ -991,7 +972,6 @@ export default function POSInventoryPage() {
         <Card className="border-white/10 bg-[#191919]">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base text-white">
-              <ArrowDownToLine className="size-4 text-emerald-300" />
               {text(language, 'Receber compra', 'Receive purchase')}
             </CardTitle>
           </CardHeader>
@@ -1014,7 +994,7 @@ export default function POSInventoryPage() {
                     setPurchaseSupplierId(event.target.value)
                   }
                   required
-                  className="min-h-10 w-full rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-white"
+                  className="min-h-10 w-full rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white"
                 >
                   <option value="">
                     {text(
@@ -1038,7 +1018,7 @@ export default function POSInventoryPage() {
                   value={purchaseProductId}
                   onChange={(event) => setPurchaseProductId(event.target.value)}
                   required
-                  className="min-h-10 w-full rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-white"
+                  className="min-h-10 w-full rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white"
                 >
                   <option value="">
                     {text(language, 'Seleciona um produto', 'Choose product')}
@@ -1118,7 +1098,6 @@ export default function POSInventoryPage() {
         <Card className="border-white/10 bg-[#191919]">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base text-white">
-              <ArrowUpFromLine className="size-4 text-emerald-300" />
               {text(language, 'Movimento manual', 'Manual movement')}
             </CardTitle>
           </CardHeader>
@@ -1139,7 +1118,7 @@ export default function POSInventoryPage() {
                   value={movementProductId}
                   onChange={(event) => setMovementProductId(event.target.value)}
                   required
-                  className="min-h-10 w-full rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-white"
+                  className="min-h-10 w-full rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white"
                 >
                   <option value="">
                     {text(language, 'Seleciona um produto', 'Choose product')}
@@ -1155,7 +1134,7 @@ export default function POSInventoryPage() {
                 <select
                   value={movementReason}
                   onChange={(event) => setMovementReason(event.target.value)}
-                  className="min-h-10 rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-white"
+                  className="min-h-10 rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white"
                 >
                   <option value="manual_in">
                     {text(language, 'Entrada manual', 'Manual inbound')}
@@ -1213,7 +1192,6 @@ export default function POSInventoryPage() {
         <Card className="border-white/10 bg-[#191919]">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base text-white">
-              <Package className="size-4 text-emerald-300" />
               {text(language, 'Nova variante', 'New variant')}
             </CardTitle>
           </CardHeader>
@@ -1234,7 +1212,7 @@ export default function POSInventoryPage() {
                   value={variantParentId}
                   onChange={(event) => setVariantParentId(event.target.value)}
                   required
-                  className="min-h-10 w-full rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-white"
+                  className="min-h-10 w-full rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white"
                 >
                   <option value="">
                     {text(
@@ -1365,7 +1343,7 @@ export default function POSInventoryPage() {
             {report?.locationBreakdown?.map((location) => (
               <div
                 key={location.locationId}
-                className="grid gap-2 rounded-xl border border-white/10 px-3 py-2 sm:grid-cols-[minmax(0,1.3fr)_repeat(4,minmax(0,.7fr))] sm:items-center"
+                className="grid gap-2 rounded-md border border-white/10 px-3 py-2 sm:grid-cols-[minmax(0,1.3fr)_repeat(4,minmax(0,.7fr))] sm:items-center"
               >
                 <p className="truncate text-sm font-medium text-white">
                   {location.locationName ||
@@ -1400,7 +1378,6 @@ export default function POSInventoryPage() {
       <Card className="border-white/10 bg-[#191919]">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base text-white">
-            <Warehouse className="size-4 text-emerald-300" />
             {text(language, 'Stock por produto', 'Stock by product')}
           </CardTitle>
         </CardHeader>
@@ -1427,7 +1404,7 @@ export default function POSInventoryPage() {
                 return (
                   <div
                     key={product.id}
-                    className="grid gap-2 rounded-xl border border-white/10 bg-[#202020] p-3 sm:grid-cols-[minmax(0,1.3fr)_repeat(4,minmax(0,.7fr))] sm:items-center"
+                    className="silentra-tile grid gap-2 sm:grid-cols-[minmax(0,1.3fr)_repeat(4,minmax(0,.7fr))] sm:items-center"
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-white">
@@ -1470,7 +1447,7 @@ export default function POSInventoryPage() {
                       }
                     />
                     <div className="text-left sm:text-right">
-                      <p className="text-[11px] text-zinc-400">
+                      <p className="text-xs text-zinc-400">
                         {text(language, 'Mínimo', 'Minimum')}
                       </p>
                       <p
@@ -1669,30 +1646,16 @@ function Metric({
   value: string;
   caption: string;
 }) {
-  return (
-    <Card className="border-white/10 bg-[#191919]">
-      <CardContent className="p-4">
-        <p className="text-xs text-zinc-400">{label}</p>
-        <p className="mt-2 text-2xl font-semibold tabular-nums text-white">
-          {value}
-        </p>
-        <p className="mt-1 text-xs text-zinc-400">{caption}</p>
-      </CardContent>
-    </Card>
-  );
+  return <StatItem label={label} value={value} note={caption} />;
 }
 function StockValue({ label, value }: { label: string; value: string }) {
   return (
     <div className="text-left sm:text-right">
-      <p className="text-[11px] text-zinc-400">{label}</p>
+      <p className="text-xs text-zinc-400">{label}</p>
       <p className="text-sm font-medium tabular-nums text-white">{value}</p>
     </div>
   );
 }
 function Empty({ text }: { text: string }) {
-  return (
-    <p className="rounded-xl border border-dashed border-white/10 p-4 text-center text-xs text-zinc-400">
-      {text}
-    </p>
-  );
+  return <p className="silentra-empty text-xs text-zinc-400">{text}</p>;
 }

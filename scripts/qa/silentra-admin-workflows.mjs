@@ -100,8 +100,8 @@ assert.match(
   'Admin navigation items must use the typed section union.',
 );
 assert.match(commandCenter, /const navGroups: NavGroup\[\] = \[/);
-assert.match(commandCenter, /id: 'plans', label:/);
-assert.match(commandCenter, /id: 'provisioning', label:/);
+assert.match(commandCenter, /id: 'plans',\s*label:/);
+assert.match(commandCenter, /id: 'provisioning',\s*label:/);
 assert.match(commandCenter, /const openProvisioning = useCallback/);
 assert.match(commandCenter, /onClick=\{\(\) => openProvisioning\(\)\}/);
 assert.doesNotMatch(commandCenter, /openProvisioning\(client\.email/);
@@ -117,7 +117,7 @@ assert.match(pricingSection, /features=\{featureList\('pro'\)\}/);
 assert.match(pricingSection, /features=\{featureList\('enterprise'\)\}/);
 assert.match(pricingSection, /characteristicsConfigured/);
 assert.match(planComparison, /isFeatureIncluded/);
-assert.match(planComparison, /getLimit\(item, 'barbers'\)/);
+assert.match(planComparison, /getLimit\(item, (?:'barbers'|row\.key)\)/);
 assert.match(pricingSection, /characteristicsConfigured/);
 assert.match(pricingSection, /!english \? systemOffer/);
 assert.match(commandCenter, /bg-\[#191919\]/);
@@ -151,9 +151,9 @@ assert.match(planAdmin, /Deixar de vender/);
 assert.match(planAdmin, /características comerciais/i);
 assert.match(planAdmin, /histórico e as barbearias já associadas mantêm-se/);
 assert.match(planAdmin, /Sem capacidade técnica associada/);
-assert.match(planAdmin, /Não ativam funcionalidades automaticamente/);
+assert.match(planAdmin, /Não ativam\s+funcionalidades\s+automaticamente/);
 assert.match(planAdmin, /matriz de capacidades técnicas/i);
-assert.match(planAdmin, /não cria por si só um novo produto Stripe/);
+assert.match(planAdmin, /não cria por si só um novo\s+produto Stripe/);
 
 assert.match(provisioningAdmin, /Criar conta e enviar convite/);
 assert.match(provisioningAdmin, /Associar conta existente/);

@@ -1,16 +1,13 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowLeft,
   CalendarClock,
   CheckCircle2,
   Clock3,
   Eye,
   Power,
   Save,
-  ShieldCheck,
   TimerOff,
   Wrench,
 } from 'lucide-react';
@@ -42,7 +39,7 @@ type AuditEntry = {
 
 const TIME_ZONE = 'Europe/Lisbon';
 const inputClass =
-  'mt-2 w-full rounded-xl border border-white/10 bg-[#202020] px-3 py-2.5 text-sm text-white outline-none transition focus:border-emerald-400/50 disabled:cursor-not-allowed disabled:opacity-45';
+  'mt-2 w-full rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-3 py-2.5 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--border-subtle)] disabled:cursor-not-allowed disabled:opacity-45';
 const defaultTitle = 'Estamos a preparar algo melhor.';
 const defaultMessage =
   'A Silentra for Barbers encontra-se temporariamente em manutenção para melhorias técnicas e otimização da plataforma. A nossa equipa está a trabalhar para restabelecer o serviço o mais rapidamente possível. Obrigado pela compreensão.';
@@ -319,50 +316,43 @@ export default function MaintenanceAdmin() {
   const currentStatus = notice ? statusFor(notice) : 'off';
 
   return (
-    <main className="min-h-screen bg-[#101010] px-4 py-6 text-zinc-100 sm:px-6">
-      <div className="mx-auto max-w-4xl">
-        <Link
-          href="/silentra-admin"
-          className="inline-flex items-center gap-2 text-xs text-zinc-400 transition hover:text-white"
-        >
-          <ArrowLeft className="size-3.5" /> Centro de controlo
-        </Link>
-
-        <header className="mt-5 rounded-2xl border border-emerald-400/15 bg-[#111816] p-5 sm:p-6">
+    <div className="min-w-0">
+      <div className="max-w-4xl">
+        <header>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-300">
-              <ShieldCheck className="size-3.5" /> Silentra / Operações
-            </div>
+            <h2 className="text-2xl font-semibold tracking-[-0.04em] text-[var(--text-primary)]">
+              Modo de manutenção
+            </h2>
             <span
               className={
-                'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-semibold ' +
+                'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold ' +
                 (currentStatus === 'off'
-                  ? 'border-white/10 bg-[#202020] text-zinc-300'
+                  ? 'border-[var(--border-subtle)] bg-[#202020] text-[var(--text-primary)]'
                   : currentStatus === 'scheduled'
-                    ? 'border-amber-300/20 bg-amber-300/10 text-amber-200'
-                    : 'border-emerald-300/20 bg-emerald-300/10 text-emerald-200')
+                    ? 'border-[var(--border-subtle)] bg-[#202020] text-[#FCD58A]'
+                    : 'border-[var(--border-subtle)] bg-[#202020] text-[var(--text-primary)]')
               }
             >
               <span className="size-1.5 rounded-full bg-current" />{' '}
               {statusLabel(currentStatus)}
             </span>
           </div>
-          <h1 className="mt-3 text-2xl font-semibold tracking-tight">
-            Modo de manutenção
-          </h1>
-          <p className="mt-1 max-w-2xl text-sm leading-6 text-zinc-400">
+
+          <p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--text-secondary)]">
             Define quando a manutenção começa e quando deve terminar. O horário
             é sempre interpretado em Europe/Lisbon.
           </p>
         </header>
 
-        <section className="mt-5 space-y-5 rounded-2xl border border-white/10 bg-[#191919] p-4 sm:p-6">
+        <section className="silentra-panel mt-5 space-y-5">
           {loading ? (
-            <p className="text-sm text-zinc-400">A carregar configuração…</p>
+            <p className="text-sm text-[var(--text-secondary)]">
+              A carregar configuração…
+            </p>
           ) : (
             <>
               <div>
-                <p className="text-xs font-semibold text-zinc-300">
+                <p className="text-sm font-semibold text-[var(--text-primary)]">
                   Estado pretendido
                 </p>
                 <div className="mt-2 grid gap-2 sm:grid-cols-3">
@@ -397,17 +387,17 @@ export default function MaintenanceAdmin() {
                         aria-pressed={selected}
                         onClick={() => setMode(option.value)}
                         className={
-                          'rounded-xl border p-3 text-left transition ' +
+                          'rounded-[var(--silentra-radius-control)] border p-3 text-left transition ' +
                           (selected
-                            ? 'border-emerald-300/35 bg-emerald-300/[0.075]'
-                            : 'border-white/10 bg-[#191919] hover:bg-[#202020]')
+                            ? 'border-[#F5F5F5] bg-[#202020]'
+                            : 'border-[var(--border-subtle)] bg-[#191919] hover:bg-[#202020]')
                         }
                       >
-                        <span className="flex items-center gap-2 text-sm font-semibold text-zinc-100">
-                          <Icon className="size-4 text-emerald-300" />{' '}
+                        <span className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
+                          <Icon className="size-4 text-[var(--text-primary)]" />{' '}
                           {option.label}
                         </span>
-                        <span className="mt-1 block text-[11px] leading-5 text-zinc-400">
+                        <span className="mt-1 block text-sm leading-5 text-[var(--text-secondary)]">
                           {option.detail}
                         </span>
                       </button>
@@ -420,7 +410,7 @@ export default function MaintenanceAdmin() {
                 <div>
                   <label
                     htmlFor="maintenance-start"
-                    className="text-xs font-medium text-zinc-300"
+                    className="text-sm font-medium text-[var(--text-primary)]"
                   >
                     Data e hora de início
                   </label>
@@ -432,7 +422,7 @@ export default function MaintenanceAdmin() {
                     disabled={mode !== 'scheduled'}
                     onChange={(event) => setStartsAt(event.target.value)}
                   />
-                  <p className="mt-1.5 text-[11px] text-zinc-400">
+                  <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
                     {mode === 'immediate'
                       ? 'Será ativada no momento em que guardares.'
                       : 'Fuso horário: Europe/Lisbon.'}
@@ -441,7 +431,7 @@ export default function MaintenanceAdmin() {
                 <div>
                   <label
                     htmlFor="maintenance-end"
-                    className="text-xs font-medium text-zinc-300"
+                    className="text-sm font-medium text-[var(--text-primary)]"
                   >
                     Data e hora prevista para terminar
                   </label>
@@ -452,25 +442,25 @@ export default function MaintenanceAdmin() {
                     value={endsAt}
                     onChange={(event) => setEndsAt(event.target.value)}
                   />
-                  <p className="mt-1.5 text-[11px] text-zinc-400">
+                  <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
                     Usada como previsão na página pública e como hora de
                     desligar quando essa opção está ativa.
                   </p>
                 </div>
               </div>
 
-              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-amber-300/15 bg-amber-300/[0.035] p-4">
+              <label className="silentra-tile flex cursor-pointer items-start gap-3">
                 <input
                   type="checkbox"
                   checked={autoDisable}
                   onChange={(event) => setAutoDisable(event.target.checked)}
-                  className="mt-0.5 size-4 shrink-0 accent-emerald-400"
+                  className="mt-0.5 size-4 shrink-0 accent-[#36E6A0]"
                 />
                 <span>
-                  <span className="block text-sm font-semibold text-zinc-100">
+                  <span className="block text-sm font-semibold text-[var(--text-primary)]">
                     Desativar automaticamente no fim do horário
                   </span>
-                  <span className="mt-1 block text-xs leading-5 text-zinc-400">
+                  <span className="mt-1 block text-sm leading-5 text-[var(--text-secondary)]">
                     Quando ativada, a manutenção é desligada automaticamente à
                     hora de fim. Desmarcada, a manutenção continua ativa até um
                     administrador a desativar manualmente.
@@ -482,7 +472,7 @@ export default function MaintenanceAdmin() {
                 <div>
                   <label
                     htmlFor="maintenance-title"
-                    className="text-xs font-medium text-zinc-300"
+                    className="text-sm font-medium text-[var(--text-primary)]"
                   >
                     Título apresentado aos utilizadores
                   </label>
@@ -497,7 +487,7 @@ export default function MaintenanceAdmin() {
                 <div>
                   <label
                     htmlFor="maintenance-contact"
-                    className="text-xs font-medium text-zinc-300"
+                    className="text-sm font-medium text-[var(--text-primary)]"
                   >
                     Link de contacto / suporte
                   </label>
@@ -515,7 +505,7 @@ export default function MaintenanceAdmin() {
               <div>
                 <label
                   htmlFor="maintenance-message"
-                  className="text-xs font-medium text-zinc-300"
+                  className="text-sm font-medium text-[var(--text-primary)]"
                 >
                   Mensagem
                 </label>
@@ -528,27 +518,28 @@ export default function MaintenanceAdmin() {
                 />
               </div>
 
-              <div className="flex items-start gap-2 rounded-xl border border-white/8 bg-[#191919] p-3 text-xs leading-relaxed text-zinc-400">
-                <Clock3 className="mt-0.5 size-4 shrink-0 text-emerald-300" />
+              <div className="silentra-tile flex items-start gap-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                <Clock3 className="mt-0.5 size-4 shrink-0 text-[var(--text-primary)]" />
                 As datas são convertidas para UTC no servidor. A hora de verão e
                 de inverno de Portugal continental é tida em conta; horas locais
                 que não existam na mudança de relógio são recusadas.
               </div>
 
-              <section className="rounded-xl border border-white/10 bg-[#0b100d] p-4">
-                <div className="flex items-center gap-2 text-xs font-semibold text-zinc-200">
-                  <Eye className="size-4 text-emerald-300" /> Pré-visualização
+              <section className="silentra-tile">
+                <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
+                  <Eye className="size-4 text-[var(--text-primary)]" />{' '}
+                  Pré-visualização
                 </div>
-                <div className="mt-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-emerald-300">
+                <div className="mt-3 flex items-center gap-2 text-sm font-semibold text-[var(--text-secondary)]">
                   <Wrench className="size-3.5" /> {previewStatus}
                 </div>
-                <h2 className="mt-2 text-lg font-semibold text-white">
+                <h2 className="mt-2 text-lg font-semibold text-[var(--text-primary)]">
                   {title || defaultTitle}
                 </h2>
-                <p className="mt-2 text-sm leading-6 text-zinc-400">
+                <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">
                   {message || defaultMessage}
                 </p>
-                <p className="mt-3 text-[11px] text-zinc-400">
+                <p className="mt-3 text-sm text-[var(--text-secondary)]">
                   Fim previsto:{' '}
                   {endsAt ? endsAt.replace('T', ' · ') : 'Não definido'}{' '}
                   (Lisboa)
@@ -557,27 +548,27 @@ export default function MaintenanceAdmin() {
 
               {notice ? (
                 <div className="grid gap-2 sm:grid-cols-2">
-                  <div className="rounded-xl border border-white/8 bg-[#191919] p-3">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-zinc-400">
+                  <div className="silentra-tile">
+                    <p className="text-sm font-semibold text-[var(--text-secondary)]">
                       Última ativação
                     </p>
-                    <p className="mt-1 text-xs text-zinc-200">
+                    <p className="mt-1 text-sm text-[var(--text-primary)]">
                       {formatDate(notice.activated_at)}
                     </p>
-                    <p className="mt-1 text-[10px] text-zinc-400">
+                    <p className="mt-1 text-sm text-[var(--text-secondary)]">
                       {notice.activated_by
                         ? 'ID: ' + notice.activated_by.slice(0, 8)
                         : 'Automática ou não registada'}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-white/8 bg-[#191919] p-3">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-zinc-400">
+                  <div className="silentra-tile">
+                    <p className="text-sm font-semibold text-[var(--text-secondary)]">
                       Última desativação
                     </p>
-                    <p className="mt-1 text-xs text-zinc-200">
+                    <p className="mt-1 text-sm text-[var(--text-primary)]">
                       {formatDate(notice.deactivated_at)}
                     </p>
-                    <p className="mt-1 text-[10px] text-zinc-400">
+                    <p className="mt-1 text-sm text-[var(--text-secondary)]">
                       {notice.deactivated_by
                         ? 'ID: ' + notice.deactivated_by.slice(0, 8)
                         : 'Automática ou não registada'}
@@ -587,21 +578,21 @@ export default function MaintenanceAdmin() {
               ) : null}
 
               {audit.length ? (
-                <section className="rounded-xl border border-white/8 bg-[#191919] p-4">
-                  <h3 className="text-xs font-semibold text-zinc-200">
+                <section className="silentra-tile">
+                  <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                     Histórico de alterações
                   </h3>
                   <div className="mt-3 space-y-3">
                     {audit.slice(0, 8).map((entry) => (
                       <div key={entry.id} className="flex items-start gap-3">
-                        <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg border border-emerald-300/10 bg-emerald-300/[0.06] text-emerald-300">
+                        <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] text-[var(--text-primary)]">
                           <CheckCircle2 className="size-3.5" />
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="text-xs text-zinc-200">
+                          <p className="text-sm text-[var(--text-primary)]">
                             {auditLabel(entry.action)}
                           </p>
-                          <p className="mt-1 text-[10px] text-zinc-400">
+                          <p className="mt-1 text-sm text-[var(--text-secondary)]">
                             {formatDate(entry.created_at)}
                             {entry.actor_id
                               ? ' · ' + entry.actor_id.slice(0, 8)
@@ -620,8 +611,8 @@ export default function MaintenanceAdmin() {
                   aria-live="polite"
                   className={
                     feedback.ok
-                      ? 'text-sm text-emerald-300'
-                      : 'text-sm text-red-300'
+                      ? 'text-sm text-[var(--text-primary)]'
+                      : 'text-sm text-[#FDA4A4]'
                   }
                 >
                   {feedback.text}
@@ -631,7 +622,7 @@ export default function MaintenanceAdmin() {
                 type="button"
                 disabled={saving}
                 onClick={() => void save()}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-400 px-4 py-3 text-sm font-semibold text-black transition hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] bg-primary px-4 py-3 text-sm font-semibold text-[#101010] transition hover:bg-primary/85 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Save className="size-4" />{' '}
                 {saving ? 'A guardar…' : 'Guardar configuração'}
@@ -640,12 +631,12 @@ export default function MaintenanceAdmin() {
           )}
         </section>
 
-        <p className="mt-4 flex items-center gap-2 text-[11px] leading-5 text-zinc-400">
+        <p className="mt-4 flex items-center gap-2 text-sm leading-5 text-[var(--text-secondary)]">
           <TimerOff className="size-3.5 shrink-0" /> A hora de fim não desliga a
           manutenção sem a opção de desativação automática estar explicitamente
           selecionada.
         </p>
       </div>
-    </main>
+    </div>
   );
 }

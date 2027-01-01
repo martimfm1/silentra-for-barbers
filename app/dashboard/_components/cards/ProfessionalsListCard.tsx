@@ -10,8 +10,6 @@ import {
   Pencil,
   Trash2,
   Lock,
-  Users,
-  Sparkles,
   ArrowRight,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -42,10 +40,6 @@ type EquipaCardProps = ProfessionalsListCardProps & {
   freeLimitReached: boolean;
 };
 
-const shell =
-  'overflow-hidden rounded-2xl border border-white/10 bg-[#191919] shadow-none';
-const item =
-  'rounded-xl border border-white/10 bg-[#202020] transition-colors duration-200 hover:border-white/20 hover:bg-[#202020]';
 const iconButton =
   'size-11 rounded-lg text-zinc-400 hover:bg-[#292929] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60';
 
@@ -66,13 +60,10 @@ export function ProfessionalsListCard({
   const { t } = useLanguage();
   const canAddProfessional = !freeLimitReached;
   return (
-    <Card className={shell}>
+    <Card>
       <CardHeader className="border-b border-white/10 p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-start gap-3">
-            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-purple-500/20 bg-[#202020] text-zinc-300">
-              <Users className="size-5" aria-hidden="true" />
-            </div>
             <div className="min-w-0">
               <CardTitle className="text-lg font-semibold text-zinc-50">
                 {t('professionalsListCard.title')}
@@ -87,7 +78,7 @@ export function ProfessionalsListCard({
           <Button
             disabled={!canAddProfessional}
             onClick={() => setShowAddProfessionalForm(!showAddProfessionalForm)}
-            className="min-h-11 w-full bg-[#36E6A0] text-[#101010] hover:bg-[#48E8AA] sm:w-auto"
+            className="w-full sm:w-auto"
           >
             {freeLimitReached ? (
               <Lock className="mr-2 size-4" />
@@ -121,17 +112,9 @@ export function ProfessionalsListCard({
               onSubmit={handleCreateProfessional}
               className="grid gap-4 pt-2"
             >
-              <div className="mb-4 flex items-start gap-3">
-                <Sparkles className="mt-0.5 size-4 shrink-0 text-emerald-300" />
-                <div>
-                  <p className="text-sm font-semibold text-zinc-100">
-                    {t('professionalsListCard.formIntro')}
-                  </p>
-                  <p className="mt-1 text-xs leading-5 text-zinc-400">
-                    {t('professionalsListCard.freePlanHint')} 100%.
-                  </p>
-                </div>
-              </div>
+              <p className="text-sm text-zinc-400">
+                {t('professionalsListCard.freePlanHint')} 100%.
+              </p>
               <div className="grid gap-4 md:grid-cols-[1fr_180px_auto] md:items-end">
                 <div className="grid gap-1.5">
                   <label
@@ -145,7 +128,7 @@ export function ProfessionalsListCard({
                     required
                     autoFocus
                     placeholder={t('professionalsListCard.namePlaceholder')}
-                    className="min-h-11 rounded-lg border border-white/10 bg-[#202020] px-3 text-sm text-zinc-100 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
+                    className="min-h-11 rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-zinc-100 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
                     value={newProfessionalData.name}
                     onChange={(e) =>
                       setNewProfessionalData({
@@ -165,7 +148,7 @@ export function ProfessionalsListCard({
                   {isFreePlan ? (
                     <div
                       id="new-professional-commission"
-                      className="flex min-h-11 items-center rounded-lg border border-white/10 bg-[#202020] px-3 text-sm font-semibold text-zinc-200"
+                      className="flex min-h-11 items-center rounded-md border border-white/10 bg-[#202020] px-3 text-sm font-semibold text-zinc-200"
                     >
                       100%{' '}
                       <span className="ml-2 text-xs font-normal text-zinc-400">
@@ -180,7 +163,7 @@ export function ProfessionalsListCard({
                       min="0"
                       max="100"
                       placeholder="100"
-                      className="min-h-11 rounded-lg border border-white/10 bg-[#202020] px-3 text-sm text-zinc-100 outline-none focus:border-emerald-400"
+                      className="min-h-11 rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-zinc-100 outline-none focus:border-emerald-400"
                       value={newProfessionalData.commission_percentage}
                       onChange={(e) =>
                         setNewProfessionalData({
@@ -197,7 +180,7 @@ export function ProfessionalsListCard({
                   }
                   type="submit"
                   disabled={loading}
-                  className="min-h-11 bg-emerald-600 text-white shadow-emerald-900/15 hover:bg-emerald-700"
+                  className="min-h-11 bg-primary text-[#101010] hover:bg-primary/85"
                 >
                   {loading ? (
                     <Spinner className="size-4" />
@@ -213,7 +196,7 @@ export function ProfessionalsListCard({
           </DialogContent>
         </Dialog>
         {freeLimitReached && (
-          <div className="mb-5 flex flex-col gap-3 rounded-xl border border-amber-500/20 bg-amber-500/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mb-5 flex flex-col gap-3 rounded-md border border-amber-500/20 bg-amber-500/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-sm font-semibold text-zinc-200">
                 {t('professionalsListCard.freeBarberConfigured')}
@@ -241,46 +224,37 @@ export function ProfessionalsListCard({
             onAction={() => setShowAddProfessionalForm(true)}
           />
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="divide-y divide-white/10 border-y border-white/10">
             {professionals.map((professional) => (
               <article
                 key={professional.id}
-                className={`${item} flex min-h-[150px] flex-col justify-between p-4`}
+                className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-3 py-4 sm:grid-cols-[minmax(0,1fr)_auto_auto]"
               >
-                <div>
-                  <div className="flex items-center gap-3">
-                    <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-purple-500/10 text-sm font-semibold text-purple-300">
-                      {professional.avatar_url ? (
-                        <img
-                          src={professional.avatar_url}
-                          alt={`Fotografia de ${professional.name}`}
-                          loading="lazy"
-                          decoding="async"
-                          className="size-full object-cover"
-                        />
-                      ) : (
-                        professional.name.slice(0, 1).toUpperCase()
-                      )}
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="truncate text-sm font-semibold text-zinc-100">
-                        {professional.name}
-                      </h3>
-                      <p className="mt-1 text-xs text-zinc-400">
-                        {t('professionalsListCard.barber')}
-                      </p>
-                    </div>
+                <div className="flex min-w-0 items-center gap-3.5">
+                  <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#292929] text-base font-semibold text-zinc-100">
+                    {professional.avatar_url ? (
+                      <img
+                        src={professional.avatar_url}
+                        alt={`Fotografia de ${professional.name}`}
+                        loading="lazy"
+                        decoding="async"
+                        className="size-full object-cover"
+                      />
+                    ) : (
+                      professional.name.slice(0, 1).toUpperCase()
+                    )}
                   </div>
-                  <div className="mt-4 rounded-lg border border-white/5 bg-black/20 px-3 py-2">
-                    <p className="text-[11px] uppercase tracking-wider text-zinc-400">
-                      {t('professionalsListCard.commission')}
-                    </p>
-                    <p className="mt-0.5 text-sm font-semibold text-purple-300">
-                      {professional.commission_percentage ?? 100}%
-                    </p>
-                  </div>
+                  <h3 className="min-w-0 truncate text-base font-medium text-zinc-50">
+                    {professional.name}
+                  </h3>
                 </div>
-                <div className="mt-4 flex justify-end gap-1 border-t border-white/5 pt-3">
+                <p className="col-start-1 row-start-2 flex items-baseline gap-2 pl-[3.625rem] text-sm text-zinc-400 sm:col-start-2 sm:row-start-1 sm:pl-0">
+                  {t('professionalsListCard.commission')}
+                  <span className="text-xl font-semibold tracking-[-0.03em] tabular-nums text-zinc-50">
+                    {professional.commission_percentage ?? 100}%
+                  </span>
+                </p>
+                <div className="flex justify-end gap-1">
                   <Button
                     variant="ghost"
                     size="icon"

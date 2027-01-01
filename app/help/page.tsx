@@ -1,17 +1,16 @@
 import { pageMetadata } from '@/lib/seo/metadata';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
-import {
-  ArrowUpRight,
-  CalendarDays,
-  CheckCircle2,
-  CreditCard,
-  LifeBuoy,
-  Scissors,
-  ShieldCheck,
-  UsersRound,
-} from 'lucide-react';
 import { SiteNavbar } from '@/components/site-navbar';
+import {
+  LightPanel,
+  PublicHero,
+  RuledSection,
+  publicDark,
+  publicLink,
+  publicMain,
+  publicH2,
+} from '@/components/marketing/public-ui';
 
 export const metadata = pageMetadata('/help');
 
@@ -23,9 +22,9 @@ const copy = {
       'Encontra respostas práticas para configurar a tua barbearia, organizar a equipa, gerir marcações e perceber como funcionam os planos e pagamentos.',
     sections: [
       {
-        icon: Scissors,
         title: 'Começar e configurar a barbearia',
-        intro: 'Prepara a informação que os clientes vão ver antes de fazer uma marcação.',
+        intro:
+          'Prepara a informação que os clientes vão ver antes de fazer uma marcação.',
         steps: [
           'Cria a conta profissional e confirma os dados de acesso.',
           'Preenche o nome comercial, contactos, morada e horários da barbearia.',
@@ -35,7 +34,6 @@ const copy = {
         ],
       },
       {
-        icon: UsersRound,
         title: 'Equipa e permissões',
         intro: 'Mantém o acesso alinhado com as funções de cada pessoa.',
         steps: [
@@ -46,9 +44,9 @@ const copy = {
         ],
       },
       {
-        icon: CalendarDays,
         title: 'Como funciona uma marcação',
-        intro: 'O cliente inicia o processo com o número de telemóvel e segue os passos apresentados na página da barbearia.',
+        intro:
+          'O cliente inicia o processo com o número de telemóvel e segue os passos apresentados na página da barbearia.',
         steps: [
           'O número de telemóvel pode localizar um cliente já existente e preencher os dados guardados para essa barbearia.',
           'O cliente escolhe o serviço, quantidades quando aplicável, profissional e horário disponível.',
@@ -58,9 +56,9 @@ const copy = {
         ],
       },
       {
-        icon: CheckCircle2,
         title: 'Clientes e operação diária',
-        intro: 'Utiliza os registos para manter a operação organizada e coerente.',
+        intro:
+          'Utiliza os registos para manter a operação organizada e coerente.',
         steps: [
           'Consulta os detalhes da marcação e o histórico disponível na área de gestão.',
           'Quando a funcionalidade e as permissões o permitem, associa uma marcação concluída ao registo de cliente da barbearia.',
@@ -69,9 +67,9 @@ const copy = {
         ],
       },
       {
-        icon: CreditCard,
         title: 'Planos, faturação e pagamentos',
-        intro: 'O que deves saber antes de pedir uma alteração de plano ou efetuar um pagamento.',
+        intro:
+          'O que deves saber antes de pedir uma alteração de plano ou efetuar um pagamento.',
         steps: [
           'Free: acesso às funcionalidades gratuitas e marcações sem necessidade de cartão.',
           'Pro: funcionalidades adicionais para uma barbearia e até cinco profissionais, de acordo com os limites apresentados na plataforma.',
@@ -81,7 +79,6 @@ const copy = {
         ],
       },
       {
-        icon: ShieldCheck,
         title: 'Privacidade e segurança',
         intro: 'Protege a conta e trata os dados dos clientes com cuidado.',
         steps: [
@@ -119,7 +116,6 @@ const copy = {
       'Find practical answers for setting up your barbershop, organizing your team, managing bookings, and understanding plans and payments.',
     sections: [
       {
-        icon: Scissors,
         title: 'Getting started and setting up',
         intro: 'Prepare the information customers see before making a booking.',
         steps: [
@@ -131,7 +127,6 @@ const copy = {
         ],
       },
       {
-        icon: UsersRound,
         title: 'Team and permissions',
         intro: 'Keep access aligned with each person’s role.',
         steps: [
@@ -142,9 +137,9 @@ const copy = {
         ],
       },
       {
-        icon: CalendarDays,
         title: 'How a booking works',
-        intro: 'The customer starts with a mobile number and follows the steps shown on the barbershop booking page.',
+        intro:
+          'The customer starts with a mobile number and follows the steps shown on the barbershop booking page.',
         steps: [
           'The mobile number may find an existing customer record and pre-fill details saved for that barbershop.',
           'The customer selects a service, quantities where applicable, a professional, and an available time.',
@@ -154,9 +149,9 @@ const copy = {
         ],
       },
       {
-        icon: CheckCircle2,
         title: 'Customers and daily operations',
-        intro: 'Use records to keep day-to-day operations organized and consistent.',
+        intro:
+          'Use records to keep day-to-day operations organized and consistent.',
         steps: [
           'Review booking details and the history available in the management area.',
           'Where the feature and permissions allow it, link a completed booking to the barbershop customer record.',
@@ -165,9 +160,9 @@ const copy = {
         ],
       },
       {
-        icon: CreditCard,
         title: 'Plans, billing, and payments',
-        intro: 'What to know before requesting a plan change or making a payment.',
+        intro:
+          'What to know before requesting a plan change or making a payment.',
         steps: [
           'Free: access to free features and bookings without a payment card.',
           'Pro: additional features for one barbershop and up to five professionals, subject to the limits displayed on the platform.',
@@ -177,7 +172,6 @@ const copy = {
         ],
       },
       {
-        icon: ShieldCheck,
         title: 'Privacy and security',
         intro: 'Protect your account and handle customer data carefully.',
         steps: [
@@ -215,68 +209,89 @@ export default async function HelpPage() {
   const t = copy[locale];
 
   return (
-    <main className="min-h-screen bg-[#09090b] text-zinc-100">
+    <div className="min-h-screen overflow-x-clip bg-[#101010] text-[#F5F5F5] antialiased">
       <SiteNavbar />
-      <section className="mx-auto max-w-6xl px-5 pb-20 pt-28 sm:px-8 sm:pt-36">
-        <div className="max-w-3xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-emerald-300">{t.eyebrow}</p>
-          <h1 className="mt-5 text-4xl font-semibold tracking-[-0.055em] sm:text-6xl">{t.title}</h1>
-          <p className="mt-5 max-w-2xl text-base leading-7 text-zinc-400 sm:text-lg">{t.intro}</p>
-        </div>
+      <main className={publicMain}>
+        <PublicHero title={t.title} intro={t.intro} />
 
-        <div className="mt-14 grid gap-4 lg:grid-cols-2">
-          {t.sections.map(({ icon: Icon, title, intro, steps }, index) => (
-            <article key={title} className="rounded-2xl border border-white/[0.09] bg-white/[0.025] p-6 sm:p-7">
-              <div className="flex items-start gap-4">
-                <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-emerald-300/15 bg-emerald-300/[0.07] text-emerald-300">
-                  <Icon className="size-5" aria-hidden="true" />
-                </div>
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">{String(index + 1).padStart(2, '0')}</p>
-                  <h2 className="mt-1 text-lg font-semibold tracking-tight">{title}</h2>
-                  <p className="mt-2 text-sm leading-6 text-zinc-400">{intro}</p>
-                </div>
-              </div>
-              <ol className="mt-6 grid gap-3">
-                {steps.map((step, stepIndex) => (
-                  <li key={step} className="flex gap-3 text-sm leading-6 text-zinc-300">
-                    <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border border-white/10 text-[10px] tabular-nums text-zinc-500">{stepIndex + 1}</span>
-                    <span>{step}</span>
+        <nav
+          aria-label={locale === 'pt' ? 'Temas de ajuda' : 'Help topics'}
+          className="mt-12 lg:mt-16"
+        >
+          <ul className="grid gap-x-12 border-t border-[var(--border-subtle)] sm:grid-cols-2">
+            {t.sections.map(({ title }, index) => (
+              <li
+                key={title}
+                className="border-b border-[var(--border-subtle)]"
+              >
+                <a
+                  href={'#tema-' + (index + 1)}
+                  className="flex min-h-16 items-center rounded-sm py-4 text-lg font-semibold leading-snug tracking-[-0.02em] underline decoration-transparent underline-offset-4 outline-none transition-colors hover:decoration-primary focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+                >
+                  {title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="mt-20 lg:mt-32">
+          {t.sections.map(({ title, intro, steps }, index) => (
+            <RuledSection
+              key={title}
+              id={'tema-' + (index + 1)}
+              title={title}
+              intro={intro}
+            >
+              <ul className="-my-4 divide-y divide-[var(--border-subtle)]">
+                {steps.map((step) => (
+                  <li
+                    key={step}
+                    className="max-w-2xl py-4 text-base leading-relaxed sm:text-lg"
+                  >
+                    {step}
                   </li>
                 ))}
-              </ol>
-            </article>
+              </ul>
+            </RuledSection>
           ))}
+          <RuledSection title={t.bookingTitle}>
+            <p className="max-w-2xl text-base leading-relaxed sm:text-lg">
+              {t.booking}
+            </p>
+          </RuledSection>
         </div>
 
-        <section className="mt-4 rounded-2xl border border-white/[0.09] bg-[#111112] p-7 sm:p-9">
-          <h2 className="text-lg font-semibold">{t.bookingTitle}</h2>
-          <p className="mt-3 max-w-4xl text-sm leading-6 text-zinc-400">{t.booking}</p>
-        </section>
-
-        <section className="mt-4 rounded-2xl border border-emerald-300/15 bg-emerald-300/[0.035] p-7 sm:p-9">
-          <div className="flex items-start gap-4">
-            <LifeBuoy className="mt-1 size-6 shrink-0 text-emerald-300" aria-hidden="true" />
-            <div>
-              <h2 className="text-lg font-semibold">{t.supportTitle}</h2>
-              <p className="mt-2 max-w-3xl text-sm leading-6 text-zinc-400">{t.support}</p>
-              <a href="mailto:support@silentra.me" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-emerald-300 transition hover:text-emerald-200">
-                {t.contact}
-                <ArrowUpRight className="size-4" aria-hidden="true" />
-              </a>
-            </div>
+        <LightPanel className="grid gap-6 lg:grid-cols-[2fr_1fr] lg:items-end lg:gap-16">
+          <div>
+            <h2 className={publicH2}>{t.supportTitle}</h2>
+            <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#5C5C5C]">
+              {t.support}
+            </p>
           </div>
-        </section>
+          <a
+            href="mailto:support@silentra.me"
+            className={publicDark + ' lg:justify-self-end'}
+          >
+            {t.contact}
+          </a>
+        </LightPanel>
 
-        <div className="mt-10 border-t border-white/[0.08] pt-6">
-          <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">{t.linksTitle}</h2>
-          <nav className="mt-4 flex flex-wrap gap-x-5 gap-y-3 text-sm text-zinc-400" aria-label={t.linksTitle}>
-            {t.links.map(([label, href]) => (
-              <Link key={href} href={href} className="transition hover:text-white">{label}</Link>
-            ))}
-          </nav>
-        </div>
-      </section>
-    </main>
+        <nav
+          className="mt-12 flex flex-wrap gap-x-8 gap-y-2"
+          aria-label={t.linksTitle}
+        >
+          {t.links.map(([label, href]) => (
+            <Link
+              key={href}
+              href={href}
+              className={'inline-flex min-h-11 items-center ' + publicLink}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+      </main>
+    </div>
   );
 }

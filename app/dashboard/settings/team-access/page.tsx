@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  ShieldCheck,
   Users,
   MailPlus,
   MapPin,
@@ -332,7 +331,7 @@ export default function EnterpriseTeamAccessPage() {
       .map((item) => item.location_id) ?? [];
 
   return (
-    <div className="mx-auto w-full max-w-6xl min-w-0 space-y-6 px-3 py-5 sm:px-6">
+    <div className="w-full min-w-0 space-y-6">
       <SettingsPageHeader
         title={isEnglish ? 'Team and permissions' : 'Equipa e permissões'}
         description={
@@ -399,7 +398,7 @@ export default function EnterpriseTeamAccessPage() {
             </Card>
           </div>
           <div className="space-y-4">
-            <div className="grid h-auto w-full grid-cols-3 gap-1 rounded-xl bg-[#151515] p-1">
+            <div className="grid h-auto w-full grid-cols-3 gap-1 rounded-md bg-[#191919] p-1">
               {(['members', 'invites', 'audit'] as const)
                 .filter((tab) => tab !== 'audit' || data.canViewAudit)
                 .map((tab) => (
@@ -450,7 +449,7 @@ export default function EnterpriseTeamAccessPage() {
                             </p>
                           </div>
                           {isOwner ? (
-                            <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1 text-xs text-emerald-300">
+                            <span className="text-xs text-emerald-300">
                               Proprietário · acesso total
                             </span>
                           ) : (
@@ -516,7 +515,6 @@ export default function EnterpriseTeamAccessPage() {
                   <Card className="border-white/10 bg-[#191919]">
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2 text-base text-white">
-                        <MailPlus className="size-4 text-emerald-300" />
                         Convidar por email
                       </CardTitle>
                     </CardHeader>
@@ -584,7 +582,7 @@ export default function EnterpriseTeamAccessPage() {
                           {data.locations.map((location) => (
                             <label
                               key={location.id}
-                              className="flex items-center gap-2 rounded-xl border border-white/10 p-3 text-sm text-zinc-300"
+                              className="flex items-center gap-2 rounded-md border border-white/10 p-3 text-sm text-zinc-300"
                             >
                               <Checkbox
                                 checked={inviteLocations.includes(location.id)}
@@ -623,7 +621,7 @@ export default function EnterpriseTeamAccessPage() {
                     </CardContent>
                   </Card>
                 ) : (
-                  <p className="rounded-xl border border-white/10 p-4 text-sm text-zinc-400">
+                  <p className="rounded-md border border-white/10 p-4 text-sm text-zinc-400">
                     Apenas o proprietário pode enviar e revogar convites.
                   </p>
                 )}
@@ -634,7 +632,7 @@ export default function EnterpriseTeamAccessPage() {
                   {data.invites.map((invite) => (
                     <div
                       key={invite.id}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 p-3"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-white/10 p-3"
                     >
                       <div>
                         <p className="text-sm text-zinc-200">{invite.email}</p>
@@ -677,13 +675,13 @@ export default function EnterpriseTeamAccessPage() {
                 {data.audit.map((item) => (
                   <div
                     key={item.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#191919] p-3"
+                    className="silentra-tile flex flex-wrap items-center justify-between gap-2"
                   >
                     <div className="flex items-center gap-2">
                       <History className="size-4 text-emerald-300" />
                       <div>
                         <p className="text-sm text-white">{item.operation}</p>
-                        <p className="text-[11px] text-zinc-400">
+                        <p className="text-xs text-zinc-400">
                           Ator: {item.actor_id ?? 'Sistema'} · Alvo:{' '}
                           {item.target_user_id ?? '—'}
                         </p>
@@ -864,7 +862,7 @@ function MemberOverrides({
       : item.location_id === locationId,
   );
   return (
-    <details className="rounded-xl border border-white/10 bg-[#151515] p-3">
+    <details className="silentra-tile">
       <summary className="cursor-pointer text-xs font-medium text-zinc-300">
         Exceções individuais e por localização
       </summary>
@@ -894,7 +892,7 @@ function MemberOverrides({
             return (
               <label
                 key={key}
-                className="flex min-h-11 items-center justify-between gap-3 rounded-lg border border-white/5 px-3 py-2 text-xs text-zinc-300"
+                className="flex min-h-11 items-center justify-between gap-3 rounded-md border border-white/5 px-3 py-2 text-xs text-zinc-300"
               >
                 <span>
                   {label}
@@ -963,12 +961,25 @@ function AccessEditor({
     autosaveAttemptRef.current = null;
   }, [initialRole, initialScope, initialLocations.join('|')]);
 
-  const autosaveSnapshot = JSON.stringify({ roleId, scope, locationIds: [...locationIds].sort() });
-  const dirty = roleId !== initialRole || scope !== initialScope ||
-    JSON.stringify([...locationIds].sort()) !== JSON.stringify([...initialLocations].sort());
+  const autosaveSnapshot = JSON.stringify({
+    roleId,
+    scope,
+    locationIds: [...locationIds].sort(),
+  });
+  const dirty =
+    roleId !== initialRole ||
+    scope !== initialScope ||
+    JSON.stringify([...locationIds].sort()) !==
+      JSON.stringify([...initialLocations].sort());
 
   useEffect(() => {
-    if (!dirty || saving || !roleId || (scope === 'locations' && !locationIds.length)) return;
+    if (
+      !dirty ||
+      saving ||
+      !roleId ||
+      (scope === 'locations' && !locationIds.length)
+    )
+      return;
     if (autosaveAttemptRef.current === autosaveSnapshot) return;
     const timeout = window.setTimeout(() => {
       autosaveAttemptRef.current = autosaveSnapshot;
@@ -1035,7 +1046,9 @@ function AccessEditor({
         </div>
       )}
       <p className="text-xs text-zinc-500" role="status" aria-live="polite">
-        {saving ? 'A guardar acesso automaticamente…' : 'As alterações de acesso são guardadas automaticamente.'}
+        {saving
+          ? 'A guardar acesso automaticamente…'
+          : 'As alterações de acesso são guardadas automaticamente.'}
       </p>
     </div>
   );

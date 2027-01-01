@@ -11,19 +11,18 @@ import {
   useState,
 } from 'react';
 import QRCode from 'qrcode';
-import {
-  Copy,
-  Gift,
-  History,
-  Loader2,
-  Mail,
-  RotateCcw,
-  Sparkles,
-  Star,
-  X,
-} from 'lucide-react';
+import { Loader2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAccessibleDialog } from '@/hooks/useAccessibleDialog';
+import { AccountNotice, accountSelect } from '@/components/auth/account-shell';
+import {
+  LightPanel,
+  RuledSection,
+  publicDark,
+  publicLink,
+  publicOutline,
+  publicPrimary,
+} from '@/components/marketing/public-ui';
 import { OTPInput } from '@/components/ui/otp-input';
 
 type Reward = {
@@ -397,66 +396,56 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
 
   if (loading)
     return (
-      <div className="grid min-h-64 place-items-center rounded-3xl border border-white/10 bg-[#191919]">
-        <Loader2 className="size-5 animate-spin text-emerald-300" />
+      <div className="flex min-h-64 items-center gap-3 border-t border-[var(--border-subtle)] text-base text-[var(--text-secondary)]">
+        <Loader2 className="size-5 animate-spin" aria-hidden="true" />A carregar
+        os teus pontos…
       </div>
     );
   if (error && !member && authenticated)
-    return (
-      <div className="rounded-2xl border border-red-400/20 bg-red-400/[0.04] p-5 text-sm text-red-200">
-        {error}
-      </div>
-    );
+    return <AccountNotice tone="error">{error}</AccountNotice>;
 
   if (!authenticated) {
     return (
-      <div className="mx-auto max-w-md rounded-3xl border border-white/10 bg-[#191919] p-6 shadow-none sm:p-8">
-        <div className="flex size-11 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-200">
-          <Star className="size-5" />
-        </div>
+      <div className="max-w-xl border-t border-[var(--border-subtle)] pt-8">
         {step === 'email' ? (
-          <form onSubmit={requestCode} className="mt-6 space-y-4">
+          <form onSubmit={requestCode} className="space-y-6">
             <div>
-              <h2 className="text-xl font-semibold">Entrar na fidelização</h2>
-              <p className="mt-1 text-sm leading-6 text-zinc-400">
+              <h2 className="text-2xl font-semibold tracking-[-0.04em]">
+                Entrar na fidelização
+              </h2>
+              <p className="mt-2 text-base leading-relaxed text-[var(--text-secondary)]">
                 Usa o email que costumas dar à {shopName}. Não precisas de
-                password.
+                palavra-passe.
               </p>
             </div>
             <label className="block">
-              <span className="sr-only">Email</span>
-              <div className="flex items-center rounded-xl border border-white/10 bg-[#151515] px-3">
-                <Mail className="size-4 text-zinc-400" />
-                <input
-                  required
-                  autoComplete="email"
-                  type="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  placeholder="nome@email.com"
-                  className="h-12 min-w-0 flex-1 bg-transparent px-3 text-sm text-white outline-none placeholder:text-zinc-400"
-                />
-              </div>
+              <span className="text-base font-medium">Email</span>
+              <input
+                required
+                autoComplete="email"
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                className={`${accountSelect} mt-2`}
+              />
             </label>
-            {error ? (
-              <p role="alert" className="text-xs text-red-300">
-                {error}
-              </p>
-            ) : null}
+            {error ? <AccountNotice tone="error">{error}</AccountNotice> : null}
             <button
               type="submit"
               disabled={busy}
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-400 text-sm font-semibold text-zinc-950 disabled:opacity-50"
+              className={`${publicPrimary} w-full gap-2 disabled:opacity-60`}
             >
               {busy ? <Loader2 className="size-4 animate-spin" /> : null}
               {busy ? 'A enviar…' : 'Enviar código'}
             </button>
           </form>
         ) : (
-          <form onSubmit={verifyCode} className="mt-6 space-y-4">
+          <form onSubmit={verifyCode} className="space-y-6">
             <div>
-              <h2 className="text-xl font-semibold">Confirma o teu email</h2>
-              <p className="mt-1 text-sm leading-6 text-zinc-400">
+              <h2 className="text-2xl font-semibold tracking-[-0.04em]">
+                Confirma o teu email
+              </h2>
+              <p className="mt-2 text-base leading-relaxed text-[var(--text-secondary)]">
                 Enviámos um código de 6 dígitos para {email}.
               </p>
             </div>
@@ -466,15 +455,11 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
               autoFocus
               ariaLabel="Código de verificação de seis dígitos"
             />
-            {error ? (
-              <p role="alert" className="text-xs text-red-300">
-                {error}
-              </p>
-            ) : null}
+            {error ? <AccountNotice tone="error">{error}</AccountNotice> : null}
             <button
               type="submit"
               disabled={busy || code.length !== 6}
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-400 text-sm font-semibold text-zinc-950 disabled:opacity-50"
+              className={`${publicPrimary} w-full gap-2 disabled:bg-[#292929] disabled:text-[#A3A3A3]`}
             >
               {busy ? <Loader2 className="size-4 animate-spin" /> : null}
               {busy ? 'A confirmar…' : 'Entrar na fidelização'}
@@ -486,7 +471,7 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
                 setCode('');
                 setError(null);
               }}
-              className="w-full text-xs text-zinc-400"
+              className={`${publicLink} min-h-11`}
             >
               Usar outro email
             </button>
@@ -498,27 +483,24 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
 
   if (authenticated && !member) {
     return (
-      <div className="mx-auto max-w-md rounded-3xl border border-white/10 bg-[#191919] p-6 shadow-none sm:p-8">
-        <div className="flex size-11 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-200">
-          <Star className="size-5" />
-        </div>
-        <h2 className="mt-5 text-xl font-semibold">
+      <div className="max-w-xl border-t border-[var(--border-subtle)] pt-8">
+        <h2 className="text-2xl font-semibold tracking-[-0.04em]">
           Adere ao programa de fidelização
         </h2>
-        <p className="mt-2 text-sm leading-6 text-zinc-400">
+        <p className="mt-2 text-base leading-relaxed text-[var(--text-secondary)]">
           A tua identidade está confirmada. Ativa a adesão para consultar os
           pontos e começar a acumular recompensas na {shopName}.
         </p>
         {error ? (
-          <p role="alert" className="mt-4 text-xs text-red-300">
-            {error}
-          </p>
+          <div className="mt-6">
+            <AccountNotice tone="error">{error}</AccountNotice>
+          </div>
         ) : null}
         <button
           type="button"
           onClick={() => void joinProgram()}
           disabled={busy}
-          className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-400 text-sm font-semibold text-zinc-950 disabled:opacity-50"
+          className={`${publicPrimary} mt-6 gap-2 disabled:opacity-60`}
         >
           {busy ? <Loader2 className="size-4 animate-spin" /> : null}
           {busy ? 'A ativar…' : 'Ativar adesão'}
@@ -527,67 +509,37 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
     );
   }
 
-  return (
-    <div className="space-y-5">
-      <section className="rounded-3xl border border-emerald-400/15 bg-[#191919] p-5 sm:p-7">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">
-          {shopName}
-        </p>
-        <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-sm text-zinc-400">Saldo atual</p>
-            <p className="mt-1 text-4xl font-semibold tracking-tight text-white">
-              {points}{' '}
-              <span className="text-base font-medium text-emerald-300">
-                pontos
-              </span>
-            </p>
-          </div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#151515] px-3 py-2 text-xs text-zinc-400">
-            <Sparkles className="size-3.5 text-emerald-300" /> Programa ativo
-          </div>
-        </div>
-      </section>
+  const nextReward = rewards.find((reward) => reward.points_cost > points);
+  const progress = nextReward
+    ? Math.min(100, Math.floor((points / nextReward.points_cost) * 100))
+    : rewards.length > 0
+      ? 100
+      : 0;
 
-      {(() => {
-        const nextReward = rewards.find(
-          (reward) => reward.points_cost > points,
-        );
-        const readyRewards = rewards.filter(
-          (reward) => reward.points_cost <= points,
-        ).length;
-        const progress = nextReward
-          ? Math.min(100, Math.floor((points / nextReward.points_cost) * 100))
-          : rewards.length > 0
-            ? 100
-            : 0;
-        return (
-          <section
-            className="rounded-2xl border border-white/10 bg-[#191919] p-4 sm:p-5"
-            aria-labelledby="loyalty-progress-title"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300">
-                  O teu progresso
-                </p>
-                <h2
-                  id="loyalty-progress-title"
-                  className="mt-1 text-base font-semibold text-white"
-                >
-                  {nextReward
-                    ? `Faltam ${Math.max(0, nextReward.points_cost - points)} pontos para ${nextReward.name}`
-                    : rewards.length > 0
-                      ? 'Já desbloqueaste todas as recompensas disponíveis'
-                      : 'A barbearia está a preparar as recompensas'}
-                </h2>
-              </div>
-              <span className="shrink-0 rounded-full bg-[#292929] px-3 py-1 text-xs font-semibold text-zinc-300">
-                {readyRewards} / {rewards.length}
-              </span>
-            </div>
+  return (
+    <div>
+      <LightPanel>
+        <div className="grid gap-10 lg:grid-cols-2 lg:items-end lg:gap-16">
+          <div>
+            <p className="text-lg text-[#5C5C5C]">Saldo atual</p>
+            <p className="mt-3 text-[clamp(5rem,16vw,10rem)] font-semibold leading-[0.85] tabular-nums tracking-[-0.07em]">
+              {points}
+            </p>
+            <p className="mt-4 text-lg font-semibold">pontos</p>
+          </div>
+          <section aria-labelledby="loyalty-progress-title">
+            <h2
+              id="loyalty-progress-title"
+              className="text-2xl font-semibold leading-tight tracking-[-0.04em]"
+            >
+              {nextReward
+                ? `Faltam ${Math.max(0, nextReward.points_cost - points)} pontos para ${nextReward.name}`
+                : rewards.length > 0
+                  ? 'Já desbloqueaste todas as recompensas disponíveis'
+                  : 'A barbearia está a preparar as recompensas'}
+            </h2>
             <div
-              className="mt-4 h-2.5 overflow-hidden rounded-full bg-[#202020]"
+              className="mt-5 h-2 overflow-hidden rounded-full bg-[#DCDCDC]"
               role="progressbar"
               aria-label="Progresso para a próxima recompensa"
               aria-valuemin={0}
@@ -595,298 +547,257 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
               aria-valuenow={progress}
             >
               <div
-                className="h-full rounded-full bg-emerald-400 transition-[width] motion-reduce:transition-none"
+                className="h-full rounded-full bg-[#101010] transition-[width] motion-reduce:transition-none"
                 style={{ width: `${progress}%` }}
               />
             </div>
-            <p className="mt-2 text-xs leading-5 text-zinc-400">
+            <p className="mt-3 text-base leading-relaxed text-[#5C5C5C]">
               {nextReward
-                ? `A próxima recompensa é ${nextReward.name}, por ${nextReward.points_cost} pontos.`
+                ? `A próxima recompensa custa ${nextReward.points_cost} pontos.`
                 : rewards.length > 0
                   ? 'Podes escolher qualquer uma das recompensas apresentadas.'
                   : 'Assim que existirem recompensas, aparecem aqui automaticamente.'}
             </p>
           </section>
-        );
-      })()}
+        </div>
+      </LightPanel>
 
       {error ? (
-        <div
-          role="alert"
-          className="rounded-2xl border border-red-400/20 bg-red-400/[0.04] p-4 text-sm text-red-200"
-        >
-          {error}
+        <div className="mt-6">
+          <AccountNotice tone="error">{error}</AccountNotice>
         </div>
       ) : null}
       {activePending && !activeRedemption ? (
-        <section className="rounded-2xl border border-amber-400/15 bg-amber-400/[0.05] p-4 text-sm text-amber-100">
-          Já tens uma recompensa reservada. Clica no resgate abaixo para voltar
-          a ver o QR e o código enquanto continuam válidos.
-        </section>
+        <p className="mt-6 border-l-2 border-[var(--border-strong)] pl-5 text-base leading-relaxed">
+          Já tens uma recompensa reservada. Abre-a em baixo, em «Os teus
+          resgates», para voltares a ver o QR e o código enquanto são válidos.
+        </p>
       ) : null}
 
-      <section>
-        <div className="mb-3">
-          <h2 className="text-xl font-semibold">Recompensas</h2>
-          <p className="mt-1 text-sm text-zinc-400">
-            Escolhe uma recompensa que consigas desbloquear agora.
-          </p>
-        </div>
-        {rewards.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-white/10 p-8 text-center text-sm text-zinc-400">
-            Ainda não existem recompensas configuradas.
-          </div>
-        ) : (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {rewards.map((reward) => {
-              const canRedeem =
-                points >= reward.points_cost &&
-                !activePending &&
-                !activeRedemption;
-              return (
-                <article
-                  key={reward.id}
-                  className="rounded-2xl border border-white/10 bg-[#191919] p-5 shadow-lg"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex size-10 items-center justify-center rounded-xl border border-emerald-400/15 bg-emerald-400/10 text-emerald-200">
-                      <Gift className="size-5" />
-                    </div>
-                    <span className="rounded-full bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-300">
-                      {reward.points_cost} pts
-                    </span>
-                  </div>
-                  <h3 className="mt-4 font-semibold text-white">
-                    {reward.name}
-                  </h3>
-                  <p className="mt-1 text-sm leading-6 text-zinc-400">
-                    {reward.description || 'Recompensa de fidelização.'}
-                  </p>
-                  <button
-                    aria-label={
-                      canRedeem
-                        ? 'Resgatar recompensa'
-                        : 'Recompensa indisponível'
-                    }
-                    type="button"
-                    disabled={!canRedeem}
-                    onClick={() => setSelectedReward(reward)}
-                    className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#36E6A0] text-sm font-semibold text-[#101010] disabled:cursor-not-allowed disabled:bg-[#202020] disabled:text-zinc-400"
-                  >
-                    {points >= reward.points_cost
-                      ? 'Resgatar recompensa'
-                      : `Faltam ${reward.points_cost - points} pontos`}
-                  </button>
-                </article>
-              );
-            })}
-          </div>
-        )}
-      </section>
-
-      {redemptions.length > 0 ? (
-        <section>
-          <h2 className="mb-3 text-xl font-semibold">Os teus resgates</h2>
-          <div className="space-y-2">
-            {redemptions.map((item) => {
-              const active =
-                item.status === 'pending' &&
-                new Date(item.expires_at).getTime() > Date.now();
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  disabled={!active || recoveringId === item.id}
-                  onClick={() => void recoverRedemption(item)}
-                  aria-label={
-                    active
-                      ? 'Voltar a ver o QR e o código desta recompensa'
-                      : 'Resgate já utilizado ou expirado'
-                  }
-                  className="flex w-full items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#191919] p-4 text-left transition hover:bg-[#292929] disabled:cursor-default disabled:opacity-70"
-                >
-                  <div>
-                    <p className="text-sm font-medium text-zinc-200">
-                      {rewards.find((reward) => reward.id === item.reward_id)
-                        ?.name ?? 'Recompensa'}
-                    </p>
-                    <p className="mt-1 text-xs text-zinc-400">
-                      {item.points_spent} pontos ·{' '}
-                      {item.status === 'fulfilled'
-                        ? 'Utilizada'
-                        : item.status === 'pending'
-                          ? `Por utilizar · ${formatRemaining(item.expires_at)}`
-                          : 'Expirada'}
-                    </p>
-                    {active ? (
-                      <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-300">
-                        <RotateCcw className="size-3.5" /> Clique para voltar a
-                        ver o voucher
-                      </p>
-                    ) : null}
-                  </div>
-                  <span className="shrink-0 text-xs text-zinc-400">
-                    {recoveringId === item.id
-                      ? 'A carregar…'
-                      : new Date(item.created_at).toLocaleDateString('pt-PT')}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      ) : null}
-
-      <section
-        className="rounded-2xl border border-white/10 bg-[#191919] p-4 sm:p-5"
-        aria-labelledby="loyalty-activity-title"
-      >
-        <div className="flex items-center gap-2">
-          <History className="size-4 text-emerald-300" aria-hidden="true" />
-          <div>
-            <h2
-              id="loyalty-activity-title"
-              className="font-semibold text-white"
-            >
-              Movimentos de pontos
-            </h2>
-            <p className="mt-0.5 text-xs text-zinc-400">
-              Vê quando ganhaste ou utilizaste pontos.
+      <div className="mt-12 sm:mt-16">
+        <RuledSection
+          title="Recompensas"
+          intro="Escolhe uma recompensa que consigas desbloquear agora."
+          className="border-t-0 !pt-0"
+        >
+          {rewards.length === 0 ? (
+            <p className="text-base text-[var(--text-secondary)]">
+              Ainda não existem recompensas configuradas.
             </p>
-          </div>
-        </div>
-        {transactions.length === 0 ? (
-          <p className="mt-4 rounded-xl border border-dashed border-white/10 p-4 text-sm text-zinc-400">
-            Ainda não existem movimentos. Quando concluíres uma marcação
-            elegível, os pontos aparecem aqui.
-          </p>
-        ) : (
-          <ul className="mt-4 divide-y divide-white/[.06]">
-            {transactions.map((transaction) => {
-              const positive = transaction.points > 0;
-              const labels: Record<string, string> = {
-                booking: 'Marcação concluída',
-                welcome: 'Pontos de boas-vindas',
-                referral: 'Bónus de recomendação',
-                adjustment: 'Ajuste de pontos',
-                redemption: 'Recompensa resgatada',
-                refund: 'Devolução de pontos',
-                product: 'Compra de produto',
-              };
-              return (
-                <li
-                  key={transaction.id}
-                  className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-zinc-200">
-                      {labels[transaction.type] ??
-                        transaction.description ??
-                        'Movimento de pontos'}
-                    </p>
-                    {transaction.description && labels[transaction.type] ? (
-                      <p className="mt-0.5 truncate text-xs text-zinc-400">
-                        {transaction.description}
-                      </p>
-                    ) : null}
-                    <time
-                      className="mt-1 block text-[11px] text-zinc-400"
-                      dateTime={transaction.created_at}
-                    >
-                      {new Date(transaction.created_at).toLocaleString(
-                        'pt-PT',
-                        { dateStyle: 'medium', timeStyle: 'short' },
-                      )}
-                    </time>
-                  </div>
-                  <span
-                    className={
-                      positive
-                        ? 'shrink-0 rounded-full bg-emerald-400/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-emerald-300'
-                        : 'shrink-0 rounded-full bg-rose-400/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-rose-200'
-                    }
+          ) : (
+            <ul className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
+              {rewards.map((reward) => {
+                const canRedeem =
+                  points >= reward.points_cost &&
+                  !activePending &&
+                  !activeRedemption;
+                return (
+                  <li
+                    key={reward.id}
+                    className="grid gap-4 py-6 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-8"
                   >
-                    {positive ? '+' : ''}
-                    {transaction.points} pts
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
+                    <div className="min-w-0">
+                      <h3 className="text-xl font-semibold tracking-[-0.03em]">
+                        {reward.name}
+                      </h3>
+                      <p className="mt-1 text-base leading-relaxed text-[var(--text-secondary)]">
+                        {reward.points_cost} pontos.{' '}
+                        {reward.description || 'Recompensa de fidelização.'}
+                      </p>
+                    </div>
+                    <button
+                      aria-label={
+                        canRedeem
+                          ? `Resgatar recompensa: ${reward.name}`
+                          : `Recompensa indisponível: ${reward.name}`
+                      }
+                      type="button"
+                      disabled={!canRedeem}
+                      onClick={() => setSelectedReward(reward)}
+                      className={`${publicPrimary} disabled:cursor-not-allowed disabled:bg-transparent disabled:px-0 disabled:font-medium disabled:text-[var(--text-secondary)]`}
+                    >
+                      {points >= reward.points_cost
+                        ? 'Resgatar'
+                        : `Faltam ${reward.points_cost - points} pontos`}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </RuledSection>
+
+        {redemptions.length > 0 ? (
+          <RuledSection title="Os teus resgates">
+            <ul className="-mt-6 divide-y divide-[var(--border-subtle)]">
+              {redemptions.map((item) => {
+                const active =
+                  item.status === 'pending' &&
+                  new Date(item.expires_at).getTime() > Date.now();
+                return (
+                  <li
+                    key={item.id}
+                    className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-6"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-lg font-semibold tracking-[-0.02em]">
+                        {rewards.find((reward) => reward.id === item.reward_id)
+                          ?.name ?? 'Recompensa'}
+                      </p>
+                      <p className="mt-1 text-base text-[var(--text-secondary)]">
+                        {item.points_spent} pontos,{' '}
+                        {new Date(item.created_at).toLocaleDateString('pt-PT')}.{' '}
+                        {item.status === 'fulfilled'
+                          ? 'Utilizada'
+                          : active
+                            ? `Por utilizar, expira em ${formatRemaining(item.expires_at)}`
+                            : 'Expirada'}
+                      </p>
+                    </div>
+                    {active ? (
+                      <button
+                        type="button"
+                        disabled={recoveringId === item.id}
+                        onClick={() => void recoverRedemption(item)}
+                        aria-label="Voltar a ver o QR e o código desta recompensa"
+                        className={`${publicOutline} disabled:opacity-60`}
+                      >
+                        {recoveringId === item.id
+                          ? 'A carregar…'
+                          : 'Ver voucher'}
+                      </button>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+          </RuledSection>
+        ) : null}
+
+        <RuledSection
+          title="Movimentos de pontos"
+          intro="Vê quando ganhaste ou utilizaste pontos."
+        >
+          {transactions.length === 0 ? (
+            <p className="text-base leading-relaxed text-[var(--text-secondary)]">
+              Ainda não existem movimentos. Quando concluíres uma marcação
+              elegível, os pontos aparecem aqui.
+            </p>
+          ) : (
+            <ul className="-mt-5 divide-y divide-[var(--border-subtle)]">
+              {transactions.map((transaction) => {
+                const positive = transaction.points > 0;
+                const labels: Record<string, string> = {
+                  booking: 'Marcação concluída',
+                  welcome: 'Pontos de boas-vindas',
+                  referral: 'Bónus de recomendação',
+                  adjustment: 'Ajuste de pontos',
+                  redemption: 'Recompensa resgatada',
+                  refund: 'Devolução de pontos',
+                  product: 'Compra de produto',
+                };
+                return (
+                  <li
+                    key={transaction.id}
+                    className="flex items-baseline justify-between gap-6 py-5"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-lg font-medium tracking-[-0.02em]">
+                        {labels[transaction.type] ??
+                          transaction.description ??
+                          'Movimento de pontos'}
+                      </p>
+                      {transaction.description && labels[transaction.type] ? (
+                        <p className="mt-0.5 text-base text-[var(--text-secondary)]">
+                          {transaction.description}
+                        </p>
+                      ) : null}
+                      <time
+                        className="mt-0.5 block text-base text-[var(--text-secondary)]"
+                        dateTime={transaction.created_at}
+                      >
+                        {new Date(transaction.created_at).toLocaleString(
+                          'pt-PT',
+                          { dateStyle: 'medium', timeStyle: 'short' },
+                        )}
+                      </time>
+                    </div>
+                    <span
+                      className={`shrink-0 text-2xl font-semibold tabular-nums tracking-[-0.04em] ${positive ? 'text-[var(--color-primary)]' : 'text-[var(--text-secondary)]'}`}
+                    >
+                      {positive ? '+' : ''}
+                      {transaction.points}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </RuledSection>
+      </div>
 
       {activeRedemption ? (
         <div
           ref={activeRedemptionDialogRef}
           tabIndex={-1}
-          className="fixed inset-0 z-50 overflow-y-auto bg-black/80 p-3  sm:p-6"
+          className="fixed inset-0 z-50 overflow-y-auto bg-black/80 p-3 sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-labelledby="loyalty-active-voucher-title"
         >
           <div className="mx-auto flex min-h-full w-full max-w-md items-center justify-center py-4">
-            <div className="w-full rounded-3xl border border-emerald-400/20 bg-zinc-950 p-5 shadow-none sm:p-6">
+            <div className="w-full rounded-3xl bg-[#F5F5F5] p-6 text-[#101010] sm:p-8">
               <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">
-                    Voucher ativo
-                  </p>
-                  <h3
-                    id="loyalty-active-voucher-title"
-                    className="mt-2 text-xl font-semibold"
-                  >
-                    Apresenta isto na barbearia
-                  </h3>
-                </div>
+                <h3
+                  id="loyalty-active-voucher-title"
+                  className="text-2xl font-semibold leading-tight tracking-[-0.04em]"
+                >
+                  Apresenta isto na barbearia
+                </h3>
                 <button
                   type="button"
                   onClick={() => setActiveRedemption(null)}
-                  className="flex size-10 items-center justify-center rounded-full bg-[#202020] text-zinc-400"
+                  className="-mr-2 -mt-2 flex size-11 shrink-0 items-center justify-center rounded-full text-[#5C5C5C] outline-none hover:text-[#101010] focus-visible:ring-2 focus-visible:ring-[#101010]"
                   aria-label="Fechar"
                 >
                   <X className="size-5" aria-hidden="true" />
                 </button>
               </div>
-              <div className="mt-5 rounded-2xl border border-amber-400/15 bg-amber-400/[0.05] p-4 text-center">
-                <p className="text-xs text-amber-200">Válido durante 1 hora</p>
-                <p className="mt-1 text-2xl font-bold tabular-nums text-white">
-                  {countdown}
-                </p>
-                <p className="mt-1 text-[11px] text-zinc-400">
-                  Depois deste tempo o QR e o código deixam de funcionar.
-                </p>
-              </div>
-              <div className="mt-5 flex justify-center rounded-2xl bg-white p-4">
+              <div className="mt-6 flex justify-center">
                 <Image
                   src={activeRedemption.qrDataUrl}
                   alt="QR Code do voucher"
                   width={280}
                   height={280}
                   unoptimized
-                  className="h-auto w-full max-w-[280px]"
+                  className="h-auto w-full max-w-[280px] rounded-xl bg-white p-3"
                 />
               </div>
-              <div className="mt-4 rounded-2xl border border-white/10 bg-[#202020] p-4 text-center">
-                <p className="text-xs uppercase tracking-[0.18em] text-zinc-400">
-                  Código manual
-                </p>
-                <p className="mt-2 text-2xl font-black tracking-[0.25em] text-white">
-                  {activeRedemption.code}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => void copyCode()}
-                  className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-xs text-zinc-300"
-                >
-                  <Copy className="size-3.5" />
-                  Copiar código
-                </button>
-              </div>
-              <div className="mt-4 flex items-center gap-2 text-xs text-zinc-400">
-                <Mail className="size-3.5 shrink-0" />
-                Enviámos também o QR e o código para o teu email.
-              </div>
+              <dl className="mt-6 divide-y divide-[#D4D4D4] border-y border-[#D4D4D4]">
+                <div className="flex items-baseline justify-between gap-4 py-4">
+                  <dt className="text-base text-[#5C5C5C]">Código</dt>
+                  <dd className="text-2xl font-semibold">
+                    {activeRedemption.code}
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-4 py-4">
+                  <dt className="text-base text-[#5C5C5C]">Expira em</dt>
+                  <dd className="text-2xl font-semibold tabular-nums">
+                    {countdown}
+                  </dd>
+                </div>
+              </dl>
+              <button
+                type="button"
+                onClick={() => void copyCode()}
+                className={`${publicDark} mt-6 w-full`}
+              >
+                Copiar código
+              </button>
+              <p className="mt-4 text-sm leading-relaxed text-[#5C5C5C]">
+                É válido durante 1 hora. Depois disso o QR e o código deixam de
+                funcionar. Enviámos também os dois para o teu email.
+              </p>
             </div>
           </div>
         </div>
@@ -896,53 +807,52 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
         <div
           ref={selectedRewardDialogRef}
           tabIndex={-1}
-          className="fixed inset-0 z-50 flex items-end bg-black/70 p-3  sm:items-center sm:justify-center"
+          className="fixed inset-0 z-50 flex items-end bg-black/70 p-3 sm:items-center sm:justify-center"
           role="dialog"
           aria-modal="true"
           aria-labelledby="loyalty-reward-confirmation-title"
         >
-          <div className="w-full max-w-md rounded-3xl border border-white/10 bg-zinc-900 p-5 shadow-none sm:p-6">
+          <div className="w-full max-w-md rounded-3xl bg-[#191919] p-6 sm:p-8">
             <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">
-                  Confirmar resgate
-                </p>
-                <h3
-                  id="loyalty-reward-confirmation-title"
-                  className="mt-2 text-xl font-semibold"
-                >
-                  {selectedReward.name}
-                </h3>
-              </div>
+              <h3
+                id="loyalty-reward-confirmation-title"
+                className="text-2xl font-semibold leading-tight tracking-[-0.04em]"
+              >
+                {selectedReward.name}
+              </h3>
               <button
                 type="button"
                 onClick={() => setSelectedReward(null)}
-                className="flex size-10 items-center justify-center rounded-full bg-[#202020] text-zinc-400"
+                className="-mr-2 -mt-2 flex size-11 shrink-0 items-center justify-center rounded-full text-[var(--text-secondary)] outline-none hover:text-[var(--text-primary)] focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
                 aria-label="Fechar"
               >
                 <X className="size-5" aria-hidden="true" />
               </button>
             </div>
-            <div className="mt-5 rounded-2xl border border-white/10 bg-[#151515] p-4">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-zinc-400">Custo</span>
-                <strong>{selectedReward.points_cost} pontos</strong>
+            <dl className="mt-5 divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)] text-base">
+              <div className="flex items-baseline justify-between py-4">
+                <dt className="text-[var(--text-secondary)]">Custo</dt>
+                <dd className="font-semibold">
+                  {selectedReward.points_cost} pontos
+                </dd>
               </div>
-              <div className="mt-2 flex items-center justify-between text-sm">
-                <span className="text-zinc-400">Saldo depois</span>
-                <strong>{points - selectedReward.points_cost} pontos</strong>
+              <div className="flex items-baseline justify-between py-4">
+                <dt className="text-[var(--text-secondary)]">Saldo depois</dt>
+                <dd className="font-semibold">
+                  {points - selectedReward.points_cost} pontos
+                </dd>
               </div>
-            </div>
-            <p className="mt-4 text-sm leading-6 text-zinc-400">
+            </dl>
+            <p className="mt-5 text-base leading-relaxed text-[var(--text-secondary)]">
               Ao confirmar, os pontos são debitados imediatamente. O QR e o
-              código são enviados para o teu email e ficam válidos durante{' '}
-              <strong className="text-zinc-200">1 hora</strong>.
+              código são enviados para o teu email e ficam válidos durante 1
+              hora.
             </p>
             <button
               type="button"
               onClick={() => void redeem()}
               disabled={busy}
-              className="mt-5 h-12 w-full rounded-xl bg-emerald-400 text-sm font-semibold text-zinc-950 disabled:opacity-50"
+              className={`${publicPrimary} mt-6 w-full disabled:opacity-60`}
             >
               {busy ? 'A criar recompensa…' : 'Confirmar resgate'}
             </button>

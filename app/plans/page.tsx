@@ -1,8 +1,16 @@
 import { pageMetadata } from '@/lib/seo/metadata';
 import Link from 'next/link';
 import { cookies, headers } from 'next/headers';
-import { CheckCircle2, ShieldCheck } from 'lucide-react';
 import { SiteNavbar } from '@/components/site-navbar';
+import {
+  PublicHero,
+  QuestionList,
+  RuledSection,
+  publicH2,
+  publicLink,
+  publicMain,
+  publicOutline,
+} from '@/components/marketing/public-ui';
 import { PricingSection } from '@/components/hero/pricing-section';
 import { PlanComparison } from '@/components/billing/plan-comparison';
 
@@ -130,114 +138,63 @@ export default async function PlansPage() {
         }}
       />
       <SiteNavbar />
-      <main className="mx-auto w-full max-w-7xl px-4 pb-16 pt-24 sm:px-6 sm:pt-28 lg:px-8 lg:pt-32">
-        <section className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[#191919] p-5 sm:p-8 lg:p-10">
+      <main className={publicMain}>
+        <PublicHero
+          title={
+            english
+              ? 'Less time answering messages. More time running your barbershop.'
+              : 'Menos mensagens. Mais tempo para a tua barbearia.'
+          }
+          intro={
+            english
+              ? 'Start on the free plan with no card and no booking commission. Upgrade when your team needs more.'
+              : 'Começa no plano gratuito, sem cartão e sem comissão por marcação. Muda de plano quando a equipa precisar de mais.'
+          }
+        />
 
-          <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#202020] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-zinc-300">
-              <ShieldCheck className="size-3.5" aria-hidden="true" />
-              {english
-                ? 'Plans for independent barbershops'
-                : 'Planos para barbearias independentes'}
-            </span>
-            <h1 className="mt-5 text-[2.45rem] font-semibold leading-[1] tracking-[-0.055em] sm:text-5xl">
-              {english
-                ? 'Less time answering messages. More time running your barbershop.'
-                : 'Menos mensagens. Mais tempo para a tua barbearia.'}
-            </h1>
-            <p className="mt-4 max-w-2xl text-sm leading-6 text-zinc-400 sm:text-base">
-              {english
-                ? 'Give customers a link to book without an account. Keep your schedule, customer history and loyalty tools organized in one place.'
-                : 'Dá aos clientes um link ou QR code para marcarem sem criar conta. Mantém a agenda, o histórico de clientes e a fidelização organizados num só lugar.'}
-            </p>
-            <div className="mt-6 grid gap-2 text-xs text-zinc-400 sm:flex sm:flex-wrap sm:gap-x-5">
-              <span className="inline-flex items-center gap-2">
-                <CheckCircle2 className="size-3.5 text-emerald-300" />
-                {english
-                  ? 'Free plan available with no card'
-                  : 'Free disponível sem cartão'}
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <CheckCircle2 className="size-3.5 text-emerald-300" />
-                {english
-                  ? 'No commission on bookings'
-                  : 'Sem comissão por marcação'}
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <CheckCircle2 className="size-3.5 text-emerald-300" />
-                {english
-                  ? 'Customers book without an account'
-                  : 'Clientes reservam sem conta'}
-              </span>
-            </div>
-          </div>
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Link
-              href="#precos"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-400 px-5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#191919]"
-            >
-              {english ? 'Compare plans' : 'Comparar planos'}
-            </Link>
-            <Link
-              href="#comparacao"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/10 px-5 text-sm font-medium text-zinc-200 transition-colors hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
-            >
-              {english ? 'View all features' : 'Ver todas as funcionalidades'}
-            </Link>
-          </div>
-        </section>
-
-        <section className="mt-8 sm:mt-12">
+        <div className="mt-12 lg:mt-16">
           <PricingSection destination="checkout" showDecisionHeader={false} />
-        </section>
+        </div>
 
-        <section id="comparacao" className="mt-10 scroll-mt-24 sm:mt-14">
+        <section id="comparacao" className="mt-20 scroll-mt-24 lg:mt-32">
           <PlanComparison />
-          <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#202020] p-5 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h3 className="text-base font-semibold text-zinc-100">
-                {english
-                  ? 'Enterprise for growing operations'
-                  : 'Enterprise para operações em crescimento'}
-              </h3>
-              <p className="mt-1 text-xs leading-5 text-zinc-400">
-                {english
-                  ? 'Custom pricing from the published catalogue, with a detailed proposal for your organization.'
-                  : 'Preços personalizados a partir do catálogo publicado, com proposta detalhada para a tua organização.'}
-              </p>
-            </div>
-            <Link
-              href="/enterprise"
-              className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-emerald-400 px-4 py-2.5 text-xs font-semibold text-zinc-950"
-            >
-              {english ? 'Explore Enterprise' : 'Explorar Enterprise'}
-            </Link>
-          </div>
         </section>
 
-        <section className="mt-10 sm:mt-14">
-          <div className="max-w-2xl">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-300/80">
-              {english ? 'Frequently asked questions' : 'Perguntas frequentes'}
-            </p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-[-0.045em] text-white sm:text-4xl">
+        <section className="mt-20 grid gap-6 border-t border-[var(--border-subtle)] pt-12 lg:mt-32 lg:grid-cols-[2fr_1fr] lg:items-end lg:gap-16 lg:pt-20">
+          <div>
+            <h2 className={publicH2}>
               {english
-                ? 'Get your main questions answered before choosing.'
-                : 'Antes de escolher, tira as dúvidas principais.'}
+                ? 'More than one barbershop?'
+                : 'Tens mais do que uma barbearia?'}
             </h2>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-[var(--text-secondary)]">
+              {english
+                ? 'Enterprise brings every location together. The price depends on your operation and comes in a detailed proposal.'
+                : 'O Enterprise junta todas as localizações. O preço depende da tua operação e segue numa proposta detalhada.'}
+            </p>
           </div>
-          <div className="mt-7 divide-y divide-white/10 border-y border-white/10">
-            {localizedFaqs.map(([question, answer]) => (
-              <details key={question} className="group py-1">
-                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-left text-sm font-medium text-zinc-100 outline-none transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-300 [&::-webkit-details-marker]:hidden">
-                  <span>{question}</span>
-                  <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full border border-white/10 text-zinc-400 transition-transform group-open:rotate-45 group-open:text-emerald-300">+</span>
-                </summary>
-                <p className="max-w-3xl pb-4 pr-10 text-sm leading-6 text-zinc-400">{answer}</p>
-              </details>
-            ))}
-          </div>
+          <Link
+            href="/enterprise"
+            className={publicOutline + ' lg:justify-self-end'}
+          >
+            {english ? 'Explore Enterprise' : 'Explorar Enterprise'}
+          </Link>
         </section>
+
+        <RuledSection
+          className="mt-20 lg:mt-32"
+          title={english ? 'Before you choose' : 'Antes de escolheres'}
+          intro={
+            <>
+              {english ? 'Another question? ' : 'Tens outra dúvida? '}
+              <a href="mailto:support@silentra.me" className={publicLink}>
+                support@silentra.me
+              </a>
+            </>
+          }
+        >
+          <QuestionList items={localizedFaqs} />
+        </RuledSection>
       </main>
     </div>
   );

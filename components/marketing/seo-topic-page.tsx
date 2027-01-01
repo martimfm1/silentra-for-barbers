@@ -1,13 +1,18 @@
 import { cookies, headers } from 'next/headers';
 import Link from 'next/link';
-import {
-  ArrowRight,
-  CalendarDays,
-  CheckCircle2,
-  Clock3,
-  UsersRound,
-} from 'lucide-react';
 import { SiteNavbar } from '@/components/site-navbar';
+import {
+  LightPanel,
+  PublicHero,
+  QuestionList,
+  RuledSection,
+  publicDark,
+  publicH2,
+  publicLink,
+  publicMain,
+  publicOutline,
+  publicPrimary,
+} from '@/components/marketing/public-ui';
 import { TrackedMarketingLink } from '@/components/marketing/tracked-marketing-link';
 
 type TopicContent = {
@@ -86,7 +91,7 @@ export async function SeoTopicPage({
   };
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-zinc-950 text-zinc-50 antialiased">
+    <div className="min-h-screen overflow-x-clip bg-[#101010] text-[#F5F5F5] antialiased">
       <script
         type="application/ld+json"
         nonce={nonce}
@@ -95,131 +100,53 @@ export async function SeoTopicPage({
         }}
       />
       <SiteNavbar />
-      <main className="mx-auto w-full max-w-7xl px-4 pb-16 pt-28 sm:px-6 lg:px-8 lg:pt-36">
-        <nav
-          aria-label={locale === 'pt' ? 'Navegação estrutural' : 'Breadcrumb'}
-          className="mb-6 text-xs text-zinc-500"
-        >
-          <Link href="/" className="transition hover:text-emerald-300">
-            Silentra for Barbers
-          </Link>
-          <span className="mx-2" aria-hidden="true">
-            /
-          </span>
-          <span aria-current="page">{copy.eyebrow}</span>
-        </nav>
-        <section className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.18),transparent_38%),linear-gradient(135deg,rgba(24,24,27,0.94),rgba(9,9,11,0.98))] p-6 sm:p-10 lg:p-14">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-300">
-            {copy.eyebrow}
-          </p>
-          <h1 className="mt-4 max-w-4xl text-4xl font-semibold leading-[1.04] tracking-[-0.055em] sm:text-5xl lg:text-6xl">
-            {copy.title}
-          </h1>
-          <p className="mt-5 max-w-3xl text-base leading-7 text-zinc-300 sm:text-lg">
-            {copy.intro}
-          </p>
+      <main className={publicMain}>
+        <PublicHero title={copy.title} intro={copy.intro}>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <TrackedMarketingLink
               href="/registo"
               ctaId={path.slice(1) + '_start_free_hero'}
               ctaLocation={path.slice(1) + '_hero'}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-5 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-200"
+              className={publicPrimary}
             >
               {copy.primaryCta}
-              <ArrowRight className="size-4" />
             </TrackedMarketingLink>
-            <Link
-              href="/plans"
-              className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/15 px-5 text-sm font-semibold text-zinc-100 transition hover:bg-white/[0.06]"
-            >
+            <Link href="/plans" className={publicOutline}>
               {copy.secondaryCta}
             </Link>
           </div>
-          <div className="mt-8 grid gap-3 border-t border-white/10 pt-6 sm:grid-cols-3">
-            {(locale === 'pt'
-              ? [
-                  'Plano gratuito disponível',
-                  'Sem cartão para começar',
-                  'O cliente reserva sem conta',
-                ]
-              : [
-                  'Free plan available',
-                  'No card to get started',
-                  'Customers book without an account',
-                ]
-            ).map((item) => (
-              <div
-                key={item}
-                className="flex items-center gap-2 text-sm text-zinc-300"
-              >
-                <CheckCircle2 className="size-4 shrink-0 text-emerald-300" />
-                {item}
-              </div>
-            ))}
-          </div>
-        </section>
+          <p className="mt-6 text-base text-[var(--text-secondary)]">
+            {locale === 'pt'
+              ? 'Plano gratuito, sem cartão. Os teus clientes reservam sem criar conta.'
+              : 'Free plan, no card. Your customers book without an account.'}
+          </p>
+        </PublicHero>
 
-        <section className="grid gap-5 py-16 sm:py-20 lg:grid-cols-3">
-          {copy.sections.map((section, index) => {
-            const Icon = [CalendarDays, UsersRound, Clock3][index % 3];
-            return (
-              <article
-                key={section.title}
-                className="rounded-2xl border border-white/10 bg-white/[0.025] p-6"
-              >
-                <Icon className="size-5 text-emerald-300" aria-hidden="true" />
-                <h2 className="mt-4 text-xl font-semibold tracking-tight">
-                  {section.title}
-                </h2>
-                <p className="mt-3 text-sm leading-6 text-zinc-400">
-                  {section.body}
-                </p>
-                <ul className="mt-5 grid gap-3">
-                  {section.bullets.map((bullet) => (
-                    <li
-                      key={bullet}
-                      className="flex gap-2 text-sm leading-5 text-zinc-300"
-                    >
-                      <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-300" />
-                      {bullet}
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            );
-          })}
-        </section>
+        <div className="mt-20 lg:mt-32">
+          {copy.sections.map((section) => (
+            <RuledSection
+              key={section.title}
+              title={section.title}
+              intro={section.body}
+            >
+              <ul className="-my-5 divide-y divide-[var(--border-subtle)]">
+                {section.bullets.map((bullet) => (
+                  <li
+                    key={bullet}
+                    className="py-5 text-xl font-semibold leading-snug tracking-[-0.03em] sm:text-2xl"
+                  >
+                    {bullet}
+                  </li>
+                ))}
+              </ul>
+            </RuledSection>
+          ))}
+        </div>
 
-        <section className="py-16 sm:py-20">
-          <div className="max-w-3xl">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-300">
-              {locale === 'pt' ? 'Respostas claras' : 'Straight answers'}
-            </p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">
-              {copy.faqTitle}
-            </h2>
-          </div>
-          <div className="mt-7 grid gap-3 md:grid-cols-2">
-            {copy.faqs.map((faq) => (
-              <article
-                key={faq.question}
-                className="rounded-2xl border border-white/10 bg-white/[0.025] p-5"
-              >
-                <h3 className="font-semibold text-white">{faq.question}</h3>
-                <p className="mt-3 text-sm leading-6 text-zinc-400">
-                  {faq.answer}
-                </p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="rounded-[2rem] border border-emerald-300/20 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.14),transparent_38%),rgba(24,24,27,0.68)] p-6 sm:p-10 lg:flex lg:items-center lg:justify-between lg:gap-10">
-          <div className="max-w-3xl">
-            <h2 className="text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">
-              {copy.closingTitle}
-            </h2>
-            <p className="mt-3 text-sm leading-7 text-zinc-300 sm:text-base">
+        <LightPanel className="grid gap-6 lg:grid-cols-[2fr_1fr] lg:items-end lg:gap-16">
+          <div>
+            <h2 className={publicH2}>{copy.closingTitle}</h2>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-[#5C5C5C]">
               {copy.closingBody}
             </p>
           </div>
@@ -227,16 +154,29 @@ export async function SeoTopicPage({
             href="/registo"
             ctaId={path.slice(1) + '_start_free_bottom'}
             ctaLocation={path.slice(1) + '_bottom'}
-            className="mt-6 inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-100 lg:mt-0"
+            className={publicDark + ' lg:justify-self-end'}
           >
             {copy.primaryCta}
-            <ArrowRight className="size-4" />
           </TrackedMarketingLink>
-        </section>
-        <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-zinc-400">
+        </LightPanel>
+
+        <RuledSection className="mt-20 lg:mt-32" title={copy.faqTitle}>
+          <QuestionList
+            items={copy.faqs.map(
+              ({ question, answer }) => [question, answer] as const,
+            )}
+          />
+        </RuledSection>
+
+        <nav
+          aria-label={
+            locale === 'pt' ? 'Páginas relacionadas' : 'Related pages'
+          }
+          className="flex flex-wrap gap-x-8 gap-y-2 border-t border-[var(--border-subtle)] pt-8"
+        >
           <Link
             href="/software-gestao-barbearia"
-            className="hover:text-emerald-300"
+            className={'inline-flex min-h-11 items-center ' + publicLink}
           >
             {locale === 'pt'
               ? 'Software de gestão para barbearias'
@@ -244,7 +184,7 @@ export async function SeoTopicPage({
           </Link>
           <Link
             href="/agenda-online-barbearia"
-            className="hover:text-emerald-300"
+            className={'inline-flex min-h-11 items-center ' + publicLink}
           >
             {locale === 'pt'
               ? 'Agenda online para barbearias'
@@ -252,16 +192,19 @@ export async function SeoTopicPage({
           </Link>
           <Link
             href="/marcacoes-online-barbearia"
-            className="hover:text-emerald-300"
+            className={'inline-flex min-h-11 items-center ' + publicLink}
           >
             {locale === 'pt'
               ? 'Marcações online para barbearias'
               : 'Online appointments for barbershops'}
           </Link>
-          <Link href="/plans" className="hover:text-emerald-300">
+          <Link
+            href="/plans"
+            className={'inline-flex min-h-11 items-center ' + publicLink}
+          >
             {locale === 'pt' ? 'Planos e preços' : 'Plans and pricing'}
           </Link>
-        </div>
+        </nav>
       </main>
     </div>
   );

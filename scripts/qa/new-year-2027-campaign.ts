@@ -141,7 +141,7 @@ assert.ok(
 );
 assert.ok(
   adminCommandCenter.includes("id: 'promotions'") &&
-    adminCommandCenter.includes("fetch('/api/silentra-admin/new-year-2027-campaign'") &&
+    /fetch\(\s*'\/api\/silentra-admin\/new-year-2027-campaign'/.test(adminCommandCenter) &&
     adminCommandCenter.includes('Ativar campanha'),
   'The real Silentra Admin command centre must expose the campaign activation control.',
 );

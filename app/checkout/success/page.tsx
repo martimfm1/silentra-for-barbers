@@ -3,15 +3,14 @@
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import { trackMarketingEvent } from '@/lib/analytics/marketing';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { SilentraLoading } from '@/components/ui/silentra-loading';
+import { AccountFacts, AccountShell } from '@/components/auth/account-shell';
 import {
-  ArrowRight,
-  BadgePercent,
-  Building2,
-  CheckCircle2,
-  ShieldCheck,
-} from 'lucide-react';
+  LightPanel,
+  publicOutline,
+  publicPrimary,
+} from '@/components/marketing/public-ui';
 
 type Payload = {
   success?: boolean;
@@ -213,27 +212,23 @@ export default function CheckoutSuccessPage() {
 
   if (!payload?.success) {
     return (
-      <main className="grid min-h-screen place-items-center bg-[#101010] px-4 text-white">
-        <div className="w-full max-w-lg rounded-3xl border border-red-400/20 bg-[#191919] p-7 text-center">
-          <h1 className="text-2xl font-semibold">
-            {english
-              ? 'Could not confirm your subscription'
-              : 'Não foi possível confirmar a subscrição'}
-          </h1>
-          <p className="mt-3 text-sm leading-6 text-zinc-400">
-            {english
-              ? 'We could not confirm the subscription yet. Open billing to review its status or try again.'
-              : payload?.error || 'Não foi possível concluir a sincronização.'}
-          </p>
-          <Link
-            href="/dashboard/billing"
-            className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#36E6A0] px-5 text-sm font-semibold text-[#101010]"
-          >
-            {english ? 'Go to billing' : 'Ir para billing'}{' '}
-            <ArrowRight className="size-4" />
-          </Link>
-        </div>
-      </main>
+      <AccountShell
+        navbar={false}
+        title={
+          english
+            ? 'Could not confirm your subscription'
+            : 'Não foi possível confirmar a subscrição'
+        }
+        intro={
+          english
+            ? 'We could not confirm the subscription yet. Open billing to review its status or try again.'
+            : payload?.error || 'Não foi possível concluir a sincronização.'
+        }
+      >
+        <Link href="/dashboard/billing" className={publicPrimary}>
+          {english ? 'Go to billing' : 'Abrir faturação'}
+        </Link>
+      </AccountShell>
     );
   }
 
@@ -264,125 +259,64 @@ export default function CheckoutSuccessPage() {
           ? 'Discount applied'
           : 'Desconto aplicado';
 
+  const facts: Array<readonly [string, ReactNode]> = [
+    [english ? 'Plan' : 'Plano', planName],
+    [english ? 'Barbershop' : 'Barbearia', barbershopName],
+  ];
+  if (payload.promotion?.applied) {
+    facts.push([
+      english ? 'Promo code' : 'Código promocional',
+      payload.promotion.code || (english ? 'Code applied' : 'Código aplicado'),
+    ]);
+    facts.push([english ? 'Discount' : 'Desconto', promotionLabel]);
+    if (promotionAmount) {
+      facts.push([english ? 'You save' : 'Poupas', promotionAmount]);
+    }
+  }
+  if (trialEnd) {
+    facts.push([
+      english ? 'Trial active until' : 'Período de teste até',
+      trialEnd,
+    ]);
+  } else if (periodEnd) {
+    facts.push([
+      english ? 'Current period ends' : 'Período atual até',
+      periodEnd,
+    ]);
+  }
+
   return (
-    <main className="min-h-screen bg-[#101010] px-4 py-12 text-white sm:px-6">
-      <div className="mx-auto max-w-3xl">
-        <div className="mb-5 flex items-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-200">
-            <ShieldCheck className="size-4" />
-          </div>
-          <div>
-            <p className="text-xs font-semibold tracking-[0.18em] text-white">
-              SILENTRA
-            </p>
-            <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-zinc-400">
-              {english ? 'For Barbers · Billing' : 'For Barbers · Faturação'}
-            </p>
-          </div>
-        </div>
-        <div className="rounded-[2rem] border border-emerald-400/15 bg-[#191919] p-7 shadow-none sm:p-10">
-          <div className="flex size-14 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-200">
-            <CheckCircle2 className="size-7" />
-          </div>
-          <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.22em] text-emerald-300/80">
-            {english ? 'Subscription confirmed' : 'Subscrição confirmada'}
-          </p>
-          <h1 className="mt-3 text-3xl font-semibold tracking-[-0.05em] sm:text-5xl">
+    <AccountShell
+      navbar={false}
+      title={
+        english
+          ? 'All set. Your plan is active.'
+          : 'Tudo certo. O teu plano está ativo.'
+      }
+      intro={
+        <>
+          <p>
             {english
-              ? 'All set. Your plan is active.'
-              : 'Tudo certo. O teu plano está ativo.'}
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-zinc-400 sm:text-base">
-            {english
-              ? 'Your Stripe subscription has synced and is now linked to your barbershop.'
-              : 'A subscrição Stripe foi sincronizada e ficou associada à tua barbearia.'}
+              ? 'Your subscription is linked to your barbershop.'
+              : 'A subscrição ficou associada à tua barbearia.'}
           </p>
-
-          <div className="mt-8 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl border border-white/8 bg-[#151515] p-4">
-              <div className="flex items-center gap-2 text-zinc-400">
-                <ShieldCheck className="size-4 text-emerald-300" />
-                <span className="text-xs uppercase tracking-[0.12em]">
-                  {english ? 'Plan' : 'Plano'}
-                </span>
-              </div>
-              <p className="mt-2 text-lg font-semibold text-white">
-                {planName}
-              </p>
-            </div>
-            <div className="rounded-2xl border border-white/8 bg-[#151515] p-4">
-              <div className="flex items-center gap-2 text-zinc-400">
-                <Building2 className="size-4 text-emerald-300" />
-                <span className="text-xs uppercase tracking-[0.12em]">
-                  {english ? 'Barbershop' : 'Barbearia'}
-                </span>
-              </div>
-              <p className="mt-2 text-lg font-semibold text-white">
-                {barbershopName}
-              </p>
-            </div>
-          </div>
-
-          {payload.promotion?.applied ? (
-            <div className="mt-4 rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.06] p-4">
-              <div className="flex items-start gap-3">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-200">
-                  <BadgePercent className="size-5" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold uppercase tracking-[0.15em] text-emerald-300/80">
-                    {english ? 'Active promo code' : 'Código promocional ativo'}
-                  </p>
-                  <p className="mt-1 text-base font-semibold text-white">
-                    {payload.promotion.code ||
-                      (english ? 'Code applied' : 'Código aplicado')}
-                  </p>
-                  <p className="mt-1 text-sm text-emerald-100">
-                    {promotionLabel}
-                  </p>
-                  {promotionAmount ? (
-                    <p className="mt-1 text-xs text-zinc-400">
-                      {english ? 'Savings applied:' : 'Poupança aplicada:'}{' '}
-                      <strong className="text-zinc-200">
-                        {promotionAmount}
-                      </strong>
-                    </p>
-                  ) : null}
-                </div>
-              </div>
-            </div>
-          ) : null}
-
-          {trialEnd ? (
-            <div className="mt-4 rounded-2xl border border-emerald-300/15 bg-emerald-300/[0.04] p-4 text-sm text-emerald-100">
-              {english ? 'Trial active until' : 'Trial ativo até'}{' '}
-              <strong>{trialEnd}</strong>.
-            </div>
-          ) : null}
-          {periodEnd && !trialEnd ? (
-            <p className="mt-4 text-xs text-zinc-400">
-              {english ? 'Current period ends' : 'Período atual até'}{' '}
-              {periodEnd}.
-            </p>
-          ) : null}
-
-          <div className="mt-8 flex flex-col gap-2 sm:flex-row">
-            <Link
-              href="/dashboard"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-400 px-5 text-sm font-semibold text-zinc-950"
-            >
-              {english ? 'Go to dashboard' : 'Ir para dashboard'}{' '}
-              <ArrowRight className="size-4" />
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Link href="/dashboard" className={publicPrimary}>
+              {english ? 'Go to dashboard' : 'Abrir o painel'}
             </Link>
-            <Link
-              href="/dashboard/billing"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-5 text-sm font-semibold text-zinc-100"
-            >
+            <Link href="/dashboard/billing" className={publicOutline}>
               {english ? 'View billing' : 'Ver faturação'}
             </Link>
           </div>
-        </div>
-      </div>
-    </main>
+        </>
+      }
+    >
+      <LightPanel>
+        <h2 className="mb-6 text-2xl font-semibold tracking-[-0.04em]">
+          {english ? 'Your subscription' : 'A tua subscrição'}
+        </h2>
+        <AccountFacts items={facts} />
+      </LightPanel>
+    </AccountShell>
   );
 }

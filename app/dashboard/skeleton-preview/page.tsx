@@ -51,23 +51,17 @@ export default function DashboardSkeletonPreviewPage() {
   const english = locale === 'en';
 
   return (
-    <div
-      lang={english ? 'en' : 'pt-PT'}
-      className="min-h-screen space-y-8 bg-[#09090b] px-3 pb-16 pt-5 text-zinc-50 sm:px-6"
-    >
-      <div className="mx-auto max-w-7xl">
+    <div lang={english ? 'en' : 'pt-PT'} className="space-y-8 text-zinc-50">
+      <div className="">
         <Link
           href="/dashboard"
-          className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-sm text-zinc-400 transition-colors hover:border-white/20 hover:text-white"
+          className="inline-flex min-h-10 items-center gap-2 rounded-md border border-white/10 px-3 text-sm text-zinc-400 transition-colors hover:border-white/20 hover:text-white"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
           {english ? 'Back to dashboard' : 'Voltar à dashboard'}
         </Link>
         <header className="mt-6 border-b border-white/10 pb-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-400">
-            Silentra UI preview
-          </p>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+          <h1 className="silentra-page-title">
             {english
               ? 'Skeleton loading system'
               : 'Sistema de skeleton loaders'}
@@ -80,7 +74,7 @@ export default function DashboardSkeletonPreviewPage() {
         </header>
       </div>
 
-      <div className="mx-auto max-w-7xl space-y-4">
+      <div className="space-y-4">
         <PreviewSection
           title={
             english

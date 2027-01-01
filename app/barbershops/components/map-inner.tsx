@@ -20,8 +20,7 @@ const shopIcon = L.divIcon({
   className: 'custom-map-pin',
   html: `
     <div class="relative flex size-10 items-center justify-center" aria-hidden="true">
-      <div class="absolute -inset-1.5 rounded-full bg-emerald-300/20 blur-md"></div>
-      <div class="relative flex size-10 items-center justify-center rounded-full border-2 border-emerald-200/80 bg-zinc-950 text-emerald-100 shadow-[0_8px_30px_rgba(0,0,0,0.45)]">
+      <div class="relative flex size-10 items-center justify-center rounded-full border-2 border-[#101010] bg-[#F5F5F5] text-[#101010]">
         ${PLATFORM_MAP_PIN_SVG}
       </div>
     </div>
@@ -33,7 +32,7 @@ const shopIcon = L.divIcon({
 
 const userIcon = L.divIcon({
   className: 'custom-user-location-pin',
-  html: `<div class="relative flex size-9 items-center justify-center" aria-hidden="true"><span class="absolute inset-0 animate-ping rounded-full bg-sky-300/25"></span><span class="relative size-4 rounded-full border-2 border-white bg-sky-500 shadow-[0_0_0_4px_rgba(14,165,233,0.16),0_6px_20px_rgba(14,165,233,0.4)]"></span></div>`,
+  html: `<div class="relative flex size-9 items-center justify-center" aria-hidden="true"><span class="absolute inset-0 animate-ping rounded-full bg-zinc-400/25"></span><span class="relative size-4 rounded-full border-2 border-white bg-zinc-300 "></span></div>`,
   iconSize: [36, 36],
   iconAnchor: [18, 18],
 });
@@ -84,17 +83,17 @@ export default function MapInner({
       <style>{`
         .custom-leaflet-popup .leaflet-popup-content-wrapper,
         .custom-leaflet-popup .leaflet-popup-tip {
-          background: #18181b;
-          color: #f4f4f5;
+          background: #191919;
+          color: #F5F5F5;
           border: 1px solid rgba(255,255,255,.14);
-          box-shadow: 0 18px 50px rgba(0,0,0,.42);
+          box-shadow: none;
         }
         .custom-leaflet-popup .leaflet-popup-content {
           margin: 12px 14px;
           min-width: 220px;
         }
         .custom-leaflet-popup .leaflet-popup-close-button {
-          color: #d4d4d8 !important;
+          color: #C7C7C7 !important;
           font-size: 22px !important;
           font-weight: 700;
           line-height: 1;
@@ -105,7 +104,7 @@ export default function MapInner({
         .custom-leaflet-popup .leaflet-popup-close-button:focus-visible {
           color: #fff !important;
           background: rgba(255,255,255,.08);
-          outline: 2px solid rgba(52,211,153,.78);
+          outline: 2px solid #36E6A0;
           outline-offset: 2px;
         }
         .leaflet-control-zoom a {
@@ -114,26 +113,26 @@ export default function MapInner({
           justify-content: center;
           width: 38px !important;
           height: 38px !important;
-          background: #18181b !important;
-          color: #f4f4f5 !important;
+          background: #191919 !important;
+          color: #F5F5F5 !important;
           border-color: rgba(255,255,255,.14) !important;
           font-size: 22px !important;
           line-height: 1 !important;
         }
         .leaflet-control-zoom a:hover,
         .leaflet-control-zoom a:focus-visible {
-          background: #27272a !important;
+          background: #292929 !important;
           color: #fff !important;
-          outline: 2px solid rgba(52,211,153,.78);
+          outline: 2px solid #36E6A0;
           outline-offset: 2px;
         }
-        .leaflet-container { font: inherit; background: #09090b; }
+        .leaflet-container { font: inherit; background: #101010; }
         @media (max-width: 640px) {
           .custom-leaflet-popup .leaflet-popup-content { min-width: 190px; margin: 11px 12px; }
           .leaflet-control-zoom a { width: 42px !important; height: 42px !important; }
         }
       `}</style>
-      <div className="h-full w-full overflow-hidden rounded-3xl">
+      <div className="h-full w-full overflow-hidden">
         <MapContainer
           center={defaultCenter}
           zoom={12}
@@ -143,7 +142,7 @@ export default function MapInner({
           markerZoomAnimation={false}
           keyboard
           attributionControl={false}
-          className="h-full w-full rounded-3xl"
+          className="h-full w-full"
           aria-label="Mapa de barbearias próximas"
         >
           <TileLayer url={cartoTileUrl} subdomains="abcd" maxZoom={20} />
@@ -156,8 +155,8 @@ export default function MapInner({
                 center={[userLocation.latitude, userLocation.longitude]}
                 radius={45}
                 pathOptions={{
-                  color: '#7dd3fc',
-                  fillColor: '#38bdf8',
+                  color: '#F5F5F5',
+                  fillColor: '#F5F5F5',
                   fillOpacity: 0.1,
                   weight: 2,
                 }}
@@ -171,7 +170,7 @@ export default function MapInner({
                   <div className="p-1">
                     <div className="flex items-center gap-2">
                       <Navigation
-                        className="size-4 text-sky-300"
+                        className="size-4 text-zinc-200"
                         aria-hidden="true"
                       />
                       <span className="font-semibold text-zinc-50">
@@ -204,9 +203,9 @@ export default function MapInner({
                       <h5 className="font-semibold leading-5 text-zinc-50">
                         {shop.name}
                       </h5>
-                      <div className="flex shrink-0 items-center gap-1 text-xs font-semibold text-amber-200">
+                      <div className="flex shrink-0 items-center gap-1 text-xs font-semibold text-zinc-50">
                         <Star
-                          className="size-3 fill-amber-300 text-amber-300"
+                          className="size-3 fill-current"
                           aria-hidden="true"
                         />
                         <span>{shop.rating}</span>
@@ -222,7 +221,7 @@ export default function MapInner({
                     <button
                       type="button"
                       onClick={() => onSelectShop(shop)}
-                      className="mt-3 min-h-11 w-full rounded-xl bg-emerald-300 px-3 py-2 text-xs font-bold text-zinc-950 shadow-[0_8px_24px_rgba(16,185,129,0.18)] transition hover:bg-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-900"
+                      className="mt-3 min-h-11 w-full rounded-md bg-primary px-3 py-2 text-xs font-semibold text-[#101010] transition hover:bg-primary/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-900"
                     >
                       Ver barbearia
                     </button>
@@ -232,27 +231,6 @@ export default function MapInner({
             );
           })}
         </MapContainer>
-      </div>
-
-      <div className="flex items-center justify-end gap-1.5 px-1 pt-2 text-[10px] leading-4 text-zinc-500 sm:text-[11px]">
-        <span>©</span>
-        <a
-          href="https://www.openstreetmap.org/copyright"
-          target="_blank"
-          rel="noreferrer"
-          className="underline decoration-zinc-700 underline-offset-2 transition hover:text-zinc-300"
-        >
-          OpenStreetMap
-        </a>
-        <span aria-hidden="true">·</span>
-        <a
-          href="https://carto.com/attributions"
-          target="_blank"
-          rel="noreferrer"
-          className="underline decoration-zinc-700 underline-offset-2 transition hover:text-zinc-300"
-        >
-          CARTO
-        </a>
       </div>
     </div>
   );

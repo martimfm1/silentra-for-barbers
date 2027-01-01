@@ -143,7 +143,7 @@ export function CampaignLifecycleActions() {
         <div className="min-w-0">
           <p
             id="campaign-lifecycle-title"
-            className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground"
+            className="text-xs font-semibold text-muted-foreground"
           >
             {t('campaignLifecycle.title')}
           </p>
@@ -160,13 +160,13 @@ export function CampaignLifecycleActions() {
             return (
               <div
                 key={campaign.id}
-                className="flex shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2"
+                className="flex shrink-0 items-center gap-2 rounded-md border border-white/10 bg-white/[0.03] px-3 py-2"
               >
                 <div className="min-w-0">
                   <p className="max-w-56 truncate text-xs font-medium text-white">
                     {campaign.name}
                   </p>
-                  <p className="text-[11px] text-zinc-500">
+                  <p className="text-xs text-zinc-500">
                     {campaign.channel.toUpperCase()} ·{' '}
                     {statusLabel(campaign.status, t)}
                   </p>

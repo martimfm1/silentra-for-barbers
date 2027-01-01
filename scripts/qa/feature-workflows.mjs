@@ -183,8 +183,8 @@ assert.match(marketingCronWorkflow, /workflow_dispatch:/);
 assert.doesNotMatch(marketingCronWorkflow, /schedule:/);
 
 assert.match(bookingApi, /create_multi_service_booking_with_quantities_atomic/);
-assert.match(mbwayBookingDrawer, /Passo 2 de 4|Step 2 of 4/);
-assert.match(mbwayBookingDrawer, /Passo 3 de 4|Step 3 of 4/);
+assert.match(mbwayBookingDrawer, /Passo \$\{step\} de 5/);
+assert.match(mbwayBookingDrawer, /Step \$\{step\} of 5/);
 assert.match(mbwayBookingDrawer, /customerNote: customerNote\.trim\(\)/);
 assert.match(mbwayBookingDrawer, /public-booking-customer-note/);
 assert.doesNotMatch(
@@ -370,7 +370,6 @@ assert.match(bookingSettings, /autoRemindersTitle/);
 assert.match(bookingOutboxTimeout, /timeout_milliseconds := 15000/);
 assert.match(adminReportsPage, /redirect\('\/silentra-admin'\)/);
 assert.match(read('app/silentra-admin/page.tsx'), /getPlatformAdminContext/);
-assert.match(adminReportsUi, /Relatórios da plataforma/);
 assert.match(adminReportsUi, /Exportar CSV/);
 assert.match(adminReportsApi, /requirePlatformAdmin/);
 assert.match(adminReportsApi, /get_platform_admin_reports/);
@@ -401,11 +400,10 @@ assert.ok(
     dashboardPage.includes('role="group"') &&
     dashboardPage.includes('dynamicChartData.map((point) =>') &&
     dashboardPage.includes('<ul className="sr-only">') &&
-    dashboardPage.includes('grid h-full min-w-0 grid-cols-7') &&
+    dashboardPage.includes('grid-cols-7') &&
     dashboardPage.includes('hasChartActivity') &&
     dashboardPage.includes("appointment.status !== 'cancelled'") &&
     dashboardPage.includes('point.bookings / maxBookings') &&
-    dashboardPage.includes('bookingAxisTicks') &&
     dashboardPage.includes('const weekStart = new Date(') &&
     dashboardPage.includes('const weekEnd = new Date(weekStart)') &&
     dashboardPage.includes('timestamp < weekStart.getTime()') &&
@@ -1631,7 +1629,7 @@ assert.match(waitlistPage, /Array\.isArray\(payload\.entries\)/);
 assert.match(waitlistPage, /setHasLoadedEntries\(true\)/);
 assert.match(waitlistPage, /setLoadError\(/);
 assert.match(waitlistPage, /role="alert"/);
-assert.match(waitlistPage, /hasLoadedEntries \? activeCount : '—'/);
+assert.match(waitlistPage, /hasLoadedEntries \? String\(activeCount\) : '—'/);
 assert.match(waitlistPage, /!hasLoadedEntries \? null/);
 assert.ok(
   waitlistPage.includes('The previously loaded requests are still shown.'),

@@ -7,12 +7,14 @@ import { createClient } from '@/lib/supabase/client';
 interface BarbershopContextType {
   barbershopId: string | null;
   barbershopAvatarUrl: string | null;
+  barbershopName: string | null;
   loading: boolean;
 }
 
 const BarbershopContext = createContext<BarbershopContextType>({
   barbershopId: null,
   barbershopAvatarUrl: null,
+  barbershopName: null,
   loading: true,
 });
 
@@ -25,6 +27,7 @@ export function BarbershopProvider({
   const [barbershopAvatarUrl, setBarbershopAvatarUrl] = useState<string | null>(
     null,
   );
+  const [barbershopName, setBarbershopName] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
@@ -74,7 +77,7 @@ export function BarbershopProvider({
 
         const { data: barbershop, error: barbershopError } = await supabase
           .from('barbershop_dashboard_settings' as any)
-          .select('avatar_url')
+          .select('name,avatar_url')
           .eq('id', resolvedBarbershopId)
           .maybeSingle();
 
@@ -84,6 +87,8 @@ export function BarbershopProvider({
             barbershopError.message,
           );
         }
+
+        setBarbershopName(barbershop?.name ?? null);
 
         if (barbershop?.avatar_url) {
           setBarbershopAvatarUrl(barbershop.avatar_url);
@@ -113,7 +118,7 @@ export function BarbershopProvider({
 
   return (
     <BarbershopContext.Provider
-      value={{ barbershopId, barbershopAvatarUrl, loading }}
+      value={{ barbershopId, barbershopAvatarUrl, barbershopName, loading }}
     >
       {children}
     </BarbershopContext.Provider>

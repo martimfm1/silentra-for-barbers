@@ -1,18 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  CalendarDays,
-  CalendarOff,
-  CheckCircle2,
-  Clock3,
-  Plus,
-  Search,
-  Scissors,
-  Sparkles,
-  Users,
-  XCircle,
-} from 'lucide-react';
+import { CalendarOff, Plus, Search, Scissors, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLanguage } from '@/context/LanguageContext';
 import { useBarbershop } from '@/context/BarbershopContext';
@@ -797,31 +786,17 @@ export default function AgendaPage() {
 
   return (
     <div className="silentra-page-shell dashboard-page dashboard-agenda-page">
-      <div className="silentra-page-grid" aria-hidden="true" />
       <div className="relative z-10 mx-auto w-full max-w-[100rem]">
-        <header className="mb-5 flex flex-col gap-4 rounded-2xl border border-white/[0.07] bg-[#191919] p-4 sm:mb-6 sm:flex-row sm:items-end sm:justify-between sm:p-6">
+        <header className="mb-10 flex flex-col gap-6 px-4 sm:px-6 lg:flex-row lg:items-end lg:justify-between lg:px-8">
           <div className="min-w-0">
-            <p className="silentra-eyebrow mb-1">
-              {locale === 'en' ? 'SCHEDULE' : 'AGENDA'}
-            </p>
-            <h1 className="text-2xl font-semibold tracking-[-0.04em] text-zinc-50 sm:text-3xl">
-              {locale === 'en' ? 'Manage bookings' : 'Gerir marcações'}
+            <h1 className="silentra-page-title">
+              {locale === 'en' ? 'Schedule' : 'Agenda'}
             </h1>
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-zinc-400">
-              {locale === 'en'
-                ? 'Review upcoming visits, confirm requests and keep the day organised.'
-                : 'Consulta as próximas visitas, confirma pedidos e mantém o dia organizado.'}
-            </p>
             {!loadingInitial && hasLoadedInitialData && (
-              <p className="mt-2 text-xs text-zinc-400">
-                <span className="font-semibold text-zinc-200">
-                  {metrics.today}
-                </span>{' '}
-                {locale === 'en' ? 'bookings today' : 'marcações hoje'} ·{' '}
-                <span className="font-semibold text-amber-200">
-                  {metrics.pending}
-                </span>{' '}
-                {locale === 'en' ? 'to confirm' : 'por confirmar'}
+              <p className="silentra-page-description">
+                {locale === 'en'
+                  ? `${metrics.today} ${metrics.today === 1 ? 'booking' : 'bookings'} today, ${metrics.pending} to confirm.`
+                  : `${metrics.today} ${metrics.today === 1 ? 'marcação' : 'marcações'} hoje, ${metrics.pending} por confirmar.`}
               </p>
             )}
           </div>
@@ -831,7 +806,7 @@ export default function AgendaPage() {
               onClick={() =>
                 window.dispatchEvent(new Event('silentra:open-create-booking'))
               }
-              className="min-h-11 w-full border-emerald-400/20 bg-emerald-400/[0.06] text-emerald-200 hover:border-emerald-400/30 hover:bg-emerald-400/[0.1] sm:w-auto"
+              className="w-full sm:w-auto"
             >
               <Plus className="size-4" aria-hidden="true" />
               {t('agenda.newBooking')}
@@ -839,7 +814,7 @@ export default function AgendaPage() {
             <Button
               variant="outline"
               onClick={() => setCompletedAppointmentDialogOpen(true)}
-              className="min-h-11 w-full border-violet-400/20 bg-violet-400/[0.06] text-violet-200 hover:border-violet-400/30 hover:bg-violet-400/[0.1] sm:w-auto"
+              className="w-full sm:w-auto"
             >
               <Scissors className="size-4" aria-hidden="true" />
               {locale === 'en' ? 'Register completed' : 'Registar corte'}
@@ -847,7 +822,7 @@ export default function AgendaPage() {
             <Button
               variant="outline"
               onClick={handleOpenCreateBlock}
-              className="min-h-11 w-full sm:w-auto"
+              className="w-full sm:w-auto"
             >
               <CalendarOff className="size-4" aria-hidden="true" />
               {t('agenda.blockTime')}
@@ -858,7 +833,7 @@ export default function AgendaPage() {
         {agendaLoadError ? (
           <section
             role="alert"
-            className="mb-4 flex flex-col gap-3 rounded-2xl border border-rose-400/20 bg-rose-400/[0.045] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+            className="mx-4 mb-6 flex flex-col gap-3 rounded-2xl border border-rose-400/20 sm:mx-6 lg:mx-8 bg-rose-400/[0.045] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
           >
             <div className="min-w-0">
               <p className="text-sm font-semibold text-rose-100">
@@ -899,10 +874,7 @@ export default function AgendaPage() {
         {!isCalendarView ? <CalendarSyncCard /> : null}
 
         {isCalendarView && (loadingInitial || hasLoadedInitialData) ? (
-          <section
-            className="mt-4"
-            aria-label={locale === 'en' ? 'Calendar' : 'Calendário'}
-          >
+          <section aria-label={locale === 'en' ? 'Calendar' : 'Calendário'}>
             <AgendaCalendarView
               appointments={locationScopedAppointments}
               locationFilterId={locationFilterId}
@@ -947,84 +919,53 @@ export default function AgendaPage() {
           </section>
         ) : null}
 
-        <div className={isCalendarView ? 'hidden' : ''}>
+        <div className={isCalendarView ? 'hidden' : 'px-4 sm:px-6 lg:px-8'}>
           {loadingInitial ? (
             <div className="mt-5">
               <AgendaLinesSkeleton />
             </div>
           ) : hasLoadedInitialData ? (
             <>
-              <section
-                className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-5 sm:grid-cols-3 sm:gap-3 xl:grid-cols-5"
+              <dl
+                className="silentra-stats"
                 aria-label={
                   locale === 'en' ? 'Booking overview' : 'Resumo das marcações'
                 }
               >
-                {[
+                {(
                   [
-                    locale === 'en' ? 'Today' : 'Hoje',
-                    metrics.today,
-                    CalendarDays,
-                    'text-emerald-300',
-                  ],
-                  [
-                    t('agenda.upcomingToday'),
-                    metrics.upcomingToday,
-                    Clock3,
-                    'text-sky-300',
-                  ],
-                  [
-                    locale === 'en' ? 'To confirm' : 'Por confirmar',
-                    metrics.pending,
-                    Clock3,
-                    'text-amber-300',
-                  ],
-                  [
-                    locale === 'en' ? 'Completed' : 'Concluídas',
-                    metrics.completed,
-                    CheckCircle2,
-                    'text-violet-300',
-                  ],
-                  [
-                    locale === 'en' ? 'Cancelled' : 'Canceladas',
-                    metrics.cancelled,
-                    XCircle,
-                    'text-rose-300',
-                  ],
-                ].map(([label, value, Icon, iconClass]) => {
-                  const MetricIcon = Icon as typeof CalendarDays;
-                  return (
-                    <div
-                      key={label as string}
-                      className="min-w-0 rounded-2xl border border-white/10 bg-[#191919] p-3.5  sm:p-4"
-                    >
-                      <div className="flex items-center justify-between gap-3">
-                        <span
-                          className={`flex size-9 items-center justify-center rounded-xl bg-[#202020] ${iconClass}`}
-                        >
-                          <MetricIcon className="size-4" aria-hidden="true" />
-                        </span>
-                        <span className="text-2xl font-semibold tracking-tight text-zinc-50">
-                          {value as number}
-                        </span>
-                      </div>
-                      <p className="mt-3 text-xs font-medium text-zinc-400">
-                        {label as string}
-                      </p>
-                    </div>
-                  );
-                })}
-              </section>
-              <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-white/[0.075] bg-[#191919] p-3  lg:flex-row lg:items-center">
+                    [locale === 'en' ? 'Today' : 'Hoje', metrics.today],
+                    [t('agenda.upcomingToday'), metrics.upcomingToday],
+                    [
+                      locale === 'en' ? 'To confirm' : 'Por confirmar',
+                      metrics.pending,
+                    ],
+                    [
+                      locale === 'en' ? 'Completed' : 'Concluídas',
+                      metrics.completed,
+                    ],
+                    [
+                      locale === 'en' ? 'Cancelled' : 'Canceladas',
+                      metrics.cancelled,
+                    ],
+                  ] as const
+                ).map(([label, value]) => (
+                  <div key={label} className="silentra-stat">
+                    <dt className="silentra-stat-label">{label}</dt>
+                    <dd className="silentra-stat-value">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="mt-8 flex flex-col gap-3 lg:flex-row lg:items-center">
                 {locations.length > 1 ? (
-                  <label className="flex min-w-0 flex-col gap-1 text-[10px] font-medium text-zinc-400 lg:w-56">
+                  <label className="flex min-w-0 flex-col gap-1 text-xs font-medium text-zinc-400 lg:w-56">
                     {locale === 'en' ? 'Location' : 'Localização'}
                     <select
                       value={locationFilterId}
                       onChange={(event) =>
                         setLocationFilterId(event.target.value)
                       }
-                      className="min-h-11 w-full rounded-xl border border-white/10 bg-[#101010] px-3 text-xs font-medium text-zinc-100 outline-none transition focus:border-emerald-300/50"
+                      className="min-h-11 w-full rounded-md border border-white/10 bg-[#101010] px-3 text-xs font-medium text-zinc-100 outline-none transition focus:border-emerald-300/50"
                       aria-label={
                         locale === 'en'
                           ? 'Filter bookings by location'
@@ -1055,7 +996,7 @@ export default function AgendaPage() {
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                     placeholder={t('agenda.searchPlaceholder')}
-                    className="min-h-11 w-full rounded-xl border border-white/10 bg-[#202020] pl-9 text-sm text-zinc-100 outline-none focus:border-emerald-400/30"
+                    className="min-h-11 w-full rounded-md border border-white/10 bg-[#202020] pl-9 text-sm text-zinc-100 outline-none focus:border-emerald-400/30"
                     aria-label={
                       locale === 'en'
                         ? 'Search bookings'
@@ -1075,10 +1016,10 @@ export default function AgendaPage() {
                       role="tab"
                       aria-selected={statusFilter === filter.id}
                       onClick={() => setStatusFilter(filter.id)}
-                      className={`min-h-11 shrink-0 rounded-xl border px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${statusFilter === filter.id ? 'border-emerald-400/30 bg-emerald-400/[0.1] text-emerald-200' : 'border-white/10 bg-[#202020] text-zinc-400 hover:bg-[#202020] hover:text-zinc-300'}`}
+                      className={`min-h-11 shrink-0 rounded-xl border px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${statusFilter === filter.id ? 'border-transparent bg-[#F5F5F5] text-[#101010]' : 'border-white/10 bg-[#202020] text-zinc-400 hover:bg-[#202020] hover:text-zinc-300'}`}
                     >
                       <span>{t(filter.label)}</span>
-                      <span className="rounded-md bg-black/15 px-1.5 py-0.5 text-[10px] tabular-nums opacity-75">
+                      <span className="text-xs tabular-nums opacity-75">
                         {filter.id === 'all'
                           ? appointments.length
                           : metrics[filter.id]}
@@ -1090,7 +1031,7 @@ export default function AgendaPage() {
                   type="button"
                   onClick={() => setTodayOnly((value) => !value)}
                   aria-pressed={todayOnly}
-                  className={`min-h-11 shrink-0 rounded-xl border px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${todayOnly ? 'border-sky-400/30 bg-sky-400/[0.08] text-sky-200' : 'border-white/10 bg-[#202020] text-zinc-400 hover:bg-[#202020]'}`}
+                  className={`min-h-11 shrink-0 rounded-xl border px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${todayOnly ? 'border-white/10 bg-[#202020] text-zinc-200' : 'border-white/10 bg-[#202020] text-zinc-400 hover:bg-[#202020]'}`}
                 >
                   {locale === 'en' ? 'Today only' : 'Apenas hoje'}
                 </button>
@@ -1102,9 +1043,6 @@ export default function AgendaPage() {
                 >
                   <div className="flex flex-col gap-3 border-b border-white/[0.075] p-4 sm:flex-row sm:items-end sm:justify-between sm:px-6 sm:py-5">
                     <div>
-                      <p className="silentra-eyebrow mb-0">
-                        {t('agenda.eyebrow')}
-                      </p>
                       <h2
                         id="agenda-list-title"
                         className="mt-1 text-xl font-semibold tracking-[-0.03em] text-zinc-50 sm:text-2xl"
@@ -1129,10 +1067,7 @@ export default function AgendaPage() {
                     </span>
                   </div>
                   {orderedAppointments.length === 0 ? (
-                    <div className="m-4 rounded-3xl border border-dashed border-white/10 bg-[#191919] px-5 py-12 text-center sm:m-6">
-                      <div className="mx-auto flex size-12 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.06] text-emerald-300">
-                        <Sparkles className="size-5" aria-hidden="true" />
-                      </div>
+                    <div className="silentra-empty m-4 sm:m-6">
                       <h2 className="mt-4 text-base font-semibold text-zinc-100">
                         {search || statusFilter !== 'all' || todayOnly
                           ? t('agenda.noMatches')
@@ -1210,7 +1145,7 @@ export default function AgendaPage() {
           ) : null}
         </div>
       </div>
-      <div className="mx-auto mt-8 w-full max-w-7xl space-y-5 px-1">
+      <div className="mx-auto mt-14 w-full max-w-[100rem] px-4 pb-10 sm:px-6 lg:px-8">
         <WalkInQueuePanel />
       </div>
       <Dialog open={bookingDialogOpen} onOpenChange={setBookingDialogOpen}>

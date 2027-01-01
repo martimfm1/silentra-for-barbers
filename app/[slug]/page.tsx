@@ -81,23 +81,20 @@ export default async function CustomBarbershopWebsitePage({
   const bookingUrl = `/barbershops/${encodeURIComponent(website.booking_slug)}?booking=1`;
 
   return (
-    <main className="min-h-screen overflow-x-clip bg-[#090b0e] text-zinc-50">
+    <main className="min-h-screen overflow-x-clip bg-[#101010] text-zinc-50">
       <header className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-5 py-5 sm:px-8 lg:px-12">
         <Link
           href={`/site/${encodeURIComponent(slug)}`}
           className="flex min-w-0 items-center gap-3"
           aria-label={website.shop_name}
         >
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.05]">
-            <Scissors className="size-5 text-emerald-300" aria-hidden="true" />
-          </span>
-          <span className="truncate text-sm font-semibold tracking-wide">
+          <span className="truncate text-sm font-semibold ">
             {website.shop_name}
           </span>
         </Link>
         <Link
           href={bookingUrl}
-          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 text-xs font-bold text-zinc-950 transition hover:bg-emerald-200 sm:text-sm"
+          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-4 text-xs font-semibold text-[#101010] transition hover:bg-primary/85 sm:text-sm"
         >
           {website.primary_cta_label || 'Marcar horário'}
           <ArrowUpRight className="size-4" aria-hidden="true" />
@@ -106,10 +103,6 @@ export default async function CustomBarbershopWebsitePage({
 
       <section className="mx-auto grid min-h-[72dvh] w-full max-w-7xl items-center gap-10 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-12 lg:py-20">
         <div className="relative z-10">
-          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-300/[0.07] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-200 sm:text-xs">
-            <span className="size-1.5 rounded-full bg-emerald-300" />
-            Barbearia · Marcações online
-          </span>
           <h1 className="mt-6 max-w-3xl break-words text-4xl font-semibold leading-[1.03] tracking-[-0.055em] sm:text-5xl lg:text-7xl">
             {title}
           </h1>
@@ -119,14 +112,14 @@ export default async function CustomBarbershopWebsitePage({
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link
               href={bookingUrl}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-5 text-sm font-bold text-zinc-950 shadow-lg shadow-emerald-950/20 transition hover:bg-emerald-200"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-[#101010] shadow-lg transition hover:bg-primary/85"
             >
               <CalendarDays className="size-4" aria-hidden="true" />
               {website.primary_cta_label || 'Marcar horário'}
             </Link>
             <Link
               href={bookingUrl}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.035] px-5 text-sm font-semibold text-zinc-100 transition hover:bg-white/[0.07]"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-white/10 bg-white/[0.035] px-5 text-sm font-semibold text-zinc-100 transition hover:bg-white/[0.07]"
             >
               Ver serviços
               <ArrowUpRight className="size-4" aria-hidden="true" />
@@ -138,11 +131,7 @@ export default async function CustomBarbershopWebsitePage({
         </div>
 
         <div className="relative min-w-0">
-          <div
-            className="absolute -inset-5 rounded-[2rem] bg-emerald-400/[0.06] blur-3xl"
-            aria-hidden="true"
-          />
-          <div className="relative aspect-[4/5] max-h-[620px] overflow-hidden rounded-[2rem] border border-white/10 bg-zinc-900/70 shadow-[0_35px_100px_rgba(0,0,0,0.45)] sm:aspect-[5/4] lg:aspect-[4/5]">
+          <div className="silentra-panel silentra-panel-flush relative aspect-[4/5] max-h-[620px] sm:aspect-[5/4] lg:aspect-[4/5]">
             {website.hero_image_url ? (
               <img
                 src={website.hero_image_url}
@@ -158,7 +147,7 @@ export default async function CustomBarbershopWebsitePage({
                     className="size-7 text-emerald-300"
                     aria-hidden="true"
                   />
-                  <p className="mt-4 text-xs font-semibold uppercase tracking-[0.22em] text-emerald-200">
+                  <p className="mt-4 text-xs font-semibold text-zinc-400">
                     O teu próximo corte
                   </p>
                   <p className="mt-2 text-2xl font-semibold tracking-tight">
@@ -184,11 +173,8 @@ export default async function CustomBarbershopWebsitePage({
       </section>
 
       <section className="mx-auto w-full max-w-7xl px-5 pb-14 sm:px-8 sm:pb-20 lg:px-12">
-        <div className="flex flex-col gap-5 rounded-3xl border border-white/10 bg-white/[0.025] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div className="silentra-panel flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">
-              Marcações online
-            </p>
             <h2 className="mt-2 text-xl font-semibold sm:text-2xl">
               Pronto para marcar?
             </h2>
@@ -198,7 +184,7 @@ export default async function CustomBarbershopWebsitePage({
           </div>
           <Link
             href={bookingUrl}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-5 text-sm font-bold text-zinc-950 hover:bg-emerald-200"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-[#101010] hover:bg-primary/85"
           >
             {website.primary_cta_label || 'Marcar horário'}
             <ArrowUpRight className="size-4" aria-hidden="true" />

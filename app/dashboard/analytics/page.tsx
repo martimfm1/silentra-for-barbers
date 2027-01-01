@@ -1,5 +1,6 @@
 'use client';
 
+import { StatItem } from '@/components/ui/stat-item';
 import Link from 'next/link';
 import {
   useCallback,
@@ -16,15 +17,11 @@ import {
   BarChart3,
   CalendarDays,
   CheckCircle2,
-  CreditCard,
   Download,
   FileSpreadsheet,
-  Lock,
   RefreshCw,
-  Scissors,
   Star,
   Target,
-  TrendingUp,
   Users,
   Wallet,
   XCircle,
@@ -117,7 +114,7 @@ function AnimatedRevenueBar({
         className={cn(
           'w-full rounded-t-sm transition-colors duration-200',
           item.value > 0
-            ? 'bg-primary/85 group-hover:bg-primary'
+            ? 'bg-[#202020] group-hover:bg-primary'
             : 'bg-muted/70',
         )}
         style={item.value > 0 ? undefined : { height: '2px' }}
@@ -570,23 +567,15 @@ export default function AnalyticsPage() {
     return (
       <div className="min-w-0 space-y-5 px-3 py-6 sm:px-6 sm:py-8 lg:px-8">
         <header className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-            {t('analyticsPage.eyebrow')}
-          </p>
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-            {t('analyticsPage.title')}
-          </h1>
+          <h1 className="silentra-page-title">{t('analyticsPage.title')}</h1>
           <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
             {t('analyticsPage.description')}
           </p>
         </header>
         <PeriodReportsHistory />
-        <div className="mx-auto max-w-xl">
+        <div className="max-w-xl">
           <Card className={cn(GLASS_PANEL, 'overflow-hidden')}>
-            <CardContent className="flex flex-col items-center gap-4 py-10 text-center sm:py-12">
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
-                <Lock className="size-5" aria-hidden="true" />
-              </span>
+            <CardContent className="flex flex-col items-start gap-4 py-10 text-left sm:py-12">
               <h2 className="text-xl font-semibold tracking-tight">
                 {t('analyticsPage.advancedTitle')}
               </h2>
@@ -618,15 +607,10 @@ export default function AnalyticsPage() {
 
   return (
     <div className="min-w-0 overflow-x-clip px-3 py-5 text-foreground sm:px-5 sm:py-6 lg:px-8 lg:py-7">
-      <div className="mx-auto max-w-7xl space-y-5 sm:space-y-6">
+      <div className="space-y-5 sm:space-y-6">
         <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-              {t('analyticsPage.eyebrow')}
-            </p>
-            <h1 className="mt-1.5 text-2xl font-semibold tracking-tight sm:text-3xl">
-              {t('analyticsPage.title')}
-            </h1>
+            <h1 className="silentra-page-title">{t('analyticsPage.title')}</h1>
             <p className="mt-1.5 max-w-2xl text-sm leading-6 text-muted-foreground">
               {t('analyticsPage.description')}
             </p>
@@ -689,7 +673,7 @@ export default function AnalyticsPage() {
         <section
           id="filters"
           aria-label={copy(locale, 'Filtros dos relatórios', 'Report filters')}
-          className="min-w-0 rounded-2xl border border-border/60 bg-card/30 p-4 sm:p-5"
+          className="silentra-panel min-w-0"
         >
           <div className="flex flex-col gap-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -730,7 +714,7 @@ export default function AnalyticsPage() {
                   aria-pressed={preset === value}
                   onClick={() => applyPreset(value)}
                   className={cn(
-                    'min-h-11 shrink-0 rounded-lg border px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                    'min-h-11 shrink-0 rounded-md border px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                     preset === value
                       ? 'border-primary bg-primary text-primary-foreground'
                       : 'border-border/70 bg-background/40 text-muted-foreground hover:bg-muted/60 hover:text-foreground',
@@ -740,7 +724,7 @@ export default function AnalyticsPage() {
                 </button>
               ))}
               {preset === 'custom' ? (
-                <span className="inline-flex min-h-11 shrink-0 items-center rounded-lg border border-primary/25 bg-primary/10 px-3 text-xs font-semibold text-primary">
+                <span className="inline-flex min-h-11 shrink-0 items-center rounded-md border border-[var(--border-subtle)] bg-[#202020] px-3 text-xs font-semibold text-primary">
                   {copy(locale, 'Personalizado', 'Custom')}
                 </span>
               ) : null}
@@ -763,7 +747,7 @@ export default function AnalyticsPage() {
                     setDraftFrom(event.target.value);
                     setPreset('custom');
                   }}
-                  className="mt-1 min-h-11 w-full rounded-lg border-border/60 bg-background/50 text-sm"
+                  className="mt-1 min-h-11 w-full rounded-md border-border/60 bg-background/50 text-sm"
                 />
               </div>
               <div className="min-w-0">
@@ -783,7 +767,7 @@ export default function AnalyticsPage() {
                     setDraftTo(event.target.value);
                     setPreset('custom');
                   }}
-                  className="mt-1 min-h-11 w-full rounded-lg border-border/60 bg-background/50 text-sm"
+                  className="mt-1 min-h-11 w-full rounded-md border-border/60 bg-background/50 text-sm"
                 />
               </div>
               <Button
@@ -820,7 +804,7 @@ export default function AnalyticsPage() {
           </div>
         ) : loadError && !data ? (
           <Card className={GLASS_PANEL}>
-            <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
+            <CardContent className="flex flex-col items-start gap-3 py-12 text-left">
               <XCircle className="size-8 text-destructive" aria-hidden="true" />
               <p className="font-semibold">{t('analyticsPage.loadError')}</p>
               <p className="text-sm text-muted-foreground">
@@ -865,7 +849,7 @@ export default function AnalyticsPage() {
                 </span>
               </div>
 
-              <div className="grid min-w-0 grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-4">
+              <div className="silentra-stats">
                 <Metric
                   title={t('analyticsPage.revenue')}
                   value={money(data.overview.revenue, locale)}
@@ -1063,10 +1047,6 @@ export default function AnalyticsPage() {
                         id="analytics-revenue-title"
                         className="flex items-center gap-2 text-base"
                       >
-                        <TrendingUp
-                          className="size-4 text-primary"
-                          aria-hidden="true"
-                        />
                         {t('analyticsPage.revenueOverTime')}
                       </CardTitle>
                       <p className="mt-1 text-xs text-muted-foreground">
@@ -1081,7 +1061,7 @@ export default function AnalyticsPage() {
                       <p className="text-sm font-semibold tabular-nums">
                         {money(data.overview.revenue, locale)}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-muted-foreground">
+                      <p className="mt-0.5 text-xs text-muted-foreground">
                         {copy(locale, 'Período anterior', 'Previous period')}:{' '}
                         {money(data.overview.previousRevenue, locale)}
                       </p>
@@ -1102,7 +1082,7 @@ export default function AnalyticsPage() {
                     >
                       <div className="mt-1 flex min-w-0 gap-3">
                         <div className="flex w-14 shrink-0 flex-col">
-                          <div className="flex h-40 flex-col justify-between text-right text-[10px] tabular-nums text-muted-foreground sm:h-52">
+                          <div className="flex h-40 flex-col justify-between text-right text-xs tabular-nums text-muted-foreground sm:h-52">
                             {revenueAxisTicks.map((tick, index) => (
                               <span key={index}>
                                 {formatAxisMoney(tick, locale)}
@@ -1117,10 +1097,7 @@ export default function AnalyticsPage() {
                               className="pointer-events-none absolute inset-0 flex flex-col justify-between"
                             >
                               {[0, 1, 2, 3].map((line) => (
-                                <div
-                                  key={line}
-                                  className="border-t border-dashed border-border/60"
-                                />
+                                <div key={line} className="silentra-empty" />
                               ))}
                             </div>
                             <div className="relative flex h-full min-w-0 items-end gap-1 sm:gap-2">
@@ -1134,7 +1111,7 @@ export default function AnalyticsPage() {
                               ))}
                             </div>
                           </div>
-                          <div className="mt-3 flex items-center justify-between gap-2 text-[10px] text-muted-foreground sm:text-xs">
+                          <div className="mt-3 flex items-center justify-between gap-2 text-xs text-muted-foreground sm:text-xs">
                             <span>{revenueSeries[0]?.label}</span>
                             {revenueSeries.length > 2 ? (
                               <span>
@@ -1229,10 +1206,6 @@ export default function AnalyticsPage() {
               <Card className={cn(GLASS_PANEL, 'min-w-0')}>
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center gap-2 text-base">
-                    <Activity
-                      className="size-4 text-primary"
-                      aria-hidden="true"
-                    />
                     {t('analyticsPage.operationalSummary')}
                   </CardTitle>
                   <p className="text-xs text-muted-foreground">
@@ -1298,7 +1271,6 @@ export default function AnalyticsPage() {
               <Card className={cn(GLASS_PANEL, 'min-w-0')}>
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center gap-2 text-base">
-                    <Users className="size-4 text-primary" aria-hidden="true" />
                     {t('analyticsPage.customerHealth')}
                   </CardTitle>
                   <p className="text-xs text-muted-foreground">
@@ -1310,7 +1282,7 @@ export default function AnalyticsPage() {
                   </p>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="silentra-stats">
                     <MetricMini
                       label={t('analyticsPage.activeClients')}
                       value={String(data.overview.activeClientsInPeriod)}
@@ -1469,10 +1441,6 @@ export default function AnalyticsPage() {
               <Card className={cn(GLASS_PANEL, 'min-w-0')}>
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center gap-2 text-base">
-                    <Scissors
-                      className="size-4 text-primary"
-                      aria-hidden="true"
-                    />
                     {t('analyticsPage.bestSellingServices')}
                   </CardTitle>
                   <p className="text-xs text-muted-foreground">
@@ -1497,7 +1465,7 @@ export default function AnalyticsPage() {
                       <div key={item.name} className="min-w-0">
                         <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
                           <span className="flex min-w-0 items-center gap-2">
-                            <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-muted/70 text-[10px] font-semibold text-muted-foreground">
+                            <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-muted/70 text-xs font-semibold text-muted-foreground">
                               {index + 1}
                             </span>
                             <span className="truncate font-medium">
@@ -1566,7 +1534,6 @@ export default function AnalyticsPage() {
               <Card className={cn(GLASS_PANEL, 'min-w-0')}>
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center gap-2 text-base">
-                    <Users className="size-4 text-primary" aria-hidden="true" />
                     {t('analyticsPage.professionalPerformance')}
                   </CardTitle>
                   <p className="text-xs text-muted-foreground">
@@ -1587,7 +1554,7 @@ export default function AnalyticsPage() {
                       <div key={item.name} className="min-w-0">
                         <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
                           <span className="flex min-w-0 items-center gap-2">
-                            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted/70 text-[10px] font-semibold text-muted-foreground">
+                            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted/70 text-xs font-semibold text-muted-foreground">
                               {item.name.trim().slice(0, 1).toUpperCase()}
                             </span>
                             <span className="truncate font-medium">
@@ -1683,10 +1650,6 @@ export default function AnalyticsPage() {
                 <Card className={cn(GLASS_PANEL, 'min-w-0')}>
                   <CardHeader className="pb-3">
                     <CardTitle className="flex items-center gap-2 text-base">
-                      <CreditCard
-                        className="size-4 text-primary"
-                        aria-hidden="true"
-                      />
                       {copy(locale, 'Métodos de pagamento', 'Payment methods')}
                     </CardTitle>
                     <p className="text-xs text-muted-foreground">
@@ -1838,7 +1801,7 @@ export default function AnalyticsPage() {
                         {t('analyticsPage.posCombined')}
                       </p>
                     </CardHeader>
-                    <CardContent className="grid gap-3 sm:grid-cols-3">
+                    <CardContent className="silentra-stats">
                       <MetricMini
                         label={t('analyticsPage.posRevenue')}
                         value={money(data.enterprise.posRevenue, locale)}
@@ -1859,7 +1822,7 @@ export default function AnalyticsPage() {
 
             {noBookings ? (
               <Card className={cn(GLASS_PANEL, 'border-dashed')}>
-                <CardContent className="flex flex-col items-center gap-3 py-8 text-center">
+                <CardContent className="flex flex-col items-start gap-3 py-8 text-left">
                   <CalendarDays
                     className="size-8 text-muted-foreground"
                     aria-hidden="true"
@@ -1896,10 +1859,6 @@ export default function AnalyticsPage() {
                         id="analytics-exports-title"
                         className="flex flex-wrap items-center gap-2 text-base"
                       >
-                        <Download
-                          className="size-4 text-primary"
-                          aria-hidden="true"
-                        />
                         {t('analyticsPage.exportData')}
                         <FeaturePlanBadge feature="advanced_reports" />
                       </CardTitle>
@@ -1939,7 +1898,7 @@ export default function AnalyticsPage() {
                       to={to}
                     />
                   ) : (
-                    <div className="flex flex-col justify-between rounded-xl border border-dashed border-border bg-muted/10 p-4">
+                    <div className="silentra-empty justify-between">
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
                           <p className="text-sm font-semibold">
@@ -1981,7 +1940,7 @@ export default function AnalyticsPage() {
         {loadError && data ? (
           <p
             role="status"
-            className="rounded-xl border border-amber-500/20 bg-amber-500/[0.06] px-3 py-2.5 text-xs text-amber-700 dark:text-amber-300"
+            className="rounded-md border border-amber-500/20 bg-amber-500/[0.06] px-3 py-2.5 text-xs text-amber-700 dark:text-amber-300"
           >
             {copy(
               locale,
@@ -2008,7 +1967,6 @@ function Metric({
   title,
   value,
   detail,
-  icon,
   tone = 'neutral',
 }: {
   title: string;
@@ -2018,38 +1976,12 @@ function Metric({
   tone?: 'positive' | 'negative' | 'neutral';
 }) {
   return (
-    <Card
-      className={cn(
-        GLASS_PANEL,
-        'min-w-0 overflow-hidden transition-colors hover:border-primary/25',
-      )}
-    >
-      <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
-        <CardTitle className="min-w-0 text-xs font-medium leading-4 text-muted-foreground">
-          {title}
-        </CardTitle>
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground">
-          {icon}
-        </span>
-      </CardHeader>
-      <CardContent className="pt-0">
-        <p className="break-words text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">
-          {value}
-        </p>
-        <p
-          className={cn(
-            'mt-1 min-h-11 text-[11px] leading-4',
-            tone === 'positive'
-              ? 'text-emerald-600 dark:text-emerald-400'
-              : tone === 'negative'
-                ? 'text-amber-600 dark:text-amber-400'
-                : 'text-muted-foreground',
-          )}
-        >
-          {detail}
-        </p>
-      </CardContent>
-    </Card>
+    <StatItem
+      label={title}
+      value={value}
+      note={detail}
+      attention={tone === 'negative' ? 'warning' : undefined}
+    />
   );
 }
 function MetricMini({
@@ -2061,19 +1993,7 @@ function MetricMini({
   value: string;
   detail?: string;
 }) {
-  return (
-    <div className={cn(GLASS_PANEL, 'min-w-0 rounded-xl bg-muted/15 p-3.5')}>
-      <p className="text-xs leading-4 text-muted-foreground">{label}</p>
-      <p className="mt-1 break-words text-lg font-semibold tracking-tight tabular-nums">
-        {value}
-      </p>
-      {detail ? (
-        <p className="mt-1 text-[11px] leading-4 text-muted-foreground">
-          {detail}
-        </p>
-      ) : null}
-    </div>
-  );
+  return <StatItem label={label} value={value} note={detail} />;
 }
 
 function Stat({ label, value }: { label: string; value: string | number }) {
@@ -2102,11 +2022,11 @@ function HorizontalAxisScale({
       aria-label={yLabel + ' by ' + xLabel}
       className="mb-3 space-y-1.5"
     >
-      <div className="flex items-center justify-between gap-3 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+      <div className="flex items-center justify-between gap-3 text-xs font-semibold text-muted-foreground">
         <span className="min-w-0">{yLabel}</span>
         <span className="shrink-0 text-right">{xLabel}</span>
       </div>
-      <div className="grid grid-cols-5 border-t border-border/60 pt-1 text-[10px] tabular-nums text-muted-foreground">
+      <div className="grid grid-cols-5 border-t border-border/60 pt-1 text-xs tabular-nums text-muted-foreground">
         {[0, 0.25, 0.5, 0.75, 1].map((ratio, index) => (
           <span
             key={ratio}
@@ -2157,7 +2077,7 @@ function RevenueMix({
           style={{ width: percent + '%' }}
         />
       </div>
-      <p className="mt-1 text-right text-[11px] text-muted-foreground">
+      <p className="mt-1 text-right text-xs text-muted-foreground">
         {percent.toFixed(1)}%
       </p>
     </div>
@@ -2167,7 +2087,7 @@ function RevenueMix({
 function Empty() {
   const { t } = useLanguage();
   return (
-    <div className="flex min-h-36 flex-col items-center justify-center gap-2 px-4 py-8 text-center">
+    <div className="flex min-h-36 flex-col items-start gap-2 px-4 py-8 text-left">
       <BarChart3
         className="size-6 text-muted-foreground/60"
         aria-hidden="true"
@@ -2194,11 +2114,8 @@ function ExportCard({
 }) {
   const { t } = useLanguage();
   return (
-    <div className="flex min-w-0 flex-col justify-between rounded-xl border border-border/70 bg-background p-4">
+    <div className="silentra-tile flex min-w-0 flex-col justify-between">
       <div className="flex min-w-0 items-start gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-          <FileSpreadsheet className="size-4" aria-hidden="true" />
-        </span>
         <div className="min-w-0">
           <h3 className="text-sm font-semibold">{title}</h3>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">

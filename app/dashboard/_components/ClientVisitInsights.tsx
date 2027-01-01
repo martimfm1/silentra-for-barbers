@@ -8,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { CalendarClock, Scissors, ShoppingBag, UserRound } from 'lucide-react';
+import { Scissors, ShoppingBag, UserRound } from 'lucide-react';
 
 export type CRMClientInsights = {
   completedVisitCount: number;
@@ -80,10 +80,6 @@ export function ClientVisitInsights({
     >
       <CardHeader className={compact ? 'pb-3' : undefined}>
         <CardTitle className="flex items-center gap-2 text-base">
-          <CalendarClock
-            className="size-4 text-emerald-300"
-            aria-hidden="true"
-          />
           {t('crmDetail.visitPatterns')}
         </CardTitle>
         <CardDescription className={compact ? 'text-zinc-400' : undefined}>
@@ -102,7 +98,7 @@ export function ClientVisitInsights({
         ) : (
           <>
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-white/[0.08] bg-black/[0.12] p-3">
+              <div className="silentra-tile">
                 <p className="text-xs text-muted-foreground">
                   {t('crmDetail.usualInterval')}
                 </p>
@@ -116,7 +112,7 @@ export function ClientVisitInsights({
                   {t('crmDetail.observedIntervals')}
                 </p>
               </div>
-              <div className="rounded-xl border border-white/[0.08] bg-black/[0.12] p-3">
+              <div className="silentra-tile">
                 <p className="text-xs text-muted-foreground">
                   {t('crmDetail.expectedReturn')}
                 </p>
@@ -136,7 +132,7 @@ export function ClientVisitInsights({
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-white/[0.08] p-3">
+              <div className="rounded-md border border-white/[0.08] p-3">
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <UserRound className="size-3.5" aria-hidden="true" />
                   {t('crmDetail.usualBarber')}
@@ -156,7 +152,7 @@ export function ClientVisitInsights({
                   </p>
                 ) : null}
               </div>
-              <div className="rounded-xl border border-white/[0.08] p-3">
+              <div className="rounded-md border border-white/[0.08] p-3">
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <Scissors className="size-3.5" aria-hidden="true" />
                   {t('crmDetail.mostFrequentService')}
@@ -178,7 +174,7 @@ export function ClientVisitInsights({
               </div>
             </div>
 
-            <div className="rounded-xl border border-white/[0.08] p-3">
+            <div className="rounded-md border border-white/[0.08] p-3">
               <div className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
                 <ShoppingBag className="size-3.5" aria-hidden="true" />
                 {t('crmDetail.preferredProducts')}

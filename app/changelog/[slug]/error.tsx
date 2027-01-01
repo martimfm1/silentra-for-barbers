@@ -1,5 +1,6 @@
 'use client';
 
+import { publicOutline, publicPrimary } from '@/components/marketing/public-ui';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 
@@ -18,34 +19,24 @@ export default function ChangelogArticleError({
   }, []);
 
   return (
-    <main className="grid min-h-screen place-items-center bg-[#09090b] px-5 py-16 text-zinc-100">
-      <section className="w-full max-w-md text-center">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-300">
-          SILENTRA JOURNAL
-        </p>
-        <h1 className="mt-4 text-2xl font-semibold tracking-tight text-white">
+    <main className="min-h-screen bg-[#101010] text-[var(--text-primary)]">
+      <section className="mx-auto w-full max-w-7xl px-4 py-32 sm:px-6 lg:px-8">
+        <h1 className="max-w-4xl text-balance text-[clamp(2.5rem,7vw,4.5rem)] font-semibold leading-[1.02] tracking-[-0.055em]">
           {isEnglish
             ? 'This update could not be opened.'
             : 'Não foi possível abrir esta atualização.'}
         </h1>
-        <p className="mt-3 text-sm leading-6 text-zinc-400">
+        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-[var(--text-secondary)]">
           {isEnglish
             ? 'Something unexpected happened while loading the article. Try again or return to the update history.'
             : 'Ocorreu um problema inesperado ao carregar o artigo. Tenta novamente ou regressa ao histórico.'}
         </p>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={reset}
-            className="inline-flex min-h-11 items-center justify-center rounded-full bg-emerald-300 px-5 text-sm font-semibold text-[#07120d] transition-colors hover:bg-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
-          >
+        <div className="mt-8 flex flex-wrap gap-3">
+          <button type="button" onClick={reset} className={publicPrimary}>
             {isEnglish ? 'Try again' : 'Tentar novamente'}
           </button>
-          <Link
-            href="/changelog"
-            className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/10 px-5 text-sm font-semibold text-zinc-300 transition-colors hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
-          >
-            {isEnglish ? 'Back to Changelog' : 'Voltar ao Changelog'}
+          <Link href="/changelog" className={publicOutline}>
+            {isEnglish ? 'Back to all updates' : 'Voltar às atualizações'}
           </Link>
         </div>
       </section>

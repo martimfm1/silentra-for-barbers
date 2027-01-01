@@ -118,7 +118,8 @@ function destination(item: DashboardNotification) {
       : '/dashboard';
   }
   if (item.type === 'review.received') return '/dashboard/reviews';
-  if (item.type.startsWith('special_hour.')) return '/dashboard/horarios-especiais';
+  if (item.type.startsWith('special_hour.'))
+    return '/dashboard/horarios-especiais';
   if (
     ['payment.received', 'payment.refunded', 'payment.voided'].includes(
       item.type,
@@ -195,8 +196,14 @@ function presentToast(item: DashboardNotification, locale: 'pt' | 'en') {
           'Plan updated',
           'Your subscription status has changed.',
         ],
-        'special_hour.requested': ['Special-hour request', 'A customer asked for an appointment outside regular hours.'],
-        'special_hour.updated': ['Special-hour request updated', 'A special-hour request status has changed.'],
+        'special_hour.requested': [
+          'Special-hour request',
+          'A customer asked for an appointment outside regular hours.',
+        ],
+        'special_hour.updated': [
+          'Special-hour request updated',
+          'A special-hour request status has changed.',
+        ],
         'billing.alert': [
           typeof item.metadata.title === 'string'
             ? item.metadata.title
@@ -273,8 +280,14 @@ function presentToast(item: DashboardNotification, locale: 'pt' | 'en') {
           'Plano atualizado',
           'O estado do teu plano ou subscrição foi alterado.',
         ],
-        'special_hour.requested': ['Pedido de horário especial', 'Um cliente pediu uma marcação fora do horário habitual.'],
-        'special_hour.updated': ['Pedido de horário especial atualizado', 'O estado de um pedido de horário especial foi alterado.'],
+        'special_hour.requested': [
+          'Pedido de horário especial',
+          'Um cliente pediu uma marcação fora do horário habitual.',
+        ],
+        'special_hour.updated': [
+          'Pedido de horário especial atualizado',
+          'O estado de um pedido de horário especial foi alterado.',
+        ],
         'billing.alert': [
           typeof item.metadata.title === 'string'
             ? item.metadata.title
@@ -293,51 +306,50 @@ function presentToast(item: DashboardNotification, locale: 'pt' | 'en') {
         ],
       };
   const [title, description] = messages[item.type];
-  const icon =
-    item.type.startsWith('special_hour.') ? (
-      <CalendarClock className="size-5" />
-    ) : item.type === 'appointment.created' ? (
-      <CalendarPlus className="size-5" />
-    ) : item.type === 'appointment.cancelled' ? (
-      <CalendarX className="size-5" />
-    ) : item.type === 'appointment.rescheduled' ? (
-      <CalendarClock className="size-5" />
-    ) : item.type === 'appointment.payment_reported' ? (
+  const icon = item.type.startsWith('special_hour.') ? (
+    <CalendarClock className="size-5" />
+  ) : item.type === 'appointment.created' ? (
+    <CalendarPlus className="size-5" />
+  ) : item.type === 'appointment.cancelled' ? (
+    <CalendarX className="size-5" />
+  ) : item.type === 'appointment.rescheduled' ? (
+    <CalendarClock className="size-5" />
+  ) : item.type === 'appointment.payment_reported' ? (
+    <BadgeCheck className="size-5" />
+  ) : item.type === 'review.received' ? (
+    <Star className="size-5" />
+  ) : item.type === 'payment.received' ? (
+    <Wallet className="size-5" />
+  ) : item.type === 'payment.refunded' ? (
+    <RotateCcw className="size-5" />
+  ) : item.type === 'payment.voided' ? (
+    <Ban className="size-5" />
+  ) : item.type === 'payment.updated' ? (
+    status === 'awaiting_review' ? (
+      <Clock3 className="size-5" />
+    ) : status === 'confirmed' ? (
       <BadgeCheck className="size-5" />
-    ) : item.type === 'review.received' ? (
-      <Star className="size-5" />
-    ) : item.type === 'payment.received' ? (
-      <Wallet className="size-5" />
-    ) : item.type === 'payment.refunded' ? (
-      <RotateCcw className="size-5" />
-    ) : item.type === 'payment.voided' ? (
-      <Ban className="size-5" />
-    ) : item.type === 'payment.updated' ? (
-      status === 'awaiting_review' ? (
-        <Clock3 className="size-5" />
-      ) : status === 'confirmed' ? (
-        <BadgeCheck className="size-5" />
-      ) : status === 'rejected' ? (
-        <AlertCircle className="size-5" />
-      ) : status === 'expired' ? (
-        <TimerOff className="size-5" />
-      ) : (
-        <CreditCard className="size-5" />
-      )
-    ) : item.type === 'platform.announcement' ? (
+    ) : status === 'rejected' ? (
       <AlertCircle className="size-5" />
+    ) : status === 'expired' ? (
+      <TimerOff className="size-5" />
     ) : (
-      <RefreshCw className="size-5" />
-    );
+      <CreditCard className="size-5" />
+    )
+  ) : item.type === 'platform.announcement' ? (
+    <AlertCircle className="size-5" />
+  ) : (
+    <RefreshCw className="size-5" />
+  );
   const accent = item.type.startsWith('appointment.')
-    ? 'border-sky-400/25 bg-sky-400/10 text-sky-300'
+    ? 'border-white/10 bg-[#202020] text-zinc-200'
     : item.type === 'review.received'
       ? 'border-amber-400/25 bg-amber-400/10 text-amber-300'
       : item.type.startsWith('payment.')
-        ? 'border-violet-400/25 bg-violet-400/10 text-violet-300'
+        ? 'border-white/10 bg-[#202020] text-zinc-200'
         : item.type === 'platform.announcement'
-          ? 'border-sky-400/25 bg-sky-400/10 text-sky-300'
-          : 'border-emerald-400/25 bg-emerald-400/10 text-emerald-300';
+          ? 'border-white/10 bg-[#202020] text-zinc-200'
+          : 'border-[var(--border-subtle)] bg-[#202020] text-emerald-300';
   toast(title, {
     description,
     icon: (
@@ -365,7 +377,8 @@ function category(
   | 'subscription'
   | 'billing'
   | 'announcements' {
-  if (type.startsWith('appointment.') || type.startsWith('special_hour.')) return 'appointments';
+  if (type.startsWith('appointment.') || type.startsWith('special_hour.'))
+    return 'appointments';
   if (type === 'review.received') return 'reviews';
   if (type.startsWith('payment.')) return 'payments';
   if (type === 'billing.alert') return 'billing';

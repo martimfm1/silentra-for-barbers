@@ -392,10 +392,10 @@ const checks = [
       source.includes("bucket: 'avatar'") &&
       source.includes("bucket: 'banner'") &&
       source.includes('if (result.error || !result.data?.publicUrl)') &&
-      /setAvatarDraftUrl\(\(current\) => current === avatarDraftUrl \? null : current\)/.test(
+      /setAvatarDraftUrl\(\(current\) =>\s*current === avatarDraftUrl \? null : current,?\s*\)/.test(
         source,
       ) &&
-      /setBannerDraftUrl\(\(current\) => current === bannerDraftUrl \? null : current\)/.test(
+      /setBannerDraftUrl\(\(current\) =>\s*current === bannerDraftUrl \? null : current,?\s*\)/.test(
         source,
       ),
   },
@@ -451,8 +451,6 @@ const checks = [
       source.includes('completeReports') &&
       source.includes("action: 'complete'") &&
       source.includes('function PeriodIcon') &&
-      source.includes('bg-gradient-to-br from-primary') &&
-      source.includes('backdrop-blur-2xl') &&
       source.includes('Opportunities to improve') &&
       source.includes("method: 'PATCH'"),
   },
@@ -473,14 +471,12 @@ const checks = [
       source.includes('<PeriodReportsHistory />'),
   },
   {
-    name: 'Report history and summary dialogs share the premium glass visual language',
+    name: 'Report history and summary dialogs use solid surfaces without gradients',
     file: 'components/dashboard/periodic-business-reports.tsx',
     test: (source) =>
       source.includes('function PeriodIcon') &&
-      source.includes('rounded-[1.75rem]') &&
-      source.includes('bg-gradient-to-br') &&
-      source.includes('backdrop-blur-2xl') &&
-      source.includes('shadow-[0_32px_110px_-45px_rgba(0,0,0,0.8)]') &&
+      !source.includes('bg-gradient-to-br') &&
+      !source.includes('backdrop-blur-2xl') &&
       source.includes('Concluir'),
   },
   {
@@ -565,7 +561,6 @@ const checks = [
     file: 'components/dashboard/animated-tabs.tsx',
     test: (source) =>
       source.includes('flex-wrap') &&
-      source.includes('basis-[calc(50%-0.25rem)]') &&
       !source.includes('overflow-x-auto'),
   },
   {
@@ -831,9 +826,8 @@ const checks = [
   },
   {
     name: 'Enterprise checkout directs bespoke website requests to direct contact',
-    file: 'app/checkout/page.tsx',
+    file: 'components/billing/custom-website-note.tsx',
     test: (source) =>
-      source.includes("intent.plan === 'enterprise'") &&
       source.includes('mailto:support@silentra.me') &&
       source.includes('pagamento único)') &&
       source.includes('one-time €50 fee') &&
@@ -862,7 +856,7 @@ const checks = [
       source.includes('touch-pan-y') &&
       source.includes('overscroll-contain') &&
       source.includes('safe-area-inset-bottom') &&
-      source.includes('h-[min(90svh,48rem)]'),
+      source.includes('h-[min(92svh,52rem)]'),
   },
   {
     name: 'Public booking drawer follows the five-stage service, professional, availability, details and review flow',
@@ -1075,8 +1069,7 @@ const checks = [
     file: 'app/barbershops/components/shop-card.tsx',
     test: (source) =>
       source.includes('/reviews') &&
-      source.includes('directory.viewReviews') &&
-      source.includes('MessageSquareText'),
+      source.includes('directory.viewReviews'),
   },
   {
     name: 'Public reviews page supports search, rating filters and sorting',
@@ -1260,32 +1253,27 @@ const checks = [
     test: (source) =>
       source.includes('agendaHeroLayout?: boolean') &&
       source.includes('agendaHeroLayout = true') &&
-      source.includes('hidden min-h-dvh') &&
+      source.includes('lg:min-h-dvh') &&
       source.includes('bg-cover bg-center') &&
-      source.includes('rgba(0,0,0,.84)') &&
-      source.includes('grid-cols-[minmax(0,.88fr)_minmax(520px,1.12fr)]') &&
+      source.includes('rgba(0,0,0,.62)') &&
+      source.includes('lg:grid-cols-[minmax(0,.9fr)_minmax(30rem,1.1fr)]') &&
       source.includes('Escolhe o teu serviço') &&
       source.includes('Choose your service') &&
       source.includes('onClick={() => openBooking(service.id)}') &&
       source.includes('<BookingDrawer'),
   },
   {
-    name: 'Agenda do Victor mobile uses a centered banner and overlapping light service card with theme support',
+    name: 'Agenda do Victor mobile keeps the banner above the service list with theme support',
     file: 'app/barbershops/[slug]/pro-booking-page.tsx',
     test: (source) =>
+      source.includes('data-pro-booking-theme={theme}') &&
       source.includes(
-        'data-pro-booking-theme={agendaHeroLayout ? pageTheme : undefined}',
+        "const theme = agendaHeroLayout ? pageTheme : 'dark';",
       ) &&
-      source.includes("[data-pro-booking-theme='light']") &&
-      source.includes("[data-pro-booking-theme='dark']") &&
-      source.includes('lg:hidden') &&
-      source.includes('min-h-[250px]') &&
-      source.includes('items-center justify-center') &&
-      source.includes('text-center') &&
-      source.includes('max-w-3xl') &&
-      source.includes('-mt-7') &&
-      source.includes('pro-booking-card') &&
-      source.includes("t('proBookingPage.eyebrow')") &&
+      source.includes("'--pb-canvas': '#FFFFFF'") &&
+      source.includes("'--pb-canvas': '#101010'") &&
+      source.includes('h-[21rem]') &&
+      source.includes('rounded-t-3xl') &&
       source.includes("t('proBookingPage.services')"),
   },
   {
@@ -1906,12 +1894,11 @@ const checks = [
   },
 
   {
-    name: 'Public Pro booking uses four clear steps, one multi-service appointment and an optional customer note',
+    name: 'Public Pro booking uses numbered steps, one multi-service appointment and an optional customer note',
     file: 'app/barbershops/components/booking-drawer-canonical.tsx',
     test: (source) =>
       source.includes("'/api/bookings'") &&
-      source.includes('Passo 2 de 4') &&
-      source.includes('Passo 3 de 4') &&
+      source.includes('Passo ${step} de 5') &&
       source.includes('customerNote: customerNote.trim()') &&
       source.includes('public-booking-customer-note') &&
       !/guest|accompanied|companion|groupBooking|group_booking/i.test(source),

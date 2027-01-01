@@ -7,14 +7,12 @@ import {
   Scissors,
   Plus,
   Clock3,
-  Pencil,
   Trash2,
   Euro,
   Sparkles,
   ArrowRight,
   Search,
   Copy,
-  Power,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -110,7 +108,7 @@ export function ServicesListCard({
       name: `${service.name} (${locale === 'pt' ? 'cópia' : 'copy'})`,
       description: service.description ?? '',
       category: service.category ?? '',
-      color: service.color ?? '#10b981',
+      color: service.color ?? '#36E6A0',
       price: Number(service.price),
       duration: Number(service.duration ?? (service as any).min_duration ?? 30),
       bufferMinutes: Number(service.buffer_minutes ?? 0),
@@ -118,13 +116,10 @@ export function ServicesListCard({
     setShowAddServiceForm(true);
   };
   return (
-    <Card className="overflow-hidden rounded-2xl border border-white/10 bg-[#191919] shadow-none">
+    <Card className="silentra-panel silentra-panel-flush">
       <CardHeader className="border-b border-white/10 p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-amber-500/20 bg-amber-500/10 text-amber-400">
-              <Scissors className="size-5" />
-            </div>
             <div className="min-w-0">
               <CardTitle className="text-lg font-semibold text-zinc-50">
                 {t('servicesListCard.title')}
@@ -152,9 +147,9 @@ export function ServicesListCard({
           </div>
           <Button
             onClick={() => setShowAddServiceForm(true)}
-            className="min-h-11 w-full bg-zinc-50 text-zinc-950 hover:bg-zinc-200 sm:w-auto"
+            className="w-full sm:w-auto"
           >
-            <Plus className="mr-2 size-4" />
+            <Plus aria-hidden="true" />
             {t('servicesListCard.addService')}
           </Button>
         </div>
@@ -217,57 +212,50 @@ export function ServicesListCard({
                   className="min-h-11 bg-[#202020] pl-9"
                 />
               </div>
-              <details className="min-w-0">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center rounded-lg border border-white/10 bg-[#202020] px-4 text-sm font-medium text-zinc-300 transition-colors hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
-                  {locale === 'pt'
-                    ? 'Filtros e ordenação'
-                    : 'Filters and sorting'}
-                </summary>
-                <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                  <select
-                    aria-label={
-                      locale === 'pt'
-                        ? 'Filtrar estado dos serviços'
-                        : 'Filter service status'
-                    }
-                    value={statusFilter}
-                    onChange={(event) =>
-                      setStatusFilter(event.target.value as typeof statusFilter)
-                    }
-                    className="min-h-11 min-w-0 rounded-lg border border-white/10 bg-zinc-950 px-3 text-sm text-zinc-200"
-                  >
-                    <option value="all">
-                      {locale === 'pt' ? 'Todos os estados' : 'All statuses'}
-                    </option>
-                    <option value="active">
-                      {locale === 'pt' ? 'Ativos' : 'Active'}
-                    </option>
-                    <option value="inactive">
-                      {locale === 'pt' ? 'Inativos' : 'Inactive'}
-                    </option>
-                  </select>
-                  <select
-                    aria-label={
-                      locale === 'pt' ? 'Ordenar serviços' : 'Sort services'
-                    }
-                    value={sortBy}
-                    onChange={(event) =>
-                      setSortBy(event.target.value as typeof sortBy)
-                    }
-                    className="min-h-11 min-w-0 rounded-lg border border-white/10 bg-zinc-950 px-3 text-sm text-zinc-200"
-                  >
-                    <option value="name">
-                      {locale === 'pt' ? 'Nome' : 'Name'}
-                    </option>
-                    <option value="price">
-                      {locale === 'pt' ? 'Preço' : 'Price'}
-                    </option>
-                    <option value="duration">
-                      {locale === 'pt' ? 'Duração' : 'Duration'}
-                    </option>
-                  </select>
-                </div>
-              </details>
+              <div className="grid grid-cols-2 gap-2 sm:w-96">
+                <select
+                  aria-label={
+                    locale === 'pt'
+                      ? 'Filtrar estado dos serviços'
+                      : 'Filter service status'
+                  }
+                  value={statusFilter}
+                  onChange={(event) =>
+                    setStatusFilter(event.target.value as typeof statusFilter)
+                  }
+                  className="min-h-11 min-w-0 rounded-md border border-white/10 bg-[#191919] px-3 text-sm text-zinc-200"
+                >
+                  <option value="all">
+                    {locale === 'pt' ? 'Todos os estados' : 'All statuses'}
+                  </option>
+                  <option value="active">
+                    {locale === 'pt' ? 'Ativos' : 'Active'}
+                  </option>
+                  <option value="inactive">
+                    {locale === 'pt' ? 'Inativos' : 'Inactive'}
+                  </option>
+                </select>
+                <select
+                  aria-label={
+                    locale === 'pt' ? 'Ordenar serviços' : 'Sort services'
+                  }
+                  value={sortBy}
+                  onChange={(event) =>
+                    setSortBy(event.target.value as typeof sortBy)
+                  }
+                  className="min-h-11 min-w-0 rounded-md border border-white/10 bg-[#191919] px-3 text-sm text-zinc-200"
+                >
+                  <option value="name">
+                    {locale === 'pt' ? 'Nome' : 'Name'}
+                  </option>
+                  <option value="price">
+                    {locale === 'pt' ? 'Preço' : 'Price'}
+                  </option>
+                  <option value="duration">
+                    {locale === 'pt' ? 'Duração' : 'Duration'}
+                  </option>
+                </select>
+              </div>
             </div>
             {filteredServices.length === 0 ? (
               <EmptyState
@@ -294,7 +282,7 @@ export function ServicesListCard({
                 tone="neutral"
               />
             ) : (
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="divide-y divide-white/10 border-y border-white/10">
                 {filteredServices.map((service) => (
                   <ServiceItemCard
                     key={service.id}
@@ -376,7 +364,7 @@ function AddServiceForm({
           >
             {locale === 'pt' ? 'Cor de identificação' : 'Accent colour'}
           </label>
-          <div className="flex min-h-11 items-center gap-3 rounded-lg border border-white/10 bg-[#202020] px-3">
+          <div className="flex min-h-11 items-center gap-3 rounded-md border border-white/10 bg-[#202020] px-3">
             <input
               id="new-service-color"
               aria-label={locale === 'pt' ? 'Cor do serviço' : 'Service colour'}
@@ -538,7 +526,7 @@ function AddServiceForm({
               min
             </span>
           </div>
-          <p className="text-[11px] text-zinc-400">
+          <p className="text-xs text-zinc-400">
             {locale === 'pt'
               ? 'Tempo adicional reservado depois da marcação.'
               : 'Extra time reserved after the appointment.'}
@@ -584,70 +572,65 @@ function ServiceItemCard({
 }: ServiceItemCardProps) {
   const { t, locale } = useLanguage();
   return (
-    <article
-      className="group flex min-h-[150px] flex-col justify-between rounded-xl border border-white/10 bg-[#202020] p-4 transition-colors hover:bg-[#202020]"
-      style={{
-        borderLeftColor: service.color ?? undefined,
-        borderLeftWidth: service.color ? 3 : undefined,
-      }}
-    >
-      <div>
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="min-w-0 truncate text-sm font-semibold text-zinc-100">
-            {service.name}
-          </h3>
-          <span className="shrink-0 rounded-full bg-[#202020] px-2.5 py-1 text-xs font-semibold text-zinc-300">
-            {Number(service.price).toFixed(2).replace('.', ',')} €
-          </span>
-        </div>
-        {service.category ? (
-          <span className="mt-2 inline-flex rounded-full border border-white/10 px-2 py-1 text-[10px] text-zinc-400">
-            {service.category}
-          </span>
-        ) : null}
-        {service.description ? (
-          <p className="mt-2 line-clamp-2 text-xs leading-5 text-zinc-400">
-            {service.description}
-          </p>
-        ) : null}
+    <article className="grid min-w-0 gap-x-6 gap-y-3 py-4 lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:items-center">
+      <div className="flex min-w-0 items-start gap-3.5">
         <span
-          className={`mt-2 inline-flex rounded-full px-2 py-1 text-[11px] font-medium ${service.is_active === false ? 'bg-zinc-700/50 text-zinc-400' : 'bg-emerald-500/10 text-emerald-300'}`}
-        >
-          {service.is_active === false
-            ? locale === 'pt'
-              ? 'Inativo'
-              : 'Inactive'
-            : locale === 'pt'
-              ? 'Ativo'
-              : 'Active'}
-        </span>
-        <div className="mt-4 flex items-center gap-2 text-xs text-zinc-400">
-          <Clock3 className="size-3.5" />
-          {service.duration ?? (service as any).min_duration ?? '—'} min
-          {Number(service.buffer_minutes ?? 0) > 0 ? (
-            <span className="text-amber-300">
-              + {Number(service.buffer_minutes)} min{' '}
-              {locale === 'pt' ? 'buffer' : 'buffer'}
-            </span>
+          className="mt-2 size-2.5 shrink-0 rounded-full bg-zinc-500"
+          style={{ backgroundColor: service.color ?? undefined }}
+          aria-hidden="true"
+        />
+        <div className="min-w-0">
+          <h3 className="flex flex-wrap items-baseline gap-x-3 text-base font-medium text-zinc-50">
+            <span className="min-w-0 truncate">{service.name}</span>
+            {service.is_active === false ? (
+              <span className="text-sm font-normal text-zinc-400">
+                {locale === 'pt' ? 'Inativo' : 'Inactive'}
+              </span>
+            ) : null}
+          </h3>
+          {service.category || service.description ? (
+            <p className="line-clamp-2 max-w-[60ch] text-sm leading-6 text-zinc-400">
+              {[service.category, service.description]
+                .filter(Boolean)
+                .join('. ')}
+            </p>
           ) : null}
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap justify-start gap-1 border-t border-white/5 pt-3">
+      <div className="flex items-baseline gap-6 pl-6 tabular-nums lg:justify-end lg:pl-0">
+        <p className="text-sm text-zinc-400">
+          {service.duration ?? (service as any).min_duration ?? '—'} min
+          {Number(service.buffer_minutes ?? 0) > 0 ? (
+            <span>
+              {' '}
+              + {Number(service.buffer_minutes)} min{' '}
+              {locale === 'pt' ? 'de intervalo' : 'buffer'}
+            </span>
+          ) : null}
+        </p>
+        <p className="text-xl font-semibold tracking-[-0.03em] text-zinc-50 lg:min-w-24 lg:text-right">
+          {new Intl.NumberFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', {
+            style: 'currency',
+            currency: 'EUR',
+          }).format(Number(service.price))}
+        </p>
+      </div>
+
+      <div className="flex items-center gap-1 pl-3 lg:justify-end lg:pl-0">
         <Button
           variant="ghost"
           onClick={() => setEditingService(service)}
-          className="min-h-11 rounded-lg px-3 text-zinc-200 hover:bg-[#292929] hover:text-white"
+          className="text-zinc-200"
           aria-label={t('servicesListCard.edit', { name: service.name })}
         >
-          <Pencil className="mr-2 size-4" />
           {t('common.edit')}
         </Button>
         <Button
           disabled={loading}
           variant="ghost"
           onClick={() => handleToggleServiceActive(service)}
-          className="min-h-11 rounded-lg px-3 text-zinc-400 hover:bg-[#292929] hover:text-white"
+          className="text-zinc-400"
           aria-label={
             service.is_active === false
               ? locale === 'pt'
@@ -658,7 +641,6 @@ function ServiceItemCard({
                 : `Deactivate ${service.name}`
           }
         >
-          <Power className="mr-2 size-4" />
           {service.is_active === false
             ? locale === 'pt'
               ? 'Ativar'
@@ -669,27 +651,29 @@ function ServiceItemCard({
         </Button>
         <Button
           variant="ghost"
+          size="icon"
           onClick={() => onDuplicate(service)}
-          className="min-h-11 rounded-lg px-3 text-zinc-400 hover:bg-[#292929] hover:text-white"
+          className="ml-auto text-zinc-400 lg:ml-0"
+          title={locale === 'pt' ? 'Duplicar' : 'Duplicate'}
           aria-label={
             locale === 'pt'
               ? `Duplicar ${service.name}`
               : `Duplicate ${service.name}`
           }
         >
-          <Copy className="mr-2 size-4" />
-          {locale === 'pt' ? 'Duplicar' : 'Duplicate'}
+          <Copy aria-hidden="true" />
         </Button>
 
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button
               variant="ghost"
-              className="min-h-11 rounded-lg px-3 text-red-300 hover:bg-red-500/10 hover:text-red-200"
+              size="icon"
+              className="text-zinc-400 hover:text-red-300"
+              title={t('common.delete')}
               aria-label={t('servicesListCard.delete', { name: service.name })}
             >
-              <Trash2 className="mr-2 size-4" />
-              {t('common.delete')}
+              <Trash2 aria-hidden="true" />
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent className="border-white/10 bg-zinc-950">

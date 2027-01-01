@@ -162,9 +162,9 @@ function formatDate(value?: string | null) {
 
 function statusClass(status: string) {
   if (status === 'completed' || status === 'sent')
-    return 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300';
+    return 'border-[var(--border-subtle)] bg-[#202020] text-emerald-300';
   if (status === 'scheduled')
-    return 'border-sky-400/20 bg-sky-400/10 text-sky-300';
+    return 'border-white/10 bg-[#202020] text-zinc-200';
   if (status === 'sending')
     return 'border-amber-400/20 bg-amber-400/10 text-amber-300';
   if (status === 'failed')
@@ -385,7 +385,7 @@ export function MarketingWorkspace({
           0,
         ),
         Icon: MessageSquare,
-        tone: 'text-sky-300',
+        tone: 'text-zinc-200',
       },
       {
         label: 'Enviadas',
@@ -614,15 +614,14 @@ export function MarketingWorkspace({
     }
   }
 
-  if (accessLoading)
-    return <div role="status" className="min-h-screen" aria-busy="true" />;
+  if (accessLoading) return <div role="status" className="" aria-busy="true" />;
   if (!allowed)
     return (
-      <div className="min-h-screen px-4 py-20 sm:px-8">
+      <div className="">
         <Card className="mx-auto max-w-xl border-white/10 bg-[#191919]">
-          <CardContent className="flex flex-col items-center gap-4 py-16 text-center">
+          <CardContent className="flex flex-col items-start gap-4 py-16 text-left">
             <Sparkles className="size-8 text-primary" aria-hidden="true" />
-            <h1 className="text-2xl font-semibold">Automações avançadas</h1>
+            <h1 className="silentra-page-title">Automações avançadas</h1>
             <FeaturePlanBadge feature="marketing_campaigns" />
             <p className="text-muted-foreground">
               Campanhas de email, automações e resultados de entrega num só
@@ -637,11 +636,8 @@ export function MarketingWorkspace({
     );
 
   return (
-    <div
-      className="min-h-screen px-4 py-6 text-foreground sm:px-8 sm:py-8"
-      aria-labelledby="marketing-title"
-    >
-      <div className="mx-auto max-w-7xl space-y-6">
+    <div className="" aria-labelledby="marketing-title">
+      <div className="space-y-6">
         <div className="sr-only" aria-live="polite">
           {liveMessage}
         </div>
@@ -681,21 +677,10 @@ export function MarketingWorkspace({
             </Button>
           </div>
         )}
-        <header className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#191919] p-5 sm:p-7 lg:p-8">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-16 -top-24 size-72 rounded-full bg-amber-300/[0.08] blur-3xl"
-          />
+        <header className="relative">
           <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="min-w-0">
-              <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/[0.08] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
-                <Sparkles className="size-3.5" aria-hidden="true" />
-                {isAutomationOnly ? 'Experiência do cliente' : 'Marketing'}
-              </div>
-              <h1
-                id="marketing-title"
-                className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl"
-              >
+              <h1 id="marketing-title" className="silentra-page-title">
                 {isAutomationOnly ? 'Automações de clientes' : 'Marketing'}
               </h1>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
@@ -743,7 +728,7 @@ export function MarketingWorkspace({
                   </div>
                   <div className="flex items-center gap-4">
                     <div className="min-w-28 flex-1">
-                      <div className="mb-1 flex justify-between text-[11px] text-zinc-500">
+                      <div className="mb-1 flex justify-between text-xs text-zinc-500">
                         <span>Utilização</span>
                         <span>
                           {Math.round(
@@ -774,7 +759,7 @@ export function MarketingWorkspace({
                       <p className="text-xl font-semibold tabular-nums">
                         {quota.remaining}
                       </p>
-                      <p className="text-[10px] text-zinc-500">restantes</p>
+                      <p className="text-xs text-zinc-500">restantes</p>
                     </div>
                   </div>
                   <p className="text-xs text-zinc-500 sm:max-w-56">
@@ -913,7 +898,7 @@ export function MarketingWorkspace({
               </Card>
             ) : !hasLoaded && loadError ? (
               <Card className="border-amber-300/20 bg-amber-300/[0.04]">
-                <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
+                <CardContent className="flex flex-col items-start gap-3 py-12 text-left">
                   <AlertTriangle
                     className="size-7 text-amber-200"
                     aria-hidden="true"
@@ -936,8 +921,8 @@ export function MarketingWorkspace({
                 </CardContent>
               </Card>
             ) : filtered.length === 0 ? (
-              <Card className="border-dashed border-white/10 bg-[#191919]">
-                <CardContent className="flex flex-col items-center py-16 text-center">
+              <Card className="silentra-empty">
+                <CardContent className="flex flex-col items-start py-16 text-left">
                   <Sparkles
                     className="size-7 text-zinc-500"
                     aria-hidden="true"
@@ -965,7 +950,7 @@ export function MarketingWorkspace({
                               {campaign.name}
                             </h3>
                             <span
-                              className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${statusClass(campaign.status)}`}
+                              className={`rounded-full border px-2 py-0.5 text-xs font-semibold first-letter:uppercase ${statusClass(campaign.status)}`}
                             >
                               {STATUS_LABELS[campaign.status] ??
                                 campaign.status}
@@ -977,16 +962,16 @@ export function MarketingWorkspace({
                         </div>
                         {campaign.channel === 'email' ? (
                           <Mail
-                            className="size-4 shrink-0 text-sky-300"
+                            className="size-4 shrink-0 text-zinc-200"
                             aria-label="Email"
                           />
                         ) : (
-                          <span className="rounded-full border border-amber-300/15 bg-amber-300/[.06] px-2 py-1 text-[10px] font-medium text-amber-200">
+                          <span className="text-xs font-medium text-amber-200">
                             SMS · suspenso
                           </span>
                         )}
                       </div>
-                      <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-white/10 bg-black/10 p-3 text-xs sm:grid-cols-4">
+                      <div className="silentra-tile mt-4 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
                         <div>
                           <p className="text-zinc-500">Automação</p>
                           <p className="mt-1 font-medium">
@@ -1095,7 +1080,7 @@ export function MarketingWorkspace({
 
         {view === 'automation' && !hasLoaded && (
           <Card className="border-white/10 bg-[#191919]">
-            <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
+            <CardContent className="flex flex-col items-start gap-3 py-12 text-left">
               {loadError ? (
                 <>
                   <AlertTriangle
@@ -1124,9 +1109,9 @@ export function MarketingWorkspace({
                   role="status"
                   aria-label="A carregar automações"
                 >
-                  <Skeleton className="h-12 w-full rounded-xl" />
-                  <Skeleton className="h-12 w-full rounded-xl" />
-                  <Skeleton className="h-12 w-4/5 rounded-xl" />
+                  <Skeleton className="h-12 w-full rounded-md" />
+                  <Skeleton className="h-12 w-full rounded-md" />
+                  <Skeleton className="h-12 w-4/5 rounded-md" />
                 </div>
               )}
             </CardContent>
@@ -1135,14 +1120,10 @@ export function MarketingWorkspace({
 
         {view === 'automation' && hasLoaded && (
           <>
-            <Card className="relative overflow-hidden border-amber-300/20 bg-[#191919] shadow-black/20">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-12 -top-20 size-64 rounded-full bg-amber-300/[0.10] blur-3xl"
-              />
+            <Card className="relative overflow-hidden border-amber-300/20 bg-[#191919] ">
               <CardContent className="relative flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
                 <div className="flex min-w-0 items-start gap-4">
-                  <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-amber-300/20 bg-amber-300/[0.10] text-amber-200 shadow-inner shadow-amber-200/5">
+                  <span className="mt-0.5 shrink-0 text-amber-200">
                     <Cake className="size-6" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
@@ -1150,7 +1131,7 @@ export function MarketingWorkspace({
                       <h2 className="text-lg font-semibold tracking-tight text-zinc-50">
                         Aniversários
                       </h2>
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/20 bg-emerald-300/[0.08] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-200">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-400">
                         <span className="size-1.5 rounded-full bg-emerald-300" />
                         {birthdayCampaign ? 'Ativa' : 'Por configurar'}
                       </span>
@@ -1168,7 +1149,7 @@ export function MarketingWorkspace({
                 <Button
                   onClick={() => void createBirthdayAutomation()}
                   disabled={creatingBirthday || loading}
-                  className="min-h-11 shrink-0 rounded-xl"
+                  className="min-h-11 shrink-0 rounded-md"
                 >
                   {creatingBirthday ? (
                     <Loader2
@@ -1219,10 +1200,7 @@ export function MarketingWorkspace({
                   detail: 'Correspondem ao ciclo configurado',
                 },
               ].map((item, index) => (
-                <Card
-                  key={item.label}
-                  className="border-white/10 bg-[#191919]"
-                >
+                <Card key={item.label} className="border-white/10 bg-[#191919]">
                   <CardContent className="p-4 sm:p-5">
                     <p className="text-xs font-medium text-muted-foreground">
                       {item.label}
@@ -1230,9 +1208,7 @@ export function MarketingWorkspace({
                     <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-zinc-100">
                       {loading && !birthdayAudience ? '—' : item.value}
                     </p>
-                    <p className="mt-1 text-[11px] text-zinc-500">
-                      {item.detail}
-                    </p>
+                    <p className="mt-1 text-xs text-zinc-500">{item.detail}</p>
                     <div className="mt-4 h-1 overflow-hidden rounded-full bg-[#292929]">
                       <div
                         className={
@@ -1251,7 +1227,7 @@ export function MarketingWorkspace({
             </section>
             {birthdayAudience && (
               <Card
-                className={`border ${birthdayAudience.birthdaysToday > 0 ? 'border-emerald-300/15 bg-emerald-300/[0.035]' : birthdayAudience.birthdayReady > 0 ? 'border-sky-300/15 bg-sky-300/[0.035]' : 'border-amber-300/20 bg-amber-300/[0.04]'}`}
+                className={`border ${birthdayAudience.birthdaysToday > 0 ? 'border-[#F5F5F5] bg-[#202020]' : birthdayAudience.birthdayReady > 0 ? 'border-white/10 bg-[#202020]' : 'border-amber-300/20 bg-amber-300/[0.04]'}`}
               >
                 <CardContent className="flex items-start gap-3 p-4 sm:p-5">
                   {birthdayAudience.birthdaysToday > 0 ? (
@@ -1261,7 +1237,7 @@ export function MarketingWorkspace({
                     />
                   ) : birthdayAudience.birthdayReady > 0 ? (
                     <Cake
-                      className="mt-0.5 size-5 shrink-0 text-sky-300"
+                      className="mt-0.5 size-5 shrink-0 text-zinc-200"
                       aria-hidden="true"
                     />
                   ) : (
@@ -1292,7 +1268,7 @@ export function MarketingWorkspace({
             <section className="grid gap-4 xl:grid-cols-[1.1fr_0.9fr]">
               {!selected ? (
                 <Card className="border-white/10 bg-[#191919]">
-                  <CardContent className="py-16 text-center">
+                  <CardContent className="py-16 text-left">
                     <p className="font-medium">
                       Ainda não tens automações configuradas.
                     </p>
@@ -1418,7 +1394,7 @@ export function MarketingWorkspace({
                         )}
                       </div>
                       {automation.mode === 'birthday' && (
-                        <div className="grid gap-3 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] p-4 sm:grid-cols-3">
+                        <div className="grid gap-3 rounded-md border border-amber-400/15 bg-amber-400/[0.04] p-4 sm:grid-cols-3">
                           <div>
                             <label
                               htmlFor="birthday-offset"
@@ -1509,7 +1485,7 @@ export function MarketingWorkspace({
                           )}
                         </div>
                       )}
-                      <div className="flex flex-col gap-3 rounded-xl border border-white/10 bg-black/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="silentra-tile flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <p className="text-sm text-muted-foreground">
                           Próxima verificação:{' '}
                           <span className="font-medium text-zinc-200">
@@ -1607,7 +1583,7 @@ export function MarketingWorkspace({
           <section
             ref={detailsDialogRef}
             tabIndex={-1}
-            className="mx-auto max-w-3xl rounded-3xl border border-white/10 bg-[#101010] outline-none"
+            className="silentra-panel silentra-panel-flush max-w-3xl outline-none"
             role="dialog"
             aria-modal="true"
             aria-labelledby="campaign-details-title"
@@ -1654,36 +1630,36 @@ export function MarketingWorkspace({
               </div>
               <div className="space-y-4">
                 <div className="grid grid-cols-3 gap-2">
-                  <div className="rounded-xl border border-white/10 p-3 text-center">
+                  <div className="rounded-md border border-white/10 p-3 text-center">
                     <p className="text-lg font-semibold">
                       {details.total_recipients ?? 0}
                     </p>
-                    <p className="text-[10px] text-zinc-500">destinatários</p>
+                    <p className="text-xs text-zinc-500">destinatários</p>
                   </div>
-                  <div className="rounded-xl border border-white/10 p-3 text-center">
+                  <div className="rounded-md border border-white/10 p-3 text-center">
                     <p className="text-lg font-semibold text-emerald-300">
                       {details.sent_count ?? 0}
                     </p>
-                    <p className="text-[10px] text-zinc-500">enviadas</p>
+                    <p className="text-xs text-zinc-500">enviadas</p>
                   </div>
-                  <div className="rounded-xl border border-white/10 p-3 text-center">
+                  <div className="rounded-md border border-white/10 p-3 text-center">
                     <p className="text-lg font-semibold text-red-300">
                       {details.failed_count ?? 0}
                     </p>
-                    <p className="text-[10px] text-zinc-500">falhas</p>
+                    <p className="text-xs text-zinc-500">falhas</p>
                   </div>
                 </div>
                 {details.channel === 'email' && (
                   <div>
                     <p className="text-xs text-zinc-500">Assunto</p>
-                    <p className="mt-1 rounded-xl border border-white/10 p-3">
+                    <p className="mt-1 rounded-md border border-white/10 p-3">
                       {details.subject || '—'}
                     </p>
                   </div>
                 )}
                 <div>
                   <p className="text-xs text-zinc-500">Mensagem</p>
-                  <div className="mt-1 max-h-72 overflow-auto whitespace-pre-wrap rounded-xl border border-white/10 p-4 text-sm leading-6">
+                  <div className="mt-1 max-h-72 overflow-auto whitespace-pre-wrap rounded-md border border-white/10 p-4 text-sm leading-6">
                     {details.body}
                   </div>
                 </div>
@@ -1718,7 +1694,7 @@ export function MarketingWorkspace({
             aria-modal="true"
             aria-labelledby="delete-campaign-title"
           >
-            <div className="flex size-11 items-center justify-center rounded-2xl bg-red-400/10 text-red-300">
+            <div className="mt-0.5 shrink-0 text-red-300">
               <Trash2 className="size-5" aria-hidden="true" />
             </div>
             <h2
@@ -1828,7 +1804,7 @@ export function MarketingWorkspace({
                   </select>
                 </div>
 
-                <div className="rounded-xl border border-emerald-400/15 bg-emerald-400/[0.045] p-3 text-xs leading-5 text-zinc-300">
+                <div className="rounded-md border border-[var(--border-subtle)] bg-[#202020] p-3 text-xs leading-5 text-zinc-300">
                   <p className="font-medium text-emerald-200">
                     Audiência autorizada
                   </p>
@@ -1921,12 +1897,9 @@ export function MarketingWorkspace({
                 <p className="text-xs font-medium text-zinc-200 sm:text-sm">
                   Pré-visualização
                 </p>
-                <div className="mt-3 rounded-xl border border-white/10 bg-zinc-900/40 p-4  shadow-inner">
+                <div className="silentra-tile mt-3">
                   {form.channel === 'email' && (
                     <>
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-                        Assunto
-                      </p>
                       <h3 className="mt-1 text-sm font-semibold text-zinc-100 sm:text-base">
                         {form.subject || 'Assunto da campanha'}
                       </h3>

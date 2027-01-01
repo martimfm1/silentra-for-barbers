@@ -27,30 +27,27 @@ export function AgendaLinesSkeleton() {
       <ShimmerKeyframes />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         {Array.from({ length: 5 }).map((_, index) => (
-          <div
-            key={index}
-            className="rounded-2xl border border-white/10 bg-white/[0.025] p-4"
-          >
+          <div key={index} className="silentra-panel">
             <div className="flex items-center justify-between gap-3">
-              <Shimmer className="size-9 rounded-xl" />
+              <Shimmer className="size-9 rounded-md" />
               <Shimmer className="h-8 w-10 rounded-lg" />
             </div>
             <Shimmer className="mt-3 h-3 w-24" />
           </div>
         ))}
       </div>
-      <div className="rounded-2xl border border-white/[0.075] bg-black/20 p-3 backdrop-blur-xl">
+      <div className="silentra-panel">
         <div className="flex flex-col gap-3 lg:flex-row">
-          <Shimmer className="h-11 flex-1 rounded-xl" />
+          <Shimmer className="h-11 flex-1 rounded-md" />
           <div className="flex gap-2 overflow-hidden">
             {Array.from({ length: 5 }).map((_, index) => (
-              <Shimmer key={index} className="h-10 w-20 shrink-0 rounded-xl" />
+              <Shimmer key={index} className="h-10 w-20 shrink-0 rounded-md" />
             ))}
           </div>
-          <Shimmer className="h-10 w-24 shrink-0 rounded-xl" />
+          <Shimmer className="h-10 w-24 shrink-0 rounded-md" />
         </div>
       </div>
-      <div className="overflow-hidden rounded-2xl border border-white/[0.075] bg-black/20">
+      <div className="silentra-panel silentra-panel-flush">
         <div className="border-b border-white/[0.075] p-5">
           <Shimmer className="h-2.5 w-24" />
           <Shimmer className="mt-2 h-7 w-36" />
@@ -60,14 +57,14 @@ export function AgendaLinesSkeleton() {
           {Array.from({ length: 6 }).map((_, index) => (
             <div
               key={index}
-              className="grid gap-4 rounded-2xl border border-white/[0.055] bg-white/[0.02] p-4 md:grid-cols-[110px_1fr_140px]"
+              className="silentra-panel grid gap-4 md:grid-cols-[110px_1fr_140px]"
             >
               <Shimmer className="h-4 w-20" />
               <div className="space-y-2">
                 <Shimmer className="h-4 w-40" />
                 <Shimmer className="h-3 w-56 max-w-full" />
               </div>
-              <Shimmer className="h-9 w-full rounded-xl" />
+              <Shimmer className="h-9 w-full rounded-md" />
             </div>
           ))}
         </div>
@@ -85,7 +82,7 @@ export function AgendaCalendarSkeleton() {
       aria-label="A carregar calendário"
     >
       <ShimmerKeyframes />
-      <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] backdrop-blur-xl">
+      <div className="silentra-panel silentra-panel-flush">
         <div className="border-b border-white/[0.075] p-5">
           <div className="flex items-center justify-between gap-4">
             <div>
@@ -94,9 +91,9 @@ export function AgendaCalendarSkeleton() {
               <Shimmer className="mt-2 h-3 w-80 max-w-[60vw]" />
             </div>
             <div className="flex gap-2">
-              <Shimmer className="size-10 rounded-xl" />
-              <Shimmer className="h-10 w-20 rounded-xl" />
-              <Shimmer className="size-10 rounded-xl" />
+              <Shimmer className="size-10 rounded-md" />
+              <Shimmer className="h-10 w-20 rounded-md" />
+              <Shimmer className="size-10 rounded-md" />
             </div>
           </div>
           <div className="mt-4 flex gap-2">
@@ -115,7 +112,7 @@ export function AgendaCalendarSkeleton() {
             {Array.from({ length: 42 }).map((_, index) => (
               <div
                 key={index}
-                className="min-h-24 rounded-xl border border-white/[0.045] bg-white/[0.018] p-1.5 sm:min-h-36 sm:p-3"
+                className="min-h-24 rounded-md border border-white/[0.045] bg-white/[0.018] p-1.5 sm:min-h-36 sm:p-3"
               >
                 <div className="flex items-center justify-between">
                   <Shimmer className="size-7 rounded-lg" />
@@ -132,16 +129,13 @@ export function AgendaCalendarSkeleton() {
           </div>
         </div>
       </div>
-      <div className="h-fit rounded-2xl border border-white/10 bg-white/[0.02] p-5 backdrop-blur-xl">
+      <div className="silentra-panel h-fit">
         <Shimmer className="h-2.5 w-24" />
         <Shimmer className="mt-2 h-7 w-52 max-w-full" />
         <Shimmer className="mt-2 h-3 w-32" />
         <div className="mt-5 grid grid-cols-3 gap-2">
           {Array.from({ length: 3 }).map((_, index) => (
-            <div
-              key={index}
-              className="rounded-xl border border-white/10 bg-white/[0.025] p-3"
-            >
+            <div key={index} className="silentra-tile">
               <Shimmer className="h-2.5 w-14" />
               <Shimmer className="mt-2 h-6 w-8" />
             </div>
@@ -149,10 +143,7 @@ export function AgendaCalendarSkeleton() {
         </div>
         <div className="mt-5 space-y-3">
           {Array.from({ length: 5 }).map((_, index) => (
-            <div
-              key={index}
-              className="rounded-xl border border-white/[0.055] bg-white/[0.02] p-3"
-            >
+            <div key={index} className="silentra-tile">
               <Shimmer className="h-3 w-32" />
               <Shimmer className="mt-2 h-3 w-44 max-w-full" />
               <Shimmer className="mt-2 h-2.5 w-24" />

@@ -8,7 +8,7 @@ export const metadata = pageMetadata('/enterprise');
 export default async function EnterprisePage() {
   const locale = (await cookies()).get('locale')?.value === 'en' ? 'en' : 'pt';
   return (
-    <div className="min-h-screen overflow-x-clip bg-zinc-950 text-zinc-50 antialiased">
+    <div className="min-h-screen overflow-x-clip bg-[#101010] text-[#F5F5F5] antialiased">
       <SiteNavbar />
       <EnterpriseLanding locale={locale} />
     </div>

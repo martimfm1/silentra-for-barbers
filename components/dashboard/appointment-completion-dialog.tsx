@@ -71,7 +71,7 @@ export function AppointmentCompletionDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[92vw] max-w-[420px] rounded-xl border-white/10 bg-zinc-950 p-5 text-white">
+      <DialogContent className="w-[92vw] max-w-[420px] rounded-md border-white/10 bg-zinc-950 p-5 text-white">
         <DialogHeader>
           <DialogTitle className="text-lg font-semibold text-zinc-100">
             {isEnglish ? 'Complete appointment' : 'Concluir atendimento'}
@@ -136,20 +136,20 @@ export function AppointmentCompletionDialog({
             </div>
           </div>
 
-          <div className="rounded-xl border border-white/10 bg-[#191919] p-3">
+          <div className="silentra-tile">
             <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-xs font-semibold text-zinc-200">
                   {isEnglish ? 'Customer' : 'Cliente'}
                 </p>
-                <p className="text-[11px] leading-5 text-zinc-500">
+                <p className="text-xs leading-5 text-zinc-500">
                   {isEnglish
                     ? 'Save this booking contact to your client list.'
                     : 'Guarda os dados desta marcação na tua lista.'}
                 </p>
               </div>
               {appointment.client_id ? (
-                <span className="w-fit rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 py-1 text-[10px] font-semibold text-emerald-400">
+                <span className="w-fit text-xs font-semibold text-emerald-400">
                   {isEnglish ? 'Already a client' : 'Já é cliente'}
                 </span>
               ) : null}

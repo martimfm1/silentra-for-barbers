@@ -39,10 +39,7 @@ export function DashboardAppointmentsTable({
   const { t, locale } = useLanguage();
   if (appointments.length === 0) {
     return (
-      <div
-        className="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] p-8 text-center text-sm text-zinc-500 sm:p-10"
-        role="status"
-      >
+      <div className="silentra-empty text-sm text-zinc-500" role="status">
         {t('appointmentsTable.empty')}
       </div>
     );
@@ -50,7 +47,7 @@ export function DashboardAppointmentsTable({
 
   return (
     <>
-      <div className="ph-no-capture hidden overflow-hidden rounded-2xl border border-white/5 bg-zinc-900/50 md:block">
+      <div className="silentra-panel silentra-panel-flush ph-no-capture hidden md:block">
         <Table>
           <TableHeader className="border-white/5 bg-zinc-900">
             <TableRow>
@@ -133,10 +130,7 @@ export function DashboardAppointmentsTable({
 
       <div className="grid gap-3 md:hidden">
         {appointments.map((apt) => (
-          <article
-            key={apt.id}
-            className="glassmorphism rounded-2xl border border-white/10 bg-white/[0.02] p-4"
-          >
+          <article key={apt.id} className="silentra-panel glassmorphism">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h3 className="truncate text-sm font-semibold text-zinc-100">
@@ -150,7 +144,7 @@ export function DashboardAppointmentsTable({
             </div>
 
             <dl className="mt-4 grid gap-2 text-xs sm:grid-cols-2">
-              <div className="rounded-xl border border-white/5 bg-white/[0.02] p-3">
+              <div className="silentra-tile">
                 <dt className="text-zinc-600">
                   {t('appointmentsTable.dateTime')}
                 </dt>
@@ -158,7 +152,7 @@ export function DashboardAppointmentsTable({
                   {formatDate(apt.date_hour, locale)}
                 </dd>
               </div>
-              <div className="rounded-xl border border-white/5 bg-white/[0.02] p-3">
+              <div className="silentra-tile">
                 <dt className="text-zinc-600">
                   {t('appointmentsTable.barber')}
                 </dt>
@@ -175,7 +169,7 @@ export function DashboardAppointmentsTable({
                   variant="outline"
                   disabled={isPending}
                   onClick={() => onFinalize(apt.id)}
-                  className="min-h-10 flex-1 border-emerald-500/15 bg-emerald-500/[0.04] text-xs text-emerald-300 hover:bg-emerald-500/10"
+                  className="min-h-10 flex-1 border-white/10 bg-[#202020] text-xs text-zinc-100 hover:bg-[#202020]"
                 >
                   <Check className="mr-1.5 size-4" aria-hidden="true" />
                   {t('appointmentsTable.complete')}

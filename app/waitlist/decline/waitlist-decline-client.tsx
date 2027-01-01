@@ -1,8 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
+import {
+  AccountNotice,
+  AccountShell,
+  accountSubmit,
+} from '@/components/auth/account-shell';
 import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
 import { useLanguage } from '@/context/LanguageContext';
 
 type Offer = {
@@ -95,63 +100,63 @@ export default function WaitlistDeclineClient({
 
   if (state === 'success') {
     return (
-      <section className="mt-6" aria-live="polite">
-        <div className="flex size-12 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-300">
-          <CheckCircle2 className="size-6" aria-hidden="true" />
-        </div>
-        <h1 className="mt-5 text-2xl font-semibold tracking-tight">
-          {en ? 'Offer declined' : 'Proposta recusada'}
-        </h1>
-        <p className="mt-2 text-sm leading-6 text-zinc-400">
-          {en
-            ? 'You have been removed from this offer. The opening may now be offered to another customer.'
-            : 'Foste removido desta proposta. A vaga pode agora ser proposta a outro cliente.'}
-        </p>
-      </section>
+      <AccountShell
+        navbar={false}
+        title={en ? 'Offer declined' : 'Proposta recusada'}
+        intro={
+          <p role="status">
+            {en
+              ? 'You are no longer in this offer. The opening may now be offered to another customer.'
+              : 'Já não fazes parte desta proposta. A vaga pode agora ser proposta a outro cliente.'}
+          </p>
+        }
+      >
+        {null}
+      </AccountShell>
     );
   }
 
   return (
-    <section className="mt-6">
-      <h1 className="text-2xl font-semibold tracking-tight">
-        {en ? 'Decline this opening?' : 'Recusar esta vaga?'}
-      </h1>
-      <p className="mt-2 text-sm leading-6 text-zinc-400">
-        {en
+    <AccountShell
+      navbar={false}
+      title={en ? 'Decline this opening?' : 'Recusar esta vaga?'}
+      intro={
+        en
           ? 'We will remove you from this offer so the barbershop can offer the opening to the next customer.'
-          : 'Vamos retirar-te desta proposta para que a barbearia possa oferecer a vaga ao próximo cliente.'}
-      </p>
-      {state === 'error' && (
-        <p
-          className="mt-4 flex items-start gap-2 rounded-xl border border-amber-300/20 bg-amber-300/[0.06] p-3 text-sm text-amber-100"
-          role="alert"
-        >
-          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          {message}
-        </p>
-      )}
-      <Button
-        type="button"
-        className="mt-6 min-h-12 w-full"
-        disabled={!offer || state === 'submitting'}
-        onClick={() => void decline()}
-      >
-        {state === 'submitting' ? (
-          <Loader2 className="mr-2 size-4 animate-spin" aria-hidden="true" />
+          : 'Vamos retirar-te desta proposta para que a barbearia possa oferecer a vaga ao próximo cliente.'
+      }
+    >
+      <div className="grid gap-5 border-t border-[var(--border-subtle)] pt-8">
+        {state === 'error' ? (
+          <AccountNotice tone="error">{message}</AccountNotice>
         ) : null}
-        {state === 'submitting'
-          ? en
-            ? 'Updating…'
-            : 'A atualizar…'
-          : en
-            ? 'Yes, decline this offer'
-            : 'Sim, recusar esta vaga'}
-      </Button>
-      <p className="mt-3 text-xs leading-5 text-zinc-600">
-        {en
-          ? 'The email link is not activated until you confirm here.'
-          : 'O link do email só é ativado depois de confirmares aqui.'}
-      </p>
-    </section>
+        {offer ? (
+          <>
+            <Button
+              type="button"
+              className={accountSubmit}
+              disabled={state === 'submitting'}
+              onClick={() => void decline()}
+            >
+              {state === 'submitting' ? (
+                <Spinner className="size-4" aria-hidden="true" />
+              ) : null}
+              {state === 'submitting'
+                ? en
+                  ? 'Updating'
+                  : 'A atualizar'
+                : en
+                  ? 'Yes, decline this offer'
+                  : 'Sim, recusar esta vaga'}
+            </Button>
+            <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+              {en
+                ? 'The email link only takes effect after you confirm here.'
+                : 'O link do email só tem efeito depois de confirmares aqui.'}
+            </p>
+          </>
+        ) : null}
+      </div>
+    </AccountShell>
   );
 }

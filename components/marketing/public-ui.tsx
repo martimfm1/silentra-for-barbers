@@ -29,7 +29,7 @@ export const publicH2 =
   'text-balance text-[2rem] font-semibold leading-[1.08] tracking-[-0.05em] lg:text-[2.75rem]';
 
 export const publicMain =
-  'mx-auto w-full max-w-7xl px-4 pb-20 pt-32 text-[var(--text-primary)] sm:px-6 sm:pt-40 lg:px-8 lg:pb-32';
+  'mx-auto w-full max-w-7xl! px-4 pb-20 pt-32 text-[var(--text-primary)] sm:px-6 sm:pt-40 lg:px-8 lg:pb-32';
 
 export function PublicHero({
   title,

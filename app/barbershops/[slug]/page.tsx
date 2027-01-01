@@ -152,7 +152,9 @@ function PublicBusinessJsonLd({
 }
 
 function wrapCustomerNavigation(content: ReactNode, embedMode: boolean) {
-  return embedMode ? content : (
+  return embedMode ? (
+    content
+  ) : (
     <CustomerPortalNavigationGate>{content}</CustomerPortalNavigationGate>
   );
 }
@@ -303,7 +305,7 @@ export default async function BarbershopPage({
           : ('auto' as const),
         accentColor: /^#[0-9a-f]{6}$/i.test(query.embedAccent || '')
           ? query.embedAccent!
-          : '#10b981',
+          : '#36E6A0',
         borderRadius: /^(0|[4-9]|1[0-9]|2[0-4])px$/.test(
           query.embedRadius || '',
         )

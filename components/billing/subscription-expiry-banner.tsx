@@ -81,14 +81,11 @@ export function SubscriptionExpiryBanner() {
   return (
     <section
       aria-labelledby="subscription-expiry-banner-title"
-      className="mx-4 mt-4 mb-1 flex min-w-0 flex-col gap-4 rounded-2xl border border-amber-400/20 bg-[linear-gradient(115deg,rgba(120,72,16,0.22),rgba(24,24,27,0.92)_58%)] p-4 shadow-[0_12px_36px_rgba(0,0,0,0.16)] sm:mx-7 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-5 sm:py-4 lg:mx-8"
+      className="mx-4 mt-4 mb-1 flex min-w-0 flex-col gap-4 rounded-2xl border border-amber-400/20 bg-[#191919] p-4 shadow-[0_12px_36px_rgba(0,0,0,0.16)] sm:mx-7 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-5 sm:py-4 lg:mx-8"
       role="alert"
     >
       <div className="flex min-w-0 items-start gap-3.5">
-        <span
-          aria-hidden="true"
-          className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl border border-amber-300/20 bg-amber-300/10 text-amber-200"
-        >
+        <span className="mt-0.5 shrink-0 text-amber-200">
           <AlertTriangle className="size-[18px]" />
         </span>
         <div className="min-w-0">
@@ -106,7 +103,7 @@ export function SubscriptionExpiryBanner() {
 
       <Link
         href="/dashboard/billing"
-        className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-amber-200/20 bg-amber-200/10 px-4 py-2 text-xs font-semibold text-amber-100 transition duration-200 hover:border-amber-200/35 hover:bg-amber-200/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 sm:min-w-[156px]"
+        className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-md border border-amber-200/20 bg-amber-200/10 px-4 py-2 text-xs font-semibold text-amber-100 transition duration-200 hover:border-amber-200/35 hover:bg-amber-200/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 sm:min-w-[156px]"
       >
         {isEnglish ? 'Manage subscription' : 'Gerir subscrição'}
         <ArrowUpRight aria-hidden="true" className="size-3.5" />

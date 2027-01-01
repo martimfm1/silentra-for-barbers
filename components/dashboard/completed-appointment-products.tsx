@@ -217,7 +217,7 @@ export function CompletedAppointmentProducts({
   };
 
   return (
-    <section className="mb-4 rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+    <section className="silentra-panel mb-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-sm font-semibold text-zinc-100">
@@ -251,7 +251,7 @@ export function CompletedAppointmentProducts({
       {!isEditing ? (
         <div className="mt-4 space-y-2">
           {items.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-white/10 px-3 py-4 text-center text-xs text-zinc-500">
+            <p className="silentra-empty text-xs text-zinc-500">
               {isEnglish
                 ? 'No products recorded.'
                 : 'Ainda não foram registados produtos.'}
@@ -263,13 +263,13 @@ export function CompletedAppointmentProducts({
               return (
                 <div
                   key={index}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-black/10 px-3 py-2.5"
+                  className="flex items-center justify-between gap-3 rounded-md border border-white/[0.06] bg-black/10 px-3 py-2.5"
                 >
                   <div className="min-w-0">
                     <p className="truncate text-xs font-medium text-zinc-200">
                       {item.name}
                     </p>
-                    <p className="mt-1 text-[10px] text-zinc-500">
+                    <p className="mt-1 text-xs text-zinc-500">
                       {quantity} × {money(unitPrice, locale)}
                     </p>
                   </div>
@@ -294,10 +294,10 @@ export function CompletedAppointmentProducts({
           {items.map((item, index) => (
             <div
               key={index}
-              className="grid gap-2 rounded-xl border border-white/[0.07] bg-black/10 p-3 sm:grid-cols-[minmax(0,1fr)_88px_112px_36px]"
+              className="silentra-tile grid gap-2 sm:grid-cols-[minmax(0,1fr)_88px_112px_36px]"
             >
               <label className="min-w-0 space-y-1">
-                <span className="text-[10px] font-medium text-zinc-500">
+                <span className="text-xs font-medium text-zinc-500">
                   {isEnglish ? 'Product' : 'Produto'}
                 </span>
                 <input
@@ -308,12 +308,12 @@ export function CompletedAppointmentProducts({
                     updateItem(index, { name: event.target.value })
                   }
                   placeholder={isEnglish ? 'E.g. Styling clay' : 'Ex.: Pomada'}
-                  className="min-h-10 w-full rounded-lg border border-white/10 bg-zinc-900 px-2.5 text-xs text-white outline-none focus:border-emerald-400/40"
+                  className="min-h-10 w-full rounded-md border border-white/10 bg-zinc-900 px-2.5 text-xs text-white outline-none focus:border-emerald-400/40"
                   disabled={isSaving}
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[10px] font-medium text-zinc-500">
+                <span className="text-xs font-medium text-zinc-500">
                   {isEnglish ? 'Qty.' : 'Qtd.'}
                 </span>
                 <input
@@ -325,12 +325,12 @@ export function CompletedAppointmentProducts({
                   onChange={(event) =>
                     updateItem(index, { quantity: event.target.value })
                   }
-                  className="min-h-10 w-full rounded-lg border border-white/10 bg-zinc-900 px-2 text-xs text-white outline-none focus:border-emerald-400/40"
+                  className="min-h-10 w-full rounded-md border border-white/10 bg-zinc-900 px-2 text-xs text-white outline-none focus:border-emerald-400/40"
                   disabled={isSaving}
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[10px] font-medium text-zinc-500">
+                <span className="text-xs font-medium text-zinc-500">
                   {isEnglish ? 'Unit price' : 'Preço unit.'}
                 </span>
                 <input
@@ -342,7 +342,7 @@ export function CompletedAppointmentProducts({
                   onChange={(event) =>
                     updateItem(index, { unitPrice: event.target.value })
                   }
-                  className="min-h-10 w-full rounded-lg border border-white/10 bg-zinc-900 px-2 text-xs text-white outline-none focus:border-emerald-400/40"
+                  className="min-h-10 w-full rounded-md border border-white/10 bg-zinc-900 px-2 text-xs text-white outline-none focus:border-emerald-400/40"
                   disabled={isSaving}
                 />
               </label>
@@ -404,7 +404,7 @@ export function CompletedAppointmentProducts({
               type="button"
               disabled={isSaving}
               onClick={() => void save()}
-              className="min-h-10 bg-emerald-300 text-xs text-zinc-950 hover:bg-emerald-200"
+              className="min-h-10 bg-primary text-xs text-[#101010] hover:bg-primary/85"
             >
               {isSaving ? (
                 <Loader2

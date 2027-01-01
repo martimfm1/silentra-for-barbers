@@ -12,16 +12,10 @@ import {
   Eye,
   Info,
   LogOut,
-  Mail,
-  History,
-  Bell,
   CalendarPlus,
-  CalendarCheck2,
-  Megaphone,
   ChevronDown,
   MapPin,
   RefreshCw,
-  ShieldCheck,
   X,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -36,10 +30,21 @@ import { CustomerBookingPreferences } from '@/components/customer-portal/booking
 import { CustomerCommunicationPreferences } from '@/components/customer-portal/communication-preferences';
 import { useAccessibleDialog } from '@/hooks/useAccessibleDialog';
 import { useLanguage } from '@/context/LanguageContext';
+import { StatItem } from '@/components/ui/stat-item';
+import {
+  accountSelect,
+  accountSubmit,
+} from '@/components/auth/account-controls';
+import {
+  LightPanel,
+  publicDark,
+  publicH2,
+  publicLink,
+  publicPrimary,
+} from '@/components/marketing/public-ui';
 import { useAnimeEnter } from '@/hooks/use-anime-enter';
 import { useAnimePulse } from '@/hooks/use-anime-pulse';
 import styles from './my-bookings-page.module.css';
-import type { LucideIcon } from 'lucide-react';
 import {
   Drawer,
   DrawerContent,
@@ -47,7 +52,8 @@ import {
   DrawerTitle,
 } from '@/components/ui/drawer';
 
-export type CustomerPortalSection = 'home' | 'appointments' | 'points' | 'account';
+export type CustomerPortalSection =
+  'home' | 'appointments' | 'points' | 'account';
 
 type Appointment = {
   id: string;
@@ -114,24 +120,11 @@ const statusDescription = (value: string, translate: (key: string) => string) =>
   translate('statusDescription.unknown');
 
 const statusTone = (value: string) =>
-  value === 'scheduled'
-    ? 'border-[#34D399]/50 bg-[#10B981]/15 text-[#34D399]'
-    : value === 'pending'
-      ? 'border-amber-300/55 bg-amber-300/15 text-amber-100'
-      : value === 'cancelled'
-        ? 'border-rose-300/55 bg-rose-300/15 text-rose-100'
-        : value === 'completed'
-          ? 'border-sky-300/55 bg-sky-300/15 text-sky-100'
-          : 'border-white/20 bg-[#202023] text-zinc-100';
-
-const statusCardTone = (value: string) =>
-  value === 'scheduled'
-    ? 'border-l-4 border-l-[#34D399] border-white/[0.08] bg-[#171719]'
-    : value === 'pending'
-      ? 'border-l-4 border-l-amber-300 border-white/[0.08] bg-[#171719]'
-      : value === 'cancelled'
-        ? 'border-l-4 border-l-rose-400 border-white/[0.08] bg-[#171719]'
-        : 'border-l-4 border-l-sky-400 border-white/[0.08] bg-[#171719]';
+  value === 'pending'
+    ? 'text-[#FCD58A]'
+    : value === 'cancelled'
+      ? 'text-[#FDA4A4]'
+      : 'text-[var(--text-primary)]';
 
 type CustomerBookingArticleProps = {
   id?: string;
@@ -156,30 +149,18 @@ function CustomerBookingArticle({
 type CustomerBookingTabButtonProps = {
   active: boolean;
   count: number;
-  icon: LucideIcon;
   label: string;
-  tone: 'emerald' | 'sky';
   onSelect: () => void;
 };
 
 function CustomerBookingTabButton({
   active,
   count,
-  icon: Icon,
   label,
-  tone,
   onSelect,
 }: CustomerBookingTabButtonProps) {
   const [interaction, setInteraction] = useState(0);
   const labelRef = useAnimePulse<HTMLSpanElement>(interaction);
-  const activeClasses =
-    tone === 'emerald'
-      ? 'bg-[#10B981] text-zinc-950 shadow'
-      : 'bg-[#10B981] text-[#09090B] shadow-none';
-  const focusClasses =
-    tone === 'emerald'
-      ? 'focus-visible:ring-[#34D399]/40'
-      : 'focus-visible:ring-[#34D399]/40';
 
   return (
     <button
@@ -189,17 +170,17 @@ function CustomerBookingTabButton({
         setInteraction((current) => current + 1);
         onSelect();
       }}
-      className={'inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 text-base font-bold transition focus-visible:outline-none focus-visible:ring-4 ' + focusClasses + ' ' + (active ? activeClasses : 'text-zinc-200 hover:bg-[#202023]')}
+      className={
+        'inline-flex min-h-12 shrink-0 items-center gap-2 border-b-2 text-base font-medium transition-colors ' +
+        (active
+          ? 'border-[var(--color-primary)] text-[var(--text-primary)]'
+          : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]')
+      }
     >
-      <Icon className="size-5" aria-hidden="true" />
       <span ref={labelRef} className="inline-block">
         {label}
       </span>
-      <span
-        className={'rounded-full px-2 py-0.5 text-sm ' + (active ? 'bg-[#171719]/10' : 'bg-[#202023]')}
-      >
-        {count}
-      </span>
+      <span className="tabular-nums text-[var(--text-secondary)]">{count}</span>
     </button>
   );
 }
@@ -214,13 +195,14 @@ export function MyBookingsPage({
   initialAppointmentId?: string;
 }) {
   const router = useRouter();
-  const portalPath = section === 'appointments'
-    ? '/my-bookings/appointments'
-    : section === 'points'
-      ? '/my-bookings/points'
-      : section === 'account'
-        ? '/my-bookings/account'
-        : '/my-bookings';
+  const portalPath =
+    section === 'appointments'
+      ? '/my-bookings/appointments'
+      : section === 'points'
+        ? '/my-bookings/points'
+        : section === 'account'
+          ? '/my-bookings/account'
+          : '/my-bookings';
   const [email, setEmail] = useState(initialEmail);
   const [code, setCode] = useState('');
   const [step, setStep] = useState<'email' | 'code'>('email');
@@ -234,7 +216,9 @@ export function MyBookingsPage({
   const [refreshing, setRefreshing] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionId, setActionId] = useState<string | null>(null);
-  const [paymentReportingId, setPaymentReportingId] = useState<string | null>(null);
+  const [paymentReportingId, setPaymentReportingId] = useState<string | null>(
+    null,
+  );
   const [details, setDetails] = useState<Appointment | null>(null);
   const [reschedule, setReschedule] = useState<Appointment | null>(null);
   const detailsDialogRef = useRef<HTMLDivElement | null>(null);
@@ -333,7 +317,10 @@ export function MyBookingsPage({
           cache: 'no-store',
         });
         const sessionData = await sessionResponse.json().catch(() => ({}));
-        if (sessionResponse.status === 403 && sessionData.code === 'MFA_REQUIRED') {
+        if (
+          sessionResponse.status === 403 &&
+          sessionData.code === 'MFA_REQUIRED'
+        ) {
           router.push('/auth/mfa?next=' + encodeURIComponent(portalPath));
           return true;
         }
@@ -347,7 +334,16 @@ export function MyBookingsPage({
           setSessionEmail(retryData.email ?? null);
           const nextUpcoming = retryData.upcoming ?? [];
           setUpcoming(nextUpcoming);
-          if (bookingTab === 'upcoming' && nextUpcoming.some((item: Appointment) => item.status === 'pending' && item.paymentMethod === 'mbway' && item.paymentStatus === 'awaiting_review')) setBookingTab('pending');
+          if (
+            bookingTab === 'upcoming' &&
+            nextUpcoming.some(
+              (item: Appointment) =>
+                item.status === 'pending' &&
+                item.paymentMethod === 'mbway' &&
+                item.paymentStatus === 'awaiting_review',
+            )
+          )
+            setBookingTab('pending');
           setPast(retryData.past ?? []);
           setLoadError(null);
           return true;
@@ -362,7 +358,16 @@ export function MyBookingsPage({
       setSessionEmail(data.email ?? null);
       const nextUpcoming = data.upcoming ?? [];
       setUpcoming(nextUpcoming);
-      if (bookingTab === 'upcoming' && nextUpcoming.some((item: Appointment) => item.status === 'pending' && item.paymentMethod === 'mbway' && item.paymentStatus === 'awaiting_review')) setBookingTab('pending');
+      if (
+        bookingTab === 'upcoming' &&
+        nextUpcoming.some(
+          (item: Appointment) =>
+            item.status === 'pending' &&
+            item.paymentMethod === 'mbway' &&
+            item.paymentStatus === 'awaiting_review',
+        )
+      )
+        setBookingTab('pending');
       setPast(data.past ?? []);
       setLoadError(null);
       return true;
@@ -383,7 +388,8 @@ export function MyBookingsPage({
   }, []);
 
   useEffect(() => {
-    if (!initialAppointmentId || !sessionEmail || deepLinkHandledRef.current) return;
+    if (!initialAppointmentId || !sessionEmail || deepLinkHandledRef.current)
+      return;
     const appointment = [...upcoming, ...past].find(
       (item) => item.id === initialAppointmentId,
     );
@@ -399,10 +405,15 @@ export function MyBookingsPage({
             : 'upcoming',
     );
     window.requestAnimationFrame(() => {
-      document.getElementById('customer-appointment-' + initialAppointmentId)?.scrollIntoView({
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-        block: 'center',
-      });
+      document
+        .getElementById('customer-appointment-' + initialAppointmentId)
+        ?.scrollIntoView({
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)')
+            .matches
+            ? 'auto'
+            : 'smooth',
+          block: 'center',
+        });
     });
   }, [initialAppointmentId, sessionEmail, upcoming, past]);
 
@@ -450,7 +461,10 @@ export function MyBookingsPage({
         cache: 'no-store',
       });
       const sessionData = await sessionResponse.json().catch(() => ({}));
-      if (sessionResponse.status === 403 && sessionData.code === 'MFA_REQUIRED') {
+      if (
+        sessionResponse.status === 403 &&
+        sessionData.code === 'MFA_REQUIRED'
+      ) {
         router.push('/auth/mfa?next=%2Fmy-bookings');
         return;
       }
@@ -475,18 +489,27 @@ export function MyBookingsPage({
       );
       const data = await response.json().catch(() => ({}));
       if (!response.ok || data.success !== true)
-        throw new Error(data.error || (locale === 'en'
-          ? 'Could not report the payment.'
-          : 'Não foi possível comunicar o pagamento.'));
+        throw new Error(
+          data.error ||
+            (locale === 'en'
+              ? 'Could not report the payment.'
+              : 'Não foi possível comunicar o pagamento.'),
+        );
       setDetails((current) =>
         current?.id === item.id
-          ? { ...current, paymentReportedAt: data.paymentReportedAt ?? current.paymentReportedAt }
+          ? {
+              ...current,
+              paymentReportedAt:
+                data.paymentReportedAt ?? current.paymentReportedAt,
+            }
           : current,
       );
       await load({ showLoading: false, silent: true });
-      toast.success(locale === 'en'
-        ? 'Payment reported. The barber will review it.'
-        : 'Pagamento comunicado. A barbearia irá validar a receção.');
+      toast.success(
+        locale === 'en'
+          ? 'Payment reported. The barber will review it.'
+          : 'Pagamento comunicado. A barbearia irá validar a receção.',
+      );
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -718,157 +741,149 @@ export function MyBookingsPage({
 
   return (
     <div
-      className={'customer-bookings-page ' + styles.root + ' min-h-screen overflow-x-clip text-zinc-100 antialiased' + (sessionEmail ? ' lg:pl-[var(--customer-sidebar-width,16rem)] transition-[padding-left] duration-200 ease-out motion-reduce:transition-none' : '')}
+      className={
+        'customer-bookings-page ' +
+        styles.root +
+        ' min-h-screen overflow-x-clip text-[var(--text-primary)] antialiased' +
+        (sessionEmail
+          ? ' lg:pl-[var(--customer-sidebar-width,16rem)] transition-[padding-left] duration-200 ease-out motion-reduce:transition-none'
+          : '')
+      }
     >
-      <main className={'mx-auto w-full max-w-6xl px-4 ' + (sessionEmail ? 'pb-28 lg:pb-10' : 'pb-10') + ' pt-2 sm:px-6 sm:pt-4 lg:px-8 lg:pt-6 [&_button:focus-visible]:outline-none [&_button:focus-visible]:ring-4 [&_button:focus-visible]:ring-[#34D399]/50 [&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-4 [&_a:focus-visible]:ring-[#34D399]/50 [&_input:focus-visible]:outline-none [&_input:focus-visible]:ring-4 [&_input:focus-visible]:ring-[#34D399]/30'}>
-        <header className="mb-8 flex flex-col gap-5 border-b border-white/[0.06] pb-7 sm:flex-row sm:items-end sm:justify-between">
+      <main
+        className={
+          'mx-auto w-full max-w-7xl! px-4 pt-8 sm:pt-12 ' +
+          (sessionEmail ? 'pb-28 lg:pb-10' : 'pb-10') +
+          ' sm:px-6 lg:px-8 [&_button:focus-visible]:outline-none [&_button:focus-visible]:ring-2 [&_button:focus-visible]:ring-[#36E6A0]/50 [&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-2 [&_a:focus-visible]:ring-[#36E6A0]/50 [&_input:focus-visible]:outline-none [&_input:focus-visible]:ring-2 [&_input:focus-visible]:ring-[#36E6A0]/30'
+        }
+      >
+        <header className="mb-12 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between sm:mb-16">
           <div className="flex min-w-0 items-start gap-4">
-            <div className="hidden size-12 shrink-0 items-center justify-center rounded-2xl border border-white/[0.08] bg-[#202023] text-zinc-300  sm:flex">
-              <CalendarDays className="size-5" aria-hidden="true" />
-            </div>
             <div className="min-w-0 max-w-3xl">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-zinc-400 sm:text-[11px]">
-                {locale === 'en' ? 'CUSTOMER SPACE' : 'ESPAÇO DO CLIENTE'}
-              </p>
               <h1
                 ref={bookingsHeadingRef}
                 tabIndex={-1}
-                className="mt-2 text-[2rem] font-semibold leading-[1.08] tracking-[-0.045em] text-white outline-none focus-visible:ring-2 focus-visible:ring-white/30 sm:text-4xl"
+                className="text-balance text-[clamp(2.5rem,7vw,4.5rem)] font-semibold leading-[1.02] tracking-[-0.055em] outline-none"
               >
                 {section === 'home'
-                  ? (locale === 'en' ? 'Your space' : 'O teu espaço')
+                  ? locale === 'en'
+                    ? 'Your space'
+                    : 'O teu espaço'
                   : section === 'appointments'
                     ? copy('pageTitle')
                     : section === 'points'
-                      ? (locale === 'en' ? 'Points and rewards' : 'Pontos e recompensas')
-                      : (locale === 'en' ? 'Account and preferences' : 'Conta e preferências')}
+                      ? locale === 'en'
+                        ? 'Points and rewards'
+                        : 'Pontos e recompensas'
+                      : locale === 'en'
+                        ? 'Account and preferences'
+                        : 'Conta e preferências'}
               </h1>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400 sm:text-[15px]">
+              <p className="mt-5 max-w-2xl text-pretty text-lg leading-relaxed text-[var(--text-secondary)]">
                 {section === 'home'
-                  ? (locale === 'en'
+                  ? locale === 'en'
                     ? 'Your bookings and barbershop experience, in one place.'
-                    : 'As tuas marcações e a tua experiência nas barbearias, num só lugar.')
+                    : 'As tuas marcações e a tua experiência nas barbearias, num só lugar.'
                   : section === 'appointments'
                     ? copy('pageDescription')
                     : section === 'points'
-                      ? (locale === 'en' ? 'Keep track of your loyalty balance, visits and rewards.' : 'Acompanha o teu saldo de pontos, visitas e recompensas.')
-                      : (locale === 'en' ? 'Manage your personal details, preferences and account security.' : 'Gere os teus dados pessoais, preferências e segurança da conta.')}
+                      ? locale === 'en'
+                        ? 'Keep track of your loyalty balance, visits and rewards.'
+                        : 'Acompanha o teu saldo de pontos, visitas e recompensas.'
+                      : locale === 'en'
+                        ? 'Manage your personal details, preferences and account security.'
+                        : 'Gere os teus dados pessoais, preferências e segurança da conta.'}
               </p>
             </div>
           </div>
-          {section === 'home' || section === 'appointments' ? <Link
-            href="/barbershops"
-            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#10B981] px-4 text-sm font-semibold text-zinc-950  transition-all duration-200  hover:bg-[#34D399] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#34D399]/40"
-          >
-            <CalendarPlus className="size-4" aria-hidden="true" />
-            {copy('newBooking')}
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Link> : null}
+          {sessionEmail &&
+          (section === 'home' || section === 'appointments') ? (
+            <Link href="/barbershops" className={`${publicPrimary} shrink-0`}>
+              {copy('newBooking')}
+            </Link>
+          ) : null}
         </header>
 
         {!sessionEmail && loadError ? (
           <section
-            className=" rounded-[2rem] border border-rose-400/15 bg-rose-400/[0.035] p-6 sm:p-8"
+            className="max-w-xl border-t border-[var(--border-strong)] pt-6"
             role="alert"
           >
-            <p className="text-base font-semibold text-zinc-100">
+            <h2 className="text-2xl font-semibold tracking-[-0.035em]">
               {copy('sessionErrorTitle')}
-            </p>
-            <p className="mt-2 text-base leading-6 text-zinc-300">
+            </h2>
+            <p className="mt-2 text-base leading-relaxed text-[var(--text-secondary)]">
               {copy('sessionErrorDescription', { message: loadError })}
             </p>
             <button
               type="button"
               onClick={() => void load({ showLoading: false })}
               disabled={refreshing}
-              className="mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#10B981] px-4 text-base font-semibold text-[#09090B] disabled:opacity-50"
+              className={`${publicPrimary} mt-6 disabled:opacity-60`}
             >
-              <RefreshCw
-                className={refreshing ? 'size-4 animate-spin' : 'size-4'}
-              />
               {copy('retry')}
             </button>
           </section>
         ) : !sessionEmail ? (
-          <section className="mx-auto grid max-w-5xl gap-3 lg:grid-cols-[minmax(0,1.1fr)_minmax(18rem,0.9fr)] lg:items-stretch">
-            <div className="rounded-3xl border border-white/[0.055] bg-[#171719] p-6   sm:p-8">
-              {step === 'email' ? (
-                <form onSubmit={requestCode} className="space-y-5">
-                  <div className="flex size-12 items-center justify-center rounded-2xl border border-white/10 bg-[#202023]">
-                    <Mail className="size-5 text-[#34D399]" />
-                  </div>
-                  <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-400">
-                      {copy('stepOne')}
-                    </p>
-                    <h2 className="mt-2 text-2xl font-semibold tracking-[-0.035em] text-white sm:text-[1.75rem]">
-                      {copy('emailHeading')}
-                    </h2>
-                    <p className="mt-2 text-sm leading-6 text-zinc-400">
-                      {copy('emailDescription')}
-                    </p>
-                  </div>
-                  <label className="block">
-                    <span className="mb-2 block text-sm font-medium text-zinc-200">
-                      {copy('emailField')}
-                    </span>
-                    <input
-                      required
-                      autoComplete="email"
-                      type="email"
-                      value={email}
-                      onChange={(event) => setEmail(event.target.value)}
-                      placeholder="nome@email.com"
-                      className="h-12 w-full rounded-xl border border-white/[0.08] bg-[#202023] px-4 text-base text-white placeholder:text-zinc-400 outline-none transition focus:border-[#34D399]/40 focus:ring-2 focus:ring-[#34D399]/15"
-                    />
-                  </label>
-                  <button
-                    disabled={loading}
-                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#10B981] px-5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-[#34D399] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/40 disabled:opacity-50"
-                  >
-                    {loading ? copy('sendingCode') : copy('sendCode')}
-                    <ArrowRight className="size-4" />
-                  </button>
-                </form>
-              ) : (
-                <form onSubmit={verifyCode} className="space-y-5">
-                  <div className="flex size-12 items-center justify-center rounded-2xl border border-[#34D399]/20 bg-[#10B981]/10">
-                    <ShieldCheck className="size-5 text-zinc-400" />
-                  </div>
-                  <div>
-                    <p className="text-base font-semibold uppercase tracking-[0.2em] text-zinc-300">
-                      {copy('stepTwo')}
-                    </p>
-                    <h2 className="mt-2 text-3xl font-semibold">
-                      {copy('verifyHeading')}
-                    </h2>
-                    <p className="mt-1 text-base leading-6 text-zinc-300">
-                      {copy('verificationDescription', { email })}
-                    </p>
-                  </div>
-                  <label className="block">
-                    <span className="mb-2 block text-base font-semibold text-zinc-100">
-                      {copy('codeField')}
-                    </span>
-                    <OTPInput
-                      value={code}
-                      onChange={setCode}
-                      autoFocus
-                      ariaLabel={copy('codeField')}
-                      length={8}
-                    />
-                  </label>
-                  <button
-                    disabled={loading || code.length !== 8}
-                    className="min-h-12 w-full rounded-xl bg-[#10B981] px-5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-[#34D399] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/40 disabled:opacity-50"
-                  >
-                    {loading ? copy('confirming') : copy('confirmEmail')}
-                  </button>
+          <section className="grid gap-12 border-t border-[var(--border-subtle)] pt-10 lg:grid-cols-2 lg:gap-20">
+            {step === 'email' ? (
+              <form onSubmit={requestCode} className="max-w-lg space-y-6">
+                <div>
+                  <h2 className={publicH2}>{copy('emailHeading')}</h2>
+                  <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
+                    {copy('emailDescription')}
+                  </p>
+                </div>
+                <label className="block">
+                  <span className="mb-2 block text-base font-medium">
+                    {copy('emailField')}
+                  </span>
+                  <input
+                    required
+                    autoComplete="email"
+                    type="email"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    placeholder="nome@email.com"
+                    className={accountSelect}
+                  />
+                </label>
+                <button disabled={loading} className={accountSubmit}>
+                  {loading ? copy('sendingCode') : copy('sendCode')}
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={verifyCode} className="max-w-lg space-y-6">
+                <div>
+                  <h2 className={publicH2}>{copy('verifyHeading')}</h2>
+                  <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
+                    {copy('verificationDescription', { email })}
+                  </p>
+                </div>
+                <label className="block">
+                  <span className="mb-2 block text-base font-medium">
+                    {copy('codeField')}
+                  </span>
+                  <OTPInput
+                    value={code}
+                    onChange={setCode}
+                    autoFocus
+                    ariaLabel={copy('codeField')}
+                    length={8}
+                  />
+                </label>
+                <button
+                  disabled={loading || code.length !== 8}
+                  className={accountSubmit}
+                >
+                  {loading ? copy('confirming') : copy('confirmEmail')}
+                </button>
+                <div className="flex flex-wrap gap-x-8 gap-y-2">
                   <button
                     type="button"
                     onClick={() => void requestCode()}
                     disabled={loading}
-                    className="w-full text-base text-zinc-300 hover:text-zinc-200 disabled:opacity-50"
+                    className={`${publicLink} min-h-11 disabled:opacity-60`}
                   >
                     {loading ? copy('sendingCode') : copy('resendCode')}
                   </button>
@@ -878,72 +893,62 @@ export function MyBookingsPage({
                       setStep('email');
                       setCode('');
                     }}
-                    className="w-full text-base text-zinc-300 hover:text-zinc-300"
+                    className={`${publicLink} min-h-11`}
                   >
                     {copy('useAnotherEmail')}
                   </button>
-                </form>
-              )}
-            </div>
-            <aside className="rounded-3xl border border-white/[0.055] bg-[#171719] p-6  sm:p-8">
-              <p className="text-base font-semibold uppercase tracking-[0.2em] text-zinc-300">
+                </div>
+              </form>
+            )}
+            <LightPanel className="self-start">
+              <h2 className="text-2xl font-semibold tracking-[-0.04em]">
                 {copy('howWorks')}
-              </p>
-              <div className="mt-6 space-y-5">
+              </h2>
+              <ol className="mt-5 divide-y divide-[#D4D4D4] border-y border-[#D4D4D4]">
                 {[
                   'instructionEmail',
                   'instructionCode',
                   'instructionBookings',
                 ].map((text, index) => (
-                  <div key={text} className="flex gap-3">
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#202023] text-base font-semibold">
+                  <li key={text} className="flex gap-5 py-4 text-lg">
+                    <span className="tabular-nums text-[#5C5C5C]">
                       {index + 1}
                     </span>
-                    <p className="text-base leading-6 text-zinc-300">
-                      {copy(text)}
-                    </p>
-                  </div>
+                    {copy(text)}
+                  </li>
                 ))}
-              </div>
-              <div className="mt-7 rounded-2xl border border-[#34D399]/[0.08] bg-[#10B981]/[0.035] p-4 text-sm leading-6 text-zinc-300">
+              </ol>
+              <p className="mt-5 text-base leading-relaxed text-[#5C5C5C]">
                 {copy('noAccountRequired')}
-              </div>
-            </aside>
+              </p>
+            </LightPanel>
           </section>
         ) : (
           <section className="space-y-6">
-            <div className="flex flex-col gap-4 rounded-2xl border border-white/[0.055] bg-[#171719] p-4   sm:flex-row sm:items-center sm:justify-between sm:px-5">
-              <div className="min-w-0">
-                <p className="text-base font-semibold uppercase tracking-[0.2em] text-zinc-400">
-                  {copy('clientArea')}
-                </p>
-                <p className="mt-1 truncate text-base text-zinc-200">
-                  {sessionEmail}
-                </p>
-              </div>
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-[var(--border-subtle)] pt-4 text-base">
+              <p className="min-w-0 truncate text-[var(--text-secondary)]">
+                {sessionEmail}
+              </p>
               <button
                 type="button"
                 onClick={() => void load({ showLoading: false })}
                 disabled={refreshing}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/[0.07] bg-[#202023] px-3 text-sm font-medium text-zinc-300 transition-colors hover:bg-[#202023] disabled:opacity-50"
+                className={`${publicLink} min-h-11 disabled:opacity-60`}
               >
-                <RefreshCw
-                  className={refreshing ? 'size-3.5 animate-spin' : 'size-3.5'}
-                />
                 {refreshing ? copy('refreshing') : copy('refresh')}
               </button>
             </div>
             {loadError ? (
               <div
-                className="flex flex-col gap-3 rounded-2xl border-2 border-amber-300/40 bg-amber-300/[0.08] p-4 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 rounded-2xl border-2 border-[var(--border-subtle)] bg-[#202020] p-4 sm:flex-row sm:items-center sm:justify-between"
                 role="status"
               >
                 <div className="flex items-start gap-3">
                   <Info
-                    className="mt-1 size-5 shrink-0 text-amber-200"
+                    className="mt-1 size-5 shrink-0 text-[#FCD58A]"
                     aria-hidden="true"
                   />
-                  <p className="text-base leading-6 text-amber-50">
+                  <p className="text-base leading-6 text-[#FCD58A]">
                     {copy('staleDataError')}
                   </p>
                 </div>
@@ -951,7 +956,7 @@ export function MyBookingsPage({
                   type="button"
                   onClick={() => void load({ showLoading: false })}
                   disabled={refreshing}
-                  className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl border-2 border-amber-200/40 px-4 text-base font-bold text-amber-50 disabled:opacity-50"
+                  className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] border-2 border-[var(--border-subtle)] px-4 text-base font-semibold text-[#FCD58A] disabled:opacity-50"
                 >
                   <RefreshCw
                     className={refreshing ? 'size-4 animate-spin' : 'size-4'}
@@ -973,653 +978,612 @@ export function MyBookingsPage({
               />
             ) : null}
             {section === 'appointments' ? (
-            <section
-              aria-labelledby="customer-bookings-title"
-              className="space-y-6"
-            >
-              <div
-                className="grid grid-cols-3 gap-2.5 sm:gap-3"
-                aria-label={copy('bookingSummary')}
+              <section
+                aria-labelledby="customer-bookings-title"
+                className="space-y-6"
               >
-                <article className="rounded-2xl border border-white/[0.055] bg-[#171719] p-3.5   sm:p-5">
-                  <div className="flex items-center gap-2 text-zinc-400">
-                    <CalendarDays
-                      className="size-4 text-zinc-400"
-                      aria-hidden="true"
-                    />
-                    <p className="text-[11px] font-medium sm:text-sm">
-                      {copy('summaryTotal')}
-                    </p>
-                  </div>
-                  <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-white sm:text-3xl">
-                    {loading ? '—' : totalCount}
-                  </p>
-                  <p className="mt-1 hidden text-xs text-zinc-400 sm:block">
-                    {locale === 'en'
-                      ? 'All your appointments'
-                      : 'Todas as tuas marcações'}
-                  </p>
-                </article>
-                <article className="rounded-2xl border border-white/[0.055] bg-[#171719] p-3.5   sm:p-5">
-                  <div className="flex items-center gap-2 text-zinc-400">
-                    <CheckCircle2
-                      className="size-4 text-[#34D399]"
-                      aria-hidden="true"
-                    />
-                    <p className="text-[11px] font-medium sm:text-sm">
-                      {copy('summaryCompleted')}
-                    </p>
-                  </div>
-                  <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-white sm:text-3xl">
-                    {loading ? '—' : completedCount}
-                  </p>
-                  <p className="mt-1 hidden text-xs text-zinc-400 sm:block">
-                    {locale === 'en'
-                      ? 'Visits completed'
-                      : 'Visitas realizadas'}
-                  </p>
-                </article>
-                <article className="rounded-2xl border border-white/[0.055] bg-[#171719] p-3.5   sm:p-5">
-                  <div className="flex items-center gap-2 text-zinc-400">
-                    <History
-                      className="size-4 text-zinc-400"
-                      aria-hidden="true"
-                    />
-                    <p className="text-[11px] font-medium sm:text-sm">
-                      {copy('summaryCancelled')}
-                    </p>
-                  </div>
-                  <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-white sm:text-3xl">
-                    {loading ? '—' : cancelledCount}
-                  </p>
-                  <p className="mt-1 hidden text-xs text-zinc-400 sm:block">
-                    {locale === 'en'
-                      ? 'Appointments cancelled'
-                      : 'Marcações canceladas'}
-                  </p>
-                </article>
-              </div>
+                <div
+                  className="silentra-stats"
+                  role="group"
+                  aria-label={copy('bookingSummary')}
+                >
+                  <StatItem
+                    label={copy('summaryTotal')}
+                    value={loading ? '…' : totalCount}
+                  />
+                  <StatItem
+                    label={copy('summaryCompleted')}
+                    value={loading ? '…' : completedCount}
+                  />
+                  <StatItem
+                    label={copy('summaryCancelled')}
+                    value={loading ? '…' : cancelledCount}
+                  />
+                </div>
 
-              <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1fr)_19rem] xl:items-start">
-                <div className="min-w-0">
-                  <div className="overflow-hidden rounded-3xl border border-white/[0.055] bg-[#171719]  ">
-                    <div className="border-b border-white/[0.055] px-4 py-5 sm:px-5">
-                      <div className="flex flex-col gap-1">
-                        <div className="flex items-center gap-2">
-                          <h2
-                            id="customer-bookings-title"
-                            className="text-lg font-semibold tracking-[-0.03em] text-white sm:text-xl"
-                          >
-                            {copy('bookingListTitle')}
-                          </h2>
-                          {refreshing ? (
-                            <RefreshCw
-                              className="size-3.5 animate-spin text-[#34D399]"
-                              aria-hidden="true"
-                            />
+                <div className="grid min-w-0 gap-12 pt-6 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start xl:gap-16">
+                  <div className="min-w-0">
+                    <div className="silentra-panel silentra-panel-flush">
+                      <div className="border-b border-[var(--border-subtle)]">
+                        <div className="flex flex-col gap-1">
+                          <div className="flex items-center gap-2">
+                            <h2
+                              id="customer-bookings-title"
+                              className="text-2xl font-semibold tracking-[-0.04em] sm:text-3xl"
+                            >
+                              {copy('bookingListTitle')}
+                            </h2>
+                            {refreshing ? (
+                              <RefreshCw
+                                className="size-3.5 animate-spin text-[#36E6A0]"
+                                aria-hidden="true"
+                              />
+                            ) : null}
+                          </div>
+                          <p className="text-sm leading-5 text-[var(--text-secondary)] sm:text-sm">
+                            {copy('bookingListDescription')}
+                          </p>
+                        </div>
+                        <div
+                          className="mt-5 flex gap-7 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                          role="group"
+                          aria-label={copy('filterBookings')}
+                        >
+                          <CustomerBookingTabButton
+                            active={bookingTab === 'upcoming'}
+                            count={confirmedBookings.length}
+                            label={copy('upcoming')}
+                            onSelect={() => setBookingTab('upcoming')}
+                          />
+                          <CustomerBookingTabButton
+                            active={bookingTab === 'pending'}
+                            count={pendingBookings.length}
+                            label={locale === 'en' ? 'Pending' : 'A aguardar'}
+                            onSelect={() => setBookingTab('pending')}
+                          />
+                          <CustomerBookingTabButton
+                            active={bookingTab === 'completed'}
+                            count={completedBookings.length}
+                            label={copy('status.completed')}
+                            onSelect={() => setBookingTab('completed')}
+                          />
+                          <CustomerBookingTabButton
+                            active={bookingTab === 'cancelled'}
+                            count={cancelledBookings.length}
+                            label={copy('status.cancelled')}
+                            onSelect={() => setBookingTab('cancelled')}
+                          />
+                        </div>
+                      </div>
+
+                      {loading ? (
+                        <div
+                          className="divide-y divide-[var(--border-subtle)]"
+                          role="status"
+                          aria-live="polite"
+                          aria-label={copy('loadingBookings')}
+                        >
+                          {Array.from({ length: 3 }).map((_, index) => (
+                            <div key={index} className="silentra-panel">
+                              <div className="flex items-center gap-3">
+                                <div className="size-14 motion-safe:animate-pulse rounded-2xl bg-[#202020]" />
+                                <div className="min-w-0 flex-1 space-y-2">
+                                  <div className="h-3 w-28 animate-pulse rounded-full bg-[#202020]" />
+                                  <div className="h-5 w-2/3 animate-pulse rounded-[var(--silentra-radius-control)] bg-[#202020]" />
+                                  <div className="h-3 w-1/2 animate-pulse rounded-full bg-[#202020]" />
+                                </div>
+                                <div className="hidden h-10 w-24 animate-pulse rounded-[var(--silentra-radius-control)] bg-[#202020] sm:block" />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : visibleBookings.length === 0 ? (
+                        <div className="max-w-xl py-8">
+                          <h3 className="text-xl font-semibold tracking-[-0.03em]">
+                            {bookingTab === 'upcoming' ||
+                            bookingTab === 'pending'
+                              ? copy('noUpcomingTitle')
+                              : copy('noPastTitle')}
+                          </h3>
+                          <p className="mt-2 max-w-md text-base leading-6 text-[var(--text-secondary)]">
+                            {bookingTab === 'upcoming' ||
+                            bookingTab === 'pending'
+                              ? copy('noUpcomingDescription')
+                              : copy('noPastDescription')}
+                          </p>
+                          {bookingTab === 'upcoming' ||
+                          bookingTab === 'pending' ? (
+                            <Link
+                              href="/barbershops"
+                              className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010] transition-colors hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+                            >
+                              <CalendarPlus
+                                className="size-4"
+                                aria-hidden="true"
+                              />
+                              {copy('findBarbershop')}
+                              <ArrowRight
+                                className="size-4"
+                                aria-hidden="true"
+                              />
+                            </Link>
                           ) : null}
                         </div>
-                        <p className="text-xs leading-5 text-zinc-400 sm:text-sm">
-                          {copy('bookingListDescription')}
-                        </p>
-                      </div>
-                      <div
-                        className="mt-5 grid grid-cols-2 gap-1.5 rounded-2xl border border-white/[0.045] bg-[#202023] p-1.5 sm:grid-cols-4"
-                        role="group"
-                        aria-label={copy('filterBookings')}
-                      >
-                        <CustomerBookingTabButton
-                          active={bookingTab === 'upcoming'}
-                          count={confirmedBookings.length}
-                          icon={CalendarCheck2}
-                          label={copy('upcoming')}
-                          tone="emerald"
-                          onSelect={() => setBookingTab('upcoming')}
-                        />
-                        <CustomerBookingTabButton
-                          active={bookingTab === 'pending'}
-                          count={pendingBookings.length}
-                          icon={Clock3}
-                          label={locale === 'en' ? 'Pending' : 'A aguardar'}
-                          tone="emerald"
-                          onSelect={() => setBookingTab('pending')}
-                        />
-                        <CustomerBookingTabButton
-                          active={bookingTab === 'completed'}
-                          count={completedBookings.length}
-                          icon={CheckCircle2}
-                          label={copy('status.completed')}
-                          tone="sky"
-                          onSelect={() => setBookingTab('completed')}
-                        />
-                        <CustomerBookingTabButton
-                          active={bookingTab === 'cancelled'}
-                          count={cancelledBookings.length}
-                          icon={History}
-                          label={copy('status.cancelled')}
-                          tone="sky"
-                          onSelect={() => setBookingTab('cancelled')}
-                        />
-                      </div>
-                    </div>
-
-                    {loading ? (
-                      <div
-                        className="grid gap-3 p-4 sm:p-5"
-                        role="status"
-                        aria-live="polite"
-                        aria-label={copy('loadingBookings')}
-                      >
-                        {Array.from({ length: 3 }).map((_, index) => (
-                          <div
-                            key={index}
-                            className="rounded-2xl border border-white/[0.045] bg-[#171719] p-4 sm:p-5"
-                          >
-                            <div className="flex items-center gap-3">
-                              <div className="size-14 motion-safe:animate-pulse rounded-2xl bg-[#202023]" />
-                              <div className="min-w-0 flex-1 space-y-2">
-                                <div className="h-3 w-28 animate-pulse rounded-full bg-[#202023]" />
-                                <div className="h-5 w-2/3 animate-pulse rounded-lg bg-[#202023]" />
-                                <div className="h-3 w-1/2 animate-pulse rounded-full bg-[#202023]" />
-                              </div>
-                              <div className="hidden h-10 w-24 animate-pulse rounded-xl bg-[#202023] sm:block" />
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    ) : visibleBookings.length === 0 ? (
-                      <div className="px-5 py-12 text-center sm:px-8">
-                        <span className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-white/[0.06] bg-[#202023] text-[#34D399]">
-                          {bookingTab === 'upcoming' ? (
-                            <Calendar className="size-6" aria-hidden="true" />
-                          ) : bookingTab === 'pending' ? (
-                            <Clock3 className="size-6" aria-hidden="true" />
-                          ) : bookingTab === 'completed' ? (
-                            <CheckCircle2
-                              className="size-6"
-                              aria-hidden="true"
-                            />
-                          ) : (
-                            <History className="size-6" aria-hidden="true" />
-                          )}
-                        </span>
-                        <h3 className="mt-4 text-base font-semibold text-white">
-                          {bookingTab === 'upcoming' || bookingTab === 'pending'
-                            ? copy('noUpcomingTitle')
-                            : copy('noPastTitle')}
-                        </h3>
-                        <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-zinc-400">
-                          {bookingTab === 'upcoming' || bookingTab === 'pending'
-                            ? copy('noUpcomingDescription')
-                            : copy('noPastDescription')}
-                        </p>
-                        {bookingTab === 'upcoming' ||
-                        bookingTab === 'pending' ? (
-                          <Link
-                            href="/barbershops"
-                            className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#10B981] px-4 text-sm font-semibold text-zinc-950 transition-colors hover:bg-[#34D399] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/40"
-                          >
-                            <CalendarPlus
-                              className="size-4"
-                              aria-hidden="true"
-                            />
-                            {copy('findBarbershop')}
-                            <ArrowRight className="size-4" aria-hidden="true" />
-                          </Link>
-                        ) : null}
-                      </div>
-                    ) : (
-                      <div className="grid gap-3 p-3 sm:p-4">
-                        {visibleBookings.map((item) => {
-                          const isActive =
-                            bookingTab === 'upcoming' ||
-                            bookingTab === 'pending';
-                          const appointmentDate = new Date(item.dateHour);
-                          return (
-                            <CustomerBookingArticle
-                              key={item.id}
-                              id={'customer-appointment-' + item.id}
-                              className="group rounded-2xl border border-white/[0.065] bg-[#171719] p-4 transition-colors duration-200 hover:border-[#34D399]/15 hover:bg-[#202023] sm:p-5"
-                            >
-                              <div className="grid gap-4 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] sm:items-center">
-                                <div className="flex size-14 shrink-0 flex-col items-center justify-center rounded-2xl border border-[#34D399]/15 bg-[#10B981]/[0.045]">
-                                  <span className="text-[9px] font-semibold uppercase tracking-wider text-zinc-400">
-                                    {new Intl.DateTimeFormat(dateLocale, {
-                                      month: 'short',
-                                    })
-                                      .format(appointmentDate)
-                                      .replace('.', '')}
-                                  </span>
-                                  <span className="mt-0.5 text-2xl font-semibold leading-none tabular-nums text-white">
-                                    {new Intl.DateTimeFormat(dateLocale, {
-                                      day: '2-digit',
-                                    }).format(appointmentDate)}
-                                  </span>
-                                </div>
-                                <div className="min-w-0">
-                                  <div className="flex flex-wrap items-center gap-2">
-                                    <p className="max-w-full truncate text-[11px] font-medium text-zinc-400">
-                                      {item.barbershopName}
-                                    </p>
-                                    <span
-                                      className={'inline-flex min-h-6 items-center gap-1.5 rounded-full border px-2.5 text-[10px] font-semibold ' + statusTone(item.status)}
-                                    >
-                                      {item.status === 'scheduled' ? (
-                                        <CheckCircle2
-                                          className="size-3"
-                                          aria-hidden="true"
-                                        />
-                                      ) : item.status === 'pending' ? (
-                                        <Clock3
-                                          className="size-3"
-                                          aria-hidden="true"
-                                        />
-                                      ) : item.status === 'cancelled' ? (
-                                        <X
-                                          className="size-3"
-                                          aria-hidden="true"
-                                        />
-                                      ) : (
-                                        <CheckCircle2
-                                          className="size-3"
-                                          aria-hidden="true"
-                                        />
-                                      )}
-                                      {statusLabel(item.status, copy)}
+                      ) : (
+                        <div className="divide-y divide-[var(--border-subtle)]">
+                          {visibleBookings.map((item) => {
+                            const isActive =
+                              bookingTab === 'upcoming' ||
+                              bookingTab === 'pending';
+                            const appointmentDate = new Date(item.dateHour);
+                            return (
+                              <CustomerBookingArticle
+                                key={item.id}
+                                id={'customer-appointment-' + item.id}
+                                className="py-6"
+                              >
+                                <div className="grid gap-4 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] sm:items-center">
+                                  <div className="flex size-14 shrink-0 flex-col justify-center">
+                                    <span className="text-sm font-semibold text-[var(--text-secondary)]">
+                                      {new Intl.DateTimeFormat(dateLocale, {
+                                        month: 'short',
+                                      })
+                                        .format(appointmentDate)
+                                        .replace('.', '')}
+                                    </span>
+                                    <span className="mt-0.5 text-2xl font-semibold leading-none tabular-nums text-[var(--text-primary)]">
+                                      {new Intl.DateTimeFormat(dateLocale, {
+                                        day: '2-digit',
+                                      }).format(appointmentDate)}
                                     </span>
                                   </div>
-                                  <h3 className="mt-1.5 truncate text-base font-semibold tracking-[-0.025em] text-white sm:text-lg">
-                                    {item.serviceName}
-                                  </h3>
-                                  <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1.5 text-xs text-zinc-400">
-                                    <span className="inline-flex items-center gap-1.5 tabular-nums">
-                                      <Clock3
-                                        className="size-3.5 text-zinc-400"
-                                        aria-hidden="true"
-                                      />
-                                      {formatShortDate(item.dateHour, locale)}
-                                    </span>
-                                    <span className="inline-flex items-center gap-1.5">
-                                      <CalendarDays
-                                        className="size-3.5 text-zinc-400"
-                                        aria-hidden="true"
-                                      />
-                                      {copy('minutesShort', {
-                                        count: item.durationMinutes,
-                                      })}{' '}
-                                      ·{' '}
-                                      {item.professionalName ||
-                                        copy('anyBarber')}
-                                    </span>
-                                    {item.barbershopAddress ? (
-                                      <span className="inline-flex min-w-0 items-center gap-1.5">
-                                        <MapPin
-                                          className="size-3.5 shrink-0 text-zinc-400"
-                                          aria-hidden="true"
-                                        />
-                                        <span className="truncate">
-                                          {item.barbershopAddress}
-                                        </span>
+                                  <div className="min-w-0">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <p className="max-w-full truncate text-sm font-medium text-[var(--text-secondary)]">
+                                        {item.barbershopName}
+                                      </p>
+                                      <span
+                                        className={
+                                          'inline-flex items-center gap-1.5 text-sm font-medium ' +
+                                          statusTone(item.status)
+                                        }
+                                      >
+                                        {item.status === 'scheduled' ? (
+                                          <CheckCircle2
+                                            className="size-3"
+                                            aria-hidden="true"
+                                          />
+                                        ) : item.status === 'pending' ? (
+                                          <Clock3
+                                            className="size-3"
+                                            aria-hidden="true"
+                                          />
+                                        ) : item.status === 'cancelled' ? (
+                                          <X
+                                            className="size-3"
+                                            aria-hidden="true"
+                                          />
+                                        ) : (
+                                          <CheckCircle2
+                                            className="size-3"
+                                            aria-hidden="true"
+                                          />
+                                        )}
+                                        {statusLabel(item.status, copy)}
                                       </span>
-                                    ) : null}
+                                    </div>
+                                    <h3 className="mt-1.5 truncate text-base font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-lg">
+                                      {item.serviceName}
+                                    </h3>
+                                    <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1.5 text-sm text-[var(--text-secondary)]">
+                                      <span className="inline-flex items-center gap-1.5 tabular-nums">
+                                        <Clock3
+                                          className="size-3.5 text-[var(--text-secondary)]"
+                                          aria-hidden="true"
+                                        />
+                                        {formatShortDate(item.dateHour, locale)}
+                                      </span>
+                                      <span className="inline-flex items-center gap-1.5">
+                                        <CalendarDays
+                                          className="size-3.5 text-[var(--text-secondary)]"
+                                          aria-hidden="true"
+                                        />
+                                        {copy('minutesShort', {
+                                          count: item.durationMinutes,
+                                        })}{' '}
+                                        ·{' '}
+                                        {item.professionalName ||
+                                          copy('anyBarber')}
+                                      </span>
+                                      {item.barbershopAddress ? (
+                                        <span className="inline-flex min-w-0 items-center gap-1.5">
+                                          <MapPin
+                                            className="size-3.5 shrink-0 text-[var(--text-secondary)]"
+                                            aria-hidden="true"
+                                          />
+                                          <span className="truncate">
+                                            {item.barbershopAddress}
+                                          </span>
+                                        </span>
+                                      ) : null}
+                                    </div>
+                                    <p className="mt-2 text-sm leading-5 text-[var(--text-secondary)]">
+                                      {statusDescription(item.status, copy)}
+                                    </p>
                                   </div>
-                                  <p className="mt-2 text-xs leading-5 text-zinc-400">
-                                    {statusDescription(item.status, copy)}
-                                  </p>
-                                </div>
-                                <div className="flex flex-wrap gap-2 border-t border-white/[0.055] pt-3 sm:justify-end sm:border-0 sm:pt-0">
-                                  {isActive &&
-                                  item.customerReschedulesRemaining !== 0 ? (
+                                  <div className="flex flex-wrap gap-2 border-t border-[var(--border-subtle)] pt-3 sm:justify-end sm:border-0 sm:pt-0">
+                                    {isActive &&
+                                    item.customerReschedulesRemaining !== 0 ? (
+                                      <button
+                                        type="button"
+                                        disabled={actionId === item.id}
+                                        onClick={() =>
+                                          void openReschedule(item)
+                                        }
+                                        className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] bg-[#36E6A0] px-3 text-sm font-semibold text-[#101010] transition-colors hover:bg-[#9AF2C7] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] sm:flex-none"
+                                      >
+                                        <CalendarDays
+                                          className="size-3.5"
+                                          aria-hidden="true"
+                                        />
+                                        {copy('changeAppointment')}
+                                      </button>
+                                    ) : null}
+                                    {!isActive && item.bookingUrl ? (
+                                      <Link
+                                        href={item.bookingUrl}
+                                        className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] bg-[#36E6A0] px-3 text-sm font-semibold text-[#101010] transition-colors hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] sm:flex-none"
+                                      >
+                                        <CalendarPlus
+                                          className="size-3.5"
+                                          aria-hidden="true"
+                                        />
+                                        {copy('bookAgain')}
+                                      </Link>
+                                    ) : null}
                                     <button
                                       type="button"
                                       disabled={actionId === item.id}
-                                      onClick={() => void openReschedule(item)}
-                                      className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#10B981] px-3 text-xs font-semibold text-zinc-950 transition-colors hover:bg-[#34D399] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/40 sm:flex-none"
+                                      onClick={() => setDetails(item)}
+                                      className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-3 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[#202020] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] sm:flex-none"
                                     >
-                                      <CalendarDays
+                                      <Eye
                                         className="size-3.5"
                                         aria-hidden="true"
                                       />
-                                      {copy('changeAppointment')}
+                                      {copy('viewDetails')}
                                     </button>
-                                  ) : null}
-                                  {!isActive && item.bookingUrl ? (
-                                    <Link
-                                      href={item.bookingUrl}
-                                      className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#10B981] px-3 text-xs font-semibold text-zinc-950 transition-colors hover:bg-[#34D399] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/40 sm:flex-none"
-                                    >
-                                      <CalendarPlus
-                                        className="size-3.5"
-                                        aria-hidden="true"
-                                      />
-                                      {copy('bookAgain')}
-                                    </Link>
-                                  ) : null}
-                                  <button
-                                    type="button"
-                                    disabled={actionId === item.id}
-                                    onClick={() => setDetails(item)}
-                                    className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-white/[0.07] bg-[#202023] px-3 text-xs font-semibold text-zinc-200 transition-colors hover:bg-[#202023] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/30 sm:flex-none"
-                                  >
-                                    <Eye
-                                      className="size-3.5"
-                                      aria-hidden="true"
-                                    />
-                                    {copy('viewDetails')}
-                                  </button>
+                                  </div>
                                 </div>
-                              </div>
-                              {isActive && item.paymentMethod === 'mbway' && item.paymentStatus === 'awaiting_review' ? (
-                                <div className="mt-4 flex flex-col gap-3 border-t border-white/[0.06] pt-3 sm:flex-row sm:items-center sm:justify-between">
-                                  {item.paymentReportedAt ? (
-                                    <p className="flex items-start gap-2 text-xs leading-5 text-zinc-300" role="status" aria-live="polite">
-                                      <Clock3 className="mt-0.5 size-4 shrink-0 text-[#34D399]" aria-hidden="true" />
-                                      {locale === 'en' ? 'Payment reported · waiting for barbershop review' : 'Pagamento comunicado · à espera de validação da barbearia'}
-                                    </p>
-                                  ) : item.paymentExpiresAt && new Date(item.paymentExpiresAt).getTime() > Date.now() && new Date(item.dateHour).getTime() > Date.now() ? (
-                                    <div className="min-w-0">
-                                      <p className="text-sm font-semibold text-white">{locale === 'en' ? 'MB WAY payment' : 'Pagamento MB WAY'}</p>
-                                      <p className="mt-1 text-xs leading-5 text-zinc-400">{locale === 'en' ? 'Already paid? Let the barbershop know so it can validate the payment.' : 'Já pagaste? Comunica o pagamento para a barbearia o poder validar.'}</p>
-                                    </div>
-                                  ) : (
-                                    <p className="text-xs leading-5 text-zinc-400">{locale === 'en' ? 'The payment window has ended. Contact the barbershop for help.' : 'O prazo de pagamento terminou. Contacta a barbearia para obter ajuda.'}</p>
-                                  )}
-                                  {!item.paymentReportedAt && item.paymentExpiresAt && new Date(item.paymentExpiresAt).getTime() > Date.now() && new Date(item.dateHour).getTime() > Date.now() ? (
-                                    <button
-                                      type="button"
-                                      onClick={() => void reportMbwayPayment(item)}
-                                      disabled={paymentReportingId === item.id}
-                                      className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#10B981] px-4 text-xs font-semibold text-[#09090B] transition-colors hover:bg-[#34D399] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
-                                    >
-                                      {paymentReportingId === item.id
-                                        ? (locale === 'en' ? 'Sending…' : 'A comunicar…')
-                                        : (locale === 'en' ? 'I have made the payment' : 'Já efetuei o pagamento')}
-                                    </button>
-                                  ) : null}
-                                </div>
-                              ) : null}
-                              {isActive &&
-                              item.customerReschedulesRemaining === 0 ? (
-                                <p className="mt-3 text-[11px] leading-5 text-amber-200/80">
-                                  {copy('rescheduleLimitReached')}
-                                </p>
-                              ) : null}
-                            </CustomerBookingArticle>
-                          );
-                        })}
-                      </div>
-                    )}
+                                {isActive &&
+                                item.paymentMethod === 'mbway' &&
+                                item.paymentStatus === 'awaiting_review' ? (
+                                  <div className="mt-4 flex flex-col gap-3 border-t border-[var(--border-subtle)] pt-3 sm:flex-row sm:items-center sm:justify-between">
+                                    {item.paymentReportedAt ? (
+                                      <p
+                                        className="flex items-start gap-2 text-sm leading-5 text-[var(--text-primary)]"
+                                        role="status"
+                                        aria-live="polite"
+                                      >
+                                        <Clock3
+                                          className="mt-0.5 size-4 shrink-0 text-[#36E6A0]"
+                                          aria-hidden="true"
+                                        />
+                                        {locale === 'en'
+                                          ? 'Payment reported · waiting for barbershop review'
+                                          : 'Pagamento comunicado · à espera de validação da barbearia'}
+                                      </p>
+                                    ) : item.paymentExpiresAt &&
+                                      new Date(
+                                        item.paymentExpiresAt,
+                                      ).getTime() > Date.now() &&
+                                      new Date(item.dateHour).getTime() >
+                                        Date.now() ? (
+                                      <div className="min-w-0">
+                                        <p className="text-sm font-semibold text-[var(--text-primary)]">
+                                          {locale === 'en'
+                                            ? 'MB WAY payment'
+                                            : 'Pagamento MB WAY'}
+                                        </p>
+                                        <p className="mt-1 text-sm leading-5 text-[var(--text-secondary)]">
+                                          {locale === 'en'
+                                            ? 'Already paid? Let the barbershop know so it can validate the payment.'
+                                            : 'Já pagaste? Comunica o pagamento para a barbearia o poder validar.'}
+                                        </p>
+                                      </div>
+                                    ) : (
+                                      <p className="text-sm leading-5 text-[var(--text-secondary)]">
+                                        {locale === 'en'
+                                          ? 'The payment window has ended. Contact the barbershop for help.'
+                                          : 'O prazo de pagamento terminou. Contacta a barbearia para obter ajuda.'}
+                                      </p>
+                                    )}
+                                    {!item.paymentReportedAt &&
+                                    item.paymentExpiresAt &&
+                                    new Date(item.paymentExpiresAt).getTime() >
+                                      Date.now() &&
+                                    new Date(item.dateHour).getTime() >
+                                      Date.now() ? (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          void reportMbwayPayment(item)
+                                        }
+                                        disabled={
+                                          paymentReportingId === item.id
+                                        }
+                                        className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010] transition-colors hover:bg-[#9AF2C7] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                                      >
+                                        {paymentReportingId === item.id
+                                          ? locale === 'en'
+                                            ? 'Sending…'
+                                            : 'A comunicar…'
+                                          : locale === 'en'
+                                            ? 'I have made the payment'
+                                            : 'Já efetuei o pagamento'}
+                                      </button>
+                                    ) : null}
+                                  </div>
+                                ) : null}
+                                {isActive &&
+                                item.customerReschedulesRemaining === 0 ? (
+                                  <p className="mt-3 text-sm leading-5 text-[#FCD58A]">
+                                    {copy('rescheduleLimitReached')}
+                                  </p>
+                                ) : null}
+                              </CustomerBookingArticle>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-                <aside
-                  className="min-w-0 space-y-4 xl:sticky xl:top-6"
-                  aria-label={copy('nextAppointment')}
-                >
-                  {nextAppointment ? (
-                    <article className="relative isolate overflow-hidden rounded-2xl border border-white/[0.07] bg-[#202023] p-4  sm:p-5">
-                      <div className="flex flex-col gap-4">
-                        <div className="flex min-w-0 items-start gap-4">
-                          <div className="flex size-[4.25rem] shrink-0 flex-col items-center justify-center rounded-2xl border border-white/[0.08] bg-[#202023] text-center ">
-                            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#34D399]">
-                              {new Intl.DateTimeFormat(dateLocale, {
-                                month: 'short',
-                              })
-                                .format(new Date(nextAppointment.dateHour))
-                                .replace('.', '')}
-                            </span>
-                            <span className="mt-0.5 text-3xl font-semibold leading-none tabular-nums text-white">
-                              {new Intl.DateTimeFormat(dateLocale, {
-                                day: '2-digit',
-                              }).format(new Date(nextAppointment.dateHour))}
-                            </span>
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-400">
-                                {copy('nextAppointment')}
-                              </p>
-                              <span
-                                className={'inline-flex min-h-6 items-center rounded-full border px-2.5 text-[11px] font-semibold ' + statusTone(nextAppointment.status)}
-                              >
-                                {statusLabel(nextAppointment.status, copy)}
+                  <aside
+                    className="min-w-0 space-y-4 xl:sticky xl:top-6"
+                    aria-label={copy('nextAppointment')}
+                  >
+                    {nextAppointment ? (
+                      <article className="rounded-3xl bg-[#F5F5F5] p-6 text-[#101010]">
+                        <div className="flex flex-col gap-4">
+                          <div className="flex min-w-0 flex-col gap-4">
+                            <div className="flex shrink-0 flex-col">
+                              <span className="text-base text-[#5C5C5C]">
+                                {new Intl.DateTimeFormat(dateLocale, {
+                                  month: 'short',
+                                })
+                                  .format(new Date(nextAppointment.dateHour))
+                                  .replace('.', '')}
+                              </span>
+                              <span className="mt-1 text-6xl tracking-[-0.06em] font-semibold leading-none tabular-nums text-[#101010]">
+                                {new Intl.DateTimeFormat(dateLocale, {
+                                  day: '2-digit',
+                                }).format(new Date(nextAppointment.dateHour))}
                               </span>
                             </div>
-                            <h2 className="mt-2 text-xl font-semibold tracking-[-0.035em] text-white sm:text-2xl">
-                              {nextAppointment.serviceName}
-                            </h2>
-                            <p className="mt-1 truncate text-sm text-zinc-300">
-                              {nextAppointment.barbershopName}
-                            </p>
-                            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-zinc-300 sm:text-sm">
-                              <span className="inline-flex items-center gap-2 tabular-nums">
-                                <CalendarDays
-                                  className="size-4 text-[#34D399]"
-                                  aria-hidden="true"
-                                />
-                                {formatShortDate(
-                                  nextAppointment.dateHour,
-                                  locale,
-                                )}
-                              </span>
-                              <span className="inline-flex items-center gap-2">
-                                <Clock3
-                                  className="size-4 text-[#34D399]"
-                                  aria-hidden="true"
-                                />
-                                {copy('minutesShort', {
-                                  count: nextAppointment.durationMinutes,
-                                })}{' '}
-                                ·{' '}
-                                {nextAppointment.professionalName ||
-                                  copy('anyBarber')}
-                              </span>
-                              {nextAppointment.barbershopAddress ? (
-                                <span className="inline-flex items-start gap-2">
-                                  <MapPin
-                                    className="mt-0.5 size-4 shrink-0 text-[#34D399]"
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <p className="text-base text-[#5C5C5C]">
+                                  {copy('nextAppointment')}
+                                </p>
+                                <span
+                                  className={
+                                    'text-sm font-medium ' + 'text-[#5C5C5C]'
+                                  }
+                                >
+                                  {statusLabel(nextAppointment.status, copy)}
+                                </span>
+                              </div>
+                              <h2 className="mt-2 text-xl font-semibold tracking-[-0.035em] text-[#101010] sm:text-2xl">
+                                {nextAppointment.serviceName}
+                              </h2>
+                              <p className="mt-1 truncate text-base text-[#101010]">
+                                {nextAppointment.barbershopName}
+                              </p>
+                              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-base text-[#101010]">
+                                <span className="inline-flex items-center gap-2 tabular-nums">
+                                  <CalendarDays
+                                    className="size-4 text-[#5C5C5C]"
                                     aria-hidden="true"
                                   />
-                                  <span>
-                                    {nextAppointment.barbershopAddress}
-                                  </span>
+                                  {formatShortDate(
+                                    nextAppointment.dateHour,
+                                    locale,
+                                  )}
                                 </span>
-                              ) : null}
+                                <span className="inline-flex items-center gap-2">
+                                  <Clock3
+                                    className="size-4 text-[#5C5C5C]"
+                                    aria-hidden="true"
+                                  />
+                                  {copy('minutesShort', {
+                                    count: nextAppointment.durationMinutes,
+                                  })}{' '}
+                                  ·{' '}
+                                  {nextAppointment.professionalName ||
+                                    copy('anyBarber')}
+                                </span>
+                                {nextAppointment.barbershopAddress ? (
+                                  <span className="inline-flex items-start gap-2">
+                                    <MapPin
+                                      className="mt-0.5 size-4 shrink-0 text-[#5C5C5C]"
+                                      aria-hidden="true"
+                                    />
+                                    <span>
+                                      {nextAppointment.barbershopAddress}
+                                    </span>
+                                  </span>
+                                ) : null}
+                              </div>
                             </div>
                           </div>
+                          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                            <button
+                              type="button"
+                              onClick={() => setDetails(nextAppointment)}
+                              disabled={actionId === nextAppointment.id}
+                              className="min-h-11 font-medium text-[#101010] underline decoration-[#8A8A8A] underline-offset-4 hover:decoration-[#101010]"
+                            >
+                              {copy('viewDetails')}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void openReschedule(nextAppointment)
+                              }
+                              disabled={
+                                actionId === nextAppointment.id ||
+                                nextAppointment.customerReschedulesRemaining ===
+                                  0
+                              }
+                              className={`${publicDark} disabled:opacity-50`}
+                            >
+                              {copy('reschedule')}
+                            </button>
+                          </div>
                         </div>
-                        <div className="grid shrink-0 grid-cols-2 gap-2 sm:w-40 sm:grid-cols-1">
-                          <button
-                            type="button"
-                            onClick={() => setDetails(nextAppointment)}
-                            disabled={actionId === nextAppointment.id}
-                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/[0.08] bg-[#202023] px-3 text-xs font-semibold text-zinc-100 transition-colors hover:bg-[#202023] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/40"
-                          >
-                            <Eye className="size-4" aria-hidden="true" />
-                            {copy('viewDetails')}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => void openReschedule(nextAppointment)}
-                            disabled={
-                              actionId === nextAppointment.id ||
-                              nextAppointment.customerReschedulesRemaining === 0
-                            }
-                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#10B981] px-3 text-xs font-semibold text-zinc-950 transition-colors hover:bg-[#34D399] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/40"
-                          >
-                            <CalendarDays
-                              className="size-4"
-                              aria-hidden="true"
-                            />
-                            {copy('reschedule')}
-                          </button>
-                        </div>
-                      </div>
-                      <p className="mt-4 border-t border-white/[0.055] pt-3 text-xs leading-5 text-zinc-400">
-                        {copy('nextAppointmentHint')}
-                      </p>
-                    </article>
-                  ) : null}
-                </aside>
-              </div>
-            </section>
+                        <p className="mt-5 border-t border-[#D4D4D4] pt-4 text-base leading-relaxed text-[#5C5C5C]">
+                          {copy('nextAppointmentHint')}
+                        </p>
+                      </article>
+                    ) : null}
+                  </aside>
+                </div>
+              </section>
             ) : null}
             {section === 'account' ? (
-            <section id="customer-account" className="scroll-mt-24 space-y-4" aria-label={copy('moreOptions')}>
-              <div>
-                <h2 className="text-lg font-semibold tracking-[-0.03em] text-white">
-                  {locale === 'en'
-                    ? 'Account & preferences'
-                    : 'Conta e preferências'}
-                </h2>
-                <p className="mt-1 text-xs leading-5 text-zinc-400 sm:text-sm">
-                  {locale === 'en'
-                    ? 'Quick access to your details, communication, reminders and security.'
-                    : 'Acede rapidamente aos teus dados, comunicações, lembretes e segurança.'}
-                </p>
-              </div>
-              <div className="grid gap-3 lg:grid-cols-2">
-                <details className="group overflow-hidden rounded-2xl border border-white/[0.055] bg-[#171719] transition-colors hover:border-[#34D399]/15">
-                  <summary className="flex min-h-[4.5rem] cursor-pointer items-center gap-3 px-4 py-3 text-left text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/40">
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#34D399]/10 bg-[#34D399]/[0.06] text-[#34D399]">
-                      <CalendarCheck2
-                        className="size-[18px]"
+              <section
+                id="customer-account"
+                className="scroll-mt-24 space-y-4"
+                aria-label={copy('moreOptions')}
+              >
+                <div className="grid">
+                  <details className="group border-t border-[var(--border-subtle)] last:border-b">
+                    <summary className="flex min-h-20 cursor-pointer list-none items-center gap-4 py-5 text-left text-xl font-semibold tracking-[-0.03em] outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] [&::-webkit-details-marker]:hidden">
+                      <span className="min-w-0 flex-1">
+                        <span className="block">
+                          {copy('bookingPreferences')}
+                        </span>
+                        <span className="mt-1 block text-base font-normal leading-relaxed tracking-normal text-[var(--text-secondary)]">
+                          {copy('bookingPreferencesDescription')}
+                        </span>
+                      </span>
+                      <ChevronDown
+                        className="size-4 shrink-0 text-[var(--text-secondary)] transition-transform duration-200 group-open:rotate-180"
                         aria-hidden="true"
                       />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block">
-                        {copy('bookingPreferences')}
+                    </summary>
+                    <div className="max-w-3xl pb-10 pt-2">
+                      <CustomerBookingPreferences />
+                    </div>
+                  </details>
+                  <details className="group border-t border-[var(--border-subtle)] last:border-b">
+                    <summary className="flex min-h-20 cursor-pointer list-none items-center gap-4 py-5 text-left text-xl font-semibold tracking-[-0.03em] outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] [&::-webkit-details-marker]:hidden">
+                      <span className="min-w-0 flex-1">
+                        <span className="block">
+                          {copy('communicationPreferences')}
+                        </span>
+                        <span className="mt-1 block text-base font-normal leading-relaxed tracking-normal text-[var(--text-secondary)]">
+                          {copy('communicationPreferencesDescription')}
+                        </span>
                       </span>
-                      <span className="mt-1 block text-xs font-normal leading-5 text-zinc-400">
-                        {copy('bookingPreferencesDescription')}
+                      <ChevronDown
+                        className="size-4 shrink-0 text-[var(--text-secondary)] transition-transform duration-200 group-open:rotate-180"
+                        aria-hidden="true"
+                      />
+                    </summary>
+                    <div className="max-w-3xl pb-10 pt-2">
+                      <CustomerCommunicationPreferences />
+                    </div>
+                  </details>
+                  <details className="group border-t border-[var(--border-subtle)] last:border-b">
+                    <summary className="flex min-h-20 cursor-pointer list-none items-center gap-4 py-5 text-left text-xl font-semibold tracking-[-0.03em] outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] [&::-webkit-details-marker]:hidden">
+                      <span className="min-w-0 flex-1">
+                        <span className="block">
+                          {copy('remindersPreferences')}
+                        </span>
+                        <span className="mt-1 block text-base font-normal leading-relaxed tracking-normal text-[var(--text-secondary)]">
+                          {copy('remindersPreferencesDescription')}
+                        </span>
                       </span>
-                    </span>
-                    <ChevronDown
-                      className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180"
-                      aria-hidden="true"
-                    />
-                  </summary>
-                  <div className="border-t border-white/[0.05] p-3 sm:p-4">
-                    <CustomerBookingPreferences />
-                  </div>
-                </details>
-                <details className="group overflow-hidden rounded-2xl border border-white/[0.055] bg-[#171719] transition-colors hover:border-[#34D399]/15">
-                  <summary className="flex min-h-[4.5rem] cursor-pointer items-center gap-3 px-4 py-3 text-left text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/40">
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#34D399]/10 bg-[#34D399]/[0.06] text-[#34D399]">
-                      <Megaphone className="size-[18px]" aria-hidden="true" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block">
-                        {copy('communicationPreferences')}
+                      <ChevronDown
+                        className="size-4 shrink-0 text-[var(--text-secondary)] transition-transform duration-200 group-open:rotate-180"
+                        aria-hidden="true"
+                      />
+                    </summary>
+                    <div className="max-w-3xl pb-10 pt-2">
+                      <CustomerExperiencePanel />
+                    </div>
+                  </details>
+                  <details className="group border-t border-[var(--border-subtle)] last:border-b">
+                    <summary className="flex min-h-20 cursor-pointer list-none items-center gap-4 py-5 text-left text-xl font-semibold tracking-[-0.03em] outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] [&::-webkit-details-marker]:hidden">
+                      <span className="min-w-0 flex-1">
+                        <span className="block">
+                          {copy('securityPreferences')}
+                        </span>
+                        <span className="mt-1 block text-base font-normal leading-relaxed tracking-normal text-[var(--text-secondary)]">
+                          {copy('securityPreferencesDescription')}
+                        </span>
                       </span>
-                      <span className="mt-1 block text-xs font-normal leading-5 text-zinc-400">
-                        {copy('communicationPreferencesDescription')}
-                      </span>
-                    </span>
-                    <ChevronDown
-                      className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180"
-                      aria-hidden="true"
-                    />
-                  </summary>
-                  <div className="border-t border-white/[0.05] p-3 sm:p-4">
-                    <CustomerCommunicationPreferences />
-                  </div>
-                </details>
-                <details className="group overflow-hidden rounded-2xl border border-white/[0.055] bg-[#171719] transition-colors hover:border-[#34D399]/15">
-                  <summary className="flex min-h-[4.5rem] cursor-pointer items-center gap-3 px-4 py-3 text-left text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/40">
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#34D399]/10 bg-[#34D399]/[0.06] text-[#34D399]">
-                      <Bell className="size-[18px]" aria-hidden="true" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block">
-                        {copy('remindersPreferences')}
-                      </span>
-                      <span className="mt-1 block text-xs font-normal leading-5 text-zinc-400">
-                        {copy('remindersPreferencesDescription')}
-                      </span>
-                    </span>
-                    <ChevronDown
-                      className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180"
-                      aria-hidden="true"
-                    />
-                  </summary>
-                  <div className="border-t border-white/[0.05] p-3 sm:p-4">
-                    <CustomerExperiencePanel />
-                  </div>
-                </details>
-                <details className="group overflow-hidden rounded-2xl border border-white/[0.055] bg-[#171719] transition-colors hover:border-[#34D399]/15">
-                  <summary className="flex min-h-[4.5rem] cursor-pointer items-center gap-3 px-4 py-3 text-left text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/40">
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#34D399]/10 bg-[#34D399]/[0.06] text-[#34D399]">
-                      <ShieldCheck className="size-[18px]" aria-hidden="true" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block">
-                        {copy('securityPreferences')}
-                      </span>
-                      <span className="mt-1 block text-xs font-normal leading-5 text-zinc-400">
-                        {copy('securityPreferencesDescription')}
-                      </span>
-                    </span>
-                    <ChevronDown
-                      className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180"
-                      aria-hidden="true"
-                    />
-                  </summary>
-                  <div className="border-t border-white/[0.05] p-4">
-                    <p className="mb-3 break-all text-sm text-zinc-400">
-                      {sessionEmail}
-                    </p>
-                    <AccountSecuritySettings
-                      locale={locale}
-                      emailConfirmationNextPath={portalPath}
-                      onSecurityChanged={async () => {
-                        const revoke = await fetch(
-                          '/api/customer-portal/security/revoke-sessions',
-                          { method: 'POST', cache: 'no-store' },
-                        );
-                        const revokeData = await revoke
-                          .json()
-                          .catch(() => ({}));
-                        if (!revoke.ok)
-                          throw new Error(
-                            revokeData.error || copy('securityRevokeFailed'),
+                      <ChevronDown
+                        className="size-4 shrink-0 text-[var(--text-secondary)] transition-transform duration-200 group-open:rotate-180"
+                        aria-hidden="true"
+                      />
+                    </summary>
+                    <div className="max-w-3xl pb-10 pt-2">
+                      <p className="mb-3 break-all text-sm text-[var(--text-secondary)]">
+                        {sessionEmail}
+                      </p>
+                      <AccountSecuritySettings
+                        locale={locale}
+                        emailConfirmationNextPath={portalPath}
+                        onSecurityChanged={async () => {
+                          const revoke = await fetch(
+                            '/api/customer-portal/security/revoke-sessions',
+                            { method: 'POST', cache: 'no-store' },
                           );
-                        const session = await fetch(
-                          '/api/customer-portal/session',
-                          { method: 'POST', cache: 'no-store' },
-                        );
-                        const sessionData = await session
-                          .json()
-                          .catch(() => ({}));
-                        if (!session.ok)
-                          throw new Error(
-                            sessionData.error || copy('sessionRenewFailed'),
+                          const revokeData = await revoke
+                            .json()
+                            .catch(() => ({}));
+                          if (!revoke.ok)
+                            throw new Error(
+                              revokeData.error || copy('securityRevokeFailed'),
+                            );
+                          const session = await fetch(
+                            '/api/customer-portal/session',
+                            { method: 'POST', cache: 'no-store' },
                           );
-                        await load({ showLoading: false, silent: true });
-                      }}
-                    />
-                  </div>
-                </details>
-              </div>
-            </section>
+                          const sessionData = await session
+                            .json()
+                            .catch(() => ({}));
+                          if (!session.ok)
+                            throw new Error(
+                              sessionData.error || copy('sessionRenewFailed'),
+                            );
+                          await load({ showLoading: false, silent: true });
+                        }}
+                      />
+                    </div>
+                  </details>
+                </div>
+              </section>
             ) : null}
             {section === 'points' ? (
-            <div id="customer-loyalty" className="scroll-mt-24 space-y-5">
-              <CustomerHubPanel />
-              <LoyaltySummary />
-            </div>
+              <div id="customer-loyalty" className="scroll-mt-24 space-y-5">
+                <CustomerHubPanel />
+                <LoyaltySummary />
+              </div>
             ) : null}
             {section === 'account' ? (
-            <div className="flex justify-center pt-2">
-              <button
-                type="button"
-                onClick={logout}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/15 px-5 text-base font-semibold text-zinc-300 transition hover:bg-[#202023] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/20"
-              >
-                <LogOut className="size-5" aria-hidden="true" />
-                {copy('logout')}
-              </button>
-            </div>
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={logout}
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] px-5 text-base font-semibold text-[var(--text-primary)] transition hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+                >
+                  <LogOut className="size-5" aria-hidden="true" />
+                  {copy('logout')}
+                </button>
+              </div>
             ) : null}
           </section>
         )}
@@ -1631,28 +1595,31 @@ export function MyBookingsPage({
         <div
           ref={detailsDialogRef}
           tabIndex={-1}
-          className="fixed inset-0 z-[220] flex items-end justify-center bg-black/70 p-0  sm:items-center sm:p-4"
+          className="fixed inset-0 z-[220] flex items-end justify-center bg-[#000000b3] p-0 sm:items-center sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="customer-appointment-details"
         >
-          <div className="w-full max-h-[min(92dvh,52rem)] overflow-y-auto rounded-t-3xl border border-white/[0.08] bg-[#171719] p-4 pb-[max(1rem,env(safe-area-inset-bottom))]  sm:max-w-xl sm:rounded-2xl sm:p-6">
-            <header className="flex items-start justify-between gap-4 border-b border-white/[0.07] pb-5">
+          <div className="w-full max-h-[min(92dvh,52rem)] overflow-y-auto rounded-t-3xl border border-[var(--border-subtle)] bg-[#191919] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-xl sm:rounded-2xl sm:p-6">
+            <header className="flex items-start justify-between gap-4 border-b border-[var(--border-subtle)] pb-5">
               <div className="min-w-0">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400">
+                <p className="text-sm font-semibold text-[var(--text-secondary)]">
                   {copy('detailsTitle')}
                 </p>
                 <h2
                   id="customer-appointment-details"
-                  className="mt-2 text-xl font-semibold tracking-[-0.03em] text-white sm:text-2xl"
+                  className="mt-2 text-xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] sm:text-2xl"
                 >
                   {details.serviceName}
                 </h2>
-                <p className="mt-1 text-sm text-zinc-400">
+                <p className="mt-1 text-sm text-[var(--text-secondary)]">
                   {details.barbershopName}
                 </p>
                 <span
-                  className={'mt-3 inline-flex min-h-7 items-center rounded-full border px-3 text-xs font-semibold ' + statusTone(details.status)}
+                  className={
+                    'mt-2 block text-base font-medium ' +
+                    statusTone(details.status)
+                  }
                 >
                   {statusLabel(details.status, copy)}
                 </span>
@@ -1661,7 +1628,7 @@ export function MyBookingsPage({
                 type="button"
                 onClick={() => setDetails(null)}
                 aria-label={copy('closeDetails')}
-                className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-[#202023] text-zinc-300 transition-colors hover:bg-[#202023] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/40"
+                className="flex size-11 shrink-0 items-center justify-center rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] text-[var(--text-primary)] transition-colors hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
               >
                 <X className="size-5" aria-hidden="true" />
               </button>
@@ -1670,83 +1637,95 @@ export function MyBookingsPage({
               className="mt-5 space-y-3"
               aria-label={copy('dateAndTime')}
             >
-              <div className="rounded-2xl border border-white/[0.08] bg-[#171719] p-4">
+              <div className="silentra-panel">
                 <div className="flex items-center gap-3">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#202023] text-zinc-300">
-                    <CalendarDays className="size-5" aria-hidden="true" />
-                  </span>
                   <div className="min-w-0">
-                    <p className="text-xs text-zinc-400">
+                    <p className="text-sm text-[var(--text-secondary)]">
                       {copy('dateAndTime')}
                     </p>
-                    <p className="mt-1 text-sm font-semibold text-white">
+                    <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
                       {formatDate(details.dateHour, locale)}
                     </p>
                   </div>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                <div className="rounded-xl border border-white/[0.07] bg-[#202023] p-3">
-                  <p className="text-xs text-zinc-400">{copy('duration')}</p>
-                  <p className="mt-1 text-sm font-semibold text-zinc-100">
+                <div className="silentra-tile">
+                  <p className="text-sm text-[var(--text-secondary)]">
+                    {copy('duration')}
+                  </p>
+                  <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
                     {copy('minutes', { count: details.durationMinutes })}
                   </p>
                 </div>
-                <div className="rounded-xl border border-white/[0.07] bg-[#202023] p-3">
-                  <p className="text-xs text-zinc-400">{copy('price')}</p>
-                  <p className="mt-1 text-sm font-semibold tabular-nums text-zinc-100">
+                <div className="silentra-tile">
+                  <p className="text-sm text-[var(--text-secondary)]">
+                    {copy('price')}
+                  </p>
+                  <p className="mt-1 text-sm font-semibold tabular-nums text-[var(--text-primary)]">
                     {details.servicePrice.toLocaleString(dateLocale, {
                       style: 'currency',
                       currency: 'EUR',
                     })}
                   </p>
                 </div>
-                <div className="col-span-2 rounded-xl border border-white/[0.07] bg-[#202023] p-3 sm:col-span-1">
-                  <p className="text-xs text-zinc-400">{copy('barber')}</p>
-                  <p className="mt-1 text-sm font-semibold text-zinc-100">
+                <div className="silentra-tile col-span-2 sm:col-span-1">
+                  <p className="text-sm text-[var(--text-secondary)]">
+                    {copy('barber')}
+                  </p>
+                  <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
                     {details.professionalName || copy('anyBarber')}
                   </p>
                 </div>
               </div>
               {details.barbershopAddress ? (
-                <div className="rounded-xl border border-white/[0.07] bg-[#202023] p-3">
-                  <p className="text-xs text-zinc-400">{copy('address')}</p>
-                  <p className="mt-1 text-sm font-medium text-zinc-200">
+                <div className="silentra-tile">
+                  <p className="text-sm text-[var(--text-secondary)]">
+                    {copy('address')}
+                  </p>
+                  <p className="mt-1 text-sm font-medium text-[var(--text-primary)]">
                     {details.barbershopAddress}
                   </p>
                 </div>
               ) : null}
               <div
-                className={'rounded-xl border p-4 ' + statusTone(details.status)}
+                className={
+                  'border-t border-[var(--border-subtle)] pt-4 ' +
+                  statusTone(details.status)
+                }
               >
-                <p className="text-xs font-semibold opacity-80">
+                <p className="text-sm font-semibold ">
                   {copy('bookingStatus')}
                 </p>
                 <p className="mt-1 text-sm font-semibold">
                   {statusLabel(details.status, copy)}
                 </p>
-                <p className="mt-2 text-sm leading-5 opacity-80">
+                <p className="mt-2 text-sm leading-5 ">
                   {statusDescription(details.status, copy)}
                 </p>
               </div>
               {details.paymentMethod === 'mbway' &&
               details.paymentStatus === 'awaiting_review' ? (
-                <div className="rounded-2xl border border-sky-400/20 bg-sky-400/[0.045] p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-sky-200">
-                    {locale === 'en' ? 'MB WAY prepayment' : 'Pré-pagamento MB WAY'}
+                <div className="silentra-panel">
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">
+                    {locale === 'en'
+                      ? 'MB WAY prepayment'
+                      : 'Pré-pagamento MB WAY'}
                   </p>
                   {details.paymentReportedAt ? (
                     <>
-                      <p className="mt-2 text-sm font-semibold text-white">
-                        {locale === 'en' ? 'Payment reported · waiting for barber review' : 'Pagamento comunicado · à espera de validação'}
+                      <p className="mt-2 text-sm font-semibold text-[var(--text-primary)]">
+                        {locale === 'en'
+                          ? 'Payment reported · waiting for barber review'
+                          : 'Pagamento comunicado · à espera de validação'}
                       </p>
-                      <p className="mt-1 text-sm leading-6 text-zinc-300">
+                      <p className="mt-1 text-sm leading-6 text-[var(--text-primary)]">
                         {locale === 'en'
                           ? 'Your time slot remains reserved. The barber can validate the payment until the appointment start time.'
                           : 'A tua vaga continua reservada. O barbeiro pode validar o pagamento até à hora de início da marcação.'}
                       </p>
                       {new Date(details.dateHour).getTime() <= Date.now() ? (
-                        <p className="mt-2 text-sm leading-6 text-amber-200">
+                        <p className="mt-2 text-sm leading-6 text-[#FCD58A]">
                           {locale === 'en'
                             ? 'The appointment time has arrived. Contact the barbershop to resolve the pending review.'
                             : 'A hora da marcação já chegou. Contacta a barbearia para resolver a validação pendente.'}
@@ -1755,32 +1734,46 @@ export function MyBookingsPage({
                     </>
                   ) : (
                     <>
-                      <p className="mt-2 text-sm font-semibold text-white">
-                        {locale === 'en' ? 'Waiting for payment' : 'À espera do pagamento'}
+                      <p className="mt-2 text-sm font-semibold text-[var(--text-primary)]">
+                        {locale === 'en'
+                          ? 'Waiting for payment'
+                          : 'À espera do pagamento'}
                       </p>
-                      <p className="mt-1 text-sm leading-6 text-zinc-300">
+                      <p className="mt-1 text-sm leading-6 text-[var(--text-primary)]">
                         {locale === 'en'
                           ? 'You have 15 minutes from the request to pay and report the payment. If you do not report it in time, the request expires and the slot is released.'
                           : 'Tens 15 minutos desde a criação do pedido para pagar e comunicar o pagamento. Se não o comunicares dentro do prazo, o pedido expira e o horário é libertado.'}
                       </p>
                       {details.paymentExpiresAt ? (
-                        <p className="mt-2 text-xs text-zinc-400">
-                          {locale === 'en' ? 'Payment deadline:' : 'Prazo para pagamento:'}{' '}
-                          <span className="font-semibold tabular-nums text-zinc-200">
-                            {new Intl.DateTimeFormat(dateLocale, { dateStyle: 'short', timeStyle: 'short' }).format(new Date(details.paymentExpiresAt))}
+                        <p className="mt-2 text-sm text-[var(--text-secondary)]">
+                          {locale === 'en'
+                            ? 'Payment deadline:'
+                            : 'Prazo para pagamento:'}{' '}
+                          <span className="font-semibold tabular-nums text-[var(--text-primary)]">
+                            {new Intl.DateTimeFormat(dateLocale, {
+                              dateStyle: 'short',
+                              timeStyle: 'short',
+                            }).format(new Date(details.paymentExpiresAt))}
                           </span>
                         </p>
                       ) : null}
-                      {details.paymentExpiresAt && new Date(details.paymentExpiresAt).getTime() > Date.now() && new Date(details.dateHour).getTime() > Date.now() ? (
+                      {details.paymentExpiresAt &&
+                      new Date(details.paymentExpiresAt).getTime() >
+                        Date.now() &&
+                      new Date(details.dateHour).getTime() > Date.now() ? (
                         <button
                           type="button"
                           onClick={() => void reportMbwayPayment(details)}
                           disabled={paymentReportingId === details.id}
-                          className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#10B981] px-4 text-sm font-semibold text-zinc-950 transition-colors hover:bg-[#34D399] disabled:opacity-50"
+                          className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-[var(--silentra-radius-control)] bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010] transition-colors hover:bg-[#9AF2C7] disabled:opacity-50"
                         >
                           {paymentReportingId === details.id
-                            ? (locale === 'en' ? 'Sending…' : 'A comunicar…')
-                            : (locale === 'en' ? 'I have made the payment' : 'Já efetuei o pagamento')}
+                            ? locale === 'en'
+                              ? 'Sending…'
+                              : 'A comunicar…'
+                            : locale === 'en'
+                              ? 'I have made the payment'
+                              : 'Já efetuei o pagamento'}
                         </button>
                       ) : null}
                     </>
@@ -1788,19 +1781,21 @@ export function MyBookingsPage({
                 </div>
               ) : null}
               {details.status === 'cancelled' && details.cancellationReason ? (
-                <div className="rounded-xl border border-white/[0.07] bg-[#202023] p-3">
-                  <p className="text-xs text-zinc-400">
+                <div className="silentra-tile">
+                  <p className="text-sm text-[var(--text-secondary)]">
                     {copy('cancellationReason')}
                   </p>
-                  <p className="mt-1 text-sm leading-6 text-zinc-200">
+                  <p className="mt-1 text-sm leading-6 text-[var(--text-primary)]">
                     {details.cancellationReason}
                   </p>
                 </div>
               ) : null}
               {details.status === 'cancelled' && details.cancelledAt ? (
-                <div className="rounded-xl border border-white/[0.07] bg-[#202023] p-3">
-                  <p className="text-xs text-zinc-400">{copy('cancelledAt')}</p>
-                  <p className="mt-1 text-sm text-zinc-200">
+                <div className="silentra-tile">
+                  <p className="text-sm text-[var(--text-secondary)]">
+                    {copy('cancelledAt')}
+                  </p>
+                  <p className="mt-1 text-sm text-[var(--text-primary)]">
                     {formatDate(details.cancelledAt, locale)}
                   </p>
                 </div>
@@ -1808,12 +1803,12 @@ export function MyBookingsPage({
             </section>
             {details.status !== 'cancelled' &&
             details.status !== 'completed' ? (
-              <footer className="mt-5 flex flex-col-reverse gap-2 border-t border-white/[0.07] pt-4 sm:flex-row sm:justify-end">
+              <footer className="mt-5 flex flex-col-reverse gap-2 border-t border-[var(--border-subtle)] pt-4 sm:flex-row sm:justify-end">
                 <button
                   type="button"
                   onClick={() => void cancel(details.id)}
                   disabled={actionId === details.id}
-                  className="min-h-11 rounded-xl border border-rose-400/20 bg-rose-400/[0.045] px-4 text-sm font-semibold text-rose-200 transition-colors hover:bg-rose-400/[0.09] disabled:opacity-50"
+                  className="min-h-11 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-4 text-sm font-semibold text-[#FDA4A4] transition-colors hover:bg-[#202020] disabled:opacity-50"
                 >
                   {copy('cancel')}
                 </button>
@@ -1821,7 +1816,7 @@ export function MyBookingsPage({
                   type="button"
                   onClick={() => openReschedule(details)}
                   disabled={actionId === details.id}
-                  className="min-h-11 rounded-xl bg-[#10B981] px-4 text-sm font-semibold text-zinc-950 transition-colors hover:bg-[#34D399] disabled:opacity-50"
+                  className="min-h-11 rounded-[var(--silentra-radius-control)] bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010] transition-colors hover:bg-[#9AF2C7] disabled:opacity-50"
                 >
                   {copy('reschedule')}
                 </button>
@@ -1839,12 +1834,15 @@ export function MyBookingsPage({
       >
         {reschedule ? (
           <DrawerContent
-            className={styles.drawer + ' mx-auto flex h-[min(94svh,52rem)] max-h-[94svh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border-white/10 bg-[#171719] text-zinc-100 sm:h-[min(88dvh,52rem)] sm:max-h-[88dvh] sm:rounded-2xl'}
+            className={
+              styles.drawer +
+              ' mx-auto flex h-[min(94svh,52rem)] max-h-[94svh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border-[var(--border-subtle)] bg-[#191919] text-[var(--text-primary)] sm:h-[min(88dvh,52rem)] sm:max-h-[88dvh] sm:rounded-2xl'
+            }
           >
-            <header className="shrink-0 border-b border-white/10 px-4 py-4 sm:px-5">
+            <header className="shrink-0 border-b border-[var(--border-subtle)] px-4 py-4 sm:px-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-400">
+                  <p className="text-sm font-semibold text-[var(--text-secondary)]">
                     {copy('drawerTitle')}
                   </p>
                   <DrawerTitle
@@ -1857,7 +1855,7 @@ export function MyBookingsPage({
                   </DrawerTitle>
                   <DrawerDescription
                     id="customer-reschedule-description"
-                    className="mt-1 text-xs text-zinc-400"
+                    className="mt-1 text-sm text-[var(--text-secondary)]"
                   >
                     {rescheduleStep === 1
                       ? copy('updateBookingDescription')
@@ -1868,7 +1866,7 @@ export function MyBookingsPage({
                   type="button"
                   onClick={() => setReschedule(null)}
                   aria-label={copy('closeReschedule')}
-                  className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#202023] hover:bg-[#202023] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]"
+                  className="flex size-11 shrink-0 items-center justify-center rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
                 >
                   <X className="size-5" aria-hidden="true" />
                 </button>
@@ -1880,14 +1878,17 @@ export function MyBookingsPage({
                 {[1, 2].map((item) => (
                   <span
                     key={item}
-                    className={'h-1 rounded-full ' + (rescheduleStep >= item ? 'bg-[#10B981]' : 'bg-[#202023]')}
+                    className={
+                      'h-1 rounded-full ' +
+                      (rescheduleStep >= item ? 'bg-[#36E6A0]' : 'bg-[#202020]')
+                    }
                   />
                 ))}
               </div>
-              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-400">
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-[var(--text-secondary)]">
                 <span className="inline-flex items-center gap-1.5">
                   <CalendarDays
-                    className="size-3.5 text-zinc-400"
+                    className="size-3.5 text-[var(--text-secondary)]"
                     aria-hidden="true"
                   />
                   {copy('currentBookingDate')}{' '}
@@ -1895,7 +1896,7 @@ export function MyBookingsPage({
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Clock3
-                    className="size-3.5 text-[#34D399]"
+                    className="size-3.5 text-[#36E6A0]"
                     aria-hidden="true"
                   />
                   {reschedule.serviceName}
@@ -1909,14 +1910,14 @@ export function MyBookingsPage({
             >
               {availabilityError ? (
                 <div
-                  className="mb-4 rounded-xl border border-rose-400/25 bg-rose-400/[0.06] p-3 text-sm text-rose-100"
+                  className="mb-4 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] p-3 text-sm text-[#FDA4A4]"
                   role="alert"
                 >
                   <p>{availabilityError}</p>
                   <button
                     type="button"
                     onClick={() => void getAvailability(reschedule, date)}
-                    className="mt-3 min-h-11 rounded-lg border border-rose-200/30 px-3 text-sm font-semibold"
+                    className="mt-3 min-h-11 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] px-3 text-sm font-semibold"
                   >
                     {copy('retry')}
                   </button>
@@ -1930,7 +1931,7 @@ export function MyBookingsPage({
                 >
                   {availabilityLoading && serviceOptions.length === 0 ? (
                     <div
-                      className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#202023] px-3 py-3 text-xs text-zinc-400"
+                      className="silentra-tile flex items-center gap-2 text-sm text-[var(--text-secondary)]"
                       role="status"
                     >
                       <RefreshCw
@@ -1944,7 +1945,7 @@ export function MyBookingsPage({
                   <div>
                     <div className="mb-3 flex items-center gap-2">
                       <Calendar
-                        className="size-4 text-[#34D399]"
+                        className="size-4 text-[#36E6A0]"
                         aria-hidden="true"
                       />
                       <h3 className="text-sm font-semibold">
@@ -1965,14 +1966,19 @@ export function MyBookingsPage({
                             '',
                           );
                         }}
-                        className={'flex min-h-14 items-center justify-between rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399] ' + (!editProfessionalId ? 'border-[#34D399]/40 bg-[#10B981]/[0.08]' : 'border-white/10 bg-[#202023] hover:border-white/20')}
+                        className={
+                          'flex min-h-14 items-center justify-between rounded-[var(--silentra-radius-control)] border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ' +
+                          (!editProfessionalId
+                            ? 'border-[var(--border-subtle)] bg-[#202020]'
+                            : 'border-[var(--border-subtle)] bg-[#202020] hover:border-[var(--border-subtle)]')
+                        }
                       >
                         <span className="text-sm font-semibold">
                           {copy('anyBarber')}
                         </span>
                         {!editProfessionalId ? (
                           <CheckCircle2
-                            className="size-5 text-[#34D399]"
+                            className="size-5 text-[#36E6A0]"
                             aria-hidden="true"
                           />
                         ) : null}
@@ -1996,7 +2002,12 @@ export function MyBookingsPage({
                               professional.id,
                             );
                           }}
-                          className={'flex min-h-14 items-center justify-between rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399] disabled:cursor-not-allowed disabled:opacity-40 ' + (editProfessionalId === professional.id ? 'border-[#34D399]/40 bg-[#10B981]/[0.08]' : 'border-white/10 bg-[#202023] hover:border-white/20')}
+                          className={
+                            'flex min-h-14 items-center justify-between rounded-[var(--silentra-radius-control)] border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-40 ' +
+                            (editProfessionalId === professional.id
+                              ? 'border-[var(--border-subtle)] bg-[#202020]'
+                              : 'border-[var(--border-subtle)] bg-[#202020] hover:border-[var(--border-subtle)]')
+                          }
                         >
                           <span className="text-sm font-semibold">
                             {professional.name}
@@ -2006,7 +2017,7 @@ export function MyBookingsPage({
                           </span>
                           {editProfessionalId === professional.id ? (
                             <CheckCircle2
-                              className="size-5 text-[#34D399]"
+                              className="size-5 text-[#36E6A0]"
                               aria-hidden="true"
                             />
                           ) : null}
@@ -2018,14 +2029,14 @@ export function MyBookingsPage({
                   <div>
                     <div className="mb-3 flex items-center gap-2">
                       <Calendar
-                        className="size-4 text-[#34D399]"
+                        className="size-4 text-[#36E6A0]"
                         aria-hidden="true"
                       />
                       <h3 className="text-sm font-semibold">
                         {copy('chooseService')}
                       </h3>
                     </div>
-                    <div className="rounded-2xl border border-white/10 bg-[#202023] p-4">
+                    <div className="silentra-panel">
                       <select
                         value={editServiceId}
                         onChange={(event) => {
@@ -2043,7 +2054,7 @@ export function MyBookingsPage({
                         }}
                         aria-label={copy('serviceSelectionLabel')}
                         disabled={(reschedule.serviceIds?.length ?? 0) > 1}
-                        className="min-h-12 w-full rounded-xl border border-white/10 bg-[#171719] px-3 text-base text-zinc-100 outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]"
+                        className="min-h-12 w-full rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#191919] px-3 text-base text-[var(--text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
                       >
                         <option value="">{copy('selectService')}</option>
                         {serviceOptions.map((service) => (
@@ -2064,7 +2075,7 @@ export function MyBookingsPage({
                         ))}
                       </select>
                       {(reschedule.serviceIds?.length ?? 0) > 1 ? (
-                        <p className="mt-2 text-xs text-zinc-400">
+                        <p className="mt-2 text-sm text-[var(--text-secondary)]">
                           {locale === 'pt'
                             ? 'Esta marcação inclui vários serviços. Podes alterar o horário e o profissional; para mudar os serviços, contacta a barbearia.'
                             : 'This booking includes multiple services. You can change the time and professional; contact the shop to change the services.'}
@@ -2073,7 +2084,7 @@ export function MyBookingsPage({
                       {serviceOptions.find(
                         (service) => service.id === editServiceId,
                       ) ? (
-                        <p className="mt-2 text-xs text-zinc-400">
+                        <p className="mt-2 text-sm text-[var(--text-secondary)]">
                           {
                             serviceOptions.find(
                               (service) => service.id === editServiceId,
@@ -2092,7 +2103,7 @@ export function MyBookingsPage({
                   <div>
                     <div className="mb-3 flex items-center gap-2">
                       <CalendarDays
-                        className="size-4 text-[#34D399]"
+                        className="size-4 text-[#36E6A0]"
                         aria-hidden="true"
                       />
                       <h3 className="text-sm font-semibold">
@@ -2104,7 +2115,7 @@ export function MyBookingsPage({
                         type="button"
                         onClick={() => setCalendarExpanded((value) => !value)}
                         aria-expanded={calendarExpanded}
-                        className="min-h-11 rounded-lg border border-white/10 bg-[#202023] px-3 text-xs font-semibold text-[#34D399] hover:bg-[#202023]"
+                        className="min-h-11 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-3 text-sm font-semibold text-[#36E6A0] hover:bg-[#202020]"
                       >
                         {calendarExpanded ? copy('viewLess') : copy('viewMore')}
                       </button>
@@ -2134,9 +2145,16 @@ export function MyBookingsPage({
                                 setSelectedSlot(null);
                                 void getAvailability(reschedule, dayValue);
                               }}
-                              className={'min-w-0 snap-start rounded-2xl border ' + (calendarExpanded ? 'w-full px-1' : 'px-2.5') + ' py-3 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399] ' + (active ? 'border-[#34D399]/40 bg-[#10B981]/[0.08]' : 'border-white/10 bg-[#202023] hover:border-white/20')}
+                              className={
+                                'min-w-0 snap-start rounded-2xl border ' +
+                                (calendarExpanded ? 'w-full px-1' : 'px-2.5') +
+                                ' py-3 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ' +
+                                (active
+                                  ? 'border-[var(--border-subtle)] bg-[#202020]'
+                                  : 'border-[var(--border-subtle)] bg-[#202020] hover:border-[var(--border-subtle)]')
+                              }
                             >
-                              <span className="block truncate whitespace-nowrap text-[9px] leading-3 font-semibold tracking-tight text-zinc-400">
+                              <span className="block truncate whitespace-nowrap text-sm leading-3 font-semibold tracking-tight text-[var(--text-secondary)]">
                                 {index === 0
                                   ? copy('today')
                                   : day
@@ -2146,10 +2164,10 @@ export function MyBookingsPage({
                                       .replace('.', '')
                                       .toUpperCase()}
                               </span>
-                              <span className="mt-1 block text-xl font-black">
+                              <span className="mt-1 block text-xl font-semibold">
                                 {day.getDate()}
                               </span>
-                              <span className="mt-1 block text-[10px] text-zinc-400">
+                              <span className="mt-1 block text-sm text-[var(--text-secondary)]">
                                 {day
                                   .toLocaleDateString(dateLocale, {
                                     month: 'short',
@@ -2161,7 +2179,7 @@ export function MyBookingsPage({
                         },
                       )}
                     </div>
-                    <p className="mt-2 text-xs text-zinc-400">
+                    <p className="mt-2 text-sm text-[var(--text-secondary)]">
                       {calendarExpanded
                         ? copy('monthViewActive')
                         : copy('calendarHint')}
@@ -2175,7 +2193,7 @@ export function MyBookingsPage({
                       <h3 className="text-sm font-semibold">
                         {copy('chooseTime')}
                       </h3>
-                      <p className="mt-1 text-xs text-zinc-400">
+                      <p className="mt-1 text-sm text-[var(--text-secondary)]">
                         {new Date(`${date}T12:00:00`)
                           .toLocaleDateString(dateLocale, {
                             weekday: 'long',
@@ -2186,7 +2204,7 @@ export function MyBookingsPage({
                           .replace(/\s+de\s+/gi, ' ')}
                       </p>
                     </div>
-                    <span className="rounded-full border border-white/10 bg-[#202023] px-3 py-1 text-xs text-zinc-300">
+                    <span className="text-sm text-[var(--text-primary)]">
                       {availability?.availableSlots.length ?? 0}{' '}
                       {copy('availableSlots')}
                     </span>
@@ -2194,19 +2212,19 @@ export function MyBookingsPage({
 
                   {availabilityLoading ? (
                     <div
-                      className="flex min-h-40 flex-col items-center justify-center rounded-2xl border border-white/10 bg-[#202023] text-sm text-zinc-400"
+                      className="flex min-h-40 flex-col items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[#202020] text-sm text-[var(--text-secondary)]"
                       role="status"
                       aria-live="polite"
                     >
                       <RefreshCw
-                        className="mb-2 size-5 animate-spin text-[#34D399]"
+                        className="mb-2 size-5 animate-spin text-[#36E6A0]"
                         aria-hidden="true"
                       />
                       {copy('searchingAvailability')}
                     </div>
                   ) : availability?.closedDay ? (
                     <div
-                      className="rounded-2xl border border-amber-400/20 bg-amber-400/[0.05] p-4 text-sm text-amber-100"
+                      className="rounded-2xl border border-[var(--border-subtle)] bg-[#202020] p-4 text-sm text-[#FCD58A]"
                       role="status"
                     >
                       {copy('barbershopClosed')}
@@ -2219,7 +2237,12 @@ export function MyBookingsPage({
                           type="button"
                           aria-pressed={selectedSlot === slot}
                           onClick={() => setSelectedSlot(slot)}
-                          className={'min-h-12 rounded-xl border px-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399] ' + (selectedSlot === slot ? 'border-[#34D399] bg-[#10B981] text-zinc-950' : 'border-white/10 bg-[#202023] text-zinc-100 hover:border-white/20')}
+                          className={
+                            'min-h-12 rounded-[var(--silentra-radius-control)] border px-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ' +
+                            (selectedSlot === slot
+                              ? 'border-[var(--border-subtle)] bg-[#36E6A0] text-[#101010]'
+                              : 'border-[var(--border-subtle)] bg-[#202020] text-[var(--text-primary)] hover:border-[var(--border-subtle)]')
+                          }
                         >
                           {slot}
                         </button>
@@ -2227,13 +2250,13 @@ export function MyBookingsPage({
                     </div>
                   ) : availability ? (
                     <div
-                      className="rounded-2xl border border-amber-400/20 bg-amber-400/[0.05] p-4 text-sm text-amber-100"
+                      className="rounded-2xl border border-[var(--border-subtle)] bg-[#202020] p-4 text-sm text-[#FCD58A]"
                       role="status"
                     >
                       {copy('noSlotsAvailable')}
                     </div>
                   ) : (
-                    <div className="flex min-h-32 items-center justify-center rounded-2xl border border-dashed border-white/15 bg-[#202023] px-4 text-center text-sm text-zinc-400">
+                    <div className="silentra-empty text-sm text-[var(--text-secondary)]">
                       {copy('failedLoadSlots')}
                     </div>
                   )}
@@ -2241,7 +2264,7 @@ export function MyBookingsPage({
               )}
             </div>
 
-            <footer className="shrink-0 border-t border-white/10 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5">
+            <footer className="shrink-0 border-t border-[var(--border-subtle)] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5">
               {rescheduleStep === 1 ? (
                 <button
                   type="button"
@@ -2253,7 +2276,7 @@ export function MyBookingsPage({
                     setSelectedSlot(null);
                     void getAvailability(reschedule, date);
                   }}
-                  className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#10B981] px-5 text-sm font-bold text-zinc-950 transition hover:bg-[#34D399] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="flex min-h-12 w-full items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] bg-[#36E6A0] px-5 text-sm font-semibold text-[#101010] transition hover:bg-[#9AF2C7] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {copy('showAvailableTimes')}
                   <ArrowRight className="size-4" aria-hidden="true" />
@@ -2263,7 +2286,7 @@ export function MyBookingsPage({
                   <button
                     type="button"
                     onClick={() => setRescheduleStep(1)}
-                    className="min-h-11 w-full rounded-xl border border-white/10 bg-[#202023] px-4 text-sm font-semibold text-zinc-200"
+                    className="min-h-11 w-full rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-4 text-sm font-semibold text-[var(--text-primary)]"
                   >
                     {copy('backToDetails')}
                   </button>
@@ -2277,7 +2300,7 @@ export function MyBookingsPage({
                       availabilityLoading ||
                       actionId === reschedule.id
                     }
-                    className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#10B981] px-5 text-sm font-bold text-zinc-950 transition hover:bg-[#34D399] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="flex min-h-12 w-full items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] bg-[#36E6A0] px-5 text-sm font-semibold text-[#101010] transition hover:bg-[#9AF2C7] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {actionId === reschedule.id ? (
                       <RefreshCw

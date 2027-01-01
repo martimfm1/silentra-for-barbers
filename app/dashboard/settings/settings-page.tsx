@@ -7,18 +7,10 @@ import { useRouter } from 'next/navigation';
 import {
   AlertTriangle,
   ArrowLeft,
-  BarChart3,
-  BellRing,
-  Building2,
   CalendarCheck,
-  Camera,
   ChevronDown,
-  Clock3,
-  Check,
-  Globe2,
   ImageIcon,
   LogOut,
-  Palette,
   RefreshCw,
   ShieldCheck,
   Trash2,
@@ -49,7 +41,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { OTPInput } from '@/components/ui/otp-input';
 import { Spinner } from '@/components/ui/spinner';
@@ -95,7 +87,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 const INPUT_CLASS =
-  'box-border block min-h-11 w-full min-w-0 max-w-full rounded-xl border-white/10 bg-[#191919] text-sm focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010]';
+  'box-border block min-h-11 w-full min-w-0 max-w-full rounded-md border-white/10 bg-[#191919] text-sm focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010]';
 const CARD_CLASS = 'border-0 bg-transparent p-0 text-zinc-50 shadow-none';
 
 type Config = {
@@ -185,7 +177,8 @@ export default function SettingsPageOrganized() {
     string | null
   >(null);
   const [isNewDashboardPreset, setIsNewDashboardPreset] = useState(false);
-  const [agendaView, setAgendaView] = useState<AgendaViewPreference>('calendar');
+  const [agendaView, setAgendaView] =
+    useState<AgendaViewPreference>('calendar');
   const [initialAgendaView, setInitialAgendaView] =
     useState<AgendaViewPreference>('calendar');
   const [calendarDetailMode, setCalendarDetailMode] =
@@ -199,7 +192,9 @@ export default function SettingsPageOrganized() {
   const [publicProfileSaveVersion, setPublicProfileSaveVersion] = useState(0);
   const [enterpriseLandingDraft, setEnterpriseLandingDraft] =
     useState<EnterpriseLandingPageConfig | null>(null);
-  const enterpriseLandingDraftRef = useRef<EnterpriseLandingPageConfig | null>(null);
+  const enterpriseLandingDraftRef = useRef<EnterpriseLandingPageConfig | null>(
+    null,
+  );
   const [enterpriseLandingDirty, setEnterpriseLandingDirty] = useState(false);
   const [enterpriseLandingSaveVersion, setEnterpriseLandingSaveVersion] =
     useState(0);
@@ -645,17 +640,27 @@ export default function SettingsPageOrganized() {
 
       if (pendingAvatar) {
         setAvatarTick(Date.now());
-        setPendingAvatar((current) => current === pendingAvatar ? null : current);
-        setAvatarDraftUrl((current) => current === avatarDraftUrl ? null : current);
+        setPendingAvatar((current) =>
+          current === pendingAvatar ? null : current,
+        );
+        setAvatarDraftUrl((current) =>
+          current === avatarDraftUrl ? null : current,
+        );
       }
       if (pendingBanner) {
         setBannerTick(Date.now());
-        setPendingBanner((current) => current === pendingBanner ? null : current);
-        setBannerDraftUrl((current) => current === bannerDraftUrl ? null : current);
+        setPendingBanner((current) =>
+          current === pendingBanner ? null : current,
+        );
+        setBannerDraftUrl((current) =>
+          current === bannerDraftUrl ? null : current,
+        );
       }
 
       setConfig((current) =>
-        JSON.stringify(current) === JSON.stringify(config) ? savedConfig : current,
+        JSON.stringify(current) === JSON.stringify(config)
+          ? savedConfig
+          : current,
       );
       setInitial(savedConfig);
       setLocale(savedConfig.default_language);
@@ -686,7 +691,8 @@ export default function SettingsPageOrganized() {
       if (
         publicProfileDirty &&
         publicProfileDraft &&
-        JSON.stringify(publicProfileDraftRef.current) === JSON.stringify(publicProfileDraft)
+        JSON.stringify(publicProfileDraftRef.current) ===
+          JSON.stringify(publicProfileDraft)
       ) {
         setPublicProfileDirty(false);
         setPublicProfileSaveVersion((version) => version + 1);
@@ -694,7 +700,8 @@ export default function SettingsPageOrganized() {
       if (
         enterpriseLandingDirty &&
         enterpriseLandingDraft &&
-        JSON.stringify(enterpriseLandingDraftRef.current) === JSON.stringify(enterpriseLandingDraft)
+        JSON.stringify(enterpriseLandingDraftRef.current) ===
+          JSON.stringify(enterpriseLandingDraft)
       ) {
         setEnterpriseLandingDirty(false);
         setEnterpriseLandingSaveVersion((version) => version + 1);
@@ -728,14 +735,7 @@ export default function SettingsPageOrganized() {
     }, 1800);
 
     return () => window.clearTimeout(timeout);
-  }, [
-    autosaveSnapshot,
-    barbershopId,
-    dirty,
-    loading,
-    planLoading,
-    saving,
-  ]);
+  }, [autosaveSnapshot, barbershopId, dirty, loading, planLoading, saving]);
 
   function queueImage(type: 'avatar' | 'banner', file: File) {
     const previewUrl = URL.createObjectURL(file);
@@ -872,13 +872,13 @@ export default function SettingsPageOrganized() {
   if (loadError && !initial && !loading && !planLoading)
     return (
       <div className="settings-page min-h-screen bg-transparent px-4 py-8 text-zinc-50">
-        <div className="mx-auto flex max-w-xl flex-col items-center gap-4 rounded-2xl border border-amber-300/20 bg-amber-300/[0.04] px-5 py-12 text-center">
+        <div className="flex max-w-xl flex-col items-start gap-4 rounded-2xl border border-amber-300/20 bg-amber-300/[0.04] px-5 py-12 text-left">
           <div role="alert" className="flex flex-col items-center gap-2">
             <AlertTriangle
               className="size-7 text-amber-200"
               aria-hidden="true"
             />
-            <h1 className="text-lg font-semibold">{t('settingsPage.title')}</h1>
+            <h1 className="silentra-page-title">{t('settingsPage.title')}</h1>
             <p className="max-w-lg text-sm text-muted-foreground">
               {loadError}
             </p>
@@ -897,7 +897,7 @@ export default function SettingsPageOrganized() {
         {loadError && initial && (
           <div
             role="alert"
-            className="mb-4 flex flex-col gap-3 rounded-xl border border-amber-300/20 bg-amber-300/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between"
+            className="mb-4 flex flex-col gap-3 rounded-md border border-amber-300/20 bg-amber-300/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between"
           >
             <p className="text-sm text-muted-foreground">
               {loadError} A configuração anteriormente carregada continua
@@ -916,40 +916,64 @@ export default function SettingsPageOrganized() {
 
         <div className="mt-5">
           <div className="grid min-w-0 gap-5 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start xl:grid-cols-[16rem_minmax(0,1fr)]">
-            <aside className="settings-form-sidebar min-w-0 rounded-2xl border border-white/[.08] bg-[#191919] p-3 lg:sticky lg:top-24 lg:self-start">
+            <aside className="silentra-panel settings-form-sidebar min-w-0 max-lg:border-0! max-lg:p-0! lg:sticky lg:top-24 lg:self-start">
               <div className="px-3 pb-3 pt-2">
                 <Link
                   href="/dashboard"
-                  className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-lg text-xs font-medium text-zinc-400 transition-colors hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                  className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-md text-xs font-medium text-zinc-400 transition-colors hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                 >
                   <ArrowLeft className="size-4" aria-hidden="true" />
                   {locale === 'en' ? 'Back to dashboard' : 'Voltar à dashboard'}
                 </Link>
-                <h1 className="text-base font-semibold tracking-tight text-zinc-100">
+                <h1 className="silentra-page-title">
                   {locale === 'en' ? 'Settings' : 'Definições'}
                 </h1>
                 <p className="mt-1 truncate text-xs text-zinc-400">
-                  {config.name || (locale === 'en' ? 'Workspace' : 'Espaço de trabalho')}
+                  {config.name ||
+                    (locale === 'en' ? 'Workspace' : 'Espaço de trabalho')}
                 </p>
               </div>
               <nav
-                aria-label={locale === 'en' ? 'Settings navigation' : 'Navegação das definições'}
+                aria-label={
+                  locale === 'en'
+                    ? 'Settings navigation'
+                    : 'Navegação das definições'
+                }
                 className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1"
               >
                 {[
-                  { id: 'workspace', label: locale === 'en' ? 'Workspace' : 'Espaço de trabalho' },
-                  { id: 'billing', label: locale === 'en' ? 'Billing' : 'Faturação' },
-                  { id: 'notifications', label: locale === 'en' ? 'Notifications' : 'Notificações' },
-                  { id: 'security', label: locale === 'en' ? 'Security' : 'Segurança' },
-                  { id: 'advanced', label: locale === 'en' ? 'Advanced' : 'Avançadas' },
+                  {
+                    id: 'workspace',
+                    label: locale === 'en' ? 'Workspace' : 'Espaço de trabalho',
+                  },
+                  {
+                    id: 'billing',
+                    label: locale === 'en' ? 'Billing' : 'Faturação',
+                  },
+                  {
+                    id: 'notifications',
+                    label: locale === 'en' ? 'Notifications' : 'Notificações',
+                  },
+                  {
+                    id: 'security',
+                    label: locale === 'en' ? 'Security' : 'Segurança',
+                  },
+                  {
+                    id: 'advanced',
+                    label: locale === 'en' ? 'Advanced' : 'Avançadas',
+                  },
                 ].map((item) => (
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => setActiveSettingsTab(item.id as typeof activeSettingsTab)}
-                    aria-current={activeSettingsTab === item.id ? 'page' : undefined}
+                    onClick={() =>
+                      setActiveSettingsTab(item.id as typeof activeSettingsTab)
+                    }
+                    aria-current={
+                      activeSettingsTab === item.id ? 'page' : undefined
+                    }
                     className={cn(
-                      'flex min-h-11 min-w-0 items-center rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400',
+                      'flex min-h-11 min-w-0 items-center rounded-md px-3 py-2.5 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400',
                       activeSettingsTab === item.id
                         ? 'bg-[#292929] text-zinc-50'
                         : 'text-zinc-400 hover:bg-[#202020] hover:text-zinc-100',
@@ -961,18 +985,34 @@ export default function SettingsPageOrganized() {
               </nav>
             </aside>
 
-            <section aria-labelledby="settings-active-tab-heading" className="min-w-0 space-y-4">
+            <section
+              aria-labelledby="settings-active-tab-heading"
+              className="min-w-0 space-y-4"
+            >
               <header className="space-y-1 px-1">
-                <h2 id="settings-active-tab-heading" className="text-lg font-semibold tracking-tight text-zinc-100">
+                <h2
+                  id="settings-active-tab-heading"
+                  className="text-lg font-semibold tracking-tight text-zinc-100"
+                >
                   {activeSettingsTab === 'workspace'
-                    ? locale === 'en' ? 'Workspace' : 'Espaço de trabalho'
+                    ? locale === 'en'
+                      ? 'Workspace'
+                      : 'Espaço de trabalho'
                     : activeSettingsTab === 'billing'
-                      ? locale === 'en' ? 'Billing' : 'Faturação'
+                      ? locale === 'en'
+                        ? 'Billing'
+                        : 'Faturação'
                       : activeSettingsTab === 'notifications'
-                        ? locale === 'en' ? 'Notifications' : 'Notificações'
+                        ? locale === 'en'
+                          ? 'Notifications'
+                          : 'Notificações'
                         : activeSettingsTab === 'security'
-                          ? locale === 'en' ? 'Security' : 'Segurança'
-                          : locale === 'en' ? 'Advanced' : 'Definições avançadas'}
+                          ? locale === 'en'
+                            ? 'Security'
+                            : 'Segurança'
+                          : locale === 'en'
+                            ? 'Advanced'
+                            : 'Definições avançadas'}
                 </h2>
                 <p className="text-sm leading-6 text-zinc-400">
                   {activeSettingsTab === 'workspace'
@@ -1015,47 +1055,125 @@ export default function SettingsPageOrganized() {
               </header>
               <SettingsSearch onNavigate={handleSettingsSearchNavigate} />
               {activeSettingsTab === 'billing' ? (
-                <section id="settings-billing" className="overflow-hidden rounded-2xl border border-white/[.08] bg-[#191919]">
+                <section
+                  id="settings-billing"
+                  className="silentra-panel silentra-panel-flush"
+                >
                   <div className="border-b border-white/[.07] px-5 py-4">
-                    <h3 className="text-sm font-semibold text-zinc-100">{t('settingsPage.billingTitle')}</h3>
+                    <h3 className="text-sm font-semibold text-zinc-100">
+                      {t('settingsPage.billingTitle')}
+                    </h3>
                     <p className="mt-1 text-xs leading-5 text-zinc-400">
-                      {locale === 'en' ? 'Manage your plan and billing details.' : 'Gere o teu plano e consulta os dados de faturação.'}
+                      {locale === 'en'
+                        ? 'Manage your plan and billing details.'
+                        : 'Gere o teu plano e consulta os dados de faturação.'}
                     </p>
                   </div>
                   <div className="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-zinc-100">{t('settingsPage.billing')}</p>
+                      <p className="text-sm font-medium text-zinc-100">
+                        {t('settingsPage.billing')}
+                      </p>
                       <p className="mt-1 text-xs leading-5 text-zinc-400">
-                        {locale === 'en' ? 'View your subscription and available plan options.' : 'Consulta a tua subscrição e os planos disponíveis.'}
+                        {locale === 'en'
+                          ? 'View your subscription and available plan options.'
+                          : 'Consulta a tua subscrição e os planos disponíveis.'}
                       </p>
                     </div>
-                    <Button asChild className="min-h-11 w-full rounded-xl sm:w-auto">
-                      <Link href="/dashboard/billing">{t('settingsPage.openBilling')}</Link>
+                    <Button
+                      asChild
+                      className="min-h-11 w-full rounded-md sm:w-auto"
+                    >
+                      <Link href="/dashboard/billing">
+                        {t('settingsPage.openBilling')}
+                      </Link>
                     </Button>
                   </div>
                 </section>
               ) : null}
               {activeSettingsTab === 'advanced' ? (
-                <section className="rounded-2xl border border-white/[.08] bg-[#191919] p-4 sm:p-5">
+                <section className="silentra-panel">
                   <div className="mb-4">
-                    <h3 className="text-sm font-semibold text-zinc-100">{locale === 'en' ? 'More settings' : 'Mais definições'}</h3>
+                    <h3 className="text-sm font-semibold text-zinc-100">
+                      {locale === 'en' ? 'More settings' : 'Mais definições'}
+                    </h3>
                     <p className="mt-1 text-xs leading-5 text-zinc-400">
-                      {locale === 'en' ? 'Open the specialised settings for your organisation.' : 'Abre as definições especializadas da tua organização.'}
+                      {locale === 'en'
+                        ? 'Open the specialised settings for your organisation.'
+                        : 'Abre as definições especializadas da tua organização.'}
                     </p>
                   </div>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {[
-                      { href: '/dashboard/settings/locations', title: locale === 'en' ? 'Locations' : 'Localizações', description: locale === 'en' ? 'Manage multiple locations.' : 'Gere várias localizações.', visible: hasFeature('multi_location') },
-                      { href: '/dashboard/settings/team-access', title: locale === 'en' ? 'Team and permissions' : 'Equipa e permissões', description: locale === 'en' ? 'Manage roles and invitations.' : 'Gere funções e convites.', visible: plan === 'enterprise' },
-                      { href: '/dashboard/settings/booking-integrations', title: locale === 'en' ? 'Booking integrations' : 'Integrações de marcação', description: locale === 'en' ? 'Connect bookings to your website.' : 'Liga as marcações ao teu website.', visible: plan === 'enterprise' },
-                      { href: '/dashboard/settings/data-export', title: locale === 'en' ? 'Data and privacy' : 'Dados e privacidade', description: locale === 'en' ? 'Export your barbershop data.' : 'Exporta os dados da barbearia.', visible: true },
-                      { href: '/dashboard/settings/app-icon', title: locale === 'en' ? 'App icon' : 'Ícone da aplicação', description: locale === 'en' ? 'Choose your installed app identity.' : 'Escolhe a identidade da aplicação instalada.', visible: true },
+                      {
+                        href: '/dashboard/settings/locations',
+                        title: locale === 'en' ? 'Locations' : 'Localizações',
+                        description:
+                          locale === 'en'
+                            ? 'Manage multiple locations.'
+                            : 'Gere várias localizações.',
+                        visible: hasFeature('multi_location'),
+                      },
+                      {
+                        href: '/dashboard/settings/team-access',
+                        title:
+                          locale === 'en'
+                            ? 'Team and permissions'
+                            : 'Equipa e permissões',
+                        description:
+                          locale === 'en'
+                            ? 'Manage roles and invitations.'
+                            : 'Gere funções e convites.',
+                        visible: plan === 'enterprise',
+                      },
+                      {
+                        href: '/dashboard/settings/booking-integrations',
+                        title:
+                          locale === 'en'
+                            ? 'Booking integrations'
+                            : 'Integrações de marcação',
+                        description:
+                          locale === 'en'
+                            ? 'Connect bookings to your website.'
+                            : 'Liga as marcações ao teu website.',
+                        visible: plan === 'enterprise',
+                      },
+                      {
+                        href: '/dashboard/settings/data-export',
+                        title:
+                          locale === 'en'
+                            ? 'Data and privacy'
+                            : 'Dados e privacidade',
+                        description:
+                          locale === 'en'
+                            ? 'Export your barbershop data.'
+                            : 'Exporta os dados da barbearia.',
+                        visible: true,
+                      },
+                      {
+                        href: '/dashboard/settings/app-icon',
+                        title:
+                          locale === 'en' ? 'App icon' : 'Ícone da aplicação',
+                        description:
+                          locale === 'en'
+                            ? 'Choose your installed app identity.'
+                            : 'Escolhe a identidade da aplicação instalada.',
+                        visible: true,
+                      },
                     ]
                       .filter((item) => item.visible)
                       .map((item) => (
-                        <Link key={item.href} href={item.href} className="flex min-h-16 min-w-0 flex-col justify-center rounded-xl border border-white/[.08] bg-[#202020] px-4 py-3 transition-colors hover:border-white/[.14] hover:bg-[#242424] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
-                          <span className="text-sm font-medium text-zinc-100">{item.title}</span>
-                          <span className="mt-1 text-xs leading-5 text-zinc-400">{item.description}</span>
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          className="flex min-h-16 min-w-0 flex-col justify-center rounded-md border border-white/[.08] bg-[#202020] px-4 py-3 transition-colors hover:border-white/[.14] hover:bg-[#222222] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                        >
+                          <span className="text-sm font-medium text-zinc-100">
+                            {item.title}
+                          </span>
+                          <span className="mt-1 text-xs leading-5 text-zinc-400">
+                            {item.description}
+                          </span>
                         </Link>
                       ))}
                   </div>
@@ -1070,12 +1188,6 @@ export default function SettingsPageOrganized() {
               >
                 <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 marker:hidden transition-colors duration-200 hover:bg-[#191919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
                   <span className="flex min-w-0 items-center gap-3">
-                    <span
-                      className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-400/15 bg-emerald-400/[.06] text-emerald-300"
-                      aria-hidden="true"
-                    >
-                      <Building2 className="size-5" />
-                    </span>
                     <span className="min-w-0">
                       <span className="block text-sm font-semibold text-zinc-100">
                         {locale === 'en' ? 'Information' : 'Informações'}
@@ -1149,7 +1261,7 @@ export default function SettingsPageOrganized() {
                             >
                               <SelectTrigger
                                 id="settings-default-language"
-                                className="box-border h-11 w-full min-w-0 max-w-full rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-zinc-200"
+                                className="box-border h-11 w-full min-w-0 max-w-full rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-zinc-200"
                               >
                                 <SelectValue />
                               </SelectTrigger>
@@ -1217,15 +1329,29 @@ export default function SettingsPageOrganized() {
                             </div>
                             <div className="border-t border-white/[.07] pt-4">
                               <SettingsToggleRow
-                                title={locale === 'en' ? 'Special hours' : 'Horários especiais'}
-                                description={locale === 'en'
-                                  ? 'Allow customers to request appointments outside your regular opening hours. You can accept or decline each request; requests expire after 2 hours.'
-                                  : 'Permite que os clientes peçam marcações fora do horário habitual. Podes aceitar ou recusar cada pedido; os pedidos expiram ao fim de 2 horas.'}
+                                title={
+                                  locale === 'en'
+                                    ? 'Special hours'
+                                    : 'Horários especiais'
+                                }
+                                description={
+                                  locale === 'en'
+                                    ? 'Allow customers to request appointments outside your regular opening hours. You can accept or decline each request; requests expire after 2 hours.'
+                                    : 'Permite que os clientes peçam marcações fora do horário habitual. Podes aceitar ou recusar cada pedido; os pedidos expiram ao fim de 2 horas.'
+                                }
                                 control={
                                   <Switch
                                     checked={config.allow_special_hour_requests}
-                                    onCheckedChange={(value) => set({ allow_special_hour_requests: value })}
-                                    aria-label={locale === 'en' ? 'Enable special hours' : 'Ativar horários especiais'}
+                                    onCheckedChange={(value) =>
+                                      set({
+                                        allow_special_hour_requests: value,
+                                      })
+                                    }
+                                    aria-label={
+                                      locale === 'en'
+                                        ? 'Enable special hours'
+                                        : 'Ativar horários especiais'
+                                    }
                                   />
                                 }
                               />
@@ -1303,12 +1429,6 @@ export default function SettingsPageOrganized() {
               >
                 <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 marker:hidden transition-colors duration-200 hover:bg-[#191919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
                   <span className="flex min-w-0 items-center gap-3">
-                    <span
-                      className="grid size-11 shrink-0 place-items-center rounded-2xl border border-white/10 bg-[#202020] text-zinc-300 "
-                      aria-hidden="true"
-                    >
-                      <Palette className="size-5" />
-                    </span>
                     <span className="min-w-0">
                       <span className="block text-sm font-semibold text-zinc-100">
                         {locale === 'en' ? 'Appearance' : 'Aparência'}
@@ -1329,13 +1449,10 @@ export default function SettingsPageOrganized() {
                 <div className="settings-accordion-content space-y-4 border-t border-white/[.07] bg-[#202020] px-3 py-4 sm:space-y-5 sm:px-5 sm:py-5">
                   <section
                     id="settings-appearance"
-                    className="scroll-mt-24 rounded-2xl border border-white/[.08] bg-[#191919] p-4 sm:p-5"
+                    className="silentra-panel scroll-mt-24"
                   >
                     <div className="flex items-start gap-3">
-                      <span
-                        className="grid size-9 shrink-0 place-items-center rounded-xl border border-white/[.08] bg-[#202020] text-zinc-300"
-                        aria-hidden="true"
-                      >
+                      <span className="mt-0.5 shrink-0 text-zinc-400">
                         <ImageIcon className="size-4" />
                       </span>
                       <div className="min-w-0">
@@ -1353,7 +1470,7 @@ export default function SettingsPageOrganized() {
                     </div>
 
                     <div className="mt-4 grid min-w-0 gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(15rem,.75fr)]">
-                      <div className="relative min-w-0 overflow-hidden rounded-xl border border-white/10 bg-zinc-900">
+                      <div className="silentra-tile relative min-w-0">
                         <div className="relative h-44 sm:h-56">
                           <Image
                             src={
@@ -1374,7 +1491,7 @@ export default function SettingsPageOrganized() {
                             aria-hidden="true"
                           />
                           <div className="absolute bottom-3 left-3 right-3 flex min-w-0 items-end gap-3 sm:bottom-4 sm:left-4 sm:right-4">
-                            <div className="flex size-14 shrink-0 overflow-hidden rounded-xl border-2 border-zinc-950/80 bg-zinc-800 sm:size-16">
+                            <div className="flex size-14 shrink-0 overflow-hidden rounded-md border-2 border-zinc-950/80 bg-zinc-800 sm:size-16">
                               <Image
                                 src={
                                   avatarPreviewError
@@ -1392,7 +1509,7 @@ export default function SettingsPageOrganized() {
                               />
                             </div>
                             <div className="min-w-0 pb-1">
-                              <p className="text-[9px] font-semibold uppercase tracking-[.2em] text-white/60">
+                              <p className="text-xs font-semibold text-white/60">
                                 {locale === 'en'
                                   ? 'Public profile'
                                   : 'Perfil público'}
@@ -1414,9 +1531,9 @@ export default function SettingsPageOrganized() {
                           variant="outline"
                           onClick={() => bannerRef.current?.click()}
                           disabled={saving}
-                          className="h-auto min-h-[4.25rem] w-full justify-start gap-3 whitespace-normal rounded-xl border-white/10 bg-[#191919] px-3 py-3 text-left text-zinc-200 shadow-none transition-colors hover:border-white/15 hover:bg-[#242424]"
+                          className="h-auto min-h-[4.25rem] w-full justify-start gap-3 whitespace-normal rounded-md border-white/10 bg-[#191919] px-3 py-3 text-left text-zinc-200 shadow-none transition-colors hover:border-white/15 hover:bg-[#222222]"
                         >
-                          <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-white/[.08] bg-[#202020] text-zinc-300">
+                          <span className="mt-0.5 shrink-0 text-zinc-400">
                             <ImageIcon className="size-4" />
                           </span>
                           <span className="min-w-0">
@@ -1438,11 +1555,8 @@ export default function SettingsPageOrganized() {
                           variant="outline"
                           onClick={() => avatarRef.current?.click()}
                           disabled={saving}
-                          className="h-auto min-h-[4.25rem] w-full justify-start gap-3 whitespace-normal rounded-xl border-white/10 bg-[#191919] px-3 py-3 text-left text-zinc-200 shadow-none transition-colors hover:border-white/15 hover:bg-[#242424]"
+                          className="h-auto min-h-[4.25rem] w-full justify-start gap-3 whitespace-normal rounded-md border-white/10 bg-[#191919] px-3 py-3 text-left text-zinc-200 shadow-none transition-colors hover:border-white/15 hover:bg-[#222222]"
                         >
-                          <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-white/[.08] bg-[#202020] text-zinc-300">
-                            <Camera className="size-4" />
-                          </span>
                           <span className="min-w-0">
                             <span className="block text-sm font-medium">
                               {locale === 'en'
@@ -1457,7 +1571,7 @@ export default function SettingsPageOrganized() {
                           </span>
                         </Button>
 
-                        <p className="px-1 pt-1 text-[11px] leading-5 text-zinc-400">
+                        <p className="px-1 pt-1 text-xs leading-5 text-zinc-400">
                           {locale === 'en'
                             ? 'Changes are saved together with the other settings.'
                             : 'As alterações são guardadas juntamente com as restantes definições.'}
@@ -1489,14 +1603,8 @@ export default function SettingsPageOrganized() {
                     />
                   </section>
 
-                  <section className="rounded-2xl border border-white/[.08] bg-[#191919] p-4 sm:p-5">
+                  <section className="silentra-panel">
                     <div className="flex items-start gap-3">
-                      <span
-                        className="grid size-9 shrink-0 place-items-center rounded-xl border border-white/[.08] bg-[#202020] text-zinc-300"
-                        aria-hidden="true"
-                      >
-                        <Palette className="size-4" />
-                      </span>
                       <div className="min-w-0">
                         <h3 className="text-sm font-semibold text-zinc-100">
                           {locale === 'en'
@@ -1510,7 +1618,7 @@ export default function SettingsPageOrganized() {
                         </p>
                       </div>
                     </div>
-                    <div className="mt-4 rounded-xl border border-white/[.06] bg-[#202020] p-3 sm:p-4">
+                    <div className="silentra-tile mt-4">
                       <DashboardCustomizationDialog
                         config={dashboardConfig}
                         setConfig={setDashboardConfig}
@@ -1540,14 +1648,8 @@ export default function SettingsPageOrganized() {
                     disabled={saving || customization.loading}
                   />
 
-                  <section className="rounded-2xl border border-white/[.08] bg-[#191919] p-4 sm:p-5">
+                  <section className="silentra-panel">
                     <div className="flex items-start gap-3">
-                      <span
-                        className="grid size-9 shrink-0 place-items-center rounded-xl border border-white/[.08] bg-[#202020] text-zinc-300"
-                        aria-hidden="true"
-                      >
-                        <CalendarCheck className="size-4" />
-                      </span>
                       <div className="min-w-0">
                         <h3 className="text-sm font-semibold text-zinc-100">
                           {locale === 'en'
@@ -1561,7 +1663,7 @@ export default function SettingsPageOrganized() {
                         </p>
                       </div>
                     </div>
-                    <div className="mt-4 rounded-xl border border-white/[.06] bg-[#202020] p-3 sm:p-4">
+                    <div className="silentra-tile mt-4">
                       <AgendaViewSettings
                         view={agendaView}
                         onChange={setAgendaView}
@@ -1572,15 +1674,9 @@ export default function SettingsPageOrganized() {
                   </section>
 
                   {plan === 'enterprise' ? (
-                    <section className="rounded-2xl border border-white/[.08] bg-[#191919] p-4 sm:p-5">
+                    <section className="silentra-panel">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="flex min-w-0 items-start gap-3">
-                          <span
-                            className="grid size-9 shrink-0 place-items-center rounded-xl border border-white/[.08] bg-[#202020] text-zinc-300"
-                            aria-hidden="true"
-                          >
-                            <Globe2 className="size-4" />
-                          </span>
                           <div className="min-w-0">
                             <h3 className="text-sm font-semibold text-zinc-100">
                               {locale === 'en'
@@ -1596,7 +1692,7 @@ export default function SettingsPageOrganized() {
                         </div>
                         <FeaturePlanBadge feature="landing_page" />
                       </div>
-                      <div className="mt-4 rounded-xl border border-white/[.06] bg-[#202020] p-3 sm:p-4">
+                      <div className="silentra-tile mt-4">
                         <EnterpriseLandingPageSettingsCard
                           onDraftChange={handleEnterpriseLandingDraftChange}
                           saveVersion={enterpriseLandingSaveVersion}
@@ -1617,12 +1713,6 @@ export default function SettingsPageOrganized() {
               >
                 <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 marker:hidden transition-colors duration-200 hover:bg-[#191919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
                   <span className="flex min-w-0 items-center gap-3">
-                    <span
-                      className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-sky-400/15 bg-sky-400/[.06] text-sky-300"
-                      aria-hidden="true"
-                    >
-                      <Clock3 className="size-5" />
-                    </span>
                     <span className="min-w-0">
                       <span className="block text-sm font-semibold text-zinc-100">
                         {t('settingsPage.hours')}
@@ -1653,10 +1743,7 @@ export default function SettingsPageOrganized() {
               >
                 <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 marker:hidden transition-colors duration-200 hover:bg-[#191919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
                   <span className="flex min-w-0 items-center gap-3">
-                    <span
-                      className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-amber-400/15 bg-amber-400/[.06] text-amber-300"
-                      aria-hidden="true"
-                    >
+                    <span className="mt-0.5 shrink-0 text-amber-300">
                       <CalendarCheck className="size-5" />
                     </span>
                     <span className="min-w-0">
@@ -1725,7 +1812,7 @@ export default function SettingsPageOrganized() {
                                   aria-label={t(
                                     'settingsPage.minimumBookingNotice',
                                   )}
-                                  className="h-11 w-full min-w-0 rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-zinc-200"
+                                  className="h-11 w-full min-w-0 rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-zinc-200"
                                 >
                                   <SelectValue />
                                 </SelectTrigger>
@@ -1785,7 +1872,7 @@ export default function SettingsPageOrganized() {
                               >
                                 <SelectTrigger
                                   aria-label={t('settingsPage.noticeUnit')}
-                                  className="h-11 w-full min-w-0 rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-zinc-200"
+                                  className="h-11 w-full min-w-0 rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-zinc-200"
                                 >
                                   <SelectValue />
                                 </SelectTrigger>
@@ -2107,12 +2194,6 @@ export default function SettingsPageOrganized() {
               >
                 <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 marker:hidden transition-colors duration-200 hover:bg-[#191919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
                   <span className="flex min-w-0 items-center gap-3">
-                    <span
-                      className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-violet-400/15 bg-violet-400/[.06] text-violet-300"
-                      aria-hidden="true"
-                    >
-                      <BarChart3 className="size-5" />
-                    </span>
                     <span className="min-w-0">
                       <span className="block text-sm font-semibold text-zinc-100">
                         {locale === 'en'
@@ -2216,12 +2297,6 @@ export default function SettingsPageOrganized() {
               >
                 <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 marker:hidden transition-colors duration-200 hover:bg-[#191919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
                   <span className="flex min-w-0 items-center gap-3">
-                    <span
-                      className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-400/15 bg-emerald-400/[.06] text-emerald-300"
-                      aria-hidden="true"
-                    >
-                      <Globe2 className="size-5" />
-                    </span>
                     <span className="min-w-0">
                       <span className="block text-sm font-semibold text-zinc-100">
                         {locale === 'en' ? 'Public profile' : 'Perfil público'}
@@ -2261,12 +2336,6 @@ export default function SettingsPageOrganized() {
               >
                 <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 marker:hidden transition-colors duration-200 hover:bg-[#191919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
                   <span className="flex min-w-0 items-center gap-3">
-                    <span
-                      className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-fuchsia-400/15 bg-fuchsia-400/[.06] text-fuchsia-300"
-                      aria-hidden="true"
-                    >
-                      <BellRing className="size-5" />
-                    </span>
                     <span className="min-w-0">
                       <span className="block text-sm font-semibold text-zinc-100">
                         {locale === 'en' ? 'Notifications' : 'Notificações'}
@@ -2345,15 +2414,9 @@ export default function SettingsPageOrganized() {
                     locale={locale}
                     requireCurrentPassword
                   />
-                  <details className="group min-w-0 overflow-hidden rounded-xl border border-white/[.08] bg-[#202020]">
+                  <details className="group min-w-0 overflow-hidden rounded-md border border-white/[.08] bg-[#202020]">
                     <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 marker:hidden transition-colors duration-200 hover:bg-[#191919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
                       <span className="flex min-w-0 items-center gap-3">
-                        <span
-                          className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-400"
-                          aria-hidden="true"
-                        >
-                          <ShieldCheck className="size-4" />
-                        </span>
                         <span className="min-w-0">
                           <span className="block text-sm font-semibold text-zinc-100">
                             {locale === 'en'
@@ -2409,7 +2472,7 @@ export default function SettingsPageOrganized() {
                               variant="outline"
                               onClick={() => void logout()}
                               disabled={logoutLoading}
-                              className="min-h-11 w-full shrink-0 rounded-xl border-white/10 bg-[#202020] sm:w-auto"
+                              className="min-h-11 w-full shrink-0 rounded-md border-white/10 bg-[#202020] sm:w-auto"
                             >
                               <LogOut className="mr-2 size-4" />
                               {logoutLoading
@@ -2422,13 +2485,10 @@ export default function SettingsPageOrganized() {
                     </div>
                   </details>
 
-                  <details className="group min-w-0 overflow-hidden rounded-xl border border-white/[.08] bg-[#202020]">
+                  <details className="group min-w-0 overflow-hidden rounded-md border border-white/[.08] bg-[#202020]">
                     <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 marker:hidden transition-colors duration-200 hover:bg-[#191919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
                       <span className="flex min-w-0 items-center gap-3">
-                        <span
-                          className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-rose-400/20 bg-rose-400/[.05] text-rose-200"
-                          aria-hidden="true"
-                        >
+                        <span className="mt-0.5 shrink-0 text-rose-200">
                           <Trash2 className="size-4" />
                         </span>
                         <span className="min-w-0">
@@ -2479,7 +2539,7 @@ export default function SettingsPageOrganized() {
                               type="button"
                               variant="destructive"
                               onClick={() => setDeleteDialogOpen(true)}
-                              className="min-h-11 w-full shrink-0 rounded-xl sm:w-auto"
+                              className="min-h-11 w-full shrink-0 rounded-md sm:w-auto"
                             >
                               <Trash2 className="mr-2 size-4" />
                               {t('barbershopDeletion.openButton')}
@@ -2550,7 +2610,10 @@ export default function SettingsPageOrganized() {
                   describedBy="delete-barbershop-code-description"
                   disabled={deleteLoading}
                 />
-                <p id="delete-barbershop-code-description" className="text-xs text-zinc-400">
+                <p
+                  id="delete-barbershop-code-description"
+                  className="text-xs text-zinc-400"
+                >
                   {t('barbershopDeletion.codeExpiry')}
                 </p>
               </div>

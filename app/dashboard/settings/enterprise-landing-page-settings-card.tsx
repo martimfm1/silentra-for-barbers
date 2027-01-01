@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ExternalLink, Mail, Palette, RefreshCw, Sparkles } from 'lucide-react';
+import { ExternalLink, Mail, RefreshCw } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAnimePulse } from '@/hooks/use-anime-pulse';
 import { Button } from '@/components/ui/button';
@@ -34,7 +34,7 @@ const THEME_COPY: Record<
 };
 
 const inputClass =
-  'min-h-11 rounded-xl border-white/10 bg-[#202020] text-zinc-100 placeholder:text-zinc-400';
+  'min-h-11 rounded-md border-white/10 bg-[#202020] text-zinc-100 placeholder:text-zinc-400';
 
 export function EnterpriseLandingPageSettingsCard({
   onDraftChange,
@@ -107,14 +107,14 @@ export function EnterpriseLandingPageSettingsCard({
       <div className="animate-pulse space-y-3">
         <div className="h-5 w-1/3 rounded bg-[#202020]" />
         <div className="h-20 rounded-2xl bg-[#202020]" />
-        <div className="h-11 rounded-xl bg-[#202020]" />
+        <div className="h-11 rounded-md bg-[#202020]" />
       </div>
     );
   }
 
   if (loadError) {
     return (
-      <div className="flex flex-col gap-3 rounded-2xl border border-white/[.08] bg-[#191919] p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="silentra-panel flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-zinc-400">
           {isPt
             ? 'Não foi possível carregar as opções do site Enterprise.'
@@ -124,7 +124,7 @@ export function EnterpriseLandingPageSettingsCard({
           type="button"
           variant="outline"
           onClick={() => void load()}
-          className="min-h-11 rounded-xl border-white/10"
+          className="min-h-11 rounded-md border-white/10"
         >
           <RefreshCw className="mr-2 size-4" />
           {isPt ? 'Tentar novamente' : 'Try again'}
@@ -140,9 +140,6 @@ export function EnterpriseLandingPageSettingsCard({
         aria-labelledby="enterprise-landing-theme-title"
       >
         <div className="flex items-start gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-violet-400/15 bg-violet-400/[.06] text-violet-300">
-            <Palette className="size-4" aria-hidden="true" />
-          </span>
           <div>
             <h3
               id="enterprise-landing-theme-title"
@@ -172,12 +169,12 @@ export function EnterpriseLandingPageSettingsCard({
                 className={
                   'flex min-h-[76px] items-center gap-3 rounded-2xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ' +
                   (active
-                    ? 'border-emerald-400/40 bg-emerald-400/[.06]'
+                    ? 'border-[#F5F5F5] bg-[#202020]'
                     : 'border-white/[.08] bg-[#191919] hover:bg-[#292929]')
                 }
               >
                 <span
-                  className="flex size-12 shrink-0 flex-col justify-end gap-1 overflow-hidden rounded-xl border p-1.5"
+                  className="flex size-12 shrink-0 flex-col justify-end gap-1 overflow-hidden rounded-md border p-1.5"
                   style={{
                     backgroundColor: palette.background,
                     borderColor: palette.border,
@@ -221,7 +218,7 @@ export function EnterpriseLandingPageSettingsCard({
           })}
         </div>
 
-        <div className="flex flex-col gap-3 rounded-2xl border border-white/[.08] bg-[#191919] p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="silentra-panel flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-sm font-medium text-zinc-200">
               {isPt ? 'Cor de destaque' : 'Accent colour'}
@@ -243,7 +240,7 @@ export function EnterpriseLandingPageSettingsCard({
               onChange={(event) =>
                 update({ accentColor: event.target.value.toLowerCase() })
               }
-              className="size-11 cursor-pointer rounded-xl border border-white/10 bg-transparent p-1 disabled:cursor-not-allowed disabled:opacity-50"
+              className="size-11 cursor-pointer rounded-md border border-white/10 bg-transparent p-1 disabled:cursor-not-allowed disabled:opacity-50"
             />
             <Button
               type="button"
@@ -291,7 +288,7 @@ export function EnterpriseLandingPageSettingsCard({
             }
             className={inputClass + ' min-h-28 resize-y'}
           />
-          <span className="text-right text-[11px] text-zinc-400">
+          <span className="text-right text-xs text-zinc-400">
             {draft.description.length}/600
           </span>
         </label>
@@ -423,9 +420,9 @@ export function EnterpriseLandingPageSettingsCard({
                 disabled={saving}
                 onClick={() => update({ heroAlignment: alignment })}
                 className={
-                  'min-h-11 rounded-xl border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ' +
+                  'min-h-11 rounded-md border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ' +
                   (active
-                    ? 'border-emerald-400/35 bg-emerald-400/[.07] text-emerald-100'
+                    ? 'border-transparent bg-[#F5F5F5] text-[#101010]'
                     : 'border-white/10 bg-[#191919] text-zinc-400 hover:bg-[#202020]')
                 }
               >
@@ -447,11 +444,8 @@ export function EnterpriseLandingPageSettingsCard({
         </div>
       </section>
 
-      <section className="flex flex-col gap-3 rounded-2xl border border-violet-400/15 bg-violet-400/[.035] p-4 sm:flex-row sm:items-center sm:justify-between">
+      <section className="silentra-panel flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-start gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-violet-300/15 bg-violet-300/[.08] text-violet-200">
-            <Sparkles className="size-4" aria-hidden="true" />
-          </span>
           <div>
             <p className="text-sm font-semibold text-zinc-100">
               {isPt
@@ -467,7 +461,7 @@ export function EnterpriseLandingPageSettingsCard({
         </div>
         <a
           href={`mailto:support@silentra.me?subject=${encodeURIComponent(isPt ? 'Site personalizado Enterprise' : 'Enterprise bespoke website')}`}
-          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-xs font-semibold text-zinc-100 transition-colors hover:bg-[#292929]"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md border border-white/10 bg-[#202020] px-4 text-xs font-semibold text-zinc-100 transition-colors hover:bg-[#292929]"
         >
           <Mail className="size-4" aria-hidden="true" />
           {isPt ? 'Contactar a Silentra' : 'Contact Silentra'}
@@ -475,7 +469,7 @@ export function EnterpriseLandingPageSettingsCard({
         </a>
       </section>
 
-      <p className="text-[11px] leading-5 text-zinc-400">
+      <p className="text-xs leading-5 text-zinc-400">
         {isPt
           ? 'As alterações são guardadas automaticamente.'
           : 'Changes are saved automatically.'}
