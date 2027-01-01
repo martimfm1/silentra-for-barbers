@@ -113,7 +113,7 @@ export function InviteCodeCard({ seats }: InviteCodeCardProps) {
       width: 256,
       margin: 2,
       errorCorrectionLevel: 'H',
-      color: { dark: '#09090b', light: '#ffffff' },
+      color: { dark: '#101010', light: '#ffffff' },
     })
       .then((dataUrl) => {
         if (!cancelled) setQrDataUrl(dataUrl);
@@ -229,9 +229,6 @@ export function InviteCodeCard({ seats }: InviteCodeCardProps) {
     <Card className="glassmorphism rounded-3xl border-white/10 shadow-xl">
       <CardHeader className="border-b border-white/10 p-5 sm:p-6">
         <div className="flex items-start gap-3">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
-            <KeyRound className="size-5" aria-hidden="true" />
-          </div>
           <div className="min-w-0">
             <CardTitle className="text-lg font-semibold text-zinc-50">
               {t('inviteCode.title')}
@@ -260,7 +257,7 @@ export function InviteCodeCard({ seats }: InviteCodeCardProps) {
             aria-pressed={method === 'code'}
             className={`flex min-h-16 items-center gap-3 rounded-2xl border px-4 text-left transition-colors ${
               method === 'code'
-                ? 'border-emerald-500/40 bg-emerald-500/10 text-white'
+                ? 'border-[#F5F5F5] bg-[#202020] text-white'
                 : 'border-white/10 bg-white/[0.025] text-zinc-400 hover:bg-white/[0.05]'
             }`}
           >
@@ -275,7 +272,7 @@ export function InviteCodeCard({ seats }: InviteCodeCardProps) {
             aria-pressed={method === 'link'}
             className={`flex min-h-16 items-center gap-3 rounded-2xl border px-4 text-left transition-colors ${
               method === 'link'
-                ? 'border-emerald-500/40 bg-emerald-500/10 text-white'
+                ? 'border-[#F5F5F5] bg-[#202020] text-white'
                 : 'border-white/10 bg-white/[0.025] text-zinc-400 hover:bg-white/[0.05]'
             }`}
           >
@@ -290,7 +287,7 @@ export function InviteCodeCard({ seats }: InviteCodeCardProps) {
             aria-pressed={method === 'qr'}
             className={`flex min-h-16 items-center gap-3 rounded-2xl border px-4 text-left transition-colors ${
               method === 'qr'
-                ? 'border-emerald-500/40 bg-emerald-500/10 text-white'
+                ? 'border-[#F5F5F5] bg-[#202020] text-white'
                 : 'border-white/10 bg-white/[0.025] text-zinc-400 hover:bg-white/[0.05]'
             }`}
           >
@@ -312,7 +309,7 @@ export function InviteCodeCard({ seats }: InviteCodeCardProps) {
             id="team-invite-expiry"
             value={expiresInHours}
             onChange={(event) => setExpiresInHours(Number(event.target.value))}
-            className="min-h-11 rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-zinc-100 outline-none focus:border-emerald-500/50"
+            className="min-h-11 rounded-md border border-white/10 bg-zinc-900 px-3 text-sm text-zinc-100 outline-none focus:border-emerald-500/50"
           >
             {EXPIRY_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
@@ -326,7 +323,7 @@ export function InviteCodeCard({ seats }: InviteCodeCardProps) {
           onClick={generate}
           disabled={loading || teamFull}
           aria-label={loading ? t('common.loading') : t('inviteCode.generate')}
-          className="min-h-11 bg-emerald-600 text-white hover:bg-emerald-500 sm:w-fit"
+          className="min-h-11 bg-primary text-[#101010] hover:bg-primary/85 sm:w-fit"
         >
           {loading ? (
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />
@@ -339,7 +336,7 @@ export function InviteCodeCard({ seats }: InviteCodeCardProps) {
         </Button>
 
         {invite && (
-          <div className="grid gap-4 rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.05] p-4">
+          <div className="silentra-panel grid gap-4">
             <div className="flex items-center gap-2 text-xs font-medium text-emerald-300">
               <ShieldCheck className="size-4" aria-hidden="true" />
               {t('inviteCode.created')}
@@ -347,10 +344,8 @@ export function InviteCodeCard({ seats }: InviteCodeCardProps) {
 
             {invite.method === 'code' && (
               <div>
-                <p className="text-[11px] uppercase tracking-wider text-zinc-500">
-                  {t('inviteCode.code')}
-                </p>
-                <p className="mt-1 break-all font-mono text-lg font-bold tracking-[0.12em] text-white sm:text-xl">
+                <p className="text-xs text-zinc-500">{t('inviteCode.code')}</p>
+                <p className="mt-1 break-all font-mono text-lg font-semibold tracking-[0.12em] text-white sm:text-xl">
                   {invite.value}
                 </p>
                 <Button
@@ -375,7 +370,7 @@ export function InviteCodeCard({ seats }: InviteCodeCardProps) {
                 <p className="text-xs leading-5 text-zinc-400">
                   {t('inviteCode.linkDescription')}
                 </p>
-                <p className="break-all rounded-xl border border-white/10 bg-black/20 p-3 text-xs text-zinc-200">
+                <p className="break-all rounded-md border border-white/10 bg-black/20 p-3 text-xs text-zinc-200">
                   {inviteUrl}
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -383,7 +378,7 @@ export function InviteCodeCard({ seats }: InviteCodeCardProps) {
                     onClick={() =>
                       void copyValue(inviteUrl, t('inviteCode.linkCopied'))
                     }
-                    className="min-h-10 bg-emerald-600 text-white hover:bg-emerald-500"
+                    className="min-h-10 bg-primary text-[#101010] hover:bg-primary/85"
                   >
                     <Copy className="mr-2 size-4" aria-hidden="true" />
                     {t('inviteCode.copyLink')}
@@ -409,10 +404,10 @@ export function InviteCodeCard({ seats }: InviteCodeCardProps) {
                     width={224}
                     height={224}
                     unoptimized
-                    className="rounded-xl bg-white p-2"
+                    className="rounded-md bg-white p-2"
                   />
                 ) : (
-                  <div className="flex size-56 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04]">
+                  <div className="flex size-56 items-center justify-center rounded-md border border-white/10 bg-white/[0.04]">
                     <Loader2
                       className="size-6 animate-spin text-zinc-400"
                       aria-hidden="true"
@@ -427,7 +422,7 @@ export function InviteCodeCard({ seats }: InviteCodeCardProps) {
                     onClick={() =>
                       void copyValue(inviteUrl, t('inviteCode.linkCopied'))
                     }
-                    className="min-h-10 bg-emerald-600 text-white hover:bg-emerald-500"
+                    className="min-h-10 bg-primary text-[#101010] hover:bg-primary/85"
                   >
                     <Copy className="mr-2 size-4" aria-hidden="true" />
                     {t('inviteCode.copyLink')}
@@ -436,7 +431,7 @@ export function InviteCodeCard({ seats }: InviteCodeCardProps) {
                     <a
                       href={qrDataUrl}
                       download="silentra-convite-equipa.png"
-                      className="inline-flex min-h-10 items-center rounded-xl border border-white/10 px-4 text-sm text-white transition-colors hover:bg-white/5"
+                      className="inline-flex min-h-10 items-center rounded-md border border-white/10 px-4 text-sm text-white transition-colors hover:bg-white/5"
                     >
                       {t('inviteCode.downloadQr')}
                     </a>
@@ -487,7 +482,7 @@ export function InviteCodeCard({ seats }: InviteCodeCardProps) {
           {!loadingInvites && activeInvites.length > 0 && (
             <p
               role="status"
-              className="rounded-xl border border-emerald-500/15 bg-emerald-500/[0.035] p-3 text-xs leading-5 text-zinc-400"
+              className="rounded-md border border-[var(--border-subtle)] bg-[#202020] p-3 text-xs leading-5 text-zinc-400"
             >
               {locale === 'en'
                 ? 'Active invitations are restored from the server after refresh. For security, the full code or link is only shown once when created. If you did not save it, revoke this invitation and create a new one.'
@@ -506,7 +501,7 @@ export function InviteCodeCard({ seats }: InviteCodeCardProps) {
             </div>
           ) : inviteLoadError ? (
             <div
-              className="grid gap-3 rounded-xl border border-amber-500/20 bg-amber-500/[0.045] p-4"
+              className="grid gap-3 rounded-md border border-amber-500/20 bg-amber-500/[0.045] p-4"
               role="alert"
               aria-live="assertive"
             >
@@ -530,7 +525,7 @@ export function InviteCodeCard({ seats }: InviteCodeCardProps) {
               </Button>
             </div>
           ) : activeInvites.length === 0 ? (
-            <p className="rounded-xl border border-white/10 bg-white/[0.02] p-4 text-xs text-zinc-500">
+            <p className="rounded-md border border-white/10 bg-white/[0.02] p-4 text-xs text-zinc-500">
               {t('inviteCode.empty')}
             </p>
           ) : (
@@ -538,7 +533,7 @@ export function InviteCodeCard({ seats }: InviteCodeCardProps) {
               {activeInvites.map((activeInvite) => (
                 <div
                   key={activeInvite.id}
-                  className="flex flex-col gap-3 rounded-xl border border-white/10 bg-white/[0.025] p-3 sm:flex-row sm:items-center sm:justify-between"
+                  className="silentra-tile flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-zinc-200">

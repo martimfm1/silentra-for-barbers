@@ -2,26 +2,17 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
-  ArrowLeftRight,
-  BarChart3,
-  ClipboardList,
-  Package,
-  ShoppingCart,
-  Boxes,
-} from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const tabs = [
-  { href: '/dashboard/pos', label: 'Ponto de venda', icon: ShoppingCart },
-  { href: '/dashboard/pos/produtos', label: 'Produtos', icon: Package },
-  { href: '/dashboard/pos/inventario', label: 'Inventário', icon: Boxes },
-  { href: '/dashboard/pos/pedidos', label: 'Encomendas', icon: ClipboardList },
-  { href: '/dashboard/pos/overview', label: 'Relatórios', icon: BarChart3 },
+  { href: '/dashboard/pos', label: 'Ponto de venda' },
+  { href: '/dashboard/pos/produtos', label: 'Produtos' },
+  { href: '/dashboard/pos/inventario', label: 'Inventário' },
+  { href: '/dashboard/pos/pedidos', label: 'Encomendas' },
+  { href: '/dashboard/pos/overview', label: 'Relatórios' },
   {
     href: '/dashboard/pos/transfers',
     label: 'Transferências',
-    icon: ArrowLeftRight,
   },
 ];
 
@@ -33,39 +24,32 @@ export default function SalesLayout({
   const pathname = usePathname();
 
   return (
-    <div className="min-w-0 mt-12">
+    <div className="min-w-0">
       <nav
         aria-label="Área de vendas"
-        className="silentra-glass sticky top-2 z-30 mb-5 rounded-2xl p-1.5"
+        className="mb-8 flex gap-6 overflow-x-auto border-b border-white/10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        <div className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-6">
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            const active =
-              pathname === tab.href ||
-              (tab.href !== '/dashboard/pos' &&
-                pathname.startsWith(`${tab.href}/`));
-            return (
-              <Link
-                key={tab.href}
-                href={tab.href}
-                aria-current={active ? 'page' : undefined}
-                className={cn(
-                  'inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-xl px-2.5 text-center text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/80',
-                  active
-                    ? 'bg-emerald-400/10 text-emerald-300'
-                     : 'text-zinc-400 hover:bg-[#202020] hover:text-zinc-200',
-                )}
-              >
-                <Icon
-                  className={cn('size-4', active && 'text-emerald-300')}
-                  aria-hidden="true"
-                />
-                {tab.label}
-              </Link>
-            );
-          })}
-        </div>
+        {tabs.map((tab) => {
+          const active =
+            pathname === tab.href ||
+            (tab.href !== '/dashboard/pos' &&
+              pathname.startsWith(`${tab.href}/`));
+          return (
+            <Link
+              key={tab.href}
+              href={tab.href}
+              aria-current={active ? 'page' : undefined}
+              className={cn(
+                'inline-flex min-h-11 shrink-0 items-center border-b-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                active
+                  ? 'border-primary text-zinc-50'
+                  : 'border-transparent text-zinc-400 hover:text-zinc-200',
+              )}
+            >
+              {tab.label}
+            </Link>
+          );
+        })}
       </nav>
       {children}
     </div>

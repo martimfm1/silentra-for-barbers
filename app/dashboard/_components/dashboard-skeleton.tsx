@@ -57,8 +57,8 @@ function HeaderSkeleton() {
         <Block className="h-4 w-80 max-w-[90vw]" />
       </div>
       <div className="flex gap-2">
-        <Block className="h-10 w-24 rounded-xl" />
-        <Block className="h-10 w-36 rounded-xl" />
+        <Block className="h-10 w-24 rounded-md" />
+        <Block className="h-10 w-36 rounded-md" />
       </div>
     </header>
   );
@@ -70,16 +70,13 @@ function MetricsSkeleton() {
       aria-hidden="true"
     >
       {Array.from({ length: 4 }).map((_, i) => (
-        <div
-          key={i}
-          className="rounded-2xl border border-white/10 bg-white/[0.02] p-4"
-        >
+        <div key={i} className="silentra-panel">
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-2">
               <Block className="h-3 w-20" />
               <Block className="h-7 w-24" />
             </div>
-            <Block className="size-9 rounded-xl" />
+            <Block className="size-9 rounded-md" />
           </div>
           <Block className="mt-4 h-2.5 w-28" />
         </div>
@@ -89,16 +86,13 @@ function MetricsSkeleton() {
 }
 function TableContent({ rows = 8 }: { rows?: number }) {
   return (
-    <section
-      className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02]"
-      aria-hidden="true"
-    >
+    <section className="silentra-panel silentra-panel-flush" aria-hidden="true">
       <div className="border-b border-white/10 p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <Block className="h-10 w-full max-w-sm rounded-xl" />
+          <Block className="h-10 w-full max-w-sm rounded-md" />
           <div className="flex gap-2">
-            <Block className="h-10 w-24 rounded-xl" />
-            <Block className="h-10 w-28 rounded-xl" />
+            <Block className="h-10 w-24 rounded-md" />
+            <Block className="h-10 w-28 rounded-md" />
           </div>
         </div>
       </div>
@@ -109,7 +103,7 @@ function TableContent({ rows = 8 }: { rows?: number }) {
             className="grid gap-3 p-4 sm:grid-cols-[1.5fr_0.8fr_0.8fr_auto] sm:items-center sm:p-5"
           >
             <div className="flex items-center gap-3">
-              <Block className="size-10 rounded-xl" />
+              <Block className="size-10 rounded-md" />
               <div className="min-w-0 flex-1 space-y-2">
                 <Block className="h-4 w-40 max-w-full" />
                 <Block className="h-3 w-28" />
@@ -130,7 +124,7 @@ function CalendarContent({ rows }: { rows: number }) {
       className="grid gap-4 lg:grid-cols-[1.3fr_0.7fr]"
       aria-hidden="true"
     >
-      <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 sm:p-5">
+      <div className="silentra-panel">
         <div className="flex items-center justify-between border-b border-white/10 pb-4">
           <div className="space-y-2">
             <Block className="h-5 w-36" />
@@ -143,15 +137,15 @@ function CalendarContent({ rows }: { rows: number }) {
         </div>
         <div className="mt-4 grid grid-cols-7 gap-2">
           {Array.from({ length: 35 }).map((_, i) => (
-            <Block key={i} className="aspect-square rounded-xl" />
+            <Block key={i} className="aspect-square rounded-md" />
           ))}
         </div>
       </div>
-      <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 sm:p-5">
+      <div className="silentra-panel">
         <Block className="h-5 w-32" />
         <div className="mt-5 space-y-3">
           {Array.from({ length: rows }).map((_, i) => (
-            <div key={i} className="rounded-xl border border-white/10 p-3">
+            <div key={i} className="rounded-md border border-white/10 p-3">
               <Block className="h-3 w-24" />
               <Block className="mt-2 h-4 w-40 max-w-full" />
               <Block className="mt-3 h-2.5 w-28" />
@@ -165,24 +159,21 @@ function CalendarContent({ rows }: { rows: number }) {
 function SettingsContent({ rows }: { rows: number }) {
   return (
     <section className="grid gap-4 lg:grid-cols-[220px_1fr]" aria-hidden="true">
-      <aside className="rounded-2xl border border-white/10 bg-white/[0.02] p-3">
+      <aside className="silentra-panel">
         {Array.from({ length: 7 }).map((_, i) => (
-          <div key={i} className="mb-2 rounded-xl px-3 py-2.5">
+          <div key={i} className="mb-2 rounded-md px-3 py-2.5">
             <Block className="h-4 w-28" />
           </div>
         ))}
       </aside>
       <div className="space-y-4">
         {Array.from({ length: rows }).map((_, i) => (
-          <div
-            key={i}
-            className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 sm:p-6"
-          >
+          <div key={i} className="silentra-panel">
             <Block className="h-5 w-48" />
             <Block className="mt-2 h-3 w-80 max-w-full" />
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              <Block className="h-10 w-full rounded-xl" />
-              <Block className="h-10 w-full rounded-xl" />
+              <Block className="h-10 w-full rounded-md" />
+              <Block className="h-10 w-full rounded-md" />
             </div>
           </div>
         ))}
@@ -203,22 +194,19 @@ function CardGrid({
       aria-hidden="true"
     >
       {Array.from({ length: rows }).map((_, i) => (
-        <div
-          key={i}
-          className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 sm:p-6"
-        >
+        <div key={i} className="silentra-panel">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0 flex-1 space-y-2">
               <Block className="h-5 w-40 max-w-full" />
               <Block className="h-3 w-64 max-w-full" />
             </div>
-            <Block className="size-9 rounded-xl" />
+            <Block className="size-9 rounded-md" />
           </div>
           <Block
             className={
               variant === 'tools'
                 ? 'mt-5 h-16 w-16 rounded-2xl'
-                : 'mt-5 h-24 w-full rounded-xl'
+                : 'mt-5 h-24 w-full rounded-md'
             }
           />
           <div className="mt-4 flex gap-2">
@@ -243,10 +231,7 @@ function ContentSkeleton({ variant }: { variant: DashboardSkeletonVariant }) {
       >
         <div className="space-y-3">
           {Array.from({ length: rows }).map((_, i) => (
-            <div
-              key={i}
-              className="flex gap-3 rounded-2xl border border-white/10 bg-white/[0.02] p-4"
-            >
+            <div key={i} className="silentra-panel flex gap-3">
               <Block className="size-10 shrink-0 rounded-full" />
               <div className="flex-1 space-y-2">
                 <Block className="h-4 w-40 max-w-full" />
@@ -256,11 +241,11 @@ function ContentSkeleton({ variant }: { variant: DashboardSkeletonVariant }) {
             </div>
           ))}
         </div>
-        <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+        <div className="silentra-panel">
           <Block className="h-5 w-32" />
           <div className="mt-5 space-y-3">
             {Array.from({ length: 4 }).map((_, i) => (
-              <Block key={i} className="h-10 w-full rounded-xl" />
+              <Block key={i} className="h-10 w-full rounded-md" />
             ))}
           </div>
         </div>
@@ -276,14 +261,14 @@ function ContentSkeleton({ variant }: { variant: DashboardSkeletonVariant }) {
           <TableContent rows={rows} />
         </div>
         <div className="space-y-4">
-          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+          <div className="silentra-panel">
             <Block className="h-5 w-36" />
-            <Block className="mt-4 h-28 w-full rounded-xl" />
-            <Block className="mt-3 h-10 w-full rounded-xl" />
+            <Block className="mt-4 h-28 w-full rounded-md" />
+            <Block className="mt-3 h-10 w-full rounded-md" />
           </div>
-          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+          <div className="silentra-panel">
             <Block className="h-4 w-28" />
-            <Block className="mt-3 h-16 w-full rounded-xl" />
+            <Block className="mt-3 h-16 w-full rounded-md" />
           </div>
         </div>
       </section>
@@ -326,20 +311,20 @@ export function DashboardHomeSkeleton() {
       <SilentraLoading variant="compact" />
       <MetricsSkeleton />
       <div className="grid gap-4 xl:grid-cols-[1.4fr_0.8fr]">
-        <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+        <div className="silentra-panel">
           <Block className="h-5 w-44" />
           <Block className="mt-2 h-3 w-64 max-w-full" />
-          <Block className="mt-6 h-64 w-full rounded-xl" />
+          <Block className="mt-6 h-64 w-full rounded-md" />
         </div>
-        <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+        <div className="silentra-panel">
           <Block className="h-5 w-40" />
           <div className="mt-5 space-y-3">
             {Array.from({ length: 5 }).map((_, i) => (
               <div
                 key={i}
-                className="flex gap-3 rounded-xl border border-white/10 p-3"
+                className="flex gap-3 rounded-md border border-white/10 p-3"
               >
-                <Block className="size-10 rounded-xl" />
+                <Block className="size-10 rounded-md" />
                 <div className="flex-1 space-y-2">
                   <Block className="h-4 w-32" />
                   <Block className="h-3 w-24" />
@@ -351,13 +336,13 @@ export function DashboardHomeSkeleton() {
         </div>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+        <div className="silentra-panel">
           <Block className="h-5 w-44" />
-          <Block className="mt-5 h-32 w-full rounded-xl" />
+          <Block className="mt-5 h-32 w-full rounded-md" />
         </div>
-        <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+        <div className="silentra-panel">
           <Block className="h-5 w-40" />
-          <Block className="mt-5 h-32 w-full rounded-xl" />
+          <Block className="mt-5 h-32 w-full rounded-md" />
         </div>
       </div>
     </div>
@@ -370,7 +355,7 @@ export function LandingPageSkeleton() {
       role="status"
       aria-busy="true"
       aria-label="A carregar página principal"
-      className="min-h-screen bg-[#09090b] px-4 pb-16 text-zinc-50 sm:px-8"
+      className="min-h-screen bg-[#101010] px-4 pb-16 text-zinc-50 sm:px-8"
     >
       <span className="sr-only">A carregar página principal</span>
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between border-b border-white/10">
@@ -380,7 +365,7 @@ export function LandingPageSkeleton() {
             <Block key={i} className="h-4 w-20" />
           ))}
         </div>
-        <Block className="h-10 w-28 rounded-full" />
+        <Block className="h-10 w-28 rounded-md" />
       </div>
       <section className="mx-auto grid min-h-[620px] max-w-7xl items-center gap-12 py-16 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="space-y-6">
@@ -390,16 +375,16 @@ export function LandingPageSkeleton() {
           <Block className="h-5 w-full max-w-xl" />
           <Block className="h-5 w-4/5 max-w-lg" />
           <div className="flex flex-wrap gap-3 pt-3">
-            <Block className="h-12 w-44 rounded-full" />
-            <Block className="h-12 w-36 rounded-full" />
+            <Block className="h-12 w-44 rounded-md" />
+            <Block className="h-12 w-36 rounded-md" />
           </div>
         </div>
-        <div className="rounded-3xl border border-white/10 bg-white/[0.025] p-5">
+        <div className="silentra-panel">
           <Block className="h-8 w-40" />
           <Block className="mt-5 h-72 w-full rounded-2xl" />
           <div className="mt-4 grid grid-cols-3 gap-3">
             {Array.from({ length: 3 }).map((_, i) => (
-              <Block key={i} className="h-16 rounded-xl" />
+              <Block key={i} className="h-16 rounded-md" />
             ))}
           </div>
         </div>
@@ -408,13 +393,10 @@ export function LandingPageSkeleton() {
         <Block className="mx-auto h-9 w-72 max-w-full" />
         <div className="grid gap-4 md:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div
-              key={i}
-              className="rounded-3xl border border-white/10 bg-white/[0.02] p-6"
-            >
+            <div key={i} className="silentra-panel">
               <Block className="h-6 w-32" />
               <Block className="mt-5 h-10 w-40" />
-              <Block className="mt-5 h-32 w-full rounded-xl" />
+              <Block className="mt-5 h-32 w-full rounded-md" />
             </div>
           ))}
         </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Sparkles } from 'lucide-react';
+
 import { toast } from 'sonner';
 import { useLanguage } from '@/context/LanguageContext';
 import { Switch } from '@/components/ui/switch';
@@ -74,16 +74,10 @@ export function ChangelogDashboardPreference() {
 
   return (
     <section
-      className="rounded-2xl border border-white/[.08] bg-white/[.018] p-4 sm:p-5"
+      className="silentra-panel"
       aria-labelledby="changelog-dashboard-preference-title"
     >
       <div className="flex items-start gap-3">
-        <span
-          className="grid size-9 shrink-0 place-items-center rounded-xl border border-emerald-400/15 bg-emerald-400/[.06] text-emerald-300"
-          aria-hidden="true"
-        >
-          <Sparkles className="size-4" />
-        </span>
         <div className="min-w-0 flex-1">
           <h3
             id="changelog-dashboard-preference-title"
@@ -111,7 +105,7 @@ export function ChangelogDashboardPreference() {
         />
       </div>
       <p
-        className="mt-3 text-[11px] text-zinc-400"
+        className="mt-3 text-xs text-zinc-400"
         role="status"
         aria-live="polite"
       >

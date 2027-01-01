@@ -29,10 +29,9 @@ import {
 import { Calendar } from '@/components/ui/calendar';
 
 const fieldClassName =
-  'box-border min-h-12 w-full min-w-0 rounded-xl border border-white/[0.09] bg-white/[0.045] px-3.5 text-sm text-zinc-100 shadow-inner shadow-black/10 outline-none transition placeholder:text-zinc-600 hover:border-white/[0.15] focus-visible:border-rose-400/50 focus-visible:ring-2 focus-visible:ring-rose-400/10';
+  'box-border min-h-12 w-full min-w-0 rounded-md border border-white/[0.09] bg-white/[0.045] px-3.5 text-sm text-zinc-100 shadow-inner outline-none transition placeholder:text-zinc-600 hover:border-white/[0.15] focus-visible:border-rose-400/50 focus-visible:ring-2 focus-visible:ring-rose-400/10';
 
-const labelClassName =
-  'mb-2 block text-[11px] font-semibold uppercase tracking-[0.13em] text-zinc-500';
+const labelClassName = 'mb-2 block text-xs font-semibold text-zinc-500';
 
 export function BlockScheduleForm({
   professionals,
@@ -51,12 +50,12 @@ export function BlockScheduleForm({
     <div className="relative -m-1 overflow-hidden rounded-2xl bg-zinc-950 sm:-m-2">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(ellipse_at_top_left,rgba(244,63,94,0.13),transparent_68%)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[#191919]"
       />
       <form onSubmit={onSubmit} className="relative flex min-w-0 flex-col">
         <header className="border-b border-white/[0.07] px-4 pb-5 pt-4 sm:px-6 sm:pb-6 sm:pt-5">
           <div className="flex items-start gap-3.5">
-            <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-rose-400/20 bg-rose-400/[0.09] text-rose-300 shadow-[0_8px_30px_rgba(244,63,94,0.08)]">
+            <div className="mt-0.5 shrink-0 text-rose-300">
               <CalendarOff className="size-5" aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1 pt-0.5">
@@ -191,7 +190,7 @@ export function BlockScheduleForm({
             </Popover>
           </div>
 
-          <div className="sm:col-span-2 flex items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3.5 py-3">
+          <div className="silentra-tile sm:col-span-2 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <label
                 htmlFor="block-all-day"
@@ -292,7 +291,7 @@ export function BlockScheduleForm({
           <Button
             type="submit"
             disabled={loading}
-            className="min-h-11 w-full rounded-xl bg-rose-500 px-5 font-semibold text-white shadow-[0_8px_24px_rgba(244,63,94,0.16)] transition hover:bg-rose-400 disabled:opacity-60 sm:w-auto"
+            className="min-h-11 w-full rounded-md bg-rose-500 px-5 font-semibold text-white transition hover:bg-rose-400 disabled:opacity-60 sm:w-auto"
           >
             {loading ? (
               <>

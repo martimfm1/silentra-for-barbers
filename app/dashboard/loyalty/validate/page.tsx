@@ -3,15 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { BrowserQRCodeReader } from '@zxing/browser';
-import {
-  ArrowLeft,
-  Camera,
-  CheckCircle2,
-  Gift,
-  Loader2,
-  ScanLine,
-  ShieldCheck,
-} from 'lucide-react';
+import { ArrowLeft, Camera, Loader2, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLanguage } from '@/context/LanguageContext';
 import { Button } from '@/components/ui/button';
@@ -208,21 +200,14 @@ export default function LoyaltyValidationPage() {
   const maskedEmail = result?.memberEmail ? maskEmail(result.memberEmail) : '';
 
   return (
-    <div
-      id="main-content"
-      className="min-h-screen bg-[#101010] px-4 py-7 text-zinc-100 sm:px-6 sm:py-10"
-    >
+    <div id="main-content" className="text-zinc-100">
       <a className="skip-link" href="#validation-content">
         {t('loyaltyValidation.skip')}
       </a>
-      <div
-        id="validation-content"
-        className="mx-auto w-full max-w-4xl"
-        tabIndex={-1}
-      >
+      <div id="validation-content" className="w-full max-w-4xl" tabIndex={-1}>
         <Link
           href="/dashboard/loyalty"
-          className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-sm text-zinc-400 transition hover:border-white/20 hover:text-white"
+          className="inline-flex min-h-10 items-center gap-2 rounded-md border border-white/10 px-3 text-sm text-zinc-400 transition hover:border-white/20 hover:text-white"
           aria-label={t('loyaltyValidation.backAria')}
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
@@ -230,10 +215,7 @@ export default function LoyaltyValidationPage() {
         </Link>
 
         <header className="mt-7 max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">
-            {t('loyaltyValidation.operations')}
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 className="silentra-page-title">
             {t('loyaltyValidation.title')}
           </h1>
           <p className="mt-3 text-sm leading-6 text-zinc-400">
@@ -249,19 +231,13 @@ export default function LoyaltyValidationPage() {
         </header>
 
         {result ? (
-          <Card className="mt-8 overflow-hidden border-emerald-400/20 bg-emerald-400/[0.06]">
+          <Card className="mt-8 overflow-hidden border-[var(--border-subtle)] bg-[#202020]">
             <CardContent className="p-6 sm:p-8">
-              <div className="flex size-12 items-center justify-center rounded-2xl bg-emerald-400/15 text-emerald-200">
-                <CheckCircle2 className="size-6" aria-hidden="true" />
-              </div>
-              <p className="mt-6 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">
-                {t('loyaltyValidation.success')}
-              </p>
               <h2 className="mt-2 text-2xl font-semibold">
                 {result.rewardName}
               </h2>
               <dl className="mt-5 grid gap-3 sm:grid-cols-2">
-                <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
+                <div className="silentra-panel">
                   <dt className="text-xs text-zinc-400">
                     {t('loyaltyValidation.pointsUsed')}
                   </dt>
@@ -269,7 +245,7 @@ export default function LoyaltyValidationPage() {
                     {result.pointsCost}
                   </dd>
                 </div>
-                <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
+                <div className="silentra-panel">
                   <dt className="text-xs text-zinc-400">
                     {t('loyaltyValidation.client')}
                   </dt>
@@ -297,9 +273,6 @@ export default function LoyaltyValidationPage() {
           >
             <Card className="border-white/10 bg-[#191919]">
               <CardHeader>
-                <div className="flex size-11 items-center justify-center rounded-2xl border border-emerald-400/15 bg-emerald-400/10 text-emerald-200">
-                  <ScanLine className="size-5" aria-hidden="true" />
-                </div>
                 <CardTitle className="pt-2">
                   {t('loyaltyValidation.readQr')}
                 </CardTitle>
@@ -309,7 +282,7 @@ export default function LoyaltyValidationPage() {
               </CardHeader>
               <CardContent>
                 {cameraOpen ? (
-                  <div className="overflow-hidden rounded-2xl border border-emerald-400/20 bg-black">
+                  <div className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-black">
                     <video
                       ref={videoRef}
                       autoPlay
@@ -332,7 +305,7 @@ export default function LoyaltyValidationPage() {
                     type="button"
                     onClick={() => void startCamera()}
                     disabled={busy}
-                    className="min-h-12 w-full bg-emerald-400 font-semibold text-zinc-950 hover:bg-emerald-300"
+                    className="min-h-12 w-full bg-primary font-semibold text-[#101010] hover:bg-primary/85"
                   >
                     <Camera className="size-4" aria-hidden="true" />
                     {t('loyaltyValidation.openCamera')}
@@ -346,9 +319,6 @@ export default function LoyaltyValidationPage() {
 
             <Card className="border-white/10 bg-[#191919]">
               <CardHeader>
-                <div className="flex size-11 items-center justify-center rounded-2xl border border-white/10 bg-[#202020] text-zinc-300">
-                  <Gift className="size-5" aria-hidden="true" />
-                </div>
                 <CardTitle className="pt-2">
                   {t('loyaltyValidation.enterCode')}
                 </CardTitle>

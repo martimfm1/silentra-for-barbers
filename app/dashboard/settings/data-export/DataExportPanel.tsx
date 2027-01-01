@@ -2,12 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import {
-  ArrowDownToLine,
-  FileJson,
-  FileSpreadsheet,
-  ShieldCheck,
-} from 'lucide-react';
+import { ArrowDownToLine, ShieldCheck } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -119,7 +114,7 @@ export function DataExportPanel() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-6">
+    <div className="w-full max-w-4xl space-y-6">
       <SettingsPageHeader
         title={
           isEnglish ? 'Export barbershop data' : 'Exportar dados da barbearia'
@@ -142,9 +137,6 @@ export function DataExportPanel() {
         contentClassName="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
       >
         <div className="flex min-w-0 items-center gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-emerald-400/15 bg-emerald-400/[.06] text-emerald-200">
-            <FileJson className="size-4" aria-hidden="true" />
-          </span>
           <p className="text-xs leading-5 text-zinc-400">
             {isEnglish
               ? 'Includes all supported datasets in a single structured file.'
@@ -154,7 +146,7 @@ export function DataExportPanel() {
         <Button
           type="button"
           onClick={() => download('json')}
-          className="min-h-11 w-full rounded-xl sm:w-auto"
+          className="min-h-11 w-full rounded-md sm:w-auto"
         >
           <ArrowDownToLine className="mr-2 h-4 w-4" aria-hidden="true" />
           {isEnglish ? 'Download complete JSON' : 'Descarregar JSON completo'}
@@ -179,7 +171,7 @@ export function DataExportPanel() {
             onChange={(event) =>
               setResource(event.currentTarget.value as Resource)
             }
-            className="min-h-11 w-full rounded-xl border border-white/10 bg-black/20 px-3 text-foreground"
+            className="min-h-11 w-full rounded-md border border-white/10 bg-black/20 px-3 text-foreground"
           >
             {RESOURCES.map((item) => (
               <option key={item} value={item}>
@@ -214,7 +206,7 @@ export function DataExportPanel() {
               </p>
             </div>
           </div>
-          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-black/10 p-3 text-sm">
+          <label className="flex cursor-pointer items-start gap-3 rounded-md border border-white/10 bg-black/10 p-3 text-sm">
             <input
               type="checkbox"
               checked={confirmed}

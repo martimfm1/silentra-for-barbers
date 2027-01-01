@@ -10,15 +10,7 @@ import {
 } from 'react';
 import { DashboardSkeleton } from '@/app/dashboard/_components/dashboard-skeleton';
 import Link from 'next/link';
-import {
-  ArrowLeft,
-  ExternalLink,
-  Globe2,
-  Loader2,
-  Mail,
-  Send,
-  ShieldCheck,
-} from 'lucide-react';
+import { ArrowLeft, ExternalLink, Loader2, Mail, Send } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
@@ -293,7 +285,7 @@ export default function CustomWebsiteDashboardPage() {
 
   if (loadError && access === null) {
     return (
-      <div className="dashboard-page mx-auto w-full max-w-5xl p-4 sm:p-8">
+      <div className="w-full">
         <Link
           href="/dashboard"
           className="mb-6 inline-flex min-h-11 items-center gap-2 text-sm text-zinc-400 hover:text-white"
@@ -301,11 +293,8 @@ export default function CustomWebsiteDashboardPage() {
           <ArrowLeft className="size-4" />
           {pt ? 'Painel' : 'Dashboard'}
         </Link>
-        <section className="rounded-3xl border border-white/10 bg-[#191919] p-6 sm:p-10">
-          <div className="flex size-12 items-center justify-center rounded-2xl border border-white/10 bg-[#202020] text-zinc-300">
-            <Globe2 className="size-6" aria-hidden="true" />
-          </div>
-          <h1 className="mt-5 text-2xl font-semibold text-white">
+        <section className="silentra-panel">
+          <h1 className="silentra-page-title">
             {pt ? 'Site próprio' : 'Custom website'}
           </h1>
           <p
@@ -334,7 +323,7 @@ export default function CustomWebsiteDashboardPage() {
       { style: 'currency', currency: 'EUR' },
     );
     return (
-      <div className="dashboard-page mx-auto w-full max-w-5xl p-4 sm:p-8">
+      <div className="w-full">
         <Link
           href="/dashboard/billing"
           className="mb-6 inline-flex min-h-11 items-center gap-2 text-sm text-zinc-400 hover:text-white"
@@ -342,11 +331,8 @@ export default function CustomWebsiteDashboardPage() {
           <ArrowLeft className="size-4" />
           {pt ? 'Plano e pagamentos' : 'Plan and billing'}
         </Link>
-        <section className="rounded-3xl border border-emerald-400/15 bg-[#191919] p-6 sm:p-10">
-          <div className="flex size-12 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">
-            <ShieldCheck className="size-6" />
-          </div>
-          <h1 className="mt-5 text-2xl font-semibold text-white">
+        <section className="silentra-panel">
+          <h1 className="silentra-page-title">
             {pt
               ? 'Site próprio para a tua barbearia'
               : 'A custom website for your barbershop'}
@@ -370,7 +356,7 @@ export default function CustomWebsiteDashboardPage() {
           </p>
           <a
             href={`mailto:support@silentra.me?subject=${encodeURIComponent((pt ? 'Adquirir site próprio' : 'Purchase custom website') + ' — ' + (plan === 'pro' ? 'Pro' : 'Free'))}`}
-            className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 text-sm font-semibold text-zinc-950 hover:bg-emerald-200"
+            className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-[#101010] hover:bg-primary/85"
           >
             <Mail className="size-4" />
             {pt ? 'Adquirir site próprio' : 'Purchase custom website'}
@@ -386,7 +372,7 @@ export default function CustomWebsiteDashboardPage() {
   }
 
   return (
-    <div className="dashboard-page mx-auto w-full max-w-5xl space-y-6 p-4 sm:p-8">
+    <div className="w-full space-y-6">
       {loadError && access !== null && (
         <section
           role="alert"
@@ -434,17 +420,9 @@ export default function CustomWebsiteDashboardPage() {
             {pt ? 'Painel' : 'Dashboard'}
           </Link>
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-emerald-300">
-              {plan === 'enterprise'
-                ? 'Enterprise'
-                : pt
-                  ? 'Acesso autorizado'
-                  : 'Authorized access'}{' '}
-              · {pt ? 'Serviço à medida' : 'Custom service'}
-            </p>
             <FeaturePlanBadge feature="custom_website" />
           </div>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white">
+          <h1 className="silentra-page-title">
             {pt ? 'Site próprio' : 'Custom website'}
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">
@@ -486,7 +464,7 @@ export default function CustomWebsiteDashboardPage() {
         </div>
         <a
           href={`mailto:support@silentra.me?subject=${encodeURIComponent(pt ? 'Site próprio' : 'Custom website')}`}
-          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-100 hover:bg-[#292929]"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-100 hover:bg-[#292929]"
         >
           <Mail className="size-4" />
           {pt ? 'Contactar a Silentra' : 'Contact Silentra'}
@@ -494,12 +472,9 @@ export default function CustomWebsiteDashboardPage() {
       </header>
 
       {latest && (
-        <section className="rounded-2xl border border-white/10 bg-[#191919] p-5 sm:p-6">
+        <section className="silentra-panel">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <p className="text-xs uppercase tracking-wider text-zinc-400">
-                {pt ? 'Estado do pedido mais recente' : 'Latest request status'}
-              </p>
               <h2 className="mt-2 text-lg font-semibold text-white">
                 {statusCopy[latest.status].label}
               </h2>
@@ -507,7 +482,7 @@ export default function CustomWebsiteDashboardPage() {
                 {statusCopy[latest.status].description}
               </p>
             </div>
-            <span className="w-fit rounded-full border border-white/10 bg-[#202020] px-3 py-1 text-xs text-zinc-300">
+            <span className="w-fit text-xs text-zinc-300">
               {new Date(latest.created_at).toLocaleDateString(
                 locale === 'en' ? 'en-GB' : 'pt-PT',
               )}
@@ -516,7 +491,7 @@ export default function CustomWebsiteDashboardPage() {
           {latest.status === 'published' && latest.public_slug && (
             <a
               href={`/${encodeURIComponent(latest.public_slug)}`}
-              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-300 px-4 text-sm font-semibold text-zinc-950 hover:bg-emerald-200"
+              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-[#101010] hover:bg-primary/85"
             >
               {pt ? 'Abrir site publicado' : 'Open published website'}{' '}
               <ExternalLink className="size-4" />
@@ -526,10 +501,7 @@ export default function CustomWebsiteDashboardPage() {
       )}
 
       {!activeRequest && latest?.status !== 'published' && (
-        <form
-          onSubmit={submit}
-          className="space-y-5 rounded-3xl border border-white/10 bg-[#191919] p-5 sm:p-8"
-        >
+        <form onSubmit={submit} className="silentra-panel space-y-5">
           <div>
             <h2 className="text-xl font-semibold text-white">
               {pt ? 'Pedir um site personalizado' : 'Request a custom website'}
@@ -544,8 +516,8 @@ export default function CustomWebsiteDashboardPage() {
             {pt
               ? 'Nome pretendido para o endereço'
               : 'Preferred website address'}
-            <div className="flex min-w-0 items-center rounded-xl border border-white/10 bg-[#202020] focus-within:border-emerald-400/40">
-              <span className="min-w-0 shrink pl-3 text-[10px] text-zinc-400 sm:text-xs">
+            <div className="flex min-w-0 items-center rounded-md border border-white/10 bg-[#202020] focus-within:border-emerald-400/40">
+              <span className="min-w-0 shrink pl-3 text-xs text-zinc-400 sm:text-xs">
                 barbers.silentra.me/
               </span>
               <input
@@ -581,13 +553,13 @@ export default function CustomWebsiteDashboardPage() {
                   ? 'Estilo visual, cores, páginas, serviços, referências, funcionalidades e outras necessidades…'
                   : 'Visual style, colours, pages, references, features and other requirements…'
               }
-              className="min-h-32 w-full resize-y rounded-xl border border-white/10 bg-[#202020] p-3 text-sm text-white outline-none placeholder:text-zinc-400 focus:border-emerald-400/40"
+              className="min-h-32 w-full resize-y rounded-md border border-white/10 bg-[#202020] p-3 text-sm text-white outline-none placeholder:text-zinc-400 focus:border-emerald-400/40"
             />
             <span className="text-right text-xs text-zinc-400">
               {brief.length}/4000
             </span>
           </label>
-          <div className="rounded-xl border border-amber-400/15 bg-amber-400/[0.04] p-4 text-xs leading-5 text-zinc-400">
+          <div className="rounded-md border border-amber-400/15 bg-amber-400/[0.04] p-4 text-xs leading-5 text-zinc-400">
             {pt
               ? 'Depois do pedido, a Silentra confirma o nome e envia as instruções para a ativação única de 50 €. O site é publicado após a confirmação do pagamento e aprovação final.'
               : 'After your request, Silentra confirms the name and sends the one-time €50 activation instructions. The site is published after payment confirmation and final approval.'}
@@ -613,10 +585,7 @@ export default function CustomWebsiteDashboardPage() {
             {pt ? 'Histórico de pedidos' : 'Request history'}
           </h2>
           {requests.map((item) => (
-            <article
-              key={item.id}
-              className="rounded-2xl border border-white/10 bg-[#191919] p-4"
-            >
+            <article key={item.id} className="silentra-panel">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="font-medium text-zinc-100">
@@ -628,7 +597,7 @@ export default function CustomWebsiteDashboardPage() {
                     )}
                   </p>
                 </div>
-                <span className="w-fit rounded-full border border-white/10 px-3 py-1 text-xs text-zinc-300">
+                <span className="w-fit text-xs text-zinc-300">
                   {statusCopy[item.status].label}
                 </span>
               </div>

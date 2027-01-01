@@ -671,7 +671,7 @@ export const ptCopy = {
     enterpriseDescription:
       'Vendas, pagamentos, stock e reembolsos num único fluxo.',
     upgrade: 'Mudar de plano',
-    kicker: 'ENTERPRISE · PONTO DE VENDA',
+    kicker: 'Ponto de venda Enterprise',
     subtitle:
       'Cria vendas, associa clientes e gere reversões com o stock sincronizado.',
     refresh: 'Atualizar',

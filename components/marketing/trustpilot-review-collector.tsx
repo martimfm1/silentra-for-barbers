@@ -103,11 +103,7 @@ export function TrustpilotReviewCollector() {
       data-style-height="52px"
       data-style-width="100%"
     >
-      <a
-        href={TRUSTPILOT_REVIEW_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
+      <a href={TRUSTPILOT_REVIEW_URL} target="_blank" rel="noopener noreferrer">
         Trustpilot
       </a>
     </div>

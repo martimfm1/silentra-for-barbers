@@ -3,15 +3,14 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  ArrowRight,
-  KeyRound,
-  LogOut,
-  RefreshCw,
-  ShieldCheck,
-} from 'lucide-react';
 import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
+import {
+  AccountNotice,
+  AccountShell,
+  accountSubmit,
+} from '@/components/auth/account-shell';
+import { publicLink } from '@/components/marketing/public-ui';
 import { Button } from '@/components/ui/button';
 import { OTPInput } from '@/components/ui/otp-input';
 import { Spinner } from '@/components/ui/spinner';
@@ -178,126 +177,106 @@ export function MfaChallenge({ nextPath }: { nextPath: string }) {
   }
 
   return (
-    <main className="silentra-page-shell relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10 text-foreground">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-transparent"
-      />
-      <section className="glassmorphism relative w-full max-w-[460px] overflow-hidden rounded-[2rem] border border-white/10 bg-[#101010]">
-        
-        <div className="p-6 sm:p-8">
-          <div className="mb-6 flex size-14 items-center justify-center rounded-2xl border border-emerald-300/20 bg-emerald-300/[0.09] text-emerald-200 shadow-emerald-950/30">
-            <ShieldCheck className="size-6" />
-          </div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-200">
-            Silentra · Segurança
-          </p>
-          <h1 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-[1.75rem]">
-            Confirma a tua identidade
-          </h1>
-          <p className="mt-2 text-sm leading-6 text-zinc-400">
-            A autenticação de dois fatores está ativa. Abre a tua aplicação
-            autenticadora e introduz o código para continuares.
+    <AccountShell
+      navbar={false}
+      title="Confirma que és tu"
+      intro={
+        <>
+          <p>
+            A verificação em dois passos está ativa. Abre a tua aplicação
+            autenticadora e escreve o código de 6 dígitos.
           </p>
           {email ? (
-            <p className="mt-4 inline-flex max-w-full items-center rounded-full border border-white/10 bg-[#202020] px-3 py-1.5 text-xs text-zinc-300">
-              <span className="mr-2 size-1.5 rounded-full bg-emerald-300" />{' '}
-              <span className="truncate">{email}</span>
+            <p className="mt-4 break-words text-base text-[var(--text-primary)]">
+              {email}
             </p>
           ) : null}
-          {loading ? (
-            <div className="mt-8 flex items-center gap-3 rounded-2xl border border-white/10 bg-[#202020] p-4 text-sm text-zinc-400">
-              <Spinner className="size-4" /> A preparar a verificação…
-            </div>
-          ) : (
-            <>
-              {factors.length > 1 ? (
-                <div className="mt-7 space-y-2">
-                  <label
-                    className="text-xs font-medium text-zinc-300"
-                    htmlFor="mfa-factor"
-                  >
-                    Escolhe a aplicação
-                  </label>
-                  <select
-                    id="mfa-factor"
-                    value={factorId}
-                    onChange={(event) => void selectFactor(event.target.value)}
-                    disabled={busy}
-                    className="h-12 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-zinc-100 outline-none transition focus:border-emerald-300/50 focus:ring-2 focus:ring-emerald-300/15"
-                  >
-                    {factors.map((factor) => (
-                      <option key={factor.id} value={factor.id}>
-                        {factor.friendly_name || 'Aplicação autenticadora'}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              ) : null}
-              <form onSubmit={verify} className="mt-7 space-y-4">
-                <div className="rounded-2xl border border-white/10 bg-[#202020] p-4 sm:p-5">
-                  <div className="mb-4 flex items-center gap-3">
-                    <span className="flex size-9 items-center justify-center rounded-xl bg-emerald-300/10 text-emerald-200">
-                      <KeyRound className="size-4" />
-                    </span>
-                    <div>
-                      <p className="text-sm font-semibold text-zinc-100">
-                        Código de verificação
-                      </p>
-                      <p className="mt-0.5 text-xs text-zinc-500">
-                        O código muda automaticamente a cada 30 segundos.
-                      </p>
-                    </div>
-                  </div>
-                  <OTPInput
-                    value={code}
-                    onChange={setCode}
-                    autoFocus
-                    disabled={busy}
-                    invalid={Boolean(error)}
-                    ariaLabel="Código de verificação de 6 dígitos"
-                  />
-                  {error ? (
-                    <p
-                      role="alert"
-                      className="mt-3 rounded-xl border border-rose-400/20 bg-rose-400/[0.07] p-3 text-xs leading-5 text-rose-200"
-                    >
-                      {error}
-                    </p>
-                  ) : null}
-                </div>
-                <Button
-                  type="submit"
-                  disabled={busy || code.length !== 6 || !challengeId}
-                  className="min-h-12 w-full rounded-xl text-sm font-semibold"
+        </>
+      }
+    >
+      {loading ? (
+        <p
+          role="status"
+          className="flex items-center gap-3 border-t border-[var(--border-subtle)] pt-8 text-base text-[var(--text-secondary)]"
+        >
+          <Spinner className="size-4" /> A preparar a verificação
+        </p>
+      ) : (
+        <>
+          <form onSubmit={verify} className="grid gap-6" aria-busy={busy}>
+            {factors.length > 1 ? (
+              <div>
+                <label
+                  className="flex min-h-11 items-center text-base font-medium"
+                  htmlFor="mfa-factor"
                 >
-                  {busy ? <Spinner className="mr-2 size-4" /> : null} Verificar
-                  e continuar <ArrowRight className="ml-2 size-4" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  disabled={busy || !factorId}
-                  onClick={() => void selectFactor(factorId)}
-                  className="min-h-11 w-full rounded-xl text-xs text-zinc-400"
+                  Aplicação
+                </label>
+                <select
+                  id="mfa-factor"
+                  value={factorId}
+                  onChange={(event) => void selectFactor(event.target.value)}
+                  disabled={busy}
+                  className="h-14 w-full rounded-[var(--silentra-radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-base text-[var(--text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
                 >
-                  <RefreshCw className="mr-2 size-4" /> O código expirou? Tentar
-                  novamente
-                </Button>
-              </form>
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => void signOut()}
+                  {factors.map((factor) => (
+                    <option key={factor.id} value={factor.id}>
+                      {factor.friendly_name || 'Aplicação autenticadora'}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
+            <div>
+              <p className="flex min-h-11 items-center text-base font-medium">
+                Código de verificação
+              </p>
+              <OTPInput
+                value={code}
+                onChange={setCode}
+                autoFocus
                 disabled={busy}
-                className="mt-3 min-h-11 w-full rounded-xl text-xs text-zinc-500"
+                invalid={Boolean(error)}
+                describedBy="mfa-hint"
+                ariaLabel="Código de verificação de 6 dígitos"
+              />
+              <p
+                id="mfa-hint"
+                className="mt-3 text-sm text-[var(--text-secondary)]"
               >
-                <LogOut className="mr-2 size-4" /> Terminar sessão
-              </Button>
-            </>
-          )}
-        </div>
-      </section>
-    </main>
+                O código muda a cada 30 segundos.
+              </p>
+            </div>
+            {error ? <AccountNotice tone="error">{error}</AccountNotice> : null}
+            <Button
+              type="submit"
+              disabled={busy || code.length !== 6 || !challengeId}
+              className={accountSubmit}
+            >
+              {busy ? <Spinner className="size-4" aria-hidden="true" /> : null}
+              Verificar e continuar
+            </Button>
+          </form>
+          <div className="mt-4 flex flex-wrap gap-x-6">
+            <button
+              type="button"
+              disabled={busy || !factorId}
+              onClick={() => void selectFactor(factorId)}
+              className={'min-h-11 disabled:opacity-50 ' + publicLink}
+            >
+              O código expirou? Tentar novamente
+            </button>
+            <button
+              type="button"
+              onClick={() => void signOut()}
+              disabled={busy}
+              className={'min-h-11 disabled:opacity-50 ' + publicLink}
+            >
+              Terminar sessão
+            </button>
+          </div>
+        </>
+      )}
+    </AccountShell>
   );
 }

@@ -22,13 +22,11 @@ import {
 } from '@/components/ui/select';
 import { DialogClose } from '@/components/ui/dialog';
 import {
-  CalendarClock,
   Check,
   Clock3,
   Plus,
   Repeat,
   Search,
-  Scissors,
   UserRound,
   X,
 } from 'lucide-react';
@@ -436,9 +434,6 @@ export function BookingForm({
     <div className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-2xl bg-[#101010] sm:h-auto">
       <header className="relative flex shrink-0 items-start justify-between gap-4 border-b border-white/[0.07] bg-[#101010] px-4 pb-5 pt-[calc(1rem+env(safe-area-inset-top))] sm:px-6 sm:pb-6 sm:pt-5">
         <div className="flex min-w-0 items-start gap-3">
-          <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-[#202020] text-zinc-300 ">
-            <Plus className="size-5" aria-hidden="true" />
-          </span>
           <div className="min-w-0">
             <h2 className="text-lg font-semibold tracking-tight text-white sm:text-xl">
               {t('bookingForm.title')}
@@ -458,7 +453,7 @@ export function BookingForm({
                 ? 'Close booking form'
                 : 'Fechar formulário de marcação'
             }
-            className="size-11 shrink-0 rounded-xl border border-white/10 bg-[#202020] text-zinc-300 hover:bg-[#292929] hover:text-white"
+            className="size-11 shrink-0 rounded-md border border-white/10 bg-[#202020] text-zinc-300 hover:bg-[#292929] hover:text-white"
           >
             <X className="size-5" aria-hidden="true" />
           </Button>
@@ -471,13 +466,10 @@ export function BookingForm({
       >
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4 sm:space-y-5 sm:px-6 sm:py-6">
           <section
-            className="rounded-2xl border border-white/[0.08] bg-[#191919] p-3.5  sm:p-5"
+            className="silentra-panel"
             aria-labelledby="booking-client-section"
           >
             <div className="mb-4 flex items-center gap-3 border-b border-white/[0.06] pb-3.5">
-              <span className="flex size-9 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-300">
-                <UserRound className="size-4" aria-hidden="true" />
-              </span>
               <div className="min-w-0">
                 <h3
                   id="booking-client-section"
@@ -492,7 +484,7 @@ export function BookingForm({
                 </p>
               </div>
               {selectedClient ? (
-                <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-400/20 bg-emerald-400/[0.08] px-2 py-1 text-[10px] font-medium text-emerald-300">
+                <span className="ml-auto inline-flex shrink-0 items-center gap-1 text-xs font-medium text-emerald-300">
                   <Check className="size-3" aria-hidden="true" />
                   {locale === 'en' ? 'Linked' : 'Associado'}
                 </span>
@@ -618,7 +610,7 @@ export function BookingForm({
                       ? 'booking-client-results-status'
                       : undefined
                   }
-                  className="min-h-12 w-full rounded-xl border border-white/10 bg-[#202020] pl-10 pr-11 text-base text-white outline-none transition focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08] placeholder:text-zinc-600"
+                  className="min-h-12 w-full rounded-md border border-white/10 bg-[#202020] pl-10 pr-11 text-base text-white outline-none transition focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08] placeholder:text-zinc-600"
                 />
                 {selectedClient ? (
                   <button
@@ -661,7 +653,7 @@ export function BookingForm({
                         ? 'Matching customers'
                         : 'Clientes encontrados'
                     }
-                    className="absolute inset-x-0 top-full z-30 mt-1 max-h-56 overflow-y-auto rounded-xl border border-white/10 bg-[#202020] p-1.5"
+                    className="absolute inset-x-0 top-full z-30 mt-1 max-h-56 overflow-y-auto rounded-md border border-white/10 bg-[#202020] p-1.5"
                   >
                     {matchingClients.map((client, index) => (
                       <button
@@ -675,14 +667,14 @@ export function BookingForm({
                         onMouseEnter={() => setActiveClientIndex(index)}
                         onClick={() => chooseClient(client.id)}
                         className={cn(
-                          'flex min-h-12 w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400',
+                          'flex min-h-12 w-full items-center justify-between gap-3 rounded-md px-3 py-2 text-left transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400',
                           activeClientIndex === index
                             ? 'bg-[#292929]'
-                            : 'hover:bg-[#242424]',
+                            : 'hover:bg-[#222222]',
                         )}
                       >
                         <span className="flex min-w-0 items-center gap-2.5">
-                          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#242424] text-xs font-semibold text-zinc-300">
+                          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#222222] text-xs font-semibold text-zinc-300">
                             {client.name_complete
                               .trim()
                               .slice(0, 1)
@@ -712,7 +704,7 @@ export function BookingForm({
               matchingClients.length === 0 ? (
                 <p
                   role="status"
-                  className="rounded-xl border border-white/[0.07] bg-[#202020] px-3 py-2.5 text-xs text-zinc-500"
+                  className="rounded-md border border-white/[0.07] bg-[#202020] px-3 py-2.5 text-xs text-zinc-500"
                 >
                   {t('bookingForm.noCustomerFound')}{' '}
                   {locale === 'en'
@@ -743,7 +735,7 @@ export function BookingForm({
                   onChange={(event) =>
                     updateCustomer('name_complete', event.target.value)
                   }
-                  className="min-h-12 w-full min-w-0 rounded-xl border border-white/10 bg-[#202020] px-3.5 text-base text-white outline-none transition focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08] placeholder:text-zinc-600"
+                  className="min-h-12 w-full min-w-0 rounded-md border border-white/10 bg-[#202020] px-3.5 text-base text-white outline-none transition focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08] placeholder:text-zinc-600"
                 />
               </div>
               <div className="grid min-w-0 gap-1.5">
@@ -767,7 +759,7 @@ export function BookingForm({
                   onChange={(event) =>
                     updateCustomer('num_phone', event.target.value)
                   }
-                  className="min-h-12 w-full min-w-0 rounded-xl border border-white/10 bg-[#202020] px-3.5 text-base text-white outline-none transition focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08] placeholder:text-zinc-600"
+                  className="min-h-12 w-full min-w-0 rounded-md border border-white/10 bg-[#202020] px-3.5 text-base text-white outline-none transition focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08] placeholder:text-zinc-600"
                 />
               </div>
             </div>
@@ -793,7 +785,7 @@ export function BookingForm({
                 }
                 placeholder={t('bookingForm.emailPlaceholder')}
                 aria-describedby="booking-email-help"
-                className="min-h-12 w-full min-w-0 rounded-xl border border-white/10 bg-[#202020] px-3.5 text-base text-white outline-none transition focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08] placeholder:text-zinc-600"
+                className="min-h-12 w-full min-w-0 rounded-md border border-white/10 bg-[#202020] px-3.5 text-base text-white outline-none transition focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08] placeholder:text-zinc-600"
               />
               <p
                 id="booking-email-help"
@@ -803,7 +795,7 @@ export function BookingForm({
               </p>
             </div>
 
-            <details className="group mt-3 rounded-xl border border-white/[0.06] bg-[#202020] px-3.5 py-3">
+            <details className="group mt-3 rounded-md border border-white/[0.06] bg-[#202020] px-3.5 py-3">
               <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-xs font-medium text-zinc-400 marker:hidden">
                 <span>
                   {locale === 'en'
@@ -833,20 +825,17 @@ export function BookingForm({
                   onChange={(event) =>
                     updateCustomer('birth_date', event.target.value)
                   }
-                  className="color-scheme-dark min-h-12 w-full rounded-xl border border-white/10 bg-[#202020] px-3.5 text-base text-white outline-none focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08]"
+                  className="color-scheme-dark min-h-12 w-full rounded-md border border-white/10 bg-[#202020] px-3.5 text-base text-white outline-none focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08]"
                 />
               </div>
             </details>
           </section>
 
           <section
-            className="rounded-2xl border border-white/[0.08] bg-[#191919] p-3.5  sm:p-5"
+            className="silentra-panel"
             aria-labelledby="booking-service-section"
           >
             <div className="mb-4 flex items-center gap-3 border-b border-white/[0.06] pb-3.5">
-              <span className="flex size-9 items-center justify-center rounded-xl border border-emerald-400/15 bg-emerald-400/[0.08] text-emerald-300">
-                <Scissors className="size-4" aria-hidden="true" />
-              </span>
               <div>
                 <h3
                   id="booking-service-section"
@@ -891,7 +880,7 @@ export function BookingForm({
                 >
                   <SelectTrigger
                     id="booking-location"
-                    className="box-border flex min-h-12 w-full min-w-0 max-w-full items-center rounded-xl border-white/10 bg-zinc-900 px-3.5 text-base text-white"
+                    className="box-border flex min-h-12 w-full min-w-0 max-w-full items-center rounded-md border-white/10 bg-zinc-900 px-3.5 text-base text-white"
                   >
                     <SelectValue
                       placeholder={
@@ -913,7 +902,7 @@ export function BookingForm({
                           <SelectItem
                             key={location.id}
                             value={location.id}
-                            className="min-h-11 rounded-lg py-2.5"
+                            className="min-h-11 rounded-md py-2.5"
                           >
                             {location.name}
                             {location.address ? ` · ${location.address}` : ''}
@@ -944,7 +933,7 @@ export function BookingForm({
                 >
                   <SelectTrigger
                     id="booking-service"
-                    className="box-border flex min-h-12 w-full min-w-0 max-w-full items-center rounded-xl border-white/10 bg-zinc-900 px-3.5 text-base text-white"
+                    className="box-border flex min-h-12 w-full min-w-0 max-w-full items-center rounded-md border-white/10 bg-zinc-900 px-3.5 text-base text-white"
                   >
                     <SelectValue placeholder={t('bookingForm.chooseService')} />
                   </SelectTrigger>
@@ -958,7 +947,7 @@ export function BookingForm({
                         <SelectItem
                           key={service.id}
                           value={service.id}
-                          className="min-h-11 min-w-0 rounded-lg py-2.5"
+                          className="min-h-11 min-w-0 rounded-md py-2.5"
                         >
                           <span className="min-w-0 flex-1 truncate">
                             {service.name}
@@ -989,7 +978,7 @@ export function BookingForm({
                   <label className="text-xs font-medium text-zinc-400">
                     {t('bookingForm.barber')}
                   </label>
-                  <div className="flex min-h-12 items-center gap-2.5 rounded-xl border border-emerald-400/15 bg-emerald-400/[0.045] px-3.5">
+                  <div className="flex min-h-12 items-center gap-2.5 rounded-md border border-[var(--border-subtle)] bg-[#202020] px-3.5">
                     <UserRound
                       className="size-4 shrink-0 text-emerald-300"
                       aria-hidden="true"
@@ -1018,7 +1007,7 @@ export function BookingForm({
                   >
                     <SelectTrigger
                       id="booking-barber"
-                      className="box-border flex min-h-12 w-full min-w-0 max-w-full items-center rounded-xl border-white/10 bg-zinc-900 px-3.5 text-base text-white"
+                      className="box-border flex min-h-12 w-full min-w-0 max-w-full items-center rounded-md border-white/10 bg-zinc-900 px-3.5 text-base text-white"
                     >
                       <SelectValue
                         placeholder={t('bookingForm.chooseProfessional')}
@@ -1034,7 +1023,7 @@ export function BookingForm({
                           <SelectItem
                             key={professional.id}
                             value={professional.id}
-                            className="min-h-11 rounded-lg py-2.5"
+                            className="min-h-11 rounded-md py-2.5"
                           >
                             {professional.name}
                           </SelectItem>
@@ -1048,7 +1037,7 @@ export function BookingForm({
             {requiresLocation && !selectedLocation ? (
               <p
                 role="status"
-                className="mt-3 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] px-3 py-2.5 text-xs leading-5 text-amber-200/80"
+                className="mt-3 rounded-md border border-amber-400/15 bg-amber-400/[0.04] px-3 py-2.5 text-xs leading-5 text-amber-200/80"
               >
                 {locale === 'en'
                   ? 'Choose a location before selecting a service and barber.'
@@ -1058,7 +1047,7 @@ export function BookingForm({
               selectableProfessionals.length === 0 ? (
               <p
                 role="status"
-                className="mt-3 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] px-3 py-2.5 text-xs leading-5 text-amber-200/80"
+                className="mt-3 rounded-md border border-amber-400/15 bg-amber-400/[0.04] px-3 py-2.5 text-xs leading-5 text-amber-200/80"
               >
                 {locale === 'en'
                   ? 'This location needs at least one active service and one assigned barber before creating a booking.'
@@ -1068,13 +1057,10 @@ export function BookingForm({
           </section>
 
           <section
-            className="rounded-2xl border border-white/[0.08] bg-[#191919] p-3.5  sm:p-5"
+            className="silentra-panel"
             aria-labelledby="booking-time-section"
           >
             <div className="mb-4 flex items-center gap-3 border-b border-white/[0.06] pb-3.5">
-              <span className="flex size-9 items-center justify-center rounded-xl border border-emerald-400/15 bg-emerald-400/[0.08] text-emerald-300">
-                <CalendarClock className="size-4" aria-hidden="true" />
-              </span>
               <div>
                 <h3
                   id="booking-time-section"
@@ -1092,7 +1078,7 @@ export function BookingForm({
 
             <div className="space-y-4">
               {!selectedService || !selectedProfessional ? (
-                <div className="rounded-xl border border-amber-400/15 bg-amber-400/[0.04] px-3 py-3 text-xs leading-5 text-amber-100/80">
+                <div className="rounded-md border border-amber-400/15 bg-amber-400/[0.04] px-3 py-3 text-xs leading-5 text-amber-100/80">
                   {locale === 'en'
                     ? 'Choose a service and a barber first to see the real schedule.'
                     : 'Escolhe primeiro o serviço e o barbeiro para veres a agenda real.'}
@@ -1104,14 +1090,14 @@ export function BookingForm({
                       <p className="text-xs font-medium text-zinc-300">
                         {locale === 'en' ? 'Choose a day' : 'Escolhe o dia'}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-zinc-600">
+                      <p className="mt-0.5 text-xs text-zinc-600">
                         {locale === 'en'
                           ? 'Next 42 days · days off and full days are identified'
                           : 'Próximas 6 semanas · folgas e dias sem vagas identificados'}
                       </p>
                     </div>
                     {availabilityLoading ? (
-                      <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] text-zinc-500">
+                      <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-zinc-500">
                         <Spinner className="size-3" />
                         {locale === 'en' ? 'Checking' : 'A verificar'}
                       </span>
@@ -1123,7 +1109,7 @@ export function BookingForm({
                       type="button"
                       onClick={() => setCalendarExpanded((value) => !value)}
                       aria-expanded={calendarExpanded}
-                      className="min-h-11 rounded-lg border border-white/10 bg-[#202020] px-3 text-xs font-semibold text-emerald-200 hover:bg-[#292929]"
+                      className="min-h-11 rounded-md border border-white/10 bg-[#202020] px-3 text-xs font-semibold text-emerald-200 hover:bg-[#292929]"
                     >
                       {calendarExpanded
                         ? locale === 'en'
@@ -1177,25 +1163,25 @@ export function BookingForm({
                             'min-w-0 snap-start rounded-2xl border py-3 text-center transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:cursor-not-allowed',
                             calendarExpanded ? 'w-full px-1' : 'px-2.5',
                             isSelected
-                              ? 'border-emerald-400/40 bg-emerald-400/[0.09] text-white'
+                              ? 'border-[#F5F5F5] bg-[#202020] text-white'
                               : isDayOff || isFullyBooked
                                 ? 'border-rose-400/25 bg-rose-400/[0.055] text-rose-200/80 opacity-80'
                                 : 'border-white/10 bg-[#202020] text-zinc-200 hover:border-white/20',
                           )}
                         >
-                          <span className="block truncate whitespace-nowrap text-[9px] leading-3 font-semibold tracking-tight text-zinc-500">
+                          <span className="block truncate whitespace-nowrap text-xs leading-3 font-semibold tracking-tight text-zinc-500">
                             {day.isToday
                               ? locale === 'en'
                                 ? 'TODAY'
                                 : 'HOJE'
                               : day.weekdayShort}
                           </span>
-                          <span className="mt-1 block text-xl font-black">
+                          <span className="mt-1 block text-xl font-semibold">
                             {day.dayNumeric}
                           </span>
                           <span
                             className={cn(
-                              'mt-1 block truncate text-[9px] leading-3 font-semibold',
+                              'mt-1 block truncate text-xs leading-3 font-semibold',
                               isDayOff || isFullyBooked
                                 ? 'text-rose-300'
                                 : isSelected
@@ -1231,7 +1217,7 @@ export function BookingForm({
                   {availabilityError ? (
                     <div
                       role="alert"
-                      className="flex flex-col gap-2 rounded-xl border border-rose-400/20 bg-rose-400/[0.05] px-3 py-3 sm:flex-row sm:items-center sm:justify-between"
+                      className="flex flex-col gap-2 rounded-md border border-rose-400/20 bg-rose-400/[0.05] px-3 py-3 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <p className="text-xs leading-5 text-rose-200/90">
                         {locale === 'en'
@@ -1243,7 +1229,7 @@ export function BookingForm({
                         onClick={() =>
                           setAvailabilityRetryKey((current) => current + 1)
                         }
-                        className="min-h-11 shrink-0 rounded-lg border border-rose-300/20 px-3 text-xs font-semibold text-rose-100 hover:bg-rose-300/[0.08]"
+                        className="min-h-11 shrink-0 rounded-md border border-rose-300/20 px-3 text-xs font-semibold text-rose-100 hover:bg-rose-300/[0.08]"
                       >
                         {locale === 'en' ? 'Try again' : 'Tentar novamente'}
                       </button>
@@ -1251,7 +1237,7 @@ export function BookingForm({
                   ) : null}
 
                   {availabilityLoading ? (
-                    <div className="flex min-h-24 items-center justify-center gap-2 rounded-xl border border-white/[0.07] bg-[#202020] text-xs text-zinc-500">
+                    <div className="flex min-h-24 items-center justify-center gap-2 rounded-md border border-white/[0.07] bg-[#202020] text-xs text-zinc-500">
                       <Spinner className="size-4" />
                       {locale === 'en'
                         ? 'Checking bookings and working hours…'
@@ -1264,32 +1250,32 @@ export function BookingForm({
                           <p className="truncate text-sm font-semibold text-zinc-100">
                             {selectedDateLabel}
                           </p>
-                          <p className="mt-0.5 text-[11px] text-zinc-500">
+                          <p className="mt-0.5 text-xs text-zinc-500">
                             {locale === 'en'
                               ? `${availability.serviceDuration} min service${availability.serviceBuffer ? ` + ${availability.serviceBuffer} min buffer` : ''}`
                               : `Serviço de ${availability.serviceDuration} min${availability.serviceBuffer ? ` + ${availability.serviceBuffer} min de intervalo` : ''}`}
                           </p>
                         </div>
-                        <div className="flex flex-wrap gap-2 text-[10px] font-medium">
-                          <span className="rounded-full border border-emerald-400/20 bg-emerald-400/[0.06] px-2 py-1 text-emerald-200">
+                        <div className="flex flex-wrap gap-2 text-xs font-medium">
+                          <span className="text-emerald-200">
                             {availability.days.find(
                               (day) => day.date === selectedDate,
                             )?.availableCount ?? 0}{' '}
                             {locale === 'en' ? 'free' : 'livres'}
                           </span>
-                          <span className="rounded-full border border-amber-400/20 bg-amber-400/[0.06] px-2 py-1 text-amber-200">
+                          <span className="text-amber-200">
                             {selectedAvailabilityDay?.bookedCount ?? 0}{' '}
                             {locale === 'en' ? 'booked' : 'marcados'}
                           </span>
-                          <span className="rounded-full border border-rose-400/20 bg-rose-400/[0.06] px-2 py-1 text-rose-200">
+                          <span className="text-rose-200">
                             {selectedAvailabilityDay?.blockedCount ?? 0}{' '}
                             {locale === 'en' ? 'blocked' : 'bloqueados'}
                           </span>
                         </div>
                       </div>
 
-                      <div className="rounded-xl border border-white/[0.07] bg-[#202020] px-3 py-2.5">
-                        <p className="text-[11px] leading-5 text-zinc-400">
+                      <div className="rounded-md border border-white/[0.07] bg-[#202020] px-3 py-2.5">
+                        <p className="text-xs leading-5 text-zinc-400">
                           <span className="font-semibold text-zinc-300">
                             {locale === 'en'
                               ? 'Working hours'
@@ -1309,7 +1295,7 @@ export function BookingForm({
                                 .join(' · ')}
                         </p>
                         {availability.breakIntervals.length > 0 ? (
-                          <p className="mt-1 text-[11px] leading-5 text-zinc-500">
+                          <p className="mt-1 text-xs leading-5 text-zinc-500">
                             <span className="font-semibold text-zinc-400">
                               {locale === 'en' ? 'Breaks' : 'Pausas'}:
                             </span>{' '}
@@ -1324,7 +1310,7 @@ export function BookingForm({
                       </div>
 
                       {availability.dayOff ? (
-                        <div className="rounded-xl border border-rose-400/20 bg-rose-400/[0.055] px-3 py-4 text-center">
+                        <div className="rounded-md border border-rose-400/20 bg-rose-400/[0.055] px-3 py-4 text-center">
                           <p className="text-sm font-semibold text-rose-200">
                             {locale === 'en'
                               ? 'The barber is off on this day.'
@@ -1339,7 +1325,7 @@ export function BookingForm({
                                 ? 'Start time'
                                 : 'Hora de início'}
                             </p>
-                            <p className="text-[10px] text-zinc-600">
+                            <p className="text-xs text-zinc-600">
                               {locale === 'en'
                                 ? 'Unavailable times show the reason'
                                 : 'Os horários ocupados mostram o motivo'}
@@ -1378,11 +1364,11 @@ export function BookingForm({
                                   aria-pressed={isSelected}
                                   onClick={() => setSelectedTime(slot.time)}
                                   className={cn(
-                                    'min-w-0 rounded-xl border px-2.5 py-2.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:cursor-not-allowed',
+                                    'min-w-0 rounded-md border px-2.5 py-2.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:cursor-not-allowed',
                                     isSelected
-                                      ? 'border-emerald-400/45 bg-emerald-400/[0.11] text-emerald-100'
+                                      ? 'border-transparent bg-[#F5F5F5] text-[#101010]'
                                       : isAvailable
-                                        ? 'border-white/10 bg-[#202020] text-zinc-100 hover:border-emerald-400/30 hover:bg-[#48E8AA]/[0.04]'
+                                        ? 'border-white/10 bg-[#202020] text-zinc-100 hover:border-emerald-400/30 hover:bg-[#9AF2C7]/[0.04]'
                                         : slot.status === 'booked'
                                           ? 'border-amber-400/20 bg-amber-400/[0.045] text-amber-100/80'
                                           : slot.status === 'blocked'
@@ -1394,16 +1380,16 @@ export function BookingForm({
                                     <span className="text-sm font-semibold tabular-nums">
                                       {slot.time}
                                     </span>
-                                    <span className="text-[9px] font-semibold uppercase tracking-wide opacity-70">
+                                    <span className="text-xs font-semibold opacity-70">
                                       {statusLabel}
                                     </span>
                                   </span>
                                   {slot.detail ? (
-                                    <span className="mt-1 block line-clamp-2 text-[10px] leading-4 opacity-75">
+                                    <span className="mt-1 block line-clamp-2 text-xs leading-4 opacity-75">
                                       {slot.detail}
                                     </span>
                                   ) : slot.status === 'available' ? (
-                                    <span className="mt-1 block text-[10px] text-emerald-200/60">
+                                    <span className="mt-1 block text-xs text-emerald-200/60">
                                       {locale === 'en'
                                         ? `Until ${slot.endTime}`
                                         : `Até às ${slot.endTime}`}
@@ -1415,14 +1401,14 @@ export function BookingForm({
                           </div>
                         </div>
                       ) : (
-                        <div className="rounded-xl border border-white/[0.07] bg-[#202020] px-3 py-4 text-center text-xs text-zinc-500">
+                        <div className="silentra-tile text-center text-xs text-zinc-500">
                           {locale === 'en'
                             ? 'No selectable times fit this service on this day.'
                             : 'Não existem horários compatíveis com este serviço neste dia.'}
                         </div>
                       )}
 
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-zinc-600">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-600">
                         <span className="inline-flex items-center gap-1">
                           <span className="size-2 rounded-full bg-emerald-400" />
                           {locale === 'en' ? 'Available' : 'Livre'}
@@ -1442,7 +1428,7 @@ export function BookingForm({
               ) : null}
             </div>
 
-            <div className="mt-4 grid min-w-0 grid-cols-1 gap-3 rounded-xl border border-white/[0.07] bg-[#202020] p-3 sm:grid-cols-2">
+            <div className="silentra-tile mt-4 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="grid min-w-0 gap-1.5">
                 <label
                   htmlFor="booking-recurrence"
@@ -1464,7 +1450,7 @@ export function BookingForm({
                 >
                   <SelectTrigger
                     id="booking-recurrence"
-                    className="min-h-12 w-full min-w-0 max-w-full rounded-xl border-white/10 bg-zinc-900 px-3 text-sm text-white sm:text-base"
+                    className="min-h-12 w-full min-w-0 max-w-full rounded-md border-white/10 bg-zinc-900 px-3 text-sm text-white sm:text-base"
                   >
                     <SelectValue />
                   </SelectTrigger>
@@ -1507,9 +1493,9 @@ export function BookingForm({
                     onChange={(event) =>
                       setRecurrenceEndDate(event.target.value)
                     }
-                    className="color-scheme-dark box-border block min-h-12 w-full min-w-0 max-w-full rounded-xl border border-white/10 bg-zinc-900 px-2.5 text-sm text-white outline-none transition focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08] sm:px-3.5 sm:text-base"
+                    className="color-scheme-dark box-border block min-h-12 w-full min-w-0 max-w-full rounded-md border border-white/10 bg-zinc-900 px-2.5 text-sm text-white outline-none transition focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08] sm:px-3.5 sm:text-base"
                   />
-                  <p className="text-[11px] leading-4 text-zinc-600">
+                  <p className="text-xs leading-4 text-zinc-600">
                     {t('bookingForm.recurrenceHint')}
                   </p>
                 </div>
@@ -1554,7 +1540,7 @@ export function BookingForm({
               availabilityLoading ||
               availabilityError
             }
-            className="silentra-action-primary min-h-12 w-full shrink-0 rounded-xl bg-[#36E6A0] px-6 text-sm font-semibold text-[#101010]  transition hover:bg-[#48E8AA]  disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:min-w-48"
+            className="silentra-action-primary min-h-12 w-full shrink-0 rounded-md bg-[#36E6A0] px-6 text-sm font-semibold text-[#101010] transition hover:bg-[#9AF2C7] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:min-w-48"
           >
             {loading ? (
               <Spinner className="mr-2" />

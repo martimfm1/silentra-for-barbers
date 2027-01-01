@@ -3,15 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import { useMemo, useState, useSyncExternalStore } from 'react';
-import {
-  Check,
-  Sparkles,
-  Loader2,
-  ArrowRight,
-  Shield,
-  Gift,
-  AlertTriangle,
-} from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useSubscription } from '@/hooks/useSubscription';
 import { useCheckout } from '@/hooks/useCheckout';
 import { toast } from 'sonner';
@@ -322,156 +314,94 @@ export function PricingCard({
 
   return (
     <>
-      <div
+      <article
         id={tier}
-        className={`relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border p-6 transition-[border-color,background-color] duration-200 sm:p-7 ${isActivePaidPlan ? 'border-emerald-500/60 bg-[#191919] ring-1 ring-emerald-500/30' : popular ? 'border-emerald-500/40 bg-[#191919] ring-1 ring-emerald-500/10' : 'border-white/10 bg-[#191919] hover:border-white/20'}`}
+        className={`flex h-full min-w-0 scroll-mt-28 flex-col border-t pt-6 ${popular || isActivePaidPlan ? 'border-[var(--color-primary)]' : 'border-[var(--border-strong)]'}`}
       >
-        {popular && (
-          <div
-            className="absolute inset-x-0 top-0 h-0.5 bg-emerald-400"
-            aria-hidden="true"
-          />
-        )}
-        <div>
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-xl font-semibold tracking-tight text-zinc-50">
-                  {title}
-                </h3>
-                {popular && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-300">
-                    <Sparkles className="size-3" />{' '}
-                    {english ? 'Recommended' : 'Recomendado'}
-                  </span>
-                )}
-                {tier === 'pro' && trialDays ? (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-200">
-                    <Gift className="size-3" />{' '}
-                    {english ? '14 days free' : '14 dias grátis'}
-                  </span>
-                ) : null}
-              </div>
-              <p className="mt-2 max-w-sm text-sm leading-6 text-zinc-400">
-                {description}
-              </p>
-            </div>
-            {isCurrentPlan && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-300">
-                <Shield className="size-3" /> {english ? 'Active' : 'Ativo'}
-              </span>
-            )}
-          </div>
-
-          {originalPrice ? (
-            <p className="mt-5 text-xs text-zinc-500 line-through">
-              {originalPrice}
-            </p>
-          ) : null}
-          <div className={`flex items-baseline gap-1 ${originalPrice ? 'mt-1' : 'mt-6'}`}>
-            <span className="text-4xl font-semibold tracking-tight text-zinc-50">
-              {price}
+        <div className="flex items-baseline justify-between gap-3">
+          <h3 className="text-lg font-semibold tracking-[-0.02em]">{title}</h3>
+          {isCurrentPlan ? (
+            <span className="text-sm text-[var(--color-primary)]">
+              {english ? 'Active' : 'Ativo'}
             </span>
-            {tier !== 'free' && tier !== 'enterprise' && (
-              <span className="text-xs text-zinc-500">
-                {billingInterval === 'year'
-                  ? english
-                    ? '/year'
-                    : '/ano'
-                  : english
-                    ? '/month'
-                    : '/mês'}
-              </span>
-            )}
-          </div>
-          {tier === 'pro' && priceNote ? (
-            <p className="mt-2 text-xs font-medium text-emerald-300/90">
-              {priceNote}
-            </p>
+          ) : popular ? (
+            <span className="text-sm text-[var(--text-secondary)]">
+              {english ? 'Recommended' : 'Recomendado'}
+            </span>
           ) : null}
-          {tier === 'pro' && trialDays ? (
-            <p className="mt-2 text-xs font-semibold text-emerald-300/90">
-              {english
-                ? '14 days of Pro free for eligible new users with code TRIALPRO.'
-                : '14 dias de Pro grátis para novos utilizadores elegíveis com o código TRIALPRO.'}
-            </p>
-          ) : null}
-          {tier === 'pro' && !trialDays ? (
-            <p className="mt-2 text-xs font-medium text-emerald-300/90">
-              {english
-                ? 'Grow without adding complexity.'
-                : 'Para crescer sem aumentar a complexidade.'}
-            </p>
-          ) : null}
-          {tier === 'free' && (
-            <p className="mt-2 text-xs text-zinc-500">
-              {english
-                ? 'No card required. Start today and upgrade when you need to.'
-                : 'Sem cartão. Começa hoje e atualiza quando precisares.'}
-            </p>
-          )}
-          {tier === 'enterprise' && (
-            <p className="mt-2 text-xs text-zinc-500">
-              {english
-                ? 'Custom pricing based on your operation. Request a tailored proposal.'
-                : 'Preço definido de acordo com a tua operação. Pede uma proposta personalizada.'}
-            </p>
-          )}
-
-          <div className="mt-7 space-y-3 border-t border-white/8 pt-6">
-            <p className="text-xs font-medium uppercase tracking-[0.14em] text-zinc-500">
-              {english ? 'Includes' : 'Inclui'}
-            </p>
-            <ul className="space-y-3">
-              {features.map((feature) => (
-                <li key={feature} className="flex items-start gap-3">
-                  <div className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
-                    <Check className="size-3" />
-                  </div>
-                  <span className="text-sm leading-5 text-zinc-300">
-                    {feature}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
 
-        <div className="mt-8 border-t border-white/8 pt-5">
-          <button
-            aria-label={buttonConfig.label}
-            type="button"
-            onClick={handleAction}
-            disabled={
-              buttonConfig.disabled ||
-              loading ||
-              isChangingPlan ||
-              checkoutLoading
-            }
-            className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#191919] disabled:cursor-not-allowed disabled:opacity-50 ${buttonConfig.variant === 'primary' ? 'bg-[#36E6A0] text-[#101010] hover:bg-[#48E8AA] ' : buttonConfig.variant === 'secondary' ? 'border border-white/10 bg-[#202020] text-zinc-400' : 'border border-white/15 bg-[#202020] text-zinc-100 hover:border-white/25 hover:bg-[#292929]'}`}
-          >
-            {loading || isChangingPlan || checkoutLoading ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              <>
-                <span>{buttonConfig.label}</span>
-                {!buttonConfig.disabled && <ArrowRight className="size-4" />}
-              </>
-            )}
-          </button>
-          {tier === 'pro' && !isCurrentPlan ? (
-            <p className="mt-2 text-center text-[11px] text-zinc-600">
-              {trialDays
+        <p className="mt-3 flex flex-wrap items-baseline gap-x-2 text-4xl font-semibold tracking-[-0.045em] tabular-nums">
+          {price}
+          {tier !== 'free' && tier !== 'enterprise' && (
+            <span className="text-base font-normal tracking-normal text-[var(--text-secondary)]">
+              {billingInterval === 'year'
                 ? english
-                  ? '14 days free for eligible new users. The regular price applies after that.'
-                  : '14 dias grátis para novos utilizadores elegíveis. Depois aplica-se o preço normal.'
+                  ? '/year'
+                  : '/ano'
                 : english
-                  ? 'Payment instructions and terms are shown during subscription.'
-                  : 'As instruções e condições de pagamento são apresentadas no processo de subscrição.'}
-            </p>
+                  ? '/month'
+                  : '/mês'}
+            </span>
+          )}
+          {originalPrice ? (
+            <s className="text-base font-normal tracking-normal text-[var(--text-secondary)]">
+              {originalPrice}
+            </s>
           ) : null}
-        </div>
-      </div>
+        </p>
+        {tier === 'pro' && priceNote ? (
+          <p className="mt-2 text-sm leading-6 text-[var(--text-primary)]">
+            {priceNote}
+          </p>
+        ) : null}
+        {tier === 'pro' && trialDays ? (
+          <p className="mt-2 text-sm leading-6 text-[var(--text-primary)]">
+            {english
+              ? '14 days of Pro free for eligible new users with code TRIALPRO.'
+              : '14 dias de Pro grátis para novos utilizadores elegíveis com o código TRIALPRO.'}
+          </p>
+        ) : null}
+
+        <p className="mt-3 text-pretty text-base leading-relaxed text-[var(--text-secondary)] lg:min-h-[4.9rem]">
+          {description}
+        </p>
+
+        <button
+          aria-label={buttonConfig.label}
+          type="button"
+          onClick={handleAction}
+          disabled={
+            buttonConfig.disabled ||
+            loading ||
+            isChangingPlan ||
+            checkoutLoading
+          }
+          className={`mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-[var(--silentra-radius-control)] px-5 text-base font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010] disabled:cursor-not-allowed disabled:opacity-50 ${buttonConfig.variant === 'primary' ? 'bg-[#36E6A0] text-[#101010] hover:bg-[#9AF2C7]' : buttonConfig.variant === 'secondary' ? 'bg-[#202020] text-[var(--text-secondary)]' : 'border border-[var(--border-strong)] text-[var(--text-primary)] hover:bg-[#202020]'}`}
+        >
+          {loading || isChangingPlan || checkoutLoading ? (
+            <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
+          ) : (
+            buttonConfig.label
+          )}
+        </button>
+        {tier === 'pro' && !isCurrentPlan && trialDays ? (
+          <p className="mt-3 text-sm leading-6 text-[var(--text-secondary)]">
+            {english
+              ? '14 days free for eligible new users. The regular price applies after that.'
+              : '14 dias grátis para novos utilizadores elegíveis. Depois aplica-se o preço normal.'}
+          </p>
+        ) : null}
+
+        <h4 className="mt-8 text-base font-semibold">
+          {english ? 'Includes' : 'Inclui'}
+        </h4>
+        <ul className="mt-3 space-y-2.5 text-base leading-6">
+          {features.map((feature) => (
+            <li key={feature}>{feature}</li>
+          ))}
+        </ul>
+      </article>
 
       <Dialog
         open={confirmationOpen}
@@ -479,17 +409,14 @@ export function PricingCard({
       >
         <DialogContent className="w-[calc(100vw-2rem)] max-w-md rounded-2xl border border-white/10 bg-[#101010] p-5 text-zinc-50 sm:p-6">
           <DialogHeader>
-            <div className="mb-2 flex size-10 items-center justify-center rounded-xl border border-amber-400/20 bg-amber-400/10 text-amber-300">
-              <AlertTriangle className="size-5" />
-            </div>
             <DialogTitle>{confirmationTitle}</DialogTitle>
             <DialogDescription className="text-sm leading-6 text-zinc-400">
               {confirmationDescription}
             </DialogDescription>
           </DialogHeader>
-          <div className="mt-4 grid gap-2 rounded-xl border border-white/10 bg-[#202020] p-4 text-sm sm:grid-cols-2">
+          <div className="mt-4 grid gap-4 border-y border-[var(--border-subtle)] py-4 text-base sm:grid-cols-2">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
+              <p className="text-xs font-semibold text-zinc-500">
                 {english ? 'Current' : 'Atual'}
               </p>
               <p className="mt-1 font-semibold text-zinc-100">
@@ -497,7 +424,7 @@ export function PricingCard({
               </p>
             </div>
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
+              <p className="text-xs font-semibold text-zinc-500">
                 {english ? 'New plan' : 'Novo plano'}
               </p>
               <p className="mt-1 font-semibold text-zinc-100">{title}</p>
@@ -508,7 +435,7 @@ export function PricingCard({
               type="button"
               onClick={() => setConfirmationOpen(false)}
               disabled={isChangingPlan}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-200 hover:bg-[#292929] disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center rounded-md border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-200 hover:bg-[#292929] disabled:opacity-50"
             >
               {english ? 'Cancel' : 'Cancelar'}
             </button>
@@ -516,7 +443,7 @@ export function PricingCard({
               type="button"
               onClick={confirmPlanChange}
               disabled={isChangingPlan}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-zinc-950 hover:bg-zinc-200 disabled:cursor-wait disabled:opacity-60"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010] hover:bg-[#9AF2C7] disabled:cursor-wait disabled:opacity-60"
             >
               {isChangingPlan ? (
                 <Loader2 className="size-4 animate-spin" />

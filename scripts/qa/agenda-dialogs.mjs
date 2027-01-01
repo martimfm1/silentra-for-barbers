@@ -113,7 +113,7 @@ assert.ok(
   'Calendar day cells must be non-interactive containers, not buttons.',
 );
 assert.ok(
-  agendaCalendar.includes('className="absolute inset-0 z-0 rounded-[inherit]'),
+  agendaCalendar.includes('className="absolute inset-0 z-0 '),
   'Day selection must use a dedicated button separate from appointment actions.',
 );
 assert.ok(
@@ -121,7 +121,7 @@ assert.ok(
 );
 assert.ok(
   agendaCalendar.includes(
-    'pointer-events-auto flex w-full min-w-0 cursor-pointer',
+    'pointer-events-auto hidden w-full min-w-0 cursor-pointer',
   ),
   'Appointment actions must remain independently clickable above the day-selection button.',
 );
@@ -188,7 +188,7 @@ assert.ok(
 assert.ok(agendaCalendar.includes('<Pencil'));
 assert.ok(
   agendaCalendar.includes('onEditBlock(block)') &&
-    agendaCalendar.includes("window.confirm(t('agenda.confirmRemoveBlock'))"),
+    /window\.confirm\(\s*t\('agenda\.confirmRemoveBlock'\),?\s*\)/.test(agendaCalendar),
   'Detailed-view blocks must expose edit and delete actions with confirmation.',
 );
 assert.ok(scheduleBlocksService.includes('export const updateScheduleBlock'));

@@ -118,7 +118,7 @@ const copy = {
     resetSent:
       'If the account is active, you will receive an email with the next steps.',
     passwordPolicy:
-      'Use at least 12 characters, including uppercase, lowercase, numbers and symbols.',
+      'Use at least 12 characters, including first-letter:uppercase, lowercase, numbers and symbols.',
     mfa: 'Multi-factor authentication',
     mfaDescription:
       'Add another security layer with an authenticator app such as 1Password, Google Authenticator or Apple Passwords.',
@@ -423,11 +423,8 @@ export function AccountSecuritySettings({
   const enrollmentForm =
     enrollmentId && qrSource ? (
       <form onSubmit={confirmEnrollment} className="space-y-5">
-        <div className="rounded-2xl border border-white/10 bg-[#191919] p-4 sm:p-5">
+        <div className="silentra-panel">
           <div className="mb-4 flex items-center gap-3">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-emerald-300/10 text-emerald-200">
-              <ShieldCheck className="size-4" />
-            </span>
             <div>
               <p className="text-sm font-semibold text-zinc-100">
                 {locale === 'en'
@@ -437,7 +434,7 @@ export function AccountSecuritySettings({
               <p className="mt-0.5 text-xs text-zinc-400">{t.scanQr}</p>
             </div>
           </div>
-          <div className="mx-auto flex w-full max-w-[260px] items-center justify-center rounded-2xl bg-white p-3 shadow-xl shadow-black/20">
+          <div className="mx-auto flex w-full max-w-[260px] items-center justify-center rounded-2xl bg-white p-3 shadow-xl ">
             <Image
               src={qrSource}
               alt="QR code de configuração MFA"
@@ -452,7 +449,7 @@ export function AccountSecuritySettings({
               <p className="text-xs font-medium text-zinc-300">
                 {t.manualSecret}
               </p>
-              <div className="flex min-w-0 items-center gap-2 rounded-xl border border-white/10 bg-[#101010] p-3">
+              <div className="silentra-tile flex min-w-0 items-center gap-2">
                 <code className="min-w-0 flex-1 break-all text-xs leading-5 text-zinc-200">
                   {secret}
                 </code>
@@ -474,11 +471,8 @@ export function AccountSecuritySettings({
             </div>
           ) : null}
         </div>
-        <div className="rounded-2xl border border-white/10 bg-[#202020] p-4 sm:p-5">
+        <div className="silentra-panel">
           <div className="mb-3 flex items-center gap-3">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-sky-300/10 text-sky-200">
-              <Check className="size-4" />
-            </span>
             <div>
               <p className="text-sm font-semibold text-zinc-100">
                 {locale === 'en'
@@ -499,7 +493,11 @@ export function AccountSecuritySettings({
             <OTPInput
               value={enrollmentCode}
               onChange={setEnrollmentCode}
-              ariaLabel={locale === 'en' ? 'Six-digit authenticator code' : 'Código de autenticação de seis dígitos'}
+              ariaLabel={
+                locale === 'en'
+                  ? 'Six-digit authenticator code'
+                  : 'Código de autenticação de seis dígitos'
+              }
               className="max-w-sm"
             />
           </label>
@@ -507,7 +505,7 @@ export function AccountSecuritySettings({
             <Button
               type="submit"
               disabled={busy !== null || enrollmentCode.length !== 6}
-              className="min-h-11 w-full rounded-xl sm:w-auto"
+              className="min-h-11 w-full rounded-md sm:w-auto"
             >
               {busy === 'verify-enroll' ? (
                 <Spinner className="mr-2 size-4" />
@@ -521,7 +519,7 @@ export function AccountSecuritySettings({
               variant="ghost"
               disabled={busy !== null}
               onClick={() => void removePendingFactor(enrollmentId)}
-              className="min-h-11 w-full rounded-xl text-zinc-400 sm:w-auto"
+              className="min-h-11 w-full rounded-md text-zinc-400 sm:w-auto"
             >
               {t.cancel}
             </Button>
@@ -532,10 +530,7 @@ export function AccountSecuritySettings({
 
   if (loading) {
     return (
-      <section
-        id="settings-auth-security"
-        className="rounded-2xl border border-white/10 bg-[#202020] p-5"
-      >
+      <section id="settings-auth-security" className="silentra-panel">
         <div className="flex items-center gap-3 text-sm text-zinc-400">
           <Spinner className="size-4" /> {t.loading}
         </div>
@@ -544,10 +539,7 @@ export function AccountSecuritySettings({
   }
 
   return (
-    <section
-      id="settings-auth-security"
-      className="space-y-5 rounded-2xl border border-white/10 bg-[#202020] p-4 sm:p-5"
-    >
+    <section id="settings-auth-security" className="silentra-panel space-y-5">
       <div>
         <div className="flex items-center gap-2 text-sm font-semibold text-zinc-100">
           <ShieldCheck className="size-4 text-emerald-300" />
@@ -562,13 +554,10 @@ export function AccountSecuritySettings({
         <details
           id="settings-auth-email"
           open
-          className="group min-w-0 overflow-hidden rounded-xl border border-white/[0.08] bg-[#101010]"
+          className="group min-w-0 overflow-hidden rounded-md border border-white/[0.08] bg-[#101010]"
         >
           <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
             <span className="flex min-w-0 items-center gap-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#292929] text-zinc-400">
-                <Mail className="size-4" />
-              </span>
               <span className="min-w-0">
                 <span className="block text-sm font-semibold text-zinc-100">
                   {t.email}
@@ -599,14 +588,14 @@ export function AccountSecuritySettings({
                   required
                   value={newEmail}
                   onChange={(event) => setNewEmail(event.target.value)}
-                  className="min-h-11 rounded-xl border-white/10 bg-[#202020]"
+                  className="min-h-11 rounded-md border-white/10 bg-[#202020]"
                 />
               </label>
               <Button
                 type="submit"
                 variant="outline"
                 disabled={busy !== null || !newEmail.trim()}
-                className="min-h-11 w-full rounded-xl border-white/10 sm:w-auto"
+                className="min-h-11 w-full rounded-md border-white/10 sm:w-auto"
               >
                 {busy === 'email' ? (
                   <Spinner className="mr-2 size-4" />
@@ -621,13 +610,10 @@ export function AccountSecuritySettings({
 
         <details
           id="settings-auth-password"
-          className="group min-w-0 overflow-hidden rounded-xl border border-white/[0.08] bg-[#101010]"
+          className="group min-w-0 overflow-hidden rounded-md border border-white/[0.08] bg-[#101010]"
         >
           <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
             <span className="flex min-w-0 items-center gap-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#292929] text-zinc-400">
-                <KeyRound className="size-4" />
-              </span>
               <span className="min-w-0">
                 <span className="block text-sm font-semibold text-zinc-100">
                   {t.password}
@@ -657,7 +643,7 @@ export function AccountSecuritySettings({
                   required={requireCurrentPassword}
                   value={currentPassword}
                   onChange={(event) => setCurrentPassword(event.target.value)}
-                  className="min-h-11 rounded-xl border-white/10 bg-[#202020]"
+                  className="min-h-11 rounded-md border-white/10 bg-[#202020]"
                 />
               </label>
               <div className="hidden sm:block" aria-hidden="true" />
@@ -670,7 +656,7 @@ export function AccountSecuritySettings({
                   minLength={12}
                   value={newPassword}
                   onChange={(event) => setNewPassword(event.target.value)}
-                  className="min-h-11 rounded-xl border-white/10 bg-[#202020]"
+                  className="min-h-11 rounded-md border-white/10 bg-[#202020]"
                 />
               </label>
               <label className="block min-w-0 space-y-1.5">
@@ -684,17 +670,17 @@ export function AccountSecuritySettings({
                   minLength={12}
                   value={confirmPassword}
                   onChange={(event) => setConfirmPassword(event.target.value)}
-                  className="min-h-11 rounded-xl border-white/10 bg-[#202020]"
+                  className="min-h-11 rounded-md border-white/10 bg-[#202020]"
                 />
               </label>
-              <p className="text-[11px] leading-5 text-zinc-400 sm:col-span-2">
+              <p className="text-xs leading-5 text-zinc-400 sm:col-span-2">
                 {t.passwordPolicy}
               </p>
               <div className="flex flex-col gap-2 sm:col-span-2 sm:flex-row">
                 <Button
                   type="submit"
                   disabled={busy !== null}
-                  className="min-h-11 w-full rounded-xl sm:w-auto"
+                  className="min-h-11 w-full rounded-md sm:w-auto"
                 >
                   {busy === 'password' ? (
                     <Spinner className="mr-2 size-4" />
@@ -708,7 +694,7 @@ export function AccountSecuritySettings({
                   variant="ghost"
                   onClick={() => void requestPasswordReset()}
                   disabled={busy !== null}
-                  className="min-h-11 w-full rounded-xl text-xs text-zinc-400 hover:text-zinc-100 sm:w-auto"
+                  className="min-h-11 w-full rounded-md text-xs text-zinc-400 hover:text-zinc-100 sm:w-auto"
                 >
                   {busy === 'recovery' ? (
                     <Spinner className="mr-2 size-4" />
@@ -726,9 +712,6 @@ export function AccountSecuritySettings({
         >
           <summary className="flex min-h-[76px] cursor-pointer list-none flex-col items-stretch gap-3 px-4 py-4 text-left marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden sm:px-5">
             <span className="flex min-w-0 items-center gap-3">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-emerald-300/15 bg-emerald-300/[0.07] text-emerald-200">
-                <Smartphone className="size-5" />
-              </span>
               <span className="min-w-0 flex-1">
                 <span className="block break-words text-sm font-semibold leading-5 text-zinc-100">
                   {t.mfa}
@@ -745,9 +728,9 @@ export function AccountSecuritySettings({
             <span className="flex min-w-0 items-center pl-14">
               <span
                 className={
-                  'inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[10px] font-semibold leading-4 ' +
+                  'inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-semibold leading-4 ' +
                   (verifiedFactors.length > 0
-                    ? 'border-emerald-300/20 bg-emerald-300/10 text-emerald-200'
+                    ? 'border-[#F5F5F5] bg-[#202020] text-emerald-200'
                     : pendingFactors.length > 0
                       ? 'border-amber-300/20 bg-amber-300/10 text-amber-200'
                       : 'border-white/10 bg-[#202020] text-zinc-400')
@@ -775,12 +758,12 @@ export function AccountSecuritySettings({
           </summary>
           <div className="space-y-4 border-t border-white/[0.07] px-4 py-5 sm:px-5">
             {!enrollmentForm ? (
-              <div className="flex flex-col gap-3 rounded-2xl border border-white/[0.07] bg-[#101010] p-4 sm:flex-row sm:items-center">
+              <div className="silentra-panel flex flex-col gap-3 sm:flex-row sm:items-center">
                 <span
                   className={
-                    'flex size-10 shrink-0 items-center justify-center rounded-xl ' +
+                    'flex size-10 shrink-0 items-center justify-center rounded-md ' +
                     (verifiedFactors.length
-                      ? 'bg-emerald-300/10 text-emerald-200'
+                      ? 'bg-[#202020] text-emerald-200'
                       : 'bg-[#292929] text-zinc-400')
                   }
                 >
@@ -805,7 +788,7 @@ export function AccountSecuritySettings({
                     type="button"
                     disabled={busy !== null}
                     onClick={() => void beginEnrollment()}
-                    className="min-h-11 w-full rounded-xl sm:w-auto"
+                    className="min-h-11 w-full rounded-md sm:w-auto"
                   >
                     {busy === 'enroll' ? (
                       <Spinner className="mr-2 size-4" />
@@ -821,7 +804,7 @@ export function AccountSecuritySettings({
             {pendingFactors.map((factor) => (
               <div
                 key={factor.id}
-                className="flex flex-col gap-3 rounded-xl border border-amber-300/15 bg-amber-300/[0.045] p-4 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 rounded-md border border-amber-300/15 bg-amber-300/[0.045] p-4 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-amber-100">
@@ -836,7 +819,7 @@ export function AccountSecuritySettings({
                   variant="outline"
                   disabled={busy !== null}
                   onClick={() => void removePendingFactor(factor.id)}
-                  className="min-h-11 rounded-xl border-white/10"
+                  className="min-h-11 rounded-md border-white/10"
                 >
                   {busy === 'remove-pending' ? (
                     <Spinner className="mr-2 size-4" />
@@ -863,7 +846,7 @@ export function AccountSecuritySettings({
                   <form
                     key={factor.id}
                     onSubmit={(event) => void disableMfa(event, factor.id)}
-                    className="grid min-w-0 gap-3 rounded-xl border border-white/[0.08] bg-[#101010] p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
+                    className="silentra-tile grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
                   >
                     <div className="space-y-2">
                       <p className="text-sm font-medium text-zinc-200">
@@ -879,7 +862,11 @@ export function AccountSecuritySettings({
                         <OTPInput
                           value={removalCode}
                           onChange={setRemovalCode}
-                          ariaLabel={locale === 'en' ? 'Six-digit authenticator code' : 'Código de autenticação de seis dígitos'}
+                          ariaLabel={
+                            locale === 'en'
+                              ? 'Six-digit authenticator code'
+                              : 'Código de autenticação de seis dígitos'
+                          }
                           className="max-w-sm"
                         />
                       </label>
@@ -888,7 +875,7 @@ export function AccountSecuritySettings({
                       type="submit"
                       variant="outline"
                       disabled={busy !== null || removalCode.length !== 6}
-                      className="min-h-11 w-full rounded-xl border-rose-400/20 text-rose-200 hover:bg-rose-400/10 sm:w-auto"
+                      className="min-h-11 w-full rounded-md border-rose-400/20 text-rose-200 hover:bg-rose-400/10 sm:w-auto"
                     >
                       {busy === 'disable-mfa' ? (
                         <Spinner className="mr-2 size-4" />
@@ -902,7 +889,7 @@ export function AccountSecuritySettings({
                   variant="outline"
                   disabled={busy !== null}
                   onClick={() => void beginEnrollment()}
-                  className="min-h-11 w-full rounded-xl border-white/10 sm:w-auto"
+                  className="min-h-11 w-full rounded-md border-white/10 sm:w-auto"
                 >
                   {busy === 'enroll' ? (
                     <Spinner className="mr-2 size-4" />

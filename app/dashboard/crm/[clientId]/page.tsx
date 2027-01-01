@@ -102,14 +102,14 @@ export default function CRMClientPage({ params }: Props) {
     };
   }, [allowed, billingLoading, clientId, t]);
 
-  if (billingLoading) return <div className="min-h-screen bg-background" />;
+  if (billingLoading) return <div className="" />;
   if (!allowed)
     return (
-      <div className="min-h-screen bg-background px-4 py-24">
+      <div className="">
         <Card className="mx-auto max-w-2xl border-white/10 bg-[#191919]">
-          <CardContent className="flex flex-col items-center gap-5 py-16 text-center">
+          <CardContent className="flex flex-col items-start gap-5 py-16 text-left">
             <Lock className="h-8 w-8 text-primary" />
-            <h1 className="text-2xl font-semibold">{t('crmDetail.title')}</h1>
+            <h1 className="silentra-page-title">{t('crmDetail.title')}</h1>
             <FeaturePlanBadge feature="advanced_crm" />
             <p className="text-muted-foreground">
               {t('crmDetail.planRequired')}
@@ -129,8 +129,8 @@ export default function CRMClientPage({ params }: Props) {
     );
 
   return (
-    <div className="min-h-screen bg-background px-4 py-20 text-foreground sm:px-8">
-      <div className="mx-auto max-w-6xl space-y-6">
+    <div className="">
+      <div className="space-y-6">
         <Button variant="ghost" asChild>
           <Link href="/dashboard/crm">
             <ArrowLeft className="mr-2 h-4 w-4" />
@@ -139,8 +139,7 @@ export default function CRMClientPage({ params }: Props) {
         </Button>
         <header className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>
-            <p className="text-sm text-primary">{t('crmDetail.profile')}</p>
-            <h1 className="text-3xl font-semibold">{client.name_complete}</h1>
+            <h1 className="silentra-page-title">{client.name_complete}</h1>
             <p className="mt-1 text-muted-foreground">
               {client.email || t('crmDetail.noEmail')} ·{' '}
               {client.num_phone || t('crmDetail.noPhone')}
@@ -149,10 +148,7 @@ export default function CRMClientPage({ params }: Props) {
           <div className="flex flex-wrap gap-2">
             {tags.map((item) =>
               item.client_tags?.name ? (
-                <span
-                  key={item.tag_id}
-                  className="rounded-full border border-white/10 bg-[#202020] px-3 py-1 text-xs"
-                >
+                <span key={item.tag_id} className="text-xs">
                   <Tag className="mr-1 inline h-3 w-3" />
                   {item.client_tags.name}
                 </span>
@@ -179,7 +175,7 @@ export default function CRMClientPage({ params }: Props) {
                     {appointments.map((item) => (
                       <div
                         key={item.id}
-                        className="flex items-center justify-between rounded-xl border border-white/10 p-3"
+                        className="flex items-center justify-between rounded-md border border-white/10 p-3"
                       >
                         <div>
                           <p className="font-medium">

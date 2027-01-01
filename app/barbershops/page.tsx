@@ -3,9 +3,15 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { AlertTriangle, Search, Tag, X } from 'lucide-react';
 import { SilentraLoading } from '@/components/ui/silentra-loading';
 import { SiteNavbar } from '@/components/site-navbar';
+import {
+  LightPanel,
+  PublicHero,
+  publicMain,
+  publicOutline,
+  publicPrimary,
+} from '@/components/marketing/public-ui';
 import { useLanguage } from '@/context/LanguageContext';
 import { SearchFilterBar } from './components/search-filter-bar';
 import { MobileSearchFilterBar } from './components/mobile-search-filter-bar';
@@ -26,7 +32,7 @@ const MapPreview = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-full min-h-64 items-center justify-center bg-[#171719] px-3">
+      <div className="flex h-full min-h-64 items-center justify-center bg-[#191919] px-3">
         <SilentraLoading variant="compact" />
       </div>
     ),
@@ -131,82 +137,78 @@ export default function BarbershopsDirectoryPage() {
     setReloadKey((value) => value + 1);
   };
 
+  const filterProps = {
+    query,
+    setQuery,
+    activeDate,
+    setActiveDate,
+    activeFilter,
+    setActiveFilter,
+    view,
+    setView,
+    userLocation,
+    setUserLocation,
+  };
+  const tagClass = (selected: boolean) =>
+    `inline-flex min-h-11 shrink-0 items-center border-b-2 text-base font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
+      selected
+        ? 'border-[var(--color-primary)] text-[var(--text-primary)]'
+        : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+    }`;
+
   return (
-    <div className="silentra-page-shell min-h-[100svh] overflow-x-clip bg-[#09090B] text-zinc-50 antialiased">
-      <div className="silentra-page-grid" aria-hidden="true" />
+    <div className="min-h-[100svh] overflow-x-clip bg-[#101010] text-[var(--text-primary)] antialiased">
       <SiteNavbar />
       <CustomerPortalNavigationGate>
-      <main className="relative z-10 mx-auto w-full max-w-7xl px-3 pb-[max(4rem,env(safe-area-inset-bottom))] pt-[calc(5rem+env(safe-area-inset-top))] sm:px-6 sm:pb-16 sm:pt-28 lg:px-8 lg:pt-32">
-        <header className="silentra-section-block relative overflow-hidden rounded-[1.5rem] border-white/[0.08] bg-[#171719] p-4 shadow-none sm:rounded-[2rem] sm:p-8 lg:p-10">
+        <main className={publicMain}>
+          <PublicHero
+            title={t('directory.subtitle')}
+            intro={t('directory.intro')}
+          />
 
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#202023] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-300">
-              <Search
-                className="size-3.5 text-[#34D399]"
-                aria-hidden="true"
-              />
-              {t('directory.title')}
-            </div>
-            <h1 className="mt-4 max-w-2xl text-[1.95rem] font-semibold leading-[1.02] tracking-[-0.055em] text-zinc-50 sm:mt-5 sm:text-5xl">
-              {t('directory.subtitle')}
-            </h1>
-            <p className="mt-3 max-w-2xl text-[13px] leading-5 text-zinc-400 sm:mt-4 sm:text-base sm:leading-6">
-              {t('directory.intro')}
-            </p>
-          </div>
-
-          <div className="mt-5 grid gap-3 sm:mt-7 sm:gap-4 lg:max-w-5xl">
-            <LocationRequest
-              value={userLocation}
-              onChange={setUserLocation}
-              autoRequest
-              className="max-w-full min-w-0"
-            />
+          <LightPanel className="mt-10 !p-4 sm:mt-14 sm:!p-6">
             <div className="hidden sm:block">
-              <SearchFilterBar
-                query={query}
-                setQuery={setQuery}
-                activeDate={activeDate}
-                setActiveDate={setActiveDate}
-                activeFilter={activeFilter}
-                setActiveFilter={setActiveFilter}
-                view={view}
-                setView={setView}
-                userLocation={userLocation}
-                setUserLocation={setUserLocation}
-              />
+              <SearchFilterBar {...filterProps} />
             </div>
             <div className="sm:hidden">
-              <MobileSearchFilterBar
-                query={query}
-                setQuery={setQuery}
-                activeDate={activeDate}
-                setActiveDate={setActiveDate}
-                activeFilter={activeFilter}
-                setActiveFilter={setActiveFilter}
-                view={view}
-                setView={setView}
-                userLocation={userLocation}
-                setUserLocation={setUserLocation}
-              />
+              <MobileSearchFilterBar {...filterProps} />
             </div>
-          </div>
+          </LightPanel>
 
-          {availableTags.length > 0 && (
-            <div className="mt-2 rounded-2xl border border-white/10 bg-[#151515] p-2 sm:mt-4 sm:p-4">
-              <div className="mb-2 flex items-center gap-2 px-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
-                <Tag className="size-3.5" aria-hidden="true" />
-                {t('directory.categories')}
-              </div>
+          <LocationRequest
+            value={userLocation}
+            onChange={setUserLocation}
+            autoRequest
+            className="mt-5 min-w-0"
+          />
+
+          <section
+            className="mt-14 sm:mt-20"
+            aria-labelledby="directory-results"
+          >
+            <h2
+              id="directory-results"
+              className="text-2xl font-semibold tracking-[-0.035em] sm:text-3xl"
+              aria-live="polite"
+            >
+              {isLoading
+                ? t('directory.searching')
+                : loadError
+                  ? t('directory.results')
+                  : `${visibleShops.length} ${visibleShops.length === 1 ? t('directory.foundOne') : t('directory.foundMany')}`}
+            </h2>
+
+            {availableTags.length > 0 && (
               <div
-                className="silentra-mask-fade-x -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                style={{ WebkitOverflowScrolling: 'touch' }}
+                className="silentra-mask-fade-x mt-4 flex gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                role="group"
+                aria-label={t('directory.categories')}
               >
                 <button
                   type="button"
                   onClick={() => setActiveTag(null)}
                   aria-pressed={activeTag === null}
-                  className={`min-h-11 shrink-0 rounded-full border px-3.5 text-xs font-semibold transition active:scale-[0.98] ${activeTag === null ? 'border-[#34D399]/40 bg-[#10B981]/10 text-[#34D399]' : 'border-white/10 bg-[#202023] text-zinc-400 hover:border-white/20 hover:text-zinc-200'}`}
+                  className={tagClass(activeTag === null)}
                 >
                   {t('directory.all')}
                 </button>
@@ -219,52 +221,19 @@ export default function BarbershopsDirectoryPage() {
                       type="button"
                       onClick={() => setActiveTag(selected ? null : tag)}
                       aria-pressed={selected}
-                      className={`min-h-11 shrink-0 rounded-full border px-3.5 text-xs font-semibold transition active:scale-[0.98] ${selected ? 'border-[#34D399]/30 bg-[#10B981]/10 text-[#34D399]' : 'border-white/10 bg-[#202023] text-zinc-400 hover:border-white/20 hover:text-zinc-200'}`}
+                      className={tagClass(selected)}
                     >
                       {tag}
                     </button>
                   );
                 })}
               </div>
-              {activeTag && (
-                <div className="mt-2 flex items-center justify-between gap-2 border-t border-white/5 pt-2 text-[11px] text-zinc-400">
-                  <span className="min-w-0 truncate">
-                    {t('directory.filter')}{' '}
-                    <strong className="text-zinc-300">{activeTag}</strong>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTag(null)}
-                    className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-zinc-400 transition hover:bg-[#202023] hover:text-zinc-200"
-                  >
-                    <X className="size-3.5" aria-hidden="true" />
-                    {t('directory.clear')}
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-        </header>
+            )}
 
-        <section className="mt-6 sm:mt-9">
-          <div className="mb-4 flex flex-col gap-3 rounded-2xl border border-white/[0.07] bg-[#171719] p-4 sm:mb-5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-            <div className="min-w-0">
-              <p className="silentra-eyebrow mb-1">{t('directory.results')}</p>
-              <p className="text-sm text-zinc-400" aria-live="polite">
-                {isLoading
-                  ? t('directory.searching')
-                  : loadError
-                    ? t('directory.loadError')
-                    : `${visibleShops.length} ${visibleShops.length === 1 ? t('directory.foundOne') : t('directory.foundMany')}`}
-              </p>
-            </div>
-          </div>
-
-          <div className="grid min-w-0 gap-5">
-            <div className="min-w-0">
+            <div className="mt-6 min-w-0 border-t border-[var(--border-subtle)] pt-8">
               {isLoading ? (
                 <div
-                  className="silentra-section-block flex min-h-64 items-center justify-center rounded-3xl"
+                  className="flex min-h-64 items-center justify-center"
                   aria-live="polite"
                 >
                   <SilentraLoading
@@ -273,36 +242,27 @@ export default function BarbershopsDirectoryPage() {
                   />
                 </div>
               ) : loadError ? (
-                <div
-                  className="silentra-section-block flex min-h-64 flex-col items-center justify-center rounded-3xl border-rose-400/10 p-7 text-center sm:p-12"
-                  role="alert"
-                >
-                  <div className="mx-auto flex size-12 items-center justify-center rounded-2xl border border-rose-400/15 bg-rose-400/[0.05] text-rose-300">
-                    <AlertTriangle className="size-5" aria-hidden="true" />
-                  </div>
-                  <p className="mt-4 text-base font-semibold text-zinc-200">
+                <div className="max-w-xl py-4" role="alert">
+                  <p className="text-xl font-semibold tracking-[-0.03em]">
                     {t('directory.loadError')}
                   </p>
-                  <p className="mt-2 max-w-md text-sm leading-6 text-zinc-400">
+                  <p className="mt-2 text-base leading-relaxed text-[var(--text-secondary)]">
                     {t('directory.loadErrorHint')}
                   </p>
                   <button
                     type="button"
                     onClick={retryLoad}
-                    className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#10B981] px-5 text-sm font-semibold text-[#09090B] transition hover:bg-[#34D399] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]"
+                    className={`${publicPrimary} mt-6`}
                   >
                     {t('directory.retry')}
                   </button>
                 </div>
               ) : visibleShops.length === 0 ? (
-                <div className="silentra-section-block rounded-3xl border-dashed bg-[#171719] p-8 text-center shadow-none sm:p-14">
-                  <div className="mx-auto flex size-12 items-center justify-center rounded-2xl border border-white/10 bg-[#202023] text-zinc-400">
-                    <Search className="size-5" aria-hidden="true" />
-                  </div>
-                  <p className="mt-4 text-base font-semibold text-zinc-200">
+                <div className="max-w-xl py-4">
+                  <p className="text-xl font-semibold tracking-[-0.03em]">
                     {t('directory.noResults')}
                   </p>
-                  <p className="mt-2 text-sm leading-6 text-zinc-400">
+                  <p className="mt-2 text-base leading-relaxed text-[var(--text-secondary)]">
                     {t('directory.noResultsHint')}
                   </p>
                   <button
@@ -314,22 +274,20 @@ export default function BarbershopsDirectoryPage() {
                       setActiveFilter('All');
                       setView('grid');
                     }}
-                    className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl border border-white/10 bg-[#202023] px-4 text-sm font-semibold text-zinc-200 transition hover:border-[#34D399]/25 hover:bg-[#202023] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]"
+                    className={`${publicOutline} mt-6`}
                   >
                     {t('directory.clear')}
                   </button>
                 </div>
               ) : view === 'map' ? (
-                <div className="h-[calc(100svh-15rem)] min-h-[28rem] max-h-[38rem] overflow-hidden rounded-3xl border border-white/10 bg-[#171719] shadow-none">
-                  <MapPreview
-                    shops={visibleShops}
-                    view={view}
-                    onSelectShop={handleNavigateToShop}
-                    userLocation={userLocation}
-                  />
-                </div>
+                <MapPreview
+                  shops={visibleShops}
+                  view={view}
+                  onSelectShop={handleNavigateToShop}
+                  userLocation={userLocation}
+                />
               ) : (
-                <div className="grid gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3">
+                <div className="grid gap-x-6 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
                   {visibleShops.map((shop) => (
                     <ShopCard
                       key={shop.id}
@@ -341,14 +299,13 @@ export default function BarbershopsDirectoryPage() {
                 </div>
               )}
             </div>
-          </div>
-        </section>
-      </main>
-      <BookingDrawer
-        shop={bookingShop}
-        isOpen={Boolean(bookingShop)}
-        onClose={() => setBookingShop(null)}
-      />
+          </section>
+        </main>
+        <BookingDrawer
+          shop={bookingShop}
+          isOpen={Boolean(bookingShop)}
+          onClose={() => setBookingShop(null)}
+        />
       </CustomerPortalNavigationGate>
     </div>
   );

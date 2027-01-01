@@ -663,7 +663,7 @@ export const enCopy = {
     enterpriseDescription:
       'Sales, payments, stock and refunds in one workflow.',
     upgrade: 'Upgrade plan',
-    kicker: 'ENTERPRISE · POINT OF SALE',
+    kicker: 'Enterprise point of sale',
     subtitle:
       'Create sales, link customers and manage reversals with synchronised stock.',
     refresh: 'Refresh',

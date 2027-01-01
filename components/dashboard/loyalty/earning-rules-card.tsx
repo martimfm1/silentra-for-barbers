@@ -158,13 +158,13 @@ export function EarningRulesCard() {
         </p>
       </CardHeader>
       <CardContent className="space-y-5">
-        <div className="grid gap-3 rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:grid-cols-[1fr_140px_auto] sm:items-end">
+        <div className="silentra-panel grid gap-3 sm:grid-cols-[1fr_140px_auto] sm:items-end">
           <div>
             <Label>{t('earningRules.service')}</Label>
             <select
               value={serviceId}
               onChange={(event) => setServiceId(event.target.value)}
-              className="mt-1 h-11 w-full rounded-xl border border-input bg-background px-3 text-sm"
+              className="mt-1 h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
             >
               <option value="">{t('earningRules.selectService')}</option>
               {services.map((service) => (
@@ -201,12 +201,12 @@ export function EarningRulesCard() {
             role="status"
             aria-label={t('common.loading')}
           >
-            <Skeleton className="h-12 w-full rounded-xl" />
-            <Skeleton className="h-12 w-full rounded-xl" />
-            <Skeleton className="h-12 w-4/5 rounded-xl" />
+            <Skeleton className="h-12 w-full rounded-md" />
+            <Skeleton className="h-12 w-full rounded-md" />
+            <Skeleton className="h-12 w-4/5 rounded-md" />
           </div>
         ) : rules.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-white/10 p-8 text-center">
+          <div className="silentra-empty">
             <p className="font-medium">{t('earningRules.noRules')}</p>
             <p className="mt-1 text-sm text-muted-foreground">
               {t('earningRules.emptyHint')}
@@ -219,10 +219,7 @@ export function EarningRulesCard() {
                 (item) => item.id === rule.service_id,
               );
               return (
-                <article
-                  key={rule.id}
-                  className="rounded-2xl border border-white/10 bg-white/[0.02] p-4"
-                >
+                <article key={rule.id} className="silentra-panel">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold">
@@ -237,8 +234,8 @@ export function EarningRulesCard() {
                     <span
                       className={
                         rule.active
-                          ? 'rounded-full bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-300'
-                          : 'rounded-full bg-white/5 px-2.5 py-1 text-[11px] font-medium text-zinc-500'
+                          ? 'rounded-full bg-[#202020] px-2.5 py-1 text-xs font-medium text-emerald-300'
+                          : 'rounded-full bg-white/5 px-2.5 py-1 text-xs font-medium text-zinc-500'
                       }
                     >
                       {rule.active

@@ -246,7 +246,7 @@ export function ClientReferencePhotos({ clientId }: { clientId: string }) {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
-        <div className="flex items-start gap-3 rounded-xl border border-emerald-400/15 bg-emerald-400/[0.05] p-3 text-sm">
+        <div className="flex items-start gap-3 rounded-md border border-[var(--border-subtle)] bg-[#202020] p-3 text-sm">
           <ShieldCheck
             className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300"
             aria-hidden="true"
@@ -280,7 +280,7 @@ export function ClientReferencePhotos({ clientId }: { clientId: string }) {
         {cleanupPending ? (
           <div
             role="alert"
-            className="flex flex-col gap-3 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] p-3 text-sm text-amber-100 sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-3 rounded-md border border-amber-400/20 bg-amber-400/[0.06] p-3 text-sm text-amber-100 sm:flex-row sm:items-center sm:justify-between"
           >
             <span>{t('crmDetail.referencePhotosCleanupPending')}</span>
             <Button
@@ -319,13 +319,13 @@ export function ClientReferencePhotos({ clientId }: { clientId: string }) {
               onChange={(event) =>
                 setSelectedFile(event.currentTarget.files?.[0] ?? null)
               }
-              className="block min-h-11 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-sm text-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-white/10 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-foreground"
+              className="block min-h-11 w-full rounded-md border border-white/10 bg-black/20 px-3 py-2 text-sm text-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-white/10 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-foreground"
             />
           </label>
           <p className="text-xs text-muted-foreground">
             {t('crmDetail.referencePhotosUploadHint')}
           </p>
-          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-black/10 p-3 text-sm">
+          <label className="flex cursor-pointer items-start gap-3 rounded-md border border-white/10 bg-black/10 p-3 text-sm">
             <input
               type="checkbox"
               checked={consentConfirmed}
@@ -349,7 +349,7 @@ export function ClientReferencePhotos({ clientId }: { clientId: string }) {
                 )
               }
               disabled={consentGranted}
-              className="min-h-11 w-full rounded-xl border border-white/10 bg-black/20 px-3 text-foreground"
+              className="min-h-11 w-full rounded-md border border-white/10 bg-black/20 px-3 text-foreground"
             >
               <option value="verbal">
                 {t('crmDetail.referencePhotosVerbal')}
@@ -389,16 +389,13 @@ export function ClientReferencePhotos({ clientId }: { clientId: string }) {
             {t('crmDetail.referencePhotosLoading')}
           </p>
         ) : photos.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-white/10 px-4 py-8 text-center text-sm text-muted-foreground">
+          <div className="silentra-empty text-sm text-muted-foreground">
             {t('crmDetail.referencePhotosNoPhotos')}
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {photos.map((photo) => (
-              <article
-                key={photo.id}
-                className="min-w-0 overflow-hidden rounded-xl border border-white/10 bg-black/20"
-              >
+              <article key={photo.id} className="silentra-tile min-w-0">
                 <div className="relative aspect-[4/5]">
                   <Image
                     src={photo.signedUrl}
@@ -411,7 +408,7 @@ export function ClientReferencePhotos({ clientId }: { clientId: string }) {
                   />
                 </div>
                 <div className="flex items-center justify-between gap-2 p-2">
-                  <span className="min-w-0 truncate text-[10px] text-muted-foreground">
+                  <span className="min-w-0 truncate text-xs text-muted-foreground">
                     {new Intl.DateTimeFormat(dateLocale, {
                       dateStyle: 'medium',
                     }).format(new Date(photo.createdAt))}

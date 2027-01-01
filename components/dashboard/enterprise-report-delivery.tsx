@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { CalendarClock, Loader2, Mail, Save } from 'lucide-react';
+import { CalendarClock, Loader2, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useLanguage } from '@/context/LanguageContext';
@@ -143,7 +143,6 @@ export function EnterpriseReportDelivery() {
     <Card className={SURFACE + ' rounded-2xl'}>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-sm font-semibold text-white">
-          <Mail className="size-4 text-emerald-300" />
           {text('Relatórios periódicos por email', 'Scheduled email reports')}
         </CardTitle>
         <p className="text-xs leading-5 text-zinc-500">
@@ -165,9 +164,9 @@ export function EnterpriseReportDelivery() {
               }}
               rows={2}
               placeholder="direcao@empresa.pt, financeiro@empresa.pt"
-              className="w-full resize-y rounded-xl border border-white/10 bg-zinc-900 px-3 py-2.5 text-sm text-white outline-none ring-emerald-300/30 placeholder:text-zinc-600 focus:ring-2"
+              className="w-full resize-y rounded-md border border-white/10 bg-zinc-900 px-3 py-2.5 text-sm text-white outline-none ring-emerald-300/30 placeholder:text-zinc-600 focus:ring-2"
             />
-            <span className="block text-[10px] text-zinc-600">
+            <span className="block text-xs text-zinc-600">
               {text(
                 'Até 10 endereços, separados por vírgula ou ponto e vírgula.',
                 'Up to 10 addresses, separated by commas or semicolons.',
@@ -186,7 +185,7 @@ export function EnterpriseReportDelivery() {
                   }));
                   setSaved(false);
                 }}
-                className="h-10 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none ring-emerald-300/30 focus:ring-2"
+                className="h-10 w-full rounded-md border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none ring-emerald-300/30 focus:ring-2"
               >
                 <option value="daily">{text('Diário', 'Daily')}</option>
                 <option value="weekly">{text('Semanal', 'Weekly')}</option>
@@ -205,7 +204,7 @@ export function EnterpriseReportDelivery() {
                   setSaved(false);
                 }}
                 placeholder="Europe/Lisbon"
-                className="h-10 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none ring-emerald-300/30 focus:ring-2"
+                className="h-10 w-full rounded-md border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none ring-emerald-300/30 focus:ring-2"
               />
             </label>
           </div>
@@ -216,7 +215,7 @@ export function EnterpriseReportDelivery() {
             <p className="text-xs font-medium text-zinc-300">
               {text('Localizações incluídas', 'Included locations')}
             </p>
-            <span className="text-[10px] text-zinc-600">
+            <span className="text-xs text-zinc-600">
               {settings.locationIds.length} / {locations.length}
             </span>
           </div>
@@ -225,7 +224,7 @@ export function EnterpriseReportDelivery() {
               {locations.map((location) => (
                 <label
                   key={location.id}
-                  className="flex min-w-0 items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2.5 text-xs text-zinc-300"
+                  className="flex min-w-0 items-center gap-2 rounded-md border border-white/[0.07] bg-white/[0.02] px-3 py-2.5 text-xs text-zinc-300"
                 >
                   <input
                     type="checkbox"
@@ -240,7 +239,7 @@ export function EnterpriseReportDelivery() {
               ))}
             </div>
           ) : (
-            <p className="rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-3 text-xs text-zinc-500">
+            <p className="rounded-md border border-white/[0.07] bg-white/[0.02] px-3 py-3 text-xs text-zinc-500">
               {text(
                 'A organização ainda utiliza a localização principal sem divisões adicionais.',
                 'The organisation currently uses its primary location without additional branches.',
@@ -269,7 +268,7 @@ export function EnterpriseReportDelivery() {
             type="button"
             onClick={() => void save()}
             disabled={saving || (!recipientText.trim() && settings.enabled)}
-            className="h-9 bg-emerald-300 text-xs font-semibold text-zinc-950 hover:bg-emerald-200"
+            className="h-9 bg-primary text-xs font-semibold text-[#101010] hover:bg-primary/85"
           >
             {saving ? (
               <Loader2 className="mr-2 size-3.5 animate-spin" />
@@ -289,7 +288,7 @@ export function EnterpriseReportDelivery() {
             {text('Definições guardadas.', 'Settings saved.')}
           </p>
         ) : null}
-        <p className="flex items-start gap-2 text-[10px] leading-5 text-zinc-600">
+        <p className="flex items-start gap-2 text-xs leading-5 text-zinc-600">
           <CalendarClock className="mt-0.5 size-3.5 shrink-0" />
           {text(
             'Os envios são processados diariamente de manhã. Os relatórios semanais são enviados à segunda-feira e os mensais no primeiro dia do mês.',

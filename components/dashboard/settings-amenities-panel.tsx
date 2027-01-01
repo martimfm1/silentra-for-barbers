@@ -13,7 +13,6 @@ import {
   Dog,
   DoorOpen,
   GlassWater,
-  Sparkles,
   Toilet,
   Wifi,
   Wind,
@@ -270,7 +269,7 @@ export function SettingsAmenitiesPanel({
           <Skeleton className="h-4 w-full max-w-sm" />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {Array.from({ length: 6 }).map((_, index) => (
-              <Skeleton key={index} className="h-12 w-full rounded-xl" />
+              <Skeleton key={index} className="h-12 w-full rounded-md" />
             ))}
           </div>
         </CardContent>
@@ -294,7 +293,7 @@ export function SettingsAmenitiesPanel({
             type="button"
             variant="outline"
             onClick={() => setRetryKey((current) => current + 1)}
-            className="min-h-11 rounded-xl border-white/10 bg-[#202020]"
+            className="min-h-11 rounded-md border-white/10 bg-[#202020]"
           >
             <RefreshCw className="mr-2 size-4" aria-hidden="true" />
             Tentar novamente
@@ -316,10 +315,7 @@ export function SettingsAmenitiesPanel({
               id="settings-amenities-title"
               className="flex items-center gap-2 text-lg text-zinc-100"
             >
-              <Sparkles
-                className="size-4 text-emerald-400"
-                aria-hidden="true"
-              />{' '}
+              {' '}
               Informações do estabelecimento
             </CardTitle>
             <CardDescription className="mt-1 text-xs leading-5 text-zinc-400">
@@ -333,10 +329,10 @@ export function SettingsAmenitiesPanel({
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="rounded-2xl border border-white/10 bg-[#101010] p-4">
+        <div className="silentra-panel">
           <div className="flex items-start gap-3">
             <Car
-              className="mt-0.5 size-5 shrink-0 text-sky-300"
+              className="mt-0.5 size-5 shrink-0 text-zinc-200"
               aria-hidden="true"
             />
             <div className="min-w-0 flex-1">
@@ -367,7 +363,7 @@ export function SettingsAmenitiesPanel({
                         parking: value,
                       }))
                     }
-                    className={`min-h-11 rounded-xl border px-3 text-sm text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${amenities.parking === value ? 'border-emerald-400/40 bg-emerald-400/10 text-emerald-200' : 'border-white/10 bg-[#202020] text-zinc-400 hover:bg-[#292929]'}`}
+                    className={`min-h-11 rounded-xl border px-3 text-sm text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${amenities.parking === value ? 'border-transparent bg-[#F5F5F5] text-[#101010]' : 'border-white/10 bg-[#202020] text-zinc-400 hover:bg-[#292929]'}`}
                   >
                     <span className="flex items-center justify-between gap-2">
                       <span>{label}</span>
@@ -391,10 +387,10 @@ export function SettingsAmenitiesPanel({
                 type="button"
                 aria-pressed={checked}
                 onClick={() => toggle(key)}
-                className={`group flex min-h-24 items-start gap-3 rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${checked ? 'border-emerald-400/30 bg-emerald-400/[0.06]' : 'border-white/10 bg-[#101010] hover:border-white/20 hover:bg-[#202020]'}`}
+                className={`group flex min-h-24 items-start gap-3 rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${checked ? 'border-[#F5F5F5] bg-[#202020]' : 'border-white/10 bg-[#101010] hover:border-white/20 hover:bg-[#202020]'}`}
               >
                 <span
-                  className={`mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl border ${checked ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-300' : 'border-white/10 bg-[#202020] text-zinc-400'}`}
+                  className={`mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl border ${checked ? 'border-[#F5F5F5] bg-[#202020] text-emerald-300' : 'border-white/10 bg-[#202020] text-zinc-400'}`}
                 >
                   <Icon className="size-4" aria-hidden="true" />
                 </span>
@@ -421,8 +417,8 @@ export function SettingsAmenitiesPanel({
           <p className="text-xs text-zinc-400" role="status" aria-live="polite">
             {saving
               ? 'A guardar automaticamente…'
-              : 'As alterações são guardadas automaticamente.'}
-            {' '}Estas informações ficam visíveis publicamente quando selecionadas.
+              : 'As alterações são guardadas automaticamente.'}{' '}
+            Estas informações ficam visíveis publicamente quando selecionadas.
           </p>
         </div>
       </CardContent>

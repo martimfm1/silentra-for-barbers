@@ -1,13 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { StatItem } from '@/components/ui/stat-item';
+import { useCallback, useEffect, useState } from 'react';
 import {
-  Activity,
-  AlertTriangle,
-  ArrowUpRight,
   Building2,
-  CheckCircle2,
-  ChevronRight,
   Clock3,
   Copy,
   ExternalLink,
@@ -17,9 +13,7 @@ import {
   Search,
   ShieldCheck,
   Store,
-  Users,
   Wrench,
-  XCircle,
 } from 'lucide-react';
 
 type Plan = 'free' | 'pro' | 'enterprise';
@@ -98,18 +92,18 @@ function formatDate(value: string | null) {
 }
 function titleForTab(tab: Tab) {
   return {
-    overview: 'Overview',
-    tenants: 'Tenants',
+    overview: 'Visão geral',
+    tenants: 'Barbearias',
     plans: 'Planos',
     diagnostics: 'Diagnóstico',
   }[tab];
 }
 function planClass(plan: Plan) {
   return plan === 'enterprise'
-    ? 'bg-violet-400/10 text-violet-200'
+    ? 'bg-[#202020] text-[var(--text-primary)]'
     : plan === 'pro'
-      ? 'bg-emerald-400/10 text-emerald-200'
-      : 'bg-white/5 text-zinc-400';
+      ? 'bg-[#202020] text-[var(--text-primary)]'
+      : 'bg-[#202020] text-[var(--text-secondary)]';
 }
 
 function Metric({
@@ -123,31 +117,15 @@ function Metric({
   meta?: string;
   tone?: 'neutral' | 'good' | 'warn' | 'bad';
 }) {
-  const Icon =
-    tone === 'good'
-      ? CheckCircle2
-      : tone === 'warn'
-        ? AlertTriangle
-        : tone === 'bad'
-          ? XCircle
-          : Activity;
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-4">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-zinc-500">
-            {label}
-          </p>
-          <p className="mt-2 text-2xl font-semibold tracking-tight text-white">
-            {value}
-          </p>
-          {meta ? <p className="mt-1 text-xs text-zinc-500">{meta}</p> : null}
-        </div>
-        <Icon
-          className={`size-4 ${tone === 'good' ? 'text-emerald-400' : tone === 'warn' ? 'text-amber-400' : tone === 'bad' ? 'text-red-400' : 'text-zinc-600'}`}
-        />
-      </div>
-    </div>
+    <StatItem
+      label={label}
+      value={value}
+      note={meta}
+      attention={
+        tone === 'warn' ? 'warning' : tone === 'bad' ? 'danger' : undefined
+      }
+    />
   );
 }
 
@@ -321,23 +299,23 @@ export default function ProductionConsole() {
     : null;
 
   return (
-    <main className="min-h-screen bg-[#08090b] text-zinc-100">
+    <main className="min-h-screen bg-[#08090b] text-[var(--text-primary)]">
       <div className="mx-auto max-w-[1500px] px-4 pb-16 pt-4 sm:px-6 lg:px-8">
-        <header className="sticky top-3 z-30 mb-5 rounded-2xl border border-red-400/15 bg-zinc-950/90 p-4 shadow-2xl backdrop-blur-xl sm:p-5">
+        <header className="sticky top-3 z-30 mb-5 rounded-2xl border border-[var(--border-subtle)] bg-[#101010] p-4 sm:p-5">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-red-300">
+              <div className="flex items-center gap-2 text-sm font-semibold text-[#FDA4A4]">
                 <ShieldCheck className="size-3.5" /> Silentra / Internal
               </div>
               <div className="mt-2 flex items-center gap-2">
-                <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
+                <h1 className="silentra-page-title">
                   Production Control Center
                 </h1>
-                <span className="rounded-full border border-red-400/20 bg-red-400/10 px-2 py-1 text-[10px] font-semibold uppercase text-red-300">
+                <span className="text-sm font-semibold text-[#FDA4A4]">
                   Private
                 </span>
               </div>
-              <p className="mt-1 text-xs text-zinc-600">
+              <p className="mt-1 text-sm text-[var(--text-secondary)]">
                 Operação, diagnósticos e administração do SaaS. Todas as
                 mutações passam por autorização server-side.
               </p>
@@ -345,7 +323,7 @@ export default function ProductionConsole() {
             <button
               type="button"
               onClick={() => void loadOverview(query)}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 text-sm font-medium hover:bg-white/[0.08]"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-4 text-sm font-medium hover:bg-[#202020]"
             >
               <RefreshCw
                 className={`size-4 ${loading ? 'animate-spin' : ''}`}
@@ -359,7 +337,7 @@ export default function ProductionConsole() {
                 key={item}
                 type="button"
                 onClick={() => setTab(item)}
-                className={`min-h-10 shrink-0 rounded-xl border px-4 text-sm font-medium ${tab === item ? 'border-emerald-400/25 bg-emerald-400/10 text-emerald-200' : 'border-white/10 bg-white/[0.02] text-zinc-500 hover:text-zinc-200'}`}
+                className={`min-h-11 shrink-0 rounded-xl border px-4 text-sm font-medium ${tab === item ? 'border-transparent bg-[#F5F5F5] text-[#101010]' : 'border-[var(--border-subtle)] bg-[#202020] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
               >
                 {titleForTab(item)}
               </button>
@@ -369,7 +347,7 @@ export default function ProductionConsole() {
 
         {notice ? (
           <div
-            className={`mb-4 rounded-xl border px-4 py-3 text-sm ${notice.type === 'ok' ? 'border-emerald-400/20 bg-emerald-400/[0.05] text-emerald-200' : 'border-red-400/20 bg-red-400/[0.05] text-red-200'}`}
+            className={`mb-4 rounded-xl border px-4 py-3 text-sm ${notice.type === 'ok' ? 'border-transparent bg-[#F5F5F5] text-[#101010]' : 'border-[var(--border-subtle)] bg-[#202020] text-[#FDA4A4]'}`}
           >
             {notice.text}
           </div>
@@ -377,7 +355,7 @@ export default function ProductionConsole() {
 
         {tab === 'overview' && data ? (
           <section className="space-y-5">
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="silentra-stats">
               <Metric
                 label="Barbearias"
                 value={data.stats.barbershops}
@@ -396,7 +374,7 @@ export default function ProductionConsole() {
                 tone={data.stats.upcomingAppointments ? 'good' : 'neutral'}
               />
             </div>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="silentra-stats">
               <Metric
                 label="Free"
                 value={data.plans.free}
@@ -421,18 +399,18 @@ export default function ProductionConsole() {
               />
             </div>
             <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-              <section className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+              <section className="silentra-panel">
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <h2 className="font-semibold">Acesso rápido aos tenants</h2>
-                    <p className="mt-1 text-xs text-zinc-600">
+                    <p className="mt-1 text-sm text-[var(--text-secondary)]">
                       Seleciona uma barbearia para abrir o snapshot operacional.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setTab('tenants')}
-                    className="text-xs text-zinc-500 hover:text-white"
+                    className="text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   >
                     Todos
                   </button>
@@ -443,18 +421,18 @@ export default function ProductionConsole() {
                       key={shop.id}
                       type="button"
                       onClick={() => selectShop(shop)}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-white/8 bg-black/15 p-3 text-left hover:border-white/15"
+                      className="flex items-center justify-between gap-3 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#101010] p-3 text-left hover:border-[var(--border-subtle)]"
                     >
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium">
                           {shop.name}
                         </p>
-                        <p className="mt-1 truncate text-[11px] text-zinc-600">
+                        <p className="mt-1 truncate text-sm text-[var(--text-secondary)]">
                           {shop.slug || shop.id}
                         </p>
                       </div>
                       <span
-                        className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-semibold uppercase ${planClass(shop.plan)}`}
+                        className={`shrink-0 rounded-full px-2 py-1 text-sm font-semibold  ${planClass(shop.plan)}`}
                       >
                         {shop.plan}
                       </span>
@@ -462,28 +440,28 @@ export default function ProductionConsole() {
                   ))}
                 </div>
               </section>
-              <section className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+              <section className="silentra-panel">
                 <div className="flex items-center gap-2">
-                  <Gauge className="size-4 text-emerald-300" />
-                  <h2 className="font-semibold">Health check</h2>
+                  <Gauge className="size-4 text-[var(--text-primary)]" />
+                  <h2 className="font-semibold">Estado do serviço</h2>
                 </div>
-                <p className="mt-1 text-xs text-zinc-600">
+                <p className="mt-1 text-sm text-[var(--text-secondary)]">
                   Verificação operacional rápida do endpoint de saúde.
                 </p>
                 <button
                   type="button"
                   onClick={() => void runHealth()}
-                  className="mt-4 min-h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] text-sm hover:bg-white/[0.08]"
+                  className="mt-4 min-h-11 w-full rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] text-sm hover:bg-[#202020]"
                 >
                   Executar
                 </button>
                 {health ? (
                   <div
-                    className={`mt-3 rounded-xl border p-3 ${health.ok ? 'border-emerald-400/15 bg-emerald-400/[0.04]' : 'border-red-400/15 bg-red-400/[0.04]'}`}
+                    className={`mt-3 rounded-xl border p-3 ${health.ok ? 'border-[#F5F5F5] bg-[#202020]' : 'border-[var(--border-subtle)] bg-[#202020]'}`}
                   >
                     <div className="flex items-center justify-between text-sm">
-                      <span>{health.ok ? 'Healthy' : 'Falha'}</span>
-                      <span className="font-mono text-xs text-zinc-500">
+                      <span>{health.ok ? 'Operacional' : 'Falha'}</span>
+                      <span className="font-mono text-sm text-[var(--text-secondary)]">
                         {health.status} · {health.latencyMs}ms
                       </span>
                     </div>
@@ -491,7 +469,7 @@ export default function ProductionConsole() {
                 ) : null}
               </section>
             </div>
-            <div className="flex items-center gap-2 text-[11px] text-zinc-700">
+            <div className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
               <Clock3 className="size-3.5" />
               Última atualização: {formatDate(data.generatedAt)}
             </div>
@@ -500,14 +478,14 @@ export default function ProductionConsole() {
 
         {tab === 'tenants' && (
           <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_420px]">
-            <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+            <div className="silentra-panel">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
                 <div className="flex-1">
-                  <label className="text-xs font-medium text-zinc-400">
+                  <label className="text-sm font-medium text-[var(--text-secondary)]">
                     Pesquisar tenant
                   </label>
                   <div className="mt-2 relative">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600" />
+                    <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--text-secondary)]" />
                     <input
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
@@ -515,14 +493,14 @@ export default function ProductionConsole() {
                         if (e.key === 'Enter') void loadOverview(query);
                       }}
                       placeholder="Nome, slug ou UUID"
-                      className="h-11 w-full rounded-xl border border-white/10 bg-black/20 pl-9 pr-3 text-sm outline-none focus:border-emerald-400/30"
+                      className="h-11 w-full rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#101010] pl-9 pr-3 text-sm outline-none focus:border-[var(--border-subtle)]"
                     />
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => void loadOverview(query)}
-                  className="min-h-11 rounded-xl bg-white px-4 text-sm font-semibold text-zinc-950"
+                  className="min-h-11 rounded-[var(--silentra-radius-control)] px-4 text-sm font-semibold bg-[#36E6A0] text-[#101010] hover:bg-[#9AF2C7]"
                 >
                   Pesquisar
                 </button>
@@ -533,51 +511,51 @@ export default function ProductionConsole() {
                     key={shop.id}
                     type="button"
                     onClick={() => selectShop(shop)}
-                    className={`flex w-full items-center justify-between gap-3 rounded-xl border p-4 text-left ${selected?.id === shop.id ? 'border-emerald-400/25 bg-emerald-400/[0.05]' : 'border-white/8 bg-black/15 hover:border-white/15'}`}
+                    className={`flex w-full items-center justify-between gap-3 rounded-xl border p-4 text-left ${selected?.id === shop.id ? 'border-[#F5F5F5] bg-[#202020]' : 'border-[var(--border-subtle)] bg-[#101010] hover:border-[var(--border-subtle)]'}`}
                   >
                     <div className="min-w-0">
                       <p className="truncate font-medium">{shop.name}</p>
-                      <p className="mt-1 truncate text-xs text-zinc-600">
+                      <p className="mt-1 truncate text-sm text-[var(--text-secondary)]">
                         {shop.slug || shop.id}
                       </p>
-                      <p className="mt-1 text-[11px] text-zinc-700">
+                      <p className="mt-1 text-sm text-[var(--text-secondary)]">
                         Criada {formatDate(shop.created_at)}
                       </p>
                     </div>
                     <span
-                      className={`rounded-full px-2 py-1 text-[10px] font-semibold uppercase ${planClass(shop.plan)}`}
+                      className={`rounded-full px-2 py-1 text-sm font-semibold  ${planClass(shop.plan)}`}
                     >
                       {shop.plan}
                     </span>
                   </button>
                 ))}
                 {!loading && (data?.recentShops.length ?? 0) === 0 ? (
-                  <p className="rounded-xl border border-dashed border-white/10 p-8 text-center text-sm text-zinc-600">
+                  <p className="silentra-empty text-sm text-[var(--text-secondary)]">
                     Nenhuma barbearia encontrada.
                   </p>
                 ) : null}
               </div>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+            <div className="silentra-panel">
               {snapshot ? (
                 <>
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <Store className="size-4 text-emerald-300" />
+                        <Store className="size-4 text-[var(--text-primary)]" />
                         <h2 className="font-semibold">{snapshot.shop.name}</h2>
                       </div>
-                      <p className="mt-1 break-all text-[11px] text-zinc-700">
+                      <p className="mt-1 break-all text-sm text-[var(--text-secondary)]">
                         {snapshot.shop.id}
                       </p>
                     </div>
                     <span
-                      className={`rounded-full px-2 py-1 text-[10px] font-semibold uppercase ${planClass(snapshot.plan.effective)}`}
+                      className={`rounded-full px-2 py-1 text-sm font-semibold  ${planClass(snapshot.plan.effective)}`}
                     >
                       {snapshot.plan.effective}
                     </span>
                   </div>
-                  <div className="mt-4 grid grid-cols-2 gap-2">
+                  <div className="silentra-stats">
                     <Metric label="Membros" value={snapshot.metrics.members} />
                     <Metric
                       label="Hoje"
@@ -598,24 +576,32 @@ export default function ProductionConsole() {
                       }
                     />
                   </div>
-                  <div className="mt-4 space-y-2 rounded-xl border border-white/8 bg-black/15 p-3 text-xs">
+                  <div className="silentra-tile mt-4 space-y-2 text-sm">
                     <p>
-                      <span className="text-zinc-600">Owner:</span>{' '}
+                      <span className="text-[var(--text-secondary)]">
+                        Owner:
+                      </span>{' '}
                       {snapshot.owner?.name_complete ||
                         snapshot.owner?.email ||
                         '—'}
                     </p>
                     <p>
-                      <span className="text-zinc-600">Plano:</span>{' '}
+                      <span className="text-[var(--text-secondary)]">
+                        Plano:
+                      </span>{' '}
                       {snapshot.plan.effective} · origem {snapshot.plan.source}
                     </p>
                     <p>
-                      <span className="text-zinc-600">Booking públicos:</span>{' '}
+                      <span className="text-[var(--text-secondary)]">
+                        Booking públicos:
+                      </span>{' '}
                       /barbershops/{snapshot.shop.slug || snapshot.shop.id}
                     </p>
                     {snapshot.plan.assignment?.expires_at ? (
                       <p>
-                        <span className="text-zinc-600">Override expira:</span>{' '}
+                        <span className="text-[var(--text-secondary)]">
+                          Override expira:
+                        </span>{' '}
                         {formatDate(snapshot.plan.assignment.expires_at)}
                       </p>
                     ) : null}
@@ -632,7 +618,7 @@ export default function ProductionConsole() {
                             )
                           : null
                       }
-                      className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] text-xs"
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] text-sm"
                     >
                       <ExternalLink className="size-3.5" />
                       Abrir página
@@ -640,7 +626,7 @@ export default function ProductionConsole() {
                     <button
                       type="button"
                       onClick={() => void copy(snapshot.shop.id)}
-                      className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] text-xs"
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] text-sm"
                     >
                       <Copy className="size-3.5" />
                       Copiar ID
@@ -649,8 +635,8 @@ export default function ProductionConsole() {
                 </>
               ) : (
                 <div className="flex min-h-64 flex-col items-center justify-center text-center">
-                  <Building2 className="size-7 text-zinc-700" />
-                  <p className="mt-3 text-sm text-zinc-600">
+                  <Building2 className="size-7 text-[var(--text-secondary)]" />
+                  <p className="mt-3 text-sm text-[var(--text-secondary)]">
                     Seleciona uma barbearia para abrir o snapshot.
                   </p>
                 </div>
@@ -661,12 +647,12 @@ export default function ProductionConsole() {
 
         {tab === 'plans' && (
           <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_420px]">
-            <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+            <div className="silentra-panel">
               <div className="flex items-center gap-2">
-                <KeyRound className="size-4 text-emerald-300" />
+                <KeyRound className="size-4 text-[var(--text-primary)]" />
                 <h2 className="font-semibold">Entitlement administrativo</h2>
               </div>
-              <p className="mt-1 text-xs leading-5 text-zinc-600">
+              <p className="mt-1 text-sm leading-5 text-[var(--text-secondary)]">
                 O override altera o plano efetivo da barbearia sem criar ou
                 modificar uma cobrança Stripe.
               </p>
@@ -676,10 +662,12 @@ export default function ProductionConsole() {
                     key={item}
                     type="button"
                     onClick={() => setPlan(item)}
-                    className={`rounded-xl border p-4 text-left ${plan === item ? 'border-emerald-400/30 bg-emerald-400/[0.06]' : 'border-white/10 bg-black/15'}`}
+                    className={`rounded-xl border p-4 text-left ${plan === item ? 'border-[#F5F5F5] bg-[#202020]' : 'border-[var(--border-subtle)] bg-[#101010]'}`}
                   >
-                    <p className="font-semibold uppercase">{item}</p>
-                    <p className="mt-1 text-xs text-zinc-600">
+                    <p className="font-semibold first-letter:uppercase">
+                      {item}
+                    </p>
+                    <p className="mt-1 text-sm text-[var(--text-secondary)]">
                       {item === 'free'
                         ? 'Base'
                         : item === 'pro'
@@ -691,24 +679,26 @@ export default function ProductionConsole() {
               </div>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <label className="space-y-2">
-                  <span className="text-xs text-zinc-500">Motivo</span>
+                  <span className="text-sm text-[var(--text-secondary)]">
+                    Motivo
+                  </span>
                   <input
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
                     maxLength={500}
                     placeholder="Beta, compensação, suporte…"
-                    className="h-11 w-full rounded-xl border border-white/10 bg-black/20 px-3 text-sm outline-none focus:border-emerald-400/30"
+                    className="h-11 w-full rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#101010] px-3 text-sm outline-none focus:border-[var(--border-subtle)]"
                   />
                 </label>
                 <label className="space-y-2">
-                  <span className="text-xs text-zinc-500">
+                  <span className="text-sm text-[var(--text-secondary)]">
                     Expiração opcional
                   </span>
                   <input
                     type="datetime-local"
                     value={expiresAt}
                     onChange={(e) => setExpiresAt(e.target.value)}
-                    className="h-11 w-full rounded-xl border border-white/10 bg-black/20 px-3 text-sm outline-none focus:border-emerald-400/30"
+                    className="h-11 w-full rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#101010] px-3 text-sm outline-none focus:border-[var(--border-subtle)]"
                   />
                 </label>
               </div>
@@ -717,7 +707,7 @@ export default function ProductionConsole() {
                   type="button"
                   disabled={!selected || saving}
                   onClick={() => void assignPlan()}
-                  className="min-h-11 rounded-xl bg-white px-4 text-sm font-semibold text-zinc-950 disabled:opacity-40"
+                  className="min-h-11 rounded-[var(--silentra-radius-control)] px-4 text-sm font-semibold disabled:opacity-40 bg-[#36E6A0] text-[#101010] hover:bg-[#9AF2C7]"
                 >
                   {saving ? 'A guardar…' : 'Atribuir plano'}
                 </button>
@@ -725,42 +715,50 @@ export default function ProductionConsole() {
                   type="button"
                   disabled={!selected || saving}
                   onClick={() => void clearPlan()}
-                  className="min-h-11 rounded-xl border border-red-400/15 bg-red-400/[0.05] px-4 text-sm font-semibold text-red-200 disabled:opacity-40"
+                  className="min-h-11 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-4 text-sm font-semibold text-[#FDA4A4] disabled:opacity-40"
                 >
                   Remover override
                 </button>
               </div>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+            <div className="silentra-panel">
               <h2 className="font-semibold">Contexto</h2>
               {snapshot ? (
                 <div className="mt-4 space-y-3 text-sm">
                   <div>
-                    <p className="text-xs text-zinc-600">Barbearia</p>
+                    <p className="text-sm text-[var(--text-secondary)]">
+                      Barbearia
+                    </p>
                     <p className="mt-1 font-medium">{snapshot.shop.name}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-zinc-600">Plano efetivo</p>
+                    <p className="text-sm text-[var(--text-secondary)]">
+                      Plano efetivo
+                    </p>
                     <span
-                      className={`mt-1 inline-flex rounded-full px-2 py-1 text-[10px] font-semibold uppercase ${planClass(snapshot.plan.effective)}`}
+                      className={`mt-1 inline-flex rounded-full px-2 py-1 text-sm font-semibold  ${planClass(snapshot.plan.effective)}`}
                     >
                       {snapshot.plan.effective}
                     </span>
                   </div>
                   <div>
-                    <p className="text-xs text-zinc-600">Origem</p>
+                    <p className="text-sm text-[var(--text-secondary)]">
+                      Origem
+                    </p>
                     <p className="mt-1">{snapshot.plan.source}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-zinc-600">Owner</p>
-                    <p className="mt-1 break-all text-zinc-300">
+                    <p className="text-sm text-[var(--text-secondary)]">
+                      Owner
+                    </p>
+                    <p className="mt-1 break-all text-[var(--text-primary)]">
                       {snapshot.owner?.email || '—'}
                     </p>
                   </div>
                 </div>
               ) : (
-                <p className="mt-3 text-sm text-zinc-600">
-                  Seleciona primeiro uma barbearia em Tenants.
+                <p className="mt-3 text-sm text-[var(--text-secondary)]">
+                  Seleciona primeiro uma barbearia em Barbearias.
                 </p>
               )}
             </div>
@@ -769,19 +767,19 @@ export default function ProductionConsole() {
 
         {tab === 'diagnostics' && (
           <section className="grid gap-5 lg:grid-cols-2">
-            <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+            <div className="silentra-panel">
               <div className="flex items-center gap-2">
-                <Wrench className="size-4 text-emerald-300" />
+                <Wrench className="size-4 text-[var(--text-primary)]" />
                 <h2 className="font-semibold">Quick diagnostics</h2>
               </div>
               <div className="mt-4 space-y-2">
                 <button
                   type="button"
                   onClick={() => void runHealth()}
-                  className="flex min-h-11 w-full items-center justify-between rounded-xl border border-white/10 bg-black/15 px-4 text-sm"
+                  className="flex min-h-11 w-full items-center justify-between rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#101010] px-4 text-sm"
                 >
                   <span>/api/health</span>
-                  <span className="text-zinc-600">
+                  <span className="text-[var(--text-secondary)]">
                     {health
                       ? `${health.status} · ${health.latencyMs}ms`
                       : 'Executar'}
@@ -790,19 +788,19 @@ export default function ProductionConsole() {
                 <button
                   type="button"
                   onClick={() => void loadOverview(query)}
-                  className="flex min-h-11 w-full items-center justify-between rounded-xl border border-white/10 bg-black/15 px-4 text-sm"
+                  className="flex min-h-11 w-full items-center justify-between rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#101010] px-4 text-sm"
                 >
                   <span>Admin overview</span>
-                  <span className="text-zinc-600">Executar</span>
+                  <span className="text-[var(--text-secondary)]">Executar</span>
                 </button>
               </div>
             </div>
-            <div className="rounded-2xl border border-amber-400/10 bg-amber-400/[0.02] p-4 sm:p-5">
+            <div className="silentra-panel">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="size-4 text-amber-300" />
+                <ShieldCheck className="size-4 text-[#FCD58A]" />
                 <h2 className="font-semibold">Hardening</h2>
               </div>
-              <div className="mt-4 space-y-2 text-xs leading-5 text-zinc-500">
+              <div className="mt-4 space-y-2 text-sm leading-5 text-[var(--text-secondary)]">
                 <p>
                   Autorização: sessão Supabase + allowlist de platform admin.
                 </p>

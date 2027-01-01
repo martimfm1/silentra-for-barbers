@@ -162,33 +162,30 @@ function CalendarSyncCard() {
   };
 
   return (
-    <article className="min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#191919] shadow-none">
+    <article className="silentra-panel silentra-panel-flush min-w-0">
       <button
         type="button"
         aria-expanded={expanded}
         aria-controls="customer-calendar-sync-content"
         onClick={() => setExpanded((value) => !value)}
-        className="flex min-h-[5.25rem] w-full items-center gap-3 p-4 text-left transition hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400 sm:p-5"
+        className="flex min-h-[5.25rem] w-full items-center gap-3 p-4 text-left transition hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-primary)] sm:p-5"
       >
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-200">
-          <CalendarDays className="size-5" aria-hidden="true" />
-        </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-semibold text-zinc-50">
+          <span className="block text-sm font-semibold text-[var(--text-primary)]">
             {t('customerPortal.calendarTitle')}
           </span>
-          <span className="mt-1 block text-xs leading-5 text-zinc-300">
+          <span className="mt-1 block text-sm leading-5 text-[var(--text-primary)]">
             {t('customerPortal.calendarDescription')}
           </span>
         </span>
         {calendar.enabled ? (
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-300/35 bg-emerald-300/15 px-2.5 py-1 text-[10px] font-bold text-emerald-100">
+          <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-[var(--text-primary)]">
             <Check className="size-3" aria-hidden="true" />
             {t('customerPortal.calendarActive')}
           </span>
         ) : null}
         <ChevronDown
-          className={`size-4 shrink-0 text-zinc-300 transition-transform ${expanded ? 'rotate-180' : ''}`}
+          className={`size-4 shrink-0 text-[var(--text-primary)] transition-transform ${expanded ? 'rotate-180' : ''}`}
           aria-hidden="true"
         />
       </button>
@@ -196,15 +193,15 @@ function CalendarSyncCard() {
       {expanded ? (
         <div
           id="customer-calendar-sync-content"
-          className="border-t border-white/10 px-4 pb-4 pt-4 sm:px-5 sm:pb-5"
+          className="border-t border-[var(--border-subtle)] px-4 pb-4 pt-4 sm:px-5 sm:pb-5"
         >
           {loading ? (
-            <p className="text-xs text-zinc-300" role="status">
+            <p className="text-sm text-[var(--text-primary)]" role="status">
               {t('customerPortal.calendarLoading')}
             </p>
           ) : !calendar.enabled || !calendar.feedUrl ? (
             <div>
-              <p className="mb-3 text-xs leading-5 text-zinc-300">
+              <p className="mb-3 text-sm leading-5 text-[var(--text-primary)]">
                 Ativa a sincronização para adicionares as tuas marcações ao
                 calendário do telemóvel ou computador.
               </p>
@@ -213,7 +210,7 @@ function CalendarSyncCard() {
                 data-haptic="selection"
                 onClick={() => void update('POST')}
                 disabled={busy}
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#36E6A0] px-4 text-xs font-bold text-[#101010] transition hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-100 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 disabled:opacity-50 sm:w-auto"
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010] transition hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010] disabled:opacity-50 sm:w-auto"
               >
                 <CalendarDays className="size-4" aria-hidden="true" />
                 {busy
@@ -223,7 +220,7 @@ function CalendarSyncCard() {
             </div>
           ) : (
             <>
-              <div className="rounded-xl border border-emerald-300/25 bg-emerald-300/[0.08] p-3 text-xs leading-5 text-emerald-50">
+              <div className="rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] p-3 text-sm leading-5 text-[var(--text-primary)]">
                 <Check className="mr-1 inline size-4" aria-hidden="true" />
                 Calendário sincronizado. As próximas alterações às tuas
                 marcações serão refletidas no calendário.
@@ -232,7 +229,7 @@ function CalendarSyncCard() {
                 <a
                   href={appleUrl}
                   data-haptic="selection"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-xs font-semibold text-zinc-100 transition hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-3 text-sm font-semibold text-[var(--text-primary)] transition hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
                 >
                   <Smartphone className="size-4" aria-hidden="true" />
                   {t('customerPortal.calendarApple')}
@@ -243,7 +240,7 @@ function CalendarSyncCard() {
                   target="_blank"
                   rel="noopener noreferrer"
                   data-haptic="selection"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-xs font-semibold text-zinc-100 transition hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-3 text-sm font-semibold text-[var(--text-primary)] transition hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
                 >
                   <CalendarDays className="size-4" aria-hidden="true" />
                   {t('customerPortal.calendarGoogle')}
@@ -254,22 +251,22 @@ function CalendarSyncCard() {
                 type="button"
                 data-haptic="selection"
                 onClick={() => void copyLink()}
-                className="mt-2 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-xs font-medium text-zinc-200 transition hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-3 text-sm font-medium text-[var(--text-primary)] transition hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
               >
                 <Copy className="size-3.5" aria-hidden="true" />
                 {t('customerPortal.calendarCopy')}
               </button>
-              <p className="mt-3 rounded-xl border border-amber-300/20 bg-amber-300/[0.07] p-3 text-[11px] leading-5 text-amber-50">
+              <p className="mt-3 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] p-3 text-sm leading-5 text-[#FCD58A]">
                 <ShieldCheck
                   className="mr-1 inline size-3.5"
                   aria-hidden="true"
                 />
                 {t('customerPortal.calendarPrivacy')}
               </p>
-              <p className="mt-2 text-[10px] leading-5 text-zinc-400">
+              <p className="mt-2 text-sm leading-5 text-[var(--text-secondary)]">
                 {t('customerPortal.calendarReadOnly')}
               </p>
-              <div className="mt-3 flex flex-wrap gap-2 border-t border-white/[0.09] pt-3">
+              <div className="mt-3 flex flex-wrap gap-2 border-t border-[var(--border-subtle)] pt-3">
                 <button
                   type="button"
                   data-haptic="selection"
@@ -281,7 +278,7 @@ function CalendarSyncCard() {
                     }
                   }}
                   disabled={busy}
-                  className="min-h-10 rounded-lg border border-white/10 bg-[#202020] px-3 text-[11px] font-semibold text-zinc-200 transition hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:opacity-50"
+                  className="min-h-11 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-3 text-sm font-semibold text-[var(--text-primary)] transition hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] disabled:opacity-50"
                 >
                   {t('customerPortal.calendarRotate')}
                 </button>
@@ -296,7 +293,7 @@ function CalendarSyncCard() {
                     }
                   }}
                   disabled={busy}
-                  className="min-h-10 rounded-lg border border-rose-300/25 px-3 text-[11px] font-semibold text-rose-200 transition hover:bg-rose-400/[0.09] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-200 disabled:opacity-50"
+                  className="min-h-11 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] px-3 text-sm font-semibold text-[#FDA4A4] transition hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] disabled:opacity-50"
                 >
                   {t('customerPortal.calendarDisable')}
                 </button>
@@ -542,16 +539,13 @@ export function CustomerExperiencePanel() {
       className="grid min-w-0 gap-3 lg:grid-cols-2"
     >
       {appInstalled === false ? (
-        <article className="min-w-0 rounded-2xl border border-emerald-300/20 bg-[#191919] p-4 shadow-none  sm:p-5">
+        <article className="silentra-panel min-w-0">
           <div className="flex items-start gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-300/20 bg-emerald-300/[0.09] text-emerald-100">
-              <Smartphone className="size-5" aria-hidden="true" />
-            </span>
             <div className="min-w-0 flex-1">
-              <h3 className="text-sm font-semibold text-zinc-50">
+              <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                 {t('customerPortal.appInstallTitle')}
               </h3>
-              <p className="mt-1 text-xs leading-5 text-zinc-400">
+              <p className="mt-1 text-sm leading-5 text-[var(--text-secondary)]">
                 {t('customerPortal.appInstallDescription')}
               </p>
             </div>
@@ -561,7 +555,7 @@ export function CustomerExperiencePanel() {
               locale={locale}
               onInstalledChange={setAppInstalled}
             />
-            <span className="text-[11px] leading-5 text-zinc-400">
+            <span className="text-sm leading-5 text-[var(--text-secondary)]">
               {t('customerPortal.appInstallHint')}
             </span>
           </div>
@@ -569,10 +563,10 @@ export function CustomerExperiencePanel() {
       ) : null}
 
       <article
-        className={`min-w-0 rounded-2xl border border-white/10 bg-[#202020] p-4 shadow-none  sm:p-5 ${appInstalled ? 'lg:col-span-2' : ''}`}
+        className={`min-w-0 rounded-2xl border border-[var(--border-subtle)] bg-[#202020] p-4 shadow-none  sm:p-5 ${appInstalled ? 'lg:col-span-2' : ''}`}
       >
         <div className="flex items-start gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-emerald-200">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] text-[var(--text-primary)]">
             {subscribed ? (
               <BellRing className="size-5" aria-hidden="true" />
             ) : (
@@ -580,22 +574,22 @@ export function CustomerExperiencePanel() {
             )}
           </span>
           <div className="min-w-0 flex-1">
-            <h3 className="text-sm font-semibold text-zinc-50">
+            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
               {t('customerPortal.notificationsTitle')}
             </h3>
-            <p className="mt-1 text-xs leading-5 text-zinc-400">
+            <p className="mt-1 text-sm leading-5 text-[var(--text-secondary)]">
               {t('customerPortal.notificationsDescription')}
             </p>
           </div>
           {subscribed ? (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-300/15 bg-emerald-300/[0.07] px-2 py-1 text-[10px] font-medium text-emerald-100">
+            <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-[var(--text-primary)]">
               <Check className="size-3" aria-hidden="true" />
               {t('customerPortal.notificationsActive')}
             </span>
           ) : null}
         </div>
 
-        <p className="mt-3 text-[11px] leading-5 text-zinc-400">
+        <p className="mt-3 text-sm leading-5 text-[var(--text-secondary)]">
           {loading
             ? t('customerPortal.notificationsLoading')
             : !supported
@@ -616,7 +610,7 @@ export function CustomerExperiencePanel() {
               data-haptic="selection"
               onClick={() => void enable()}
               disabled={busy || loading || !supported || !configured}
-              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#36E6A0] px-3 text-xs font-semibold text-[#101010] transition hover:bg-[#9AF2C7] disabled:opacity-45"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] bg-[#36E6A0] px-3 text-sm font-semibold text-[#101010] transition hover:bg-[#9AF2C7] disabled:opacity-45"
             >
               <Bell className="size-4" aria-hidden="true" />
               {busy
@@ -630,7 +624,7 @@ export function CustomerExperiencePanel() {
                 data-haptic="selection"
                 onClick={() => void test()}
                 disabled={busy}
-                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#36E6A0] px-3 text-xs font-semibold text-[#101010] transition hover:bg-[#9AF2C7] disabled:opacity-45"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] bg-[#36E6A0] px-3 text-sm font-semibold text-[#101010] transition hover:bg-[#9AF2C7] disabled:opacity-45"
               >
                 <BellRing className="size-4" aria-hidden="true" />
                 {t('customerPortal.notificationsTest')}
@@ -640,14 +634,14 @@ export function CustomerExperiencePanel() {
                 data-haptic="warning"
                 onClick={() => void disable()}
                 disabled={busy}
-                className="min-h-10 rounded-xl border border-white/10 px-3 text-xs font-medium text-zinc-400 hover:bg-[#202020] disabled:opacity-45"
+                className="min-h-11 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] px-3 text-sm font-medium text-[var(--text-secondary)] hover:bg-[#202020] disabled:opacity-45"
               >
                 {t('customerPortal.notificationsDisable')}
               </button>
             </>
           )}
         </div>
-        <p className="mt-3 text-[10px] leading-5 text-zinc-400">
+        <p className="mt-3 text-sm leading-5 text-[var(--text-secondary)]">
           {t('customerPortal.notificationsPrivacy')}
         </p>
       </article>

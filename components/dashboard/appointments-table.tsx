@@ -11,7 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { CalendarDays, Clock3, User } from 'lucide-react';
+import { Clock3, User } from 'lucide-react';
 import { AppointmentActions } from './appointment-actions';
 
 type ActionProps = Omit<
@@ -27,7 +27,7 @@ type Props = ActionProps & {
 
 const statusAccent: Record<Appointment['status'], string> = {
   pending: 'bg-amber-400',
-  scheduled: 'bg-sky-400',
+  scheduled: 'bg-zinc-300',
   completed: 'bg-emerald-400',
   cancelled: 'bg-rose-400',
 };
@@ -77,7 +77,10 @@ export function ManagementAppointmentsTable({
                 ? appointment.appointment_service_items
                     .slice()
                     .sort((a, b) => a.position - b.position)
-                    .map((item) => `${item.service_name}${Number(item.quantity ?? 1) > 1 ? ` × ${item.quantity}` : ''}`)
+                    .map(
+                      (item) =>
+                        `${item.service_name}${Number(item.quantity ?? 1) > 1 ? ` × ${item.quantity}` : ''}`,
+                    )
                     .join(' + ')
                 : appointment.services?.name) ||
               (isEnglish ? 'Service' : 'Serviço');
@@ -115,7 +118,7 @@ export function ManagementAppointmentsTable({
                     <p className="truncate font-semibold text-zinc-100">
                       {name}
                     </p>
-                    <p className="mt-1 truncate text-[11px] text-zinc-500">
+                    <p className="mt-1 truncate text-xs text-zinc-500">
                       {phone || (isEnglish ? 'No phone' : 'Sem telefone')}
                     </p>
                   </div>
@@ -125,20 +128,20 @@ export function ManagementAppointmentsTable({
                     <p className="truncate font-medium text-zinc-200">
                       {service}
                     </p>
-                    <p className="mt-1 flex items-center gap-1 truncate text-[11px] text-zinc-500">
+                    <p className="mt-1 flex items-center gap-1 truncate text-xs text-zinc-500">
                       <User className="size-3 shrink-0" aria-hidden="true" />
                       {professional}
                     </p>
                     {appointment.locations?.name ? (
                       <p
-                        className="mt-1 truncate text-[10px] text-emerald-200/70"
+                        className="mt-1 truncate text-xs text-emerald-200/70"
                         title={appointment.locations.address ?? undefined}
                       >
                         {appointment.locations.name}
                       </p>
                     ) : null}
                     {appointment.payment_status === 'awaiting_review' && (
-                      <span className="mt-1 inline-flex rounded-full border border-amber-400/20 bg-amber-400/10 px-2 py-0.5 text-[10px] font-semibold text-amber-200">
+                      <span className="mt-1 inline-flex text-xs font-semibold text-amber-200">
                         {isEnglish ? 'MB WAY review' : 'MB WAY por validar'}
                       </span>
                     )}
@@ -146,14 +149,11 @@ export function ManagementAppointmentsTable({
                 </TableCell>
                 <TableCell className="py-4">
                   <div className="flex items-center gap-2">
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.07] bg-[#202020] text-zinc-500">
-                      <CalendarDays className="size-3.5" aria-hidden="true" />
-                    </span>
                     <div>
                       <p className="text-sm font-medium tabular-nums text-zinc-200">
                         {date.toLocaleDateString(languageTag)}
                       </p>
-                      <p className="mt-0.5 flex items-center gap-1 text-[11px] tabular-nums text-zinc-500">
+                      <p className="mt-0.5 flex items-center gap-1 text-xs tabular-nums text-zinc-500">
                         <Clock3 className="size-3" aria-hidden="true" />
                         {date.toLocaleTimeString(languageTag, {
                           hour: '2-digit',

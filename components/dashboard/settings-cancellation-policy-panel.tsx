@@ -113,7 +113,7 @@ export function SettingsCancellationPolicyPanel() {
             step={1}
             value={hours}
             onChange={(event) => updateHours(Number(event.target.value))}
-            className="min-h-12 rounded-xl border-white/10 bg-[#202020] text-lg tabular-nums"
+            className="min-h-12 rounded-md border-white/10 bg-[#202020] text-lg tabular-nums"
             aria-invalid={invalid}
           />
           {invalid ? (
@@ -128,7 +128,7 @@ export function SettingsCancellationPolicyPanel() {
         </div>
 
         <div className="border-l border-white/10 pl-5 sm:min-w-52">
-          <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
+          <p className="flex items-center gap-2 text-xs font-semibold text-zinc-400">
             <Clock3 className="size-3.5" aria-hidden="true" /> Regra atual
           </p>
           <p className="mt-2 text-lg font-semibold text-white">
@@ -138,9 +138,7 @@ export function SettingsCancellationPolicyPanel() {
       </div>
 
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-400">
-          Atalhos
-        </p>
+        <p className="text-xs font-semibold text-zinc-400">Atalhos</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {PRESETS.map((preset) => {
             const active = hours === preset;
@@ -149,7 +147,7 @@ export function SettingsCancellationPolicyPanel() {
                 key={preset}
                 type="button"
                 onClick={() => updateHours(preset)}
-                className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${active ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-100' : 'border-white/10 bg-[#202020] text-zinc-400 hover:bg-[#292929] hover:text-zinc-200'}`}
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${active ? 'border-transparent bg-[#F5F5F5] text-[#101010]' : 'border-white/10 bg-[#202020] text-zinc-400 hover:bg-[#292929] hover:text-zinc-200'}`}
                 aria-pressed={active}
               >
                 {active ? (

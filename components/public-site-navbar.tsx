@@ -58,7 +58,7 @@ const barLink =
 const focusOnLight =
   'outline-none focus-visible:ring-2 focus-visible:ring-[#101010] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F5F5]';
 const popover =
-  'absolute top-[calc(100%+0.875rem)] z-[220] rounded-2xl bg-[#F5F5F5] p-2 text-[#101010] shadow-2xl shadow-black/50';
+  'absolute top-[calc(100%+0.875rem)] z-[220] rounded-2xl bg-[#F5F5F5] p-2 text-[#101010] shadow-2xl ';
 const popoverItem =
   'flex min-h-11 w-full items-center whitespace-nowrap rounded-[var(--silentra-radius-control)] px-3 text-left text-sm font-medium text-[#101010] transition-colors hover:bg-[#101010]/[0.07]';
 
@@ -301,7 +301,7 @@ export function PublicSiteNavbar({
   return (
     <>
       <header className="pointer-events-none fixed inset-x-0 top-0 z-[200] px-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] sm:px-6 lg:px-8">
-        <div className="pointer-events-auto mx-auto flex min-h-[60px] max-w-[76rem] items-center gap-4 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-4 pr-2 shadow-lg shadow-black/30">
+        <div className="pointer-events-auto mx-auto flex min-h-[60px] max-w-[76rem] items-center gap-4 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-4 pr-2 shadow-lg ">
           {logo()}
           <nav
             aria-label={pt ? 'Navegação principal' : 'Main navigation'}

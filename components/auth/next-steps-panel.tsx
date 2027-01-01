@@ -5,7 +5,14 @@ import { useLanguage } from '@/context/LanguageContext';
 type Step = { title: string; detail: string };
 
 /** What happens after the account exists. The order is the real one. */
-export function NextStepsPanel({ invited }: { invited: boolean }) {
+export function NextStepsPanel({
+  invited = false,
+  confirmed = false,
+}: {
+  invited?: boolean;
+  /** The email is already confirmed, so that step is behind the person. */
+  confirmed?: boolean;
+}) {
   const { locale } = useLanguage();
   const pt = locale === 'pt';
 
@@ -19,7 +26,7 @@ export function NextStepsPanel({ invited }: { invited: boolean }) {
         detail: 'We send you a link to activate the account.',
       };
 
-  const steps: Step[] = invited
+  const allSteps: Step[] = invited
     ? [
         confirm,
         pt
@@ -55,11 +62,18 @@ export function NextStepsPanel({ invited }: { invited: boolean }) {
                 'Customers pick a time and the booking lands in your calendar.',
             },
       ];
+  const steps = confirmed ? allSteps.slice(1) : allSteps;
 
   return (
     <div className="flex h-full flex-col rounded-3xl bg-[#F5F5F5] p-6 text-[#101010] sm:p-8 lg:gap-10 lg:p-10">
       <h2 className="text-2xl font-semibold leading-tight tracking-[-0.04em] lg:text-[2rem]">
-        {pt ? 'Depois de criares a conta' : 'After you create the account'}
+        {confirmed
+          ? pt
+            ? 'O que se segue'
+            : 'What comes next'
+          : pt
+            ? 'Depois de criares a conta'
+            : 'After you create the account'}
       </h2>
       <ol className="mt-6 lg:mt-0 lg:flex lg:flex-1 lg:flex-col">
         {steps.map((step, index) => (

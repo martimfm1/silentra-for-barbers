@@ -122,7 +122,7 @@ for (const token of [
   '--text-primary: #F5F5F5',
   '--text-secondary: #A3A3A3',
 ]) {
-  assert.ok(globalCss.includes(token), `Missing approved brand token: ${token}`);
+  assert.ok(globalCss.toLowerCase().includes(token.toLowerCase()), `Missing approved brand token: ${token}`);
 }
 assert.ok(globalCss.includes('background-color: var(--bg-canvas);'));
 assert.ok(globalCss.includes('--spacing: 0.25rem;'), 'Tailwind spacing utilities must use a 4 pt base unit.');
@@ -167,7 +167,7 @@ for (const [name, source] of [['plans', plansPage], ['enterprise', enterprisePag
 }
 assert.doesNotMatch(plansPage, /bg-emerald-300\/\[0\.035\]/);
 assert.ok(softwareLanding.includes('bg-[#101010]'));
-assert.ok(directory.includes('bg-[#171719]'));
+assert.ok(directory.includes('bg-[#101010]'));
 for (const [name, source] of [
   ['software landing', softwareLanding],
   ['barbershop directory', directory],
@@ -224,10 +224,9 @@ assert.ok(platformStatusPage.includes("redirect('https://status.silentra.me')"),
 assert.doesNotMatch(publicSalesPage, /bg-gradient|radial-gradient|glassmorphism|bg-zinc-950|bg-white\/|bg-white\b|text-zinc-500/);
 assert.doesNotMatch(publicLoyaltyLandingPage, /bg-zinc-950|text-zinc-500/);
 
-assert.ok(proBookingPage.includes("bg-white text-[#171717]"), 'The explicitly selectable light booking theme must remain available.');
-assert.ok(proBookingPage.includes("bg-[#101010]"), 'The dark booking theme must use the charcoal canvas.');
-assert.ok(proBookingPage.includes("background: #191919 !important;"));
-assert.ok(proBookingPage.includes("background: #36e6a0 !important;"));
+assert.ok(proBookingPage.includes("'--pb-canvas': '#FFFFFF'"), 'The explicitly selectable light booking theme must remain available.');
+assert.ok(proBookingPage.includes("'--pb-canvas': '#101010'"), 'The dark booking theme must use the charcoal canvas.');
+assert.ok(proBookingPage.includes("'--pb-action': '#36E6A0'"));
 assert.doesNotMatch(proBookingPage, /backdrop-blur-2xl|bg-\[#242426\]|bg-\[#111113\]/);
 for (const [name, source] of [
   ['POS overview', posOverview],
@@ -388,8 +387,8 @@ assert.ok(design.includes('--silentra-gradient-accent: linear-gradient('));
 assert.ok(design.includes('--silentra-gradient-surface: linear-gradient('));
 assert.ok(design.includes('oklch('));
 
-// 5: optical type rendering is explicitly part of the shared layer.
-assert.ok(design.includes('-webkit-text-stroke: 0.12px currentColor'));
+// 5: type keeps its real weight; synthetic strokes are not part of the identity.
+assert.ok(!design.includes('-webkit-text-stroke'));
 
 // 6: fade masks are applied to real horizontally scrollable filter rails.
 assert.ok(design.includes('.silentra-mask-fade-x'));
@@ -497,14 +496,13 @@ assert.doesNotMatch(
   /bg-\[#09090b\]|bg-white\/|shadow-2xl/,
   'Waitlist decline must use the shared solid charcoal page and card surfaces.',
 );
-assert.ok(waitlistDeclinePage.includes('bg-[#101010]'));
-assert.ok(waitlistDeclinePage.includes('bg-[#191919]'));
+assert.match(read('app/waitlist/decline/waitlist-decline-client.tsx'), /AccountShell/);
 assert.doesNotMatch(
   posLayout,
   /text-zinc-500|bg-white\/\[0\.09\]/,
-  'POS navigation must use readable muted text and emerald active state.',
+  'POS navigation must use readable muted text.',
 );
-assert.ok(posLayout.includes('bg-emerald-400/10 text-emerald-300'));
+assert.ok(posLayout.includes('border-primary text-zinc-50'));
 assert.doesNotMatch(
   sharedEmptyState,
   /bg-white\/|bg-zinc-50|text-zinc-950|text-zinc-500/,

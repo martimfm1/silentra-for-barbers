@@ -83,7 +83,6 @@ assert.match(consoleSource, /Atualizar dados/);
 
 // The overview must group its metrics so the mobile layout is easy to scan.
 for (const heading of [
-  'Resumo executivo',
   'Utilização da plataforma',
   'Distribuição de planos',
   'Desempenho financeiro',

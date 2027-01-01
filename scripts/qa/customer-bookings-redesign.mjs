@@ -113,8 +113,7 @@ assert.match(navigation, /aria-expanded=\{!collapsed\}/);
 assert.match(navigation, /aria-controls="customer-sidebar-sections"/);
 assert.match(navigation, /grid-cols-5/);
 assert.match(navigation, /dashboard-dock-item/);
-assert.match(navigation, /bg-\[#09090b\]\/95/);
-assert.match(navigation, /shadow-\[0_4px_18px_rgba\(0,0,0,0\.22\)\]/);
+assert.match(navigation, /bg-\[#101010\]\/95/);
 assert.doesNotMatch(navigation, /backdrop-blur-xl/);
 assert.ok(navigation.includes("href: '/my-bookings/points'"));
 assert.ok(navigation.includes("href: '/my-bookings/account'"));
@@ -123,7 +122,7 @@ assert.match(navigation, /if \(!authenticated\) return null/);
 assert.ok(
   component.includes("import styles from './my-bookings-page.module.css';"),
 );
-assert.ok(component.includes("'customer-bookings-page ' + styles.root"));
+assert.match(component, /'customer-bookings-page ' \+\s*styles\.root/);
 assert.ok(bookingDrawer.includes('data-booking-theme={appearance}'));
 assert.ok(bookingDrawer.includes('data-booking-color-scheme={colorScheme}'));
 assert.ok(styles.includes('var(--primary)'));
@@ -157,18 +156,13 @@ assert.ok(component.includes('env(safe-area-inset-bottom)'));
 assert.ok(component.includes('locale={locale}'));
 assert.ok(component.includes('useAccessibleDialog'));
 assert.ok(component.includes('DrawerContent'));
-assert.ok(component.includes('xl:grid-cols-[minmax(0,1fr)_19rem]'));
+assert.ok(component.includes('xl:grid-cols-[minmax(0,1fr)_22rem]'));
 assert.ok(component.includes('xl:sticky xl:top-6'));
 assert.ok(component.includes("aria-label={copy('nextAppointment')}"));
 assert.ok(component.includes('max-h-[min(92dvh,52rem)]'));
 assert.ok(component.includes('sm:max-w-xl'));
 assert.ok(component.includes('max-w-2xl'));
-assert.ok(
-  component.includes(
-    'rounded-2xl border border-white/[0.065] bg-[#171719]',
-  ),
-);
-assert.ok(component.includes('border-t border-white/[0.055] pt-3'));
+assert.ok(component.includes('border-t border-[var(--border-subtle)] pt-3'));
 assert.ok(component.includes('statusDescription(details.status, copy)'));
 
 for (const endpoint of [

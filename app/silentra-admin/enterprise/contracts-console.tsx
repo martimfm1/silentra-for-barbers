@@ -79,14 +79,14 @@ const date = (value?: string | null) =>
       )
     : '—';
 const inputClass =
-  'h-10 w-full rounded-xl border border-white/10 bg-[#0b110e] px-3 text-sm text-zinc-100 outline-none transition focus:border-emerald-300/40';
-const labelClass = 'mb-1.5 block text-xs font-medium text-zinc-400';
-const cardClass =
-  'rounded-2xl border border-white/[0.08] bg-[#111815] p-4 sm:p-5';
+  'h-10 w-full rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#101010] px-3 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--border-subtle)]';
+const labelClass =
+  'mb-1.5 block text-sm font-medium text-[var(--text-secondary)]';
+const cardClass = 'silentra-panel';
 const buttonClass =
-  'inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 text-sm font-semibold text-[#07110c] transition hover:bg-emerald-200 disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] bg-primary px-4 text-sm font-semibold text-[#101010] transition hover:bg-primary/85 disabled:cursor-not-allowed disabled:opacity-50';
 const secondaryClass =
-  'inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-sm font-medium text-zinc-200 transition hover:bg-[#292929] disabled:opacity-50';
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-3 text-sm font-medium text-[var(--text-primary)] transition hover:bg-[#202020] disabled:opacity-50';
 
 export default function EnterpriseContractsConsole() {
   const [contracts, setContracts] = useState<Contract[]>([]);
@@ -423,10 +423,10 @@ export default function EnterpriseContractsConsole() {
     return (
       <div className={cardClass}>
         <div className="flex items-center justify-between">
-          <p className="text-xs text-zinc-400">{label}</p>
-          <Icon className="size-4 text-emerald-300" />
+          <p className="text-sm text-[var(--text-secondary)]">{label}</p>
+          <Icon className="size-4 text-[var(--text-primary)]" />
         </div>
-        <p className="mt-3 text-xl font-semibold tabular-nums text-white">
+        <p className="mt-3 text-xl font-semibold tabular-nums text-[var(--text-primary)]">
           {eur(value)}
         </p>
       </div>
@@ -434,25 +434,20 @@ export default function EnterpriseContractsConsole() {
   };
 
   return (
-    <main className="min-h-screen bg-[#080c0a] px-3 py-5 text-zinc-100 sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-[#101010] px-3 py-5 text-[var(--text-primary)] sm:px-6 lg:px-8">
       <div className="mx-auto max-w-[1600px] space-y-6">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Link
               href="/silentra-admin"
-              className="flex size-10 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-300 hover:bg-[#292929]"
+              className="flex size-10 items-center justify-center rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] text-[var(--text-primary)] hover:bg-[#202020]"
               aria-label="Voltar à Silentra Admin"
             >
               <ArrowLeft className="size-4" />
             </Link>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">
-                Silentra Admin
-              </p>
-              <h1 className="mt-1 text-2xl font-semibold tracking-tight">
-                Contratos Enterprise
-              </h1>
-              <p className="mt-1 text-sm text-zinc-400">
+              <h1 className="silentra-page-title">Contratos Enterprise</h1>
+              <p className="mt-1 text-sm text-[var(--text-secondary)]">
                 Gestão comercial e financeira manual por organização.
               </p>
             </div>
@@ -467,22 +462,19 @@ export default function EnterpriseContractsConsole() {
           </button>
         </header>
 
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-emerald-300/15 bg-emerald-300/[0.06] px-4 py-3 text-sm text-emerald-100">
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[#202020] px-4 py-3 text-sm text-[var(--text-primary)]">
           <ShieldCheck className="size-4 shrink-0" /> Modo manual ativo. Sem
           Stripe, cobranças automáticas ou emissão de documentos fiscais.
         </div>
         {error && (
-          <div
-            role="alert"
-            className="rounded-xl border border-rose-400/20 bg-rose-400/[0.07] p-3 text-sm text-rose-200"
-          >
+          <div role="alert" className="silentra-tile text-sm text-[#FDA4A4]">
             {error}
           </div>
         )}
         {notice && (
           <div
             role="status"
-            className="rounded-xl border border-emerald-300/15 bg-emerald-300/[0.06] p-3 text-sm text-emerald-100"
+            className="silentra-tile text-sm text-[var(--text-primary)]"
           >
             {notice}
           </div>
@@ -498,44 +490,50 @@ export default function EnterpriseContractsConsole() {
           )}
           {metric('Valor recebido', metrics?.receivedCents ?? 0, Wallet)}
           <div className={cardClass}>
-            <p className="text-xs text-zinc-400">Dívida registada</p>
-            <p className="mt-3 text-xl font-semibold tabular-nums text-amber-200">
+            <p className="text-sm text-[var(--text-secondary)]">
+              Dívida registada
+            </p>
+            <p className="mt-3 text-xl font-semibold tabular-nums text-[#FCD58A]">
               {eur(metrics?.debtCents ?? 0)}
             </p>
           </div>
           <div className={cardClass}>
-            <p className="text-xs text-zinc-400">Contratos ativos</p>
-            <p className="mt-3 text-xl font-semibold text-white">
+            <p className="text-sm text-[var(--text-secondary)]">
+              Contratos ativos
+            </p>
+            <p className="mt-3 text-xl font-semibold text-[var(--text-primary)]">
               {metrics?.contracts.active ?? 0}
             </p>
           </div>
           <div className={cardClass}>
-            <p className="text-xs text-zinc-400">Descontos</p>
-            <p className="mt-3 text-xl font-semibold text-white">
+            <p className="text-sm text-[var(--text-secondary)]">Descontos</p>
+            <p className="mt-3 text-xl font-semibold text-[var(--text-primary)]">
               {eur(metrics?.discountsCents ?? 0)}
             </p>
           </div>
           <div className={cardClass}>
-            <p className="text-xs text-zinc-400">IVA registado</p>
-            <p className="mt-3 text-xl font-semibold text-white">
+            <p className="text-sm text-[var(--text-secondary)]">
+              IVA registado
+            </p>
+            <p className="mt-3 text-xl font-semibold text-[var(--text-primary)]">
               {eur(metrics?.vatCents ?? 0)}
             </p>
           </div>
           <div className={cardClass}>
-            <p className="text-xs text-zinc-400">Créditos</p>
-            <p className="mt-3 text-xl font-semibold text-white">
+            <p className="text-sm text-[var(--text-secondary)]">Créditos</p>
+            <p className="mt-3 text-xl font-semibold text-[var(--text-primary)]">
               {eur(metrics?.creditsCents ?? 0)}
             </p>
           </div>
           <div className={cardClass}>
-            <p className="text-xs text-zinc-400">Ajustes</p>
-            <p className="mt-3 text-xl font-semibold text-white">
+            <p className="text-sm text-[var(--text-secondary)]">Ajustes</p>
+            <p className="mt-3 text-xl font-semibold text-[var(--text-primary)]">
               {eur(metrics?.adjustmentsCents ?? 0)}
             </p>
           </div>
           <div className={cardClass}>
-            <p className="text-xs text-zinc-400">Reembolsos</p>
-            <p className="mt-3 text-xl font-semibold text-white">
+            <p className="text-sm text-[var(--text-secondary)]">Reembolsos</p>
+            <p className="mt-3 text-xl font-semibold text-[var(--text-primary)]">
               {eur(metrics?.refundsCents ?? 0)}
             </p>
           </div>
@@ -545,10 +543,12 @@ export default function EnterpriseContractsConsole() {
           <div className={cardClass + ' space-y-4'}>
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-semibold">Contratos</h2>
-              <span className="text-xs text-zinc-400">{contracts.length}</span>
+              <span className="text-sm text-[var(--text-secondary)]">
+                {contracts.length}
+              </span>
             </div>
             <div className="relative">
-              <Search className="absolute left-3 top-3 size-4 text-zinc-400" />
+              <Search className="absolute left-3 top-3 size-4 text-[var(--text-secondary)]" />
               <input
                 className={inputClass + ' pl-9'}
                 placeholder="Pesquisar organização, contrato…"
@@ -566,41 +566,41 @@ export default function EnterpriseContractsConsole() {
                     void load(row.id);
                   }}
                   className={
-                    'w-full rounded-xl border p-3 text-left transition ' +
+                    'w-full rounded-[var(--silentra-radius-control)] border p-3 text-left transition ' +
                     (row.id === selectedId
-                      ? 'border-emerald-300/30 bg-emerald-300/[0.07]'
-                      : 'border-white/[0.07] bg-[#191919] hover:bg-[#202020]')
+                      ? 'border-[#F5F5F5] bg-[#202020]'
+                      : 'border-[var(--border-subtle)] bg-[#191919] hover:bg-[#202020]')
                   }
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <p className="truncate text-sm font-semibold text-white">
+                    <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
                       {row.organization?.name ?? 'Organização'} · #
                       {row.contract_number}
                     </p>
-                    <span className="text-[10px] uppercase tracking-wide text-emerald-200">
+                    <span className="text-sm text-[var(--text-secondary)]">
                       {row.status}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-zinc-400">
+                  <p className="mt-1 text-sm text-[var(--text-secondary)]">
                     {row.professionals_contracted} profissionais ·{' '}
                     {row.locations_contracted} localizações ·{' '}
                     {row.billing_interval === 'year' ? 'Anual' : 'Mensal'}
                   </p>
-                  <p className="mt-2 text-sm font-semibold tabular-nums text-zinc-200">
+                  <p className="mt-2 text-sm font-semibold tabular-nums text-[var(--text-primary)]">
                     {eur(row.recurring_amount_cents)}{' '}
-                    <span className="text-xs font-normal text-zinc-400">
+                    <span className="text-sm font-normal text-[var(--text-secondary)]">
                       /{row.billing_interval === 'year' ? 'ano' : 'mês'}
                     </span>
                   </p>
                 </button>
               ))}
               {!filtered.length && (
-                <p className="py-8 text-center text-sm text-zinc-400">
+                <p className="py-8 text-center text-sm text-[var(--text-secondary)]">
                   Ainda não existem contratos Enterprise.
                 </p>
               )}
             </div>
-            <div className="border-t border-white/[0.07] pt-4">
+            <div className="border-t border-[var(--border-subtle)] pt-4">
               <h3 className="mb-3 text-sm font-semibold">
                 Converter proposta aceite
               </h3>
@@ -640,7 +640,7 @@ export default function EnterpriseContractsConsole() {
               <div
                 className={
                   cardClass +
-                  ' flex min-h-64 items-center justify-center text-sm text-zinc-400'
+                  ' flex min-h-64 items-center justify-center text-sm text-[var(--text-secondary)]'
                 }
               >
                 {loading
@@ -652,38 +652,44 @@ export default function EnterpriseContractsConsole() {
                 <section className={cardClass + ' space-y-4'}>
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <p className="text-xs text-emerald-300">
+                      <p className="text-sm text-[var(--text-primary)]">
                         {selected.organization?.name ?? 'Organização'}
                       </p>
                       <h2 className="mt-1 text-xl font-semibold">
                         Contrato #{selected.contract_number}
                       </h2>
-                      <p className="mt-1 text-xs text-zinc-400">
+                      <p className="mt-1 text-sm text-[var(--text-secondary)]">
                         Início {date(selected.starts_at)} · Renovação{' '}
                         {date(selected.renews_at)} · Fim{' '}
                         {date(selected.ends_at)}
                       </p>
                     </div>
-                    <span className="rounded-full border border-emerald-300/20 bg-emerald-300/[0.07] px-3 py-1 text-xs text-emerald-100">
+                    <span className="text-sm text-[var(--text-primary)]">
                       {selected.status}
                     </span>
                   </div>
                   <div className="grid gap-3 sm:grid-cols-3">
                     <div>
-                      <p className="text-xs text-zinc-400">Valor recorrente</p>
+                      <p className="text-sm text-[var(--text-secondary)]">
+                        Valor recorrente
+                      </p>
                       <p className="mt-1 font-semibold">
                         {eur(selected.recurring_amount_cents)} /{' '}
                         {selected.billing_interval === 'year' ? 'ano' : 'mês'}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-zinc-400">Profissionais</p>
+                      <p className="text-sm text-[var(--text-secondary)]">
+                        Profissionais
+                      </p>
                       <p className="mt-1 font-semibold">
                         {selected.professionals_contracted}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-zinc-400">Localizações</p>
+                      <p className="text-sm text-[var(--text-secondary)]">
+                        Localizações
+                      </p>
                       <p className="mt-1 font-semibold">
                         {selected.locations_contracted}
                       </p>
@@ -691,43 +697,53 @@ export default function EnterpriseContractsConsole() {
                   </div>
                   <div className="grid gap-3 sm:grid-cols-4">
                     <div>
-                      <p className="text-xs text-zinc-400">Preço base</p>
+                      <p className="text-sm text-[var(--text-secondary)]">
+                        Preço base
+                      </p>
                       <p className="mt-1 font-semibold">
                         {eur(selected.base_amount_cents)}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-zinc-400">Descontos</p>
+                      <p className="text-sm text-[var(--text-secondary)]">
+                        Descontos
+                      </p>
                       <p className="mt-1 font-semibold">
                         {eur(selected.discount_amount_cents)}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-zinc-400">IVA registado</p>
+                      <p className="text-sm text-[var(--text-secondary)]">
+                        IVA registado
+                      </p>
                       <p className="mt-1 font-semibold">
                         {eur(selected.tax_amount_cents)}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-zinc-400">Total contratual</p>
+                      <p className="text-sm text-[var(--text-secondary)]">
+                        Total contratual
+                      </p>
                       <p className="mt-1 font-semibold">
                         {eur(selected.total_amount_cents)}
                       </p>
                     </div>
                   </div>
                   {selected.special_conditions ? (
-                    <div className="rounded-xl border border-white/[0.07] bg-[#191919] p-3">
-                      <p className="text-xs text-zinc-400">
+                    <div className="silentra-tile">
+                      <p className="text-sm text-[var(--text-secondary)]">
                         Condições especiais
                       </p>
-                      <p className="mt-1 whitespace-pre-wrap text-sm text-zinc-200">
+                      <p className="mt-1 whitespace-pre-wrap text-sm text-[var(--text-primary)]">
                         {selected.special_conditions}
                       </p>
                     </div>
                   ) : null}
                   <div className="grid gap-3 sm:grid-cols-3">
                     <div>
-                      <p className="text-xs text-zinc-400">Duração</p>
+                      <p className="text-sm text-[var(--text-secondary)]">
+                        Duração
+                      </p>
                       <p className="mt-1 text-sm">
                         {details.contract?.duration_months
                           ? details.contract.duration_months + ' meses'
@@ -735,7 +751,7 @@ export default function EnterpriseContractsConsole() {
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-zinc-400">
+                      <p className="text-sm text-[var(--text-secondary)]">
                         Extras contratados
                       </p>
                       <p className="mt-1 text-sm">
@@ -745,7 +761,7 @@ export default function EnterpriseContractsConsole() {
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-zinc-400">
+                      <p className="text-sm text-[var(--text-secondary)]">
                         Funcionalidades autorizadas
                       </p>
                       <p className="mt-1 text-sm">
@@ -757,7 +773,7 @@ export default function EnterpriseContractsConsole() {
                   </div>
                   {Array.isArray(details.contract?.authorized_features) &&
                   details.contract.authorized_features.length > 0 ? (
-                    <p className="break-words text-xs text-zinc-400">
+                    <p className="break-words text-sm text-[var(--text-secondary)]">
                       {details.contract.authorized_features
                         .map((feature: unknown) =>
                           typeof feature === 'string'
@@ -793,7 +809,7 @@ export default function EnterpriseContractsConsole() {
                       Renovar
                     </button>
                     <button
-                      className="inline-flex min-h-10 items-center rounded-xl border border-rose-400/20 bg-rose-400/[0.06] px-3 text-sm text-rose-200 hover:bg-rose-400/[0.1]"
+                      className="inline-flex min-h-11 items-center rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-3 text-sm text-[#FDA4A4] hover:bg-[#202020]"
                       disabled={
                         busy ||
                         ['cancelled', 'expired'].includes(selected.status)
@@ -969,7 +985,7 @@ export default function EnterpriseContractsConsole() {
                         </option>
                       </select>
                     </div>
-                    <label className="flex items-center gap-2 text-sm text-zinc-300">
+                    <label className="flex items-center gap-2 text-sm text-[var(--text-primary)]">
                       <input
                         type="checkbox"
                         checked={resourceBillable}
@@ -977,7 +993,7 @@ export default function EnterpriseContractsConsole() {
                       />{' '}
                       Faturável
                     </label>
-                    <label className="flex items-center gap-2 text-sm text-zinc-300">
+                    <label className="flex items-center gap-2 text-sm text-[var(--text-primary)]">
                       <input
                         type="checkbox"
                         checked={resourceIncluded}
@@ -995,11 +1011,8 @@ export default function EnterpriseContractsConsole() {
                   </button>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {(['professionals', 'locations'] as const).map((key) => (
-                      <div
-                        key={key}
-                        className="rounded-xl border border-white/[0.07] bg-[#191919] p-3"
-                      >
-                        <p className="text-xs text-zinc-400">
+                      <div key={key} className="silentra-tile">
+                        <p className="text-sm text-[var(--text-secondary)]">
                           {key === 'professionals'
                             ? 'Profissionais'
                             : 'Localizações'}
@@ -1024,7 +1037,7 @@ export default function EnterpriseContractsConsole() {
                     {(details.resources ?? []).map((r: any) => (
                       <div
                         key={r.id}
-                        className="flex flex-wrap justify-between gap-2 border-t border-white/[0.05] py-2 text-xs"
+                        className="flex flex-wrap justify-between gap-2 border-t border-[var(--border-subtle)] py-2 text-sm"
                       >
                         <span>
                           {r.resource_type} · {r.resource_id}
@@ -1088,7 +1101,7 @@ export default function EnterpriseContractsConsole() {
                       {(details.payments ?? []).map((p: any) => (
                         <div
                           key={p.id}
-                          className="flex justify-between gap-2 border-t border-white/[0.05] py-2 text-xs"
+                          className="flex justify-between gap-2 border-t border-[var(--border-subtle)] py-2 text-sm"
                         >
                           <span>
                             {p.status} · {p.reference}
@@ -1100,7 +1113,7 @@ export default function EnterpriseContractsConsole() {
                   </div>
                   <div className={cardClass + ' space-y-3'}>
                     <h3 className="font-semibold">Registar fatura externa</h3>
-                    <p className="text-xs text-zinc-400">
+                    <p className="text-sm text-[var(--text-secondary)]">
                       Regista uma referência de fatura emitida por um sistema
                       externo. A Silentra não emite documentos fiscais.
                     </p>
@@ -1177,7 +1190,7 @@ export default function EnterpriseContractsConsole() {
                       {(details.invoices ?? []).map((inv: any) => (
                         <div
                           key={inv.id}
-                          className="flex justify-between gap-2 border-t border-white/[0.05] py-2 text-xs"
+                          className="flex justify-between gap-2 border-t border-[var(--border-subtle)] py-2 text-sm"
                         >
                           <span>
                             {inv.invoice_number} · {inv.status}
@@ -1234,7 +1247,7 @@ export default function EnterpriseContractsConsole() {
                     {(details.adjustments ?? []).map((a: any) => (
                       <div
                         key={a.id}
-                        className="flex justify-between gap-2 border-t border-white/[0.05] py-2 text-xs"
+                        className="flex justify-between gap-2 border-t border-[var(--border-subtle)] py-2 text-sm"
                       >
                         <span>
                           {a.adjustment_type} · {a.reason}
@@ -1252,7 +1265,7 @@ export default function EnterpriseContractsConsole() {
                   {(details.versions ?? []).map((v: any) => (
                     <div
                       key={v.id}
-                      className="flex flex-wrap justify-between gap-3 border-t border-white/[0.05] py-2 text-sm"
+                      className="flex flex-wrap justify-between gap-3 border-t border-[var(--border-subtle)] py-2 text-sm"
                     >
                       <span>
                         v{v.version_number} · {v.source} ·{' '}
@@ -1264,7 +1277,7 @@ export default function EnterpriseContractsConsole() {
                   {(details.amendments ?? []).map((a: any) => (
                     <div
                       key={a.id}
-                      className="border-t border-white/[0.05] py-2 text-xs text-zinc-400"
+                      className="border-t border-[var(--border-subtle)] py-2 text-sm text-[var(--text-secondary)]"
                     >
                       {a.amendment_type} · {a.reason} · impacto{' '}
                       {eur(a.financial_impact_cents)}
@@ -1273,7 +1286,7 @@ export default function EnterpriseContractsConsole() {
                   {(details.events ?? []).map((e: any) => (
                     <div
                       key={e.id}
-                      className="border-t border-white/[0.05] py-2 text-xs text-zinc-400"
+                      className="border-t border-[var(--border-subtle)] py-2 text-sm text-[var(--text-secondary)]"
                     >
                       {e.event_type} · {date(e.created_at)}
                     </div>

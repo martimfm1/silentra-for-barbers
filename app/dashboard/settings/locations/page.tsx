@@ -2,13 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import {
-  ArrowLeft,
-  MapPin,
-  RefreshCw,
-  Scissors,
-  Users,
-} from 'lucide-react';
+import { ArrowLeft, MapPin, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { useBarbershop } from '@/context/BarbershopContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -240,20 +234,21 @@ export default function LocationBookingAvailabilityPage() {
   });
   const availabilityDirty = Boolean(
     availability &&
-      availability.location.id === locationId &&
-      (restrictServices !== availability.settings.restrictServices ||
-        restrictProfessionals !== availability.settings.restrictProfessionals ||
-        JSON.stringify([...serviceIds].sort()) !==
-          JSON.stringify([...availability.serviceIds].sort()) ||
-        JSON.stringify([...professionalIds].sort()) !==
-          JSON.stringify([...availability.professionalIds].sort())),
+    availability.location.id === locationId &&
+    (restrictServices !== availability.settings.restrictServices ||
+      restrictProfessionals !== availability.settings.restrictProfessionals ||
+      JSON.stringify([...serviceIds].sort()) !==
+        JSON.stringify([...availability.serviceIds].sort()) ||
+      JSON.stringify([...professionalIds].sort()) !==
+        JSON.stringify([...availability.professionalIds].sort())),
   );
 
   useEffect(() => {
     autosaveSaveRef.current = save;
   }, [save]);
   useEffect(() => {
-    if (!availability || loadingAvailability || saving || !availabilityDirty) return;
+    if (!availability || loadingAvailability || saving || !availabilityDirty)
+      return;
     if (autosaveAttemptRef.current === autosaveSnapshot) return;
 
     const timeout = window.setTimeout(() => {
@@ -262,7 +257,13 @@ export default function LocationBookingAvailabilityPage() {
     }, 1800);
 
     return () => window.clearTimeout(timeout);
-  }, [availability, availabilityDirty, autosaveSnapshot, loadingAvailability, saving]);
+  }, [
+    availability,
+    availabilityDirty,
+    autosaveSnapshot,
+    loadingAvailability,
+    saving,
+  ]);
 
   if (featureLoading || loadingLocations) {
     return (
@@ -355,7 +356,7 @@ export default function LocationBookingAvailabilityPage() {
                 value={locationId}
                 onChange={(event) => setLocationId(event.target.value)}
                 disabled={saving || loadingAvailability}
-                className="min-h-11 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                className="min-h-11 w-full rounded-md border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
               >
                 {locations.map((location) => (
                   <option key={location.id} value={location.id}>
@@ -375,7 +376,6 @@ export default function LocationBookingAvailabilityPage() {
               <Card className="border-white/10 bg-[#191919]">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-base text-white">
-                    <Scissors className="size-4 text-emerald-300" />
                     {isEnglish
                       ? 'Services available here'
                       : 'Serviços disponíveis aqui'}
@@ -424,7 +424,7 @@ export default function LocationBookingAvailabilityPage() {
                       {availability.services.map((service) => (
                         <label
                           key={service.id}
-                          className="flex min-h-12 items-center gap-3 rounded-xl border border-white/10 bg-[#202020] px-3 py-2 text-sm text-zinc-200"
+                          className="flex min-h-12 items-center gap-3 rounded-md border border-white/10 bg-[#202020] px-3 py-2 text-sm text-zinc-200"
                         >
                           <input
                             type="checkbox"
@@ -449,7 +449,6 @@ export default function LocationBookingAvailabilityPage() {
               <Card className="border-white/10 bg-[#191919]">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-base text-white">
-                    <Users className="size-4 text-emerald-300" />
                     {isEnglish
                       ? 'Professionals available here'
                       : 'Profissionais disponíveis aqui'}
@@ -498,7 +497,7 @@ export default function LocationBookingAvailabilityPage() {
                       {availability.professionals.map((professional) => (
                         <label
                           key={professional.id}
-                          className="flex min-h-12 items-center gap-3 rounded-xl border border-white/10 bg-[#202020] px-3 py-2 text-sm text-zinc-200"
+                          className="flex min-h-12 items-center gap-3 rounded-md border border-white/10 bg-[#202020] px-3 py-2 text-sm text-zinc-200"
                         >
                           <input
                             type="checkbox"
@@ -523,10 +522,18 @@ export default function LocationBookingAvailabilityPage() {
                     ? 'Changes affect new public bookings. Existing appointments remain assigned to their saved location.'
                     : 'As alterações afetam novas marcações públicas. As marcações existentes mantêm a localização guardada.'}
                 </p>
-                <p className="text-xs text-zinc-500" role="status" aria-live="polite">
+                <p
+                  className="text-xs text-zinc-500"
+                  role="status"
+                  aria-live="polite"
+                >
                   {saving
-                    ? isEnglish ? 'Saving automatically…' : 'A guardar automaticamente…'
-                    : isEnglish ? 'Changes are saved automatically.' : 'As alterações são guardadas automaticamente.'}
+                    ? isEnglish
+                      ? 'Saving automatically…'
+                      : 'A guardar automaticamente…'
+                    : isEnglish
+                      ? 'Changes are saved automatically.'
+                      : 'As alterações são guardadas automaticamente.'}
                 </p>
               </div>
             </>

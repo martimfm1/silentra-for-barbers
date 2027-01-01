@@ -53,7 +53,7 @@ const STATUS_STYLES: Record<
   operational: {
     pt: 'Operacional',
     en: 'Operational',
-    className: 'border-emerald-400/20 bg-emerald-400/[0.07] text-emerald-200',
+    className: 'border-transparent bg-[#F5F5F5] text-[#101010]',
     icon: CheckCircle2,
   },
   degraded: {
@@ -77,7 +77,7 @@ const STATUS_STYLES: Record<
   maintenance: {
     pt: 'Em manutenção',
     en: 'Under maintenance',
-    className: 'border-sky-400/20 bg-sky-400/[0.07] text-sky-200',
+    className: 'border-white/10 bg-[#202020] text-zinc-200',
     icon: CircleHelp,
   },
   unknown: {
@@ -166,7 +166,7 @@ function StatusBadge({
 
   return (
     <span
-      className={`inline-flex min-h-7 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${style.className}`}
+      className={`inline-flex min-h-7 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${style.className}`}
     >
       <Icon className="size-3.5" aria-hidden="true" />
       {style[locale]}
@@ -188,7 +188,7 @@ function ServiceCard({
     <article className="flex min-w-0 flex-col justify-between gap-5 rounded-2xl border border-white/[0.09] bg-[#191919] p-5 transition-colors hover:border-white/[0.14] hover:bg-[#202020] sm:p-6">
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3.5">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-300">
+          <span className="mt-0.5 shrink-0 text-zinc-400">
             <Icon className="size-[18px]" aria-hidden="true" />
           </span>
           <div className="min-w-0">
@@ -315,7 +315,7 @@ export function StatusPageClient({ locale }: { locale: Locale }) {
     <main className="min-h-screen overflow-x-clip bg-zinc-950 px-4 pb-16 pt-28 text-zinc-50 sm:px-6 sm:pt-32 lg:px-8">
       <div className="mx-auto w-full max-w-5xl">
         <header className="mb-8 border-b border-white/[0.08] pb-7 sm:mb-10 sm:pb-9">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-emerald-300/80">
+          <p className="text-xs font-semibold text-zinc-400">
             Silentra for Barbers ·{' '}
             {locale === 'pt' ? 'Infraestrutura' : 'Platform services'}
           </p>
@@ -336,7 +336,7 @@ export function StatusPageClient({ locale }: { locale: Locale }) {
               type="button"
               onClick={() => void refresh()}
               disabled={isRefreshing}
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-medium text-zinc-200 transition-colors hover:bg-[#292929] disabled:cursor-wait disabled:opacity-60"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md border border-white/10 bg-[#202020] px-4 text-sm font-medium text-zinc-200 transition-colors hover:bg-[#292929] disabled:cursor-wait disabled:opacity-60"
             >
               <RefreshCw
                 className={`size-4 ${isRefreshing ? 'animate-spin' : ''}`}
@@ -350,7 +350,7 @@ export function StatusPageClient({ locale }: { locale: Locale }) {
         <section
           aria-live="polite"
           aria-atomic="true"
-          className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#191919] p-5 sm:p-7 lg:p-8"
+          className="silentra-panel relative"
         >
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 items-start gap-4">
@@ -359,7 +359,7 @@ export function StatusPageClient({ locale }: { locale: Locale }) {
                   !data
                     ? 'flex size-12 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-[#202020] text-zinc-300'
                     : data.overall === 'operational'
-                      ? 'flex size-12 shrink-0 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-200'
+                      ? 'flex size-12 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-[#202020] text-zinc-300'
                       : data.overall === 'major_outage'
                         ? 'flex size-12 shrink-0 items-center justify-center rounded-2xl border border-rose-400/20 bg-rose-400/[0.08] text-rose-200'
                         : 'flex size-12 shrink-0 items-center justify-center rounded-2xl border border-amber-400/20 bg-amber-400/[0.08] text-amber-200'
@@ -412,7 +412,7 @@ export function StatusPageClient({ locale }: { locale: Locale }) {
         {error ? (
           <p
             role="status"
-            className="mt-4 rounded-xl border border-amber-400/20 bg-amber-400/[0.05] px-4 py-3 text-sm text-amber-100"
+            className="mt-4 rounded-md border border-amber-400/20 bg-amber-400/[0.05] px-4 py-3 text-sm text-amber-100"
           >
             {locale === 'pt'
               ? 'Não foi possível atualizar o estado. Vamos tentar novamente automaticamente.'
@@ -423,9 +423,6 @@ export function StatusPageClient({ locale }: { locale: Locale }) {
         <section className="mt-10 sm:mt-12">
           <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
-                {locale === 'pt' ? 'Infraestrutura' : 'Platform services'}
-              </p>
               <h2 className="mt-2 text-xl font-semibold tracking-[-0.035em] text-white sm:text-2xl">
                 {locale === 'pt'
                   ? 'Componentes monitorizados'
