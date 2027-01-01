@@ -188,6 +188,19 @@ export const ptCopy = {
     loading: 'A carregar membros…',
     planFeaturesNote:
       'As funcionalidades disponíveis pelo plano continuam disponíveis para a barbearia.',
+    ownerRole: 'A tua função na equipa',
+    ownerRoleHint:
+      'O teu acesso de proprietário mantém-se em qualquer função.',
+    ownerRoleFree: 'No Free, o proprietário é sempre barbeiro.',
+    ownerRolePlans: 'Escolher outra função no Pro',
+    ownerRoleTitle: 'Deixar de ser barbeiro?',
+    ownerRoleDescription:
+      'Passas a {role} e deixas de receber novas marcações. As marcações já feitas não são canceladas e o teu acesso de proprietário mantém-se.',
+    ownerRoleLastBarber:
+      'És o único barbeiro ativo: os clientes deixam de conseguir marcar até haver outro.',
+    ownerRoleConfirm: 'Mudar função',
+    ownerRoleUpdated: 'A tua função na equipa é agora {role}.',
+    ownerRoleError: 'Não foi possível alterar a tua função.',
     member: 'Membro',
     permission: 'Permissão',
     noEmail: 'Sem email',
@@ -989,6 +1002,7 @@ export const ptCopy = {
     namePlaceholder: 'Ex.: Corte + Barba',
   },
   professionalsListCard: {
+    owner: 'Proprietário',
     title: 'A tua equipa',
     limitReached: 'Limite atingido',
     close: 'Fechar',

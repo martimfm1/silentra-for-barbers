@@ -26,7 +26,7 @@ const planComparisonSource = fs.readFileSync(
   'utf8',
 );
 const pricingCardsSource = fs.readFileSync(
-  path.join(root, 'components', 'hero', 'pricing-section.tsx'),
+  path.join(root, 'lib', 'billing', 'plan-presentation.ts'),
   'utf8',
 );
 const plansPageSource = fs.readFileSync(
@@ -80,6 +80,19 @@ const professionalsRouteSource = fs.readFileSync(
     '[barbershopId]',
     'professionals',
     'route.ts',
+  ),
+  'utf8',
+);
+const teamMembersRouteSource = fs.readFileSync(
+  path.join(root, 'app', 'api', 'team', 'members', 'route.ts'),
+  'utf8',
+);
+const ownerTeamRoleMigrationSource = fs.readFileSync(
+  path.join(
+    root,
+    'supabase',
+    'migrations',
+    '20270101140000_owner_team_role_and_plan_rules.sql',
   ),
   'utf8',
 );
@@ -143,6 +156,21 @@ assert.match(
   /v_plan = 'free'[\s\S]*?TEAM_INVITES_REQUIRE_PAID_PLAN/,
   'O RPC de convites deve bloquear o plano Free mesmo quando chamado diretamente.',
 );
+assert.match(
+  ownerTeamRoleMigrationSource,
+  /not in \('pro', 'enterprise'\)[\s\S]*?OWNER_ROLE_REQUIRES_PAID_PLAN/,
+  'Só o Pro e o Enterprise podem dar outra função ao proprietário.',
+);
+assert.match(
+  ownerTeamRoleMigrationSource,
+  /before delete or update of active, user_id, barbershop_id on public\.professionals[\s\S]*?protect_owner_professional/,
+  'O perfil de barbeiro do proprietário deve estar protegido em todos os planos.',
+);
+assert.match(
+  teamMembersRouteSource,
+  /body\.userId === user\.id[\s\S]*?updateOwnerTeamRole/,
+  'A API da equipa deve tratar a função do próprio proprietário à parte.',
+);
 expect(
   /directory_visibility/,
   'A opção de ocultar a barbearia do diretório deve permanecer identificada como feature Pro.',
@@ -177,12 +205,12 @@ assert.match(
 );
 assert.match(
   pricingCardsSource,
-  /Automações de email e pré-pagamento manual MB WAY/,
+  /Pré-pagamento por MB WAY, confirmado por ti/,
   'O cartão Pro deve apresentar o pré-pagamento manual MB WAY.',
 );
 assert.match(
   pricingCardsSource,
-  /Controlo de visibilidade no diretório/,
+  /Escolher se apareces no diretório/,
   'O cartão Pro deve apresentar o controlo de visibilidade no diretório.',
 );
 assert.match(

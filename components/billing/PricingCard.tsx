@@ -25,6 +25,7 @@ export interface PricingCardProps {
   price: string;
   description: string;
   features: readonly string[];
+  featuresHeading?: string;
   popular?: boolean;
   trialDays?: number;
   destination?: PricingDestination;
@@ -46,6 +47,7 @@ export function PricingCard({
   price,
   description,
   features,
+  featuresHeading,
   popular = false,
   trialDays,
   destination = 'checkout',
@@ -316,91 +318,99 @@ export function PricingCard({
     <>
       <article
         id={tier}
-        className={`flex h-full min-w-0 scroll-mt-28 flex-col border-t pt-6 ${popular || isActivePaidPlan ? 'border-[var(--color-primary)]' : 'border-[var(--border-strong)]'}`}
+        className={`flex h-full min-w-0 scroll-mt-28 flex-col border-t pt-6 lg:row-span-3 lg:grid lg:grid-rows-subgrid lg:gap-y-0 ${popular || isActivePaidPlan ? 'border-[var(--color-primary)]' : 'border-[var(--border-strong)]'}`}
       >
-        <div className="flex items-baseline justify-between gap-3">
-          <h3 className="text-lg font-semibold tracking-[-0.02em]">{title}</h3>
-          {isCurrentPlan ? (
-            <span className="text-sm text-[var(--color-primary)]">
-              {english ? 'Active' : 'Ativo'}
-            </span>
-          ) : popular ? (
-            <span className="text-sm text-[var(--text-secondary)]">
-              {english ? 'Recommended' : 'Recomendado'}
-            </span>
+        <div>
+          <div className="flex items-baseline justify-between gap-3">
+            <h3 className="text-lg font-semibold tracking-[-0.02em]">
+              {title}
+            </h3>
+            {isCurrentPlan ? (
+              <span className="text-sm text-[var(--color-primary)]">
+                {english ? 'Active' : 'Ativo'}
+              </span>
+            ) : popular ? (
+              <span className="text-sm text-[var(--text-secondary)]">
+                {english ? 'Recommended' : 'Recomendado'}
+              </span>
+            ) : null}
+          </div>
+
+          <p className="mt-3 flex flex-wrap items-baseline gap-x-2 text-4xl font-semibold tracking-[-0.045em] tabular-nums">
+            {price}
+            {tier !== 'free' && tier !== 'enterprise' && (
+              <span className="text-base font-normal tracking-normal text-[var(--text-secondary)]">
+                {billingInterval === 'year'
+                  ? english
+                    ? '/year'
+                    : '/ano'
+                  : english
+                    ? '/month'
+                    : '/mês'}
+              </span>
+            )}
+            {originalPrice ? (
+              <s className="text-base font-normal tracking-normal text-[var(--text-secondary)]">
+                {originalPrice}
+              </s>
+            ) : null}
+          </p>
+          {tier === 'pro' && priceNote ? (
+            <p className="mt-2 text-sm leading-6 text-[var(--text-primary)]">
+              {priceNote}
+            </p>
+          ) : null}
+          {tier === 'pro' && trialDays ? (
+            <p className="mt-2 text-sm leading-6 text-[var(--text-primary)]">
+              {english
+                ? '14 days of Pro free for eligible new users with code TRIALPRO.'
+                : '14 dias de Pro grátis para novos utilizadores elegíveis com o código TRIALPRO.'}
+            </p>
+          ) : null}
+
+          <p className="mt-3 text-pretty text-base leading-relaxed text-[var(--text-secondary)]">
+            {description}
+          </p>
+        </div>
+
+        <div>
+          <button
+            aria-label={buttonConfig.label}
+            type="button"
+            onClick={handleAction}
+            disabled={
+              buttonConfig.disabled ||
+              loading ||
+              isChangingPlan ||
+              checkoutLoading
+            }
+            className={`mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-[var(--silentra-radius-control)] px-5 text-base font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010] disabled:cursor-not-allowed disabled:opacity-50 ${buttonConfig.variant === 'primary' ? 'bg-[#36E6A0] text-[#101010] hover:bg-[#9AF2C7]' : buttonConfig.variant === 'secondary' ? 'bg-[#202020] text-[var(--text-secondary)]' : 'border border-[var(--border-strong)] text-[var(--text-primary)] hover:bg-[#202020]'}`}
+          >
+            {loading || isChangingPlan || checkoutLoading ? (
+              <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
+            ) : (
+              buttonConfig.label
+            )}
+          </button>
+          {tier === 'pro' && !isCurrentPlan && trialDays ? (
+            <p className="mt-3 text-sm leading-6 text-[var(--text-secondary)]">
+              {english
+                ? '14 days free for eligible new users. The regular price applies after that.'
+                : '14 dias grátis para novos utilizadores elegíveis. Depois aplica-se o preço normal.'}
+            </p>
           ) : null}
         </div>
 
-        <p className="mt-3 flex flex-wrap items-baseline gap-x-2 text-4xl font-semibold tracking-[-0.045em] tabular-nums">
-          {price}
-          {tier !== 'free' && tier !== 'enterprise' && (
-            <span className="text-base font-normal tracking-normal text-[var(--text-secondary)]">
-              {billingInterval === 'year'
-                ? english
-                  ? '/year'
-                  : '/ano'
-                : english
-                  ? '/month'
-                  : '/mês'}
-            </span>
-          )}
-          {originalPrice ? (
-            <s className="text-base font-normal tracking-normal text-[var(--text-secondary)]">
-              {originalPrice}
-            </s>
-          ) : null}
-        </p>
-        {tier === 'pro' && priceNote ? (
-          <p className="mt-2 text-sm leading-6 text-[var(--text-primary)]">
-            {priceNote}
-          </p>
-        ) : null}
-        {tier === 'pro' && trialDays ? (
-          <p className="mt-2 text-sm leading-6 text-[var(--text-primary)]">
-            {english
-              ? '14 days of Pro free for eligible new users with code TRIALPRO.'
-              : '14 dias de Pro grátis para novos utilizadores elegíveis com o código TRIALPRO.'}
-          </p>
-        ) : null}
-
-        <p className="mt-3 text-pretty text-base leading-relaxed text-[var(--text-secondary)] lg:min-h-[4.9rem]">
-          {description}
-        </p>
-
-        <button
-          aria-label={buttonConfig.label}
-          type="button"
-          onClick={handleAction}
-          disabled={
-            buttonConfig.disabled ||
-            loading ||
-            isChangingPlan ||
-            checkoutLoading
-          }
-          className={`mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-[var(--silentra-radius-control)] px-5 text-base font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010] disabled:cursor-not-allowed disabled:opacity-50 ${buttonConfig.variant === 'primary' ? 'bg-[#36E6A0] text-[#101010] hover:bg-[#9AF2C7]' : buttonConfig.variant === 'secondary' ? 'bg-[#202020] text-[var(--text-secondary)]' : 'border border-[var(--border-strong)] text-[var(--text-primary)] hover:bg-[#202020]'}`}
-        >
-          {loading || isChangingPlan || checkoutLoading ? (
-            <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
-          ) : (
-            buttonConfig.label
-          )}
-        </button>
-        {tier === 'pro' && !isCurrentPlan && trialDays ? (
-          <p className="mt-3 text-sm leading-6 text-[var(--text-secondary)]">
-            {english
-              ? '14 days free for eligible new users. The regular price applies after that.'
-              : '14 dias grátis para novos utilizadores elegíveis. Depois aplica-se o preço normal.'}
-          </p>
-        ) : null}
-
-        <h4 className="mt-8 text-base font-semibold">
-          {english ? 'Includes' : 'Inclui'}
-        </h4>
-        <ul className="mt-3 space-y-2.5 text-base leading-6">
-          {features.map((feature) => (
-            <li key={feature}>{feature}</li>
-          ))}
-        </ul>
+        <div>
+          <h4 className="mt-8 text-base font-semibold">
+            {featuresHeading ?? (english ? 'Includes' : 'Inclui')}
+          </h4>
+          <ul className="mt-3 space-y-2.5 text-base leading-6">
+            {features.map((feature) => (
+              <li key={feature}>{feature}</li>
+            ))}
+          </ul>
+        </div>
       </article>
 
       <Dialog
