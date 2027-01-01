@@ -4,6 +4,7 @@ import { UUID_PATTERN } from '@/lib/validation';
 export type BarbershopCalendarFeedPayload = {
   barbershopId: string;
   version: number;
+  userId: string;
 };
 
 function getSecret(): string {
@@ -23,16 +24,18 @@ function sign(encodedPayload: string): string {
 export function createBarbershopCalendarFeedToken(
   barbershopId: string,
   version: number,
+  userId: string,
 ): string {
   if (
     !UUID_PATTERN.test(barbershopId) ||
+    !UUID_PATTERN.test(userId) ||
     !Number.isSafeInteger(version) ||
     version < 1
   ) {
     throw new Error('Invalid calendar feed token payload.');
   }
 
-  const payload = `${barbershopId}:${version}`;
+  const payload = `${barbershopId}:${version}:${userId}`;
   const encodedPayload = Buffer.from(payload, 'utf8').toString('base64url');
   return `${encodedPayload}.${sign(encodedPayload)}`;
 }
@@ -57,20 +60,22 @@ export function verifyBarbershopCalendarFeedToken(
     }
 
     const payload = Buffer.from(encodedPayload, 'base64url').toString('utf8');
-    const separator = payload.lastIndexOf(':');
-    if (separator <= 0) return null;
+    // Links issued before they were personal have no user and are refused.
+    const fields = payload.split(':');
+    if (fields.length !== 3) return null;
 
-    const barbershopId = payload.slice(0, separator);
-    const version = Number(payload.slice(separator + 1));
+    const [barbershopId, rawVersion, userId] = fields;
+    const version = Number(rawVersion);
     if (
       !UUID_PATTERN.test(barbershopId) ||
+      !UUID_PATTERN.test(userId) ||
       !Number.isSafeInteger(version) ||
       version < 1
     ) {
       return null;
     }
 
-    return { barbershopId, version };
+    return { barbershopId, version, userId };
   } catch {
     return null;
   }

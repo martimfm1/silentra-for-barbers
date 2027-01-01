@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
+import { getMemberAgendaAccess } from '@/lib/calendar/agenda-access';
 import { verifyBarbershopCalendarFeedToken } from '@/lib/calendar/feed-token';
 import { createAdminClient } from '@/lib/supabase/admin';
 
@@ -157,6 +158,26 @@ async function GET__unobserved(request: Request) {
         'X-Robots-Tag': 'noindex, nofollow',
       },
     });
+  }
+
+  const access = await getMemberAgendaAccess(
+    admin,
+    payload.barbershopId,
+    payload.userId,
+  );
+  if (access !== 'allowed') {
+    const unavailable = access === 'unavailable';
+    return new NextResponse(
+      unavailable ? 'Calendar temporarily unavailable.' : 'Calendar not found.',
+      {
+        status: unavailable ? 503 : 404,
+        headers: {
+          'Cache-Control': 'no-store',
+          'Referrer-Policy': 'no-referrer',
+          'X-Robots-Tag': 'noindex, nofollow',
+        },
+      },
+    );
   }
 
   const now = new Date();
