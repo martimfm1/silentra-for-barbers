@@ -478,6 +478,9 @@ export function getPlanNavigation({
   };
 }
 
+/** The mobile bar holds three destinations next to Create and More. */
+const MOBILE_SLOTS = 3;
+
 /** Destinations the mobile bar falls back to when a saved one is not in the plan. */
 const MOBILE_FALLBACK: Record<BillingPlan, ItemKey[]> = {
   free: ['overview', 'agenda', 'clients', 'services'],
@@ -485,7 +488,10 @@ const MOBILE_FALLBACK: Record<BillingPlan, ItemKey[]> = {
   enterprise: ['overview', 'agenda', 'enterprise', 'clients'],
 };
 
-/** Keeps the saved choices that exist in the plan and fills the gaps. */
+/**
+ * Keeps the saved choices that exist in the plan and replaces the missing ones.
+ * Someone who chose fewer than three destinations keeps a shorter bar.
+ */
 export function resolveMobileNavigation(
   savedHrefs: readonly string[],
   navigation: PlanNavigation,
@@ -497,7 +503,7 @@ export function resolveMobileNavigation(
       navigation.settings,
     ].map((item) => [item.href, item] as const),
   );
-  const saved = savedHrefs.slice(0, 3);
+  const saved = [...new Set(savedHrefs)].slice(0, MOBILE_SLOTS);
   const selected = saved
     .map((href) => available.get(href))
     .filter((item): item is SidebarItem => Boolean(item));

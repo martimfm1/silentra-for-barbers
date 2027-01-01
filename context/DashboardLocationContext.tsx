@@ -74,6 +74,25 @@ async function fetchLocations(): Promise<LocationPayload> {
 const storageKey = (barbershopId: string) =>
   `silentra:dashboard-location:${barbershopId}`;
 
+/** Browsers can refuse storage; the choice then lasts until the page closes. */
+function readSavedLocation(barbershopId: string): string | null {
+  try {
+    return window.localStorage.getItem(storageKey(barbershopId));
+  } catch {
+    return null;
+  }
+}
+
+function saveLocation(barbershopId: string, locationId: string | null) {
+  try {
+    if (locationId)
+      window.localStorage.setItem(storageKey(barbershopId), locationId);
+    else window.localStorage.removeItem(storageKey(barbershopId));
+  } catch {
+    // Keep the in-memory choice.
+  }
+}
+
 export function DashboardLocationProvider({
   children,
 }: {
@@ -100,7 +119,7 @@ export function DashboardLocationProvider({
     if (!barbershopId) return;
     setSaved({
       barbershopId,
-      locationId: window.localStorage.getItem(storageKey(barbershopId)),
+      locationId: readSavedLocation(barbershopId),
     });
   }, [barbershopId]);
 
@@ -119,9 +138,7 @@ export function DashboardLocationProvider({
   const setActiveLocation = useCallback(
     (locationId: string | null) => {
       if (!barbershopId) return;
-      if (locationId)
-        window.localStorage.setItem(storageKey(barbershopId), locationId);
-      else window.localStorage.removeItem(storageKey(barbershopId));
+      saveLocation(barbershopId, locationId);
       setSaved({ barbershopId, locationId });
     },
     [barbershopId],

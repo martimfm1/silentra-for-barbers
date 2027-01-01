@@ -626,8 +626,8 @@ export default function AnalyticsPage() {
             {activeLocation ? (
               <p className="mt-1.5 max-w-2xl text-sm leading-6 text-zinc-300">
                 {locale === 'en'
-                  ? `Showing bookings and revenue for ${activeLocation.name}. New clients and reviews cover every barbershop.`
-                  : `A mostrar marcações e receita de ${activeLocation.name}. Os novos clientes e as avaliações são de todas as barbearias.`}
+                  ? `Showing bookings and revenue for ${activeLocation.name}. Client numbers and reviews cover every barbershop.`
+                  : `A mostrar marcações e receita de ${activeLocation.name}. Os números de clientes e as avaliações são de todas as barbearias.`}
               </p>
             ) : null}
           </div>
