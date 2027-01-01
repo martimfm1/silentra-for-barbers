@@ -798,3 +798,28 @@ A FK em si não invoca diretamente o trigger; a atualização referencial dispar
 
 ### Limitações
 Não foi possível obter configuração efetiva PostgREST via current_setting ou Management API; não foram lidos secrets GitHub/Vercel; não foram testados todos os buckets/endpoints Storage, webhooks/replay, queues/outboxes/crons, backups/PITR, OAuth/session revocation em todos os fluxos ou branches/rulesets além da leitura indicada. Nenhuma escrita em produção ou alteração de configuração.
+
+
+## Evidência — 2027-01-01 10:49 UTC
+
+### GitHub / Vercel
+- Último commit observado no histórico de main: `8e39ab26375d4a5769ca969c17950eee8f8894a5`, criado em 2027-01-01 01:39:46 UTC. O workflow CI associado ao evento push terminou SUCCESS.
+- Deployment Vercel production atual observado: `dpl_61PuuUFovdK8K1wH2jsMcsb3Wfew`, READY, branch main, SHA `ab5085edab777537dd28006d80c04b91735eca5b`, criado em 2027-01-01 01:25:11 UTC. Não corresponde ao último commit observado em main.
+- Workflow `.github/workflows/support-email-cron.yml` continua agendado a cada cinco minutos e injeta `secrets.CRON_SECRET`; a rota de produção continua a exigir `process.env.CRON_SECRET`.
+- Run agendado `53084963700`, job `164383115821`: SUCCESS. Resposta do worker: `ok:true, processed:0, sent:0, failed:0`. Secret mascarado; não consultar nem registar valor.
+
+### Supabase / PostgreSQL
+- Projeto `silentra for barbers`: ACTIVE_HEALTHY; PostgreSQL 17.12.0.002.
+- Query read-only: 178 tabelas públicas com RLS; anon/authenticated NOLOGIN; pg_net 0.20.4 em schema extensions; pg_cron 1.6.4.
+- Query read-only: `set_special_hour_requests_enabled` é SECURITY DEFINER, `search_path=public`, EXECUTE por authenticated.
+- Security Advisor: 1 warning `authenticated_security_definer_function_executable`; 108 notices `rls_enabled_no_policy`.
+- Histórico de migrations live: 456 entradas. Não foi feita reconciliação integral com os ficheiros SQL de main.
+
+### Configuração versionada
+- `supabase/config.toml` em main declara `schemas = ["public", "graphql_public"]`; `net` não consta da lista versionada de schemas expostos.
+- Esta configuração não confirma a configuração efetiva no Dashboard/Management API do projeto live.
+
+### Referências públicas
+- Supabase pg_net: https://supabase.com/docs/guides/database/extensions/pg_net — documentação consultada em 2027-01-01; explica que net não é exposto pela Data API por omissão e que anon/authenticated são NOLOGIN.
+- Supabase Advisors: https://supabase.com/docs/guides/observability/advisors — catálogo atual de verificações de segurança, performance e saúde.
+- GitHub protected branches: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches — regras de PR, reviews e status checks.
