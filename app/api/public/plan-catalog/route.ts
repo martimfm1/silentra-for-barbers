@@ -33,7 +33,7 @@ async function GET__unobserved() {
     const characteristicsResult = planIds.length
       ? await admin
           .from('platform_plan_characteristics')
-          .select('id,plan_id,label,description,included,display_order')
+          .select('id,plan_id,label,description,feature_key,included,display_order')
           .in('plan_id', planIds)
           .order('display_order', { ascending: true })
       : { data: [], error: null };
@@ -47,7 +47,11 @@ async function GET__unobserved() {
         characteristicsConfigured: plan.characteristics_configured === true,
         characteristics: rows
           .filter((item) => item.included)
-          .map(({ label, description }) => ({ label, description })),
+          .map(({ label, description, feature_key }) => ({
+            label,
+            description,
+            featureKey: feature_key,
+          })),
       };
     });
 

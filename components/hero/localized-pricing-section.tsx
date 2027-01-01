@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { PricingCta } from '@/components/hero/pricing-cta';
+import { getPlanCardHeading } from '@/lib/billing/plan-presentation';
 import { TeamPrice } from '@/components/hero/team-price';
 import {
   getNewYear2027CampaignStatus,
@@ -47,12 +48,11 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
             'Para equipas pequenas que querem menos faltas, clientes que voltam e contas claras.',
           featured: true,
           features: [
-            'Tudo do Free',
             'Até 5 barbeiros',
             'Lembretes automáticos por email',
             'Fidelização com pontos e recompensas',
             'Aniversários e seguimentos automáticos',
-            'Ficha e histórico de cliente',
+            'Ficha de cliente com etiquetas e fotos',
             'Estatísticas avançadas',
           ],
         },
@@ -63,7 +63,6 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
           description:
             'Para equipas maiores ou com várias lojas, com proposta e acompanhamento diretos.',
           features: [
-            'Tudo do Pro',
             'Barbeiros e localizações ilimitados',
             'Lista de espera para vagas canceladas',
             'Ponto de venda, stock e comissões',
@@ -95,12 +94,11 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
             'For small teams that want fewer missed visits, returning customers and clear numbers.',
           featured: true,
           features: [
-            'Everything in Free',
             'Up to 5 barbers',
             'Automatic email reminders',
             'Points and rewards loyalty',
             'Automatic birthdays and follow-ups',
-            'Customer record and history',
+            'Client profiles with tags and photos',
             'Advanced analytics',
           ],
         },
@@ -111,7 +109,6 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
           description:
             'For larger teams or several shops, with a direct quote and support.',
           features: [
-            'Everything in Pro',
             'Unlimited barbers and locations',
             'Waitlist for cancelled slots',
             'Point of sale, stock and commissions',
@@ -168,7 +165,10 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
               <p className="mt-3 text-pretty text-sm leading-6 text-[var(--text-secondary)] lg:min-h-12">
                 {plan.description}
               </p>
-              <ul className="mt-6 flex-1 space-y-2.5 text-sm leading-6">
+              <h4 className="mt-6 text-sm font-semibold">
+                {getPlanCardHeading(plan.key, locale)}
+              </h4>
+              <ul className="mt-3 flex-1 space-y-2.5 text-sm leading-6">
                 {plan.features.map((feature) => (
                   <li key={feature}>{feature}</li>
                 ))}

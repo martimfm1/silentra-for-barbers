@@ -15,6 +15,12 @@ import {
 } from '@/components/billing/PricingCard';
 import { useLanguage } from '@/context/LanguageContext';
 import {
+  getPlanCardFeatures,
+  getPlanCardHeading,
+  type PlanCardCatalog,
+  type PlanCardLimits,
+} from '@/lib/billing/plan-presentation';
+import {
   getNewYear2027CampaignStatus,
   NEW_YEAR_2027_PRO_CAMPAIGN,
 } from '@/lib/billing/new-year-2027-campaign';
@@ -42,66 +48,12 @@ type PublicPlanOffer = {
   yearly_price_eur: number | null;
   is_system: boolean;
   characteristicsConfigured: boolean;
-  characteristics: Array<{ label: string; description: string }>;
+  characteristics: Array<{
+    label: string;
+    description: string;
+    featureKey: string | null;
+  }>;
 };
-
-const HERO_FEATURES = {
-  free: [
-    'Marcações, clientes e serviços ilimitados',
-    'Reservas online sem conta para os clientes',
-    'Página pública, link de reserva e QR code',
-    'Agenda, disponibilidade e histórico essencial',
-    'Notificações operacionais essenciais',
-    '1 barbeiro e 1 localização',
-  ],
-  pro: [
-    'Até 5 barbeiros, com gestão de equipa',
-    'CRM e histórico avançado de clientes',
-    'Fidelização com pontos e recompensas',
-    'Aniversários e follow-ups automáticos',
-    'Lembretes automáticos por email',
-    'Analytics e relatórios avançados',
-    'Automações de email e pré-pagamento manual MB WAY',
-    'Controlo de visibilidade no diretório',
-  ],
-  enterprise: [
-    'Barbeiros e localizações ilimitados',
-    'Lista de espera e recuperação automática de vagas canceladas',
-    'POS, gestão de stock e comissões',
-    'Dashboard global, permissões avançadas e relatórios empresariais',
-    'Landing page profissional e endereço no domínio Silentra incluídos',
-    'Site próprio com ativação única de 50 €',
-  ],
-} as const;
-
-const HERO_FEATURES_EN = {
-  free: [
-    'Unlimited bookings, customers and services',
-    'Online bookings without a customer account',
-    'Public page, booking link and QR code',
-    'Schedule, availability and essential customer history',
-    'Essential operational notifications',
-    '1 barber and 1 location',
-  ],
-  pro: [
-    'Up to 5 barbers, with team management',
-    'Advanced CRM and customer history',
-    'Points and rewards loyalty programme',
-    'Automated birthdays and follow-ups',
-    'Automated email reminders',
-    'Advanced analytics and reports',
-    'Email automations and manual MB WAY prepayment',
-    'Public directory visibility controls',
-  ],
-  enterprise: [
-    'Unlimited barbers and locations',
-    'Waitlist and automatic recovery of cancelled slots',
-    'POS, inventory management and commissions',
-    'Global dashboard, advanced permissions and business reports',
-    'Professional landing page and Silentra public address included',
-    'Custom website with a one-time €50 setup fee',
-  ],
-} as const;
 
 export function PricingSection({
   destination = 'plans',
@@ -112,22 +64,20 @@ export function PricingSection({
 }) {
   const { locale } = useLanguage();
   const english = locale === 'en';
-  const featureCopy = english ? HERO_FEATURES_EN : HERO_FEATURES;
   const descriptions = english
     ? {
         free: 'Start taking online bookings and organize your daily work, with no card required.',
-        pro: 'Everything in Free, plus tools to manage your team, retain customers and automate daily work.',
-        enterprise:
-          'Everything in Pro, plus advanced tools for larger teams and multi-location operations.',
+        pro: 'For growing teams that want to automate daily work and bring customers back.',
+        enterprise: 'For larger teams and multi-location operations.',
       }
     : {
         free: 'Começa a receber reservas online e organiza o dia a dia, sem precisares de cartão.',
-        pro: 'Tudo do plano Free, mais ferramentas para gerir a equipa, fidelizar clientes e automatizar tarefas.',
-        enterprise:
-          'Tudo do plano Pro, mais ferramentas avançadas para equipas maiores e várias localizações.',
+        pro: 'Para equipas em crescimento que querem automatizar e fidelizar clientes.',
+        enterprise: 'Para equipas maiores e operações com várias localizações.',
       };
   const [prices, setPrices] = useState<BillingPrice[]>([]);
   const [catalogOffers, setCatalogOffers] = useState<PublicPlanOffer[]>([]);
+  const [planLimits, setPlanLimits] = useState<PlanCardLimits>([]);
   const [paymentMode, setPaymentMode] = useState<'MANUAL' | 'STRIPE'>('MANUAL');
   const [campaign, setCampaign] = useState<CampaignPrice | null>(null);
   const [billingInterval, setBillingInterval] = useState<'month' | 'year'>(
@@ -160,6 +110,7 @@ export function PricingSection({
           .json()
           .catch(() => ({}))) as {
           offers?: PublicPlanOffer[];
+          limits?: PlanCardLimits;
         };
         if (!response.ok || !Array.isArray(body.data)) {
           throw new Error('PRICES_UNAVAILABLE');
@@ -171,6 +122,11 @@ export function PricingSection({
           setCatalogOffers(
             catalogResponse.ok && Array.isArray(catalogBody.offers)
               ? catalogBody.offers
+              : [],
+          );
+          setPlanLimits(
+            catalogResponse.ok && Array.isArray(catalogBody.limits)
+              ? catalogBody.limits
               : [],
           );
         }
@@ -225,14 +181,22 @@ export function PricingSection({
   );
   const systemOffer = (tier: PublicPlanOffer['tier']) =>
     catalogOffers.find((offer) => offer.is_system && offer.tier === tier);
-  const featureList = (tier: PublicPlanOffer['tier']) => {
-    if (english) return featureCopy[tier];
+  const configuredCharacteristics = (tier: PublicPlanOffer['tier']) => {
     const offer = systemOffer(tier);
-    if (!offer?.characteristicsConfigured) return featureCopy[tier];
-    return offer.characteristics.map((item) =>
-      item.description ? item.label + ' — ' + item.description : item.label,
-    );
+    return offer?.characteristicsConfigured ? offer.characteristics : undefined;
   };
+  const cardCatalog: PlanCardCatalog = {
+    free: configuredCharacteristics('free'),
+    pro: configuredCharacteristics('pro'),
+    enterprise: configuredCharacteristics('enterprise'),
+  };
+  const cardLocale = english ? 'en' : 'pt';
+  const featureList = (tier: PublicPlanOffer['tier']) =>
+    getPlanCardFeatures(tier, {
+      locale: cardLocale,
+      catalog: cardCatalog,
+      limits: planLimits,
+    });
   const displayName = (tier: PublicPlanOffer['tier'], fallback: string) =>
     !english ? systemOffer(tier)?.name || fallback : fallback;
   const displayDescription = (
@@ -366,13 +330,14 @@ export function PricingSection({
           </button>
         </div>
       ) : (
-        <div className="grid gap-14 lg:grid-cols-3 lg:items-stretch lg:gap-10">
+        <div className="grid gap-14 lg:grid-cols-3 lg:items-stretch lg:gap-x-10 lg:gap-y-0">
           <PricingCard
             destination={destination}
             tier="free"
             title={displayName('free', 'Barbers Free')}
             price={english ? '€0' : '0 €'}
             description={displayDescription('free', descriptions.free)}
+            featuresHeading={getPlanCardHeading('free', cardLocale)}
             features={featureList('free')}
           />
           <PricingCard
@@ -400,6 +365,7 @@ export function PricingSection({
                   : undefined
             }
             description={displayDescription('pro', descriptions.pro)}
+            featuresHeading={getPlanCardHeading('pro', cardLocale)}
             features={featureList('pro')}
             popular
             trialDays={
@@ -419,6 +385,7 @@ export function PricingSection({
               'enterprise',
               descriptions.enterprise,
             )}
+            featuresHeading={getPlanCardHeading('enterprise', cardLocale)}
             features={featureList('enterprise')}
           />
         </div>
