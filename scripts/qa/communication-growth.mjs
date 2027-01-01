@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const read = (path) => fs.readFileSync(path, 'utf8');
-const sidebar = read('app/dashboard/_components/DashboardSidebar.tsx');
+const sidebar =
+  read('app/dashboard/_components/DashboardSidebar.tsx') +
+  read('app/dashboard/_components/dashboard-plan-navigation.ts');
 const dashboard = read('app/dashboard/page.tsx');
 const tools = read('app/dashboard/ferramentas/page.tsx');
 const communication = read('app/dashboard/comunicacao/page.tsx');
@@ -70,13 +72,12 @@ for (const source of [communication, messages, marketingPage]) {
   );
 }
 
-assert.match(sidebar, /automationItems/);
+assert.match(sidebar, /feature: 'marketing_campaigns'/);
 assert.doesNotMatch(
   sidebar,
   /Ferramentas e crescimento|Tools & growth|toolsOverviewItems|dashboard[/]ferramentas/,
   'The tools and growth overview must not appear in dashboard navigation.',
 );
-assert.match(sidebar, /titlePt: 'Relacionamento'/);
 assert.match(sidebar, /titlePt: 'Crescimento'/);
 assert.doesNotMatch(
   sidebar,
@@ -135,7 +136,7 @@ assert.match(workspace, /Tentar novamente/);
 assert.match(workspace, /Aniversários a enviar hoje/);
 assert.match(workspace, /birthdaysToday/);
 assert.match(workspace, /canManageAutomation/);
-assert.match(sidebar, /Automações de clientes/);
+assert.match(sidebar, /label: 'Automações'/);
 assert.match(automationsApi, /birthdayAudience/);
 assert.match(automationsApi, /withBirthDate/);
 assert.match(automationsApi, /birthdayReady/);

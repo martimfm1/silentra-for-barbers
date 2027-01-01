@@ -4,6 +4,7 @@ import { StatItem } from '@/components/ui/stat-item';
 import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Plus, RefreshCw } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
+import { useLocationFilter } from '@/context/DashboardLocationContext';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -126,7 +127,7 @@ export default function POSInventoryPage() {
   const requestId = useRef(0);
 
   const [locations, setLocations] = useState<Location[]>([]);
-  const [locationId, setLocationId] = useState('');
+  const [locationId, setLocationId, locationReady] = useLocationFilter();
   const [products, setProducts] = useState<Product[]>([]);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [movements, setMovements] = useState<Movement[]>([]);
@@ -195,7 +196,6 @@ export default function POSInventoryPage() {
       const selectedLocation = requestedLocationId || '';
       if (currentRequest !== requestId.current) return;
       setLocations(nextLocations);
-      if (selectedLocation !== locationId) setLocationId(selectedLocation);
       const query = selectedLocation
         ? `?locationId=${encodeURIComponent(selectedLocation)}`
         : '';
@@ -296,9 +296,8 @@ export default function POSInventoryPage() {
   }
 
   useEffect(() => {
-    if (!accessLoading && allowed) void loadData('');
-    // Initial load only; location changes call loadData explicitly.
-  }, [accessLoading, allowed]);
+    if (!accessLoading && allowed && locationReady) void loadData(locationId);
+  }, [accessLoading, allowed, locationId, locationReady]);
 
   async function createProduct(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -677,10 +676,7 @@ export default function POSInventoryPage() {
         <div className="flex items-center gap-2">
           <select
             value={locationId}
-            onChange={(event) => {
-              setLocationId(event.target.value);
-              void loadData(event.target.value);
-            }}
+            onChange={(event) => setLocationId(event.target.value)}
             className="min-h-10 rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white"
           >
             <option value="">

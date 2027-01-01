@@ -12,7 +12,7 @@ const requiredFiles = [
   'app/dashboard/suporte/page.tsx',
   'app/_silentra-admin/support-inbox.tsx',
   'app/_silentra-admin/platform-admin-console.tsx',
-  'app/dashboard/_components/DashboardSidebar.tsx',
+  'app/dashboard/_components/dashboard-plan-navigation.ts',
 ];
 
 for (const path of requiredFiles) {
@@ -160,7 +160,7 @@ assert.match(adminConsole, /<SupportInbox \/>/);
 const sidebar = await readFile(requiredFiles[10], 'utf8');
 assert.match(
   sidebar,
-  /href: '\/dashboard\/suporte', label: 'Suporte Silentra'/,
+  /href: '\/dashboard\/suporte',\s*label: 'Suporte Silentra'/,
 );
 
 const supportCronWorkflow = await readFile(

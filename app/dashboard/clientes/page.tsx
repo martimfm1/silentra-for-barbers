@@ -8,6 +8,7 @@ import { Client } from '@/types';
 import { createClient } from '@/lib/supabase/client';
 import { useBarbershop } from '@/context/BarbershopContext';
 import { useLanguage } from '@/context/LanguageContext';
+import { useDashboardLocation } from '@/context/DashboardLocationContext';
 import { useClients } from '@/app/state/_hooks/dashboard/useClients';
 
 import { ManagementPageHeader } from '@/app/dashboard/_components/shared/ManagementPageHeader';
@@ -27,10 +28,15 @@ import {
 const CLIENTS_PAGE_SIZE = 50;
 
 export default function ClientesPage() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const { barbershopId, loading: isLoadingBarbershop } = useBarbershop();
   const [clients, setClients] = useState<Client[]>([]);
   const [totalClients, setTotalClients] = useState(0);
+  const {
+    activeLocation,
+    activeLocationId,
+    ready: locationReady,
+  } = useDashboardLocation();
   const [searchClientQuery, setSearchClientQuery] = useState('');
   const [offset, setOffset] = useState(0);
   const [sortBy, setSortBy] = useState<'recent' | 'name' | 'visits' | 'spent'>(
@@ -79,6 +85,7 @@ export default function ClientesPage() {
       const search = searchClientQuery.trim();
       if (search) params.set('search', search);
       params.set('sort', sortBy);
+      if (activeLocationId) params.set('locationId', activeLocationId);
 
       const response = await fetch(`/api/crm/clients?${params.toString()}`, {
         headers: { Authorization: `Bearer ${session.access_token}` },
@@ -116,10 +123,10 @@ export default function ClientesPage() {
     } finally {
       if (!controller.signal.aborted) setLoadingInitial(false);
     }
-  }, [barbershopId, offset, searchClientQuery, sortBy, t]);
+  }, [activeLocationId, barbershopId, offset, searchClientQuery, sortBy, t]);
 
   useEffect(() => {
-    if (isLoadingBarbershop) return;
+    if (isLoadingBarbershop || (barbershopId && !locationReady)) return;
 
     const currentBarbershopId = barbershopId ?? null;
     if (lastBarbershopIdRef.current !== currentBarbershopId) {
@@ -150,9 +157,14 @@ export default function ClientesPage() {
     barbershopId,
     fetchClients,
     isLoadingBarbershop,
+    locationReady,
     offset,
     searchClientQuery,
   ]);
+
+  useEffect(() => {
+    setOffset(0);
+  }, [activeLocationId]);
 
   useEffect(
     () => () => {
@@ -207,7 +219,13 @@ export default function ClientesPage() {
           icon={Users}
           eyebrow={t('clientsPage.eyebrow')}
           title={t('clientsPage.title')}
-          description={t('clientsPage.description')}
+          description={
+            activeLocation
+              ? locale === 'en'
+                ? `Clients with bookings at ${activeLocation.name}.`
+                : `Clientes com marcações em ${activeLocation.name}.`
+              : t('clientsPage.description')
+          }
           accentClassName="text-zinc-300 bg-[#202020] border-white/10"
         />
 

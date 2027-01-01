@@ -42,9 +42,27 @@ export const DASHBOARD_MOBILE_NAVIGATION_OPTIONS = [
     group: 'management',
   },
   {
+    href: '/dashboard/horarios-especiais',
+    labelPt: 'Horários especiais',
+    labelEn: 'Special hours',
+    group: 'management',
+  },
+  {
+    href: '/dashboard/enterprise/commissions',
+    labelPt: 'Comissões',
+    labelEn: 'Commissions',
+    group: 'management',
+  },
+  {
+    href: '/dashboard/reviews',
+    labelPt: 'Avaliações',
+    labelEn: 'Reviews',
+    group: 'relationships',
+  },
+  {
     href: '/dashboard/automations',
-    labelPt: 'Automações de clientes',
-    labelEn: 'Customer automations',
+    labelPt: 'Automações',
+    labelEn: 'Automations',
     group: 'relationships',
   },
   {
@@ -81,6 +99,12 @@ export const DASHBOARD_MOBILE_NAVIGATION_OPTIONS = [
     href: '/dashboard/pos',
     labelPt: 'Vendas',
     labelEn: 'Sales',
+    group: 'growth',
+  },
+  {
+    href: '/dashboard/pos/inventario',
+    labelPt: 'Stock',
+    labelEn: 'Stock',
     group: 'growth',
   },
   {

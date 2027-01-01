@@ -5,10 +5,14 @@ import path from 'node:path';
 const root = process.cwd();
 const featuresPath = path.join(root, 'lib', 'billing', 'plan-features.ts');
 const source = fs.readFileSync(featuresPath, 'utf8');
-const sidebarSource = fs.readFileSync(
-  path.join(root, 'app', 'dashboard', '_components', 'DashboardSidebar.tsx'),
-  'utf8',
-);
+const sidebarSource = ['DashboardSidebar.tsx', 'dashboard-plan-navigation.ts']
+  .map((file) =>
+    fs.readFileSync(
+      path.join(root, 'app', 'dashboard', '_components', file),
+      'utf8',
+    ),
+  )
+  .join('\n');
 const dashboardPageSource = fs.readFileSync(
   path.join(root, 'app', 'dashboard', 'page.tsx'),
   'utf8',

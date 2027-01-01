@@ -1,7 +1,7 @@
 'use client';
 
 import { StatItem } from '@/components/ui/stat-item';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -19,6 +19,7 @@ import {
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/context/LanguageContext';
+import { useLocationFilter } from '@/context/DashboardLocationContext';
 import { FeaturePlanBadge } from '@/components/billing/FeaturePlanBadge';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 
@@ -77,7 +78,9 @@ export default function WaitlistPage() {
   const [locations, setLocations] = useState<
     Array<{ id: string; name: string }>
   >([]);
-  const [selectedLocationId, setSelectedLocationId] = useState('');
+  const [selectedLocationId, setSelectedLocationId, locationReady] =
+    useLocationFilter();
+  const loadRequestRef = useRef(0);
   const [metrics, setMetrics] = useState<{
     total: number;
     booked: number;
@@ -87,12 +90,13 @@ export default function WaitlistPage() {
 
   const load = useCallback(
     async (silent = false) => {
-      if (planLoading) return;
+      if (planLoading || !locationReady) return;
       if (!canAccessWaitlist) {
         setLoading(false);
         setRefreshing(false);
         return;
       }
+      const requestId = ++loadRequestRef.current;
       if (silent) setRefreshing(true);
       else setLoading(true);
       setLoadError(null);
@@ -125,6 +129,7 @@ export default function WaitlistPage() {
           );
         }
         const payload = await response.json().catch(() => null);
+        if (loadRequestRef.current !== requestId) return;
         if (
           !response.ok ||
           !payload?.success ||
@@ -137,17 +142,20 @@ export default function WaitlistPage() {
         setHasLoadedEntries(true);
         setLoadError(null);
       } catch {
+        if (loadRequestRef.current !== requestId) return;
         setLoadError(
           en
             ? 'Could not load the waitlist.'
             : 'Não foi possível carregar a lista de espera.',
         );
       } finally {
-        setLoading(false);
-        setRefreshing(false);
+        if (loadRequestRef.current === requestId) {
+          setLoading(false);
+          setRefreshing(false);
+        }
       }
     },
-    [canAccessWaitlist, en, planLoading, selectedLocationId],
+    [canAccessWaitlist, en, locationReady, planLoading, selectedLocationId],
   );
 
   useEffect(() => {

@@ -7,9 +7,9 @@ const read = (file) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 const dashboardPage = read('app/dashboard/page.tsx');
 const posOverviewPage = read('app/dashboard/pos/overview/page.tsx');
 const automationPage = read('app/dashboard/automations/page.tsx');
-const automationSidebar = read(
-  'app/dashboard/_components/DashboardSidebar.tsx',
-);
+const automationSidebar =
+  read('app/dashboard/_components/DashboardSidebar.tsx') +
+  read('app/dashboard/_components/dashboard-plan-navigation.ts');
 const marketingWorkspace = read(
   'app/dashboard/marketing/marketing-workspace.tsx',
 );

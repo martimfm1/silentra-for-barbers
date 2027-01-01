@@ -22,7 +22,9 @@ const bell = read('app/dashboard/_components/DashboardNotificationBell.tsx');
 const page = read('app/dashboard/notificacoes/page.tsx');
 const shell = read('app/dashboard/dashboard-content.tsx');
 const topBar = read('app/dashboard/_components/DashboardTopBar.tsx');
-const sidebar = read('app/dashboard/_components/DashboardSidebar.tsx');
+const sidebar =
+  read('app/dashboard/_components/DashboardSidebar.tsx') +
+  read('app/dashboard/_components/dashboard-plan-navigation.ts');
 const toaster = read('components/ui/sonner.tsx');
 const clientShell = read('components/client-shell.tsx');
 const toastStyles = read('app/globals.css');
@@ -254,10 +256,7 @@ assert.match(page, /toastPreferences\[key\]/);
 assert.match(page, /notification-preference-option/);
 assert.match(page, /!size-4 !min-w-4 !max-w-4/);
 assert.match(page, /<span className="min-w-0 flex-1">/);
-assert.match(
-  page,
-  /grid gap-x-8 pb-3 sm:grid-cols-2/,
-);
+assert.match(page, /grid gap-x-8 pb-3 sm:grid-cols-2/);
 
 assert.match(toaster, /visibleToasts=\{3\}/);
 assert.match(toaster, /richColors=\{false\}/);

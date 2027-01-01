@@ -203,3 +203,22 @@ assert.match(memberRemovalApi, /remove_barbershop_member/);
 console.log(
   '[ENTERPRISE_TEAM_RBAC_QA] scoped RBAC, invitations, audit and UI contracts passed.',
 );
+
+// Dashboard switcher: who may switch, and what the navigation leaves out.
+const locationContext = await readFile(
+  'app/api/dashboard/location-context/route.ts',
+  'utf8',
+);
+assert.match(
+  locationContext,
+  /SWITCHING_ROLES: readonly TenantRole\[\] = \['owner', 'admin', 'manager'\]/,
+);
+assert.match(locationContext, /requireModuleContext\('multi_location'/);
+assert.match(locationContext, /\.in\('id', access\.locationIds\)/);
+assert.match(locationContext, /get_module_access_context/);
+const ownerScope = await readFile(
+  'supabase/migrations/20270101130000_owner_scope_for_client_location_filter.sql',
+  'utf8',
+);
+assert.match(ownerScope, /owner_user\.barbershop_id=p_barbershop_id/);
+assert.match(ownerScope, /cannot_access_unassigned_location/);
