@@ -191,8 +191,7 @@ export const ptCopy = {
     planFeaturesNote:
       'As funcionalidades disponíveis pelo plano continuam disponíveis para a barbearia.',
     ownerRole: 'A tua função na equipa',
-    ownerRoleHint:
-      'O teu acesso de proprietário mantém-se em qualquer função.',
+    ownerRoleHint: 'O teu acesso de proprietário mantém-se em qualquer função.',
     ownerRoleFree: 'No Free, o proprietário é sempre barbeiro.',
     ownerRolePlans: 'Escolher outra função no Pro',
     ownerRoleTitle: 'Deixar de ser barbeiro?',
