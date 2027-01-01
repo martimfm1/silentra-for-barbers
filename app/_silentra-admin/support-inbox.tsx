@@ -509,7 +509,7 @@ export default function SupportInbox() {
                     {updatingStatus ? 'A aceitar…' : 'Aceitar ticket'}
                   </button>
                 ) : (
-                  <label className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+                  <label className="flex items-center gap-2 whitespace-nowrap text-sm text-[var(--text-secondary)]">
                     Estado
                     <select
                       value={selected.status}

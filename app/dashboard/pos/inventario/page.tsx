@@ -2,7 +2,7 @@
 
 import { StatItem } from '@/components/ui/stat-item';
 import { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, Boxes, Plus, RefreshCw } from 'lucide-react';
+import { AlertTriangle, Plus, RefreshCw } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { createClient } from '@/lib/supabase/client';

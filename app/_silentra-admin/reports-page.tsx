@@ -3,11 +3,9 @@
 import { StatItem } from '@/components/ui/stat-item';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import Link from 'next/link';
 import {
   Activity,
   AlertTriangle,
-  ArrowLeft,
   BarChart3,
   Building2,
   CalendarCheck,
@@ -368,31 +366,23 @@ export default function PlatformReportsPage() {
   const totals = report?.totals;
 
   return (
-    <main className="min-h-screen bg-[#101010] px-4 py-6 text-[var(--text-primary)] sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl space-y-6">
+    <div className="min-w-0">
+      <div className="space-y-10">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <Link
-              href="/silentra-admin"
-              className="mb-4 inline-flex items-center gap-2 text-sm text-[var(--text-secondary)] transition hover:text-[var(--text-primary)]"
-            >
-              <ArrowLeft className="size-4" />
-              Voltar ao painel admin
-            </Link>
-            <h1 className="silentra-page-title">Relatórios da plataforma</h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--text-secondary)]">
+            <p className="max-w-2xl text-sm leading-6 text-[var(--text-secondary)]">
               Visão global da utilização, crescimento, faturação registada,
               marcações, marketplace, marketing, automações, suporte e saúde da
               API.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <div className="silentra-tile flex">
+            <div className="flex rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)]">
               {[7, 30, 90].map((value) => (
                 <button
                   key={value}
                   onClick={() => setDays(value)}
-                  className={`rounded-[var(--silentra-radius-control)] px-3 py-2 text-sm font-medium transition ${days === value ? 'bg-white text-[#101010]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+                  className={`rounded-[var(--silentra-radius-control)] px-3 py-2 text-sm font-medium transition ${days === value ? 'bg-[#202020] text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
                 >
                   {value} dias
                 </button>
@@ -708,6 +698,6 @@ export default function PlatformReportsPage() {
           </>
         ) : null}
       </div>
-    </main>
+    </div>
   );
 }

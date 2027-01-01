@@ -1,16 +1,13 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowLeft,
   CalendarClock,
   CheckCircle2,
   Clock3,
   Eye,
   Power,
   Save,
-  ShieldCheck,
   TimerOff,
   Wrench,
 } from 'lucide-react';
@@ -319,20 +316,13 @@ export default function MaintenanceAdmin() {
   const currentStatus = notice ? statusFor(notice) : 'off';
 
   return (
-    <main className="min-h-screen bg-[#101010] px-4 py-6 text-[var(--text-primary)] sm:px-6">
-      <div className="mx-auto max-w-4xl">
-        <Link
-          href="/silentra-admin"
-          className="inline-flex items-center gap-2 text-sm text-[var(--text-secondary)] transition hover:text-[var(--text-primary)]"
-        >
-          <ArrowLeft className="size-3.5" /> Centro de controlo
-        </Link>
-
-        <header className="mt-5">
+    <div className="min-w-0">
+      <div className="max-w-4xl">
+        <header>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-secondary)]">
-              <ShieldCheck className="size-3.5" /> Silentra / Operações
-            </div>
+            <h2 className="text-2xl font-semibold tracking-[-0.04em] text-[var(--text-primary)]">
+              Modo de manutenção
+            </h2>
             <span
               className={
                 'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold ' +
@@ -347,7 +337,7 @@ export default function MaintenanceAdmin() {
               {statusLabel(currentStatus)}
             </span>
           </div>
-          <h1 className="silentra-page-title">Modo de manutenção</h1>
+
           <p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--text-secondary)]">
             Define quando a manutenção começa e quando deve terminar. O horário
             é sempre interpretado em Europe/Lisbon.
@@ -647,6 +637,6 @@ export default function MaintenanceAdmin() {
           selecionada.
         </p>
       </div>
-    </main>
+    </div>
   );
 }

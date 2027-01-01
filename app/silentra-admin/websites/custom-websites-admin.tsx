@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
-  ArrowLeft,
   ExternalLink,
   Globe2,
   Loader2,
@@ -253,22 +252,11 @@ export default function CustomWebsitesAdmin() {
   }
 
   return (
-    <main className="min-h-screen bg-[#101010] px-4 py-8 text-[var(--text-primary)] sm:px-6 lg:px-10">
-      <div className="mx-auto max-w-7xl space-y-6">
+    <div className="min-w-0">
+      <div className="space-y-10">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <Link
-              href="/silentra-admin"
-              className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-            >
-              <ArrowLeft className="size-4" />
-              Administração
-            </Link>
-            <h1 className="silentra-page-title">
-              <Globe2 className="size-7 text-[var(--text-primary)]" />
-              Sites personalizados
-            </h1>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--text-secondary)]">
+            <p className="max-w-3xl text-sm leading-6 text-[var(--text-secondary)]">
               Gere pedidos de sites personalizados, contacto com o cliente,
               estado do projeto e publicação no caminho público
               /nome-da-barbearia.
@@ -416,7 +404,7 @@ export default function CustomWebsitesAdmin() {
           </div>
         </section>
 
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="silentra-stats">
           <div className="silentra-panel">
             <p className="text-sm text-[var(--text-secondary)]">
               Total de pedidos
@@ -645,6 +633,6 @@ export default function CustomWebsitesAdmin() {
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }

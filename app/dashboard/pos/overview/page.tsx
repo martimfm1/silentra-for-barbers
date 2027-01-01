@@ -698,7 +698,7 @@ export default function SalesOverviewPage() {
           </div>
         </header>
 
-        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+        <section className="silentra-stats">
           <POSOverviewMetricCard
             label={t('posOverviewPage.revenue')}
             value={money(revenue, locale)}

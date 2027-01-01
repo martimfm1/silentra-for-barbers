@@ -101,8 +101,8 @@
   --secondary-foreground: var(--text-primary);
   --muted: color-mix(in srgb, var(--bg-surface) 88%, var(--text-primary) 12%);
   --muted-foreground: var(--text-secondary);
-  --accent: var(--color-accent);
-  --accent-foreground: var(--bg-canvas);
+  --accent: #292929;
+  --accent-foreground: var(--text-primary);
   --destructive: oklch(0.68 0.19 25);
   /* Existing semantic status colors are intentionally separate from brand accents. */
   --status-success: #34d399;
@@ -949,7 +949,12 @@ input[type='datetime-local']::-webkit-calendar-picker-indicator {
     max-width: 100%;
   }
 
-  .dashboard-page :is(input, select, textarea) {
+  .dashboard-page
+    :is(
+      input:not([type='checkbox'], [type='radio'], [type='color']),
+      select,
+      textarea
+    ) {
     min-width: 0;
     width: 100%;
   }

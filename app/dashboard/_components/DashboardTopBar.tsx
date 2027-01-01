@@ -74,7 +74,7 @@ export function DashboardTopBar() {
                 <PlatformHomeIcon className="size-4" />
               </Link>
               <ChevronRight
-                className="size-3.5 shrink-0 text-zinc-600"
+                className="size-3.5 shrink-0 text-zinc-400"
                 aria-hidden="true"
               />
             </>

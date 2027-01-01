@@ -1331,7 +1331,7 @@ export default function SilentraAdminBarbershopWorkspace({
           </div>
         ) : workspace ? (
           <div className="mt-6 grid min-w-0 gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">
-            <aside className="h-fit rounded-2xl border border-[var(--border-subtle)] bg-[#191919] p-2">
+            <aside className="h-fit lg:sticky lg:top-8">
               <nav
                 aria-label="Definições da barbearia"
                 className="grid grid-cols-2 gap-1 lg:grid-cols-1"

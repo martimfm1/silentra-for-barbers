@@ -2207,7 +2207,10 @@ export function BookingDrawerCanonical({
             {step < 6 && (
               <div
                 className="mt-4 grid grid-cols-5 gap-1.5"
-                aria-label={`Passo ${step} de 5`}
+                role="img"
+                aria-label={
+                  locale === 'pt' ? `Passo ${step} de 5` : `Step ${step} of 5`
+                }
               >
                 {[1, 2, 3, 4, 5].map((item) => (
                   <span

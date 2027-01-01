@@ -39,7 +39,7 @@ type ProvisionResult = {
 const field =
   'min-h-11 w-full rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#101010] px-3 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--border-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]';
 const muted = 'text-sm leading-5 text-[var(--text-secondary)]';
-const surface = 'rounded-2xl border border-[var(--border-subtle)] bg-[#191919]';
+const surface = 'silentra-panel';
 const tierName: Record<Tier, string> = {
   free: 'Free',
   pro: 'Pro',
@@ -578,7 +578,7 @@ export default function AssistedProvisioningAdmin({
           className="grid gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(18rem,.8fr)]"
         >
           <div className="space-y-4">
-            <section className={surface + ' p-4 sm:p-5'}>
+            <section className={surface + ''}>
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <h3 className="text-sm font-semibold text-[var(--text-primary)]">
@@ -596,7 +596,7 @@ export default function AssistedProvisioningAdmin({
                   type="button"
                   onClick={() => setAccountMode('create')}
                   className={
-                    'min-h-12 rounded-[var(--silentra-radius-control)] border px-3 text-left text-sm ' +
+                    'h-auto min-h-12 rounded-[var(--silentra-radius-control)] border px-4 py-3 text-left text-sm ' +
                     (accountMode === 'create'
                       ? 'border-transparent bg-[#F5F5F5] text-[#101010]'
                       : 'border-[var(--border-subtle)] bg-[#101010] text-[var(--text-secondary)]')
@@ -605,7 +605,7 @@ export default function AssistedProvisioningAdmin({
                   <span className="block font-semibold">
                     Criar conta e enviar convite
                   </span>
-                  <span className="mt-1 block text-sm text-[var(--text-secondary)]">
+                  <span className="mt-1 block text-sm opacity-75">
                     Recomendado para novos clientes.
                   </span>
                 </button>
@@ -613,7 +613,7 @@ export default function AssistedProvisioningAdmin({
                   type="button"
                   onClick={() => setAccountMode('existing')}
                   className={
-                    'min-h-12 rounded-[var(--silentra-radius-control)] border px-3 text-left text-sm ' +
+                    'h-auto min-h-12 rounded-[var(--silentra-radius-control)] border px-4 py-3 text-left text-sm ' +
                     (accountMode === 'existing'
                       ? 'border-transparent bg-[#F5F5F5] text-[#101010]'
                       : 'border-[var(--border-subtle)] bg-[#101010] text-[var(--text-secondary)]')
@@ -622,7 +622,7 @@ export default function AssistedProvisioningAdmin({
                   <span className="block font-semibold">
                     Associar conta existente
                   </span>
-                  <span className="mt-1 block text-sm text-[var(--text-secondary)]">
+                  <span className="mt-1 block text-sm opacity-75">
                     Para um utilizador sem barbearia associada.
                   </span>
                 </button>
@@ -695,7 +695,7 @@ export default function AssistedProvisioningAdmin({
               </div>
             </section>
 
-            <section className={surface + ' p-4 sm:p-5'}>
+            <section className={surface + ''}>
               <div>
                 <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                   2. Dados da barbearia
@@ -741,7 +741,7 @@ export default function AssistedProvisioningAdmin({
               </div>
             </section>
 
-            <section className={surface + ' p-4 sm:p-5'}>
+            <section className={surface + ''}>
               <div>
                 <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                   3. Horário semanal
@@ -830,7 +830,7 @@ export default function AssistedProvisioningAdmin({
           </div>
 
           <div className="space-y-4">
-            <section className={surface + ' p-4 sm:p-5'}>
+            <section className={surface + ''}>
               <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                 4. Oferta e acesso
               </h3>
@@ -976,7 +976,7 @@ export default function AssistedProvisioningAdmin({
                 ) : null}
               </div>
             </section>
-            <section className={surface + ' p-4 sm:p-5'}>
+            <section className={surface + ''}>
               <div className="flex items-start gap-2">
                 <Mail className="mt-0.5 size-4 text-[var(--text-primary)]" />
                 <div>

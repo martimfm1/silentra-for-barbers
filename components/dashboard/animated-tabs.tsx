@@ -78,7 +78,7 @@ function TabContent({
 }
 
 const containerClasses =
-  'flex w-full min-w-0 gap-6 overflow-x-auto border-b border-white/10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
+  'flex w-full min-w-0 flex-wrap gap-x-6 border-b border-white/10';
 
 const tabClasses =
   'group relative min-h-11 shrink-0 rounded-t-md py-2 text-left transition-colors duration-100 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--dashboard-accent,#36E6A0)] motion-reduce:transition-none';
@@ -156,6 +156,9 @@ export function AnimatedTabList<T extends string>({
             type="button"
             role="tab"
             aria-selected={active}
+            aria-label={
+              tab.description ? `${tab.label}. ${tab.description}` : tab.label
+            }
             onClick={() => onValueChange(tab.value)}
             className={cn(
               tabClasses,

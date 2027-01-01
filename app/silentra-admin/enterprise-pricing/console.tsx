@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import {
   Activity,
-  ArrowLeft,
   Building2,
   CalendarClock,
   CheckCircle2,
@@ -774,30 +773,15 @@ export default function EnterprisePricingConsole() {
   };
 
   return (
-    <main className="min-h-screen bg-[#101010] px-3 py-5 text-[var(--text-primary)] sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-[1680px] space-y-6">
+    <div className="min-w-0">
+      <div className="space-y-8">
         <header className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/silentra-admin"
-              className="flex size-10 items-center justify-center rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] text-[var(--text-primary)]"
-              aria-label="Voltar à Silentra Admin"
-            >
-              <ArrowLeft className="size-4" />
-            </Link>
-            <div>
-              <h1 className="silentra-page-title">Enterprise Pricing</h1>
-              <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                Catálogo, propostas, contratos e faturação num único espaço.
-              </p>
-            </div>
-          </div>
+          <p className="text-sm text-[var(--text-secondary)]">
+            Catálogo, propostas, contratos e faturação num único espaço.
+          </p>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[#202020] px-3 py-2 text-sm text-[var(--text-primary)]">
-              <ShieldCheck className="size-3.5" /> Administração protegida
-            </span>
             <button
-              className={primary}
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--border-strong)] px-4 text-sm font-semibold text-[var(--text-primary)] transition hover:bg-[#202020] disabled:opacity-50"
               onClick={() => void load()}
               disabled={loading}
             >
@@ -3213,6 +3197,6 @@ export default function EnterprisePricingConsole() {
           <span>Valores em EUR · sem dados demonstrativos</span>
         </footer>
       </div>
-    </main>
+    </div>
   );
 }

@@ -111,7 +111,7 @@ export default function SpecialHourRequestsPage() {
           {en ? 'Refresh' : 'Atualizar'}
         </button>
       </header>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="silentra-stats">
         <div className="silentra-panel">
           <p className="text-xs text-zinc-500">
             {en ? 'Awaiting response' : 'A aguardar resposta'}

@@ -215,7 +215,7 @@ const navGroups: NavGroup[] = [
       {
         id: 'organizations',
         label: 'Organizações',
-        detail: 'Barbearias, planos e atividade dos tenants.',
+        detail: 'Barbearias, planos e atividade.',
         icon: Building2,
       },
       {
@@ -428,29 +428,17 @@ function Status({ value }: { value: Observability['overall'] }) {
   );
 }
 function Heading({
-  eyebrow,
-  title,
   description,
   action,
 }: {
-  eyebrow: string;
-  title: string;
   description: string;
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <p className="text-sm font-semibold text-[var(--text-secondary)]">
-          {eyebrow}
-        </p>
-        <h2 className="mt-1 text-xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-2xl">
-          {title}
-        </h2>
-        <p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--text-secondary)]">
-          {description}
-        </p>
-      </div>
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <p className="max-w-2xl text-sm leading-6 text-[var(--text-secondary)]">
+        {description}
+      </p>
       {action}
     </div>
   );
@@ -982,7 +970,7 @@ export default function SilentraAdminCommandCenter({
                         onClick={() => setSection(item.id)}
                         aria-current={selected ? 'page' : undefined}
                         className={
-                          'group flex min-h-10 items-center gap-3 rounded-[var(--silentra-radius-control)] px-3 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-primary)] ' +
+                          'group flex min-h-11 items-center gap-3 rounded-[var(--silentra-radius-control)] px-3 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-primary)] ' +
                           (selected ? activeNav : idleNav)
                         }
                       >
@@ -1511,8 +1499,6 @@ export default function SilentraAdminCommandCenter({
           {overview && section === 'organizations' ? (
             <div className="space-y-5">
               <Heading
-                eyebrow="Gestão de tenants"
-                title="Organizações"
                 description="Pesquisa e acompanha as barbearias, os planos atribuídos e os indicadores operacionais."
                 action={
                   <button
@@ -1608,11 +1594,7 @@ export default function SilentraAdminCommandCenter({
 
           {overview && section === 'moderation' ? (
             <div className="space-y-5">
-              <Heading
-                eyebrow="Proteção da plataforma"
-                title="Moderação operacional"
-                description="Aplica restrições reversíveis a um tenant: ocultar do diretório público ou suspender temporariamente novas marcações online."
-              />
+              <Heading description="Aplica restrições reversíveis a uma barbearia: ocultar do diretório público ou suspender temporariamente novas marcações online." />
               <div className="silentra-stats">
                 <Metric
                   label="Organizações"
@@ -1681,8 +1663,6 @@ export default function SilentraAdminCommandCenter({
           {overview && section === 'incidents' ? (
             <div className="space-y-5">
               <Heading
-                eyebrow="Fiabilidade"
-                title="Incidentes e diagnóstico"
                 description="Deteta problemas de disponibilidade, erros HTTP, latência elevada e integrações externas."
                 action={
                   <button
@@ -1988,7 +1968,7 @@ export default function SilentraAdminCommandCenter({
           ) : null}
 
           {section === 'finance' ? (
-            <PlatformAdminConsole initialTab="payments" />
+            <PlatformAdminConsole initialTab="payments" embedded />
           ) : null}
           {section === 'enterprise' ? <EnterprisePricingConsole /> : null}
           {section === 'plans' ? <PlanCatalogAdmin /> : null}

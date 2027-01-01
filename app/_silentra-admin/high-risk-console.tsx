@@ -1,17 +1,13 @@
 'use client';
 
-import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  AlertOctagon,
-  ArrowLeft,
   Building2,
   CheckCircle2,
   ChevronRight,
   CircleUserRound,
   KeyRound,
   LoaderCircle,
-  LockKeyhole,
   Search,
   ShieldAlert,
   Trash2,
@@ -201,38 +197,21 @@ export default function HighRiskConsole() {
     selected?.type === 'barbershop' ? selected.name : (selected?.email ?? '');
 
   return (
-    <main className="min-h-screen bg-[#101010] text-[var(--text-primary)]">
-      <div className="pointer-events-none fixed inset-0 -z-0 overflow-hidden"></div>
-      <div className="relative mx-auto max-w-[1480px] px-3 py-4 sm:px-6 sm:py-7 lg:px-8">
-        <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <Link
-            href="/silentra-admin"
-            className="inline-flex min-h-11 items-center gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#191919] px-3 text-sm font-semibold text-[var(--text-primary)] transition hover:bg-[#202020]"
-          >
-            <ArrowLeft className="size-3.5" />
-            Voltar ao centro de controlo
-          </Link>
-          <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#FDA4A4]">
-            <LockKeyhole className="size-3.5" />
-            Acesso administrativo restrito
-          </span>
-        </header>
-
-        <section className="silentra-panel overflow-hidden">
+    <div className="min-w-0">
+      <div className="min-w-0">
+        <section>
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[#101010] px-3 py-1.5 text-sm font-semibold text-[#FDA4A4]">
-                <AlertOctagon className="size-3.5" />
-                Zona de alto risco
-              </div>
-              <h1 className="silentra-page-title">Operações irreversíveis</h1>
+              <h2 className="text-2xl font-semibold tracking-[-0.04em] text-[var(--text-primary)]">
+                Operações irreversíveis
+              </h2>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--text-secondary)]">
                 Elimina organizações e identidades de clientes quando
                 necessário. Cada operação exige alvo explícito, confirmação
                 escrita e motivo auditável.
               </p>
             </div>
-            <div className="silentra-panel flex items-center gap-2 text-sm leading-5 text-[#FDA4A4]">
+            <div className="flex items-center gap-2 text-sm leading-5 text-[#FDA4A4] lg:max-w-xs">
               <ShieldAlert className="size-4 shrink-0 text-[#FDA4A4]" />
               <span>
                 Não existe botão de anular. Confirma sempre o registo antes de
@@ -596,6 +575,6 @@ export default function HighRiskConsole() {
           </span>
         </footer>
       </div>
-    </main>
+    </div>
   );
 }

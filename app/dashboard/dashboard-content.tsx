@@ -91,8 +91,9 @@ const dashboardSurfaceStyles = `
     --color-primary: var(--dashboard-accent, #36E6A0);
     --primary-foreground: #101010;
     --color-primary-foreground: #101010;
-    --accent: color-mix(in srgb, var(--dashboard-accent, #36E6A0) 14%, transparent);
-    --color-accent: color-mix(in srgb, var(--dashboard-accent, #36E6A0) 14%, transparent);
+    --accent: #292929;
+    --color-accent: #292929;
+    --accent-foreground: #F5F5F5;
     --ring: color-mix(in srgb, var(--dashboard-accent, #36E6A0) 68%, transparent);
     --color-ring: color-mix(in srgb, var(--dashboard-accent, #36E6A0) 68%, transparent);
     --sidebar-primary: var(--dashboard-accent, #36E6A0);

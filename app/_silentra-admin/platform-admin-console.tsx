@@ -175,6 +175,16 @@ const navigationGroups: { label: string; items: Tab[] }[] = [
   { label: 'Sistema', items: ['api_health', 'diagnostics'] },
 ];
 
+/** Areas reachable from Finanças in the command centre. */
+const embeddedTabs: Tab[] = [
+  'payments',
+  'payment_requests',
+  'subscriptions',
+  'renewals',
+  'shops',
+  'plans',
+];
+
 const tabDescriptions: Record<Tab, string> = {
   overview:
     'Uma visão consolidada do crescimento, receita, clientes e estado do SaaS.',
@@ -312,8 +322,10 @@ function StatCard({
 
 export default function PlatformAdminConsole({
   initialTab = 'overview',
+  embedded = false,
 }: {
   initialTab?: Tab;
+  embedded?: boolean;
 }) {
   const [tab, setTab] = useState<Tab>(initialTab);
   const activeTab = tabs.find((item) => item.id === tab) ?? tabs[0];
@@ -780,136 +792,172 @@ export default function PlatformAdminConsole({
   };
 
   return (
-    <main className="min-h-screen bg-[#101010] text-[var(--text-primary)]">
-      <div className="mx-auto w-full max-w-[1680px] px-3 pb-10 pt-4 sm:px-5 lg:px-7 lg:pt-6">
-        <div className="grid min-w-0 gap-4 lg:grid-cols-[248px_minmax(0,1fr)] xl:gap-6">
-          <aside className="silentra-panel h-fit min-w-0 lg:sticky lg:top-5">
-            <div className="px-3 py-3">
-              <div className="flex items-center gap-2">
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold tracking-tight text-[var(--text-primary)]">
-                    Silentra
-                  </p>
-                  <p className="text-sm font-semibold text-[var(--text-secondary)]">
-                    Centro de controlo
-                  </p>
-                </div>
-                <span className="ml-auto text-sm font-semibold text-[var(--text-secondary)]">
-                  Administração
-                </span>
-              </div>
-            </div>
-
-            <Link
-              href="/silentra-admin"
-              className="mx-2 flex min-h-11 items-center gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-3 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[#202020]"
+    <div className="min-w-0">
+      <div className="w-full">
+        <div
+          className={
+            embedded
+              ? 'min-w-0'
+              : 'grid min-w-0 gap-4 lg:grid-cols-[248px_minmax(0,1fr)] xl:gap-6'
+          }
+        >
+          {embedded ? (
+            <div
+              role="group"
+              aria-label="Áreas financeiras"
+              className="silentra-mask-fade-x mb-8 flex gap-6 overflow-x-auto border-b border-[var(--border-subtle)]"
             >
-              <ChevronRight className="size-3 rotate-180" />
-              Voltar ao novo centro de controlo
-            </Link>
-
-            <nav
-              aria-label="Navegação de administração"
-              className="mt-2 grid min-w-0 grid-cols-2 gap-3 pb-1 lg:flex lg:flex-col lg:overflow-visible"
-            >
-              {navigationGroups.map((group) => (
-                <div key={group.label} className="min-w-0">
-                  <p className="mb-1 px-2 text-sm font-semibold text-[var(--text-secondary)]">
-                    {group.label}
-                  </p>
-                  <div className="flex min-w-0 flex-col gap-1">
-                    {group.items.map((id) => {
-                      const item = tabs.find(
-                        (candidate) => candidate.id === id,
-                      );
-                      if (!item) return null;
-                      const Icon = item.icon;
-                      const selected = tab === id;
-                      return (
-                        <button
-                          key={id}
-                          type="button"
-                          aria-current={selected ? 'page' : undefined}
-                          onClick={() => {
-                            if (id === 'payment_requests')
-                              setManualRequestFilter('ALL');
-                            setTab(id);
-                            if (id === 'api_health') void loadObservability();
-                          }}
-                          className={`flex min-h-11 min-w-0 w-full items-center gap-2 rounded-xl border px-2.5 text-left text-sm font-medium transition sm:px-3 sm:text-sm ${selected ? 'border-[var(--border-subtle)] bg-[#202020] text-[var(--text-primary)]' : 'border-transparent text-[var(--text-secondary)] hover:border-[var(--border-subtle)] hover:bg-[#191919] hover:text-[var(--text-primary)]'}`}
-                        >
-                          <Icon
-                            className={`size-4 shrink-0 ${selected ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}
-                          />
-                          <span className="min-w-0 whitespace-normal break-words leading-4">
-                            {item.label}
-                          </span>
-                          {selected ? (
-                            <span className="ml-auto hidden size-1.5 rounded-full bg-[#36E6A0] lg:block" />
-                          ) : null}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+              {embeddedTabs.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={tab === id}
+                  onClick={() => {
+                    if (id === 'payment_requests')
+                      setManualRequestFilter('ALL');
+                    setTab(id);
+                  }}
+                  className={`-mb-px min-h-11 shrink-0 border-b-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-primary)] ${tab === id ? 'border-[var(--color-primary)] text-[var(--text-primary)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+                >
+                  {tabs.find((item) => item.id === id)?.label}
+                </button>
               ))}
+            </div>
+          ) : (
+            <aside className="silentra-panel h-fit min-w-0 lg:sticky lg:top-5">
+              <div className="px-3 py-3">
+                <div className="flex items-center gap-2">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold tracking-tight text-[var(--text-primary)]">
+                      Silentra
+                    </p>
+                    <p className="text-sm font-semibold text-[var(--text-secondary)]">
+                      Centro de controlo
+                    </p>
+                  </div>
+                  <span className="ml-auto text-sm font-semibold text-[var(--text-secondary)]">
+                    Administração
+                  </span>
+                </div>
+              </div>
+
               <Link
-                href="/silentra-admin/manutencao"
-                className="flex min-h-11 min-w-0 items-center gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-2.5 text-sm font-medium text-[#FCD58A] transition hover:bg-[#202020] sm:text-sm"
+                href="/silentra-admin"
+                className="mx-2 flex min-h-11 items-center gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-3 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[#202020]"
               >
-                <Wrench className="size-4 shrink-0" /> Aviso de manutenção
-                <ArrowUpRight className="ml-auto size-3 opacity-60" />
+                <ChevronRight className="size-3 rotate-180" />
+                Voltar ao novo centro de controlo
               </Link>
-            </nav>
 
-            <div className="mt-4 border-t border-[var(--border-subtle)] pt-3">
-              <p className="mb-1 hidden px-3 text-sm font-semibold text-[var(--text-secondary)] lg:block">
-                Ferramentas
-              </p>
-              <div className="grid min-w-0 grid-cols-1 gap-1 sm:grid-cols-2 lg:flex lg:flex-col">
+              <nav
+                aria-label="Navegação de administração"
+                className="mt-2 grid min-w-0 grid-cols-2 gap-3 pb-1 lg:flex lg:flex-col lg:overflow-visible"
+              >
+                {navigationGroups.map((group) => (
+                  <div key={group.label} className="min-w-0">
+                    <p className="mb-1 px-2 text-sm font-semibold text-[var(--text-secondary)]">
+                      {group.label}
+                    </p>
+                    <div className="flex min-w-0 flex-col gap-1">
+                      {group.items.map((id) => {
+                        const item = tabs.find(
+                          (candidate) => candidate.id === id,
+                        );
+                        if (!item) return null;
+                        const Icon = item.icon;
+                        const selected = tab === id;
+                        return (
+                          <button
+                            key={id}
+                            type="button"
+                            aria-current={selected ? 'page' : undefined}
+                            onClick={() => {
+                              if (id === 'payment_requests')
+                                setManualRequestFilter('ALL');
+                              setTab(id);
+                              if (id === 'api_health') void loadObservability();
+                            }}
+                            className={`flex min-h-11 min-w-0 w-full items-center gap-2 rounded-xl border px-2.5 text-left text-sm font-medium transition sm:px-3 sm:text-sm ${selected ? 'border-[var(--border-subtle)] bg-[#202020] text-[var(--text-primary)]' : 'border-transparent text-[var(--text-secondary)] hover:border-[var(--border-subtle)] hover:bg-[#191919] hover:text-[var(--text-primary)]'}`}
+                          >
+                            <Icon
+                              className={`size-4 shrink-0 ${selected ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}
+                            />
+                            <span className="min-w-0 whitespace-normal break-words leading-4">
+                              {item.label}
+                            </span>
+                            {selected ? (
+                              <span className="ml-auto hidden size-1.5 rounded-full bg-[#36E6A0] lg:block" />
+                            ) : null}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
                 <Link
-                  href="/silentra-admin/reports"
-                  className="flex min-h-11 min-w-0 items-center gap-2.5 rounded-[var(--silentra-radius-control)] px-3 text-sm font-medium text-[var(--text-secondary)] transition hover:bg-[#202020] hover:text-[var(--text-primary)]"
+                  href="/silentra-admin/manutencao"
+                  className="flex min-h-11 min-w-0 items-center gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-2.5 text-sm font-medium text-[#FCD58A] transition hover:bg-[#202020] sm:text-sm"
                 >
-                  <BarChart3 className="size-4 text-[var(--text-secondary)]" />{' '}
-                  Relatórios
-                  <ArrowUpRight className="ml-auto hidden size-3 text-[var(--text-secondary)] lg:block" />
+                  <Wrench className="size-4 shrink-0" /> Aviso de manutenção
+                  <ArrowUpRight className="ml-auto size-3 opacity-60" />
                 </Link>
-                <Link
-                  href="/silentra-admin/websites"
-                  className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-[var(--silentra-radius-control)] px-3 text-sm font-medium text-[var(--text-secondary)] transition hover:bg-[#202020] hover:text-[var(--text-primary)]"
-                >
-                  <Globe2 className="size-4 text-[var(--text-secondary)]" />{' '}
-                  Sites Enterprise
-                  <ArrowUpRight className="ml-auto hidden size-3 text-[var(--text-secondary)] lg:block" />
-                </Link>
-                <Link
-                  href="/silentra-admin/loyalty"
-                  className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-[var(--silentra-radius-control)] px-3 text-sm font-medium text-[var(--text-secondary)] transition hover:bg-[#202020] hover:text-[var(--text-primary)]"
-                >
-                  <Gift className="size-4 text-[var(--text-secondary)]" />{' '}
-                  Programa de pontos
-                  <ArrowUpRight className="ml-auto hidden size-3 text-[var(--text-secondary)] lg:block" />
-                </Link>
-              </div>
-            </div>
+              </nav>
 
-            <div className="silentra-panel mt-4 hidden lg:block">
-              <div className="flex items-center gap-2 text-sm font-medium text-[var(--text-secondary)]">
-                <ShieldCheck className="size-3.5 text-[var(--text-primary)]" />{' '}
-                Acesso restrito
+              <div className="mt-4 border-t border-[var(--border-subtle)] pt-3">
+                <p className="mb-1 hidden px-3 text-sm font-semibold text-[var(--text-secondary)] lg:block">
+                  Ferramentas
+                </p>
+                <div className="grid min-w-0 grid-cols-1 gap-1 sm:grid-cols-2 lg:flex lg:flex-col">
+                  <Link
+                    href="/silentra-admin/reports"
+                    className="flex min-h-11 min-w-0 items-center gap-2.5 rounded-[var(--silentra-radius-control)] px-3 text-sm font-medium text-[var(--text-secondary)] transition hover:bg-[#202020] hover:text-[var(--text-primary)]"
+                  >
+                    <BarChart3 className="size-4 text-[var(--text-secondary)]" />{' '}
+                    Relatórios
+                    <ArrowUpRight className="ml-auto hidden size-3 text-[var(--text-secondary)] lg:block" />
+                  </Link>
+                  <Link
+                    href="/silentra-admin/websites"
+                    className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-[var(--silentra-radius-control)] px-3 text-sm font-medium text-[var(--text-secondary)] transition hover:bg-[#202020] hover:text-[var(--text-primary)]"
+                  >
+                    <Globe2 className="size-4 text-[var(--text-secondary)]" />{' '}
+                    Sites Enterprise
+                    <ArrowUpRight className="ml-auto hidden size-3 text-[var(--text-secondary)] lg:block" />
+                  </Link>
+                  <Link
+                    href="/silentra-admin/loyalty"
+                    className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-[var(--silentra-radius-control)] px-3 text-sm font-medium text-[var(--text-secondary)] transition hover:bg-[#202020] hover:text-[var(--text-primary)]"
+                  >
+                    <Gift className="size-4 text-[var(--text-secondary)]" />{' '}
+                    Programa de pontos
+                    <ArrowUpRight className="ml-auto hidden size-3 text-[var(--text-secondary)] lg:block" />
+                  </Link>
+                </div>
               </div>
-              <p className="mt-1.5 text-sm leading-4 text-[var(--text-secondary)]">
-                Ferramentas internas da plataforma. As ações são validadas no
-                servidor.
-              </p>
-            </div>
-          </aside>
+
+              <div className="silentra-panel mt-4 hidden lg:block">
+                <div className="flex items-center gap-2 text-sm font-medium text-[var(--text-secondary)]">
+                  <ShieldCheck className="size-3.5 text-[var(--text-primary)]" />{' '}
+                  Acesso restrito
+                </div>
+                <p className="mt-1.5 text-sm leading-4 text-[var(--text-secondary)]">
+                  Ferramentas internas da plataforma. As ações são validadas no
+                  servidor.
+                </p>
+              </div>
+            </aside>
+          )}
 
           <section className="min-w-0">
             <header className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
-                <h1 className="silentra-page-title">{activeTab.label}</h1>
+                {embedded ? (
+                  <h2 className="text-2xl font-semibold tracking-[-0.04em]">
+                    {activeTab.label}
+                  </h2>
+                ) : (
+                  <h1 className="silentra-page-title">{activeTab.label}</h1>
+                )}
                 <p className="mt-1 max-w-2xl text-sm leading-5 text-[var(--text-secondary)]">
                   {tabDescriptions[tab]}
                 </p>
@@ -1545,7 +1593,7 @@ export default function PlatformAdminConsole({
             {tab === 'payments' ? (
               <section className="space-y-5">
                 <div className="silentra-panel">
-                  <div className="flex items-start justify-between gap-4">
+                  <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:gap-4">
                     <div>
                       <div className="flex items-center gap-2">
                         <CreditCard className="size-4 text-[var(--text-primary)]" />
@@ -1559,7 +1607,7 @@ export default function PlatformAdminConsole({
                         existentes.
                       </p>
                     </div>
-                    <span className="text-sm font-semibold text-[var(--text-secondary)]">
+                    <span className="shrink-0 whitespace-nowrap text-sm font-semibold text-[var(--text-secondary)]">
                       Atual: {paymentMode === 'MANUAL' ? 'Manual' : 'Stripe'}
                     </span>
                   </div>
@@ -2866,6 +2914,6 @@ export default function PlatformAdminConsole({
           </section>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

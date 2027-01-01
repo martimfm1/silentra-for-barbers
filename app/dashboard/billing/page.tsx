@@ -107,10 +107,10 @@ export default function BillingPage() {
           className="grid gap-3 sm:grid-cols-2"
           aria-label={t('billingPage.billingLabel')}
         >
-          <div className="border border-white/10 bg-[#191919] px-4 py-4">
+          <div className="silentra-tile">
             <p className="flex items-center gap-2 text-sm font-medium text-zinc-100">
               <ReceiptText
-                className="size-4 text-emerald-400"
+                className="size-4 text-zinc-400"
                 aria-hidden="true"
               />{' '}
               {t('billingPage.receipts')}
@@ -119,10 +119,10 @@ export default function BillingPage() {
               {t('billingPage.receiptsDescription')}
             </p>
           </div>
-          <div className="border border-white/10 bg-[#191919] px-4 py-4">
+          <div className="silentra-tile">
             <p className="flex items-center gap-2 text-sm font-medium text-zinc-100">
               <CreditCard
-                className="size-4 text-emerald-400"
+                className="size-4 text-zinc-400"
                 aria-hidden="true"
               />{' '}
               {t('billingPage.simpleManagement')}

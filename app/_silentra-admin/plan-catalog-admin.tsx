@@ -56,7 +56,7 @@ const tierLabel: Record<Tier, string> = {
   pro: 'Pro',
   enterprise: 'Enterprise',
 };
-const surface = 'rounded-2xl border border-[var(--border-subtle)] bg-[#191919]';
+const surface = 'silentra-panel';
 const field =
   'min-h-11 w-full rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#101010] px-3 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--border-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]';
 const muted = 'text-sm leading-5 text-[var(--text-secondary)]';
@@ -417,9 +417,7 @@ export default function PlanCatalogAdmin() {
 
   if (loading && !catalog) {
     return (
-      <section
-        className={surface + ' p-6 text-sm text-[var(--text-secondary)]'}
-      >
+      <section className={surface + ' text-sm text-[var(--text-secondary)]'}>
         A carregar planos, características e limites…
       </section>
     );
@@ -488,7 +486,7 @@ export default function PlanCatalogAdmin() {
 
       {view === 'offers' ? (
         <div className="grid gap-4 xl:grid-cols-[minmax(17rem,.75fr)_minmax(0,1.5fr)]">
-          <section className={surface + ' p-4'}>
+          <section className={surface + ''}>
             <div className="flex items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-semibold text-[var(--text-primary)]">
@@ -561,7 +559,7 @@ export default function PlanCatalogAdmin() {
 
           <div className="space-y-4">
             {draft ? (
-              <section className={surface + ' p-4 sm:p-5'}>
+              <section className={surface + ''}>
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <h3 className="text-sm font-semibold text-[var(--text-primary)]">
@@ -781,7 +779,7 @@ export default function PlanCatalogAdmin() {
               </section>
             ) : null}
 
-            <section className={surface + ' p-4 sm:p-5'}>
+            <section className={surface + ''}>
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <h3 className="text-sm font-semibold text-[var(--text-primary)]">

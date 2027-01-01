@@ -1,15 +1,7 @@
 'use client';
 
-import Link from 'next/link';
 import { FormEvent, useState } from 'react';
-import {
-  ArrowLeft,
-  Gift,
-  Loader2,
-  Search,
-  ShieldCheck,
-  Star,
-} from 'lucide-react';
+import { Gift, Loader2, Search, Star } from 'lucide-react';
 
 type Member = {
   member_id: string;
@@ -113,39 +105,15 @@ export default function LoyaltyPointsConsole() {
   }
 
   return (
-    <main
-      id="main-content"
-      className="min-h-screen bg-[#101010] px-4 py-6 text-[var(--text-primary)] sm:px-6 lg:px-8"
-    >
+    <div className="min-w-0">
       <a className="skip-link" href="#loyalty-admin-content">
         Saltar para a gestão de pontos
       </a>
-      <div
-        id="loyalty-admin-content"
-        className="mx-auto max-w-4xl"
-        tabIndex={-1}
-      >
-        <header className="silentra-panel mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="flex items-center gap-2 text-sm font-semibold text-[#FDA4A4]">
-              <ShieldCheck className="size-3.5" aria-hidden="true" /> Silentra /
-              Internal
-            </div>
-            <h1 className="silentra-page-title">Gestão de pontos</h1>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              Pesquisa por email e o Silentra encontra automaticamente a única
-              fidelização ativa desse cliente.
-            </p>
-          </div>
-          <Link
-            href="/silentra-admin"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-4 text-sm text-[var(--text-primary)] hover:bg-[#202020]"
-            aria-label="Voltar ao admin da Silentra"
-          >
-            <ArrowLeft className="size-4" aria-hidden="true" />
-            Voltar ao admin
-          </Link>
-        </header>
+      <div id="loyalty-admin-content" className="max-w-4xl" tabIndex={-1}>
+        <p className="mb-8 max-w-2xl text-sm leading-6 text-[var(--text-secondary)]">
+          Pesquisa por email. A Silentra encontra a única fidelização ativa
+          desse cliente.
+        </p>
 
         <p className="sr-announcer" aria-live="polite" aria-atomic="true">
           {status}
@@ -337,6 +305,6 @@ export default function LoyaltyPointsConsole() {
           </section>
         ) : null}
       </div>
-    </main>
+    </div>
   );
 }

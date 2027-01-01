@@ -12,9 +12,7 @@ import {
   Eye,
   Info,
   LogOut,
-  History,
   CalendarPlus,
-  CalendarCheck2,
   ChevronDown,
   MapPin,
   RefreshCw,
@@ -47,7 +45,6 @@ import {
 import { useAnimeEnter } from '@/hooks/use-anime-enter';
 import { useAnimePulse } from '@/hooks/use-anime-pulse';
 import styles from './my-bookings-page.module.css';
-import type { LucideIcon } from 'lucide-react';
 import {
   Drawer,
   DrawerContent,

@@ -1,7 +1,7 @@
 'use client';
 
 import { StatItem } from '@/components/ui/stat-item';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   Building2,
   Clock3,

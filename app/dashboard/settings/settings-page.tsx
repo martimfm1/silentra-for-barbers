@@ -41,7 +41,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { OTPInput } from '@/components/ui/otp-input';
 import { Spinner } from '@/components/ui/spinner';
@@ -916,7 +916,7 @@ export default function SettingsPageOrganized() {
 
         <div className="mt-5">
           <div className="grid min-w-0 gap-5 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start xl:grid-cols-[16rem_minmax(0,1fr)]">
-            <aside className="silentra-panel settings-form-sidebar min-w-0 lg:sticky lg:top-24 lg:self-start">
+            <aside className="silentra-panel settings-form-sidebar min-w-0 max-lg:border-0! max-lg:p-0! lg:sticky lg:top-24 lg:self-start">
               <div className="px-3 pb-3 pt-2">
                 <Link
                   href="/dashboard"

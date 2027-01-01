@@ -390,7 +390,7 @@ export default function SupportPage() {
         setSelectedTicketId(ticket.id);
         setError(null);
       }}
-      className={`block w-full border-b border-border/70 p-4 text-left transition hover:bg-[#292929]/50 ${selectedTicketId === ticket.id ? 'bg-accent/60' : ''}`}
+      className={`block w-full border-b border-border/70 p-4 text-left transition hover:bg-[#292929]/50 ${selectedTicketId === ticket.id ? 'bg-[#202020]' : ''}`}
     >
       <p className="break-words text-sm font-semibold">{ticket.subject}</p>
       <p className="mt-1 line-clamp-2 break-words text-xs leading-5 text-muted-foreground">

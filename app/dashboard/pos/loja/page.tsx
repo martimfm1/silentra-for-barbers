@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { SilentraLoading } from '@/components/ui/silentra-loading';
@@ -740,7 +740,7 @@ export default function POSStorePage() {
           </div>
         </header>
 
-        <section className="grid gap-3 sm:grid-cols-3">
+        <section className="silentra-stats">
           {[
             {
               label: localizedText(

@@ -4,13 +4,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
   AlertCircle,
-  CalendarDays,
   CalendarOff,
   Pencil,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Clock3,
   Coffee,
   RotateCcw,
   Trash2,
@@ -34,7 +32,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { getScheduleBlocksByShop } from '@/app/dashboard/_services/schedule-blocks.service';
 import { barbershopService } from '@/app/dashboard/_services/barbershop.service';
 import type { Appointment, Professional } from '@/types';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
@@ -891,7 +889,7 @@ export function AgendaCalendarView({
           </div>
         </header>
 
-        <div className="-mx-4 sm:mx-0">
+        <div className="min-w-0">
           <div className="grid grid-cols-7 border-b border-white/[0.06]">
             {weekdayLabels.map((label, index) => (
               <div
@@ -935,7 +933,7 @@ export function AgendaCalendarView({
                 <div
                   key={key}
                   className={cn(
-                    'group relative min-h-24 bg-[#101010] p-1.5 transition-colors duration-200 sm:min-h-36 sm:p-3',
+                    'group relative min-h-20 bg-[#101010] p-1.5 transition-colors duration-200 sm:min-h-36 sm:p-3',
                     !inMonth && 'opacity-40',
                     isClosed && 'bg-[#141414]',
                     selected && 'bg-[#222222]',
@@ -965,7 +963,7 @@ export function AgendaCalendarView({
                     <div className="flex items-center justify-between gap-1">
                       <span
                         className={cn(
-                          'flex min-w-7 items-center justify-center rounded-lg text-base font-semibold tracking-[-0.03em] tabular-nums sm:text-lg',
+                          'flex min-w-7 items-center whitespace-nowrap justify-center rounded-lg text-base font-semibold tracking-[-0.03em] tabular-nums sm:text-lg',
                           key === todayKey
                             ? 'bg-primary px-1.5 text-[#101010]'
                             : 'justify-start text-zinc-100',
@@ -973,7 +971,7 @@ export function AgendaCalendarView({
                       >
                         {format(date, 'd')}
                       </span>
-                      <div className="flex items-center gap-1">
+                      <div className="hidden items-center gap-1 sm:flex">
                         {activeCount > 0 ? (
                           <span className="text-xs font-semibold tabular-nums text-zinc-400 sm:text-xs">
                             {activeCount}
@@ -992,18 +990,28 @@ export function AgendaCalendarView({
                       </div>
                     </div>
 
-                    <div className="mt-2 h-1 overflow-hidden rounded-full bg-[#202020] sm:mt-3 sm:h-1.5">
+                    <div className="mt-2 h-1 overflow-hidden rounded-full bg-[#2A2A2A] sm:mt-3 sm:h-1.5">
                       <div
                         className={cn(
                           'h-full rounded-full transition-[width]',
-                          level === 'light' && 'bg-[#202020]',
+                          level === 'light' && 'bg-[#36E6A0]',
                           level === 'busy' && 'bg-zinc-300',
                           level === 'heavy' && 'bg-amber-300',
                         )}
                         style={{ width: `${occupancy?.percentage ?? 0}%` }}
                       />
                     </div>
-                    <p className="mt-1 truncate text-xs font-medium text-zinc-400 sm:mt-2 sm:text-xs">
+                    <p
+                      className="mt-1.5 text-xs tabular-nums text-zinc-300 sm:hidden"
+                      aria-hidden="true"
+                    >
+                      {isClosed
+                        ? t('agendaCalendar.dayOffShort')
+                        : activeCount > 0
+                          ? activeCount
+                          : null}
+                    </p>
+                    <p className="mt-2 hidden truncate text-xs font-medium text-zinc-400 sm:block">
                       {isClosed
                         ? t('agendaCalendar.dayOffShort')
                         : occupancyLabel(level, t)}
@@ -1031,7 +1039,7 @@ export function AgendaCalendarView({
                                 : '',
                           })}
                           className={cn(
-                            'pointer-events-auto flex w-full min-w-0 cursor-pointer items-center gap-1.5 rounded py-0.5 text-left transition-colors hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-300/70',
+                            'pointer-events-auto hidden w-full min-w-0 cursor-pointer sm:flex items-center gap-1.5 rounded py-0.5 text-left transition-colors hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-300/70',
                           )}
                         >
                           <span
@@ -1094,7 +1102,7 @@ export function AgendaCalendarView({
                               ? `Blocked time from ${formatTime(block.start_time)} to ${formatTime(block.end_time)}. ${block.reason || t('agendaCalendar.scheduleBlock')}. ${block.professionals?.name || t('agendaCalendar.team')}.`
                               : `Bloqueio de horário das ${formatTime(block.start_time)} às ${formatTime(block.end_time)}. ${block.reason || t('agendaCalendar.scheduleBlock')}. ${block.professionals?.name || t('agendaCalendar.team')}.`
                           }
-                          className="flex min-w-0 items-center gap-1 py-0.5 text-xs text-rose-200 sm:text-xs"
+                          className="flex min-w-0 items-center gap-1 py-0.5 text-xs text-rose-200"
                         >
                           <CalendarOff
                             className="size-2.5 shrink-0 sm:size-3"
