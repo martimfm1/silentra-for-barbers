@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { cn } from '@/lib/utils';
 
 const tabs = [
@@ -13,6 +14,7 @@ const tabs = [
   {
     href: '/dashboard/pos/transfers',
     label: 'Transferências',
+    multiLocation: true,
   },
 ];
 
@@ -22,6 +24,10 @@ export default function SalesLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const { hasFeature } = useFeatureAccess();
+  const visibleTabs = tabs.filter(
+    (tab) => !tab.multiLocation || hasFeature('multi_location'),
+  );
 
   return (
     <div className="min-w-0">
@@ -29,7 +35,7 @@ export default function SalesLayout({
         aria-label="Área de vendas"
         className="mb-8 flex gap-6 overflow-x-auto border-b border-white/10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        {tabs.map((tab) => {
+        {visibleTabs.map((tab) => {
           const active =
             pathname === tab.href ||
             (tab.href !== '/dashboard/pos' &&

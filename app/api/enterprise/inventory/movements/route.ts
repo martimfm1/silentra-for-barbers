@@ -97,8 +97,9 @@ async function POST__unobserved(request: Request) {
     });
     if (!parsed.ok) return parsed.response;
     const body = parsed.value;
+    // Null is only accepted when the barbershop has no locations.
     const locationId =
-      typeof body.locationId === 'string' ? body.locationId : '';
+      typeof body.locationId === 'string' ? body.locationId : null;
     const productId = typeof body.productId === 'string' ? body.productId : '';
     const idempotencyKey =
       typeof body.idempotencyKey === 'string' ? body.idempotencyKey : '';
@@ -107,7 +108,7 @@ async function POST__unobserved(request: Request) {
     const quantity = body.quantity;
     const unitCost = body.unitCost;
     if (
-      !UUID_PATTERN.test(locationId) ||
+      (locationId !== null && !UUID_PATTERN.test(locationId)) ||
       !UUID_PATTERN.test(productId) ||
       !UUID_PATTERN.test(idempotencyKey) ||
       !REASONS.includes(reason as (typeof REASONS)[number]) ||

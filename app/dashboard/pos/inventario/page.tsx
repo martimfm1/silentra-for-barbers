@@ -134,6 +134,9 @@ export default function POSInventoryPage() {
   const [purchases, setPurchases] = useState<Purchase[]>([]);
   const [report, setReport] = useState<Report | null>(null);
   const [loading, setLoading] = useState(true);
+  // A single barbershop has no locations, so its stock belongs to the barbershop.
+  const noLocations = !loading && locations.length === 0;
+  const canWrite = Boolean(locationId) || noLocations;
   const [savingSupplier, setSavingSupplier] = useState(false);
   const [savingMovement, setSavingMovement] = useState(false);
   const [savingPurchase, setSavingPurchase] = useState(false);
@@ -265,7 +268,11 @@ export default function POSInventoryPage() {
       setMovements((movementJson.movements ?? []) as Movement[]);
       setPurchases((purchaseJson.purchases ?? []) as Purchase[]);
       const locationProducts = nextProducts.filter(
-        (product) => product.location_id === selectedLocation && product.active,
+        (product) =>
+          product.active &&
+          (nextLocations.length === 0
+            ? product.location_id === null
+            : product.location_id === selectedLocation),
       );
       const trackedLocationProducts = locationProducts.filter(
         (product) =>
@@ -308,7 +315,7 @@ export default function POSInventoryPage() {
     const lowStockThreshold = Number(newProductMinimum.replace(',', '.'));
     if (
       savingProduct ||
-      !locationId ||
+      !canWrite ||
       newProductName.trim().length < 1 ||
       !Number.isFinite(unitPrice) ||
       unitPrice < 0 ||
@@ -326,7 +333,7 @@ export default function POSInventoryPage() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          locationId,
+          locationId: locationId || null,
           name: newProductName.trim(),
           sku: newProductSku.trim() || null,
           barcode: newProductBarcode.trim() || null,
@@ -432,7 +439,7 @@ export default function POSInventoryPage() {
     const amount = Number(movementQuantity.replace(',', '.'));
     if (
       savingMovement ||
-      !locationId ||
+      !canWrite ||
       !movementProductId ||
       !Number.isFinite(amount) ||
       amount <= 0
@@ -447,7 +454,7 @@ export default function POSInventoryPage() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          locationId,
+          locationId: locationId || null,
           productId: movementProductId,
           quantity: amount,
           reason: movementReason,
@@ -494,7 +501,7 @@ export default function POSInventoryPage() {
     const unitCost = Number(purchaseUnitCost.replace(',', '.'));
     if (
       savingPurchase ||
-      !locationId ||
+      !canWrite ||
       !purchaseSupplierId ||
       !purchaseProductId ||
       !Number.isFinite(amount) ||
@@ -512,7 +519,7 @@ export default function POSInventoryPage() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          locationId,
+          locationId: locationId || null,
           supplierId: purchaseSupplierId,
           invoiceReference: purchaseInvoice.trim() || null,
           idempotencyKey: crypto.randomUUID(),
@@ -564,7 +571,7 @@ export default function POSInventoryPage() {
     if (
       savingVariant ||
       !parent ||
-      !locationId ||
+      !canWrite ||
       !variantLabel.trim() ||
       !Number.isFinite(price) ||
       price < 0 ||
@@ -582,7 +589,7 @@ export default function POSInventoryPage() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          locationId,
+          locationId: locationId || null,
           parentProductId: parent.id,
           name: parent.name,
           variantLabel: variantLabel.trim(),
@@ -668,26 +675,32 @@ export default function POSInventoryPage() {
           <p className="mt-1 max-w-2xl text-sm text-zinc-400">
             {text(
               language,
-              'Controla disponibilidade, reservas, compras e movimentos sem perder o histórico de cada localização.',
-              'Track availability, reservations, purchases and movements while preserving each location’s audit history.',
+              noLocations
+                ? 'Controla o stock, as compras e os movimentos da barbearia.'
+                : 'Controla disponibilidade, reservas, compras e movimentos sem perder o histórico de cada localização.',
+              noLocations
+                ? 'Track the barbershop’s stock, purchases and movements.'
+                : 'Track availability, reservations, purchases and movements while preserving each location’s audit history.',
             )}
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <select
-            value={locationId}
-            onChange={(event) => setLocationId(event.target.value)}
-            className="min-h-10 rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white"
-          >
-            <option value="">
-              {text(language, 'Todas as localizações', 'All locations')}
-            </option>
-            {locations.map((location) => (
-              <option key={location.id} value={location.id}>
-                {location.name}
+          {!noLocations && (
+            <select
+              value={locationId}
+              onChange={(event) => setLocationId(event.target.value)}
+              className="min-h-10 rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white"
+            >
+              <option value="">
+                {text(language, 'Todas as localizações', 'All locations')}
               </option>
-            ))}
-          </select>
+              {locations.map((location) => (
+                <option key={location.id} value={location.id}>
+                  {location.name}
+                </option>
+              ))}
+            </select>
+          )}
           <Button
             variant="outline"
             size="sm"
@@ -712,8 +725,12 @@ export default function POSInventoryPage() {
                 )
               : text(
                   language,
-                  'Unidades na organização',
-                  'Units across the organization',
+                  noLocations
+                    ? 'Unidades na barbearia'
+                    : 'Unidades na organização',
+                  noLocations
+                    ? 'Units at the barbershop'
+                    : 'Units across the organization',
                 )
           }
         />
@@ -859,9 +876,7 @@ export default function POSInventoryPage() {
               <Button
                 type="submit"
                 disabled={
-                  savingProduct ||
-                  !locationId ||
-                  newProductName.trim().length < 1
+                  savingProduct || !canWrite || newProductName.trim().length < 1
                 }
                 className="w-full"
               >
@@ -973,7 +988,7 @@ export default function POSInventoryPage() {
           </CardHeader>
           <CardContent>
             <form onSubmit={receivePurchase} className="space-y-3">
-              {!locationId && (
+              {!canWrite && (
                 <p className="text-xs text-amber-300">
                   {text(
                     language,
@@ -1064,7 +1079,7 @@ export default function POSInventoryPage() {
                 type="submit"
                 disabled={
                   savingPurchase ||
-                  !locationId ||
+                  !canWrite ||
                   !activeSuppliers.length ||
                   !trackedProducts.length
                 }
@@ -1099,7 +1114,7 @@ export default function POSInventoryPage() {
           </CardHeader>
           <CardContent>
             <form onSubmit={recordMovement} className="space-y-3">
-              {!locationId && (
+              {!canWrite && (
                 <p className="text-xs text-amber-300">
                   {text(
                     language,
@@ -1172,7 +1187,7 @@ export default function POSInventoryPage() {
               <Button
                 type="submit"
                 disabled={
-                  savingMovement || !locationId || !trackedProducts.length
+                  savingMovement || !canWrite || !trackedProducts.length
                 }
                 variant="outline"
                 className="w-full"
@@ -1193,7 +1208,7 @@ export default function POSInventoryPage() {
           </CardHeader>
           <CardContent>
             <form onSubmit={createVariant} className="space-y-3">
-              {!locationId && (
+              {!canWrite && (
                 <p className="text-xs text-amber-300">
                   {text(
                     language,
@@ -1305,7 +1320,7 @@ export default function POSInventoryPage() {
                 type="submit"
                 disabled={
                   savingVariant ||
-                  !locationId ||
+                  !canWrite ||
                   !variantParentId ||
                   !variantLabel.trim()
                 }
@@ -1328,48 +1343,50 @@ export default function POSInventoryPage() {
         </Card>
       </div>
 
-      {locationId === '' && (report?.locationBreakdown?.length ?? 0) > 0 && (
-        <Card className="border-white/10 bg-[#191919]">
-          <CardHeader>
-            <CardTitle className="text-base text-white">
-              {text(language, 'Resumo por localização', 'Location breakdown')}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {report?.locationBreakdown?.map((location) => (
-              <div
-                key={location.locationId}
-                className="grid gap-2 rounded-md border border-white/10 px-3 py-2 sm:grid-cols-[minmax(0,1.3fr)_repeat(4,minmax(0,.7fr))] sm:items-center"
-              >
-                <p className="truncate text-sm font-medium text-white">
-                  {location.locationName ||
-                    text(
-                      language,
-                      'Sem localização atribuída',
-                      'Unassigned location',
-                    )}
-                </p>
-                <StockValue
-                  label={text(language, 'Físico', 'On hand')}
-                  value={quantity(location.onHand, language)}
-                />
-                <StockValue
-                  label={text(language, 'Reservado', 'Reserved')}
-                  value={quantity(location.reserved, language)}
-                />
-                <StockValue
-                  label={text(language, 'Disponível', 'Available')}
-                  value={quantity(location.available, language)}
-                />
-                <StockValue
-                  label={text(language, 'Custo', 'Cost')}
-                  value={money(location.costValue, language)}
-                />
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      )}
+      {locationId === '' &&
+        !noLocations &&
+        (report?.locationBreakdown?.length ?? 0) > 0 && (
+          <Card className="border-white/10 bg-[#191919]">
+            <CardHeader>
+              <CardTitle className="text-base text-white">
+                {text(language, 'Resumo por localização', 'Location breakdown')}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {report?.locationBreakdown?.map((location) => (
+                <div
+                  key={location.locationId}
+                  className="grid gap-2 rounded-md border border-white/10 px-3 py-2 sm:grid-cols-[minmax(0,1.3fr)_repeat(4,minmax(0,.7fr))] sm:items-center"
+                >
+                  <p className="truncate text-sm font-medium text-white">
+                    {location.locationName ||
+                      text(
+                        language,
+                        'Sem localização atribuída',
+                        'Unassigned location',
+                      )}
+                  </p>
+                  <StockValue
+                    label={text(language, 'Físico', 'On hand')}
+                    value={quantity(location.onHand, language)}
+                  />
+                  <StockValue
+                    label={text(language, 'Reservado', 'Reserved')}
+                    value={quantity(location.reserved, language)}
+                  />
+                  <StockValue
+                    label={text(language, 'Disponível', 'Available')}
+                    value={quantity(location.available, language)}
+                  />
+                  <StockValue
+                    label={text(language, 'Custo', 'Cost')}
+                    value={money(location.costValue, language)}
+                  />
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        )}
 
       <Card className="border-white/10 bg-[#191919]">
         <CardHeader>
