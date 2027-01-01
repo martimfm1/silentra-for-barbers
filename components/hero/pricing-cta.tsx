@@ -164,7 +164,7 @@ export function PricingCta({ locale, plan, featured }: Props) {
   }
 
   return (
-    <Link href={href} className={className}>
+    <Link prefetch={false} href={href} className={className}>
       {label}
     </Link>
   );

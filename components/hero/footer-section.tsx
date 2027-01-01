@@ -129,7 +129,7 @@ export async function FooterSection() {
                         {item.label}
                       </a>
                     ) : (
-                      <Link href={item.href} className={linkClass}>
+                      <Link prefetch={false} href={item.href} className={linkClass}>
                         {item.label}
                       </Link>
                     )}

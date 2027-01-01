@@ -557,6 +557,7 @@ export function DashboardSidebar() {
 
     return (
       <Link
+        prefetch={false}
         key={item.href}
         href={item.href}
         onClick={closeMore}
@@ -642,6 +643,7 @@ export function DashboardSidebar() {
             </button>
           ) : (
             <Link
+              prefetch={false}
               href={item.href}
               aria-label={label}
               aria-current={active ? 'page' : undefined}
@@ -697,6 +699,7 @@ export function DashboardSidebar() {
         >
           {!isSidebarCollapsed ? (
             <Link
+              prefetch={false}
               href="/dashboard"
               aria-label={
                 locale === 'en'
